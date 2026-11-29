@@ -140,7 +140,8 @@ function scanFile(file, display) {
       const inputType = attrs.get('type')?.toLowerCase() ?? 'text';
       const isButtonInput = ['submit', 'button', 'reset'].includes(inputType) && Boolean(attrs.get('value')?.trim());
       const isImageInput = inputType === 'image' && Boolean(attrs.get('alt')?.trim());
-      const wrappedByLabel = stack.some(node => node.tag === 'label');
+      const enclosingLabel = stack.findLast(node => node.tag === 'label');
+      const wrappedByLabel = Boolean(enclosingLabel && !enclosingLabel.forTarget);
       const hasAccessibleAttr = nameKeys.some(key => Boolean(attrs.get(key)?.trim()));
       if (inputType !== 'hidden' && !isButtonInput && !isImageInput && !wrappedByLabel && !hasAccessibleAttr) {
         inputsToCheck.push({ offset, id: (attrs.get('id') ?? '').trim() });
@@ -153,6 +154,7 @@ function scanFile(file, display) {
     const node = {
       tag, offset, control: tag === 'button' || tag === 'a',
       hidden: attrs.has('hidden') || attrs.get('aria-hidden') === 'true',
+      forTarget: tag === 'label' ? (attrs.get('for') ?? attrs.get('htmlfor') ?? '').trim() : '',
       named: nameKeys.some(key => attrs.get(key)) || (tag === 'img' && Boolean(attrs.get('alt')))
     };
     stack.push(node);
