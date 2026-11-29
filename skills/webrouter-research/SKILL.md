@@ -35,7 +35,7 @@ This Markdown bundle does not install a package, configure an MCP server, or pro
 an API runtime. If the package is missing, request permission to install it in an
 isolated project environment before proceeding.
 
-The examples disable environment and saved-profile loading, and explicitly select
+The examples disable process-environment credentials and explicitly select
 keyless backends. They require no account or credentials. Queries go to the selected
 search service; extraction sends the URL to Jina Reader. Use only public queries and
 URLs the user has authorized. Other providers require separate authorization and may
@@ -57,7 +57,7 @@ With the prerequisites satisfied, search using an explicitly keyless backend:
 ```python
 from web_router import WebRouter
 
-with WebRouter(load_env=False, use_environment=False) as router:
+with WebRouter(use_environment=False) as router:
     response = router.search(
         "Python 3.14 release notes site:python.org",
         provider="exa-mcp",
@@ -73,7 +73,7 @@ Read one selected public page using the same interface:
 ```python
 from web_router import WebRouter
 
-with WebRouter(load_env=False, use_environment=False) as router:
+with WebRouter(use_environment=False) as router:
     response = router.extract(
         "https://example.com",
         provider="jina",
