@@ -112,40 +112,87 @@ function parseUseFunction(tokens, start) {
   return { entries, nextIndex: i };
 }
 
-function inspectFile(file, base) {
-  const tokens = tokenize(fs.readFileSync(file, 'utf8'));
-  const calls = [];
-  const fields = new Map();
-  const shadowed = new Set();
+function collectScopes(tokens) {
+  const scopes = [{ shadowedImports: new Set(), localFunctions: new Set() }];
+  let nsIndex = 0;
   let inNamespace = false;
   let braceDepth = 0;
+  let nsBaseDepth = 0;
+  let pendingBracedNs = false;
 
   for (let i = 0; i < tokens.length; i++) {
-    const { value, line } = tokens[i];
+    const { value } = tokens[i];
     const lower = value.toLowerCase();
     const prev = tokens[i - 1]?.value.toLowerCase();
 
-    if (value === '{') braceDepth++;
-    else if (value === '}') braceDepth = Math.max(0, braceDepth - 1);
+    if (value === '{') {
+      braceDepth++;
+      if (pendingBracedNs) {
+        nsBaseDepth = braceDepth;
+        pendingBracedNs = false;
+      }
+      continue;
+    }
+    if (value === '}') {
+      braceDepth = Math.max(0, braceDepth - 1);
+      if (braceDepth < nsBaseDepth) {
+        inNamespace = false;
+        nsBaseDepth = 0;
+      }
+      continue;
+    }
 
     if (lower === 'namespace' && !['->', '?->', '::', '$', 'function', 'use'].includes(prev) && tokens[i + 1]?.value !== '\\') {
-      shadowed.clear();
+      nsIndex = scopes.length;
+      scopes.push({ shadowedImports: new Set(), localFunctions: new Set() });
       inNamespace = tokens[i + 1]?.value !== '{';
+      let j = i + 1;
+      while (j < tokens.length && tokens[j].value !== ';' && tokens[j].value !== '{') j++;
+      pendingBracedNs = tokens[j]?.value === '{';
+      nsBaseDepth = braceDepth;
       continue;
     }
     if (lower === 'use' && tokens[i + 1]?.value.toLowerCase() === 'function' && !['->', '?->', '::', '$', 'function'].includes(prev)) {
       const { entries, nextIndex } = parseUseFunction(tokens, i + 2);
       for (const { fqn, local } of entries) {
         if (!functions.has(local)) continue;
-        if (fqn.includes('\\')) shadowed.add(local);
-        else shadowed.delete(local);
+        if (fqn.includes('\\')) scopes[nsIndex].shadowedImports.add(local);
+        else scopes[nsIndex].shadowedImports.delete(local);
       }
       i = nextIndex;
       continue;
     }
-    if (inNamespace && lower === 'function' && tokens[i + 2]?.value === '(') {
-      const declared = tokens[i + 1]?.value.toLowerCase();
-      if (functions.has(declared)) shadowed.add(declared);
+    if (inNamespace && braceDepth === nsBaseDepth && lower === 'function') {
+      const nameOffset = tokens[i + 1]?.value === '&' ? 2 : 1;
+      const declared = tokens[i + nameOffset]?.value.toLowerCase();
+      if (tokens[i + nameOffset + 1]?.value === '(' && functions.has(declared)) {
+        scopes[nsIndex].localFunctions.add(declared);
+      }
+    }
+  }
+  return scopes;
+}
+
+function inspectFile(file, base) {
+  const tokens = tokenize(fs.readFileSync(file, 'utf8'));
+  const scopes = collectScopes(tokens);
+  const calls = [];
+  const fields = new Map();
+  let nsIndex = 0;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const { value, line } = tokens[i];
+    const lower = value.toLowerCase();
+    const prev = tokens[i - 1]?.value.toLowerCase();
+
+    if (lower === 'namespace' && !['->', '?->', '::', '$', 'function', 'use'].includes(prev) && tokens[i + 1]?.value !== '\\') {
+      nsIndex++;
+      continue;
+    }
+    if (lower === 'use' && tokens[i + 1]?.value.toLowerCase() === 'function' && !['->', '?->', '::', '$', 'function'].includes(prev)) {
+      const { nextIndex } = parseUseFunction(tokens, i + 2);
+      i = nextIndex;
+      continue;
     }
 
     const isGlobalQualified = value.startsWith('\\');
@@ -155,7 +202,8 @@ function inspectFile(file, base) {
     if (['->', '?->', '::', '$', 'function', 'new'].includes(prev)) continue;
     if (prev === '&' && before === 'function') continue;
     if (tokens[i + 2]?.value === '...' && tokens[i + 3]?.value === ')') continue;
-    if (!isGlobalQualified && shadowed.has(name)) continue;
+    const scope = scopes[nsIndex];
+    if (!isGlobalQualified && (scope.shadowedImports.has(name) || scope.localFunctions.has(name))) continue;
     const field = fieldReaders.has(name) ? fieldName(tokens, i + 2) : null;
     calls.push({ function: name, field, line });
     if (field !== null) fields.set(field, (fields.get(field) ?? 0) + 1);
