@@ -311,8 +311,31 @@ CHILD_PIDS+=($!)
 worker_job_b &
 CHILD_PIDS+=($!)
 
-# Wait for all child worker jobs to finish
-wait "${CHILD_PIDS[@]}"
+# Wait for every child worker and propagate any failure.
+# `wait pid1 pid2 ...` returns only the LAST job's status, so a failing
+# earlier worker is lost when the last worker succeeds; reap each pid
+# individually. Original safeguards are unchanged: `set -Eeuo pipefail`,
+# `CHILD_PIDS`, `trap cleanup SIGTERM SIGINT EXIT`, and `cleanup` (terminate
+# tracked children with `kill -TERM`, reap them, preserve nothing). An empty
+# `CHILD_PIDS` skips the loop and still succeeds; `"${CHILD_PIDS[@]}"` is safe
+# under `set -u`. `wait "$pid" || { ...; }` keeps `set -e` from exiting early
+# and records the failing status; we report the first observed failure.
+failed_workers=0
+first_failed_status=0
+
+for pid in "${CHILD_PIDS[@]}"; do
+    wait "$pid" || {
+        status=$?
+        failed_workers=$((failed_workers + 1))
+        if (( first_failed_status == 0 )); then
+            first_failed_status=$status
+        fi
+    }
+done
+
+if (( failed_workers > 0 )); then
+    exit "$first_failed_status"
+fi
 ```
 
 ### Pattern 7: Safe File Operations
