@@ -62,6 +62,9 @@ referential-integrity checks: add a relationship check.
 
 ### Pattern 3: dbt Data Tests
 
+`dbt_utils.at_least_one` checks for a populated column value. Apply it to the
+order key so an empty orders table fails even when `unique` and `not_null` pass.
+
 ```yaml
 # models/marts/core/_core__models.yml
 version: 2
@@ -75,7 +78,6 @@ models:
           datepart: day
           field: created_at
           interval: 1
-      - dbt_utils.at_least_one
       - dbt_utils.expression_is_true:
           expression: "total_amount >= 0"
 
@@ -85,6 +87,7 @@ models:
         tests:
           - unique
           - not_null
+          - dbt_utils.at_least_one
 
       - name: customer_id
         description: Foreign key to dim_customers
