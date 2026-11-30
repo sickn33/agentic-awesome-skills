@@ -387,7 +387,7 @@ df = df.with_columns(
 
 When migrating from pandas to Polars:
 
-1. **Remove index operations** - Use integer positions or group_by
+1. **Review index operations** - Use row positions only when labels do not affect the result
 2. **Replace apply/map with expressions** - Use Polars native operations
 3. **Update column assignment** - Use `with_columns()` instead of direct assignment
 4. **Change groupby.transform to .over()** - Window functions work differently
@@ -395,7 +395,7 @@ When migrating from pandas to Polars:
 6. **Add explicit type casts** - Polars won't silently convert types
 7. **Consider lazy evaluation** - Use `scan_*` instead of `read_*` for large data
 8. **Update aggregation syntax** - More explicit in Polars
-9. **Remove reset_index calls** - Not needed in Polars
+9. **Materialize alignment keys before conversion** - Use pandas `reset_index()` when the index carries labels needed for joins
 10. **Update conditional logic** - Use `when().then().otherwise()` pattern
 
 ## Compatibility Layer
