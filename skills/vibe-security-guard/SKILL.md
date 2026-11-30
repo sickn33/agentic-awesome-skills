@@ -6,7 +6,7 @@ risk: safe
 source: self
 source_type: self
 license: MIT
-license_source: "https://github.com/Tomsabay/vibe-security-guard/blob/e34ffb1c/LICENSE"
+license_source: "https://github.com/Tomsabay/vibe-security-guard/blob/e34ffb1c6711b6ac3ae2eb891a8e8a87be5700c9/LICENSE"
 date_added: "2026-11-29"
 author: Tomsabay
 tags: [security, nextjs, supabase, static-analysis, pre-launch]
@@ -22,7 +22,7 @@ AI-assisted web apps scaffolded with coding agents commonly ship with predictabl
 
 - Auditing an AI-generated or rapidly prototyped Next.js, React, Node.js, Supabase, or Python web app before public launch.
 - Reviewing PRs that add payment webhooks, auth routes, Server Actions, or environment variables.
-- Do not use this skill as a substitute for full penetration testing or dynamic runtime scanning on regulated systems.
+- Use this for defensive source review of repositories the user authorizes. Keep testing to static inspection.
 
 ## Prerequisites
 
@@ -49,11 +49,11 @@ Check source files and migrations for:
 9. Dangerous execution sinks (`eval`, `new Function`, `subprocess(..., shell=True)` with user input).
 10. Missing rate limiting on auth, OTP, or AI completion endpoints.
 11. Unvalidated open redirects or SSRF fetch targets.
-12. Weak or hardcoded JWT secrets (`secret = "dev"` / `HS256` without verification).
+12. Weak or hardcoded JWT keys, missing token verification, and unchecked issuer, audience or algorithm settings.
 13. Debug flags (`DEBUG = True`) or stack traces exposed in production handlers.
 14. Missing ownership checks (IDOR) when updating/deleting records by client-supplied `id`.
 15. Unbounded file upload sizes or path traversal in upload filenames.
-16. Tracked `.env` files missing from `.gitignore`.
+16. Tracked environment files containing secrets and missing ignore rules for local credential files.
 
 ### 3. Verify the result
 
@@ -63,7 +63,7 @@ Produce a severity-ranked table (`BLOCK_LAUNCH` vs. `WARN`) with exact `file:lin
 
 ```text
 User request: Run a pre-launch security check on our Next.js + Supabase checkout app.
-Inputs: Repository files (`app/actions.ts`, `supabase/migrations/001.sql`, `.env.local`).
+Inputs: Repository files (`app/actions.ts`, `supabase/migrations/001.sql`, `.env.example`).
 Expected result (illustrative): Flags `SEC_SERVER_ACTION_NO_AUTH` at `app/actions.ts:14` and `SEC_NEXT_PUBLIC_SECRET` at `lib/stripe.ts:3`, returns `BLOCK_LAUNCH`, and outputs minimal auth-guard and env-rename fixes without printing secret values.
 ```
 
@@ -78,5 +78,4 @@ Read-only static code inspection (`risk: safe`). Performs no edits, network call
 
 ## Sources and related skills
 
-- Reference implementation & CLI (`MIT`): https://github.com/Tomsabay/vibe-security-guard
-- Live browser scanner: https://stylefuse.top/vibe-guard/
+- [MIT-licensed upstream reference](https://github.com/Tomsabay/vibe-security-guard/tree/e34ffb1c6711b6ac3ae2eb891a8e8a87be5700c9). This checklist uses local source and synthetic examples.

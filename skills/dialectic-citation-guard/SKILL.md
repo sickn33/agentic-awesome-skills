@@ -6,7 +6,7 @@ risk: safe
 source: self
 source_type: self
 license: MIT
-license_source: "https://github.com/Tomsabay/dialectic-agent-kit/blob/c8b8751a/LICENSE"
+license_source: "https://github.com/Tomsabay/dialectic-agent-kit/blob/c8b8751a182b59146d768df9d1221c68a53a7d72/LICENSE"
 date_added: "2026-11-29"
 author: Tomsabay
 tags: [multi-agent, verification, citations, code-review, guardrails]
@@ -37,17 +37,17 @@ Collect the proposed finding or claim, including each cited `path`, `line` numbe
 
 ### 2. Verify every citation within ±4 lines
 
-1. Open the cited `path` directly from the workspace (reject paths escaping the repo root).
+1. Resolve the cited path, including symlinks. Read only regular files inside the authorized workspace. Reject paths outside it and files containing secrets.
 2. Read the window `[max(1, line - 4), line + 4]`.
-3. Confirm the quoted snippet appears verbatim inside that window (after whitespace normalization only).
+3. First search for the literal quote. If it is absent, compare with whitespace normalized on both sides and disclose any normalized match. Classify the result using the actual line span.
 4. Classify each citation as `exact_line_match`, `window_match`, `quote_not_found`, or `file_not_found`.
 5. Reject or strip any finding whose supporting citation returns `quote_not_found` or `file_not_found` before passing it to the next debate round.
 
 ### 3. Route debate depth by consensus tier
 
 - `T0` (fast path): single verified pass; skip multi-agent critique.
-- `T1` (single critic): proposer + one verifier checking verbatim citations.
-- `T2` (structured debate): independent critique capped at 2 rounds; escalate only on unresolved verified conflict.
+- `T1` (single critic): ask an authorized local verifier to check the citations when available. Otherwise verify the citations directly and disclose the scope.
+- `T2` (structured debate): use up to two rounds of independent critique when the user authorizes delegation. Escalate unresolved verified conflicts.
 - `T3` (human gate): require verified citations, explicit blast radius, and user confirmation before execution.
 
 ### 4. Verify the result
@@ -69,9 +69,8 @@ Expected result (illustrative): Checks lines 38-46 of `auth.py`, reports `quote_
 
 ## Safety and side effects
 
-Read-only inspection of local workspace files (`risk: safe`). Makes no file modifications, network requests, or state changes. Keep secrets out of citation excerpts and logs.
+Read-only inspection of local workspace files (`risk: safe`). Keep the default workflow local. Get separate approval for any external review and the exact excerpts it would receive. Keep secrets out of citation excerpts and logs.
 
 ## Sources and related skills
 
-- Reference implementation & CLI (`MIT`): https://github.com/Tomsabay/dialectic-agent-kit
-- Live browser sandbox: https://stylefuse.top/agent-audit/
+- [MIT-licensed upstream reference](https://github.com/Tomsabay/dialectic-agent-kit/tree/c8b8751a182b59146d768df9d1221c68a53a7d72). This catalog entry works with local source files.

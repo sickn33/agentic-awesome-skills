@@ -6,7 +6,7 @@ risk: safe
 source: self
 source_type: self
 license: MIT
-license_source: "https://github.com/Tomsabay/quant-backtest-guard/blob/d87321f4/LICENSE"
+license_source: "https://github.com/Tomsabay/quant-backtest-guard/blob/d87321f45273af0e55218385d2dec8861327efda/LICENSE"
 date_added: "2026-11-29"
 author: Tomsabay
 tags: [quant, backtesting, python, finance, static-analysis]
@@ -41,11 +41,11 @@ Locate all strategy, signal-generation, and backtest evaluation `.py` files. Ide
 2. Backward fills (`.bfill()`, `.backfill()`, `fillna(method="bfill")`) leaking future bars into history.
 3. Centered rolling windows (`rolling(..., center=True)`).
 4. Full-sample `fit_transform()` or full-series `(x - x.mean()) / x.std()` without train/test split or rolling/expanding windows.
-5. Same-bar execution (`signal * ret` without `.shift(1)`).
+5. Execution priced before the inputs were observable. Verify signal time, order time and fill time before deciding whether a lag is needed.
 6. Full-window universe selection (`.nlargest()`, `.sort_values()`, `.rank()` on PnL/return columns without a prior rolling/in-sample window).
 7. Zero transaction cost (`commission=0` or complete absence of commission/fee/slippage deduction).
-8. Crypto perpetual backtests omitting funding-rate carry (`pos.shift(1) * funding_rate`).
-9. Short-capable strategies compared only against buy-and-hold without an always-short constant baseline.
+8. Perpetual-futures simulations that omit funding cash flows. Check venue-specific schedules, position direction and cash-flow signs.
+9. Benchmark comparisons that omit the exposures, costs or leverage relevant to the strategy.
 10. Nested parameter grid loops lacking an out-of-sample (OOS) or walk-forward split.
 11. Hardcoded small survivor universes (`2-15` symbols without delisted/point-in-time constituents).
 12. A-share limit-up/limit-down and suspension filter omissions (`close < high_limit`).
@@ -53,14 +53,14 @@ Locate all strategy, signal-generation, and backtest evaluation `.py` files. Ide
 
 ### 3. Verify the result
 
-Report a credibility score (`0-100`), every triggered rule with `file:line`, and concrete non-leaky code replacements.
+Report each finding with its file and line, the feature and execution timing, and what evidence would confirm it. Separate proven leakage from leads for further review.
 
 ## Examples
 
 ```text
 User request: Check my BTC perpetual backtest script for look-ahead bias before live paper trading.
 Inputs: `strategy.py` containing `df['z'] = (df['close'] - df['close'].mean()) / df['close'].std()` and no funding rate deduction.
-Expected result (illustrative): Flags `LOOKAHEAD_FULL_SCALER` and `CRYPTO_PERP_MISSING_FUNDING` with exact line numbers and rolling z-score + funding carry patches.
+Expected result (illustrative): Flags `LOOKAHEAD_FULL_SCALER` and `CRYPTO_PERP_MISSING_FUNDING` with exact line numbers and proposes train-only scaling or causal rolling features plus venue-specific funding checks.
 ```
 
 ## Limitations
@@ -74,5 +74,4 @@ Read-only static code inspection (`risk: safe`). Executes no strategy code, plac
 
 ## Sources and related skills
 
-- Reference implementation & CLI (`MIT`, v0.2.0): https://github.com/Tomsabay/quant-backtest-guard
-- Live browser auditor: https://stylefuse.top/quant-guard/
+- [MIT-licensed upstream reference](https://github.com/Tomsabay/quant-backtest-guard/tree/d87321f45273af0e55218385d2dec8861327efda). Use the checklist with local strategy source.

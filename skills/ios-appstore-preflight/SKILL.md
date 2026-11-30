@@ -6,7 +6,7 @@ risk: safe
 source: self
 source_type: self
 license: MIT
-license_source: "https://github.com/Tomsabay/ios-appstore-preflight/blob/93984fa1/LICENSE"
+license_source: "https://github.com/Tomsabay/ios-appstore-preflight/blob/93984fa151fb593484fd32df07798034fcc2c4fd/LICENSE"
 date_added: "2026-11-29"
 author: Tomsabay
 tags: [ios, swift, swiftui, app-store, preflight]
@@ -38,12 +38,12 @@ Locate `Info.plist`, `PrivacyInfo.xcprivacy` (if present), StoreKit/subscription
 ### 2. Audit across the 12 rejection rules
 
 1. Missing `Info.plist` usage descriptions (`NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSMicrophoneUsageDescription`, etc.) for imported/called protected APIs.
-2. Missing `PrivacyInfo.xcprivacy` required-reason declarations when calling `UserDefaults`, file timestamp, or disk space APIs.
+2. Missing privacy-manifest declarations for applicable required-reason APIs. Confirm the declared reason matches actual use.
 3. Missing Restore Purchases action in StoreKit / subscription paywalls (Guideline 3.1.1).
 4. Missing Privacy Policy or Terms of Use (EULA) links on auto-renewable subscription screens (Guideline 3.1.2).
 5. Account registration without in-app Account Deletion flow (Guideline 5.1.1(v)).
-6. Third-party social login without Sign in with Apple option (Guideline 4.8).
-7. External payment links or non-IAP digital-goods checkout strings violating Guideline 3.1.1.
+6. Third-party primary-account login without an equivalent option when Guideline 4.8 applies. Check Apple’s stated exceptions.
+7. External purchase links or digital-goods checkout that need review under Guidelines 3.1.1 and 3.1.3. Check the storefront, app category and applicable entitlements before classifying the finding.
 8. Placeholder strings (`Lorem ipsum`, `TODO`, `Coming soon`, `Test Mode`) in user-facing SwiftUI views (Guideline 2.1).
 9. Hardcoded `localhost` / `127.0.0.1` / `http://` endpoints without ATS exception or production switch.
 10. Force-unwrapped demo URLs or missing empty/error states in network-backed views.
@@ -52,7 +52,7 @@ Locate `Info.plist`, `PrivacyInfo.xcprivacy` (if present), StoreKit/subscription
 
 ### 3. Verify the result
 
-Output a prioritized pre-submission report grouped by `BLOCK_REVIEW` vs. `WARN`, citing exact `file:line`, Apple Guideline number, and minimal Swift/`Info.plist` fix.
+Output a prioritized pre-submission report grouped by `BLOCK_REVIEW` vs. `WARN`, citing exact `file:line`, the current Apple guideline, and the smallest relevant fix. Treat a static signal as a review lead until applicability is confirmed.
 
 ## Examples
 
@@ -72,5 +72,5 @@ Read-only static inspection (`risk: safe`). Makes no edits to project files, cer
 
 ## Sources and related skills
 
-- Reference implementation & CLI (`MIT`): https://github.com/Tomsabay/ios-appstore-preflight
-- Live browser auditor: https://stylefuse.top/ios-preflight/
+- [Current Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/).
+- [MIT-licensed upstream reference](https://github.com/Tomsabay/ios-appstore-preflight/tree/93984fa151fb593484fd32df07798034fcc2c4fd).

@@ -38,6 +38,32 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [21.6.0] - 2026-11-30 - "Scientific Data, Local Audits, and Safer Connectors"
+
+AAS adds 14 skills and improves the examples for predictive modeling, data quality, and Python testing.
+
+### New skills
+
+- Align scientific datasets by coordinate with xarray. Search public sources with WebRouter and plan TikTok or Instagram photo slideshows.
+- Inspect company and parcel filings with Dealport, compare public guest-post prices with WeCookFlow, audit AI visibility with NameIO, and inspect OursMeme perpetual-market testnet data.
+- Extract text from images and estimate AI-written text with AssetFeed. Inspect unsigned transactions with NullClear.
+- Verify code citations and review source for pre-launch web security, backtest leakage, and App Store submission issues.
+
+### Improvements
+
+- Add a grouped predictive modeling example and correct edge cases in Polars index alignment, scikit-learn silhouette scoring, dbt order checks, and pytest fixture discovery.
+- Add Meta AI support to the cloro MCP skill.
+
+### Security and distribution
+
+- Stream local OCR images without a temporary copy. Document approval boundaries for data transfers, paid lookups, and remote writes.
+- Update `sanitize-filename` to 1.6.5 in the CLI and catalog app.
+
+### Contributors
+
+- Thanks to @ShianMike for [#2628](https://github.com/sickn33/agentic-awesome-skills/pull/2628), [#2629](https://github.com/sickn33/agentic-awesome-skills/pull/2629), [#2631](https://github.com/sickn33/agentic-awesome-skills/pull/2631), [#2632](https://github.com/sickn33/agentic-awesome-skills/pull/2632), [#2634](https://github.com/sickn33/agentic-awesome-skills/pull/2634), and [#2635](https://github.com/sickn33/agentic-awesome-skills/pull/2635), and to @Tomsabay for the four audit guides from [#2620](https://github.com/sickn33/agentic-awesome-skills/pull/2620) through [#2623](https://github.com/sickn33/agentic-awesome-skills/pull/2623).
+- Thanks to @ludditenoti-maker for [#2611](https://github.com/sickn33/agentic-awesome-skills/pull/2611), @WeCookFlow for [#2636](https://github.com/sickn33/agentic-awesome-skills/pull/2636), @rbatista191 for [#2614](https://github.com/sickn33/agentic-awesome-skills/pull/2614), @mithgalalfayez for [#2615](https://github.com/sickn33/agentic-awesome-skills/pull/2615), @rkmasiello for [#2616](https://github.com/sickn33/agentic-awesome-skills/pull/2616), @tomoyaf for [#2617](https://github.com/sickn33/agentic-awesome-skills/pull/2617), @muranwirebaugh-cmyk for [#2618](https://github.com/sickn33/agentic-awesome-skills/pull/2618), @nikolai-vysotskyi for [#2626](https://github.com/sickn33/agentic-awesome-skills/pull/2626), and @yogev-nimble for [#2627](https://github.com/sickn33/agentic-awesome-skills/pull/2627).
+
 ## [21.5.0] - 2026-11-28 - "Launch Audits, Community Agents, and Safer Examples"
 
 AAS adds 11 skills for brand templates, launch and directory audits, community agents, supply-chain checks and media workflows, bringing the catalog to 3,162 skills. This release also corrects security-sensitive examples, refreshes dependencies and closes the two active skill-content advisories.
