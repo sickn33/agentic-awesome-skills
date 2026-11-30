@@ -16029,6 +16029,43 @@
     "license_source": "https://github.com/connerkward/ckw-design-skill/blob/main/LICENSE"
   },
   {
+    "id": "destiny-verify",
+    "path": "skills/destiny-verify",
+    "category": "security",
+    "name": "destiny-verify",
+    "description": "96-tool zero-dependency local verifier and stdio MCP suite for offline MCP security, GitHub Actions pinning, CycloneDX SBOMs, and supply-chain audits.",
+    "risk": "safe",
+    "source": "https://github.com/karany97/destiny",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "karany97/destiny",
+    "license": "MIT",
+    "tags": [
+      "security",
+      "verification",
+      "mcp",
+      "audit",
+      "offline",
+      "compliance",
+      "sbom",
+      "github-actions",
+      "unicode",
+      "static-analysis"
+    ]
+  },
+  {
     "id": "deterministic-design",
     "path": "skills/deterministic-design",
     "category": "uncategorized",
