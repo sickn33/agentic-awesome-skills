@@ -28,13 +28,13 @@ Sends images to the AssetFeed OCR model (`assetfeed/assetfeed-ocr-v1`) and retur
 
 - `ASSETFEED_API_KEY` in the environment. Keys: https://assetfeed.com/api-keys (sign-in required). Free accounts get 100 credits a month; pricing: https://assetfeed.com/pricing.
 - `curl`, `jq` and `base64`.
-- Network access to `https://api.assetfeed.com`. The images leave the machine. Tell the user before sending a local file. Images sent to OCR with free-plan credits may be stored for up to 24 months and used to train AssetFeed models ([inference data policy](https://assetfeed.com/inference-data-policy), section 3).
+- Network access to `https://api.assetfeed.com`. AssetFeed receives the image or its URL. Under its [inference data policy](https://assetfeed.com/inference-data-policy), requests paid with free-plan credits may be retained for up to 24 months and used for model training.
 
 ## How It Works
 
 ### 1. Establish the inputs
 
-Collect the image URLs (http or https) or local file paths. Check the count and size limits. Never print the API key.
+Collect the local file paths or public HTTPS image URLs. Check the count, size, and MIME type. Before submitting, tell the user which images or URLs AssetFeed will receive and whether free-plan retention and training terms apply. Ask for explicit consent to send those inputs. If they decline or the applicable data terms are unclear, use local OCR. Never send authenticated URLs or print the API key.
 
 ### 2. Perform the OCR
 
@@ -50,18 +50,16 @@ jq -n --arg url "$IMAGE_URL" '{
   -d @-
 ```
 
-For a local file, build a base64 data URL first (`MIME` is `image/png`, `image/jpeg`, `image/webp` or `image/gif`) and pass it with `--rawfile`:
+For a local file, stream a base64 data URL into the JSON request. Set `MIME` to the verified image MIME type. The example creates no temporary copy:
 
 ```bash
-{ printf 'data:%s;base64,' "$MIME"; base64 < "$IMAGE_FILE" | tr -d '\n'; } > "$TMPDIR/ocr-image.txt"
-jq -n --rawfile url "$TMPDIR/ocr-image.txt" '{
+base64 < "$IMAGE_FILE" | tr -d '\n' | jq -Rs --arg mime "$MIME" '{
   model: "assetfeed/assetfeed-ocr-v1",
-  messages: [{role: "user", content: [{type: "image_url", image_url: {url: $url}}]}]
+  messages: [{role: "user", content: [{type: "image_url", image_url: {url: ("data:" + $mime + ";base64," + .)}}]}]
 }' | curl -sS -X POST https://api.assetfeed.com/api/v1/models/chat/completions \
   -H "Authorization: Bearer $ASSETFEED_API_KEY" \
   -H "Content-Type: application/json" \
   -d @-
-rm "$TMPDIR/ocr-image.txt"
 ```
 
 For several images, add one `image_url` part per image to `content`. The request is not streamed.
@@ -86,4 +84,4 @@ Expected result: the text in the image, returned as read.
 
 ## Safety and side effects
 
-Read-only for the local machine apart from one temporary file for the base64 data URL, which the steps remove. The images are sent to `api.assetfeed.com` over HTTPS. The API call uses credits from the account that owns the key.
+The skill reads the local image and creates no files. Authorized image bytes or URLs are sent to `api.assetfeed.com` over HTTPS. Each API call uses credits from the account that owns the key.
