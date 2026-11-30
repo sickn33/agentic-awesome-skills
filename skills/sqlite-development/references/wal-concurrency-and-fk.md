@@ -1,0 +1,125 @@
+# Verify SQLite WAL Concurrency, Foreign Keys, and STRICT Tables
+
+This self-contained Python `pytest` example uses the standard-library `sqlite3` module to reproduce three common production SQLite bugs and verify the fixes on a temporary local database:
+
+1. Forgetting per-connection `PRAGMA foreign_keys = ON` allows orphan child rows until checked with `PRAGMA foreign_key_check`.
+2. `STRICT` tables reject wrong storage types (such as text in an `INTEGER` column) instead of silently storing them.
+3. Upgrading a `BEGIN DEFERRED` read transaction to a write while another writer holds the lock fails immediately with `SQLITE_BUSY`, whereas `WAL` + `busy_timeout` + `BEGIN IMMEDIATE` serializes concurrent writers cleanly.
+
+## Run the test
+
+Save this file as `test_sqlite_patterns.py` in a scratch directory and run `pytest -v test_sqlite_patterns.py`. Requires Python 3.11+ linked against SQLite 3.37+ (for `STRICT` tables) and `pytest`.
+
+```python
+import sqlite3
+import threading
+import pytest
+
+
+def connect(db_path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(db_path, timeout=5.0, isolation_level=None)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA synchronous = NORMAL")
+    return conn
+
+
+def init_schema(conn: sqlite3.Connection) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE accounts (
+            id INTEGER PRIMARY KEY,
+            email TEXT NOT NULL UNIQUE
+        ) STRICT;
+
+        CREATE TABLE orders (
+            id INTEGER PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE RESTRICT,
+            cents INTEGER NOT NULL CHECK (cents > 0)
+        ) STRICT;
+        """
+    )
+
+
+def test_default_connection_allows_orphan_without_foreign_keys_pragma(tmp_path):
+    db = str(tmp_path / "app.db")
+    setup = connect(db)
+    init_schema(setup)
+    setup.close()
+
+    # A new connection without PRAGMA foreign_keys = ON silently accepts orphan rows
+    unsafe = sqlite3.connect(db)
+    unsafe.execute("INSERT INTO orders (id, account_id, cents) VALUES (1, 999, 500)")
+    unsafe.commit()
+    issues = unsafe.execute("PRAGMA foreign_key_check").fetchall()
+    unsafe.close()
+    assert len(issues) == 1
+
+    # Enforcing PRAGMA foreign_keys = ON rejects the orphan row immediately
+    safe = connect(db)
+    with pytest.raises(sqlite3.IntegrityError):
+        safe.execute("INSERT INTO orders (id, account_id, cents) VALUES (2, 999, 500)")
+    safe.close()
+
+
+def test_strict_table_rejects_wrong_storage_type(tmp_path):
+    db = str(tmp_path / "strict.db")
+    conn = connect(db)
+    init_schema(conn)
+    conn.execute("INSERT INTO accounts (id, email) VALUES (1, 'a@example.com')")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO orders (id, account_id, cents) VALUES (1, 1, 'fifty')")
+    conn.close()
+
+
+def test_deferred_upgrade_fails_fast_while_begin_immediate_serializes(tmp_path):
+    db = str(tmp_path / "concurrency.db")
+    setup = connect(db)
+    init_schema(setup)
+    setup.execute("INSERT INTO accounts (id, email) VALUES (1, 'a@example.com')")
+    setup.close()
+
+    # Reproduce SQLITE_BUSY on read->write upgrade under a DEFERRED transaction
+    c1 = connect(db)
+    c2 = connect(db)
+    c1.execute("BEGIN DEFERRED")
+    c2.execute("BEGIN DEFERRED")
+    c1.execute("SELECT COUNT(*) FROM orders").fetchone()
+    c2.execute("SELECT COUNT(*) FROM orders").fetchone()
+    c1.execute("INSERT INTO orders (id, account_id, cents) VALUES (1, 1, 100)")
+    with pytest.raises(sqlite3.OperationalError, match="locked"):
+        c2.execute("INSERT INTO orders (id, account_id, cents) VALUES (2, 1, 200)")
+    c1.execute("COMMIT")
+    c2.execute("ROLLBACK")
+    c1.close()
+    c2.close()
+
+    # BEGIN IMMEDIATE + WAL + busy_timeout serializes concurrent writers cleanly
+    errors: list[Exception] = []
+
+    def writer(order_id: int) -> None:
+        w = connect(db)
+        try:
+            w.execute("BEGIN IMMEDIATE")
+            w.execute("INSERT INTO orders (id, account_id, cents) VALUES (?, 1, 300)", (order_id,))
+            w.execute("COMMIT")
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            w.close()
+
+    threads = [threading.Thread(target=writer, args=(i,)) for i in range(10, 20)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert errors == []
+    check = connect(db)
+    count = check.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+    check.close()
+    assert count == 11
+```
+
+Expect all three tests to pass. For production deployments, also verify checkpoint behavior, backup procedures (`VACUUM INTO`), and process-level concurrency under the target OS filesystem.
