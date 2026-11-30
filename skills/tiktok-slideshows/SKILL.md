@@ -23,9 +23,7 @@ free and happens here: the app, the recipe, the hook, every slide's words, the p
 come from a study of 131 slideshows that grew, in English, Japanese, Korean, Brazilian Portuguese and Spanish
 ([references/study.md](references/study.md)).
 
-The one finding to keep in mind: **the post decides, not the template.** 27 accounts had a hit with at least 5x the
-likes of one of their own flops, and 20 of the 27 used the same format for both. So plan many posts, each with a new
-hook, and let each post's numbers choose the next hooks.
+In the study, 27 accounts had a post with at least 5x the likes of one of their lower-performing posts, and 20 of the 27 used the same format for both. Use the sample to choose a few hook variants and test them against the user’s own results.
 
 Distinct from existing catalog skills:
 
@@ -90,8 +88,7 @@ appears.
 
 - 2 to 6 slides for most recipes (67% of the top posts against 46% of the bottom half); chat stories and lists may run
   longer.
-- The app appears once, in the middle: as words inside one tip or item (the commonest place, 9 of 17 big app posts),
-  or one real screenshot or store-card slide (7 of 17). Never an ad on every slide (those got 6, 8 and 124 likes).
+- Show the app once, usually in the middle. A chat, quiz, or timeline may use a single final reveal as its payoff. In the sample the app appeared as words inside one tip or item in 9 of 17 highly liked app posts and as a real screenshot or store card in 7 of 17. Never an ad on every slide (those got 6, 8 and 124 likes).
 - Lists: one item a slide, the cover holds the hook alone, the app is one item (often the second) with a first- or
   second-person line, the strongest item last so the list is worth saving.
 - End on content (a tip, the payoff, the last item), not on an ad.
@@ -128,11 +125,9 @@ Checks: app off slide 1 ✓, 2-6 slides ✓, app once ✓, one shoot ✓, new ho
 
 ### 8. Post and read (the loop)
 
-- Post one slideshow a day, each with a new hook, from TikTok with a trending sound. Never post a deck twice: two hits
-  posted again weeks later got 23 and 4 likes.
-- After two days, read each post's views, likes and saves in TikTok's analytics. Saves matter: on app posts saves are 44% of likes (median) against 12% on other posts.
-- Judge a recipe on the median of its first 10 posts: keep it while the median is 1,000 views or more and one post in
-  10 passes 10K. Write the next hooks in the shapes that held; drop the shapes that didn't.
+- If the user publishes, suggest testing a manageable cadence with a fresh hook for each deck. Two reposts in the sample got 23 and 4 likes, which is a reason to test new variants.
+- Ask the user for views, likes, and saves from a consistent reporting window. In the sample, the median saves-to-likes ratio was 44% for app posts and 12% for other posts.
+- Compare early posts to the user’s account baseline and goal. Use consistent windows across variants and keep testing when the sample is small. If you use 1,000 median and 10,000 peak views as starting benchmarks, calibrate them to the account.
 - With the user's OK, keep a short log (`slideshows/log.md`): date, recipe, hook, views, likes, saves.
 
 ## Examples

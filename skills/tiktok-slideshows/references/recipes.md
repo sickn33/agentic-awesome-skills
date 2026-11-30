@@ -29,7 +29,7 @@ the app's real specifics. Templates:
 3. The app at work: its real screen on the phone in a hand photo (screenshot).
 4. The reaction (box) over the "after" picture.
 5. A second reaction or the vote ("[1] or [2]?").
-6. CTA (box): "Download {app}, link in bio", "{app} is free to try, link in bio" or "Search {app} on the App Store".
+6. Payoff (box): show the final result or offer a useful takeaway. Keep the app appearance on slide 3.
 
 ## chat (5 slides)
 
