@@ -319,21 +319,20 @@ CHILD_PIDS+=($!)
 # tracked children with `kill -TERM`, reap them, preserve nothing). An empty
 # `CHILD_PIDS` skips the loop and still succeeds; `"${CHILD_PIDS[@]}"` is safe
 # under `set -u`. `wait "$pid" || { ...; }` keeps `set -e` from exiting early
-# and records the failing status; we report the first observed failure.
-failed_workers=0
+# and records the failing status; we report the first observed failure
+# (`first_failed_status`, no separate unused counter).
 first_failed_status=0
 
 for pid in "${CHILD_PIDS[@]}"; do
     wait "$pid" || {
         status=$?
-        failed_workers=$((failed_workers + 1))
         if (( first_failed_status == 0 )); then
             first_failed_status=$status
         fi
     }
 done
 
-if (( failed_workers > 0 )); then
+if (( first_failed_status != 0 )); then
     exit "$first_failed_status"
 fi
 ```
