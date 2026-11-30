@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T11:17:05.000Z",
-  "total": 3162,
+  "generatedAt": "2026-11-30T10:20:46.000Z",
+  "total": 3176,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -3992,6 +3992,37 @@
         "via"
       ],
       "path": "skills/ai-studio-image/SKILL.md"
+    },
+    {
+      "id": "ai-text-check",
+      "canonical_id": "ai-text-check",
+      "name": "ai-text-check",
+      "description": "Estimate how much of an English text reads as AI-written with the AssetFeed AI Detector API. Use when asked whether a draft or file was written by AI. English only, 50+ words.",
+      "category": "document-verification",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "assetfeed/claude-plugins",
+      "tags": [
+        "ai-detection",
+        "text",
+        "api"
+      ],
+      "triggers": [
+        "ai-detection",
+        "text",
+        "api",
+        "ai",
+        "check",
+        "estimate",
+        "how",
+        "much",
+        "english",
+        "reads",
+        "written",
+        "assetfeed"
+      ],
+      "path": "skills/ai-text-check/SKILL.md"
     },
     {
       "id": "ai-wrapper-product",
@@ -20473,7 +20504,7 @@
       "id": "cloro-mcp",
       "canonical_id": "cloro-mcp",
       "name": "cloro-mcp",
-      "description": "Get Google and Bing results with the AI Overview, and ChatGPT, Google AI Mode, Bing AI Mode and Gemini answers with their cited sources, through cloro's hosted MCP server. Use when the user chooses cloro.",
+      "description": "Get Google and Bing results with the AI Overview, and ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI answers with their cited sources, through cloro's hosted MCP server. Use when the user chooses cloro.",
       "category": "mcp",
       "risk": "safe",
       "source": "self",
@@ -20486,7 +20517,8 @@
         "citations",
         "chatgpt",
         "gemini",
-        "bing"
+        "bing",
+        "meta-ai"
       ],
       "triggers": [
         "mcp",
@@ -20497,10 +20529,10 @@
         "chatgpt",
         "gemini",
         "bing",
+        "meta-ai",
         "cloro",
         "get",
-        "google",
-        "results"
+        "google"
       ],
       "path": "skills/cloro-mcp/SKILL.md"
     },
@@ -27101,6 +27133,41 @@
       "path": "skills/de-ai-writer/SKILL.md"
     },
     {
+      "id": "dealport-us-company-filings",
+      "canonical_id": "dealport-us-company-filings",
+      "name": "dealport-us-company-filings",
+      "description": "Query cited US private company, 50-state parcel, and public-filing records via Dealport MCP or CLI. Use when sizing SMB markets, screening deeds, or resolving corporate owners.",
+      "category": "data",
+      "risk": "critical",
+      "source": "https://github.com/Dealport-HQ/dealport",
+      "source_type": "community",
+      "source_repo": "Dealport-HQ/dealport",
+      "license": "MIT",
+      "license_source": "https://github.com/Dealport-HQ/dealport/blob/0b3b8ea/LICENSE",
+      "tags": [
+        "companies",
+        "public-filings",
+        "real-estate",
+        "due-diligence",
+        "mcp"
+      ],
+      "triggers": [
+        "companies",
+        "public-filings",
+        "real-estate",
+        "due-diligence",
+        "mcp",
+        "dealport",
+        "us",
+        "company",
+        "filings",
+        "query",
+        "cited",
+        "private"
+      ],
+      "path": "skills/dealport-us-company-filings/SKILL.md"
+    },
+    {
       "id": "debate-review",
       "canonical_id": "debate-review",
       "name": "debate-review",
@@ -30870,6 +30937,40 @@
         "schemas"
       ],
       "path": "skills/diagram-generator/SKILL.md"
+    },
+    {
+      "id": "dialectic-citation-guard",
+      "canonical_id": "dialectic-citation-guard",
+      "name": "dialectic-citation-guard",
+      "description": "Verify code citations within ±4 lines and route multi-agent debates across 4 risk tiers to stop hallucinated line numbers and sycophancy.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/Tomsabay/dialectic-agent-kit/blob/c8b8751a182b59146d768df9d1221c68a53a7d72/LICENSE",
+      "tags": [
+        "multi-agent",
+        "verification",
+        "citations",
+        "code-review",
+        "guardrails"
+      ],
+      "triggers": [
+        "multi-agent",
+        "verification",
+        "citations",
+        "code-review",
+        "guardrails",
+        "dialectic",
+        "citation",
+        "guard",
+        "verify",
+        "code",
+        "within",
+        "lines"
+      ],
+      "path": "skills/dialectic-citation-guard/SKILL.md"
     },
     {
       "id": "diary",
@@ -43138,6 +43239,41 @@
       "path": "skills/guardrail-hooks/SKILL.md"
     },
     {
+      "id": "guest-post-price-check",
+      "canonical_id": "guest-post-price-check",
+      "name": "guest-post-price-check",
+      "description": "Price a guest post on a given site across link-building marketplaces before buying, and find sites by niche, DR, traffic and budget. Use before paying for a placement.",
+      "category": "backlink & link-building",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "WeCookFlow/mcp",
+      "tags": [
+        "seo",
+        "backlinks",
+        "guest-posts",
+        "link-building",
+        "pricing",
+        "marketplaces",
+        "mcp"
+      ],
+      "triggers": [
+        "seo",
+        "backlinks",
+        "guest-posts",
+        "link-building",
+        "pricing",
+        "marketplaces",
+        "mcp",
+        "guest",
+        "post",
+        "price",
+        "check",
+        "given"
+      ],
+      "path": "skills/guest-post-price-check/SKILL.md"
+    },
+    {
       "id": "guest-posting-opportunity-finder",
       "canonical_id": "guest-posting-opportunity-finder",
       "name": "guest-posting-opportunity-finder",
@@ -47740,6 +47876,37 @@
       "path": "skills/image-generator/SKILL.md"
     },
     {
+      "id": "image-ocr",
+      "canonical_id": "image-ocr",
+      "name": "image-ocr",
+      "description": "Read the text in images (screenshots, scans, document photos) with the AssetFeed OCR model. Use when given an image file or URL and asked for its text. Up to 8 images per request.",
+      "category": "media",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "assetfeed/claude-plugins",
+      "tags": [
+        "ocr",
+        "images",
+        "api"
+      ],
+      "triggers": [
+        "ocr",
+        "images",
+        "api",
+        "image",
+        "read",
+        "text",
+        "screenshots",
+        "scans",
+        "document",
+        "photos",
+        "assetfeed",
+        "model"
+      ],
+      "path": "skills/image-ocr/SKILL.md"
+    },
+    {
       "id": "image-studio",
       "canonical_id": "image-studio",
       "name": "image-studio",
@@ -49079,6 +49246,40 @@
         "rank"
       ],
       "path": "skills/invokely-statistics/SKILL.md"
+    },
+    {
+      "id": "ios-appstore-preflight",
+      "canonical_id": "ios-appstore-preflight",
+      "name": "ios-appstore-preflight",
+      "description": "Run a 12-rule pre-submission App Store Review audit on Swift/SwiftUI and Info.plist files to catch common Guideline 2.1, 3.1.1, and 5.1.1 rejections.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/Tomsabay/ios-appstore-preflight/blob/93984fa151fb593484fd32df07798034fcc2c4fd/LICENSE",
+      "tags": [
+        "ios",
+        "swift",
+        "swiftui",
+        "app-store",
+        "preflight"
+      ],
+      "triggers": [
+        "ios",
+        "swift",
+        "swiftui",
+        "app-store",
+        "preflight",
+        "appstore",
+        "run",
+        "12",
+        "rule",
+        "pre",
+        "submission",
+        "app"
+      ],
+      "path": "skills/ios-appstore-preflight/SKILL.md"
     },
     {
       "id": "ios-debugger-agent",
@@ -60500,6 +60701,39 @@
       "path": "skills/n8n-workflow-patterns/SKILL.md"
     },
     {
+      "id": "nameio-ai-visibility",
+      "canonical_id": "nameio-ai-visibility",
+      "name": "nameio-ai-visibility",
+      "description": "Audit AI search visibility, funnel gaps, GSC/GA4 attribution, and draft page fixes through an authorized NameIO MCP connection.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "https://github.com/ludditenoti-maker/nameio-plugin/tree/5fbfe1ef771dbca2624545ef8b8754f497ad57d8/skills/ai-visibility-audit",
+      "source_type": "community",
+      "source_repo": "ludditenoti-maker/nameio-plugin",
+      "license": "MIT",
+      "license_source": "https://github.com/ludditenoti-maker/nameio-plugin/blob/5fbfe1ef771dbca2624545ef8b8754f497ad57d8/LICENSE",
+      "tags": [
+        "nameio",
+        "ai",
+        "visibility"
+      ],
+      "triggers": [
+        "nameio",
+        "ai",
+        "visibility",
+        "audit",
+        "search",
+        "funnel",
+        "gaps",
+        "gsc",
+        "ga4",
+        "attribution",
+        "draft",
+        "page"
+      ],
+      "path": "skills/nameio-ai-visibility/SKILL.md"
+    },
+    {
       "id": "nano-settlement-verify",
       "canonical_id": "nano-settlement-verify",
       "name": "nano-settlement-verify",
@@ -62146,6 +62380,40 @@
         "images"
       ],
       "path": "skills/nsfw-ai-spicyapi/SKILL.md"
+    },
+    {
+      "id": "nullclear-firewall",
+      "canonical_id": "nullclear-firewall",
+      "name": "nullclear-firewall",
+      "description": "Audit EVM and Solana tokens, inspect proxies and bytecode, decode calldata or EIP-712 permits, and simulate transactions pre-sign via NullClear.",
+      "category": "security",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/Nullclear-Protocol/nullclear/blob/main/LICENSE",
+      "tags": [
+        "security",
+        "web3",
+        "crypto",
+        "firewall",
+        "mcp"
+      ],
+      "triggers": [
+        "security",
+        "web3",
+        "crypto",
+        "firewall",
+        "mcp",
+        "nullclear",
+        "audit",
+        "evm",
+        "solana",
+        "tokens",
+        "inspect",
+        "proxies"
+      ],
+      "path": "skills/nullclear-firewall/SKILL.md"
     },
     {
       "id": "nutrition-analyzer",
@@ -64815,6 +65083,40 @@
         "exposure"
       ],
       "path": "skills/ot-ics/SKILL.md"
+    },
+    {
+      "id": "oursmeme-bnb-perp-mcp",
+      "canonical_id": "oursmeme-bnb-perp-mcp",
+      "name": "oursmeme-bnb-perp-mcp",
+      "description": "Query BNB Chain perpetual markets, 0-fee or low-fee launch parameters, and build unsigned on-chain calldata through the public OursMeme Streamable HTTP MCP endpoint.",
+      "category": "finance",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "bnb-chain",
+        "defi",
+        "perpetuals",
+        "mcp",
+        "launchpad",
+        "pyth",
+        "non-custodial"
+      ],
+      "triggers": [
+        "bnb-chain",
+        "defi",
+        "perpetuals",
+        "mcp",
+        "launchpad",
+        "pyth",
+        "non-custodial",
+        "oursmeme",
+        "bnb",
+        "perp",
+        "query",
+        "chain"
+      ],
+      "path": "skills/oursmeme-bnb-perp-mcp/SKILL.md"
     },
     {
       "id": "outlook-automation",
@@ -70953,6 +71255,40 @@
         "metrics"
       ],
       "path": "skills/quant-analyst/SKILL.md"
+    },
+    {
+      "id": "quant-backtest-guard",
+      "canonical_id": "quant-backtest-guard",
+      "name": "quant-backtest-guard",
+      "description": "Audit Python quantitative trading backtests statically for look-ahead bias, full-sample leakage, zero friction, and crypto perp funding omissions.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/Tomsabay/quant-backtest-guard/blob/d87321f45273af0e55218385d2dec8861327efda/LICENSE",
+      "tags": [
+        "quant",
+        "backtesting",
+        "python",
+        "finance",
+        "static-analysis"
+      ],
+      "triggers": [
+        "quant",
+        "backtesting",
+        "python",
+        "finance",
+        "static-analysis",
+        "backtest",
+        "guard",
+        "audit",
+        "quantitative",
+        "trading",
+        "backtests",
+        "statically"
+      ],
+      "path": "skills/quant-backtest-guard/SKILL.md"
     },
     {
       "id": "quit-sponsor",
@@ -86603,6 +86939,43 @@
       "path": "skills/tiktok-automation/SKILL.md"
     },
     {
+      "id": "tiktok-slideshows",
+      "canonical_id": "tiktok-slideshows",
+      "name": "tiktok-slideshows",
+      "description": "Plan TikTok and Instagram photo slideshows that bring users to an app: hooks, slide-by-slide recipes, picture briefs, captions and a read-the-numbers loop.",
+      "category": "marketing",
+      "risk": "safe",
+      "source": "https://github.com/tomoyaf/tiktok-slideshow-skill",
+      "source_type": "official",
+      "source_repo": "tomoyaf/tiktok-slideshow-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/tomoyaf/tiktok-slideshow-skill/blob/8de8991605b6d9e9102eca4a5b0be9a69d16206d/LICENSE",
+      "tags": [
+        "marketing",
+        "tiktok",
+        "instagram",
+        "slideshow",
+        "carousel",
+        "app-marketing",
+        "hooks"
+      ],
+      "triggers": [
+        "marketing",
+        "tiktok",
+        "instagram",
+        "slideshow",
+        "carousel",
+        "app-marketing",
+        "hooks",
+        "slideshows",
+        "plan",
+        "photo",
+        "bring",
+        "users"
+      ],
+      "path": "skills/tiktok-slideshows/SKILL.md"
+    },
+    {
       "id": "time-ledger",
       "canonical_id": "time-ledger",
       "name": "time-ledger",
@@ -91324,6 +91697,40 @@
       "path": "skills/vibe-delegate/SKILL.md"
     },
     {
+      "id": "vibe-security-guard",
+      "canonical_id": "vibe-security-guard",
+      "name": "vibe-security-guard",
+      "description": "Run a 16-rule pre-launch static security checklist for AI-generated Next.js, Supabase, Stripe, and Node/Python web apps before deployment.",
+      "category": "security",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/Tomsabay/vibe-security-guard/blob/e34ffb1c6711b6ac3ae2eb891a8e8a87be5700c9/LICENSE",
+      "tags": [
+        "security",
+        "nextjs",
+        "supabase",
+        "static-analysis",
+        "pre-launch"
+      ],
+      "triggers": [
+        "security",
+        "nextjs",
+        "supabase",
+        "static-analysis",
+        "pre-launch",
+        "vibe",
+        "guard",
+        "run",
+        "16",
+        "rule",
+        "pre",
+        "launch"
+      ],
+      "path": "skills/vibe-security-guard/SKILL.md"
+    },
+    {
       "id": "vibe-shield",
       "canonical_id": "vibe-shield",
       "name": "vibe-shield",
@@ -93196,6 +93603,37 @@
       "path": "skills/webly/SKILL.md"
     },
     {
+      "id": "webrouter-research",
+      "canonical_id": "webrouter-research",
+      "name": "webrouter-research",
+      "description": "Search for public sources and read selected pages with WebRouter, using keyless backends or explicitly configured providers through one Python interface.",
+      "category": "research",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "web-search",
+        "research",
+        "extraction",
+        "python"
+      ],
+      "triggers": [
+        "web-search",
+        "research",
+        "extraction",
+        "python",
+        "webrouter",
+        "search",
+        "public",
+        "sources",
+        "read",
+        "selected",
+        "pages",
+        "keyless"
+      ],
+      "path": "skills/webrouter-research/SKILL.md"
+    },
+    {
       "id": "wechat-cover-maker",
       "canonical_id": "wechat-cover-maker",
       "name": "wechat-cover-maker",
@@ -94867,6 +95305,38 @@
         "para"
       ],
       "path": "skills/x402-express-wrapper/SKILL.md"
+    },
+    {
+      "id": "xarray-coordinate-alignment",
+      "canonical_id": "xarray-coordinate-alignment",
+      "name": "xarray-coordinate-alignment",
+      "description": "Diagnose xarray coordinate mismatches and choose explicit alignment before comparing or merging labeled scientific datasets, including weather and climate grids.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "xarray",
+        "scientific-data",
+        "coordinates",
+        "weather",
+        "netcdf"
+      ],
+      "triggers": [
+        "xarray",
+        "scientific-data",
+        "coordinates",
+        "weather",
+        "netcdf",
+        "coordinate",
+        "alignment",
+        "diagnose",
+        "mismatches",
+        "choose",
+        "explicit",
+        "before"
+      ],
+      "path": "skills/xarray-coordinate-alignment/SKILL.md"
     },
     {
       "id": "xiaohongshu-content-strategist",

@@ -2499,6 +2499,25 @@
       "runtime_files": []
     },
     {
+      "id": "ai-text-check",
+      "path": "skills/ai-text-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ai-wrapper-product",
       "path": "skills/ai-wrapper-product",
       "targets": {
@@ -17074,6 +17093,25 @@
       "runtime_files": []
     },
     {
+      "id": "dealport-us-company-filings",
+      "path": "skills/dealport-us-company-filings",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "debate-review",
       "path": "skills/debate-review",
       "targets": {
@@ -19475,6 +19513,25 @@
     {
       "id": "diagram-generator",
       "path": "skills/diagram-generator",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "dialectic-citation-guard",
+      "path": "skills/dialectic-citation-guard",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -27241,6 +27298,25 @@
       "runtime_files": []
     },
     {
+      "id": "guest-post-price-check",
+      "path": "skills/guest-post-price-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "guest-posting-opportunity-finder",
       "path": "skills/guest-posting-opportunity-finder",
       "targets": {
@@ -30297,6 +30373,25 @@
       "runtime_files": []
     },
     {
+      "id": "image-ocr",
+      "path": "skills/image-ocr",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "image-studio",
       "path": "skills/image-studio",
       "targets": {
@@ -31116,6 +31211,25 @@
     {
       "id": "invokely-statistics",
       "path": "skills/invokely-statistics",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ios-appstore-preflight",
+      "path": "skills/ios-appstore-preflight",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -38316,6 +38430,25 @@
       "runtime_files": []
     },
     {
+      "id": "nameio-ai-visibility",
+      "path": "skills/nameio-ai-visibility",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "nano-settlement-verify",
       "path": "skills/nano-settlement-verify",
       "targets": {
@@ -39320,6 +39453,25 @@
     {
       "id": "nsfw-ai-spicyapi",
       "path": "skills/nsfw-ai-spicyapi",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "nullclear-firewall",
+      "path": "skills/nullclear-firewall",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -40998,6 +41150,25 @@
     {
       "id": "ot-ics",
       "path": "skills/ot-ics",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "oursmeme-bnb-perp-mcp",
+      "path": "skills/oursmeme-bnb-perp-mcp",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -44803,6 +44974,25 @@
     {
       "id": "quant-analyst",
       "path": "skills/quant-analyst",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "quant-backtest-guard",
+      "path": "skills/quant-backtest-guard",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -54848,6 +55038,25 @@
       "runtime_files": []
     },
     {
+      "id": "tiktok-slideshows",
+      "path": "skills/tiktok-slideshows",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "time-ledger",
       "path": "skills/time-ledger",
       "targets": {
@@ -57791,6 +58000,25 @@
       "runtime_files": []
     },
     {
+      "id": "vibe-security-guard",
+      "path": "skills/vibe-security-guard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "vibe-shield",
       "path": "skills/vibe-shield",
       "targets": {
@@ -58931,6 +59159,25 @@
       "runtime_files": []
     },
     {
+      "id": "webrouter-research",
+      "path": "skills/webrouter-research",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "wechat-cover-maker",
       "path": "skills/wechat-cover-maker",
       "targets": {
@@ -60001,6 +60248,25 @@
       "runtime_files": []
     },
     {
+      "id": "xarray-coordinate-alignment",
+      "path": "skills/xarray-coordinate-alignment",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "xiaohongshu-content-strategist",
       "path": "skills/xiaohongshu-content-strategist",
       "targets": {
@@ -60629,10 +60895,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3162,
+    "total_skills": 3176,
     "supported": {
-      "codex": 3067,
-      "claude": 3092
+      "codex": 3081,
+      "claude": 3106
     },
     "blocked": {
       "codex": 95,

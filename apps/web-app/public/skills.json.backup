@@ -3424,6 +3424,35 @@
     ]
   },
   {
+    "id": "ai-text-check",
+    "path": "skills/ai-text-check",
+    "category": "document-verification",
+    "name": "ai-text-check",
+    "description": "Estimate how much of an English text reads as AI-written with the AssetFeed AI Detector API. Use when asked whether a draft or file was written by AI. English only, 50+ words.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "source_repo": "assetfeed/claude-plugins",
+    "tags": [
+      "ai-detection",
+      "text",
+      "api"
+    ]
+  },
+  {
     "id": "ai-wrapper-product",
     "path": "skills/ai-wrapper-product",
     "category": "ai-ml",
@@ -17522,7 +17551,7 @@
     "path": "skills/cloro-mcp",
     "category": "mcp",
     "name": "cloro-mcp",
-    "description": "Get Google and Bing results with the AI Overview, and ChatGPT, Google AI Mode, Bing AI Mode and Gemini answers with their cited sources, through cloro's hosted MCP server. Use when the user chooses cloro.",
+    "description": "Get Google and Bing results with the AI Overview, and ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI answers with their cited sources, through cloro's hosted MCP server. Use when the user chooses cloro.",
     "risk": "safe",
     "source": "self",
     "date_added": "2026-11-06",
@@ -17547,7 +17576,8 @@
       "citations",
       "chatgpt",
       "gemini",
-      "bing"
+      "bing",
+      "meta-ai"
     ]
   },
   {
@@ -23493,6 +23523,39 @@
     ]
   },
   {
+    "id": "dealport-us-company-filings",
+    "path": "skills/dealport-us-company-filings",
+    "category": "data",
+    "name": "dealport-us-company-filings",
+    "description": "Query cited US private company, 50-state parcel, and public-filing records via Dealport MCP or CLI. Use when sizing SMB markets, screening deeds, or resolving corporate owners.",
+    "risk": "critical",
+    "source": "https://github.com/Dealport-HQ/dealport",
+    "date_added": "2026-11-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Dealport-HQ/dealport",
+    "license": "MIT",
+    "license_source": "https://github.com/Dealport-HQ/dealport/blob/0b3b8ea/LICENSE",
+    "tags": [
+      "companies",
+      "public-filings",
+      "real-estate",
+      "due-diligence",
+      "mcp"
+    ]
+  },
+  {
     "id": "debate-review",
     "path": "skills/debate-review",
     "category": "code-quality",
@@ -25591,6 +25654,38 @@
     "source_repo": "zhaoxuya520/reverse-skill",
     "license": "MIT",
     "license_source": "https://github.com/zhaoxuya520/reverse-skill/blob/main/LICENSE"
+  },
+  {
+    "id": "dialectic-citation-guard",
+    "path": "skills/dialectic-citation-guard",
+    "category": "development",
+    "name": "dialectic-citation-guard",
+    "description": "Verify code citations within \u00b14 lines and route multi-agent debates across 4 risk tiers to stop hallucinated line numbers and sycophancy.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/Tomsabay/dialectic-agent-kit/blob/c8b8751a182b59146d768df9d1221c68a53a7d72/LICENSE",
+    "tags": [
+      "multi-agent",
+      "verification",
+      "citations",
+      "code-review",
+      "guardrails"
+    ]
   },
   {
     "id": "diary",
@@ -36378,6 +36473,39 @@
     "license_source": "https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md"
   },
   {
+    "id": "guest-post-price-check",
+    "path": "skills/guest-post-price-check",
+    "category": "backlink & link-building",
+    "name": "guest-post-price-check",
+    "description": "Price a guest post on a given site across link-building marketplaces before buying, and find sites by niche, DR, traffic and budget. Use before paying for a placement.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "source_repo": "WeCookFlow/mcp",
+    "tags": [
+      "seo",
+      "backlinks",
+      "guest-posts",
+      "link-building",
+      "pricing",
+      "marketplaces",
+      "mcp"
+    ]
+  },
+  {
     "id": "guest-posting-opportunity-finder",
     "path": "skills/guest-posting-opportunity-finder",
     "category": "backlink & link-building",
@@ -40567,6 +40695,35 @@
     ]
   },
   {
+    "id": "image-ocr",
+    "path": "skills/image-ocr",
+    "category": "media",
+    "name": "image-ocr",
+    "description": "Read the text in images (screenshots, scans, document photos) with the AssetFeed OCR model. Use when given an image file or URL and asked for its text. Up to 8 images per request.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "source_repo": "assetfeed/claude-plugins",
+    "tags": [
+      "ocr",
+      "images",
+      "api"
+    ]
+  },
+  {
     "id": "image-studio",
     "path": "skills/image-studio",
     "category": "graphics-processing",
@@ -41767,6 +41924,38 @@
       "statistics",
       "official-data",
       "citations"
+    ]
+  },
+  {
+    "id": "ios-appstore-preflight",
+    "path": "skills/ios-appstore-preflight",
+    "category": "development",
+    "name": "ios-appstore-preflight",
+    "description": "Run a 12-rule pre-submission App Store Review audit on Swift/SwiftUI and Info.plist files to catch common Guideline 2.1, 3.1.1, and 5.1.1 rejections.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/Tomsabay/ios-appstore-preflight/blob/93984fa151fb593484fd32df07798034fcc2c4fd/LICENSE",
+    "tags": [
+      "ios",
+      "swift",
+      "swiftui",
+      "app-store",
+      "preflight"
     ]
   },
   {
@@ -51865,6 +52054,32 @@
     }
   },
   {
+    "id": "nameio-ai-visibility",
+    "path": "skills/nameio-ai-visibility",
+    "category": "marketing",
+    "name": "nameio-ai-visibility",
+    "description": "Audit AI search visibility, funnel gaps, GSC/GA4 attribution, and draft page fixes through an authorized NameIO MCP connection.",
+    "risk": "critical",
+    "source": "https://github.com/ludditenoti-maker/nameio-plugin/tree/5fbfe1ef771dbca2624545ef8b8754f497ad57d8/skills/ai-visibility-audit",
+    "date_added": "2026-11-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ludditenoti-maker/nameio-plugin",
+    "license": "MIT",
+    "license_source": "https://github.com/ludditenoti-maker/nameio-plugin/blob/5fbfe1ef771dbca2624545ef8b8754f497ad57d8/LICENSE"
+  },
+  {
     "id": "nano-settlement-verify",
     "path": "skills/nano-settlement-verify",
     "category": "finance",
@@ -53362,6 +53577,38 @@
       "image-to-video",
       "adult-content",
       "api"
+    ]
+  },
+  {
+    "id": "nullclear-firewall",
+    "path": "skills/nullclear-firewall",
+    "category": "security",
+    "name": "nullclear-firewall",
+    "description": "Audit EVM and Solana tokens, inspect proxies and bytecode, decode calldata or EIP-712 permits, and simulate transactions pre-sign via NullClear.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/Nullclear-Protocol/nullclear/blob/main/LICENSE",
+    "tags": [
+      "security",
+      "web3",
+      "crypto",
+      "firewall",
+      "mcp"
     ]
   },
   {
@@ -55622,6 +55869,38 @@
     "source_repo": "zhaoxuya520/reverse-skill",
     "license": "MIT",
     "license_source": "https://github.com/zhaoxuya520/reverse-skill/blob/main/LICENSE"
+  },
+  {
+    "id": "oursmeme-bnb-perp-mcp",
+    "path": "skills/oursmeme-bnb-perp-mcp",
+    "category": "finance",
+    "name": "oursmeme-bnb-perp-mcp",
+    "description": "Query BNB Chain perpetual markets, 0-fee or low-fee launch parameters, and build unsigned on-chain calldata through the public OursMeme Streamable HTTP MCP endpoint.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "bnb-chain",
+      "defi",
+      "perpetuals",
+      "mcp",
+      "launchpad",
+      "pyth",
+      "non-custodial"
+    ]
   },
   {
     "id": "outlook-automation",
@@ -61052,6 +61331,38 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "quant-backtest-guard",
+    "path": "skills/quant-backtest-guard",
+    "category": "development",
+    "name": "quant-backtest-guard",
+    "description": "Audit Python quantitative trading backtests statically for look-ahead bias, full-sample leakage, zero friction, and crypto perp funding omissions.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/Tomsabay/quant-backtest-guard/blob/d87321f45273af0e55218385d2dec8861327efda/LICENSE",
+    "tags": [
+      "quant",
+      "backtesting",
+      "python",
+      "finance",
+      "static-analysis"
+    ]
   },
   {
     "id": "quinn",
@@ -74616,6 +74927,41 @@
     }
   },
   {
+    "id": "tiktok-slideshows",
+    "path": "skills/tiktok-slideshows",
+    "category": "marketing",
+    "name": "tiktok-slideshows",
+    "description": "Plan TikTok and Instagram photo slideshows that bring users to an app: hooks, slide-by-slide recipes, picture briefs, captions and a read-the-numbers loop.",
+    "risk": "safe",
+    "source": "https://github.com/tomoyaf/tiktok-slideshow-skill",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "tomoyaf/tiktok-slideshow-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/tomoyaf/tiktok-slideshow-skill/blob/8de8991605b6d9e9102eca4a5b0be9a69d16206d/LICENSE",
+    "tags": [
+      "marketing",
+      "tiktok",
+      "instagram",
+      "slideshow",
+      "carousel",
+      "app-marketing",
+      "hooks"
+    ]
+  },
+  {
     "id": "tile-design",
     "path": "skills/design-it/tile-design",
     "category": "design-it",
@@ -78872,6 +79218,38 @@
     "license_source": "https://github.com/amElnagdy/delegate-skills/blob/master/LICENSE"
   },
   {
+    "id": "vibe-security-guard",
+    "path": "skills/vibe-security-guard",
+    "category": "security",
+    "name": "vibe-security-guard",
+    "description": "Run a 16-rule pre-launch static security checklist for AI-generated Next.js, Supabase, Stripe, and Node/Python web apps before deployment.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/Tomsabay/vibe-security-guard/blob/e34ffb1c6711b6ac3ae2eb891a8e8a87be5700c9/LICENSE",
+    "tags": [
+      "security",
+      "nextjs",
+      "supabase",
+      "static-analysis",
+      "pre-launch"
+    ]
+  },
+  {
     "id": "vibe-shield",
     "path": "skills/vibe-shield",
     "category": "development",
@@ -80628,6 +81006,35 @@
     ]
   },
   {
+    "id": "webrouter-research",
+    "path": "skills/webrouter-research",
+    "category": "research",
+    "name": "webrouter-research",
+    "description": "Search for public sources and read selected pages with WebRouter, using keyless backends or explicitly configured providers through one Python interface.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "web-search",
+      "research",
+      "extraction",
+      "python"
+    ]
+  },
+  {
     "id": "wechat-cover-maker",
     "path": "skills/wechat-cover-maker",
     "category": "media",
@@ -82126,6 +82533,36 @@
       "monetization",
       "express",
       "mcp"
+    ]
+  },
+  {
+    "id": "xarray-coordinate-alignment",
+    "path": "skills/xarray-coordinate-alignment",
+    "category": "data",
+    "name": "xarray-coordinate-alignment",
+    "description": "Diagnose xarray coordinate mismatches and choose explicit alignment before comparing or merging labeled scientific datasets, including weather and climate grids.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "xarray",
+      "scientific-data",
+      "coordinates",
+      "weather",
+      "netcdf"
     ]
   },
   {
