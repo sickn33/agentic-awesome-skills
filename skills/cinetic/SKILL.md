@@ -1,6 +1,6 @@
 ---
 name: cinetic
-description: "Direct and render Remotion launch films, feature demos, teasers and kinetic type. Plan story beats, assemble motion pieces, and verify frames, joins and sound."
+description: "Use when directing or rendering a product video, launch film, teaser or UI animation in Remotion. Scaffold the project, plan beats, source licensed sound and verify frames and joins."
 category: content
 risk: critical
 source: https://github.com/Leonxlnx/cinetic
