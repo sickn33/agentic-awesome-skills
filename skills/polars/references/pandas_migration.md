@@ -132,7 +132,27 @@ df.with_columns(
 | Operation | Pandas | Polars |
 |-----------|--------|--------|
 | Vertical | `pd.concat([df1, df2], axis=0)` | `pl.concat([df1, df2], how="vertical")` |
-| Horizontal | `pd.concat([df1, df2], axis=1)` | `pl.concat([df1, df2], how="horizontal")` |
+| Horizontal | `pd.concat([df1, df2], axis=1)` aligns index labels | `pl.concat([df1, df2], how="horizontal")` aligns row positions |
+
+Use positional concatenation when both frames already contain the same rows in
+the same order. To preserve pandas' default outer index alignment, carry each
+index into Polars as an explicit key column (for example, with `reset_index()`
+before conversion). For unique, non-null keys, use a full join and coalesce the
+key columns. Choose a matching policy first if the source indexes contain nulls
+or duplicates.
+
+```python
+import polars as pl
+
+left = pl.DataFrame({"sample_id": [1, 2], "baseline": [10, 20]})
+right = pl.DataFrame({"sample_id": [2, 3], "followup": [200, 300]})
+aligned = left.join(
+    right, on="sample_id", how="full", coalesce=True, validate="1:1"
+).sort("sample_id")
+```
+
+Sample 2 pairs `20` with `200`. Samples 1 and 3 remain in the result with a
+null on the missing side. The sort makes the example's output order explicit.
 
 ### Sorting
 
@@ -380,7 +400,7 @@ When migrating from pandas to Polars:
 
 ## Compatibility Layer
 
-The Arrow examples require `import pyarrow as pa`. Conversion may copy data; verify dtypes, null/NaN semantics, timezone handling and category order. Pandas aligns indexes in concat, while Polars horizontal concat aligns row positions.
+The Arrow examples require `import pyarrow as pa`. Conversion may copy data; verify dtypes, null/NaN semantics, timezone handling and category order.
 
 For gradual migration, you can use both libraries:
 
