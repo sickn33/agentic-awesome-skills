@@ -194,6 +194,7 @@ Use authorized data and record its origin, units, date range, exclusions, and mi
 
 ## Example Interactions
 - "Analyze customer churn patterns and build a predictive model to identify at-risk customers"
+- For vector/raster geospatial CRS reprojection, geometry repair, and Rasterio alignment, see [Geospatial Python](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/geospatial-python/SKILL.md)
 - "Design and analyze A/B test results for a new website feature with proper statistical testing"
 - "Perform market basket analysis to identify cross-selling opportunities in retail data"
 - "Build a demand forecasting model using time series analysis for inventory planning"
