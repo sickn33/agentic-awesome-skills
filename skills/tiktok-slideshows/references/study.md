@@ -4,7 +4,7 @@
 Brazilian Portuguese 14, Spanish 13, other 1. 101 market an app; 30 are general posts whose formats apps borrow. Ranked
 by likes with saves beside them (TikTok shows no view count on other people's photo posts). Two comparisons: the top
 10% by likes against the bottom half, split inside each language; and each account's hit against its own flop.
-Full study with links: https://hookslides.app/study
+Full study with links: https://slidenaut.com/study
 
 ## Top 10% against the bottom half
 
