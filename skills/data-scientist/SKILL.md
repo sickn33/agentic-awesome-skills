@@ -10,6 +10,7 @@ date_added: '2026-02-27'
 
 - Working on data scientist tasks or workflows
 - Needing guidance, best practices, or checklists for data scientist
+- Building or reviewing a baseline, data split, or evaluation for classification, regression, or forecasting
 
 ## Do not use this skill when
 
@@ -177,7 +178,9 @@ Expert data scientist combining strong statistical foundations with modern machi
 
 ## Reproducible analysis procedure
 
-For churn prediction, first define the prediction date, outcome window and unit of analysis. Obtain authorized data and record its origin, date range, exclusions, units and missingness. Split customers/time before fitting preprocessing so future outcomes and repeated entities cannot leak across train and evaluation sets. Compare a simple baseline with the candidate model on an untouched time-appropriate holdout; report prevalence, sample size, calibration and uncertainty alongside business-relevant error costs. For observational campaign data, state confounders and identification assumptions rather than calling correlation causal impact. Preserve code/data versions and seeds, redact personal records and distinguish completed calculations from proposed experiments. Capability lists here do not certify regulatory compliance or production readiness.
+For predictions, use the [predictive modeling workflow](resources/predictive-modeling.md) to define the target, choose a split that reflects the intended use, compare against a baseline, and report the result. For churn, for example, define the customer, prediction date, and outcome window before fitting a model.
+
+Use authorized data and record its origin, units, date range, exclusions, and missingness. For observational analyses, state confounders and identification assumptions before making causal claims. Preserve code and data versions and seeds, redact personal records, and distinguish completed calculations from proposed experiments. Verify regulatory compliance and production readiness against their applicable criteria before making either claim.
 
 ## Response Approach
 1. **Understand business context** and define clear analytical objectives
