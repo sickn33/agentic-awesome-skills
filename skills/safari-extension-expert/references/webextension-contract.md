@@ -1,0 +1,121 @@
+# Verify a Safari MV3 Manifest and Native Messaging Contract
+
+This zero-dependency Node.js (`node --test`) fixture checks two high-frequency Safari Web Extension failure modes before building in Xcode:
+
+1. Rejecting Safari MV3 portability mistakes in `manifest.json`: `background.persistent: true`, `chrome_url_overrides`, missing non-persistent background declarations, and overbroad `<all_urls>` / `*://*/*` host permissions.
+2. Enforcing a structured request/response envelope around `browser.runtime.sendNativeMessage` so missing host apps or entitlement failures surface typed errors instead of unhandled promise rejections.
+
+## Create the scratch files
+
+Save `manifest.json`:
+
+```json
+{
+  "manifest_version": 3,
+  "name": "Example Page Clipper",
+  "version": "1.0.0",
+  "description": "Clip selected article metadata on explicitly allowed hosts.",
+  "permissions": ["activeTab", "storage", "nativeMessaging"],
+  "host_permissions": ["https://docs.example.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
+```
+
+Save `extension.mjs`:
+
+```js
+export function validateSafariManifest(manifest) {
+  const issues = [];
+  if (manifest.manifest_version !== 3) {
+    issues.push("manifest_version must be 3");
+  }
+  if (manifest.background?.persistent === true) {
+    issues.push("background.persistent cannot be true in Safari MV3");
+  }
+  if (!manifest.background?.service_worker && !manifest.background?.scripts?.length) {
+    issues.push("background must declare service_worker or non-persistent scripts");
+  }
+  if (manifest.chrome_url_overrides) {
+    issues.push("chrome_url_overrides is unsupported in Safari Web Extensions");
+  }
+  for (const pattern of manifest.host_permissions ?? []) {
+    if (pattern === "<all_urls>" || pattern === "*://*/*") {
+      issues.push(`overbroad host_permission: ${pattern}`);
+    }
+  }
+  return issues;
+}
+
+export async function forwardToNativeApp(runtime, appId, payload) {
+  if (!payload || typeof payload.action !== "string" || payload.action.length === 0) {
+    return { ok: false, code: "invalid_action" };
+  }
+  try {
+    const response = await runtime.sendNativeMessage(appId, {
+      action: payload.action,
+      url: payload.url ?? null,
+    });
+    return { ok: true, data: response };
+  } catch (err) {
+    return {
+      ok: false,
+      code: "native_host_unavailable",
+      detail: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+```
+
+Save `extension.test.mjs`:
+
+```js
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { validateSafariManifest, forwardToNativeApp } from "./extension.mjs";
+
+test("accepts scoped Safari MV3 manifest", () => {
+  const manifest = JSON.parse(readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
+  assert.deepEqual(validateSafariManifest(manifest), []);
+});
+
+test("flags persistent background, chrome_url_overrides, and <all_urls>", () => {
+  const issues = validateSafariManifest({
+    manifest_version: 3,
+    background: { scripts: ["bg.js"], persistent: true },
+    chrome_url_overrides: { newtab: "newtab.html" },
+    host_permissions: ["<all_urls>"],
+  });
+  assert.equal(issues.length, 3);
+});
+
+test("forwards valid native message and catches unavailable native host", async () => {
+  const okRuntime = {
+    async sendNativeMessage(appId, msg) {
+      assert.equal(appId, "com.example.clipper");
+      return { saved: true, action: msg.action };
+    },
+  };
+  const okRes = await forwardToNativeApp(okRuntime, "com.example.clipper", {
+    action: "clip",
+    url: "https://docs.example.com/guide",
+  });
+  assert.deepEqual(okRes, { ok: true, data: { saved: true, action: "clip" } });
+
+  const failRuntime = {
+    async sendNativeMessage() {
+      throw new Error("Native host app not running or missing App Group entitlement");
+    },
+  };
+  const failRes = await forwardToNativeApp(failRuntime, "com.example.clipper", { action: "clip" });
+  assert.equal(failRes.ok, false);
+  assert.equal(failRes.code, "native_host_unavailable");
+});
+```
+
+## Run the test
+
+Run `node --test extension.test.mjs` with Node.js 20+. Expect all 3 tests to pass. On macOS with Xcode, follow up by building the Xcode extension target and verifying `SafariWebExtensionHandler`, App Group entitlements, and Safari per-site permission prompts directly in Safari.
