@@ -517,6 +517,10 @@ def test_multiple_files(tmp_path):
 
 ### Pattern 9: Custom Fixtures and Conftest
 
+Save the shared fixtures in `conftest.py` and the test in
+`test_backends.py` in the same directory. Pytest discovers the fixtures
+automatically when it collects the test module.
+
 ```python
 # conftest.py
 """Shared fixtures for all tests."""
@@ -530,11 +534,9 @@ def database_url():
 
 @pytest.fixture(autouse=True)
 def reset_database(database_url):
-    """Auto-use fixture that runs before each test."""
-    # Setup: Clear database
-    print(f"Clearing database: {database_url}")
+    """Illustrate autouse setup and teardown with log messages."""
+    print(f"Preparing test fixture for: {database_url}")
     yield
-    # Teardown: Clean up
     print("Test completed")
 
 
@@ -561,15 +563,21 @@ def sample_users():
 # Parametrized fixture
 @pytest.fixture(params=["sqlite", "postgresql", "mysql"])
 def db_backend(request):
-    """Fixture that runs tests with different database backends."""
+    """Provide one backend name per test case."""
     return request.param
+```
 
-
+```python
+# test_backends.py
 def test_with_db_backend(db_backend):
-    """This test will run 3 times with different backends."""
+    """Check each of the three backend names."""
     print(f"Testing with {db_backend}")
     assert db_backend in ["sqlite", "postgresql", "mysql"]
 ```
+
+Run `python -m pytest -q test_backends.py` from that directory. Expect three
+passing cases. The fixtures demonstrate parametrization using names and log
+messages, with no database connections.
 
 ### Pattern 10: Property-Based Testing
 
