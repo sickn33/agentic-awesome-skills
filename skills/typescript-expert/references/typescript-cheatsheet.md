@@ -84,7 +84,7 @@ type Container<T = string> = {
 
 // Multiple generics — `{...obj1,...obj2}` overwrites `obj1`, so `T & U`
 // needs disjoint keys. Plain enumerable data records + `MergeKeys`
-// (`keyof` + `RuntimeKey` JS numeric→string + `KeysOfUnion`) reject EVERY
+// (`keyof` + `RuntimeKey` JS numeric→string + `KeysOfUnion`) reject every statically detectable
 // overlapping key (incl. numeric/string `1`↔`"1"`, `undefined`, optional,
 // same-type, conflicting, union-member, symbol) under `strict` +/- `exactOptionalPropertyTypes`.
 // Runtime guard: `Reflect.ownKeys` + `propertyIsEnumerable` throws on duplicate

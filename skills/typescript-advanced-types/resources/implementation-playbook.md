@@ -70,7 +70,7 @@ logLength({ length: 10 });    // OK: object has length
 
 **Multiple Type Parameters:** `{ ...obj1, ...obj2 }` lets `obj2` **overwrite**
 `obj1`, so `T & U` needs disjoint keys. For **plain enumerable data records**,
-`merge` uses `MergeKeys` to reject every overlapping own key under `strict`
+`merge` uses `MergeKeys` to reject every **statically detectable** overlapping own key under `strict`
 **with and without `exactOptionalPropertyTypes`**: `keyof` + `RuntimeKey`
 (JS numeric keys normalize to strings) + `KeysOfUnion`. Overlaps rejected incl.
 **numeric/string collisions, `undefined`, optional, same-type, conflicting,
@@ -98,7 +98,8 @@ function merge<T extends Record<string, unknown>, U extends Record<string, unkno
 
 const merged = merge({ name: "John" }, { age: 30 }); // { name: string } & { age: number }
 
-// Type-level checks (no runtime output). Works +/- exactOptionalPropertyTypes.
+// Compile-only checks (`tsc --noEmit`; no runtime output). Works +/- exactOptionalPropertyTypes.
+// Negative `@ts-expect-error` examples below are compile-only checks, NOT intended to execute at runtime.
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 type Expect<T extends true> = T;
 type _n = Expect<Equal<typeof merged.name, string>>; type _a = Expect<Equal<typeof merged.age, number>>;
@@ -106,7 +107,7 @@ type _n = Expect<Equal<typeof merged.name, string>>; type _a = Expect<Equal<type
 const _d = merge({ a: 1 } as { a?: number }, { b: "x" } as { b?: string });
 type _dA = Expect<Equal<typeof _d.a, number | undefined>>; type _dB = Expect<Equal<typeof _d.b, string | undefined>>;
 const _num = merge({ 1: 42 }, { 2: "x" }); // disjoint numeric keys
-// negative: @ts-expect-error numeric/string collision, `{1}` vs `{"1"}`
+// @ts-expect-error numeric/string collision, `{1}` vs `{"1"}`
 merge({ 1: 42 }, { "1": "oops" });
 // @ts-expect-error numeric/string collision reversed, `{"1"}` vs `{1}`
 merge({ "1": "oops" }, { 1: 42 });
@@ -126,8 +127,8 @@ merge({ [sym]: 1 }, { [sym]: 2 });
 function _consume(x: { count: number }) { return x.count.toFixed(2); }
 // @ts-expect-error numeric/string collision + undefined-setter hole
 _consume(merge({ count: 42 }, { count: undefined }));
-// @ts-expect-error numeric/string collision `1` vs `"1"`
 function _consume1(x: { 1: number }) { return x[1].toFixed(2); }
+// @ts-expect-error numeric/string collision `1` vs `"1"` (on the rejected merge call)
 _consume1(merge({ 1: 42 }, { "1": "oops" }));
 ```
 
