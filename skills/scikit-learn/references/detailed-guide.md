@@ -348,22 +348,32 @@ Only this detailed guide is bundled here. The historical per-topic filenames bel
    X_scaled = scaler.fit_transform(X)
    ```
 
-2. **Find optimal number of clusters**
+2. **Compare candidate cluster counts**
+
+   Silhouette scoring requires at least two observed labels and fewer labels
+   than samples. Count distinct feature rows to bound `k`, then fit and score
+   on the original scaled data so repeated observations retain their weight.
+
    ```python
    import numpy as np
    from sklearn.cluster import KMeans
    from sklearn.metrics import silhouette_score
 
-   scores = []
-   candidates = range(2, min(11, len(X_scaled)))
-   if len(X_scaled) < 3:
-       raise ValueError("Need at least three samples for silhouette comparison")
-   for k in candidates:
+   distinct_rows = len(np.unique(X_scaled, axis=0))
+   max_clusters = min(10, len(X_scaled) - 1, distinct_rows)
+   if max_clusters < 2:
+       raise ValueError("Silhouette comparison needs at least three samples and two distinct feature rows")
+
+   scores = {}
+   for k in range(2, max_clusters + 1):
        kmeans = KMeans(n_clusters=k, random_state=42)
        labels = kmeans.fit_predict(X_scaled)
-       scores.append(silhouette_score(X_scaled, labels))
+       if np.unique(labels).size == k:
+           scores[k] = silhouette_score(X_scaled, labels)
 
-   optimal_k = list(candidates)[np.argmax(scores)]
+   if not scores:
+       raise ValueError("K-means produced no valid candidate for silhouette comparison")
+   optimal_k = max(scores, key=scores.get)
    ```
 
 3. **Apply clustering**
