@@ -132,7 +132,27 @@ df.with_columns(
 | Operation | Pandas | Polars |
 |-----------|--------|--------|
 | Vertical | `pd.concat([df1, df2], axis=0)` | `pl.concat([df1, df2], how="vertical")` |
-| Horizontal | `pd.concat([df1, df2], axis=1)` | `pl.concat([df1, df2], how="horizontal")` |
+| Horizontal | `pd.concat([df1, df2], axis=1)` aligns index labels | `pl.concat([df1, df2], how="horizontal")` aligns row positions |
+
+Use positional concatenation when both frames already contain the same rows in
+the same order. To preserve pandas' default outer index alignment, carry each
+index into Polars as an explicit key column (for example, with `reset_index()`
+before conversion). For unique, non-null keys, use a full join and coalesce the
+key columns. Choose a matching policy first if the source indexes contain nulls
+or duplicates.
+
+```python
+import polars as pl
+
+left = pl.DataFrame({"sample_id": [1, 2], "baseline": [10, 20]})
+right = pl.DataFrame({"sample_id": [2, 3], "followup": [200, 300]})
+aligned = left.join(
+    right, on="sample_id", how="full", coalesce=True, validate="1:1"
+).sort("sample_id")
+```
+
+Sample 2 pairs `20` with `200`. Samples 1 and 3 remain in the result with a
+null on the missing side. The sort makes the example's output order explicit.
 
 ### Sorting
 
@@ -367,7 +387,7 @@ df = df.with_columns(
 
 When migrating from pandas to Polars:
 
-1. **Remove index operations** - Use integer positions or group_by
+1. **Review index operations** - Use row positions only when labels do not affect the result
 2. **Replace apply/map with expressions** - Use Polars native operations
 3. **Update column assignment** - Use `with_columns()` instead of direct assignment
 4. **Change groupby.transform to .over()** - Window functions work differently
@@ -375,12 +395,12 @@ When migrating from pandas to Polars:
 6. **Add explicit type casts** - Polars won't silently convert types
 7. **Consider lazy evaluation** - Use `scan_*` instead of `read_*` for large data
 8. **Update aggregation syntax** - More explicit in Polars
-9. **Remove reset_index calls** - Not needed in Polars
+9. **Materialize alignment keys before conversion** - Use pandas `reset_index()` when the index carries labels needed for joins
 10. **Update conditional logic** - Use `when().then().otherwise()` pattern
 
 ## Compatibility Layer
 
-The Arrow examples require `import pyarrow as pa`. Conversion may copy data; verify dtypes, null/NaN semantics, timezone handling and category order. Pandas aligns indexes in concat, while Polars horizontal concat aligns row positions.
+The Arrow examples require `import pyarrow as pa`. Conversion may copy data; verify dtypes, null/NaN semantics, timezone handling and category order.
 
 For gradual migration, you can use both libraries:
 
