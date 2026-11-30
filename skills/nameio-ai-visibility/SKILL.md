@@ -42,6 +42,8 @@ NameIO is a remote Streamable HTTP MCP server using OAuth 2.1 browser sign-in (n
 
 ### Claude Code
 
+Run this only after the user approves adding the NameIO connection to their client.
+
 ```bash
 claude mcp add --transport http nameio https://app.getnameio.com/mcp
 ```
@@ -64,7 +66,7 @@ On first tool call, the client opens a browser window to sign in to `app.getname
 
 ### 1. Resolve project and check existing evidence
 
-1. Call `list_projects` and confirm the target project (ask only if multiple projects match).
+1. Call `list_projects` to identify the project the user authorized. Ask which project to use if that authorization does not identify one unambiguously.
 2. Call `get_project_context` and `get_ai_visibility_tracker` (both free reads) to inspect `business_overview`, competitors, tracked prompts, engines, and recent runs.
 3. Verify the tracker's own brand name matches how buyers write the brand; if not, ask the user to update the project name before interpreting mention counts.
 4. Select the evidence path:
@@ -90,8 +92,8 @@ On first tool call, the client opens a browser window to sign in to `app.getname
 ### 4. Prioritize recommendations and draft fixes
 
 1. Narrow findings to 1–3 high-leverage recommendations backed by specific prompts, engines, and cited pages (third-party list inclusion, owned-page comparison/pricing gaps, or crawler-access fixes).
-2. For owned-page fixes, call `get_fix_brief` and save reviewable drafts via `propose_page_fix` rather than editing live pages directly.
-3. Save the audit report via `save_report` when requested, and record a concise research-log entry via `update_project_context`.
+2. For owned-page fixes, call `get_fix_brief` and present the proposed draft. Save it in NameIO with `propose_page_fix` only after the user approves that draft and project.
+3. If the user authorizes saving the report or adding a research-log entry, confirm the destination project and show the proposed content first. Use `save_report` for the report and `update_project_context` for the entry. Otherwise return the findings in chat.
 
 ## Example
 
