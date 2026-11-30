@@ -37,7 +37,7 @@
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
-    "sanitize-filename": "^1.6.4",
+    "sanitize-filename": "^1.6.5",
     "unified": "^11.0.5"
   },
   "devDependencies": {
