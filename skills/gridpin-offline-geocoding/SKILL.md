@@ -32,7 +32,7 @@ gridpin is an open-source command-line geocoder. It answers from a country file 
 
 ## Prerequisites
 
-- The `gridpin` program, 0.10 or later, on `PATH`. If `gridpin --version` fails, tell the user and point to https://gridpin.dev/docs#install. Do not install it without asking.
+- The `gridpin` program, 0.10 or later, on `PATH`. Belgium requires 0.11.0 or later. If `gridpin --version` fails, tell the user and point to https://gridpin.dev/docs#install. Do not install it without asking.
 - A sheet for each country of the list: from 29 MB (New Zealand) to 1452 MB (United States) in release 0.11.0. Downloading one needs the network once and the user's consent. Geocoding itself uses no network.
 
 ## How It Works
