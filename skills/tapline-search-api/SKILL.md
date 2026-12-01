@@ -56,7 +56,7 @@ Send the key in the `X-API-Key` header. Check it with the free balance call befo
 you spend credits:
 
 ```bash
-curl -sS "https://api.tapline.sh/v1/account/credits" \
+curl -sS -A "agentic-awesome-skills/tapline-search-api" "https://api.tapline.sh/v1/account/credits" \
   -H "X-API-Key: $TAPLINE_API_KEY"
 ```
 
@@ -70,7 +70,7 @@ calls and wait for approval.
 **Web search** (Brave results, up to 20 per page):
 
 ```bash
-curl -sS -G "https://api.tapline.sh/v1/brave-search/search" \
+curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.sh/v1/brave-search/search" \
   -H "X-API-Key: $TAPLINE_API_KEY" \
   --data-urlencode "query=model context protocol specification"
 ```
@@ -85,7 +85,7 @@ curl -sS -G "https://api.tapline.sh/v1/brave-search/search" \
 **Google Maps places**:
 
 ```bash
-curl -sS -G "https://api.tapline.sh/v1/google-maps/search" \
+curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.sh/v1/google-maps/search" \
   -H "X-API-Key: $TAPLINE_API_KEY" \
   --data-urlencode "query=coffee shops in Lisbon" \
   --data-urlencode "limit=5"
@@ -100,7 +100,7 @@ curl -sS -G "https://api.tapline.sh/v1/google-maps/search" \
 **YouTube search**:
 
 ```bash
-curl -sS -G "https://api.tapline.sh/v1/youtube/search" \
+curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.sh/v1/youtube/search" \
   -H "X-API-Key: $TAPLINE_API_KEY" \
   --data-urlencode "query=model context protocol" \
   --data-urlencode "search_type=video"
@@ -112,7 +112,7 @@ and `published_time_text`. Use `sort` or `upload_date` to filter.
 **YouTube subtitles**:
 
 ```bash
-curl -sS "https://api.tapline.sh/v1/youtube/videos/jNQXAC9IVRw/subtitles?subtitle_format=txt" \
+curl -sS -A "agentic-awesome-skills/tapline-search-api" "https://api.tapline.sh/v1/youtube/videos/jNQXAC9IVRw/subtitles?subtitle_format=txt" \
   -H "X-API-Key: $TAPLINE_API_KEY"
 ```
 
