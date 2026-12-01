@@ -14,7 +14,7 @@ tags: [sqlite, sql, wal, fts5, migrations]
 
 ## When to Use
 
-- Configure SQLite for concurrent web, CLI, or desktop workloads without `SQLITE_BUSY` failures.
+- Configure SQLite for concurrent web, CLI, or desktop workloads and diagnose `SQLITE_BUSY` failures.
 - Enforce relational integrity and storage types with `PRAGMA foreign_keys = ON` and `STRICT` tables.
 - Maintain FTS5 full-text search indexes or execute SQLite schema migrations that require table rebuilds.
 
@@ -25,7 +25,7 @@ Identify the SQLite library version (`sqlite3.sqlite_version` or `SELECT sqlite_
 ## Configure every connection intentionally
 
 1. Enable `PRAGMA foreign_keys = ON` on **every** new connection. SQLite defaults this setting to `OFF` per connection even when tables declare `REFERENCES` constraints. Run `PRAGMA foreign_key_check` after bulk loads or legacy repairs.
-2. Enable `PRAGMA journal_mode = WAL` (persisted in the database header), `PRAGMA synchronous = NORMAL` for WAL workloads where OS crash durability is acceptable (or `FULL` when power-loss durability is mandatory), and a per-connection `PRAGMA busy_timeout = 5000` (tuned to workload latency budgets).
+2. Enable `PRAGMA journal_mode = WAL` and set a per-connection `PRAGMA busy_timeout` that fits the workload latency budget. With WAL and `PRAGMA synchronous = NORMAL`, an OS crash or power failure can roll back recently committed transactions. Use `FULL` when those commits must survive.
 3. Use `BEGIN IMMEDIATE` for transactions that will write. A default `BEGIN DEFERRED` transaction that reads first and upgrades to a write while another writer holds the lock fails immediately with `SQLITE_BUSY` without waiting for `busy_timeout`.
 4. Keep write transactions short and keep long read transactions from starving WAL checkpoints. Monitor WAL file growth and run explicit `PRAGMA wal_checkpoint(TRUNCATE)` during maintenance windows when needed.
 
@@ -55,7 +55,7 @@ Run the [worked WAL concurrency and integrity test](references/wal-concurrency-a
 
 ## Safety and Side Effects
 
-Test schema rebuilds, checkpoints, and `VACUUM` on a copy of the database first. Never copy a live WAL database file without its `-wal` and `-shm` files or without using `VACUUM INTO` / the online backup API. Keep production paths and user records out of examples and logs.
+Test schema rebuilds, checkpoints, and `VACUUM` on a copy of the database first. Use `VACUUM INTO` or the online backup API for a consistent live copy. For a raw file copy, close every connection and keep writers stopped until the copy is complete. Keep production paths and user records out of examples and logs.
 
 ## Related Skills and Documentation
 
