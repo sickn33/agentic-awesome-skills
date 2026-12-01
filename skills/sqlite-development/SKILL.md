@@ -33,13 +33,13 @@ Identify the SQLite library version (`sqlite3.sqlite_version` or `SELECT sqlite_
 
 - Declare new tables `STRICT` (SQLite 3.37+) when dynamic type affinity is undesirable, so string values cannot silently enter `INTEGER` columns.
 - Store timestamps and money consistently (for example ISO-8601 UTC strings or Unix epoch integers, and integer minor units such as cents) and enforce invariants with `CHECK` constraints.
-- For FTS5 external-content tables (`content='table_name'`), install matching `AFTER INSERT`, `AFTER DELETE`, and `AFTER UPDATE` triggers to keep the search index synchronized, and verify search queries after updates and deletes.
+- For FTS5 external-content tables (`content='table_name'`), install matching `AFTER INSERT`, `AFTER DELETE`, and `AFTER UPDATE` triggers to keep the search index synchronized. When attaching FTS5 to an already-populated table, run an initial backfill (`INSERT INTO <fts_table>(<fts_table>) VALUES('rebuild')`) inside the setup transaction so pre-existing rows are indexed and later updates/deletes do not fail with `SQLITE_CORRUPT_VTAB`, then verify search and update behavior on a pre-existing row.
 
 ## Run table-rebuild migrations safely
 
 - SQLite `ALTER TABLE` supports renaming tables/columns, adding columns, and dropping simple columns, but changing column types, nullability, `CHECK` constraints, or foreign keys requires the documented 12-step table-rebuild pattern.
 - Back up the database before destructive DDL (`VACUUM INTO` or SQLite's online backup API rather than copying a live WAL database with raw file copy while writers are active).
-- SQLite ignores `PRAGMA foreign_keys` changes inside an active transaction, so disable foreign keys (`PRAGMA foreign_keys = OFF`) **before** `BEGIN`, then inside the transaction recreate the table, copy rows explicitly by column list, drop the old table, rename the new table, recreate indexes/triggers/views, and run `PRAGMA foreign_key_check` before `COMMIT`. Restore `PRAGMA foreign_keys = ON` after `COMMIT` or `ROLLBACK` (outside the transaction).
+- SQLite ignores `PRAGMA foreign_keys` changes inside an active transaction, so disable foreign keys (`PRAGMA foreign_keys = OFF`) **before** `BEGIN`. Inside the transaction, record existing indexes, triggers, and dependent views from `sqlite_schema`, **drop dependent views before** dropping the old table and renaming the replacement (otherwise `ALTER TABLE ... RENAME TO` fails view validation with `no such table`), recreate the table, copy rows explicitly by column list, drop the old table, rename the new table, recreate indexes/triggers/views, and run `PRAGMA foreign_key_check` before `COMMIT`. Restore `PRAGMA foreign_keys = ON` after `COMMIT` or `ROLLBACK` (outside the transaction).
 
 ## Example
 

@@ -5,7 +5,7 @@ This self-contained Python `pytest` example uses the standard-library `sqlite3` 
 1. Forgetting per-connection `PRAGMA foreign_keys = ON` allows orphan child rows until checked with `PRAGMA foreign_key_check`.
 2. `STRICT` tables reject wrong storage types (such as text in an `INTEGER` column) instead of silently storing them.
 3. Upgrading a `BEGIN DEFERRED` read transaction to a write while another writer holds the lock fails immediately with `SQLITE_BUSY`, whereas `WAL` + `busy_timeout` + `BEGIN IMMEDIATE` serializes concurrent writers cleanly.
-4. Running `PRAGMA foreign_keys = OFF` inside a table-rebuild transaction is ignored by SQLite (triggering `ON DELETE CASCADE` when dropping the old parent table), whereas disabling it **before** `BEGIN` and restoring `ON` after `COMMIT` preserves referencing child rows cleanly.
+4. Running `PRAGMA foreign_keys = OFF` inside a table-rebuild transaction is ignored by SQLite (triggering `ON DELETE CASCADE` when dropping the old parent table), and renaming the replacement table fails if dependent views are still attached; disabling foreign keys **before** `BEGIN`, dropping and recreating dependent views around `DROP TABLE`/`RENAME`, and restoring `ON` after `COMMIT` preserves referencing child rows and views cleanly.
 
 ## Run the test
 
@@ -133,16 +133,18 @@ def test_parent_table_rebuild_disables_foreign_keys_outside_transaction(tmp_path
                 id INTEGER PRIMARY KEY,
                 user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
             ) STRICT;
+            CREATE VIEW user_names AS SELECT id, name FROM users;
             INSERT INTO users (id, name) VALUES (1, 'Ada');
             INSERT INTO sessions (id, user_id) VALUES (10, 1);
             """
         )
         return conn
 
-    # Pitfall: PRAGMA foreign_keys = OFF inside BEGIN is ignored, so DROP TABLE cascades deletes
+    # Pitfall 1: PRAGMA foreign_keys = OFF inside BEGIN is ignored, so DROP TABLE cascades deletes
     bad = setup_cascade_db("rebuild_bad.db")
     bad.execute("BEGIN IMMEDIATE")
     bad.execute("PRAGMA foreign_keys = OFF")
+    bad.execute("DROP VIEW user_names")
     bad.execute("CREATE TABLE users_new (id INTEGER PRIMARY KEY, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1) STRICT")
     bad.execute("INSERT INTO users_new (id, name) SELECT id, name FROM users")
     bad.execute("DROP TABLE users")
@@ -151,15 +153,33 @@ def test_parent_table_rebuild_disables_foreign_keys_outside_transaction(tmp_path
     assert bad.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
     bad.close()
 
-    # Fix: disable foreign_keys BEFORE BEGIN and re-enable AFTER COMMIT
+    # Pitfall 2: renaming while a dependent view still exists fails view validation
+    bad_view = setup_cascade_db("rebuild_bad_view.db")
+    bad_view.execute("PRAGMA foreign_keys = OFF")
+    bad_view.execute("BEGIN IMMEDIATE")
+    bad_view.execute("CREATE TABLE users_new (id INTEGER PRIMARY KEY, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1) STRICT")
+    bad_view.execute("INSERT INTO users_new (id, name) SELECT id, name FROM users")
+    bad_view.execute("DROP TABLE users")
+    with pytest.raises(sqlite3.OperationalError, match="user_names"):
+        bad_view.execute("ALTER TABLE users_new RENAME TO users")
+    bad_view.execute("ROLLBACK")
+    bad_view.execute("PRAGMA foreign_keys = ON")
+    bad_view.close()
+
+    # Fix: disable foreign_keys BEFORE BEGIN, drop dependent views before DROP/RENAME, then recreate
     good = setup_cascade_db("rebuild_good.db")
     good.execute("PRAGMA foreign_keys = OFF")
     try:
         good.execute("BEGIN IMMEDIATE")
+        view_sql = good.execute(
+            "SELECT sql FROM sqlite_schema WHERE type = 'view' AND name = 'user_names'"
+        ).fetchone()[0]
+        good.execute("DROP VIEW user_names")
         good.execute("CREATE TABLE users_new (id INTEGER PRIMARY KEY, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1) STRICT")
         good.execute("INSERT INTO users_new (id, name) SELECT id, name FROM users")
         good.execute("DROP TABLE users")
         good.execute("ALTER TABLE users_new RENAME TO users")
+        good.execute(view_sql)
         assert good.execute("PRAGMA foreign_key_check").fetchall() == []
         good.execute("COMMIT")
     except Exception:
@@ -169,6 +189,7 @@ def test_parent_table_rebuild_disables_foreign_keys_outside_transaction(tmp_path
         good.execute("PRAGMA foreign_keys = ON")
 
     assert good.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 1
+    assert good.execute("SELECT id, name FROM user_names").fetchall() == [(1, "Ada")]
     good.close()
 ```
 
