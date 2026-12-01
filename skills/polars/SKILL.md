@@ -405,6 +405,8 @@ This skill includes comprehensive reference documentation:
 
 Load these references as needed when users require detailed information about specific topics.
 
+For SQL-first analytical queries over Hive-partitioned Parquet files and zero-copy Polars-DuckDB handoffs, see [DuckDB Analytics](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/duckdb-analytics/SKILL.md).
+
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.

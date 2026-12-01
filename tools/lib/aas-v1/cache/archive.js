@@ -4,6 +4,9 @@ const zlib = require("node:zlib");
 const { cacheError } = require("./identity");
 const { collisionKey, validateRelativeAssetPath } = require("./scan");
 
+const TAR_BLOCK_BYTES = 512;
+const TAR_METADATA_ALLOWANCE_BYTES = 1024 * 1024;
+
 const DEFAULT_ARCHIVE_LIMITS = Object.freeze({
   maxEntries: 20000,
   maxSingleFileBytes: 32 * 1024 * 1024,
@@ -93,9 +96,9 @@ function parseTar(tarBytes, options = {}) {
   let expandedBytes = 0;
   let pendingPath = null;
   let zeroBlocks = 0;
-  while (offset + 512 <= tarBytes.length) {
-    const header = tarBytes.subarray(offset, offset + 512);
-    offset += 512;
+  while (offset + TAR_BLOCK_BYTES <= tarBytes.length) {
+    const header = tarBytes.subarray(offset, offset + TAR_BLOCK_BYTES);
+    offset += TAR_BLOCK_BYTES;
     if (header.every((byte) => byte === 0)) {
       zeroBlocks += 1;
       if (zeroBlocks === 2) break;
@@ -106,7 +109,7 @@ function parseTar(tarBytes, options = {}) {
     if (entryCount > limits.maxEntries) throw cacheError("AAS_ARCHIVE_ENTRY_LIMIT", "archive exceeds the entry-count limit");
     const expectedChecksum = parseOctal(header.subarray(148, 156), "checksum");
     let checksum = 0;
-    for (let index = 0; index < 512; index += 1) checksum += index >= 148 && index < 156 ? 0x20 : header[index];
+    for (let index = 0; index < TAR_BLOCK_BYTES; index += 1) checksum += index >= 148 && index < 156 ? 0x20 : header[index];
     if (checksum !== expectedChecksum) throw cacheError("AAS_ARCHIVE_CHECKSUM_INVALID", "archive header checksum mismatch");
     const size = parseOctal(header.subarray(124, 136), "size");
     const mode = parseOctal(header.subarray(100, 108), "mode");
@@ -116,7 +119,7 @@ function parseTar(tarBytes, options = {}) {
     const prefix = decodeField(header.subarray(345, 500));
     let archivePath = pendingPath || (prefix ? `${prefix}/${name}` : name);
     pendingPath = null;
-    const paddedSize = Math.ceil(size / 512) * 512;
+    const paddedSize = Math.ceil(size / TAR_BLOCK_BYTES) * TAR_BLOCK_BYTES;
     if (offset + paddedSize > tarBytes.length) throw cacheError("AAS_ARCHIVE_TRUNCATED", "archive entry is truncated");
     const body = tarBytes.subarray(offset, offset + size);
     offset += paddedSize;
@@ -175,8 +178,13 @@ function parsePackageArchive(archiveBytes, options = {}) {
   const gzip = archiveBytes[0] === 0x1f && archiveBytes[1] === 0x8b;
   let tarBytes = archiveBytes;
   if (gzip) {
+    // Each counted tar entry has a header block and up to one block of padding.
+    // The separate allowance covers path metadata and end markers.
+    const maxTarBytes = limits.maxExpandedTotalBytes
+      + limits.maxEntries * (2 * TAR_BLOCK_BYTES - 1)
+      + TAR_METADATA_ALLOWANCE_BYTES;
     try {
-      tarBytes = zlib.gunzipSync(archiveBytes, { maxOutputLength: limits.maxExpandedTotalBytes + 1024 * 1024 });
+      tarBytes = zlib.gunzipSync(archiveBytes, { maxOutputLength: maxTarBytes });
     } catch (cause) {
       throw cacheError("AAS_ARCHIVE_DECOMPRESSION_FAILED", "archive decompression failed", cause);
     }

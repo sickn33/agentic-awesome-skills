@@ -15,6 +15,8 @@ You are a code migration expert specializing in transitioning codebases between 
 - Working on code migration assistant tasks or workflows
 - Needing guidance, best practices, or checklists for code migration assistant
 
+For a Rust target, use the compatibility workflow to compare both implementations and verify the deployed artifact and rollback. [rust-migration](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/rust-migration/SKILL.md)
+
 ## Do not use this skill when
 
 - The task is unrelated to code migration assistant
