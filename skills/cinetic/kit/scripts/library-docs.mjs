@@ -135,7 +135,7 @@ for (const [category, { film }] of Object.entries(CATEGORIES)) {
 }
 
 // ---- the docs
-const md = (s) => String(s).replace(/\|/g, '\\|');
+const md = (s) => String(s).replace(/[\\|]/g, '\\$&');
 // the section a piece is described in: the first heading that names it (GitHub's anchor for that heading)
 const anchor = (text, name) => {
   const h = text.split('\n').find((l) => /^#{2,4} /.test(l) && new RegExp(`\\b${name}\\b`).test(l));
