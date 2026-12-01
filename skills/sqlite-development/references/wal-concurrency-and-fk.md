@@ -1,10 +1,11 @@
 # Verify SQLite WAL Concurrency, Foreign Keys, and STRICT Tables
 
-This self-contained Python `pytest` example uses the standard-library `sqlite3` module to reproduce three common production SQLite bugs and verify the fixes on a temporary local database:
+This self-contained Python `pytest` example uses the standard-library `sqlite3` module to reproduce four common production SQLite bugs and verify the fixes on a temporary local database:
 
 1. Forgetting per-connection `PRAGMA foreign_keys = ON` allows orphan child rows until checked with `PRAGMA foreign_key_check`.
 2. `STRICT` tables reject wrong storage types (such as text in an `INTEGER` column) instead of silently storing them.
 3. Upgrading a `BEGIN DEFERRED` read transaction to a write while another writer holds the lock fails immediately with `SQLITE_BUSY`, whereas `WAL` + `busy_timeout` + `BEGIN IMMEDIATE` serializes concurrent writers cleanly.
+4. Running `PRAGMA foreign_keys = OFF` inside a table-rebuild transaction is ignored by SQLite (triggering `ON DELETE CASCADE` when dropping the old parent table), whereas disabling it **before** `BEGIN` and restoring `ON` after `COMMIT` preserves referencing child rows cleanly.
 
 ## Run the test
 
@@ -120,6 +121,55 @@ def test_deferred_upgrade_fails_fast_while_begin_immediate_serializes(tmp_path):
     count = check.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
     check.close()
     assert count == 11
+
+
+def test_parent_table_rebuild_disables_foreign_keys_outside_transaction(tmp_path):
+    def setup_cascade_db(name: str) -> sqlite3.Connection:
+        conn = connect(str(tmp_path / name))
+        conn.executescript(
+            """
+            CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL) STRICT;
+            CREATE TABLE sessions (
+                id INTEGER PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
+            ) STRICT;
+            INSERT INTO users (id, name) VALUES (1, 'Ada');
+            INSERT INTO sessions (id, user_id) VALUES (10, 1);
+            """
+        )
+        return conn
+
+    # Pitfall: PRAGMA foreign_keys = OFF inside BEGIN is ignored, so DROP TABLE cascades deletes
+    bad = setup_cascade_db("rebuild_bad.db")
+    bad.execute("BEGIN IMMEDIATE")
+    bad.execute("PRAGMA foreign_keys = OFF")
+    bad.execute("CREATE TABLE users_new (id INTEGER PRIMARY KEY, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1) STRICT")
+    bad.execute("INSERT INTO users_new (id, name) SELECT id, name FROM users")
+    bad.execute("DROP TABLE users")
+    bad.execute("ALTER TABLE users_new RENAME TO users")
+    bad.execute("COMMIT")
+    assert bad.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+    bad.close()
+
+    # Fix: disable foreign_keys BEFORE BEGIN and re-enable AFTER COMMIT
+    good = setup_cascade_db("rebuild_good.db")
+    good.execute("PRAGMA foreign_keys = OFF")
+    try:
+        good.execute("BEGIN IMMEDIATE")
+        good.execute("CREATE TABLE users_new (id INTEGER PRIMARY KEY, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1) STRICT")
+        good.execute("INSERT INTO users_new (id, name) SELECT id, name FROM users")
+        good.execute("DROP TABLE users")
+        good.execute("ALTER TABLE users_new RENAME TO users")
+        assert good.execute("PRAGMA foreign_key_check").fetchall() == []
+        good.execute("COMMIT")
+    except Exception:
+        good.execute("ROLLBACK")
+        raise
+    finally:
+        good.execute("PRAGMA foreign_keys = ON")
+
+    assert good.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 1
+    good.close()
 ```
 
-Expect all three tests to pass. For production deployments, also verify checkpoint behavior, backup procedures (`VACUUM INTO`), and process-level concurrency under the target OS filesystem.
+Expect all four tests to pass. For production deployments, also verify checkpoint behavior, backup procedures (`VACUUM INTO`), and process-level concurrency under the target OS filesystem.

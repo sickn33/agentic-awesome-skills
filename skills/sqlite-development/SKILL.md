@@ -39,7 +39,7 @@ Identify the SQLite library version (`sqlite3.sqlite_version` or `SELECT sqlite_
 
 - SQLite `ALTER TABLE` supports renaming tables/columns, adding columns, and dropping simple columns, but changing column types, nullability, `CHECK` constraints, or foreign keys requires the documented 12-step table-rebuild pattern.
 - Back up the database before destructive DDL (`VACUUM INTO` or SQLite's online backup API rather than copying a live WAL database with raw file copy while writers are active).
-- Inside the rebuild transaction, disable foreign keys (`PRAGMA foreign_keys = OFF`), recreate the table, copy rows explicitly by column list, drop the old table, rename the new table, recreate indexes/triggers/views, run `PRAGMA foreign_key_check`, and re-enable `PRAGMA foreign_keys = ON`.
+- SQLite ignores `PRAGMA foreign_keys` changes inside an active transaction, so disable foreign keys (`PRAGMA foreign_keys = OFF`) **before** `BEGIN`, then inside the transaction recreate the table, copy rows explicitly by column list, drop the old table, rename the new table, recreate indexes/triggers/views, and run `PRAGMA foreign_key_check` before `COMMIT`. Restore `PRAGMA foreign_keys = ON` after `COMMIT` or `ROLLBACK` (outside the transaction).
 
 ## Example
 
