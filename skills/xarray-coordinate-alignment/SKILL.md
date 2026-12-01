@@ -86,3 +86,4 @@ Use xarray in the existing Python environment with authorized inputs. The exampl
 
 - [Xarray alignment API](https://docs.xarray.dev/en/stable/generated/xarray.align.html)
 - [Xarray merge API](https://docs.xarray.dev/en/stable/generated/xarray.merge.html)
+- For vector CRS reprojection, geometry repair, and GeoTIFF raster-vector alignment, see [Geospatial Python](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/geospatial-python/SKILL.md).
