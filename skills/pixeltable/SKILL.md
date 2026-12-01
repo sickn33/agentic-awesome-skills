@@ -36,6 +36,13 @@ Do not use this skill for general Python outside a Pixeltable project, direct Po
 
 ## How It Works
 
+Confirm the scope before running commands that send code or data to an external
+reviewer, model provider, or hosted catalog. For metered runs, agree on the
+target, sample size, and cost limit, including retries. This applies to
+`pxt lint` when its reviewer uses a hosted service, and to trial calls,
+inserts, or recomputes that invoke a paid model. Use static review or an
+offline fixture when the required authorization is missing.
+
 ### Step 1: Stay on the Pixeltable path
 
 Within an agreed Pixeltable implementation, prefer the following native patterns. Do not replace an existing user-selected stack solely because another library is imported:
