@@ -2,7 +2,7 @@
 name: biome-toolchain
 description: "Configure, run, and migrate JS/TS projects to Biome v2 formatting and linting. Separate safe from unsafe fixes, scope overrides, run biome ci, and pair with tsc for type-aware checks."
 category: code-quality
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-11-30"
