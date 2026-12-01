@@ -2,7 +2,7 @@
 
 This self-contained `pytest` suite uses synthetic Parquet files and Polars DataFrames to verify:
 
-1. `read_parquet($1, hive_partitioning = true)` with parameterized filters prunes non-matching partitions (`Scanning Files: 2/4` and `File Filters: region = 'us'` in `EXPLAIN`).
+1. `read_parquet($1, hive_partitioning = true)` with parameterized filters prunes non-matching partitions, verified via structured `EXPLAIN (FORMAT JSON)` (`Scanning Files == "2/4"` and `region = 'us'` inside `File Filters`).
 2. DuckDB 2.x's Relation API (`sql(..., params=[...]).pl()`) exchanges data with Polars without triggering the DB-API extra-copy warning.
 3. Registered Python DataFrames are cursor-local: a second cursor (`con.cursor()`) raises `CatalogException` until it registers its own view.
 
@@ -11,10 +11,21 @@ This self-contained `pytest` suite uses synthetic Parquet files and Polars DataF
 Save this file as `test_duckdb_patterns.py` in a scratch directory and run `pytest -W error -v test_duckdb_patterns.py`. Requires Python 3.11+, `duckdb` 2.x, `polars`, `pyarrow`, and `pytest`.
 
 ```python
+import json
 from pathlib import Path
 import duckdb
 import polars as pl
 import pytest
+
+
+def find_operator(nodes: list[dict], name: str) -> dict:
+    for node in nodes:
+        if node.get("name") == name:
+            return node
+        found = find_operator(node.get("children", []), name)
+        if found:
+            return found
+    return {}
 
 
 def write_partitioned_parquet(root: Path) -> None:
@@ -42,7 +53,7 @@ def test_hive_partition_pruning_and_parameterized_query(tmp_path: Path):
 
     plan_rows = con.execute(
         """
-        EXPLAIN
+        EXPLAIN (FORMAT JSON)
         SELECT region, SUM(amount) AS total
         FROM read_parquet($1, hive_partitioning = true)
         WHERE region = $2 AND amount >= $3
@@ -50,9 +61,11 @@ def test_hive_partition_pruning_and_parameterized_query(tmp_path: Path):
         """,
         [glob_path, "us", 50.0],
     ).fetchall()
-    plan_text = "\n".join(str(r[1]) for r in plan_rows)
-    assert "Scanning Files: 2/4" in plan_text
-    assert "File Filters: region = 'us'" in plan_text
+    plan_json = json.loads(plan_rows[0][1])
+    scan_node = find_operator(plan_json, "READ_PARQUET")
+    extra = scan_node.get("extra_info", {})
+    assert extra.get("Scanning Files") == "2/4"
+    assert "region = 'us'" in str(extra.get("File Filters", ""))
 
     result = con.execute(
         """

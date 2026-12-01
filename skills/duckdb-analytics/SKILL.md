@@ -25,7 +25,7 @@ Identify the DuckDB version (`duckdb.__version__` or `SELECT version()`), host l
 ## Verify partition and filter pushdown
 
 1. Pass explicit options such as `hive_partitioning = true` and `union_by_name = true` (only when schema drift across files is expected) to `read_parquet`. Bind query paths and filter values with positional (`$1`) or named (`$region`) parameters instead of interpolating untrusted strings into SQL.
-2. Run `EXPLAIN` before executing expensive aggregations over large directory globs. Confirm `File Filters` and `Scanning Files: X/Y` show partition pruning and check that row-level predicates appear as `Filters` inside `READ_PARQUET` rather than only after a full scan.
+2. Run `EXPLAIN (FORMAT JSON)` before executing expensive aggregations over large directory globs (avoid matching exact boxed ASCII line wrapping, which varies across DuckDB releases). Inspect the `READ_PARQUET` operator's `extra_info` to confirm `File Filters` and `Scanning Files` show partition pruning and that row-level predicates appear as `Filters` inside `READ_PARQUET` rather than only after a full scan.
 3. Project only the columns required by the query. Avoid `SELECT *` on wide Parquet datasets, since DuckDB's columnar reader skips unreferenced column chunks.
 
 ## Exchange DataFrames cleanly and isolate cursors
