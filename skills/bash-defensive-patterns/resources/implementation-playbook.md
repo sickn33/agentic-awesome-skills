@@ -290,14 +290,14 @@ cleanup() {
     log_info "Terminating active child worker jobs..."
 
     # Terminate all tracked child subprocesses
-    for pid in "${CHILD_PIDS[@]}"; do
+    for pid in ${CHILD_PIDS[@]+"${CHILD_PIDS[@]}"}; do
         if kill -0 "$pid" 2>/dev/null; then
             kill -TERM "$pid" 2>/dev/null || true
         fi
     done
 
     # Wait for child jobs to exit cleanly
-    for pid in "${CHILD_PIDS[@]}"; do
+    for pid in ${CHILD_PIDS[@]+"${CHILD_PIDS[@]}"}; do
         wait "$pid" 2>/dev/null || true
     done
 }
@@ -317,13 +317,14 @@ CHILD_PIDS+=($!)
 # individually. Original safeguards are unchanged: `set -Eeuo pipefail`,
 # `CHILD_PIDS`, `trap cleanup SIGTERM SIGINT EXIT`, and `cleanup` (terminate
 # tracked children with `kill -TERM`, reap them, preserve nothing). An empty
-# `CHILD_PIDS` skips the loop and still succeeds; `"${CHILD_PIDS[@]}"` is safe
-# under `set -u`. `wait "$pid" || { ...; }` keeps `set -e` from exiting early
-# and records the failing status; we report the first observed failure
+# `CHILD_PIDS` skips the loop and still succeeds. The conditional array
+# expansion preserves empty-array behavior under `set -u`, including Bash 3.2.
+# `wait "$pid" || { ...; }` records failure without exiting early under `set -e`.
+# We report the first observed failure
 # (`first_failed_status`, no separate unused counter).
 first_failed_status=0
 
-for pid in "${CHILD_PIDS[@]}"; do
+for pid in ${CHILD_PIDS[@]+"${CHILD_PIDS[@]}"}; do
     wait "$pid" || {
         status=$?
         if (( first_failed_status == 0 )); then
