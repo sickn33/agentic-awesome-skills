@@ -47,6 +47,7 @@ The user needs SQL database migrations that ensure data integrity, minimize down
 ## Resources
 
 - Focus on production-ready SQL migrations with zero-downtime deployment strategies, comprehensive validation, and enterprise-grade safety mechanisms.
+- For SQLite WAL concurrency, foreign-key enforcement, and 12-step table-rebuild migrations, see [SQLite Development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/sqlite-development/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { gzipSync } = require("node:zlib");
 const { parsePackageArchive, safeArchivePath } = require("../../lib/aas-v1/cache");
 
 const HOSTILE_ROOT = path.join(__dirname, "fixtures", "aas-v1-archive");
@@ -58,6 +59,22 @@ function smallTar(specs) {
   }
   return Buffer.concat([...blocks, Buffer.alloc(1024)]);
 }
+
+test("gzip tar framing has a separate budget from the extracted file bytes", () => {
+  const count = 1200;
+  const archive = gzipSync(smallTar(Array.from({ length: count }, (_, index) => ({
+    name: `package/entry-${index}`,
+    body: String(index % 10),
+  }))));
+  const limits = { maxEntries: count, maxExpandedTotalBytes: count };
+  const result = parsePackageArchive(archive, { limits, selectPaths: [] });
+  assert.equal(result.fileCount, count);
+  assert.equal(result.expandedBytes, count);
+  assert.throws(() => parsePackageArchive(archive, {
+    limits: { ...limits, maxExpandedTotalBytes: count - 1 },
+    selectPaths: [],
+  }), { code: "AAS_ARCHIVE_TOTAL_LIMIT" });
+});
 
 test("archive entry budget includes directories and path metadata even when selecting no files", () => {
   for (const type of ["5", "x", "g", "L"]) {
