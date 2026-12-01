@@ -29,7 +29,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ## Do not use this skill when
 
 - Building web-only applications without desktop distribution → use `react-patterns`, `nextjs-best-practices`
-- Building Tauri apps (Rust-based desktop alternative) → use `tauri-development` if available
+- Building Tauri v2 desktop apps → use [tauri-development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/tauri-development/SKILL.md)
 - Building Chrome extensions → use `chrome-extension-developer`
 - Implementing deep backend/server logic → use `nodejs-backend-patterns`
 - Building mobile apps → use `react-native-architecture` or `flutter-expert`
