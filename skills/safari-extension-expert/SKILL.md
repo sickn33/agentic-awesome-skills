@@ -24,8 +24,8 @@ Identify target platforms (macOS, iOS, iPadOS, visionOS), minimum Safari and OS 
 
 ## Design Safari-compatible Manifest V3 and permissions
 
-1. Target **Manifest V3** with a non-persistent background context (`"background": { "service_worker": "background.js", "type": "module" }` or non-persistent `"scripts"`). Safari suspends idle background contexts aggressively, so persist state in `browser.storage.local` / `browser.storage.session` rather than module globals.
-2. Prefer Promise-based `browser.*` APIs (or a small runtime abstraction) and guard unsupported Chrome-only manifest keys and APIs (such as `chrome_url_overrides`, `offscreen`, or `sidePanel`, which behave differently or are unavailable in Safari).
+1. Target **Manifest V3**. `background` is optional (content-script-only or popup-only extensions do not need a background worker); when declared, it must be non-persistent (`"background": { "service_worker": "background.js", "type": "module" }` or non-persistent `"scripts"`). Safari suspends idle background contexts aggressively, so persist state in `browser.storage.local` / `browser.storage.session` rather than module globals.
+2. Prefer Promise-based `browser.*` APIs (or a small runtime abstraction) and check platform-specific manifest compatibility carefully: Safari supports `chrome_url_overrides.newtab` on macOS, but does not support `bookmarks` or `history` URL overrides (nor `newtab` on iOS), and Chrome-only APIs such as `offscreen` or `sidePanel` behave differently or are unavailable in Safari.
 3. Scope `host_permissions` to the narrowest required origins or rely on `activeTab`. Safari prompts users explicitly per website (and per tab on iOS) and treats `<all_urls>` or `*://*/*` with high user friction and App Store review scrutiny.
 4. Keep content-script DOM access isolated, declare `web_accessible_resources` narrowly, and validate every message crossing the content-script ↔ background boundary.
 
@@ -42,7 +42,7 @@ Identify target platforms (macOS, iOS, iPadOS, visionOS), minimum Safari and OS 
 
 ## Example
 
-> Validate a Safari MV3 `manifest.json` against common portability mistakes (`persistent: true`, `chrome_url_overrides`, `<all_urls>`) and test a `sendNativeMessage` bridge wrapper across success and unavailable-host paths.
+> Validate a Safari MV3 `manifest.json` against portability mistakes (`persistent: true`, unsupported `chrome_url_overrides` keys or iOS `newtab`, `<all_urls>`) while allowing valid manifests without a `background` key or with macOS `newtab`, and test a `sendNativeMessage` bridge wrapper across success and unavailable-host paths.
 
 Run the [worked Safari WebExtension contract test](references/webextension-contract.md) with Node.js's built-in test runner (`node --test`).
 
