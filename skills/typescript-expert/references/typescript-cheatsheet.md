@@ -82,8 +82,26 @@ type Container<T = string> = {
   value: T
 }
 
-// Multiple generics
-function merge<T, U>(obj1: T, obj2: U): T & U {
+// Multiple generics — `{...obj1,...obj2}` overwrites `obj1`, so `T & U`
+// needs disjoint keys. Plain enumerable data records + `MergeKeys`
+// (`keyof` + `RuntimeKey` JS numeric→string + `KeysOfUnion`) reject every statically detectable
+// overlapping key (incl. numeric/string `1`↔`"1"`, `undefined`, optional,
+// same-type, conflicting, union-member, symbol) under `strict` +/- `exactOptionalPropertyTypes`.
+// Runtime guard: `Reflect.ownKeys` + `propertyIsEnumerable` throws on duplicate
+// own-enumerable keys (hidden structural overlap). Not universal type soundness.
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+type RuntimeKey<K> = K extends number ? `${K}` : K;
+type MergeKeys<T> = RuntimeKey<KeysOfUnion<T>>;
+
+function merge<T extends Record<string, unknown>, U extends Record<string, unknown>>(
+  obj1: T,
+  obj2: U & (MergeKeys<T> & MergeKeys<U> extends never ? unknown : never)
+): T & U {
+  for (const key of Reflect.ownKeys(obj2)) {
+    if (!Object.prototype.propertyIsEnumerable.call(obj2, key)) continue;
+    if (Object.prototype.propertyIsEnumerable.call(obj1, key))
+      throw new TypeError(`merge: duplicate own enumerable key ${String(key)}`);
+  }
   return { ...obj1, ...obj2 }
 }
 ```
