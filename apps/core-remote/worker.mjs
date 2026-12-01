@@ -62,7 +62,6 @@ export async function readBounded(request) {
 export class QuotaGuard extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.env = env;
     this.sql = ctx.storage.sql;
     this.sql.exec(
       "CREATE TABLE IF NOT EXISTS daily_tools (day INTEGER, tool TEXT, outcome TEXT, code TEXT, calls INTEGER, elapsed_ms INTEGER, PRIMARY KEY(day, tool, outcome, code))",
@@ -76,12 +75,7 @@ export class QuotaGuard extends DurableObject {
     this.sql.exec("CREATE INDEX IF NOT EXISTS quota_expiry ON quota(expires)");
   }
   async fetch(req) {
-    const { ip, initialize, sid, body, method, product, profile } = await req.json();
-    const tool =
-      body?.method === "tools/call" && Object.hasOwn(body, "id")
-        ? productTools.find((t) => t.name === body.params?.name)?.name ||
-          "unknown"
-        : null;
+    const { ip, initialize, tool, startSelection } = await req.json();
     const now = Date.now(),
       day = Math.floor(now / 86400000),
       minute = Math.floor(now / 60000);
@@ -108,10 +102,7 @@ export class QuotaGuard extends DurableObject {
       [`day:${day}`, 50000],
       [`ip:${ip}:${day}`, 2000],
       [`minute:${ip}:${minute}`, 80],
-      ...(initialize ||
-      (product && body?.params?.arguments?.startSelection === true)
-        ? [[`init:${ip}:${minute}`, 5]]
-        : []),
+      ...(initialize || startSelection ? [[`init:${ip}:${minute}`, 5]] : []),
     ];
     this.sql.exec("DELETE FROM quota WHERE expires < ?", now);
     for (const [key, max] of keys) {
@@ -134,36 +125,22 @@ export class QuotaGuard extends DurableObject {
           ? now + 120000
           : (day + 1) * 86400000,
       );
-    const started = Date.now();
-    const result = await this.env.SESSIONS.get(
-      this.env.SESSIONS.idFromName(profile + ":" + sid),
-    ).fetch(
-      new Request("https://session.internal/", {
-        method,
-        headers: { "x-profile": profile, "x-product": product ? "2" : "1" },
-        body: body ? JSON.stringify(body) : undefined,
-      }),
-    );
-    // Diagnostic counters are best-effort. An exhausted quota must not discard a completed tool result.
-    if (tool && result.headers.get("x-smoke") !== "1") {
-      try {
-        if (day !== this.lastPrunedDay) {
-          this.sql.exec("DELETE FROM daily_tools WHERE day < ?", day - 29);
-          this.lastPrunedDay = day;
-        }
-        this.sql.exec(
-          "INSERT INTO daily_tools VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(day, tool, outcome, code) DO UPDATE SET calls=calls+1, elapsed_ms=elapsed_ms+excluded.elapsed_ms",
-          day,
-          tool,
-          result.headers.get("x-outcome") || "http-error",
-          result.headers.get("x-code") || String(result.status),
-          Date.now() - started,
-        );
-      } catch {
-        /* Free-tier telemetry is best effort. */
-      }
+    return new Response(null, { status: 204 });
+  }
+
+  recordTool({ day, tool, outcome, code, elapsedMs }) {
+    if (day !== this.lastPrunedDay) {
+      this.sql.exec("DELETE FROM daily_tools WHERE day < ?", day - 29);
+      this.lastPrunedDay = day;
     }
-    return result;
+    this.sql.exec(
+      "INSERT INTO daily_tools VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(day, tool, outcome, code) DO UPDATE SET calls=calls+1, elapsed_ms=elapsed_ms+excluded.elapsed_ms",
+      day,
+      tool,
+      outcome,
+      code,
+      elapsedMs,
+    );
   }
 }
 export class CoreSession extends DurableObject {
@@ -421,20 +398,49 @@ export default {
       sid =
         crypto.randomUUID().replaceAll("-", "") +
         crypto.randomUUID().replaceAll("-", "");
-    const result = await env.GUARD.get(env.GUARD.idFromName("quota")).fetch(
+    const tool =
+      body?.method === "tools/call" && Object.hasOwn(body, "id")
+        ? productTools.find((t) => t.name === body.params?.name)?.name ||
+          "unknown"
+        : null;
+    const guard = env.GUARD.get(env.GUARD.idFromName("quota"));
+    const admission = await guard.fetch(
       new Request("https://guard.internal/", {
         method: "POST",
         body: JSON.stringify({
           ip: hash,
           initialize,
-          sid,
-          body,
-          method: request.method,
-          product,
-          profile: url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy",
+          tool,
+          startSelection: product && body?.params?.arguments?.startSelection === true,
         }),
       }),
     );
+    if (admission.status !== 204) return admission;
+
+    const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
+    const started = Date.now();
+    const result = await env.SESSIONS.get(
+      env.SESSIONS.idFromName(profile + ":" + sid),
+    ).fetch(
+      new Request("https://session.internal/", {
+        method: request.method,
+        headers: { "x-profile": profile, "x-product": product ? "2" : "1" },
+        body: body ? JSON.stringify(body) : undefined,
+      }),
+    );
+    if (tool && result.headers.get("x-smoke") !== "1") {
+      try {
+        await guard.recordTool({
+          day: Math.floor(started / 86400000),
+          tool,
+          outcome: result.headers.get("x-outcome") || "http-error",
+          code: result.headers.get("x-code") || String(result.status),
+          elapsedMs: Date.now() - started,
+        });
+      } catch {
+        /* Best-effort telemetry must not discard a completed tool result. */
+      }
+    }
     const headers = new Headers(result.headers);
     for (const key of ["x-outcome", "x-code", "x-smoke"]) headers.delete(key);
     if (initialize && result.ok) headers.set("mcp-session-id", sid);
