@@ -61,9 +61,10 @@ curl -sS -A "agentic-awesome-skills/tapline-search-api" "https://api.tapline.sh/
 ```
 
 A `200` returns `total_credits_remaining`. A `401` means the key is missing or
-invalid: ask the user for a valid key, never guess one. Before a task that needs
-many calls (many pages or many videos), tell the user the approximate number of
-calls and wait for approval.
+invalid. Ask the user to set or replace `TAPLINE_API_KEY` in their local environment.
+Keep the key out of the conversation. Before a task that needs many calls (many
+pages or many videos), tell the user the approximate number of calls and wait
+for approval.
 
 ### 2. Call the endpoint
 
