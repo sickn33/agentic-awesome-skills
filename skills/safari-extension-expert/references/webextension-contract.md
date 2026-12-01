@@ -2,7 +2,7 @@
 
 This zero-dependency Node.js (`node --test`) fixture checks two high-frequency Safari Web Extension failure modes before building in Xcode:
 
-1. Rejecting Safari MV3 portability mistakes in `manifest.json` (`background.persistent: true`, empty/invalid `background` objects when present, unsupported `chrome_url_overrides` keys such as `bookmarks`/`history` or `newtab` on iOS, and overbroad `<all_urls>` / `*://*/*` host permissions) while accepting valid manifests that omit `background` or use `chrome_url_overrides.newtab` on macOS.
+1. Rejecting Safari MV3 portability mistakes in `manifest.json` (`background.persistent: true`, empty/invalid `background` objects when present, unsupported `chrome_url_overrides` keys such as `bookmarks`/`history` or `newtab` on iOS, and overbroad `<all_urls>` / `*://*/*` host permissions) while accepting valid manifests that omit `background`, declare a non-persistent `background.page`, or use `chrome_url_overrides.newtab` on macOS.
 2. Enforcing a structured request/response envelope around `browser.runtime.sendNativeMessage` so missing host apps or entitlement failures surface typed errors instead of unhandled promise rejections.
 
 ## Create the scratch files
@@ -36,8 +36,12 @@ export function validateSafariManifest(manifest, { platform = "macos" } = {}) {
     if (manifest.background?.persistent === true) {
       issues.push("background.persistent cannot be true in Safari MV3");
     }
-    if (!manifest.background?.service_worker && !manifest.background?.scripts?.length) {
-      issues.push("declared background must specify service_worker or non-persistent scripts");
+    const hasEntry =
+      Boolean(manifest.background?.service_worker) ||
+      Boolean(manifest.background?.scripts?.length) ||
+      Boolean(manifest.background?.page);
+    if (!hasEntry) {
+      issues.push("declared background must specify service_worker, non-persistent scripts, or page");
     }
   }
   if (manifest.chrome_url_overrides) {
@@ -102,6 +106,16 @@ test("allows content-script-only manifest without background and macOS newtab ov
   ]);
 });
 
+test("accepts non-persistent HTML background page", () => {
+  const manifest = {
+    manifest_version: 3,
+    name: "HTML Background Extension",
+    version: "1.0.0",
+    background: { page: "background.html", persistent: false },
+  };
+  assert.deepEqual(validateSafariManifest(manifest), []);
+});
+
 test("flags persistent background, unsupported url overrides, and <all_urls>", () => {
   const issues = validateSafariManifest({
     manifest_version: 3,
@@ -138,4 +152,4 @@ test("forwards valid native message and catches unavailable native host", async 
 
 ## Run the test
 
-Run `node --test extension.test.mjs` with Node.js 20+. Expect all 4 tests to pass. On macOS with Xcode, follow up by building the Xcode extension target and verifying `SafariWebExtensionHandler`, App Group entitlements, and Safari per-site permission prompts directly in Safari.
+Run `node --test extension.test.mjs` with Node.js 20+. Expect all 5 tests to pass. On macOS with Xcode, follow up by building the Xcode extension target and verifying `SafariWebExtensionHandler`, App Group entitlements, and Safari per-site permission prompts directly in Safari.
