@@ -32,3 +32,5 @@ After correcting a TypeScript behavior, inspect `package.json`, run the configur
 ## Limitations
 
 The runner executes trusted project commands, which may mutate files or access the network. It does not install dependencies, detect every monorepo configuration, or replace the project's CI contract. The inventory is a bounded source sample, not semantic type coverage; inferred types, generics, decorator behavior and correctness require the actual type checker. Do not label unrun checks as successful.
+
+For Biome v2 formatting, linting, safe vs unsafe autofixes, and `biome ci` configuration in JavaScript/TypeScript repositories, see [Biome Toolchain](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/biome-toolchain/SKILL.md).

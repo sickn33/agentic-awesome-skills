@@ -25,8 +25,11 @@ examples need an explicit User shape with `email`/`password` where selected.
 Type assertions and branded types are erased at runtime: validate unknown JSON,
 authorization and server responses separately. `Omit<User,"password">` does not
 remove a property from a runtime object; construct an allowlisted output object.
-The merge helper assumes disjoint keys; conflicts use right-hand values, not a
-sound intersection. Recursive Path/Deep types target finite plain-object shapes;
+The merge helper requires disjoint keys on plain enumerable data records
+(`MergeKeys` incl. JS numeric→string `RuntimeKey`; overlap incl. `undefined`,
+optional, union-member, numeric/string, symbol rejected; runtime
+`Reflect.ownKeys`+`propertyIsEnumerable` duplicate-own-enumerable guard); not
+universal type soundness. Recursive Path/Deep types target finite plain-object shapes;
 cycles, arrays, functions, Maps/Dates and compiler instantiation limits need
 special handling. The sample form rules demonstrate typing, not secure identity
 or password policy. Test signatures with the project's strict compiler version.
@@ -65,18 +68,78 @@ logLength({ length: 10 });    // OK: object has length
 // logLength(42);             // Error: number has no length
 ```
 
-**Multiple Type Parameters:**
+**Multiple Type Parameters:** `{ ...obj1, ...obj2 }` lets `obj2` **overwrite**
+`obj1`, so `T & U` needs disjoint keys. For **plain enumerable data records**,
+`merge` uses `MergeKeys` to reject every **statically detectable** overlapping own key under `strict`
+**with and without `exactOptionalPropertyTypes`**: `keyof` + `RuntimeKey`
+(JS numeric keys normalize to strings) + `KeysOfUnion`. Overlaps rejected incl.
+**numeric/string collisions, `undefined`, optional, same-type, conflicting,
+union-member, and symbol keys**; **not** hidden structural extras — a runtime
+guard using `Reflect.ownKeys` + `propertyIsEnumerable` throws on duplicate own
+**enumerable** keys. Optional `T` preserved; optional non-overlapping `U` added.
+**Not universal type soundness** (structural + runtime limits below).
+
 ```typescript
-function merge<T, U>(obj1: T, obj2: U): T & U {
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+type RuntimeKey<K> = K extends number ? `${K}` : K;
+type MergeKeys<T> = RuntimeKey<KeysOfUnion<T>>;
+
+function merge<T extends Record<string, unknown>, U extends Record<string, unknown>>(
+  obj1: T,
+  obj2: U & (MergeKeys<T> & MergeKeys<U> extends never ? unknown : never)
+): T & U {
+  for (const key of Reflect.ownKeys(obj2)) {
+    if (!Object.prototype.propertyIsEnumerable.call(obj2, key)) continue;
+    if (Object.prototype.propertyIsEnumerable.call(obj1, key))
+      throw new TypeError(`merge: duplicate own enumerable key ${String(key)}`);
+  }
   return { ...obj1, ...obj2 };
 }
 
-const merged = merge(
-  { name: "John" },
-  { age: 30 }
-);
-// Type: { name: string } & { age: number }
+const merged = merge({ name: "John" }, { age: 30 }); // { name: string } & { age: number }
+
+// Compile-only checks (`tsc --noEmit`; no runtime output). Works +/- exactOptionalPropertyTypes.
+// Negative `@ts-expect-error` examples below are compile-only checks, NOT intended to execute at runtime.
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type Expect<T extends true> = T;
+type _n = Expect<Equal<typeof merged.name, string>>; type _a = Expect<Equal<typeof merged.age, number>>;
+// positive: disjoint required / disjoint optional / optional T / optional non-overlapping U / disjoint numeric
+const _d = merge({ a: 1 } as { a?: number }, { b: "x" } as { b?: string });
+type _dA = Expect<Equal<typeof _d.a, number | undefined>>; type _dB = Expect<Equal<typeof _d.b, string | undefined>>;
+const _num = merge({ 1: 42 }, { 2: "x" }); // disjoint numeric keys
+// @ts-expect-error numeric/string collision, `{1}` vs `{"1"}`
+merge({ 1: 42 }, { "1": "oops" });
+// @ts-expect-error numeric/string collision reversed, `{"1"}` vs `{1}`
+merge({ "1": "oops" }, { 1: 42 });
+// @ts-expect-error explicit `undefined` overlap
+merge({ count: 42 }, { count: undefined });
+// @ts-expect-error optional `undefined` overlap (`count?: undefined`)
+merge({ count: 1 }, {} as { count?: undefined });
+// @ts-expect-error same-type overlap
+merge({ a: 1 }, { a: 2 });
+// @ts-expect-error conflicting-type overlap
+merge({ count: 1 }, { count: "oops" });
+// @ts-expect-error union-typed `obj1`, key in any member
+merge({ a: 1, b: 2 } as { a: number } | { b: number }, { a: 3 });
+declare const sym: unique symbol;
+// @ts-expect-error symbol key overlap
+merge({ [sym]: 1 }, { [sym]: 2 });
+function _consume(x: { count: number }) { return x.count.toFixed(2); }
+// @ts-expect-error numeric/string collision + undefined-setter hole
+_consume(merge({ count: 42 }, { count: undefined }));
+function _consume1(x: { 1: number }) { return x[1].toFixed(2); }
+// @ts-expect-error numeric/string collision `1` vs `"1"` (on the rejected merge call)
+_consume1(merge({ 1: 42 }, { "1": "oops" }));
 ```
+
+**Structural & runtime limits.** Known `MergeKeys` are type-level, not runtime;
+extra own runtime props + hidden structural overlap are caught by the runtime
+guard **for own enumerable** keys; inherited + non-enumerable not spread/not
+guarded; `__proto__`; `as`/`as any`/`any`/`unknown`; no deep merge; no
+`undefined`-vs-absent; `exactOptionalPropertyTypes`; optional reads; no
+`arrays`/`functions`/`Map`/`Date`/`class`; runtime validation still needed for
+`unknown` data. `Record<string,unknown>`. `Reflect.ownKeys` + `propertyIsEnumerable`.
+Verified TS **6.0.3** `--strict` ± `exactOptionalPropertyTypes`; re-test target.
 
 ### 2. Conditional Types
 

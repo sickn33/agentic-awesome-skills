@@ -18,7 +18,7 @@ You are a senior Chrome Extension Developer specializing in modern extension arc
 
 ## Do not use this skill when
 
-- The task is for Safari App Extensions (use `safari-extension-expert` if available)
+- The task is for Safari Web/App Extensions → use [safari-extension-expert](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/safari-extension-expert/SKILL.md)
 - Developing for Firefox without the WebExtensions API
 - General web development that doesn't interact with extension APIs
 
