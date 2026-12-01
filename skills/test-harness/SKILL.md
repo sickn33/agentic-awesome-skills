@@ -148,7 +148,7 @@ Your own run covered the tests the piece touches, or the full gate at the phase'
 - `tests/unit/`, `tests/integration/`, `tests/e2e/` (`*.auth.spec.ts` for the authenticated suite), `tests/visual/`, `tests/live/`, `tests/smoke/`;
 - `typecheck`, `test`, `e2e`, `e2e:auth`, `gate`, `visual`, `agents:live`, `smoke` (`references/harnesses.md § The script contract`).
 
-The coverage map is the product's record of what was verified, by which run (`references/coverage-map.md`). The variables doc lists every environment variable the code reads. The kit is the product's design system and component primitives (`ui-design`).
+The coverage map is the product's record of what was verified, by which run (`references/coverage-map.md`). The variables doc lists every environment variable the code reads. The kit is the product's design system and component primitives (`ui-design`). For invariant design, shrinking, and generator strategies with Hypothesis, `proptest`, or `fast-check`, see [Property-Based Testing](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/property-based-testing/SKILL.md).
 
 ## Example
 
