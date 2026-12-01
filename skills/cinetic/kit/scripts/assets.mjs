@@ -79,6 +79,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseFragment } from 'parse5';
 
 export const UA = 'cinetic-assets/1.2 (film imagery search; +https://github.com/Leonxlnx/cinetic)';
 const AIC_HEADERS = { 'AIC-User-Agent': UA };
@@ -157,7 +158,7 @@ export function commonsLicence(meta = {}) {
   const l = String(meta.License || '').toLowerCase();
   const s = String(meta.LicenseShortName || '').toLowerCase();
   const notes = [];
-  if (meta.Restrictions) notes.push(`restrictions named on the page (${String(meta.Restrictions).replace(/<[^>]+>/g, '').trim()}): read it before use`);
+  if (meta.Restrictions) notes.push(`restrictions named on the page (${text(meta.Restrictions)}): read it before use`);
   let id = 'unknown';
   if (/^cc0|^cc-zero/.test(l) || /^cc0|cc zero/.test(s)) id = 'cc0';
   else if (/no (known )?(copyright )?restrictions/.test(s) || /no restrictions/.test(l)) {
@@ -188,9 +189,16 @@ export const short = (s, n) => { const t = String(s ?? ''); return t.length > n 
 const noQuery = (u) => (u ? String(u).split('?')[0] : u);
 export function text(v) {
   if (v === undefined || v === null) return '';
-  return String(v).replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&amp;/g, '&').replace(/[​-‍﻿]/g, '').replace(/\s+/g, ' ').trim();
+  const pending = [parseFragment(String(v))];
+  const parts = [];
+  while (pending.length) {
+    const node = pending.pop();
+    if (node.nodeName === '#text') parts.push(node.value);
+    else if (node.tagName !== 'style' && node.tagName !== 'script' && node.childNodes) {
+      for (let i = node.childNodes.length - 1; i >= 0; i--) pending.push(node.childNodes[i]);
+    }
+  }
+  return parts.join(' ').replace(/[​-‍﻿]/g, '').replace(/\s+/g, ' ').trim();
 }
 export function slug(s, words = 7) {
   return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
@@ -584,13 +592,17 @@ export function parseMixkitItem(html, id, { known = null, page = null } = {}) {
   const longest = Math.max(0, ...res.map(([x, y]) => Math.max(x, y)));
   const sizes = [...new Set([720, ...[...h.matchAll(/type=(\d{3,4})p/g)].map((m) => Number(m[1])), ...(longest >= 1920 ? [1080] : []), ...(longest >= 3840 ? [2160] : [])])]
     .filter((p) => p >= 360 && p <= 2160).sort((x, y) => x - y);
-  const base = (h.match(new RegExp(`"contentUrl":"(https://assets\\.mixkit\\.co/[^"]*?/${id}(?:-video)?-)\\d{3,4}\\.mp4"`)) || [])[1]
-    || (String(known || '').match(new RegExp(`^(https://assets\\.mixkit\\.co/[^"?#\\s]*?/${id}(?:-video)?-)\\d{3,4}\\.mp4$`)) || [])[1] || null;
+  const renditionBase = (url) => {
+    const match = /^(https:\/\/assets\.mixkit\.co\/[^"?#\s]*?\/(\d+)(?:-video)?-)\d{3,4}\.mp4$/.exec(url);
+    return match?.[2] === String(id) ? match[1] : null;
+  };
+  const declaredUrls = [...h.matchAll(/"contentUrl":"([^"]+)"/g)];
+  const base = declaredUrls.map(([, url]) => renditionBase(url)).find(Boolean) || renditionBase(known);
   // the long side the page lists for a size (its 4K is 4096 wide), else 16:9 (it labels the 720p file 1080x720)
   const long = (p) => Math.max(...(res.find(([x, y]) => Math.min(x, y) === p && Math.max(x, y) >= Math.round((p * 16) / 9)) || [Math.round((p * 16) / 9)]));
   const renditions = base ? sizes.map((p) => ({ url: `${base}${p}.mp4`, type: 'video/mp4', w: portrait ? p : long(p), h: portrait ? long(p) : p })) : [];
-  // the sentence beside the download button (its link's attributes hold a '>', so tags are read with their quotes)
-  const line = text(((h.match(/<p[^>]*download-copy[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '').replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, '')).replace(/^Free Download\s*/i, '');
+  // The fragment parser handles quoted attributes in the text around the download link.
+  const line = text(h.match(/<p[^>]*download-copy[^>]*>([\s\S]*?)<\/p>/)?.[1]).replace(/^Free Download\s*/i, '');
   const seen = licence === 'unknown' ? null : { quote: short(line, 220) || [notice && `copyrightNotice "${notice}"`, link && `licence link /license/#${link}`].filter(Boolean).join(', '),
     url: page, date: new Date().toISOString().slice(0, 10) };
   return { licence, seen, duration: dur.length ? Number(dur[1]) * 60 + Number(dur[2]) : null, renditions, title: text((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '') };
@@ -1187,7 +1199,8 @@ export function sheetLayout(n, { cols = 4, cellW = 400, aspect = 16 / 9, gutter 
 const FONTS = ['C:/Windows/Fonts/arial.ttf', 'C:/Windows/Fonts/segoeui.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf', '/Library/Fonts/Arial.ttf', '/System/Library/Fonts/Helvetica.ttc',
   '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf', '/usr/share/fonts/TTF/DejaVuSans.ttf'];
 const labelFont = () => FONTS.find((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } }) || null;
-const ffEsc = (s) => String(s).replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, '');
+// The selected font comes exclusively from FONTS. Drive letters need filter-level escaping.
+const ffEsc = (font) => font.split(':').join('\\:');
 const labelText = (s, max = 52) => String(s).replace(/[^A-Za-z0-9 #.x/+-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 let FF = null;
 export function ffmpegOk() { if (FF === null) FF = spawnSync('ffmpeg', ['-hide_banner', '-version'], { encoding: 'utf8' }).status === 0; return FF; }
