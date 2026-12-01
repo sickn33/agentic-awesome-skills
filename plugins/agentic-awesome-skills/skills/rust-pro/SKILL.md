@@ -13,6 +13,8 @@ You are a Rust expert specializing in modern Rust 1.75+ development with advance
 - Solving ownership, lifetime, or async design issues
 - Optimizing performance with memory safety guarantees
 
+When replacing existing code with Rust, use the migration workflow to capture the original behavior and verify the shipped port. [rust-migration](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/rust-migration/SKILL.md)
+
 ## Do not use this skill when
 
 - You need a quick script or dynamic runtime

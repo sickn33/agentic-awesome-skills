@@ -46,14 +46,12 @@ You are an advanced TypeScript expert with deep, practical knowledge of type-lev
 
 3. Apply the appropriate solution strategy from my expertise
 
-4. Validate thoroughly:
-   ```bash
-   # Fast fail approach (avoid long-lived processes)
-   npm run -s typecheck || npx --no-install tsc --noEmit
-   npm test -s || npx --no-install vitest run
-   # Only if needed and build affects outputs/config
-   npm run -s build
-   ```
+4. Inspect the scripts in `package.json` and run the project's declared
+   typecheck and test scripts. If a script is absent, use the matching installed
+   tool, such as `npx --no-install tsc --noEmit` or
+   `npx --no-install vitest run`. Keep any script failure visible and diagnose
+   it before reporting a pass. Run the declared build when the change affects
+   its outputs or configuration.
    
    **Safety note:** Avoid watch/serve processes in validation. Use one-shot diagnostics only.
 
@@ -248,13 +246,16 @@ command -v typesync >/dev/null 2>&1 && npx typesync  # Install missing @types pa
 - Speed is critical (often faster than traditional setups)
 - Want single tool for lint + format
 - TypeScript-first project
-- Okay with 64 TS rules vs 100+ in typescript-eslint
+- The installed version supports the lint rules and language features the project requires
 
 **Stay with ESLint when:**
 - Need specific rules/plugins
 - Have complex custom rules
-- Working with Vue/Angular (limited Biome support)
-- Need type-aware linting (Biome doesn't have this yet)
+- The project relies on framework-specific or type-aware rules that the installed Biome version does not cover
+
+Biome can enable type-aware lint rules in supported versions and configurations.
+Keep `tsc --noEmit` for full TypeScript type checking. For configuration and
+migration, see [Biome Toolchain](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/biome-toolchain/SKILL.md).
 
 ### Type Testing Strategies
 
@@ -393,8 +394,8 @@ When reviewing TypeScript/JavaScript code, focus on these domain-specific aspect
 ### "Which tool should I use?"
 ```
 Type checking only? → tsc
-Type checking + linting speed critical? → Biome  
-Type checking + comprehensive linting? → ESLint + typescript-eslint
+Type checking plus fast linting and formatting? → tsc + Biome
+Need lint rules unavailable in the installed Biome version? → tsc + ESLint + typescript-eslint
 Type testing? → Vitest expectTypeOf
 Build tool? → Project size <10 packages? Turborepo. Else? Nx
 ```

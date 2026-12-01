@@ -52,6 +52,7 @@ $ARGUMENTS
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+- For Tree-sitter structural search and multi-file AST rewrites, see [ast-grep Codemods](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/ast-grep-codemods/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

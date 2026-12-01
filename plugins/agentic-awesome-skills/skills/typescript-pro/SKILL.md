@@ -62,3 +62,4 @@ Support both strict and gradual typing approaches. Include comprehensive TSDoc c
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+- For configuring Biome v2 linting, formatting, overrides, and `biome ci` alongside `tsc`, see [Biome Toolchain](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/biome-toolchain/SKILL.md).

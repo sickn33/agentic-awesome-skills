@@ -42,7 +42,7 @@ agentic-awesome-skills/
 ├── 📄 CONTRIBUTING.md                  ← Contributor workflow
 ├── 📄 CATALOG.md                       ← Full generated catalog
 │
-├── 📁 skills/                          ← 3,176+ skills live here
+├── 📁 skills/                          ← 3,192+ skills live here
 │   │
 │   ├── 📁 brainstorming/
 │   │   └── 📄 SKILL.md                 ← Skill definition
@@ -55,7 +55,7 @@ agentic-awesome-skills/
 │   │   └── 📁 2d-games/
 │   │       └── 📄 SKILL.md             ← Nested skills also supported
 │   │
-│   └── ... (3,176+ total)
+│   └── ... (3,192+ total)
 │
 ├── 📁 apps/
 │   └── 📁 web-app/                     ← Interactive browser
@@ -108,7 +108,7 @@ agentic-awesome-skills/
 
 ```
                     ┌─────────────────────────┐
-                    │  3,176+ SKILLS          │
+                    │  3,192+ SKILLS          │
                     └────────────┬────────────┘
                                  │
         ┌────────────────────────┼────────────────────────┐
@@ -209,7 +209,7 @@ If you want a workspace-style manual install instead, cloning into `.agent/skill
 │   ├── 📁 brainstorming/                 │
 │   ├── 📁 stripe-integration/            │
 │   ├── 📁 react-best-practices/          │
-│   └── ... (3,176+ total)                │
+│   └── ... (3,192+ total)                │
 └─────────────────────────────────────────┘
 ```
 

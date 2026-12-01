@@ -443,7 +443,7 @@ cognitive-complexity-threshold = 30
 5. **Documentation**: README and code documentation
 6. **Development Tools**: Makefile, clippy/rustfmt configs
 
-Focus on creating idiomatic Rust projects with strong type safety, proper error handling, and comprehensive testing setup.
+Focus on creating idiomatic Rust projects with strong type safety, proper error handling, and comprehensive testing setup. For Axum HTTP routing, extractor ordering, and Tower middleware testing, see [Axum Development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/axum-development/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

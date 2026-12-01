@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T10:20:46.000Z",
-  "total": 3176,
+  "generatedAt": "2026-12-01T12:46:49.000Z",
+  "total": 3192,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -7930,6 +7930,38 @@
       "path": "skills/asset-it-management/SKILL.md"
     },
     {
+      "id": "ast-grep-codemods",
+      "canonical_id": "ast-grep-codemods",
+      "name": "ast-grep-codemods",
+      "description": "Search and refactor code structurally with ast-grep (Tree-sitter AST rules). Replace multi-line call sites without corrupting comments or strings, preview diffs first, and verify YAML rules.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ast-grep",
+        "tree-sitter",
+        "codemod",
+        "refactoring",
+        "static-analysis"
+      ],
+      "triggers": [
+        "ast-grep",
+        "tree-sitter",
+        "codemod",
+        "refactoring",
+        "static-analysis",
+        "ast",
+        "grep",
+        "codemods",
+        "search",
+        "refactor",
+        "code",
+        "structurally"
+      ],
+      "path": "skills/ast-grep-codemods/SKILL.md"
+    },
+    {
       "id": "astro",
       "canonical_id": "astro",
       "name": "astro",
@@ -9645,6 +9677,39 @@
         "through"
       ],
       "path": "skills/axonx/SKILL.md"
+    },
+    {
+      "id": "axum-development",
+      "canonical_id": "axum-development",
+      "name": "axum-development",
+      "description": "Build, structure, and test Rust HTTP services with Axum and Tower. Handle extractor ordering, typed AppState sub-states, IntoResponse errors, middleware layer order, and portless oneshot tests.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "axum",
+        "tower",
+        "http",
+        "backend",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "axum",
+        "tower",
+        "http",
+        "backend",
+        "testing",
+        "development",
+        "structure",
+        "test",
+        "handle",
+        "extractor",
+        "ordering"
+      ],
+      "path": "skills/axum-development/SKILL.md"
     },
     {
       "id": "azd-deployment",
@@ -14705,6 +14770,39 @@
       "path": "skills/binary-diff/SKILL.md"
     },
     {
+      "id": "biome-toolchain",
+      "canonical_id": "biome-toolchain",
+      "name": "biome-toolchain",
+      "description": "Configure, run, and migrate JS/TS projects to Biome v2 formatting and linting. Separate safe from unsafe fixes, scope overrides, run biome ci, and pair with tsc for type-aware checks.",
+      "category": "code-quality",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "biome",
+        "typescript",
+        "javascript",
+        "linting",
+        "formatting",
+        "ci"
+      ],
+      "triggers": [
+        "biome",
+        "typescript",
+        "javascript",
+        "linting",
+        "formatting",
+        "ci",
+        "toolchain",
+        "configure",
+        "run",
+        "migrate",
+        "js",
+        "ts"
+      ],
+      "path": "skills/biome-toolchain/SKILL.md"
+    },
+    {
       "id": "biopython",
       "canonical_id": "biopython",
       "name": "biopython",
@@ -19585,6 +19683,37 @@
         "scroll"
       ],
       "path": "skills/cinematic-ui-ux/SKILL.md"
+    },
+    {
+      "id": "cinetic",
+      "canonical_id": "cinetic",
+      "name": "cinetic",
+      "description": "Use when directing or rendering a product video, launch film, teaser or UI animation in Remotion. Scaffold the project, plan beats, source licensed sound and verify frames and joins.",
+      "category": "content",
+      "risk": "critical",
+      "source": "https://github.com/Leonxlnx/cinetic",
+      "source_type": "community",
+      "source_repo": "Leonxlnx/cinetic",
+      "license": "MIT",
+      "license_source": "https://github.com/Leonxlnx/cinetic/blob/95252313ff821e8c450455e13bdf013acb557369/LICENSE",
+      "tags": [
+        "cinetic"
+      ],
+      "triggers": [
+        "cinetic",
+        "directing",
+        "rendering",
+        "product",
+        "video",
+        "launch",
+        "film",
+        "teaser",
+        "ui",
+        "animation",
+        "remotion",
+        "scaffold"
+      ],
+      "path": "skills/cinetic/SKILL.md"
     },
     {
       "id": "circleci",
@@ -32700,6 +32829,39 @@
       "path": "skills/dsh-deepread/SKILL.md"
     },
     {
+      "id": "duckdb-analytics",
+      "canonical_id": "duckdb-analytics",
+      "name": "duckdb-analytics",
+      "description": "Query, aggregate, and transform Parquet, Arrow, and Polars datasets with DuckDB. Verify Hive partition pruning, tune memory spill limits, and isolate worker cursors.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "duckdb",
+        "parquet",
+        "arrow",
+        "polars",
+        "analytics",
+        "sql"
+      ],
+      "triggers": [
+        "duckdb",
+        "parquet",
+        "arrow",
+        "polars",
+        "analytics",
+        "sql",
+        "query",
+        "aggregate",
+        "transform",
+        "datasets",
+        "verify",
+        "hive"
+      ],
+      "path": "skills/duckdb-analytics/SKILL.md"
+    },
+    {
       "id": "duplicate-content-checker",
       "canonical_id": "duplicate-content-checker",
       "name": "duplicate-content-checker",
@@ -33178,6 +33340,42 @@
         "product"
       ],
       "path": "skills/ecommerce-listing-image-set/SKILL.md"
+    },
+    {
+      "id": "edgrapi",
+      "canonical_id": "edgrapi",
+      "name": "edgrapi",
+      "description": "Query US government and SEC data through the Edgrapi MCP server or REST API: SAM.gov contracts, USAspending, Grants.gov, Congress trades, lobbying and EDGAR filings.",
+      "category": "finance",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "mcp",
+        "government-data",
+        "sec-filings",
+        "govcon",
+        "grants",
+        "insider-trading",
+        "13f",
+        "congress-trades",
+        "rest-api"
+      ],
+      "triggers": [
+        "mcp",
+        "government-data",
+        "sec-filings",
+        "govcon",
+        "grants",
+        "insider-trading",
+        "13f",
+        "congress-trades",
+        "rest-api",
+        "edgrapi",
+        "query",
+        "us"
+      ],
+      "path": "skills/edgrapi/SKILL.md"
     },
     {
       "id": "edr-bypass-re",
@@ -40978,6 +41176,40 @@
         "learning"
       ],
       "path": "skills/geoffrey-hinton/SKILL.md"
+    },
+    {
+      "id": "geospatial-python",
+      "canonical_id": "geospatial-python",
+      "name": "geospatial-python",
+      "description": "Process vector and raster geospatial data with GeoPandas, Shapely, PyProj, and Rasterio. Prevent CRS/unit errors, lon-lat flips, invalid geometries, and misaligned raster-vector clips.",
+      "category": "science",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "geospatial",
+        "geopandas",
+        "shapely",
+        "pyproj",
+        "rasterio",
+        "gis",
+        "crs"
+      ],
+      "triggers": [
+        "geospatial",
+        "geopandas",
+        "shapely",
+        "pyproj",
+        "rasterio",
+        "gis",
+        "crs",
+        "python",
+        "process",
+        "vector",
+        "raster",
+        "data"
+      ],
+      "path": "skills/geospatial-python/SKILL.md"
     },
     {
       "id": "get-seen-in-replies",
@@ -50951,6 +51183,41 @@
         "article"
       ],
       "path": "skills/knowledge-base/SKILL.md"
+    },
+    {
+      "id": "korean-text-qa",
+      "canonical_id": "korean-text-qa",
+      "name": "korean-text-qa",
+      "description": "Self-check Korean UI strings, errors, emails or docs written or translated by AI for politeness, spacing, particles, loanwords and formats.",
+      "category": "writing",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/angelon000/sonnaru-mcp/blob/22aa68e8a482a29bf80896a1b9453c1b89592fff/LICENSE",
+      "tags": [
+        "korean",
+        "localization",
+        "translation",
+        "ux-writing",
+        "proofreading",
+        "i18n"
+      ],
+      "triggers": [
+        "korean",
+        "localization",
+        "translation",
+        "ux-writing",
+        "proofreading",
+        "i18n",
+        "text",
+        "qa",
+        "self",
+        "check",
+        "ui",
+        "strings"
+      ],
+      "path": "skills/korean-text-qa/SKILL.md"
     },
     {
       "id": "kotler-macro-analyzer",
@@ -67145,14 +67412,14 @@
       "id": "pixeltable",
       "canonical_id": "pixeltable",
       "name": "pixeltable",
-      "description": "Build Pixeltable apps for multimodal RAG, video and image search, audio transcription, agent memory, embeddings stored with the data, incremental pipelines, dataset versioning, and tool-calling agents.",
+      "description": "Build Pixeltable apps from a spec: multimodal RAG, media search, embeddings, pipelines, and tool-calling agents.",
       "category": "databases",
       "risk": "critical",
       "source": "community",
       "source_type": "official",
       "source_repo": "pixeltable/pixeltable-skill",
       "license": "Apache-2.0",
-      "license_source": "https://github.com/pixeltable/pixeltable-skill/blob/79cc55476e1ab81e6b47109398afa1e422ebc9e6/LICENSE",
+      "license_source": "https://github.com/pixeltable/pixeltable-skill/blob/bec2243db83bab21db06a7988a58322761defd2e/LICENSE",
       "tags": [
         "pixeltable",
         "multimodal",
@@ -67169,11 +67436,11 @@
         "computed-columns",
         "vector-search",
         "apps",
-        "video",
-        "image",
+        "spec",
+        "media",
         "search",
-        "audio",
-        "transcription"
+        "pipelines",
+        "calling"
       ],
       "path": "skills/pixeltable/SKILL.md"
     },
@@ -70321,6 +70588,39 @@
         "update"
       ],
       "path": "skills/proof-kb/SKILL.md"
+    },
+    {
+      "id": "property-based-testing",
+      "canonical_id": "property-based-testing",
+      "name": "property-based-testing",
+      "description": "Write property-based tests with Hypothesis, proptest, or fast-check. Design non-tautological invariants, avoid filtered generator starvation, shrink counterexamples, and pin CI seeds.",
+      "category": "testing",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "testing",
+        "property-based-testing",
+        "hypothesis",
+        "proptest",
+        "fast-check",
+        "invariants"
+      ],
+      "triggers": [
+        "testing",
+        "property-based-testing",
+        "hypothesis",
+        "proptest",
+        "fast-check",
+        "invariants",
+        "property",
+        "write",
+        "tests",
+        "fast",
+        "check",
+        "non"
+      ],
+      "path": "skills/property-based-testing/SKILL.md"
     },
     {
       "id": "protect-mcp-governance",
@@ -74790,6 +75090,37 @@
       "path": "skills/rust-async-patterns/SKILL.md"
     },
     {
+      "id": "rust-migration",
+      "canonical_id": "rust-migration",
+      "name": "rust-migration",
+      "description": "Plan, implement, or audit a port to Rust. Compare behavior with the original and verify compatibility, shipped artifacts, performance, and rollback.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "migration",
+        "compatibility",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "migration",
+        "compatibility",
+        "testing",
+        "plan",
+        "audit",
+        "port",
+        "compare",
+        "behavior",
+        "original",
+        "verify",
+        "shipped"
+      ],
+      "path": "skills/rust-migration/SKILL.md"
+    },
+    {
       "id": "rust-pro",
       "canonical_id": "rust-pro",
       "name": "rust-pro",
@@ -74999,6 +75330,40 @@
         "600"
       ],
       "path": "skills/saascity-launch-audit/SKILL.md"
+    },
+    {
+      "id": "safari-extension-expert",
+      "canonical_id": "safari-extension-expert",
+      "name": "safari-extension-expert",
+      "description": "Build, port, and debug Safari Web Extensions (Manifest V3) and native Swift app bridges for macOS and iOS. Scope host permissions, handle non-persistent backgrounds, and test native messaging.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "safari",
+        "webextension",
+        "manifest-v3",
+        "swift",
+        "macos",
+        "ios",
+        "browser-extension"
+      ],
+      "triggers": [
+        "safari",
+        "webextension",
+        "manifest-v3",
+        "swift",
+        "macos",
+        "ios",
+        "browser-extension",
+        "extension",
+        "port",
+        "debug",
+        "web",
+        "extensions"
+      ],
+      "path": "skills/safari-extension-expert/SKILL.md"
     },
     {
       "id": "saga-orchestration",
@@ -81161,6 +81526,38 @@
       "path": "skills/socialclaw/SKILL.md"
     },
     {
+      "id": "socialmediascraper-request-planning",
+      "canonical_id": "socialmediascraper-request-planning",
+      "name": "socialmediascraper-request-planning",
+      "description": "Plan a public social-data request with an existing SocialMediaScraper local MCP adapter: discover operations, check required inputs and preview a request without spending API credits.",
+      "category": "mcp",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "mcp",
+        "social-data",
+        "api",
+        "request-planning",
+        "offline"
+      ],
+      "triggers": [
+        "mcp",
+        "social-data",
+        "api",
+        "request-planning",
+        "offline",
+        "socialmediascraper",
+        "request",
+        "planning",
+        "plan",
+        "public",
+        "social",
+        "data"
+      ],
+      "path": "skills/socialmediascraper-request-planning/SKILL.md"
+    },
+    {
       "id": "software-architecture",
       "canonical_id": "software-architecture",
       "name": "software-architecture",
@@ -81975,6 +82372,71 @@
         "cost"
       ],
       "path": "skills/sql-sentinel/SKILL.md"
+    },
+    {
+      "id": "sqlalchemy-alembic",
+      "canonical_id": "sqlalchemy-alembic",
+      "name": "sqlalchemy-alembic",
+      "description": "Build typed SQLAlchemy 2.x models, async sessions, and safe Alembic migrations. Prevent async MissingGreenlet lazy loads, enforce constraint naming conventions, and audit autogenerate diffs.",
+      "category": "database",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sqlalchemy",
+        "alembic",
+        "python",
+        "orm",
+        "migrations",
+        "asyncio"
+      ],
+      "triggers": [
+        "sqlalchemy",
+        "alembic",
+        "python",
+        "orm",
+        "migrations",
+        "asyncio",
+        "typed",
+        "models",
+        "async",
+        "sessions",
+        "safe",
+        "prevent"
+      ],
+      "path": "skills/sqlalchemy-alembic/SKILL.md"
+    },
+    {
+      "id": "sqlite-development",
+      "canonical_id": "sqlite-development",
+      "name": "sqlite-development",
+      "description": "Design, debug, and migrate production SQLite databases. Configure WAL concurrency, enforce foreign keys and STRICT tables, sync FTS5 indexes, and rebuild schemas safely.",
+      "category": "database",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sqlite",
+        "sql",
+        "wal",
+        "fts5",
+        "migrations"
+      ],
+      "triggers": [
+        "sqlite",
+        "sql",
+        "wal",
+        "fts5",
+        "migrations",
+        "development",
+        "debug",
+        "migrate",
+        "databases",
+        "configure",
+        "concurrency",
+        "enforce"
+      ],
+      "path": "skills/sqlite-development/SKILL.md"
     },
     {
       "id": "sqlmap-database-pentesting",
@@ -84837,6 +85299,40 @@
       "path": "skills/tanstack-query-expert/SKILL.md"
     },
     {
+      "id": "tapline-search-api",
+      "canonical_id": "tapline-search-api",
+      "name": "tapline-search-api",
+      "description": "Get Brave web search results, Google Maps places and YouTube search results or subtitles as JSON through the Tapline REST API. Use when the user chooses Tapline and TAPLINE_API_KEY is set.",
+      "category": "api-integration",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "web-search",
+        "brave-search",
+        "google-maps",
+        "youtube",
+        "subtitles",
+        "api",
+        "citations"
+      ],
+      "triggers": [
+        "web-search",
+        "brave-search",
+        "google-maps",
+        "youtube",
+        "subtitles",
+        "api",
+        "citations",
+        "tapline",
+        "search",
+        "get",
+        "brave",
+        "web"
+      ],
+      "path": "skills/tapline-search-api/SKILL.md"
+    },
+    {
       "id": "task-intelligence",
       "canonical_id": "task-intelligence",
       "name": "task-intelligence",
@@ -84900,6 +85396,38 @@
         "generated"
       ],
       "path": "skills/tastegate/SKILL.md"
+    },
+    {
+      "id": "tauri-development",
+      "canonical_id": "tauri-development",
+      "name": "tauri-development",
+      "description": "Build, debug, or package Tauri v2 desktop apps. Trace frontend calls through Rust commands, scope window permissions, and verify the packaged app.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "tauri",
+        "rust",
+        "desktop",
+        "ipc",
+        "packaging"
+      ],
+      "triggers": [
+        "tauri",
+        "rust",
+        "desktop",
+        "ipc",
+        "packaging",
+        "development",
+        "debug",
+        "package",
+        "v2",
+        "apps",
+        "trace",
+        "frontend"
+      ],
+      "path": "skills/tauri-development/SKILL.md"
     },
     {
       "id": "tavily-web",
