@@ -29,16 +29,16 @@ The same data is available through a hosted MCP server with 23 read-only tools a
 
 ## Prerequisites
 
-- Network access to `api.edgrapi.com`.
-- For tool calls and REST requests: an Edgrapi account. A free account gets 50 one-time credits with no card (https://edgrapi.com/app); paid plans start at $3/month.
+- The user chose Edgrapi for this task, with network access to `api.edgrapi.com`.
+- For tool calls and REST requests: an Edgrapi account. A free account gets one-time credits without a card. See [current plans and credit charges](https://edgrapi.com/pricing).
 - MCP discovery (`initialize`, `tools/list`) works without credentials. Every `tools/call` and every REST request needs OAuth 2.1 sign-in or an API key (`edgr_...`).
-- Each call spends 1 to 5 credits depending on the endpoint (for example 2 for SAM.gov, USAspending, Grants.gov, Congress and lobbying; 5 for insider trades, 13F holdings and 13D/G stakes). Failed calls cost nothing.
+- Each call spends 1 to 5 credits depending on the endpoint (for example 2 for SAM.gov, USAspending, Grants.gov, Congress and lobbying; 5 for insider trades, 13F holdings and 13D/G stakes). Failed calls are free according to the provider. A successful lookup can consume a credit even when it returns no results.
 
 ## How It Works
 
 ### 1. Connect
 
-Add the hosted server to the MCP client. Clients that support remote OAuth can connect with just the URL; the server is its own OAuth 2.1 provider with dynamic client registration.
+Use the configured Edgrapi connection when available. Ask before adding the hosted server or changing client settings. Clients that support remote OAuth can connect with just the URL. The server provides OAuth 2.1 with dynamic client registration.
 
 ```json
 {
@@ -51,7 +51,7 @@ Add the hosted server to the MCP client. Clients that support remote OAuth can c
 }
 ```
 
-Keep the key in the client config or an environment variable, never in the prompt.
+Keep the key in an environment variable or the client’s secret store. Use variable expansion only where the client supports it and keep literal keys out of config examples, prompts, and logs.
 
 ### 2. Pick the tool
 
@@ -103,9 +103,9 @@ curl -s "https://api.edgrapi.com/v1/opportunities?naics=336411&limit=5" \
 
 ## Safety and side effects
 
-- All 23 tools are read-only. Nothing is written to the user's systems or to any third-party account.
+- The 23 data tools query public records. Successful calls can debit the user's Edgrapi credit balance.
 - Requests and the API key go to `api.edgrapi.com`. Use a key scoped to this use and revoke it if exposed.
-- Calls spend credits on the user's Edgrapi account; confirm before running large or repeated pulls.
+- Check the current credit cost for the requested operations. Confirm before expanding the query scope or running large or repeated pulls.
 
 ## Sources and related skills
 
@@ -113,3 +113,5 @@ curl -s "https://api.edgrapi.com/v1/opportunities?naics=336411&limit=5" \
 - [REST docs](https://edgrapi.com/docs) and [OpenAPI spec](https://edgrapi.com/openapi.json)
 - [Public client repository](https://github.com/paperandbeyond23-gif/edgrapi-skills) (MCP config, agent skills, `server.json`)
 - Related: `@equibles`, `@dealport-us-company-filings`
+
+Contributed by the service maker at Paper and Beyond.
