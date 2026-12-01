@@ -2,9 +2,9 @@
 
 This self-contained Python `pytest` + `hypothesis` test demonstrates why property-based testing catches subtle boundary bugs that typical hand-written examples miss:
 
-- `merge_intervals_buggy` overwrites `prev_end` with `end` instead of `max(prev_end, end)`, which passes tests on non-nested overlaps like `[(1, 3), (2, 5)]` but loses coverage on nested intervals such as `[(0, 2), (0, 1)]`.
+- `merge_intervals_buggy` overwrites `prev_end` with `end` instead of `max(prev_end, end)`, which passes tests on non-nested overlaps like `[(1, 3), (2, 5)]` (and even `[(0, 2), (0, 1)]`, which sorts to `[(0, 1), (0, 2)]`) but loses coverage on nested intervals with a later start such as `[(0, 2), (1, 1)]`.
 - A bounded constructive strategy (`flatmap` with small integer ranges so overlaps and nesting occur frequently) catches the buggy version via an independent point-coverage oracle.
-- The fixed implementation passes oracle equivalence, strict canonical disjoint ordering, idempotence, and input-reversal invariance with a pinned `@example([(0, 2), (0, 1)])` and deterministic CI settings (`derandomize=True`).
+- The fixed implementation passes oracle equivalence, strict canonical disjoint ordering, idempotence, and input-reversal invariance with a pinned `@example([(0, 2), (1, 1)])` (confirmed to fail on the buggy version) and deterministic CI settings (`derandomize=True`).
 
 ## Run the test
 
@@ -58,6 +58,10 @@ def covered_points(intervals: list[tuple[int, int]]) -> set[int]:
 
 
 def test_buggy_implementation_fails_coverage_invariant():
+    # Confirm the pinned regression case itself exposes the overwrite bug
+    regression = [(0, 2), (1, 1)]
+    assert covered_points(merge_intervals_buggy(regression)) != covered_points(regression)
+
     @settings(derandomize=True, max_examples=200)
     @given(intervals_st)
     def prop(intervals):
@@ -69,7 +73,7 @@ def test_buggy_implementation_fails_coverage_invariant():
 
 
 @settings(derandomize=True, max_examples=200)
-@example([(0, 2), (0, 1)])
+@example([(0, 2), (1, 1)])
 @given(intervals_st)
 def test_fixed_merge_intervals_invariants(intervals):
     merged = merge_intervals(intervals)

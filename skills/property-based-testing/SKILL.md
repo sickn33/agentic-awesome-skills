@@ -44,7 +44,7 @@ Identify the language, test runner, and property-testing library (`hypothesis` i
 
 ## Example
 
-> An interval-merging utility passes simple overlapping unit tests but silently drops data on nested intervals such as `[(0, 2), (0, 1)]`.
+> An interval-merging utility passes simple overlapping unit tests but silently drops data on nested intervals such as `[(0, 2), (1, 1)]`.
 
 Run the [worked Hypothesis invariants and shrinking test](references/invariants-and-shrinking.md) to verify that a coverage-oracle property catches the nested-interval bug and that the fixed implementation satisfies oracle, canonical-form, idempotence, and reversal invariants with a pinned `@example`.
 
