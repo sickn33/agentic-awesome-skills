@@ -319,6 +319,34 @@ test("empty multilingual searches and successful retries increment aggregate cou
   );
 });
 
+test("a failed usage write does not interrupt a tool response", async (t) => {
+  const write = t.mock.method(env.GUARD.get("quota"), "recordTool", () => {
+    throw Error("Storage unavailable");
+  });
+  const ip = "192.0.2.122";
+  const oldSession = sid;
+  sid = undefined;
+  try {
+    const initial = await call("initialize", { protocolVersion: "2025-06-18" }, 1, ip);
+    assert.equal(initial.r.status, 200);
+    sid = initial.r.headers.get("mcp-session-id");
+    assert.ok(sid);
+    await call("notifications/initialized", {}, null, ip);
+    const result = await call(
+      "tools/call",
+      { name: "list_skill_files", arguments: { id: "python-pro" } },
+      1,
+      ip,
+    );
+    assert.equal(result.r.status, 200);
+    assert.equal(result.data.result.isError, false);
+    assert.equal(result.data.result.structuredContent.skillId, "python-pro");
+    assert.equal(write.mock.callCount(), 1);
+  } finally {
+    sid = oldSession;
+  }
+});
+
 test("reviewed bundles exclude new entries and changed files or metadata", async () => {
   const { fingerprint, reviewedView } = (await import("../reviewed.cjs")).default;
   const skill = JSON.parse(fs.readFileSync(new URL("../dist/catalog.json", import.meta.url))).skills[0];
