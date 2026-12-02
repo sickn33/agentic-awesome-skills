@@ -58,7 +58,7 @@
  *   --mcp <spec>            MCP server config path or inline JSON. Repeatable.
  *   --no-snapshot           Forward Warp's --no-snapshot (disable the end-of-run snapshot upload).
  *   --timeout <dur>         Relay-side watchdog (default: 30m). Durations use h/m/s strings.
- *   --out-dir <dir>         Where to write run artifacts (default: a fresh dir
+ *   --out-dir <dir>         Private directory for run artifacts (default: a fresh dir
  *                           under the system temp dir).
  *   -h, --help              Show this help.
  *
@@ -83,14 +83,16 @@ import {spawn, execFileSync, spawnSync } from "node:child_process";
 import {
   appendFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import {join, resolve, basename, dirname } from "node:path";
+import {join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { constants, tmpdir } from "node:os";
 import { StringDecoder } from "node:string_decoder";
@@ -413,10 +415,6 @@ function gitTouchedFiles(cwd) {
   }
 }
 
-function timestamp() {
-  return new Date().toISOString().replace(/[:.]/g, "-");
-}
-
 function buildArgv(opts, brief) {
   // ndjson streams one event object per line, so a long run reports progress
   // instead of buffering to the end. The brief is the --prompt value: `oz agent
@@ -473,8 +471,14 @@ function collectText(event, push) {
 
 function prepareRunDir(opts, brief) {
   const startedAt = new Date().toISOString();
-  const outDir = opts.outDir || join(tmpdir(), "delegate-relay", `${basename(opts.cd) || "repo"}-${timestamp()}`);
-  mkdirSync(outDir, { recursive: true, mode: 0o700 });
+  const outDir = opts.outDir || mkdtempSync(join(tmpdir(), "warp-relay-"));
+  if (opts.outDir) {
+    mkdirSync(outDir, { recursive: true, mode: 0o700 });
+    const info = lstatSync(outDir);
+    if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) {
+      fail("--out-dir must be a private directory owned by the current user");
+    }
+  }
   const run = {
     startedAt,
     briefPath: join(outDir, "brief.txt"),
@@ -487,9 +491,9 @@ function prepareRunDir(opts, brief) {
   if ([run.briefPath, run.finalPath, run.eventsPath, run.stderrPath, run.resultPath].some(existsSync)) {
     fail("--out-dir already contains run artifacts; choose a fresh directory");
   }
-  writeFileSync(run.briefPath, brief, "utf8");
-  writeFileSync(run.eventsPath, "", "utf8");
-  writeFileSync(run.stderrPath, "", "utf8");
+  writeFileSync(run.briefPath, brief, { encoding: "utf8", mode: 0o600, flag: "wx" });
+  writeFileSync(run.eventsPath, "", { encoding: "utf8", mode: 0o600, flag: "wx" });
+  writeFileSync(run.stderrPath, "", { encoding: "utf8", mode: 0o600, flag: "wx" });
   return run;
 }
 
