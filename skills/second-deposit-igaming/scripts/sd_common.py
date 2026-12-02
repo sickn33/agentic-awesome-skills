@@ -78,10 +78,25 @@ def _col_index(ref):
     return i - 1
 
 
+class XlsxTreeBuilder(ET.TreeBuilder):
+    def doctype(self, _name, _public_id, _system_id):
+        raise MappingError('DOCTYPE запрещён в XLSX')
+
+
+def _read_xlsx_xml(archive, name):
+    return ET.fromstring(archive.read(name), parser=ET.XMLParser(target=XlsxTreeBuilder()))
+
+
+def _check_xlsx_archive(archive):
+    members = archive.infolist()
+    if len(members) > 10000 or sum(item.file_size for item in members) > 250_000_000:
+        raise MappingError('XLSX превышает лимит распаковки 250 MB / 10000 файлов')
+
+
 def _date_styles(z):
     if 'xl/styles.xml' not in z.namelist():
         return set()
-    st = ET.fromstring(z.read('xl/styles.xml'))
+    st = _read_xlsx_xml(z, 'xl/styles.xml')
     custom = {}
     nf = st.find('m:numFmts', NS)
     if nf is not None:
@@ -98,20 +113,21 @@ def _date_styles(z):
 
 
 def read_xlsx(path, sheet=None):
-    z = zipfile.ZipFile(path)
-    if sum(i.file_size for i in z.infolist()) > 250_000_000 or len(z.infolist()) > 10000:
-        z.close()
-        raise MappingError('XLSX превышает лимит распаковки 250 MB / 10000 файлов')
+    with zipfile.ZipFile(path) as archive:
+        _check_xlsx_archive(archive)
+        return _read_xlsx(archive, sheet)
+
+
+def _read_xlsx(z, sheet):
     shared = []
     if 'xl/sharedStrings.xml' in z.namelist():
-        for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('m:si', NS):
+        for si in _read_xlsx_xml(z, 'xl/sharedStrings.xml').findall('m:si', NS):
             shared.append(''.join(t.text or '' for t in si.iter('{%s}t' % NS['m'])))
-    wb = ET.fromstring(z.read('xl/workbook.xml'))
+    wb = _read_xlsx_xml(z, 'xl/workbook.xml')
     sheets = [(s.get('name'), s.get('{%s}id' % NS['r'])) for s in wb.find('m:sheets', NS)]
-    rels = ET.fromstring(z.read('xl/_rels/workbook.xml.rels'))
+    rels = _read_xlsx_xml(z, 'xl/_rels/workbook.xml.rels')
     target = {r.get('Id'): r.get('Target') for r in rels}
     if not sheets or (sheet is not None and not any(n == sheet for n, _ in sheets)):
-        z.close()
         raise MappingError('запрошенный лист XLSX отсутствует')
     _, rid = next((n, r) for n, r in sheets if sheet in (None, n))
     props = wb.find('m:workbookPr', NS)
@@ -120,7 +136,7 @@ def read_xlsx(path, sheet=None):
     inner = t if t.startswith('xl/') else 'xl/' + t
     dates = _date_styles(z)
     rows = []
-    for row in ET.fromstring(z.read(inner)).iter('{%s}row' % NS['m']):
+    for row in _read_xlsx_xml(z, inner).iter('{%s}row' % NS['m']):
         cells = {}
         for c in row.findall('m:c', NS):
             typ, v = c.get('t'), c.find('m:v', NS)
@@ -141,12 +157,13 @@ def read_xlsx(path, sheet=None):
             cells[_col_index(c.get('r'))] = val
         if cells:
             rows.append([cells.get(i, '') for i in range(max(cells) + 1)])
-    z.close()
     return (rows[0], rows[1:]) if rows else ([], [])
 
 
 def list_sheets(path):
-    wb = ET.fromstring(zipfile.ZipFile(path).read('xl/workbook.xml'))
+    with zipfile.ZipFile(path) as archive:
+        _check_xlsx_archive(archive)
+        wb = _read_xlsx_xml(archive, 'xl/workbook.xml')
     return [s.get('name') for s in wb.find('m:sheets', NS)]
 
 
