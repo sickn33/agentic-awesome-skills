@@ -39,16 +39,24 @@ class PublicSiteCheckTests(unittest.TestCase):
                     connect.assert_not_called()
 
     def test_pins_public_address_and_validates_original_tls_hostname(self):
-        with patch.object(socket, "getaddrinfo", return_value=[dns_record("93.184.216.34")]), \
-                patch.object(socket, "create_connection") as connect, \
-                patch.object(site_check.ssl, "create_default_context") as context:
-            connection = site_check.PublicConnection("example.org", 443)
-            connection.connect()
-            connect.assert_called_once_with(("93.184.216.34", 443), 15)
-            context.return_value.wrap_socket.assert_called_once_with(
-                connect.return_value, server_hostname="example.org"
-            )
-            self.assertIs(connection.sock, context.return_value.wrap_socket.return_value)
+        tls_version = site_check.ssl.TLSVersion
+        for default_minimum, expected_minimum in (
+            (tls_version.MINIMUM_SUPPORTED, tls_version.TLSv1_2),
+            (tls_version.TLSv1_3, tls_version.TLSv1_3),
+        ):
+            with self.subTest(default_minimum=default_minimum), \
+                    patch.object(socket, "getaddrinfo", return_value=[dns_record("93.184.216.34")]), \
+                    patch.object(socket, "create_connection") as connect, \
+                    patch.object(site_check.ssl, "create_default_context") as context:
+                context.return_value.minimum_version = default_minimum
+                connection = site_check.PublicConnection("example.org", 443)
+                connection.connect()
+                connect.assert_called_once_with(("93.184.216.34", 443), 15)
+                self.assertEqual(context.return_value.minimum_version, expected_minimum)
+                context.return_value.wrap_socket.assert_called_once_with(
+                    connect.return_value, server_hostname="example.org"
+                )
+                self.assertIs(connection.sock, context.return_value.wrap_socket.return_value)
 
     def test_http_input_is_flagged_without_network(self):
         with patch.object(site_check, "fetch_public_page") as fetch:
