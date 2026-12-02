@@ -44,6 +44,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 import yaml
@@ -133,18 +134,60 @@ def _extract_versions(doc: dict[str, Any], label: str) -> tuple[dict[str, dict[s
     return versions, findings
 
 
+def _is_valid_webhook_url(url: Any) -> bool:
+    if not isinstance(url, str) or not url:
+        return False
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        return False
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError:
+        return False
+    if parsed.scheme != "https" or not parsed.netloc or not parsed.hostname:
+        return False
+    if port is not None and not (1 <= port <= 65535):
+        return False
+    return True
+
+
+def _is_valid_webhook_service(svc: Any) -> bool:
+    if not isinstance(svc, dict):
+        return False
+    svc_name = svc.get("name")
+    svc_ns = svc.get("namespace")
+    if not isinstance(svc_name, str) or not svc_name.strip():
+        return False
+    if not isinstance(svc_ns, str) or not svc_ns.strip():
+        return False
+    if "port" in svc and svc["port"] is not None:
+        port = svc["port"]
+        if not isinstance(port, int) or isinstance(port, bool) or not (1 <= port <= 65535):
+            return False
+    if "path" in svc and svc["path"] is not None:
+        path = svc["path"]
+        if (
+            not isinstance(path, str)
+            or not path.startswith("/")
+            or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in path)
+        ):
+            return False
+    return True
+
+
 def _has_valid_client_config(client_cfg: Any) -> bool:
     if not isinstance(client_cfg, dict):
         return False
-    url = client_cfg.get("url")
-    if isinstance(url, str) and url.strip():
-        return True
-    svc = client_cfg.get("service")
-    if isinstance(svc, dict):
-        svc_name = svc.get("name")
-        svc_ns = svc.get("namespace")
-        return isinstance(svc_name, str) and bool(svc_name.strip()) and isinstance(svc_ns, str) and bool(svc_ns.strip())
-    return False
+    has_url = client_cfg.get("url") is not None
+    has_service = client_cfg.get("service") is not None
+    if has_url == has_service:
+        return False
+    if "caBundle" in client_cfg and client_cfg["caBundle"] is not None:
+        if not isinstance(client_cfg["caBundle"], (str, bytes)):
+            return False
+    if has_url:
+        return _is_valid_webhook_url(client_cfg["url"])
+    return _is_valid_webhook_service(client_cfg["service"])
 
 
 def _audit_conversion(spec: dict[str, Any], version_count: int, storage_changed: bool) -> list[AuditFinding]:
@@ -180,12 +223,16 @@ def _audit_conversion(spec: dict[str, Any], version_count: int, storage_changed:
         return findings
 
     review_versions = webhook.get("conversionReviewVersions")
-    if not isinstance(review_versions, list) or not any(isinstance(rv, str) and rv.strip() for rv in review_versions):
+    if (
+        not isinstance(review_versions, list)
+        or not review_versions
+        or not all(isinstance(rv, str) and bool(rv.strip()) for rv in review_versions)
+    ):
         findings.append(
             AuditFinding(
                 "MISSING_CONVERSION_REVIEW_VERSIONS",
                 "ERROR",
-                "conversion.webhook.conversionReviewVersions must be a non-empty list of version strings",
+                "conversion.webhook.conversionReviewVersions must be a non-empty list of non-empty version strings",
             )
         )
     elif "v1" not in review_versions:
@@ -202,7 +249,7 @@ def _audit_conversion(spec: dict[str, Any], version_count: int, storage_changed:
             AuditFinding(
                 "MISSING_WEBHOOK_CLIENT_CONFIG",
                 "ERROR",
-                "conversion.webhook.clientConfig must define a non-empty 'url' or 'service' (with non-empty 'name' and 'namespace')",
+                "conversion.webhook.clientConfig must define exactly one of a valid HTTPS 'url' or 'service' (with non-empty 'name' and 'namespace', optional port 1..65535, and optional path starting with '/')",
             )
         )
     return findings
@@ -551,4 +598,84 @@ def test_reject_orphaned_stored_version_inconsistent_current_storage_and_single_
     res_single_wh = audit_crd_storage_transition(curr_v1, prop_bad_single_webhook)
     assert res_single_wh.status == "FAIL"
     assert {"UNNECESSARY_WEBHOOK", "MISSING_WEBHOOK_CLIENT_CONFIG"} <= {f.code for f in res_single_wh.findings}
+
+
+def test_accept_valid_https_webhook_url_and_service_fields() -> None:
+    current = _make_crd(versions=[{"name": "v1beta1", "served": True, "storage": True}], stored_versions=["v1beta1"])
+    for client_config in [
+        {"url": "https://webhook.example.com:8443/convert", "caBundle": "LS0tLS1CRUdJTi0tLS0t"},
+        {"service": {"namespace": "system", "name": "widget-webhook", "port": 8443, "path": "/convert"}},
+    ]:
+        proposed = _make_crd(
+            versions=[
+                {"name": "v1beta1", "served": False, "storage": False},
+                {"name": "v1", "served": True, "storage": True},
+            ],
+            stored_versions=None,
+            conversion={
+                "strategy": "Webhook",
+                "webhook": {"conversionReviewVersions": ["v1"], "clientConfig": client_config},
+            },
+        )
+        report = audit_crd_storage_transition(current, proposed)
+        assert report.status == "PASS"
+
+
+@pytest.mark.parametrize(
+    "bad_client_config",
+    [
+        {"url": "http://webhook.example.com/convert"},
+        {"url": "not-a-url"},
+        {"url": "https://"},
+        {"url": "https:///convert"},
+        {"url": "https://:443/convert"},
+        {"url": "https://webhook.example.com/convert with space"},
+        {"url": "https://webhook.example.com:99999/convert"},
+        {"url": "https://webhook.example.com/convert", "service": {"namespace": "system", "name": "widget-webhook"}},
+        {},
+        {"service": {"namespace": "system", "name": "widget-webhook", "port": 0}},
+        {"service": {"namespace": "system", "name": "widget-webhook", "port": True}},
+        {"service": {"namespace": "system", "name": "widget-webhook", "port": "443"}},
+        {"service": {"namespace": "system", "name": "widget-webhook", "path": "convert"}},
+        {"service": {"namespace": "system", "name": "widget-webhook", "path": 123}},
+    ],
+)
+def test_reject_invalid_webhook_client_configs(bad_client_config: dict[str, Any]) -> None:
+    current = _make_crd(versions=[{"name": "v1beta1", "served": True, "storage": True}], stored_versions=["v1beta1"])
+    proposed = _make_crd(
+        versions=[
+            {"name": "v1beta1", "served": False, "storage": False},
+            {"name": "v1", "served": True, "storage": True},
+        ],
+        stored_versions=None,
+        conversion={
+            "strategy": "Webhook",
+            "webhook": {"conversionReviewVersions": ["v1"], "clientConfig": bad_client_config},
+        },
+    )
+    report = audit_crd_storage_transition(current, proposed)
+    assert report.status == "FAIL"
+    assert "MISSING_WEBHOOK_CLIENT_CONFIG" in {f.code for f in report.findings}
+
+
+@pytest.mark.parametrize("bad_review_versions", [[], ["v1", ""], ["v1", "  "], ["v1", 123]])
+def test_reject_invalid_conversion_review_version_elements(bad_review_versions: list[Any]) -> None:
+    current = _make_crd(versions=[{"name": "v1beta1", "served": True, "storage": True}], stored_versions=["v1beta1"])
+    proposed = _make_crd(
+        versions=[
+            {"name": "v1beta1", "served": False, "storage": False},
+            {"name": "v1", "served": True, "storage": True},
+        ],
+        stored_versions=None,
+        conversion={
+            "strategy": "Webhook",
+            "webhook": {
+                "conversionReviewVersions": bad_review_versions,
+                "clientConfig": {"service": {"namespace": "system", "name": "widget-webhook"}},
+            },
+        },
+    )
+    report = audit_crd_storage_transition(current, proposed)
+    assert report.status == "FAIL"
+    assert "MISSING_CONVERSION_REVIEW_VERSIONS" in {f.code for f in report.findings}
 ```
