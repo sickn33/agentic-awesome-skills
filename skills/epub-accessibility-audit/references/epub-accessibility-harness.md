@@ -67,9 +67,11 @@ REQUIRED_A11Y_PROPS = (
     "schema:accessMode",
     "schema:accessibilityFeature",
     "schema:accessibilityHazard",
-    "schema:accessibilitySummary",
 )
-RECOMMENDED_A11Y_PROPS = ("schema:accessModeSufficient",)
+RECOMMENDED_A11Y_PROPS = (
+    "schema:accessibilitySummary",
+    "schema:accessModeSufficient",
+)
 
 XML_PARSER = etree.XMLParser(resolve_entities=False, no_network=True, dtd_validation=False)
 
@@ -77,7 +79,7 @@ XML_PARSER = etree.XMLParser(resolve_entities=False, no_network=True, dtd_valida
 @dataclass(frozen=True)
 class EpubFinding:
     code: str
-    category: str  # "STRUCTURAL" | "A11Y_AUTO" | "A11Y_RECOMMENDED" | "SECURITY"
+    category: str  # "STRUCTURAL" | "A11Y_AUTO" | "A11Y_RECOMMENDED" | "PROJECT_POLICY" | "SECURITY"
     severity: str  # "ERROR" | "WARN"
     message: str
 
@@ -85,9 +87,10 @@ class EpubFinding:
 @dataclass
 class EpubAuditReport:
     status: str  # "PASS" | "FAIL" | "INVALID_INPUT" | "UNSAFE_ARCHIVE"
-    structural_valid: bool = False
+    structural_valid: bool | None = None
+    structural_status: str = "NOT_TESTED"  # "PASS" | "FAIL" | "NOT_TESTED"
     automated_a11y_valid: bool = False
-    epubcheck_errors: int = 0
+    epubcheck_errors: int | None = None
     findings: list[EpubFinding] = field(default_factory=list)
     human_eval_required: str = (
         "Automated EPUBCheck and metadata checks never prove full accessibility compliance; human evaluation of reading order, descriptive alt text, and assistive technology behavior remains mandatory."
@@ -159,8 +162,13 @@ def _resolve_rel(base_file: str, rel_href: str) -> tuple[str | None, str]:
     return normalized, frag
 
 
-def audit_epub(epub_path: Path) -> EpubAuditReport:
-    """Audit EPUB archive offline. External EPUBCheck runs in a separate JVM (trusted fixtures only)."""
+def audit_epub(
+    epub_path: Path,
+    *,
+    run_epubcheck: bool = True,
+    require_summary_policy: bool = False,
+) -> EpubAuditReport:
+    """Audit EPUB archive offline. Set run_epubcheck=False for bounded Python-only checks without launching the JVM."""
     if not epub_path.is_file():
         return EpubAuditReport(status="INVALID_INPUT", findings=[EpubFinding("FILE_NOT_FOUND", "STRUCTURAL", "ERROR", str(epub_path))])
 
@@ -176,56 +184,86 @@ def audit_epub(epub_path: Path) -> EpubAuditReport:
         return EpubAuditReport(status="INVALID_INPUT", findings=[EpubFinding("BAD_ZIP", "STRUCTURAL", "ERROR", str(exc))])
 
     findings: list[EpubFinding] = []
-    cmd = _resolve_epubcheck_cmd()
-    ec_err_count = 0
-    structural_valid = False
-    with tempfile.TemporaryDirectory(prefix="epubcheck-out-") as tmp:
-        report_json = Path(tmp) / "epubcheck.json"
-        try:
-            proc = subprocess.run([*cmd, str(epub_path), "--json", str(report_json)], capture_output=True, text=True, timeout=45, check=False)
-        except (OSError, subprocess.SubprocessError) as exc:
-            findings.append(EpubFinding("EPUBCHECK_EXEC_FAILED", "STRUCTURAL", "ERROR", f"EPUBCheck execution failed: {exc}"))
-        else:
-            if not report_json.is_file():
-                findings.append(
-                    EpubFinding("EPUBCHECK_NO_REPORT", "STRUCTURAL", "ERROR", f"EPUBCheck produced no JSON report (rc={proc.returncode})")
-                )
+    ec_err_count: int | None = None
+    structural_valid: bool | None = None
+    structural_status = "NOT_TESTED"
+    if run_epubcheck:
+        cmd = _resolve_epubcheck_cmd()
+        ec_err_count = 0
+        structural_valid = False
+        structural_status = "FAIL"
+        with tempfile.TemporaryDirectory(prefix="epubcheck-out-") as tmp:
+            report_json = Path(tmp) / "epubcheck.json"
+            try:
+                proc = subprocess.run([*cmd, str(epub_path), "--json", str(report_json)], capture_output=True, text=True, timeout=45, check=False)
+            except (OSError, subprocess.SubprocessError) as exc:
+                findings.append(EpubFinding("EPUBCHECK_EXEC_FAILED", "STRUCTURAL", "ERROR", f"EPUBCheck execution failed: {exc}"))
             else:
-                try:
-                    ec_data = json.loads(report_json.read_text(encoding="utf-8"))
-                except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    findings.append(EpubFinding("EPUBCHECK_INVALID_REPORT", "STRUCTURAL", "ERROR", f"Invalid EPUBCheck JSON report: {exc}"))
+                if not report_json.is_file():
+                    findings.append(
+                        EpubFinding("EPUBCHECK_NO_REPORT", "STRUCTURAL", "ERROR", f"EPUBCheck produced no JSON report (rc={proc.returncode})")
+                    )
                 else:
-                    checker = ec_data.get("checker", {})
-                    ec_err_count = int(checker.get("nFatal", 0)) + int(checker.get("nError", 0))
-                    for msg in ec_data.get("messages", []):
-                        if msg.get("severity") in ("FATAL", "ERROR"):
-                            findings.append(EpubFinding(f"EPUBCHECK_{msg.get('ID', 'ERR')}", "STRUCTURAL", "ERROR", str(msg.get("message"))))
-                    structural_valid = proc.returncode == 0 and ec_err_count == 0
+                    try:
+                        ec_data = json.loads(report_json.read_text(encoding="utf-8"))
+                    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        findings.append(EpubFinding("EPUBCHECK_INVALID_REPORT", "STRUCTURAL", "ERROR", f"Invalid EPUBCheck JSON report: {exc}"))
+                    else:
+                        checker = ec_data.get("checker", {})
+                        ec_err_count = int(checker.get("nFatal", 0)) + int(checker.get("nError", 0))
+                        for msg in ec_data.get("messages", []):
+                            if msg.get("severity") in ("FATAL", "ERROR"):
+                                findings.append(EpubFinding(f"EPUBCHECK_{msg.get('ID', 'ERR')}", "STRUCTURAL", "ERROR", str(msg.get("message"))))
+                        structural_valid = proc.returncode == 0 and ec_err_count == 0
+                        structural_status = "PASS" if structural_valid else "FAIL"
 
     with zipfile.ZipFile(epub_path, "r") as zf:
         archive_names = set(zf.namelist())
         if "META-INF/container.xml" not in archive_names:
             findings.append(EpubFinding("MISSING_CONTAINER_XML", "STRUCTURAL", "ERROR", "Archive missing META-INF/container.xml"))
-            return EpubAuditReport(status="FAIL", structural_valid=False, epubcheck_errors=ec_err_count, findings=findings)
+            return EpubAuditReport(
+                status="FAIL",
+                structural_valid=structural_valid,
+                structural_status=structural_status,
+                epubcheck_errors=ec_err_count,
+                findings=findings,
+            )
 
         try:
             container_xml = etree.fromstring(_read_member(zf, "META-INF/container.xml"), parser=XML_PARSER)
         except (KeyError, ValueError, etree.XMLSyntaxError) as exc:
             findings.append(EpubFinding("MALFORMED_CONTAINER_XML", "STRUCTURAL", "ERROR", f"container.xml parse failure: {exc}"))
-            return EpubAuditReport(status="FAIL", structural_valid=False, epubcheck_errors=ec_err_count, findings=findings)
+            return EpubAuditReport(
+                status="FAIL",
+                structural_valid=structural_valid,
+                structural_status=structural_status,
+                epubcheck_errors=ec_err_count,
+                findings=findings,
+            )
 
         rootfile_elems = container_xml.xpath("//*[local-name()='rootfile']/@full-path")
         if not rootfile_elems or rootfile_elems[0] not in archive_names:
             findings.append(EpubFinding("MISSING_OPF", "STRUCTURAL", "ERROR", "container.xml missing valid rootfile OPF"))
-            return EpubAuditReport(status="FAIL", structural_valid=False, epubcheck_errors=ec_err_count, findings=findings)
+            return EpubAuditReport(
+                status="FAIL",
+                structural_valid=structural_valid,
+                structural_status=structural_status,
+                epubcheck_errors=ec_err_count,
+                findings=findings,
+            )
 
         opf_path = rootfile_elems[0]
         try:
             opf_xml = etree.fromstring(_read_member(zf, opf_path), parser=XML_PARSER)
         except (KeyError, ValueError, etree.XMLSyntaxError) as exc:
             findings.append(EpubFinding("MALFORMED_OPF_XML", "STRUCTURAL", "ERROR", f"{opf_path} parse failure: {exc}"))
-            return EpubAuditReport(status="FAIL", structural_valid=False, epubcheck_errors=ec_err_count, findings=findings)
+            return EpubAuditReport(
+                status="FAIL",
+                structural_valid=structural_valid,
+                structural_status=structural_status,
+                epubcheck_errors=ec_err_count,
+                findings=findings,
+            )
 
         dc_langs = [el.text.strip() for el in opf_xml.xpath("//*[local-name()='language']") if el.text and el.text.strip()]
         if not dc_langs:
@@ -241,6 +279,15 @@ def audit_epub(epub_path: Path) -> EpubAuditReport:
         for rec_prop in RECOMMENDED_A11Y_PROPS:
             if not present_meta_props.get(rec_prop):
                 findings.append(EpubFinding("MISSING_RECOMMENDED_A11Y_METADATA", "A11Y_RECOMMENDED", "WARN", f"Missing recommended EPUB a11y metadata property {rec_prop!r}"))
+        if require_summary_policy and not present_meta_props.get("schema:accessibilitySummary"):
+            findings.append(
+                EpubFinding(
+                    "PROJECT_POLICY_MISSING_ACCESSIBILITY_SUMMARY",
+                    "PROJECT_POLICY",
+                    "ERROR",
+                    "Strict project policy requires recommended property 'schema:accessibilitySummary'",
+                )
+            )
 
         manifest_items: dict[str, dict[str, Any]] = {}
         manifest_hrefs: set[str] = set()
@@ -304,13 +351,20 @@ def audit_epub(epub_path: Path) -> EpubAuditReport:
 
     error_findings = [f for f in findings if f.severity == "ERROR"]
     a11y_ok = not any(f.category == "A11Y_AUTO" and f.severity == "ERROR" for f in findings)
+    structural_ok = structural_valid is True if run_epubcheck else True
     return EpubAuditReport(
-        status="PASS" if (structural_valid and a11y_ok and not error_findings) else "FAIL",
+        status="PASS" if (structural_ok and a11y_ok and not error_findings) else "FAIL",
         structural_valid=structural_valid,
+        structural_status=structural_status,
         automated_a11y_valid=a11y_ok,
         epubcheck_errors=ec_err_count,
         findings=findings,
     )
+
+
+def inspect_epub_python_only(epub_path: Path, *, require_summary_policy: bool = False) -> EpubAuditReport:
+    """Run bounded ZIP/XML inspection without launching external EPUBCheck/JVM (for untrusted archives)."""
+    return audit_epub(epub_path, run_epubcheck=False, require_summary_policy=require_summary_policy)
 
 
 def _write_synthetic_epub(
@@ -318,18 +372,23 @@ def _write_synthetic_epub(
     *,
     nav_href: str = "ch1.xhtml#s1",
     include_a11y_meta: bool = True,
+    include_summary_meta: bool = True,
     include_alt: bool = True,
     include_lang: bool = True,
     extra_member: tuple[str, bytes] | None = None,
 ) -> Path:
+    summary_line = (
+        '\n    <meta property="schema:accessibilitySummary">Structured text with alt text on figures.</meta>'
+        if include_summary_meta
+        else ""
+    )
     meta_a11y = (
-        """    <meta property="schema:accessMode">textual</meta>
+        f"""    <meta property="schema:accessMode">textual</meta>
     <meta property="schema:accessMode">visual</meta>
     <meta property="schema:accessModeSufficient">textual</meta>
     <meta property="schema:accessibilityFeature">alternativeText</meta>
     <meta property="schema:accessibilityFeature">structuralNavigation</meta>
-    <meta property="schema:accessibilityHazard">none</meta>
-    <meta property="schema:accessibilitySummary">Structured text with alt text on figures.</meta>"""
+    <meta property="schema:accessibilityHazard">none</meta>{summary_line}"""
         if include_a11y_meta
         else ""
     )
@@ -445,4 +504,45 @@ def test_relative_dotdot_path_normalization_missing_container_and_unmanifested_n
     r_unman = audit_epub(unmanifested)
     assert r_unman.status == "FAIL"
     assert "UNMANIFESTED_NAV_TARGET" in {f.code for f in r_unman.findings}
+
+
+def test_missing_only_accessibility_summary_distinguishes_spec_warning_from_project_policy(tmp_path: Path) -> None:
+    no_summary_epub = _write_synthetic_epub(tmp_path / "no_summary.epub", include_summary_meta=False)
+
+    r_spec = audit_epub(no_summary_epub, run_epubcheck=True, require_summary_policy=False)
+    assert r_spec.structural_status == "PASS"
+    assert r_spec.structural_valid is True
+    assert r_spec.automated_a11y_valid is True
+    assert r_spec.status == "PASS"
+    warn_msgs = [f for f in r_spec.findings if f.code == "MISSING_RECOMMENDED_A11Y_METADATA"]
+    assert len(warn_msgs) == 1 and warn_msgs[0].severity == "WARN" and "schema:accessibilitySummary" in warn_msgs[0].message
+
+    r_policy = audit_epub(no_summary_epub, run_epubcheck=True, require_summary_policy=True)
+    assert r_policy.structural_status == "PASS"
+    assert r_policy.automated_a11y_valid is True  # EPUB Accessibility 1.1 spec satisfied; fails project policy only
+    assert r_policy.status == "FAIL"
+    assert any(f.code == "PROJECT_POLICY_MISSING_ACCESSIBILITY_SUMMARY" and f.category == "PROJECT_POLICY" for f in r_policy.findings)
+
+
+def test_python_only_inspection_skips_jvm_and_reports_structural_not_tested(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def _forbid_jvm(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("JVM/EPUBCheck must not be invoked in Python-only mode")
+
+    monkeypatch.setattr(subprocess, "run", _forbid_jvm)
+    valid_epub = _write_synthetic_epub(tmp_path / "py_only_valid.epub")
+    r_ok = inspect_epub_python_only(valid_epub)
+    assert r_ok.status == "PASS"
+    assert r_ok.structural_status == "NOT_TESTED"
+    assert r_ok.structural_valid is None
+    assert r_ok.epubcheck_errors is None
+    assert r_ok.automated_a11y_valid is True
+
+    bad_nav = _write_synthetic_epub(tmp_path / "py_only_bad_nav.epub", nav_href="ch1.xhtml#missing-anchor")
+    r_bad = inspect_epub_python_only(bad_nav)
+    assert r_bad.status == "FAIL"
+    assert r_bad.structural_status == "NOT_TESTED"
+    assert r_bad.structural_valid is None
+    assert "MISSING_NAV_FRAGMENT" in {f.code for f in r_bad.findings}
 ```
