@@ -39,7 +39,7 @@ Distinction from existing ML serving and deployment skills:
 ### 1. Inspect IR version, opset imports, external data, and graph validity
 
 1. Parse bounded serialized bytes with `onnx.load_from_string` (`INVALID_INPUT` on corrupt protobuf bytes).
-2. Recursively scan supported graph tensor containers (`graph.initializer`, `graph.sparse_initializer`, node attributes `t`/`tensors`/`sparse_tensor`/`sparse_tensors`, and nested subgraph `g`/`graphs` attributes up to bounded depth `16`) and reject any `TensorProto.EXTERNAL` / `external_data` reference (`EXTERNAL_DATA_UNSUPPORTED` -> `UNSUPPORTED`, or `SUBGRAPH_DEPTH_EXCEEDED` -> `UNSUPPORTED` beyond depth `16`) before invoking `onnx.checker` or `InferenceSession`, so no external tensor data files are opened outside synthetic/in-memory payloads.
+2. Reject model-local functions and training sections as outside this harness's inference-only scope. Recursively scan supported graph tensor containers (`graph.initializer`, `graph.sparse_initializer`, node attributes `t`/`tensors`/`sparse_tensor`/`sparse_tensors`, and nested subgraph `g`/`graphs` attributes up to bounded depth `16`) and reject any `TensorProto.EXTERNAL` / `external_data` reference (`EXTERNAL_DATA_UNSUPPORTED` -> `UNSUPPORTED`, or `SUBGRAPH_DEPTH_EXCEEDED` -> `UNSUPPORTED` beyond depth `16`) before invoking `onnx.checker` or `InferenceSession`, so no external tensor data files are opened outside synthetic/in-memory payloads.
 3. Extract `model.ir_version` and `{imp.domain or "ai.onnx": imp.version for imp in model.opset_import}`.
 4. Run `onnx.checker.check_model(model)` separately so structural graph errors (`ValidationError`) are recorded as `ONNX_CHECKER_FAILED` without conflating them with runtime opset limits.
 

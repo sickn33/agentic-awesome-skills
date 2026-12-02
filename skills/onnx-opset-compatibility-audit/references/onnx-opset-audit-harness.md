@@ -151,6 +151,14 @@ def audit_onnx_bytes(
     opsets = {imp.domain or "ai.onnx": int(imp.version) for imp in model.opset_import}
     ir_version = int(model.ir_version)
 
+    if model.functions or model.training_info:
+        return OnnxCompatibilityReport(
+            status="UNSUPPORTED",
+            ir_version=ir_version,
+            opsets=opsets,
+            errors=["MODEL_SECTIONS_UNSUPPORTED: local functions and training sections are outside this inference-only audit"],
+        )
+
     ext_err, depth_exceeded = _scan_graph_external_data(model.graph)
     if ext_err:
         return OnnxCompatibilityReport(
@@ -444,4 +452,18 @@ def test_real_runtime_non_ndarray_sequence_output_returns_unsupported() -> None:
     assert report.numerical_status == "UNSUPPORTED"
     assert report.status == "UNSUPPORTED"
     assert any("NON_NDARRAY_OUTPUT" in e for e in report.errors)
+
+@pytest.mark.parametrize("section", ["functions", "training_info"])
+def test_decline_model_sections_outside_inference_fixture(section, monkeypatch):
+    model = onnx.load_model_from_string(_build_add_relu_model())
+    getattr(model, section).add()
+
+    def unexpected_call(*args, **kwargs):
+        pytest.fail("checker and runtime must not run for unsupported model sections")
+
+    monkeypatch.setattr(onnx.checker, "check_model", unexpected_call)
+    monkeypatch.setattr(ort, "InferenceSession", unexpected_call)
+    report = audit_onnx_bytes(model.SerializeToString())
+    assert report.status == "UNSUPPORTED"
+    assert any("MODEL_SECTIONS_UNSUPPORTED" in error for error in report.errors)
 ```
