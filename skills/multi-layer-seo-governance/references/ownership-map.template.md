@@ -24,7 +24,7 @@ Use the single 4-layer taxonomy throughout: **`edge`** (CDN, Gateway, Nginx, WAF
 | --- | --- | --- | --- |
 | Detail pages (e.g., `/products/:id/`) | Trailing slash: Yes / No | Single-hop `301`/`308` via `<layer>` | `index, follow` (missing → `404`/`410` + `noindex`) |
 | Search / faceted listing pages | Trailing slash: Yes / No; stripped params: `<sort, utm, ...>` | Single-hop `301`/`308` via `<middleware>` | Define when multi-filter or user-input keyword URLs become `noindex` |
-| Empty / error states | Omitted or self | `400`/`404`/`410` → `404`/`410`; `408`/`429`/`401`/`403`/`5xx`/timeout → `503` + `Retry-After` | `noindex, follow` (no homepage metadata fallback) |
+| Empty / error states | Omitted or self | `400`/`404`/`410` → `404`/`410`; genuine visitor auth/rate-limit → preserve `401`/`403`/`429` + headers (`WWW-Authenticate` / `Retry-After`); SSR service's own upstream credential/dependency failures (`408`/`5xx`/timeout or internal S2S `401`/`403`/`429` on valid public requests) → `503` + `Retry-After` | `noindex, follow` on error/empty views (no homepage metadata fallback) |
 
 Known verbatim mismatches still pending cleanup (if any):
 - Encoding differences (e.g., `,` vs. `%2C`): `<status>`

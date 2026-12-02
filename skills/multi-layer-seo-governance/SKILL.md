@@ -6,7 +6,7 @@ risk: safe
 source: self
 source_type: self
 license: MIT
-license_source: "https://github.com/rider159159/multi-layer-seo-governance/blob/689930076893d702a3666faf07d727a09818955b/LICENSE"
+license_source: "https://github.com/rider159159/multi-layer-seo-governance/blob/137cec9fb14769786b713066e773b25fcc8434bd/LICENSE"
 date_added: "2026-12-02"
 author: rider159159
 tags: [seo, technical-seo, ssr, architecture, governance]
@@ -93,7 +93,8 @@ Run this checklist before changing any URL shape, trailing-slash rule, query-par
 - **Release safety & HTTP status mapping:**
   - Inspect `<meta name="robots">`, `<meta name="googlebot">`, and HTTP `X-Robots-Tag` for both `noindex` and `none` (parse comma-delimited directives so `max-image-preview:none` is never misread as `none`). Confirm production never inherits staging `noindex` flags.
   - **Confirmed missing / invalid requests (`400`, `404`, `410`):** Return **`404`** (or `410` if permanently removed) with a `noindex, follow` empty state that does **not** inherit homepage `og:url`, descriptions, or `Organization`/`WebSite` JSON-LD. Pair `400 -> 404` mapping with post-release 404-rate monitoring.
-  - **Upstream timeouts, rate limits, auth/WAF blocks, or server errors (`408`, `429`, `401`, `403`, `5xx`, timeout):** Return short-term **`503` + `Retry-After`** and disable SSR retry storms. Never blanket-map all backend `4xx` to `404` (an expired SSR token or WAF `403` would de-index valid pages—alert on `401`/`403` as config/infra incidents). Never return `200` on error UIs (soft-404).
+  - **Genuine visitor-facing authentication, authorization, or per-client rate limits (`401`, `403`, `429`):** When the *visitor/caller* lacks credentials, lacks permission for a restricted resource, or triggers per-client rate limiting, **preserve the genuine `401`, `403`, or `429` status and its applicable response headers** (`WWW-Authenticate`, `Retry-After`, rate-limit headers, etc.)—do not mask visitor-facing responses as `503` or `404`.
+  - **SSR service's own upstream credential or dependency failures on a valid caller request (`408`, `5xx`, timeout, or internal service-to-service `401`/`403`/`429`):** When the caller's request is valid (e.g., an indexable public page) but the SSR service's own backend credentials expired (`401`/`403`), internal WAF/auth blocked the SSR service, or shared SSR-to-API quotas hit `429`, return short-term **`503` + `Retry-After`** (with `Cache-Control: no-store`) and disable SSR retry storms. Never blanket-map all backend `4xx` to `404` (which tells crawlers valid pages no longer exist), and alert on internal `401`/`403` as config/infra incidents. Never return `200` on error UIs (soft-404).
 
 ### 4. Respect Decision Locks, Provenance & Structured Data Hygiene
 
@@ -107,7 +108,7 @@ Run this checklist before changing any URL shape, trailing-slash rule, query-par
 Browser DevTools show hydrated client DOM and hide redirect chains, HTTP `Link` / `X-Robots-Tag` headers, status codes, and SSR vs. CSR gaps. Always inspect raw HTTP responses against `localhost` (or a user-confirmed staging host):
 
 ```bash
-# Inspect status code, redirect chain, Link, X-Robots-Tag, and Retry-After headers on localhost
+# Inspect one hop only (does not follow a redirect chain): status code, Location, Link, X-Robots-Tag, and Retry-After headers on localhost
 curl -sS -D - -o /dev/null http://localhost:3000/products/12345
 
 # Inspect raw SSR <head> signals (canonical, robots, title) without browser hydration
@@ -124,15 +125,43 @@ For external audit reports or organic traffic investigations, load and follow [r
 
 ## Examples
 
+### Example 1 — External SEO audit triage across layers
+
 ```text
 User request: We received an external SEO audit flagging 404s on /products/98765, missing trailing slashes on internal links, and a request to remove max-image-preview:none on detail pages. Triage before opening tickets.
 Inputs: Repository codebase, docs/seo-ownership.md (optional), and local dev server at http://localhost:3000
 Expected result (illustrative):
 - Confirmed scope: stratified sample (1 data-rich detail URL, 1 data-sparse detail URL, 1 invalid ID).
-- Finding 1 [High] — Owner: fe — Confirmed: Backend 429/403 errors were blanket-mapped to HTTP 404 in server/routes/products.ts:88 @ <sha>. Recommended action: map 400/404/410 to 404 + noindex, and 401/403/408/429/5xx to 503 + Retry-After.
+- Finding 1 [High] — Owner: fe — Confirmed: SSR internal service-to-service 429/403 dependency failures on valid public pages were blanket-mapped to HTTP 404 in server/routes/products.ts:88 @ <sha>. Recommended action: map confirmed missing/invalid requests (400/404/410) to 404 + noindex, preserve genuine visitor 401/403/429 with their headers, and map SSR internal upstream auth/rate-limit/5xx failures on valid public requests to 503 + Retry-After.
 - Finding 2 [Medium] — Owner: fe + be (Cross-Team Handoff) — Confirmed: Edge 301 adds trailing slash, but SPA <a href> and backend recommendation API URLs omit it, causing avoidable hops. Sync across the 9 coupled surfaces.
 - Finding 3 [Locked Decision] — Do not revert: max-image-preview:none is locked in docs/seo-ownership.md for entities without own logos to prevent thumbnail hijacking by related-card logos; follow the formal supersede workflow with SEO/Product owners before changing.
 - Blind spots noted: Live Google indexation counts and CrUX real-user CWV require Search Console / CrUX and cannot be proved from local raw HTTP checks.
+```
+
+### Example 2 — Visitor-facing `401`/`403`/`429` (preserve status and headers)
+
+```text
+User request: Our SSR error handler currently rewrites every 401, 403, and 429 from the backend into HTTP 503. Fix handling for private account routes and per-visitor rate limits.
+Inputs:
+- Case A (unauthenticated visitor): GET /account/saved (no session cookie) -> backend returns 401 with WWW-Authenticate: Bearer realm="account"
+- Case B (forbidden role): GET /admin/reports (valid non-admin session) -> backend returns 403
+- Case C (per-visitor burst): GET /search?q=shoes (single client exceeds edge/API per-IP limit) -> API returns 429 with Retry-After: 60
+Expected result (illustrative):
+- Preserve HTTP 401 + WWW-Authenticate: Bearer realm="account" for Case A (do not rewrite to 503 or 404).
+- Preserve HTTP 403 for Case B (with Cache-Control: private, no-store).
+- Preserve HTTP 429 + Retry-After: 60 for Case C (do not mask client throttling as a 503 outage; coordinate separate edge allowlists only for verified search-engine bots).
+```
+
+### Example 3 — SSR service's own upstream credential or dependency failure on a valid public request (return `503`)
+
+```text
+User request: A valid public product page (/products/98765/) started returning 404 after our SSR server's internal API key expired, and intermittently returns 403/429 when the shared SSR-to-API quota spikes.
+Inputs:
+- Caller request: GET /products/98765/ (valid public indexable URL; requires no visitor login)
+- Upstream failure: SSR server's service-to-service call to catalog API returns 401/403 (expired SSR credential / internal WAF rule) or 429 (shared SSR pool quota exhausted)
+Expected result (illustrative):
+- Return HTTP 503 Service Unavailable with Retry-After: 120 and Cache-Control: no-store (never 404, which would de-index valid URLs, and never forward internal S2S 401/403 as if the visitor lacked login).
+- Disable automatic SSR retry loops against the failing dependency and trigger a high-priority config/infra alert for the internal 401/403 credential failure.
 ```
 
 ## Limitations
@@ -150,6 +179,6 @@ Expected result (illustrative):
 
 ## Sources and related skills
 
-- **Upstream repository (pinned revision):** [rider159159/multi-layer-seo-governance @ `689930076893d702a3666faf07d727a09818955b`](https://github.com/rider159159/multi-layer-seo-governance/tree/689930076893d702a3666faf07d727a09818955b) (includes companion zero-dependency `scripts/check-seo-url.mjs` and `scripts/check-seo-url.test.mjs` under MIT license).
+- **Upstream repository (pinned revision):** [rider159159/multi-layer-seo-governance @ `137cec9fb14769786b713066e773b25fcc8434bd`](https://github.com/rider159159/multi-layer-seo-governance/tree/137cec9fb14769786b713066e773b25fcc8434bd) (includes companion zero-dependency `scripts/check-seo-url.mjs` and `scripts/check-seo-url.test.mjs` under MIT license).
 - **Primary references:** [Google Search Central — Canonicalization](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [HTTP Status Codes & Network Errors](https://developers.google.com/search/docs/crawling-indexing/http-network-errors), and [Robots Meta Tag & X-Robots-Tag](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag).
 - **Related catalog skills:** `seo-technical`, `seo-drift`, `seo-forensic-incident-response`, `nextjs-seo-indexing`, and `frontend-seo`.

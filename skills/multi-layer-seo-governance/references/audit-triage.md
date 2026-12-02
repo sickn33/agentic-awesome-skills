@@ -79,6 +79,6 @@ Do not deliver findings or open tickets until all four gates pass (when using su
 ```
 
 Severity guide:
-- **High:** Blocks indexing (`noindex`/`none`/`X-Robots-Tag` leak, `robots.txt` blocking pages or rendering assets), breaks canonical↔redirect invariant, duplicate/conflicting canonicals, invalidates JSON-LD parsing, serves `200` on soft-404/error UIs, blanket-maps all backend `4xx` (including `401`/`403`/`408`/`429`) to `404`, or serves `404` on upstream outages.
+- **High:** Blocks indexing (`noindex`/`none`/`X-Robots-Tag` leak, `robots.txt` blocking pages or rendering assets), breaks canonical↔redirect invariant, duplicate/conflicting canonicals, invalidates JSON-LD parsing, serves `200` on soft-404/error UIs, blanket-maps all backend `4xx` (including SSR internal `401`/`403`/`429` or `408`) to `404`, masks genuine visitor `401`/`403`/`429` as `503`/`404`, or serves `404` on upstream outages.
 - **Medium:** Causes avoidable redirect hops, redirect landing on non-canonical URL, crawl-budget waste (spam/unbounded queries, bot `429`), snippet/thumbnail pollution, inconsistent URL encoding/ordering, elevated SSR TTFB, or non-fatal schema mismatches (e.g., `"null"`/`"Invalid Date"`).
 - **Low:** Semantic polish, secondary signals (e.g., `rel="next"`), or maintainability improvements with negligible crawler impact.
