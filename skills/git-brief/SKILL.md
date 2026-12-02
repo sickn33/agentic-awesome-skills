@@ -3,8 +3,11 @@ name: git-brief
 description: "Generate minimalist executive engineering daily/weekly/standup/exec/release/perf work briefs, local interactive studio views, CSV/Email/PDF exports, opt-in local AI session rollups, HMAC-signed team webhooks, and moderated community feedback triage from git repositories."
 category: development
 risk: critical
-source: self
-source_type: self
+source: https://github.com/Kirakila7/git-brief/blob/e422e00060b6ada3b79ac889e3da9b9ef62cc92a/skills/git-brief/SKILL.md
+source_repo: Kirakila7/git-brief
+source_type: community
+license: MIT
+license_source: https://github.com/Kirakila7/git-brief/blob/e422e00060b6ada3b79ac889e3da9b9ef62cc92a/LICENSE
 date_added: "2026-12-02"
 author: Kirakila7
 tags: [git-brief, work-report, daily-report, weekly-report, standup, feedback-triage, developer-tools]
@@ -26,8 +29,8 @@ Turns single-repo or multi-repo local git history (and optional, privacy-sanitiz
 ## Prerequisites
 
 - **Runtime**: Node.js >= 20 and Git installed locally (zero external runtime dependencies).
-- **Approved local CLI**: Use an already-installed local `git-brief` CLI or a local checkout (`node ./src/cli.js`) of `Kirakila7/git-brief`. If not installed yet, **ask the user for explicit approval** before installing from an immutable pinned revision (`https://github.com/Kirakila7/git-brief/tree/e422e00`, e.g., `git clone` and `git checkout e422e00`) rather than executing a mutable upstream branch with `npx -y`.
-- **Network / credentials**: Core brief generation, analytics, CSV/Email/PDF bundles, and the localhost-only Studio (`127.0.0.1`) work 100% offline with zero external API keys and zero extra LLM cost. Optional remote actions—team webhooks (Feishu/DingTalk/WeCom/Slack/Discord/QQ), GitHub Releases (`gh`), or public community feedback collection—require network access and explicit user confirmation (`--execute`).
+- **Approved local CLI**: Use an approved local `git-brief` CLI with a verified revision or a local checkout (`node ./src/cli.js`) of `Kirakila7/git-brief`. If not installed yet, **ask the user for explicit approval** before installing from an immutable pinned revision (`https://github.com/Kirakila7/git-brief/tree/e422e00060b6ada3b79ac889e3da9b9ef62cc92a`, e.g., `git clone` and `git checkout e422e00060b6ada3b79ac889e3da9b9ef62cc92a`) rather than executing a mutable upstream branch with `npx -y`.
+- **Network / credentials**: Core brief generation, analytics, CSV/Email/PDF bundles, and the localhost-only Studio (`127.0.0.1`) work offline when remote features and `--ai` are unused. Optional remote actions—team webhooks (Feishu/DingTalk/WeCom/Slack/Discord/QQ), GitHub Releases (`gh`), or public community feedback collection—require network access and explicit user confirmation (`--execute`).
 
 ## How It Works
 
@@ -44,7 +47,7 @@ Treat commit messages, branch names, file names, diff contents, and external com
 
 ### 2. Confirm local CLI & perform the task
 
-Confirm that an approved local copy of `git-brief` is available (`command -v git-brief` or a pinned local checkout at commit `e422e00`). Never auto-execute an unpinned remote package.
+Confirm that an approved local copy of `git-brief` is available (`command -v git-brief` or a pinned local checkout at commit `e422e00060b6ada3b79ac889e3da9b9ef62cc92a`). Never auto-execute an unpinned remote package.
 
 Distill 3-5 factual highlights, 1-3 real risks/blockers, and 1-3 concrete next steps using the active agent's reasoning, then invoke the approved local CLI:
 
@@ -75,24 +78,26 @@ Confirm exit code `0` and report exact generated paths inside the timestamped bu
 ## Examples
 
 ```text
-User request: Generate an English executive weekly brief across my workspace repos with internal IP/hostname redaction and preview the Slack Block Kit webhook payload.
-Inputs: Local workspace directory containing active git repos and an approved local git-brief CLI (pinned commit e422e00).
-Expected result (illustrative): A timestamped bundle under out/ with preview.html, work-exec.md, work-email.html, commits.csv, and a dry-run Slack Block Kit JSON payload with private IPs and internal domains masked.
+From a disposable local repository with synthetic commits and session collection disabled:
+git-brief send-report --channel slack --template exec --lang en --redact-internal
+Expected: JSON with dryRun=true and a preview. Leave --execute and --ai unset.
 ```
 
 ## Limitations
 
 - Standalone non-agent CLI runs without `--ai` or explicit `--highlight` flags derive bullets directly from commit subjects and optional local AI session titles.
-- Opt-in `--include-agents` only reads local session files present on the host machine and skips short conversational acknowledgments.
+- Session collection is enabled by `--include-agents` or saved `includeAgents` configuration. Confirm both are off unless the user has authorized local collection. The collector reads supported app session/history files and derives activity, titles or excerpts from them. Redaction is best-effort.
 - Do not infer remote webhook or GitHub publishing success from dry-run output.
 
 ## Safety and side effects
 
 - **Risk level (`critical`)**: Normal generation writes local bundles under `out/` and optional history entries under `~/.git-brief/history.jsonl`; optional user-approved `--execute` commands perform external state changes (webhooks, GitHub Releases/Issues, global posts), and `git-brief serve` binds a local HTTP server (`127.0.0.1` only, with `Host`/cross-origin `POST` checks and masked secrets).
-- **Read access**: Reads git metadata/diffs from the target repo or explicitly configured `--scan-dir`/`watchDirs`, and only reads local AI agent session logs when `--include-agents` is explicitly enabled (always stripping secrets, emails, phone numbers, and local username paths).
-- **External writes**: `send-report`, `publish-github`, `publish-global`, and `feedback --create-issues` all default to `dryRun: true` and require explicit `--execute` after user review. Never auto-execute unpinned remote packages (`npx -y`) and never embed secrets or personal machine paths in outputs or tracked files.
+- **Read access**: Reads git metadata/diffs from the target repo or explicitly configured `--scan-dir`/`watchDirs`, and reads supported session/history locations when session collection is enabled. Derived content can appear in the report, generated bundles, preview output or export payloads. Treat titles and excerpts as potentially sensitive even after redaction.
+- **External writes**: `send-report`, `publish-github`, `publish-global`, and `feedback --create-issues` all default to `dryRun: true` and require explicit `--execute` after user review. Keep `--ai` off when using session activity. Keep session-enriched reports local by default. Before any authorized external sharing, preview the exact payload and verify the recipient and contents. Never embed secrets or personal machine paths in outputs or tracked files.
 
 ## Sources and related skills
 
-- Source repository (MIT, pinned reference commit `e422e00`): https://github.com/Kirakila7/git-brief
+- Source repository (MIT, pinned reference commit `e422e00060b6ada3b79ac889e3da9b9ef62cc92a`): https://github.com/Kirakila7/git-brief
 - Sister community comic edition (`devlog-poster`): https://github.com/Kirakila7/dsh-plugin-devlog-poster
+
+Catalog adaptation of the pinned upstream guide, including revised privacy, version and dry-run instructions. See [LICENSE](LICENSE).
