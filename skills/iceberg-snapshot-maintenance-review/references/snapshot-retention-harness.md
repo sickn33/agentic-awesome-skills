@@ -204,7 +204,7 @@ def assess_snapshot_retention(
         snapshots_by_id[sid] = snap
 
     raw_refs_field = metadata.get("refs")
-    if raw_refs_field is None:
+    if "refs" not in metadata:
         raw_refs: dict[str, Any] = {}
         has_explicit_refs = False
     elif isinstance(raw_refs_field, dict):
@@ -212,7 +212,7 @@ def assess_snapshot_retention(
             warnings.append("metadata.refs keys must all be strings")
             indeterminate = True
         raw_refs = {k: v for k, v in raw_refs_field.items() if isinstance(k, str)}
-        has_explicit_refs = len(raw_refs_field) > 0
+        has_explicit_refs = True
     else:
         warnings.append("metadata.refs must be an object")
         raw_refs = {}
@@ -769,6 +769,15 @@ def test_explicit_null_retention_settings_are_rejected():
         assert res.indeterminate is True
         assert res.expirable_snapshots is None
         assert any("Explicit null" in w for w in res.incomplete_metadata_warnings)
+
+
+def test_present_refs_must_be_an_object_with_main_for_an_active_snapshot():
+    for refs in (None, {}):
+        meta = _sample_metadata()
+        meta["refs"] = refs
+        result = assess_snapshot_retention(meta, as_of_ms=1_800_000_000_000)
+        assert result.indeterminate
+        assert result.expirable_snapshots is None
 
 
 if __name__ == "__main__":
