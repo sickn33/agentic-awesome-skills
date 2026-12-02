@@ -35,14 +35,14 @@ class PublicSiteCheckTests(unittest.TestCase):
                     dns_record("93.184.216.34"), dns_record(blocked),
                 ]), patch.object(socket, "create_connection") as connect:
                     with self.assertRaisesRegex(ValueError, "public addresses"):
-                        site_check.PublicConnection("example.org", 443, True).connect()
+                        site_check.PublicConnection("example.org", 443).connect()
                     connect.assert_not_called()
 
     def test_pins_public_address_and_validates_original_tls_hostname(self):
         with patch.object(socket, "getaddrinfo", return_value=[dns_record("93.184.216.34")]), \
                 patch.object(socket, "create_connection") as connect, \
                 patch.object(site_check.ssl, "create_default_context") as context:
-            connection = site_check.PublicConnection("example.org", 443, True)
+            connection = site_check.PublicConnection("example.org", 443)
             connection.connect()
             connect.assert_called_once_with(("93.184.216.34", 443), 15)
             context.return_value.wrap_socket.assert_called_once_with(
@@ -50,12 +50,31 @@ class PublicSiteCheckTests(unittest.TestCase):
             )
             self.assertIs(connection.sock, context.return_value.wrap_socket.return_value)
 
+    def test_http_input_is_flagged_without_network(self):
+        with patch.object(site_check, "fetch_public_page") as fetch:
+            result = site_check.check("http://example.org", [])
+        self.assertEqual(result["flags"], "no_https")
+        self.assertFalse(result["https"])
+        fetch.assert_not_called()
+
+    def test_rejects_cleartext_redirect_before_opening_connection(self):
+        redirect = MagicMock(spec=http.client.HTTPResponse)
+        redirect.__enter__.return_value = redirect
+        redirect.status = 302
+        redirect.headers = Message()
+        redirect.headers["Location"] = "http://example.org/"
+        with patch.object(site_check, "PublicConnection") as connection:
+            connection.return_value.getresponse.return_value = redirect
+            with self.assertRaisesRegex(ValueError, "public HTTPS"):
+                site_check.fetch_public_page("https://example.org/")
+            connection.assert_called_once_with("example.org", 443)
+
     def test_checks_redirect_target_before_opening_public_socket(self):
         redirect = MagicMock(spec=http.client.HTTPResponse)
         redirect.__enter__.return_value = redirect
         redirect.status = 302
         redirect.headers = Message()
-        redirect.headers["Location"] = "http://local.invalid/"
+        redirect.headers["Location"] = "https://local.invalid/"
         with patch.object(socket, "getaddrinfo", return_value=[dns_record("127.0.0.1")]), \
                 patch.object(socket, "create_connection") as connect, \
                 patch.object(site_check.PublicConnection, "getresponse", return_value=redirect):
