@@ -36,7 +36,7 @@ Guides life-sciences quality, regulatory affairs, and manufacturing teams throug
 ### 1. Estimate the voluntary response review window
 
 - Confirm the Form 483 issuance date and the FDA program that issued it. For the planning example, count the next federal business day as day 1 and exclude weekends and federal holidays. Check the form and current program-specific FDA instructions for an amendment or any unusual inspection timeline.
-- FDA's 2009 policy describes detailed consideration of timely responses before a warning letter decision. The March 2026 draft for drug CGMP inspections recommends receipt within 15 business days. Describe this as an FDA review window for a voluntary response. Review any separately triggered mandatory reporting rule in its own primary source and verify the triggering event, recipient and time unit.
+- FDA's 2009 notice describes detailed consideration of timely responses in ordinary warning-letter decisions and reserves FDA's discretion to act sooner. The March 2026 draft for drug CGMP inspections recommends receipt within 15 business days. Describe this as an FDA review window for a voluntary response. Review any separately triggered mandatory reporting rule in its own primary source and verify the triggering event, recipient and time unit.
 - Confirm receipt instructions with the quality and regulatory owners before relying on the estimate.
 
 ### 2. Benchmark cited clauses against verified FDA enforcement data
@@ -52,7 +52,7 @@ Guides life-sciences quality, regulatory affairs, and manufacturing teams throug
 - Document patient and product risk assessment covering both in-house inventory and distributed batches within expiry.
 - Define a scientifically justified retrospective scope across related lots, products, equipment, shifts, and contractors rather than blaming isolated operator error (21 CFR 211.192).
 - Specify immediate interim containment controls, realistic CAPA milestones, measurable effectiveness verification criteria, and a follow-up submission schedule.
-- Apply FOIA Exemption 4 confidentiality markings under 21 CFR 20.61(d) where trade secrets or commercial financial information appear.
+- Have quality and regulatory owners review records for eligible confidential material. Under 21 CFR 20.61(d), a submitter may designate specific portions in writing and should document the basis for the designation.
 
 ## Examples
 
@@ -81,6 +81,8 @@ Expected result: Under the drug CGMP draft's weekday and federal-holiday convent
 - Seal GxP zero-auth MCP server (`io.github.opvia/seal-gxp`): https://seal.run/agents · https://github.com/opvia/seal-gxp-mcp
 - 2026 State of FDA GxP Enforcement Report & Open Datasets: https://seal.run/tools/fda-enforcement-report-2026 · https://github.com/opvia/fda-gxp-datasets
 - FDA Form 483 Response Deadline Calculator: https://seal.run/tools/fda-483-response-deadline
+- [FDA's 2009 post-inspection response notice, 74 FR 40211](https://www.govinfo.gov/content/pkg/FR-2009-08-11/pdf/E9-19107.pdf)
+- [21 CFR 20.61, confidential submissions](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-20/subpart-D/section-20.61)
 - [FDA March 2026 draft, section IV.D](https://www.fda.gov/media/191427/download)
 - [OPM federal holiday calendar](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/)
 - [21 CFR Part 211](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-211)
