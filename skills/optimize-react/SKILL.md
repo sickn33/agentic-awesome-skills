@@ -50,7 +50,7 @@ Inputs: A local production build and a fixture with one workshop session and roo
 Expected result: Both still appear in the HTML. Repeat loopback timings under the same conditions and report the two medians.
 ```
 
-[The worked example](example.md) records a prior test by Copybook and its actual timings.
+[The published worked example](https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/example.md) records a prior test by Copybook and its actual timings.
 
 ## Limitations
 
@@ -62,4 +62,4 @@ Use fixture data for traces and timings. Keep project code and data local. A req
 
 ## Sources
 
-[Copybook's published skill](https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/SKILL.md) is a rewrite of Vercel's MIT skill. [CHANGES.md](CHANGES.md) records the original revision and [LICENSE](LICENSE) retains the permission notice.
+[Copybook's published skill](https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/SKILL.md) is a rewrite of Vercel's MIT skill. The [published change record](https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/CHANGES.md) pins the original version and explains the rewrite. [LICENSE](LICENSE) retains the permission notice.
