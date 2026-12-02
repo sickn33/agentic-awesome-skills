@@ -7,6 +7,8 @@ import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 const MAX_INDEXED_FILES = 10000;
 const MAX_OPEN_FILES = 16;
+const MAX_CONNECTIONS = 64;
+const SOCKET_IDLE_TIMEOUT_MS = 30_000;
 const SKIPPED_DIRECTORIES = new Set(['.git', '.next', '.cache', 'node_modules']);
 
 function inside(root, file) {
@@ -136,6 +138,8 @@ export async function startDeckServer(directory, entry, mimeTypes = {}) {
       res.end(error instanceof URIError ? 'Bad request' : 'Not found');
     }
   });
+  server.maxConnections = MAX_CONNECTIONS;
+  server.setTimeout(SOCKET_IDLE_TIMEOUT_MS);
   await new Promise((done, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => { server.removeListener('error', reject); done(); });

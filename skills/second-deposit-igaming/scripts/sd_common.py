@@ -28,6 +28,7 @@ NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
       'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 EPOCH = dt.datetime(1970, 1, 1)
 EXCEL0 = dt.datetime(1899, 12, 30)
+MAX_XLSX_CELLS = 4_000_000
 FALSY = {'', '0', '0.0', 'false', 'no', 'n', 'нет', 'ні', '-', 'none', 'null', 'nan', 'off', 'n/a'}
 STATUSES = ('success', 'declined', 'abandoned', 'pending', 'cancelled')
 BONUS_STATUSES = ('active', 'lost', 'expired', 'completed', 'cancelled')
@@ -68,7 +69,7 @@ def read_table(path, sheet=None):
 
 def _col_index(ref):
     i = 0
-    match = re.fullmatch(r'([A-Z]{1,3})([1-9][0-9]*)', ref or '')
+    match = re.fullmatch(r'([A-Z]{1,3})([1-9][0-9]{0,6})', ref or '')
     if not match or int(match.group(2)) > 1048576:
         raise MappingError('неверная ссылка ячейки XLSX')
     for ch in match.group(1):
@@ -136,6 +137,7 @@ def _read_xlsx(z, sheet):
     inner = t if t.startswith('xl/') else 'xl/' + t
     dates = _date_styles(z)
     rows = []
+    materialized_cells = 0
     for row in _read_xlsx_xml(z, inner).iter('{%s}row' % NS['m']):
         cells = {}
         for c in row.findall('m:c', NS):
@@ -156,7 +158,12 @@ def _read_xlsx(z, sheet):
                         pass
             cells[_col_index(c.get('r'))] = val
         if cells:
-            rows.append([cells.get(i, '') for i in range(max(cells) + 1)])
+            width = max(cells) + 1
+            # read_table also pads every data row to the header width.
+            materialized_cells += max(width, len(rows[0]) if rows else 0)
+            if materialized_cells > MAX_XLSX_CELLS:
+                raise MappingError('лист XLSX превышает лимит 4000000 ячеек; разделите выгрузку')
+            rows.append([cells.get(i, '') for i in range(width)])
     return (rows[0], rows[1:]) if rows else ([], [])
 
 

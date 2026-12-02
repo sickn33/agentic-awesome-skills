@@ -70,6 +70,19 @@ class PublicSiteCheckTests(unittest.TestCase):
 
 
 class AdLibraryMediaTests(unittest.TestCase):
+    def test_firecrawl_error_reads_bounded_preview_and_closes_response(self):
+        body = MagicMock(closed=False)
+        body.read.return_value = b'x' * 1200
+        error = ad_library.urllib.error.HTTPError('https://example.test', 503, 'unavailable', {}, body)
+        opener = MagicMock()
+        opener.open.side_effect = error
+        with patch.object(ad_library.urllib.request, 'build_opener', return_value=opener):
+            with self.assertRaisesRegex(ad_library.PullError, 'HTTP 503') as caught:
+                ad_library.firecrawl_scrape('https://example.test', 'fixture-key')
+        body.read.assert_called_once_with(1200)
+        body.close.assert_called_once()
+        self.assertTrue(str(caught.exception).endswith('x' * 300))
+
     def test_media_origin_and_id_checked_without_network(self):
         for url in (
             "file:///tmp/image.png", "http://scontent.fbcdn.net/image.jpg",
