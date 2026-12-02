@@ -29,6 +29,8 @@ import re
 import sys
 from pathlib import Path
 
+from capability import brand_slug, resolve_brand_dir, within_workspace
+
 # Brand-file tokens -> filenames (everything else is <token>.md)
 TOKEN_FILES = {"brand-manifest": "brand.yaml", "preferences": "preferences.md"}
 
@@ -59,16 +61,8 @@ def parse_args(argv):
     return p.parse_args(argv)
 
 
-def resolve_brand_dir(root: Path, brand_slug):
-    """Resolution order: --brand arg > brands/active pointer > ./brand/."""
-    if brand_slug:
-        return root / "brands" / brand_slug
-    pointer = root / "brands" / "active"
-    if pointer.is_file():
-        slug = pointer.read_text(encoding="utf-8").strip()
-        if slug:
-            return root / "brands" / slug
-    return root / "brand"
+def readable_brand_file(path: Path) -> bool:
+    return not path.is_symlink() and path.is_file()
 
 
 def locate_skill_file(args) -> Path:
@@ -132,7 +126,7 @@ def parse_manifest_timestamps(brand_dir: Path):
     """
     manifest = brand_dir / "brand.yaml"
     out = {}
-    if not manifest.is_file():
+    if not readable_brand_file(manifest):
         return out
     try:
         lines = manifest.read_text(encoding="utf-8").splitlines()
@@ -177,8 +171,11 @@ def parse_manifest_timestamps(brand_dir: Path):
 
 def manifest_brand_block(brand_dir: Path) -> str:
     """Return the raw `brand:` block of brand.yaml (name, url, trade, towns, phone), or ''."""
+    manifest = brand_dir / "brand.yaml"
+    if not readable_brand_file(manifest):
+        return ""
     try:
-        lines = (brand_dir / "brand.yaml").read_text(encoding="utf-8").splitlines()
+        lines = manifest.read_text(encoding="utf-8").splitlines()
     except OSError:
         return ""
     block, inside = [], False
@@ -243,7 +240,11 @@ def freshness(updated: datetime.date, owner):
 def main(argv=None):
     args = parse_args(argv)
     root = Path(args.root)
-    brand_dir = resolve_brand_dir(root, args.brand)
+    try:
+        brand_dir = resolve_brand_dir(root, args.brand)
+    except (ValueError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
 
     if args.dir_only:
         print(brand_dir)
@@ -271,8 +272,8 @@ def main(argv=None):
     print(f"# Brand Context (skill: {skill_label}, brand dir: {brand_dir})")
     print()
 
-    marketing = brand_dir / "MARKETING.md" if (brand_dir / "MARKETING.md").is_file() else root / "MARKETING.md"
-    if marketing.is_file():
+    marketing = brand_dir / "MARKETING.md" if readable_brand_file(brand_dir / "MARKETING.md") else root / "MARKETING.md"
+    if readable_brand_file(marketing):
         lines = marketing.read_text(encoding="utf-8").splitlines()
         print("## MARKETING.md (standing brief: the user's own words; honour it before every other input)")
         print()
@@ -281,14 +282,14 @@ def main(argv=None):
             print("\n(truncated at 300 lines; ask the user to trim MARKETING.md)")
         print()
     prefs = brand_dir / "preferences.md"
-    if brand_dir.is_dir() and prefs.is_file():
+    if brand_dir.is_dir() and readable_brand_file(prefs):
         print("## preferences.md (standing preferences: banned words, channels, review rules, budgets)")
         print()
         print(prefs.read_text(encoding="utf-8").rstrip())
         print()
 
     checks = brand_dir / "checks.md"
-    if brand_dir.is_dir() and checks.is_file():
+    if brand_dir.is_dir() and readable_brand_file(checks):
         mine = [ln.strip() for ln in checks.read_text(encoding="utf-8").splitlines()
                 if (m := re.match(r"\s*- \[([a-z0-9-]+)\]", ln)) and m.group(1) in ("all", skill_label)]
         if mine:
@@ -299,8 +300,8 @@ def main(argv=None):
             print("\n".join(mine))
             print()
     gold = brand_dir / "gold" / skill_label
-    if gold.is_dir():
-        cases = sorted(gold.glob("*.md"), reverse=True)[:3]
+    if gold.is_dir() and within_workspace(brand_dir, gold):
+        cases = sorted((p for p in gold.glob("*.md") if readable_brand_file(p)), reverse=True)[:3]
         if cases:
             print("## Gold cases for this skill (finished work the user shipped; read the "
                   "newest before writing the same kind of piece)")
@@ -333,7 +334,7 @@ def main(argv=None):
         name, _, anchor = token.partition("#")
         fname = TOKEN_FILES.get(name, f"{name}.md")
         path = brand_dir / fname
-        if not path.is_file():
+        if not brand_slug(name) or not readable_brand_file(path):
             absent.append(token)
             continue
         content = path.read_text(encoding="utf-8")
