@@ -23,6 +23,7 @@ Mojibake is never repaired here: restore the file from the last good commit and 
 edit, because the CP1252 range 0x80-0x9F does not round-trip and a reversal loses text.
 """
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -60,8 +61,24 @@ def mojibake(text):
     return hits
 
 
+def open_text_file(path, writable=False):
+    if os.path.islink(path):
+        raise OSError("refusing to open a symbolic link")
+    access = os.O_RDWR if writable else os.O_RDONLY
+    flags = access | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or (writable and info.st_nlink != 1):
+            raise OSError("refusing a non-regular file or a write to a multiply linked file")
+        return os.fdopen(fd, "r+b" if writable else "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+
+
 def check(path, crlf_ok):
-    with open(path, "rb") as fh:
+    with open_text_file(path) as fh:
         data = fh.read()
     if b"\x00" in data[:8192]:
         return None
@@ -115,13 +132,15 @@ def changed_files(repo):
 
 
 def fix_crlf(path):
-    with open(path, "rb") as fh:
-        data = fh.read()
-    if b"\r\n" in data:
-        with open(path, "wb") as fh:
-            fh.write(data.replace(b"\r\n", b"\n"))
+    with open_text_file(path, writable=True) as handle:
+        data = handle.read()
+        if b"\r\n" not in data:
+            return False
+        normalized = data.replace(b"\r\n", b"\n")
+        handle.seek(0)
+        handle.write(normalized)
+        handle.truncate()
         return True
-    return False
 
 
 def self_test():
@@ -174,11 +193,18 @@ def main(argv):
         return 0
     bad = 0
     for p in paths:
-        problems = check(p, crlf_ok)
+        try:
+            problems = check(p, crlf_ok)
+        except OSError as error:
+            problems = [f"not scanned: {error}"]
         if not problems:
             continue
-        if do_fix and any("CRLF" in x for x in problems) and fix_crlf(p):
-            problems = [x for x in problems if "CRLF" not in x] + ["CRLF fixed"]
+        if do_fix and any("CRLF" in x for x in problems):
+            try:
+                if fix_crlf(p):
+                    problems = [x for x in problems if "CRLF" not in x] + ["CRLF fixed"]
+            except OSError as error:
+                problems.append(f"CRLF not fixed: {error}")
         bad += 1 if [x for x in problems if x != "CRLF fixed"] else 0
         print(f"{p.replace(os.sep, '/')}: " + "; ".join(problems))
     return 1 if bad else 0
