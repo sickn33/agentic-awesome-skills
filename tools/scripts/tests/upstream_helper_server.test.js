@@ -25,6 +25,8 @@ const { pathToFileURL } = require('node:url');
   const server = await startDeckServer(deck, 'index.html', { '.html': 'text/html' });
   try {
     assert.equal(server.address().address, '127.0.0.1');
+    assert.equal(server.maxConnections, 64);
+    assert.equal(server.timeout, 30_000);
     const request = (url, method = 'GET', headers = {}) => new Promise((done, reject) => {
       const req = http.request({ hostname: '127.0.0.1', port: server.address().port, path: url, method, headers }, res => {
         let body = ''; res.setEncoding('utf8'); res.on('data', chunk => { body += chunk; });

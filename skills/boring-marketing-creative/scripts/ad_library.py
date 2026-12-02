@@ -320,7 +320,8 @@ def firecrawl_scrape(url, key, wait_ms=6000, timeout=180):
                 raise PullError("Firecrawl response exceeds 20 MiB")
             payload = json.loads(data.decode("utf-8"))
     except urllib.error.HTTPError as err:
-        detail = err.read().decode("utf-8", "replace")[:300]
+        with err:
+            detail = err.read(1200).decode("utf-8", "replace")[:300]
         raise PullError(f"Firecrawl returned HTTP {err.code}: {detail}") from None
     except (urllib.error.URLError, TimeoutError, ValueError) as err:
         raise PullError(f"Firecrawl request failed: {err}") from None
