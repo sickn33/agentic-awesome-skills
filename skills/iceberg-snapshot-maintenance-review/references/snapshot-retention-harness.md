@@ -9,7 +9,7 @@ This self-contained Python `pytest` module and CLI tool evaluates Apache Iceberg
 
 ## Run the test or CLI
 
-Save as `test_iceberg_snapshot_review.py` and run `pytest -v test_iceberg_snapshot_review.py`, or run `python test_iceberg_snapshot_review.py --metadata table.metadata.json --as-of-ms 1800000000000 --window-ms 604800000`. Requires Python 3.10+ (`pytest` for the test runner; zero catalog connections or mutations).
+Save as `test_iceberg_snapshot_review.py` and run `pytest -v test_iceberg_snapshot_review.py`, or run `python test_iceberg_snapshot_review.py --metadata table.metadata.json --as-of-ms 1800000000000 --window-ms 604800000`. The CLI entrypoint uses Python 3.10+ standard library modules only (`pytest` is optional and only required to run the bundled `test_*` verification suite; zero catalog connections or mutations).
 
 ```python
 from __future__ import annotations
@@ -19,8 +19,6 @@ from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 from typing import Any
-
-import pytest
 
 DAY_MS = 86_400_000
 DEFAULT_MAX_SNAPSHOT_AGE_MS = 5 * DAY_MS  # 432,000,000 ms (5 days)
@@ -50,6 +48,58 @@ def _is_strict_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _indeterminate_assessment(warning: str, window_ms: Any) -> RetentionAssessment:
+    return RetentionAssessment(
+        spec_estimates_only=True,
+        indeterminate=True,
+        effective_settings={},
+        active_refs={},
+        expired_refs={},
+        retained_snapshots={},
+        surviving_main_ancestry=[],
+        oldest_surviving_main_timestamp_ms=None,
+        expirable_snapshots=None,
+        rollback={
+            "window_ms": window_ms if _is_strict_int(window_ms) and window_ms >= 0 else None,
+            "known_main_ids_in_window": [],
+            "unprotected_known_main_ids": None,
+            "known_boundary_id": None,
+            "boundary_retained": None,
+            "main_history_truncated_at_missing_parent": None,
+        },
+        incomplete_metadata_warnings=[warning],
+        historical_ancestry_gaps=[],
+        engine_behavior_notes=[],
+    )
+
+
+def _validate_setting_value(
+    raw: Any,
+    key: str,
+    source: str,
+    max_limit: int,
+) -> tuple[int | None, str | None]:
+    if raw is None:
+        return None, f"Explicit null for {key} in {source}; refusing authoritative estimate"
+    if isinstance(raw, bool):
+        return None, f"Invalid boolean for {key} ({raw!r}); refusing authoritative estimate"
+    if isinstance(raw, str):
+        if not raw.isascii() or not raw.isdecimal():
+            return None, f"Invalid string integer for {key} ({raw!r}); refusing authoritative estimate"
+        try:
+            val = int(raw)
+        except ValueError:
+            return None, f"Out-of-bounds integer string for {key} ({raw!r}); refusing authoritative estimate"
+    elif isinstance(raw, int):
+        val = raw
+    else:
+        return None, f"Non-integer type for {key} ({raw!r}); refusing authoritative estimate"
+
+    if not (0 < val <= max_limit):
+        return None, f"Out-of-bounds positive integer for {key} ({val}); refusing authoritative estimate"
+    return val, None
+
+
 def _resolve_setting(
     ref: dict[str, Any],
     props: dict[str, Any],
@@ -59,29 +109,17 @@ def _resolve_setting(
     max_limit: int,
 ) -> tuple[dict[str, Any], bool]:
     prop_name = f"history.expire.{key}"
-    if key in ref and ref[key] is not None:
+    if key in ref:
         raw, source = ref[key], "reference"
-    elif prop_name in props and props[prop_name] is not None:
+    elif prop_name in props:
         raw, source = props[prop_name], prop_name
     else:
         return {"value": default, "source": "specification default"}, False
 
-    if isinstance(raw, bool):
-        warnings.append(f"Invalid boolean for {key} ({raw!r}); refusing authoritative estimate")
-        return {"value": None, "source": f"invalid ({source})"}, True
-    if isinstance(raw, str):
-        if not raw.isascii() or not raw.isdecimal():
-            warnings.append(f"Invalid string integer for {key} ({raw!r}); refusing authoritative estimate")
-            return {"value": None, "source": f"invalid ({source})"}, True
-        val = int(raw)
-    elif isinstance(raw, int):
-        val = raw
-    else:
-        warnings.append(f"Non-integer type for {key} ({raw!r}); refusing authoritative estimate")
-        return {"value": None, "source": f"invalid ({source})"}, True
-
-    if not (0 < val <= max_limit):
-        warnings.append(f"Out-of-bounds positive integer for {key} ({val}); refusing authoritative estimate")
+    val, err = _validate_setting_value(raw, key, source, max_limit)
+    if err is not None:
+        if err not in warnings:
+            warnings.append(err)
         return {"value": None, "source": f"invalid ({source})"}, True
     return {"value": val, "source": source}, False
 
@@ -91,28 +129,17 @@ def assess_snapshot_retention(
     as_of_ms: int,
     window_ms: int = 7 * DAY_MS,
 ) -> RetentionAssessment:
-    warnings: list[str] = []
-    indeterminate = False
-
     if not isinstance(metadata, dict):
-        return RetentionAssessment(
-            spec_estimates_only=True,
-            indeterminate=True,
-            effective_settings={},
-            active_refs={},
-            expired_refs={},
-            retained_snapshots={},
-            surviving_main_ancestry=[],
-            oldest_surviving_main_timestamp_ms=None,
-            expirable_snapshots=None,
-            rollback={"window_ms": window_ms, "known_main_ids_in_window": [], "unprotected_known_main_ids": None, "known_boundary_id": None, "boundary_retained": None},
-            incomplete_metadata_warnings=["Root Iceberg metadata must be a JSON object"],
-            engine_behavior_notes=[],
+        return _indeterminate_assessment("Root Iceberg metadata must be a JSON object", window_ms)
+
+    if not _is_strict_int(as_of_ms) or as_of_ms < 0 or not _is_strict_int(window_ms) or window_ms < 0:
+        return _indeterminate_assessment(
+            "Invalid assessment timestamp or window_ms; refusing authoritative estimate",
+            window_ms,
         )
 
-    if not _is_strict_int(as_of_ms) or not _is_strict_int(window_ms) or window_ms < 0:
-        warnings.append("Invalid assessment timestamp or window_ms; refusing authoritative estimate")
-        indeterminate = True
+    warnings: list[str] = []
+    indeterminate = False
 
     props = metadata.get("properties")
     if props is None:
@@ -122,8 +149,21 @@ def assess_snapshot_retention(
         props = {}
         indeterminate = True
 
+    for prop_key, max_limit in (
+        ("max-snapshot-age-ms", MAX_JAVA_LONG),
+        ("min-snapshots-to-keep", MAX_JAVA_INT),
+        ("max-ref-age-ms", MAX_JAVA_LONG),
+    ):
+        prop_name = f"history.expire.{prop_key}"
+        if prop_name in props:
+            _, err = _validate_setting_value(props[prop_name], prop_key, prop_name, max_limit)
+            if err is not None:
+                if err not in warnings:
+                    warnings.append(err)
+                indeterminate = True
+
     format_version = metadata.get("format-version")
-    if format_version not in {1, 2, 3}:
+    if not _is_strict_int(format_version) or format_version not in {1, 2, 3}:
         warnings.append(f"Unrecognized or missing format-version ({format_version!r}); assessment indeterminate")
         indeterminate = True
 
@@ -168,8 +208,11 @@ def assess_snapshot_retention(
         raw_refs: dict[str, Any] = {}
         has_explicit_refs = False
     elif isinstance(raw_refs_field, dict):
-        raw_refs = dict(raw_refs_field)
-        has_explicit_refs = len(raw_refs) > 0
+        if not all(isinstance(k, str) for k in raw_refs_field):
+            warnings.append("metadata.refs keys must all be strings")
+            indeterminate = True
+        raw_refs = {k: v for k, v in raw_refs_field.items() if isinstance(k, str)}
+        has_explicit_refs = len(raw_refs_field) > 0
     else:
         warnings.append("metadata.refs must be an object")
         raw_refs = {}
@@ -178,7 +221,7 @@ def assess_snapshot_retention(
 
     current_raw = metadata.get("current-snapshot-id")
     current_id: int | None = None
-    if current_raw == -1 or current_raw is None:
+    if current_raw is None or (_is_strict_int(current_raw) and current_raw == -1):
         current_id = None
     elif _is_strict_int(current_raw) and current_raw >= 0:
         current_id = current_raw
@@ -188,7 +231,13 @@ def assess_snapshot_retention(
 
     if "main" in raw_refs:
         main_ref = raw_refs["main"]
-        if not isinstance(main_ref, dict) or main_ref.get("type") != "branch" or main_ref.get("snapshot-id") != current_id:
+        main_sid = main_ref.get("snapshot-id") if isinstance(main_ref, dict) else None
+        if (
+            not isinstance(main_ref, dict)
+            or main_ref.get("type") != "branch"
+            or not _is_strict_int(main_sid)
+            or main_sid != current_id
+        ):
             warnings.append("Explicit 'main' ref disagrees with current-snapshot-id")
             indeterminate = True
     elif current_id is not None:
@@ -282,7 +331,7 @@ def assess_snapshot_retention(
             indeterminate = True
             continue
         ref_type = ref.get("type")
-        if ref_type not in {"branch", "tag"}:
+        if not isinstance(ref_type, str) or ref_type not in {"branch", "tag"}:
             warnings.append(f"Reference '{ref_name}' has invalid type {ref_type!r}; refusing expiry decision")
             indeterminate = True
             head_raw = ref.get("snapshot-id")
@@ -649,6 +698,77 @@ def test_unreferenced_cycle_historical_parent_gap_and_expired_bogus_ref():
     assert res_bogus.expirable_snapshots is None
     assert "bad-expired" not in res_bogus.expired_refs
     assert any("bad-expired" in w and "invalid type 'bogus'" in w for w in res_bogus.incomplete_metadata_warnings)
+
+
+def test_invalid_assessment_inputs_and_typed_enumerations_fail_closed():
+    now = 1_800_000_000_000
+    empty_meta = {"format-version": 2, "current-snapshot-id": -1, "snapshots": []}
+
+    for bad_as_of in ("1800000000000", None, True, 1.5, -1):
+        for meta in (_sample_metadata(), empty_meta):
+            res = assess_snapshot_retention(meta, as_of_ms=bad_as_of, window_ms=7 * DAY_MS)  # type: ignore[arg-type]
+            assert res.indeterminate is True
+            assert res.expirable_snapshots is None
+
+    for bad_window in ("bad", None, False, 2.5, -5):
+        res = assess_snapshot_retention(_sample_metadata(), as_of_ms=now, window_ms=bad_window)  # type: ignore[arg-type]
+        assert res.indeterminate is True
+        assert res.expirable_snapshots is None
+
+    for bad_fv in ([2], {"v": 2}, True, "2", 99):
+        meta = _sample_metadata()
+        meta["format-version"] = bad_fv
+        res = assess_snapshot_retention(meta, as_of_ms=now, window_ms=7 * DAY_MS)
+        assert res.indeterminate is True
+        assert res.expirable_snapshots is None
+
+    for bad_ref_type in (["branch"], {"type": "branch"}, 123, None):
+        meta = _sample_metadata()
+        meta["refs"]["experiment"]["type"] = bad_ref_type
+        res = assess_snapshot_retention(meta, as_of_ms=now, window_ms=7 * DAY_MS)
+        assert res.indeterminate is True
+        assert res.expirable_snapshots is None
+
+    bad_ref_key_meta = _sample_metadata()
+    bad_ref_key_meta["refs"][123] = {"type": "branch", "snapshot-id": 4}  # type: ignore[index]
+    res_key = assess_snapshot_retention(bad_ref_key_meta, as_of_ms=now, window_ms=7 * DAY_MS)
+    assert res_key.indeterminate is True
+    assert res_key.expirable_snapshots is None
+
+    float_cur = {"format-version": 2, "current-snapshot-id": -1.0, "snapshots": []}
+    res_cur = assess_snapshot_retention(float_cur, as_of_ms=now, window_ms=7 * DAY_MS)
+    assert res_cur.indeterminate is True
+    assert res_cur.expirable_snapshots is None
+
+
+def test_explicit_null_retention_settings_are_rejected():
+    now = 1_800_000_000_000
+
+    for prop in (
+        "history.expire.max-snapshot-age-ms",
+        "history.expire.min-snapshots-to-keep",
+        "history.expire.max-ref-age-ms",
+    ):
+        for bad_val in (None, "null"):
+            meta = _sample_metadata()
+            meta["properties"][prop] = bad_val
+            res = assess_snapshot_retention(meta, as_of_ms=now, window_ms=7 * DAY_MS)
+            assert res.indeterminate is True
+            assert res.expirable_snapshots is None
+            assert any("refusing authoritative estimate" in w for w in res.incomplete_metadata_warnings)
+
+    for ref_name, ref_key in (
+        ("experiment", "max-snapshot-age-ms"),
+        ("experiment", "min-snapshots-to-keep"),
+        ("experiment", "max-ref-age-ms"),
+        ("main", "max-snapshot-age-ms"),
+    ):
+        meta = _sample_metadata()
+        meta["refs"][ref_name][ref_key] = None
+        res = assess_snapshot_retention(meta, as_of_ms=now, window_ms=7 * DAY_MS)
+        assert res.indeterminate is True
+        assert res.expirable_snapshots is None
+        assert any("Explicit null" in w for w in res.incomplete_metadata_warnings)
 
 
 if __name__ == "__main__":

@@ -39,12 +39,12 @@ This skill evaluates supplied metadata only and **never executes** snapshot expi
 
 ### 1. Validate every snapshot entry, ref, and retention property strictly
 
-1. Validate **every** entry in `snapshots[]` (not only traversed snapshots): verify each `snapshot-id` is a non-boolean integer without duplicates, `timestamp-ms` is a present valid integer `<= as_of_ms`, and optional `parent-snapshot-id` is an integer.
-2. Read table-level retention properties from `properties`, applying specification defaults **only when unset**:
+1. Validate **every** entry in `snapshots[]` (not only traversed snapshots) and assessment inputs: verify `as_of_ms` and `window_ms` are non-negative non-boolean integers (failing closed before timestamp arithmetic), `format-version` is `1`, `2`, or `3` (strict integer), each `snapshot-id` is a non-boolean integer without duplicates, `timestamp-ms` is a present valid integer `<= as_of_ms`, and optional `parent-snapshot-id` is an integer.
+2. Read table-level retention properties from `properties`, applying specification defaults **only when absent**:
    - `history.expire.max-snapshot-age-ms`: default `432000000` ms (5 days).
    - `history.expire.min-snapshots-to-keep`: default `1`.
    - `history.expire.max-ref-age-ms`: default infinite (`Long.MAX_VALUE` / unset).
-   - If a supplied property or per-ref override (`max-snapshot-age-ms`, `min-snapshots-to-keep`, `max-ref-age-ms`) is malformed, non-integer, negative, zero, or out of Iceberg integer bounds, **do not silently replace it with a default and treat the result as authoritative** — flag the metadata error and mark the assessment **indeterminate** (`expirable_snapshots = None`).
+   - If a supplied property or per-ref override (`max-snapshot-age-ms`, `min-snapshots-to-keep`, `max-ref-age-ms`) is explicit `null`, malformed, non-integer, negative, zero, or out of Iceberg integer bounds, **do not silently replace it with a default and treat the result as authoritative** — flag the metadata error and mark the assessment **indeterminate** (`expirable_snapshots = None`).
 3. Inspect `current-snapshot-id` and `refs`:
    - If `refs` is completely absent (common in v1 metadata) and `current-snapshot-id` is set, synthesize an implicit `"main"` branch and record a metadata notice.
    - If a partial `refs` map is supplied (e.g., only tags) without `"main"` while `current-snapshot-id` is set, or if `"main"` disagrees with `current-snapshot-id`, protect `current-snapshot-id` conservatively, log an incomplete-metadata warning, and mark the assessment **indeterminate** (`expirable_snapshots = None`).

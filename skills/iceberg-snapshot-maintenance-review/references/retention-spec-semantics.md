@@ -2,7 +2,7 @@
 
 ## 1. Specification Properties & Reference Fields
 
-Iceberg resolves snapshot expiration rules from per-ref fields (`refs.<name>`) down to table `properties`, then to specification defaults (only when absent — invalid configured values must fail validation rather than silently defaulting):
+Iceberg resolves snapshot expiration rules from per-ref fields (`refs.<name>`) down to table `properties`, then to specification defaults (only when absent — invalid or explicit `null` configured values must fail validation rather than silently defaulting):
 
 | Setting | Scope | Spec Default (when unset) | Notes |
 | --- | --- | --- | --- |
