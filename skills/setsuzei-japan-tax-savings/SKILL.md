@@ -88,7 +88,7 @@ Use `npx --yes setsuzei@0.6.1` for every later command.
 - Keep the version pinned. Do not switch to `@latest`, an unpinned `npx setsuzei`, or a newer version without the user asking for it.
 - The package goes to the npm cache, not into any skills, plugin, hook, or agent-configuration directory. It has no runtime dependencies and no install scripts.
 - If a command is stopped by a permission prompt or denied, do not rephrase and retry it. Ask the user to run it themselves or to allow it.
-- Version 0.6.1 also contains an MCP server (`setsuzei mcp`, stdio) that exposes the same calculation as tools. If the agent already has setsuzei MCP tools and the `meta.engine.version` in their results is `0.6.1`, `estimate_tax_savings` can be called with the same input keys instead of running the CLI; read its `result` object with the field table below. This skill does not register or configure an MCP server.
+- Version 0.6.1 also contains a local stdio MCP server (`setsuzei mcp`). Before sending any income, household or medical figures to `estimate_tax_savings`, inspect the existing host registration and confirm it launches the approved pinned `setsuzei@0.6.1` process locally over stdio. A tool name, a version in the result, or a connector label does not prove transport. If you cannot verify both local stdio and the pin before the call, use the approved local CLI. This skill does not register or configure a server.
 - If the user declines, or the download fails, say that the estimate cannot be computed. Do not substitute figures from memory. The browser version (https://ozko00.github.io/setsuzei/) needs no install.
 
 ### 3. Perform the task
