@@ -177,9 +177,14 @@ def _canonical_item_map(items: dict[str, Any], ast: dict[str, Any]) -> dict[str,
             iface_idx = val["interface"]["id"]
             iface = ast["interfaces"][iface_idx]
             pkg_name = ast["packages"][iface["package"]]["name"]
-            pkg_base = pkg_name.split("@", 1)[0]
             iface_name = iface.get("name")
-            canon_key = f"{pkg_base}/{iface_name}" if iface_name else key
+            canon_key = (
+                f"{pkg_name}/{iface_name}"
+                if iface_name and key == f"interface-{iface_idx}"
+                else key
+            )
+            if canon_key in out or (canon_key != key and canon_key in items):
+                raise ValueError(f"Ambiguous WIT world item identity {canon_key!r}")
             funcs = {fn: _canonical_func(fobj, ast) for fn, fobj in iface.get("functions", {}).items()}
             types = {tn: _canonical_type(tid, ast) for tn, tid in iface.get("types", {}).items()}
             out[canon_key] = {"kind": "interface", "package": pkg_name, "functions": funcs, "types": types}
@@ -191,6 +196,7 @@ def _canonical_item_map(items: dict[str, Any], ast: dict[str, Any]) -> dict[str,
 
 
 def parse_wit_ast(target_path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    target_path = target_path.resolve()
     proc = _run_wt(["component", "wit", str(target_path), "--json"], cwd=target_path.parent)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout).strip()
@@ -231,7 +237,7 @@ def diff_world_summaries(
         for side_if in (old_if, new_if):
             if _has_unsupported_type(side_if):
                 unsupported_found = True
-        missing_funcs = sorted(set(old_if["functions"]) - set(new_if["functions"]))
+        missing_funcs = sorted(set(old_if["functions"]) - set(new_if["functions"])) if role == "export" else []
         for mf in missing_funcs:
             changed_contracts.append(f"{role} {name}.{mf}: removed interface function")
         if role == "import":
@@ -242,7 +248,7 @@ def diff_world_summaries(
             if old_if["functions"][fn] != new_if["functions"][fn]:
                 changed_contracts.append(f"{role} {name}.{fn}: signature changed")
 
-        missing_types = sorted(set(old_if["types"]) - set(new_if["types"]))
+        missing_types = sorted(set(old_if["types"]) - set(new_if["types"])) if role == "export" else []
         for mt in missing_types:
             changed_contracts.append(f"{role} {name}.{mt}: removed type definition")
         if role == "import":
@@ -311,6 +317,8 @@ def compare_wit_worlds(
     *,
     run_semver_check: bool = False,
 ) -> WitCompatibilityReport:
+    prev_target = prev_target.resolve()
+    new_target = new_target.resolve()
     prev_ast, prev_err = parse_wit_ast(prev_target)
     if prev_err is not None or prev_ast is None:
         status, msg = (prev_err or "INVALID_INPUT:unknown").split(":", 1)
@@ -538,4 +546,41 @@ def test_syntax_error_wit_returns_invalid_input(tmp_path: Path) -> None:
     bad_wit.write_text("package example:broken;\nworld x { export foo: func( ; }\n", encoding="utf-8")
     report = compare_wit_worlds(bad_wit, "x", bad_wit, "x")
     assert report.status == "INVALID_INPUT"
+
+def test_resolved_interface_keys_preserve_versions_and_aliases():
+    ast = {
+        "packages": [{"name": "example:lib@1.0.0"}, {"name": "example:lib@2.0.0"}],
+        "interfaces": [{"package": 0, "name": "kv"}, {"package": 1, "name": "kv"}],
+    }
+    items = {
+        "interface-0": {"interface": {"id": 0}},
+        "interface-1": {"interface": {"id": 1}},
+        "alias": {"interface": {"id": 0}},
+    }
+    assert set(_canonical_item_map(items, ast)) == {
+        "example:lib@1.0.0/kv", "example:lib@2.0.0/kv", "alias"
+    }
+
+
+def test_new_component_can_drop_a_host_import_function():
+    interface = {"kind": "interface", "package": "example:host@1.0.0", "types": {}}
+    name = "example:host@1.0.0/kv"
+    old = WorldSummary(world_name="old", package_names=[], imports={
+        name: {**interface, "functions": {"get": {}, "old_only": {}}}
+    }, exports={})
+    new = WorldSummary(world_name="new", package_names=[], imports={
+        name: {**interface, "functions": {"get": {}}}
+    }, exports={})
+    assert diff_world_summaries(old, new).status == "COMPATIBLE"
+
+
+def test_relative_target_in_subdirectory(tmp_path, monkeypatch):
+    folder = tmp_path / "wit"
+    folder.mkdir()
+    target = folder / "test.wit"
+    target.write_text("package example:path; world demo {}", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    ast, error = parse_wit_ast(Path("wit/test.wit"))
+    assert error is None
+    assert ast["worlds"][0]["name"] == "demo"
 ```
