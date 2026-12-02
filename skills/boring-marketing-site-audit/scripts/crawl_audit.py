@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import io
 import hashlib
 import json
 import math
@@ -1315,7 +1316,11 @@ def parse_sitemap(raw, base_url):
         return out
     if raw[:2] == b"\x1f\x8b":
         try:
-            raw = gzip.decompress(raw)[:MAX_SITEMAP_BYTES]
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as archive:
+                raw = archive.read(MAX_SITEMAP_BYTES + 1)
+            if len(raw) > MAX_SITEMAP_BYTES:
+                out["errors"].append("decompressed sitemap exceeds the size limit")
+                return out
         except (OSError, EOFError):
             out["errors"].append("gzip body could not be decompressed")
             return out
