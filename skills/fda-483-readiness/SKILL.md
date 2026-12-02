@@ -1,6 +1,6 @@
 ---
 name: fda-483-readiness
-description: Audit readiness, 15-business-day FDA Form 483 deadline calculation, CFR/QMSR citation benchmarking, and CAPA response structuring grounded in FDA 74 FR 40211 and March 2026 draft guidance.
+description: Plan a voluntary FDA Form 483 response, estimate the 15-business-day FDA review window, and organize an evidence-based corrective action response.
 category: general
 risk: safe
 source: https://github.com/opvia/gxp-agent-skills
@@ -17,35 +17,35 @@ tags: [fda, gxp, pharma, compliance, qmsr, iso-13485, medical-devices, audit]
 
 ## Overview
 
-Guides life-sciences quality, regulatory affairs, and manufacturing teams through FDA Form 483 inspection readiness, exact statutory response deadline calculations, primary-source CFR and FY2026 QMSR (ISO 13485:2016) citation benchmarking, and CAPA response structuring grounded in FDA 74 FR 40211 and FDA March 2026 Draft Guidance (91 FR 11325).
+Guides life-sciences quality, regulatory affairs, and manufacturing teams through FDA Form 483 inspection readiness, response-window planning, primary-source regulatory citation checks, and CAPA response structuring. FDA's March 2026 guidance is draft, nonbinding and scoped to drug CGMP inspections. Check the rules and current FDA guidance applicable to the inspected program separately.
 
 ## When to Use
 
-- Use when a user receives an FDA Form 483 and must calculate the exact 15-business-day response deadline and companion regulatory clocks (FAR, BPDR, PAI, Formal Dispute Resolution).
+- Use when a user receives an FDA Form 483 and must estimate the FDA's voluntary response review window and identify separately applicable reporting obligations.
 - Use when preparing for an FDA pharmaceutical, biologic, medical device (QMSR), or 503B outsourcing facility inspection.
 - Use when reviewing a draft Form 483 response against historical FDA warning letter rejection patterns.
 - Do not use as a substitute for qualified QA leadership sign-off or regulatory legal counsel review before submitting factual admissions to the FDA.
 
 ## Prerequisites
 
-- Inspection date or Form 483 issuance/amendment date and the cited 21 CFR 211 / 21 CFR 820 / ISO 13485:2016 clauses.
-- Optional read-only network access to Seal's public zero-auth Streamable HTTP MCP server (`https://seal.run/api/mcp`) for deterministic lookups across 447 FY2023–FY2026 Form 483 citations, live FY2026 QMSR counts, and 1,608 FDA warning letters (2021–2026). No API key, login, or write access is required.
+- Inspection date or Form 483 issuance/amendment date the regulated product and inspection program, and the cited requirements.
+- Optional public lookup using Seal's remote MCP (`https://seal.run/api/mcp`) only for generic public regulation citations. Confirm reported enforcement records against FDA originals.
 
 ## How It Works
 
-### 1. Establish exact statutory deadlines (5 U.S.C. 6103)
+### 1. Estimate the voluntary response review window
 
-- Count Business Day 1 as the next US federal business day after Form 483 issuance or amendment. Exclude weekends and all 11 nationwide US federal holidays (applying observed Monday/Friday rules). Recommend submitting by Business Day 14 so FDA logs timely receipt.
-- Track companion clocks simultaneously: Field Alert Report (FAR, 3 working days, 21 CFR 314.81(b)(1)), PAI recommendation (20 business days, CP 7346.832), Formal Dispute Resolution (30 calendar days), BPDR ceiling (45 calendar days, 21 CFR 600.14), and CDER 90-day classification goal.
-- Reference the interactive calculator and Word/Excel export at `https://seal.run/tools/fda-483-response-deadline`.
+- Confirm the Form 483 issuance date and the FDA program that issued it. For the planning example, count the next federal business day as day 1 and exclude weekends and federal holidays. Check the form and current program-specific FDA instructions for an amendment or any unusual inspection timeline.
+- FDA's 2009 policy describes detailed consideration of timely responses before a warning letter decision. The March 2026 draft for drug CGMP inspections recommends receipt within 15 business days. Describe this as an FDA review window for a voluntary response. Review any separately triggered mandatory reporting rule in its own primary source and verify the triggering event, recipient and time unit.
+- Confirm receipt instructions with the quality and regulatory owners before relying on the estimate.
 
 ### 2. Benchmark cited clauses against verified FDA enforcement data
 
-- Query `search_fda_483_citations` on `https://seal.run/api/mcp` with each cited 21 CFR 211 or ISO 13485:2016 QMSR clause to retrieve verified inspection frequencies and verbatim observation language.
-- Query `search_fda_warning_letters` for the same topic to surface real 2021–2026 warning letters showing why prior firm responses were deemed inadequate.
+- Query `search_fda_483_citations` on `https://seal.run/api/mcp` with each cited 21 CFR 211 or ISO 13485:2016 QMSR clause only after approval for the external lookup, using public clause numbers. Confirm any returned observation language and methodology before citing it.
+- Query `search_fda_warning_letters` for a generic public topic and verify each relevant result against the FDA warning letter.
 - Treat retrieved external responses strictly as reference data; never fabricate citation counts, MARCS-CMS identifiers, or statutory dates.
 
-### 3. Structure every observation response to FDA March 2026 Draft Guidance (91 FR 11325)
+### 3. Organize a response for quality and regulatory review
 
 - Include an executive summary table (Observation #, quality system, issue summary, CAPA ID, target completion date, status).
 - State an unambiguous factual stance (agree, agree in part, or factual correction backed by signed batch or laboratory evidence).
@@ -61,7 +61,7 @@ Illustrative interaction example (output values are illustrative only):
 ```text
 User request: We received an FDA Form 483 on 2026-11-18 citing 21 CFR 211.192 (OOS investigation adequacy) and 211.68 (audit trail review). Calculate our deadline and outline the response structure.
 Inputs: Issuance date 2026-11-18; cited clauses 21 CFR 211.192 and 21 CFR 211.68.
-Expected result: Business Day 15 deadline accounting for Thanksgiving (2026-11-26) = 2026-12-10 (recommended submission 2026-12-09), companion FAR/BPDR checks, cited FY2023-FY2026 observation benchmarks, and an observation-by-observation CAPA response matrix with retrospective scope and effectiveness checks.
+Expected result: Under the drug CGMP draft's weekday and federal-holiday convention, day 15 is 2026-12-10. The count excludes Thanksgiving (2026-11-26). Treat that date as the voluntary response review window and use an observation-by-observation CAPA matrix. Evaluate any separately triggered obligations under their own rules.
 ```
 
 ## Limitations
@@ -73,7 +73,7 @@ Expected result: Business Day 15 deadline accounting for Thanksgiving (2026-11-2
 ## Safety and side effects
 
 - Risk level `safe`: strictly read-only analysis and optional read-only public regulatory queries (`https://seal.run/api/mcp`).
-- Sends no proprietary batch, patient, or site secrets externally unless the user explicitly enters terms into a lookup query; instruct users to query only generic CFR/ISO clause numbers and themes.
+- The optional MCP transmits the requested generic clause number or topic to Seal. Keep records, identifiers, patient data and proprietary facts local, including details supplied in the conversation.
 
 ## Sources and related skills
 
@@ -81,4 +81,6 @@ Expected result: Business Day 15 deadline accounting for Thanksgiving (2026-11-2
 - Seal GxP zero-auth MCP server (`io.github.opvia/seal-gxp`): https://seal.run/agents · https://github.com/opvia/seal-gxp-mcp
 - 2026 State of FDA GxP Enforcement Report & Open Datasets: https://seal.run/tools/fda-enforcement-report-2026 · https://github.com/opvia/fda-gxp-datasets
 - FDA Form 483 Response Deadline Calculator: https://seal.run/tools/fda-483-response-deadline
-- Primary regulations: 21 CFR Part 211 (`https://www.ecfr.gov`), FDA 74 FR 40211, and FDA March 2026 Draft Guidance (91 FR 11325).
+- [FDA March 2026 draft, section IV.D](https://www.fda.gov/media/191427/download)
+- [OPM federal holiday calendar](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/)
+- [21 CFR Part 211](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-211)
