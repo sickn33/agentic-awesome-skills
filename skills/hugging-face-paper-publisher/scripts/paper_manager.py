@@ -37,6 +37,11 @@ except ImportError as e:
 # Credentials come from explicit environment or the HF credential store.
 
 
+class ArxivTreeBuilder(ET.TreeBuilder):
+    def doctype(self, _name, _public_id, _system_id):
+        raise ET.ParseError("DOCTYPE is not allowed in an arXiv response")
+
+
 class PaperManager:
     """Manages paper publishing operations on Hugging Face Hub."""
 
@@ -358,10 +363,16 @@ class PaperManager:
         api_url = f"https://export.arxiv.org/api/query?id_list={arxiv_id}"
 
         try:
-            response = requests.get(api_url, timeout=10)
-            response.raise_for_status()
-
-            root = ET.fromstring(response.content)
+            parser = ET.XMLParser(target=ArxivTreeBuilder())
+            size = 0
+            with requests.get(api_url, timeout=10, stream=True) as response:
+                response.raise_for_status()
+                for chunk in response.iter_content(chunk_size=65536):
+                    size += len(chunk)
+                    if size > 2 * 1024 * 1024:
+                        raise ValueError("arXiv response exceeds 2 MiB")
+                    parser.feed(chunk)
+            root = parser.close()
             ns = {"atom": "http://www.w3.org/2005/Atom"}
             entry = root.find("atom:entry", ns)
             if entry is None or entry.findtext("atom:id", default="", namespaces=ns).endswith("/errors"):
