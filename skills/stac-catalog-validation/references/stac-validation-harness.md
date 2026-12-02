@@ -2,16 +2,19 @@
 
 This self-contained Python `pytest` module demonstrates **partial offline validation** of STAC `1.0.0` and `1.1.0` Catalogs, Collections, and Items without requiring external network access or cloned schema repositories. Where full official STAC/GeoJSON/extension `$ref` schemas are unavailable offline, it uses minimal Draft-07 subset schemas plus explicit geometry, temporal, extent, and URI-confinement checks, and clearly labels subset/extension results under `partial_checks` and `unverified_remote_resources`.
 
+Before reading a top-level STAC file, `validate_stac_document(doc_path, catalog_root, ...)` resolves both paths and enforces the same `catalog_root` containment (`is_relative_to`) and regular-file (`is_file()`) checks on `doc_path` as it does on local `links` and `assets`. Callers must supply a trusted `catalog_root` directory (and any pre-loaded `parent_collection` dict or untrusted linked fields are validated defensively so malformed linked data yields structured findings rather than exceptions).
+
 ## Run the test
 
-Save as `test_stac_validation.py` and run `pytest -v test_stac_validation.py`. Requires Python 3.10+, `jsonschema`, and `pytest`.
+Save as `test_stac_validation.py` and run `pytest -W error -v test_stac_validation.py`. Requires Python 3.10+, `jsonschema`, and `pytest`.
 
 ```python
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import re
 from typing import Any
@@ -188,7 +191,7 @@ class ValidationReport:
 
 
 def _is_num(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def parse_rfc3339(value: Any) -> datetime | None:
@@ -196,10 +199,31 @@ def parse_rfc3339(value: Any) -> datetime | None:
         return None
     for fmt in RFC3339_FORMATS:
         try:
-            return datetime.strptime(value, fmt)
+            dt = datetime.strptime(value, fmt)
+            return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
         except ValueError:
             continue
     return None
+
+
+def _parse_temporal_interval(
+    pair: Any,
+    label: str,
+) -> tuple[datetime | None, datetime | None, list[str]]:
+    """Parse a [start, end] STAC interval, distinguishing null open bounds from invalid endpoints."""
+    if not isinstance(pair, list) or len(pair) != 2:
+        return None, None, [f"{label}: expected 2-item [start, end] array, got {pair!r}"]
+    s_raw, e_raw = pair
+    errors: list[str] = []
+    s_val = parse_rfc3339(s_raw) if s_raw is not None else None
+    e_val = parse_rfc3339(e_raw) if e_raw is not None else None
+    if s_raw is not None and s_val is None:
+        errors.append(f"{label}: invalid interval start {s_raw!r}")
+    if e_raw is not None and e_val is None:
+        errors.append(f"{label}: invalid interval end {e_raw!r}")
+    if s_val is not None and e_val is not None and s_val > e_val:
+        errors.append(f"inverted {label} ({s_raw} > {e_raw})")
+    return s_val, e_val, errors
 
 
 def _is_pos(pos: Any) -> bool:
@@ -263,12 +287,38 @@ def validate_geometry_shape(geom: dict[str, Any]) -> tuple[bool, list[tuple[floa
     return True, pts
 
 
-def _bbox_2d(bbox: list[Any]) -> tuple[float, float, float, float] | None:
+def _bbox_2d(bbox: Any) -> tuple[float, float, float, float] | None:
     if not isinstance(bbox, list) or len(bbox) not in {4, 6} or not all(_is_num(v) for v in bbox):
         return None
     if len(bbox) == 4:
         return float(bbox[0]), float(bbox[1]), float(bbox[2]), float(bbox[3])
     return float(bbox[0]), float(bbox[1]), float(bbox[3]), float(bbox[4])
+
+
+def _validate_bbox_range(
+    bbox: list[Any],
+    parsed: tuple[float, float, float, float],
+    prefix: str,
+    report: ValidationReport,
+) -> bool:
+    """Validate bbox axis ordering (excluding antimeridian minx > maxx) and WGS84 ranges."""
+    minx, miny, maxx, maxy = parsed
+    ok = True
+    if miny > maxy:
+        report.spec_violations.append(f"{prefix}: invalid bbox miny ({miny}) > maxy ({maxy})")
+        ok = False
+    if len(bbox) == 6 and bbox[2] > bbox[5]:
+        report.spec_violations.append(f"{prefix}: invalid 3D bbox minz ({bbox[2]}) > maxz ({bbox[5]})")
+        ok = False
+    for lon in (minx, maxx):
+        if not (-180.0 <= lon <= 180.0):
+            report.spec_violations.append(f"{prefix}: bbox longitude {lon} outside [-180, 180]")
+            ok = False
+    for lat in (miny, maxy):
+        if not (-90.0 <= lat <= 90.0):
+            report.spec_violations.append(f"{prefix}: bbox latitude {lat} outside [-90, 90]")
+            ok = False
+    return ok
 
 
 def check_href(
@@ -290,28 +340,32 @@ def check_href(
     if scheme in REMOTE_SCHEMES:
         report.unverified_remote_resources.append(f"{label}: remote URI not fetched offline ({href})")
         return None
-    if scheme == "file":
-        if parsed.netloc not in {"", "localhost"}:
-            report.unverified_remote_resources.append(f"{label}: non-local file URI ({href})")
+    try:
+        if scheme == "file":
+            if parsed.netloc not in {"", "localhost"}:
+                report.unverified_remote_resources.append(f"{label}: non-local file URI ({href})")
+                return None
+            target = Path(url2pathname(unquote(parsed.path))).resolve()
+        elif scheme:
+            # Reject unknown URI schemes cleanly without fabricating local paths
+            report.unverified_remote_resources.append(f"{label}: unsupported URI scheme '{scheme}' ({href})")
             return None
-        target = Path(url2pathname(unquote(parsed.path))).resolve()
-    elif scheme:
-        # Handle Windows drive-letter paths passed directly only as invalid URI schemes; reject unknown URI schemes cleanly
-        report.unverified_remote_resources.append(f"{label}: unsupported URI scheme '{scheme}' ({href})")
-        return None
-    elif parsed.netloc:
-        report.unverified_remote_resources.append(f"{label}: network-path reference not resolved offline ({href})")
-        return None
-    else:
-        rel_part = unquote(parsed.path)
-        target = (base_dir / rel_part).resolve()
+        elif parsed.netloc:
+            report.unverified_remote_resources.append(f"{label}: network-path reference not resolved offline ({href})")
+            return None
+        else:
+            rel_part = unquote(parsed.path)
+            target = (base_dir / rel_part).resolve()
 
-    root_resolved = catalog_root.resolve()
-    if not target.is_relative_to(root_resolved):
-        report.unverified_remote_resources.append(f"{label}: local href outside approved catalog root ({href})")
-        return None
-    if not target.is_file():
-        report.consistency_findings.append(f"{label}: local file not found ({href})")
+        root_resolved = catalog_root.resolve()
+        if not target.is_relative_to(root_resolved):
+            report.unverified_remote_resources.append(f"{label}: local href outside approved catalog root ({href})")
+            return None
+        if not target.is_file():
+            report.consistency_findings.append(f"{label}: local file not found ({href})")
+            return None
+    except (OSError, ValueError) as exc:
+        report.spec_violations.append(f"{label}: invalid local path in href {href!r} ({exc})")
         return None
     return target
 
@@ -323,7 +377,26 @@ def validate_stac_document(
 ) -> ValidationReport:
     report = ValidationReport()
     try:
-        doc = json.loads(doc_path.read_text(encoding="utf-8"))
+        root_resolved = catalog_root.resolve()
+        doc_resolved = doc_path.resolve()
+    except (OSError, ValueError) as exc:
+        report.spec_violations.append(f"{doc_path.name}: invalid or unresolvable document path ({exc})")
+        return report
+
+    if not doc_resolved.is_relative_to(root_resolved):
+        report.unverified_remote_resources.append(
+            f"{doc_path.name}: document path outside approved catalog root ({doc_path})"
+        )
+        return report
+
+    if not doc_resolved.is_file():
+        report.spec_violations.append(
+            f"{doc_path.name}: document path is not a regular file or does not exist ({doc_path})"
+        )
+        return report
+
+    try:
+        doc = json.loads(doc_resolved.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         report.spec_violations.append(f"{doc_path.name}: malformed JSON or unreadable file ({exc})")
         return report
@@ -351,7 +424,7 @@ def validate_stac_document(
     )
 
     validator = jsonschema.Draft7Validator(schema_map[doc_type])
-    for err in sorted(validator.iter_errors(doc), key=lambda e: list(e.path)):
+    for err in sorted(validator.iter_errors(doc), key=lambda e: [str(p) for p in e.path]):
         path_str = ".".join(str(p) for p in err.path) or "<root>"
         report.spec_violations.append(f"{doc_path.name} [{path_str}]: {err.message}")
 
@@ -361,18 +434,9 @@ def validate_stac_document(
             intervals = extent["temporal"].get("interval")
             if isinstance(intervals, list):
                 for idx, pair in enumerate(intervals):
-                    if isinstance(pair, list) and len(pair) == 2:
-                        s_raw, e_raw = pair
-                        s_val = parse_rfc3339(s_raw) if s_raw is not None else None
-                        e_val = parse_rfc3339(e_raw) if e_raw is not None else None
-                        if s_raw is not None and s_val is None:
-                            report.spec_violations.append(f"{doc_path.name}: invalid collection interval start '{s_raw}'")
-                        if e_raw is not None and e_val is None:
-                            report.spec_violations.append(f"{doc_path.name}: invalid collection interval end '{e_raw}'")
-                        if s_val and e_val and s_val > e_val:
-                            report.spec_violations.append(
-                                f"{doc_path.name}: inverted collection temporal interval[{idx}] ({s_raw} > {e_raw})"
-                            )
+                    _, _, errs = _parse_temporal_interval(pair, label=f"collection temporal interval[{idx}]")
+                    for err in errs:
+                        report.spec_violations.append(f"{doc_path.name}: {err}")
 
     if doc_type == "Feature":
         geom = doc.get("geometry")
@@ -399,16 +463,7 @@ def validate_stac_document(
                 report.spec_violations.append(f"{doc_path.name}: invalid bbox dimensionality or non-numeric entries")
             else:
                 minx, miny, maxx, maxy = parsed_bbox
-                if miny > maxy:
-                    report.spec_violations.append(f"{doc_path.name}: invalid bbox miny ({miny}) > maxy ({maxy})")
-                if len(bbox) == 6 and bbox[2] > bbox[5]:
-                    report.spec_violations.append(f"{doc_path.name}: invalid 3D bbox minz ({bbox[2]}) > maxz ({bbox[5]})")
-                for lon in (minx, maxx):
-                    if not (-180.0 <= lon <= 180.0):
-                        report.spec_violations.append(f"{doc_path.name}: bbox longitude {lon} outside [-180, 180]")
-                for lat in (miny, maxy):
-                    if not (-90.0 <= lat <= 90.0):
-                        report.spec_violations.append(f"{doc_path.name}: bbox latitude {lat} outside [-90, 90]")
+                _validate_bbox_range(bbox, parsed_bbox, doc_path.name, report)
                 if pts and minx <= maxx:
                     g_minx = min(p[0] for p in pts)
                     g_miny = min(p[1] for p in pts)
@@ -480,69 +535,138 @@ def validate_stac_document(
                                     f"{doc_path.name} [properties.proj:code]: invalid proj:code {code_val!r}; expected AUTHORITY:CODE string"
                                 )
 
-        if isinstance(parent_collection, dict):
-            col_id = parent_collection.get("id")
-            if doc.get("collection") != col_id:
-                report.consistency_findings.append(
-                    f"{doc_path.name}: item.collection {doc.get('collection')!r} does not match parent collection {col_id!r}"
-                )
-            links_list = doc.get("links") if isinstance(doc.get("links"), list) else []
-            if not any(isinstance(lk, dict) and lk.get("rel") == "collection" for lk in links_list):
-                report.consistency_findings.append(f"{doc_path.name}: missing rel='collection' link to parent collection")
-
-            # Temporal check across BOTH bounds
-            eff_start = start_val or dt_val
-            eff_end = end_val or dt_val
-            intervals = parent_collection.get("extent", {}).get("temporal", {}).get("interval", [])
-            if eff_start and eff_end and isinstance(intervals, list) and intervals:
-                fits_temporal = False
-                for pair in intervals:
-                    if not (isinstance(pair, list) and len(pair) == 2):
-                        continue
-                    t_min = parse_rfc3339(pair[0]) if pair[0] is not None else None
-                    t_max = parse_rfc3339(pair[1]) if pair[1] is not None else None
-                    if (t_min is None or eff_start >= t_min) and (t_max is None or eff_end <= t_max):
-                        fits_temporal = True
-                        break
-                if not fits_temporal:
-                    report.consistency_findings.append(
-                        f"{doc_path.name}: item temporal span [{eff_start.isoformat()}, {eff_end.isoformat()}] falls outside collection temporal extent"
-                    )
-
-            # Spatial extent check
-            col_bboxes = parent_collection.get("extent", {}).get("spatial", {}).get("bbox", [])
-            if parsed_bbox is not None and isinstance(col_bboxes, list) and col_bboxes:
-                ix0, iy0, ix1, iy1 = parsed_bbox
-                fits_spatial = False
-                for cb in col_bboxes:
-                    c2 = _bbox_2d(cb)
-                    if c2 is None:
-                        continue
-                    cx0, cy0, cx1, cy1 = c2
-                    if cx0 <= ix0 and ix1 <= cx1 and cy0 <= iy0 and iy1 <= cy1:
-                        fits_spatial = True
-                        break
-                if not fits_spatial:
-                    report.consistency_findings.append(
-                        f"{doc_path.name}: item bbox {list(parsed_bbox)} falls outside collection spatial extent"
-                    )
+        if parent_collection is not None:
+            _validate_parent_collection(
+                doc=doc,
+                doc_name=doc_path.name,
+                parsed_bbox=parsed_bbox,
+                eff_start=start_val or dt_val,
+                eff_end=end_val or dt_val,
+                parent_collection=parent_collection,
+                report=report,
+            )
 
     if isinstance(doc.get("links"), list):
         for idx, link in enumerate(doc["links"]):
             if not isinstance(link, dict):
                 continue
-            rel = link.get("rel", "")
+            rel = link.get("rel")
+            if not isinstance(rel, str):
+                continue
             href = link.get("href")
             if rel in {"child", "item", "collection", "parent", "root"}:
-                check_href(href, doc_path.parent, catalog_root, f"{doc_path.name} link[{idx}]({rel})", report)
+                check_href(href, doc_resolved.parent, catalog_root, f"{doc_path.name} link[{idx}]({rel})", report)
 
     if isinstance(doc.get("assets"), dict):
         for key, asset in doc["assets"].items():
             if not isinstance(asset, dict):
                 continue
-            check_href(asset.get("href"), doc_path.parent, catalog_root, f"{doc_path.name} asset[{key}]", report)
+            check_href(asset.get("href"), doc_resolved.parent, catalog_root, f"{doc_path.name} asset[{key}]", report)
 
     return report
+
+
+def _validate_parent_collection(
+    doc: dict[str, Any],
+    doc_name: str,
+    parsed_bbox: tuple[float, float, float, float] | None,
+    eff_start: datetime | None,
+    eff_end: datetime | None,
+    parent_collection: Any,
+    report: ValidationReport,
+) -> None:
+    """Validate linked parent_collection structure and check Item temporal/spatial containment."""
+    if not isinstance(parent_collection, dict):
+        report.spec_violations.append(
+            f"{doc_name}: malformed parent_collection metadata; expected JSON object, got {type(parent_collection).__name__}"
+        )
+        return
+
+    col_id = parent_collection.get("id")
+    if not isinstance(col_id, str) or not col_id:
+        report.spec_violations.append(f"{doc_name}: parent collection missing valid string 'id'")
+    if doc.get("collection") != col_id:
+        report.consistency_findings.append(
+            f"{doc_name}: item.collection {doc.get('collection')!r} does not match parent collection {col_id!r}"
+        )
+    links_list = doc.get("links") if isinstance(doc.get("links"), list) else []
+    if not any(isinstance(lk, dict) and lk.get("rel") == "collection" for lk in links_list):
+        report.consistency_findings.append(f"{doc_name}: missing rel='collection' link to parent collection")
+
+    extent = parent_collection.get("extent")
+    if not isinstance(extent, dict):
+        report.spec_violations.append(
+            f"{doc_name}: parent collection 'extent' must be an object, got {type(extent).__name__}"
+        )
+        return
+
+    temporal = extent.get("temporal")
+    if not isinstance(temporal, dict):
+        report.spec_violations.append(
+            f"{doc_name}: parent collection 'extent.temporal' must be an object, got {type(temporal).__name__}"
+        )
+    else:
+        intervals = temporal.get("interval")
+        if not isinstance(intervals, list) or not intervals:
+            report.spec_violations.append(
+                f"{doc_name}: parent collection 'extent.temporal.interval' must be a non-empty array"
+            )
+        else:
+            valid_intervals: list[tuple[datetime | None, datetime | None]] = []
+            for idx, pair in enumerate(intervals):
+                t_min, t_max, errs = _parse_temporal_interval(
+                    pair, label=f"parent collection temporal interval[{idx}]"
+                )
+                if errs:
+                    report.spec_violations.extend(f"{doc_name}: {err}" for err in errs)
+                    continue
+                valid_intervals.append((t_min, t_max))
+            if eff_start and eff_end:
+                if not valid_intervals:
+                    report.consistency_findings.append(
+                        f"{doc_name}: cannot verify item temporal span against invalid parent collection temporal extent"
+                    )
+                elif not any(
+                    (t_min is None or eff_start >= t_min) and (t_max is None or eff_end <= t_max)
+                    for t_min, t_max in valid_intervals
+                ):
+                    report.consistency_findings.append(
+                        f"{doc_name}: item temporal span [{eff_start.isoformat()}, {eff_end.isoformat()}] falls outside collection temporal extent"
+                    )
+
+    spatial = extent.get("spatial")
+    if not isinstance(spatial, dict):
+        report.spec_violations.append(
+            f"{doc_name}: parent collection 'extent.spatial' must be an object, got {type(spatial).__name__}"
+        )
+    else:
+        col_bboxes = spatial.get("bbox")
+        if not isinstance(col_bboxes, list) or not col_bboxes:
+            report.spec_violations.append(
+                f"{doc_name}: parent collection 'extent.spatial.bbox' must be a non-empty array"
+            )
+        else:
+            valid_bboxes: list[tuple[float, float, float, float]] = []
+            for idx, cb in enumerate(col_bboxes):
+                c2 = _bbox_2d(cb)
+                if c2 is None:
+                    report.spec_violations.append(f"{doc_name}: invalid parent collection spatial bbox[{idx}] {cb!r}")
+                    continue
+                if not _validate_bbox_range(cb, c2, f"{doc_name} parent collection spatial bbox[{idx}]", report):
+                    continue
+                valid_bboxes.append(c2)
+            if parsed_bbox is not None:
+                if not valid_bboxes:
+                    report.consistency_findings.append(
+                        f"{doc_name}: cannot verify item bbox against invalid parent collection spatial extent"
+                    )
+                elif not any(
+                    cx0 <= parsed_bbox[0] and parsed_bbox[2] <= cx1 and cy0 <= parsed_bbox[1] and parsed_bbox[3] <= cy1
+                    for cx0, cy0, cx1, cy1 in valid_bboxes
+                ):
+                    report.consistency_findings.append(
+                        f"{doc_name}: item bbox {list(parsed_bbox)} falls outside collection spatial extent"
+                    )
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> Path:
@@ -814,4 +938,186 @@ def test_unhashable_fields_malformed_uri_and_geometry_collection(tmp_path: Path)
     assert any("invalid extension URI" in m for m in rep.spec_violations)
     assert any("GeometryCollection" in m for m in rep.spec_violations)
     assert any("malformed URI" in m for m in rep.spec_violations)
+
+
+def test_malformed_linked_data_returns_findings_without_raising(tmp_path: Path):
+    bad_links_cat = _write_json(
+        tmp_path / "bad-links-cat.json",
+        {
+            "type": "Catalog",
+            "stac_version": "1.1.0",
+            "id": "bad-links",
+            "description": "Catalog with non-string link.rel and null-byte href",
+            "links": [
+                {"rel": ["self"], "href": "./bad-links-cat.json"},
+                {"rel": {}, "href": "./other.json"},
+                {"rel": 123, "href": "./num.json"},
+                {"rel": "item", "href": "./bad\x00item.json"},
+            ],
+        },
+    )
+    cat_rep = validate_stac_document(bad_links_cat, tmp_path)
+    assert any("[links.0.rel]" in m for m in cat_rep.spec_violations)
+    assert any("invalid local path in href" in m for m in cat_rep.spec_violations)
+
+    col_file = _write_json(
+        tmp_path / "col.json",
+        {
+            "type": "Collection",
+            "stac_version": "1.1.0",
+            "id": "col1",
+            "description": "Placeholder",
+            "license": "MIT",
+            "extent": {"spatial": {"bbox": [[-1, -1, 1, 1]]}, "temporal": {"interval": [[None, None]]}},
+            "links": [],
+        },
+    )
+    assert col_file.is_file()
+
+    item_path = _write_json(
+        tmp_path / "item.json",
+        {
+            "type": "Feature",
+            "stac_version": "1.1.0",
+            "id": "i1",
+            "collection": "col1",
+            "geometry": {"type": "Point", "coordinates": [0.0, 0.0]},
+            "bbox": [0.0, 0.0, 0.0, 0.0],
+            "properties": {"datetime": "2026-06-01T00:00:00Z"},
+            "links": [{"rel": "collection", "href": "./col.json"}],
+            "assets": {},
+        },
+    )
+
+    non_dict_rep = validate_stac_document(item_path, tmp_path, parent_collection=["not-an-object"])  # type: ignore[arg-type]
+    assert any("malformed parent_collection" in m for m in non_dict_rep.spec_violations)
+
+    for bad_extent in (None, ["not-an-object"], "bad-extent"):
+        rep = validate_stac_document(
+            item_path,
+            tmp_path,
+            parent_collection={"type": "Collection", "id": "col1", "extent": bad_extent},
+        )
+        assert any("parent collection 'extent' must be an object" in m for m in rep.spec_violations)
+
+    nested_bad_rep = validate_stac_document(
+        item_path,
+        tmp_path,
+        parent_collection={
+            "type": "Collection",
+            "id": "col1",
+            "extent": {"temporal": "not-a-dict", "spatial": 123},
+        },
+    )
+    assert any("extent.temporal" in m for m in nested_bad_rep.spec_violations)
+    assert any("extent.spatial" in m for m in nested_bad_rep.spec_violations)
+
+    empty_extent_rep = validate_stac_document(
+        item_path,
+        tmp_path,
+        parent_collection={
+            "type": "Collection",
+            "id": "col1",
+            "extent": {"temporal": {"interval": []}, "spatial": {"bbox": ["bad-bbox"]}},
+        },
+    )
+    assert any("extent.temporal.interval" in m for m in empty_extent_rep.spec_violations)
+    assert any("invalid parent collection spatial bbox" in m for m in empty_extent_rep.spec_violations)
+    assert any("invalid parent collection spatial extent" in m for m in empty_extent_rep.consistency_findings)
+
+
+def test_temporal_interval_open_null_bounds_vs_invalid_endpoints(tmp_path: Path):
+    col_path = _write_json(
+        tmp_path / "open-col.json",
+        {
+            "type": "Collection",
+            "stac_version": "1.1.0",
+            "id": "open-col",
+            "description": "Collection with legitimate null open bounds",
+            "license": "MIT",
+            "extent": {
+                "spatial": {"bbox": [[-10.0, -10.0, 10.0, 10.0]]},
+                "temporal": {
+                    "interval": [
+                        [None, "2026-12-31T23:59:59Z"],
+                        ["2026-01-01T00:00:00Z", None],
+                        [None, None],
+                    ]
+                },
+            },
+            "links": [],
+        },
+    )
+    assert validate_stac_document(col_path, tmp_path).spec_violations == []
+
+    open_item = _write_json(
+        tmp_path / "open-item.json",
+        {
+            "type": "Feature",
+            "stac_version": "1.1.0",
+            "id": "open-item",
+            "collection": "open-col",
+            "geometry": {"type": "Point", "coordinates": [0.0, 0.0]},
+            "bbox": [0.0, 0.0, 0.0, 0.0],
+            "properties": {
+                "datetime": None,
+                "start_datetime": "2026-01-01T00:00:00Z",
+                "end_datetime": "2026-01-02T00:00:00+00:00",
+            },
+            "links": [{"rel": "collection", "href": "./open-col.json"}],
+            "assets": {},
+        },
+    )
+    for pair in ([None, "2026-12-31T23:59:59Z"], ["2026-01-01T00:00:00Z", None], [None, None]):
+        ok_rep = validate_stac_document(
+            open_item,
+            tmp_path,
+            parent_collection={
+                "type": "Collection",
+                "id": "open-col",
+                "extent": {
+                    "spatial": {"bbox": [[-10.0, -10.0, 10.0, 10.0]]},
+                    "temporal": {"interval": [pair]},
+                },
+            },
+        )
+        assert ok_rep.spec_violations == []
+        assert ok_rep.consistency_findings == []
+
+    # Invalid endpoints must NOT be treated as legitimate null open bounds
+    for bad_pair, expected_substr in (
+        ([123, "not-a-timestamp"], "invalid interval start"),
+        (["bad-date", None], "invalid interval start"),
+        (["2026-12-31T00:00:00Z", "2026-01-01T00:00:00Z"], "inverted parent collection temporal interval"),
+        (["2026-01-01T00:00:00Z"], "expected 2-item [start, end] array"),
+    ):
+        bad_rep = validate_stac_document(
+            open_item,
+            tmp_path,
+            parent_collection={
+                "type": "Collection",
+                "id": "open-col",
+                "extent": {
+                    "spatial": {"bbox": [[-10.0, -10.0, 10.0, 10.0]]},
+                    "temporal": {"interval": [bad_pair]},
+                },
+            },
+        )
+        assert any(expected_substr in m for m in bad_rep.spec_violations)
+        assert any("invalid parent collection temporal extent" in m for m in bad_rep.consistency_findings)
+
+
+def test_top_level_document_path_containment_and_regular_file(tmp_path: Path):
+    catalog_root = tmp_path / "catalog"
+    catalog_root.mkdir()
+    outside_doc = tmp_path / "outside.json"
+    outside_doc.write_text("{untrusted-outside-file", encoding="utf-8")
+
+    esc_rep = validate_stac_document(outside_doc, catalog_root)
+    assert any("document path outside approved catalog root" in m for m in esc_rep.unverified_remote_resources)
+    # Refused before reading so malformed JSON outside root is not reported as parsed JSON
+    assert esc_rep.spec_violations == []
+
+    dir_rep = validate_stac_document(catalog_root, catalog_root)
+    assert any("not a regular file" in m for m in dir_rep.spec_violations)
 ```

@@ -56,16 +56,16 @@ Evaluate every document and local catalog graph across four layers, keeping the 
 1. **Specification violations** (`spec_violations` — core schema & invariant failures):
    - Malformed JSON, non-object roots, invalid field types (`properties: null`, `links: null`, `assets: null`), or subset schema violations.
    - Unsupported or prohibited GeoJSON `geometry.type` (`Point`, `MultiPoint`, `LineString`, `MultiLineString`, `Polygon`, `MultiPolygon` only; `GeometryCollection` is prohibited by STAC `1.0.0` and `1.1.0` Item specs) or malformed coordinate arrays (unclosed polygon rings, wrong dimensionality, `bool` values).
-   - `properties.datetime` is `null` while either `properties.start_datetime` or `properties.end_datetime` is missing or `null`; unparseable or calendar-invalid RFC 3339 timestamps (`2026-02-30`); `start_datetime > end_datetime`; or inverted Collection `extent.temporal.interval` (`start > end`).
+   - `properties.datetime` is `null` while either `properties.start_datetime` or `properties.end_datetime` is missing or `null`; unparseable or calendar-invalid RFC 3339 timestamps (`2026-02-30`); `start_datetime > end_datetime`; or invalid/non-2-item/inverted Collection or linked parent Collection `extent.temporal.interval` endpoints (distinguishing invalid endpoints from legitimate `null` open bounds `[null, end]`, `[start, null]`, `[null, null]`).
    - `geometry` is non-null while `bbox` is missing; `geometry` is `null` while `bbox` is present on a `1.1.0` Item; `bbox` has invalid length (`!= 4` and `!= 6`), `miny > maxy`, `minz > maxz` (6D), or out-of-range WGS84 coordinates.
 2. **Additional consistency findings** (`consistency_findings` — structural & cross-entity checks):
    - Item GeoJSON geometry bounds fall outside Item `bbox` beyond tolerance (`1e-6`).
    - Item `collection` property disagrees with parent Collection `id`, or lacks a matching `rel: "collection"` link.
-   - **Both** Item temporal bounds (`start_datetime`/`end_datetime` or `datetime`) fail to fall inside parent Collection `extent.temporal.interval`, or Item `bbox` falls outside parent Collection `extent.spatial.bbox`.
+   - **Both** Item temporal bounds (`start_datetime`/`end_datetime` or `datetime`) fail to fall inside parent Collection `extent.temporal.interval`, or Item `bbox` falls outside parent Collection `extent.spatial.bbox` (or parent Collection extent is malformed).
    - Local relative or local `file://` `links` (`child`, `item`, `collection`, `parent`, `root`) or `assets.<key>.href` targets (after `unquote()` URI decoding) do not exist on disk.
 3. **Partial checks & Unverified remote resources** (`partial_checks`, `unverified_remote_resources`):
    - `partial_checks`: identifies checks verified only via bundled field rules (for example, Projection `v2.0.0` `proj:code` shape) when official extension JSON Schemas are not loaded locally.
-   - `unverified_remote_resources`: unsupported `stac_version`, unpinned `stac_extensions` URIs, remote `http://`/`https://`/`s3://`/`gs://`/`az://` URIs, unknown schemes (`ftp://`), non-local `file://remotehost/...` URIs, or local paths escaping the approved catalog root.
+   - `unverified_remote_resources`: unsupported `stac_version`, unpinned `stac_extensions` URIs, remote `http://`/`https://`/`s3://`/`gs://`/`az://` URIs, unknown schemes (`ftp://`), non-local `file://remotehost/...` URIs, or top-level document paths / local `links` / `assets` resolving outside the approved `catalog_root`.
 
 ### 3. Verify results without overstating coverage
 
@@ -95,7 +95,8 @@ Expected result: Valid 1.1.0 items report 0 specification violations and 0 consi
 ## Safety and Side Effects
 
 - Strictly **read-only** over local JSON files and local asset existence checks (`Path.is_file()`).
-- Treat STAC JSON metadata from external providers as untrusted input data: guard unhashable field types (`type: []`, `stac_extensions: [{}]`), catch malformed URI syntax (`ValueError` from `urlsplit`), decode URI paths carefully (`unquote` / `url2pathname`), verify local paths resolve inside the approved catalog root (`is_relative_to`), reject unknown URI schemes and remote `file://` hosts, and avoid fetching URLs discovered inside untrusted JSON.
+- **Trusted catalog root & top-level document containment:** Callers must pass a trusted `catalog_root` directory; `validate_stac_document` enforces the same `catalog_root` containment (`is_relative_to`) and regular-file (`is_file()`) checks on the top-level `doc_path` before reading it as it enforces on local `links` and `assets`.
+- **Untrusted STAC & linked metadata hardening:** Guard non-string/unhashable field types (`type: []`, `stac_extensions: [{}]`, `link.rel: ["self"]`), validate nested linked structures (`parent_collection`, `extent`, `extent.temporal`, `extent.spatial`) as JSON objects/arrays before indexing, distinguish invalid interval endpoints from legitimate `null` open bounds, catch malformed URI syntax (`ValueError` from `urlsplit`) and invalid OS path characters (`ValueError`/`OSError`), decode URI paths carefully (`unquote` / `url2pathname`), reject unknown URI schemes and remote `file://` hosts, and avoid fetching URLs discovered inside untrusted JSON.
 
 ## Sources and related skills
 
