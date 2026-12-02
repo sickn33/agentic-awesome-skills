@@ -757,6 +757,7 @@ Key source families include:
 
 ### Additional Sources
 
+- **[nodback](https://github.com/t1ll/nodback)**: MIT-licensed Claude Code skill and plugin that publishes a list of decisions as a claude.ai artifact with Approve, Change and Skip on every row, then reads the decisions back. Submitted by the upstream maintainer.
 - **[Akii SEO & AI Search Optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer)**: MIT-licensed Claude Code plugin that audits web pages, drafts structured data and checks internal links. Submitted by the Akii team.
 - **[Camera Prompt Quickcheck](https://github.com/287523023qq-hue/camera-prompt-quickcheck)** — MIT-licensed local linter for camera motion in AI video prompts, with an optional browser playground. Submitted by the upstream maintainer.
 
