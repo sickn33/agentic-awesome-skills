@@ -10,5 +10,10 @@
   "devDependencies": {
     "esbuild": "0.25.12",
     "wrangler": "4.155.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.1"
+    }
   }
 }
