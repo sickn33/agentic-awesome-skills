@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T12:46:49.000Z",
-  "total": 3192,
+  "generatedAt": "2026-12-02T11:12:41.000Z",
+  "total": 3222,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -4023,6 +4023,41 @@
         "assetfeed"
       ],
       "path": "skills/ai-text-check/SKILL.md"
+    },
+    {
+      "id": "ai-video-pricing",
+      "canonical_id": "ai-video-pricing",
+      "name": "ai-video-pricing",
+      "description": "Query live AI video model pricing, direct API floors, and 1x-3x retry-adjusted cost-per-clip budgets using AIVideoWatch MCP or REST API.",
+      "category": "mcp",
+      "risk": "safe",
+      "source": "https://github.com/watchingyourback1/ai-video-pricing-index/tree/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/skills/ai-video-pricing",
+      "source_type": "community",
+      "source_repo": "watchingyourback1/ai-video-pricing-index",
+      "license": "CC-BY-4.0",
+      "license_source": "https://github.com/watchingyourback1/ai-video-pricing-index/blob/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/LICENSE",
+      "tags": [
+        "mcp",
+        "video-generation",
+        "pricing",
+        "finops",
+        "cost-estimation"
+      ],
+      "triggers": [
+        "mcp",
+        "video-generation",
+        "pricing",
+        "finops",
+        "cost-estimation",
+        "ai",
+        "video",
+        "query",
+        "live",
+        "model",
+        "direct",
+        "api"
+      ],
+      "path": "skills/ai-video-pricing/SKILL.md"
     },
     {
       "id": "ai-wrapper-product",
@@ -8856,6 +8891,39 @@
         "preserving"
       ],
       "path": "skills/avoid-ai-writing/SKILL.md"
+    },
+    {
+      "id": "avro-schema-evolution-audit",
+      "canonical_id": "avro-schema-evolution-audit",
+      "name": "avro-schema-evolution-audit",
+      "description": "Audit Apache Avro writer-reader schema compatibility offline with binary encoding/decoding across defaults, numeric promotions, unions, aliases, enums, and direction rules.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "avro",
+        "schema-evolution",
+        "serialization",
+        "compatibility",
+        "fastavro",
+        "testing"
+      ],
+      "triggers": [
+        "avro",
+        "schema-evolution",
+        "serialization",
+        "compatibility",
+        "fastavro",
+        "testing",
+        "schema",
+        "evolution",
+        "audit",
+        "apache",
+        "writer",
+        "reader"
+      ],
+      "path": "skills/avro-schema-evolution-audit/SKILL.md"
     },
     {
       "id": "awareness-stage-mapper",
@@ -30283,6 +30351,39 @@
       "path": "skills/design-thinking/SKILL.md"
     },
     {
+      "id": "design-token-alias-validation",
+      "canonical_id": "design-token-alias-validation",
+      "name": "design-token-alias-validation",
+      "description": "Audit DTCG 2025.10 design-token alias chains offline across curly-brace references, JSON Pointer $ref, $extends, group $type inheritance, cycles, missing targets, and type mismatches.",
+      "category": "design",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "design-tokens",
+        "dtcg",
+        "json-pointer",
+        "aliases",
+        "validation",
+        "design-systems"
+      ],
+      "triggers": [
+        "design-tokens",
+        "dtcg",
+        "json-pointer",
+        "aliases",
+        "validation",
+        "design-systems",
+        "token",
+        "alias",
+        "audit",
+        "2025",
+        "10",
+        "chains"
+      ],
+      "path": "skills/design-token-alias-validation/SKILL.md"
+    },
+    {
       "id": "design-token-contrast",
       "canonical_id": "design-token-contrast",
       "name": "design-token-contrast",
@@ -32454,6 +32555,39 @@
         "agent"
       ],
       "path": "skills/dos-verify-done-claims/SKILL.md"
+    },
+    {
+      "id": "dotlottie-bundle-validation",
+      "canonical_id": "dotlottie-bundle-validation",
+      "name": "dotlottie-bundle-validation",
+      "description": "Audit local dotLottie 2.0 (.lottie) ZIP archives offline for manifest schema, declared animations, image assets, themes, state machines, duplicate entries, and path safety.",
+      "category": "design",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "dotlottie",
+        "lottie",
+        "animation",
+        "zip-validation",
+        "manifest",
+        "jsonschema"
+      ],
+      "triggers": [
+        "dotlottie",
+        "lottie",
+        "animation",
+        "zip-validation",
+        "manifest",
+        "jsonschema",
+        "bundle",
+        "validation",
+        "audit",
+        "local",
+        "zip",
+        "archives"
+      ],
+      "path": "skills/dotlottie-bundle-validation/SKILL.md"
     },
     {
       "id": "dotnet-architect",
@@ -34757,6 +34891,71 @@
       "path": "skills/eol-resistor-calculator/SKILL.md"
     },
     {
+      "id": "epistemic-claim-hygiene",
+      "canonical_id": "epistemic-claim-hygiene",
+      "name": "epistemic-claim-hygiene",
+      "description": "Use when drafting or reviewing docs, READMEs, reports, or PRs with numbers, metrics, or dates; classifies claims as structural, floor, volatile, superseded, or retired to prevent stale figures and false precision.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "documentation",
+        "verification",
+        "epistemic-hygiene",
+        "research-claims",
+        "technical-writing"
+      ],
+      "triggers": [
+        "documentation",
+        "verification",
+        "epistemic-hygiene",
+        "research-claims",
+        "technical-writing",
+        "epistemic",
+        "claim",
+        "hygiene",
+        "drafting",
+        "reviewing",
+        "docs",
+        "readmes"
+      ],
+      "path": "skills/epistemic-claim-hygiene/SKILL.md"
+    },
+    {
+      "id": "epub-accessibility-audit",
+      "canonical_id": "epub-accessibility-audit",
+      "name": "epub-accessibility-audit",
+      "description": "Audit local EPUB 3 publications offline with EPUBCheck and bounded XML inspection across container/OPF manifest/spine, navigation fragment targets, a11y metadata, lang, and alt text.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "epub",
+        "epubcheck",
+        "accessibility",
+        "epub-a11y",
+        "validation",
+        "publishing"
+      ],
+      "triggers": [
+        "epub",
+        "epubcheck",
+        "accessibility",
+        "epub-a11y",
+        "validation",
+        "publishing",
+        "audit",
+        "local",
+        "publications",
+        "offline",
+        "bounded",
+        "xml"
+      ],
+      "path": "skills/epub-accessibility-audit/SKILL.md"
+    },
+    {
       "id": "equibles",
       "canonical_id": "equibles",
       "name": "equibles",
@@ -36685,6 +36884,44 @@
         "image"
       ],
       "path": "skills/favicon/SKILL.md"
+    },
+    {
+      "id": "fda-483-readiness",
+      "canonical_id": "fda-483-readiness",
+      "name": "fda-483-readiness",
+      "description": "Plan a voluntary FDA Form 483 response, estimate the 15-business-day FDA review window, and organize an evidence-based corrective action response.",
+      "category": "general",
+      "risk": "safe",
+      "source": "https://github.com/opvia/gxp-agent-skills",
+      "source_type": "official",
+      "source_repo": "opvia/gxp-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/opvia/gxp-agent-skills/blob/679c82e8f7944d23941892ca051483c52f0db725/LICENSE",
+      "tags": [
+        "fda",
+        "gxp",
+        "pharma",
+        "compliance",
+        "qmsr",
+        "iso-13485",
+        "medical-devices",
+        "audit"
+      ],
+      "triggers": [
+        "fda",
+        "gxp",
+        "pharma",
+        "compliance",
+        "qmsr",
+        "iso-13485",
+        "medical-devices",
+        "audit",
+        "483",
+        "readiness",
+        "plan",
+        "voluntary"
+      ],
+      "path": "skills/fda-483-readiness/SKILL.md"
     },
     {
       "id": "fda-food-safety-auditor",
@@ -41178,6 +41415,39 @@
       "path": "skills/geoffrey-hinton/SKILL.md"
     },
     {
+      "id": "geoparquet-metadata-validation",
+      "canonical_id": "geoparquet-metadata-validation",
+      "name": "geoparquet-metadata-validation",
+      "description": "Audit local GeoParquet 1.1.0 files offline with PyArrow for valid geo JSON metadata, primary_column, physical Arrow column types, geometry types, CRS semantics, and bbox.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "geoparquet",
+        "parquet",
+        "pyarrow",
+        "geospatial",
+        "metadata",
+        "validation"
+      ],
+      "triggers": [
+        "geoparquet",
+        "parquet",
+        "pyarrow",
+        "geospatial",
+        "metadata",
+        "validation",
+        "audit",
+        "local",
+        "files",
+        "offline",
+        "valid",
+        "geo"
+      ],
+      "path": "skills/geoparquet-metadata-validation/SKILL.md"
+    },
+    {
       "id": "geospatial-python",
       "canonical_id": "geospatial-python",
       "name": "geospatial-python",
@@ -41534,6 +41804,43 @@
         "confidence"
       ],
       "path": "skills/git-advanced-workflows/SKILL.md"
+    },
+    {
+      "id": "git-brief",
+      "canonical_id": "git-brief",
+      "name": "git-brief",
+      "description": "Generate minimalist executive engineering daily/weekly/standup/exec/release/perf work briefs, local interactive studio views, CSV/Email/PDF exports, opt-in local AI session rollups, HMAC-signed team webhooks, and moderated community feedback triage from git repositories.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/Kirakila7/git-brief/blob/e422e00060b6ada3b79ac889e3da9b9ef62cc92a/skills/git-brief/SKILL.md",
+      "source_type": "community",
+      "source_repo": "Kirakila7/git-brief",
+      "license": "MIT",
+      "license_source": "https://github.com/Kirakila7/git-brief/blob/e422e00060b6ada3b79ac889e3da9b9ef62cc92a/LICENSE",
+      "tags": [
+        "git-brief",
+        "work-report",
+        "daily-report",
+        "weekly-report",
+        "standup",
+        "feedback-triage",
+        "developer-tools"
+      ],
+      "triggers": [
+        "git-brief",
+        "work-report",
+        "daily-report",
+        "weekly-report",
+        "standup",
+        "feedback-triage",
+        "developer-tools",
+        "git",
+        "brief",
+        "generate",
+        "minimalist",
+        "executive"
+      ],
+      "path": "skills/git-brief/SKILL.md"
     },
     {
       "id": "git-commit-message",
@@ -44861,6 +45168,39 @@
       "path": "skills/html-injection-testing/SKILL.md"
     },
     {
+      "id": "http-range-response-testing",
+      "canonical_id": "http-range-response-testing",
+      "name": "http-range-response-testing",
+      "description": "Verify HTTP byte-range server behavior on deterministic loopback routes across 206 Partial Content, Content-Range, 416, If-Range validators, suffix/open ranges, and multi-range.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "http",
+        "rfc9110",
+        "range-requests",
+        "partial-content",
+        "testing",
+        "api"
+      ],
+      "triggers": [
+        "http",
+        "rfc9110",
+        "range-requests",
+        "partial-content",
+        "testing",
+        "api",
+        "range",
+        "response",
+        "verify",
+        "byte",
+        "server",
+        "behavior"
+      ],
+      "path": "skills/http-range-response-testing/SKILL.md"
+    },
+    {
       "id": "http-status-code-tester",
       "canonical_id": "http-status-code-tester",
       "name": "http-status-code-tester",
@@ -47500,6 +47840,73 @@
         "rtl"
       ],
       "path": "skills/i18n-localization/SKILL.md"
+    },
+    {
+      "id": "icalendar-recurrence-audit",
+      "canonical_id": "icalendar-recurrence-audit",
+      "name": "icalendar-recurrence-audit",
+      "description": "Audit RFC 5545 .ics recurrence expansion read-only across RRULE, RDATE, EXDATE, RECURRENCE-ID overrides, cancellations, TZID DST transitions, floating times, and all-day events.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "icalendar",
+        "ics",
+        "rfc5545",
+        "recurrence",
+        "rrule",
+        "timezone",
+        "dst",
+        "testing"
+      ],
+      "triggers": [
+        "icalendar",
+        "ics",
+        "rfc5545",
+        "recurrence",
+        "rrule",
+        "timezone",
+        "dst",
+        "testing",
+        "audit",
+        "rfc",
+        "5545",
+        "expansion"
+      ],
+      "path": "skills/icalendar-recurrence-audit/SKILL.md"
+    },
+    {
+      "id": "iceberg-snapshot-maintenance-review",
+      "canonical_id": "iceberg-snapshot-maintenance-review",
+      "name": "iceberg-snapshot-maintenance-review",
+      "description": "Run read-only Apache Iceberg snapshot-retention and rollback-window reviews from table metadata across branches, tags, parent lineage, and ref expiry rules.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "apache-iceberg",
+        "snapshot-retention",
+        "lakehouse",
+        "metadata-audit",
+        "governance"
+      ],
+      "triggers": [
+        "apache-iceberg",
+        "snapshot-retention",
+        "lakehouse",
+        "metadata-audit",
+        "governance",
+        "iceberg",
+        "snapshot",
+        "maintenance",
+        "review",
+        "run",
+        "read",
+        "apache"
+      ],
+      "path": "skills/iceberg-snapshot-maintenance-review/SKILL.md"
     },
     {
       "id": "iconsax-library",
@@ -51404,6 +51811,39 @@
         "orchestration"
       ],
       "path": "skills/kubernetes-architect/SKILL.md"
+    },
+    {
+      "id": "kubernetes-crd-storage-version-audit",
+      "canonical_id": "kubernetes-crd-storage-version-audit",
+      "name": "kubernetes-crd-storage-version-audit",
+      "description": "Audit Kubernetes CustomResourceDefinition storage version changes read-only against saved status.storedVersions, served flags, conversion webhooks, and safe migration steps.",
+      "category": "devops",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "kubernetes",
+        "crd",
+        "storage-version",
+        "migration",
+        "validation",
+        "audit"
+      ],
+      "triggers": [
+        "kubernetes",
+        "crd",
+        "storage-version",
+        "migration",
+        "validation",
+        "audit",
+        "storage",
+        "version",
+        "customresourcedefinition",
+        "changes",
+        "read",
+        "against"
+      ],
+      "path": "skills/kubernetes-crd-storage-version-audit/SKILL.md"
     },
     {
       "id": "kubernetes-deployment",
@@ -60395,6 +60835,40 @@
       "path": "skills/multi-cloud-architecture/SKILL.md"
     },
     {
+      "id": "multi-layer-seo-governance",
+      "canonical_id": "multi-layer-seo-governance",
+      "name": "multi-layer-seo-governance",
+      "description": "Govern cross-layer technical SEO across edge/CDN, backend API, SSR frontend, and CMS teams with ownership maps, decision locks, status discipline, and audit triage.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/rider159159/multi-layer-seo-governance/blob/137cec9fb14769786b713066e773b25fcc8434bd/LICENSE",
+      "tags": [
+        "seo",
+        "technical-seo",
+        "ssr",
+        "architecture",
+        "governance"
+      ],
+      "triggers": [
+        "seo",
+        "technical-seo",
+        "ssr",
+        "architecture",
+        "governance",
+        "multi",
+        "layer",
+        "govern",
+        "cross",
+        "technical",
+        "edge",
+        "cdn"
+      ],
+      "path": "skills/multi-layer-seo-governance/SKILL.md"
+    },
+    {
       "id": "multi-platform-apps-multi-platform",
       "canonical_id": "multi-platform-apps-multi-platform",
       "name": "multi-platform-apps-multi-platform",
@@ -61437,6 +61911,39 @@
         "against"
       ],
       "path": "skills/netapi/SKILL.md"
+    },
+    {
+      "id": "netcdf-cf-time-audit",
+      "canonical_id": "netcdf-cf-time-audit",
+      "name": "netcdf-cf-time-audit",
+      "description": "Audit NetCDF CF-Conventions time coordinates offline with xarray and cftime across reference units, Gregorian vs. 360_day/noleap calendars, Feb 30, time_bnds, and round-trips.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "netcdf",
+        "cf-conventions",
+        "xarray",
+        "cftime",
+        "climate",
+        "time-coordinates"
+      ],
+      "triggers": [
+        "netcdf",
+        "cf-conventions",
+        "xarray",
+        "cftime",
+        "climate",
+        "time-coordinates",
+        "cf",
+        "time",
+        "audit",
+        "conventions",
+        "coordinates",
+        "offline"
+      ],
+      "path": "skills/netcdf-cf-time-audit/SKILL.md"
     },
     {
       "id": "network-101",
@@ -62581,6 +63088,39 @@
       "path": "skills/notion-template-business/SKILL.md"
     },
     {
+      "id": "npm-package-exports-audit",
+      "canonical_id": "npm-package-exports-audit",
+      "name": "npm-package-exports-audit",
+      "description": "Audit packed npm tarballs and package.json exports across ESM, CommonJS, and TypeScript consumers to catch missing entrypoints, condition ordering bugs, and declaration mismatches.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "npm",
+        "exports",
+        "esm",
+        "commonjs",
+        "typescript",
+        "package-audit"
+      ],
+      "triggers": [
+        "npm",
+        "exports",
+        "esm",
+        "commonjs",
+        "typescript",
+        "package-audit",
+        "package",
+        "audit",
+        "packed",
+        "tarballs",
+        "json",
+        "consumers"
+      ],
+      "path": "skills/npm-package-exports-audit/SKILL.md"
+    },
+    {
       "id": "npm-supply-chain-check",
       "canonical_id": "npm-supply-chain-check",
       "name": "npm-supply-chain-check",
@@ -63147,6 +63687,39 @@
         "analyzer"
       ],
       "path": "skills/occupational-health-analyzer/SKILL.md"
+    },
+    {
+      "id": "oci-image-platform-audit",
+      "canonical_id": "oci-image-platform-audit",
+      "name": "oci-image-platform-audit",
+      "description": "Audit local OCI Image Layout v1.1.1 directories offline for index/manifest media types, blob digests and sizes, platform vs. config OS/arch/variant alignment, and non-image artifacts.",
+      "category": "devops",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "oci",
+        "container-image",
+        "multi-arch",
+        "platform",
+        "digest",
+        "audit"
+      ],
+      "triggers": [
+        "oci",
+        "container-image",
+        "multi-arch",
+        "platform",
+        "digest",
+        "audit",
+        "image",
+        "local",
+        "layout",
+        "v1",
+        "directories",
+        "offline"
+      ],
+      "path": "skills/oci-image-platform-audit/SKILL.md"
     },
     {
       "id": "odoo-accounting-setup",
@@ -64503,6 +65076,39 @@
       "path": "skills/oneroster-csv-validator/SKILL.md"
     },
     {
+      "id": "onnx-opset-compatibility-audit",
+      "canonical_id": "onnx-opset-compatibility-audit",
+      "name": "onnx-opset-compatibility-audit",
+      "description": "Audit ONNX graph validity, IR/opset domain boundaries, CPU ONNX Runtime session creation, known-output numerical assertions, and custom-op limits offline.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "onnx",
+        "onnxruntime",
+        "opset",
+        "compatibility",
+        "ml-inference",
+        "verification"
+      ],
+      "triggers": [
+        "onnx",
+        "onnxruntime",
+        "opset",
+        "compatibility",
+        "ml-inference",
+        "verification",
+        "audit",
+        "graph",
+        "validity",
+        "ir",
+        "domain",
+        "boundaries"
+      ],
+      "path": "skills/onnx-opset-compatibility-audit/SKILL.md"
+    },
+    {
       "id": "ontoly-software-graph",
       "canonical_id": "ontoly-software-graph",
       "name": "ontoly-software-graph",
@@ -64985,6 +65591,40 @@
         "hpo"
       ],
       "path": "skills/optim-agent/SKILL.md"
+    },
+    {
+      "id": "optimize-react",
+      "canonical_id": "optimize-react",
+      "name": "optimize-react",
+      "description": "Measure one slow React or Next.js route, trace its delay, fix the cause and compare before and after medians.",
+      "category": "frontend",
+      "risk": "critical",
+      "source": "https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/SKILL.md",
+      "source_type": "community",
+      "source_repo": "Heyvhuang/copybook-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/LICENSE",
+      "tags": [
+        "react",
+        "nextjs",
+        "performance",
+        "profiling"
+      ],
+      "triggers": [
+        "react",
+        "nextjs",
+        "performance",
+        "profiling",
+        "optimize",
+        "measure",
+        "one",
+        "slow",
+        "next",
+        "js",
+        "route",
+        "trace"
+      ],
+      "path": "skills/optimize-react/SKILL.md"
     },
     {
       "id": "options-flow-analyzer",
@@ -70263,6 +70903,39 @@
       "path": "skills/projects-work-management/SKILL.md"
     },
     {
+      "id": "prometheus-alert-rule-testing",
+      "canonical_id": "prometheus-alert-rule-testing",
+      "name": "prometheus-alert-rule-testing",
+      "description": "Unit-test Prometheus alerting rules offline with pinned promtool test rules across pending/firing states, for-duration clearing, labels, annotations, and missing series.",
+      "category": "devops",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "prometheus",
+        "promtool",
+        "alerting",
+        "promql",
+        "unit-testing",
+        "reliability"
+      ],
+      "triggers": [
+        "prometheus",
+        "promtool",
+        "alerting",
+        "promql",
+        "unit-testing",
+        "reliability",
+        "alert",
+        "rule",
+        "testing",
+        "unit",
+        "test",
+        "rules"
+      ],
+      "path": "skills/prometheus-alert-rule-testing/SKILL.md"
+    },
+    {
       "id": "prometheus-configuration",
       "canonical_id": "prometheus-configuration",
       "name": "prometheus-configuration",
@@ -73916,6 +74589,42 @@
       "path": "skills/requirements-writing/SKILL.md"
     },
     {
+      "id": "research-dataset-discovery",
+      "canonical_id": "research-dataset-discovery",
+      "name": "research-dataset-discovery",
+      "description": "Discover and evaluate primary datasets for scientific research, weather, climate, Earth observation, and public data using metadata APIs, coverage contracts, and license checks.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "datasets",
+        "research",
+        "science",
+        "weather",
+        "climate",
+        "open-data",
+        "stac",
+        "datacite",
+        "zenodo"
+      ],
+      "triggers": [
+        "datasets",
+        "research",
+        "science",
+        "weather",
+        "climate",
+        "open-data",
+        "stac",
+        "datacite",
+        "zenodo",
+        "dataset",
+        "discovery",
+        "discover"
+      ],
+      "path": "skills/research-dataset-discovery/SKILL.md"
+    },
+    {
       "id": "research-prompt",
       "canonical_id": "research-prompt",
       "name": "research-prompt",
@@ -75090,6 +75799,39 @@
       "path": "skills/rust-async-patterns/SKILL.md"
     },
     {
+      "id": "rust-cargo-feature-unification",
+      "canonical_id": "rust-cargo-feature-unification",
+      "name": "rust-cargo-feature-unification",
+      "description": "Use when a Rust workspace builds but a package fails on its own, a dependency feature appears unexpectedly, or CI needs reliable Cargo feature checks.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "cargo",
+        "cargo-features",
+        "workspace",
+        "dependency-resolution",
+        "ci"
+      ],
+      "triggers": [
+        "rust",
+        "cargo",
+        "cargo-features",
+        "workspace",
+        "dependency-resolution",
+        "ci",
+        "feature",
+        "unification",
+        "package",
+        "fails",
+        "own",
+        "dependency"
+      ],
+      "path": "skills/rust-cargo-feature-unification/SKILL.md"
+    },
+    {
       "id": "rust-migration",
       "canonical_id": "rust-migration",
       "name": "rust-migration",
@@ -75141,6 +75883,105 @@
         "programming"
       ],
       "path": "skills/rust-pro/SKILL.md"
+    },
+    {
+      "id": "rust-tokio-cancellation-safe-io",
+      "canonical_id": "rust-tokio-cancellation-safe-io",
+      "name": "rust-tokio-cancellation-safe-io",
+      "description": "Use when retries after a Tokio select! or timeout corrupt framed reads or writes because an interrupted operation already consumed bytes.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tokio",
+        "async-io",
+        "cancellation",
+        "select",
+        "framing"
+      ],
+      "triggers": [
+        "rust",
+        "tokio",
+        "async-io",
+        "cancellation",
+        "select",
+        "framing",
+        "safe",
+        "io",
+        "retries",
+        "after",
+        "timeout",
+        "corrupt"
+      ],
+      "path": "skills/rust-tokio-cancellation-safe-io/SKILL.md"
+    },
+    {
+      "id": "rust-tree-sitter-queries",
+      "canonical_id": "rust-tree-sitter-queries",
+      "name": "rust-tree-sitter-queries",
+      "description": "Use when a native Tree-sitter query captures nested syntax unexpectedly, a grammar update breaks a pattern, or Rust capture offsets corrupt UTF-8 text.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tree-sitter",
+        "ast",
+        "queries",
+        "syntax-analysis",
+        "utf-8"
+      ],
+      "triggers": [
+        "rust",
+        "tree-sitter",
+        "ast",
+        "queries",
+        "syntax-analysis",
+        "utf-8",
+        "tree",
+        "sitter",
+        "native",
+        "query",
+        "captures",
+        "nested"
+      ],
+      "path": "skills/rust-tree-sitter-queries/SKILL.md"
+    },
+    {
+      "id": "rust-yrs-shared-map-identity",
+      "canonical_id": "rust-yrs-shared-map-identity",
+      "name": "rust-yrs-shared-map-identity",
+      "description": "Use when Rust Yrs replicas converge but lose offline edits after creating nested shared maps independently, or when designing shared map initialization.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "yrs",
+        "yjs",
+        "crdt",
+        "offline-sync",
+        "shared-map"
+      ],
+      "triggers": [
+        "rust",
+        "yrs",
+        "yjs",
+        "crdt",
+        "offline-sync",
+        "shared-map",
+        "shared",
+        "map",
+        "identity",
+        "replicas",
+        "converge",
+        "lose"
+      ],
+      "path": "skills/rust-yrs-shared-map-identity/SKILL.md"
     },
     {
       "id": "saas-authorization",
@@ -79221,7 +80062,7 @@
       "id": "setsuzei-japan-tax-savings",
       "canonical_id": "setsuzei-japan-tax-savings",
       "name": "setsuzei-japan-tax-savings",
-      "description": "Estimate how much Japanese income and resident tax a freelancer can still save before year-end (furusato nozei limit, iDeCo, mutual aid, blue-return deduction) by running the setsuzei CLI.",
+      "description": "Estimate Japanese income and resident tax a freelancer can still save by year-end (furusato nozei, iDeCo, mutual aid, blue return), plus medical and life-insurance deductions and tax-return fields.",
       "category": "finance",
       "risk": "safe",
       "source": "self",
@@ -79246,8 +80087,8 @@
         "setsuzei",
         "savings",
         "estimate",
-        "how",
-        "much"
+        "japanese",
+        "income"
       ],
       "path": "skills/setsuzei-japan-tax-savings/SKILL.md"
     },
@@ -82467,6 +83308,39 @@
       "path": "skills/sqlmap-database-pentesting/SKILL.md"
     },
     {
+      "id": "sqlx-sqlite-transactions",
+      "canonical_id": "sqlx-sqlite-transactions",
+      "name": "sqlx-sqlite-transactions",
+      "description": "Use when Rust SQLx writes survive a SQLite rollback, an operation hangs on a small pool, or multiple statements must commit together.",
+      "category": "database",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "sqlx",
+        "sqlite",
+        "connection-pool",
+        "transactions",
+        "rollback"
+      ],
+      "triggers": [
+        "rust",
+        "sqlx",
+        "sqlite",
+        "connection-pool",
+        "transactions",
+        "rollback",
+        "writes",
+        "survive",
+        "operation",
+        "hangs",
+        "small",
+        "pool"
+      ],
+      "path": "skills/sqlx-sqlite-transactions/SKILL.md"
+    },
+    {
       "id": "square-automation",
       "canonical_id": "square-automation",
       "name": "square-automation",
@@ -82613,6 +83487,39 @@
         "relevant"
       ],
       "path": "skills/sred-work-summary/SKILL.md"
+    },
+    {
+      "id": "sse-reconnect-replay-testing",
+      "canonical_id": "sse-reconnect-replay-testing",
+      "name": "sse-reconnect-replay-testing",
+      "description": "Test Server-Sent Events (SSE) reconnect, Last-Event-ID replay, duplicate/gap/order defects, cursor expiry, HTTP 204 termination, and frame edge cases locally.",
+      "category": "testing",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sse",
+        "server-sent-events",
+        "eventsource",
+        "replay",
+        "testing",
+        "reliability"
+      ],
+      "triggers": [
+        "sse",
+        "server-sent-events",
+        "eventsource",
+        "replay",
+        "testing",
+        "reliability",
+        "reconnect",
+        "test",
+        "server",
+        "sent",
+        "events",
+        "last"
+      ],
+      "path": "skills/sse-reconnect-replay-testing/SKILL.md"
     },
     {
       "id": "ssh-configuration",
@@ -82772,6 +83679,39 @@
         "ultra"
       ],
       "path": "skills/stability-ai/SKILL.md"
+    },
+    {
+      "id": "stac-catalog-validation",
+      "canonical_id": "stac-catalog-validation",
+      "name": "stac-catalog-validation",
+      "description": "Validate STAC Items, Catalogs, and Collections offline across 1.0.0 and 1.1.0 schemas, temporal rules, geometry/bbox bounds, collection links, local assets, and extensions.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "stac",
+        "geospatial",
+        "metadata",
+        "json-schema",
+        "validation",
+        "earth-observation"
+      ],
+      "triggers": [
+        "stac",
+        "geospatial",
+        "metadata",
+        "json-schema",
+        "validation",
+        "earth-observation",
+        "catalog",
+        "validate",
+        "items",
+        "catalogs",
+        "collections",
+        "offline"
+      ],
+      "path": "skills/stac-catalog-validation/SKILL.md"
     },
     {
       "id": "stageshow",
@@ -86498,6 +87438,39 @@
         "infrastructure"
       ],
       "path": "skills/terraform-module-library/SKILL.md"
+    },
+    {
+      "id": "terraform-provider-lock-platform-audit",
+      "canonical_id": "terraform-provider-lock-platform-audit",
+      "name": "terraform-provider-lock-platform-audit",
+      "description": "Audit .terraform.lock.hcl files and multi-platform CI matrices offline with pinned Terraform providers lock and synthetic filesystem mirrors across checksums and trust limits.",
+      "category": "devops",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "terraform",
+        "lockfile",
+        "providers",
+        "multi-platform",
+        "checksums",
+        "audit"
+      ],
+      "triggers": [
+        "terraform",
+        "lockfile",
+        "providers",
+        "multi-platform",
+        "checksums",
+        "audit",
+        "provider",
+        "lock",
+        "platform",
+        "hcl",
+        "files",
+        "multi"
+      ],
+      "path": "skills/terraform-provider-lock-platform-audit/SKILL.md"
     },
     {
       "id": "terraform-skill",
@@ -93234,6 +94207,39 @@
         "do"
       ],
       "path": "skills/warren-buffett/SKILL.md"
+    },
+    {
+      "id": "wasm-component-wit-compatibility",
+      "canonical_id": "wasm-component-wit-compatibility",
+      "name": "wasm-component-wit-compatibility",
+      "description": "Audit WebAssembly Component Model WIT world evolution offline with pinned wasm-tools AST/semver-check across imports, exports, signatures, types, resources, and binary components.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "webassembly",
+        "wasm",
+        "component-model",
+        "wit",
+        "wasm-tools",
+        "compatibility"
+      ],
+      "triggers": [
+        "webassembly",
+        "wasm",
+        "component-model",
+        "wit",
+        "wasm-tools",
+        "compatibility",
+        "component",
+        "audit",
+        "model",
+        "world",
+        "evolution",
+        "offline"
+      ],
+      "path": "skills/wasm-component-wit-compatibility/SKILL.md"
     },
     {
       "id": "watch-igaming",
