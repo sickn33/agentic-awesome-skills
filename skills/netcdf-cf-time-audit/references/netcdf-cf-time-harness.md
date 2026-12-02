@@ -231,7 +231,13 @@ def audit_netcdf_cf_time(path: Path, *, time_var: str = "time", allow_decreasing
             )
         else:
             for idx, (t_val, (b0, b1)) in enumerate(zip(raw_vals, bounds_vals)):
-                low, high = (b1, b0) if direction == "decreasing" and b0 > b1 else (b0, b1)
+                decreasing = direction == "decreasing"
+                if (b0 <= b1 if decreasing else b0 >= b1):
+                    findings.append(AuditFinding(
+                        "INVALID_TIME_BOUNDS", "ERROR", f"Bounds order disagrees with the time axis at index {idx}"
+                    ))
+                    continue
+                low, high = (b1, b0) if decreasing else (b0, b1)
                 if not (low < high and low <= t_val <= high):
                     findings.append(
                         AuditFinding("INVALID_TIME_BOUNDS", "ERROR", f"Bounds inconsistent at index {idx}: time={t_val}, bounds=[{b0}, {b1}]")
@@ -402,4 +408,24 @@ def test_nonmonotonic_masked_nan_and_fractional_seconds(tmp_path: Path) -> None:
         (2025, 1, 1, 0, 0, 0, 250000),
         (2025, 1, 1, 0, 0, 0, 750000),
     ]
+
+@pytest.mark.parametrize(
+    ("bounds", "status"),
+    [([[2.5, 1.5], [1.5, 0.5]], "PASS"), ([[1.5, 2.5], [0.5, 1.5]], "FAIL")],
+)
+def test_decreasing_axis_requires_decreasing_bounds(tmp_path, bounds, status):
+    filename = tmp_path / "decreasing-bounds.nc"
+    ds = xr.Dataset(
+        {"time_bnds": (("time", "nv"), np.asarray(bounds))},
+        coords={"time": ("time", np.array([2.0, 1.0]), {
+            "units": "days since 2025-01-01 00:00:00",
+            "calendar": "standard",
+            "bounds": "time_bnds",
+        })},
+    )
+    ds.to_netcdf(filename, engine="scipy")
+    result = audit_netcdf_cf_time(filename, allow_decreasing=True)
+    assert result.status == status
+    if status == "FAIL":
+        assert any(f.code == "INVALID_TIME_BOUNDS" for f in result.findings)
 ```

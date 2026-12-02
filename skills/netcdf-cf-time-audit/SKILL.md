@@ -48,7 +48,7 @@ Run the local verification suite in [NetCDF CF time audit harness](references/ne
 1. **Monotonic coordinate validation:** Assert strictly monotonic increasing (or explicitly permitted monotonic decreasing) time values; reject constant duplicates or time reversals (`INVALID_TIME_ORDER`).
 2. **Exact decoded `(year, month, day, hour, minute, second, microsecond)` comparison & tuples:** Compare exact `cftime` timestamps including fractional-second `microsecond` precision between `cftime.num2date` and `xr.coders.CFDatetimeCoder(use_cftime=True)`, catching `xarray` decoding errors as structured `FAIL` findings rather than uncaught exceptions.
 3. **Block lossy datetime64 coercion:** Prove that attempting to coerce `360_day` coordinates containing February 30 into standard `numpy.datetime64` / Python `datetime` fails explicitly instead of silently dropping or shifting dates.
-4. **`time_bnds` consistency:** Verify `(N, 2)` unmasked finite bounds shape, `b0 < b1`, and each coordinate falling within `[b0, b1]`.
+4. **`time_bnds` consistency:** Verify `(N, 2)` unmasked finite bounds shape, endpoint order matching the time axis (descending for a decreasing axis), and coordinate containment between the endpoint values.
 5. **Encode/decode round-trip:** Persist to NetCDF4 with explicit `encoding={"time": {"units": ..., "calendar": ...}}` and re-read verifying identical `cftime` timestamps, `calendar`, and `units`.
 
 ## Examples
