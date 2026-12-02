@@ -757,6 +757,7 @@ Key source families include:
 
 ### Additional Sources
 
+- **[claude-watermark-rewrite](https://github.com/aidevelopers2/claude-watermark-rewrite-skill)**: MIT skill that sends Claude-written text to a non-Claude model for a rewrite, strips hidden characters, and reports how much of the wording changed. The rewrite step needs the user's own OpenRouter API key, billed by OpenRouter; the other two scripts run locally with Python only. It cannot verify that a watermark is gone. _Disclosure: added by the skill's author, who also runs a paid hosted version._
 - **[Akii SEO & AI Search Optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer)**: MIT-licensed Claude Code plugin that audits web pages, drafts structured data and checks internal links. Submitted by the Akii team.
 - **[Camera Prompt Quickcheck](https://github.com/287523023qq-hue/camera-prompt-quickcheck)** — MIT-licensed local linter for camera motion in AI video prompts, with an optional browser playground. Submitted by the upstream maintainer.
 
