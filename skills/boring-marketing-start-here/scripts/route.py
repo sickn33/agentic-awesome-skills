@@ -480,6 +480,8 @@ def _date(value):
 def _manifest_file_dates(brand_dir):
     """Read file update dates from the small YAML subset used by brand.yaml."""
     manifest = Path(brand_dir) / "brand.yaml"
+    if manifest.is_symlink():
+        return {}
     try:
         lines = manifest.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -541,7 +543,7 @@ def file_state(brand_dir, token, manifest_dates=None):
     """Return whether a token file exists and its age in days when known."""
     filename = token_filename(token)
     path = Path(brand_dir) / filename
-    if not path.is_file():
+    if not capability.brand_slug(_base_token(token)) or path.is_symlink() or not path.is_file():
         return False, None
     dates = manifest_dates if manifest_dates is not None else _manifest_file_dates(brand_dir)
     updated = dates.get(filename)
@@ -1018,11 +1020,14 @@ def build_all_brands(goal_or_task, root, skills_dir, capabilities_path=None):
     supplied_manifest = _read_capability_file(capabilities_path)
     plans = []
     brands_root = root / "brands"
-    if brands_root.is_dir():
+    if brands_root.is_dir() and capability.within_workspace(root, brands_root):
         for brand_dir in sorted(brands_root.iterdir(), key=lambda entry: entry.name):
             if (
                 not brand_dir.is_dir()
+                or not capability.brand_slug(brand_dir.name)
+                or not capability.within_workspace(root, brand_dir)
                 or brand_dir.name == "active"
+                or (brand_dir / "brand.yaml").is_symlink()
                 or not (brand_dir / "brand.yaml").is_file()
             ):
                 continue
@@ -1166,7 +1171,10 @@ def main(argv=None):
     if args.all_brands:
         plan = build_all_brands(target, root, skills_dir, args.capabilities)
     else:
-        brand_dir = _normal_brand_dir(root, args.brand, args.brand_dir)
+        try:
+            brand_dir = _normal_brand_dir(root, args.brand, args.brand_dir)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
         detected_manifest = _manifest_for(root, args.brand, brand_dir)
         manifest = _overlay_brand_manifest(
             _read_capability_file(args.capabilities), detected_manifest

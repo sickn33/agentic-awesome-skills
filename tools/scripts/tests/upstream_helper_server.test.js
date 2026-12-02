@@ -16,12 +16,17 @@ const { pathToFileURL } = require('node:url');
   fs.mkdirSync(deck);
   fs.writeFileSync(path.join(deck, 'index.html'), 'deck');
   fs.writeFileSync(path.join(deck, 'asset file.txt'), 'asset');
+  const large = 'z'.repeat(1_048_576);
+  fs.writeFileSync(path.join(deck, 'large.txt'), large);
+  fs.writeFileSync(path.join(deck, 'replaced.txt'), 'listed');
   fs.writeFileSync(path.join(tmp, 'private.txt'), 'PRIVATE_SENTINEL');
   fs.symlinkSync(path.join(tmp, 'private.txt'), path.join(deck, 'outside.txt'));
   fs.symlinkSync(path.join(deck, 'asset file.txt'), path.join(deck, 'inside.txt'));
   const server = await startDeckServer(deck, 'index.html', { '.html': 'text/html' });
   try {
     assert.equal(server.address().address, '127.0.0.1');
+    assert.equal(server.maxConnections, 64);
+    assert.equal(server.timeout, 30_000);
     const request = (url, method = 'GET', headers = {}) => new Promise((done, reject) => {
       const req = http.request({ hostname: '127.0.0.1', port: server.address().port, path: url, method, headers }, res => {
         let body = ''; res.setEncoding('utf8'); res.on('data', chunk => { body += chunk; });
@@ -33,6 +38,10 @@ const { pathToFileURL } = require('node:url');
     assert.equal((await request('/', 'GET', { Host: 'untrusted.example' })).status, 403);
     assert.equal((await request('/asset%20file.txt?version=1')).body, 'asset');
     assert.equal((await request('/inside.txt')).body, 'asset');
+    assert.equal((await request('/large.txt')).body, large);
+    fs.unlinkSync(path.join(deck, 'replaced.txt'));
+    fs.symlinkSync(path.join(tmp, 'private.txt'), path.join(deck, 'replaced.txt'));
+    assert.equal((await request('/replaced.txt')).status, 403);
     for (const route of ['/../private.txt', '/%2e%2e/private.txt', '/..%2fprivate.txt', '/outside.txt']) {
       const result = await request(route);
       assert.equal(result.status, 403, route);
