@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zipfile
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3] / 'skills' / 'second-deposit-igaming' / 'scripts'
 sys.path.insert(0, str(ROOT))
@@ -26,6 +28,29 @@ class ExportReviewTests(unittest.TestCase):
         self.assertFalse(g.allowed(None, 'BR', 'card'))
         self.assertFalse(g.allowed({'countries': {'BR': {}}}, 'BR', None))
         self.assertEqual(a.csv_safe('=1+1'), "'=1+1")
+
+    def test_excel_rejects_document_type_declarations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'test.xlsx'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('xl/workbook.xml', '<!DOCTYPE workbook><workbook/>'.encode('utf-16'))
+            for read in (c.list_sheets, c.read_xlsx):
+                with self.assertRaisesRegex(c.MappingError, 'DOCTYPE'):
+                    read(str(path))
+
+    def test_excel_counts_header_padding_towards_cell_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'test.xlsx'
+            sheet = x.Sheet('data')
+            sheet.row('first', 'second', 'third')
+            sheet.row('value')
+            x.write(path, [sheet])
+
+            with patch.object(c, 'MAX_XLSX_CELLS', 5):
+                with self.assertRaisesRegex(c.MappingError, 'лимит'):
+                    c.read_table(str(path))
+            with patch.object(c, 'MAX_XLSX_CELLS', 6):
+                self.assertEqual(c.read_table(str(path)), (['first', 'second', 'third'], [['value', '', '']]))
 
     def test_excel_name_and_missing_sheet(self):
         with tempfile.TemporaryDirectory() as folder:
