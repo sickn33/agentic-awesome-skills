@@ -52,6 +52,7 @@ import pytest
 
 
 MAX_MODEL_BYTES = 16 * 1024 * 1024
+MAX_GRAPH_DEPTH = 16
 
 
 @dataclass
@@ -63,10 +64,49 @@ class OnnxCompatibilityReport:
     runtime_session_ok: bool = False
     inference_executed: bool = False
     numerical_ok: bool | None = None
-    numerical_status: str = "NOT_TESTED"  # "NOT_TESTED" | "INFERENCE_ONLY_NO_EXPECTED" | "MISSING_SAMPLE_INPUTS" | "PASS" | "FAIL"
+    numerical_status: str = "NOT_TESTED"  # "NOT_TESTED" | "INFERENCE_ONLY_NO_EXPECTED" | "MISSING_SAMPLE_INPUTS" | "PASS" | "FAIL" | "UNSUPPORTED"
     tested_provider: str = "CPUExecutionProvider"
     scope_note: str = "CPUExecutionProvider verification does not establish GPU, NPU, or production compatibility."
     errors: list[str] = field(default_factory=list)
+
+
+def _tensor_uses_external_data(tensor: TensorProto) -> bool:
+    return tensor.data_location == TensorProto.EXTERNAL or bool(tensor.external_data)
+
+
+def _scan_graph_external_data(graph: onnx.GraphProto, path: str = "graph", depth: int = 0) -> tuple[str | None, bool]:
+    if depth > MAX_GRAPH_DEPTH:
+        return None, True
+    for init in graph.initializer:
+        if _tensor_uses_external_data(init):
+            return f"EXTERNAL_DATA_UNSUPPORTED: {path}.initializer[{init.name!r}] uses external tensor storage", False
+    for idx, sparse in enumerate(graph.sparse_initializer):
+        if _tensor_uses_external_data(sparse.values) or _tensor_uses_external_data(sparse.indices):
+            return f"EXTERNAL_DATA_UNSUPPORTED: {path}.sparse_initializer[{idx}] uses external tensor storage", False
+    for node_idx, node in enumerate(graph.node):
+        node_label = f"{path}.node[{node.name or node.op_type or node_idx}]"
+        for attr in node.attribute:
+            if attr.HasField("t") and _tensor_uses_external_data(attr.t):
+                return f"EXTERNAL_DATA_UNSUPPORTED: {node_label}.{attr.name} uses external tensor storage", False
+            for t_item in attr.tensors:
+                if _tensor_uses_external_data(t_item):
+                    return f"EXTERNAL_DATA_UNSUPPORTED: {node_label}.{attr.name}[] uses external tensor storage", False
+            if attr.HasField("sparse_tensor") and (
+                _tensor_uses_external_data(attr.sparse_tensor.values) or _tensor_uses_external_data(attr.sparse_tensor.indices)
+            ):
+                return f"EXTERNAL_DATA_UNSUPPORTED: {node_label}.{attr.name} uses external sparse tensor storage", False
+            for st_item in attr.sparse_tensors:
+                if _tensor_uses_external_data(st_item.values) or _tensor_uses_external_data(st_item.indices):
+                    return f"EXTERNAL_DATA_UNSUPPORTED: {node_label}.{attr.name}[] uses external sparse tensor storage", False
+            if attr.HasField("g"):
+                err, depth_exceeded = _scan_graph_external_data(attr.g, f"{node_label}.{attr.name}", depth + 1)
+                if err or depth_exceeded:
+                    return err, depth_exceeded
+            for g_idx, sub_g in enumerate(attr.graphs):
+                err, depth_exceeded = _scan_graph_external_data(sub_g, f"{node_label}.{attr.name}[{g_idx}]", depth + 1)
+                if err or depth_exceeded:
+                    return err, depth_exceeded
+    return None, False
 
 
 def _validate_tensor_mapping(mapping: Any, label: str) -> str | None:
@@ -111,14 +151,21 @@ def audit_onnx_bytes(
     opsets = {imp.domain or "ai.onnx": int(imp.version) for imp in model.opset_import}
     ir_version = int(model.ir_version)
 
-    for init in model.graph.initializer:
-        if init.data_location == TensorProto.EXTERNAL or init.external_data:
-            return OnnxCompatibilityReport(
-                status="UNSUPPORTED",
-                ir_version=ir_version,
-                opsets=opsets,
-                errors=[f"EXTERNAL_DATA_UNSUPPORTED: initializer {init.name!r} uses external tensor storage"],
-            )
+    ext_err, depth_exceeded = _scan_graph_external_data(model.graph)
+    if ext_err:
+        return OnnxCompatibilityReport(
+            status="UNSUPPORTED",
+            ir_version=ir_version,
+            opsets=opsets,
+            errors=[ext_err],
+        )
+    if depth_exceeded:
+        return OnnxCompatibilityReport(
+            status="UNSUPPORTED",
+            ir_version=ir_version,
+            opsets=opsets,
+            errors=[f"SUBGRAPH_DEPTH_EXCEEDED: ONNX graph nesting exceeds limit {MAX_GRAPH_DEPTH}"],
+        )
 
     errors: list[str] = []
 
@@ -143,6 +190,7 @@ def audit_onnx_bytes(
     numerical_ok: bool | None = None
     numerical_status = "NOT_TESTED"
     invalid_runtime_input = False
+    unsupported_output = False
 
     if runtime_ok and session is not None:
         if expected_outputs is not None and sample_inputs is None:
@@ -181,6 +229,14 @@ def audit_onnx_bytes(
                     for name, got in zip(out_names, actual):
                         if name not in expected_outputs:
                             continue
+                        if not isinstance(got, np.ndarray):
+                            unsupported_output = True
+                            numerical_ok = None
+                            numerical_status = "UNSUPPORTED"
+                            errors.append(
+                                f"NON_NDARRAY_OUTPUT: output {name!r} returned {type(got).__name__}; numerical comparator requires dense np.ndarray"
+                            )
+                            continue
                         exp = expected_outputs[name]
                         if got.shape != exp.shape or not np.allclose(got, exp, atol=atol, rtol=1e-5):
                             numerical_ok = False
@@ -193,6 +249,8 @@ def audit_onnx_bytes(
         status = "UNSUPPORTED" if is_unsupported and "ORT_SESSION_FAILED" in "\n".join(errors) else "FAIL"
     elif invalid_runtime_input or numerical_ok is False:
         status = "FAIL"
+    elif unsupported_output:
+        status = "UNSUPPORTED"
     else:
         status = "PASS"
 
@@ -320,4 +378,70 @@ def test_inference_error_extra_output_partial_evidence_and_external_data_rejecti
     r_ext = audit_onnx_bytes(ext_model.SerializeToString())
     assert r_ext.status == "UNSUPPORTED"
     assert any("EXTERNAL_DATA_UNSUPPORTED" in e for e in r_ext.errors)
+
+
+def test_recursive_external_data_in_attributes_and_subgraphs_rejected_before_execution() -> None:
+    ext_const = helper.make_tensor("ext_c", TensorProto.FLOAT, [1], [1.0])
+    ext_const.data_location = TensorProto.EXTERNAL
+    kv = ext_const.external_data.add()
+    kv.key, kv.value = "location", "weights_attr.bin"
+    c_node = helper.make_node("Constant", [], ["Y"], value=ext_const)
+    attr_graph = helper.make_graph(
+        [c_node],
+        "attr_ext",
+        [helper.make_tensor_value_info("X", TensorProto.FLOAT, [1])],
+        [helper.make_tensor_value_info("Y", TensorProto.FLOAT, [1])],
+    )
+    r_attr = audit_onnx_bytes(helper.make_model(attr_graph, ir_version=10, opset_imports=[helper.make_opsetid("", 21)]).SerializeToString())
+    assert r_attr.status == "UNSUPPORTED"
+    assert r_attr.graph_valid is False and r_attr.runtime_session_ok is False
+    assert any("EXTERNAL_DATA_UNSUPPORTED" in e for e in r_attr.errors)
+
+    sub_init = numpy_helper.from_array(np.array([2.0], dtype=np.float32), name="S")
+    sub_init.data_location = TensorProto.EXTERNAL
+    sub_kv = sub_init.external_data.add()
+    sub_kv.key, sub_kv.value = "location", "subgraph_weights.bin"
+    then_graph = helper.make_graph(
+        [helper.make_node("Identity", ["S"], ["OUT"])],
+        "then_branch",
+        [],
+        [helper.make_tensor_value_info("OUT", TensorProto.FLOAT, [1])],
+        initializer=[sub_init],
+    )
+    else_graph = helper.make_graph(
+        [helper.make_node("Identity", ["C"], ["OUT"])],
+        "else_branch",
+        [],
+        [helper.make_tensor_value_info("OUT", TensorProto.FLOAT, [1])],
+        initializer=[numpy_helper.from_array(np.array([1.0], dtype=np.float32), name="C")],
+    )
+    if_node = helper.make_node("If", ["COND"], ["Y"], then_branch=then_graph, else_branch=else_graph)
+    top_graph = helper.make_graph(
+        [if_node],
+        "if_ext",
+        [helper.make_tensor_value_info("COND", TensorProto.BOOL, [])],
+        [helper.make_tensor_value_info("Y", TensorProto.FLOAT, [1])],
+    )
+    r_sub = audit_onnx_bytes(helper.make_model(top_graph, ir_version=10, opset_imports=[helper.make_opsetid("", 21)]).SerializeToString())
+    assert r_sub.status == "UNSUPPORTED"
+    assert r_sub.graph_valid is False and r_sub.runtime_session_ok is False
+    assert any("EXTERNAL_DATA_UNSUPPORTED" in e and "then_branch" in e for e in r_sub.errors)
+
+
+def test_real_runtime_non_ndarray_sequence_output_returns_unsupported() -> None:
+    x_in = helper.make_tensor_value_info("X", TensorProto.FLOAT, [1, 2])
+    s_out = helper.make_tensor_sequence_value_info("S", TensorProto.FLOAT, [1, 2])
+    seq_node = helper.make_node("SequenceConstruct", ["X"], ["S"])
+    seq_graph = helper.make_graph([seq_node], "seq_graph", [x_in], [s_out])
+    seq_model = helper.make_model(seq_graph, ir_version=10, opset_imports=[helper.make_opsetid("", 21)])
+
+    x = np.array([[1.0, 2.0]], dtype=np.float32)
+    report = audit_onnx_bytes(seq_model.SerializeToString(), sample_inputs={"X": x}, expected_outputs={"S": x})
+    assert report.graph_valid is True
+    assert report.runtime_session_ok is True
+    assert report.inference_executed is True
+    assert report.numerical_ok is None
+    assert report.numerical_status == "UNSUPPORTED"
+    assert report.status == "UNSUPPORTED"
+    assert any("NON_NDARRAY_OUTPUT" in e for e in report.errors)
 ```

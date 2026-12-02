@@ -39,7 +39,7 @@ Distinction from existing ML serving and deployment skills:
 ### 1. Inspect IR version, opset imports, external data, and graph validity
 
 1. Parse bounded serialized bytes with `onnx.load_from_string` (`INVALID_INPUT` on corrupt protobuf bytes).
-2. Reject initializers declaring `TensorProto.EXTERNAL` (`EXTERNAL_DATA_UNSUPPORTED` -> `UNSUPPORTED`) so no external tensor data files are opened outside synthetic/in-memory payloads.
+2. Recursively scan supported graph tensor containers (`graph.initializer`, `graph.sparse_initializer`, node attributes `t`/`tensors`/`sparse_tensor`/`sparse_tensors`, and nested subgraph `g`/`graphs` attributes up to bounded depth `16`) and reject any `TensorProto.EXTERNAL` / `external_data` reference (`EXTERNAL_DATA_UNSUPPORTED` -> `UNSUPPORTED`, or `SUBGRAPH_DEPTH_EXCEEDED` -> `UNSUPPORTED` beyond depth `16`) before invoking `onnx.checker` or `InferenceSession`, so no external tensor data files are opened outside synthetic/in-memory payloads.
 3. Extract `model.ir_version` and `{imp.domain or "ai.onnx": imp.version for imp in model.opset_import}`.
 4. Run `onnx.checker.check_model(model)` separately so structural graph errors (`ValidationError`) are recorded as `ONNX_CHECKER_FAILED` without conflating them with runtime opset limits.
 
@@ -49,7 +49,7 @@ Run the local verification suite in [ONNX opset compatibility harness](reference
 
 1. **Session creation (`CPUExecutionProvider`):** Attempt `onnxruntime.InferenceSession(model_bytes, providers=["CPUExecutionProvider"])`. Observe that `ir_version=10, opset=99` passes `onnx.checker` yet fails `InferenceSession`, proving graph validity is not runtime compatibility.
 2. **Unsupported IR & custom operator domain checks:** Reject `ir_version=99` and custom domains (`com.example.custom`) that fail session creation unless registered; classify non-default execution provider demands separately.
-3. **Inference execution & exact numerical verification:** Validate `sample_inputs` / `expected_outputs` structures, catch `session.run(...)` failures as structured `INFERENCE_FAILED` errors rather than uncaught exceptions, require exact key equality across all model output names (flagging both missing and unexpected extra keys), and explicitly report `numerical_status="NOT_TESTED"` when numerical assertions were not run.
+3. **Inference execution & dense-tensor numerical verification:** Validate `sample_inputs` / `expected_outputs` structures, catch `session.run(...)` failures as structured `INFERENCE_FAILED` errors rather than uncaught exceptions, require exact key equality across all model output names (flagging both missing and unexpected extra keys), classify non-`np.ndarray` runtime outputs (such as ONNX `Sequence` lists or `Map` dicts) as structured `UNSUPPORTED` (`NON_NDARRAY_OUTPUT`) before reading `.shape`, and explicitly report `numerical_status="NOT_TESTED"` when numerical assertions were not run.
 
 ## Examples
 
