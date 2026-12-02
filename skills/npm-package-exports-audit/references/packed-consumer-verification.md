@@ -261,8 +261,16 @@ function createSyntheticPackage(pkgDir, { includeCjsFiles = true, includeCjsType
   writeFiles(pkgDir, files);
   const packRes = runNpm(["pack", "--ignore-scripts", "--json"], pkgDir);
   assert.strictEqual(packRes.status, 0, `npm pack failed: ${packRes.stderr}`);
-  const tgzName = JSON.parse(packRes.stdout)[0].filename;
+  const tgzName = packedFilename(packRes.stdout);
   return path.join(pkgDir, tgzName);
+}
+
+function packedFilename(stdout) {
+  const packed = JSON.parse(stdout);
+  const records = Array.isArray(packed) ? packed : Object.values(packed);
+  assert.strictEqual(records.length, 1, "expected exactly one packed package");
+  assert.strictEqual(typeof records[0]?.filename, "string", "missing packed filename");
+  return records[0].filename;
 }
 
 function setupOfflineConsumer(consumerDir, tgzPath) {
@@ -501,7 +509,7 @@ test("fallback array selects first valid target and fails CJS require even when 
     });
     const packRes = runNpm(["pack", "--ignore-scripts", "--json"], pkgDir);
     assert.strictEqual(packRes.status, 0, packRes.stderr);
-    const tgzPath = path.join(pkgDir, JSON.parse(packRes.stdout)[0].filename);
+    const tgzPath = path.join(pkgDir, packedFilename(packRes.stdout));
 
     const audit = staticAuditPackedTarball(tgzPath);
     assert.deepStrictEqual(audit.missingRequired, [". -> ./missing.cjs"]);
