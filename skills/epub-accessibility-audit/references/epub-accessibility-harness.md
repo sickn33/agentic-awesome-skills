@@ -44,6 +44,7 @@ sha256sum out/block1.py
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -59,6 +60,7 @@ from lxml import etree
 import pytest
 
 
+MAX_ARCHIVE_INPUT_BYTES = 64 * 1024 * 1024
 MAX_MEMBERS = 2000
 MAX_MEMBER_BYTES = 16 * 1024 * 1024
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
@@ -117,7 +119,7 @@ def _check_safe_zip(zf: zipfile.ZipFile) -> tuple[bool, str | None]:
     total_size = 0
     seen: set[str] = set()
     for info in infos:
-        name = info.filename
+        name = info.orig_filename
         if "\\" in name or name.startswith("/") or "\x00" in name or ".." in PurePosixPath(name).parts:
             return False, f"Unsafe archive path {name!r}"
         if stat.S_ISLNK((info.external_attr >> 16) & 0o170000):
@@ -165,15 +167,26 @@ def _resolve_rel(base_file: str, rel_href: str) -> tuple[str | None, str]:
 def audit_epub(
     epub_path: Path,
     *,
-    run_epubcheck: bool = True,
+    run_epubcheck: bool = False,
     require_summary_policy: bool = False,
 ) -> EpubAuditReport:
-    """Audit EPUB archive offline. Set run_epubcheck=False for bounded Python-only checks without launching the JVM."""
+    """Audit EPUB archive offline. Enable the JVM only for trusted or sandboxed inputs."""
     if not epub_path.is_file():
         return EpubAuditReport(status="INVALID_INPUT", findings=[EpubFinding("FILE_NOT_FOUND", "STRUCTURAL", "ERROR", str(epub_path))])
 
     try:
-        with zipfile.ZipFile(epub_path, "r") as zf:
+        with epub_path.open("rb") as stream:
+            archive = stream.read(MAX_ARCHIVE_INPUT_BYTES + 1)
+    except OSError as exc:
+        return EpubAuditReport(status="INVALID_INPUT", findings=[EpubFinding("FILE_READ_FAILED", "STRUCTURAL", "ERROR", str(exc))])
+    if len(archive) > MAX_ARCHIVE_INPUT_BYTES:
+        return EpubAuditReport(
+            status="UNSAFE_ARCHIVE",
+            findings=[EpubFinding("ARCHIVE_INPUT_SIZE_EXCEEDED", "SECURITY", "ERROR", "Compressed archive exceeds the input limit")],
+        )
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(archive)) as zf:
             safe_ok, unsafe_msg = _check_safe_zip(zf)
             if not safe_ok:
                 return EpubAuditReport(
@@ -194,8 +207,10 @@ def audit_epub(
         structural_status = "FAIL"
         with tempfile.TemporaryDirectory(prefix="epubcheck-out-") as tmp:
             report_json = Path(tmp) / "epubcheck.json"
+            inspected_epub = Path(tmp) / "input.epub"
             try:
-                proc = subprocess.run([*cmd, str(epub_path), "--json", str(report_json)], capture_output=True, text=True, timeout=45, check=False)
+                inspected_epub.write_bytes(archive)
+                proc = subprocess.run([*cmd, str(inspected_epub), "--json", str(report_json)], capture_output=True, text=True, timeout=45, check=False)
             except (OSError, subprocess.SubprocessError) as exc:
                 findings.append(EpubFinding("EPUBCHECK_EXEC_FAILED", "STRUCTURAL", "ERROR", f"EPUBCheck execution failed: {exc}"))
             else:
@@ -217,7 +232,7 @@ def audit_epub(
                         structural_valid = proc.returncode == 0 and ec_err_count == 0
                         structural_status = "PASS" if structural_valid else "FAIL"
 
-    with zipfile.ZipFile(epub_path, "r") as zf:
+    with zipfile.ZipFile(io.BytesIO(archive)) as zf:
         archive_names = set(zf.namelist())
         if "META-INF/container.xml" not in archive_names:
             findings.append(EpubFinding("MISSING_CONTAINER_XML", "STRUCTURAL", "ERROR", "Archive missing META-INF/container.xml"))
@@ -441,7 +456,7 @@ def _write_synthetic_epub(
 
 def test_valid_accessible_epub_passes_epubcheck_and_a11y_with_human_caveat(tmp_path: Path) -> None:
     epub = _write_synthetic_epub(tmp_path / "valid.epub")
-    report = audit_epub(epub)
+    report = audit_epub(epub, run_epubcheck=True)
     assert report.status == "PASS", report.findings
     assert report.structural_valid is True
     assert report.automated_a11y_valid is True
@@ -451,13 +466,13 @@ def test_valid_accessible_epub_passes_epubcheck_and_a11y_with_human_caveat(tmp_p
 
 def test_navigation_missing_fragment_or_file_fails(tmp_path: Path) -> None:
     broken_frag = _write_synthetic_epub(tmp_path / "bad_frag.epub", nav_href="ch1.xhtml#missing-anchor")
-    report = audit_epub(broken_frag)
+    report = audit_epub(broken_frag, run_epubcheck=True)
     assert report.status == "FAIL"
     assert report.structural_valid is False
     assert "MISSING_NAV_FRAGMENT" in {f.code for f in report.findings}
 
     broken_file = _write_synthetic_epub(tmp_path / "bad_file.epub", nav_href="ghost.xhtml#s1")
-    report2 = audit_epub(broken_file)
+    report2 = audit_epub(broken_file, run_epubcheck=True)
     assert report2.status == "FAIL"
     assert report2.structural_valid is False
     assert "MISSING_NAV_TARGET" in {f.code for f in report2.findings}
@@ -467,7 +482,7 @@ def test_structurally_valid_epub_missing_a11y_metadata_alt_and_lang_fails_a11y_o
     inaccessible = _write_synthetic_epub(
         tmp_path / "inaccessible.epub", include_a11y_meta=False, include_alt=False, include_lang=False
     )
-    report = audit_epub(inaccessible)
+    report = audit_epub(inaccessible, run_epubcheck=True)
     assert report.structural_valid is True  # EPUBCheck passes structurally
     assert report.automated_a11y_valid is False
     assert report.status == "FAIL"
@@ -545,4 +560,22 @@ def test_python_only_inspection_skips_jvm_and_reports_structural_not_tested(
     assert r_bad.structural_status == "NOT_TESTED"
     assert r_bad.structural_valid is None
     assert "MISSING_NAV_FRAGMENT" in {f.code for f in r_bad.findings}
+
+def test_default_and_size_limit_do_not_start_java(tmp_path, monkeypatch):
+    fixture = _write_synthetic_epub(tmp_path / "default.epub")
+
+    def unexpected_java(*args, **kwargs):
+        pytest.fail("the default must never start EPUBCheck")
+
+    monkeypatch.setattr(subprocess, "run", unexpected_java)
+    assert audit_epub(fixture).structural_status == "NOT_TESTED"
+
+    def unexpected_zip(*args, **kwargs):
+        pytest.fail("the archive limit must run before ZIP parsing")
+
+    monkeypatch.setitem(globals(), "MAX_ARCHIVE_INPUT_BYTES", 8)
+    monkeypatch.setattr(zipfile, "ZipFile", unexpected_zip)
+    result = audit_epub(fixture)
+    assert result.status == "UNSAFE_ARCHIVE"
+    assert result.findings[0].code == "ARCHIVE_INPUT_SIZE_EXCEEDED"
 ```

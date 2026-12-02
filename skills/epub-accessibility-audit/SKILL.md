@@ -43,7 +43,7 @@ Distinction from existing accessibility skills:
 
 Run the local verification suite in [EPUB accessibility audit harness](references/epub-accessibility-harness.md):
 
-1. **Structural & spec check (`EPUBCheck 5.4.0` when `run_epubcheck=True`):** Run `java -jar epubcheck.jar <file.epub> --json <report.json>` (`45s` timeout), handling missing report files, corrupt JSON, or subprocess/JVM failures gracefully without uncaught exceptions, to validate OCF `mimetype`, `container.xml`, `package.opf` version `3.0`, manifest file existence, spine reading order, and nav links. For untrusted `.epub` archives, run bounded Python-only inspection (`run_epubcheck=False` / `inspect_epub_python_only`) so the external Java JVM is **never** invoked; structural checks report `structural_status="NOT_TESTED"` (`structural_valid=None`, `epubcheck_errors=None`) distinctly from EPUBCheck pass/fail.
+1. **Structural & spec check (`EPUBCheck 5.4.0` when `run_epubcheck=True`):** Run `java -jar epubcheck.jar <file.epub> --json <report.json>` (`45s` timeout), handling missing report files, corrupt JSON, or subprocess/JVM failures gracefully without uncaught exceptions, to validate OCF `mimetype`, `container.xml`, `package.opf` version `3.0`, manifest file existence, spine reading order, and nav links. The default is bounded Python-only inspection for untrusted `.epub` archives. Use it (`run_epubcheck=False` / `inspect_epub_python_only`) so the external Java JVM is **never** invoked; structural checks report `structural_status="NOT_TESTED"` (`structural_valid=None`, `epubcheck_errors=None`) distinctly from EPUBCheck pass/fail.
 2. **Accessibility metadata (`EPUB Accessibility 1.1` §2.2 spec vs. recommended vs. project policy):** Parse `package.opf` with XXE-disabled `lxml.etree.XMLParser(resolve_entities=False, no_network=True)` while separating:
    - **Specification-required metadata (`ERROR`):** `dc:language`, `schema:accessMode`, `schema:accessibilityFeature`, `schema:accessibilityHazard`.
    - **Specification-recommended metadata (`WARN`):** `schema:accessibilitySummary`, `schema:accessModeSufficient`.
@@ -77,7 +77,7 @@ Expected result: Valid accessible EPUB passes structural and automated a11y chec
 
 ## Safety and Side Effects
 
-- Strictly **bounded in Python**: inspects ZIP members directly in memory without `extractall()` and parses XML with `resolve_entities=False, no_network=True`. Use `inspect_epub_python_only` / `audit_epub(..., run_epubcheck=False)` on untrusted `.epub` archives so the external Java `EPUBCheck` JVM process is never silently launched.
+- Strictly **bounded in Python**: caps the compressed input at 64 MiB before ZIP parsing, inspects the same bytes in memory without `extractall()` and parses XML with `resolve_entities=False, no_network=True`. Use `inspect_epub_python_only` / `audit_epub(..., run_epubcheck=False)` on untrusted `.epub` archives so the external Java `EPUBCheck` JVM process is never silently launched.
 - **Untrusted EPUBCheck boundary:** Executing external Java `EPUBCheck` (`run_epubcheck=True`) invokes a third-party JVM process over the input `.epub`; restrict execution to trusted/synthetic archives unless external JVM network and filesystem sandboxing are enforced.
 - Never modifies input `.epub` archives or writes outside temporary test directories.
 
