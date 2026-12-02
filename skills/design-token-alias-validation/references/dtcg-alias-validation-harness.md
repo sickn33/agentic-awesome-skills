@@ -46,6 +46,7 @@ import copy
 from dataclasses import dataclass, field
 import json
 import re
+from urllib.parse import unquote
 from typing import Any
 
 import jsonschema
@@ -132,11 +133,18 @@ def _decode_json_pointer(root: dict[str, Any], pointer: str) -> tuple[Any, str |
     """Resolve local RFC 6901 JSON Pointer '#/...'. Returns (target, token_dot_path, err_kind)."""
     if not pointer.startswith("#"):
         return None, None, "UNSUPPORTED_EXTERNAL_REF"
-    if pointer == "#":
-        return root, "", None
-    if not pointer.startswith("#/"):
+    raw_fragment = pointer[1:]
+    if re.search(r"%(?![0-9a-fA-F]{2})", raw_fragment):
         return None, None, "INVALID_JSON_POINTER"
-    raw_segments = pointer[2:].split("/")
+    try:
+        fragment = unquote(raw_fragment, errors="strict")
+    except UnicodeDecodeError:
+        return None, None, "INVALID_JSON_POINTER"
+    if not fragment:
+        return root, "", None
+    if not fragment.startswith("/"):
+        return None, None, "INVALID_JSON_POINTER"
+    raw_segments = fragment[1:].split("/")
     for seg in raw_segments:
         if INVALID_POINTER_ESCAPE_RE.search(seg):
             return None, None, "INVALID_JSON_POINTER"
@@ -145,7 +153,11 @@ def _decode_json_pointer(root: dict[str, Any], pointer: str) -> tuple[Any, str |
     for seg in segments:
         if isinstance(cur, dict) and seg in cur:
             cur = cur[seg]
-        elif isinstance(cur, list) and seg.isdigit() and int(seg) < len(cur):
+        elif isinstance(cur, list):
+            if not re.fullmatch(r"0|[1-9][0-9]*", seg):
+                return None, None, "INVALID_JSON_POINTER"
+            if len(seg) > len(str(len(cur))) or int(seg) >= len(cur):
+                return None, None, "MISSING_ALIAS_TARGET"
             cur = cur[int(seg)]
         else:
             return None, None, "MISSING_ALIAS_TARGET"
@@ -270,10 +282,22 @@ def audit_dtcg_tokens(raw_json: str) -> DtcgAuditReport:
         return DtcgAuditReport(status="INVALID_INPUT", findings=[TokenFinding("EMPTY_INPUT", "", "Token JSON is empty")])
     try:
         doc = json.loads(raw_json)
+    except RecursionError:
+        return DtcgAuditReport(status="INVALID_INPUT", findings=[TokenFinding("INPUT_DEPTH_EXCEEDED", "", "Token JSON is too deeply nested")])
     except json.JSONDecodeError as exc:
         return DtcgAuditReport(status="INVALID_INPUT", findings=[TokenFinding("JSON_PARSE_ERROR", "", str(exc))])
     if not isinstance(doc, dict):
         return DtcgAuditReport(status="INVALID_INPUT", findings=[TokenFinding("INVALID_ROOT", "", "Root token document must be a JSON object")])
+
+    pending = [(doc, 0)]
+    while pending:
+        node, depth = pending.pop()
+        if depth > MAX_RESOLUTION_DEPTH:
+            return DtcgAuditReport(status="INVALID_INPUT", findings=[TokenFinding("INPUT_DEPTH_EXCEEDED", "", "Token JSON nesting exceeds the supported depth")])
+        if isinstance(node, dict):
+            pending.extend((child, depth + 1) for child in node.values())
+        elif isinstance(node, list):
+            pending.extend((child, depth + 1) for child in node)
 
     expanded_doc, findings = _expand_extends(doc)
     tokens: dict[str, dict[str, Any]] = {}
@@ -281,9 +305,9 @@ def audit_dtcg_tokens(raw_json: str) -> DtcgAuditReport:
 
     unsupported = False
 
-    def resolve_value(val: Any, source_path: str, expected_type: str | None, stack: tuple[str, ...]) -> tuple[Any, str | None]:
+    def resolve_value(val: Any, source_path: str, expected_type: str | None, stack: tuple[str, ...], depth: int = 0) -> tuple[Any, str | None]:
         nonlocal unsupported
-        if len(stack) > MAX_RESOLUTION_DEPTH:
+        if max(depth, len(stack)) > MAX_RESOLUTION_DEPTH:
             findings.append(TokenFinding("RESOLUTION_DEPTH_EXCEEDED", source_path, "Alias chain exceeded max depth"))
             return val, expected_type
 
@@ -307,7 +331,7 @@ def audit_dtcg_tokens(raw_json: str) -> DtcgAuditReport:
                             f"Token type {expected_type!r} references {target_path!r} with incompatible type {target_type!r}",
                         )
                     )
-                return resolve_value(target["raw_value"], source_path, expected_type or target_type, (*stack, target_path))
+                return resolve_value(target["raw_value"], source_path, expected_type or target_type, (*stack, target_path), depth + 1)
             return val, expected_type
 
         if isinstance(val, dict) and "$ref" in val:
@@ -342,14 +366,14 @@ def audit_dtcg_tokens(raw_json: str) -> DtcgAuditReport:
                     )
                 next_val = target_meta["raw_value"]
                 next_stack = (*stack, cycle_key, *([target_dot_path] if target_dot_path else []))
-                return resolve_value(next_val, source_path, expected_type or target_type, next_stack)
+                return resolve_value(next_val, source_path, expected_type or target_type, next_stack, depth + 1)
 
-            return resolve_value(target_obj, source_path, expected_type, (*stack, cycle_key))
+            return resolve_value(target_obj, source_path, expected_type, (*stack, cycle_key), depth + 1)
 
         if isinstance(val, dict):
-            return {k: resolve_value(v, source_path, None, stack)[0] for k, v in val.items()}, expected_type
+            return {k: resolve_value(v, source_path, None, stack, depth + 1)[0] for k, v in val.items()}, expected_type
         if isinstance(val, list):
-            return [resolve_value(item, source_path, None, stack)[0] for item in val], expected_type
+            return [resolve_value(item, source_path, None, stack, depth + 1)[0] for item in val], expected_type
         return val, expected_type
 
     resolved_tokens: dict[str, dict[str, Any]] = {}
@@ -471,4 +495,14 @@ def test_reject_untyped_array_type_and_arbitrary_string_color() -> None:
     bad_color_str = {"c": {"$type": "color", "$value": "not-a-color"}}
     r_str = audit_dtcg_tokens(json.dumps(bad_color_str))
     assert r_str.status == "FAIL" and any(f.code == "INVALID_TOKEN_VALUE_FOR_TYPE" for f in r_str.findings)
+
+def test_bounded_input_depth_and_pointer_fragment_syntax():
+    doc = '{"token":' + "[" * 70 + "0" + "]" * 70 + "}"
+    report = audit_dtcg_tokens(doc)
+    assert report.status == "INVALID_INPUT"
+    assert report.findings[0].code == "INPUT_DEPTH_EXCEEDED"
+    root = {"a b": ["first"]}
+    assert _decode_json_pointer(root, "#/a%20b/0")[0] == "first"
+    assert _decode_json_pointer(root, "#/a%20b/00")[2] == "INVALID_JSON_POINTER"
+    assert _decode_json_pointer(root, "#/a%20b/%ZZ")[2] == "INVALID_JSON_POINTER"
 ```

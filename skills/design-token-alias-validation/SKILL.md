@@ -43,7 +43,7 @@ This validator explicitly implements and documents the following DTCG `2025.10` 
 - Token leaf nodes require both an effective `$type` (inherited from nearest ancestor group `$type` or explicit string on the token) and either `$value` or token-level `$ref`. Untyped leaf tokens (`MISSING_TOKEN_TYPE`) and non-string `$type` values fail explicitly; unrecognized string `$type` values return `UNSUPPORTED`.
 - Group inheritance via `$extends` (`"{group.path}"` or `{"$ref": "#/group/path"}`) performs recursive deep-merge with bounded nesting/extends depth (`64`) so overriding nested subgroups preserves deeper sibling tokens.
 - Structured DTCG `2025.10` value validation (`color` objects with `colorSpace` + numeric/`"none"` `components`, `dimension` objects with numeric `value` + `px`/`rem` `unit`, `shadow` objects validated via a real `referencing.Registry` with `jsonschema.Draft202012Validator`); legacy CSS strings are rejected rather than treated as conformant DTCG `2025.10` values.
-- Leaf and composite-field curly-brace references (`"{a.b.c}"`) and intra-document RFC 6901 JSON Pointer references (`{"$ref": "#/a/b"}` or `{"$ref": "#/a/b/$value"}`, unescaping `~1`/`~0`, validating `~` escape syntax, rejecting external non-`#` URIs as `UNSUPPORTED`).
+- Leaf and composite-field curly-brace references (`"{a.b.c}"`) and intra-document RFC 6901 JSON Pointer references (`{"$ref": "#/a/b"}` or `{"$ref": "#/a/b/$value"}`, decoding URI-fragment percent escapes, requiring canonical array indices, unescaping `~1`/`~0`, validating `~` escape syntax, rejecting external non-`#` URIs as `UNSUPPORTED`).
 
 ### 2. Validate alias chains, cycles, and inherited types
 
