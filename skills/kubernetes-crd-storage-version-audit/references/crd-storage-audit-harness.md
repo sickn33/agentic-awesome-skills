@@ -146,6 +146,8 @@ def _is_valid_webhook_url(url: Any) -> bool:
         return False
     if parsed.scheme != "https" or not parsed.netloc or not parsed.hostname:
         return False
+    if parsed.username is not None or parsed.password is not None or "?" in url or "#" in url:
+        return False
     if port is not None and not (1 <= port <= 65535):
         return False
     return True
@@ -631,6 +633,9 @@ def test_accept_valid_https_webhook_url_and_service_fields() -> None:
         {"url": "https://:443/convert"},
         {"url": "https://webhook.example.com/convert with space"},
         {"url": "https://webhook.example.com:99999/convert"},
+        {"url": "https://fixture@webhook.example.com/convert"},
+        {"url": "https://webhook.example.com/convert?mode=test"},
+        {"url": "https://webhook.example.com/convert#step"},
         {"url": "https://webhook.example.com/convert", "service": {"namespace": "system", "name": "widget-webhook"}},
         {},
         {"service": {"namespace": "system", "name": "widget-webhook", "port": 0}},
