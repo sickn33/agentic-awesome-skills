@@ -26,6 +26,7 @@ Never assume two APIs share the same axis order. Normalize every spatial bound i
   - `data[].attributes.publisher`, `publicationYear`, `version`, `url`
   - `data[].attributes.rightsList[]` (`rightsIdentifier` SPDX code, `rightsUri`, `rights`)
   - `data[].attributes.geoLocations[]`, `dates[]`, `formats[]`
+  - Use `dates[]` entries typed `Coverage` for temporal extent. `publicationYear` is citation metadata. [DataCite coverage field](https://datacite.org/blog/announcing-datacite-metadata-schema-4-6/)
 
 ```bash
 curl -G "https://api.datacite.org/dois" \
@@ -43,6 +44,7 @@ curl -G "https://api.datacite.org/dois" \
   - `hits.hits[].doi` (immutable version DOI — pin this for reproducibility)
   - `hits.hits[].conceptdoi` (all-versions concept DOI — track separately)
   - `hits.hits[].metadata.title`, `publication_date`, `license.id`, `resource_type.type`
+  - For observation datasets, inspect collection intervals in `metadata.dates[]`. The legacy API uses `Collected` with `start` and `end`. InvenioRDM uses `type.id: collected` with a `date` interval. Verify that the interval describes the observations. [Zenodo date fields](https://developers.zenodo.org/#deposit-metadata) · [InvenioRDM date fields](https://github.com/inveniosoftware/docs-invenio-rdm/blob/master/docs/reference/metadata.md#dates-0-n)
   - `hits.hits[].files[]` (file sizes and checksums; inspect before downloading)
 
 ### OpenAlex, Harvard Dataverse, and Dryad
@@ -60,7 +62,7 @@ curl -G "https://api.datacite.org/dois" \
 - **Pagination / totals:** Response headers `CMR-Hits`, `CMR-Took`, and `CMR-Search-After` (stateless deep paging)
 - **Key response paths (`.json`):**
   - `feed.entry[].id` (CMR `concept_id`, e.g., `C2179081499-GES_DISC`), `short_name`, `version_id`
-  - `feed.entry[].time_start`, optional `time_end` (omitted when collection is ongoing)
+  - `feed.entry[].time_start` and optional `time_end`. When the end is missing, use UMM-C `TemporalExtents[].EndsAtPresentFlag` to verify an ongoing collection. [NASA CMR temporal metadata](https://wiki.earthdata.nasa.gov/spaces/CMR/pages/115937354/Temporal%2BExtents)
   - `feed.entry[].boxes[]` (space-delimited `"south west north east"` strings)
 - **Access boundary:** Collection/granule metadata search is public without authentication; downloading actual granules frequently requires a free NASA Earthdata Login token (`earthaccess` or authorized `.netrc`).
 
@@ -93,26 +95,72 @@ curl -G "https://api.datacite.org/dois" \
 
 ## 5. Safe Metadata Probe Helper (Python Stdlib)
 
-Use explicit timeouts, URL parameter encoding, and bounded payloads when probing public metadata APIs:
+Use this GET helper for public JSON metadata endpoints on the listed registry hosts. It validates the HTTPS origin before connecting and follows up to three redirects on that same origin. Each request uses a 15-second socket timeout. The helper reads at most 1 MiB plus one detection byte and raises `ValueError` if the body exceeds 1 MiB. For an oversized result, narrow the query or request a smaller page.
 
 ```python
 import json
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from http.client import HTTPSConnection
+from urllib.parse import urlencode, urljoin, urlsplit
+
+REGISTRY_HOSTS = frozenset({
+    "api.datacite.org",
+    "zenodo.org",
+    "api.openalex.org",
+    "dataverse.harvard.edu",
+    "datadryad.org",
+    "cmr.earthdata.nasa.gov",
+    "earth-search.aws.element84.com",
+    "planetarycomputer.microsoft.com",
+    "api.gbif.org",
+    "open.canada.ca",
+    "data.europa.eu",
+    "api.worldbank.org",
+    "huggingface.co",
+})
+MAX_BODY_BYTES = 1024 * 1024
+MAX_REDIRECTS = 3
+REDIRECT_CODES = {301, 302, 303, 307, 308}
 
 
 def fetch_json_metadata(base_url, params, user_agent="research-dataset-discovery/1.0"):
-    query = urlencode(params)
-    url = f"{base_url}?{query}" if query else base_url
-    request = Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": user_agent,
-        },
-    )
-    with urlopen(request, timeout=15) as response:
-        return json.loads(response.read().decode("utf-8"))
+    base = urlsplit(base_url)
+    query = "&".join(part for part in (base.query, urlencode(params, doseq=True)) if part)
+    url = base._replace(query=query).geturl()
+    host = base.hostname
+    headers = {"Accept": "application/json", "User-Agent": user_agent}
+
+    for redirects in range(MAX_REDIRECTS + 1):
+        parsed = urlsplit(url)
+        if (
+            parsed.scheme != "https"
+            or host not in REGISTRY_HOSTS
+            or parsed.netloc.lower() not in (host, f"{host}:443")
+        ):
+            raise ValueError("Metadata URL must use the original approved HTTPS registry origin")
+
+        target = parsed.path or "/"
+        if parsed.query:
+            target = f"{target}?{parsed.query}"
+        connection = HTTPSConnection(host, timeout=15)
+        try:
+            connection.request("GET", target, headers=headers)
+            with connection.getresponse() as response:
+                if response.status in REDIRECT_CODES:
+                    location = response.getheader("Location")
+                    if not location:
+                        raise ValueError("Metadata redirect has no Location header")
+                    if redirects == MAX_REDIRECTS:
+                        raise ValueError("Too many metadata redirects")
+                    url = urljoin(url, location)
+                    continue
+                if not 200 <= response.status < 300:
+                    raise ValueError(f"Metadata registry returned HTTP {response.status}")
+                body = response.read(MAX_BODY_BYTES + 1)
+                if len(body) > MAX_BODY_BYTES:
+                    raise ValueError(f"Metadata response exceeds {MAX_BODY_BYTES} bytes")
+                return json.loads(body)
+        finally:
+            connection.close()
 ```
 
 Never place secret credentials in URL query parameters or source files, and never disable TLS certificate verification.

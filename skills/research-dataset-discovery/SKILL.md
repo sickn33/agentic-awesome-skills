@@ -73,9 +73,9 @@ See [registry metadata API patterns](references/registry-apis.md) for verified e
 
 ## Step 3: Probe metadata safely and avoid catalog traps
 
-- **Run bounded metadata-only queries:** Set small page limits (`page[size]`, `rows`, `limit`), URL-encode query strings, send `Accept: application/json` and a descriptive `User-Agent`, and use `HeadObject` or STAC `/collections/<id>` instead of listing full cloud buckets or downloading large payloads just to inspect schemas.
+- **Run bounded metadata-only queries:** Use the [bounded GET helper](references/registry-apis.md) for public JSON probes and set small page limits (`page[size]`, `rows`, `limit`). Use `HeadObject` or STAC `/collections/<id>` to inspect schemas and object metadata.
 - **Normalize bounding-box axis order:** STAC `bbox` and NASA CMR query `bounding_box` use `[west, south, east, north]`, whereas NASA CMR JSON response `boxes` strings return `"south west north east"` and Copernicus CDS `area` expects `[north, west, south, east]`. Validate latitude/longitude ranges and explicit antimeridian handling before comparing spatial boxes.
-- **Interpret open-ended intervals accurately:** Ongoing collections use `null` as the end timestamp in STAC `extent.temporal.interval` and omit `time_end` in NASA CMR. Treat open ends as ongoing up to the retrieval timestamp, not empty or extending into the future.
+- **Verify temporal coverage:** Use the registry's coverage field or the provider's documented observation interval. Keep publication dates as citation metadata. An explicitly open end can be evaluated up to retrieval time. For NASA CMR, confirm `EndsAtPresentFlag` in UMM-C when `time_end` is absent. Leave coverage unverified when the source cannot establish a bound.
 - **Pin immutable dataset versions:** Record Zenodo version `doi` alongside `conceptdoi`, Dryad `versionNumber`, Hugging Face commit `sha`, NASA CMR `concept_id` + `version_id`, or STAC collection and item identifiers.
 - **Verify active endpoints and target URLs:** Aggregators (DataCite, CKAN) often store metadata pointing to external host URLs. Confirm both the catalog endpoint and downstream file links against current official documentation; retired paths (such as `catalog.data.gov/api/3/action/package_search` or deprecated S3 buckets) return `404` or fail.
 - **Audit licenses, gates, and hidden egress costs:** Public HTTP/S3 reachability does not grant redistribution rights. Inspect SPDX IDs or legalcode URIs (watching `cc-by-nc-4.0`, STAC `license: "proprietary"`, gated Hugging Face repos, credentialed DUAs, and AWS requester-pays buckets such as USGS Landsat Collection 2 on S3).
@@ -104,8 +104,10 @@ Illustrative shortlist:
 - Accepted (Gridded Reanalysis): ERA5 / ERA5-Land hourly single levels (Copernicus CDS)
   — covers global domain and 1940/1950–present; requires free CDS account, reviewed
   Copernicus ERA5 license acceptance, and [31.5, -99.5, 29.0, -96.5] CDS area mapping.
-- Accepted (In-Situ Ground Truth): NOAA NCEI ISD hourly station records
-  — point validation inside target bbox; hand off to weather-observation-fetching.
+- Point-validation candidate: NOAA NCEI ISD station observations within the target bbox.
+  Verify 2 m air temperature, precipitation accumulation periods, hourly reporting,
+  and usable station coverage from 2010-01-01 through 2024-12-31 before selecting
+  stations for point validation. Hand selected stations off to weather-observation-fetching.
 - Rejected: NOAA HRRR operational NWP archive
   — fails measurement_class_mismatch (NWP forecast model upgrades break 15-year
   trend consistency) and temporal_coverage_gap (no archive coverage back to 2010-01-01).

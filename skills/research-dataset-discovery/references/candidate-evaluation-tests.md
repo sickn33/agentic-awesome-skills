@@ -3,21 +3,25 @@
 This self-contained Python `pytest` module validates five core discovery invariants completely offline in memory without network requests or external files:
 
 1. Bounding-box axis conversions between STAC/GeoJSON (`[W, S, E, N]`), NASA CMR JSON responses (`"S W N E"`), and Copernicus CDS `area` (`[N, W, S, E]`), plus explicit rejection of invalid or antimeridian-crossing bounds.
-2. Heterogeneous metadata normalization across Zenodo, DataCite, NASA CMR, STAC, and GBIF payloads (version DOI pinning, SPDX/CC license normalization, ongoing `null`/`None` end dates, and `"proprietary"` license review flags).
+2. Metadata normalization across Zenodo, DataCite, NASA CMR, STAC, and GBIF. Publication metadata alone leaves temporal coverage unverified. Typed source intervals and confirmed ongoing collections supply coverage bounds.
 3. Dataset contract evaluation accepting an ongoing gridded reanalysis candidate (`ERA5`-style) for a 2010–2024 central Texas study while rejecting an operational NWP forecast archive (`HRRR`-style) for both `measurement_class_mismatch` and `temporal_coverage_gap`.
-4. License, unverified-rights, and requester-pays rejection guards (`cc-by-nc-4.0`, missing license, unreviewed `"proprietary"`, and `requester_pays=True`).
+4. License and requester-pays guards. Creative Commons and SPDX URLs require exact official hosts. Unrelated license URLs remain unverified.
 5. Spatial containment handling across multi-box collections and partial-overlap rejections.
 
 ## Run the tests
 
 Save the Python block below as `test_dataset_discovery.py` in a temporary directory and run `pytest -v test_dataset_discovery.py`. Requires Python 3.11+ and `pytest`.
 
+The example accepts one explicit coverage interval per record. Date-only bounds use the first and last instants of their UTC days for date-range comparisons. Partial, ambiguous, or missing intervals remain unverified for a contract that requires both bounds. Observation cadence and gaps still require provider evidence.
+
 ```python
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 import math
 import re
 from typing import Any
+from urllib.parse import urlsplit
+
 import pytest
 
 
@@ -84,14 +88,42 @@ def parse_iso_utc(value: str | None) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
-_CC_URL_RE = re.compile(
-    r"creativecommons\.org/(?:licenses|publicdomain)/(?P<code_>[a-z-]+)/(?P<ver>\d+\.\d+)",
+def parse_coverage_bound(value: str | None, *, end_of_day: bool = False) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            boundary = time.max if end_of_day else time.min
+            return datetime.combine(date.fromisoformat(value), boundary, tzinfo=timezone.utc)
+        return parse_iso_utc(value)
+    except ValueError:
+        return None
+
+
+def coverage_bounds(
+    start: str | None, end: str | None
+) -> tuple[datetime | None, datetime | None]:
+    lower = parse_coverage_bound(start)
+    upper = parse_coverage_bound(end, end_of_day=True)
+    if lower is not None and upper is not None and lower > upper:
+        return None, None
+    return lower, upper
+
+
+def parse_coverage_interval(value: str | None) -> tuple[datetime | None, datetime | None]:
+    if not isinstance(value, str):
+        return None, None
+    start, separator, end = value.partition("/")
+    return coverage_bounds(start, end if separator else start)
+
+
+_CC_PAGE_SUFFIX = r"(?:/(?:deed|legalcode)(?:\.[a-z0-9_-]+)?)?/?"
+_CC_LICENSE_PATH = re.compile(
+    r"/licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d+\.\d+)" + _CC_PAGE_SUFFIX,
     re.IGNORECASE,
 )
-_SPDX_URL_RE = re.compile(
-    r"spdx\.org/licenses/(?P<spdx>[A-Za-z0-9.-]+?)(?:\.html)?$",
-    re.IGNORECASE,
-)
+_CC_ZERO_PATH = re.compile(r"/publicdomain/zero/1\.0" + _CC_PAGE_SUFFIX, re.IGNORECASE)
+_SPDX_PATH = re.compile(r"/licenses/([a-z0-9.-]+?)(?:\.html)?/?", re.IGNORECASE)
 
 
 def normalize_license(raw: str | None) -> str | None:
@@ -100,17 +132,28 @@ def normalize_license(raw: str | None) -> str | None:
     text = raw.strip()
     if not text:
         return None
-    cc_match = _CC_URL_RE.search(text)
-    if cc_match:
-        code_part = cc_match.group("code_").lower()
-        ver = cc_match.group("ver")
-        if code_part == "zero":
-            return f"cc0-{ver}"
-        return f"cc-{code_part}-{ver}"
-    spdx_match = _SPDX_URL_RE.search(text)
-    if spdx_match:
-        return spdx_match.group("spdx").lower()
-    return text.lower()
+    try:
+        url = urlsplit(text)
+    except ValueError:
+        return None
+    if not url.scheme and not url.netloc:
+        return text.lower()
+    ports = {"http": 80, "https": 443}
+    host = url.hostname
+    if url.scheme not in ports or url.netloc.lower() not in (host, f"{host}:{ports[url.scheme]}"):
+        return None
+    if host == "creativecommons.org":
+        if _CC_ZERO_PATH.fullmatch(url.path):
+            return "cc0-1.0"
+        match = _CC_LICENSE_PATH.fullmatch(url.path)
+        if match:
+            family, version = match.groups()
+            return f"cc-{family.lower()}-{version}"
+    if host == "spdx.org":
+        match = _SPDX_PATH.fullmatch(url.path)
+        if match:
+            return match.group(1).lower()
+    return None
 
 
 @dataclass(frozen=True)
@@ -137,8 +180,14 @@ def normalize_zenodo(
     bboxes: tuple[BBox, ...] = (),
 ) -> DatasetCandidate:
     meta = hit.get("metadata") or {}
-    pub_date = meta.get("publication_date")
-    pub_dt = parse_iso_utc(f"{pub_date}T00:00:00Z") if pub_date else None
+    collected = []
+    for entry in meta.get("dates") or []:
+        date_type = entry.get("type")
+        if date_type == "Collected":
+            collected.append(coverage_bounds(entry.get("start"), entry.get("end")))
+        elif isinstance(date_type, dict) and date_type.get("id") == "collected":
+            collected.append(parse_coverage_interval(entry.get("date")))
+    time_start, time_end = collected[0] if len(collected) == 1 else (None, None)
     lic_raw = (meta.get("license") or {}).get("id")
     return DatasetCandidate(
         registry="zenodo",
@@ -147,8 +196,8 @@ def normalize_zenodo(
         title=str(meta.get("title") or ""),
         measurement_class=measurement_class,
         bboxes=bboxes,
-        time_start=pub_dt,
-        time_end=pub_dt,
+        time_start=time_start,
+        time_end=time_end,
         ongoing=False,
         license_id=normalize_license(lic_raw),
     )
@@ -167,8 +216,12 @@ def normalize_datacite(
     lic_raw = None
     if rights:
         lic_raw = rights[0].get("rightsIdentifier") or rights[0].get("rightsUri")
-    pub_year = attrs.get("publicationYear")
-    pub_dt = parse_iso_utc(f"{pub_year}-01-01T00:00:00Z") if pub_year else None
+    coverage = [
+        parse_coverage_interval(entry.get("date"))
+        for entry in attrs.get("dates") or []
+        if entry.get("dateType") == "Coverage"
+    ]
+    time_start, time_end = coverage[0] if len(coverage) == 1 else (None, None)
     return DatasetCandidate(
         registry="datacite",
         persistent_id=str(item["id"]),
@@ -176,8 +229,8 @@ def normalize_datacite(
         title=title,
         measurement_class=measurement_class,
         bboxes=bboxes,
-        time_start=pub_dt,
-        time_end=pub_dt,
+        time_start=time_start,
+        time_end=time_end,
         ongoing=False,
         license_id=normalize_license(lic_raw),
     )
@@ -188,9 +241,11 @@ def normalize_cmr(
     *,
     measurement_class: str = "remote_sensing",
     license_id: str | None = None,
+    ongoing: bool = False,
     requester_pays: bool = False,
     access_tier: str = "free_account",
 ) -> DatasetCandidate:
+    """Set ongoing only when UMM-C confirms EndsAtPresentFlag."""
     version = entry.get("version_id")
     concept_id = str(entry["id"])
     persistent_id = f"{concept_id}@v{version}" if version else concept_id
@@ -206,7 +261,7 @@ def normalize_cmr(
         bboxes=boxes,
         time_start=time_start,
         time_end=time_end,
-        ongoing=time_start is not None and time_end is None,
+        ongoing=ongoing and time_start is not None and time_end is None,
         license_id=normalize_license(license_id),
         license_requires_review=license_id is None,
         requester_pays=requester_pays,
@@ -358,6 +413,7 @@ def test_normalize_datacite_zenodo_cmr_stac_and_gbif() -> None:
             "metadata": {
                 "title": "Sample Catchment Precipitation Series",
                 "publication_date": "2022-05-01",
+                "dates": [{"type": "Collected", "start": "2018-01-01", "end": "2020-12-31"}],
                 "license": {"id": "CC-BY-4.0"},
             },
         }
@@ -365,6 +421,8 @@ def test_normalize_datacite_zenodo_cmr_stac_and_gbif() -> None:
     assert zenodo_cand.persistent_id == "10.5281/zenodo.3252208"
     assert zenodo_cand.concept_id == "10.5281/zenodo.3252207"
     assert zenodo_cand.license_id == "cc-by-4.0"
+    assert zenodo_cand.time_start == datetime(2018, 1, 1, tzinfo=timezone.utc)
+    assert zenodo_cand.time_end == datetime.combine(date(2020, 12, 31), time.max, tzinfo=timezone.utc)
 
     datacite_cand = normalize_datacite(
         {
@@ -372,12 +430,15 @@ def test_normalize_datacite_zenodo_cmr_stac_and_gbif() -> None:
             "attributes": {
                 "titles": [{"title": "Urban Gauge Archive"}],
                 "publicationYear": 2024,
-                "rightsList": [{"rightsIdentifier": "CC0-1.0"}],
+                "dates": [{"dateType": "Coverage", "date": "2019-01-01/2021-12-31"}],
+                "rightsList": [{"rightsUri": "https://creativecommons.org/publicdomain/zero/1.0/"}],
             },
         }
     )
     assert datacite_cand.persistent_id == "10.48597/q7zf-2p9k"
     assert datacite_cand.license_id == "cc0-1.0"
+    assert datacite_cand.time_start == datetime(2019, 1, 1, tzinfo=timezone.utc)
+    assert datacite_cand.time_end == datetime.combine(date(2021, 12, 31), time.max, tzinfo=timezone.utc)
 
     cmr_cand = normalize_cmr(
         {
@@ -386,7 +447,8 @@ def test_normalize_datacite_zenodo_cmr_stac_and_gbif() -> None:
             "short_name": "GPM_2ADPR",
             "time_start": "2014-03-08T00:00:00.000Z",
             "boxes": ["-70 -180 70 180"],
-        }
+        },
+        ongoing=True,
     )
     assert cmr_cand.persistent_id == "C2179081499-GES_DISC@v07"
     assert cmr_cand.ongoing is True
@@ -416,6 +478,87 @@ def test_normalize_datacite_zenodo_cmr_stac_and_gbif() -> None:
         }
     )
     assert gbif_cand.license_id == "cc-by-nc-4.0"
+
+
+@pytest.mark.parametrize(
+    ("normalizer", "record"),
+    [
+        pytest.param(
+            normalize_datacite,
+            {
+                "id": "10.1234/datacite-fixture",
+                "attributes": {
+                    "publicationYear": 2024,
+                    "dates": [{"dateType": "Issued", "date": "2024-01-01"}],
+                    "rightsList": [{"rightsIdentifier": "CC-BY-4.0"}],
+                },
+            },
+            id="datacite-publication-year",
+        ),
+        pytest.param(
+            normalize_zenodo,
+            {
+                "doi": "10.1234/zenodo-fixture",
+                "metadata": {"publication_date": "2024-01-01", "license": {"id": "CC-BY-4.0"}},
+            },
+            id="zenodo-publication-date",
+        ),
+    ],
+)
+def test_publication_only_records_leave_temporal_coverage_unverified(normalizer, record) -> None:
+    target = BBox(west=-99.5, south=29.0, east=-96.5, north=31.5)
+    publication_day = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    contract = DatasetContract(
+        target_bbox=target,
+        start_utc=publication_day,
+        end_utc=publication_day,
+        allowed_classes=frozenset({"curated_archive"}),
+        allowed_licenses=frozenset({"cc-by-4.0"}),
+    )
+    candidate = normalizer(record, bboxes=(target,))
+    assert (candidate.time_start, candidate.time_end, candidate.ongoing) == (None, None, False)
+    assert evaluate_candidate(candidate, contract, reference_now_utc=publication_day) == (
+        EvaluationResult(accepted=False, reasons=("temporal_coverage_unverified",))
+    )
+
+
+def test_zenodo_invenio_collection_dates() -> None:
+    record = {
+        "doi": "10.1234/zenodo-fixture",
+        "metadata": {
+            "publication_date": "2024-01-01",
+            "dates": [{"type": {"id": "collected"}, "date": "2018-01-01/2018-12-31"}],
+        },
+    }
+    candidate = normalize_zenodo(record)
+    assert candidate.time_start == datetime(2018, 1, 1, tzinfo=timezone.utc)
+    assert candidate.time_end == datetime.combine(date(2018, 12, 31), time.max, tzinfo=timezone.utc)
+    assert candidate.ongoing is False
+
+
+def test_cmr_missing_end_is_unverified_without_ongoing_confirmation() -> None:
+    candidate = normalize_cmr(
+        {"id": "C1000-TEST", "time_start": "2018-01-01T00:00:00Z"}
+    )
+    assert candidate.time_start == datetime(2018, 1, 1, tzinfo=timezone.utc)
+    assert candidate.time_end is None
+    assert candidate.ongoing is False
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://publisher.example/licenses/creativecommons.org/licenses/by/4.0/",
+        "https://publisher.example/reference/spdx.org/licenses/MIT.html",
+    ],
+    ids=["unrelated-creative-commons-host", "unrelated-spdx-host"],
+)
+def test_license_urls_require_official_hosts(url: str) -> None:
+    assert normalize_license(url) is None
+
+
+def test_spdx_url_normalizes_to_license_identifier() -> None:
+    assert normalize_license("https://spdx.org/licenses/MIT.html") == "mit"
 
 
 def test_evaluate_contract_accepts_reanalysis_and_rejects_nwp_gap() -> None:
@@ -532,6 +675,7 @@ def test_spatial_containment_handles_multi_box_and_partial_overlap() -> None:
             "id": "C1000-TEST",
             "version_id": "1",
             "time_start": "2018-01-01T00:00:00Z",
+            "time_end": "2024-01-01T00:00:00Z",
             "boxes": ["10 -120 20 -110", "28 -101 33 -95"],
         },
         license_id="cc-by-4.0",
@@ -543,6 +687,7 @@ def test_spatial_containment_handles_multi_box_and_partial_overlap() -> None:
             "id": "C1001-TEST",
             "version_id": "1",
             "time_start": "2018-01-01T00:00:00Z",
+            "time_end": "2024-01-01T00:00:00Z",
             "boxes": ["29.0 -99.5 31.5 -98.0"],
         },
         license_id="cc-by-4.0",
@@ -552,4 +697,4 @@ def test_spatial_containment_handles_multi_box_and_partial_overlap() -> None:
     assert partial_eval.reasons == ("spatial_coverage_gap",)
 ```
 
-Expect all 5 tests to pass with zero warnings. When applying this logic to real discovery results, retain both the raw catalog response metadata and UTC retrieval timestamp alongside normalized fields.
+Expect the tests to pass offline. When applying this logic to real discovery results, retain both the raw catalog response metadata and UTC retrieval timestamp alongside normalized fields.
