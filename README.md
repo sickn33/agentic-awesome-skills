@@ -753,6 +753,7 @@ Key source families include:
 
 ### Additional Sources
 
+- **[Akii SEO & AI Search Optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer)**: MIT-licensed Claude Code plugin that audits web pages, drafts structured data and checks internal links. Submitted by the Akii team.
 - **[Camera Prompt Quickcheck](https://github.com/287523023qq-hue/camera-prompt-quickcheck)** — MIT-licensed local linter for camera motion in AI video prompts, with an optional browser playground. Submitted by the upstream maintainer.
 
 - **[Product Metrics](https://github.com/product-metrics/skills)** — MIT skills for conversion tracking and profit-based advertising. The hosted OAuth MCP requires an account and some features require a subscription. Submitted by the Product Metrics team.
