@@ -25,7 +25,7 @@
     "@remotion/shapes": "4.0.545",
     "@remotion/three": "4.0.545",
     "lucide-react": "1.77.0",
-    "parse5": "8.0.1",
+    "parse5": "8.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.545",
