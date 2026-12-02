@@ -2518,6 +2518,25 @@
       "runtime_files": []
     },
     {
+      "id": "ai-video-pricing",
+      "path": "skills/ai-video-pricing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ai-wrapper-product",
       "path": "skills/ai-wrapper-product",
       "targets": {
@@ -5564,6 +5583,25 @@
     {
       "id": "avoid-ai-writing",
       "path": "skills/avoid-ai-writing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "avro-schema-evolution-audit",
+      "path": "skills/avro-schema-evolution-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -19131,6 +19169,25 @@
       "runtime_files": []
     },
     {
+      "id": "design-token-alias-validation",
+      "path": "skills/design-token-alias-validation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "design-token-contrast",
       "path": "skills/design-token-contrast",
       "targets": {
@@ -20500,6 +20557,25 @@
         "claude": [
           "explicit_target_restriction"
         ]
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "dotlottie-bundle-validation",
+      "path": "skills/dotlottie-bundle-validation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
       },
       "runtime_files": []
     },
@@ -21936,6 +22012,44 @@
       "runtime_files": []
     },
     {
+      "id": "epistemic-claim-hygiene",
+      "path": "skills/epistemic-claim-hygiene",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "epub-accessibility-audit",
+      "path": "skills/epub-accessibility-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "equibles",
       "path": "skills/equibles",
       "targets": {
@@ -23154,6 +23268,25 @@
     {
       "id": "favicon",
       "path": "skills/favicon",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "fda-483-readiness",
+      "path": "skills/fda-483-readiness",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -25952,6 +26085,25 @@
       "runtime_files": []
     },
     {
+      "id": "geoparquet-metadata-validation",
+      "path": "skills/geoparquet-metadata-validation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "geospatial-python",
       "path": "skills/geospatial-python",
       "targets": {
@@ -26156,6 +26308,25 @@
     {
       "id": "git-advanced-workflows",
       "path": "skills/git-advanced-workflows",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "git-brief",
+      "path": "skills/git-brief",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -28347,6 +28518,25 @@
       "runtime_files": []
     },
     {
+      "id": "http-range-response-testing",
+      "path": "skills/http-range-response-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "http-status-code-tester",
       "path": "skills/http-status-code-tester",
       "targets": {
@@ -30128,6 +30318,44 @@
     {
       "id": "i18n-localization",
       "path": "skills/i18n-localization",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "icalendar-recurrence-audit",
+      "path": "skills/icalendar-recurrence-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "iceberg-snapshot-maintenance-review",
+      "path": "skills/iceberg-snapshot-maintenance-review",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -32583,6 +32811,25 @@
     {
       "id": "kubernetes-architect",
       "path": "skills/kubernetes-architect",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "kubernetes-crd-storage-version-audit",
+      "path": "skills/kubernetes-crd-storage-version-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -38221,6 +38468,25 @@
       "runtime_files": []
     },
     {
+      "id": "multi-layer-seo-governance",
+      "path": "skills/multi-layer-seo-governance",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "multi-platform-apps-multi-platform",
       "path": "skills/multi-platform-apps-multi-platform",
       "targets": {
@@ -38850,6 +39116,25 @@
     {
       "id": "netapi",
       "path": "skills/netapi",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "netcdf-cf-time-audit",
+      "path": "skills/netcdf-cf-time-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -39584,6 +39869,25 @@
       "runtime_files": []
     },
     {
+      "id": "npm-package-exports-audit",
+      "path": "skills/npm-package-exports-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "npm-supply-chain-check",
       "path": "skills/npm-supply-chain-check",
       "targets": {
@@ -39928,6 +40232,25 @@
     {
       "id": "occupational-health-analyzer",
       "path": "skills/occupational-health-analyzer",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "oci-image-platform-audit",
+      "path": "skills/oci-image-platform-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -40806,6 +41129,25 @@
       "runtime_files": []
     },
     {
+      "id": "onnx-opset-compatibility-audit",
+      "path": "skills/onnx-opset-compatibility-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ontoly-software-graph",
       "path": "skills/ontoly-software-graph",
       "targets": {
@@ -41074,6 +41416,25 @@
     {
       "id": "optim-agent",
       "path": "skills/optim-agent",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "optimize-react",
+      "path": "skills/optimize-react",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -44345,6 +44706,25 @@
       "runtime_files": []
     },
     {
+      "id": "prometheus-alert-rule-testing",
+      "path": "skills/prometheus-alert-rule-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "prometheus-configuration",
       "path": "skills/prometheus-configuration",
       "targets": {
@@ -46667,6 +47047,25 @@
       "runtime_files": []
     },
     {
+      "id": "research-dataset-discovery",
+      "path": "skills/research-dataset-discovery",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "research-prompt",
       "path": "skills/research-prompt",
       "targets": {
@@ -47389,6 +47788,25 @@
       "runtime_files": []
     },
     {
+      "id": "rust-cargo-feature-unification",
+      "path": "skills/rust-cargo-feature-unification",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-migration",
       "path": "skills/rust-migration",
       "targets": {
@@ -47410,6 +47828,63 @@
     {
       "id": "rust-pro",
       "path": "skills/rust-pro",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tokio-cancellation-safe-io",
+      "path": "skills/rust-tokio-cancellation-safe-io",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tree-sitter-queries",
+      "path": "skills/rust-tree-sitter-queries",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-yrs-shared-map-identity",
+      "path": "skills/rust-yrs-shared-map-identity",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -52075,6 +52550,25 @@
       "runtime_files": []
     },
     {
+      "id": "sqlx-sqlite-transactions",
+      "path": "skills/sqlx-sqlite-transactions",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "square-automation",
       "path": "skills/square-automation",
       "targets": {
@@ -52153,6 +52647,25 @@
     {
       "id": "sred-work-summary",
       "path": "skills/sred-work-summary",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "sse-reconnect-replay-testing",
+      "path": "skills/sse-reconnect-replay-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -52254,6 +52767,25 @@
     {
       "id": "stability-ai",
       "path": "skills/stability-ai",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "stac-catalog-validation",
+      "path": "skills/stac-catalog-validation",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -54679,6 +55211,25 @@
     {
       "id": "terraform-module-library",
       "path": "skills/terraform-module-library",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "terraform-provider-lock-platform-audit",
+      "path": "skills/terraform-provider-lock-platform-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -58912,6 +59463,25 @@
       "runtime_files": []
     },
     {
+      "id": "wasm-component-wit-compatibility",
+      "path": "skills/wasm-component-wit-compatibility",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "watch-igaming",
       "path": "skills/watch-igaming",
       "targets": {
@@ -61199,10 +61769,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3192,
+    "total_skills": 3222,
     "supported": {
-      "codex": 3097,
-      "claude": 3122
+      "codex": 3127,
+      "claude": 3152
     },
     "blocked": {
       "codex": 95,
