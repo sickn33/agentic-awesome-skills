@@ -16,7 +16,7 @@ Usage:
 
 Output columns: input, final_url, status, https, seconds, viewport, tel_links,
 tel_near_top, number_text_near_top, promise_near_top, flags, title.
-Flags: ssl_error, timeout, dns_error, http_error, bad_url, parked, js_only, no_site.
+Flags: ssl_error, timeout, dns_error, http_error, bad_url, parked, js_only, no_site, no_https.
 
 Exit codes: 0 ok, 1 bad args.
 """
@@ -110,10 +110,9 @@ def normalize(url):
 
 
 class PublicConnection(http.client.HTTPConnection):
-    def __init__(self, host, port, secure):
+    def __init__(self, host, port):
         super().__init__(host, port, timeout=15)
-        self.secure = secure
-        self.default_port = 443 if secure else 80
+        self.default_port = 443
 
     def connect(self):
         records = socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM)
@@ -128,7 +127,7 @@ class PublicConnection(http.client.HTTPConnection):
             raise OSError("Site has no addresses")
 
         # Connect to the checked addresses, keeping the original hostname for
-        # HTTP Host and TLS validation. A redirect gets its own fresh check.
+        # the Host header and TLS validation. A redirect gets its own fresh check.
         for address in addresses:
             try:
                 raw = socket.create_connection((address, self.port), self.timeout)
@@ -138,7 +137,12 @@ class PublicConnection(http.client.HTTPConnection):
         else:
             raise last_error
         try:
-            self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=self.host) if self.secure else raw
+            context = ssl.create_default_context()
+            default_minimum = context.minimum_version
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            if default_minimum > ssl.TLSVersion.TLSv1_2:
+                context.minimum_version = default_minimum
+            self.sock = context.wrap_socket(raw, server_hostname=self.host)
         except BaseException:
             raw.close()
             raise
@@ -147,19 +151,18 @@ class PublicConnection(http.client.HTTPConnection):
 def fetch_public_page(url):
     for _ in range(6):
         host_url = urlsplit(url)
-        if (host_url.scheme not in {"http", "https"} or not host_url.hostname
+        if (host_url.scheme != "https" or not host_url.hostname
                 or host_url.username is not None or host_url.password is not None):
-            raise ValueError("Site must be a public HTTP(S) URL without credentials")
-        secure = host_url.scheme == "https"
+            raise ValueError("Site must be a public HTTPS URL without credentials")
         port = host_url.port
         if port is None:
-            port = 443 if secure else 80
+            port = 443
         if port == 0:
             raise ValueError("Site port must be positive")
         path = host_url.path or "/"
         if host_url.query:
             path += "?" + host_url.query
-        connection = PublicConnection(host_url.hostname.encode("idna").decode("ascii"), port, secure)
+        connection = PublicConnection(host_url.hostname.encode("idna").decode("ascii"), port)
         try:
             connection.request("GET", path, headers={"User-Agent": UA, "Accept": "text/html"})
             with connection.getresponse() as response:
@@ -182,6 +185,10 @@ def check(url, promises):
     target = normalize(url)
     if not target:
         row["flags"] = "no_site"
+        return row
+    if target.lower().startswith("http://"):
+        row["https"] = False
+        row["flags"] = "no_https"
         return row
     flags = []
     start = time.time()
