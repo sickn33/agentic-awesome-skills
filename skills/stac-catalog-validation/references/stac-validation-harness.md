@@ -191,7 +191,18 @@ class ValidationReport:
 
 
 def _is_num(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def test_coordinate_numbers_must_fit_a_finite_float():
+    assert _is_num(180)
+    assert not _is_num(10 ** 400)
+    assert not _is_num(float("inf"))
 
 
 def parse_rfc3339(value: Any) -> datetime | None:
