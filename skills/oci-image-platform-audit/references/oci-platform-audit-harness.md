@@ -615,6 +615,7 @@ def test_refuse_escaped_metadata_paths_and_bounded_read_limits(tmp_path: Path, m
     assert res_escape.status == "INVALID_INPUT"
     assert any(f.code == "UNSAFE_METADATA_PATH" for f in res_escape.findings)
     monkeypatch.undo()
+    index_file.unlink()
 
     # Single bounded read enforces byte cap at read boundary even if stat().st_size lies
     _init_layout(layout, [])
