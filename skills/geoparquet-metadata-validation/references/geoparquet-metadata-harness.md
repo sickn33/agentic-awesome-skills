@@ -75,7 +75,7 @@ BASE_GEOM_TYPES = {
     "MultiPolygon",
     "GeometryCollection",
 }
-VALID_GEOM_TYPES = BASE_GEOM_TYPES | {f"{g} {s}" for g in BASE_GEOM_TYPES for s in ("Z", "M", "ZM")}
+VALID_GEOM_TYPES = BASE_GEOM_TYPES | {f"{g} Z" for g in BASE_GEOM_TYPES}
 
 GEOPARQUET_110_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -91,7 +91,7 @@ GEOPARQUET_110_SCHEMA: dict[str, Any] = {
                 "required": ["encoding", "geometry_types"],
                 "properties": {
                     "encoding": {"type": "string"},
-                    "geometry_types": {"type": "array", "items": {"type": "string"}},
+                    "geometry_types": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
                     "crs": {"type": ["object", "null"]},
                     "orientation": {"type": "string", "enum": ["counterclockwise"]},
                     "edges": {"type": "string", "enum": ["planar", "spherical"]},
@@ -103,10 +103,10 @@ GEOPARQUET_110_SCHEMA: dict[str, Any] = {
                                 "type": "object",
                                 "required": ["xmin", "ymin", "xmax", "ymax"],
                                 "properties": {
-                                    "xmin": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
-                                    "ymin": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
-                                    "xmax": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
-                                    "ymax": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+                                    "xmin": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2},
+                                    "ymin": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2},
+                                    "xmax": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2},
+                                    "ymax": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2},
                                 },
                                 "additionalProperties": False,
                             }
@@ -144,28 +144,39 @@ def _is_binary_type(arrow_type: pa.DataType) -> bool:
     return pa.types.is_binary(arrow_type) or pa.types.is_large_binary(arrow_type)
 
 
-def _is_geoarrow_coord_type(arrow_type: pa.DataType) -> bool:
-    if pa.types.is_fixed_size_list(arrow_type):
-        return arrow_type.list_size in (2, 3, 4) and pa.types.is_floating(arrow_type.value_type)
+def _is_valid_struct_names(names: list[str]) -> bool:
+    if len(names) < 2 or len(names) != len(set(names)) or names[:2] != ["x", "y"]:
+        return False
+    return set(names[2:]).issubset({"z", "m"})
+
+
+def _is_native_coord_type(arrow_type: pa.DataType, *, strict_native_layout: bool = True) -> tuple[bool, str | None]:
     if pa.types.is_struct(arrow_type):
         names = [field.name for field in arrow_type]
-        if len(names) < 2 or names[:2] != ["x", "y"] or not set(names[2:]).issubset({"z", "m"}):
-            return False
-        return all(pa.types.is_floating(field.type) for field in arrow_type)
-    return False
+        if not _is_valid_struct_names(names):
+            return False, None
+        if all(pa.types.is_float64(field.type) for field in arrow_type):
+            return True, None
+        if not strict_native_layout and all(pa.types.is_floating(field.type) for field in arrow_type):
+            return True, "non-double separated struct coordinates permitted only under compatibility mode"
+        return False, None
+    if not strict_native_layout and pa.types.is_fixed_size_list(arrow_type):
+        if arrow_type.list_size in (2, 3, 4) and pa.types.is_floating(arrow_type.value_type):
+            return True, "interleaved FixedSizeList coordinates permitted only under compatibility mode"
+    return False, None
 
 
-def _is_native_geo_type(arrow_type: pa.DataType, encoding: str) -> bool:
+def _check_native_geo_type(arrow_type: pa.DataType, encoding: str, *, strict_native_layout: bool = True) -> tuple[bool, str | None]:
     depth = NATIVE_GEOARROW_NESTING.get(encoding)
     if depth is None:
-        return False
+        return False, None
     cur = arrow_type
     for _ in range(depth):
         if pa.types.is_list(cur) or pa.types.is_large_list(cur):
             cur = cur.value_type
         else:
-            return False
-    return _is_geoarrow_coord_type(cur)
+            return False, None
+    return _is_native_coord_type(cur, strict_native_layout=strict_native_layout)
 
 
 def _resolve_schema_path(schema: pa.Schema, path_segments: list[str]) -> pa.DataType | None:
@@ -203,7 +214,7 @@ def _validate_bbox(bbox: Any, col: str) -> list[AuditFinding]:
     return []
 
 
-def audit_geoparquet_file(path: Path) -> GeoParquetAuditReport:
+def audit_geoparquet_file(path: Path, *, strict_native_layout: bool = True) -> GeoParquetAuditReport:
     if not path.is_file():
         return GeoParquetAuditReport(status="INVALID_INPUT", findings=[AuditFinding("FILE_NOT_FOUND", "ERROR", f"Missing file: {path}")])
     try:
@@ -275,14 +286,24 @@ def audit_geoparquet_file(path: Path) -> GeoParquetAuditReport:
                 findings.append(
                     AuditFinding("INCOMPATIBLE_PHYSICAL_SCHEMA", "ERROR", f"Column {col_name!r} declares encoding='WKB' but physical Arrow type is {phys_type}")
                 )
-            elif encoding in NATIVE_GEOARROW_ENCODINGS and not _is_native_geo_type(phys_type, encoding):
-                findings.append(
-                    AuditFinding("INCOMPATIBLE_PHYSICAL_SCHEMA", "ERROR", f"Column {col_name!r} declares native encoding {encoding!r} but physical Arrow type {phys_type} does not match GeoArrow structure")
-                )
+            elif encoding in NATIVE_GEOARROW_ENCODINGS:
+                native_ok, compat_note = _check_native_geo_type(phys_type, encoding, strict_native_layout=strict_native_layout)
+                if not native_ok:
+                    findings.append(
+                        AuditFinding(
+                            "INCOMPATIBLE_PHYSICAL_SCHEMA",
+                            "ERROR",
+                            f"Column {col_name!r} declares native encoding {encoding!r} but physical Arrow type {phys_type} does not match strict GeoParquet 1.1.0 separated float64 struct layout",
+                        )
+                    )
+                elif compat_note is not None:
+                    findings.append(AuditFinding("COMPAT_NATIVE_LAYOUT", "WARN", f"Column {col_name!r}: {compat_note}"))
 
         geom_types = col_meta.get("geometry_types")
         if not isinstance(geom_types, list) or not all(isinstance(g, str) and g in VALID_GEOM_TYPES for g in geom_types):
             findings.append(AuditFinding("INVALID_GEOMETRY_TYPES", "ERROR", f"Column {col_name!r} geometry_types invalid: {geom_types!r}"))
+        elif len(geom_types) != len(set(geom_types)):
+            findings.append(AuditFinding("DUPLICATE_GEOMETRY_TYPE", "ERROR", f"Column {col_name!r} geometry_types must contain unique entries: {geom_types!r}"))
 
         if "crs" not in col_meta:
             crs_statuses[col_name] = "DEFAULT_OGC_CRS84"
@@ -308,11 +329,39 @@ def audit_geoparquet_file(path: Path) -> GeoParquetAuditReport:
             if not isinstance(bbox_cov, dict) or set(bbox_cov.keys()) != {"xmin", "ymin", "xmax", "ymax"}:
                 findings.append(AuditFinding("INVALID_COVERING", "ERROR", f"Column {col_name!r} covering.bbox must define all four keys xmin, ymin, xmax, ymax"))
             else:
+                valid_paths: dict[str, list[str]] = {}
                 for key, path_segs in bbox_cov.items():
-                    resolved_type = _resolve_schema_path(schema, path_segs) if isinstance(path_segs, list) else None
+                    if not isinstance(path_segs, list) or len(path_segs) < 2:
+                        findings.append(
+                            AuditFinding("INVALID_COVERING", "ERROR", f"Column {col_name!r} covering.bbox.{key}={path_segs!r} must specify a nested child path [root_group, ..., child]")
+                        )
+                        continue
+                    resolved_type = _resolve_schema_path(schema, path_segs)
                     if resolved_type is None or not (pa.types.is_floating(resolved_type) or pa.types.is_integer(resolved_type)):
                         findings.append(
                             AuditFinding("INVALID_COVERING", "ERROR", f"Column {col_name!r} covering.bbox.{key}={path_segs!r} does not resolve to a numeric Parquet leaf field")
+                        )
+                        continue
+                    valid_paths[key] = path_segs
+                if len(valid_paths) == 4:
+                    root_groups = {segs[0] for segs in valid_paths.values()}
+                    parent_groups = {tuple(segs[:-1]) for segs in valid_paths.values()}
+                    leaf_tuples = {tuple(segs) for segs in valid_paths.values()}
+                    if len(root_groups) != 1 or len(parent_groups) != 1:
+                        findings.append(
+                            AuditFinding(
+                                "INVALID_COVERING",
+                                "ERROR",
+                                f"Column {col_name!r} covering.bbox coordinates must be child fields under the same root struct group; found {valid_paths!r}",
+                            )
+                        )
+                    elif len(leaf_tuples) != 4:
+                        findings.append(
+                            AuditFinding(
+                                "INVALID_COVERING",
+                                "ERROR",
+                                f"Column {col_name!r} covering.bbox must reference four distinct child coordinate paths",
+                            )
                         )
 
     return GeoParquetAuditReport(
@@ -475,4 +524,88 @@ def test_list_encoding_bogus_native_struct_and_partial_covering_fail_cleanly(tmp
         },
     )
     assert "INVALID_COVERING" in {f.code for f in audit_geoparquet_file(fp_bad_cov).findings}
+
+
+def test_strict_native_double_struct_vs_fixed_size_list_and_float32(tmp_path: Path) -> None:
+    point_double_struct = pa.struct([pa.field("x", pa.float64()), pa.field("y", pa.float64()), pa.field("z", pa.float64())])
+    fp_valid = _write_geoparquet(
+        tmp_path / "native_point_double.parquet",
+        {"geometry": pa.array([{"x": -122.4, "y": 37.8, "z": 10.0}], type=point_double_struct)},
+        {"version": "1.1.0", "primary_column": "geometry", "columns": {"geometry": {"encoding": "point", "geometry_types": ["Point Z"]}}},
+    )
+    r_valid = audit_geoparquet_file(fp_valid)
+    assert r_valid.status == "PASS", r_valid.findings
+    assert r_valid.scope == "metadata_only"
+
+    fp_f32_struct = _write_geoparquet(
+        tmp_path / "native_point_f32.parquet",
+        {"geometry": pa.array([{"x": -122.4, "y": 37.8}], type=pa.struct([pa.field("x", pa.float32()), pa.field("y", pa.float32())]))},
+        {"version": "1.1.0", "primary_column": "geometry", "columns": {"geometry": {"encoding": "point", "geometry_types": ["Point"]}}},
+    )
+    assert audit_geoparquet_file(fp_f32_struct).status == "FAIL"
+    r_f32_compat = audit_geoparquet_file(fp_f32_struct, strict_native_layout=False)
+    assert r_f32_compat.status == "PASS" and any(f.code == "COMPAT_NATIVE_LAYOUT" for f in r_f32_compat.findings)
+
+    fp_fsl = _write_geoparquet(
+        tmp_path / "native_point_fsl.parquet",
+        {"geometry": pa.array([[1.0, 2.0]], type=pa.list_(pa.float64(), 2))},
+        {"version": "1.1.0", "primary_column": "geometry", "columns": {"geometry": {"encoding": "point", "geometry_types": ["Point"]}}},
+    )
+    assert "INCOMPATIBLE_PHYSICAL_SCHEMA" in {f.code for f in audit_geoparquet_file(fp_fsl).findings}
+    r_fsl_compat = audit_geoparquet_file(fp_fsl, strict_native_layout=False)
+    assert r_fsl_compat.status == "PASS" and any(f.code == "COMPAT_NATIVE_LAYOUT" for f in r_fsl_compat.findings)
+
+
+def test_geometry_types_z_suffix_uniqueness_and_covering_shared_root_group(tmp_path: Path) -> None:
+    fp_dup_geom = _write_geoparquet(
+        tmp_path / "dup_geom.parquet",
+        {"geometry": pa.array([b"\x01"], type=pa.binary())},
+        {"version": "1.1.0", "primary_column": "geometry", "columns": {"geometry": {"encoding": "WKB", "geometry_types": ["Point Z", "Point Z"]}}},
+    )
+    assert "DUPLICATE_GEOMETRY_TYPE" in {f.code for f in audit_geoparquet_file(fp_dup_geom).findings}
+
+    fp_zm_geom = _write_geoparquet(
+        tmp_path / "zm_geom.parquet",
+        {"geometry": pa.array([b"\x01"], type=pa.binary())},
+        {"version": "1.1.0", "primary_column": "geometry", "columns": {"geometry": {"encoding": "WKB", "geometry_types": ["Point ZM"]}}},
+    )
+    assert "INVALID_GEOMETRY_TYPES" in {f.code for f in audit_geoparquet_file(fp_zm_geom).findings}
+
+    fp_disparate_cov = _write_geoparquet(
+        tmp_path / "disparate_cov.parquet",
+        {
+            "geometry": pa.array([b"\x01"], type=pa.binary()),
+            "bbox_a": pa.array([{"xmin": 0.0, "ymin": 0.0}]),
+            "bbox_b": pa.array([{"xmax": 1.0, "ymax": 1.0}]),
+        },
+        {
+            "version": "1.1.0",
+            "primary_column": "geometry",
+            "columns": {
+                "geometry": {
+                    "encoding": "WKB",
+                    "geometry_types": ["Point"],
+                    "covering": {"bbox": {"xmin": ["bbox_a", "xmin"], "ymin": ["bbox_a", "ymin"], "xmax": ["bbox_b", "xmax"], "ymax": ["bbox_b", "ymax"]}},
+                }
+            },
+        },
+    )
+    assert "INVALID_COVERING" in {f.code for f in audit_geoparquet_file(fp_disparate_cov).findings}
+
+    fp_flat_cov = _write_geoparquet(
+        tmp_path / "flat_cov.parquet",
+        {"geometry": pa.array([b"\x01"], type=pa.binary()), "xmin": pa.array([0.0]), "ymin": pa.array([0.0]), "xmax": pa.array([1.0]), "ymax": pa.array([1.0])},
+        {
+            "version": "1.1.0",
+            "primary_column": "geometry",
+            "columns": {
+                "geometry": {
+                    "encoding": "WKB",
+                    "geometry_types": ["Point"],
+                    "covering": {"bbox": {"xmin": ["xmin"], "ymin": ["ymin"], "xmax": ["xmax"], "ymax": ["ymax"]}},
+                }
+            },
+        },
+    )
+    assert "INVALID_COVERING" in {f.code for f in audit_geoparquet_file(fp_flat_cov).findings}
 ```
