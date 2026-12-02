@@ -2,6 +2,7 @@ import http.client
 import importlib.util
 import pathlib
 import socket
+import tempfile
 import unittest
 from email.message import Message
 from unittest.mock import MagicMock, patch
@@ -12,6 +13,12 @@ SOURCE = pathlib.Path(__file__).resolve().parents[3] / (
 SPEC = importlib.util.spec_from_file_location("site_check", SOURCE)
 site_check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(site_check)
+
+
+AD_LIBRARY_SOURCE = SOURCE.parents[2] / "boring-marketing-creative/scripts/ad_library.py"
+AD_LIBRARY_SPEC = importlib.util.spec_from_file_location("ad_library", AD_LIBRARY_SOURCE)
+ad_library = importlib.util.module_from_spec(AD_LIBRARY_SPEC)
+AD_LIBRARY_SPEC.loader.exec_module(ad_library)
 
 
 def dns_record(address, port=443):
@@ -60,6 +67,23 @@ class PublicSiteCheckTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "public addresses"):
                     site_check.fetch_public_page("https://example.org")
             connect.assert_not_called()
+
+
+class AdLibraryMediaTests(unittest.TestCase):
+    def test_media_origin_and_id_checked_without_network(self):
+        for url in (
+            "file:///tmp/image.png", "http://scontent.fbcdn.net/image.jpg",
+            "https://notfbcdn.net/image.jpg", "https://fbcdn.net.example.org/image.jpg",
+        ):
+            with self.subTest(url=url), patch.object(ad_library.urllib.request, "build_opener") as opener:
+                self.assertFalse(ad_library.download(url, "unused.jpg"))
+                opener.assert_not_called()
+        self.assertTrue(ad_library.is_meta_media_url("https://scontent.fbcdn.net/image.jpg"))
+        with tempfile.TemporaryDirectory() as output, patch.object(ad_library, "download") as download:
+            records = [{"library_id": "../untrusted", "media_type": "image"}]
+            self.assertEqual(ad_library.fetch_media(records, output), 1)
+            self.assertEqual(records[0]["files"], {})
+            download.assert_not_called()
 
 
 if __name__ == "__main__":
