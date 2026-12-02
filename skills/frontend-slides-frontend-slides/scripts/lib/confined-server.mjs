@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { createServer } from 'node:http';
-import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { constants, readdirSync, realpathSync, statSync } from 'node:fs';
+import { open, realpath } from 'node:fs/promises';
+import { pipeline } from 'node:stream/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 const MAX_INDEXED_FILES = 10000;
+const MAX_OPEN_FILES = 16;
+const MAX_CONNECTIONS = 64;
+const SOCKET_IDLE_TIMEOUT_MS = 30_000;
 const SKIPPED_DIRECTORIES = new Set(['.git', '.next', '.cache', 'node_modules']);
 
 function inside(root, file) {
@@ -68,7 +73,8 @@ export async function startDeckServer(directory, entry, mimeTypes = {}) {
   const root = realpathSync(directory);
   if (!statSync(root).isDirectory()) throw new TypeError('Deck root must be a directory');
   const { files, blocked } = buildFileIndex(root, entry);
-  const server = createServer((req, res) => {
+  let openFiles = 0;
+  const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     const port = server.address()?.port;
     const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
@@ -95,16 +101,45 @@ export async function startDeckServer(directory, entry, mimeTypes = {}) {
       if (!file) {
         res.writeHead(404); res.end('Not found'); return;
       }
-      if (!statSync(file).isFile()) {
-        res.writeHead(404); res.end('Not found'); return;
+      if (openFiles >= MAX_OPEN_FILES) {
+        res.writeHead(503, { 'Retry-After': '1' }); res.end('Busy'); return;
       }
-      res.writeHead(200, { 'Content-Type': mimeTypes[extname(file).toLowerCase()] || 'application/octet-stream' });
-      res.end(req.method === 'HEAD' ? undefined : readFileSync(file));
+      openFiles += 1;
+      let handle;
+      try {
+        if (await realpath(file) !== file) {
+          res.writeHead(403); res.end('Forbidden'); return;
+        }
+        const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
+        handle = await open(file, flags);
+        const info = await handle.stat();
+        if (!info.isFile()) {
+          res.writeHead(404); res.end('Not found'); return;
+        }
+        res.writeHead(200, {
+          'Content-Type': mimeTypes[extname(file).toLowerCase()] || 'application/octet-stream',
+        });
+        if (req.method === 'HEAD') res.end();
+        else await pipeline(handle.createReadStream(), res);
+      } finally {
+        try {
+          await handle?.close();
+        } finally {
+          openFiles -= 1;
+        }
+      }
     } catch (error) {
+      if (res.destroyed) return;
+      if (res.headersSent) {
+        res.destroy();
+        return;
+      }
       res.writeHead(error instanceof URIError ? 400 : 404);
       res.end(error instanceof URIError ? 'Bad request' : 'Not found');
     }
   });
+  server.maxConnections = MAX_CONNECTIONS;
+  server.setTimeout(SOCKET_IDLE_TIMEOUT_MS);
   await new Promise((done, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => { server.removeListener('error', reject); done(); });
