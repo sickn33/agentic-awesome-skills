@@ -43,7 +43,9 @@ sha256sum out/block1.py
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import io
 import json
+import os
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
@@ -56,10 +58,12 @@ import jsonschema
 import pytest
 
 
+MAX_ARCHIVE_INPUT_BYTES = 64 * 1024 * 1024
 MAX_MEMBERS = 500
 MAX_MEMBER_BYTES = 16 * 1024 * 1024
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 CANONICAL_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+DRIVE_PREFIX_RE = re.compile(r"^[A-Za-z]:")
 
 MANIFEST_V2_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -84,6 +88,7 @@ MANIFEST_V2_SCHEMA: dict[str, Any] = {
                 "required": ["id"],
                 "properties": {
                     "id": {"type": "string", "minLength": 1},
+                    "initialTheme": {"type": "string", "minLength": 1},
                     "themes": {"type": "array", "items": {"type": "string", "minLength": 1}},
                 },
             },
@@ -167,12 +172,71 @@ def _read_bounded_member(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
     return data
 
 
-def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
-    if not path.is_file():
+def _is_unsafe_raw_member_name(name: str) -> str | None:
+    """Validate original ZIP member filename before any path normalization."""
+    if not isinstance(name, str) or not name:
+        return "Empty archive member name"
+    if "\\" in name or name.startswith("/") or "\x00" in name or DRIVE_PREFIX_RE.match(name):
+        return f"Unsafe archive path prefix or separator in {name!r}"
+    trimmed = name[:-1] if name.endswith("/") else name
+    parts = trimmed.split("/")
+    if any(p in ("", ".", "..") for p in parts):
+        return f"Unsafe relative or empty segment in archive path {name!r}"
+    if ".." in PurePosixPath(name).parts:
+        return f"Traversal path {name!r}"
+    return None
+
+
+def _read_bounded_archive_bytes(path: Path) -> tuple[bytes | None, DotLottieAuditReport | None]:
+    """Read bounded archive bytes from a regular non-symlink file before loading the ZIP central directory."""
+    if path.is_symlink():
+        return None, DotLottieAuditReport(
+            status="UNSAFE_ARCHIVE",
+            findings=[BundleFinding("UNSAFE_ARCHIVE_PATH", "ERROR", f"Symlink archive path disallowed: {path}")],
+        )
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags)
+    except OSError as exc:
+        return None, DotLottieAuditReport(status="INVALID_INPUT", findings=[BundleFinding("FILE_OPEN_FAILED", "ERROR", str(exc))])
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            return None, DotLottieAuditReport(
+                status="UNSAFE_ARCHIVE",
+                findings=[BundleFinding("NON_REGULAR_ARCHIVE", "ERROR", f"Archive path is not a regular file: {path}")],
+            )
+        if st.st_size > MAX_ARCHIVE_INPUT_BYTES:
+            return None, DotLottieAuditReport(
+                status="UNSAFE_ARCHIVE",
+                findings=[BundleFinding("ARCHIVE_INPUT_SIZE_EXCEEDED", "ERROR", f"Archive input exceeds limit {MAX_ARCHIVE_INPUT_BYTES} B")],
+            )
+        with os.fdopen(fd, "rb") as fh:
+            fd = -1
+            raw = fh.read(MAX_ARCHIVE_INPUT_BYTES + 1)
+    except OSError as exc:
+        return None, DotLottieAuditReport(status="INVALID_INPUT", findings=[BundleFinding("FILE_READ_FAILED", "ERROR", str(exc))])
+    finally:
+        if fd != -1:
+            os.close(fd)
+    if len(raw) > MAX_ARCHIVE_INPUT_BYTES:
+        return None, DotLottieAuditReport(
+            status="UNSAFE_ARCHIVE",
+            findings=[BundleFinding("ARCHIVE_INPUT_SIZE_EXCEEDED", "ERROR", f"Archive input read exceeds limit {MAX_ARCHIVE_INPUT_BYTES} B")],
+        )
+    return raw, None
+
+
+def audit_dotlottie_bundle(path: Path, *, compat_extensions: bool = False) -> DotLottieAuditReport:
+    if not path.is_file() and not path.is_symlink():
         return DotLottieAuditReport(status="INVALID_INPUT", findings=[BundleFinding("FILE_NOT_FOUND", "ERROR", str(path))])
 
+    raw_bytes, read_err = _read_bounded_archive_bytes(path)
+    if read_err is not None or raw_bytes is None:
+        return read_err  # type: ignore[return-value]
+
     try:
-        with zipfile.ZipFile(path, "r") as zf:
+        with zipfile.ZipFile(io.BytesIO(raw_bytes), "r") as zf:
             infos = zf.infolist()
             if len(infos) > MAX_MEMBERS:
                 return DotLottieAuditReport(
@@ -180,14 +244,16 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                     findings=[BundleFinding("TOO_MANY_MEMBERS", "ERROR", f"Member count {len(infos)} > {MAX_MEMBERS}")],
                 )
             seen_names: dict[str, zipfile.ZipInfo] = {}
+            seen_normalized: set[str] = set()
             findings: list[BundleFinding] = []
             total_size = 0
             for info in infos:
                 name = info.filename
-                if "\\" in name or name.startswith("/") or "\x00" in name or ".." in PurePosixPath(name).parts:
+                unsafe_msg = _is_unsafe_raw_member_name(name)
+                if unsafe_msg:
                     return DotLottieAuditReport(
                         status="UNSAFE_ARCHIVE",
-                        findings=[BundleFinding("UNSAFE_ARCHIVE_PATH", "ERROR", f"Unsafe path {name!r}")],
+                        findings=[BundleFinding("UNSAFE_ARCHIVE_PATH", "ERROR", unsafe_msg)],
                     )
                 if stat.S_ISLNK((info.external_attr >> 16) & 0o170000):
                     return DotLottieAuditReport(
@@ -205,9 +271,11 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                         status="UNSAFE_ARCHIVE",
                         findings=[BundleFinding("TOTAL_SIZE_EXCEEDED", "ERROR", f"Total archive size exceeds {MAX_TOTAL_BYTES} B")],
                     )
-                if name in seen_names:
+                norm_name = posixpath.normpath(name)
+                if name in seen_names or norm_name in seen_normalized:
                     findings.append(BundleFinding("DUPLICATE_ARCHIVE_ENTRY", "ERROR", f"Duplicate ZIP entry {name!r}"))
                 seen_names[name] = info
+                seen_normalized.add(norm_name)
 
             if "manifest.json" not in seen_names:
                 findings.append(BundleFinding("MISSING_MANIFEST", "ERROR", "Archive root missing manifest.json"))
@@ -235,7 +303,23 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                         )
                     ],
                 )
-            if version not in ("2", "2.0"):
+            if version == "2.0":
+                if not compat_extensions:
+                    return DotLottieAuditReport(
+                        status="UNSUPPORTED",
+                        version=version,
+                        findings=[
+                            BundleFinding(
+                                "COMPAT_VERSION_DISALLOWED",
+                                "ERROR",
+                                "dotLottie 2.0 strict spec uses manifest version '2'; pass compat_extensions=True to permit compatibility alias '2.0'",
+                            )
+                        ],
+                    )
+                findings.append(
+                    BundleFinding("COMPAT_VERSION_ALIAS", "WARN", "Manifest version '2.0' accepted only via compat_extensions=True (strict spec uses '2')")
+                )
+            elif version != "2":
                 return DotLottieAuditReport(
                     status="UNSUPPORTED",
                     version=version,
@@ -244,7 +328,8 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
 
             anim_ids: list[str] = []
             seen_anim_ids: set[str] = set()
-            anim_theme_refs: list[tuple[str, str]] = []
+            anim_initial_theme_refs: list[tuple[str, str]] = []
+            compat_anim_theme_refs: list[tuple[str, str]] = []
             for entry in manifest["animations"]:
                 aid = entry["id"]
                 if aid in seen_anim_ids:
@@ -252,8 +337,28 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                     continue
                 seen_anim_ids.add(aid)
                 anim_ids.append(aid)
-                for tid_ref in entry.get("themes", []):
-                    anim_theme_refs.append((aid, tid_ref))
+                init_theme = entry.get("initialTheme")
+                if init_theme is not None:
+                    anim_initial_theme_refs.append((aid, init_theme))
+                if "themes" in entry:
+                    if not compat_extensions:
+                        findings.append(
+                            BundleFinding(
+                                "COMPAT_EXTENSION_DISALLOWED",
+                                "ERROR",
+                                f"Animation {aid!r} uses non-standard 'themes' array; strict dotLottie 2.0 uses 'initialTheme'",
+                            )
+                        )
+                    else:
+                        findings.append(
+                            BundleFinding(
+                                "COMPAT_ANIMATION_THEMES_ALIAS",
+                                "WARN",
+                                f"Animation {aid!r} 'themes' array checked via compat_extensions=True",
+                            )
+                        )
+                        for tid_ref in entry.get("themes", []):
+                            compat_anim_theme_refs.append((aid, tid_ref))
                 expected_anim_path, path_err = _canonical_v2_path("a", aid, entry.get("file"))
                 if path_err or expected_anim_path is None:
                     findings.append(BundleFinding("NON_CANONICAL_ANIMATION_PATH", "ERROR", path_err or "invalid path"))
@@ -327,11 +432,30 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                         if not isinstance(th_obj, dict) or not isinstance(th_obj.get("rules"), list):
                             findings.append(BundleFinding("INVALID_THEME_PAYLOAD", "ERROR", f"{t_path} must be a theme JSON object with 'rules' list"))
 
-            for aid, tid_ref in anim_theme_refs:
+            for aid, tid_ref in anim_initial_theme_refs:
+                if tid_ref not in seen_theme_ids:
+                    findings.append(
+                        BundleFinding("MISSING_INITIAL_THEME_REF", "ERROR", f"Animation {aid!r} initialTheme {tid_ref!r} matches no declared theme")
+                    )
+            for aid, tid_ref in compat_anim_theme_refs:
                 if tid_ref not in seen_theme_ids:
                     findings.append(BundleFinding("MISSING_ANIMATION_THEME_REF", "ERROR", f"Animation {aid!r} references missing theme {tid_ref!r}"))
 
-            sm_entries = manifest.get("stateMachines", []) or manifest.get("states", [])
+            sm_entries = manifest.get("stateMachines", [])
+            if "states" in manifest:
+                if not compat_extensions:
+                    findings.append(
+                        BundleFinding(
+                            "COMPAT_EXTENSION_DISALLOWED",
+                            "ERROR",
+                            "Manifest root 'states' alias is a compatibility extension; strict dotLottie 2.0 uses 'stateMachines'",
+                        )
+                    )
+                else:
+                    findings.append(BundleFinding("COMPAT_MANIFEST_STATES_ALIAS", "WARN", "Manifest root 'states' alias accepted via compat_extensions=True"))
+                    if not sm_entries:
+                        sm_entries = manifest.get("states", [])
+
             sm_ids: list[str] = []
             seen_sm_ids: set[str] = set()
             for sm in sm_entries:
@@ -353,8 +477,42 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
                         findings.append(BundleFinding("INVALID_STATE_MACHINE_JSON", "ERROR", f"{s_path}: {exc}"))
                     else:
-                        if not isinstance(sm_obj, dict) or not {"initial", "states"} <= set(sm_obj) or not isinstance(sm_obj.get("states"), (dict, list)):
+                        if not isinstance(sm_obj, dict) or not {"initial", "states"} <= set(sm_obj):
                             findings.append(BundleFinding("INVALID_STATE_MACHINE_PAYLOAD", "ERROR", f"{s_path} must be a state machine object with 'initial' and 'states'"))
+                            continue
+                        init_state = sm_obj.get("initial")
+                        raw_states = sm_obj.get("states")
+                        if not isinstance(init_state, str) or not init_state.strip():
+                            findings.append(BundleFinding("INVALID_STATE_MACHINE_INITIAL", "ERROR", f"{s_path} 'initial' must be a non-empty state name string"))
+                            continue
+                        if isinstance(raw_states, list):
+                            state_names: set[str] = set()
+                            bad_state = False
+                            for idx, st_item in enumerate(raw_states):
+                                st_name = st_item.get("name") if isinstance(st_item, dict) else None
+                                if not isinstance(st_name, str) or not st_name.strip():
+                                    findings.append(
+                                        BundleFinding("INVALID_STATE_MACHINE_STATES", "ERROR", f"{s_path} states[{idx}] must be an object with non-empty string 'name'")
+                                    )
+                                    bad_state = True
+                                else:
+                                    state_names.add(st_name)
+                            if not raw_states:
+                                findings.append(BundleFinding("INVALID_STATE_MACHINE_STATES", "ERROR", f"{s_path} 'states' array must not be empty"))
+                            elif not bad_state and init_state not in state_names:
+                                findings.append(
+                                    BundleFinding("INVALID_STATE_MACHINE_INITIAL", "ERROR", f"{s_path} initial state {init_state!r} does not match any declared state name")
+                                )
+                        elif isinstance(raw_states, dict) and compat_extensions:
+                            findings.append(BundleFinding("COMPAT_DICT_STATES_ALIAS", "WARN", f"{s_path} dict-shaped 'states' accepted via compat_extensions=True"))
+                            if init_state not in raw_states:
+                                findings.append(
+                                    BundleFinding("INVALID_STATE_MACHINE_INITIAL", "ERROR", f"{s_path} initial state {init_state!r} missing from dict states")
+                                )
+                        else:
+                            findings.append(
+                                BundleFinding("INVALID_STATE_MACHINE_STATES", "ERROR", f"{s_path} 'states' must be a non-empty array of state objects in dotLottie 2.0")
+                            )
 
             initial = manifest.get("initial")
             if isinstance(initial, dict):
@@ -366,7 +524,7 @@ def audit_dotlottie_bundle(path: Path) -> DotLottieAuditReport:
                     findings.append(BundleFinding("INVALID_INITIAL_REF", "ERROR", f"manifest.initial.stateMachine {init_sm!r} matches no declared stateMachine"))
 
             return DotLottieAuditReport(
-                status="FAIL" if findings else "PASS",
+                status="FAIL" if any(f.severity == "ERROR" for f in findings) else "PASS",
                 version=version,
                 animations=anim_ids,
                 themes=theme_ids,
@@ -396,11 +554,18 @@ def _write_lottie(path: Path, entries: list[tuple[str, bytes]], *, allow_duplica
 
 def test_valid_dotlottie_20_with_assets_themes_and_states(tmp_path: Path) -> None:
     manifest = {
-        "version": "2.0",
-        "initial": {"animation": "hero"},
-        "animations": [{"id": "hero"}],
+        "version": "2",
+        "initial": {"animation": "hero", "stateMachine": "toggle"},
+        "animations": [{"id": "hero", "initialTheme": "dark"}],
         "themes": [{"id": "dark"}],
         "stateMachines": [{"id": "toggle"}],
+    }
+    sm_spec = {
+        "initial": "idle",
+        "states": [
+            {"name": "idle", "type": "PlaybackState"},
+            {"name": "active", "type": "PlaybackState"},
+        ],
     }
     bundle = _write_lottie(
         tmp_path / "valid.lottie",
@@ -409,12 +574,12 @@ def test_valid_dotlottie_20_with_assets_themes_and_states(tmp_path: Path) -> Non
             ("a/hero.json", _minimal_lottie_json(asset_name="badge.png")),
             ("i/badge.png", b"\x89PNG\r\n\x1a\n"),
             ("t/dark.json", b'{"rules":[]}'),
-            ("s/toggle.json", b'{"initial":"idle","states":{}}'),
+            ("s/toggle.json", json.dumps(sm_spec).encode("utf-8")),
         ],
     )
     report = audit_dotlottie_bundle(bundle)
     assert report.status == "PASS", report.findings
-    assert report.version == "2.0"
+    assert report.version == "2"
     assert report.animations == ["hero"]
     assert report.themes == ["dark"]
     assert report.state_machines == ["toggle"]
@@ -422,7 +587,7 @@ def test_valid_dotlottie_20_with_assets_themes_and_states(tmp_path: Path) -> Non
 
 def test_missing_declared_animation_and_asset_and_theme_fail(tmp_path: Path) -> None:
     manifest = {
-        "version": "2.0",
+        "version": "2",
         "animations": [{"id": "hero"}, {"id": "ghost"}],
         "themes": [{"id": "missing_theme"}],
         "stateMachines": [{"id": "missing_sm"}],
@@ -455,7 +620,7 @@ def test_dotlottie_v1_rejected_as_unsupported(tmp_path: Path) -> None:
 
 
 def test_duplicate_zip_entries_unsafe_path_and_bad_zip(tmp_path: Path) -> None:
-    manifest = {"version": "2.0", "animations": [{"id": "hero"}]}
+    manifest = {"version": "2", "animations": [{"id": "hero"}]}
     dup_bundle = _write_lottie(
         tmp_path / "dup.lottie",
         [
@@ -482,9 +647,9 @@ def test_duplicate_zip_entries_unsafe_path_and_bad_zip(tmp_path: Path) -> None:
 
 def test_initial_object_missing_ref_duplicate_theme_sm_and_bad_assets_fail(tmp_path: Path) -> None:
     bad_initial = {
-        "version": "2.0",
+        "version": "2",
         "initial": {"animation": "missing", "stateMachine": "missing_sm"},
-        "animations": [{"id": "hero"}],
+        "animations": [{"id": "hero", "initialTheme": "missing_initial_theme"}],
         "themes": [{"id": "dark"}, {"id": "dark"}],
         "stateMachines": [{"id": "sm1"}, {"id": "sm1"}],
     }
@@ -501,5 +666,73 @@ def test_initial_object_missing_ref_duplicate_theme_sm_and_bad_assets_fail(tmp_p
     report = audit_dotlottie_bundle(bundle)
     assert report.status == "FAIL"
     codes = {f.code for f in report.findings}
-    assert {"INVALID_INITIAL_REF", "DUPLICATE_THEME_ID", "DUPLICATE_STATE_MACHINE_ID", "INVALID_LOTTIE_ASSETS", "INVALID_STATE_MACHINE_PAYLOAD"} <= codes
+    assert {
+        "INVALID_INITIAL_REF",
+        "MISSING_INITIAL_THEME_REF",
+        "DUPLICATE_THEME_ID",
+        "DUPLICATE_STATE_MACHINE_ID",
+        "INVALID_LOTTIE_ASSETS",
+        "INVALID_STATE_MACHINE_PAYLOAD",
+    } <= codes
+
+
+def test_state_machine_array_initial_compat_separation_and_pre_cd_bounds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bad_sm_manifest = {
+        "version": "2",
+        "animations": [{"id": "hero"}],
+        "stateMachines": [{"id": "bad_dict"}, {"id": "bad_initial"}],
+    }
+    sm_bundle = _write_lottie(
+        tmp_path / "bad_sm.lottie",
+        [
+            ("manifest.json", json.dumps(bad_sm_manifest).encode("utf-8")),
+            ("a/hero.json", _minimal_lottie_json()),
+            ("s/bad_dict.json", b'{"initial":"idle","states":{"idle":{}}}'),
+            ("s/bad_initial.json", b'{"initial":"ghost","states":[{"name":"idle"}]}'),
+        ],
+    )
+    r_sm = audit_dotlottie_bundle(sm_bundle)
+    assert r_sm.status == "FAIL"
+    sm_codes = {f.code for f in r_sm.findings}
+    assert {"INVALID_STATE_MACHINE_STATES", "INVALID_STATE_MACHINE_INITIAL"} <= sm_codes
+
+    compat_manifest = {
+        "version": "2.0",
+        "animations": [{"id": "hero", "themes": ["dark"]}],
+        "themes": [{"id": "dark"}],
+        "states": [{"id": "sm_legacy"}],
+    }
+    compat_bundle = _write_lottie(
+        tmp_path / "compat.lottie",
+        [
+            ("manifest.json", json.dumps(compat_manifest).encode("utf-8")),
+            ("a/hero.json", _minimal_lottie_json()),
+            ("t/dark.json", b'{"rules":[]}'),
+            ("s/sm_legacy.json", b'{"initial":"idle","states":{"idle":{}}}'),
+        ],
+    )
+    assert audit_dotlottie_bundle(compat_bundle).status == "UNSUPPORTED"
+    r_compat = audit_dotlottie_bundle(compat_bundle, compat_extensions=True)
+    assert r_compat.status == "PASS", r_compat.findings
+    assert {"COMPAT_VERSION_ALIAS", "COMPAT_ANIMATION_THEMES_ALIAS", "COMPAT_MANIFEST_STATES_ALIAS", "COMPAT_DICT_STATES_ALIAS"} <= {
+        f.code for f in r_compat.findings
+    }
+
+    # Pre-normalization member check rejects double-slash / dot segments before normpath
+    weird_bundle = _write_lottie(
+        tmp_path / "pre_norm.lottie",
+        [("manifest.json", json.dumps({"version": "2", "animations": [{"id": "hero"}]}).encode("utf-8")), ("a//hero.json", _minimal_lottie_json())],
+    )
+    assert audit_dotlottie_bundle(weird_bundle).status == "UNSAFE_ARCHIVE"
+
+    # Pre-central-directory input bound triggers BEFORE zipfile.ZipFile opens archive
+    monkeypatch.setitem(audit_dotlottie_bundle.__globals__, "MAX_ARCHIVE_INPUT_BYTES", 64)
+    def _forbid_zipfile(*_a: object, **_k: object) -> object:
+        raise AssertionError("ZipFile must not open central directory above input bound")
+    monkeypatch.setattr(zipfile, "ZipFile", _forbid_zipfile)
+    r_over = audit_dotlottie_bundle(sm_bundle)
+    assert r_over.status == "UNSAFE_ARCHIVE"
+    assert any(f.code == "ARCHIVE_INPUT_SIZE_EXCEEDED" for f in r_over.findings)
 ```

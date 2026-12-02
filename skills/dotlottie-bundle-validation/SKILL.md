@@ -34,20 +34,20 @@ Distinction from existing Lottie/video skills:
 
 ## How It Works
 
-### 1. Enforce bounded ZIP safety & reject dotLottie 1.0 cleanly
+### 1. Enforce pre-central-directory archive bounds & reject dotLottie 1.0 cleanly
 
-1. Read ZIP central directory with `zipfile.ZipFile` in memory without `extractall()`.
-2. Reject path traversal (`..`, leading `/`, `\`, NUL bytes), symlink attributes (`S_ISLNK`), duplicate ZIP member filenames (`DUPLICATE_ARCHIVE_ENTRY`), member count (`> 500`), and uncompressed size caps (`16 MiB` member / `64 MiB` total).
-3. Require root `manifest.json` and parse JSON cleanly (`INVALID_INPUT` on corrupt ZIP/JSON). Explicitly reject dotLottie `"1"` / `"1.0"` packages as `UNSUPPORTED` (`UNSUPPORTED_DOTLOTTIE_V1`) because v1.0 uses `animations/` + `images/` rather than the v2.0 `a/`, `i/`, `t/`, `s/`, `f/` layout. Only `"2"` / `"2.0"` manifests are audited as v2.0.
+1. Enforce an archive-input byte bound (`<= 64 MiB` regular non-symlink file read into bounded memory) **before** calling `zipfile.ZipFile` so oversized inputs cannot trigger central-directory allocation.
+2. Inspect each original `info.filename` string **before normalization** (`PurePosixPath`/`posixpath.normpath`): reject empty names, leading `/`, `\`, Windows drive prefixes (`C:`), NUL bytes, empty `//` segments, `.` or `..` path components, symlink attributes (`S_ISLNK`), duplicate raw or normalized entry names (`DUPLICATE_ARCHIVE_ENTRY`), member count (`> 500`), and uncompressed size caps (`16 MiB` member / `64 MiB` total). (Note: Python's `zipfile` decodes header filenames into `info.filename` when loading the central directory, which may reflect ZIP library filename encoding or length limits.)
+3. Require root `manifest.json` and parse JSON cleanly (`INVALID_INPUT` on corrupt ZIP/JSON). Explicitly reject dotLottie `"1"` / `"1.0"` packages as `UNSUPPORTED` (`UNSUPPORTED_DOTLOTTIE_V1`) because v1.0 uses `animations/` + `images/` rather than the v2.0 `a/`, `i/`, `t/`, `s/`, `f/` layout. Strict dotLottie 2.0 validation requires `version == "2"`; `"2.0"` is rejected unless explicit `compat_extensions=True` compatibility mode is requested.
 
-### 2. Validate dotLottie 2.0 manifest, animations, assets, themes, and state machines
+### 2. Validate strict dotLottie 2.0 manifest, animations, assets, themes, and state machines
 
 Run the local verification suite in [dotLottie 2.0 bundle harness](references/dotlottie-bundle-harness.md):
 
-1. Schema-validate `manifest.json` (`version`, unique non-empty `animations[].id`, unique `themes[].id` and `stateMachines[]`/`states[]` IDs, and `initial` object `{"animation": ..., "stateMachine": ...}` semantics).
-2. Enforce canonical dotLottie 2.0 archive paths strictly (`a/<id>.json` for animations, rejecting non-canonical `"file"` overrides or traversal IDs) and verify every animation parses as a JSON object containing `v`, `fr`, `ip`, `op`, `layers`, and a valid list of `dict` items for `assets[]` (`INVALID_LOTTIE_ASSETS` otherwise).
+1. Schema-validate `manifest.json` against strict dotLottie 2.0 rules (`version == "2"`, unique non-empty `animations[].id` with optional string `initialTheme`, unique `themes[].id`, unique `stateMachines[].id`, and `initial` object `{"animation": ..., "stateMachine": ...}`). Legacy/compatibility forms (manifest `version: "2.0"`, root `states` alias, animation `themes` arrays, dict-shaped state-machine `states`) fail strict validation and are accepted only under explicit `compat_extensions=True` with explicit `WARN` findings.
+2. Enforce canonical dotLottie 2.0 archive paths strictly (`a/<id>.json` for animations, rejecting non-canonical `"file"` overrides or traversal IDs), verify every `animations[].initialTheme` references a declared `themes[].id` (`MISSING_INITIAL_THEME_REF`), and verify every animation parses as a JSON object containing `v`, `fr`, `ip`, `op`, `layers`, and a valid list of `dict` items for `assets[]` (`INVALID_LOTTIE_ASSETS` otherwise).
 3. Inspect each animation's `assets[]`: skip embedded `data:` base64 assets (`e == 1` or `p.startswith("data:")`), reject external `http://`/`https://` remote URLs as `EXTERNAL_ASSET_DISALLOWED`, and confirm local image references resolve canonically inside `i/` to existing archive members (`MISSING_ASSET_FILE`).
-4. Confirm every declared theme (`t/<id>.json`) and state machine (`s/<id>.json`) exists at its canonical path, parses as a structured JSON object (checking state-machine keys rather than raw JSON parse success alone), and satisfies declared `initial` / theme cross-references.
+4. Confirm every declared theme (`t/<id>.json`) and state machine (`s/<id>.json`) exists at its canonical path, parses as a structured JSON object, satisfies declared `initial` / `initialTheme` cross-references, and in strict mode requires state-machine `states` to be a non-empty array of state objects (`name` non-empty string) with `initial` as a string naming an existing state in `states`.
 
 ## Examples
 
@@ -63,7 +63,7 @@ Expected result: Valid v2.0 bundle with a/hero.json, i/badge.png, t/dark.json, a
 
 ## Limitations
 
-- Targets **dotLottie 2.0** (`"2"` / `"2.0"`) strictly; dotLottie `1.0` bundles (`animations/*.json`) are rejected as `UNSUPPORTED` rather than ambiguously half-validated.
+- Targets **dotLottie 2.0** (`version: "2"`, `initialTheme`, array `states`, string `initial`) in default strict mode; compatibility aliases (`version: "2.0"`, manifest `states`, animation `themes`, dict-shaped state-machine `states`) require explicit `compat_extensions=True`, while dotLottie `1.0` bundles (`animations/*.json`) return `UNSUPPORTED`.
 - Verifies JSON presence and structural keys (`v`, `fr`, `ip`, `op`, `layers`), not full Lottie expression AST validity, pixel rendering parity, or `@lottiefiles/dotlottie-web` WASM player compatibility.
 
 ## Safety and Side Effects
