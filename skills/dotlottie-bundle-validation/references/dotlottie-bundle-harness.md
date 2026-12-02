@@ -249,7 +249,7 @@ def audit_dotlottie_bundle(path: Path, *, compat_extensions: bool = False) -> Do
             total_size = 0
             for info in infos:
                 name = info.filename
-                unsafe_msg = _is_unsafe_raw_member_name(name)
+                unsafe_msg = _is_unsafe_raw_member_name(info.orig_filename)
                 if unsafe_msg:
                     return DotLottieAuditReport(
                         status="UNSAFE_ARCHIVE",
@@ -735,4 +735,21 @@ def test_state_machine_array_initial_compat_separation_and_pre_cd_bounds(
     r_over = audit_dotlottie_bundle(sm_bundle)
     assert r_over.status == "UNSAFE_ARCHIVE"
     assert any(f.code == "ARCHIVE_INPUT_SIZE_EXCEEDED" for f in r_over.findings)
+
+def test_member_guard_receives_original_name(tmp_path, monkeypatch):
+    bundle = _write_lottie(
+        tmp_path / "members.lottie",
+        [("manifest.json", b"{}"), ("a/hero.json", _minimal_lottie_json())],
+    )
+    original_infolist = zipfile.ZipFile.infolist
+
+    def infolist_with_distinct_original_name(archive):
+        infos = original_infolist(archive)
+        infos[1].orig_filename = "a/./hero.json"
+        return infos
+
+    monkeypatch.setattr(zipfile.ZipFile, "infolist", infolist_with_distinct_original_name)
+    report = audit_dotlottie_bundle(bundle)
+    assert report.status == "UNSAFE_ARCHIVE"
+    assert any(f.code == "UNSAFE_ARCHIVE_PATH" for f in report.findings)
 ```
