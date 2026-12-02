@@ -36,11 +36,11 @@ Node.js and TypeScript evaluate `exports` condition keys **top-to-bottom** at ev
   ```
   Verify that importing or requiring `./plugins/internal/secret` throws `ERR_PACKAGE_PATH_NOT_EXPORTED` at runtime and fails TypeScript resolution (`TS2307`).
 
-## 3. Automated `exports` Checks vs. Manual Manifest Checklist
+## 3. Fixture Inspection Scope vs. Manual Manifest Checklist
 
-- **Automated in fixture harness:** packed `.tgz` `exports` leaf resolution, recursive `"types"` / `"default"` condition precedence, fallback-array first-valid-target selection, wildcard pattern matches, and `null` exclusions.
+- **Fixture harness scope (trusted synthetic `.tgz` only):** `readTarballSnapshot` and `staticAuditPackedTarball` inspect trusted synthetic fixtures in memory only (never run them on untrusted tarballs). In trusted synthetic fixtures, `collectExportLeaves` checks literal `"types"` / `"default"` key ordering per condition object, wildcard pattern inventory matches, and `null` entries, and applies a **narrow synthetic-fixture heuristic** to fallback arrays (marking later entries as shadowed after seeing a preceding string starting with `./`). That heuristic does not perform general Node.js package-target validation, active-condition selection, nested target resolution, or full fallback-array semantics, so `missingRequired` / `missingFallback` are fixture inspection results rather than authoritative general resolver classifications; keep the isolated runtime/TypeScript consumer tests (such as `["./missing.cjs", "./present.cjs"]` failing CommonJS `require` with `MODULE_NOT_FOUND`) authoritative for the specific cases they exercise.
 - **Manual checklist (outside `exports` fixture):**
   1. Verify legacy fields (`main`, `module`, top-level `types`, `bin`) resolve to files inside the packed `.tgz` when supporting tools that ignore `"exports"`.
   2. Flag `workspace:*` or `catalog:` dependency ranges inside `package/package.json`.
-  3. Untrusted `npm pack` risk: `npm pack` triggers `prepack`, `prepare`, and `postpack` lifecycle scripts unless `--ignore-scripts` is passed (`prepublishOnly` runs only on `npm publish`). Use a maintained, bounded non-extracting archive reader for untrusted `.tgz` inputs.
+  3. Untrusted source and archive boundary: Never run `npm pack`, install, or execute untrusted source directories—`--ignore-scripts` suppresses npm lifecycle hooks only and is neither a sandbox nor sufficient protection for arbitrary untrusted packaging. For untrusted `.tgz` inputs, use a maintained, bounded, non-extracting archive reader explicitly configured with compressed/decompressed size limits, member-size and entry-count limits, and rejection of traversal paths, symlinks, and hardlinks (never `readTarballSnapshot` / `staticAuditPackedTarball`).
   4. Clear `NODE_PATH` / `NODE_OPTIONS` and test outside the monorepo so root `tsconfig.json` `paths` never hide broken `exports`.
