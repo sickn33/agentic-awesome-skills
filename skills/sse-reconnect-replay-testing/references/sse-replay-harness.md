@@ -2,18 +2,18 @@
 
 This self-contained Node.js test suite tests **Server-Sent Events (SSE)** reconnect and replay invariants using a loopback `node:http` server (`127.0.0.1:0`) and the maintained WHATWG **`eventsource`** (`5.1.6`) client library.
 
-> **Runtime disclosure:** This harness uses the maintained `eventsource` Node client (`npm install eventsource@5.1.6`), not an in-browser `window.EventSource`. It verifies HTTP `Last-Event-ID` wire behavior, parser rules, and `204` closure deterministically offline, while browser-specific CORS, proxy buffering, and background-tab throttling require target browser checks.
+> **Runtime disclosure:** This harness uses the maintained `eventsource` Node client (`npm install --ignore-scripts --save-exact eventsource@5.1.6`), not an in-browser `window.EventSource`. It verifies HTTP `Last-Event-ID` wire behavior, parser rules, and `204` closure deterministically offline, while browser-specific CORS, proxy buffering, and background-tab throttling require target browser checks.
 
 ## Tested runtime (pinned)
 
-- **Node.js** tested on `v24.21.0` (Node.js 20+ required); no `globalThis.EventSource` in stock Node, so the `eventsource` package is used.
-- **`eventsource@5.1.6`** is the tested runtime and must stay pinned. `npm install eventsource@5.1.6`.
+- **Node.js** tested on `v24.21.0` (Node.js 22.12.0+ required); no `globalThis.EventSource` in stock Node, so the `eventsource` package is used.
+- **`eventsource@5.1.6`** is the tested runtime and must stay pinned. `npm install --ignore-scripts --save-exact eventsource@5.1.6`.
 - A ChatGPT alternative-client run against a Node 22.16.0 experimental `EventSource` passed 6/7 tests but failed the **empty-`id:` reset assertion**; that result is **not** a defect in `eventsource@5.1.6`, which is the intended tested package here. Do not treat native/Node-experimental `EventSource` as a supported substitute for this harness.
 
 ## Run the test
 
 ```bash
-npm install eventsource@5.1.6
+npm install --ignore-scripts --save-exact eventsource@5.1.6
 node --test verify_sse_replay.test.mjs
 ```
 
@@ -24,7 +24,7 @@ The runnable code lives in fenced blocks inside this Markdown; `bash` blocks are
 **1. Save the committed Markdown byte-for-byte** (`git show` emits raw file bytes; on Windows PowerShell 5.1 use `Out-File -Encoding utf8`, not `>`, which would write UTF-16):
 
 ```bash
-HEAD=<full-40-char-commit-sha>
+HEAD="<full-40-char-commit-sha>"
 PATH_IN_REPO=skills/sse-reconnect-replay-testing/references/sse-replay-harness.md
 git show "$HEAD:$PATH_IN_REPO" > reference.md            # bash / git-bash
 # PowerShell: git show "$HEAD`:$PATH_IN_REPO" | Out-File -Encoding utf8 reference.md
@@ -46,7 +46,7 @@ for i, body in enumerate(blocks, 1):
 PY
 # block1 = first ```javascript block = runnable test module; save to the runner filename:
 cp out/block1.mjs verify_sse_replay.test.mjs
-node --test verify_sse_replay.test.mjs        # after: npm install eventsource@5.1.6
+node --test verify_sse_replay.test.mjs        # after: npm install --ignore-scripts --save-exact eventsource@5.1.6
 ```
 
 On Windows PowerShell 7, use a `@" ... "@` heredoc piped to `python3 -`, or run the identical extractor saved once as `extract_blocks.py`. **This inline form does not depend on any unpublished local `extract_blocks.py`.**

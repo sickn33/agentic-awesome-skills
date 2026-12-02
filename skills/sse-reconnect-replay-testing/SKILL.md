@@ -30,7 +30,7 @@ Distinction from existing streaming skills:
 
 ## Prerequisites
 
-- Node.js 20+ (tested on Node.js `v24.21.0`) with the `eventsource` package pinned to **`eventsource@5.1.6`** (`npm install eventsource@5.1.6`; `eventsource@5.1.6` is the tested runtime) or an authorized browser `EventSource` runtime.
+- Node.js 22.12.0+ (tested on Node.js `v24.21.0`) with the `eventsource` package pinned to **`eventsource@5.1.6`** (`npm install --ignore-scripts --save-exact eventsource@5.1.6`; `eventsource@5.1.6` is the tested runtime) or an authorized browser `EventSource` runtime.
 - Loopback-only (`127.0.0.1:0`) test execution with no external network requests or production credentials.
 
 ## How It Works
