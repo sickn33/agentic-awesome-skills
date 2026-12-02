@@ -216,6 +216,7 @@ authority does not authorize publishing, deploying, or changing external systems
 - **Clean greenfield code:** Do not refactor newly written code that is already minimal, idiomatic, and passing all tests.
 - **Speculative cleanup:** If you cannot state the domain owner and the concrete maintenance consequence in a single sentence, leave the code unmodified.
 - **Risk classification:** When uncertain between risk bands (such as R2 structural vs. R3 semantic), default conservatively to the higher risk band and require explicit justification.
+- **Structural AST codemods:** Once scope and risk are approved and you need repeatable multi-file syntax rewrites without regex corruption, see [ast-grep Codemods](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/ast-grep-codemods/SKILL.md).
 
 
 ## Source & License

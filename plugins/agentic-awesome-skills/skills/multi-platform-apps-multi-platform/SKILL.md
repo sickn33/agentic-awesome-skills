@@ -118,6 +118,7 @@ Build and deploy the same feature consistently across web, mobile, and desktop p
 - Expected output: Native Android implementation with tests
 
 ### 4d. Desktop Implementation (Optional - Electron/Tauri)
+- For a Tauri v2 target, use [tauri-development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/tauri-development/SKILL.md) to connect the shared frontend to native commands and verify the desktop package.
 - Use Task tool with subagent_type="frontend-mobile-development::frontend-developer"
 - Prompt: "Implement desktop version using Tauri 2.0 or Electron with:
   - Shared web codebase where possible

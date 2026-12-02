@@ -347,10 +347,18 @@ function placements(sources, name) {
   return n;
 }
 
+function registryEntry(source, id) {
+  const entries = source.matchAll(/(?:['"]([^'"]+)['"]|([\w-]+))\s*:\s*\{[^}]*\}/g);
+  for (const [entry, quoted, bare] of entries) {
+    if ((quoted ?? bare) === id) return entry;
+  }
+  return '';
+}
+
 /** The film's entry in src/films.ts: its component's source file (resolved from the import), fps and size. */
 function filmEntry() {
   const reg = fs.existsSync('src/films.ts') ? fs.readFileSync('src/films.ts', 'utf8') : '';
-  const entry = reg.match(new RegExp(`['"]?${film.replace(/[-]/g, '\\-')}['"]?\\s*:\\s*\\{[^}]*\\}`))?.[0] ?? '';
+  const entry = registryEntry(reg, film);
   const comp = entry.match(/component:\s*(\w+)/)?.[1];
   let file = null;
   if (comp) {
@@ -1106,10 +1114,7 @@ async function checkFilm(file, lockupS, format = 'launch', silentOk = false, loc
  * found the way Sheet.tsx lays them out (the grid that shows the film's aspect biggest in 1920x1080).
  */
 function safeMargins(out, props, scale) {
-  const src = fs.existsSync('src/films.ts') ? fs.readFileSync('src/films.ts', 'utf8') : '';
-  const entry = src.match(new RegExp(`['"]?${film}['"]?\\s*:\\s*\\{[^}]*\\}`))?.[0] ?? '';
-  const FW = Number(entry.match(/width:\s*(\d+)/)?.[1] ?? 1920);
-  const FH = Number(entry.match(/height:\s*(\d+)/)?.[1] ?? 1080);
+  const { width: FW, height: FH } = filmEntry();
   const cols = props.cols ?? 6;
   const count = props.frames ? props.frames.length : cols * cols;
   let best = { c: cols, r: Math.ceil(count / cols), s: 0 };

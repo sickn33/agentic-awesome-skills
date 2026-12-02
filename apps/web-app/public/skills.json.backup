@@ -6844,6 +6844,36 @@
     ]
   },
   {
+    "id": "ast-grep-codemods",
+    "path": "skills/ast-grep-codemods",
+    "category": "development",
+    "name": "ast-grep-codemods",
+    "description": "Search and refactor code structurally with ast-grep (Tree-sitter AST rules). Replace multi-line call sites without corrupting comments or strings, preview diffs first, and verify YAML rules.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "ast-grep",
+      "tree-sitter",
+      "codemod",
+      "refactoring",
+      "static-analysis"
+    ]
+  },
+  {
     "id": "astro",
     "path": "skills/astro",
     "category": "frontend",
@@ -8449,6 +8479,37 @@
       "mcp",
       "backtesting",
       "python"
+    ]
+  },
+  {
+    "id": "axum-development",
+    "path": "skills/axum-development",
+    "category": "development",
+    "name": "axum-development",
+    "description": "Build, structure, and test Rust HTTP services with Axum and Tower. Handle extractor ordering, typed AppState sub-states, IntoResponse errors, middleware layer order, and portless oneshot tests.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "axum",
+      "tower",
+      "http",
+      "backend",
+      "testing"
     ]
   },
   {
@@ -12482,6 +12543,37 @@
     "source_repo": "zhaoxuya520/reverse-skill",
     "license": "MIT",
     "license_source": "https://github.com/zhaoxuya520/reverse-skill/blob/main/LICENSE"
+  },
+  {
+    "id": "biome-toolchain",
+    "path": "skills/biome-toolchain",
+    "category": "code-quality",
+    "name": "biome-toolchain",
+    "description": "Configure, run, and migrate JS/TS projects to Biome v2 formatting and linting. Separate safe from unsafe fixes, scope overrides, run biome ci, and pair with tsc for type-aware checks.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "biome",
+      "typescript",
+      "javascript",
+      "linting",
+      "formatting",
+      "ci"
+    ]
   },
   {
     "id": "biopython",
@@ -16733,6 +16825,32 @@
     },
     "source_type": "self",
     "license": "MIT"
+  },
+  {
+    "id": "cinetic",
+    "path": "skills/cinetic",
+    "category": "content",
+    "name": "cinetic",
+    "description": "Use when directing or rendering a product video, launch film, teaser or UI animation in Remotion. Scaffold the project, plan beats, source licensed sound and verify frames and joins.",
+    "risk": "critical",
+    "source": "https://github.com/Leonxlnx/cinetic",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Leonxlnx/cinetic",
+    "license": "MIT",
+    "license_source": "https://github.com/Leonxlnx/cinetic/blob/95252313ff821e8c450455e13bdf013acb557369/LICENSE"
   },
   {
     "id": "circleci",
@@ -27248,6 +27366,37 @@
     "license_source": "https://github.com/zhaoxuya520/reverse-skill/blob/main/LICENSE"
   },
   {
+    "id": "duckdb-analytics",
+    "path": "skills/duckdb-analytics",
+    "category": "data",
+    "name": "duckdb-analytics",
+    "description": "Query, aggregate, and transform Parquet, Arrow, and Polars datasets with DuckDB. Verify Hive partition pruning, tune memory spill limits, and isolate worker cursors.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "duckdb",
+      "parquet",
+      "arrow",
+      "polars",
+      "analytics",
+      "sql"
+    ]
+  },
+  {
     "id": "duotone-design",
     "path": "skills/design-it/duotone-design",
     "category": "design-it",
@@ -27692,6 +27841,40 @@
       "mcp",
       "paid-api",
       "beatra"
+    ]
+  },
+  {
+    "id": "edgrapi",
+    "path": "skills/edgrapi",
+    "category": "finance",
+    "name": "edgrapi",
+    "description": "Query US government and SEC data through the Edgrapi MCP server or REST API: SAM.gov contracts, USAspending, Grants.gov, Congress trades, lobbying and EDGAR filings.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "mcp",
+      "government-data",
+      "sec-filings",
+      "govcon",
+      "grants",
+      "insider-trading",
+      "13f",
+      "congress-trades",
+      "rest-api"
     ]
   },
   {
@@ -34429,6 +34612,38 @@
       "deep-learning",
       "ai-safety",
       "neural-networks"
+    ]
+  },
+  {
+    "id": "geospatial-python",
+    "path": "skills/geospatial-python",
+    "category": "science",
+    "name": "geospatial-python",
+    "description": "Process vector and raster geospatial data with GeoPandas, Shapely, PyProj, and Rasterio. Prevent CRS/unit errors, lon-lat flips, invalid geometries, and misaligned raster-vector clips.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geospatial",
+      "geopandas",
+      "shapely",
+      "pyproj",
+      "rasterio",
+      "gis",
+      "crs"
     ]
   },
   {
@@ -43512,6 +43727,39 @@
       "notion",
       "sql",
       "develop"
+    ]
+  },
+  {
+    "id": "korean-text-qa",
+    "path": "skills/korean-text-qa",
+    "category": "writing",
+    "name": "korean-text-qa",
+    "description": "Self-check Korean UI strings, errors, emails or docs written or translated by AI for politeness, spacing, particles, loanwords and formats.",
+    "risk": "none",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/angelon000/sonnaru-mcp/blob/22aa68e8a482a29bf80896a1b9453c1b89592fff/LICENSE",
+    "tags": [
+      "korean",
+      "localization",
+      "translation",
+      "ux-writing",
+      "proofreading",
+      "i18n"
     ]
   },
   {
@@ -57706,7 +57954,7 @@
     "path": "skills/pixeltable",
     "category": "databases",
     "name": "pixeltable",
-    "description": "Build Pixeltable apps for multimodal RAG, video and image search, audio transcription, agent memory, embeddings stored with the data, incremental pipelines, dataset versioning, and tool-calling agents.",
+    "description": "Build Pixeltable apps from a spec: multimodal RAG, media search, embeddings, pipelines, and tool-calling agents.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-10-20",
@@ -57725,7 +57973,7 @@
     "source_type": "official",
     "source_repo": "pixeltable/pixeltable-skill",
     "license": "Apache-2.0",
-    "license_source": "https://github.com/pixeltable/pixeltable-skill/blob/79cc55476e1ab81e6b47109398afa1e422ebc9e6/LICENSE",
+    "license_source": "https://github.com/pixeltable/pixeltable-skill/blob/bec2243db83bab21db06a7988a58322761defd2e/LICENSE",
     "tags": [
       "pixeltable",
       "multimodal",
@@ -60508,6 +60756,37 @@
     "source_repo": "Illyism/seo-skills",
     "license": "MIT",
     "license_source": "https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license"
+  },
+  {
+    "id": "property-based-testing",
+    "path": "skills/property-based-testing",
+    "category": "testing",
+    "name": "property-based-testing",
+    "description": "Write property-based tests with Hypothesis, proptest, or fast-check. Design non-tautological invariants, avoid filtered generator starvation, shrink counterexamples, and pin CI seeds.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "testing",
+      "property-based-testing",
+      "hypothesis",
+      "proptest",
+      "fast-check",
+      "invariants"
+    ]
   },
   {
     "id": "protect-mcp-governance",
@@ -64546,6 +64825,35 @@
     }
   },
   {
+    "id": "rust-migration",
+    "path": "skills/rust-migration",
+    "category": "development",
+    "name": "rust-migration",
+    "description": "Plan, implement, or audit a port to Rust. Compare behavior with the original and verify compatibility, shipped artifacts, performance, and rollback.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "migration",
+      "compatibility",
+      "testing"
+    ]
+  },
+  {
     "id": "rust-pro",
     "path": "skills/rust-pro",
     "category": "code",
@@ -64734,6 +65042,38 @@
       "directories",
       "backlinks",
       "mcp"
+    ]
+  },
+  {
+    "id": "safari-extension-expert",
+    "path": "skills/safari-extension-expert",
+    "category": "development",
+    "name": "safari-extension-expert",
+    "description": "Build, port, and debug Safari Web Extensions (Manifest V3) and native Swift app bridges for macOS and iOS. Scope host permissions, handle non-persistent backgrounds, and test native messaging.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "safari",
+      "webextension",
+      "manifest-v3",
+      "swift",
+      "macos",
+      "ios",
+      "browser-extension"
     ]
   },
   {
@@ -69992,6 +70332,36 @@
     ]
   },
   {
+    "id": "socialmediascraper-request-planning",
+    "path": "skills/socialmediascraper-request-planning",
+    "category": "mcp",
+    "name": "socialmediascraper-request-planning",
+    "description": "Plan a public social-data request with an existing SocialMediaScraper local MCP adapter: discover operations, check required inputs and preview a request without spending API credits.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "mcp",
+      "social-data",
+      "api",
+      "request-planning",
+      "offline"
+    ]
+  },
+  {
     "id": "soft-pastel",
     "path": "skills/design-it/soft-pastel",
     "category": "design-it",
@@ -70798,6 +71168,67 @@
       "performance",
       "audit",
       "finops"
+    ]
+  },
+  {
+    "id": "sqlalchemy-alembic",
+    "path": "skills/sqlalchemy-alembic",
+    "category": "database",
+    "name": "sqlalchemy-alembic",
+    "description": "Build typed SQLAlchemy 2.x models, async sessions, and safe Alembic migrations. Prevent async MissingGreenlet lazy loads, enforce constraint naming conventions, and audit autogenerate diffs.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "sqlalchemy",
+      "alembic",
+      "python",
+      "orm",
+      "migrations",
+      "asyncio"
+    ]
+  },
+  {
+    "id": "sqlite-development",
+    "path": "skills/sqlite-development",
+    "category": "database",
+    "name": "sqlite-development",
+    "description": "Design, debug, and migrate production SQLite databases. Configure WAL concurrency, enforce foreign keys and STRICT tables, sync FTS5 indexes, and rebuild schemas safely.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "sqlite",
+      "sql",
+      "wal",
+      "fts5",
+      "migrations"
     ]
   },
   {
@@ -73036,6 +73467,38 @@
     }
   },
   {
+    "id": "tapline-search-api",
+    "path": "skills/tapline-search-api",
+    "category": "api-integration",
+    "name": "tapline-search-api",
+    "description": "Get Brave web search results, Google Maps places and YouTube search results or subtitles as JSON through the Tapline REST API. Use when the user chooses Tapline and TAPLINE_API_KEY is set.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "web-search",
+      "brave-search",
+      "google-maps",
+      "youtube",
+      "subtitles",
+      "api",
+      "citations"
+    ]
+  },
+  {
     "id": "task-intelligence",
     "path": "skills/task-intelligence",
     "category": "workflow",
@@ -73094,6 +73557,36 @@
       "ui",
       "browser-testing",
       "quality-gate"
+    ]
+  },
+  {
+    "id": "tauri-development",
+    "path": "skills/tauri-development",
+    "category": "development",
+    "name": "tauri-development",
+    "description": "Build, debug, or package Tauri v2 desktop apps. Trace frontend calls through Rust commands, scope window permissions, and verify the packaged app.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-11-30",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "tauri",
+      "rust",
+      "desktop",
+      "ipc",
+      "packaging"
     ]
   },
   {

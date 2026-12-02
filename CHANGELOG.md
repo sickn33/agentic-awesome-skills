@@ -38,6 +38,35 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [21.7.0] - 2026-12-01 - "Motion Design, Desktop Apps, and Data Workflows"
+
+AAS adds 16 skills for making motion graphics, building desktop and browser extensions, working with local data, and testing software.
+
+### New skills
+
+- Direct and render Remotion films with Cinetic's starter kit, motion library, and frame and sound references.
+- Build Tauri v2 desktop apps, migrate Rust code while preserving behavior, build Axum and Tower services, and package Safari Web Extensions with native messaging.
+- Configure SQLite for concurrent readers, analyze Parquet with DuckDB, and manage SQLAlchemy models and Alembic migrations.
+- Check software invariants with property-based tests, align vector and raster data in Python, find and rewrite code structurally with ast-grep, and configure Biome v2.
+- Review Korean text for spacing, register, and terminology. Search public SEC and US government data with Edgrapi, look up web results with Tapline, and plan SocialMediaScraper requests offline.
+
+### Improvements
+
+- Refresh Pixeltable's design and migration guidance, and document Belgium support in GridPin 0.11.0.
+- Preserve worker failure status in the Bash example, reject unsound overlapping keys in TypeScript examples, and document Biome's opt-in type-aware lint rules.
+- Return hosted AAS Core responses directly and account for tar framing when reading packed runtimes.
+
+### Security and distribution
+
+- Harden HTML and SVG parsing, local asset handling, and media argument handling in Cinetic.
+- Update `cross-spawn` to 7.1.2 in four affected lockfiles.
+
+### Contributors
+
+- Thanks to @ShianMike for [#2640](https://github.com/sickn33/agentic-awesome-skills/pull/2640), [#2641](https://github.com/sickn33/agentic-awesome-skills/pull/2641), [#2651](https://github.com/sickn33/agentic-awesome-skills/pull/2651), [#2652](https://github.com/sickn33/agentic-awesome-skills/pull/2652), [#2653](https://github.com/sickn33/agentic-awesome-skills/pull/2653), [#2654](https://github.com/sickn33/agentic-awesome-skills/pull/2654), [#2655](https://github.com/sickn33/agentic-awesome-skills/pull/2655), [#2656](https://github.com/sickn33/agentic-awesome-skills/pull/2656), [#2657](https://github.com/sickn33/agentic-awesome-skills/pull/2657), [#2658](https://github.com/sickn33/agentic-awesome-skills/pull/2658), and [#2659](https://github.com/sickn33/agentic-awesome-skills/pull/2659).
+- Thanks to @alexsoyes for [#2639](https://github.com/sickn33/agentic-awesome-skills/pull/2639), @287523023qq-hue for [#2642](https://github.com/sickn33/agentic-awesome-skills/pull/2642), @gridpin-reserve for [#2643](https://github.com/sickn33/agentic-awesome-skills/pull/2643), and @Leonxlnx for the upstream Cinetic skill imported in [#2644](https://github.com/sickn33/agentic-awesome-skills/pull/2644).
+- Thanks to @paperandbeyond23-gif for [#2645](https://github.com/sickn33/agentic-awesome-skills/pull/2645), @Koushik-Katkam for [#2646](https://github.com/sickn33/agentic-awesome-skills/pull/2646) and [#2647](https://github.com/sickn33/agentic-awesome-skills/pull/2647), @pierrebrunelle for [#2648](https://github.com/sickn33/agentic-awesome-skills/pull/2648), @angelon000 for [#2649](https://github.com/sickn33/agentic-awesome-skills/pull/2649), @bibbycodes for [#2650](https://github.com/sickn33/agentic-awesome-skills/pull/2650), and @aistudio12 for [#2660](https://github.com/sickn33/agentic-awesome-skills/pull/2660).
+
 ## [21.6.0] - 2026-11-30 - "Scientific Data, Local Audits, and Safer Connectors"
 
 AAS adds 14 skills and improves the examples for predictive modeling, data quality, and Python testing.

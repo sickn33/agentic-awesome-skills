@@ -73,6 +73,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { commonsLicence } from './assets.mjs';
+import { SaxesParser } from 'saxes';
 
 export const UA = 'cinetic-logos/1.2 (official marks for films; +https://github.com/Leonxlnx/cinetic)';
 export const CHECKED = '2026-10-27';
@@ -361,24 +362,106 @@ export async function search(q, { sources = ['gilbarbara', 'svgl', 'simple-icons
 }
 
 // ------------------------------------------------------------------------------------------------ svg
-/** Remove what an image file must never carry: scripts, handlers, external references, entities, metadata and text blocks. */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const XLINK_NS = 'http://www.w3.org/1999/xlink';
+const SVG_TAGS = new Set((
+  'svg g defs symbol use path rect circle ellipse line polyline polygon image style ' +
+  'clipPath mask pattern linearGradient radialGradient stop filter ' +
+  'feBlend feColorMatrix feComponentTransfer feComposite feDiffuseLighting feDisplacementMap feDistantLight ' +
+  'feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feMerge feMergeNode feMorphology ' +
+  'feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'
+).split(' '));
+const SVG_PROPERTIES = new Set((
+  'clip-path clip-rule color color-interpolation color-interpolation-filters display fill fill-opacity fill-rule ' +
+  'filter flood-color flood-opacity lighting-color mask opacity overflow paint-order shape-rendering ' +
+  'stop-color stop-opacity stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin ' +
+  'stroke-miterlimit stroke-opacity stroke-width vector-effect visibility'
+).split(' '));
+const SVG_ATTRIBUTES = new Set((
+  'class id role viewBox width height x y x1 y1 x2 y2 cx cy r rx ry fx fy fr d points transform ' +
+  'version preserveAspectRatio pathLength clipPathUnits filterUnits primitiveUnits in in2 result mode ' +
+  'maskUnits maskContentUnits gradientUnits gradientTransform spreadMethod offset patternUnits ' +
+  'patternContentUnits patternTransform stdDeviation type values operator k1 k2 k3 k4 dx dy radius ' +
+  'scale xChannelSelector yChannelSelector baseFrequency numOctaves seed stitchTiles surfaceScale ' +
+  'diffuseConstant specularConstant specularExponent azimuth elevation pointsAtX pointsAtY pointsAtZ ' +
+  'limitingConeAngle amplitude exponent intercept slope tableValues'
+).split(' '));
+const LOCAL_REFERENCE = /^#[\w.-]+$/;
+const LOCAL_PAINT = /^url\(\s*#[\w.-]+\s*\)(?:\s+(?:#[\da-f]+|[a-z]+))?$/i;
+const PLAIN_PAINT = /^[\w.%#,+\s-]+$/;
+const FUNCTION_PAINT = /^(?:rgba?|hsla?)\([\d.,%+\s/-]+\)$/i;
+const IMAGE_DATA = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i;
+const escapeXmlAttribute = (value) => value.replace(/[&<"]/g, char => ({ '&': '&amp;', '<': '&lt;', '"': '&quot;' })[char]);
+
+function safePaint(value) {
+  return PLAIN_PAINT.test(value) || LOCAL_PAINT.test(value) || FUNCTION_PAINT.test(value);
+}
+
+function safeDeclarations(style) {
+  return style.split(';').map(declaration => {
+    const [, name, value] = declaration.trim().match(/^([a-z-]+)\s*:\s*(.+)$/) ?? [];
+    return SVG_PROPERTIES.has(name) && safePaint(value) ? `${name}: ${value.trim()}` : '';
+  }).filter(Boolean).join('; ');
+}
+
+function safeStyleSheet(style) {
+  return [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, declarations]) => {
+    const names = selectors.split(',').map(selector => selector.trim());
+    const body = safeDeclarations(declarations);
+    const valid = names.every(name => /^(?:[a-zA-Z][\w-]*|[.#][\w-]+)(?:[.#][\w-]+)*$/.test(name));
+    return valid && body ? `${names.join(', ')} { ${body}; }` : '';
+  }).filter(Boolean).join('\n');
+}
+
+/** Parse untrusted XML and serialize only supported drawing elements and attributes. */
 export function sanitizeSvg(src) {
-  let s = String(src ?? '').replace(/^﻿/, '');
-  if (/<!ENTITY/i.test(s)) throw new Error('the SVG declares entities: refused');
-  s = s.replace(/<\?xml[\s\S]*?\?>/g, '').replace(/<!DOCTYPE[\s\S]*?>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
-  s = s.replace(/<(script|foreignObject|metadata|title|desc|sodipodi:namedview|iframe|object|embed|audio|video)\b[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<(script|foreignObject|metadata|title|desc|sodipodi:namedview|iframe|object|embed|audio|video)\b[^>]*\/>/gi, '');
-  s = s.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-  s = s.replace(/\s+(xlink:href|href)\s*=\s*("([^"]*)"|'([^']*)')/gi, (m, attr, q, a, b) => {
-    const v = (a ?? b ?? '').trim();
-    return v.startsWith('#') || /^data:image\/(png|jpeg|webp);base64,/i.test(v) ? m : '';
+  const parser = new SaxesParser({ xmlns: true });
+  const stack = [];
+  const output = [];
+  parser.on('doctype', () => { throw new Error('the SVG declares a document type: refused'); });
+  parser.on('opentag', ({ local: name, uri, attributes }) => {
+    const parent = stack.at(-1);
+    const supported = SVG_TAGS.has(name) && (!uri || uri === SVG_NS);
+    if (!parent && (name !== 'svg' || !supported)) throw new Error('not an SVG document');
+    const included = supported && (!parent || (parent.included && parent.name !== 'style'));
+    stack.push({ name, included, style: '' });
+    if (!included) return;
+    if (name === 'style') return;
+
+    const attrs = new Map();
+    if (!parent) attrs.set('xmlns', SVG_NS);
+    for (const { local, uri: namespace, value } of Object.values(attributes)) {
+      if (local === 'href' && (!namespace || namespace === XLINK_NS)) {
+        const image = name === 'image' && IMAGE_DATA.test(value);
+        if (image || LOCAL_REFERENCE.test(value)) attrs.set('href', value);
+      } else if (!namespace && local === 'style') {
+        const style = safeDeclarations(value);
+        if (style) attrs.set(local, style);
+      } else if (!namespace && (SVG_ATTRIBUTES.has(local) || (SVG_PROPERTIES.has(local) && safePaint(value)))) {
+        attrs.set(local, value);
+      }
+    }
+    const pairs = [...attrs].map(([key, value]) => ` ${key}="${escapeXmlAttribute(value)}"`);
+    output.push(`<${name}${pairs.join('')}>`);
   });
-  s = s.replace(/url\(\s*(['"]?)(?!#)[^)]*\1\s*\)/gi, 'none').replace(/@import[^;]+;/gi, '');
-  s = s.replace(/\s+(inkscape|sodipodi):[\w-]+\s*=\s*("[^"]*"|'[^']*')/gi, '');
-  const open = s.match(/<svg\b[^>]*>/i);
-  if (!open || !/<\/svg\s*>\s*$/i.test(s.trim())) throw new Error('not an SVG document');
-  s = s.slice(s.indexOf(open[0])).trim();
-  return s;
+  const keepStyle = (text) => {
+    const node = stack.at(-1);
+    if (node?.included && node.name === 'style') node.style += text;
+  };
+  parser.on('text', keepStyle);
+  parser.on('cdata', keepStyle);
+  parser.on('closetag', () => {
+    const node = stack.pop();
+    if (!node.included) return;
+    if (node.name !== 'style') {
+      output.push(`</${node.name}>`);
+      return;
+    }
+    const style = safeStyleSheet(node.style);
+    if (style) output.push(`<style>${style}</style>`);
+  });
+  parser.write(String(src ?? '')).close();
+  return output.join('');
 }
 
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i')); return m ? (m[2] ?? m[3]) : null; };

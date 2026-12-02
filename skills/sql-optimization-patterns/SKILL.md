@@ -36,6 +36,7 @@ Diagnose slow SQL with query plans, preserve query results, and verify indexing 
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+- For embedded analytical SQL over Parquet, Arrow, and Polars datasets with partition pruning, see [DuckDB Analytics](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/duckdb-analytics/SKILL.md).
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -180,7 +180,7 @@ Expert FastAPI developer specializing in high-performance, async-first API devel
 
 ## Example Interactions
 
-- "Create a FastAPI microservice with async SQLAlchemy and Redis caching"
+- "Create a FastAPI microservice with async SQLAlchemy and Redis caching" (for SQLAlchemy 2.x async loading, constraint naming, and Alembic migration workflows, see [SQLAlchemy 2.0 and Alembic](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/sqlalchemy-alembic/SKILL.md))
 - "Implement JWT authentication with refresh tokens in FastAPI"
 - "Design a scalable WebSocket chat system with FastAPI"
 - "Optimize this FastAPI endpoint that's causing performance issues"
