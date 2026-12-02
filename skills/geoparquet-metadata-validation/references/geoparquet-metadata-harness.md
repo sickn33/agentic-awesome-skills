@@ -179,21 +179,32 @@ def _check_native_geo_type(arrow_type: pa.DataType, encoding: str, *, strict_nat
     return _is_native_coord_type(cur, strict_native_layout=strict_native_layout)
 
 
-def _resolve_schema_path(schema: pa.Schema, path_segments: list[str]) -> pa.DataType | None:
-    if not path_segments or not all(isinstance(s, str) and s for s in path_segments):
-        return None
-    idx = schema.get_field_index(path_segments[0])
-    if idx == -1:
-        return None
-    cur_type = schema.field(idx).type
-    for seg in path_segments[1:]:
-        if not pa.types.is_struct(cur_type):
-            return None
-        sub_idx = cur_type.get_field_index(seg)
-        if sub_idx == -1:
-            return None
-        cur_type = cur_type.field(sub_idx).type
-    return cur_type
+def _valid_bbox_covering(schema: pa.Schema, covering: Any) -> bool:
+    names = ("xmin", "ymin", "xmax", "ymax")
+    if not isinstance(covering, dict) or set(covering) != set(names):
+        return False
+
+    first = covering["xmin"]
+    if not isinstance(first, list) or len(first) != 2 or not isinstance(first[0], str):
+        return False
+    root = first[0]
+    if not root or any(covering[name] != [root, name] for name in names):
+        return False
+
+    index = schema.get_field_index(root)
+    if index < 0:
+        return False
+    group = schema.field(index).type
+    if not pa.types.is_struct(group):
+        return False
+
+    field_names = tuple(field.name for field in group)
+    if field_names not in (names, ("xmin", "ymin", "zmin", "xmax", "ymax", "zmax")):
+        return False
+    coordinate_type = group[0].type
+    return coordinate_type in (pa.float32(), pa.float64()) and all(
+        field.type == coordinate_type for field in group
+    )
 
 
 def _validate_bbox(bbox: Any, col: str) -> list[AuditFinding]:
@@ -326,43 +337,12 @@ def audit_geoparquet_file(path: Path, *, strict_native_layout: bool = True) -> G
         if "covering" in col_meta:
             covering = col_meta.get("covering")
             bbox_cov = covering.get("bbox") if isinstance(covering, dict) else None
-            if not isinstance(bbox_cov, dict) or set(bbox_cov.keys()) != {"xmin", "ymin", "xmax", "ymax"}:
-                findings.append(AuditFinding("INVALID_COVERING", "ERROR", f"Column {col_name!r} covering.bbox must define all four keys xmin, ymin, xmax, ymax"))
-            else:
-                valid_paths: dict[str, list[str]] = {}
-                for key, path_segs in bbox_cov.items():
-                    if not isinstance(path_segs, list) or len(path_segs) < 2:
-                        findings.append(
-                            AuditFinding("INVALID_COVERING", "ERROR", f"Column {col_name!r} covering.bbox.{key}={path_segs!r} must specify a nested child path [root_group, ..., child]")
-                        )
-                        continue
-                    resolved_type = _resolve_schema_path(schema, path_segs)
-                    if resolved_type is None or not (pa.types.is_floating(resolved_type) or pa.types.is_integer(resolved_type)):
-                        findings.append(
-                            AuditFinding("INVALID_COVERING", "ERROR", f"Column {col_name!r} covering.bbox.{key}={path_segs!r} does not resolve to a numeric Parquet leaf field")
-                        )
-                        continue
-                    valid_paths[key] = path_segs
-                if len(valid_paths) == 4:
-                    root_groups = {segs[0] for segs in valid_paths.values()}
-                    parent_groups = {tuple(segs[:-1]) for segs in valid_paths.values()}
-                    leaf_tuples = {tuple(segs) for segs in valid_paths.values()}
-                    if len(root_groups) != 1 or len(parent_groups) != 1:
-                        findings.append(
-                            AuditFinding(
-                                "INVALID_COVERING",
-                                "ERROR",
-                                f"Column {col_name!r} covering.bbox coordinates must be child fields under the same root struct group; found {valid_paths!r}",
-                            )
-                        )
-                    elif len(leaf_tuples) != 4:
-                        findings.append(
-                            AuditFinding(
-                                "INVALID_COVERING",
-                                "ERROR",
-                                f"Column {col_name!r} covering.bbox must reference four distinct child coordinate paths",
-                            )
-                        )
+            if not _valid_bbox_covering(schema, bbox_cov):
+                findings.append(AuditFinding(
+                    "INVALID_COVERING",
+                    "ERROR",
+                    f"Column {col_name!r} covering.bbox must name the standard child fields of one root bounding-box group with ordered, uniform FLOAT or DOUBLE coordinates",
+                ))
 
     return GeoParquetAuditReport(
         status="FAIL" if any(f.severity == "ERROR" for f in findings) else "PASS",
@@ -608,4 +588,18 @@ def test_geometry_types_z_suffix_uniqueness_and_covering_shared_root_group(tmp_p
         },
     )
     assert "INVALID_COVERING" in {f.code for f in audit_geoparquet_file(fp_flat_cov).findings}
+
+def test_covering_requires_standard_root_paths_and_uniform_type():
+    names = ("xmin", "ymin", "xmax", "ymax")
+    paths = {name: ["bounds", name] for name in names}
+    valid = pa.schema([pa.field("bounds", pa.struct([(name, pa.float32()) for name in names]))])
+    assert _valid_bbox_covering(valid, paths)
+    assert not _valid_bbox_covering(valid, {**paths, "xmin": ["bounds", "nested", "xmin"]})
+    assert not _valid_bbox_covering(valid, {**paths, "xmin": ["bounds", "xmax"]})
+    mixed = pa.schema([pa.field("bounds", pa.struct([
+        (name, pa.float64() if name == "xmin" else pa.float32()) for name in names
+    ]))])
+    assert not _valid_bbox_covering(mixed, paths)
+    reordered = pa.schema([pa.field("bounds", pa.struct([(name, pa.float32()) for name in reversed(names)]))])
+    assert not _valid_bbox_covering(reordered, paths)
 ```

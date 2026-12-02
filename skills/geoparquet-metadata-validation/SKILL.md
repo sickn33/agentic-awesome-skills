@@ -52,7 +52,7 @@ Run the local verification suite in [GeoParquet metadata harness](references/geo
    - Missing `"crs"` key -> `crs_status="DEFAULT_OGC_CRS84"`.
    - Explicit `"crs": null` -> `crs_status="UNKNOWN_NULL_CRS"` (**never infer OGC:CRS84 from explicit `null`**).
    - Object `"crs"` -> must be a non-empty PROJJSON mapping.
-5. **`bbox` and optional `1.1.0` metadata:** Require 4-element or 6-element **finite** numeric arrays (`ymin <= ymax`, `zmin <= zmax`), valid `edges` (`"planar"` or `"spherical"`), valid `orientation` (`"counterclockwise"`), and complete `covering.bbox` validation (all four keys `xmin`, `ymin`, `xmax`, `ymax` mapped to paths of length `>= 2` that resolve to distinct numeric child fields under the **same root `Struct` group**).
+5. **`bbox` and optional `1.1.0` metadata:** Require 4-element or 6-element **finite** numeric arrays (`ymin <= ymax`, `zmin <= zmax`), valid `edges` (`"planar"` or `"spherical"`), valid `orientation` (`"counterclockwise"`), and complete `covering.bbox` validation (all four keys `xmin`, `ymin`, `xmax`, `ymax` mapped to exact two-part paths `[group_name, coordinate_name]` under the same root group, with child order `xmin, ymin, xmax, ymax` (or `xmin, ymin, zmin, xmax, ymax, zmax`) and a uniform FLOAT or DOUBLE type).
 
 ### 3. Keep metadata vs. geometry-content validation separate
 
