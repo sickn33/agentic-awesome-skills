@@ -13,7 +13,7 @@ import { catalogVersion, skillBundleUrl } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
 import { SkillRequirements } from '../components/SkillRequirements';
 import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
+import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
 
 // Lazy load heavy markdown component
 const Markdown = lazy(() => import('react-markdown'));
@@ -442,7 +442,7 @@ export function SkillDetail(): React.ReactElement {
             <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>}>
               <Markdown
                 remarkPlugins={[remarkGfm, remarkSkillHeadings]}
-                rehypePlugins={[rehypeHighlight]}
+                rehypePlugins={[rehypeBoundedHighlight]}
                 urlTransform={(url, key) => skillMarkdownUrl(url, key, skill.path, window.location.href)}
               >
                 {markdownBody}

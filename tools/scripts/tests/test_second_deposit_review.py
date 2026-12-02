@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[3] / 'skills' / 'second-deposit-igaming' / 'scripts'
 sys.path.insert(0, str(ROOT))
@@ -26,6 +27,15 @@ class ExportReviewTests(unittest.TestCase):
         self.assertFalse(g.allowed(None, 'BR', 'card'))
         self.assertFalse(g.allowed({'countries': {'BR': {}}}, 'BR', None))
         self.assertEqual(a.csv_safe('=1+1'), "'=1+1")
+
+    def test_excel_rejects_document_type_declarations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'test.xlsx'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('xl/workbook.xml', '<!DOCTYPE workbook><workbook/>'.encode('utf-16'))
+            for read in (c.list_sheets, c.read_xlsx):
+                with self.assertRaisesRegex(c.MappingError, 'DOCTYPE'):
+                    read(str(path))
 
     def test_excel_name_and_missing_sheet(self):
         with tempfile.TemporaryDirectory() as folder:
