@@ -1,11 +1,13 @@
 ---
 name: ai-video-pricing
-description: "Query live AI video model pricing, direct API floors, and 1x-3x retry-adjusted cost-per-clip budgets across 53 platforms via AIVideoWatch MCP or REST API."
+description: "Query live AI video model pricing, direct API floors, and 1x-3x retry-adjusted cost-per-clip budgets using AIVideoWatch MCP or REST API."
 category: mcp
 risk: safe
-source: self
+source: https://github.com/watchingyourback1/ai-video-pricing-index/tree/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/skills/ai-video-pricing
 source_repo: watchingyourback1/ai-video-pricing-index
-source_type: self
+source_type: community
+license: CC-BY-4.0
+license_source: https://github.com/watchingyourback1/ai-video-pricing-index/blob/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/LICENSE
 date_added: "2026-12-01"
 author: watchingyourback1
 tags: [mcp, video-generation, pricing, finops, cost-estimation]
@@ -15,7 +17,7 @@ tags: [mcp, video-generation, pricing, finops, cost-estimation]
 
 ## Overview
 
-Query live, evidence-verified pricing across 53 AI video platforms, 299 direct APIs, and 31 canonical video models, and calculate real-world usable cost-per-clip budgets (`1x` raw single-try vs. `2.5x` and `3x` retry tax).
+Query live, evidence-verified pricing across the models, providers, and plans reported by the current endpoint, and calculate real-world usable cost-per-clip budgets (`1x` raw single-try vs. `2.5x` and `3x` retry tax).
 
 This skill uses public read-only endpoints and the remote MCP server provided by [AIVideoWatch](https://aivideowatch.com) (`CC BY 4.0`). Unlike `seek-and-analyze-video` or `lanshu-create-ai-presenter-video`, it does not import, analyze, or generate video files. Its output is a verified pricing comparison and clip budget estimate.
 
@@ -43,13 +45,13 @@ Identify the canonical model slug (for example `seedance-2-5`, `kling-4-0`, `wan
 If an AIVideoWatch MCP connection is available, call the relevant read-only tool (`cheapest_video_model`, `calculate_cost_per_clip`, `compare_video_models`, or `list_top_video_platforms`). Otherwise fetch the read-only REST JSON endpoints:
 
 - `https://aivideowatch.com/api/v1/cost-per-clip.json` — cheapest 1080p retail and API hosts, spread multiples, and pre-computed `5s`/`10s`/`30s`/`60s` clip costs.
-- `https://aivideowatch.com/api/v1/models.json` — per-resolution `retailOffers` and `apiOffers` across 31 canonical models.
-- `https://aivideowatch.com/api/v1/pricing.json` — 53 platforms, subscription tiers, Value Scores, credit rollover, and commercial-rights flags.
+- `https://aivideowatch.com/api/v1/models.json` — per-resolution `retailOffers` and `apiOffers` across the published models.
+- `https://aivideowatch.com/api/v1/pricing.json` — published platforms, subscription tiers, Value Scores, credit rollover, and commercial-rights flags.
 - `https://aivideowatch.com/llms.txt` — compact Markdown reference.
 
 ### 3. Verify comparability and calculate retry budgets
 
-- Check the `verifiedAt` field returned by the API or MCP tool rather than relying on memorized rates.
+- For cost-per-clip REST data, report `meta.verifiedAt` and distinguish `meta.counts.activePlatforms` from `meta.counts.totalPublishedPlatforms`. Models and pricing REST data use `meta.lastVerifiedAt`; pricing uses `meta.activeToolCount` and `meta.toolCount`. Read current totals from the response rather than reusing a fixed catalog count. With MCP, inspect the tool result for its verification timestamp and identify unavailable freshness metadata.
 - Compare same-model, same-resolution rates only; never divide a 1080p or 4K rate by a 480p floor.
 - Compute and present `1x` raw (`usdPerSec * durationSec`) alongside `2.5x` and `3x` retry-adjusted usable cost.
 - Distinguish clearly between subscription plans and direct pay-per-second APIs.
@@ -77,7 +79,7 @@ Illustrative expected result: Reports the live `verifiedAt` date, lowest 1080p s
 
 ## Limitations
 
-- Coverage is bounded to the audited catalog (currently 53 platforms and 31 canonical models).
+- Coverage varies with the audited catalog returned at query time.
 - Provider rates, promo tiers, and credit policies change frequently; treat returned figures as snapshot audits as of `verifiedAt`, not binding vendor quotes.
 - Retry multipliers (`2.5x`-`3x`) are budgeting heuristics, not provider SLA guarantees.
 - Requires live network access to `https://aivideowatch.com`; offline lookups will fail unless cached locally by the user.
@@ -93,3 +95,5 @@ This workflow performs strictly read-only HTTPS queries against public AIVideoWa
 - [OpenAPI & REST Documentation](https://aivideowatch.com/api-docs)
 - [Upstream Skill & Open Data Repository (pinned revision)](https://github.com/watchingyourback1/ai-video-pricing-index/tree/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/skills/ai-video-pricing)
 - Related catalog skills: `seek-and-analyze-video`, `lanshu-create-ai-presenter-video`.
+
+Adapted from the pinned AIVideoWatch skill under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog adaptation updates attribution, freshness fields and platform-count handling. See [LICENSE](LICENSE).
