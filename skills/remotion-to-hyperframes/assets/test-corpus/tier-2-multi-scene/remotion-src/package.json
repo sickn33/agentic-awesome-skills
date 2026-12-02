@@ -12,6 +12,7 @@
     "remotion": "4.0.541"
   },
   "overrides": {
+    "ws": "^8.23.1",
     "zod": "4.6.6"
   },
   "aasModification": "2026-11-01: pin reviewed Remotion fixture and patched Zod 4.6.6, including transitive copies (GHSA-mrhx-c7xc-m3w5)"
