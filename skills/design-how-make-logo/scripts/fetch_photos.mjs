@@ -5,8 +5,8 @@
 //
 // e.g. "support team laptop office". No key. Openverse answers anonymous requests at a low rate; a run is one search
 // and a few downloads. The images are for the book; the credits page lists every one.
-import {mkdir, writeFile} from 'node:fs/promises';
-import {extname, join} from 'node:path';
+import {mkdir} from 'node:fs/promises';
+import {readReferenceImage, referenceFilename, writeReference} from './reference-files.mjs';
 
 const [, , query, out = 'photos', countArg = '4'] = process.argv;
 if (!query) {
@@ -40,15 +40,15 @@ const items = [];
 for (const p of results) {
   if (items.length >= count) break;
   try {
-    const img = await fetch(p.url, {headers: H});
+    const file = referenceFilename(p.id, p.url, '.jpg');
+    const img = await fetch(p.url, {headers: H, signal: AbortSignal.timeout(15000)});
     if (!img.ok || !/image\/(jpeg|png|webp)/.test(img.headers.get('content-type') ?? '')) continue;
-    const file = `${p.id}${extname(new URL(p.url).pathname) || '.jpg'}`;
-    await writeFile(join(out, file), Buffer.from(await img.arrayBuffer()));
+    await writeReference(out, file, await readReferenceImage(img));
     items.push({file, title: p.title ?? '', creator: p.creator ?? 'unknown', license: `${p.license.toUpperCase()} ${p.license_version ?? ''}`.trim(),
       license_url: p.license_url ?? null, source: p.foreign_landing_url ?? p.url});
   } catch {
     // A dead link is skipped; the next result takes its place.
   }
 }
-await writeFile(join(out, 'manifest.json'), JSON.stringify({query, fetched: new Date().toISOString(), items}, null, 2));
+await writeReference(out, 'manifest.json', JSON.stringify({query, fetched: new Date().toISOString(), items}, null, 2));
 console.log(`${items.length} photos in ${out} (${[...new Set(items.map((i) => i.license))].join(', ')}). The book credits each one.`);
