@@ -38,16 +38,16 @@ Distinction from existing container and gateway skills:
 
 ### 1. Validate OCI layout containment and index structure
 
-1. Read `oci-layout` (`{"imageLayoutVersion": "1.0.0"}`) and `index.json` strictly as JSON objects with bounded size checks; malformed JSON, non-object documents (e.g., JSON arrays), or missing required files classify as `INVALID_INPUT`.
-2. Enforce strict `sha256:<64-lowercase-hex>` digest format (`UNSUPPORTED` for non-`sha256` algorithms), non-negative integer descriptor `size` (rejecting booleans/strings/negatives), and resolved path containment ensuring both `blobs/sha256` and resolved blob files remain strictly inside the layout root.
+1. Read `oci-layout` (`{"imageLayoutVersion": "1.0.0"}`) and `index.json` strictly as regular, layout-contained JSON objects (rejecting symlinks, junctions, non-regular files, and path escapes outside the layout root) using a single bounded read (`4 MiB` limit enforced at the read boundary); malformed JSON, non-object documents (e.g., JSON arrays), unsafe metadata paths, or missing required files classify as `INVALID_INPUT`.
+2. Enforce strict `sha256:<64-lowercase-hex>` digest format (`UNSUPPORTED` for non-`sha256` algorithms), non-negative integer descriptor `size` (rejecting booleans/strings/negatives), and regular-file layout containment ensuring `blobs`, `blobs/sha256`, and target blob files remain non-symlink regular files strictly inside the layout root.
 3. Validate `index.json` mediaType (`application/vnd.oci.image.index.v1+json` when present) and `schemaVersion: 2`. Nested OCI indexes (`application/vnd.oci.image.index.v1+json` inside `index.manifests`) are explicitly marked `UNSUPPORTED`.
 
 ### 2. Audit image manifests, blobs, and platform alignment
 
 Run the local suite in [OCI platform audit harness](references/oci-platform-audit-harness.md):
 
-1. **Blob existence, byte size, and SHA-256 digest:** Verify every referenced manifest, config, and layer blob exists inside `blobs/sha256/`, matches `descriptor.size`, and hashes to the declared `sha256` digest.
-2. **Verified image manifests vs. skipped non-image artifacts:** Inspect `manifest.mediaType`, `config.mediaType` (`application/vnd.oci.empty.v1+json` or custom `artifactType`), and `platform` (`unknown/unknown` Buildx attestation pattern) so non-image descriptors are reported cleanly as skipped `NON_IMAGE_ARTIFACT` entries instead of failing config-arch checks or colliding with runnable images.
+1. **Blob existence, byte size, and SHA-256 digest:** Verify every referenced manifest, config, and layer blob exists inside `blobs/sha256/` as a contained regular file, stays within its declared read-boundary byte limit (`4 MiB` for JSON metadata, `64 MiB` bounded streaming read for layers and artifact payloads), matches `descriptor.size`, and hashes to the declared `sha256` digest.
+2. **Verified image manifests vs. non-image artifacts:** Inspect `manifest.mediaType`, `config.mediaType` (`application/vnd.oci.empty.v1+json` or custom `artifactType`), and `platform` (`unknown/unknown` Buildx attestation pattern) after verifying the artifact manifest's referenced `config` (when present) and `layers` blobs, so valid non-image descriptors are classified cleanly as `non_image_artifacts` without failing image config-arch checks, while missing or corrupted artifact blobs fail the audit.
 3. **Platform vs. config cross-check:** For runnable image manifests (`application/vnd.oci.image.manifest.v1+json` + `application/vnd.oci.image.config.v1+json`), assert `descriptor.platform.os == config.os`, `descriptor.platform.architecture == config.architecture`, and `descriptor.platform.variant == config.variant` when `variant` is present. Missing optional `platform` on an index image descriptor fails strict multi-arch selection audit (`MISSING_INDEX_PLATFORM`).
 4. **Duplicate/ambiguous platform detection:** Flag two or more runnable descriptors sharing the same `(os, architecture, variant)` tuple as `AMBIGUOUS_PLATFORM` (`FAIL`).
 
@@ -76,7 +76,7 @@ Expected result: PASS for valid matched amd64 + arm64 + non-image artifact layou
 
 ## Safety and Side Effects
 
-- Strictly **offline and read-only** over synthetic or local OCI layout directories with a `4 MiB` JSON metadata read limit and `64 MiB` blob read bound.
+- Strictly **offline and read-only** over synthetic or local OCI layout directories, enforcing layout-root containment, symlink/junction refusal, and open-handle regular-file (`S_ISREG`) checks across `oci-layout`, `index.json`, and `blobs/sha256/*`, with a `4 MiB` JSON metadata single-bounded-read limit and a `64 MiB` bounded streaming read limit for layer and artifact blobs.
 - Never runs `docker pull`, `docker push`, `docker run`, or `tar` extraction against untrusted layers.
 
 ## Sources and related skills

@@ -1,6 +1,6 @@
 # Local OCI Image Platform Audit Harness
 
-This self-contained Python `pytest` module builds synthetic OCI Image Layout v1.1.1 directories on disk and verifies media types, blob digests and sizes, index `platform` vs. image config `os`/`architecture`/`variant` alignment, duplicate platform selection, non-image artifact descriptors, and digest-vs-authenticity limits without container execution.
+This self-contained Python `pytest` module builds synthetic OCI Image Layout v1.1.1 directories on disk and verifies path-contained regular-file reads (for `oci-layout`, `index.json`, and `blobs/sha256/*` with read-boundary byte caps), media types, blob digests and sizes (including non-image artifact config/layer blobs), index `platform` vs. image config `os`/`architecture`/`variant` alignment, duplicate platform selection, non-image artifact descriptors, and digest-vs-authenticity limits without container execution.
 
 ## Run the test (pinned tested dependencies)
 
@@ -43,11 +43,14 @@ sha256sum out/block1.py
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import errno
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
-from typing import Any
+import stat
+from typing import Any, BinaryIO
 
 import jsonschema
 import pytest
@@ -61,7 +64,17 @@ OCI_LAYER_TAR_GZIP_MT = "application/vnd.oci.image.layer.v1.tar+gzip"
 
 MAX_META_BYTES = 4 * 1024 * 1024
 MAX_BLOB_BYTES = 64 * 1024 * 1024
+BLOB_READ_CHUNK_BYTES = 64 * 1024
 SHA256_RE = re.compile(r"^sha256:([0-9a-f]{64})$")
+
+
+class PathSafetyError(ValueError):
+    """Raised when a layout metadata or blob path violates containment or regular-file checks."""
+
+
+class BoundedReadLimitError(ValueError):
+    """Raised when a metadata or blob read exceeds its declared byte limit at the read boundary."""
+
 
 INDEX_SCHEMA = {
     "type": "object",
@@ -112,14 +125,70 @@ class OciAuditReport:
     )
 
 
-def _read_bounded_bytes(path: Path, limit: int) -> bytes:
-    size = path.stat().st_size
-    if size > limit:
-        raise ValueError(f"File {path.name} exceeds bounded read limit ({size} > {limit})")
-    return path.read_bytes()
+def _open_contained_regular_file(layout_dir: Path, rel_parts: tuple[str, ...]) -> BinaryIO:
+    layout_root = Path(os.path.realpath(layout_dir))
+    cur = layout_dir
+    for idx, part in enumerate(rel_parts):
+        cur = cur / part
+        if cur.is_symlink() or (hasattr(cur, "is_junction") and cur.is_junction()):
+            raise PathSafetyError(f"Refusing symlink/junction path component: {cur.name}")
+        resolved = Path(os.path.realpath(cur))
+        expected = layout_root.joinpath(*rel_parts[: idx + 1])
+        if resolved != expected or not resolved.is_relative_to(layout_root) or resolved == layout_root:
+            raise PathSafetyError(f"Path escapes layout root: {cur.name}")
+
+    target = layout_root.joinpath(*rel_parts)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        fd = os.open(target, flags)
+    except OSError as exc:
+        if exc.errno == errno.ENOENT:
+            raise FileNotFoundError(str(target)) from exc
+        if exc.errno == getattr(errno, "ELOOP", -1):
+            raise PathSafetyError(f"Refusing symlink target: {target.name}") from exc
+        if exc.errno in (errno.EISDIR, errno.EACCES) and target.is_dir():
+            raise PathSafetyError(f"Refusing non-regular file (directory): {target.name}") from exc
+        raise PathSafetyError(f"Cannot safely open regular file {target.name}: {exc}") from exc
+
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise PathSafetyError(f"Refusing non-regular file: {target.name}")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
 
 
-def _resolve_sha256_blob(layout_dir: Path, digest: Any) -> tuple[Path | None, str | None]:
+def _read_contained_bounded_bytes(layout_dir: Path, rel_parts: tuple[str, ...], limit: int) -> bytes:
+    with _open_contained_regular_file(layout_dir, rel_parts) as fh:
+        data = fh.read(limit + 1)
+    if len(data) > limit:
+        raise BoundedReadLimitError(
+            f"File {'/'.join(rel_parts)} exceeds bounded read limit (> {limit} bytes)"
+        )
+    return data
+
+
+def _stream_contained_bounded_sha256(layout_dir: Path, rel_parts: tuple[str, ...], limit: int) -> tuple[int, str]:
+    hasher = hashlib.sha256()
+    total = 0
+    with _open_contained_regular_file(layout_dir, rel_parts) as fh:
+        while True:
+            remaining = (limit + 1) - total
+            chunk = fh.read(min(BLOB_READ_CHUNK_BYTES, remaining))
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > limit:
+                raise BoundedReadLimitError(
+                    f"Blob {'/'.join(rel_parts)} exceeds bounded read limit (> {limit} bytes)"
+                )
+            hasher.update(chunk)
+    return total, "sha256:" + hasher.hexdigest()
+
+
+def _parse_sha256_digest(digest: Any) -> tuple[str | None, str | None]:
     if not isinstance(digest, str) or ":" not in digest:
         return None, "INVALID_INPUT"
     if not digest.startswith("sha256:"):
@@ -127,37 +196,47 @@ def _resolve_sha256_blob(layout_dir: Path, digest: Any) -> tuple[Path | None, st
     m = SHA256_RE.fullmatch(digest)
     if not m:
         return None, "INVALID_INPUT"
-    layout_root = layout_dir.resolve()
-    blobs_dir = (layout_root / "blobs" / "sha256").resolve()
-    if not blobs_dir.is_relative_to(layout_root):
-        return None, "INVALID_INPUT"
-    blob_path = (blobs_dir / m.group(1)).resolve()
-    if blob_path.parent != blobs_dir or not blob_path.is_relative_to(layout_root):
-        return None, "INVALID_INPUT"
-    return blob_path, None
+    return m.group(1), None
 
 
-def _verify_descriptor_blob(layout_dir: Path, desc: Any, label: str) -> tuple[bytes | None, AuditFinding | None, str | None]:
+def _verify_descriptor_blob(
+    layout_dir: Path,
+    desc: Any,
+    label: str,
+    *,
+    max_bytes: int = MAX_BLOB_BYTES,
+    return_bytes: bool = False,
+) -> tuple[bytes | None, AuditFinding | None, str | None]:
     if not isinstance(desc, dict):
         return None, AuditFinding("INVALID_DESCRIPTOR", "ERROR", f"{label} descriptor must be a JSON object"), "INVALID_INPUT"
     digest = desc.get("digest")
     expected_size = desc.get("size")
     if isinstance(expected_size, bool) or not isinstance(expected_size, int) or expected_size < 0:
         return None, AuditFinding("MALFORMED_DESCRIPTOR_SIZE", "ERROR", f"{label} has invalid size {expected_size!r}"), "INVALID_INPUT"
-    blob_path, status_err = _resolve_sha256_blob(layout_dir, digest)
+    digest_hex, status_err = _parse_sha256_digest(digest)
     if status_err == "UNSUPPORTED":
         return None, AuditFinding("UNSUPPORTED_DIGEST_ALG", "ERROR", f"{label} uses non-sha256 digest {digest!r}"), "UNSUPPORTED"
-    if status_err is not None or blob_path is None:
+    if status_err is not None or digest_hex is None:
         return None, AuditFinding("MALFORMED_DIGEST", "ERROR", f"{label} has malformed digest {digest!r}"), "INVALID_INPUT"
-    if not blob_path.is_file():
-        return None, AuditFinding("MISSING_BLOB", "ERROR", f"{label} references missing blob {digest}"), None
+
+    rel_parts = ("blobs", "sha256", digest_hex)
     try:
-        data = _read_bounded_bytes(blob_path, MAX_BLOB_BYTES)
-    except ValueError as exc:
+        if return_bytes:
+            data = _read_contained_bounded_bytes(layout_dir, rel_parts, max_bytes)
+            actual_size = len(data)
+            actual_digest = "sha256:" + hashlib.sha256(data).hexdigest()
+        else:
+            actual_size, actual_digest = _stream_contained_bounded_sha256(layout_dir, rel_parts, max_bytes)
+            data = None
+    except FileNotFoundError:
+        return None, AuditFinding("MISSING_BLOB", "ERROR", f"{label} references missing blob {digest}"), None
+    except PathSafetyError as exc:
+        return None, AuditFinding("UNSAFE_BLOB_PATH", "ERROR", f"{label}: {exc}"), "INVALID_INPUT"
+    except BoundedReadLimitError as exc:
         return None, AuditFinding("BLOB_TOO_LARGE", "ERROR", str(exc)), "UNSUPPORTED"
-    if len(data) != expected_size:
-        return None, AuditFinding("SIZE_MISMATCH", "ERROR", f"{label} declared size {expected_size}, actual {len(data)}"), None
-    actual_digest = "sha256:" + hashlib.sha256(data).hexdigest()
+
+    if actual_size != expected_size:
+        return None, AuditFinding("SIZE_MISMATCH", "ERROR", f"{label} declared size {expected_size}, actual {actual_size}"), None
     if actual_digest != digest:
         return None, AuditFinding("DIGEST_MISMATCH", "ERROR", f"{label} digest mismatch: expected {digest}, got {actual_digest}"), None
     return data, None, None
@@ -178,17 +257,90 @@ def _is_non_image_artifact_descriptor(desc: dict[str, Any], manifest: dict[str, 
     return False
 
 
+def _verify_manifest_blobs(
+    layout_dir: Path,
+    manifest: dict[str, Any],
+    label: str,
+    *,
+    is_artifact: bool,
+    findings: list[AuditFinding],
+) -> tuple[bytes | None, OciAuditReport | None, bool]:
+    cfg_bytes: bytes | None = None
+    cfg_desc = manifest.get("config")
+    if not is_artifact:
+        if not isinstance(cfg_desc, dict) or cfg_desc.get("mediaType") != OCI_CONFIG_MT:
+            findings.append(AuditFinding("INVALID_CONFIG_DESCRIPTOR", "ERROR", f"{label} config missing or wrong mediaType"))
+            return None, None, False
+        cfg_bytes, cfg_err, cfg_status = _verify_descriptor_blob(
+            layout_dir, cfg_desc, f"{label}.config", max_bytes=MAX_META_BYTES, return_bytes=True
+        )
+        if cfg_status is not None and cfg_err is not None:
+            return None, OciAuditReport(status=cfg_status, findings=[cfg_err]), False
+        if cfg_err is not None or cfg_bytes is None:
+            if cfg_err is not None:
+                findings.append(cfg_err)
+            return None, None, False
+    elif cfg_desc is not None:
+        _, cfg_err, cfg_status = _verify_descriptor_blob(
+            layout_dir, cfg_desc, f"{label}.config", max_bytes=MAX_BLOB_BYTES, return_bytes=False
+        )
+        if cfg_status is not None and cfg_err is not None:
+            return None, OciAuditReport(status=cfg_status, findings=[cfg_err]), False
+        if cfg_err is not None:
+            findings.append(cfg_err)
+            return None, None, False
+
+    layers = manifest.get("layers")
+    if layers is None:
+        if not is_artifact:
+            findings.append(AuditFinding("INVALID_LAYERS_LIST", "ERROR", f"{label}.layers must be a JSON array"))
+            return None, None, False
+        return cfg_bytes, None, True
+    if not isinstance(layers, list):
+        findings.append(AuditFinding("INVALID_LAYERS_LIST", "ERROR", f"{label}.layers must be a JSON array"))
+        return None, None, False
+
+    blobs_ok = True
+    for j, layer in enumerate(layers):
+        _, layer_err, layer_status = _verify_descriptor_blob(
+            layout_dir, layer, f"{label}.layers[{j}]", max_bytes=MAX_BLOB_BYTES, return_bytes=False
+        )
+        if layer_status is not None and layer_err is not None:
+            return None, OciAuditReport(status=layer_status, findings=[layer_err]), False
+        if layer_err is not None:
+            findings.append(layer_err)
+            blobs_ok = False
+    return cfg_bytes, None, blobs_ok
+
+
 def audit_oci_layout(layout_dir: Path) -> OciAuditReport:
-    oci_layout_file = layout_dir / "oci-layout"
-    index_file = layout_dir / "index.json"
-    if not oci_layout_file.is_file() or not index_file.is_file():
+    if not layout_dir.exists() or not layout_dir.is_dir():
         return OciAuditReport(
             status="INVALID_INPUT",
             findings=[AuditFinding("MISSING_LAYOUT_FILES", "ERROR", "Directory missing oci-layout or index.json")],
         )
     try:
-        layout_meta = json.loads(_read_bounded_bytes(oci_layout_file, MAX_META_BYTES))
-        index_obj = json.loads(_read_bounded_bytes(index_file, MAX_META_BYTES))
+        layout_raw = _read_contained_bounded_bytes(layout_dir, ("oci-layout",), MAX_META_BYTES)
+        index_raw = _read_contained_bounded_bytes(layout_dir, ("index.json",), MAX_META_BYTES)
+    except FileNotFoundError:
+        return OciAuditReport(
+            status="INVALID_INPUT",
+            findings=[AuditFinding("MISSING_LAYOUT_FILES", "ERROR", "Directory missing oci-layout or index.json")],
+        )
+    except PathSafetyError as exc:
+        return OciAuditReport(
+            status="INVALID_INPUT",
+            findings=[AuditFinding("UNSAFE_METADATA_PATH", "ERROR", str(exc))],
+        )
+    except BoundedReadLimitError as exc:
+        return OciAuditReport(
+            status="INVALID_INPUT",
+            findings=[AuditFinding("METADATA_TOO_LARGE", "ERROR", str(exc))],
+        )
+
+    try:
+        layout_meta = json.loads(layout_raw)
+        index_obj = json.loads(index_raw)
         if not isinstance(layout_meta, dict):
             raise ValueError("oci-layout must be a JSON object")
         jsonschema.validate(instance=index_obj, schema=INDEX_SCHEMA)
@@ -223,7 +375,9 @@ def audit_oci_layout(layout_dir: Path) -> OciAuditReport:
                 status="UNSUPPORTED",
                 findings=[AuditFinding("UNSUPPORTED_NESTED_INDEX", "ERROR", f"{label} references a nested OCI index; only flat image indexes are supported")],
             )
-        m_bytes, blob_err, status_override = _verify_descriptor_blob(layout_dir, desc, label)
+        m_bytes, blob_err, status_override = _verify_descriptor_blob(
+            layout_dir, desc, label, max_bytes=MAX_META_BYTES, return_bytes=True
+        )
         if status_override is not None and blob_err is not None:
             return OciAuditReport(status=status_override, findings=[blob_err])
         if blob_err is not None or m_bytes is None:
@@ -240,11 +394,8 @@ def audit_oci_layout(layout_dir: Path) -> OciAuditReport:
             findings.append(AuditFinding("INVALID_MANIFEST_OBJECT", "ERROR", f"{label} manifest must be a JSON object"))
             continue
 
-        if _is_non_image_artifact_descriptor(desc, manifest):
-            non_image_artifacts.append(desc["digest"])
-            continue
-
-        if desc.get("mediaType") != OCI_MANIFEST_MT or manifest.get("mediaType") != OCI_MANIFEST_MT:
+        is_artifact = _is_non_image_artifact_descriptor(desc, manifest)
+        if not is_artifact and (desc.get("mediaType") != OCI_MANIFEST_MT or manifest.get("mediaType") != OCI_MANIFEST_MT):
             findings.append(
                 AuditFinding(
                     "UNEXPECTED_MANIFEST_MEDIA_TYPE",
@@ -254,29 +405,19 @@ def audit_oci_layout(layout_dir: Path) -> OciAuditReport:
             )
             continue
 
-        cfg_desc = manifest.get("config")
-        if not isinstance(cfg_desc, dict) or cfg_desc.get("mediaType") != OCI_CONFIG_MT:
-            findings.append(AuditFinding("INVALID_CONFIG_DESCRIPTOR", "ERROR", f"{label} config missing or wrong mediaType"))
+        cfg_bytes, early_report, blobs_ok = _verify_manifest_blobs(
+            layout_dir, manifest, label, is_artifact=is_artifact, findings=findings
+        )
+        if early_report is not None:
+            return early_report
+
+        if is_artifact:
+            if blobs_ok:
+                non_image_artifacts.append(desc["digest"])
             continue
 
-        cfg_bytes, cfg_err, cfg_status = _verify_descriptor_blob(layout_dir, cfg_desc, f"{label}.config")
-        if cfg_status is not None and cfg_err is not None:
-            return OciAuditReport(status=cfg_status, findings=[cfg_err])
-        if cfg_err is not None or cfg_bytes is None:
-            if cfg_err is not None:
-                findings.append(cfg_err)
+        if cfg_bytes is None:
             continue
-
-        layers = manifest.get("layers")
-        if not isinstance(layers, list):
-            findings.append(AuditFinding("INVALID_LAYERS_LIST", "ERROR", f"{label}.layers must be a JSON array"))
-            continue
-        for j, layer in enumerate(layers):
-            _, layer_err, layer_status = _verify_descriptor_blob(layout_dir, layer, f"{label}.layers[{j}]")
-            if layer_status is not None and layer_err is not None:
-                return OciAuditReport(status=layer_status, findings=[layer_err])
-            if layer_err is not None:
-                findings.append(layer_err)
 
         try:
             cfg = json.loads(cfg_bytes)
@@ -436,4 +577,127 @@ def test_distinguish_invalid_input_and_unsupported_digest(tmp_path: Path) -> Non
     res_nested = audit_oci_layout(tmp_path)
     assert res_nested.status == "UNSUPPORTED"
     assert any(f.code == "UNSUPPORTED_NESTED_INDEX" for f in res_nested.findings)
+
+
+def test_refuse_escaped_metadata_paths_and_bounded_read_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    layout = tmp_path / "layout"
+    outside = tmp_path / "outside"
+    layout.mkdir()
+    outside.mkdir()
+    _init_layout(layout, [])
+    outside_index = outside / "index.json"
+    outside_index.write_text(json.dumps({"schemaVersion": 2, "mediaType": OCI_INDEX_MT, "manifests": []}), encoding="utf-8")
+
+    # Non-regular file (directory) at oci-layout must be refused
+    (layout / "oci-layout").unlink()
+    (layout / "oci-layout").mkdir()
+    res_dir = audit_oci_layout(layout)
+    assert res_dir.status == "INVALID_INPUT"
+    assert any(f.code == "UNSAFE_METADATA_PATH" for f in res_dir.findings)
+
+    # Restore regular oci-layout and test symlink/realpath escape on index.json
+    (layout / "oci-layout").rmdir()
+    (layout / "oci-layout").write_text(json.dumps({"imageLayoutVersion": "1.0.0"}), encoding="utf-8")
+    index_file = layout / "index.json"
+    index_file.unlink()
+    try:
+        index_file.symlink_to(outside_index)
+    except OSError:
+        # Unprivileged Windows cannot create file symlinks; recreate regular index.json and simulate realpath escape
+        index_file.write_text(json.dumps({"schemaVersion": 2, "mediaType": OCI_INDEX_MT, "manifests": []}), encoding="utf-8")
+        orig_realpath = os.path.realpath
+        monkeypatch.setattr(
+            os.path,
+            "realpath",
+            lambda p, *a, **kw: str(outside_index) if Path(p).name == "index.json" else orig_realpath(p, *a, **kw),
+        )
+    res_escape = audit_oci_layout(layout)
+    assert res_escape.status == "INVALID_INPUT"
+    assert any(f.code == "UNSAFE_METADATA_PATH" for f in res_escape.findings)
+    monkeypatch.undo()
+
+    # Single bounded read enforces byte cap at read boundary even if stat().st_size lies
+    _init_layout(layout, [])
+    (layout / "oci-layout").write_bytes(b'{"imageLayoutVersion": "1.0.0"}')
+    orig_stat = Path.stat
+
+    class LyingStat:
+        st_size = 1
+        st_mode = orig_stat(layout / "oci-layout").st_mode
+
+    monkeypatch.setattr(Path, "stat", lambda self, *a, **kw: LyingStat() if self.name == "oci-layout" else orig_stat(self, *a, **kw))
+    with pytest.raises(BoundedReadLimitError):
+        _read_contained_bounded_bytes(layout, ("oci-layout",), 8)
+    monkeypatch.undo()
+
+    # Oversized metadata (> MAX_META_BYTES) refused as METADATA_TOO_LARGE
+    monkeypatch.setitem(globals(), "MAX_META_BYTES", 16)
+    res_meta_cap = audit_oci_layout(layout)
+    assert res_meta_cap.status == "INVALID_INPUT"
+    assert any(f.code == "METADATA_TOO_LARGE" for f in res_meta_cap.findings)
+    monkeypatch.undo()
+
+    # Oversized blob (> MAX_BLOB_BYTES) refused at streaming read boundary as BLOB_TOO_LARGE
+    desc = _add_image_to_layout(layout, index_os="linux", index_arch="amd64", config_os="linux", config_arch="amd64", tag_bytes=b"0123456789abcdef")
+    _init_layout(layout, [desc])
+    monkeypatch.setitem(globals(), "MAX_BLOB_BYTES", 8)
+    res_blob_cap = audit_oci_layout(layout)
+    assert res_blob_cap.status == "UNSUPPORTED"
+    assert any(f.code == "BLOB_TOO_LARGE" for f in res_blob_cap.findings)
+
+
+def test_reject_artifact_with_missing_or_corrupted_referenced_blob(tmp_path: Path) -> None:
+    amd64 = _add_image_to_layout(tmp_path, index_os="linux", index_arch="amd64", config_os="linux", config_arch="amd64")
+    empty_cfg = {"mediaType": OCI_EMPTY_MT, **_write_blob(tmp_path, b"{}")}
+    missing_layer = {"mediaType": "application/spdx+json", "digest": "sha256:" + "0" * 64, "size": 27}
+    artifact_manifest = _write_blob(
+        tmp_path,
+        json.dumps(
+            {
+                "schemaVersion": 2,
+                "mediaType": OCI_MANIFEST_MT,
+                "artifactType": "application/vnd.example.sbom+json",
+                "config": empty_cfg,
+                "layers": [missing_layer],
+            }
+        ).encode("utf-8"),
+    )
+    artifact_desc = {
+        "mediaType": OCI_MANIFEST_MT,
+        "artifactType": "application/vnd.example.sbom+json",
+        "platform": {"os": "unknown", "architecture": "unknown"},
+        **artifact_manifest,
+    }
+
+    report = audit_oci_layout(_init_layout(tmp_path, [amd64, artifact_desc]))
+    assert report.status == "FAIL"
+    assert any(f.code == "MISSING_BLOB" for f in report.findings)
+    assert artifact_desc["digest"] not in report.non_image_artifacts
+    assert report.runnable_platforms == ["linux/amd64"]
+
+    # Also fail if artifact config blob is missing
+    sbom_layer = {"mediaType": "application/spdx+json", **_write_blob(tmp_path, b'{"spdxVersion":"SPDX-2.3"}')}
+    missing_cfg = {"mediaType": OCI_EMPTY_MT, "digest": "sha256:" + "1" * 64, "size": 2}
+    bad_cfg_manifest = _write_blob(
+        tmp_path,
+        json.dumps(
+            {
+                "schemaVersion": 2,
+                "mediaType": OCI_MANIFEST_MT,
+                "artifactType": "application/vnd.example.sbom+json",
+                "config": missing_cfg,
+                "layers": [sbom_layer],
+            }
+        ).encode("utf-8"),
+    )
+    bad_cfg_desc = {
+        "mediaType": OCI_MANIFEST_MT,
+        "artifactType": "application/vnd.example.sbom+json",
+        "platform": {"os": "unknown", "architecture": "unknown"},
+        **bad_cfg_manifest,
+    }
+    report_cfg = audit_oci_layout(_init_layout(tmp_path, [amd64, bad_cfg_desc]))
+    assert report_cfg.status == "FAIL"
+    assert any(f.code == "MISSING_BLOB" for f in report_cfg.findings)
+    assert bad_cfg_desc["digest"] not in report_cfg.non_image_artifacts
 ```
