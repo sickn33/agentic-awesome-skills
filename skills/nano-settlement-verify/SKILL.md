@@ -57,7 +57,9 @@ def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
     if not isinstance(info, dict):
         return 4, {"settled": False, "verdict": "invalid_node_response"}
     if "error" in info:
-        return 3, {"settled": False, "verdict": "no_such_block"}
+        if info.get("error") == "Block not found":
+            return 3, {"settled": False, "verdict": "no_such_block"}
+        return 4, {"settled": False, "verdict": "node_error"}
     c = info.get("contents", {})
     amount = info.get("amount")
     if not isinstance(c, dict) or not isinstance(amount, str) or not amount or not all(ch in "0123456789" for ch in amount):
@@ -96,7 +98,7 @@ python3 verify.py BLOCK_HASH EXPECT_RAW ACCOUNT [RPC_URL]
 | 0 | `settled` | continue to the order binding and atomic replay check below |
 | 2 | `unconfirmed` | the node has the block but it is not confirmed: wait briefly, ask again |
 | 3 | `mismatch`, `no_such_block`, `invalid_amount`, `invalid_block` | do not serve |
-| 4 | `node_unreachable`, `invalid_node_response` | verification failed: do not serve; investigate or retry with a trusted RPC |
+| 4 | `node_unreachable`, `invalid_node_response`, `node_error` | verification failed: do not serve; investigate or retry with a trusted RPC |
 | 64 | usage | fix the call |
 
 Exit 4 is not a bad payment. Treating it as a refusal cheats an honest buyer; treating it as success serves for free.
