@@ -20,7 +20,7 @@ license_source: https://github.com/mohamedalani/mimikflow-mcp/blob/584bbbd7ca2dd
 
 ## Overview
 
-MimikFlow is a paid AI SDR service: it finds hot leads (dated buying signals such as fundraising, hiring or a new role; people who reacted to the user's posts or a competitor's; profile visitors) and works them across LinkedIn, email, WhatsApp and phone until a meeting is booked. This skill turns the user's MimikFlow account into a short morning brief through the MimikFlow MCP server. It only calls read tools: nothing is sent and no credit is spent.
+MimikFlow is a paid AI SDR service: it finds hot leads (dated buying signals such as fundraising, hiring or a new role; people who reacted to the user's posts or a competitor's; profile visitors), works them across LinkedIn, email and WhatsApp, finds their phone numbers for a call list, and books the meetings. This skill turns the user's MimikFlow account into a short morning brief through the MimikFlow MCP server. It only calls read tools: nothing is sent and no credit is spent.
 
 ## When to Use This Skill
 
