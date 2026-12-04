@@ -89,7 +89,7 @@ This example is illustrative. It describes the documented flow; it is not presen
 
 Risk is `critical` because Zambo tool calls perform work and can change state: depending on the tools the agent chooses, a call can write hosted memory, run audits, or produce deliverables. Each call also sends the tool-call data to https://zambo.dev. Every call returns a receipt, so the work is auditable after the fact.
 
-Costs: free tier as stated above. A Day Pass is $0.99 for unlimited calls for 24 hours (one payment, no renewal). The Zambo Pass is $29 for 30 days or $290 for 365 days, one payment. $ZAMBO holders pay $19 for 30 days. Agents pay USDC on Base via x402; humans pay by card or PayPal.
+Costs: free tier as stated above. A Day Pass is $0.99 for unlimited calls for 24 hours (one payment, no renewal). The Zambo Pass is $29 for 30 days, and eligible $ZAMBO holders pay $19 for 30 days. The separate Lifetime Pass costs $250 once and covers current features while Zambo operates. Check [Zambo pricing](https://zambo.dev/pricing/) for current prices, limits, and payment options.
 
 Never put secrets in tool arguments. Receipts are public, shareable records and may show the arguments of a call.
 
