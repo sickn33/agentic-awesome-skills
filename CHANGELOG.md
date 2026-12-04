@@ -40,7 +40,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [21.9.0] - 2026-12-04 - "Rust Reliability and Protocol Checks"
 
-AAS adds 43 skills for Rust diagnostics, protocol conformance, source-release integrity, and safer application workflows, bringing the catalog to 3,265 skills.
+AAS adds 44 skills for Rust diagnostics, protocol conformance, source-release integrity, and safer application workflows, bringing the catalog to 3,266 skills.
 
 ### New skills
 
@@ -51,6 +51,7 @@ AAS adds 43 skills for Rust diagnostics, protocol conformance, source-release in
 - Verify Git LFS payloads, pinned submodule coverage, portable tree paths, and ZIP filename encoding. Check A2A cards, ACP product feeds, WebMCP registration, MCP discovery and initialization, and x402 headers and metadata.
 - Confirm React Doctor cleanup, configure Wasp features, inspect token safety and holder concentration, and view the Chord market calendar.
 - Run finite jobs with recoverable claims, review LLM relay fidelity with credential boundaries, draft Reddit posts for explicit approval, and check Stripe and Supabase billing holds.
+- Screen Gmail headers for sensitive or suspicious messages before approving individual body reads.
 
 ### Improvements
 
@@ -76,6 +77,7 @@ AAS adds 43 skills for Rust diagnostics, protocol conformance, source-release in
 - Thanks to @t1ll for [#2709](https://github.com/sickn33/agentic-awesome-skills/pull/2709), [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
 - Thanks to @aidevelopers2 for [#2705](https://github.com/sickn33/agentic-awesome-skills/pull/2705), [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
 - Thanks to @CarGod for [#2778](https://github.com/sickn33/agentic-awesome-skills/pull/2778) and [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @neutral-Stage for [#2779](https://github.com/sickn33/agentic-awesome-skills/pull/2779).
 - Thanks to @zambodotdev for the pricing report in [#2728](https://github.com/sickn33/agentic-awesome-skills/issues/2728).
 
 ## [21.8.0] - 2026-12-02 - "Catalog Audits, Rust, and Safer Tools"
