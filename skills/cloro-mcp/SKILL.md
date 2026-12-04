@@ -22,7 +22,7 @@ if a brand, page or domain appears in an answer, and which sources an answer
 cites.
 
 The server requires a cloro account. Each call uses credits from that account.
-The Free plan gives 500 credits a month.
+The Free plan gives up to 3,000 free credits a month.
 
 Other search skills in this catalog return web results for research. This skill
 returns what AI answers show to users, so it is for AI visibility checks and
