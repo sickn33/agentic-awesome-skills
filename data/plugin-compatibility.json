@@ -136,6 +136,25 @@
       "runtime_files": []
     },
     {
+      "id": "a2a-card-lint",
+      "path": "skills/a2a-card-lint",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "a4a",
       "path": "skills/a4a",
       "targets": {
@@ -461,6 +480,25 @@
     {
       "id": "accounting-software-selection",
       "path": "skills/accounting-software-selection",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "acp-feed-lint",
+      "path": "skills/acp-feed-lint",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -1284,6 +1322,25 @@
     {
       "id": "agent-squad/rex",
       "path": "skills/agent-squad/rex",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "agent-storefront-lint",
+      "path": "skills/agent-storefront-lint",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -12268,8 +12325,65 @@
       "runtime_files": []
     },
     {
+      "id": "chord-market-calendar",
+      "path": "skills/chord-market-calendar",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "chord-onchain-trading",
       "path": "skills/chord-onchain-trading",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "chord-token-holders",
+      "path": "skills/chord-token-holders",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "chord-token-safety-check",
+      "path": "skills/chord-token-safety-check",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -23779,6 +23893,25 @@
       "runtime_files": []
     },
     {
+      "id": "finite-batch-job",
+      "path": "skills/finite-batch-job",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "firebase",
       "path": "skills/firebase",
       "targets": {
@@ -26382,6 +26515,25 @@
       "runtime_files": []
     },
     {
+      "id": "git-lfs-pointer-payload-audit",
+      "path": "skills/git-lfs-pointer-payload-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "git-pr-review",
       "path": "skills/git-pr-review",
       "targets": {
@@ -26460,6 +26612,44 @@
     {
       "id": "git-pushing",
       "path": "skills/git-pushing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "git-submodule-release-archive-coverage",
+      "path": "skills/git-submodule-release-archive-coverage",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "git-tree-path-portability-audit",
+      "path": "skills/git-tree-path-portability-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -26802,6 +26992,25 @@
     {
       "id": "gmail-automation",
       "path": "skills/gmail-automation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gmail-privacy-shield",
+      "path": "skills/gmail-privacy-shield",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -34204,6 +34413,25 @@
       "runtime_files": []
     },
     {
+      "id": "llm-api-purity-check",
+      "path": "skills/llm-api-purity-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "llm-app-patterns",
       "path": "skills/llm-app-patterns",
       "targets": {
@@ -36696,6 +36924,25 @@
       "runtime_files": []
     },
     {
+      "id": "mcp-registry-lint",
+      "path": "skills/mcp-registry-lint",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "mcp-server",
       "path": "skills/mcp-server",
       "targets": {
@@ -36736,6 +36983,25 @@
     {
       "id": "mcp-tool-developer",
       "path": "skills/mcp-tool-developer",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mcp-wire-check",
+      "path": "skills/mcp-wire-check",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -43436,6 +43702,44 @@
       "runtime_files": []
     },
     {
+      "id": "post-quantum-crypto-audit",
+      "path": "skills/post-quantum-crypto-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "post-quantum-crypto-research",
+      "path": "skills/post-quantum-crypto-research",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "postel-writing",
       "path": "skills/postel-writing",
       "targets": {
@@ -45941,6 +46245,25 @@
       "runtime_files": []
     },
     {
+      "id": "react-doctor-verified-cleanup",
+      "path": "skills/react-doctor-verified-cleanup",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "react-flow-architect",
       "path": "skills/react-flow-architect",
       "targets": {
@@ -46399,6 +46722,25 @@
     {
       "id": "reddit-automation",
       "path": "skills/reddit-automation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "reddit-rules-first",
+      "path": "skills/reddit-rules-first",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -47769,8 +48111,46 @@
       "runtime_files": []
     },
     {
+      "id": "rust-arc-swap-snapshot-reads",
+      "path": "skills/rust-arc-swap-snapshot-reads",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-async-patterns",
       "path": "skills/rust-async-patterns",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-binary-record-byte-order",
+      "path": "skills/rust-binary-record-byte-order",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -47807,8 +48187,141 @@
       "runtime_files": []
     },
     {
+      "id": "rust-clap-config-precedence",
+      "path": "skills/rust-clap-config-precedence",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-csv-logical-records",
+      "path": "skills/rust-csv-logical-records",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-dashmap-guard-scope",
+      "path": "skills/rust-dashmap-guard-scope",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-file-lock-lifetime",
+      "path": "skills/rust-file-lock-lifetime",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-globset-path-separators",
+      "path": "skills/rust-globset-path-separators",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-migration",
       "path": "skills/rust-migration",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-ndarray-row-major-output",
+      "path": "skills/rust-ndarray-row-major-output",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-petgraph-node-index-lifetimes",
+      "path": "skills/rust-petgraph-node-index-lifetimes",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -47845,8 +48358,198 @@
       "runtime_files": []
     },
     {
+      "id": "rust-rayon-par-bridge-order",
+      "path": "skills/rust-rayon-par-bridge-order",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-reqwest-etag-revalidation",
+      "path": "skills/rust-reqwest-etag-revalidation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-roxmltree-expanded-names",
+      "path": "skills/rust-roxmltree-expanded-names",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-semver-prerelease-selection",
+      "path": "skills/rust-semver-prerelease-selection",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-serde-field-alias-conflicts",
+      "path": "skills/rust-serde-field-alias-conflicts",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-slice-duplicate-key-ranges",
+      "path": "skills/rust-slice-duplicate-key-ranges",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-sqlx-migration-checksums",
+      "path": "skills/rust-sqlx-migration-checksums",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-sqlx-nullable-scalar-lookups",
+      "path": "skills/rust-sqlx-nullable-scalar-lookups",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-tokio-cancellation-safe-io",
       "path": "skills/rust-tokio-cancellation-safe-io",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tokio-child-timeout-cleanup",
+      "path": "skills/rust-tokio-child-timeout-cleanup",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tower-service-readiness",
+      "path": "skills/rust-tower-service-readiness",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -53231,6 +53934,25 @@
     {
       "id": "stripe-integration",
       "path": "skills/stripe-integration",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "stripe-supabase-billing-guard",
+      "path": "skills/stripe-supabase-billing-guard",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -59482,6 +60204,25 @@
       "runtime_files": []
     },
     {
+      "id": "wasp-add-feature",
+      "path": "skills/wasp-add-feature",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "watch-igaming",
       "path": "skills/watch-igaming",
       "targets": {
@@ -60016,6 +60757,25 @@
     {
       "id": "webly",
       "path": "skills/webly",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "webmcp-lint",
+      "path": "skills/webmcp-lint",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -61103,8 +61863,65 @@
       "runtime_files": []
     },
     {
+      "id": "x402-bazaar-check",
+      "path": "skills/x402-bazaar-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "x402-cors-and-tags-check",
+      "path": "skills/x402-cors-and-tags-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "x402-express-wrapper",
       "path": "skills/x402-express-wrapper",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "x402-wire-watch",
+      "path": "skills/x402-wire-watch",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -61654,6 +62471,25 @@
       "runtime_files": []
     },
     {
+      "id": "zip-filename-encoding-audit",
+      "path": "skills/zip-filename-encoding-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "zipai-optimizer",
       "path": "skills/zipai-optimizer",
       "targets": {
@@ -61769,10 +62605,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3222,
+    "total_skills": 3266,
     "supported": {
-      "codex": 3127,
-      "claude": 3152
+      "codex": 3171,
+      "claude": 3196
     },
     "blocked": {
       "codex": 95,
