@@ -7,6 +7,8 @@ source: self
 source_type: self
 date_added: "2026-12-03"
 author: tonydzi
+license: MIT
+license_source: https://github.com/tonydzi/agent-plugins/blob/8f7fe524a56f32029987c43485208a4c67384c9a/LICENSE.md
 tags: [batch, queue, scheduled-job, rate-limits, automation]
 ---
 
@@ -14,14 +16,14 @@ tags: [batch, queue, scheduled-job, rate-limits, automation]
 
 ## Overview
 
-A long list of identical items done in one heroic session usually dies halfway: the session runs out of context, the platform bans the burst, or the person has to babysit it for weeks. The same work done a dozen items per night needs nobody and does not get banned. This skill first judges whether the work is really a batch, then builds a scheduled job that has an end: a stable-key queue, a fixed quota per run, a per-item retry cap, and a run log that detects both the finish and a stall.
+A long list of identical items done in one heroic session usually dies halfway: the session runs out of context, the service enforces a documented quota, or the person has to babysit it for weeks. Small runs can finish the same work within the allowed quota. This skill first judges whether the work is really a batch, then builds a scheduled job that has an end: a stable-key queue, a fixed quota per run, a per-item retry cap, and a run log that detects both the finish and a stall.
 
 The distinction from nearby skills: `goal-loop` and `loop-library` design prompt loops inside one agent session, `resumable-implementation-contracts` resumes multi-session coding work, and `orchestrate-batch-refactor` splits one large refactor into packets. None of them builds an unattended, rate-limited drip over hundreds of interchangeable items that disables its own scheduler entry when the queue is empty.
 
 ## When to Use
 
 - The user has a long list of interchangeable items: videos, chats, files, pages, records.
-- The work keeps tripping over a live obstacle: rate limits, platform bans, a vendor quota, a night-only window, or the user's own time.
+- The work keeps tripping over a live obstacle: published rate limits, a vendor quota, a night-only window, or the user's own time.
 - The user says things like "do all of them", "retroactively for everything", "about ten a day".
 - You notice yourself repeating the same mechanical step again and again in one session.
 - Do not use it for one hard thing (architecture, a long article, a negotiation); use a normal session or `orchestrate-batch-refactor` for a large refactor. Size alone decides nothing.
@@ -40,8 +42,8 @@ Signs for (need at least 2, the first is required):
 
 1. A long list of same-shaped pieces. Piece 700 is processed exactly like piece 3.
 2. Each piece is mechanical: code or a narrow call does it, not judgment or conversation.
-3. The list does not end by itself: it keeps growing, or it is simply huge.
-4. The work stumbles over a live obstacle: a person's attention, vendor limits, platform bans, night windows. This is the strongest sign, stronger than size.
+3. The finite backlog has an explicit cutoff. A source that keeps growing needs a separate continuous intake job.
+4. The work stumbles over a live obstacle: a person's attention, documented vendor limits, night windows. This is the strongest sign, stronger than size.
 
 Stop signs (any one means no batch job):
 
@@ -61,13 +63,14 @@ Build the queue once, one row per piece, with a stable key (`video_id`, `chat_id
 ```sql
 CREATE TABLE items (key TEXT PRIMARY KEY, payload TEXT,
                     state TEXT DEFAULT 'todo',   -- todo | claimed | ok | fail | skip
-                    attempts INTEGER DEFAULT 0);
+                    attempts INTEGER DEFAULT 0,
+                    claim_token TEXT, lease_until INTEGER, retry_after INTEGER);
 CREATE TABLE runs  (ts TEXT, ok INTEGER, fail INTEGER, todo_left INTEGER);
 ```
 
 Run several full cycles by hand all the way to the consumer and show the result to the user. Until the user approves, the scheduled entry stays disabled.
 
-Pick a quota per run and compute out loud: `pieces / (quota x runs per night) = days`. If that is more than a couple of months, raise the quota or tell the user the honest finish date. Record the scheduler task name with the job so the job can disable that exact entry when it finishes.
+Pick a quota per run and compute out loud: `pieces / (quota x runs per night) = days`. If that is more than a couple of months, report the finish date under the allowed quota. Honor Retry-After within the approved schedule and pause on revoked access. Record the scheduler task name with the job so the job can disable that exact entry when it finishes.
 
 Every run does exactly four moves:
 
@@ -75,9 +78,10 @@ Every run does exactly four moves:
 take N unclaimed pieces -> do the work -> mark each piece ok | fail | skip -> record the run
 ```
 
-- Take returns N different unclaimed pieces and claims them in the same transaction.
-- Mark bumps `attempts` on failure; after 3 failures the piece leaves the queue as `fail`.
-- Record the run writes a row to `runs`. When `todo_left == 0`, mark the job done, disable the scheduler entry and send the final report. When 5 runs in a row processed zero pieces, mark the job blocked and report, but do not disable the entry: that is trouble, not a finish.
+- Claim rows and assign a unique claim token and lease in one transaction. Count an attempt at claim time. Update an item only when its claim token still matches. Renew the lease during long work or let recovery reclaim it after expiry.
+- Retry transient failures below the cap after the recorded retry time. Mark a permanent failure or exhausted attempt as terminal. Keep an ambiguous external operation in review until you can reconcile it.
+- Pass a stable operation ID to services that support idempotency. If a crash can occur after an irreversible effect and before the queue update, reconcile the external outcome before retrying. Require a supported idempotency or reconciliation path before automating that effect.
+- Mark completion only when every item within the recorded cutoff is terminal, including rows previously claimed or delayed for retry. Record terminal failures and skips in the final report. Disable only this job's scheduler entry after recording completion. Track five successive runs with eligible work and zero progress as a stall, and pause when operator intervention is required.
 - The run script exits non-zero on anything unexpected and every wrapper propagates that code.
 
 If the list keeps growing, one run can do two halves: harvest new items (endless half), then process a quota of the backlog (finite half). Tell the user that only the finite half switches itself off.
@@ -87,6 +91,7 @@ If the list keeps growing, one run can do two halves: harvest new items (endless
 - The verdict line exists and names the signs or the stop sign.
 - The consumer, the consumption metric and the final-report destination are written down.
 - A test asks "take N" twice and gets 2N distinct, previously unclaimed keys; it fails on a build that hands out the same piece twice.
+- Simulate a worker stopping after claim. Verify the backlog remains incomplete, a stale claim cannot finalize the item, and recovery observes the retry cap. Check idempotent retries after an ambiguous acknowledgement.
 - One full cycle was run by hand and the `runs` table shows it.
 - Progress is judged from the `runs` table and the consumer, not from the scheduler's exit code.
 - The finish date was computed and told to the user, and any older job doing the same work is disabled.
@@ -98,11 +103,11 @@ If any check could not be run, report it as unverified rather than done.
 Illustrative, not a measured test:
 
 ```text
-User request: Transcribe all 2,241 videos in my watch-later export, the API bans me after ~30 calls an hour.
+User request: Transcribe all 2,241 videos in my watch-later export, the API documentation permits 30 calls an hour.
 Inputs: the export file, a working one-video transcription command, a scheduler.
 Expected result: verdict "batch job (signs 1, 2, 4)"; a SQLite queue keyed by video_id;
-one hand-run cycle shown to the user; a nightly entry with quota 25 x 4 runs = about 23 days;
-the entry disables itself when todo_left reaches 0 and sends a final report.
+one hand-run cycle shown to the user; a nightly entry with four hourly runs of 25, forecasting about 23 days;
+the entry disables itself when every item is terminal and sends a final report.
 ```
 
 ## Limitations
@@ -118,5 +123,5 @@ The skill creates a local SQLite file and one scheduler entry on the user's mach
 
 ## Sources and related skills
 
-- Original version: https://github.com/tonydzi/agent-plugins/tree/main/plugins/finite-batch-job (same author, MIT).
+- Original version: https://github.com/tonydzi/agent-plugins/tree/8f7fe524a56f32029987c43485208a4c67384c9a/plugins/finite-batch-job (same author, MIT).
 - Related: `goal-loop`, `loop-library`, `resumable-implementation-contracts`, `orchestrate-batch-refactor`.
