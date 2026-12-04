@@ -1,13 +1,13 @@
 # CLI Reference & JSON Interpretation Guide
 
-Reference for flags, protocol mappings, and structured JSON interpretation in [`yiios/llm-api-purity-check`](https://github.com/yiios/llm-api-purity-check/tree/e15901a8ca4ffed288246b7184896df0890185a5) (local zero-upload mode).
+Reference for flags, protocol mappings, and structured JSON interpretation in [`yiios/llm-api-purity-check`](https://github.com/yiios/llm-api-purity-check/tree/e15901a8ca4ffed288246b7184896df0890185a5) (pinned source 1.4.0).
 
 ## CLI Options Summary
 
 | Option | Description |
 | :--- | :--- |
 | `--base-url <url>` | Target API base URL (e.g., `https://api.example.com` or `https://api.example.com/v1`). |
-| `--api-key <key>` | Temporary test API key. Prefer passing via the `LLM_API_KEY` environment variable to keep secrets out of shell history and process lists. |
+| `LLM_API_KEY` | Explicit temporary key scoped to the approved relay. Clear ambient provider keys and apply the network restrictions in the skill. |
 | `--model <name>` | Claimed model ID. Common relay affixes (`us.anthropic.`, `-v1:0`, `:thinking`) are normalized automatically. |
 | `--protocol <type>` | `openai-chat`, `openai-responses`, or `anthropic` (auto-inferred when omitted; specify `openai-responses` for `/v1/responses` endpoints). |
 | `--checks <list>` | Comma-separated subset of `inject,stream,cache,logic,fingerprint,signature,multimodal` (default: `inject,stream,cache,logic,fingerprint`). |
@@ -55,17 +55,17 @@ Never label transport or configuration errors as fraud:
   - Reports `ttftMs`, `tps`, `responseModel`, `fakeStreamSuspect`, and `/v1/responses` warnings.
   - If `thinkingExempt === true`, reasoning tokens were exempted; flag inflation only when `billingInflationSuspect === true`.
 - **Two-Round Real Prompt Caching (`results.cache`)**:
-  - `cacheHitRate >= 0.6` (`pass`): Real caching active; check Round-1 vs. Round-2 TTFT drop.
-  - `0%` (`fail`): Prompt-cache discount is not forwarded on repeated 2.5K+ token prefixes.
+  - `cacheHitRate >= 0.6` (`pass`): The response reports cache hits. Compare controlled inputs and timing before attributing the result.
+  - `0%` (`fail`): No cache hit was reported. Check model eligibility, prefix identity, TTL, and response normalization.
 - **Dynamic Anti-Downgrade Logic (`results.logic`)**:
   - Compares `parsed` against `expected` on a randomized two-shape pigeonhole puzzle; `hitTrap === true` indicates the classic skip-step error common on weaker/downgraded models.
 - **38-Model 1-355 Numerical Fingerprinting (`results.fingerprint`)**:
   - `matched` (`pass`): Matches claimed model (or its statistically overlapping same-family sibling cluster when `siblingClusterMatched === true`).
   - `not_in_bank` / `low_confidence` (`warn`): Conservative abstention — never treat as proof of substitution.
-  - `mismatch` / `family_mismatch` (`fail`): High-confidence statistical match to another model or family; inspect `topCandidates`.
+  - `mismatch` / `family_mismatch` (`fail`): Statistical match to a different reference. Corroborate with independent evidence.
 - **Anthropic Thinking Signature Roundtrip (`results.signature`)**:
   - `verified` (`pass`): Intact signature accepted (`200`) and 1-char mutated signature rejected (`400`/`422`).
-  - `tampered_accepted` (`fail`): Mutated signature returned `200`, indicating forged or stripped signature verification.
+  - `tampered_accepted` (`fail`): Mutated signature returned `200`, an outcome to compare against an approved reference backend before assigning a cause.
   - `intact_rejected` (`warn`): Intact signature rejected across turns.
   - `skipped` (`info`): Non-Anthropic protocol or no signature returned (zero penalty).
 - **4-Color 64x64 Solid PNG Multimodal (`results.multimodal`)**:
