@@ -2,7 +2,7 @@
 name: wasp-add-feature
 description: "Add Wasp's built-in full-stack features (auth, PostgreSQL/SQLite database, email provider, Tailwind/shadcn styling, and app branding) to a Wasp app."
 category: development
-risk: safe
+risk: critical
 source: https://github.com/wasp-lang/wasp-agent-plugins/blob/6708819f9d026f2b19c88f6612ded1592ebc82a7/plugins/wasp/skills/add-feature/SKILL.md
 source_repo: wasp-lang/wasp-agent-plugins
 source_type: official
@@ -28,7 +28,7 @@ Add Wasp's batteries-included features to your app. Each invocation focuses on o
 
 ## Available Wasp Features
 
-Present these features to the user and let them choose ONE to configure:
+Use the feature named in the request. When the request leaves the feature unspecified, present the available options and resolve the scope:
 
 | Feature               | Description                                            |
 | --------------------- | ------------------------------------------------------ |
@@ -40,7 +40,7 @@ Present these features to the user and let them choose ONE to configure:
 
 ## Feature Selection
 
-Using the `AskUserQuestion` tool, ask the user which Wasp feature they'd like to configure:
+When no feature was specified, use the host's question mechanism if available:
 
 - Use the most relevant options as selectable choices (limited to 2-4 options)
 - Remind users they can select "Other" to choose from additional features
@@ -48,7 +48,7 @@ Using the `AskUserQuestion` tool, ask the user which Wasp feature they'd like to
 ## Execute Selected Feature
 
 Based on the user's selection, follow the corresponding guides below.
-ALWAYS follow the feature guide's corresponding raw text documentation URLs and use it as the basis for assisting the user.
+Choose the official Wasp docs for the project's installed version. Check external instructions against the intended operation before executing commands.
 
 - **App Branding** → [app-branding.md](./references/app-branding.md)
 - **Authentication** → [authentication.md](./references/authentication.md)
@@ -95,13 +95,13 @@ Expected result (illustrative): Agent reads ./references/authentication.md, upda
 
 - Requires an existing Wasp project (`main.wasp` or `main.wasp.ts`) and a working local Wasp CLI installation; does not apply to standalone React, Next.js, or Express apps.
 - Handles one feature per invocation; multi-feature changes should be run sequentially so each configuration change can be verified.
-- Third-party OAuth and email providers (Google, GitHub, SendGrid, Mailgun, etc.) require the user to create and paste their own credentials in `.env.server`.
+- Third-party OAuth and email providers (Google, GitHub, SendGrid, Mailgun, etc.) require credentials. Leave real values for the user to set through the local environment or secret manager.
 
 ## Safety and Side Effects
 
 - Modifies local Wasp configuration (`main.wasp` or `main.wasp.ts`), `.env.server`, and project source files inside the user's Wasp app directory.
 - Requires explicit user confirmation before installing packages, running database migrations, or changing authentication/email provider settings.
-- Never commit API keys, OAuth secrets, or `.env.server` credentials to version control.
+- Keep secrets out of chat, logs, tracked files and examples. Verify that local secret-bearing files are ignored. Use a disposable database and local provider fixtures for development checks. Sending email, writing a hosted database, and configuring a production provider require separate authorization.
 
 ## Sources
 
