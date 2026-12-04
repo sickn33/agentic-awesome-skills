@@ -757,6 +757,8 @@ Key source families include:
 
 ### Additional Sources
 
+- **[ThreadFox Lite](https://github.com/amflimited/threadfox-lite)**: MIT-licensed source for the Reddit rules-first skill, with optional read-only community and rules discovery.
+
 - **[Akii SEO & AI Search Optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer)**: MIT-licensed Claude Code plugin that audits web pages, drafts structured data and checks internal links. Submitted by the Akii team.
 - **[Camera Prompt Quickcheck](https://github.com/287523023qq-hue/camera-prompt-quickcheck)** — MIT-licensed local linter for camera motion in AI video prompts, with an optional browser playground. Submitted by the upstream maintainer.
 
@@ -778,6 +780,7 @@ Key source families include:
 - **[AI-Driven Dev](https://github.com/ai-driven-dev/framework)**: MIT. French open-source framework that standardizes AI coding workflows for high-quality code with fewer tokens on modern and legacy stacks. _Disclosure: added by the AI-Driven Dev maintainers._
 - **[Cinematic Shot Prompting](https://github.com/287523023qq-hue/cinematic-shot-prompting)**: Compiles narrative intent, storyboards, or reference frames into 7-slot camera-motion contracts and audits AI video camera prompts across 6 physical dimensions (start state, mechanism, path and tempo, subject lock, environment parallax, end state) for Kling, Runway, Sora, and Veo. MIT (`SKILL.md` in Simplified Chinese; English documentation). _Disclosure: submitted by the upstream maintainer (`287523023qq-hue`); optional paid Agensi Store listing links alongside the MIT-licensed GitHub repository._
 - **[Nano Banana Video Visuals](https://github.com/287523023qq-hue/nano-banana-visuals)**: Visual prompt-pack compiler for Gemini and Nano Banana Pro short-video workflows, generating style-locked video covers, storyboard keyframes, image-to-video first and last frames, character turnarounds, expression/pose sheets, props, and transparent cutouts. MIT (bilingual Chinese/English `SKILL.md` with English README). _Disclosure: submitted by the upstream maintainer (`287523023qq-hue`); optional paid Agensi Store listing links alongside the MIT-licensed GitHub repository._
+- **[Save Conversation](https://github.com/intellifor/save-conversation)**: MIT-licensed Agent Skill (Python 3.9+ stdlib and `git` only, zero external dependencies) that captures, scrubs secrets from, and distills coding agent sessions into linked, non-authoritative Markdown dialogue records and decision notes—with native local transcript extraction for Claude Code, Codex, and Antigravity plus a universal context-staged fallback for Cursor, Windsurf, Cline, and other harnesses. _Disclosure: submitted by the upstream maintainer (`intellifor`)._
 
 </details>
 
