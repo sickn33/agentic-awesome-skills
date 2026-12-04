@@ -757,6 +757,8 @@ Key source families include:
 
 ### Additional Sources
 
+- **[claude-watermark-rewrite](https://github.com/aidevelopers2/claude-watermark-rewrite-skill)**: MIT skill that sends Claude-written text to a non-Claude model for a rewrite, strips hidden characters, and reports how much of the wording changed. The rewrite step needs the user's own OpenRouter API key, billed by OpenRouter; the other two scripts run locally with Python only. It cannot verify that a watermark is gone. _Disclosure: added by the skill's author, who also runs a paid hosted version._
+- **[nodback](https://github.com/t1ll/nodback)**: MIT-licensed Claude Code skill and plugin that publishes a list of decisions as a claude.ai artifact with Approve, Change and Skip on every row, then reads the decisions back. Submitted by the upstream maintainer.
 - **[ThreadFox Lite](https://github.com/amflimited/threadfox-lite)**: MIT-licensed source for the Reddit rules-first skill, with optional read-only community and rules discovery.
 
 - **[Akii SEO & AI Search Optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer)**: MIT-licensed Claude Code plugin that audits web pages, drafts structured data and checks internal links. Submitted by the Akii team.
@@ -782,6 +784,7 @@ Key source families include:
 - **[Nano Banana Video Visuals](https://github.com/287523023qq-hue/nano-banana-visuals)**: Visual prompt-pack compiler for Gemini and Nano Banana Pro short-video workflows, generating style-locked video covers, storyboard keyframes, image-to-video first and last frames, character turnarounds, expression/pose sheets, props, and transparent cutouts. MIT (bilingual Chinese/English `SKILL.md` with English README). _Disclosure: submitted by the upstream maintainer (`287523023qq-hue`); optional paid Agensi Store listing links alongside the MIT-licensed GitHub repository._
 - **[Save Conversation](https://github.com/intellifor/save-conversation)**: MIT-licensed Agent Skill (Python 3.9+ stdlib and `git` only, zero external dependencies) that captures, scrubs secrets from, and distills coding agent sessions into linked, non-authoritative Markdown dialogue records and decision notes—with native local transcript extraction for Claude Code, Codex, and Antigravity plus a universal context-staged fallback for Cursor, Windsurf, Cline, and other harnesses. _Disclosure: submitted by the upstream maintainer (`intellifor`)._
 
+- **[AI UI Design Skills](https://github.com/CarGod/ai-ui-design-skills)**: MIT-licensed collection of 3 pure-Markdown Agent Skills (`anti-ai-slop-ui`, `ai-chat-ui-patterns`, `ui-polish-audit`) covering UI craft, concentric radii, AI chat UX, and pre-ship polish for Claude Code, Codex, and Cursor with React + Tailwind before/after examples. _Disclosure: submitted by the upstream maintainer (`CarGod`); optional interactive demos live at layq.dev._
 </details>
 
 Catalog dashboard search, filters, shortlist, and discovery were originally contributed by [@zinzied](https://github.com/zinzied) in [#1111](https://github.com/sickn33/agentic-awesome-skills/pull/1111), then repaired and integrated through [#1118](https://github.com/sickn33/agentic-awesome-skills/pull/1118) under the repository's fork-safety policy.
