@@ -757,6 +757,7 @@ Key source families include:
 
 ### Additional Sources
 
+- **[gmail-mcp-server](https://github.com/neutral-Stage/gmail-mcp-server)**: MIT upstream source for Gmail Privacy Shield, adapted to review a bounded set of redacted Gmail headers before any separately approved body read. Submitted by the upstream maintainer.
 - **[claude-watermark-rewrite](https://github.com/aidevelopers2/claude-watermark-rewrite-skill)**: MIT skill that sends Claude-written text to a non-Claude model for a rewrite, strips hidden characters, and reports how much of the wording changed. The rewrite step needs the user's own OpenRouter API key, billed by OpenRouter; the other two scripts run locally with Python only. It cannot verify that a watermark is gone. _Disclosure: added by the skill's author, who also runs a paid hosted version._
 - **[nodback](https://github.com/t1ll/nodback)**: MIT-licensed Claude Code skill and plugin that publishes a list of decisions as a claude.ai artifact with Approve, Change and Skip on every row, then reads the decisions back. Submitted by the upstream maintainer.
 - **[ThreadFox Lite](https://github.com/amflimited/threadfox-lite)**: MIT-licensed source for the Reddit rules-first skill, with optional read-only community and rules discovery.
