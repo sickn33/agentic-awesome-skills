@@ -2,7 +2,7 @@
 name: chord-token-holders
 description: "Show who holds a token and how concentrated it is: holder count, top-10 share, and full ranked balances on Robinhood Chain and Arc, from the Chord API. Read only."
 category: blockchain
-risk: safe
+risk: critical
 source: https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/holders
 source_repo: tuantqse90/chordsi
 source_type: official
@@ -39,7 +39,7 @@ Nearby skills: `chord-token-safety-check` gives a safety verdict, `moltnode-chai
 
 - Outbound HTTPS to `https://api.getchord.xyz`. Requests send the chain and the token address to Chord.
 - No account is needed. Without a key the API answers with a per-IP rate limit (the `x-ratelimit-limit` header read 60 per minute on 2026-12-02).
-- Optional ChordSI key in the `CHORD_API_KEY` environment variable (free at https://chordsi.xyz/me). With a key, 300 calls in any 30 days are free; after that a call costs $0.006, taken from a prepaid credit the key owner tops up. Use a key only if the user has already set one, send it in the `X-API-Key` header, and never print it.
+- Use the anonymous request by default. A ChordSI key can draw on prepaid credit. Check the current billed terms, ask for explicit permission and a request limit before using the key, then send it only to the approved HTTPS API origin without following redirects.
 
 ## How It Works
 
@@ -93,7 +93,7 @@ Expected result: holder count, ranked top balances with wallet or pool tags, top
 
 - Full address lists exist only on Robinhood Chain and Arc. Other EVM chains give a count and a top-10 share; when GoPlus does not answer, both are unknown.
 - A token the ledger has not tracked before starts with `HOLDERS_PENDING`; the full list follows a few minutes later.
-- A `402` means the key's credit is empty or a spending limit was reached: tell the user, who can top up at https://chordsi.xyz/me. On `429` or a `5xx`, retry at most once.
+- A `402` means the key's credit is empty or a spending limit was reached: tell the user, who can top up at https://chordsi.xyz/me. Honor the provider’s retry guidance. Retry a keyed request only within the approved request and spending limit.
 
 ## Safety and side effects
 

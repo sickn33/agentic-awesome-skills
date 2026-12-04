@@ -2,7 +2,7 @@
 name: chord-market-calendar
 description: "List market-moving events ahead from the Chord API: US earnings with EPS forecasts, Fed decisions, high-impact data releases and US market closures, by New York day."
 category: finance
-risk: safe
+risk: critical
 source: https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/calendar
 source_repo: tuantqse90/chordsi
 source_type: official
@@ -38,7 +38,7 @@ Nearby skills: `fxmacrodata` covers official macro releases and central-bank rat
 
 - Outbound HTTPS to `https://api.getchord.xyz`. No user data is sent beyond the query parameters.
 - No account is needed. Without a key the API answers with a per-IP rate limit (the `x-ratelimit-limit` header read 60 per minute on 2026-12-02).
-- Optional ChordSI key in the `CHORD_API_KEY` environment variable (free at https://chordsi.xyz/me). With a key, 300 calls in any 30 days are free; after that a call costs $0.006, taken from a prepaid credit the key owner tops up. Use a key only if the user has already set one, send it in the `X-API-Key` header, and never print it.
+- Use the anonymous request by default. A ChordSI key can draw on prepaid credit. Check the current billed terms, ask for explicit permission and a request limit before using the key, then send it only to the approved HTTPS API origin without following redirects.
 
 ## How It Works
 
@@ -93,7 +93,7 @@ Expected result: events grouped by New York day, Fed and US data first, then lar
 - US earnings and US market hours only; half days and unscheduled closures are not listed.
 - ForexFactory publishes one week at a time, so releases after the current week appear from Sunday.
 - Earnings dates and timing can change; `when` is null when the company has not announced it.
-- A `402` means the key's credit is empty or a spending limit was reached: tell the user, who can top up at https://chordsi.xyz/me. On `429` or a `5xx`, retry at most once.
+- A `402` means the key's credit is empty or a spending limit was reached: tell the user, who can top up at https://chordsi.xyz/me. Honor the provider’s retry guidance. Retry a keyed request only within the approved request and spending limit.
 
 ## Safety and side effects
 
