@@ -82,6 +82,12 @@ assert.throws(
 assert.throws(() => draftReleaseChangelog("/fixture", { version: "not-a-semver", date: "2026-12-05" }, { run }), /semantic version/);
 assert.throws(() => draftReleaseChangelog("/fixture", { version: "21.10.0", date: "2026-02-30" }, { run }), /release date/);
 
+// Commented examples and headings split by a comment are not release entries.
+const release = '## [1.0.0] - 2026-12-01 - "Winter"';
+const examples = '<!--\n## [3.0.0] - example\n-->\n#<!-- note --># [2.0.0] - example';
+assert.equal(extractTopChangelogEntry(examples + "\n" + release).version, "1.0.0");
+assert.throws(() => extractTopChangelogEntry("<!-- open\n" + release), /Unclosed HTML comment/);
+
 // Verify extractTopChangelogEntry works on real CHANGELOG.md
 const realChangelog = fs.readFileSync(path.resolve(__dirname, "../../../CHANGELOG.md"), "utf8");
 const top = extractTopChangelogEntry(realChangelog);

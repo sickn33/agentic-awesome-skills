@@ -53,8 +53,17 @@ function validateReleaseChangelog(section, version) {
 }
 
 function extractTopChangelogEntry(changelogText, targetVersion = null) {
-  const withoutComments = changelogText.replace(/<!--[\s\S]*?-->/g, "");
-  const lines = withoutComments.split(/\r?\n/);
+  // Mask comments with whitespace so text on either side cannot form a new heading.
+  const visible = [];
+  let cursor = 0;
+  for (let start = changelogText.indexOf("<!--"); start !== -1; start = changelogText.indexOf("<!--", cursor)) {
+    visible.push(changelogText.slice(cursor, start), " ");
+    const end = changelogText.indexOf("-->", start + 4);
+    if (end === -1) throw new Error("Unclosed HTML comment in CHANGELOG.md");
+    cursor = end + 3;
+  }
+  visible.push(changelogText.slice(cursor));
+  const lines = visible.join("").split(/\r?\n/);
   const headingIndexes = [];
   for (let i = 0; i < lines.length; i += 1) {
     const match = /^## \[(\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?)\] - /.exec(lines[i]);
