@@ -12,7 +12,7 @@ A toolkit providing utilities and knowledge for creating animated GIFs optimized
 
 Catalog modification notice: clarified Slack recommendations and validator limits, corrected GIF duration/format checks and basic builder input handling. The bundled Apache-2.0 license text is retained; this review does not establish missing upstream authorship metadata.
 
-Run from the resolved skill root (or add it to the Python module path), using an isolated environment and the bundled requirements. Decode untrusted images with bounded dimensions/frame counts and retain Pillow decompression-bomb protections. Export to a new task-local path; sharing/uploading requires the requested workspace and permission. Avoid flashing animations and provide a still preview.
+Run from the resolved skill root (or add it to the Python module path), using Python 3.11 or later, an isolated environment and the bundled requirements. Decode untrusted images with bounded dimensions/frame counts and retain Pillow decompression-bomb protections. Export to a new task-local path; sharing/uploading requires the requested workspace and permission. Avoid flashing animations and provide a still preview.
 
 ## Slack Targets and Recommendations
 
@@ -61,9 +61,12 @@ Load and work with images using PIL:
 ```python
 from PIL import Image
 
-uploaded = Image.open('file.png')
+with Image.open('file.png', formats=['PNG']) as source:
+    uploaded = source.convert('RGB')
 # Use directly, or just as reference for colors/style
 ```
+
+Use RGB frames for composition and keep untrusted uploads out of Pillow ImageMath expressions.
 
 ### Drawing from Scratch
 When drawing graphics from scratch, use PIL ImageDraw primitives:
@@ -258,7 +261,7 @@ Be creative! Combine concepts (bouncing + rotating, pulsing + sliding, etc.) and
 ## Dependencies
 
 ```bash
-pip install pillow imageio numpy
+python -m pip install -r requirements.txt
 ```
 
 ## When to Use

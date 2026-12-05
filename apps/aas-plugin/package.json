@@ -13,6 +13,10 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"
   },
+  "overrides": {
+    "express-rate-limit": "^8.7.5",
+    "qs": "^6.17.1"
+  },
   "devDependencies": {
     "esbuild": "0.28.2"
   }

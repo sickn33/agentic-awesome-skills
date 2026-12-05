@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -281,6 +282,30 @@ class PullError(Exception):
     pass
 
 
+def is_meta_media_url(url):
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname or ""
+        domains = ("fbcdn.net", "cdninstagram.com", "fbsbx.com")
+        return (parts.scheme == "https" and parts.port in (None, 443)
+                and parts.username is None and parts.password is None
+                and any(host == domain or host.endswith("." + domain) for domain in domains))
+    except (TypeError, ValueError):
+        return False
+
+
+class MetaMediaRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_meta_media_url(newurl):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def firecrawl_scrape(url, key, wait_ms=6000, timeout=180):
     body = json.dumps({"url": url, "formats": ["markdown", "rawHtml"], "waitFor": wait_ms,
                        "onlyMainContent": False, "timeout": 120000}).encode()
@@ -288,10 +313,15 @@ def firecrawl_scrape(url, key, wait_ms=6000, timeout=180):
     req = urllib.request.Request(FIRECRAWL_URL, data=body, method="POST", headers={
         "Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=timeout) as resp:
+            limit = 20 * 1024 * 1024
+            data = resp.read(limit + 1)
+            if len(data) > limit:
+                raise PullError("Firecrawl response exceeds 20 MiB")
+            payload = json.loads(data.decode("utf-8"))
     except urllib.error.HTTPError as err:
-        detail = err.read().decode("utf-8", "replace")[:300]
+        with err:
+            detail = err.read(1200).decode("utf-8", "replace")[:300]
         raise PullError(f"Firecrawl returned HTTP {err.code}: {detail}") from None
     except (urllib.error.URLError, TimeoutError, ValueError) as err:
         raise PullError(f"Firecrawl request failed: {err}") from None
@@ -301,28 +331,48 @@ def firecrawl_scrape(url, key, wait_ms=6000, timeout=180):
 
 
 def download(url, dest, timeout=60):
-    if not url:
+    if not is_meta_media_url(url):
         return False
-    if os.path.exists(dest) and os.path.getsize(dest) > 1000:
+    if not os.path.islink(dest) and os.path.isfile(dest) and os.path.getsize(dest) > 1000:
         return True
     req = urllib.request.Request(url, headers={"User-Agent": UA})
+    temporary = None
+    size = 0
+    limit = (128 if dest.endswith(".mp4") else 16) * 1024 * 1024
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp, open(dest, "wb") as fh:
-            fh.write(resp.read())
-        return os.path.getsize(dest) > 0
+        with urllib.request.build_opener(MetaMediaRedirect()).open(req, timeout=timeout) as resp:
+            with tempfile.NamedTemporaryFile(dir=os.path.dirname(dest) or ".", delete=False) as fh:
+                temporary = fh.name
+                while chunk := resp.read(65536):
+                    size += len(chunk)
+                    if size > limit:
+                        return False
+                    fh.write(chunk)
+        if not size:
+            return False
+        os.replace(temporary, dest)
+        temporary = None
+        return True
     except (urllib.error.URLError, TimeoutError, OSError):
-        if os.path.exists(dest):
-            os.remove(dest)
         return False
+    finally:
+        if temporary is not None:
+            os.unlink(temporary)
 
 
 def fetch_media(records, out_dir, videos=False):
     media = os.path.join(out_dir, "media")
     os.makedirs(media, exist_ok=True)
+    if os.path.islink(media):
+        raise PullError("Media output must be a real directory")
     failed = 0
     for rec in records:
         files = {}
         lid = rec["library_id"]
+        if not isinstance(lid, str) or not re.fullmatch(r"[0-9]{1,32}", lid):
+            rec["files"] = files
+            failed += 1
+            continue
         if rec["media_type"] == "video":
             poster = (rec["poster_urls"] or rec["image_urls"] or [None])[0]
             if poster and download(poster, os.path.join(media, f"{lid}_poster.jpg")):
@@ -358,7 +408,8 @@ def write_board(path, meta, records):
     cards = []
     for r in rows:
         files = r.get("files") or {}
-        thumb = files.get("image") or files.get("poster") or (r["image_urls"] or r["poster_urls"] or [""])[0]
+        remote_thumb = (r["image_urls"] or r["poster_urls"] or [""])[0]
+        thumb = files.get("image") or files.get("poster") or (remote_thumb if is_meta_media_url(remote_thumb) else "")
         media = f'<img src="{esc(thumb)}" alt="" loading="lazy">' if thumb else '<div class="nomedia">no preview</div>'
         days = "?" if r["days_running"] is None else r["days_running"]
         text = esc((r["primary_text"] or "")[:220])
