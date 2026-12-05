@@ -74,7 +74,15 @@ try {
       }
       throw Error('Unexpected ' + JSON.stringify(a));
     };
-    const bound = reconcile(process.cwd(), '1.2.3', other, { run: singleMatchRun });
+    const journal = require('../../lib/maintenance-state').openStore(other, process.cwd());
+    const pending = journal.readBatch('finalize-1.2.3');
+    const history = Array.from({length: 100}, (_, index) => 500 - index);
+    pending.stages[0].before = history;
+    journal.writeBatch('finalize-1.2.3', pending);
+    const fullPageRun = args => args[1] === 'list'
+      ? JSON.stringify([501, ...history.slice(0, 99)].map(databaseId => ({databaseId, headSha:sha})))
+      : singleMatchRun(args);
+    const bound = reconcile(process.cwd(), '1.2.3', other, { run: fullPageRun });
     assert.equal(bound.reconciled, true);
     assert.equal(bound.run, 501);
     assert.equal(bound.status, 'running');

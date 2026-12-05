@@ -85,7 +85,7 @@ function reconcile(root, version, directory, dependencies = {}, options = {}) {
       };
     }
 
-    if (verifiedCandidates.length !== 1 || listed.length >= 100) {
+    if (verifiedCandidates.length !== 1 || (listed.length >= 100 && !beforeSet.has(listed.at(-1).databaseId))) {
       throw Error('Ambiguous workflow dispatch: cannot establish a unique run from the listing');
     }
     const selected = verifiedCandidates[0];

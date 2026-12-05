@@ -200,9 +200,9 @@ function extractActionsSummary(actionsInput) {
   const runIntervals = [];
   const incompleteRuns = [];
   const queueLags = [];
-  let runnerSumMs = 0;
-  let jobsWallClockSumMs = 0;
-  let jobsOverlapSumMs = 0;
+  const sumField = (field) => runs.length && runs.every(run => Number.isFinite(run[field]))
+    ? runs.reduce((sum, run) => sum + run[field], 0)
+    : null;
 
   for (const run of runs) {
     const start = parseTimestamp(run?.createdAt ?? run?.created_at);
@@ -215,9 +215,7 @@ function extractActionsSummary(actionsInput) {
     if (Number.isFinite(run.firstJobWaitMs)) {
       queueLags.push({ id: run.id, workflow: run.workflow || run.path || null, firstJobWaitMs: run.firstJobWaitMs });
     }
-    if (Number.isFinite(run.runnerMs)) runnerSumMs += run.runnerMs;
-    if (Number.isFinite(run.jobsWallClockMs)) jobsWallClockSumMs += run.jobsWallClockMs;
-    if (Number.isFinite(run.jobsOverlapMs)) jobsOverlapSumMs += run.jobsOverlapMs;
+
   }
 
   const runUnion = mergeIntervals(runIntervals);
@@ -234,9 +232,9 @@ function extractActionsSummary(actionsInput) {
     runsSumElapsedMs: runUnion.rawMs,
     runsWallClockMs: runUnion.wallClockMs,
     runsOverlapMs: runUnion.overlapMs,
-    runnerSumMs,
-    jobsWallClockSumMs: jobsWallClockSumMs || null,
-    jobsOverlapSumMs: jobsOverlapSumMs || (runnerSumMs > runUnion.rawMs ? runnerSumMs - runUnion.rawMs : 0),
+    runnerSumMs: sumField("runnerMs"),
+    jobsWallClockSumMs: sumField("jobsWallClockMs"),
+    jobsOverlapSumMs: sumField("jobsOverlapMs"),
     queueLagMs: {
       totalMs: queueLags.length ? queueLagTotalMs : null,
       maxMs: queueLagMaxMs,

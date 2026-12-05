@@ -143,3 +143,9 @@ try {
 }
 
 console.log("Whole-cycle and journal+Actions timing distinguishes overlap, gaps, lag, missing sources and failures");
+
+const zeroJob = {...actions.runs[0], jobsWallClockMs: 0};
+delete zeroJob.runnerMs;
+const partial = summarizeJournal({actions:{runs:[zeroJob]}});
+assert.equal(partial.actions.jobsWallClockSumMs, 0);
+assert.equal(partial.actions.runnerSumMs, null);
