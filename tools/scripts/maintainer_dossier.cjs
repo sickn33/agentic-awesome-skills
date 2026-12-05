@@ -19,12 +19,44 @@ function execute(command, args) {
   if (r.error || r.status !== 0) throw new Error(r.stderr || String(r.error));
   return r.stdout;
 }
+function relevantSkillPaths(records) {
+  return [
+    ...new Set(
+      (records || [])
+        .flatMap((record) =>
+          record.status === "C"
+            ? [record.new_path]
+            : [record.old_path, record.new_path],
+        )
+        .filter(
+          (file) =>
+            typeof file === "string" &&
+            /^skills\/[^/]+\//.test(file) &&
+            !file.split("/").some((segment) => segment === "." || segment === ".."),
+        ),
+    ),
+  ];
+}
+
+function relevantSkillSubtrees(records) {
+  return [
+    ...new Set(
+      relevantSkillPaths(records).map((file) =>
+        file.split("/").slice(0, 2).join("/"),
+      ),
+    ),
+  ].sort();
+}
+
 function collectSkillTrees(ref, records, run, readBlob = oid => {
   const result = spawnSync("git", ["cat-file", "blob", oid], {cwd: ROOT, maxBuffer: 1024 * 1024});
   if (result.error || result.status !== 0) throw new Error("Cannot read immutable dossier blob");
   return result.stdout;
 }) {
-  const files = run("git", ["ls-tree", "-r", "-l", ref, "--", "skills"])
+  const changedPaths = relevantSkillPaths(records);
+  const subtrees = relevantSkillSubtrees(records);
+  if (!subtrees.length) return [];
+  const files = run("git", ["ls-tree", "-r", "-l", ref, "--", ...subtrees])
     .trim()
     .split("\n")
     .filter(Boolean)
@@ -41,11 +73,16 @@ function collectSkillTrees(ref, records, run, readBlob = oid => {
         path: match[5],
       };
     });
-  const roots = [...new Set(records.flatMap(record => record.status === "C" ? [record.new_path] : [record.old_path, record.new_path])
-    .filter(file => /^skills\/[^/]+\//.test(file || ""))
-    .flatMap(file => files.filter(entry => entry.path.endsWith("/SKILL.md"))
-      .map(entry => entry.path.slice(0, -9))
-      .filter(root => file.startsWith(root + "/"))))];
+  const roots = [
+    ...new Set(
+      changedPaths.flatMap((file) =>
+        files
+          .filter((entry) => entry.path.endsWith("/SKILL.md"))
+          .map((entry) => entry.path.slice(0, -9))
+          .filter((root) => file.startsWith(root + "/")),
+      ),
+    ),
+  ].sort();
   return roots.filter(root => files.some(file => file.path === root + "/SKILL.md")).map((root) => ({
     root,
     tree: run("git", ["rev-parse", `${ref}:${root}`]).trim(),
@@ -157,4 +194,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { buildDossier, collectSkillTrees };
+module.exports = { buildDossier, collectSkillTrees, relevantSkillSubtrees };

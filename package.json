@@ -1,14 +1,15 @@
 {
   "name": "agentic-awesome-skills",
-  "version": "21.7.0",
+  "version": "21.9.0",
   "aasCore": {
     "includedFromMajor": 15,
     "status": "agent-first-preview"
   },
-  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,192+ agentic skills.",
+  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,266+ agentic skills.",
   "license": "MIT",
   "scripts": {
     "validate": "node tools/scripts/run-python.js tools/scripts/validate_skills.py",
+    "validate:with-budget": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --check-warning-budget",
     "validate:glossary": "bash scripts/validate-glossary.sh",
     "validate:strict": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --strict",
     "audit:skills": "node tools/scripts/run-python.js tools/scripts/audit_skills.py",
@@ -29,7 +30,7 @@
     "sync:contributors": "node tools/scripts/run-python.js tools/scripts/sync_contributors.py",
     "sync:top-contributors": "node tools/scripts/run-python.js tools/scripts/sync_top_contributors.py",
     "sync:web-assets": "npm run app:setup && cd apps/web-app && npm run generate:sitemap",
-    "chain": "npm run validate && npm run plugin-compat:sync && npm run index && npm run bundles:sync && npm run sync:metadata && npm run catalog && npm run build:aas-v1-catalog",
+    "chain": "npm run validate && npm run registry:preview && npm run sync:metadata && npm run catalog && npm run build:aas-v1-catalog",
     "sync:all": "npm run chain",
     "sync:release-state": "npm run chain && npm run sync:web-assets && npm run audit:consistency && npm run check:warning-budget",
     "sync:repo-state": "npm run chain && npm run sync:web-assets && npm run sync:source-credits && npm run sync:contributors && npm run sync:top-contributors && npm run audit:consistency && npm run check:warning-budget",

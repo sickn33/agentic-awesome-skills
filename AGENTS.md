@@ -120,3 +120,5 @@ For bounded deterministic continuation, use `maintenance:cycle run` under the
 current maintenance contract. Keep semantic review explicit and preserve sole
 merge authority. PR metadata checks must not cancel source validation; runtime
 handoff evidence never replaces the full successful publication candidate.
+
+Use cycle and activity journals with exact Actions runs when comparing maintenance time. Preserve full independent protected checks when reusing local generator results or advisory evidence.
