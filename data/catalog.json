@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T08:33:49.000Z",
-  "total": 3266,
+  "generatedAt": "2026-12-05T07:49:42.000Z",
+  "total": 3288,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -223,6 +223,40 @@
         "react"
       ],
       "path": "skills/3d-web-experience/SKILL.md"
+    },
+    {
+      "id": "a2a",
+      "canonical_id": "a2a",
+      "name": "a2a",
+      "description": "Turn articles and research notes into distinct mixed-media editorial illustrations. Use when the user wants visual metaphors, conceptual article art, or research covers.",
+      "category": "creative",
+      "risk": "safe",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "stlin256/article-to-art",
+      "license": "MIT",
+      "license_source": "https://github.com/stlin256/article-to-art/blob/c18f172d385f5e38bc2b8c60ad8a432a3439fac9/LICENSE",
+      "tags": [
+        "editorial-illustration",
+        "visual-metaphors",
+        "mixed-media",
+        "image-generation"
+      ],
+      "triggers": [
+        "editorial-illustration",
+        "visual-metaphors",
+        "mixed-media",
+        "image-generation",
+        "a2a",
+        "turn",
+        "articles",
+        "research",
+        "notes",
+        "distinct",
+        "mixed",
+        "media"
+      ],
+      "path": "skills/a2a/SKILL.md"
     },
     {
       "id": "a2a-card-lint",
@@ -558,6 +592,38 @@
         "keyboard"
       ],
       "path": "skills/accessibility-compliance-accessibility-audit/SKILL.md"
+    },
+    {
+      "id": "accessible-list-reordering",
+      "canonical_id": "accessible-list-reordering",
+      "name": "accessible-list-reordering",
+      "description": "Add click and keyboard alternatives to list dragging. Verify order, boundary controls, focus and status after each move.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ux-design",
+        "accessibility",
+        "drag-and-drop",
+        "keyboards",
+        "playwright"
+      ],
+      "triggers": [
+        "ux-design",
+        "accessibility",
+        "drag-and-drop",
+        "keyboards",
+        "playwright",
+        "accessible",
+        "list",
+        "reordering",
+        "add",
+        "click",
+        "keyboard",
+        "alternatives"
+      ],
+      "path": "skills/accessible-list-reordering/SKILL.md"
     },
     {
       "id": "accesslint-audit",
@@ -2477,6 +2543,40 @@
         "custom"
       ],
       "path": "skills/agents-v2-py/SKILL.md"
+    },
+    {
+      "id": "agentsvc",
+      "canonical_id": "agentsvc",
+      "name": "agentsvc",
+      "description": "Call pay-per-call agentsvc.io web tools (URL to Markdown, screenshots, PDF/OCR, email, VAT, sanctions, token risk) paid per call in USDC via x402 or a prepaid credit token.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "x402",
+        "web-scraping",
+        "pdf",
+        "ocr",
+        "mcp",
+        "api",
+        "pay-per-call"
+      ],
+      "triggers": [
+        "x402",
+        "web-scraping",
+        "pdf",
+        "ocr",
+        "mcp",
+        "api",
+        "pay-per-call",
+        "agentsvc",
+        "call",
+        "pay",
+        "per",
+        "io"
+      ],
+      "path": "skills/agentsvc/SKILL.md"
     },
     {
       "id": "agenttrace-session-audit",
@@ -27245,6 +27345,39 @@
       "path": "skills/datawebot/SKILL.md"
     },
     {
+      "id": "date-input-calendar-values",
+      "canonical_id": "date-input-calendar-values",
+      "name": "date-input-calendar-values",
+      "description": "Fix date pickers that save or reopen the previous day in some time zones. Preserve date-only form values through submission and display.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ux-design",
+        "forms",
+        "dates",
+        "localization",
+        "javascript",
+        "playwright"
+      ],
+      "triggers": [
+        "ux-design",
+        "forms",
+        "dates",
+        "localization",
+        "javascript",
+        "playwright",
+        "date",
+        "input",
+        "calendar",
+        "values",
+        "fix",
+        "pickers"
+      ],
+      "path": "skills/date-input-calendar-values/SKILL.md"
+    },
+    {
       "id": "day-book",
       "canonical_id": "day-book",
       "name": "day-book",
@@ -28105,6 +28238,44 @@
         "equity"
       ],
       "path": "skills/dei-dashboard/SKILL.md"
+    },
+    {
+      "id": "deja-handoff",
+      "canonical_id": "deja-handoff",
+      "name": "deja-handoff",
+      "description": "Build a structured continuation brief from a past local coding session so another AI coding agent can pick up where it left off without losing settled decisions.",
+      "category": "workflow-automation",
+      "risk": "safe",
+      "source": "https://github.com/vshulcz/deja-vu/tree/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/skills/deja-handoff",
+      "source_type": "official",
+      "source_repo": "vshulcz/deja-vu",
+      "license": "MIT",
+      "license_source": "https://github.com/vshulcz/deja-vu/blob/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/LICENSE",
+      "tags": [
+        "agent-memory",
+        "handoff",
+        "session-history",
+        "claude-code",
+        "codex",
+        "cursor",
+        "mcp",
+        "cli"
+      ],
+      "triggers": [
+        "agent-memory",
+        "handoff",
+        "session-history",
+        "claude-code",
+        "codex",
+        "cursor",
+        "mcp",
+        "cli",
+        "deja",
+        "structured",
+        "continuation",
+        "brief"
+      ],
+      "path": "skills/deja-handoff/SKILL.md"
     },
     {
       "id": "deja-history",
@@ -34382,6 +34553,41 @@
       "path": "skills/elon-musk/SKILL.md"
     },
     {
+      "id": "email-deliverability-gate",
+      "canonical_id": "email-deliverability-gate",
+      "name": "email-deliverability-gate",
+      "description": "Audit draft emails for unfilled placeholders, invalid recipient signals, deceptive Re:/Fwd: prefixes, spam triggers, and binding commitments before draft staging.",
+      "category": "security",
+      "risk": "safe",
+      "source": "https://github.com/neutral-Stage/gmail-mcp-server/tree/90ea90311da2d5c4ca68ee511f65bfe6e1de60e0/skills/email-deliverability-gate",
+      "source_type": "community",
+      "source_repo": "neutral-Stage/gmail-mcp-server",
+      "license": "MIT",
+      "license_source": "https://github.com/neutral-Stage/gmail-mcp-server/blob/90ea90311da2d5c4ca68ee511f65bfe6e1de60e0/LICENSE",
+      "tags": [
+        "email",
+        "deliverability",
+        "cold-email",
+        "compliance",
+        "drafts"
+      ],
+      "triggers": [
+        "email",
+        "deliverability",
+        "cold-email",
+        "compliance",
+        "drafts",
+        "gate",
+        "audit",
+        "draft",
+        "emails",
+        "unfilled",
+        "placeholders",
+        "invalid"
+      ],
+      "path": "skills/email-deliverability-gate/SKILL.md"
+    },
+    {
       "id": "email-issue-fixer",
       "canonical_id": "email-issue-fixer",
       "name": "email-issue-fixer",
@@ -37621,6 +37827,38 @@
         "multipart"
       ],
       "path": "skills/file-uploads/SKILL.md"
+    },
+    {
+      "id": "file-write-crash-testing",
+      "canonical_id": "file-write-crash-testing",
+      "name": "file-write-crash-testing",
+      "description": "Test whether an interrupted state-file update leaves readable old or new data. Reproduce truncation and verify staged replacement in a child process.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "atomic-writes",
+        "fault-injection",
+        "python",
+        "windows",
+        "data-integrity"
+      ],
+      "triggers": [
+        "atomic-writes",
+        "fault-injection",
+        "python",
+        "windows",
+        "data-integrity",
+        "file",
+        "write",
+        "crash",
+        "testing",
+        "test",
+        "whether",
+        "interrupted"
+      ],
+      "path": "skills/file-write-crash-testing/SKILL.md"
     },
     {
       "id": "filesystem-context",
@@ -45521,6 +45759,126 @@
       "path": "skills/html-injection-testing/SKILL.md"
     },
     {
+      "id": "http-304-cache-freshening-testing",
+      "canonical_id": "http-304-cache-freshening-testing",
+      "name": "http-304-cache-freshening-testing",
+      "description": "Verify which eligible stored responses receive a 304 Cache-Control update while retaining their captured body bytes.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "http",
+        "cache",
+        "revalidation"
+      ],
+      "triggers": [
+        "http",
+        "cache",
+        "revalidation",
+        "304",
+        "freshening",
+        "testing",
+        "verify",
+        "which",
+        "eligible",
+        "stored",
+        "responses",
+        "receive"
+      ],
+      "path": "skills/http-304-cache-freshening-testing/SKILL.md"
+    },
+    {
+      "id": "http-cache-age-calculation-audit",
+      "canonical_id": "http-cache-age-calculation-audit",
+      "name": "http-cache-age-calculation-audit",
+      "description": "Recompute a cache's current age from bounded Date, Age, transit, and residency evidence for the RFC 9111 conservative profile.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "http",
+        "cache",
+        "timing"
+      ],
+      "triggers": [
+        "http",
+        "cache",
+        "timing",
+        "age",
+        "calculation",
+        "audit",
+        "recompute",
+        "current",
+        "bounded",
+        "date",
+        "transit",
+        "residency"
+      ],
+      "path": "skills/http-cache-age-calculation-audit/SKILL.md"
+    },
+    {
+      "id": "http-content-digest-verification",
+      "canonical_id": "http-content-digest-verification",
+      "name": "http-content-digest-verification",
+      "description": "Check Content-Digest and Repr-Digest independently against the correct saved HTTP byte sequences, including partial responses.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "http",
+        "integrity",
+        "digest"
+      ],
+      "triggers": [
+        "http",
+        "integrity",
+        "digest",
+        "content",
+        "verification",
+        "check",
+        "repr",
+        "independently",
+        "against",
+        "correct",
+        "saved",
+        "byte"
+      ],
+      "path": "skills/http-content-digest-verification/SKILL.md"
+    },
+    {
+      "id": "http-precondition-order-testing",
+      "canonical_id": "http-precondition-order-testing",
+      "name": "http-precondition-order-testing",
+      "description": "Check RFC 9110 precondition order for controlled GET, HEAD, and PATCH cases, including stale writes and competing validators.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "http",
+        "testing",
+        "preconditions"
+      ],
+      "triggers": [
+        "http",
+        "testing",
+        "preconditions",
+        "precondition",
+        "order",
+        "check",
+        "rfc",
+        "9110",
+        "controlled",
+        "get",
+        "head",
+        "patch"
+      ],
+      "path": "skills/http-precondition-order-testing/SKILL.md"
+    },
+    {
       "id": "http-range-response-testing",
       "canonical_id": "http-range-response-testing",
       "name": "http-range-response-testing",
@@ -45579,6 +45937,36 @@
         "urls"
       ],
       "path": "skills/http-status-code-tester/SKILL.md"
+    },
+    {
+      "id": "http-vary-variant-selection-testing",
+      "canonical_id": "http-vary-variant-selection-testing",
+      "name": "http-vary-variant-selection-testing",
+      "description": "Check saved requests and a stored response's Vary fields for incorrect variant matching, including absent fields and the wildcard rule.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "http",
+        "cache",
+        "testing"
+      ],
+      "triggers": [
+        "http",
+        "cache",
+        "testing",
+        "vary",
+        "variant",
+        "selection",
+        "check",
+        "saved",
+        "requests",
+        "stored",
+        "response",
+        "fields"
+      ],
+      "path": "skills/http-vary-variant-selection-testing/SKILL.md"
     },
     {
       "id": "hubspot-automation",
@@ -59397,6 +59785,42 @@
       "path": "skills/mid-engagement-ir-detection/SKILL.md"
     },
     {
+      "id": "mimikflow-hot-leads-rundown",
+      "canonical_id": "mimikflow-hot-leads-rundown",
+      "name": "mimikflow-hot-leads-rundown",
+      "description": "Morning sales brief from a MimikFlow account over its MCP server: hot leads and their dated signals, who to call, drafts to approve, replies waiting, meetings. Read-only.",
+      "category": "business",
+      "risk": "safe",
+      "source": "https://github.com/mohamedalani/mimikflow-mcp/tree/584bbbd7ca2ddf79cd0917f0af5f2f83f9ce5a10/skills/hot-leads-daily-rundown",
+      "source_type": "official",
+      "source_repo": "mohamedalani/mimikflow-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/mohamedalani/mimikflow-mcp/blob/584bbbd7ca2ddf79cd0917f0af5f2f83f9ce5a10/LICENSE",
+      "tags": [
+        "sales",
+        "lead-generation",
+        "hot-leads",
+        "buying-signals",
+        "mcp",
+        "crm"
+      ],
+      "triggers": [
+        "sales",
+        "lead-generation",
+        "hot-leads",
+        "buying-signals",
+        "mcp",
+        "crm",
+        "mimikflow",
+        "hot",
+        "leads",
+        "rundown",
+        "morning",
+        "brief"
+      ],
+      "path": "skills/mimikflow-hot-leads-rundown/SKILL.md"
+    },
+    {
       "id": "minecraft-bukkit-pro",
       "canonical_id": "minecraft-bukkit-pro",
       "name": "minecraft-bukkit-pro",
@@ -72228,6 +72652,38 @@
       "path": "skills/pwn-chain/SKILL.md"
     },
     {
+      "id": "pyarrow-parquet-datasets",
+      "canonical_id": "pyarrow-parquet-datasets",
+      "name": "pyarrow-parquet-datasets",
+      "description": "Use when Python Parquet datasets lose columns after schema changes, alter zero-padded Hive partition IDs, or scan unexpected files in PyArrow.",
+      "category": "data",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "pyarrow",
+        "parquet",
+        "hive-partitioning",
+        "schema-evolution",
+        "data-engineering"
+      ],
+      "triggers": [
+        "pyarrow",
+        "parquet",
+        "hive-partitioning",
+        "schema-evolution",
+        "data-engineering",
+        "datasets",
+        "python",
+        "lose",
+        "columns",
+        "after",
+        "schema",
+        "changes"
+      ],
+      "path": "skills/pyarrow-parquet-datasets/SKILL.md"
+    },
+    {
       "id": "pydantic-ai",
       "canonical_id": "pydantic-ai",
       "name": "pydantic-ai",
@@ -76474,6 +76930,39 @@
       "path": "skills/rust-cargo-feature-unification/SKILL.md"
     },
     {
+      "id": "rust-cargo-package-verification",
+      "canonical_id": "rust-cargo-package-verification",
+      "name": "rust-cargo-package-verification",
+      "description": "Use when a Rust crate builds in its checkout but cargo package fails, compile-time assets are missing, or a release must verify the actual crate archive.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "cargo",
+        "packaging",
+        "crates",
+        "include-str",
+        "release-verification"
+      ],
+      "triggers": [
+        "rust",
+        "cargo",
+        "packaging",
+        "crates",
+        "include-str",
+        "release-verification",
+        "package",
+        "verification",
+        "crate",
+        "checkout",
+        "fails",
+        "compile"
+      ],
+      "path": "skills/rust-cargo-package-verification/SKILL.md"
+    },
+    {
       "id": "rust-clap-config-precedence",
       "canonical_id": "rust-clap-config-precedence",
       "name": "rust-clap-config-precedence",
@@ -76503,6 +76992,37 @@
         "argmatches"
       ],
       "path": "skills/rust-clap-config-precedence/SKILL.md"
+    },
+    {
+      "id": "rust-criterion-fresh-inputs",
+      "canonical_id": "rust-criterion-fresh-inputs",
+      "name": "rust-criterion-fresh-inputs",
+      "description": "Fix Rust Criterion benchmarks that reuse mutated input across iterations. Keep per-iteration setup outside timing and verify the work starts from the intended state.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "criterion",
+        "benchmarking",
+        "performance"
+      ],
+      "triggers": [
+        "rust",
+        "criterion",
+        "benchmarking",
+        "performance",
+        "fresh",
+        "inputs",
+        "fix",
+        "benchmarks",
+        "reuse",
+        "mutated",
+        "input",
+        "iterations"
+      ],
+      "path": "skills/rust-criterion-fresh-inputs/SKILL.md"
     },
     {
       "id": "rust-csv-logical-records",
@@ -76630,6 +77150,39 @@
         "explicitly"
       ],
       "path": "skills/rust-globset-path-separators/SKILL.md"
+    },
+    {
+      "id": "rust-loom-atomic-publication",
+      "canonical_id": "rust-loom-atomic-publication",
+      "name": "rust-loom-atomic-publication",
+      "description": "Use when a Rust reader sees a ready flag but stale data, or when atomic ordering needs a reproducible Loom model instead of a scheduling stress loop.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "loom",
+        "atomics",
+        "concurrency",
+        "memory-ordering",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "loom",
+        "atomics",
+        "concurrency",
+        "memory-ordering",
+        "testing",
+        "atomic",
+        "publication",
+        "reader",
+        "sees",
+        "flag",
+        "stale"
+      ],
+      "path": "skills/rust-loom-atomic-publication/SKILL.md"
     },
     {
       "id": "rust-migration",
@@ -76909,6 +77462,38 @@
       "path": "skills/rust-serde-field-alias-conflicts/SKILL.md"
     },
     {
+      "id": "rust-serde-partial-updates",
+      "canonical_id": "rust-serde-partial-updates",
+      "name": "rust-serde-partial-updates",
+      "description": "Preserve omitted, null, and supplied fields in Rust Serde JSON partial updates. Use when a missing property must leave state intact and an explicit null must clear it.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "serde",
+        "json",
+        "api",
+        "partial-updates"
+      ],
+      "triggers": [
+        "rust",
+        "serde",
+        "json",
+        "api",
+        "partial-updates",
+        "partial",
+        "updates",
+        "preserve",
+        "omitted",
+        "null",
+        "supplied",
+        "fields"
+      ],
+      "path": "skills/rust-serde-partial-updates/SKILL.md"
+    },
+    {
       "id": "rust-slice-duplicate-key-ranges",
       "canonical_id": "rust-slice-duplicate-key-ranges",
       "name": "rust-slice-duplicate-key-ranges",
@@ -77101,6 +77686,39 @@
         "clone"
       ],
       "path": "skills/rust-tower-service-readiness/SKILL.md"
+    },
+    {
+      "id": "rust-tracing-async-spans",
+      "canonical_id": "rust-tracing-async-spans",
+      "name": "rust-tracing-async-spans",
+      "description": "Use when Rust tracing assigns async events to the wrong request, a span guard crosses await, or spawned work loses its expected span parent.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tracing",
+        "tokio",
+        "spans",
+        "observability",
+        "async"
+      ],
+      "triggers": [
+        "rust",
+        "tracing",
+        "tokio",
+        "spans",
+        "observability",
+        "async",
+        "assigns",
+        "events",
+        "wrong",
+        "request",
+        "span",
+        "guard"
+      ],
+      "path": "skills/rust-tracing-async-spans/SKILL.md"
     },
     {
       "id": "rust-tree-sitter-queries",
@@ -91235,6 +91853,38 @@
       "path": "skills/typescript-expert/SKILL.md"
     },
     {
+      "id": "typescript-isolated-declaration-exports",
+      "canonical_id": "typescript-isolated-declaration-exports",
+      "name": "typescript-isolated-declaration-exports",
+      "description": "Fix TypeScript exports that block isolated declaration emission. Verify emitted declarations and a downstream type check.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "typescript",
+        "declaration-files",
+        "libraries",
+        "build",
+        "compatibility"
+      ],
+      "triggers": [
+        "typescript",
+        "declaration-files",
+        "libraries",
+        "build",
+        "compatibility",
+        "isolated",
+        "declaration",
+        "exports",
+        "fix",
+        "block",
+        "emission",
+        "verify"
+      ],
+      "path": "skills/typescript-isolated-declaration-exports/SKILL.md"
+    },
+    {
       "id": "typescript-pro",
       "canonical_id": "typescript-pro",
       "name": "typescript-pro",
@@ -94729,6 +95379,45 @@
         "stream"
       ],
       "path": "skills/videodb-skills/SKILL.md"
+    },
+    {
+      "id": "vietqr-emv-offline",
+      "canonical_id": "vietqr-emv-offline",
+      "name": "vietqr-emv-offline",
+      "description": "Generate, decode, verify, and render offline EMVCo / Napas 247 VietQR payment payloads and SVG QR codes for 57 Vietnamese banks using zero-dependency pure Python.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/vutantai95/vietqr-emv-python/blob/42bf9aa781af43c9db24f35e654fbc5de9ee06f7/SKILL.md",
+      "source_type": "community",
+      "source_repo": "vutantai95/vietqr-emv-python",
+      "license": "MIT",
+      "license_source": "https://github.com/vutantai95/vietqr-emv-python/blob/42bf9aa781af43c9db24f35e654fbc5de9ee06f7/LICENSE",
+      "tags": [
+        "vietqr",
+        "emvco",
+        "napas",
+        "vietnam",
+        "qr-code",
+        "svg",
+        "python",
+        "payments",
+        "offline"
+      ],
+      "triggers": [
+        "vietqr",
+        "emvco",
+        "napas",
+        "vietnam",
+        "qr-code",
+        "svg",
+        "python",
+        "payments",
+        "offline",
+        "emv",
+        "generate",
+        "decode"
+      ],
+      "path": "skills/vietqr-emv-offline/SKILL.md"
     },
     {
       "id": "viral-generator-builder",
@@ -98255,6 +98944,40 @@
         "before"
       ],
       "path": "skills/xarray-coordinate-alignment/SKILL.md"
+    },
+    {
+      "id": "xbox-codemode",
+      "canonical_id": "xbox-codemode",
+      "name": "xbox-codemode",
+      "description": "Query Xbox GDK headers/docs, xbox CLI, MicrosoftGame.config, and 763 PlayFab APIs via the xbox-codemode MCP server (search + execute). Use when working on Xbox or PlayFab.",
+      "category": "mcp",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "tags": [
+        "mcp",
+        "xbox",
+        "gdk",
+        "playfab",
+        "gamedev",
+        "code-mode"
+      ],
+      "triggers": [
+        "mcp",
+        "xbox",
+        "gdk",
+        "playfab",
+        "gamedev",
+        "code-mode",
+        "codemode",
+        "query",
+        "headers",
+        "docs",
+        "cli",
+        "microsoftgame"
+      ],
+      "path": "skills/xbox-codemode/SKILL.md"
     },
     {
       "id": "xiaohongshu-content-strategist",

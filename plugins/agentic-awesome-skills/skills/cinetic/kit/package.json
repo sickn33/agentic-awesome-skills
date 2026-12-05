@@ -31,7 +31,7 @@
     "remotion": "4.0.545",
     "saxes": "6.0.0",
     "simple-icons": "16.38.0",
-    "three": "0.186.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

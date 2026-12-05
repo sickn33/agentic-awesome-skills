@@ -253,6 +253,38 @@
     }
   },
   {
+    "id": "a2a",
+    "path": "skills/a2a",
+    "category": "creative",
+    "name": "a2a",
+    "description": "Turn articles and research notes into distinct mixed-media editorial illustrations. Use when the user wants visual metaphors, conceptual article art, or research covers.",
+    "risk": "safe",
+    "source": "community",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "stlin256/article-to-art",
+    "license": "MIT",
+    "license_source": "https://github.com/stlin256/article-to-art/blob/c18f172d385f5e38bc2b8c60ad8a432a3439fac9/LICENSE",
+    "tags": [
+      "editorial-illustration",
+      "visual-metaphors",
+      "mixed-media",
+      "image-generation"
+    ]
+  },
+  {
     "id": "a2a-card-lint",
     "path": "skills/a2a-card-lint",
     "category": "development",
@@ -549,6 +581,36 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "accessible-list-reordering",
+    "path": "skills/accessible-list-reordering",
+    "category": "development",
+    "name": "accessible-list-reordering",
+    "description": "Add click and keyboard alternatives to list dragging. Verify order, boundary controls, focus and status after each move.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "ux-design",
+      "accessibility",
+      "drag-and-drop",
+      "keyboards",
+      "playwright"
+    ]
   },
   {
     "id": "accesslint-audit",
@@ -2019,6 +2081,38 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "agentsvc",
+    "path": "skills/agentsvc",
+    "category": "development",
+    "name": "agentsvc",
+    "description": "Call pay-per-call agentsvc.io web tools (URL to Markdown, screenshots, PDF/OCR, email, VAT, sanctions, token risk) paid per call in USDC via x402 or a prepaid credit token.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "x402",
+      "web-scraping",
+      "pdf",
+      "ocr",
+      "mcp",
+      "api",
+      "pay-per-call"
+    ]
   },
   {
     "id": "agenttrace-session-audit",
@@ -23638,6 +23732,37 @@
     ]
   },
   {
+    "id": "date-input-calendar-values",
+    "path": "skills/date-input-calendar-values",
+    "category": "development",
+    "name": "date-input-calendar-values",
+    "description": "Fix date pickers that save or reopen the previous day in some time zones. Preserve date-only form values through submission and display.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "ux-design",
+      "forms",
+      "dates",
+      "localization",
+      "javascript",
+      "playwright"
+    ]
+  },
+  {
     "id": "day-book",
     "path": "skills/day-book",
     "category": "business",
@@ -24393,6 +24518,42 @@
       "notion",
       "sql",
       "engage"
+    ]
+  },
+  {
+    "id": "deja-handoff",
+    "path": "skills/deja-handoff",
+    "category": "workflow-automation",
+    "name": "deja-handoff",
+    "description": "Build a structured continuation brief from a past local coding session so another AI coding agent can pick up where it left off without losing settled decisions.",
+    "risk": "safe",
+    "source": "https://github.com/vshulcz/deja-vu/tree/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/skills/deja-handoff",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "vshulcz/deja-vu",
+    "license": "MIT",
+    "license_source": "https://github.com/vshulcz/deja-vu/blob/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/LICENSE",
+    "tags": [
+      "agent-memory",
+      "handoff",
+      "session-history",
+      "claude-code",
+      "codex",
+      "cursor",
+      "mcp",
+      "cli"
     ]
   },
   {
@@ -28782,6 +28943,39 @@
     ]
   },
   {
+    "id": "email-deliverability-gate",
+    "path": "skills/email-deliverability-gate",
+    "category": "security",
+    "name": "email-deliverability-gate",
+    "description": "Audit draft emails for unfilled placeholders, invalid recipient signals, deceptive Re:/Fwd: prefixes, spam triggers, and binding commitments before draft staging.",
+    "risk": "safe",
+    "source": "https://github.com/neutral-Stage/gmail-mcp-server/tree/90ea90311da2d5c4ca68ee511f65bfe6e1de60e0/skills/email-deliverability-gate",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "neutral-Stage/gmail-mcp-server",
+    "license": "MIT",
+    "license_source": "https://github.com/neutral-Stage/gmail-mcp-server/blob/90ea90311da2d5c4ca68ee511f65bfe6e1de60e0/LICENSE",
+    "tags": [
+      "email",
+      "deliverability",
+      "cold-email",
+      "compliance",
+      "drafts"
+    ]
+  },
+  {
     "id": "email-issue-fixer",
     "path": "skills/email-issue-fixer",
     "category": "writing",
@@ -31618,6 +31812,36 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "file-write-crash-testing",
+    "path": "skills/file-write-crash-testing",
+    "category": "development",
+    "name": "file-write-crash-testing",
+    "description": "Test whether an interrupted state-file update leaves readable old or new data. Reproduce truncation and verify staged replacement in a child process.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "atomic-writes",
+      "fault-injection",
+      "python",
+      "windows",
+      "data-integrity"
+    ]
   },
   {
     "id": "filesystem-context",
@@ -38570,6 +38794,118 @@
     }
   },
   {
+    "id": "http-304-cache-freshening-testing",
+    "path": "skills/http-304-cache-freshening-testing",
+    "category": "development",
+    "name": "http-304-cache-freshening-testing",
+    "description": "Verify which eligible stored responses receive a 304 Cache-Control update while retaining their captured body bytes.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "http",
+      "cache",
+      "revalidation"
+    ]
+  },
+  {
+    "id": "http-cache-age-calculation-audit",
+    "path": "skills/http-cache-age-calculation-audit",
+    "category": "development",
+    "name": "http-cache-age-calculation-audit",
+    "description": "Recompute a cache's current age from bounded Date, Age, transit, and residency evidence for the RFC 9111 conservative profile.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "http",
+      "cache",
+      "timing"
+    ]
+  },
+  {
+    "id": "http-content-digest-verification",
+    "path": "skills/http-content-digest-verification",
+    "category": "development",
+    "name": "http-content-digest-verification",
+    "description": "Check Content-Digest and Repr-Digest independently against the correct saved HTTP byte sequences, including partial responses.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "http",
+      "integrity",
+      "digest"
+    ]
+  },
+  {
+    "id": "http-precondition-order-testing",
+    "path": "skills/http-precondition-order-testing",
+    "category": "development",
+    "name": "http-precondition-order-testing",
+    "description": "Check RFC 9110 precondition order for controlled GET, HEAD, and PATCH cases, including stale writes and competing validators.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "http",
+      "testing",
+      "preconditions"
+    ]
+  },
+  {
     "id": "http-range-response-testing",
     "path": "skills/http-range-response-testing",
     "category": "development",
@@ -38626,6 +38962,34 @@
     "tags": [
       "seo",
       "tool"
+    ]
+  },
+  {
+    "id": "http-vary-variant-selection-testing",
+    "path": "skills/http-vary-variant-selection-testing",
+    "category": "development",
+    "name": "http-vary-variant-selection-testing",
+    "description": "Check saved requests and a stored response's Vary fields for incorrect variant matching, including absent fields and the wildcard rule.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "http",
+      "cache",
+      "testing"
     ]
   },
   {
@@ -51019,6 +51383,40 @@
     "license_source": "https://github.com/elementalsouls/Claude-BugHunter/blob/main/LICENSE"
   },
   {
+    "id": "mimikflow-hot-leads-rundown",
+    "path": "skills/mimikflow-hot-leads-rundown",
+    "category": "business",
+    "name": "mimikflow-hot-leads-rundown",
+    "description": "Morning sales brief from a MimikFlow account over its MCP server: hot leads and their dated signals, who to call, drafts to approve, replies waiting, meetings. Read-only.",
+    "risk": "safe",
+    "source": "https://github.com/mohamedalani/mimikflow-mcp/tree/584bbbd7ca2ddf79cd0917f0af5f2f83f9ce5a10/skills/hot-leads-daily-rundown",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "mohamedalani/mimikflow-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/mohamedalani/mimikflow-mcp/blob/584bbbd7ca2ddf79cd0917f0af5f2f83f9ce5a10/LICENSE",
+    "tags": [
+      "sales",
+      "lead-generation",
+      "hot-leads",
+      "buying-signals",
+      "mcp",
+      "crm"
+    ]
+  },
+  {
     "id": "minecraft-bukkit-pro",
     "path": "skills/minecraft-bukkit-pro",
     "category": "game-development",
@@ -62264,6 +62662,36 @@
     "license_source": "https://github.com/zhaoxuya520/reverse-skill/blob/main/LICENSE"
   },
   {
+    "id": "pyarrow-parquet-datasets",
+    "path": "skills/pyarrow-parquet-datasets",
+    "category": "data",
+    "name": "pyarrow-parquet-datasets",
+    "description": "Use when Python Parquet datasets lose columns after schema changes, alter zero-padded Hive partition IDs, or scan unexpected files in PyArrow.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "pyarrow",
+      "parquet",
+      "hive-partitioning",
+      "schema-evolution",
+      "data-engineering"
+    ]
+  },
+  {
     "id": "pydantic-ai",
     "path": "skills/pydantic-ai",
     "category": "ai-agents",
@@ -66123,6 +66551,37 @@
     ]
   },
   {
+    "id": "rust-cargo-package-verification",
+    "path": "skills/rust-cargo-package-verification",
+    "category": "development",
+    "name": "rust-cargo-package-verification",
+    "description": "Use when a Rust crate builds in its checkout but cargo package fails, compile-time assets are missing, or a release must verify the actual crate archive.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "cargo",
+      "packaging",
+      "crates",
+      "include-str",
+      "release-verification"
+    ]
+  },
+  {
     "id": "rust-clap-config-precedence",
     "path": "skills/rust-clap-config-precedence",
     "category": "development",
@@ -66149,6 +66608,35 @@
       "clap",
       "cli",
       "configuration"
+    ]
+  },
+  {
+    "id": "rust-criterion-fresh-inputs",
+    "path": "skills/rust-criterion-fresh-inputs",
+    "category": "development",
+    "name": "rust-criterion-fresh-inputs",
+    "description": "Fix Rust Criterion benchmarks that reuse mutated input across iterations. Keep per-iteration setup outside timing and verify the work starts from the intended state.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "criterion",
+      "benchmarking",
+      "performance"
     ]
   },
   {
@@ -66268,6 +66756,37 @@
       "path",
       "glob",
       "windows"
+    ]
+  },
+  {
+    "id": "rust-loom-atomic-publication",
+    "path": "skills/rust-loom-atomic-publication",
+    "category": "development",
+    "name": "rust-loom-atomic-publication",
+    "description": "Use when a Rust reader sees a ready flag but stale data, or when atomic ordering needs a reproducible Loom model instead of a scheduling stress loop.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "loom",
+      "atomics",
+      "concurrency",
+      "memory-ordering",
+      "testing"
     ]
   },
   {
@@ -66532,6 +67051,36 @@
     ]
   },
   {
+    "id": "rust-serde-partial-updates",
+    "path": "skills/rust-serde-partial-updates",
+    "category": "development",
+    "name": "rust-serde-partial-updates",
+    "description": "Preserve omitted, null, and supplied fields in Rust Serde JSON partial updates. Use when a missing property must leave state intact and an explicit null must clear it.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "serde",
+      "json",
+      "api",
+      "partial-updates"
+    ]
+  },
+  {
     "id": "rust-slice-duplicate-key-ranges",
     "path": "skills/rust-slice-duplicate-key-ranges",
     "category": "development",
@@ -66710,6 +67259,37 @@
       "middleware",
       "async",
       "backpressure"
+    ]
+  },
+  {
+    "id": "rust-tracing-async-spans",
+    "path": "skills/rust-tracing-async-spans",
+    "category": "development",
+    "name": "rust-tracing-async-spans",
+    "description": "Use when Rust tracing assigns async events to the wrong request, a span guard crosses await, or spawned work loses its expected span parent.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "tracing",
+      "tokio",
+      "spans",
+      "observability",
+      "async"
     ]
   },
   {
@@ -78948,6 +79528,36 @@
     }
   },
   {
+    "id": "typescript-isolated-declaration-exports",
+    "path": "skills/typescript-isolated-declaration-exports",
+    "category": "development",
+    "name": "typescript-isolated-declaration-exports",
+    "description": "Fix TypeScript exports that block isolated declaration emission. Verify emitted declarations and a downstream type check.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "typescript",
+      "declaration-files",
+      "libraries",
+      "build",
+      "compatibility"
+    ]
+  },
+  {
     "id": "typescript-pro",
     "path": "skills/typescript-pro",
     "category": "code",
@@ -82078,6 +82688,43 @@
       "streaming",
       "ai-generation",
       "media]"
+    ]
+  },
+  {
+    "id": "vietqr-emv-offline",
+    "path": "skills/vietqr-emv-offline",
+    "category": "development",
+    "name": "vietqr-emv-offline",
+    "description": "Generate, decode, verify, and render offline EMVCo / Napas 247 VietQR payment payloads and SVG QR codes for 57 Vietnamese banks using zero-dependency pure Python.",
+    "risk": "safe",
+    "source": "https://github.com/vutantai95/vietqr-emv-python/blob/42bf9aa781af43c9db24f35e654fbc5de9ee06f7/SKILL.md",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "vutantai95/vietqr-emv-python",
+    "license": "MIT",
+    "license_source": "https://github.com/vutantai95/vietqr-emv-python/blob/42bf9aa781af43c9db24f35e654fbc5de9ee06f7/LICENSE",
+    "tags": [
+      "vietqr",
+      "emvco",
+      "napas",
+      "vietnam",
+      "qr-code",
+      "svg",
+      "python",
+      "payments",
+      "offline"
     ]
   },
   {
@@ -85286,6 +85933,38 @@
       "coordinates",
       "weather",
       "netcdf"
+    ]
+  },
+  {
+    "id": "xbox-codemode",
+    "path": "skills/xbox-codemode",
+    "category": "mcp",
+    "name": "xbox-codemode",
+    "description": "Query Xbox GDK headers/docs, xbox CLI, MicrosoftGame.config, and 763 PlayFab APIs via the xbox-codemode MCP server (search + execute). Use when working on Xbox or PlayFab.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "tags": [
+      "mcp",
+      "xbox",
+      "gdk",
+      "playfab",
+      "gamedev",
+      "code-mode"
     ]
   },
   {
