@@ -18,6 +18,10 @@ Review a concrete code change for reproducible defects and prepare an evidence-b
 2. Verify each candidate defect against the changed code and a concrete input. Prioritize user-visible regressions and omit style-only findings unless they break a stated rule.
 3. Return findings with path and line, trigger, impact and suggested correction. Derive a changelog entry from verified user-visible behavior and mark unrun checks. Keep changelog edits and external posting within the user's authorized scope.
 
+## Example
+
+Review a change that retries requests after timeout. Trace the retry through the write path and report a defect if the same input can create duplicate records.
+
 ## Limitations
 
 Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.

@@ -19,6 +19,10 @@ Explain Lightning channel factories through shared funding, channel updates and 
 3. Contrast a normal cooperative exit with the exit available when one participant disappears. Explain why the number of transactions and deadline assumptions matter during congestion.
 4. For a named implementation such as SuperScalar, tie claims to its documented revision. Label simplified diagrams and distinguish implementation evidence from claims about the broader protocol family.
 
+## Example
+
+For a reader familiar with ordinary Lightning channels, draw the shared funding output, three channels and the path an offline peer leaves available.
+
 ## Limitations
 
 This workflow requires evidence for the system under review. Mark observations that remain unverified.

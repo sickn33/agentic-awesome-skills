@@ -18,6 +18,10 @@ Resolve a library in Context7 and retrieve documentation for the version used by
 2. In the configured Context7 connector, resolve the library name and confirm the candidate matches the package and maintainer. Query the selected library for the API, version and runtime in use.
 3. Compare the returned example with the installed types or public API. Cite the source and verify the proposed change using the relevant local check. If version-specific documentation is unavailable, state that gap and consult the official versioned docs.
 
+## Example
+
+For an API missing in an older dependency version, resolve the library and ask for the version from the lockfile. Confirm the result against the installed types.
+
 ## Limitations
 
 Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.

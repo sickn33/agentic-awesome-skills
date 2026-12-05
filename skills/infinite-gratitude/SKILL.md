@@ -21,6 +21,10 @@ Coordinate bounded research across distinct lines of inquiry, then reconcile evi
 
 Example: for a package migration, investigate API changes, supported platforms and known regressions separately. Combine the results into a version-specific migration brief.
 
+## Example
+
+For a package migration, investigate API changes, supported platforms and known regressions separately. Combine the results into a version-specific migration brief.
+
 ## Limitations
 
 Work within the available tools, evidence and user-authorized scope. Identify inputs or verification that are still missing.

@@ -18,6 +18,10 @@ Use an available Exa search connector for semantic discovery and verify the resu
 2. Search with a bounded result count and inspect the titles and URLs. For similar-content requests, provide a public seed page and check that retrieved results satisfy the actual similarity criterion.
 3. Retrieve content for the strongest documents only. Verify material claims against those pages, retain their dates and URLs, and report when snippets are the only available evidence.
 
+## Example
+
+Find public postmortems about queue backlogs from the last year. Open the strongest results and verify that the reported dates and incidents match the brief.
+
 ## Limitations
 
 Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.

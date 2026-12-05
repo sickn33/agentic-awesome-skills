@@ -2,7 +2,7 @@
 name: emblemai-crypto-wallet
 description: Inspect balances and portfolio holdings through a verified read-only EmblemAI tool or public chain explorer.
 risk: critical
-source: "https://emblemvault.ai/docs/mcp"
+source: "EmblemCompany/Agent-skills (MIT)"
 date_added: "2026-03-06"
 ---
 

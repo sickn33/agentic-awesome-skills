@@ -27,6 +27,10 @@ Design and evaluate a recommendation pipeline with explicit retrieval, ranking a
 3. Create an offline replay with event-time feature availability and chronological splits. Compare candidate recall, ranked relevance at K and inventory coverage against a popularity baseline. Include cold-start and low-activity slices.
 4. Design an online validation plan with exposure logging, outcome and guardrail metrics. Test that blocked and unavailable items stay excluded, and that failures reliably return eligible fallbacks.
 
+## Example
+
+For a news feed, use eligible recent articles as the cold-start fallback and verify that embargoed articles never pass the final filter.
+
 ## Limitations
 
 This workflow requires evidence for the system under review. Mark observations that remain unverified.

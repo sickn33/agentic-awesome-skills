@@ -19,6 +19,10 @@ Review a proposed Lightning channel-factory architecture against its stated safe
 3. Compare custody, trust, online requirements and worst-case on-chain space under identical assumptions. Distinguish claims in the implementation from claims in related proposals.
 4. Deliver a risk register with evidence, failure scenarios and open questions. Flag unknown consensus assumptions and missing tests. Keep the review read-only.
 
+## Example
+
+For a proposed four-party factory, trace a disputed update with one inactive participant and list the transactions participants can already broadcast.
+
 ## Limitations
 
 This workflow requires evidence for the system under review. Mark observations that remain unverified.

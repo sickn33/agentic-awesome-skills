@@ -19,6 +19,10 @@ Compare Lightning channel-factory designs using their funding, signing, update a
 3. For a participant going offline or a disputed state, identify which previously signed paths remain available and what fees and chain space are required. State assumptions about confirmation and signer availability.
 4. Compare designs using the same participant count, chain conditions and failure cases. Keep protocol descriptions separate from deployment and wallet operations.
 
+## Example
+
+Compare two designs with eight participants. Diagram each unilateral exit and record the required confirmations and maximum on-chain transactions.
+
 ## Limitations
 
 This workflow requires evidence for the system under review. Mark observations that remain unverified.

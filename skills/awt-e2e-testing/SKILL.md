@@ -18,6 +18,10 @@ Specify and verify a browser scenario for a configured AI Watch Tester or Playwr
 2. If AWT is configured, inspect its installed scenario schema and runner help before translating the scenario. Otherwise keep a manual reproduction or use the project's Playwright harness with role and label locators.
 3. Verify both the primary result and failure behavior. For a failed run, record the failing assertion, fixture state and available trace or screenshot. Distinguish application failures from missing fixtures and unavailable test environments.
 
+## Example
+
+With an unauthenticated fixture, submit a form with one invalid field. Verify that focus moves to the error and the form stays unsubmitted.
+
 ## Limitations
 
 Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.
