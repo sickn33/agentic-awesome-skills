@@ -27,7 +27,7 @@ async function drive(options, dependencies) {
           && pulls.find(p => p.number === item.pr)?.mergeable_state !== 'dirty') item.action = 'intake';
     }
     const available = plan.pending.filter(item => {
-      if (item.action === 'repair') return false;
+      if (item.action === 'repair' || item.waitingOnDependencies.length) return false;
       if (item.action === 'align' && (!options.allowAlign || aligned.has(item.pr))) return false;
       return !attempted.has(`${item.pr}:${item.head}:${item.action}`);
     });
