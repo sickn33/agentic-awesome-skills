@@ -345,6 +345,86 @@ function resolveIsolatedPython() {
   throw new Error("Unable to find an isolated Python 3 interpreter for trusted evidence.");
 }
 
+function createTrustedEvaluatorCache() {
+  let entry = null;
+  const stats = { hits: 0, misses: 0, invalidations: 0 };
+
+  function cleanup() {
+    if (entry?.evaluatorDir) {
+      fs.rmSync(entry.evaluatorDir, { recursive: true, force: true });
+    }
+    entry = null;
+  }
+
+  function materialize(projectRoot, evaluatorOid, dependencies = {}) {
+    assertFullSha(evaluatorOid, "Trusted evaluator SHA");
+    if (
+      entry &&
+      entry.projectRoot === projectRoot &&
+      entry.evaluatorOid === evaluatorOid &&
+      fs.existsSync(entry.scriptPath)
+    ) {
+      stats.hits += 1;
+      return {
+        evaluatorDir: entry.evaluatorDir,
+        scriptsDir: entry.scriptsDir,
+        scriptPath: entry.scriptPath,
+        pythonCommand: dependencies.pythonCommand || entry.pythonCommand,
+        reused: true,
+      };
+    }
+
+    if (entry) {
+      stats.invalidations += 1;
+      cleanup();
+    }
+    stats.misses += 1;
+
+    const executeBuffer = dependencies.runCommandBuffer || runCommandBuffer;
+    const spawn = dependencies.spawnSync || spawnSync;
+    const evaluatorDir = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evaluator-"));
+    try {
+      const archive = executeBuffer(
+        "git",
+        ["archive", "--format=tar", evaluatorOid, "--", "tools/scripts"],
+        projectRoot,
+        { maxBuffer: 64 * 1024 * 1024 },
+      );
+      const extract = spawn("tar", ["-xf", "-", "-C", evaluatorDir], {
+        input: archive,
+        encoding: "utf8",
+        shell: false,
+        timeout: 30_000,
+        maxBuffer: 1024 * 1024,
+      });
+      if (extract.error || extract.status !== 0) {
+        throw new Error(`Could not materialize trusted evaluator: ${extract.error?.message || extract.stderr || "tar failed"}`);
+      }
+      const scriptsDir = path.join(evaluatorDir, "tools", "scripts");
+      const scriptPath = path.join(scriptsDir, "changed_skill_evidence.py");
+      const pythonCommand = dependencies.pythonCommand || resolveIsolatedPython();
+      entry = { projectRoot, evaluatorOid, evaluatorDir, scriptsDir, scriptPath, pythonCommand };
+      return {
+        evaluatorDir,
+        scriptsDir,
+        scriptPath,
+        pythonCommand,
+        reused: false,
+      };
+    } catch (error) {
+      fs.rmSync(evaluatorDir, { recursive: true, force: true });
+      throw error;
+    }
+  }
+
+  return {
+    materialize,
+    cleanup,
+    stats: () => ({ ...stats }),
+    currentOid: () => entry?.evaluatorOid || null,
+  };
+}
+
 function recomputeChangedSkillEvidence(
   projectRoot,
   { evaluatorOid, mergeBaseOid, headOid, rawRecords },
@@ -353,31 +433,16 @@ function recomputeChangedSkillEvidence(
   assertFullSha(evaluatorOid, "Trusted evaluator SHA");
   assertFullSha(mergeBaseOid, "Evidence merge-base SHA");
   assertFullSha(headOid, "Evidence head SHA");
-  const executeBuffer = dependencies.runCommandBuffer || runCommandBuffer;
   const spawn = dependencies.spawnSync || spawnSync;
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evidence-"));
+  const ownCache = !dependencies.evaluatorCache;
+  const evaluatorCache = dependencies.evaluatorCache || createTrustedEvaluatorCache();
+  // Per-PR isolated directory: output, HOME, TMPDIR never shared across PRs.
+  const prTemporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evidence-pr-"));
   try {
-    const archive = executeBuffer(
-      "git",
-      ["archive", "--format=tar", evaluatorOid, "--", "tools/scripts"],
-      projectRoot,
-      { maxBuffer: 64 * 1024 * 1024 },
-    );
-    const extract = spawn("tar", ["-xf", "-", "-C", temporary], {
-      input: archive,
-      encoding: "utf8",
-      shell: false,
-      timeout: 30_000,
-      maxBuffer: 1024 * 1024,
-    });
-    if (extract.error || extract.status !== 0) {
-      throw new Error(`Could not materialize trusted evaluator: ${extract.error?.message || extract.stderr || "tar failed"}`);
-    }
-
-    const scriptsDir = path.join(temporary, "tools", "scripts");
-    const scriptPath = path.join(scriptsDir, "changed_skill_evidence.py");
-    const outputPath = path.join(temporary, "changed-skills.json");
-    const [python, ...pythonBaseArgs] = dependencies.pythonCommand || resolveIsolatedPython();
+    const materialized = evaluatorCache.materialize(projectRoot, evaluatorOid, dependencies);
+    const { scriptsDir, scriptPath, pythonCommand } = materialized;
+    const outputPath = path.join(prTemporary, "changed-skills.json");
+    const [python, ...pythonBaseArgs] = pythonCommand;
     const bootstrap = [
       "import runpy,sys",
       "scripts=sys.argv[1]",
@@ -389,10 +454,10 @@ function recomputeChangedSkillEvidence(
     const environment = {
       PATH: process.env.PATH || "",
       SYSTEMROOT: process.env.SYSTEMROOT || "",
-      TMPDIR: temporary,
-      TEMP: temporary,
-      TMP: temporary,
-      HOME: temporary,
+      TMPDIR: prTemporary,
+      TEMP: prTemporary,
+      TMP: prTemporary,
+      HOME: prTemporary,
       LANG: "C.UTF-8",
       LC_ALL: "C.UTF-8",
       PYTHONDONTWRITEBYTECODE: "1",
@@ -447,7 +512,8 @@ function recomputeChangedSkillEvidence(
     }
     return report;
   } finally {
-    fs.rmSync(temporary, { recursive: true, force: true });
+    fs.rmSync(prTemporary, { recursive: true, force: true });
+    if (ownCache) evaluatorCache.cleanup();
   }
 }
 
@@ -1132,7 +1198,10 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
   const evidenceKey = crypto.createHash("sha256").update(JSON.stringify({ repoSlug, ...evidenceInput })).digest("hex");
   let evidence = options.stateStore?.readEvidence(evidenceKey);
   if (!evidence) {
-    evidence = recomputeEvidence(projectRoot, evidenceInput, dependencies);
+    evidence = recomputeEvidence(projectRoot, evidenceInput, {
+      ...dependencies,
+      evaluatorCache: options.evaluatorCache || dependencies.evaluatorCache,
+    });
     options.stateStore?.writeEvidence(evidenceKey, evidence);
   }
   if (evidence.blocking) {
@@ -1216,29 +1285,55 @@ async function waitForRequiredChecks(
   onPending = null,
   dependencies = {},
 ) {
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const checkRuns = (dependencies.listCheckRuns || listCheckRuns)(projectRoot, repoSlug, headSha);
-    const summaries = summarizeRequiredCheckRuns(checkRuns, requiredAliases);
-    const pending = summaries.filter((summary) => summary.state === "pending" || summary.state === "missing");
-    const failed = summaries.filter((summary) => summary.state === "failed");
+  const startedAt = new Date().toISOString();
+  const startMs = Date.now();
+  let attempts = 0;
+  let sleepMs = 0;
+  let scheduledSleepMs = 0;
+  try {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      attempts = attempt;
+      const checkRuns = (dependencies.listCheckRuns || listCheckRuns)(projectRoot, repoSlug, headSha);
+      const summaries = summarizeRequiredCheckRuns(checkRuns, requiredAliases);
+      const pending = summaries.filter((summary) => summary.state === "pending" || summary.state === "missing");
+      const failed = summaries.filter((summary) => summary.state === "failed");
 
-    console.log(`[merge-batch] Checks for ${headSha}: ${formatCheckSummary(summaries)}`);
+      console.log(`[merge-batch] Checks for ${headSha}: ${formatCheckSummary(summaries)}`);
 
-    if (failed.length) {
-      throw failure("CI_FAILED",
-        `Required checks failed for ${headSha}: ${failed.map((item) => `${item.label} (${item.conclusion || "failed"})`).join(", ")}`,
-      );
+      if (failed.length) {
+        throw failure("CI_FAILED",
+          `Required checks failed for ${headSha}: ${failed.map((item) => `${item.label} (${item.conclusion || "failed"})`).join(", ")}`,
+        );
+      }
+
+      if (!pending.length) {
+        return summaries;
+      }
+
+      if (onPending) await onPending();
+      if (attempt < maxAttempts) {
+        const sleepStart = Date.now();
+        scheduledSleepMs += pollSeconds * 1000;
+        await (dependencies.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms))))(pollSeconds * 1000);
+        sleepMs += Math.max(0, Date.now() - sleepStart);
+      }
     }
 
-    if (!pending.length) {
-      return summaries;
+    throw failure("CI_WAIT_TIMEOUT", `Timed out waiting for required checks on ${headSha}.`);
+  } finally {
+    if (typeof dependencies.onWaitMetrics === "function") {
+      dependencies.onWaitMetrics({
+        headSha,
+        startedAt,
+        completedAt: new Date().toISOString(),
+        elapsedMs: Math.max(0, Date.now() - startMs),
+        sleepMs,
+        scheduledSleepMs,
+        attempts,
+        pollSeconds,
+      });
     }
-
-    if (onPending) await onPending();
-    if (attempt < maxAttempts) await (dependencies.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms))))(pollSeconds * 1000);
   }
-
-  throw failure("CI_WAIT_TIMEOUT", `Timed out waiting for required checks on ${headSha}.`);
 }
 
 function assertPendingPullRequest(current, expected, prNumber) {
@@ -1308,6 +1403,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     dryRun: options.dryRun,
     stateStore: options.stateStore,
     evaluatorOid: options.evaluatorOid,
+    evaluatorCache: options.evaluatorCache,
     reviewedHeads: options.reviewedHeads,
     excludedRunIds: [],
     dependencies: options.approvalDependencies,
@@ -1345,16 +1441,17 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
   }
 
   const requiredCheckAliases = getRequiredCheckAliases(prDetails, currentReviewedHeads);
+  let waitMetrics = null;
   if (!options.dryRun) {
     await waitForRequiredChecks(projectRoot, repoSlug, headSha, requiredCheckAliases, options.pollSeconds, 180, () => {
       const current = loadPullRequestDetails(projectRoot, repoSlug, prNumber);
       assertPendingPullRequest(current, approval.tuple, prNumber);
       if (!listActionRequiredRuns(projectRoot, repoSlug, headSha).length) return;
       approveActionRequiredRuns(projectRoot, repoSlug, loadPullRequestDetails(projectRoot, repoSlug, prNumber), {
-        evaluatorOid: options.evaluatorOid, reviewedHeads: options.reviewedHeads, stateStore: options.stateStore,
+        evaluatorOid: options.evaluatorOid, evaluatorCache: options.evaluatorCache, reviewedHeads: options.reviewedHeads, stateStore: options.stateStore,
         dependencies: options.approvalDependencies,
       });
-    });
+    }, { onWaitMetrics: (metrics) => { waitMetrics = metrics; } });
   }
 
   if (options.dryRun) {
@@ -1394,30 +1491,38 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     merged,
     approvedRuns: approvedRuns.map((run) => run.id),
     followUp,
+    waitMetrics,
   };
 }
 
 function prepareBatch(projectRoot, repoSlug, prNumbers, options, dependencies = {}) {
   const load = dependencies.load || loadPullRequestDetails;
   const approve = dependencies.approve || approveActionRequiredRuns;
-  return prNumbers.map((prNumber) => {
-    let details;
-    try {
-    details = load(projectRoot, repoSlug, prNumber);
-    if(details.state!=="OPEN") throw failure("PR_NOT_OPEN", `PR #${prNumber} is ${details.state || "unknown"}; intake requires an OPEN PR before analysis or review.`);
-    if (mergeableIsConflict(details)) throw new Error(`PR #${prNumber} has conflicts`);
-    if (String(details.mergeStateStatus).toUpperCase() === "BEHIND") throw new Error(`PR #${prNumber} is BEHIND main; align the observed head once before checks`);
-    const approval = approve(projectRoot, repoSlug, details, {
-      dryRun: options.dryRun, evaluatorOid: options.evaluatorOid,
-      reviewedHeads: options.reviewedHeads, dependencies: options.approvalDependencies,
+  const ownCache = !options.evaluatorCache;
+  const evaluatorCache = options.evaluatorCache || createTrustedEvaluatorCache();
+  try {
+    return prNumbers.map((prNumber) => {
+      let details;
+      try {
+      details = load(projectRoot, repoSlug, prNumber);
+      if(details.state!=="OPEN") throw failure("PR_NOT_OPEN", `PR #${prNumber} is ${details.state || "unknown"}; intake requires an OPEN PR before analysis or review.`);
+      if (mergeableIsConflict(details)) throw new Error(`PR #${prNumber} has conflicts`);
+      if (String(details.mergeStateStatus).toUpperCase() === "BEHIND") throw new Error(`PR #${prNumber} is BEHIND main; align the observed head once before checks`);
+      const approval = approve(projectRoot, repoSlug, details, {
+        dryRun: options.dryRun, evaluatorOid: options.evaluatorOid,
+        evaluatorCache,
+        reviewedHeads: options.reviewedHeads, dependencies: options.approvalDependencies,
+      });
+      assertSubmissionReady(approval.records, details);
+      return { prNumber, merged: false, approvedRuns: approval.approvedRuns.map((run) => run.id),
+        headSha: details.headRefOid, prepared: true, reviewAttested: (options.reviewedHeads || []).includes(details.headRefOid) };
+      } catch (error) {
+        return { prNumber, headSha: details?.headRefOid, merged: false, status: "blocked", reason: error.message, ...describeFailure(error) };
+      }
     });
-    assertSubmissionReady(approval.records, details);
-    return { prNumber, merged: false, approvedRuns: approval.approvedRuns.map((run) => run.id),
-      headSha: details.headRefOid, prepared: true, reviewAttested: (options.reviewedHeads || []).includes(details.headRefOid) };
-    } catch (error) {
-      return { prNumber, headSha: details?.headRefOid, merged: false, status: "blocked", reason: error.message, ...describeFailure(error) };
-    }
-  });
+  } finally {
+    if (ownCache) evaluatorCache.cleanup();
+  }
 }
 function assertEvaluatorCompatible(projectRoot, loadedOid, currentOid, execute = runCommand) {
   if (loadedOid === currentOid) return;
@@ -1465,6 +1570,8 @@ async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
   save();
   const coordination = options.coordination;
   const lease = coordination && prNumbers.length > 1 ? coordination.beginBatch(repoSlug, evaluatorOid, prNumbers) : null;
+  const ownCache = !options.evaluatorCache;
+  const evaluatorCache = options.evaluatorCache || createTrustedEvaluatorCache();
   let success = false;
   try {
     for (const prNumber of prNumbers) {
@@ -1484,7 +1591,7 @@ async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
         } else {
           if (details.state !== "OPEN") throw new Error(`PR #${prNumber} is not open`);
           result = await mergePr(projectRoot, repoSlug, prNumber, {
-            ...options, stateStore, evaluatorOid: currentEvaluator,
+            ...options, stateStore, evaluatorOid: currentEvaluator, evaluatorCache,
             beforeMerge: lease ? () => coordination.assertBatch(repoSlug, lease) : undefined,
           });
           result.status = "merged";
@@ -1501,6 +1608,7 @@ async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
     success = results.every(result => result.merged);
     return results;
   } finally {
+    if (ownCache) evaluatorCache.cleanup();
     attempt.completedAt = new Date().toISOString();
     attempt.success = success;
     save();
@@ -1576,6 +1684,7 @@ module.exports = {
   readRawChangeRecords,
   readRepositorySlug,
   recomputeChangedSkillEvidence,
+  createTrustedEvaluatorCache,
   resolveMergeBase,
   rulesetAppliesToMain,
   runCommand,
