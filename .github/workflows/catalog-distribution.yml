@@ -28,9 +28,15 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web-app/package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.10'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Verify immutable protected source and catalog compatibility
         env:
           REVISION: ${{ inputs.revision }}

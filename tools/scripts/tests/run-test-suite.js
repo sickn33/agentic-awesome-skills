@@ -9,6 +9,53 @@ const NETWORK_TEST_ENV = "ENABLE_NETWORK_TESTS";
 const ENABLED_VALUES = new Set(["1", "true", "yes", "on"]);
 const TOOL_SCRIPTS = path.join("tools", "scripts");
 const TOOL_TESTS = path.join(TOOL_SCRIPTS, "tests");
+const RUN_PYTHON_SCRIPT = path.join(TOOL_SCRIPTS, "run-python.js");
+
+let runPythonHelper = null;
+try {
+  runPythonHelper = require("../run-python.js");
+} catch {
+  runPythonHelper = null;
+}
+
+function resolveSuitePython(commands, env = process.env, resolver = runPythonHelper?.resolvePythonInterpreter) {
+  const needsPython = commands.some(
+    (commandArgs) => Array.isArray(commandArgs) && commandArgs.length === 2 && commandArgs[0] === RUN_PYTHON_SCRIPT,
+  );
+  if (!needsPython) {
+    return null;
+  }
+  if (typeof resolver !== "function") {
+    return null;
+  }
+  const resolved = resolver(env);
+  if (!resolved) {
+    const error = new Error("Unable to find a Python 3 interpreter. Tried: python3, python, py -3");
+    error.exitCode = 1;
+    throw error;
+  }
+  return resolved;
+}
+
+function resolveTestInvocation(commandArgs, resolvedPython = null) {
+  if (
+    resolvedPython &&
+    Array.isArray(commandArgs) &&
+    commandArgs.length === 2 &&
+    commandArgs[0] === RUN_PYTHON_SCRIPT
+  ) {
+    return {
+      executable: resolvedPython.command,
+      args: [...resolvedPython.baseArgs, commandArgs[1]],
+      testPath: commandArgs[1],
+    };
+  }
+  return {
+    executable: process.execPath,
+    args: commandArgs,
+    testPath: commandArgs.at(-1),
+  };
+}
 
 // Network coverage is deliberately explicit: it depends on live Microsoft
 // infrastructure and must not turn every local test run into a network call.
@@ -188,21 +235,23 @@ function emitTiming(record) {
   console.log(`[tests:timing] ${JSON.stringify(record)}`);
 }
 
-function runNodeCommand(args) {
+function runNodeCommand(args, resolvedPython = null) {
+  const invocation = resolveTestInvocation(args, resolvedPython);
   const startedAt = process.hrtime.bigint();
-  const result = spawnSync(process.execPath, args, {
+  const result = spawnSync(invocation.executable, invocation.args, {
     env: {
       ...process.env,
       PYTHONDONTWRITEBYTECODE: process.env.PYTHONDONTWRITEBYTECODE || "1",
     },
     stdio: "inherit",
+    shell: false,
   });
 
   const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
 
   emitTiming({
     type: "test",
-    path: args.at(-1),
+    path: invocation.testPath,
     elapsed_ms: Math.round(elapsedMs),
     status: result.error || result.signal || result.status !== 0 ? "failed" : "passed",
   });
@@ -224,20 +273,21 @@ function runNodeCommand(args) {
   }
 }
 
-function runNodeCommandAsync(args, report = emitTiming) {
+function runNodeCommandAsync(args, report = emitTiming, resolvedPython = null) {
+  const invocation = resolveTestInvocation(args, resolvedPython);
   const startedAt = process.hrtime.bigint();
   return new Promise(resolve => {
     let settled = false;
     function finish(result) {
       if (settled) return;
       settled = true;
-      report({ type: "test", path: args.at(-1),
+      report({ type: "test", path: invocation.testPath,
         elapsed_ms: Math.round(Number(process.hrtime.bigint() - startedAt) / 1_000_000),
         status: result.error || result.signal || result.exitCode !== 0 ? "failed" : "passed" });
       resolve(result);
     }
     try {
-      const child = spawn(process.execPath, args, {
+      const child = spawn(invocation.executable, invocation.args, {
         env: { ...process.env, PYTHONDONTWRITEBYTECODE: process.env.PYTHONDONTWRITEBYTECODE || "1" },
         stdio: "inherit", shell: false,
       });
@@ -280,8 +330,10 @@ async function runIsolatedCohort(commands, workers, execute = runNodeCommandAsyn
 
 async function runCommandSet(commands, metadata = {}) {
   const startedAt = process.hrtime.bigint();
-  const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2) : commands;
-  for (const commandArgs of remaining) runNodeCommand(commandArgs);
+  const resolvedPython = resolveSuitePython(commands);
+  const executeAsync = (args) => runNodeCommandAsync(args, emitTiming, resolvedPython);
+  const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2, executeAsync) : commands;
+  for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython);
 
   const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
   emitTiming({
@@ -337,7 +389,10 @@ if (require.main === module) {
 module.exports = {
   NETWORK_TEST_FILES,
   ISOLATED_COHORT,
+  RUN_PYTHON_SCRIPT,
   cohortWorkers,
+  resolveSuitePython,
+  resolveTestInvocation,
   runIsolatedCohort,
   runNodeCommandAsync,
   commandForTest,
