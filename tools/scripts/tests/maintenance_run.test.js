@@ -123,3 +123,12 @@ test('pending selected merge never bulk-aligns other branches',async()=>{
   sleep:async()=>{waits++;},execute:()=>assert.fail('must not align another PR while selected merge waits')});
  assert.equal(result.status,'budget-exhausted');assert.equal(waits,2);
 });
+
+test('driver parks a dependent PR when its prerequisite needs repair', async () => {
+  const pulls = [{...pr(1), draft:true}, {...pr(2), body:'Depends on #1'}];
+  const report = await drive(options, {
+    snapshot: () => ({state:{prs:[1,2], attempts:[]}, pulls}),
+    execute: () => assert.fail('Unexpected action on a blocked dependency'),
+  });
+  assert.equal(report.status, 'attention-required');
+});

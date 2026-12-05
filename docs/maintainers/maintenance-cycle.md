@@ -195,3 +195,22 @@ revalidates protected-base policy, workflow identity, current admission, review
 and strict protection before approving runs and waiting for all required checks.
 The scheduling hint grants no authority. Failed checks, uncertain writes and
 ordinary in-progress CI retain their existing stop/wait behavior.
+
+## Timing, notes and dispatch recovery
+
+Use `npm run maintenance:measure -- --state-dir /absolute/private/state` to
+summarize the recorded source cycle. Supply `--runs IDS --scope full` when
+the listed Actions runs belong to that cycle and scope. Inspect missing sources
+and overlaps before comparing two cycles. A gap between merges can contain
+review, repair and other work outside the journal.
+
+Draft the release entry with `node tools/scripts/release_changelog.cjs draft --version X.Y.Z`. Check the wording and credits against the actual
+diff, then include the entry in the final planned source PR. If a rehearsal
+already produced a private candidate, use the candidate promotion procedure in
+the maintenance contract after revalidating its inputs.
+
+If finalization stopped during a dispatch, use
+`npm run release:finalize -- reconcile X.Y.Z /absolute/private/finalization`.
+This reads GitHub and records a unique matching run in the private journal.
+An ambiguous result requires investigation. Resume finalization to verify the
+recorded run and complete both legacy checks.
