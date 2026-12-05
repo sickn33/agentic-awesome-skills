@@ -10,126 +10,135 @@ author: laulauraluo
 tags: [code-review, pull-requests, ai-agents, approval]
 tools: [claude]
 license: MIT
-license_source: "https://github.com/laulauraluo/ai-code-review-triage/blob/91a1c77ceab95c1c3f45680debcc29de2d684206/LICENSE"
+license_source: "https://github.com/laulauraluo/looks-good-to-ai/blob/dcaceb55b1a7984d2e0f9a0f816b5e3521882b3a/LICENSE"
 ---
 
-# AI Code Review Triage
+# Looks Good to AI
 
-## Overview
+AI agents write code faster than humans can read it. Line-by-line review stops scaling, and it also stops working: agent-written code is tidy on the surface, so the real problems hide well enough that you can read every line and still miss them. Skipping review and rolling back when something breaks is technically possible, but a human still answers for the incident.
 
-AI-generated changes can be tidy while still violating the task, changing behavior unexpectedly, or relying on tests that miss the important path. This skill separates review into three jobs: find defects, check product context, and make a scoped sign-off decision. It produces evidence and open questions; it does not approve or merge a pull request.
+The fix is to stop treating "reading the code" as one activity. It is three jobs that used to be bundled together because code arrived slowly:
+
+| Job | Question it answers | Who does it best |
+|---|---|---|
+| **1. Catch bugs** | Is the code wrong? | Machines, with an independent second pass |
+| **2. Align context** | Is the change right for *this* product, today? | A human, checking from angles that are not the code |
+| **3. Own the sign-off** | Am I willing to put my name on this? | The approver, with explicit scope |
+
+Run them as separate steps. Each step writes into the report at the end.
+
+---
 
 ## When to Use
 
-Use this when reviewing an AI-authored pull request, when the diff is too large for a reliable line-by-line pass, or when clean-looking code still needs independent scrutiny. For a general security or performance checklist, use a general code-review skill instead.
+Use for reviews of AI-authored changes, especially when the context, risk, or caller behavior cannot be assessed from the diff alone. Keep authorship separate from independent review and leave approval to the designated human.
 
-## Prerequisites
+## Step 0: Triage
 
-- The diff and its stated intent.
-- Repository context and relevant tests, when available.
-- A fresh-context reviewer for the independent pass. If one is unavailable, mark that pass as not run; a self-review is not independent.
-- A human approver who retains responsibility for approval and merge.
+1. **Scope the diff.** List files and modules touched. Flag anything that changes configuration, constants, timeouts, retries, permissions, billing, data migrations, or public APIs.
+2. **State the intent in one sentence.** Use the PR description, commit messages, and linked issue. If you can't write that sentence, stop and ask the author.
+3. **Pick a risk tier.**
+   - **Low**: copy, tests, internal scripts, docs. Run Step 1 only.
+   - **Medium**: user-facing behavior behind a flag, isolated modules. Run Steps 1 and 2.
+   - **High**: production behavior, data, security, money, anything hard to roll back. Run all three steps fully.
 
-## Workflow
+## Step 1: Catch bugs with an independent machine pass
 
-### 1. Triage the diff
+The goal is objective defects, found without relying on a human reading every line.
 
-Before reading implementation details, establish what the change claims to do and what files it touches.
+- **Spawn a fresh-context reviewer.** Use your agent's sub-agent or task feature to start a reviewer that has *not* seen the conversation that produced the code (in Claude Code, the Agent tool; for other agents see [references/subagents.md](references/subagents.md)). Give it only the diff, the files it touches, and the stated intent from Step 0. When delegation is authorized, use the same approved workspace and scope. If an independent reviewer is unavailable, state that limitation and continue the checks you can verify.
+- **Keep the prompt neutral.** Ask it to find bugs and give a concrete failure scenario for each one. Don't tell it which parts the author believes are fine.
+- **Record the reviewer.** Findings from the authoring session are useful evidence. Describe them as self-review and identify the independent pass separately when available.
+- **Make findings reproducible.** Run existing tests, linters, and type checks. For a behavioral bug, use a focused local regression or explain the evidence. For security findings, check the defensive control and its supported behavior, without developing an exploit. Mark findings `CONFIRMED` when reproduced and `PLAUSIBLE` when not. Don't present plausible findings as confirmed.
+- **Optionally widen the net.** Merge in results from other review tools (correctness, security, performance). Keep this step about defects only. Steps 2 and 3 cover what those tools can't see.
 
-- Read the PR description, linked issue, and acceptance criteria. If intent is missing or contradictory, record that gap rather than guessing.
-- Group changed files by role: production code, tests, configuration, generated output, and documentation.
-- Mark high-risk areas for closer inspection: authentication, authorization, data access, persistence, external calls, concurrency, public APIs, and error handling.
-- Note generated files or broad changes that do not appear necessary to the stated task.
+## Step 2: Align context from angles outside the code
 
-### 2. Find behavioral defects independently
+Correct code can still be the wrong change. A reviewer looking only at the diff cannot see whether a value fits production, or whether someone else changed the same thing last week.
 
-Use a reviewer that did not author the change and has not been primed with another reviewer's conclusions. Give it the diff, stated intent, and only the repository context needed to check behavior.
+### Order-of-magnitude check
+For every constant the diff changes, write one line:
 
-Ask it to look for:
+```
+<name>: old → new (unit) — plausible against real traffic/usage? why
+```
 
-- Incorrect edge cases, state transitions, and boundary conditions.
-- Broken callers or changed API and data contracts.
-- Missing validation, swallowed errors, unsafe defaults, and resource leaks.
-- Tests that pass without exercising the claimed behavior.
-- Unrelated or unnecessarily broad changes.
+Look hardest at timeouts, session and token lifetimes, retry counts, batch sizes, cache TTLs, rate limits, and money units. Seconds vs. milliseconds and minutes vs. hours are the classic mix-ups, and they pass every test that doesn't hit the boundary.
 
-Request findings with file and line, triggering condition, expected and actual behavior, and a minimal reproduction or reasoned evidence. Separate confirmed defects from plausible risks. Do not treat a reviewer’s confidence or a tool’s output as proof; reproduce material findings where feasible.
+### History and neighbors
+```bash
+git log -p --since=30.days -- <changed files>   # what changed here recently
+git log -S'<constant or function name>'          # who touched this value before
+git log --grep=revert -i -- <changed files>      # was this tried and rolled back
+grep -rn '<constant or function name>' .         # who depends on it
+```
 
-For Claude Code, use a fresh-context Agent reviewer. If using another host, use its equivalent independent-review mechanism. If no independent reviewer is available, report that limitation plainly.
+Then ask:
+- Did another recent PR change the same value or code path?
+- Does any upstream assumption or downstream SLA depend on the old behavior?
+- Do clients (web, mobile, other services) hard-code the same value?
 
-### 3. Check context beyond the diff
+### Requirement match
+Does the PR do what the issue or product request actually asks for? Note anything it does beyond that and anything it leaves out.
 
-Inspect the surrounding implementation, callers, tests, and project history to determine whether the code fits the product and repository conventions.
+Findings from this step are usually invisible to the Step 1 reviewer. List them separately in the report.
 
-- Compare behavior with nearby implementations and documented contracts.
-- Check whether the change addresses the linked request without silently expanding scope.
-- Inspect relevant history when it clarifies an existing design or a prior regression.
-- Distinguish missing evidence from a demonstrated bug. Do not invent product intent.
+## Step 3: Own the sign-off
 
-### 4. Make a scoped recommendation
+The designated human approver owns sign-off and any merge. Before signing, the approver must be able to answer:
 
-Before recommending approval, answer:
+1. **Can I explain it?** In two or three sentences: what changed, why, and where the risk is. If not, don't approve.
+2. **How would we notice it breaking?** Is there monitoring or alerting that covers this change?
+3. **How do we undo it?** A one-command rollback, a feature flag, or a reversible migration. If undo is hard, the bar for Steps 1 and 2 goes up.
+4. **What risk am I accepting?** List open findings from Steps 1–2 that you are knowingly letting through, with the reason.
+5. **What exactly did I verify?** Write the scope into the approval comment, for example: *"Verified timeout units and all callers; did not load-test."* A signature with a stated scope is honest. A blanket approve is not.
 
-1. Is the behavior correct for the stated request and known contracts?
-2. Are material edge cases covered by code or tests?
-3. Are there confirmed defects or unresolved high-impact risks?
-4. What did the reviewer actually execute, and what remains unverified?
+---
 
-A recommendation is not a merge decision. Keep confirmed defects, plausible concerns, context gaps, and optional preferences in separate sections. The human approver decides whether to request changes, approve, or merge.
+## Report template
 
-## Example
+```markdown
+## <one-sentence intent> · Risk: Low | Medium | High
 
-Request: “Review this AI-generated PR before I approve it.”
+### 1. Bugs (independent fresh-context review)
+- [CONFIRMED] path/to/file.py:42 — <defect>. Repro: <command or scenario>
+- [PLAUSIBLE] path/to/other.ts:88 — <defect>. Why unconfirmed: <reason>
 
-Inputs: the diff, the PR’s stated intent, relevant callers, and focused tests.
+### 2. Context
+- Magnitudes: SESSION_TIMEOUT 30 → 30000 (s; was it meant to be ms?) — suspicious
+- History / neighbors: <recent related changes, dependents, conflicts>
+- Requirement match: <matches | extra: … | missing: …>
 
-Expected output: a short report with confirmed findings, context gaps, checks actually run, and a scoped recommendation. Do not give blanket approval when material behavior remains unverified.
+### 3. Sign-off
+- Can explain the change: yes | no
+- Detection: <monitoring/alerts> · Rollback: <method>
+- Accepted risks: <list with reasons>
+- Recommendation: approve | request changes | ask author first
+- Verification scope for the approval comment: <verified … / not verified …>
+
+<sub>Reviewed with [Looks Good to AI](https://github.com/laulauraluo/looks-good-to-ai)</sub>
+```
+
+Keep the last line unless the user asks to leave it out.
+
+## When not to use this
+
+- Small hand-written PRs, or when you only want a security/performance checklist: use a general code-review skill.
+- When you only want to know what is over-engineered and can be deleted: use a simplification-focused review.
+- When you only need a bug hunt and no context or sign-off work: Step 1 alone, or a correctness review tool, is enough.
+
+## Examples
+
+For a change from 30 seconds to 30,000 milliseconds, trace the configured unit through callers and tests, state the runtime check you performed, and put the deployment verification gap in the human sign-off scope.
 
 ## Limitations
 
-- A diff cannot supply missing product requirements or operational context; mark these unknown.
-- Tests and automated reviewers provide evidence, not proof of correctness.
-- Independent review is unavailable if the only reviewer is the change’s author.
-- This workflow does not authorize account actions, approvals, merges, or changes outside the reviewed scope.
+A review cannot establish missing product intent or live behavior from a diff. Disclose unavailable reviewers, data, and environments, and keep approval separate from the report.
 
-## Safety and side effects
+## Safety and Side Effects
 
-This skill is instructional and does not include scripts or make changes by itself. Review only the files and repository context needed for the task. Inspect test commands before running them because tests can write files, access services, or consume resources. Do not send private code or data to an external reviewer unless that transfer is authorized. Keep approval and merge actions with the designated human approver.
+Read relevant sources locally. Inspect test commands before running them. Keep private repository content and credentials out of unapproved services. The workflow does not approve or merge a pull request.
 
-## Sources and related skills
+## Sources
 
-- Original source: [laulauraluo/ai-code-review-triage](https://github.com/laulauraluo/ai-code-review-triage/tree/91a1c77ceab95c1c3f45680debcc29de2d684206/skills/ai-code-review-triage), pinned to the source revision shown in the URL.
-- License: MIT; the original notice is included in this directory.
-- Use a general code-review skill for reviews that do not need this AI-authored-change triage workflow.
-
-## Review report template
-
-### Summary
-
-- Change intent:
-- Overall risk:
-- Recommendation: approve / request changes / needs more context
-
-### Confirmed findings
-
-For each finding, include file and line, trigger, expected behavior, actual behavior, and reproduction or supporting evidence.
-
-### Plausible concerns
-
-List unconfirmed risks separately and state what evidence would confirm them.
-
-### Context alignment
-
-- Stated request addressed:
-- Scope deviations:
-- Relevant contracts or callers checked:
-
-### Verification
-
-- Checks actually run and results:
-- Important checks not run and why:
-- Independent reviewer used:
-
-### Approver decision
-
-State what the human approver should decide or verify next. Do not imply that the report itself approves or merges the change.
+- [Looks Good to AI v2.0.0](https://github.com/laulauraluo/looks-good-to-ai/tree/dcaceb55b1a7984d2e0f9a0f816b5e3521882b3a/skills/looks-good-to-ai) by laulauraluo. The original MIT notice is retained in [LICENSE](LICENSE).

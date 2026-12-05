@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fonts as F  # noqa: E402
@@ -238,11 +239,23 @@ def main():
     photos = []
     if a.photos:
         man = json.load(open(os.path.join(a.photos, "manifest.json")))
-        os.makedirs(os.path.join(a.out, "photos"), exist_ok=True)
+        output_photos = os.path.join(a.out, "photos")
+        os.makedirs(output_photos, exist_ok=True)
+        if os.path.islink(output_photos):
+            raise ValueError("Photo output must be a real directory")
         for it in man["items"]:
-            if not os.path.exists(os.path.join(a.photos, it["file"])):
+            name = it["file"]
+            if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\.[a-zA-Z0-9]{1,6}", name):
+                raise ValueError("Invalid photo filename in manifest")
+            source = os.path.join(a.photos, name)
+            if os.path.islink(source):
+                raise ValueError("Photo files must not be symbolic links")
+            if not os.path.isfile(source):
                 continue  # deleted as not fitting the brand (SKILL.md step 8): drop it, credit and all
-            shutil.copy(os.path.join(a.photos, it["file"]), os.path.join(a.out, "photos", it["file"]))
+            with tempfile.TemporaryDirectory(dir=output_photos) as staging:
+                pending = os.path.join(staging, name)
+                shutil.copyfile(source, pending)
+                os.replace(pending, os.path.join(output_photos, name))
             photos.append(it)
     photo = lambda k: f"photos/{photos[k % len(photos)]['file']}" if photos else None
     pages, order = [], []

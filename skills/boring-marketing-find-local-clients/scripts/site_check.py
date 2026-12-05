@@ -137,7 +137,12 @@ class PublicConnection(http.client.HTTPConnection):
         else:
             raise last_error
         try:
-            self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=self.host)
+            context = ssl.create_default_context()
+            default_minimum = context.minimum_version
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            if default_minimum > ssl.TLSVersion.TLSv1_2:
+                context.minimum_version = default_minimum
+            self.sock = context.wrap_socket(raw, server_hostname=self.host)
         except BaseException:
             raw.close()
             raise
