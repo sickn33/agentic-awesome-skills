@@ -54,5 +54,5 @@ assert.equal(cyclePlan.dependencyCycles.length, 1);
 assert.equal(cyclePlan.continueIndependentWork, false);
 
 assert.throws(() => doctor('/fixture', { run: (cmd, args) => { if (args.includes('--is-shallow-repository')) return 'true'; return 'ok'; } }), /Full history required/);
-assert.throws(() => doctor('/fixture', { run: (cmd, args) => { if (cmd === 'python3') throw Error('No yaml'); if (args.includes('--is-shallow-repository')) return 'false'; return 'ok'; } }), /No yaml/);
+assert.throws(() => doctor('/fixture', { run: (cmd, args) => { if (args.includes('import yaml; print(yaml.__version__)')) throw Error('No yaml'); if (args.includes('--is-shallow-repository')) return 'false'; return 'ok'; } }), /No yaml/);
 console.log('Maintenance scheduling (including dependency/overlap ordering) and environment fail-fast regressions passed');

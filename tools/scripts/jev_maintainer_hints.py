@@ -179,7 +179,7 @@ def compute_jev_cache_key(
 
 
 def read_jev_cache(cache_dir: Path, cache_key: str) -> dict[str, Any] | None:
-    if not CACHE_KEY_RE.match(cache_key):
+    if not CACHE_KEY_RE.fullmatch(cache_key) or cache_dir.is_symlink():
         return None
     cache_file = cache_dir / f"{cache_key}.json"
     if not cache_file.is_file() or cache_file.is_symlink():
@@ -205,11 +205,9 @@ def read_jev_cache(cache_dir: Path, cache_key: str) -> dict[str, Any] | None:
 def write_jev_cache(cache_dir: Path, cache_key: str, response: dict[str, Any]) -> None:
     if not CACHE_KEY_RE.match(cache_key):
         raise ValueError("Invalid Jev cache key")
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        os.chmod(cache_dir, 0o700)
-    except OSError:
-        pass
+    cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if cache_dir.is_symlink() or cache_dir.stat().st_mode & 0o077:
+        raise ValueError("Jev cache requires a private directory")
     record = {
         "schema_version": JEV_CACHE_SCHEMA_VERSION,
         "cache_key": cache_key,

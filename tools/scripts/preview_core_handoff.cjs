@@ -78,8 +78,25 @@ function collectFilesRecursive(baseDir, currentDir, files) {
   }
 }
 
+function checkOutputPaths(root, files) {
+  if (!fs.lstatSync(root).isDirectory()) throw new Error("Expected a real output root");
+  for (const relative of files) {
+    const parts = relative.split("/");
+    let current = root;
+    for (const [index, part] of parts.entries()) {
+      current = path.join(current, part);
+      const stat = fs.lstatSync(current, { throwIfNoEntry: false });
+      if (!stat) break;
+      if (index < parts.length - 1 ? !stat.isDirectory() : !stat.isFile() || stat.nlink !== 1) {
+        throw new Error(`Invalid Core catalog path: ${relative}`);
+      }
+    }
+  }
+}
+
 function collectSourceOutputs(sourceRoot) {
   const root = path.resolve(sourceRoot);
+  checkOutputPaths(root, REQUIRED_FILES);
   const paths = [];
   for (const rel of REQUIRED_FILES) {
     const full = path.join(root, rel);
@@ -295,6 +312,7 @@ function verifyAndApplyHandoff(options) {
     verifiedBytes.set(rel, bytes);
   }
 
+  checkOutputPaths(targetRoot, expectedFiles);
   // Apply only after every identity and digest check has succeeded.
   fs.rmSync(path.join(targetRoot, "data", "aas-v1"), { recursive: true, force: true });
   for (const [rel, bytes] of verifiedBytes.entries()) {

@@ -69,7 +69,7 @@ assert.equal(journal.actions.runsWallClockMs, 35000);
 assert.equal(journal.actions.runsOverlapMs, 10000);
 assert.equal(journal.lag.actionsQueueLagMs.totalMs, 6000);
 assert.equal(journal.lag.actionsQueueLagMs.maxMs, 4000);
-assert.equal(journal.lag.dispatchToRunLagMs.minMs, 2000);
+assert.equal(journal.lag.dispatchToRunLagMs, null, "Activity records have no run ID to establish causality");
 assert.equal(journal.lag.cycleStartToFirstActionLagMs, 10000);
 assert.equal(journal.lag.lastActionToCycleCompleteLagMs, 15000);
 // Combined covered inside [00..60]: [00..45] (45s) + [50..55] (5s) = 50s => 10s unrecorded gap

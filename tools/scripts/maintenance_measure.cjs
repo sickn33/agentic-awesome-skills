@@ -276,33 +276,10 @@ function summarizeJournal({ activity = null, cycle = null, actions = null } = {}
     unrecordedGapMs = Math.max(0, cycleSummary.elapsedMs - covered);
   }
 
-  let dispatchToRunLagMs = null;
-  const dispatchIntervals = (activitySummary?.intervals || []).filter((interval) => interval.kind === "dispatch");
+  // Activity entries do not carry a GitHub run ID. Timestamps alone cannot
+  // establish which dispatch caused a run.
+  const dispatchToRunLagMs = null;
   const actionIntervals = actionsSummary?.intervals || [];
-  if (dispatchIntervals.length && actionIntervals.length) {
-    const samples = [];
-    for (const run of actionIntervals) {
-      const candidates = dispatchIntervals
-        .filter((dispatch) => run.start >= dispatch.start - 5000)
-        .sort((a, b) => b.start - a.start);
-      if (candidates.length) {
-        const matched = candidates[0];
-        const lagFromStartMs = Math.max(0, run.start - matched.start);
-        const lagFromEndMs = Math.max(0, run.start - matched.end);
-        samples.push({ runId: run.id, workflow: run.workflow, lagFromStartMs, lagFromEndMs });
-      }
-    }
-    if (samples.length) {
-      const values = samples.map((sample) => sample.lagFromStartMs);
-      dispatchToRunLagMs = {
-        samples,
-        minMs: Math.min(...values),
-        maxMs: Math.max(...values),
-        avgMs: Math.round(values.reduce((sum, value) => sum + value, 0) / values.length),
-      };
-    }
-  }
-
   const firstActionStart = actionIntervals.length ? Math.min(...actionIntervals.map((run) => run.start)) : null;
   const lastActionEnd = actionIntervals.length ? Math.max(...actionIntervals.map((run) => run.end)) : null;
   const cycleStartToFirstActionLagMs = cycleSummary?.startedMs !== null && cycleSummary?.startedMs !== undefined && firstActionStart !== null
@@ -335,7 +312,7 @@ function summarizeJournal({ activity = null, cycle = null, actions = null } = {}
     combined: {
       observedRawSumMs: combined.rawMs,
       observedWallClockMs: combined.wallClockMs,
-      crossSourceOverlapMs: combined.overlapMs,
+      crossSourceOverlapMs: [activitySummary?.wallClockMs, cycleSummary?.attemptsWallClockMs, actionsSummary?.runsWallClockMs].reduce((sum, ms) => sum + (ms || 0), 0) - combined.wallClockMs,
       unrecordedGapMs,
     },
     lag: {

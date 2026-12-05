@@ -189,7 +189,8 @@ test("CI workflows reuse trusted preflight safely while merge_batch continues to
       `${name} must export preflight_digest from pr-policy`,
     );
     const evidenceRun = workflow.jobs["pr-evidence"].steps.map((s) => s.run || "").join("\n");
-    assert.match(evidenceRun, /pr_preflight_handoff\.cjs verify/);
+    assert.match(evidenceRun, /helper="\$RUNNER_TEMP\/intake-base\/tools\/scripts\/pr_preflight_handoff\.cjs"/);
+    assert.match(evidenceRun, /node "\$helper" verify/);
     assert.match(evidenceRun, /--allow-base-drift/);
     assert.match(evidenceRun, /if \[ "\$status" -eq 10 \]/);
   }
