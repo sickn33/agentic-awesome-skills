@@ -19,6 +19,10 @@ Locate code or documentation by intent with an existing Vexor CLI and verify can
 3. Read matching files in context, confirm callers and distinguish definitions from tests and examples. Return paths and lines with evidence of responsibility.
 4. If Vexor is unavailable or the backend cannot be verified, use local text search for known identifiers and inspect the call chain. Do not silently install the tool or index sensitive repositories.
 
+## Example
+
+Search the source tree for where user settings are loaded. Confirm which returned file defines the loader and which files merely call it.
+
 ## Limitations
 
 Work within the available tools, evidence and user-authorized scope. Identify inputs or verification that are still missing.

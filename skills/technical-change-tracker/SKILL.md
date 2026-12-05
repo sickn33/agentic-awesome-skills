@@ -25,6 +25,10 @@ Track versioned technical changes using primary release notes and repository dif
 3. For each relevant change record the old behavior, new behavior, first affected version, source and validation step. Distinguish a reported change from a reproduced change.
 4. Sort by user impact. End with the new checkpoint and unresolved items. If one source is unavailable, state which versions remain unverified.
 
+## Example
+
+Compare two tagged releases of a dependency. Record a renamed setting with the first affected version, migration link and a local config check.
+
 ## Limitations
 
 This workflow requires evidence for the system under review. Mark observations that remain unverified.

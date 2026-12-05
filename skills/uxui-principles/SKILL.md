@@ -23,7 +23,9 @@ Audit a concrete user flow for usability and accessibility with reproducible fin
 3. For each issue record the step, observed symptom, user impact, remediation and a way to verify the fix. Prioritize task blockers over presentation differences.
 4. When the user requests upstream-specific criteria, load only the relevant evaluator from the [upstream collection](https://github.com/uxuiprinciples/agent-skills) as reference and indicate which named criteria were applied.
 
-Example: keyboard-submit an incomplete checkout form. Verify that focus reaches the first invalid field, the error is associated with that field and the user's valid entries are preserved.
+## Example
+
+Keyboard-submit an incomplete checkout form. Verify that focus reaches the first invalid field, the error is associated with that field and the valid entries are preserved.
 
 ## Limitations
 

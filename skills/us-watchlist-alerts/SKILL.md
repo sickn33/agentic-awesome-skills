@@ -27,6 +27,10 @@ Evaluate a US equity watchlist against user-defined price thresholds and report 
 3. Return symbol, threshold, prior and current quotes, timestamp and result. Keep a local log if requested so an unchanged state does not emit another crossing. Report missing prices and time zone or adjustment differences.
 4. The upstream toolkit offers optional automation. Inspect its chosen revision and scripts separately before use. This workflow does not place trades.
 
+## Example
+
+Given a prior eligible quote of 98 and a current quote of 100, record an upward crossing for a threshold of 100. Repeating the quote of 100 does not create another alert.
+
 ## Limitations
 
 Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.

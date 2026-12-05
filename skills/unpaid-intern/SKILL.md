@@ -27,6 +27,10 @@ Turn user-supplied work notes into a local Markdown brief, decision log and acti
 3. Create a brief with context, decisions, open work and source anchors. Compare against the source before writing and retain earlier entries when updating an existing log.
 4. Save to a user-approved local path. Keep private work notes out of external services or publication unless the user separately authorizes that destination.
 
+## Example
+
+From an incident meeting transcript, write a local brief that links the rollback decision and lists each agreed action with the owner and date where stated.
+
 ## Limitations
 
 Provider-specific actions need the corresponding configured tool and authorization. Report any unavailable source or operation.
