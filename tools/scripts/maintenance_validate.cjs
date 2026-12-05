@@ -41,12 +41,53 @@ function commandsFor(check, root, plan = {}) {
     .map(f => ["node", [`tools/scripts/tests/${f}`]]);
   return [["npm", ["run", check]]];
 }
+const CANONICAL_VALIDATE_SCRIPT = "node tools/scripts/run-python.js tools/scripts/validate_skills.py";
+const CANONICAL_WARNING_BUDGET_SCRIPT = "node tools/scripts/run-python.js tools/scripts/check_validation_warning_budget.py";
+const CANONICAL_UNIFIED_VALIDATE_SCRIPT = "node tools/scripts/run-python.js tools/scripts/validate_skills.py --check-warning-budget";
+
+function canUnifyValidateAndBudget(root, checks, index) {
+  if (checks[index] !== "validate" || checks[index + 1] !== "check:warning-budget") return false;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    const scripts = pkg?.scripts || {};
+    if (
+      scripts.validate !== CANONICAL_VALIDATE_SCRIPT ||
+      scripts["check:warning-budget"] !== CANONICAL_WARNING_BUDGET_SCRIPT ||
+      scripts["validate:with-budget"] !== CANONICAL_UNIFIED_VALIDATE_SCRIPT
+    ) {
+      return false;
+    }
+    return (
+      fs.existsSync(path.join(root, "tools/scripts/validate_skills.py")) &&
+      fs.existsSync(path.join(root, "tools/scripts/check_validation_warning_budget.py")) &&
+      fs.existsSync(path.join(root, "tools/config/validation-budget.json"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 function executePlan(root, plan, execute = spawnSync) {
   const results = [];
-  for (const check of plan.checks) {
+  for (let i = 0; i < plan.checks.length; i++) {
+    const check = plan.checks[i];
     const started = Date.now();
     let exitCode = 0;
     const commandTimings = [];
+    if (canUnifyValidateAndBudget(root, plan.checks, i)) {
+      const command = "npm";
+      const args = ["run", "validate:with-budget"];
+      const invocation = resolveCommandInvocation(command, args);
+      const commandStarted = Date.now();
+      const r = execute(invocation.command, invocation.args, { cwd: root, stdio: "inherit", shell: false });
+      exitCode = r.error ? 1 : (r.status ?? 1);
+      commandTimings.push({ command, args, elapsedMs: Date.now() - commandStarted, exitCode });
+      results.push({ check: "validate", exitCode, elapsedMs: Date.now() - started, commands: commandTimings, unifiedWith: "check:warning-budget" });
+      if (exitCode) break;
+      results.push({ check: "check:warning-budget", exitCode: 0, elapsedMs: 0, commands: [], unifiedWith: "validate" });
+      i += 1;
+      continue;
+    }
     const commands = commandsFor(check, root, plan);
     if (!commands.length) throw new Error(`Empty required check: ${check}`);
     for (const [command, args] of commands) {
@@ -158,5 +199,5 @@ async function main(argv) {
   process.stdout.write(json);
   if (!options.plan && !receipt.passed) process.exitCode = 1;
 }
-module.exports = { planFor, commandsFor, executePlan, prepareWebCopy, executeCheckAsync, executeParallelPlan };
+module.exports = { planFor, commandsFor, canUnifyValidateAndBudget, executePlan, prepareWebCopy, executeCheckAsync, executeParallelPlan };
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1; });

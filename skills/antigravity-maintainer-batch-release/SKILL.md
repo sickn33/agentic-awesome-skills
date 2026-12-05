@@ -131,3 +131,5 @@ worked examples. Report all already-known author corrections before expensive
 review. Checklist-only evidence and untouched field scaffolding do not establish
 admission. Keep small fixes proportional; never require paid/live consequential
 tests or treat a heuristic quality score as review authority.
+
+Use the [cycle guide](references/maintenance-cycle.md) to correlate journal and Actions timings, draft release notes in the final planned source PR, and reconcile an uncertain dispatch against a unique run before resuming.
