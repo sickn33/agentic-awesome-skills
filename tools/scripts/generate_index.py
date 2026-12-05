@@ -578,7 +578,6 @@ CURATED_CATEGORY_OVERRIDES = {
     "architect-review": "architecture",
     "astropy": "science",
     "async-python-patterns": "development",
-    "auri-core": "voice-agents",
     "binary-analysis-patterns": "security",
     "biopython": "science",
     "build": "workflow",
