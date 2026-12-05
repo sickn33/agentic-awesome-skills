@@ -115,6 +115,44 @@ class MaintainerSweepTest(unittest.TestCase):
             pr={"number":1,"headRefOid":"a"*40,"summary":{"checks":checks,"manual_review_required":extra.get("manual",False)},**extra}
             self.assertEqual(sweep.build_next_actions([pr],None,[],{})[0]["action"],expected)
 
+    def test_bounded_action_required_runs_stops_and_flags_truncation(self):
+        import json
+        from unittest import mock
+        from pathlib import Path
+        calls = []
+
+        def fake_gh(_repo, *args, **_kwargs):
+            calls.append(args)
+            return json.dumps({
+                "total_count": 350,
+                "workflow_runs": [{"id": i, "head_sha": "a" * 40} for i in range(100)],
+            })
+
+        with mock.patch("maintainer_sweep.run_gh", side_effect=fake_gh):
+            runs, truncated = sweep.fetch_bounded_action_required_runs(Path("."), max_pages=2)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(runs), 200)
+        self.assertTrue(truncated)
+
+    def test_bounded_action_required_runs_short_page_not_truncated(self):
+        import json
+        from unittest import mock
+        from pathlib import Path
+        calls = []
+
+        def fake_gh(_repo, *args, **_kwargs):
+            calls.append(args)
+            return json.dumps({
+                "total_count": 2,
+                "workflow_runs": [{"id": 1}, {"id": 2}],
+            })
+
+        with mock.patch("maintainer_sweep.run_gh", side_effect=fake_gh):
+            runs, truncated = sweep.fetch_bounded_action_required_runs(Path("."), max_pages=3)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(runs), 2)
+        self.assertFalse(truncated)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -77,6 +77,26 @@ async function mainUnlocked(argv, dependencies = {}) {
   if(o.prs && o.command!=='start' && batch.parsePrList(o.prs).some(n=>!state.prs.includes(n))) throw Error('PR outside the recorded cycle');
   if(state.repository!==REPO) throw Error('Repository mismatch');
   if(o.command==='status' || o.command==='start') { console.log(JSON.stringify(state,null,2)); return; }
+  const filesByTuple = new Map();
+  function schedulingPull(number) {
+    const pr = gh(['api', `repos/${REPO}/pulls/${number}`]);
+    const base = pr.base?.sha, head = pr.head?.sha;
+    if (pr.state !== 'open' || ![base, head].every(oid => /^[a-f0-9]{40}$/.test(oid || ''))) return pr;
+    const tuple = base + '...' + head;
+    if (!filesByTuple.has(tuple)) {
+      try {
+        const paths = execFileSync('git', ['diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', tuple, '--'], {
+          cwd: ROOT, env: {...process.env, GIT_NO_LAZY_FETCH: '1'}, encoding: 'utf8',
+          timeout: 5000, maxBuffer: 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
+        });
+        filesByTuple.set(tuple, paths.split('\0').filter(Boolean));
+      } catch {
+        // Fork objects may not yet be local. Intake and all merge gates still run.
+        return pr;
+      }
+    }
+    return {...pr, files: filesByTuple.get(tuple)};
+  }
   if(o.command==='run') {
     if(o.prs) throw Error('run processes the complete recorded scope; do not narrow it');
     for(const key of ['completedAt','elapsedMs','measurement','limitations']) delete state[key];
@@ -84,7 +104,7 @@ async function mainUnlocked(argv, dependencies = {}) {
     const report=await require('./maintenance_run.cjs').drive({maxSteps:Number(o['max-steps']),seconds:Number(o.seconds),allowAlign:o['allow-align']==='true',reviewedHeads:o.reviewedHeads}, {
       snapshot:()=>{
         batch.assertEffectiveMainProtection(ROOT,REPO);
-        return {state:store.readBatch('cycle'),pulls:state.prs.map(n=>gh(['api',`repos/${REPO}/pulls/${n}`])),
+        return {state:store.readBatch('cycle'),pulls:state.prs.map(schedulingPull),
           contract:run('git',['rev-parse','HEAD:AGENTS.md','HEAD:.github/MAINTENANCE.md','HEAD:tools','HEAD:package.json','HEAD:package-lock.json','HEAD:skills/antigravity-maintainer-batch-release'])};
       },
       // Scheduling only: merge_batch independently checks these again, including
@@ -110,7 +130,7 @@ async function mainUnlocked(argv, dependencies = {}) {
   }
   if(o.command==='next') {
     batch.assertEffectiveMainProtection(ROOT,REPO);
-    const pulls=state.prs.map(n=>gh(['api',`repos/${REPO}/pulls/${n}`]));
+    const pulls=state.prs.map(schedulingPull);
     const report=require('./maintenance_schedule.cjs').schedule(state,pulls);
     store.writeBatch('schedule',{checkedAt:new Date().toISOString(),...report});
     console.log(JSON.stringify(report,null,2));return report;

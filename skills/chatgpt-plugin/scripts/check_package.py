@@ -83,7 +83,7 @@ def frontmatter(text):
 def image_size(path):
     """(width, height) for PNG and JPEG, else None."""
     data = path.read_bytes()
-    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+    if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
         return struct.unpack(">II", data[16:24])
     if data[:2] == b"\xff\xd8":
         i = 2
@@ -284,7 +284,16 @@ def check_image(root, label, value, square):
     if not isinstance(value, str) or not value.startswith("./"):
         error(f"{label}: {value!r} must be a ./-prefixed path relative to the plugin root")
         return None
-    path = root / value[2:]
+    asset = value[2:]
+    if not asset or "\\" in asset or ":" in asset or ".." in asset.split("/"):
+        error(f"{label}: {value!r} must stay inside the plugin root")
+        return None
+    try:
+        path = (root / asset).resolve()
+        path.relative_to(root.resolve())
+    except (ValueError, OSError, RuntimeError):
+        error(f"{label}: {value!r} must stay inside the plugin root")
+        return None
     if not path.is_file():
         error(f"{label}: {value} is not in the package")
         return None
@@ -292,6 +301,7 @@ def check_image(root, label, value, square):
         error(f"{label}: {value} must be PNG, JPEG, WebP or SVG")
     if path.stat().st_size > 5 * 1024 * 1024:
         error(f"{label}: {value} is over 5 MiB")
+        return None
     size = image_size(path)
     if size is None:
         if path.suffix.lower() in (".png", ".jpg", ".jpeg"):

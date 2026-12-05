@@ -732,6 +732,11 @@ class Page:
 
 
 # ------------------------------------------------------------------------------------------------- audit
+class SitemapTreeBuilder(ElementTree.TreeBuilder):
+    def doctype(self, _name, _public_id, _system_id):
+        raise ElementTree.ParseError("DOCTYPE is not allowed in a sitemap")
+
+
 class Audit:
     def __init__(self, fetcher, start: str, max_pages: int, link_budget: int, local_root: Path | None) -> None:
         self.fetcher = fetcher
@@ -887,7 +892,7 @@ class Audit:
                 self.sitemap_info["errors"].append(f"{url} answers with HTML")
                 continue
             try:
-                tree = ElementTree.fromstring(resp.body)
+                tree = ElementTree.fromstring(resp.body, parser=ElementTree.XMLParser(target=SitemapTreeBuilder()))
             except ElementTree.ParseError as exc:
                 self.sitemap_info["errors"].append(f"{url}: {exc}")
                 continue
