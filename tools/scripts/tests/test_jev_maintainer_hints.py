@@ -125,6 +125,83 @@ class JevMaintainerHintsTest(unittest.TestCase):
             result = hints.call_jev("token", "state", "jev-latest", 5.0)
         self.assertEqual(result["model"], "jev-1.13.0")
 
+    def test_jev_cache_key_sensitive_to_all_inputs(self):
+        base_kwargs = dict(
+            model="jev-latest",
+            skill_dir="skills/alpha",
+            base_oid="a" * 40,
+            head_oid="b" * 40,
+            state="exact-state-content",
+        )
+        baseline = hints.compute_jev_cache_key(**base_kwargs)
+        self.assertEqual(len(baseline), 64)
+        for field, mutated in [
+            ("model", "jev-other"),
+            ("skill_dir", "skills/beta"),
+            ("base_oid", "c" * 40),
+            ("head_oid", "d" * 40),
+            ("state", "exact-state-content-mutated"),
+            ("questions", {"other": {"type": "noul"}}),
+        ]:
+            self.assertNotEqual(
+                baseline,
+                hints.compute_jev_cache_key(**{**base_kwargs, field: mutated}),
+                f"cache key must change when {field} changes",
+            )
+
+    def test_jev_cache_roundtrip_and_negative_rejection(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp) / "jev-cache"
+            key = hints.compute_jev_cache_key(
+                model="jev-latest",
+                skill_dir="skills/alpha",
+                base_oid="a" * 40,
+                head_oid="b" * 40,
+                state="state-v1",
+            )
+            response = {
+                "model": "jev-1.13.0",
+                "answers": {"maintainer_priority": {"choice": "routine"}},
+                "usage": {"input_tokens": 50, "output_tokens": 5},
+            }
+            self.assertIsNone(hints.read_jev_cache(cache_dir, key))
+            hints.write_jev_cache(cache_dir, key, response)
+            self.assertEqual(hints.read_jev_cache(cache_dir, key), response)
+            # Negative: invalid key rejected
+            self.assertIsNone(hints.read_jev_cache(cache_dir, "../escape"))
+            # Negative: tampered advisory_only=False rejected
+            target = cache_dir / f"{key}.json"
+            tampered = json.loads(target.read_text(encoding="utf-8"))
+            tampered["advisory_only"] = False
+            target.write_text(json.dumps(tampered), encoding="utf-8")
+            self.assertIsNone(hints.read_jev_cache(cache_dir, key))
+            # Negative: mismatched embedded cache_key rejected
+            tampered["advisory_only"] = True
+            tampered["cache_key"] = "0" * 64
+            target.write_text(json.dumps(tampered), encoding="utf-8")
+            self.assertIsNone(hints.read_jev_cache(cache_dir, key))
+
+    def test_shared_pr_inventory_avoids_gh_pr_list(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            inv_path = Path(tmp) / "prs.json"
+            inv_path.write_text(
+                json.dumps([
+                    {"number": 77, "title": "Add skill", "body": "desc", "headRefOid": "a" * 40, "baseRefOid": "b" * 40},
+                ]),
+                encoding="utf-8",
+            )
+            loaded = hints.load_pr_inventory(inv_path, 10)
+            self.assertEqual(len(loaded), 1)
+            with mock.patch("jev_maintainer_hints.list_open_prs", side_effect=AssertionError("must not call gh pr list")), \
+                 mock.patch("jev_maintainer_hints.fetch_pr_head_ref", return_value="refs/jev-maintainer/pr-77"), \
+                 mock.patch("jev_maintainer_hints.list_changed_skill_dirs", return_value=["skills/demo"]):
+                targets = hints.discover_open_pr_skill_targets(Path(tmp), 10, 5, pr_inventory=loaded)
+            self.assertEqual(len(targets), 1)
+            self.assertEqual(targets[0]["pr_number"], 77)
+            self.assertEqual(targets[0]["skill_dir"], "skills/demo")
+
 
 if __name__ == "__main__":
     unittest.main()

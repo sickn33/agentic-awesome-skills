@@ -28,9 +28,12 @@ jobs:
         with:
           node-version: 24.22.1
           cache: npm
+          cache-dependency-path: package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Install verifier dependencies
         run: |
           npm ci --ignore-scripts
@@ -72,9 +75,14 @@ jobs:
         with:
           node-version: 24.22.1
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web-app/package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Install verifier dependencies
         run: |
           npm ci --ignore-scripts
@@ -90,7 +98,7 @@ jobs:
         run: |
           node -e "const c=require('node:crypto'),fs=require('node:fs');const env=require('./tools/scripts/web_ci.cjs').turboEnvironment();fs.appendFileSync(process.env.GITHUB_OUTPUT,'context='+c.createHash('sha256').update(env.AAS_WEB_TOOLCHAIN).digest('hex')+'\n')"
       - name: Restore free local Turborepo cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ${{ runner.temp }}/aas-web-turbo
           key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
@@ -99,6 +107,7 @@ jobs:
       - name: Run complete suite and isolated public site checks
         env:
           AAS_TEST_CANDIDATE_TARBALL: ${{ runner.temp }}/distribution/package.tgz
+          AAS_WEB_CACHE_COMPACT: "1"
           AAS_WEB_CACHE_DIR: ${{ runner.temp }}/aas-web-turbo
           AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/web-receipt.json
           VITE_BASE_PATH: /
@@ -106,6 +115,24 @@ jobs:
         run: |
           node tools/scripts/release_parallel_checks.cjs
           git diff --exit-code
+      - name: Plan bounded cache persistence
+        id: cache_save
+        if: success()
+        env:
+          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/web-receipt.json
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const receipt = JSON.parse(fs.readFileSync(process.env.AAS_WEB_CI_RECEIPT, 'utf8'));
+          if (!receipt.passed || receipt.tasks.length !== 2 || receipt.tasks.some(task => !['HIT', 'MISS'].includes(task.cache))) throw new Error('Invalid cache receipt');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${receipt.tasks.some(task => task.cache === 'MISS')}\n`);
+          NODE
+      - name: Save changed bounded local cache
+        if: success() && steps.cache_save.outputs.changed == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/aas-web-turbo
+          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
       - name: Pack immutable publication bytes
         shell: bash
         run: |
@@ -143,6 +170,11 @@ jobs:
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
+          fetch-depth: 1
+          sparse-checkout: |
+            verification/aas-preview
+            tools/scripts
+            tools/lib
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:

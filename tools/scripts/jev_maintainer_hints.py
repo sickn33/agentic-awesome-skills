@@ -6,11 +6,13 @@ Advisory only — never a merge gate. Skips quietly when TYPESAFE_API_KEY is uns
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 from urllib import error, request
@@ -26,7 +28,10 @@ DEFAULT_MAX_SKILLS = 5
 DEFAULT_MAX_PRS = 15
 MAX_PR_BODY_CHARS = 2_000
 MAX_LISTED_FILES = 40
+DEFAULT_SUBPROCESS_TIMEOUT = 60
 JEV_FETCH_REF_PREFIX = "refs/jev-maintainer/pr-"
+JEV_CACHE_SCHEMA_VERSION = 1
+CACHE_KEY_RE = re.compile(r"^[0-9a-f]{64}$")
 
 QUESTIONS: dict[str, Any] = {
     "doc_security_red_flags": {
@@ -128,15 +133,103 @@ def load_dotenv_local(repo: Path) -> None:
             os.environ[key] = value
 
 
-def run_git(repo: Path, *args: str) -> str:
+def run_git(repo: Path, *args: str, timeout: int = DEFAULT_SUBPROCESS_TIMEOUT) -> str:
     result = subprocess.run(
         ["git", *args],
         cwd=str(repo),
         check=True,
         capture_output=True,
         text=True,
+        timeout=timeout,
     )
     return result.stdout
+
+
+def resolve_commit_oid(repo: Path, ref: str) -> str:
+    return run_git(repo, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").strip()
+
+
+def compute_jev_cache_key(
+    *,
+    model: str,
+    skill_dir: str,
+    base_oid: str,
+    head_oid: str,
+    state: str,
+    questions: dict[str, Any] = QUESTIONS,
+    api_url: str = API_URL,
+) -> str:
+    questions_sha256 = hashlib.sha256(
+        json.dumps(questions, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    state_sha256 = hashlib.sha256(state.encode("utf-8")).hexdigest()
+    material = {
+        "schema_version": JEV_CACHE_SCHEMA_VERSION,
+        "api_url": api_url,
+        "model": model,
+        "questions_sha256": questions_sha256,
+        "skill_dir": skill_dir,
+        "base_oid": base_oid,
+        "head_oid": head_oid,
+        "state_sha256": state_sha256,
+    }
+    return hashlib.sha256(
+        json.dumps(material, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def read_jev_cache(cache_dir: Path, cache_key: str) -> dict[str, Any] | None:
+    if not CACHE_KEY_RE.match(cache_key):
+        return None
+    cache_file = cache_dir / f"{cache_key}.json"
+    if not cache_file.is_file() or cache_file.is_symlink():
+        return None
+    try:
+        payload = json.loads(cache_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if (
+        payload.get("schema_version") != JEV_CACHE_SCHEMA_VERSION
+        or payload.get("cache_key") != cache_key
+        or payload.get("advisory_only") is not True
+    ):
+        return None
+    response = payload.get("response")
+    if not isinstance(response, dict) or not isinstance(response.get("answers"), dict):
+        return None
+    return response
+
+
+def write_jev_cache(cache_dir: Path, cache_key: str, response: dict[str, Any]) -> None:
+    if not CACHE_KEY_RE.match(cache_key):
+        raise ValueError("Invalid Jev cache key")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(cache_dir, 0o700)
+    except OSError:
+        pass
+    record = {
+        "schema_version": JEV_CACHE_SCHEMA_VERSION,
+        "cache_key": cache_key,
+        "advisory_only": True,
+        "response": response,
+    }
+    target = cache_dir / f"{cache_key}.json"
+    fd, tmp_name = tempfile.mkstemp(prefix=".jev-cache-", suffix=".tmp", dir=str(cache_dir))
+    try:
+        os.chmod(tmp_name, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(record, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        os.replace(tmp_name, target)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def skill_md_exists_at_ref(repo: Path, skill_rel: str, ref: str) -> bool:
@@ -418,13 +511,14 @@ def format_hint(
     return " ".join(parts)
 
 
-def run_gh(repo: Path, *args: str) -> str:
+def run_gh(repo: Path, *args: str, timeout: int = DEFAULT_SUBPROCESS_TIMEOUT) -> str:
     result = subprocess.run(
         ["gh", *args],
         cwd=str(repo),
         check=True,
         capture_output=True,
         text=True,
+        timeout=timeout,
     )
     return result.stdout
 
@@ -436,10 +530,23 @@ def gh_available(repo: Path) -> bool:
             cwd=str(repo),
             capture_output=True,
             check=True,
+            timeout=DEFAULT_SUBPROCESS_TIMEOUT,
         )
         return True
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         return False
+
+
+def load_pr_inventory(inventory_path: Path, limit: int) -> list[dict[str, Any]]:
+    raw = json.loads(inventory_path.read_text(encoding="utf-8"))
+    if isinstance(raw, dict) and isinstance(raw.get("pull_requests"), list):
+        items = raw["pull_requests"]
+    elif isinstance(raw, list):
+        items = raw
+    else:
+        raise ValueError("PR inventory must be a JSON list or {pull_requests: [...]}")
+    valid = [item for item in items if isinstance(item, dict) and item.get("number") is not None]
+    return valid[: max(0, limit)]
 
 
 def list_open_prs(repo: Path, limit: int) -> list[dict[str, Any]]:
@@ -470,11 +577,13 @@ def discover_open_pr_skill_targets(
     repo: Path,
     max_prs: int,
     max_skills: int,
+    pr_inventory: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     if max_skills <= 0:
         return []
     targets: list[dict[str, Any]] = []
-    for pr in list_open_prs(repo, max_prs):
+    pulls = pr_inventory[: max(0, max_prs)] if pr_inventory is not None else list_open_prs(repo, max_prs)
+    for pr in pulls:
         number = int(pr["number"])
         base_sha = str(pr.get("baseRefOid") or "origin/main")
         if not pr.get("headRefOid"):
@@ -544,6 +653,16 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_MAX_PRS,
         help=f"Max open PRs to scan with --open-prs (default: {DEFAULT_MAX_PRS})",
     )
+    parser.add_argument(
+        "--pr-inventory",
+        type=Path,
+        help="Optional shared JSON PR inventory file (avoids duplicate gh pr list).",
+    )
+    parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        help="Optional private advisory cache directory keyed by model, questions, exact OIDs and full state.",
+    )
     return parser.parse_args()
 
 
@@ -569,13 +688,23 @@ def main() -> int:
                 },
             )
     elif args.open_prs:
-        if not gh_available(repo):
+        shared_inventory = (
+            load_pr_inventory(args.pr_inventory, args.max_prs)
+            if args.pr_inventory
+            else None
+        )
+        if shared_inventory is None and not gh_available(repo):
             print(
                 "Jev open-PR batch requires authenticated `gh` (see docs/maintainers/jev-hints.md).",
                 file=sys.stderr,
             )
             return 2
-        eval_targets = discover_open_pr_skill_targets(repo, args.max_prs, args.max_skills)
+        eval_targets = discover_open_pr_skill_targets(
+            repo,
+            args.max_prs,
+            args.max_skills,
+            pr_inventory=shared_inventory,
+        )
     else:
         if not args.base or not args.head:
             print(
@@ -632,6 +761,9 @@ def main() -> int:
     results: list[dict[str, Any]] = []
     total_input = 0
     total_output = 0
+    cache_hits = 0
+    cache_misses = 0
+    cache_dir = args.cache_dir.resolve() if args.cache_dir else None
 
     for target in eval_targets:
         skill_rel = target["skill_dir"]
@@ -642,14 +774,39 @@ def main() -> int:
             target["head"],
             pr_meta=target.get("pr_meta"),
         )
-        try:
-            response = call_jev(api_key, state, args.model, args.timeout)
-        except (error.URLError, error.HTTPError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
-            print(f"Jev request failed for {skill_rel}: {exc}", file=sys.stderr)
-            return 1
+        cached = False
+        cache_key: str | None = None
+        response: dict[str, Any] | None = None
+        if cache_dir is not None:
+            base_oid = resolve_commit_oid(repo, target["base"])
+            head_oid = resolve_commit_oid(repo, target["head"])
+            cache_key = compute_jev_cache_key(
+                model=args.model,
+                skill_dir=skill_rel,
+                base_oid=base_oid,
+                head_oid=head_oid,
+                state=state,
+            )
+            response = read_jev_cache(cache_dir, cache_key)
+            if response is not None:
+                cached = True
+                cache_hits += 1
+            else:
+                cache_misses += 1
+
+        if response is None:
+            try:
+                response = call_jev(api_key, state, args.model, args.timeout)
+            except (error.URLError, error.HTTPError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
+                print(f"Jev request failed for {skill_rel}: {exc}", file=sys.stderr)
+                return 1
+            if cache_dir is not None and cache_key is not None:
+                write_jev_cache(cache_dir, cache_key, response)
+
         usage = response.get("usage") or {}
-        total_input += int(usage.get("input_tokens") or 0)
-        total_output += int(usage.get("output_tokens") or 0)
+        if not cached:
+            total_input += int(usage.get("input_tokens") or 0)
+            total_output += int(usage.get("output_tokens") or 0)
         answers = response.get("answers") or {}
         row = {
             "skill_dir": skill_rel,
@@ -658,6 +815,8 @@ def main() -> int:
             "urgency_score": urgency_score(answers),
             "model": response.get("model"),
             "usage": usage,
+            "cached": cached,
+            "advisory_only": True,
         }
         results.append(row)
         if not args.json:
@@ -668,8 +827,14 @@ def main() -> int:
             json.dumps(
                 {
                     "skills": results,
-                    "totals": {"input_tokens": total_input, "output_tokens": total_output},
+                    "totals": {
+                        "input_tokens": total_input,
+                        "output_tokens": total_output,
+                        "cache_hits": cache_hits,
+                        "cache_misses": cache_misses,
+                    },
                     "skipped_skill_dirs": skipped,
+                    "advisory_only": True,
                 },
                 indent=2,
             )
