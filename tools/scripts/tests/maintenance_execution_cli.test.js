@@ -32,5 +32,28 @@ try {
   assert.notEqual(r.status,0);assert.equal(r.receipt.passed,false);assert.equal(r.receipt.results.length,1);assert.notEqual(r.receipt.results[0].exitCode,0);
   assert.equal(fs.existsSync(path.join(f.repo,'later-check')),false,'a failed prerequisite must prevent later commands');
  }
+ const { canUnifyValidateAndBudget, executePlan } = require('../maintenance_validate.cjs');
+ const repoRoot = path.resolve(__dirname, '../../..');
+ assert.equal(canUnifyValidateAndBudget(repoRoot, ['validate', 'check:warning-budget', 'security:docs'], 0), true);
+ assert.equal(canUnifyValidateAndBudget(repoRoot, ['validate', 'security:docs', 'check:warning-budget'], 0), false);
+ assert.equal(canUnifyValidateAndBudget(repoRoot, ['validate'], 0), false);
+ const executed = [];
+ const unifiedPass = executePlan(repoRoot, { checks: ['validate', 'check:warning-budget'] }, (cmd, args) => {
+  executed.push([cmd, args]);
+  return { status: 0 };
+ });
+ assert.equal(unifiedPass.passed, true);
+ assert.equal(executed.length, 1);
+ assert.ok(executed[0][1].includes('validate:with-budget'));
+ assert.deepEqual(unifiedPass.results.map(r => r.check), ['validate', 'check:warning-budget']);
+
+ const failExecuted = [];
+ const unifiedFail = executePlan(repoRoot, { checks: ['validate', 'check:warning-budget', 'security:docs'] }, (cmd, args) => {
+  failExecuted.push([cmd, args]);
+  return { status: 1 };
+ });
+ assert.equal(unifiedFail.passed, false);
+ assert.equal(failExecuted.length, 1, 'unified validate failure must stop before later checks');
+
  console.log('Real validation CLI: unknown/executable inputs select full checks; missing/failing commands never return a successful receipt');
 } finally {fs.rmSync(directory,{recursive:true,force:true});}
