@@ -26,6 +26,12 @@ Review files for compliance with Writing Guidelines.
 3. Check against all rules in the fetched guidelines
 4. Output findings in the terse `file:line` format
 
+## Baseline review
+
+Identify the reader, the action the document supports and the terminology already used in the project. Compare headings with the content that follows them. Flag sentences that obscure the actor, actions without their prerequisites, links with unclear destinations, and UI labels that differ from the product. For each issue cite a line, explain the consequence and propose a small rewrite that preserves the factual meaning.
+
+When the upstream source is unavailable, report the baseline findings and identify the upstream criteria you could not check.
+
 ## Guidelines Source
 
 Fetch fresh guidelines before each review:
