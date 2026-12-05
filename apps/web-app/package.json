@@ -39,7 +39,7 @@
     "remark-parse": "^11.0.0",
     "sanitize-filename": "^1.6.5",
     "unified": "^11.0.5",
-    "unist-util-visit": "^5.0.0"
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
