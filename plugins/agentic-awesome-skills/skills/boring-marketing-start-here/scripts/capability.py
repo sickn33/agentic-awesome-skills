@@ -14,6 +14,7 @@ printed. Python 3 standard library only.
 import argparse
 import json
 import os
+import re
 import sys
 from collections import OrderedDict
 from pathlib import Path
@@ -123,20 +124,43 @@ def parse_env_file(path):
     return entries
 
 
-def resolve_brand_dir(root, slug):
-    """Resolve a brand directory: explicit slug, active pointer, then ./brand/."""
-    root = Path(root)
-    if slug:
-        return root / "brands" / str(slug)
+def brand_slug(value):
+    """Treat a brand slug as one directory name, including on Windows."""
+    return isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", value) is not None
 
-    active_pointer = root / "brands" / "active"
+
+def within_workspace(root, path):
     try:
-        active_slug = active_pointer.read_text(encoding="utf-8").strip()
-    except OSError:
-        active_slug = ""
-    if active_slug:
-        return root / "brands" / active_slug
-    return root / "brand"
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, RuntimeError):
+        return False
+
+
+def resolve_brand_dir(root, slug):
+    """Resolve a brand directory without letting an implicit pointer escape the workspace."""
+    root = Path(root)
+    brands = root / "brands"
+    if not slug:
+        active_pointer = brands / "active"
+        if active_pointer.is_symlink() or not within_workspace(root, active_pointer):
+            raise ValueError("Brand pointer must be inside the workspace and must not be a symbolic link")
+        if active_pointer.exists() and not active_pointer.is_file():
+            raise ValueError("Brand pointer must be a regular file")
+        try:
+            with active_pointer.open(encoding="utf-8") as handle:
+                slug = handle.read(257)
+            if len(slug) > 256:
+                raise ValueError("Brand pointer exceeds 256 characters")
+            slug = slug.strip()
+        except FileNotFoundError:
+            pass
+    if slug and not brand_slug(slug):
+        raise ValueError("Invalid brand slug")
+    brand_dir = brands / slug if slug else root / "brand"
+    if not within_workspace(root, brand_dir):
+        raise ValueError("Brand directory must be inside the workspace")
+    return brand_dir
 
 
 def _source_name(root, path):
@@ -360,12 +384,15 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    manifest = build_manifest(
-        root=args.root,
-        brand=args.brand,
-        brand_dir=args.brand_dir,
-        env_file=args.env_file,
-    )
+    try:
+        manifest = build_manifest(
+            root=args.root,
+            brand=args.brand,
+            brand_dir=args.brand_dir,
+            env_file=args.env_file,
+        )
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
     if args.markdown:
         print(to_markdown(manifest))
     else:

@@ -1108,7 +1108,7 @@ def run(args):
         try:
             findings = build_findings(measures)
             if not args.no_shots:
-                shots_dir = Path(args.shots) if args.shots else Path(tempfile.gettempdir()) / "polish-audit"
+                shots_dir = Path(args.shots) if args.shots else Path(tempfile.mkdtemp(prefix="polish-audit-"))
                 shots = annotate(pages, findings, shots_dir, slug_for(args.target))
         finally:
             browser.close()

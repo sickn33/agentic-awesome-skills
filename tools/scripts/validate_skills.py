@@ -228,8 +228,11 @@ def collect_validation_results(skills_dir, strict_mode=False):
     }
 
 
-def validate_skills(skills_dir, strict_mode=False):
+def validate_skills(skills_dir, strict_mode=False, check_warning_budget=False, base_dir=None):
     configure_utf8_output()
+
+    if strict_mode and check_warning_budget:
+        raise ValueError("--check-warning-budget cannot be combined with --strict")
 
     print(f"🔍 Validating skills in: {skills_dir}")
     print(f"⚙️  Mode: {'STRICT (CI)' if strict_mode else 'Standard (Dev)'}")
@@ -263,17 +266,43 @@ def validate_skills(skills_dir, strict_mode=False):
         print("\n❌ STRICT MODE: Failed due to warnings.")
         return False
 
+    if check_warning_budget:
+        from check_validation_warning_budget import load_warning_budget
+
+        budget_root = base_dir if base_dir is not None else os.path.dirname(os.path.abspath(skills_dir))
+        maximum = load_warning_budget(budget_root)
+        actual = len(warnings)
+        if actual <= maximum:
+            print(f"✅ Validation warnings within budget: {actual}/{maximum}")
+        else:
+            print(f"❌ Validation warnings exceed budget: {actual}/{maximum}")
+            return False
+
     print("\n✨ All skills passed validation!")
     return True
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Validate Agentic Awesome Skills")
     parser.add_argument("--strict", action="store_true", help="Fail on warnings (for CI)")
+    parser.add_argument(
+        "--check-warning-budget",
+        action="store_true",
+        help="Also enforce tools/config/validation-budget.json using the same validation scan (standard mode only)",
+    )
     args = parser.parse_args()
 
     base_dir = str(find_repo_root(__file__))
     skills_path = os.path.join(base_dir, "skills")
     
-    success = validate_skills(skills_path, strict_mode=args.strict)
+    try:
+        success = validate_skills(
+            skills_path,
+            strict_mode=args.strict,
+            check_warning_budget=args.check_warning_budget,
+            base_dir=base_dir,
+        )
+    except Exception as exc:
+        print(f"❌ Validation failed: {exc}", file=sys.stderr)
+        sys.exit(1)
     if not success:
         sys.exit(1)

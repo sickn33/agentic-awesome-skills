@@ -38,6 +38,82 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [21.9.0] - 2026-12-04 - "Rust Reliability and Protocol Checks"
+
+AAS adds 44 skills for Rust diagnostics, protocol conformance, source-release integrity, and safer application workflows, bringing the catalog to 3,266 skills.
+
+### New skills
+
+- Diagnose Rust concurrency and lifetime failures in Tokio child processes, ArcSwap snapshots, Rayon result ordering, file locks, Tower readiness, and DashMap guards.
+- Verify Rust data handling across SQLx nullability and migrations, Serde field aliases, byte order, petgraph identity, duplicate-key ranges, CSV records, ndarray layout, and XML namespaces.
+- Test Clap precedence, SemVer prerelease selection, HTTP ETag revalidation, and glob separator behavior.
+- Audit post-quantum migration readiness and refresh the standards and vendor evidence used in audits. Verify hybrid TLS negotiation and explicit fallback policy on loopback.
+- Verify Git LFS payloads, pinned submodule coverage, portable tree paths, and ZIP filename encoding. Check A2A cards, ACP product feeds, WebMCP registration, MCP discovery and initialization, and x402 headers and metadata.
+- Confirm React Doctor cleanup, configure Wasp features, inspect token safety and holder concentration, and view the Chord market calendar.
+- Run finite jobs with recoverable claims, review LLM relay fidelity with credential boundaries, draft Reddit posts for explicit approval, and check Stripe and Supabase billing holds.
+- Screen Gmail headers for sensitive or suspicious messages before approving individual body reads.
+
+### Improvements
+
+- Refresh Prisma 7 commands and driver-adapter setup, preserve the existing review skill ID while adopting Looks Good to AI v2, and correct the published Zambo pass details.
+- Distinguish an unavailable Nano RPC result from a genuinely missing block.
+- Add source links for Save Conversation, nodback, the Claude rewrite tool, and AI UI Design Skills.
+
+### Contributors
+
+- Thanks to @ShianMike for [#2716](https://github.com/sickn33/agentic-awesome-skills/pull/2716), [#2717](https://github.com/sickn33/agentic-awesome-skills/pull/2717), [#2718](https://github.com/sickn33/agentic-awesome-skills/pull/2718), [#2719](https://github.com/sickn33/agentic-awesome-skills/pull/2719), [#2720](https://github.com/sickn33/agentic-awesome-skills/pull/2720), [#2721](https://github.com/sickn33/agentic-awesome-skills/pull/2721), [#2722](https://github.com/sickn33/agentic-awesome-skills/pull/2722), [#2723](https://github.com/sickn33/agentic-awesome-skills/pull/2723), [#2724](https://github.com/sickn33/agentic-awesome-skills/pull/2724), [#2725](https://github.com/sickn33/agentic-awesome-skills/pull/2725), [#2731](https://github.com/sickn33/agentic-awesome-skills/pull/2731), [#2732](https://github.com/sickn33/agentic-awesome-skills/pull/2732), [#2757](https://github.com/sickn33/agentic-awesome-skills/pull/2757), [#2758](https://github.com/sickn33/agentic-awesome-skills/pull/2758), [#2759](https://github.com/sickn33/agentic-awesome-skills/pull/2759), [#2760](https://github.com/sickn33/agentic-awesome-skills/pull/2760), [#2761](https://github.com/sickn33/agentic-awesome-skills/pull/2761), [#2762](https://github.com/sickn33/agentic-awesome-skills/pull/2762), [#2763](https://github.com/sickn33/agentic-awesome-skills/pull/2763), [#2764](https://github.com/sickn33/agentic-awesome-skills/pull/2764), [#2765](https://github.com/sickn33/agentic-awesome-skills/pull/2765), [#2766](https://github.com/sickn33/agentic-awesome-skills/pull/2766), [#2772](https://github.com/sickn33/agentic-awesome-skills/pull/2772), [#2773](https://github.com/sickn33/agentic-awesome-skills/pull/2773), [#2774](https://github.com/sickn33/agentic-awesome-skills/pull/2774), [#2775](https://github.com/sickn33/agentic-awesome-skills/pull/2775).
+- Thanks to @Koushik-Katkam for [#2707](https://github.com/sickn33/agentic-awesome-skills/pull/2707).
+- Thanks to @ankur-arch for [#2706](https://github.com/sickn33/agentic-awesome-skills/pull/2706).
+- Thanks to @tuantqse90 for [#2711](https://github.com/sickn33/agentic-awesome-skills/pull/2711).
+- Thanks to @Licto for [#2733](https://github.com/sickn33/agentic-awesome-skills/pull/2733).
+- Thanks to @epistemedeus for [#2756](https://github.com/sickn33/agentic-awesome-skills/pull/2756).
+- Thanks to @intellifor for [#2734](https://github.com/sickn33/agentic-awesome-skills/pull/2734).
+- Thanks to @dhyabi2 for [#2736](https://github.com/sickn33/agentic-awesome-skills/pull/2736).
+- Thanks to @amflimited for [#1615](https://github.com/sickn33/agentic-awesome-skills/pull/1615), [#2770](https://github.com/sickn33/agentic-awesome-skills/pull/2770).
+- Thanks to @tonydzi for [#2726](https://github.com/sickn33/agentic-awesome-skills/pull/2726), [#2768](https://github.com/sickn33/agentic-awesome-skills/pull/2768).
+- Thanks to @yiios for [#2727](https://github.com/sickn33/agentic-awesome-skills/pull/2727), [#2769](https://github.com/sickn33/agentic-awesome-skills/pull/2769).
+- Thanks to @mariostosic0806 for [#2735](https://github.com/sickn33/agentic-awesome-skills/pull/2735), [#2771](https://github.com/sickn33/agentic-awesome-skills/pull/2771).
+- Thanks to @laulauraluo for [#2776](https://github.com/sickn33/agentic-awesome-skills/pull/2776).
+- Thanks to @t1ll for [#2709](https://github.com/sickn33/agentic-awesome-skills/pull/2709), [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @aidevelopers2 for [#2705](https://github.com/sickn33/agentic-awesome-skills/pull/2705), [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @CarGod for [#2778](https://github.com/sickn33/agentic-awesome-skills/pull/2778) and [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @neutral-Stage for [#2779](https://github.com/sickn33/agentic-awesome-skills/pull/2779).
+- Thanks to @zambodotdev for the pricing report in [#2728](https://github.com/sickn33/agentic-awesome-skills/issues/2728).
+
+## [21.8.0] - 2026-12-02 - "Catalog Audits, Rust, and Safer Tools"
+
+AAS adds 30 skills for testing infrastructure, validating scientific and design data, and diagnosing Rust applications.
+
+### New skills
+
+- Screen datasets by coverage and licensing, audit STAC records offline, review Iceberg snapshot retention, check GeoParquet footers, validate CF time coordinates, and check ONNX inference compatibility.
+- Verify SQLx transaction boundaries, diagnose Cargo feature unification, preserve Tokio frame state across cancellation, verify Tree-sitter query scope and byte ranges, test Yrs shared-map behavior after offline edits, and compare WebAssembly WIT contracts.
+- Verify HTTP range responses, exercise SSE reconnect and replay, test Prometheus alert rules, audit Terraform provider lock platforms, review Kubernetes CRD storage migrations, and audit OCI image platforms.
+- Check Avro schema evolution, audit iCalendar recurrences, inspect EPUB accessibility metadata, validate dotLottie bundles, check design-token alias resolution, and verify exports from packed npm fixtures.
+- Classify the evidence behind quantitative claims, review SEO across rendering and routing layers, measure React route performance, plan voluntary FDA Form 483 responses, compare live AI video pricing, and generate local engineering briefs.
+
+### Improvements
+
+- Verify the local stdio transport and pinned version before sending personal figures to the Japanese tax estimation tool.
+- Add Akii's Claude Code SEO plugin to the list of external resources.
+
+### Security and distribution
+
+- Require HTTPS and TLS 1.2 or newer in the local site checker, bound input processing in the catalog and skill helpers, and update the hosted Core worker's WebSocket dependency.
+
+### Contributors
+
+- Thanks to @akii-technologies for [#2702](https://github.com/sickn33/agentic-awesome-skills/pull/2702).
+- Thanks to @cirwel for [#2678](https://github.com/sickn33/agentic-awesome-skills/pull/2678).
+- Thanks to @Heyvhuang for [#2679](https://github.com/sickn33/agentic-awesome-skills/pull/2679).
+- Thanks to @hfmw for [#2671](https://github.com/sickn33/agentic-awesome-skills/pull/2671).
+- Thanks to @Kirakila7 for [#2676](https://github.com/sickn33/agentic-awesome-skills/pull/2676).
+- Thanks to @Koushik-Katkam for [#2693](https://github.com/sickn33/agentic-awesome-skills/pull/2693), [#2692](https://github.com/sickn33/agentic-awesome-skills/pull/2692), [#2691](https://github.com/sickn33/agentic-awesome-skills/pull/2691), [#2690](https://github.com/sickn33/agentic-awesome-skills/pull/2690), [#2689](https://github.com/sickn33/agentic-awesome-skills/pull/2689), [#2688](https://github.com/sickn33/agentic-awesome-skills/pull/2688), [#2687](https://github.com/sickn33/agentic-awesome-skills/pull/2687), [#2684](https://github.com/sickn33/agentic-awesome-skills/pull/2684), [#2682](https://github.com/sickn33/agentic-awesome-skills/pull/2682), [#2667](https://github.com/sickn33/agentic-awesome-skills/pull/2667), [#2669](https://github.com/sickn33/agentic-awesome-skills/pull/2669), [#2668](https://github.com/sickn33/agentic-awesome-skills/pull/2668), [#2694](https://github.com/sickn33/agentic-awesome-skills/pull/2694), [#2674](https://github.com/sickn33/agentic-awesome-skills/pull/2674), [#2673](https://github.com/sickn33/agentic-awesome-skills/pull/2673), [#2685](https://github.com/sickn33/agentic-awesome-skills/pull/2685), [#2672](https://github.com/sickn33/agentic-awesome-skills/pull/2672), and [#2683](https://github.com/sickn33/agentic-awesome-skills/pull/2683).
+- Thanks to @ozko00 for [#2670](https://github.com/sickn33/agentic-awesome-skills/pull/2670).
+- Thanks to @rider159159 for [#2677](https://github.com/sickn33/agentic-awesome-skills/pull/2677).
+- Thanks to @ShianMike for [#2666](https://github.com/sickn33/agentic-awesome-skills/pull/2666), [#2701](https://github.com/sickn33/agentic-awesome-skills/pull/2701), [#2700](https://github.com/sickn33/agentic-awesome-skills/pull/2700), [#2699](https://github.com/sickn33/agentic-awesome-skills/pull/2699), [#2698](https://github.com/sickn33/agentic-awesome-skills/pull/2698), and [#2697](https://github.com/sickn33/agentic-awesome-skills/pull/2697).
+- Thanks to @watchingyourback1 for [#2675](https://github.com/sickn33/agentic-awesome-skills/pull/2675).
+
 ## [21.7.0] - 2026-12-01 - "Motion Design, Desktop Apps, and Data Workflows"
 
 AAS adds 16 skills for making motion graphics, building desktop and browser extensions, working with local data, and testing software.
