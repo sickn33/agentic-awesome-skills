@@ -31,6 +31,7 @@ jobs:
       validation_profile: ${{ steps.intake.outputs.validation_profile }}
       impact_profile: ${{ steps.intake.outputs.impact_profile }}
       impact_reasons: ${{ steps.intake.outputs.impact_reasons }}
+      preflight_digest: ${{ steps.seal_preflight.outputs.preflight_digest }}
     steps:
       - name: Require new source validation after retargeting
         if: github.event.changes.base != null
@@ -46,6 +47,8 @@ jobs:
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: lts/*
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Fetch base branch
         run: git fetch origin "${{ github.base_ref || 'main' }}"
       - name: Intake PR change
@@ -63,8 +66,40 @@ jobs:
             --check-fork-safety \
             --check-submission \
             --no-run \
+            --json \
             --write-github-output \
-            --write-step-summary
+            --write-step-summary > "$RUNNER_TEMP/trusted-preflight.json"
+      - name: Seal trusted PR intake handoff
+        id: seal_preflight
+        if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          helper="$RUNNER_TEMP/pr-policy-main/tools/scripts/pr_preflight_handoff.cjs"
+          if [ ! -f "$helper" ]; then
+            echo "Protected base predates intake handoffs; evidence will recompute intake."
+            exit 0
+          fi
+          node "$helper" create \
+            --preflight "$RUNNER_TEMP/trusted-preflight.json" \
+            --output "$RUNNER_TEMP/trusted-preflight-handoff" \
+            --repository "$GITHUB_REPOSITORY" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --workflow-sha "$GITHUB_WORKFLOW_SHA" \
+            --base-oid "$PR_BASE_SHA" \
+            --head-oid "$PR_HEAD_SHA" \
+            --event-path "$GITHUB_EVENT_PATH" \
+            --write-github-output
+      - name: Upload trusted PR intake handoff
+        if: steps.seal_preflight.outputs.preflight_digest != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: trusted-pr-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/trusted-preflight-handoff
+          if-no-files-found: error
+          retention-days: 1
       - name: Validate canonical-sync path boundary
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true'
         run: |
@@ -84,6 +119,8 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Reproduce canonical-sync tree from trusted main
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true'
         env:
@@ -146,11 +183,15 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Set up Node
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: lts/*
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Install trusted dependencies
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: |
@@ -159,16 +200,51 @@ jobs:
       - name: Fetch base branch
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: git fetch origin "${{ github.base_ref || 'main' }}"
+      - name: Download trusted PR intake handoff
+        if: needs.pr-policy.outputs.preflight_digest != ''
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: trusted-pr-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/trusted-preflight-handoff
       - name: Generate PR intake JSON
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        env:
+          EXPECTED_DIGEST: ${{ needs.pr-policy.outputs.preflight_digest }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           mkdir -p .tmp/pr-evidence
-          node tools/scripts/pr_preflight.cjs \
-            --base "origin/${{ github.base_ref }}" \
-            --head HEAD \
-            --event-path "$GITHUB_EVENT_PATH" \
-            --no-run \
-            --json > .tmp/pr-evidence/preflight.json
+          actual_base=$(git rev-parse --verify "origin/${{ github.base_ref }}^{commit}")
+          git worktree add --detach "$RUNNER_TEMP/intake-base" "${{ github.event.pull_request.base.sha }}"
+          helper="$RUNNER_TEMP/intake-base/tools/scripts/pr_preflight_handoff.cjs"
+          status=10
+          if [ -f "$helper" ]; then
+            set +e
+            node "$helper" verify \
+              --handoff-dir "$RUNNER_TEMP/trusted-preflight-handoff" \
+              --output .tmp/pr-evidence/preflight.json \
+              --expected-repository "$GITHUB_REPOSITORY" \
+              --expected-run-id "$GITHUB_RUN_ID" \
+              --expected-run-attempt "$GITHUB_RUN_ATTEMPT" \
+              --expected-workflow-sha "$GITHUB_WORKFLOW_SHA" \
+              --expected-base-oid "$actual_base" \
+              --expected-head-oid "$PR_HEAD_SHA" \
+              --expected-event-path "$GITHUB_EVENT_PATH" \
+              --expected-digest "$EXPECTED_DIGEST" \
+              --allow-base-drift
+            status=$?
+            set -e
+          fi
+          if [ "$status" -eq 10 ]; then
+            node tools/scripts/pr_preflight.cjs \
+              --base "$actual_base" \
+              --head "$PR_HEAD_SHA" \
+              --event-path "$GITHUB_EVENT_PATH" \
+              --no-run \
+              --json > .tmp/pr-evidence/preflight.json
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
       - name: Generate changed-skill evidence
         id: changed_skill_evidence
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
@@ -256,6 +332,8 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Install Python dependencies
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: pip install -r tools/requirements.txt
@@ -264,6 +342,10 @@ jobs:
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web-app/package-lock.json
       - name: Fetch base branch
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: git fetch origin "${{ github.base_ref || 'main' }}"
@@ -426,6 +508,8 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       - name: Install Python dependencies
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true'
         run: pip install -r tools/requirements.txt
@@ -434,6 +518,8 @@ jobs:
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: lts/*
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Install npm dependencies
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true'
         run: npm ci --audit=false
