@@ -38,6 +38,46 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [21.10.0] - 2026-12-05 - "Rust, Protocol, and Accessibility Diagnostics"
+
+AAS adds 22 skills for Rust packaging and concurrency diagnostics, HTTP cache and conditional-request verification, Parquet and frontend round trips, and MCP or paid-service workflows, bringing the catalog to 3,288 skills.
+
+### New skills
+
+- Verify HTTP caching end to end: 304 freshening, cache-age calculation, content digests, precondition ordering, and Vary variant selection.
+- Diagnose Rust failures that ordinary builds miss: missing packaged assets, async span parents, Loom memory ordering, Serde partial-update semantics, and Criterion input reuse.
+- Test frontend and data boundaries: date inputs across time zones, accessible list reordering, TypeScript isolated declarations, interrupted file writes, and mixed-schema PyArrow Parquet datasets.
+- Add MCP integrations for Xbox GDK and PlayFab code mode, and a read-only MimikFlow daily sales rundown.
+- Add paid pay-per-call web tools through agentsvc, offline VietQR payload generation with retained upstream license, a session handoff brief, an email deliverability gate, and an editorial illustration workflow.
+
+### Improvements
+
+- Correct the cloro MCP free-plan allowance to up to 3,000 credits a month, verified against the current pricing page.
+- Add Bello and /call-me to the README Additional Sources list with their contributor disclosures.
+- Streamline protected maintenance checks and batch tooling, including digest-bound handoff helpers, isolated cache evaluation, and stricter path and symlink handling.
+- Upgrade remotion and @remotion/cli to 4.0.543 in the tier-1 and tier-2 test corpus, three to 0.187.0 in the Cinetic kit, and unist-util-visit to 5.2.0 in the web app.
+
+### Security and distribution
+
+- Regenerate the Cinetic and web-app lockfiles so root dependency specs match locked versions.
+- Adopt canonical dependency upgrades from the Snyk batch and leave generated plugin mirrors to the protected release snapshot instead of editing them in source PRs.
+
+### Contributors
+
+- Thanks to @Koushik-Katkam for the HTTP cache and conditional-request bundle ([#2782](https://github.com/sickn33/agentic-awesome-skills/pull/2782)).
+- Thanks to @neutral-Stage for the email deliverability gate ([#2783](https://github.com/sickn33/agentic-awesome-skills/pull/2783)).
+- Thanks to @stlin256 for the Article to Art editorial illustration skill ([#2784](https://github.com/sickn33/agentic-awesome-skills/pull/2784)).
+- Thanks to @vshulcz for the deja-handoff continuation brief ([#2785](https://github.com/sickn33/agentic-awesome-skills/pull/2785)).
+- Thanks to @0xBreadguy for the Xbox and PlayFab code-mode skill ([#2787](https://github.com/sickn33/agentic-awesome-skills/pull/2787)).
+- Thanks to @agentsvc for the pay-per-call tools skill ([#2789](https://github.com/sickn33/agentic-awesome-skills/pull/2789)).
+- Thanks to @mohamedalani for the MimikFlow hot-leads rundown ([#2791](https://github.com/sickn33/agentic-awesome-skills/pull/2791)).
+- Thanks to @Makson179 for the Bello Additional Sources entry ([#2792](https://github.com/sickn33/agentic-awesome-skills/pull/2792)).
+- Thanks to @ShianMike for ten Rust, frontend, and data diagnostics skills ([#2814](https://github.com/sickn33/agentic-awesome-skills/pull/2814), [#2815](https://github.com/sickn33/agentic-awesome-skills/pull/2815), [#2816](https://github.com/sickn33/agentic-awesome-skills/pull/2816), [#2817](https://github.com/sickn33/agentic-awesome-skills/pull/2817), [#2818](https://github.com/sickn33/agentic-awesome-skills/pull/2818), [#2819](https://github.com/sickn33/agentic-awesome-skills/pull/2819), [#2820](https://github.com/sickn33/agentic-awesome-skills/pull/2820), [#2821](https://github.com/sickn33/agentic-awesome-skills/pull/2821), [#2822](https://github.com/sickn33/agentic-awesome-skills/pull/2822), [#2823](https://github.com/sickn33/agentic-awesome-skills/pull/2823)).
+- Thanks to @rbatista191 for the cloro free-plan correction, adopted through [#2826](https://github.com/sickn33/agentic-awesome-skills/pull/2826) from [#2786](https://github.com/sickn33/agentic-awesome-skills/pull/2786).
+- Thanks to @vutantai95 for the offline VietQR skill, adopted through [#2827](https://github.com/sickn33/agentic-awesome-skills/pull/2827) from [#2804](https://github.com/sickn33/agentic-awesome-skills/pull/2804).
+- Thanks to @radres for the /call-me Additional Sources entry, adopted through [#2828](https://github.com/sickn33/agentic-awesome-skills/pull/2828) from [#2807](https://github.com/sickn33/agentic-awesome-skills/pull/2807).
+
+
 ## [21.9.0] - 2026-12-04 - "Rust Reliability and Protocol Checks"
 
 AAS adds 44 skills for Rust diagnostics, protocol conformance, source-release integrity, and safer application workflows, bringing the catalog to 3,266 skills.
