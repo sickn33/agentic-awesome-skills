@@ -203,7 +203,7 @@ def read_jev_cache(cache_dir: Path, cache_key: str) -> dict[str, Any] | None:
 
 
 def write_jev_cache(cache_dir: Path, cache_key: str, response: dict[str, Any]) -> None:
-    if not CACHE_KEY_RE.match(cache_key):
+    if not CACHE_KEY_RE.fullmatch(cache_key):
         raise ValueError("Invalid Jev cache key")
     cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     if cache_dir.is_symlink() or cache_dir.stat().st_mode & 0o077:

@@ -166,6 +166,9 @@ class JevMaintainerHintsTest(unittest.TestCase):
                 "usage": {"input_tokens": 50, "output_tokens": 5},
             }
             self.assertIsNone(hints.read_jev_cache(cache_dir, key))
+            with self.assertRaises(ValueError):
+                hints.write_jev_cache(cache_dir, key + "\n", response)
+            self.assertFalse(cache_dir.exists())
             hints.write_jev_cache(cache_dir, key, response)
             self.assertEqual(hints.read_jev_cache(cache_dir, key), response)
             # Negative: invalid key rejected
