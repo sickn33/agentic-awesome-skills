@@ -253,6 +253,32 @@
     }
   },
   {
+    "id": "a2a-card-lint",
+    "path": "skills/a2a-card-lint",
+    "category": "development",
+    "name": "a2a-card-lint",
+    "description": "Lint an A2A card before publishing its discovery URL.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/a2a-card-lint/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/a2a-card-lint/LICENSE"
+  },
+  {
     "id": "a4a",
     "path": "skills/a4a",
     "category": "communication",
@@ -737,6 +763,32 @@
       "sql",
       "evaluation"
     ]
+  },
+  {
+    "id": "acp-feed-lint",
+    "path": "skills/acp-feed-lint",
+    "category": "development",
+    "name": "acp-feed-lint",
+    "description": "Lint an ACP product feed before uploading it.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/acp-feed-lint/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/acp-feed-lint/LICENSE"
   },
   {
     "id": "active-directory-attacks",
@@ -1665,6 +1717,32 @@
     }
   },
   {
+    "id": "agent-storefront-lint",
+    "path": "skills/agent-storefront-lint",
+    "category": "development",
+    "name": "agent-storefront-lint",
+    "description": "Lint storefront discovery documents and advertised free routes before release.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/agent-storefront-lint/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/agent-storefront-lint/LICENSE"
+  },
+  {
     "id": "agent-tool-builder",
     "path": "skills/agent-tool-builder",
     "category": "ai-ml",
@@ -2375,7 +2453,7 @@
     },
     "source_type": "self",
     "license": "MIT",
-    "license_source": "https://github.com/laulauraluo/ai-code-review-triage/blob/91a1c77ceab95c1c3f45680debcc29de2d684206/LICENSE",
+    "license_source": "https://github.com/laulauraluo/looks-good-to-ai/blob/dcaceb55b1a7984d2e0f9a0f816b5e3521882b3a/LICENSE",
     "tags": [
       "code-review",
       "pull-requests",
@@ -3450,6 +3528,39 @@
       "ai-detection",
       "text",
       "api"
+    ]
+  },
+  {
+    "id": "ai-video-pricing",
+    "path": "skills/ai-video-pricing",
+    "category": "mcp",
+    "name": "ai-video-pricing",
+    "description": "Query live AI video model pricing, direct API floors, and 1x-3x retry-adjusted cost-per-clip budgets using AIVideoWatch MCP or REST API.",
+    "risk": "safe",
+    "source": "https://github.com/watchingyourback1/ai-video-pricing-index/tree/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/skills/ai-video-pricing",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "watchingyourback1/ai-video-pricing-index",
+    "license": "CC-BY-4.0",
+    "license_source": "https://github.com/watchingyourback1/ai-video-pricing-index/blob/e61d16c5911bb8ab35c2b6ff837aa56f5b34e8e5/LICENSE",
+    "tags": [
+      "mcp",
+      "video-generation",
+      "pricing",
+      "finops",
+      "cost-estimation"
     ]
   },
   {
@@ -7677,6 +7788,37 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "avro-schema-evolution-audit",
+    "path": "skills/avro-schema-evolution-audit",
+    "category": "data",
+    "name": "avro-schema-evolution-audit",
+    "description": "Audit Apache Avro writer-reader schema compatibility offline with binary encoding/decoding across defaults, numeric promotions, unions, aliases, enums, and direction rules.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "avro",
+      "schema-evolution",
+      "serialization",
+      "compatibility",
+      "fastavro",
+      "testing"
+    ]
   },
   {
     "id": "awareness-stage-mapper",
@@ -16677,6 +16819,40 @@
     ]
   },
   {
+    "id": "chord-market-calendar",
+    "path": "skills/chord-market-calendar",
+    "category": "finance",
+    "name": "chord-market-calendar",
+    "description": "List market-moving events ahead from the Chord API: US earnings with EPS forecasts, Fed decisions, high-impact data releases and US market closures, by New York day.",
+    "risk": "critical",
+    "source": "https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/calendar",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "tuantqse90/chordsi",
+    "license": "MIT",
+    "license_source": "https://github.com/tuantqse90/chordsi/blob/ab8ef06419626548e12b19c9a9f6dc6f076675d8/LICENSE",
+    "tags": [
+      "finance",
+      "earnings",
+      "fomc",
+      "economic-calendar",
+      "stocks",
+      "crypto"
+    ]
+  },
+  {
     "id": "chord-onchain-trading",
     "path": "skills/chord-onchain-trading",
     "category": "blockchain",
@@ -16708,6 +16884,74 @@
       "swap",
       "evm",
       "market-data"
+    ]
+  },
+  {
+    "id": "chord-token-holders",
+    "path": "skills/chord-token-holders",
+    "category": "blockchain",
+    "name": "chord-token-holders",
+    "description": "Show who holds a token and how concentrated it is: holder count, top-10 share, and full ranked balances on Robinhood Chain and Arc, from the Chord API. Read only.",
+    "risk": "critical",
+    "source": "https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/holders",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "tuantqse90/chordsi",
+    "license": "MIT",
+    "license_source": "https://github.com/tuantqse90/chordsi/blob/ab8ef06419626548e12b19c9a9f6dc6f076675d8/LICENSE",
+    "tags": [
+      "crypto",
+      "token-holders",
+      "concentration",
+      "evm",
+      "solana",
+      "onchain-data"
+    ]
+  },
+  {
+    "id": "chord-token-safety-check",
+    "path": "skills/chord-token-safety-check",
+    "category": "blockchain",
+    "name": "chord-token-safety-check",
+    "description": "Check whether a token is safe to buy: sell simulation, taxes, owner powers and holder share, from the Chord API on eight EVM chains and Solana. Read only.",
+    "risk": "critical",
+    "source": "https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/token-check",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "tuantqse90/chordsi",
+    "license": "MIT",
+    "license_source": "https://github.com/tuantqse90/chordsi/blob/ab8ef06419626548e12b19c9a9f6dc6f076675d8/LICENSE",
+    "tags": [
+      "crypto",
+      "token-safety",
+      "honeypot",
+      "evm",
+      "solana",
+      "due-diligence"
     ]
   },
   {
@@ -25090,6 +25334,37 @@
     "license_source": "https://github.com/connerkward/ckw-design-skill/blob/main/LICENSE"
   },
   {
+    "id": "design-token-alias-validation",
+    "path": "skills/design-token-alias-validation",
+    "category": "design",
+    "name": "design-token-alias-validation",
+    "description": "Audit DTCG 2025.10 design-token alias chains offline across curly-brace references, JSON Pointer $ref, $extends, group $type inheritance, cycles, missing targets, and type mismatches.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "design-tokens",
+      "dtcg",
+      "json-pointer",
+      "aliases",
+      "validation",
+      "design-systems"
+    ]
+  },
+  {
     "id": "design-token-contrast",
     "path": "skills/design-token-contrast",
     "category": "frontend",
@@ -26988,6 +27263,37 @@
       "ai-agents",
       "trust",
       "quality-gate"
+    ]
+  },
+  {
+    "id": "dotlottie-bundle-validation",
+    "path": "skills/dotlottie-bundle-validation",
+    "category": "design",
+    "name": "dotlottie-bundle-validation",
+    "description": "Audit local dotLottie 2.0 (.lottie) ZIP archives offline for manifest schema, declared animations, image assets, themes, state machines, duplicate entries, and path safety.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "dotlottie",
+      "lottie",
+      "animation",
+      "zip-validation",
+      "manifest",
+      "jsonschema"
     ]
   },
   {
@@ -29106,6 +29412,67 @@
     ]
   },
   {
+    "id": "epistemic-claim-hygiene",
+    "path": "skills/epistemic-claim-hygiene",
+    "category": "development",
+    "name": "epistemic-claim-hygiene",
+    "description": "Use when drafting or reviewing docs, READMEs, reports, or PRs with numbers, metrics, or dates; classifies claims as structural, floor, volatile, superseded, or retired to prevent stale figures and false precision.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "documentation",
+      "verification",
+      "epistemic-hygiene",
+      "research-claims",
+      "technical-writing"
+    ]
+  },
+  {
+    "id": "epub-accessibility-audit",
+    "path": "skills/epub-accessibility-audit",
+    "category": "development",
+    "name": "epub-accessibility-audit",
+    "description": "Audit local EPUB 3 publications offline with EPUBCheck and bounded XML inspection across container/OPF manifest/spine, navigation fragment targets, a11y metadata, lang, and alt text.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "epub",
+      "epubcheck",
+      "accessibility",
+      "epub-a11y",
+      "validation",
+      "publishing"
+    ]
+  },
+  {
     "id": "equibles",
     "path": "skills/equibles",
     "category": "finance",
@@ -30783,6 +31150,42 @@
     }
   },
   {
+    "id": "fda-483-readiness",
+    "path": "skills/fda-483-readiness",
+    "category": "general",
+    "name": "fda-483-readiness",
+    "description": "Plan a voluntary FDA Form 483 response, estimate the 15-business-day FDA review window, and organize an evidence-based corrective action response.",
+    "risk": "safe",
+    "source": "https://github.com/opvia/gxp-agent-skills",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "opvia/gxp-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/opvia/gxp-agent-skills/blob/679c82e8f7944d23941892ca051483c52f0db725/LICENSE",
+    "tags": [
+      "fda",
+      "gxp",
+      "pharma",
+      "compliance",
+      "qmsr",
+      "iso-13485",
+      "medical-devices",
+      "audit"
+    ]
+  },
+  {
     "id": "fda-food-safety-auditor",
     "path": "skills/fda-food-safety-auditor",
     "category": "legal",
@@ -31439,6 +31842,38 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "finite-batch-job",
+    "path": "skills/finite-batch-job",
+    "category": "productivity",
+    "name": "finite-batch-job",
+    "description": "Turn a long list of identical items into a scheduled job that processes a quota per run, logs each run and switches itself off when the queue is empty.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/tonydzi/agent-plugins/blob/8f7fe524a56f32029987c43485208a4c67384c9a/LICENSE.md",
+    "tags": [
+      "batch",
+      "queue",
+      "scheduled-job",
+      "rate-limits",
+      "automation"
+    ]
   },
   {
     "id": "firebase",
@@ -34615,6 +35050,37 @@
     ]
   },
   {
+    "id": "geoparquet-metadata-validation",
+    "path": "skills/geoparquet-metadata-validation",
+    "category": "data",
+    "name": "geoparquet-metadata-validation",
+    "description": "Audit local GeoParquet 1.1.0 files offline with PyArrow for valid geo JSON metadata, primary_column, physical Arrow column types, geometry types, CRS semantics, and bbox.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geoparquet",
+      "parquet",
+      "pyarrow",
+      "geospatial",
+      "metadata",
+      "validation"
+    ]
+  },
+  {
     "id": "geospatial-python",
     "path": "skills/geospatial-python",
     "category": "science",
@@ -34936,6 +35402,41 @@
     }
   },
   {
+    "id": "git-brief",
+    "path": "skills/git-brief",
+    "category": "development",
+    "name": "git-brief",
+    "description": "Generate minimalist executive engineering daily/weekly/standup/exec/release/perf work briefs, local interactive studio views, CSV/Email/PDF exports, opt-in local AI session rollups, HMAC-signed team webhooks, and moderated community feedback triage from git repositories.",
+    "risk": "critical",
+    "source": "https://github.com/Kirakila7/git-brief/blob/e422e00060b6ada3b79ac889e3da9b9ef62cc92a/skills/git-brief/SKILL.md",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Kirakila7/git-brief",
+    "license": "MIT",
+    "license_source": "https://github.com/Kirakila7/git-brief/blob/e422e00060b6ada3b79ac889e3da9b9ef62cc92a/LICENSE",
+    "tags": [
+      "git-brief",
+      "work-report",
+      "daily-report",
+      "weekly-report",
+      "standup",
+      "feedback-triage",
+      "developer-tools"
+    ]
+  },
+  {
     "id": "git-commit-message",
     "path": "skills/git-commit-message",
     "category": "development",
@@ -34987,6 +35488,34 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "git-lfs-pointer-payload-audit",
+    "path": "skills/git-lfs-pointer-payload-audit",
+    "category": "development",
+    "name": "git-lfs-pointer-payload-audit",
+    "description": "Check the declared size and SHA-256 of a Git LFS v1 pointer against an explicitly supplied local payload without fetching it.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "git-lfs",
+      "integrity",
+      "release"
+    ]
   },
   {
     "id": "git-pr-review",
@@ -35098,6 +35627,62 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "git-submodule-release-archive-coverage",
+    "path": "skills/git-submodule-release-archive-coverage",
+    "category": "development",
+    "name": "git-submodule-release-archive-coverage",
+    "description": "Compare delivered source-release member hashes with a required inventory captured from each exact pinned Git submodule commit.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "git",
+      "archive",
+      "release"
+    ]
+  },
+  {
+    "id": "git-tree-path-portability-audit",
+    "path": "skills/git-tree-path-portability-audit",
+    "category": "development",
+    "name": "git-tree-path-portability-audit",
+    "description": "Find case and naming conflicts in a committed Git tree before a Windows, Linux, or macOS checkout changes what is visible.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "git",
+      "portability",
+      "release"
+    ]
   },
   {
     "id": "git-workflow",
@@ -35566,6 +36151,39 @@
       "reasons": []
     },
     "license": "Apache-2.0"
+  },
+  {
+    "id": "gmail-privacy-shield",
+    "path": "skills/gmail-privacy-shield",
+    "category": "security",
+    "name": "gmail-privacy-shield",
+    "description": "Classify minimal Gmail metadata for sensitive messages and suspicious instructions before approving any message body read.",
+    "risk": "safe",
+    "source": "https://github.com/neutral-Stage/gmail-mcp-server/tree/ddfd48be3dbc98fec615ec4aa5101c6c3ae9b281/skills/gmail-privacy-shield",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "neutral-Stage/gmail-mcp-server",
+    "license": "MIT",
+    "license_source": "https://github.com/neutral-Stage/gmail-mcp-server/blob/ddfd48be3dbc98fec615ec4aa5101c6c3ae9b281/LICENSE",
+    "tags": [
+      "gmail",
+      "email-security",
+      "privacy",
+      "prompt-injection",
+      "mcp"
+    ]
   },
   {
     "id": "gmb-optimization-helper",
@@ -37950,6 +38568,37 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "http-range-response-testing",
+    "path": "skills/http-range-response-testing",
+    "category": "development",
+    "name": "http-range-response-testing",
+    "description": "Verify HTTP byte-range server behavior on deterministic loopback routes across 206 Partial Content, Content-Range, 416, If-Range validators, suffix/open ranges, and multi-range.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "http",
+      "rfc9110",
+      "range-requests",
+      "partial-content",
+      "testing",
+      "api"
+    ]
   },
   {
     "id": "http-status-code-tester",
@@ -40373,6 +41022,69 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "icalendar-recurrence-audit",
+    "path": "skills/icalendar-recurrence-audit",
+    "category": "data",
+    "name": "icalendar-recurrence-audit",
+    "description": "Audit RFC 5545 .ics recurrence expansion read-only across RRULE, RDATE, EXDATE, RECURRENCE-ID overrides, cancellations, TZID DST transitions, floating times, and all-day events.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "icalendar",
+      "ics",
+      "rfc5545",
+      "recurrence",
+      "rrule",
+      "timezone",
+      "dst",
+      "testing"
+    ]
+  },
+  {
+    "id": "iceberg-snapshot-maintenance-review",
+    "path": "skills/iceberg-snapshot-maintenance-review",
+    "category": "data",
+    "name": "iceberg-snapshot-maintenance-review",
+    "description": "Run read-only Apache Iceberg snapshot-retention and rollback-window reviews from table metadata across branches, tags, parent lineage, and ref expiry rules.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "apache-iceberg",
+      "snapshot-retention",
+      "lakehouse",
+      "metadata-audit",
+      "governance"
+    ]
   },
   {
     "id": "iconsax-library",
@@ -43952,6 +44664,37 @@
     }
   },
   {
+    "id": "kubernetes-crd-storage-version-audit",
+    "path": "skills/kubernetes-crd-storage-version-audit",
+    "category": "devops",
+    "name": "kubernetes-crd-storage-version-audit",
+    "description": "Audit Kubernetes CustomResourceDefinition storage version changes read-only against saved status.storedVersions, served flags, conversion webhooks, and safe migration steps.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "kubernetes",
+      "crd",
+      "storage-version",
+      "migration",
+      "validation",
+      "audit"
+    ]
+  },
+  {
     "id": "kubernetes-deployment",
     "path": "skills/kubernetes-deployment",
     "category": "granular-workflow-bundle",
@@ -45790,6 +46533,40 @@
       "oklch",
       "webgl",
       "accessibility"
+    ]
+  },
+  {
+    "id": "llm-api-purity-check",
+    "path": "skills/llm-api-purity-check",
+    "category": "security",
+    "name": "llm-api-purity-check",
+    "description": "Audit third-party LLM API proxies and gateways locally for hidden prompt injection, model substitution, broken Prompt Caching, unexpected thinking-signature behavior, and token billing inflation.",
+    "risk": "critical",
+    "source": "https://github.com/yiios/llm-api-purity-check",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "yiios/llm-api-purity-check",
+    "license": "MIT",
+    "license_source": "https://github.com/yiios/llm-api-purity-check/blob/e15901a8ca4ffed288246b7184896df0890185a5/LICENSE",
+    "tags": [
+      "llm-security",
+      "api-gateway",
+      "prompt-injection",
+      "prompt-caching",
+      "fingerprinting",
+      "audit"
     ]
   },
   {
@@ -49399,6 +50176,32 @@
     ]
   },
   {
+    "id": "mcp-registry-lint",
+    "path": "skills/mcp-registry-lint",
+    "category": "development",
+    "name": "mcp-registry-lint",
+    "description": "Lint an MCP Registry manifest before publication.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/mcp-registry-lint/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/mcp-registry-lint/LICENSE"
+  },
+  {
     "id": "mcp-server",
     "path": "skills/mcp-server",
     "category": "development",
@@ -49482,6 +50285,32 @@
       "llm",
       "model-context-protocol"
     ]
+  },
+  {
+    "id": "mcp-wire-check",
+    "path": "skills/mcp-wire-check",
+    "category": "development",
+    "name": "mcp-wire-check",
+    "description": "Check MCP initialization and tool listing before integrating an endpoint.",
+    "risk": "critical",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/mcp-wire-check/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/mcp-wire-check/LICENSE"
   },
   {
     "id": "md2video-audio",
@@ -51806,6 +52635,38 @@
     }
   },
   {
+    "id": "multi-layer-seo-governance",
+    "path": "skills/multi-layer-seo-governance",
+    "category": "development",
+    "name": "multi-layer-seo-governance",
+    "description": "Govern cross-layer technical SEO across edge/CDN, backend API, SSR frontend, and CMS teams with ownership maps, decision locks, status discipline, and audit triage.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/rider159159/multi-layer-seo-governance/blob/137cec9fb14769786b713066e773b25fcc8434bd/LICENSE",
+    "tags": [
+      "seo",
+      "technical-seo",
+      "ssr",
+      "architecture",
+      "governance"
+    ]
+  },
+  {
     "id": "multi-platform-apps-multi-platform",
     "path": "skills/multi-platform-apps-multi-platform",
     "category": "development",
@@ -52709,6 +53570,37 @@
       "dns",
       "registrar",
       "mcp"
+    ]
+  },
+  {
+    "id": "netcdf-cf-time-audit",
+    "path": "skills/netcdf-cf-time-audit",
+    "category": "data",
+    "name": "netcdf-cf-time-audit",
+    "description": "Audit NetCDF CF-Conventions time coordinates offline with xarray and cftime across reference units, Gregorian vs. 360_day/noleap calendars, Feb 30, time_bnds, and round-trips.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "netcdf",
+      "cf-conventions",
+      "xarray",
+      "cftime",
+      "climate",
+      "time-coordinates"
     ]
   },
   {
@@ -53764,6 +54656,37 @@
     }
   },
   {
+    "id": "npm-package-exports-audit",
+    "path": "skills/npm-package-exports-audit",
+    "category": "development",
+    "name": "npm-package-exports-audit",
+    "description": "Audit packed npm tarballs and package.json exports across ESM, CommonJS, and TypeScript consumers to catch missing entrypoints, condition ordering bugs, and declaration mismatches.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "npm",
+      "exports",
+      "esm",
+      "commonjs",
+      "typescript",
+      "package-audit"
+    ]
+  },
+  {
     "id": "npm-supply-chain-check",
     "path": "skills/npm-supply-chain-check",
     "category": "security",
@@ -54256,6 +55179,37 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "oci-image-platform-audit",
+    "path": "skills/oci-image-platform-audit",
+    "category": "devops",
+    "name": "oci-image-platform-audit",
+    "description": "Audit local OCI Image Layout v1.1.1 directories offline for index/manifest media types, blob digests and sizes, platform vs. config OS/arch/variant alignment, and non-image artifacts.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "oci",
+      "container-image",
+      "multi-arch",
+      "platform",
+      "digest",
+      "audit"
+    ]
   },
   {
     "id": "odoo-accounting-setup",
@@ -55371,6 +56325,37 @@
     ]
   },
   {
+    "id": "onnx-opset-compatibility-audit",
+    "path": "skills/onnx-opset-compatibility-audit",
+    "category": "data",
+    "name": "onnx-opset-compatibility-audit",
+    "description": "Audit ONNX graph validity, IR/opset domain boundaries, CPU ONNX Runtime session creation, known-output numerical assertions, and custom-op limits offline.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "onnx",
+      "onnxruntime",
+      "opset",
+      "compatibility",
+      "ml-inference",
+      "verification"
+    ]
+  },
+  {
     "id": "ontoly-software-graph",
     "path": "skills/ontoly-software-graph",
     "category": "development",
@@ -55788,6 +56773,38 @@
       "hyperparameter-optimization",
       "experiments",
       "tuning"
+    ]
+  },
+  {
+    "id": "optimize-react",
+    "path": "skills/optimize-react",
+    "category": "frontend",
+    "name": "optimize-react",
+    "description": "Measure one slow React or Next.js route, trace its delay, fix the cause and compare before and after medians.",
+    "risk": "critical",
+    "source": "https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/SKILL.md",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Heyvhuang/copybook-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/Heyvhuang/copybook-skills/blob/6897765df660b852aa2e472037e9b7fc387b9aab/plugins/skills/skills/optimize-react/LICENSE",
+    "tags": [
+      "react",
+      "nextjs",
+      "performance",
+      "profiling"
     ]
   },
   {
@@ -58657,6 +59674,68 @@
     ]
   },
   {
+    "id": "post-quantum-crypto-audit",
+    "path": "skills/post-quantum-crypto-audit",
+    "category": "security",
+    "name": "post-quantum-crypto-audit",
+    "description": "Audit or migrate cryptography in a codebase. Trace quantum exposure and legacy crypto, then verify NIST-aligned replacements, compatibility, and performance.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "security",
+      "cryptography",
+      "post-quantum",
+      "nist",
+      "migration",
+      "tls"
+    ]
+  },
+  {
+    "id": "post-quantum-crypto-research",
+    "path": "skills/post-quantum-crypto-research",
+    "category": "security",
+    "name": "post-quantum-crypto-research",
+    "description": "Search and verify current post-quantum standards, research, advisories, and library support. Refresh the local post-quantum audit skill with sourced changes.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "security",
+      "cryptography",
+      "post-quantum",
+      "standards",
+      "advisories",
+      "research"
+    ]
+  },
+  {
     "id": "postel-writing",
     "path": "skills/postel-writing",
     "category": "marketing",
@@ -60473,6 +61552,37 @@
     ]
   },
   {
+    "id": "prometheus-alert-rule-testing",
+    "path": "skills/prometheus-alert-rule-testing",
+    "category": "devops",
+    "name": "prometheus-alert-rule-testing",
+    "description": "Unit-test Prometheus alerting rules offline with pinned promtool test rules across pending/firing states, for-duration clearing, labels, annotations, and missing series.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "prometheus",
+      "promtool",
+      "alerting",
+      "promql",
+      "unit-testing",
+      "reliability"
+    ]
+  },
+  {
     "id": "prometheus-configuration",
     "path": "skills/prometheus-configuration",
     "category": "devops",
@@ -62200,6 +63310,36 @@
     }
   },
   {
+    "id": "react-doctor-verified-cleanup",
+    "path": "skills/react-doctor-verified-cleanup",
+    "category": "development",
+    "name": "react-doctor-verified-cleanup",
+    "description": "Fix verified React Doctor findings. Reproduce effect bugs, profile expensive updates, and confirm entry points before removing dead modules.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "react",
+      "react-doctor",
+      "performance",
+      "effects",
+      "dead-code"
+    ]
+  },
+  {
     "id": "react-flow-architect",
     "path": "skills/react-flow-architect",
     "category": "web-development",
@@ -62846,6 +63986,39 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "reddit-rules-first",
+    "path": "skills/reddit-rules-first",
+    "category": "marketing",
+    "name": "reddit-rules-first",
+    "description": "Post to Reddit the way communities accept it: read each subreddit's rules first, one fresh post per community, disclose affiliation, check what stayed up.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-09-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "amflimited/threadfox-lite",
+    "license": "MIT",
+    "license_source": "https://github.com/amflimited/threadfox-lite/blob/03ad965a3f92afed5b2af41714c7c37562be89bb/LICENSE",
+    "tags": [
+      "reddit",
+      "community",
+      "marketing",
+      "launch",
+      "disclosure"
+    ]
   },
   {
     "id": "reddit-serp",
@@ -63730,6 +64903,40 @@
       "specification",
       "quality",
       "verification"
+    ]
+  },
+  {
+    "id": "research-dataset-discovery",
+    "path": "skills/research-dataset-discovery",
+    "category": "data",
+    "name": "research-dataset-discovery",
+    "description": "Discover and evaluate primary datasets for scientific research, weather, climate, Earth observation, and public data using metadata APIs, coverage contracts, and license checks.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "datasets",
+      "research",
+      "science",
+      "weather",
+      "climate",
+      "open-data",
+      "stac",
+      "datacite",
+      "zenodo"
     ]
   },
   {
@@ -64803,6 +66010,36 @@
     }
   },
   {
+    "id": "rust-arc-swap-snapshot-reads",
+    "path": "skills/rust-arc-swap-snapshot-reads",
+    "category": "development",
+    "name": "rust-arc-swap-snapshot-reads",
+    "description": "Keep related Rust ArcSwap configuration reads in one generation. Reproduce a mixed snapshot and verify reload behavior for old and new readers.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "arc-swap",
+      "snapshots",
+      "configuration",
+      "testing"
+    ]
+  },
+  {
     "id": "rust-async-patterns",
     "path": "skills/rust-async-patterns",
     "category": "development",
@@ -64823,6 +66060,215 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "rust-binary-record-byte-order",
+    "path": "skills/rust-binary-record-byte-order",
+    "category": "development",
+    "name": "rust-binary-record-byte-order",
+    "description": "Decode fixed-width Rust binary records with the format's byte order. Diagnose bytemuck alignment errors and verify unaligned payloads and partial words.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "bytemuck",
+      "byte-order",
+      "alignment",
+      "binary-format"
+    ]
+  },
+  {
+    "id": "rust-cargo-feature-unification",
+    "path": "skills/rust-cargo-feature-unification",
+    "category": "development",
+    "name": "rust-cargo-feature-unification",
+    "description": "Use when a Rust workspace builds but a package fails on its own, a dependency feature appears unexpectedly, or CI needs reliable Cargo feature checks.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "cargo",
+      "cargo-features",
+      "workspace",
+      "dependency-resolution",
+      "ci"
+    ]
+  },
+  {
+    "id": "rust-clap-config-precedence",
+    "path": "skills/rust-clap-config-precedence",
+    "category": "development",
+    "name": "rust-clap-config-precedence",
+    "description": "Keep Rust Clap parser defaults from overriding file configuration. Use ArgMatches value sources to preserve explicit flags, false values, and documented setting precedence.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "clap",
+      "cli",
+      "configuration"
+    ]
+  },
+  {
+    "id": "rust-csv-logical-records",
+    "path": "skills/rust-csv-logical-records",
+    "category": "development",
+    "name": "rust-csv-logical-records",
+    "description": "Fix Rust CSV imports that split quoted records across physical lines. Parse the original stream with the csv crate and report record positions on validation errors.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "csv",
+      "parsing",
+      "data-import"
+    ]
+  },
+  {
+    "id": "rust-dashmap-guard-scope",
+    "path": "skills/rust-dashmap-guard-scope",
+    "category": "development",
+    "name": "rust-dashmap-guard-scope",
+    "description": "Diagnose Rust DashMap write contention caused by a held guard. Verify same-shard keys and preserve atomic updates with the entry API.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "dashmap",
+      "concurrency",
+      "locks",
+      "testing"
+    ]
+  },
+  {
+    "id": "rust-file-lock-lifetime",
+    "path": "skills/rust-file-lock-lifetime",
+    "category": "development",
+    "name": "rust-file-lock-lifetime",
+    "description": "Keep a Rust file lock alive for the protected operation. Verify a competing process sees contention until the lock owner releases it.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "files",
+      "locking",
+      "windows",
+      "testing"
+    ]
+  },
+  {
+    "id": "rust-globset-path-separators",
+    "path": "skills/rust-globset-path-separators",
+    "category": "development",
+    "name": "rust-globset-path-separators",
+    "description": "Match direct children and recursive paths explicitly with Rust globset. Check literal separators and verify both patterns against native Windows paths.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "globset",
+      "path",
+      "glob",
+      "windows"
+    ]
   },
   {
     "id": "rust-migration",
@@ -64854,6 +66300,66 @@
     ]
   },
   {
+    "id": "rust-ndarray-row-major-output",
+    "path": "skills/rust-ndarray-row-major-output",
+    "category": "development",
+    "name": "rust-ndarray-row-major-output",
+    "description": "Preserve row-major output from Rust ndarray views. Verify shape, strides, and element order after transposing or slicing a matrix.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "ndarray",
+      "array-layout",
+      "row-major",
+      "strides"
+    ]
+  },
+  {
+    "id": "rust-petgraph-node-index-lifetimes",
+    "path": "skills/rust-petgraph-node-index-lifetimes",
+    "category": "development",
+    "name": "rust-petgraph-node-index-lifetimes",
+    "description": "Preserve Rust petgraph node lookups across removal. Reproduce compact graph index moves and verify stable indices without treating reusable slots as IDs.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "petgraph",
+      "stable-graph",
+      "node-index",
+      "identity"
+    ]
+  },
+  {
     "id": "rust-pro",
     "path": "skills/rust-pro",
     "category": "code",
@@ -64874,6 +66380,399 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "rust-rayon-par-bridge-order",
+    "path": "skills/rust-rayon-par-bridge-order",
+    "category": "development",
+    "name": "rust-rayon-par-bridge-order",
+    "description": "Preserve source order when Rust Rayon par_bridge processes a sequential iterator. Retain input positions and verify the output under out-of-order completion.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "rayon",
+      "par-bridge",
+      "concurrency",
+      "ordering"
+    ]
+  },
+  {
+    "id": "rust-reqwest-etag-revalidation",
+    "path": "skills/rust-reqwest-etag-revalidation",
+    "category": "development",
+    "name": "rust-reqwest-etag-revalidation",
+    "description": "Handle reqwest conditional GET responses using a stored ETag and JSON body. Reuse the representation on 304 and update the validator after a valid 200.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "reqwest",
+      "http",
+      "etag",
+      "revalidation"
+    ]
+  },
+  {
+    "id": "rust-roxmltree-expanded-names",
+    "path": "skills/rust-roxmltree-expanded-names",
+    "category": "development",
+    "name": "rust-roxmltree-expanded-names",
+    "description": "Match Rust XML elements and attributes by namespace URI and local name with roxmltree. Verify prefix aliases and unqualified attributes.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "xml",
+      "roxmltree",
+      "namespaces",
+      "testing"
+    ]
+  },
+  {
+    "id": "rust-semver-prerelease-selection",
+    "path": "skills/rust-semver-prerelease-selection",
+    "category": "development",
+    "name": "rust-semver-prerelease-selection",
+    "description": "Select Rust semver prereleases for a named release line. Verify VersionReq admission for preview versions separately from version precedence.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "semver",
+      "versionreq",
+      "prerelease",
+      "version-selection"
+    ]
+  },
+  {
+    "id": "rust-serde-field-alias-conflicts",
+    "path": "skills/rust-serde-field-alias-conflicts",
+    "category": "development",
+    "name": "rust-serde-field-alias-conflicts",
+    "description": "Migrate renamed JSON fields in Rust Serde. Test alias collisions and accept agreeing old and new keys when the wire contract permits both.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "serde",
+      "serde-json",
+      "compatibility",
+      "field-alias"
+    ]
+  },
+  {
+    "id": "rust-slice-duplicate-key-ranges",
+    "path": "skills/rust-slice-duplicate-key-ranges",
+    "category": "development",
+    "name": "rust-slice-duplicate-key-ranges",
+    "description": "Find every duplicate key or a bounded window in a Rust sorted slice. Use partition_point to preserve interval boundaries and verify equal-key order.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "slice",
+      "binary-search",
+      "partition-point",
+      "bounds"
+    ]
+  },
+  {
+    "id": "rust-sqlx-migration-checksums",
+    "path": "skills/rust-sqlx-migration-checksums",
+    "category": "database",
+    "name": "rust-sqlx-migration-checksums",
+    "description": "Repair SQLx migration checksum mismatches. Recover the applied SQL text, add a new migration, and verify both upgrade and fresh SQLite databases.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "sqlx",
+      "sqlite",
+      "migrations",
+      "checksums"
+    ]
+  },
+  {
+    "id": "rust-sqlx-nullable-scalar-lookups",
+    "path": "skills/rust-sqlx-nullable-scalar-lookups",
+    "category": "database",
+    "name": "rust-sqlx-nullable-scalar-lookups",
+    "description": "Preserve missing rows, SQL NULL, and concrete values in Rust SQLx scalar lookups. Trace nested Option through SQLite queries and test the caller's decisions.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "sqlx",
+      "sqlite",
+      "option",
+      "row-cardinality"
+    ]
+  },
+  {
+    "id": "rust-tokio-cancellation-safe-io",
+    "path": "skills/rust-tokio-cancellation-safe-io",
+    "category": "development",
+    "name": "rust-tokio-cancellation-safe-io",
+    "description": "Use when retries after a Tokio select! or timeout corrupt framed reads or writes because an interrupted operation already consumed bytes.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "tokio",
+      "async-io",
+      "cancellation",
+      "select",
+      "framing"
+    ]
+  },
+  {
+    "id": "rust-tokio-child-timeout-cleanup",
+    "path": "skills/rust-tokio-child-timeout-cleanup",
+    "category": "development",
+    "name": "rust-tokio-child-timeout-cleanup",
+    "description": "Clean up a Tokio child process after an elapsed wait. Preserve ownership, request termination, and verify exit with a local Windows fixture.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "tokio",
+      "child-process",
+      "timeout",
+      "cancellation"
+    ]
+  },
+  {
+    "id": "rust-tower-service-readiness",
+    "path": "skills/rust-tower-service-readiness",
+    "category": "development",
+    "name": "rust-tower-service-readiness",
+    "description": "Repair Tower middleware that polls one Rust service handle and calls a clone. Keep readiness, backpressure reservations, and calls on the same service instance.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "tower",
+      "middleware",
+      "async",
+      "backpressure"
+    ]
+  },
+  {
+    "id": "rust-tree-sitter-queries",
+    "path": "skills/rust-tree-sitter-queries",
+    "category": "development",
+    "name": "rust-tree-sitter-queries",
+    "description": "Use when a native Tree-sitter query captures nested syntax unexpectedly, a grammar update breaks a pattern, or Rust capture offsets corrupt UTF-8 text.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "tree-sitter",
+      "ast",
+      "queries",
+      "syntax-analysis",
+      "utf-8"
+    ]
+  },
+  {
+    "id": "rust-yrs-shared-map-identity",
+    "path": "skills/rust-yrs-shared-map-identity",
+    "category": "development",
+    "name": "rust-yrs-shared-map-identity",
+    "description": "Use when Rust Yrs replicas converge but lose offline edits after creating nested shared maps independently, or when designing shared map initialization.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "yrs",
+      "yjs",
+      "crdt",
+      "offline-sync",
+      "shared-map"
+    ]
   },
   {
     "id": "saas-authorization",
@@ -68269,7 +70168,7 @@
     "path": "skills/setsuzei-japan-tax-savings",
     "category": "finance",
     "name": "setsuzei-japan-tax-savings",
-    "description": "Estimate how much Japanese income and resident tax a freelancer can still save before year-end (furusato nozei limit, iDeCo, mutual aid, blue-return deduction) by running the setsuzei CLI.",
+    "description": "Estimate Japanese income and resident tax a freelancer can still save by year-end (furusato nozei, iDeCo, mutual aid, blue return), plus medical and life-insurance deductions and tax-return fields.",
     "risk": "safe",
     "source": "self",
     "date_added": "2026-11-26",
@@ -71254,6 +73153,37 @@
     }
   },
   {
+    "id": "sqlx-sqlite-transactions",
+    "path": "skills/sqlx-sqlite-transactions",
+    "category": "database",
+    "name": "sqlx-sqlite-transactions",
+    "description": "Use when Rust SQLx writes survive a SQLite rollback, an operation hangs on a small pool, or multiple statements must commit together.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "sqlx",
+      "sqlite",
+      "connection-pool",
+      "transactions",
+      "rollback"
+    ]
+  },
+  {
     "id": "square-automation",
     "path": "skills/square-automation",
     "category": "api-integration",
@@ -71406,6 +73336,37 @@
     }
   },
   {
+    "id": "sse-reconnect-replay-testing",
+    "path": "skills/sse-reconnect-replay-testing",
+    "category": "testing",
+    "name": "sse-reconnect-replay-testing",
+    "description": "Test Server-Sent Events (SSE) reconnect, Last-Event-ID replay, duplicate/gap/order defects, cursor expiry, HTTP 204 termination, and frame edge cases locally.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "sse",
+      "server-sent-events",
+      "eventsource",
+      "replay",
+      "testing",
+      "reliability"
+    ]
+  },
+  {
     "id": "ssh-configuration",
     "path": "skills/ssh-configuration",
     "category": "devops",
@@ -71542,6 +73503,37 @@
       "stable-diffusion",
       "ai-art",
       "api"
+    ]
+  },
+  {
+    "id": "stac-catalog-validation",
+    "path": "skills/stac-catalog-validation",
+    "category": "data",
+    "name": "stac-catalog-validation",
+    "description": "Validate STAC Items, Catalogs, and Collections offline across 1.0.0 and 1.1.0 schemas, temporal rules, geometry/bbox bounds, collection links, local assets, and extensions.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "stac",
+      "geospatial",
+      "metadata",
+      "json-schema",
+      "validation",
+      "earth-observation"
     ]
   },
   {
@@ -72142,6 +74134,42 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "stripe-supabase-billing-guard",
+    "path": "skills/stripe-supabase-billing-guard",
+    "category": "security",
+    "name": "stripe-supabase-billing-guard",
+    "description": "Review and harden Stripe webhooks, Postgres/Supabase billing migrations, RLS, SECURITY DEFINER RPCs, and streaming LLM credit holds against leaks and replay drift.",
+    "risk": "safe",
+    "source": "https://github.com/mariostosic0806/billing-watchdog/tree/12532d04aebe916523cdc450c6eb4548520680b6/skills/stripe-supabase-billing-guard",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "mariostosic0806/billing-watchdog",
+    "license": "MIT",
+    "license_source": "https://github.com/mariostosic0806/billing-watchdog/blob/12532d04aebe916523cdc450c6eb4548520680b6/LICENSE",
+    "tags": [
+      "stripe",
+      "supabase",
+      "postgres",
+      "rls",
+      "billing",
+      "webhooks",
+      "security",
+      "llm"
+    ]
   },
   {
     "id": "structured-data-validator",
@@ -74578,6 +76606,37 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "terraform-provider-lock-platform-audit",
+    "path": "skills/terraform-provider-lock-platform-audit",
+    "category": "devops",
+    "name": "terraform-provider-lock-platform-audit",
+    "description": "Audit .terraform.lock.hcl files and multi-platform CI matrices offline with pinned Terraform providers lock and synthetic filesystem mirrors across checksums and trust limits.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "terraform",
+      "lockfile",
+      "providers",
+      "multi-platform",
+      "checksums",
+      "audit"
+    ]
   },
   {
     "id": "terraform-skill",
@@ -80653,6 +82712,73 @@
     ]
   },
   {
+    "id": "wasm-component-wit-compatibility",
+    "path": "skills/wasm-component-wit-compatibility",
+    "category": "development",
+    "name": "wasm-component-wit-compatibility",
+    "description": "Audit WebAssembly Component Model WIT world evolution offline with pinned wasm-tools AST/semver-check across imports, exports, signatures, types, resources, and binary components.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-01",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "webassembly",
+      "wasm",
+      "component-model",
+      "wit",
+      "wasm-tools",
+      "compatibility"
+    ]
+  },
+  {
+    "id": "wasp-add-feature",
+    "path": "skills/wasp-add-feature",
+    "category": "development",
+    "name": "wasp-add-feature",
+    "description": "Add Wasp's built-in full-stack features (auth, PostgreSQL/SQLite database, email provider, Tailwind/shadcn styling, and app branding) to a Wasp app.",
+    "risk": "critical",
+    "source": "https://github.com/wasp-lang/wasp-agent-plugins/blob/6708819f9d026f2b19c88f6612ded1592ebc82a7/plugins/wasp/skills/add-feature/SKILL.md",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "wasp-lang/wasp-agent-plugins",
+    "license": "MIT",
+    "license_source": "https://github.com/wasp-lang/wasp-agent-plugins/blob/6708819f9d026f2b19c88f6612ded1592ebc82a7/plugins/wasp/LICENSE",
+    "tags": [
+      "wasp",
+      "full-stack",
+      "react",
+      "nodejs",
+      "prisma",
+      "authentication",
+      "tailwind",
+      "shadcn"
+    ]
+  },
+  {
     "id": "watch-igaming",
     "path": "skills/watch-igaming",
     "category": "media",
@@ -81497,6 +83623,32 @@
       "file-sharing",
       "mcp"
     ]
+  },
+  {
+    "id": "webmcp-lint",
+    "path": "skills/webmcp-lint",
+    "category": "development",
+    "name": "webmcp-lint",
+    "description": "Lint WebMCP registration evidence before deploying a page.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/webmcp-lint/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/webmcp-lint/LICENSE"
   },
   {
     "id": "webrouter-research",
@@ -83000,6 +85152,58 @@
     ]
   },
   {
+    "id": "x402-bazaar-check",
+    "path": "skills/x402-bazaar-check",
+    "category": "development",
+    "name": "x402-bazaar-check",
+    "description": "Check x402 Bazaar discovery metadata before expecting a resource listing.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/x402-bazaar-check/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/x402-bazaar-check/LICENSE"
+  },
+  {
+    "id": "x402-cors-and-tags-check",
+    "path": "skills/x402-cors-and-tags-check",
+    "category": "development",
+    "name": "x402-cors-and-tags-check",
+    "description": "Check that x402 CORS headers and resource tags fit client requirements.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/x402-cors-and-tags-check/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/x402-cors-and-tags-check/LICENSE"
+  },
+  {
     "id": "x402-express-wrapper",
     "path": "skills/x402-express-wrapper",
     "category": "backend",
@@ -83027,6 +85231,32 @@
       "express",
       "mcp"
     ]
+  },
+  {
+    "id": "x402-wire-watch",
+    "path": "skills/x402-wire-watch",
+    "category": "development",
+    "name": "x402-wire-watch",
+    "description": "Check x402, MCP or A2A header budgets and status drift against a baseline.",
+    "risk": "safe",
+    "source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/skills/x402-wire-watch/SKILL.md",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "epistemedeus/x402-data-gateway-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/x402-wire-watch/LICENSE"
   },
   {
     "id": "xarray-coordinate-alignment",
@@ -83826,6 +86056,34 @@
       "mcp",
       "paid-api",
       "beatra"
+    ]
+  },
+  {
+    "id": "zip-filename-encoding-audit",
+    "path": "skills/zip-filename-encoding-audit",
+    "category": "development",
+    "name": "zip-filename-encoding-audit",
+    "description": "Inspect bounded ZIP central-directory filename bytes for UTF-8 flag errors, Unicode path extra-field conflicts, and decoded-name collisions.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "zip",
+      "encoding",
+      "portability"
     ]
   },
   {
