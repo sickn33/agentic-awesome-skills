@@ -116,6 +116,65 @@ source: community
             self.assertEqual(summary["max"], 0)
             self.assertTrue(summary["within_budget"])
 
+    def test_unified_validate_and_warning_budget_equivalence_and_fail_closed(self):
+        import validate_skills as validator
+        from unittest.mock import patch
+
+        cases = [
+            ("within_budget", 1, True, True, True),
+            ("over_budget", 0, True, False, False),
+            ("validation_error_within_budget", 5, False, True, False),
+        ]
+        for label, max_warnings, valid_skill, expected_budget_only, expected_unified in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir)
+                (root / "tools" / "config").mkdir(parents=True)
+                (root / "skills" / "example-skill").mkdir(parents=True)
+                (root / "tools" / "config" / "validation-budget.json").write_text(
+                    json.dumps({"maxWarnings": max_warnings}),
+                    encoding="utf-8",
+                )
+                name_field = "example-skill" if valid_skill else "wrong-name"
+                (root / "skills" / "example-skill" / "SKILL.md").write_text(
+                    f"---\nname: {name_field}\ndescription: Example skill\nrisk: safe\nsource: community\n---\n\n# Example Skill\n",
+                    encoding="utf-8",
+                )
+
+                separate_ok = validator.validate_skills(str(root / "skills"), strict_mode=False)
+                budget_ok = warning_budget.check_warning_budget(root)["within_budget"]
+                self.assertEqual(budget_ok, expected_budget_only)
+
+                with patch.object(
+                    validator,
+                    "collect_validation_results",
+                    wraps=validator.collect_validation_results,
+                ) as spy:
+                    unified_ok = validator.validate_skills(
+                        str(root / "skills"),
+                        strict_mode=False,
+                        check_warning_budget=True,
+                        base_dir=str(root),
+                    )
+                    self.assertEqual(spy.call_count, 1)
+
+                self.assertEqual(unified_ok, expected_unified)
+                self.assertEqual(unified_ok, separate_ok and budget_ok)
+
+    def test_unified_validate_fails_closed_on_strict_or_missing_budget(self):
+        import validate_skills as validator
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "skills" / "example-skill").mkdir(parents=True)
+            (root / "skills" / "example-skill" / "SKILL.md").write_text(
+                "---\nname: example-skill\ndescription: Example skill\nrisk: safe\nsource: community\n---\n\n## When to Use\n- Test.\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                validator.validate_skills(str(root / "skills"), strict_mode=True, check_warning_budget=True, base_dir=str(root))
+            with self.assertRaises(FileNotFoundError):
+                validator.validate_skills(str(root / "skills"), strict_mode=False, check_warning_budget=True, base_dir=str(root))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -62,3 +62,5 @@ For bounded deterministic continuation, use `maintenance:cycle run` under the
 current maintenance contract. Keep semantic review explicit and preserve sole
 merge authority. PR metadata checks must not cancel source validation; runtime
 handoff evidence never replaces the full successful publication candidate.
+
+Use the timing, changelog draft and dispatch recovery procedures in [the maintenance cycle](../docs/maintainers/maintenance-cycle.md). An ambiguous dispatch stays unresolved. Always verify the candidate and both legacy passes.
