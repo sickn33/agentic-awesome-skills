@@ -12,6 +12,7 @@ const runtime = require("../lib/aas-v1/cache/runtime");
 const {
   resolveCommandInvocation,
   isPrereleaseVersion,
+  requireProtectedSourceValidation,
 } = require("./release_workflow.js");
 const ROOT = path.resolve(__dirname, "../..");
 function run(command, args, cwd = ROOT) {
@@ -137,12 +138,48 @@ function digest(value) {
 function comparePlan(plan, current) {
   return digest(plan) === digest(current);
 }
-async function fetchBounded(url) {
-  const response = await fetch(url, {
+const TRANSIENT_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
+const MAX_TRANSIENT_AUDIT_MS = 60_000;
+const MAX_TRANSIENT_RETRIES = 2;
+
+function isTransientHttp(error) {
+  return TRANSIENT_HTTP_STATUSES.has(error.httpStatus);
+}
+
+function retryAfterMs(value, now = Date.now()) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - now) : null;
+}
+
+function httpError(url, response) {
+  return Object.assign(new Error(`${url}: HTTP ${response.status}`), {
+    httpStatus: response.status,
+    retryAfterMs: retryAfterMs(response.headers?.get("retry-after")),
+  });
+}
+
+async function fetchAuditResponse(url, options, fetchImpl = globalThis.fetch) {
+  const response = await fetchImpl(url, options);
+  if (TRANSIENT_HTTP_STATUSES.has(response.status)) {
+    await response.body?.cancel().catch(() => {});
+    throw httpError(url, response);
+  }
+  return response;
+}
+
+function selectAuditFailure(errors) {
+  return errors.find((error) => !isTransientHttp(error))
+    || errors.reduce((latest, error) => !latest || (error.retryAfterMs ?? 0) > (latest.retryAfterMs ?? 0) ? error : latest, null);
+}
+
+async function fetchBounded(url, fetchImpl) {
+  const response = await fetchAuditResponse(url, {
     signal: AbortSignal.timeout(30000),
     redirect: "error",
-  });
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  }, fetchImpl);
+  if (!response.ok) throw httpError(url, response);
   const reader = response.body.getReader();
   let size = 0;
   const chunks = [];
@@ -210,7 +247,7 @@ function commandAsync(command, args, cwd, timeout = 600000) {
     });
   });
 }
-async function canonicalProof(sha, options = {}) {
+async function canonicalProof(sha, { target = "github-site" } = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aas-release-verify-"));
   try {
     run("git", ["clone", "--shared", "--no-checkout", ROOT, temp]);
@@ -240,21 +277,21 @@ async function canonicalProof(sha, options = {}) {
       "require('./tools/scripts/distribution_fetch.cjs').main([process.argv[1]], {...process.env, GITHUB_REPOSITORY:'sickn33/agentic-awesome-skills'}).catch(e=>{console.error(e);process.exitCode=1})", artifactRoot], temp);
     const manifest = JSON.parse(fs.readFileSync(path.join(artifactRoot, "distribution.json")));
     const expectedIntegrity = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(path.join(artifactRoot, "package.tgz"))).digest("base64");
-    if (options.target !== "github-site") {
-    const observedIntegrity = run("npm", ["view", `agentic-awesome-skills@${manifest.version}`, "dist.integrity", "--cache", path.join(temp, ".tmp", "npm-cache")], temp);
-    if (observedIntegrity !== expectedIntegrity) throw new Error("Published npm bytes differ from the tested candidate");
+    if (target === "npm") {
+      const observedIntegrity = run("npm", ["view", `agentic-awesome-skills@${manifest.version}`, "dist.integrity", "--cache", path.join(temp, ".tmp", "npm-cache")], temp);
+      if (observedIntegrity !== expectedIntegrity) throw new Error("Published npm bytes differ from the tested candidate");
     }
     const installRoot = path.join(temp, ".tmp", "fresh-install");
     await commandAsync("npm", ["install", "--ignore-scripts", "--audit=false", "--prefix", installRoot,
-      "--cache", path.join(temp, ".tmp", "npm-cache"), options.target === "github-site" ? path.join(artifactRoot, "package.tgz") : `agentic-awesome-skills@${manifest.version}`], temp);
+      "--cache", path.join(temp, ".tmp", "npm-cache"), target === "github-site" ? path.join(artifactRoot, "package.tgz") : `agentic-awesome-skills@${manifest.version}`], temp);
     await commandAsync(process.execPath, [path.join(installRoot, "node_modules", "agentic-awesome-skills", "tools", "bin", "aas.js"), "--help"], temp);
     return { sha, snapshot: "verified", candidateRun: manifest.runId, candidateAttempt: manifest.runAttempt,
-      candidateIntegrity: expectedIntegrity, distribution: options.target === "github-site" ? "verified-candidate" : "npm", freshInstall: "passed", regeneration: "verified-by-immutable-candidate" };
+      candidateIntegrity: expectedIntegrity, distribution: target === "github-site" ? "verified-candidate" : "npm", freshInstall: "passed", regeneration: "verified-by-immutable-candidate" };
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
 }
-async function legacyProof(sha, activeCatalog = null) {
+async function legacyProof(sha, activeCatalog = null, fetchImpl) {
   const { generateBridge } = require("./generate-pages-redirect-bridge");
   const { verifyLiveDeployment } = require("./verify-pages-redirect-bridge");
   const temporary = fs.mkdtempSync(
@@ -289,13 +326,34 @@ async function legacyProof(sha, activeCatalog = null) {
       skillsIndexPath: paths[1],
       googleVerificationPath: paths[2],
     });
-    const live = await verifyLiveDeployment({
-      deploymentRoot,
-      liveRoot: "https://sickn33.github.io/",
-      liveMode: "all",
-      concurrency: Number(process.env.AAS_LEGACY_CONCURRENCY || 8),
-      timeoutMs: 30000,
-    });
+    const transientFailures = [];
+    let paused, live;
+    try {
+      live = await verifyLiveDeployment({
+        deploymentRoot,
+        liveRoot: "https://sickn33.github.io/",
+        liveMode: "all",
+        concurrency: Number(process.env.AAS_LEGACY_CONCURRENCY || 8),
+        timeoutMs: 30000,
+        attempts: 1,
+        fetchImpl: async (url, options) => {
+          if (paused) throw paused;
+          try { return await fetchAuditResponse(url, options, fetchImpl); }
+          catch (error) {
+            if (!isTransientHttp(error)) throw error;
+            transientFailures.push(error);
+            // The bridge worker pool recognizes fetch failures and gives an
+            // independently observed permanent validation failure precedence.
+            paused ??= new Error("fetch failed", { cause: error });
+            throw paused;
+          }
+        },
+      });
+    } catch (error) {
+      // The legacy verifier drains its workers before returning. Honor the
+      // longest Retry-After from the requests that were already in flight.
+      throw error === paused ? selectAuditFailure(transientFailures) : error;
+    }
     return {
       ...live,
       source: manifest.source_repository,
@@ -484,8 +542,41 @@ function verifyTagExecutionProvenance(repo, version, sha, gh) {
   };
 }
 async function verifyRelease(options, dependencies = {}) {
+  const now = dependencies.now || Date.now;
+  const sleep = dependencies.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const attempts = [];
+  let spentMs = 0, firstFailure = null;
+  for (;;) {
+    const started = now();
+    const report = await verifyReleaseOnce(options, dependencies);
+    const failures = report.failures;
+    firstFailure ??= failures[0] ?? null;
+    const elapsedMs = Math.max(0, now() - started);
+    attempts.push({ attempt: attempts.length + 1, startedAt: new Date(started).toISOString(),
+      completedAt: new Date(now()).toISOString(), elapsedMs, passed: report.complete, firstFailure: failures[0] ?? null });
+    report.auditAttempts = attempts;
+    report.firstFailure = firstFailure;
+    if (report.complete || !failures.length || failures.some((entry) => !entry.transient)) return report;
+
+    spentMs += elapsedMs;
+    const delay = Math.max(2 ** attempts.length * 1000, ...failures.map((entry) => entry.retryAfterMs ?? 0));
+    if (attempts.length > MAX_TRANSIENT_RETRIES || spentMs + delay >= MAX_TRANSIENT_AUDIT_MS) {
+      report.transientRetryBudgetExhausted = true;
+      return report;
+    }
+    const beforeSleep = now();
+    await sleep(delay);
+    spentMs += Math.max(delay, now() - beforeSleep);
+    if (spentMs >= MAX_TRANSIENT_AUDIT_MS) {
+      report.transientRetryBudgetExhausted = true;
+      return report;
+    }
+  }
+}
+
+async function verifyReleaseOnce(options, dependencies) {
   const execute = dependencies.run || run,
-    fetchText = dependencies.fetch || fetchBounded;
+    fetchText = dependencies.fetch || ((url) => fetchBounded(url, dependencies.fetchResponse));
   const repo = options.repo || "sickn33/agentic-awesome-skills",
     version = options.version,
     tag = `v${version}`;
@@ -496,7 +587,7 @@ async function verifyRelease(options, dependencies = {}) {
       .version !== version
   )
     throw new Error("Tagged package version mismatch");
-  const target = options.target || "npm";
+  const target = options.target ?? "github-site";
   if (!["npm", "github-site"].includes(target)) throw new Error("Unknown publication target");
   const report = {
     publicationTarget: target,
@@ -506,6 +597,7 @@ async function verifyRelease(options, dependencies = {}) {
     sha,
     checkedAt: new Date().toISOString(),
     checks: [],
+    failures: [],
   };
   const gh = (endpoint) =>
     JSON.parse(execute("gh", ["api", `repos/${repo}/${endpoint}`]));
@@ -518,6 +610,7 @@ async function verifyRelease(options, dependencies = {}) {
   } catch (error) {
     provenanceError = error.message;
     report.provenance = { status: "blocked", observed: provenanceError };
+    report.failures.push({ component: "provenance", message: provenanceError, transient: false });
   }
 
   async function check(component, expected, observe, action) {
@@ -531,6 +624,8 @@ async function verifyRelease(options, dependencies = {}) {
         action: null,
       });
     } catch (error) {
+      report.failures.push({ component, message: error.message, transient: isTransientHttp(error),
+        httpStatus: error.httpStatus ?? null, retryAfterMs: error.retryAfterMs ?? null });
       report.checks.push({
         component,
         status: "blocked",
@@ -541,11 +636,14 @@ async function verifyRelease(options, dependencies = {}) {
     }
   }
   let activeCatalog = null, activeCatalogError = null;
-  try { activeCatalog = await (dependencies.activeCatalogProof || require("./catalog_public_verify.cjs").activeCatalogProof)(version); }
-  catch (error) { activeCatalogError = error.message; }
+  try {
+    activeCatalog = await (dependencies.activeCatalogProof || require("./catalog_public_verify.cjs").activeCatalogProof)(version, {
+      fetch: (url, options) => fetchAuditResponse(url, options, dependencies.fetchResponse),
+    });
+  } catch (error) { activeCatalogError = error; }
   await Promise.all([
     check("active-catalog-provenance", version, () => {
-      if (activeCatalogError) throw new Error(activeCatalogError);
+      if (activeCatalogError) throw activeCatalogError;
       return activeCatalog?.descriptor || { embeddedRelease: version };
     }, "Verify the independently published catalog descriptor and immutable workflow."),
     check(
@@ -564,7 +662,6 @@ async function verifyRelease(options, dependencies = {}) {
         const release = gh(`releases/tags/${tag}`);
         if (release.draft || !release.published_at || release.tag_name !== tag)
           throw new Error("Published GitHub Release missing");
-        if (target === "github-site") require("./release_workflow.js").requireSkippedNpmDisclosure(release.body);
         const remote = gh(`git/ref/tags/${tag}`);
         const peeled =
           remote.object.type === "tag"
@@ -576,7 +673,7 @@ async function verifyRelease(options, dependencies = {}) {
       },
       "Verify the protected release PR and immutable remote tag.",
     ),
-    target === "github-site" ? report.checks.push({component: "npm", status: "not-requested", expected: version, observed: "Explicit github-site target; npm publication not verified"}) : check(
+    target === "github-site" ? report.checks.push({component: "npm", status: "not-requested", expected: version, observed: "Registry checks apply to the npm publication target"}) : check(
       "npm",
       version,
       async () => {
@@ -617,12 +714,7 @@ async function verifyRelease(options, dependencies = {}) {
         const jobs = gh(
           `actions/runs/${ciProof.runId}/attempts/${ciProof.attempt || 1}/jobs?per_page=100`,
         ).jobs;
-        const mainJob = jobs?.find(
-          (job) => job.name === "main-validation-and-sync",
-        );
-        for (const name of ["Validate protected source diff with ephemeral snapshots"])
-          if (!mainJob?.steps?.some(step => step.name === name && step.conclusion === "success"))
-            throw new Error(`Exact main CI did not execute ${name}`);
+        requireProtectedSourceValidation(jobs);
         return [
           ciProof,
           workflowProof(runs, ".github/workflows/distribution-candidate.yml", sha, tag),
@@ -654,10 +746,13 @@ async function verifyRelease(options, dependencies = {}) {
           "/robots.txt",
           "/skills.json",
         ];
-        const values = await Promise.all(
+        const results = await Promise.allSettled(
           urls.map((url) => fetchText(`https://aaskills.tech${url}`)),
         );
-        if (activeCatalogError) throw new Error(activeCatalogError);
+        const failed = selectAuditFailure(results.filter((result) => result.status === "rejected").map((result) => result.reason));
+        if (failed) throw failed;
+        const values = results.map((result) => result.value);
+        if (activeCatalogError) throw activeCatalogError;
         const expectedSkills = activeCatalog?.skills || JSON.parse(
           (dependencies.snapshot || snapshot)(sha, "skills_index.json"),
         );
@@ -692,7 +787,7 @@ async function verifyRelease(options, dependencies = {}) {
     check(
       "legacy-bridge",
       sha,
-      () => (dependencies.legacyProof || legacyProof)(sha, activeCatalog),
+      () => (dependencies.legacyProof || legacyProof)(sha, activeCatalog, dependencies.fetchResponse),
       "Run protected bridge synchronization and full live verification, including webmaster verification.",
     ),
     target === "github-site" ? report.checks.push({component: "local-mcp-hosts", status: "not-requested", expected: version, observed: "Registry-backed local hosts unchanged; no runtime or client reload claim"}) : check(
@@ -754,18 +849,22 @@ async function verifyRelease(options, dependencies = {}) {
       action:
         "Reconnect each configured client, discover and invoke AAS, then attest with --client-confirmed-head <full released SHA>.",
     });
+  const personal = new Set(["local-mcp-hosts", "client-session-reload"]);
+  const passedForTarget = (check) => check.status === "passed"
+    || (target === "github-site" && check.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(check.component));
   report.machineChecksPassed = report.checks
     .filter((c) => c.component !== "client-session-reload")
-    .every((c) => (c.status === "passed" || (target === "github-site" && c.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(c.component))));
-  const personal = new Set(["local-mcp-hosts", "client-session-reload"]);
+    .every(passedForTarget);
   report.publicReleaseComplete = report.provenance.status === "passed" && report.checks
     .filter((c) => !personal.has(c.component))
-    .every((c) => (c.status === "passed" || (target === "github-site" && c.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(c.component))));
+    .every(passedForTarget);
   report.personalEnvironmentUpdated = target !== "github-site" && report.checks
     .filter((c) => personal.has(c.component))
-    .every((c) => (c.status === "passed" || (target === "github-site" && c.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(c.component))));
+    .every((c) => c.status === "passed");
   report.fullDistributionComplete = target === "npm" && report.publicReleaseComplete;
   report.complete = report.publicReleaseComplete;
+  report.releaseComplete = report.complete;
+  report.publicSurfaceAligned = report.publicReleaseComplete;
   report.completionLimit =
     "Machine checks do not attest editorial approval or that already-open native clients reloaded their MCP process.";
   return report;

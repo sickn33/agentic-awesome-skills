@@ -9,6 +9,9 @@ import posixpath
 import re
 import subprocess
 import unicodedata
+from collections.abc import Iterable
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
@@ -18,6 +21,10 @@ RAW_HEADER = re.compile(
 )
 SAFE_BLOB_MODES = {"100644"}
 SUPPORTED_STATUSES = {"A", "C", "D", "M", "R", "T"}
+FULL_OID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+MAX_BLOB_BYTES = 16 * 1024 * 1024
+MAX_BATCH_BYTES = 512 * 1024 * 1024
+_active_batch = ContextVar("git_blob_batch", default=None)
 
 
 @dataclass(frozen=True)
@@ -154,13 +161,107 @@ def read_change_records(
 
 
 def read_blob(repo: str | Path, oid: str) -> bytes:
-    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid):
+    if not FULL_OID.fullmatch(oid):
         raise ValueError("blob object ID must be a full hexadecimal object ID")
     return _run_git(repo, ["cat-file", "blob", oid])
 
 
+class BatchBlobReader:
+    """Read immutable blobs without buffering a tree or a batch in memory."""
+
+    def __init__(self, process, max_blob_bytes: int, max_batch_bytes: int):
+        self._process = process
+        self._max_blob_bytes = max_blob_bytes
+        self._remaining_bytes = max_batch_bytes
+        self._usable = True
+
+    def read(self, oid: str) -> bytes:
+        if not FULL_OID.fullmatch(oid):
+            raise ValueError("blob object ID must be a full hexadecimal object ID")
+        if not self._usable:
+            raise RuntimeError("Git blob batch cannot continue after a read error")
+        try:
+            request = oid.encode("ascii")
+            payload = self._read(request, expected_oid=request)
+            assert payload is not None
+            return payload
+        except Exception:
+            self._usable = False
+            raise
+
+    def read_path(self, commit_oid: str, path: str) -> bytes | None:
+        request = commit_oid.encode("ascii") + b":" + path.encode("utf-8", "surrogateescape")
+        if not FULL_OID.fullmatch(commit_oid) or len(request) > 16384 or b"\n" in request or b"\0" in request:
+            raise ValueError("Invalid Git batch path request")
+        if not self._usable:
+            raise RuntimeError("Git blob batch cannot continue after a read error")
+        try:
+            return self._read(request)
+        except Exception:
+            self._usable = False
+            raise
+
+    def _read(self, request: bytes, *, expected_oid: bytes | None = None) -> bytes | None:
+        source = self._process.stdout
+        # Requests cannot contain LF or NUL. Payloads are length framed.
+        self._process.stdin.write(request + b"\n")
+        self._process.stdin.flush()
+        header = source.readline(max(128, len(request) + 10))
+        if header == request + b" missing\n":
+            if expected_oid is None:
+                return None
+            raise RuntimeError(f"Git blob {request!r} is missing")
+        match = re.fullmatch(rb"([0-9a-f]{40}|[0-9a-f]{64}) (blob|tree|commit|tag) (0|[1-9][0-9]{0,19})\n", header)
+        if not match or (expected_oid is not None and (match[1] != expected_oid or match[2] != b"blob")):
+            raise RuntimeError(f"Malformed Git blob batch response for {request!r}")
+        size = int(match[3])
+        if size > self._max_blob_bytes or size > self._remaining_bytes:
+            raise RuntimeError(f"Git blob {request!r} exceeds the snapshot byte limit ({size} bytes)")
+        payload = source.read(size)
+        if len(payload) != size or source.read(1) != b"\n":
+            raise RuntimeError(f"Truncated or malformed Git blob batch payload for {request!r}")
+        self._remaining_bytes -= size
+        return payload if match[2] == b"blob" else None
+
+
+@contextmanager
+def batch_blob_reader(
+    repo: str | Path, *, max_blob_bytes: int = MAX_BLOB_BYTES, max_batch_bytes: int = MAX_BATCH_BYTES,
+):
+    """Share a bounded reader with path-based helpers for this repository."""
+    with subprocess.Popen(
+        ["git", "cat-file", "--batch"],
+        cwd=repo,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    ) as process:
+        reader = BatchBlobReader(process, max_blob_bytes, max_batch_bytes)
+        token = _active_batch.set((Path(repo), reader))
+        try:
+            yield reader
+            process.stdin.close()
+            if process.stdout.read(1) or process.wait() != 0:
+                raise RuntimeError("Git blob batch returned unexpected output or failed")
+        finally:
+            _active_batch.reset(token)
+            if process.poll() is None:
+                process.kill()
+
+
 def read_path(repo: str | Path, commit_oid: str, path: str) -> bytes | None:
     encoded_path = path.encode("utf-8", "surrogateescape")
+    active = _active_batch.get()
+    if active and active[0] == Path(repo) and FULL_OID.fullmatch(commit_oid):
+        if b"\0" in encoded_path:
+            raise ValueError("Invalid NUL in Git batch path")
+        if b"\n" not in encoded_path and not encoded_path.endswith(b"\r") and len(encoded_path) + len(commit_oid) < 16384:
+            return active[1].read_path(commit_oid, path)
+        # Older Git supports LF batch framing only. Resolve exceptional paths
+        # through a NUL-delimited tree lookup, then read the blob by object ID.
+        return next((
+            active[1].read(entry.oid) for entry in list_tree(repo, commit_oid, path, literal=True)
+            if entry.path == path and entry.object_type == "blob"
+        ), None)
     spec = commit_oid.encode("ascii") + b":" + encoded_path
     result = subprocess.run(
         ["git", "cat-file", "blob", spec],
@@ -174,16 +275,20 @@ def read_path(repo: str | Path, commit_oid: str, path: str) -> bytes | None:
     return None
 
 
-def list_tree(repo: str | Path, commit_oid: str, prefix: str) -> list[TreeEntry]:
-    raw = _run_git(repo, ["ls-tree", "-r", "-z", "--full-tree", commit_oid, "--", prefix])
+def list_tree(repo: str | Path, commit_oid: str, prefix: str, *, literal: bool = False) -> list[TreeEntry]:
+    args = ["--literal-pathspecs"] if literal else []
+    raw = _run_git(repo, [*args, "ls-tree", "-r", "-z", "--full-tree", commit_oid, "--", prefix])
+    if not raw:
+        return []
+    if not raw.endswith(b"\0"):
+        raise ValueError("Git tree output is not NUL terminated")
     entries: list[TreeEntry] = []
-    for item in raw.split(b"\0"):
-        if not item:
-            continue
+    for item in raw[:-1].split(b"\0"):
         metadata, separator, path_bytes = item.partition(b"\t")
-        if not separator:
+        match = re.fullmatch(rb"([0-7]{6}) (blob|commit) ([0-9a-f]{40}|[0-9a-f]{64})", metadata)
+        if not separator or not path_bytes or not match:
             raise ValueError("malformed ls-tree record")
-        mode, object_type, oid = metadata.decode("ascii").split(" ", 2)
+        mode, object_type, oid = (field.decode("ascii") for field in match.groups())
         entries.append(
             TreeEntry(
                 path=path_bytes.decode("utf-8", "surrogateescape"),
@@ -211,13 +316,21 @@ def materialize_tree(
     commit_oid: str,
     prefix: str,
     destination: str | Path,
+    *,
+    entries: Iterable[TreeEntry] | None = None,
+    blobs: BatchBlobReader | None = None,
 ) -> list[dict[str, str]]:
     """Materialize regular non-executable blobs; report every unsafe entry."""
     root = Path(destination).resolve()
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     unsafe: list[dict[str, str]] = []
     prefix_root = PurePosixPath(prefix)
-    for entry in list_tree(repo, commit_oid, prefix):
+    if blobs is None:
+        with batch_blob_reader(repo) as reader:
+            return materialize_tree(repo, commit_oid, prefix, destination, entries=entries, blobs=reader)
+    if entries is None:
+        entries = list_tree(repo, commit_oid, prefix)
+    for entry in entries:
         reason = validate_repo_path(entry.path)
         try:
             relative = PurePosixPath(entry.path).relative_to(prefix_root)
@@ -262,10 +375,11 @@ def materialize_tree(
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
         if hasattr(os, "O_NOFOLLOW"):
             flags |= os.O_NOFOLLOW
+        payload = blobs.read(entry.oid)
         descriptor = os.open(target, flags, 0o600)
         try:
             with os.fdopen(descriptor, "wb", closefd=False) as handle:
-                handle.write(read_blob(repo, entry.oid))
+                handle.write(payload)
         finally:
             os.close(descriptor)
     return sorted(unsafe, key=lambda item: (item["path"], item["mode"], item["oid"], item["reason"]))

@@ -23,6 +23,7 @@ function run(f,plan) {
  const index=result.stdout.indexOf('{\n  "schemaVersion"');
  return {...result,receipt:index<0?null:JSON.parse(result.stdout.slice(index))};
 }
+async function main() {
 try {
  for(const [label,file,executable,expected] of [['catalog','skills/example/SKILL.md',false,'catalog'],['unknown','new-unknown.config',false,'full'],['executable','skills/example/check.sh',true,'full'],['runtime','tools/bin/install.js',false,'runtime']]) {
   const f=fixture(label);change(f,file,executable);const r=run(f,true);assert.equal(r.status,0,r.stderr);assert.equal(r.receipt.profile,expected);assert.equal(r.receipt.passed,undefined,'planning is not validation evidence');
@@ -38,7 +39,7 @@ try {
  assert.equal(canUnifyValidateAndBudget(repoRoot, ['validate', 'security:docs', 'check:warning-budget'], 0), false);
  assert.equal(canUnifyValidateAndBudget(repoRoot, ['validate'], 0), false);
  const executed = [];
- const unifiedPass = executePlan(repoRoot, { checks: ['validate', 'check:warning-budget'] }, (cmd, args) => {
+ const unifiedPass = await executePlan(repoRoot, { checks: ['validate', 'check:warning-budget'] }, (cmd, args) => {
   executed.push([cmd, args]);
   return { status: 0 };
  });
@@ -48,7 +49,7 @@ try {
  assert.deepEqual(unifiedPass.results.map(r => r.check), ['validate', 'check:warning-budget']);
 
  const failExecuted = [];
- const unifiedFail = executePlan(repoRoot, { checks: ['validate', 'check:warning-budget', 'security:docs'] }, (cmd, args) => {
+ const unifiedFail = await executePlan(repoRoot, { checks: ['validate', 'check:warning-budget', 'security:docs'] }, (cmd, args) => {
   failExecuted.push([cmd, args]);
   return { status: 1 };
  });
@@ -57,3 +58,6 @@ try {
 
  console.log('Real validation CLI: unknown/executable inputs select full checks; missing/failing commands never return a successful receipt');
 } finally {fs.rmSync(directory,{recursive:true,force:true});}
+
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

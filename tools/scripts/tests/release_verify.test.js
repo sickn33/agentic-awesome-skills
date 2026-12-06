@@ -87,6 +87,7 @@ const deps = {
         jobs: [
           {
             name: "main-validation-and-sync",
+            conclusion: "success",
             steps: [
               "Validate protected source diff with ephemeral snapshots",
             ].map((name) => ({
@@ -148,17 +149,17 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   return { status: "ahead", merge_base_commit: { sha } };
 }).sha, sha, "protected main may advance beyond an immutable release");
 (async () => {
-  let result = await verifyRelease({ version, hosts: [] }, deps);
+  let result = await verifyRelease({ version, target: "npm", hosts: [] }, deps);
   assert.equal(result.complete, true, JSON.stringify(result));
   for (const badHead of [undefined, null, "", "short", "2".repeat(40)]) {
     npmHead=badHead;
-    result=await verifyRelease({version,hosts:[]},deps);
+    result=await verifyRelease({version,target:"npm",hosts:[]},deps);
     assert.equal(result.complete,false,'missing or wrong registry gitHead cannot certify an installable release');
     assert.equal(result.checks.find(c=>c.component==='npm').status,'blocked');
   }
   npmHead=sha;
   deferredCi = true;
-  result = await verifyRelease({ version, hosts: [] }, deps);
+  result = await verifyRelease({ version, target: "npm", hosts: [] }, deps);
   assert.equal(
     result.checks.find((row) => row.component === "required-ci-codeql-pages")
       .status,
@@ -170,7 +171,7 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   hostCalls = 0;
   remoteTagMoved = true;
   result = await verifyRelease(
-    { version, hosts: [{ host: "codex", config: "/fixture" }] },
+    { version, target: "npm", hosts: [{ host: "codex", config: "/fixture" }] },
     deps,
   );
   assert.equal(result.provenance.status, "blocked");
@@ -178,14 +179,14 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   assert.equal(hostCalls, 0, "unverified release must not launch a runtime");
   remoteTagMoved = false;
   unprotected = true;
-  result = await verifyRelease({ version, hosts: [] }, deps);
+  result = await verifyRelease({ version, target: "npm", hosts: [] }, deps);
   assert.equal(result.provenance.status, "blocked");
   assert.equal(canonicalCalls, 0);
   unprotected = false;
   badNpm = true;
   drift = true;
   latestFailed = true;
-  result = await verifyRelease({ version, hosts: [] }, deps);
+  result = await verifyRelease({ version, target: "npm", hosts: [] }, deps);
   assert.equal(result.complete, false);
   assert.equal(
     result.checks.filter((c) => c.status === "blocked").length,
@@ -197,7 +198,7 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   latestFailed = false;
   configured = true;
   result = await verifyRelease(
-    { version, hosts: [{ host: "codex", config: "/fixture" }] },
+    { version, target: "npm", hosts: [{ host: "codex", config: "/fixture" }] },
     deps,
   );
   assert.equal(result.machineChecksPassed, true);
@@ -210,6 +211,7 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   result = await verifyRelease(
     {
       version,
+      target: "npm",
       hosts: [{ host: "codex", config: "/fixture" }],
       "client-confirmed-head": sha,
     },
@@ -223,23 +225,128 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
     ),
     /exact released head/,
   );
-  const skipDeps={...deps,hostProof:()=>assert.fail('excluded host invoked'),fetch:async url=>{if(new URL(url).hostname === 'registry.npmjs.org')assert.fail('excluded npm queried');return deps.fetch(url);},run:(cmd,args)=>{
-    const value=JSON.parse(deps.run(cmd,args));
-    if(args.at(-1).includes('releases/tags/'))value.body=require('../release_workflow.js').releaseNotesForPublication('notes',true);
-    return JSON.stringify(value);
-  }};
-  result=await verifyRelease({version,target:'github-site'},skipDeps);
-  assert.equal(result.complete,true,JSON.stringify(result));
-  assert.equal(result.fullDistributionComplete,false);
-  assert.equal(result.personalEnvironmentUpdated,false);
-  assert.equal(result.checks.find(c=>c.component==='npm').status,'not-requested');
-  drift=true;
-  assert.equal((await verifyRelease({version,target:'github-site'},skipDeps)).complete,false,'candidate drift still blocks github-site');
-  drift=false;latestFailed=true;
-  assert.equal((await verifyRelease({version,target:'github-site'},skipDeps)).complete,false,'CI failures still block github-site');
-  latestFailed=false;
-  assert.equal((await verifyRelease({version,target:'github-site'},deps)).complete,false,'missing disclosure blocks github-site');
-  await assert.rejects(()=>verifyRelease({version,target:'invalid'},deps),/Unknown publication target/);
+  const siteDeps = {
+    ...deps,
+    hostProof: () => assert.fail("default target invoked local host"),
+    fetch: async url => {
+      assert.notEqual(new URL(url).hostname, "registry.npmjs.org", "default target queried npm");
+      return deps.fetch(url);
+    },
+    canonicalProof: async (commit, options) => {
+      assert.equal(options.target, "github-site");
+      return deps.canonicalProof(commit, options);
+    },
+  };
+  const defaultArgs = require("../release_inspect.cjs").parseArgs(["--version", version]);
+  result = await verifyRelease(defaultArgs, siteDeps);
+  assert.equal(result.publicationTarget, "github-site");
+  assert.equal(result.complete, true, JSON.stringify(result));
+  assert.equal(result.releaseComplete, true);
+  assert.equal(result.publicSurfaceAligned, true);
+  assert.equal(result.fullDistributionComplete, false);
+  assert.equal(result.personalEnvironmentUpdated, false);
+  for (const component of ["npm", "local-mcp-hosts"]) {
+    assert.equal(result.checks.find(c => c.component === component).status, "not-requested");
+  }
+  for (const [component, overrides] of [
+    ["canonical-regeneration", { canonicalProof: async () => { throw new Error("generated drift"); } }],
+    ["legacy-bridge", { legacyProof: async () => { throw new Error("legacy drift"); } }],
+    ["live-catalog-and-seo", { fetch: url => url.endsWith("/skills.json") ? "[]" : siteDeps.fetch(url) }],
+    ...["pages", "distribution-candidate", "codeql", "ci"].map(workflow => [
+      "required-ci-codeql-pages",
+      { run(command, args) {
+        const response = JSON.parse(siteDeps.run(command, args));
+        if (response.workflow_runs) {
+          response.workflow_runs = response.workflow_runs.filter(run => run.path !== `.github/workflows/${workflow}.yml`);
+        }
+        return JSON.stringify(response);
+      } },
+    ]),
+  ]) {
+    const blocked = await verifyRelease(defaultArgs, { ...siteDeps, ...overrides });
+    assert.equal(blocked.complete, false, component);
+    assert.equal(blocked.releaseComplete, false, component);
+    assert.equal(blocked.publicSurfaceAligned, false, component);
+    assert.equal(blocked.checks.find(check => check.component === component).status, "blocked");
+    assert.equal(blocked.checks.find(check => check.component === "npm").status, "not-requested");
+  }
+  await assert.rejects(() => verifyRelease({ version, target: "invalid" }, deps), /Unknown publication target/);
+  const urls = ['/', '/plugins', '/sitemap.xml', '/llms.txt', '/robots.txt', '/skills.json'];
+  async function auditWithResponses(respond, { elapsedMs = 0, legacy = siteDeps.legacyProof } = {}) {
+    let now = Date.now(), attempts = 0;
+    const visited = [], waits = [];
+    const result = await verifyRelease({ version, target: 'github-site' }, {
+      ...siteDeps,
+      fetch: undefined,
+      now: () => now,
+      sleep: async (ms) => { waits.push(ms); now += ms; },
+      activeCatalogProof: async () => { attempts++; visited.push([]); now += elapsedMs; return null; },
+      legacyProof: legacy,
+      fetchResponse: async (url) => {
+        const pathname = new URL(url).pathname;
+        visited.at(-1).push(pathname);
+        return respond(pathname, attempts) ?? new Response(await deps.fetch(url));
+      },
+    });
+    return { result, visited, waits };
+  }
+
+  for (const [retryAfter, expectedWait] of [['7', 7000], [null, 2000]]) {
+    const { result, visited, waits } = await auditWithResponses((url, attempt) => (
+      url === '/skills.json' && attempt === 1
+        ? new Response('', { status: 429, headers: retryAfter ? { 'Retry-After': retryAfter } : undefined })
+        : undefined
+    ));
+    assert.equal(result.complete, true);
+    assert.deepEqual(waits, [expectedWait]);
+    assert.deepEqual(visited, [urls, urls], 'every URL must pass in the same complete audit attempt');
+    assert.equal(result.firstFailure.httpStatus, 429);
+    assert.equal(result.firstFailure.retryAfterMs, retryAfter ? 7000 : null);
+    assert.deepEqual(result.auditAttempts.map((attempt) => attempt.passed), [false, true]);
+  }
+
+  const scheduledAt = Math.ceil(Date.now() / 1000) * 1000 + 12000;
+  const dated = await auditWithResponses((url, attempt) => url === '/' && attempt === 1
+    ? new Response('', { status: 503, headers: { 'Retry-After': new Date(scheduledAt).toUTCString() } })
+    : undefined);
+  assert.equal(dated.result.complete, true);
+  assert(dated.waits[0] >= 10000 && dated.waits[0] <= 13000);
+
+  const tooLong = await auditWithResponses((url) => url === '/skills.json'
+    ? new Response('', { status: 429, headers: { 'Retry-After': '990' } })
+    : undefined);
+  assert.equal(tooLong.result.complete, false);
+  assert.equal(tooLong.result.transientRetryBudgetExhausted, true);
+  assert.deepEqual(tooLong.waits, []);
+  assert.equal(tooLong.visited.length, 1);
+
+  const repeated = await auditWithResponses((url) => url === '/skills.json'
+    ? new Response('', { status: 503 })
+    : undefined, { elapsedMs: 28000 });
+  assert.equal(repeated.visited.length, 2, 'elapsed failed audits and scheduled delays share one budget');
+  assert.equal(repeated.result.transientRetryBudgetExhausted, true);
+  assert.deepEqual(repeated.waits, [2000]);
+
+  const permanent = await auditWithResponses((url) => {
+    if (url === '/') return new Response('', { status: 429 });
+    if (url === '/skills.json') return new Response('', { status: 404 });
+  });
+  assert.equal(permanent.result.complete, false);
+  assert.equal(permanent.result.failures[0].httpStatus, 404);
+  assert.deepEqual(permanent.waits, []);
+  assert.equal(permanent.visited.length, 1);
+
+  let bridgeRuns = 0;
+  const bridgeRetry = await auditWithResponses(() => undefined, {
+    legacy: async () => {
+      if (++bridgeRuns === 1) throw Object.assign(new Error('legacy probe rate limited'), { httpStatus: 429, retryAfterMs: 3000 });
+      return siteDeps.legacyProof();
+    },
+  });
+  assert.equal(bridgeRetry.result.complete, true);
+  assert.deepEqual(bridgeRetry.visited, [urls, urls]);
+  assert.deepEqual(bridgeRetry.waits, [3000]);
+
   console.log("release verification regressions passed");
 })().catch((error) => {
   console.error(error);

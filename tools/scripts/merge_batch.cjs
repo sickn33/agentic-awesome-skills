@@ -71,6 +71,7 @@ function parseArgs(argv) {
     pollSeconds: DEFAULT_POLL_SECONDS,
     dryRun: false,
     prepareOnly: false,
+    approvalOnly: false,
     reviewedHeads: [],
   };
 
@@ -84,6 +85,8 @@ function parseArgs(argv) {
       index += 1;
     } else if (arg === "--prepare-only") {
       args.prepareOnly = true;
+    } else if (arg === "--approve-only") {
+      args.approvalOnly = true;
     } else if (arg === "--dry-run") {
       args.dryRun = true;
     } else if (["--state-dir", "--reviewer", "--review-evidence"].includes(arg)) {
@@ -1158,6 +1161,7 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
   fetchObjects(projectRoot, baseOid, headOid, dependencies);
   const mergeBaseOid = getMergeBase(projectRoot, baseOid, headOid, dependencies);
   const records = readRecords(projectRoot, mergeBaseOid, headOid, dependencies);
+  if (options.requireSubmission) assertSubmissionReady(records, prDetails);
   const sameRepository = isSameRepositoryPullRequest(repoSlug, prDetails);
   const reviewedHeads = new Set(options.reviewedHeads || []);
   const repositoryOwner = String(repoSlug || "").split("/")[0].toLowerCase();
@@ -1240,10 +1244,27 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
     "before approvals",
     prNumber,
   );
+  const assertApprovalCurrent = () => {
+    const current = getCurrentDetails(projectRoot, repoSlug, prNumber);
+    if (current.number !== prNumber || typeof current.body !== "string" || typeof current.isDraft !== "boolean")
+      throw failure("PR_CHANGED", "Workflow approval PR identity changed or is incomplete");
+    assertPendingPullRequest(current, tuple, prNumber);
+  };
   if (!options.dryRun) {
+    if (validatedRuns.length) options.beforeApproval?.();
     for (const run of validatedRuns) {
-      approveRun(projectRoot, repoSlug, run);
+      if (options.beforeApproval) assertApprovalCurrent();
+      try {
+        approveRun(projectRoot, repoSlug, run);
+      } catch (error) {
+        throw failure("WRITE_UNCERTAIN",
+          `PR #${prNumber} workflow run ${run.id} approval response unavailable: ${error.message}. Read back the run before resuming.`);
+      }
     }
+  }
+  if (options.beforeApproval && validatedRuns.length) {
+    options.beforeApproval();
+    assertApprovalCurrent();
   }
   assertUnchangedTuple(
     getCurrentDetails(projectRoot, repoSlug, prNumber),
@@ -1430,6 +1451,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} before merge.`);
   }
   const approvedRuns = approval.approvedRuns;
+  const approvedRunIds = new Set(approvedRuns.map(run => run.id));
   // The Skill Review workflow covers canonical skill files and their tracked
   // support trees. Exact-head attestation remains the fallback when Tessl is
   // unavailable or does not produce a passing review.
@@ -1447,10 +1469,11 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
       const current = loadPullRequestDetails(projectRoot, repoSlug, prNumber);
       assertPendingPullRequest(current, approval.tuple, prNumber);
       if (!listActionRequiredRuns(projectRoot, repoSlug, headSha).length) return;
-      approveActionRequiredRuns(projectRoot, repoSlug, loadPullRequestDetails(projectRoot, repoSlug, prNumber), {
+      const additional = approveActionRequiredRuns(projectRoot, repoSlug, loadPullRequestDetails(projectRoot, repoSlug, prNumber), {
         evaluatorOid: options.evaluatorOid, evaluatorCache: options.evaluatorCache, reviewedHeads: options.reviewedHeads, stateStore: options.stateStore,
-        dependencies: options.approvalDependencies,
+        dependencies: options.approvalDependencies, excludedRunIds: [...approvedRunIds],
       });
+      for (const run of additional.approvedRuns) approvedRunIds.add(run.id);
     }, { onWaitMetrics: (metrics) => { waitMetrics = metrics; } });
   }
 
@@ -1492,6 +1515,27 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
     approvedRuns: approvedRuns.map((run) => run.id),
     followUp,
     waitMetrics,
+  };
+}
+
+function continueForkApproval(projectRoot, repoSlug, prNumber, details, options) {
+  const tuple = pullRequestTuple(details);
+  if (details.number !== prNumber || typeof details.isDraft !== "boolean" ||
+      typeof details.body !== "string" || tuple.baseOid !== options.evaluatorOid)
+    throw failure("PR_CHANGED", `PR #${prNumber} no longer matches the protected main approval context`);
+  assertPendingPullRequest(details, options.expectedApproval || tuple, prNumber);
+  if (details.isDraft) throw failure("DRAFT_PR", "Draft PRs cannot enter approval continuation.");
+
+  const approval = approveActionRequiredRuns(projectRoot, repoSlug, details, {
+    ...options,
+    dependencies: options.approvalDependencies,
+    beforeApproval: options.assertApprovalMain,
+    requireSubmission: true,
+  });
+  return {
+    prNumber, headSha: tuple.headOid, prepared: true, merged: false, status: "pending",
+    reviewAttested: (options.reviewedHeads || []).includes(tuple.headOid),
+    approvedRuns: approval.approvedRuns.map(run => run.id),
   };
 }
 
@@ -1537,6 +1581,8 @@ async function runBatch(projectRoot, prNumbers, options = {}) {
 }
 
 async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
+  if (options.approvalOnly && (options.prepareOnly || options.dryRun || prNumbers.length !== 1))
+    throw new Error("--approve-only requires one PR and cannot be combined with --prepare-only or --dry-run");
   // Programmatic callers bypass parseArgs; retain the same bounded polling cadence.
   options = { ...options, pollSeconds: Number.isFinite(options.pollSeconds) && options.pollSeconds > 0
     ? options.pollSeconds : DEFAULT_POLL_SECONDS };
@@ -1581,8 +1627,9 @@ async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
       const currentEvaluator = trustedMain(projectRoot, options.mainDependencies);
       compatibleEvaluator(projectRoot, evaluatorOid, currentEvaluator);
       let result;
+      let details;
       try {
-        const details = loadPr(projectRoot, repoSlug, prNumber);
+        details = loadPr(projectRoot, repoSlug, prNumber);
         if (details.baseRefName !== "main") throw new Error(`PR #${prNumber} must target main`);
         if (details.state === "MERGED") {
           const mergeSha = assertFullSha(details.mergeCommit?.oid, "Merged PR commit");
@@ -1590,14 +1637,26 @@ async function runBatchUnlocked(projectRoot, prNumbers, options = {}) {
           result = { prNumber, merged: true, status: "already-merged", mergeSha };
         } else {
           if (details.state !== "OPEN") throw new Error(`PR #${prNumber} is not open`);
-          result = await mergePr(projectRoot, repoSlug, prNumber, {
+          const gateOptions = {
             ...options, stateStore, evaluatorOid: currentEvaluator, evaluatorCache,
             beforeMerge: lease ? () => coordination.assertBatch(repoSlug, lease) : undefined,
-          });
-          result.status = "merged";
+          };
+          if (options.approvalOnly) {
+            result = continueForkApproval(projectRoot, repoSlug, prNumber, details, {
+              ...gateOptions,
+              assertApprovalMain: () => {
+                if (trustedMain(projectRoot, options.mainDependencies) !== currentEvaluator)
+                  throw failure("PR_CHANGED", "Protected main changed during workflow approval");
+                protection(projectRoot, repoSlug, options.protectionDependencies);
+              },
+            });
+          } else {
+            result = await mergePr(projectRoot, repoSlug, prNumber, gateOptions);
+            result.status = "merged";
+          }
         }
       } catch (error) {
-        result = { prNumber, merged: false, status: "blocked", reason: error.message, ...describeFailure(error) };
+        result = { prNumber, headSha: details?.headRefOid, merged: false, status: "blocked", reason: error.message, ...describeFailure(error) };
         console.error(`[merge-batch] PR #${prNumber}: ${error.message}; continuing independent PRs.`);
       }
       results.push(result);
@@ -1628,6 +1687,7 @@ async function main() {
   const results = await runBatch(projectRoot, prNumbers, {
     dryRun: args.dryRun,
     prepareOnly: args.prepareOnly,
+    approvalOnly: args.approvalOnly,
     pollSeconds: args.pollSeconds,
     reviewedHeads: args.reviewedHeads,
     stateDir: args.stateDir, reviewer: args.reviewer, reviewEvidence: args.reviewEvidence,

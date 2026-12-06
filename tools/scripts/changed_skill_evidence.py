@@ -18,10 +18,12 @@ from check_readme_credits import (
     parse_frontmatter,
 )
 from git_change_records import (
+    BatchBlobReader,
     ChangeRecord,
+    TreeEntry,
+    batch_blob_reader,
     list_tree,
     materialize_tree,
-    read_blob,
     read_change_records,
     read_path,
     resolve_commit,
@@ -107,12 +109,21 @@ def load_provenance_exceptions(
     return policy_oid, allowed
 
 
-def canonical_skill_roots(repo: Path, commit_oid: str) -> set[str]:
-    roots: set[str] = set()
-    for entry in list_tree(repo, commit_oid, "skills"):
-        if entry.path.startswith("skills/") and entry.path.endswith("/SKILL.md"):
-            roots.add(entry.path[len("skills/") : -len("/SKILL.md")])
-    return roots
+def index_skill_trees(repo: Path, commit_oid: str) -> dict[str, list[TreeEntry]]:
+    entries = list_tree(repo, commit_oid, "skills")
+    trees: dict[str, list[TreeEntry]] = {
+        entry.path[len("skills/") : -len("/SKILL.md")]: []
+        for entry in entries
+        if entry.path.startswith("skills/") and entry.path.endswith("/SKILL.md")
+    }
+    for entry in entries:
+        parent = entry.path.rpartition("/")[0]
+        while parent.startswith("skills/"):
+            skill_id = parent[len("skills/") :]
+            if skill_id in trees:
+                trees[skill_id].append(entry)
+            parent = parent.rpartition("/")[0]
+    return trees
 
 
 def canonical_skill_id(path: str | None, roots: set[str]) -> str | None:
@@ -297,6 +308,8 @@ def materialize_skill_snapshot(
     commit_oid: str,
     skill_id: str,
     snapshot_root: Path,
+    entries: list[TreeEntry],
+    blobs: BatchBlobReader,
 ) -> list[dict[str, str]]:
     """Materialize a skill, parsing a legacy executable SKILL.md as inert data.
 
@@ -312,6 +325,8 @@ def materialize_skill_snapshot(
         commit_oid,
         f"skills/{skill_id}",
         skill_root,
+        entries=entries,
+        blobs=blobs,
     )
     skill_file = skill_root / "SKILL.md"
     if not skill_file.exists():
@@ -325,7 +340,7 @@ def materialize_skill_snapshot(
             None,
         )
         if legacy_entry is not None:
-            skill_file.write_bytes(read_blob(repo, legacy_entry["oid"]))
+            skill_file.write_bytes(blobs.read(legacy_entry["oid"]))
             skill_file.chmod(0o600)
     return unsafe
 
@@ -494,17 +509,26 @@ def build_report(
     policy_ref: str | None = None,
 ) -> dict[str, object]:
     root = Path(repo)
+    with batch_blob_reader(root) as blobs:
+        return _build_report(root, base_ref, head_ref, policy_ref, blobs)
+
+
+def _build_report(
+    root: Path, base_ref: str, head_ref: str, policy_ref: str | None, blobs: BatchBlobReader,
+) -> dict[str, object]:
     base_oid, head_oid, records = read_change_records(root, base_ref, head_ref, merge_base=True)
     policy_oid, provenance_exceptions = load_provenance_exceptions(
         root, policy_ref or base_ref
     )
     reviewed_sources = reviewed_source_exceptions.load(root, policy_oid)
-    old_roots = canonical_skill_roots(root, base_oid)
-    new_roots = canonical_skill_roots(root, head_oid)
+    old_trees = index_skill_trees(root, base_oid)
+    new_trees = index_skill_trees(root, head_oid)
+    old_roots, new_roots = set(old_trees), set(new_trees)
+    pairs = skill_pairs(records, old_roots, new_roots)
     readme_bytes = read_path(root, head_oid, "README.md") or b""
     changed_skill_paths = sorted({
         f"skills/{new_id}/SKILL.md"
-        for _, new_id, _ in skill_pairs(records, old_roots, new_roots)
+        for _, new_id, _ in pairs
         if new_id and new_id in new_roots
     })
     readme_credits, _ = credit_sets_for_head(root, head_oid, changed_skill_paths, readme_bytes.decode("utf-8", "replace"))
@@ -514,7 +538,7 @@ def build_report(
 
     with tempfile.TemporaryDirectory(prefix="changed-skill-evidence-") as temporary:
         temp_root = Path(temporary)
-        for index, (old_id, new_id, pair_records) in enumerate(skill_pairs(records, old_roots, new_roots)):
+        for index, (old_id, new_id, pair_records) in enumerate(pairs):
             # Tree membership, rather than blob readability, distinguishes a
             # deleted skill from a SKILL.md replaced by a symlink or gitlink.
             base_exists = bool(old_id and old_id in old_roots)
@@ -539,12 +563,12 @@ def build_report(
             after_unsafe: list[dict[str, str]] = []
             if base_exists and old_id:
                 before_root = temp_root / f"{index}-before"
-                before_unsafe = materialize_skill_snapshot(root, base_oid, old_id, before_root)
+                before_unsafe = materialize_skill_snapshot(root, base_oid, old_id, before_root, old_trees[old_id], blobs)
                 if (before_root / "skills" / old_id / "SKILL.md").is_file():
                     before = evaluate_snapshot(before_root, old_id)
             if head_exists and new_id:
                 after_root = temp_root / f"{index}-after"
-                after_unsafe = materialize_skill_snapshot(root, head_oid, new_id, after_root)
+                after_unsafe = materialize_skill_snapshot(root, head_oid, new_id, after_root, new_trees[new_id], blobs)
                 if (after_root / "skills" / new_id / "SKILL.md").is_file():
                     after = evaluate_snapshot(after_root, new_id)
 
@@ -606,7 +630,7 @@ def build_report(
         if (record.status != "D" or record.old_mode != "120000"
                 or not re.fullmatch(r"skills/[a-z0-9-]+", record.old_path or "")):
             continue
-        target = read_blob(root, record.old_oid).decode("ascii", "replace")
+        target = blobs.read(record.old_oid).decode("ascii", "replace")
         if re.fullmatch(r"[a-z0-9-]+", target) and target in deleted_ids:
             deleted_aliases.append({"target_skill_id": target, "record": record.to_dict()})
 

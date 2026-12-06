@@ -17,6 +17,12 @@ Review files for compliance with Web Interface Guidelines.
 3. Check against all rules in the fetched guidelines
 4. Output findings in the terse `file:line` format
 
+## Baseline review
+
+Start by identifying the route, target viewports and supported input methods. Check the primary task with keyboard only, verify that focus stays visible and returns after dialogs close, and inspect accessible names and form error associations. At a narrow viewport and increased text size, verify that content reflows and that overlays leave the primary action reachable. For each issue record location, user impact and a reproduction.
+
+When the upstream source is unavailable, report the findings as a baseline review and identify the upstream checks you could not verify.
+
 ## Guidelines Source
 
 Fetch fresh guidelines before each review:

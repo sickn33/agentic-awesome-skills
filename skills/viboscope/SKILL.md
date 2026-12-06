@@ -43,6 +43,8 @@ The skill guides a 5-minute onboarding that builds a psychological profile using
 
 Search across 7 contexts: business, romantic, friendship, professional, intellectual, hobby, general. Results include percentage scores and human-readable explanations of why you match.
 
+Before sharing a profile, show the user the exact fields and destination. Prefer relevant self-reported goals and preferences over inferred sensitive traits. Keep matching scores as suggestions and verify fit by comparing the stated collaboration constraints. For a cofounder search, compare working hours, location and desired role before proposing a conversation. Obtain separate authorization before initiating contact.
+
 ## Examples
 
 ### Example 1: Find a Cofounder

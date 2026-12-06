@@ -20,6 +20,8 @@ function makeMockRun(overrides = {}) {
       return overrides.diff || [
         "A\tskills/alpha-skill/SKILL.md",
         "M\tskills/beta-skill/SKILL.md",
+        "D\tskills/retired-skill/SKILL.md",
+        "D\tskills/retired-skill/references/guide.md",
         "M\ttools/scripts/maintenance_measure.cjs",
       ].join("\n");
     }
@@ -45,6 +47,9 @@ assert.equal(draft.draft, true);
 assert.equal(draft.needsHumanEdit, true);
 assert.deepEqual(draft.addedSkills, ["alpha-skill"]);
 assert.deepEqual(draft.modifiedSkills, ["beta-skill"]);
+assert.deepEqual(draft.removedSkills, ["retired-skill"]);
+assert.match(draft.markdown, /removes 1 catalog skill/);
+assert.match(draft.markdown, /Removed 1 skill: `retired-skill`\./);
 assert.deepEqual(draft.verifiedCredits.map((c) => c.login), ["alice-dev", "bob-dev"]);
 validateReleaseChangelog(draft.markdown.trim(), "21.10.0");
 const creditCheck = validateCredits("/fixture", draft.markdown, run);
