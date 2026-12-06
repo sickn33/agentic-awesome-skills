@@ -254,19 +254,67 @@ function readCandidateTarball(filename, expectedDigest) {
   return bytes;
 }
 
+function candidatePackInvocation(repoRoot, directory, env) {
+  return [
+    process.platform === "win32" ? "npm.cmd" : "npm",
+    ["pack", "--ignore-scripts", "--json", "--pack-destination", directory],
+    {
+      cwd: repoRoot,
+      env: { ...env, npm_config_cache: path.join(directory, "npm-cache") },
+      shell: process.platform === "win32",
+      windowsHide: true,
+    },
+  ];
+}
+
+const PACK_MAX_BUFFER = 16 * 1024 * 1024;
+
 function packCandidateTarball(repoRoot, directory, env = process.env) {
-  const { name, version } = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  const result = spawnSync(npm, ["pack", "--ignore-scripts", "--json", "--pack-destination", directory], {
-    cwd: repoRoot,
-    env: { ...env, npm_config_cache: path.join(directory, "npm-cache") },
-    encoding: "utf8",
-    shell: process.platform === "win32",
-    maxBuffer: 16 * 1024 * 1024,
-  });
+  const identity = readPackageIdentity(repoRoot);
+  const [command, args, options] = candidatePackInvocation(repoRoot, directory, env);
+  const result = spawnSync(command, args, { ...options, encoding: "utf8", maxBuffer: PACK_MAX_BUFFER });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr || "npm pack failed");
-  const metadata = JSON.parse(result.stdout);
+  return verifyPackedCandidate(identity, directory, result.stdout);
+}
+
+async function packCandidateTarballAsync(repoRoot, directory, env) {
+  const identity = readPackageIdentity(repoRoot);
+  const [command, args, options] = candidatePackInvocation(repoRoot, directory, env);
+  const stdout = await new Promise((resolve, reject) => {
+    const child = spawn(command, args, { ...options, stdio: ["ignore", "pipe", "pipe"] });
+    let failure;
+    const output = {};
+    for (const stream of ["stdout", "stderr"]) {
+      output[stream] = { chunks: [], size: 0 };
+      child[stream].on("data", chunk => {
+        if (failure) return;
+        const buffer = output[stream];
+        buffer.size += chunk.length;
+        if (buffer.size > PACK_MAX_BUFFER) {
+          failure = new Error(`npm pack exceeded the ${stream} buffer limit`);
+          child.kill();
+          return;
+        }
+        buffer.chunks.push(chunk);
+      });
+    }
+    child.once("error", error => { failure ||= error; });
+    child.once("close", code => {
+      if (failure) reject(failure);
+      else if (code !== 0) reject(new Error(Buffer.concat(output.stderr.chunks).toString() || "npm pack failed"));
+      else resolve(Buffer.concat(output.stdout.chunks).toString());
+    });
+  });
+  return verifyPackedCandidate(identity, directory, stdout);
+}
+
+function readPackageIdentity(repoRoot) {
+  return JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+}
+
+function verifyPackedCandidate({ name, version }, directory, stdout) {
+  const metadata = JSON.parse(stdout);
   const packages = Array.isArray(metadata) ? metadata : Object.values(metadata);
   const filename = `${name.replace(/^@/, "").replace("/", "-")}-${version}.tgz`;
   const archive = packages[0];
@@ -283,21 +331,22 @@ function packCandidateTarball(repoRoot, directory, env = process.env) {
   return { archivePath, digest: candidateDigest(bytes) };
 }
 
-async function withCandidateTarball(commands, execute, env = process.env) {
+async function withCandidateTarball(commands, execute, env = process.env, { overlap = false, pack = packCandidateTarballAsync } = {}) {
   if (!commands.some(args => CANDIDATE_TESTS.has(args.at(-1)))) return execute(env);
   const supplied = env.AAS_TEST_CANDIDATE_TARBALL;
   const directory = supplied ? null : fs.mkdtempSync(path.join(os.tmpdir(), "aas-suite-candidate-"));
   const startedAt = process.hrtime.bigint();
-  try {
-    let candidate;
+  let candidate;
+  async function prepare() {
     if (supplied) {
       const archivePath = path.resolve(supplied);
       const bytes = readCandidateTarball(archivePath, env.AAS_TEST_CANDIDATE_TARBALL_SHA256);
       candidate = { archivePath, digest: candidateDigest(bytes) };
     } else {
-      candidate = packCandidateTarball(process.cwd(), directory, env);
+      candidate = await pack(process.cwd(), directory, env);
       if (env.AAS_TEST_CANDIDATE_TARBALL_SHA256 !== undefined &&
           env.AAS_TEST_CANDIDATE_TARBALL_SHA256 !== candidate.digest) {
+        candidate = undefined;
         throw new Error("Packed candidate tarball SHA-256 does not match the supplied digest");
       }
       fs.chmodSync(candidate.archivePath, 0o444);
@@ -308,15 +357,25 @@ async function withCandidateTarball(commands, execute, env = process.env) {
       source: supplied ? "caller" : "suite",
       elapsed_ms: Math.round(Number(process.hrtime.bigint() - startedAt) / 1_000_000),
     });
-    const result = await execute({
+    return {
       ...env,
       AAS_TEST_CANDIDATE_TARBALL: candidate.archivePath,
       AAS_TEST_CANDIDATE_TARBALL_SHA256: candidate.digest,
-    });
-    readCandidateTarball(candidate.archivePath, candidate.digest);
-    return result;
+    };
+  }
+  try {
+    const ready = prepare();
+    if (supplied || !overlap) return await execute(await ready);
+    const [prepared, executed] = await Promise.allSettled([ready, Promise.resolve().then(() => execute(env, ready))]);
+    if (prepared.status === "rejected") throw prepared.reason;
+    if (executed.status === "rejected") throw executed.reason;
+    return executed.value;
   } finally {
-    if (directory) fs.rmSync(directory, { recursive: true, force: true });
+    try {
+      if (candidate) readCandidateTarball(candidate.archivePath, candidate.digest);
+    } finally {
+      if (directory) fs.rmSync(directory, { recursive: true, force: true });
+    }
   }
 }
 
@@ -377,20 +436,39 @@ function runNodeCommandAsync(args, report = emitTiming, resolvedPython = null, e
   });
 }
 
-async function runIsolatedCohort(commands, workers, execute = runNodeCommandAsync) {
+async function runIsolatedCohort(commands, workers, execute = (args, env) => runNodeCommandAsync(args, emitTiming, null, env), candidateReady) {
   if (workers !== 2) throw new Error("Isolated cohort requires exactly two workers");
   const byPath = new Map(commands.map(args => [args.at(-1), args]));
   if (byPath.size !== commands.length) throw new Error("Duplicate test group in inventory");
   const cohort = ISOLATED_COHORT.filter(file => byPath.has(file)).map(file => byPath.get(file));
   const selected = new Set(cohort);
-  let next = 0;
+  const pending = [...cohort];
+  let candidateEnv;
+  let workerAwaitingPack = false;
   let failed = false;
   let failure;
+  const trackCandidate = candidateReady?.then(env => { candidateEnv = env; }, error => {
+    if (!failed) { failed = true; failure = error; }
+  });
   await Promise.all(Array.from({ length: Math.min(workers, cohort.length) }, async () => {
-    while (!failed && next < cohort.length) {
-      const args = cohort[next++];
+    let ranWhilePacking = false;
+    while (!failed && pending.length) {
+      let index = 0;
+      if (trackCandidate && !candidateEnv) {
+        // Give each worker a head start, then reserve one available slot for
+        // the candidate consumer. The other can keep running independent tests.
+        index = ranWhilePacking && !workerAwaitingPack
+          ? -1 : pending.findIndex(args => !CANDIDATE_TESTS.has(args.at(-1)));
+        ranWhilePacking = true;
+      }
+      if (index === -1) {
+        workerAwaitingPack = true;
+        await trackCandidate;
+        continue;
+      }
+      const [args] = pending.splice(index, 1);
       try {
-        const result = await execute(args);
+        const result = await execute(args, CANDIDATE_TESTS.has(args.at(-1)) ? candidateEnv : undefined);
         if (!result || result.error || result.signal || result.exitCode !== 0) {
           const error = new Error(`Test group failed: ${args.at(-1)}`);
           error.exitCode = result?.exitCode || 1;
@@ -411,18 +489,19 @@ async function runIsolatedCohort(commands, workers, execute = runNodeCommandAsyn
 async function runCommandSet(commands, metadata = {}) {
   const startedAt = process.hrtime.bigint();
   const resolvedPython = resolveSuitePython(commands);
-  await withCandidateTarball(commands, async (env) => {
-    const executeAsync = (args) => runNodeCommandAsync(args, emitTiming, resolvedPython, env);
-    const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2, executeAsync) : commands;
-    for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython, env);
-  });
+  await withCandidateTarball(commands, async (env, candidateReady) => {
+    const executeAsync = (args, candidateEnv) => runNodeCommandAsync(args, emitTiming, resolvedPython, candidateEnv || env);
+    const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2, executeAsync, candidateReady) : commands;
+    const remainingEnv = candidateReady ? await candidateReady : env;
+    for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython, remainingEnv);
+  }, process.env, { overlap: metadata.workers === 2 });
 
   const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
   emitTiming({
     type: "summary",
     mode: metadata.mode || "default",
-    shard_index: metadata.shardIndex,
-    shard_count: metadata.shardCount,
+    shard_index: metadata.shardIndex ?? null,
+    shard_count: metadata.shardCount ?? null,
     test_count: commands.length,
     isolated_workers: metadata.workers || 1,
     manifest_sha256: crypto.createHash("sha256").update(JSON.stringify(commands.map(args => args.at(-1)).sort())).digest("hex"),
@@ -479,6 +558,7 @@ module.exports = {
   resolveSuitePython,
   resolveTestInvocation,
   runIsolatedCohort,
+  runCommandSet,
   runNodeCommandAsync,
   commandForTest,
   discoverTestCommands,

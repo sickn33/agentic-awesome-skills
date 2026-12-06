@@ -96,7 +96,13 @@ test("actual CLI executes the full cohort and unknown group; invalid modes run n
       wait();
     `);
   }
-  fs.writeFileSync(path.join(directory, "z_unknown.test.js"), "const fs=require('node:fs'); if(!fs.existsSync('done-0')||!fs.existsSync('done-1'))process.exit(8);fs.writeFileSync('unknown-done','1');");
+  fs.writeFileSync(path.join(directory, "z_unknown.test.js"), `
+    const fs = require('node:fs');
+    const { readCandidateTarball } = require('./run-test-suite');
+    if (!fs.existsSync('done-0') || !fs.existsSync('done-1')) process.exit(8);
+    readCandidateTarball(process.env.AAS_TEST_CANDIDATE_TARBALL, process.env.AAS_TEST_CANDIDATE_TARBALL_SHA256);
+    fs.writeFileSync('unknown-done', '1');
+  `);
   const baseEnv = { ...process.env };
   delete baseEnv.AAS_TEST_CANDIDATE_TARBALL;
   delete baseEnv.AAS_TEST_CANDIDATE_TARBALL_SHA256;
@@ -140,4 +146,84 @@ test("real child termination and command errors cannot become a successful resul
   assert(terminated.signal || terminated.exitCode !== 0);
   assert.notEqual((await runNodeCommandAsync(["-e", "process.exit(7)"], () => {})).exitCode, 0);
   assert.notEqual((await runNodeCommandAsync([path.join(os.tmpdir(), "aas-missing-scheduling-test.js")], () => {})).exitCode, 0);
+});
+
+test("ready candidate gates only its consumers while both workers execute independent tests", async () => {
+  const commands = ISOLATED_COHORT.map(file => [file]);
+  const seen = [];
+  let release;
+  const ready = new Promise(resolve => { release = resolve; });
+  const verifiedEnv = { AAS_TEST_CANDIDATE_TARBALL_SHA256: "a".repeat(64) };
+  await runIsolatedCohort(commands, 2, async ([file], env) => {
+    seen.push(file);
+    if (file === ISOLATED_COHORT[0] || file === ISOLATED_COHORT[2]) {
+      assert.strictEqual(env, verifiedEnv);
+    } else {
+      assert.equal(env, undefined);
+      if (seen.length === 2) release(verifiedEnv);
+    }
+    return { exitCode: 0 };
+  }, ready);
+  assert.deepEqual(seen.slice(0, 2), [ISOLATED_COHORT[1], ISOLATED_COHORT[3]]);
+  assert.equal(new Set(seen).size, commands.length);
+});
+
+for (const failing of ["pack", "test"]) {
+  test(`${failing} failure drains pack and active tests before removing the fixture`, async () => {
+    const { withCandidateTarball } = require("./run-test-suite.js");
+    const commands = ISOLATED_COHORT.map(file => [file]);
+    const started = [];
+    let directory, completePack, completeSibling;
+    const staging = new Promise((resolve, reject) => {
+      completePack = failing === "pack" ? () => reject(new Error("pack failed")) : resolve;
+    });
+    const archive = Buffer.from("fixture");
+    const run = withCandidateTarball(commands, (env, ready) => runIsolatedCohort(commands, 2, async ([file]) => {
+      started.push(file);
+      if (started.length === 1) {
+        await new Promise(resolve => setImmediate(resolve));
+        if (failing === "pack") completePack();
+        else return { exitCode: 9 };
+      }
+      await new Promise(resolve => setTimeout(resolve, 10));
+      assert(fs.existsSync(directory));
+      completeSibling = true;
+      if (failing === "test") completePack();
+      return { exitCode: 0 };
+    }, ready), {}, {
+      overlap: true,
+      async pack(root, temporary) {
+        directory = temporary;
+        await staging;
+        const archivePath = path.join(temporary, "fixture.tgz");
+        fs.writeFileSync(archivePath, archive);
+        return { archivePath, digest: crypto.createHash("sha256").update(archive).digest("hex") };
+      },
+    });
+    await assert.rejects(run, failing === "pack" ? /pack failed/ : /Test group failed/);
+    assert(completeSibling);
+    assert.deepEqual(started, [ISOLATED_COHORT[1], ISOLATED_COHORT[3]]);
+    assert(!fs.existsSync(directory));
+  });
+}
+
+test("the first free worker awaits the candidate without blocking the other worker", async () => {
+  const commands = ISOLATED_COHORT.map(file => [file]);
+  const seen = [];
+  let packDone, pythonDone;
+  const ready = new Promise(resolve => { packDone = resolve; });
+  const python = new Promise(resolve => { pythonDone = resolve; });
+  const execution = runIsolatedCohort(commands, 2, async ([file]) => {
+    seen.push(file);
+    if (file === ISOLATED_COHORT[1]) await python;
+    return { exitCode: 0 };
+  }, ready);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(seen, [ISOLATED_COHORT[1], ISOLATED_COHORT[3]]);
+  packDone({ AAS_TEST_CANDIDATE_TARBALL_SHA256: "a".repeat(64) });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(seen[2], ISOLATED_COHORT[0]);
+  pythonDone();
+  await execution;
+  assert.equal(seen.length, commands.length);
 });
