@@ -49,16 +49,78 @@ function writePublicInfoApi(catalogFile, packageFile, destinationFile, publicRoo
         try { if (fs.lstatSync(current).isSymbolicLink()) throw new Error('Info destination symlink'); }
         catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
+    const bytes = Buffer.from(`${JSON.stringify(info, null, 2)}\n`);
+    const existing = fs.lstatSync(destinationFile, { throwIfNoEntry: false });
+    if (existing && !existing.isFile()) throw new Error(`Unsupported info destination: ${destinationFile}`);
+    if (existing && bytes.equals(fs.readFileSync(destinationFile))) return;
     fs.mkdirSync(path.dirname(destinationFile), { recursive: true });
-    fs.writeFileSync(destinationFile, `${JSON.stringify(info, null, 2)}\n`);
+    fs.writeFileSync(destinationFile, bytes);
 }
 
 function copySkillMarkdownFiles(sourceSkills, destinationSkills) {
+    sourceSkills = path.resolve(sourceSkills);
+    destinationSkills = path.resolve(destinationSkills);
+    if (fs.lstatSync(sourceSkills).isSymbolicLink()) throw new Error(`Skill source symlink: ${sourceSkills}`);
+    const expectedFiles = new Map();
+    const expectedDirectories = new Set([destinationSkills]);
     for (const skillId of listSkillIdsRecursive(sourceSkills)) {
-        const sourceFile = path.join(sourceSkills, skillId, 'SKILL.md');
-        const destinationFile = path.join(destinationSkills, skillId, 'SKILL.md');
-        fs.mkdirSync(path.dirname(destinationFile), { recursive: true });
-        fs.copyFileSync(sourceFile, destinationFile);
+        const source = path.join(sourceSkills, skillId, 'SKILL.md');
+        const destination = path.join(destinationSkills, skillId, 'SKILL.md');
+        expectedFiles.set(destination, source);
+        for (let directory = path.dirname(destination); !expectedDirectories.has(directory); directory = path.dirname(directory)) {
+            expectedDirectories.add(directory);
+        }
+    }
+
+    const existingFiles = new Map();
+    const stale = [];
+    function inspect(candidate) {
+        const stat = fs.lstatSync(candidate);
+        if (stat.isSymbolicLink()) throw new Error(`Skill destination symlink: ${candidate}`);
+        if (stat.isDirectory()) {
+            for (const name of fs.readdirSync(candidate)) inspect(path.join(candidate, name));
+            if (!expectedDirectories.has(candidate)) stale.push(candidate);
+        } else if (stat.isFile()) {
+            existingFiles.set(candidate, stat);
+            if (!expectedFiles.has(candidate)) stale.push(candidate);
+        } else {
+            throw new Error(`Unsupported skill destination file type: ${candidate}`);
+        }
+    }
+
+    const parent = fs.lstatSync(path.dirname(destinationSkills), { throwIfNoEntry: false });
+    if (parent?.isSymbolicLink()) throw new Error(`Skill destination parent symlink: ${destinationSkills}`);
+    const destinationRoot = fs.lstatSync(destinationSkills, { throwIfNoEntry: false });
+    if (destinationRoot && !destinationRoot.isDirectory()) {
+        throw new Error(`Skill destination must be a directory without symlinks: ${destinationSkills}`);
+    }
+    if (destinationRoot) inspect(destinationSkills);
+    for (const candidate of stale) {
+        if (existingFiles.has(candidate)) fs.unlinkSync(candidate);
+        else fs.rmdirSync(candidate);
+    }
+    for (const [destination, source] of expectedFiles) {
+        const sourceMode = fs.statSync(source).mode & 0o7777;
+        const existing = existingFiles.get(destination);
+        if (existing && (existing.mode & 0o7777) === sourceMode &&
+            fs.readFileSync(source).equals(fs.readFileSync(destination))) continue;
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        if (!existing) {
+            fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+            if (process.platform !== 'win32') fs.chmodSync(destination, sourceMode);
+            continue;
+        }
+
+        // Replace the directory entry rather than writing through a hard link.
+        const staging = fs.mkdtempSync(path.join(path.dirname(destination), '.skill-copy-'));
+        try {
+            const stagedFile = path.join(staging, 'SKILL.md');
+            fs.copyFileSync(source, stagedFile, fs.constants.COPYFILE_EXCL);
+            if (process.platform !== 'win32') fs.chmodSync(stagedFile, sourceMode);
+            fs.renameSync(stagedFile, destination);
+        } finally {
+            fs.rmSync(staging, { recursive: true, force: true });
+        }
     }
 }
 
@@ -90,7 +152,8 @@ function copyIndexFiles(sourceIndex, destIndex, destBackupIndex, publicRoot = pa
 }
 
 function copyIndexFile(sourceIndex, destinationIndex, publicRoot = path.dirname(destinationIndex)) {
-    if (fs.existsSync(destinationIndex) && fs.lstatSync(destinationIndex).isSymbolicLink()) {
+    const existing = fs.lstatSync(destinationIndex, { throwIfNoEntry: false });
+    if (existing?.isSymbolicLink()) {
         throw new Error(`Refusing to copy index through symlink: ${destinationIndex}`);
     }
 
@@ -101,6 +164,9 @@ function copyIndexFile(sourceIndex, destinationIndex, publicRoot = path.dirname(
     if (relativeParent.startsWith('..') || path.isAbsolute(relativeParent)) {
         throw new Error(`Refusing to copy index outside web public directory: ${destinationIndex}`);
     }
+
+    if (existing && !existing.isFile()) throw new Error(`Unsupported index destination: ${destinationIndex}`);
+    if (existing && fs.readFileSync(sourceIndex).equals(fs.readFileSync(destinationIndex))) return;
 
     console.log(`Copying ${sourceIndex} -> ${destinationIndex}...`);
     fs.copyFileSync(sourceIndex, destinationIndex);
@@ -126,11 +192,6 @@ function main() {
     const destSkills = path.join(WEB_APP_PUBLIC, 'skills');
 
     console.log(`Copying skill markdown files...`);
-
-    // Check if destination exists and remove it to ensure fresh copy
-    if (fs.existsSync(destSkills)) {
-        fs.rmSync(destSkills, { recursive: true, force: true });
-    }
 
     copySkillMarkdownFiles(sourceSkills, destSkills);
 

@@ -9,6 +9,7 @@ import {
   readLastModifiedDate,
   readReproducibleLastmod,
   getDocsMetadata,
+  readGuideDates,
 } from './docs-metadata.js';
 
 function git(cwd, args, env = {}) {
@@ -147,6 +148,47 @@ describe('canonical-sync version metadata', () => {
         '2026-05-05T00:00:00Z',
       );
       expect(readReproducibleLastmod({ cwd: dir })).toBe('2026-04-04');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('batched guide history', () => {
+  it('matches per-guide Git history through merges, sync-only paths and sync commit bodies', () => {
+    const dir = initRepo();
+    try {
+      const a = 'docs/users/a.md';
+      const b = 'docs/users/b.md';
+      const c = 'docs/users/c.md';
+      const d = 'docs/users/d.md';
+      const e = 'docs/users/e.md';
+      commitFile(dir, a, 'base\n', 'initial guide', '2026-01-01T00:00:00Z');
+      git(dir, ['checkout', '-qb', 'side']);
+      commitFile(dir, a, 'side\n', 'side guide', '2026-02-01T00:00:00Z');
+      git(dir, ['checkout', '-qb', 'mainline', 'HEAD^']);
+      commitFile(dir, b, 'mainline\n', 'parallel guide', '2026-03-01T00:00:00Z');
+      git(dir, ['merge', '--no-ff', '-m', 'merge guides', 'side'], {
+        GIT_AUTHOR_DATE: '2026-04-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-04-01T00:00:00Z',
+      });
+      const merged = git(dir, ['rev-parse', 'HEAD']).trim();
+      commitFile(dir, c, 'added\n', 'new guide', '2026-05-01T00:00:00Z');
+      commitFile(dir, c, 'edited\n', 'automated refresh\n\nsync repo state', '2026-06-01T00:00:00Z');
+      commitFile(dir, d, 'sync only\n', 'sync repo state', '2026-07-01T00:00:00Z');
+      commitFile(dir, `${e}/nested.md`, 'historical directory\n', 'substantive guide', '2026-08-01T00:00:00Z');
+      fs.rmSync(path.join(dir, e), { recursive: true });
+      commitFile(dir, e, 'flat guide\n', 'sync repo state', '2026-09-01T00:00:00Z');
+      const current = git(dir, ['rev-parse', 'HEAD']).trim();
+      const sources = [a, b, c, d, e, 'docs/users/missing.md'];
+      expect(readGuideDates([], dir, current)).toEqual(new Map());
+      expect(() => readGuideDates(sources, dir, 'HEAD')).toThrow(/Invalid Git commit identity/);
+      const expected = new Map(sources.map(source => [source, readLastModifiedDate(source, { cwd: dir })]));
+      expect(readGuideDates(sources, dir, current)).toEqual(expected);
+      expect(expected.get(a)).toMatch(/^2026-02-01/);
+      expect(expected.get(c)).toMatch(/^2026-05-01/);
+      expect(expected.get(d)).toMatch(/^2026-07-01/);
+      expect(expected.get(e)).toMatch(/^2026-08-01/);
+      expect(readGuideDates(sources, dir, merged).get(c)).toBe('');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -3,12 +3,44 @@
 // Scheduling and measurement only. merge_batch remains the sole merge authority.
 const fs = require('node:fs');
 const path = require('node:path');
-const {execFileSync} = require('node:child_process');
+const {execFile,execFileSync} = require('node:child_process');
+const {promisify} = require('node:util');
 const batch = require('./merge_batch.cjs');
 const {openStore} = require('../lib/maintenance-state');
 const {failure,describeFailure,readWithRetry} = require('../lib/maintenance-failures');
+const {bodyDigest} = require('../lib/contribution-admission');
 const ROOT = path.resolve(__dirname, '../..');
 const REPO = 'sickn33/agentic-awesome-skills';
+const READ_CONCURRENCY = 6;
+const execFileAsync = promisify(execFile);
+async function readGitHub(root, args) {
+  const {stdout} = await execFileAsync('gh', args, {cwd:root, encoding:'utf8', timeout:120000, maxBuffer:16*1024*1024});
+  try {return JSON.parse(stdout);}
+  catch {throw failure('INVALID_RESPONSE', 'GitHub returned invalid JSON');}
+}
+async function mapBounded(items, read) {
+  const results = [];
+  for (let index = 0; index < items.length; index += READ_CONCURRENCY) {
+    const chunk = await Promise.allSettled(items.slice(index, index + READ_CONCURRENCY).map(async item => read(item)));
+    for (const result of chunk) {
+      if (result.status === 'rejected') throw result.reason;
+      results.push(result.value);
+    }
+  }
+  return results;
+}
+async function readSchedulingPulls(numbers, read) {
+  return mapBounded(numbers, async number => {
+    const pr = await read(['api', `repos/${REPO}/pulls/${number}`]);
+    if (pr?.number !== number || !['open','closed'].includes(pr.state) ||
+        typeof pr.draft !== 'boolean' || !(pr.body === null || typeof pr.body === 'string') ||
+        typeof pr.mergeable_state !== 'string' || typeof pr.base?.ref !== 'string' ||
+        ![pr.base?.sha,pr.head?.sha].every(oid => /^[a-f0-9]{40}$/.test(oid || ''))) {
+      throw failure('INVALID_RESPONSE', `Incomplete GitHub scheduling response for PR #${number}`);
+    }
+    return pr;
+  });
+}
 function moduleRun(command, args) { return execFileSync(command, args, {cwd:ROOT, encoding:'utf8', timeout:120000, maxBuffer:16*1024*1024}).trim(); }
 function parse(argv) {
   const command=argv.shift(), options={command, reviewedHeads:[]};
@@ -29,6 +61,7 @@ function parse(argv) {
 function nextAction(result) {
   if(result.nextAction && result.failureCode!=='UNKNOWN_STOP') return result.nextAction;
   if(result.merged) return 'Verify protected-main ancestry and exact-main CI.';
+  if(result.status==='pending') return 'Continue independent work while required checks run, then refresh merge admission.';
   if(result.prepared && result.reviewAttested) return 'Proceed to merge with the existing exact-head attestation; required checks and protection are still enforced. Re-review only if content/context changes.';
   if(!result.reason) return 'Review the complete immutable skill tree once; then merge with exact-head attestation.';
   if(/BEHIND|behind|base.*drift/i.test(result.reason)) return 'Use align once with the observed --expected-head, then re-intake; never loop or bypass strict protection.';
@@ -78,8 +111,7 @@ async function mainUnlocked(argv, dependencies = {}) {
   if(state.repository!==REPO) throw Error('Repository mismatch');
   if(o.command==='status' || o.command==='start') { console.log(JSON.stringify(state,null,2)); return; }
   const filesByTuple = new Map();
-  function schedulingPull(number) {
-    const pr = gh(['api', `repos/${REPO}/pulls/${number}`]);
+  function schedulingPull(pr) {
     const base = pr.base?.sha, head = pr.head?.sha;
     if (pr.state !== 'open' || ![base, head].every(oid => /^[a-f0-9]{40}$/.test(oid || ''))) return pr;
     const tuple = base + '...' + head;
@@ -97,14 +129,24 @@ async function mainUnlocked(argv, dependencies = {}) {
     }
     return {...pr, files: filesByTuple.get(tuple)};
   }
+  const schedulingRead = dependencies.gh || dependencies.run ? gh : async args => {
+    for (let attempt = 0; ; attempt++) {
+      try {return await readGitHub(ROOT, args);}
+      catch(error) {
+        if (attempt === 2 || describeFailure(error).failureCode !== 'NETWORK_UNAVAILABLE') throw error;
+        await new Promise(resolve => setTimeout(resolve, [1000,3000][attempt]));
+      }
+    }
+  };
+  const schedulingPulls = async () => (await readSchedulingPulls(state.prs, schedulingRead)).map(schedulingPull);
   if(o.command==='run') {
     if(o.prs) throw Error('run processes the complete recorded scope; do not narrow it');
     for(const key of ['completedAt','elapsedMs','measurement','limitations']) delete state[key];
     store.writeBatch('cycle',state);
     const report=await require('./maintenance_run.cjs').drive({maxSteps:Number(o['max-steps']),seconds:Number(o.seconds),allowAlign:o['allow-align']==='true',reviewedHeads:o.reviewedHeads}, {
-      snapshot:()=>{
+      snapshot:async()=>{
         batch.assertEffectiveMainProtection(ROOT,REPO);
-        return {state:store.readBatch('cycle'),pulls:state.prs.map(schedulingPull),
+        return {state:store.readBatch('cycle'),pulls:await schedulingPulls(),
           contract:run('git',['rev-parse','HEAD:AGENTS.md','HEAD:.github/MAINTENANCE.md','HEAD:tools','HEAD:package.json','HEAD:package-lock.json','HEAD:skills/antigravity-maintainer-batch-release'])};
       },
       // Scheduling only: merge_batch independently checks these again, including
@@ -112,16 +154,20 @@ async function mainUnlocked(argv, dependencies = {}) {
       checks:item=>batch.summarizeRequiredCheckRuns(batch.listCheckRuns(ROOT,REPO,item.head),batch.getRequiredCheckAliases({})),
       approvalPending:item=>batch.listActionRequiredRuns(ROOT,REPO,item.head).some(run=>
         run.head_sha===item.head && run.event==='pull_request' && run.conclusion==='action_required'),
-      execute:async(action,item)=>{
-        const args=[action,'--state-dir',o['state-dir']];
+      execute:async(action,item,pull)=>{
+        const approvalOnly=action==='approval';
+        const args=[approvalOnly?'merge':action,'--state-dir',o['state-dir']];
         if(item)args.push('--prs',String(item.pr));
         if(action==='align')args.push('--expected-head',item.head);
-        if(['intake','merge'].includes(action)) {
+        if(['intake','merge','approval'].includes(action)) {
           for(const head of o.reviewedHeads)args.push('--reviewed-head',head);
           if(o.reviewer)args.push('--reviewer',o.reviewer);
           if(o['review-evidence'])args.push('--review-evidence',o['review-evidence']);
         }
-        return mainUnlocked(args,{...dependencies,openStore:()=>store});
+        const expectedApproval=approvalOnly ? {
+          baseOid:pull.base.sha,headOid:item.head,bodyDigest:bodyDigest(pull.body),draft:pull.draft,
+        } : undefined;
+        return mainUnlocked(args,{...dependencies,openStore:()=>store,expectedApproval});
       },
     });
     store.writeBatch('run',{checkedAt:new Date().toISOString(),...report});
@@ -130,17 +176,17 @@ async function mainUnlocked(argv, dependencies = {}) {
   }
   if(o.command==='next') {
     batch.assertEffectiveMainProtection(ROOT,REPO);
-    const pulls=state.prs.map(schedulingPull);
+    const pulls=await schedulingPulls();
     const report=require('./maintenance_schedule.cjs').schedule(state,pulls);
     store.writeBatch('schedule',{checkedAt:new Date().toISOString(),...report});
     console.log(JSON.stringify(report,null,2));return report;
   }
   // A new action invalidates prior completion; history retains the old proof.
   for(const key of ['completedAt','elapsedMs','measurement','limitations']) delete state[key];
-  const attempt={stage:o.command,startedAt:new Date().toISOString()};state.attempts.push(attempt);store.writeBatch('cycle',state);
+  const attempt={stage:dependencies.expectedApproval?'approval':o.command,startedAt:new Date().toISOString()};state.attempts.push(attempt);store.writeBatch('cycle',state);
   try {
     if(o.command==='intake' || o.command==='merge') {
-      const results=await batch.runBatch(ROOT,o.prs?batch.parsePrList(o.prs):state.prs,{stateDir:o['state-dir'],prepareOnly:o.command==='intake',dryRun:o.command==='intake',reviewedHeads:o.reviewedHeads,reviewer:o.reviewer,reviewEvidence:o['review-evidence']});
+      const results=await batch.runBatch(ROOT,o.prs?batch.parsePrList(o.prs):state.prs,{stateDir:o['state-dir'],prepareOnly:o.command==='intake',dryRun:o.command==='intake',reviewedHeads:o.reviewedHeads,reviewer:o.reviewer,reviewEvidence:o['review-evidence'],approvalOnly:Boolean(dependencies.expectedApproval),expectedApproval:dependencies.expectedApproval});
       attempt.results=results.map(result=>({...result,nextAction:nextAction(result)}));
       attempt.success=results.every(r=>r.status!=='blocked');
       if(!attempt.success) process.exitCode=1;
@@ -208,5 +254,5 @@ async function mainUnlocked(argv, dependencies = {}) {
   finally {attempt.completedAt=new Date().toISOString();attempt.elapsedMs=Date.parse(attempt.completedAt)-Date.parse(attempt.startedAt);store.writeBatch('cycle',state);console.log(JSON.stringify({startedAt:state.startedAt,completedAt:state.completedAt,elapsedMs:state.elapsedMs,attempt},null,2));}
   return attempt;
 }
-module.exports={parse,nextAction,proofForRuns,main};
+module.exports={parse,nextAction,proofForRuns,readGitHub,mapBounded,readSchedulingPulls,main};
 if(require.main===module)Promise.resolve().then(()=>{if(process.argv[2]==='start')require('./maintenance_doctor.cjs').doctor(ROOT);return main(process.argv.slice(2));}).catch(e=>{console.error(e.message);process.exitCode=1;});
