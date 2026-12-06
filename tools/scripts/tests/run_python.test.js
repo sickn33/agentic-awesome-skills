@@ -10,35 +10,95 @@ const test = require("node:test");
 const runPython = require("../run-python.js");
 const suite = require("./run-test-suite.js");
 
-test("getPythonCandidates preserves fallback order and deduplicates configured overrides", () => {
+test("getPythonCandidates orders automatic candidates and honors override precedence", () => {
   assert.deepEqual(
     runPython.getPythonCandidates({}),
-    [["python3"], ["python"], ["py", "-3"]],
+    [["python3"], ["python3.14"], ["python3.13"], ["python3.12"], ["python3.11"], ["python"], ["py", "-3"]],
   );
   assert.deepEqual(
-    runPython.getPythonCandidates({ ANTIGRAVITY_PYTHON: "/custom/python3", npm_config_python: "/ignored/python" }),
-    [["/custom/python3"], ["python3"], ["python"], ["py", "-3"]],
+    runPython.getPythonCandidates({ ANTIGRAVITY_PYTHON: "/custom/python3", npm_config_python: "/ignored/npm", PYTHON: "/ignored/python" }),
+    [["/custom/python3"]],
   );
   assert.deepEqual(
-    runPython.getPythonCandidates({ npm_config_python: "python3" }),
-    [["python3"], ["python"], ["py", "-3"]],
+    runPython.getPythonCandidates({ npm_config_python: "/custom/npm", PYTHON: "/ignored/python" }),
+    [["/custom/npm"]],
   );
+  assert.deepEqual(runPython.getPythonCandidates({ PYTHON: "/custom/python" }), [["/custom/python"]]);
 });
 
-test("resolvePythonInterpreter falls back across failed probes and returns null when none succeed", () => {
-  const tried = [];
-  const selected = runPython.resolvePythonInterpreter(
-    { ANTIGRAVITY_PYTHON: "/missing/python" },
-    (candidate) => {
-      tried.push(candidate.join(" "));
-      return candidate[0] === "py";
-    },
-  );
-  assert.deepEqual(tried, ["/missing/python", "python3", "python", "py -3"]);
-  assert.deepEqual(selected, { command: "py", baseArgs: ["-3"] });
+test("explicit Python overrides need Python 3 and skip PyYAML discovery", () => {
+  for (const key of ["ANTIGRAVITY_PYTHON", "PYTHON", "npm_config_python"]) {
+    let calls = 0;
+    const selected = runPython.resolvePythonInterpreter({ [key]: "/custom/python3" }, (candidate, env, checkYaml) => {
+      calls += 1;
+      assert.deepEqual(candidate, ["/custom/python3"]);
+      assert.equal(checkYaml, false);
+      return { hasYaml: false };
+    });
+    assert.deepEqual(selected, { command: "/custom/python3", baseArgs: [] });
+    assert.equal(calls, 1);
+  }
+});
 
-  const missing = runPython.resolvePythonInterpreter({}, () => false);
-  assert.equal(missing, null);
+test("a broken explicit override never falls back to another working interpreter", () => {
+  const tried = [];
+  const selected = runPython.resolvePythonInterpreter({ ANTIGRAVITY_PYTHON: "/missing/python", PYTHON: "python3" }, ([command]) => {
+    tried.push(command);
+    return command === "python3" ? { hasYaml: true } : null;
+  });
+  assert.equal(selected, null);
+  assert.deepEqual(tried, ["/missing/python"]);
+});
+
+test("automatic discovery uses one probe when python3 imports PyYAML", () => {
+  const tried = [];
+  const selected = runPython.resolvePythonInterpreter({}, ([command], env, checkYaml) => {
+    tried.push(command);
+    assert.equal(checkYaml, true);
+    assert.equal(env.PYTHONDONTWRITEBYTECODE, "1");
+    return { hasYaml: true };
+  });
+  assert.deepEqual(selected, { command: "python3", baseArgs: [] });
+  assert.deepEqual(tried, ["python3"]);
+});
+
+test("automatic discovery picks the first sibling with PyYAML when python3 lacks it", () => {
+  const tried = [];
+  const selected = runPython.resolvePythonInterpreter({}, ([command]) => {
+    tried.push(command);
+    return { hasYaml: command === "python3.14" };
+  });
+  assert.deepEqual(selected, { command: "python3.14", baseArgs: [] });
+  assert.deepEqual(tried, ["python3", "python3.14"]);
+});
+
+test("automatic discovery keeps the first working interpreter if none import PyYAML", () => {
+  const tried = [];
+  const selected = runPython.resolvePythonInterpreter({}, (candidate) => {
+    tried.push(candidate.join(" "));
+    return ["python3", "python"].includes(candidate[0]) ? { hasYaml: false } : null;
+  });
+  assert.deepEqual(selected, { command: "python3", baseArgs: [] });
+  assert.deepEqual(tried, ["python3", "python3.14", "python3.13", "python3.12", "python3.11", "python", "py -3"]);
+});
+
+test("automatic discovery handles the Windows launcher and missing interpreters", () => {
+  const selected = runPython.resolvePythonInterpreter({}, ([command]) => command === "py" ? { hasYaml: true } : null);
+  assert.deepEqual(selected, { command: "py", baseArgs: ["-3"] });
+  assert.equal(runPython.resolvePythonInterpreter({}, () => null), null);
+});
+
+test("the CLI rejects missing and invalid explicit executables", () => {
+  const runner = path.resolve(__dirname, "../run-python.js");
+  for (const executable of [path.join(os.tmpdir(), "nonexistent-aas-python"), process.execPath]) {
+    const result = spawnSync(process.execPath, [runner, "-c", "print('unexpected fallback')"], {
+      encoding: "utf8",
+      env: { ...process.env, ANTIGRAVITY_PYTHON: executable },
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /Configured Python interpreter .* could not run as Python 3/);
+    assert.equal(result.stdout, "");
+  }
 });
 
 test("resolveSuitePython skips probing when no Python tests exist and probes once otherwise", () => {
