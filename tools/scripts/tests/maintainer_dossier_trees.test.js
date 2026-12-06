@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { collectSkillTrees, relevantSkillSubtrees } = require('../maintainer_dossier.cjs');
+const { buildDossier, collectSkillTrees, relevantSkillSubtrees } = require('../maintainer_dossier.cjs');
 const oid = 'a'.repeat(40), tree = 'b'.repeat(40);
 const records = [
   { status: 'R', old_path: 'skills/old/SKILL.md', new_path: 'skills/new/SKILL.md' },
@@ -81,5 +81,36 @@ const noCallRun = () => {
 assert.deepEqual(collectSkillTrees('head', [{ status: 'M', old_path: 'README.md', new_path: 'README.md' }], noCallRun), []);
 assert.deepEqual(collectSkillTrees('head', [{ status: 'M', old_path: 'skills/../etc/passwd', new_path: 'skills/../etc/passwd' }], noCallRun), []);
 assert.equal(nonSkillCalls, 0);
+
+const baseSha = 'c'.repeat(40);
+const headSha = 'd'.repeat(40);
+const pull = {
+  head: { sha: headSha, repo: { full_name: 'example/fork' } },
+  base: { sha: baseSha, ref: 'main' },
+};
+let pullReads = 0;
+const readDossier = (drift) => buildDossier([123], 'example/repo', (command, args) => {
+  if (command === 'gh') {
+    assert.deepEqual(args, ['api', 'repos/example/repo/pulls/123']);
+    pullReads += 1;
+    return JSON.stringify(pullReads === 2 && drift ? { ...pull, head: { ...pull.head, sha: oid } } : pull);
+  }
+  switch (args[0]) {
+    case 'fetch':
+      assert.deepEqual(args, ['fetch', '--no-tags', '--no-write-fetch-head', 'origin', headSha, baseSha]);
+      return '';
+    case 'merge-base':
+      assert.deepEqual(args, ['merge-base', baseSha, headSha]);
+      return baseSha;
+    case 'diff':
+      return Buffer.alloc(0);
+    default:
+      assert.fail(`Unexpected Git command: ${args[0]}`);
+  }
+});
+assert.equal(readDossier(false).prs[0].head, headSha);
+assert.equal(pullReads, 2);
+pullReads = 0;
+assert.throws(() => readDossier(true), /PR changed while collecting dossier/);
 
 console.log('Dossier subtree scoping for old, new, deleted, nested and negative paths passed');

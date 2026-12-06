@@ -164,10 +164,8 @@ function buildDossier(
         pr.base.ref !== "main"
       )
         throw new Error("Invalid immutable PR identity");
-      run("git", ["fetch", "--no-tags", "origin", `pull/${number}/head`]);
-      if (run("git", ["rev-parse", "FETCH_HEAD"]).trim() !== head)
-        throw new Error("PR head changed while collecting dossier");
-      run("git", ["fetch", "--no-tags", "origin", base]);
+      // Fetch the observed commits without writing the checkout's shared FETCH_HEAD.
+      run("git", ["fetch", "--no-tags", "--no-write-fetch-head", "origin", head, base]);
       const mergeBase = run("git", ["merge-base", base, head]).trim();
       const records = parseRawDiff(
         Buffer.from(
@@ -185,7 +183,7 @@ function buildDossier(
         { allowEmpty: true },
       );
       const policy = classifyChangeRecords(records, {
-        blobSizes: resolveBlobSizes(ROOT, records),
+        blobSizes: records.length ? resolveBlobSizes(ROOT, records) : new Map(),
         licenseContents: resolveLicenseContents(ROOT, records),
       });
       const skills = collectSkillTrees(head, records, run);
