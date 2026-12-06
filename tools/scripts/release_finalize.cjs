@@ -10,7 +10,7 @@ function buildStages(version) {
   return [
     { repo: SOURCE, workflow: 'pages.yml', ref: `v${version}`, inputs: ['deployment_target=release'] },
     { repo: LEGACY, workflow: 'legacy-redirect-sync.yml', ref: 'main', inputs: ['live_mode=all'] },
-    { repo: LEGACY, workflow: 'legacy-redirect-sync.yml', ref: 'main', inputs: ['live_mode=all'] },
+    { repo: LEGACY, workflow: 'legacy-redirect-sync.yml', ref: 'main', inputs: ['live_mode=auto'] },
     { repo: SOURCE, workflow: 'release-final-verification.yml', ref: 'main', inputs: [`version=${version}`] },
   ];
 }

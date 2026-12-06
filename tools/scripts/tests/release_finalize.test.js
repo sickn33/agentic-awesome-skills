@@ -4,6 +4,7 @@ const { finalize, reconcile, buildStages } = require('../release_finalize.cjs');
 const directory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'aas-finalize-test-')); fs.chmodSync(directory, 0o700);
 let count = 0, dispatch = 0, supersededRun = null, skippedRun = null, driftRun = null;
 const dispatchedWorkflows = new Map();
+const dispatchedLiveModes = [];
 const sha = 'a'.repeat(40);
 const time = () => new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
 const workflows = buildStages('1.2.3').map((stage) => stage.workflow);
@@ -33,7 +34,11 @@ function run(a) {
   if (a[0] === 'api') return JSON.stringify(a[1].includes('/releases/') ? {
     draft: false, tag_name: 'v1.2.3', published_at: '2026-11-01T00:00:00Z',
   } : { object: { sha } });
-  if (a[0] === 'workflow') { dispatch++; count++; dispatchedWorkflows.set(count, a[2]); return ''; }
+  if (a[0] === 'workflow') {
+    dispatch++; count++; dispatchedWorkflows.set(count, a[2]);
+    if (a[2] === 'legacy-redirect-sync.yml') dispatchedLiveModes.push(a.slice(7));
+    return '';
+  }
   if (a[1] === 'list') return JSON.stringify(count ? [{ databaseId: count, headSha: sha }] : []);
   throw Error('Unexpected invocation ' + JSON.stringify(a));
 }
@@ -56,6 +61,7 @@ try {
   assert.equal(original.localMcpHosts, 'not-requested');
   assert.equal(original.fullDistributionComplete, false);
   assert.equal(dispatch, 4);
+  assert.deepEqual(dispatchedLiveModes, [['-f', 'live_mode=all'], ['-f', 'live_mode=auto']]);
   for (const [index, stage] of original.stages.entries()) {
     assert.equal(stage.run, index + 1);
     assert.equal(stage.runAttempt, 1);
@@ -116,6 +122,7 @@ try {
     assert.equal(skipped.npm, 'not-requested');
     assert.equal(skipped.firstFailure.run, 7);
     assert.equal(dispatch, 7, 'a skipped second sync prevents dispatching the final audit');
+    assert.deepEqual(dispatchedLiveModes.at(-1), ['-f', 'live_mode=auto']);
   } finally {
     fs.rmSync(skippedDir, { recursive: true, force: true });
     skippedRun = null;
@@ -126,6 +133,7 @@ try {
     driftRun = dispatch + 3;
     assert.throws(() => finalize(process.cwd(), '1.2.3', driftDir, { run }), /did not establish no drift/);
     assert.equal(dispatch, driftRun);
+    assert.deepEqual(dispatchedLiveModes.at(-1), ['-f', 'live_mode=auto']);
   } finally {
     fs.rmSync(driftDir, { recursive: true, force: true });
     driftRun = null;
