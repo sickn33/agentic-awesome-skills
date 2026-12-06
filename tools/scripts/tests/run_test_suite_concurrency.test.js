@@ -6,12 +6,9 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const test = require("node:test");
-const { ISOLATED_COHORT, cohortWorkers, runIsolatedCohort, runNodeCommandAsync, discoverTestCommands } = require("./run-test-suite.js");
+const { ISOLATED_COHORT, RUN_PYTHON_SCRIPT, runIsolatedCohort, runNodeCommandAsync, discoverTestCommands } = require("./run-test-suite.js");
 
-test("concurrency is opt-in, bounded and never changes the complete discovered inventory", () => {
-  assert.equal(cohortWorkers({}), 1); assert.equal(cohortWorkers({ AAS_TEST_COHORT_WORKERS: "1" }), 1);
-  assert.equal(cohortWorkers({ AAS_TEST_COHORT_WORKERS: "2" }), 2);
-  for (const value of ["", "0", "3", "2.0", "02", "two"]) assert.throws(() => cohortWorkers({ AAS_TEST_COHORT_WORKERS: value }), /must be 1 or 2/);
+test("reviewed groups belong to the local inventory only", () => {
   const { local, network } = discoverTestCommands();
   for (const file of ISOLATED_COHORT) {
     assert(local.some(args => args.at(-1) === file));
@@ -19,27 +16,29 @@ test("concurrency is opt-in, bounded and never changes the complete discovered i
   }
 });
 
-test("only reviewed isolated groups overlap; all groups remain exactly once with the unknown remainder ordered", async () => {
-  const commands = [["unknown-first.test.js"], ...ISOLATED_COHORT.map(file => [file]), ["unknown-last.test.js"]];
-  const seen = [], completed = [];
-  let active = 0, peak = 0, release;
-  const gate = new Promise(resolve => { release = resolve; });
-  const remaining = await runIsolatedCohort(commands, 2, async args => {
-    seen.push(args.at(-1)); active++; peak = Math.max(peak, active);
-    if (seen.length === 2) release();
-    await gate; await new Promise(resolve => setImmediate(resolve));
-    active--; completed.push(args.at(-1)); return { exitCode: 0 };
+for (const workers of [2, 3, 4]) {
+  test(`only reviewed groups overlap with ${workers} workers; the ordered remainder waits`, async () => {
+    const commands = [["unknown-first.test.js"], ...ISOLATED_COHORT.map(file => [file]), ["unknown-last.test.js"]];
+    const seen = [], completed = [];
+    let active = 0, peak = 0, release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const remaining = await runIsolatedCohort(commands, workers, async args => {
+      seen.push(args.at(-1)); active++; peak = Math.max(peak, active);
+      if (seen.length === workers) release();
+      await gate; await new Promise(resolve => setImmediate(resolve));
+      active--; completed.push(args.at(-1)); return { exitCode: 0 };
+    });
+    assert.equal(peak, workers); assert.equal(active, 0); assert.equal(completed.length, ISOLATED_COHORT.length);
+    assert.deepEqual(remaining, [commands[0], commands.at(-1)]);
+    assert.deepEqual([...seen, ...remaining.map(args => args.at(-1))].sort(), commands.map(args => args.at(-1)).sort());
+    assert.equal(new Set(seen).size, seen.length);
   });
-  assert.equal(peak, 2); assert.equal(active, 0); assert.equal(completed.length, ISOLATED_COHORT.length);
-  assert.deepEqual(remaining, [commands[0], commands.at(-1)]);
-  assert.deepEqual([...seen, ...remaining.map(args => args.at(-1))].sort(), commands.map(args => args.at(-1)).sort());
-  assert.equal(new Set(seen).size, seen.length);
-});
+}
 
 for (const kind of ["nonzero", "signal", "throw", "undefined-throw", "missing", "launch-error"]) {
-  test(`${kind} child failure stops dispatch, drains its active sibling and prevents the serial remainder`, async () => {
-    const started = []; let siblingFinished = false;
-    await assert.rejects(runIsolatedCohort(ISOLATED_COHORT.map(file => [file]), 2, async args => {
+  test(`${kind} child failure stops dispatch, drains all active siblings and prevents the serial remainder`, async () => {
+    const started = []; const completed = [];
+    await assert.rejects(runIsolatedCohort(ISOLATED_COHORT.map(file => [file]), 4, async args => {
       started.push(args.at(-1));
       if (args.at(-1) === ISOLATED_COHORT[0]) {
         await new Promise(resolve => setImmediate(resolve));
@@ -50,10 +49,12 @@ for (const kind of ["nonzero", "signal", "throw", "undefined-throw", "missing", 
         if (kind === "launch-error") return { exitCode: 0, error: new Error("spawn failed") };
         return { exitCode: 7 };
       }
-      await new Promise(resolve => setTimeout(resolve, 15)); siblingFinished = true;
+      await new Promise(resolve => setTimeout(resolve, 15));
+      completed.push(args.at(-1));
       return { exitCode: 0 };
     }));
-    assert(siblingFinished); assert.deepEqual(started, ISOLATED_COHORT.slice(0, 2));
+    assert.deepEqual(started, ISOLATED_COHORT.slice(0, 4));
+    assert.deepEqual(completed.sort(), ISOLATED_COHORT.slice(1, 4).sort());
   });
 }
 
@@ -61,7 +62,7 @@ test("duplicate inventories and unsupported concurrency fail before executing a 
   const command = [ISOLATED_COHORT[0]];
   const execute = () => assert.fail("must not start");
   await assert.rejects(runIsolatedCohort([command, command], 2, execute), /Duplicate/);
-  await assert.rejects(runIsolatedCohort([command], 3, execute), /exactly two/);
+  await assert.rejects(runIsolatedCohort([command], 5, execute), /requires 2, 3 or 4/);
 });
 
 test("actual CLI executes the full cohort and unknown group; invalid modes run nothing", () => {
@@ -112,10 +113,14 @@ test("actual CLI executes the full cohort and unknown group; invalid modes run n
   });
   const readArchivePath = index => fs.readFileSync(path.join(root, `archive-${index}`), "utf8");
   try {
-    const invalid = run("3"); assert.notEqual(invalid.status, 0); assert(!fs.existsSync(path.join(root, "started-0")));
-    const sharded = run("2", ["--local", "--shard-index", "0", "--shard-count", "2"]);
-    assert.notEqual(sharded.status, 0); assert.match(sharded.stderr, /cannot be combined/); assert(!fs.existsSync(path.join(root, "started-0")));
-    const success = run("2"); assert.equal(success.status, 0, success.stdout + success.stderr);
+    const invalid = run("5"); assert.notEqual(invalid.status, 0); assert(!fs.existsSync(path.join(root, "started-0")));
+    for (const workers of ["2", "3", "4"]) {
+      const sharded = run(workers, ["--local", "--shard-index", "0", "--shard-count", "2"]);
+      assert.notEqual(sharded.status, 0);
+      assert.match(sharded.stderr, /cannot be combined/);
+      assert(!fs.existsSync(path.join(root, "started-0")));
+    }
+    const success = run("4"); assert.equal(success.status, 0, success.stdout + success.stderr);
     assert(fs.existsSync(path.join(root, "unknown-done")));
     const timings = success.stdout.split("\n").filter(line => line.startsWith("[tests:timing] "))
       .map(line => JSON.parse(line.slice("[tests:timing] ".length)));
@@ -124,7 +129,7 @@ test("actual CLI executes the full cohort and unknown group; invalid modes run n
     assert.equal(summary.test_count, 3);
     assert.equal(summary.shard_index, null);
     assert.equal(summary.shard_count, null);
-    assert.equal(summary.isolated_workers, 2);
+    assert.equal(summary.isolated_workers, 4);
     const expectedPaths = [...names, "z_unknown.test.js"].map(name => path.join("tools", "scripts", "tests", name)).sort();
     assert.equal(summary.manifest_sha256, crypto.createHash("sha256").update(JSON.stringify(expectedPaths)).digest("hex"));
     assert.deepStrictEqual(timings.filter(record => record.type === "test").map(record => record.path).sort(), expectedPaths);
@@ -132,7 +137,7 @@ test("actual CLI executes the full cohort and unknown group; invalid modes run n
     assert(!fs.existsSync(path.dirname(readArchivePath(0))));
 
     for (const file of ["started-0", "started-1", "done-0", "done-1", "unknown-done"]) fs.unlinkSync(path.join(root, file));
-    const failed = run("2", [], { FAIL_FIXTURE: "1" });
+    const failed = run("4", [], { FAIL_FIXTURE: "1" });
     assert.equal(failed.status, 7, failed.stdout + failed.stderr);
     assert(fs.existsSync(path.join(root, "done-1")), "active sibling finished reading the candidate");
     assert(!fs.existsSync(path.join(root, "unknown-done")));
@@ -141,11 +146,23 @@ test("actual CLI executes the full cohort and unknown group; invalid modes run n
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
-test("real child termination and command errors cannot become a successful result", async () => {
+test("real child termination and command errors cannot become a successful result", async t => {
   const terminated = await runNodeCommandAsync(["-e", "process.kill(process.pid, 'SIGTERM')"], () => {});
   assert(terminated.signal || terminated.exitCode !== 0);
   assert.notEqual((await runNodeCommandAsync(["-e", "process.exit(7)"], () => {})).exitCode, 0);
-  assert.notEqual((await runNodeCommandAsync([path.join(os.tmpdir(), "aas-missing-scheduling-test.js")], () => {})).exitCode, 0);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-missing-scheduling-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const script = path.join(root, "missing-test.js");
+  assert.notEqual((await runNodeCommandAsync([script], () => {})).exitCode, 0);
+  const result = await runNodeCommandAsync([RUN_PYTHON_SCRIPT, script], () => {}, {
+    command: path.join(root, "missing-interpreter"),
+    baseArgs: [],
+  });
+  assert.equal(result.error?.code, "ENOENT");
+  assert.notEqual(result.exitCode, 0);
+  await assert.rejects(runNodeCommandAsync(["-e", ""], () => {
+    throw new Error("timing reporter failed");
+  }), /timing reporter failed/);
 });
 
 test("ready candidate gates only its consumers while both workers execute independent tests", async () => {

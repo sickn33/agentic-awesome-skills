@@ -75,13 +75,32 @@ const ISOLATED_COHORT = [
   "aas_v1_cli.test.js",
   "npm_package_contents.test.js",
   "aas_v1_mcp.test.js",
+  "git_pushing_helper.test.js",
+  "test_changed_skill_evidence.py",
+  "skillspector_evidence_selection.test.js",
+  "aas_v1_transaction.test.js",
+  "web_ci_inputs.test.js",
+  "test_plugin_compatibility.py",
+  "aas_v1_offline_catalog.test.js",
+  "test_audit_skills.py",
+  "test_catalog_review_batch14_helpers.py",
+  "test_readme_credits.py",
+  "docs_security_content.test.js",
+  "test_skillspector_advisory.py",
+  "installer_exact_selection.test.js",
+  "imported_skill_bundles.test.js",
+  "maintenance_run.test.js",
+  "codex_marketplace_hotfix.test.js",
+  "contributor_readiness.test.js",
+  "distribution_identity_gate.test.js",
+  "generate_pages_redirect_bridge.test.js",
+  "aas_v1_core.test.js",
 ].map(name => path.join(TOOL_TESTS, name));
 
 function cohortWorkers(environment = process.env) {
-  const value = environment.AAS_TEST_COHORT_WORKERS;
-  if (value === undefined || value === "1") return 1;
-  if (value === "2") return 2;
-  throw new Error("AAS_TEST_COHORT_WORKERS must be 1 or 2");
+  const value = environment.AAS_TEST_COHORT_WORKERS ?? "1";
+  if (["1", "2", "3", "4"].includes(value)) return Number(value);
+  throw new Error("AAS_TEST_COHORT_WORKERS must be 1, 2, 3 or 4");
 }
 
 function isTestFile(relativePath) {
@@ -415,29 +434,31 @@ function runNodeCommand(args, resolvedPython = null, env = process.env) {
 function runNodeCommandAsync(args, report = emitTiming, resolvedPython = null, env = process.env) {
   const invocation = resolveTestInvocation(args, resolvedPython);
   const startedAt = process.hrtime.bigint();
-  return new Promise(resolve => {
-    let settled = false;
+  return new Promise((resolve, reject) => {
     function finish(result) {
-      if (settled) return;
-      settled = true;
-      report({ type: "test", path: invocation.testPath,
-        elapsed_ms: Math.round(Number(process.hrtime.bigint() - startedAt) / 1_000_000),
-        status: result.error || result.signal || result.exitCode !== 0 ? "failed" : "passed" });
-      resolve(result);
+      try {
+        report({ type: "test", path: invocation.testPath,
+          elapsed_ms: Math.round(Number(process.hrtime.bigint() - startedAt) / 1_000_000),
+          status: result.error || result.signal || result.exitCode !== 0 ? "failed" : "passed" });
+        resolve(result);
+      } catch (error) {
+        reject(error);
+      }
     }
     try {
       const child = spawn(invocation.executable, invocation.args, {
         env: { ...env, PYTHONDONTWRITEBYTECODE: env.PYTHONDONTWRITEBYTECODE || "1" },
         stdio: "inherit", shell: false,
       });
-      child.once("error", error => finish({ error, exitCode: 1 }));
-      child.once("close", (code, signal) => finish({ exitCode: code ?? 1, signal }));
+      let launchError;
+      child.once("error", error => { launchError = error; });
+      child.once("close", (code, signal) => finish({ error: launchError, exitCode: code ?? 1, signal }));
     } catch (error) { finish({ error, exitCode: 1 }); }
   });
 }
 
 async function runIsolatedCohort(commands, workers, execute = (args, env) => runNodeCommandAsync(args, emitTiming, null, env), candidateReady) {
-  if (workers !== 2) throw new Error("Isolated cohort requires exactly two workers");
+  if (![2, 3, 4].includes(workers)) throw new Error("Isolated cohort requires 2, 3 or 4 workers");
   const byPath = new Map(commands.map(args => [args.at(-1), args]));
   if (byPath.size !== commands.length) throw new Error("Duplicate test group in inventory");
   const cohort = ISOLATED_COHORT.filter(file => byPath.has(file)).map(file => byPath.get(file));
@@ -456,7 +477,7 @@ async function runIsolatedCohort(commands, workers, execute = (args, env) => run
       let index = 0;
       if (trackCandidate && !candidateEnv) {
         // Give each worker a head start, then reserve one available slot for
-        // the candidate consumer. The other can keep running independent tests.
+        // the candidate consumer. Other workers can run independent tests.
         index = ranWhilePacking && !workerAwaitingPack
           ? -1 : pending.findIndex(args => !CANDIDATE_TESTS.has(args.at(-1)));
         ranWhilePacking = true;
@@ -480,7 +501,8 @@ async function runIsolatedCohort(commands, workers, execute = (args, env) => run
       }
     }
   }));
-  // Both active children are finished before failure propagation or the
+  await trackCandidate;
+  // All active children are finished before failure propagation or the
   // sequential remainder. Never exit while a sibling is using its fixtures.
   if (failed) throw failure;
   return commands.filter(args => !selected.has(args));
@@ -489,12 +511,13 @@ async function runIsolatedCohort(commands, workers, execute = (args, env) => run
 async function runCommandSet(commands, metadata = {}) {
   const startedAt = process.hrtime.bigint();
   const resolvedPython = resolveSuitePython(commands);
+  const workers = metadata.workers ?? 1;
   await withCandidateTarball(commands, async (env, candidateReady) => {
     const executeAsync = (args, candidateEnv) => runNodeCommandAsync(args, emitTiming, resolvedPython, candidateEnv || env);
-    const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2, executeAsync, candidateReady) : commands;
+    const remaining = workers > 1 ? await runIsolatedCohort(commands, workers, executeAsync, candidateReady) : commands;
     const remainingEnv = candidateReady ? await candidateReady : env;
     for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython, remainingEnv);
-  }, process.env, { overlap: metadata.workers === 2 });
+  }, process.env, { overlap: workers > 1 });
 
   const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
   emitTiming({
@@ -503,7 +526,7 @@ async function runCommandSet(commands, metadata = {}) {
     shard_index: metadata.shardIndex ?? null,
     shard_count: metadata.shardCount ?? null,
     test_count: commands.length,
-    isolated_workers: metadata.workers || 1,
+    isolated_workers: workers,
     manifest_sha256: crypto.createHash("sha256").update(JSON.stringify(commands.map(args => args.at(-1)).sort())).digest("hex"),
     elapsed_ms: Math.round(elapsedMs),
   });

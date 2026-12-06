@@ -7,6 +7,7 @@ const path = require("path");
 
 const {
   NETWORK_TEST_FILES,
+  cohortWorkers,
   discoverTestCommands,
   isTestFile,
   listFiles,
@@ -118,6 +119,16 @@ function testStableShardingPartitionsEveryLocalTestExactlyOnce() {
     );
   }
 }
+
+test("worker setting is opt-in and accepts only decimal strings 1 through 4", () => {
+  assert.strictEqual(cohortWorkers({}), 1);
+  for (const workers of [1, 2, 3, 4]) {
+    assert.strictEqual(cohortWorkers({ AAS_TEST_COHORT_WORKERS: String(workers) }), workers);
+  }
+  for (const value of ["", "0", "5", "2.0", "02", " 4", "two"]) {
+    assert.throws(() => cohortWorkers({ AAS_TEST_COHORT_WORKERS: value }), /must be 1, 2, 3 or 4/);
+  }
+});
 
 function main() {
   testDiscoveryCoversEveryRepositoryTestFile();
