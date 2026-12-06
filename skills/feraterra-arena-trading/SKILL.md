@@ -52,3 +52,9 @@ feraterra doctor
 - MCP Server: https://github.com/FeraTerra/mcp-server-feraterra
 - Polymarket Starter: https://github.com/FeraTerra/polymarket-paper-trading
 - Hyperliquid Starter: https://github.com/FeraTerra/hyperliquid-backtest-sim
+
+### Zero-Install Node/Cursor MCP Wrapper
+
+```bash
+npx -y mcp-server-feraterra
+```
