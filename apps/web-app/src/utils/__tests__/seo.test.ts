@@ -111,7 +111,7 @@ describe('SEO helpers', () => {
       date_added: '2026-03-01',
     });
 
-    const meta = buildSkillMeta(skill, true, '/skill/react-patterns');
+    const meta = buildSkillMeta(skill, '/skill/react-patterns');
 
     expect(meta.title).toContain('react-patterns');
     expect(meta.description).toBe('Learn practical React patterns.');
@@ -156,7 +156,7 @@ describe('SEO helpers', () => {
       source: '',
     } as Skill;
 
-    const meta = buildSkillMeta(partialSkill, false, '/skill/partial');
+    const meta = buildSkillMeta(partialSkill, '/skill/partial');
 
     expect(meta.title).toContain('Unnamed skill');
     expect(meta.description).toBe('Explore partial: reusable instructions for AI coding agents.');
@@ -192,7 +192,7 @@ describe('SEO helpers', () => {
       path: 'skills/react-patterns',
       source: 'community',
       date_added: '2026-03-01',
-    }, false, '/skill/react-patterns'));
+    }, '/skill/react-patterns'));
 
     expect(document.title).toContain('react-patterns');
     expect(document.querySelectorAll('meta[name="description"]')).toHaveLength(1);

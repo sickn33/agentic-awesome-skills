@@ -5,7 +5,7 @@ import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
-import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, selectTopSkills, toIndexableRoutePath } from '../utils/seo';
+import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, toIndexableRoutePath } from '../utils/seo';
 import { getSkillMarkdownCandidateUrls } from '../utils/publicAssetUrls';
 import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
 import { getSkillHeadings, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
@@ -94,8 +94,7 @@ export function SkillDetail(): React.ReactElement {
   const [contentLoading, setContentLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copiedFull, setCopiedFull] = useState(false);
-  const promptCopyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const fullCopyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const copyTimers = useRef<Partial<Record<'prompt' | 'full', ReturnType<typeof setTimeout>>>>({});
   const mounted = useRef(false);
   const [copyError, setCopyError] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -104,21 +103,10 @@ export function SkillDetail(): React.ReactElement {
   const skill = useMemo(() => skills.find(s => s.id === id), [skills, id]);
   const { ids: shortlistIds, toggle: toggleShortlist } = useSkillShortlist();
 
-  const topPrioritySkills = useMemo(() => selectTopSkills(skills), [skills]);
-  const topPrioritySkillSet = useMemo(() => new Set(topPrioritySkills.map(topSkill => topSkill.id)), [topPrioritySkills]);
-
   const canonicalPath = useMemo(() => {
     const safeId = id ? id : 'skill';
     return `/skill/${encodeURIComponent(safeId)}`;
   }, [id]);
-
-  const isPriority = useMemo(() => {
-    if (!skill) {
-      return false;
-    }
-
-    return topPrioritySkillSet.has(skill.id);
-  }, [skill, topPrioritySkillSet]);
 
   usePageMeta(
     useMemo(() => {
@@ -128,8 +116,8 @@ export function SkillDetail(): React.ReactElement {
           : buildSkillFallbackMeta(id || 'skill');
       }
 
-      return buildSkillMeta(skill, isPriority, canonicalPath);
-    }, [id, skill, isPriority, canonicalPath, contextLoading, catalogError])
+      return buildSkillMeta(skill, canonicalPath);
+    }, [id, skill, canonicalPath, contextLoading, catalogError])
   );
 
   const communityCount = useMemo(() => (id ? stars[id] || 0 : 0), [stars, id]);
@@ -208,15 +196,16 @@ export function SkillDetail(): React.ReactElement {
   }, [skill, contextLoading, retryToken]);
 
   useEffect(() => {
+    const timers = copyTimers.current;
     mounted.current = true;
     return () => {
       mounted.current = false;
-      clearTimeout(promptCopyTimer.current);
-      clearTimeout(fullCopyTimer.current);
+      clearTimeout(timers.prompt);
+      clearTimeout(timers.full);
     };
   }, []);
 
-  const copyText = async (text: string, markCopied: (value: boolean) => void, timer: typeof promptCopyTimer) => {
+  const copyText = async (text: string, markCopied: (value: boolean) => void, kind: 'prompt' | 'full') => {
     setCopyError('');
     markCopied(false);
     try {
@@ -230,10 +219,11 @@ export function SkillDetail(): React.ReactElement {
 
     if (!mounted.current) return;
 
-    clearTimeout(timer.current);
+    const timers = copyTimers.current;
+    clearTimeout(timers[kind]);
     markCopied(true);
-    timer.current = setTimeout(() => {
-      timer.current = undefined;
+    timers[kind] = setTimeout(() => {
+      delete timers[kind];
       if (mounted.current) markCopied(false);
     }, 2000);
   };
@@ -246,11 +236,11 @@ export function SkillDetail(): React.ReactElement {
       ? `${basePrompt}\n\nContext:\n${customContext}`
       : basePrompt;
 
-    void copyText(finalPrompt, setCopied, promptCopyTimer);
+    void copyText(finalPrompt, setCopied, 'prompt');
   };
 
   const copyFullToClipboard = () => {
-    void copyText(content, setCopiedFull, fullCopyTimer);
+    void copyText(content, setCopiedFull, 'full');
   };
 
   if (!contextLoading && !skill) {
