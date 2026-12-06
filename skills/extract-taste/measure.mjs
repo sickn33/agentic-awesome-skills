@@ -540,7 +540,12 @@ const CHECK = `(async () => {
   }
   for (const [line, ids] of Object.entries(big)) if (ids.size > 1) problems.push('“' + line + '” is a large line in ' + [...ids].join(', ') + ': each piece gets its own copy, so the canvas shows more of the taste.')
   missing.forEach((f) => problems.push('Font not loaded, falling back: ' + f + '. Add its <link> in <head> or swap it.'))
-  return { problems, warnings, items, title: document.title }
+  const scriptsIn = (root) => [
+    ...[...root.querySelectorAll('script')].map((script) => script.textContent),
+    ...[...root.querySelectorAll('template')].flatMap((template) => scriptsIn(template.content)),
+  ]
+  const templates = tpls.map((template) => ({ id: template.id, name: template.dataset.name, markup: template.innerHTML }))
+  return { problems, warnings, items, templates, scripts: scriptsIn(document), title: document.title }
 })()`
 
 async function check(file, out) {
@@ -572,17 +577,20 @@ async function check(file, out) {
     // the source may sit beside the canvas as source.<ext>, shown whole in one Source piece only;
     // no other piece uses it or a crop of it, and no other picture file ships
     const dir = dirname(resolve(file)), pic = /\.(png|jpe?g|webp|gif|avif|heic|tiff?|bmp|mp4|mov|webm)$/i, own = /^source\.[a-z0-9]+$/i
-    const html = readFileSync(resolve(file), 'utf8')
     const extra = readdirSync(dir).filter((n) => pic.test(n) && !own.test(n))
     const kept = readdirSync(dir).filter((n) => own.test(n))
     if (kept.length && !(existsSync(join(dir, '.gitignore')) && /source\.\*|source\./.test(readFileSync(join(dir, '.gitignore'), 'utf8')))) r.problems.push('Add a .gitignore beside the canvas with “source.*”: the source is someone else’s work, kept for comparison, never committed.')
     if (extra.length) r.problems.push('Picture files beside the canvas (' + extra.join(', ') + '): crops and other pictures stay in <tmp>; every picture in a piece is drawn.')
     const used = (t) => [...t.matchAll(/(?:src=|url\()\s*["']?([^"')\s>]+)|['"]([^'"\s]+\.(?:png|jpe?g|webp|gif|avif))['"]/gi)].map((m) => m[1] || m[2]).filter((u) => u && pic.test(u) && !/^(https?:|data:)/.test(u))
-    for (const m of html.matchAll(/<template\b[^>]*\bid="([^"]+)"[^>]*\bdata-name="([^"]*)"[^>]*>([\s\S]*?)<\/template>/g)) {
-      const refs = used(m[3]); if (!refs.length) continue
-      if (!/^Source\b/i.test(m[2])) r.problems.push(m[1] + ' uses ' + refs.join(', ') + ': only the “Source · …” piece shows the source, whole; other pieces draw their pictures.')
+    for (const template of r.templates) {
+      const refs = used(template.markup)
+      if (refs.length && !/^Source\b/i.test(template.name)) {
+        r.problems.push(template.id + ' uses ' + refs.join(', ') + ': only the “Source · …” piece shows the source, whole; other pieces draw their pictures.')
+      }
     }
-    for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) for (const u of used(m[1])) r.problems.push('A script loads ' + u + ': pieces draw their pictures; never crop the source.')
+    for (const script of r.scripts) {
+      for (const ref of used(script)) r.problems.push('A script loads ' + ref + ': pieces draw their pictures; never crop the source.')
+    }
     failed = r.problems.length > 0
     console.log(`${r.title} · ${r.items.length} items`)
     console.log(r.problems.length ? '\nFix:\n' + r.problems.map((p) => '- ' + p).join('\n') : '\nNo problems.')
