@@ -201,7 +201,6 @@ def summarize_pr_checks(pr: dict[str, Any]) -> dict[str, Any]:
         checks[label] = find_rollup_status(rollup, (label,)) or "missing"
     skill_status = find_rollup_status(rollup, SKILL_REVIEW_ALIASES)
     ci_ready = all(checks[name] == "success" for name in REQUIRED_CI_CHECKS)
-    skill_required = skill_status != "missing"
     skill_ready = skill_status in ("success", "missing")
     merge_ready_hint = (
         ci_ready
