@@ -137,12 +137,48 @@ function digest(value) {
 function comparePlan(plan, current) {
   return digest(plan) === digest(current);
 }
-async function fetchBounded(url) {
-  const response = await fetch(url, {
+const TRANSIENT_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
+const MAX_TRANSIENT_AUDIT_MS = 60_000;
+const MAX_TRANSIENT_RETRIES = 2;
+
+function isTransientHttp(error) {
+  return TRANSIENT_HTTP_STATUSES.has(error.httpStatus);
+}
+
+function retryAfterMs(value, now = Date.now()) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - now) : null;
+}
+
+function httpError(url, response) {
+  return Object.assign(new Error(`${url}: HTTP ${response.status}`), {
+    httpStatus: response.status,
+    retryAfterMs: retryAfterMs(response.headers?.get("retry-after")),
+  });
+}
+
+async function fetchAuditResponse(url, options, fetchImpl = globalThis.fetch) {
+  const response = await fetchImpl(url, options);
+  if (TRANSIENT_HTTP_STATUSES.has(response.status)) {
+    await response.body?.cancel().catch(() => {});
+    throw httpError(url, response);
+  }
+  return response;
+}
+
+function selectAuditFailure(errors) {
+  return errors.find((error) => !isTransientHttp(error))
+    || errors.reduce((latest, error) => !latest || (error.retryAfterMs ?? 0) > (latest.retryAfterMs ?? 0) ? error : latest, null);
+}
+
+async function fetchBounded(url, fetchImpl) {
+  const response = await fetchAuditResponse(url, {
     signal: AbortSignal.timeout(30000),
     redirect: "error",
-  });
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  }, fetchImpl);
+  if (!response.ok) throw httpError(url, response);
   const reader = response.body.getReader();
   let size = 0;
   const chunks = [];
@@ -254,7 +290,7 @@ async function canonicalProof(sha, options = {}) {
     fs.rmSync(temp, { recursive: true, force: true });
   }
 }
-async function legacyProof(sha, activeCatalog = null) {
+async function legacyProof(sha, activeCatalog = null, fetchImpl) {
   const { generateBridge } = require("./generate-pages-redirect-bridge");
   const { verifyLiveDeployment } = require("./verify-pages-redirect-bridge");
   const temporary = fs.mkdtempSync(
@@ -289,13 +325,34 @@ async function legacyProof(sha, activeCatalog = null) {
       skillsIndexPath: paths[1],
       googleVerificationPath: paths[2],
     });
-    const live = await verifyLiveDeployment({
-      deploymentRoot,
-      liveRoot: "https://sickn33.github.io/",
-      liveMode: "all",
-      concurrency: Number(process.env.AAS_LEGACY_CONCURRENCY || 8),
-      timeoutMs: 30000,
-    });
+    const transientFailures = [];
+    let paused, live;
+    try {
+      live = await verifyLiveDeployment({
+        deploymentRoot,
+        liveRoot: "https://sickn33.github.io/",
+        liveMode: "all",
+        concurrency: Number(process.env.AAS_LEGACY_CONCURRENCY || 8),
+        timeoutMs: 30000,
+        attempts: 1,
+        fetchImpl: async (url, options) => {
+          if (paused) throw paused;
+          try { return await fetchAuditResponse(url, options, fetchImpl); }
+          catch (error) {
+            if (!isTransientHttp(error)) throw error;
+            transientFailures.push(error);
+            // The bridge worker pool recognizes fetch failures and gives an
+            // independently observed permanent validation failure precedence.
+            paused ??= new Error("fetch failed", { cause: error });
+            throw paused;
+          }
+        },
+      });
+    } catch (error) {
+      // The legacy verifier drains its workers before returning. Honor the
+      // longest Retry-After from the requests that were already in flight.
+      throw error === paused ? selectAuditFailure(transientFailures) : error;
+    }
     return {
       ...live,
       source: manifest.source_repository,
@@ -484,8 +541,41 @@ function verifyTagExecutionProvenance(repo, version, sha, gh) {
   };
 }
 async function verifyRelease(options, dependencies = {}) {
+  const now = dependencies.now || Date.now;
+  const sleep = dependencies.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const attempts = [];
+  let spentMs = 0, firstFailure = null;
+  for (;;) {
+    const started = now();
+    const report = await verifyReleaseOnce(options, dependencies);
+    const failures = report.failures;
+    firstFailure ??= failures[0] ?? null;
+    const elapsedMs = Math.max(0, now() - started);
+    attempts.push({ attempt: attempts.length + 1, startedAt: new Date(started).toISOString(),
+      completedAt: new Date(now()).toISOString(), elapsedMs, passed: report.complete, firstFailure: failures[0] ?? null });
+    report.auditAttempts = attempts;
+    report.firstFailure = firstFailure;
+    if (report.complete || !failures.length || failures.some((entry) => !entry.transient)) return report;
+
+    spentMs += elapsedMs;
+    const delay = Math.max(2 ** attempts.length * 1000, ...failures.map((entry) => entry.retryAfterMs ?? 0));
+    if (attempts.length > MAX_TRANSIENT_RETRIES || spentMs + delay >= MAX_TRANSIENT_AUDIT_MS) {
+      report.transientRetryBudgetExhausted = true;
+      return report;
+    }
+    const beforeSleep = now();
+    await sleep(delay);
+    spentMs += Math.max(delay, now() - beforeSleep);
+    if (spentMs >= MAX_TRANSIENT_AUDIT_MS) {
+      report.transientRetryBudgetExhausted = true;
+      return report;
+    }
+  }
+}
+
+async function verifyReleaseOnce(options, dependencies) {
   const execute = dependencies.run || run,
-    fetchText = dependencies.fetch || fetchBounded;
+    fetchText = dependencies.fetch || ((url) => fetchBounded(url, dependencies.fetchResponse));
   const repo = options.repo || "sickn33/agentic-awesome-skills",
     version = options.version,
     tag = `v${version}`;
@@ -506,6 +596,7 @@ async function verifyRelease(options, dependencies = {}) {
     sha,
     checkedAt: new Date().toISOString(),
     checks: [],
+    failures: [],
   };
   const gh = (endpoint) =>
     JSON.parse(execute("gh", ["api", `repos/${repo}/${endpoint}`]));
@@ -518,6 +609,7 @@ async function verifyRelease(options, dependencies = {}) {
   } catch (error) {
     provenanceError = error.message;
     report.provenance = { status: "blocked", observed: provenanceError };
+    report.failures.push({ component: "provenance", message: provenanceError, transient: false });
   }
 
   async function check(component, expected, observe, action) {
@@ -531,6 +623,8 @@ async function verifyRelease(options, dependencies = {}) {
         action: null,
       });
     } catch (error) {
+      report.failures.push({ component, message: error.message, transient: isTransientHttp(error),
+        httpStatus: error.httpStatus ?? null, retryAfterMs: error.retryAfterMs ?? null });
       report.checks.push({
         component,
         status: "blocked",
@@ -541,11 +635,14 @@ async function verifyRelease(options, dependencies = {}) {
     }
   }
   let activeCatalog = null, activeCatalogError = null;
-  try { activeCatalog = await (dependencies.activeCatalogProof || require("./catalog_public_verify.cjs").activeCatalogProof)(version); }
-  catch (error) { activeCatalogError = error.message; }
+  try {
+    activeCatalog = await (dependencies.activeCatalogProof || require("./catalog_public_verify.cjs").activeCatalogProof)(version, {
+      fetch: (url, options) => fetchAuditResponse(url, options, dependencies.fetchResponse),
+    });
+  } catch (error) { activeCatalogError = error; }
   await Promise.all([
     check("active-catalog-provenance", version, () => {
-      if (activeCatalogError) throw new Error(activeCatalogError);
+      if (activeCatalogError) throw activeCatalogError;
       return activeCatalog?.descriptor || { embeddedRelease: version };
     }, "Verify the independently published catalog descriptor and immutable workflow."),
     check(
@@ -654,10 +751,13 @@ async function verifyRelease(options, dependencies = {}) {
           "/robots.txt",
           "/skills.json",
         ];
-        const values = await Promise.all(
+        const results = await Promise.allSettled(
           urls.map((url) => fetchText(`https://aaskills.tech${url}`)),
         );
-        if (activeCatalogError) throw new Error(activeCatalogError);
+        const failed = selectAuditFailure(results.filter((result) => result.status === "rejected").map((result) => result.reason));
+        if (failed) throw failed;
+        const values = results.map((result) => result.value);
+        if (activeCatalogError) throw activeCatalogError;
         const expectedSkills = activeCatalog?.skills || JSON.parse(
           (dependencies.snapshot || snapshot)(sha, "skills_index.json"),
         );
@@ -692,7 +792,7 @@ async function verifyRelease(options, dependencies = {}) {
     check(
       "legacy-bridge",
       sha,
-      () => (dependencies.legacyProof || legacyProof)(sha, activeCatalog),
+      () => (dependencies.legacyProof || legacyProof)(sha, activeCatalog, dependencies.fetchResponse),
       "Run protected bridge synchronization and full live verification, including webmaster verification.",
     ),
     target === "github-site" ? report.checks.push({component: "local-mcp-hosts", status: "not-requested", expected: version, observed: "Registry-backed local hosts unchanged; no runtime or client reload claim"}) : check(

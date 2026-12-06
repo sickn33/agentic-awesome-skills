@@ -240,6 +240,82 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   latestFailed=false;
   assert.equal((await verifyRelease({version,target:'github-site'},deps)).complete,false,'missing disclosure blocks github-site');
   await assert.rejects(()=>verifyRelease({version,target:'invalid'},deps),/Unknown publication target/);
+  const urls = ['/', '/plugins', '/sitemap.xml', '/llms.txt', '/robots.txt', '/skills.json'];
+  async function auditWithResponses(respond, { elapsedMs = 0, legacy = skipDeps.legacyProof } = {}) {
+    let now = Date.now(), attempts = 0;
+    const visited = [], waits = [];
+    const result = await verifyRelease({ version, target: 'github-site' }, {
+      ...skipDeps,
+      fetch: undefined,
+      now: () => now,
+      sleep: async (ms) => { waits.push(ms); now += ms; },
+      activeCatalogProof: async () => { attempts++; visited.push([]); now += elapsedMs; return null; },
+      legacyProof: legacy,
+      fetchResponse: async (url) => {
+        const pathname = new URL(url).pathname;
+        visited.at(-1).push(pathname);
+        return respond(pathname, attempts) ?? new Response(await deps.fetch(url));
+      },
+    });
+    return { result, visited, waits };
+  }
+
+  for (const [retryAfter, expectedWait] of [['7', 7000], [null, 2000]]) {
+    const { result, visited, waits } = await auditWithResponses((url, attempt) => (
+      url === '/skills.json' && attempt === 1
+        ? new Response('', { status: 429, headers: retryAfter ? { 'Retry-After': retryAfter } : undefined })
+        : undefined
+    ));
+    assert.equal(result.complete, true);
+    assert.deepEqual(waits, [expectedWait]);
+    assert.deepEqual(visited, [urls, urls], 'every URL must pass in the same complete audit attempt');
+    assert.equal(result.firstFailure.httpStatus, 429);
+    assert.equal(result.firstFailure.retryAfterMs, retryAfter ? 7000 : null);
+    assert.deepEqual(result.auditAttempts.map((attempt) => attempt.passed), [false, true]);
+  }
+
+  const scheduledAt = Math.ceil(Date.now() / 1000) * 1000 + 12000;
+  const dated = await auditWithResponses((url, attempt) => url === '/' && attempt === 1
+    ? new Response('', { status: 503, headers: { 'Retry-After': new Date(scheduledAt).toUTCString() } })
+    : undefined);
+  assert.equal(dated.result.complete, true);
+  assert(dated.waits[0] >= 10000 && dated.waits[0] <= 13000);
+
+  const tooLong = await auditWithResponses((url) => url === '/skills.json'
+    ? new Response('', { status: 429, headers: { 'Retry-After': '990' } })
+    : undefined);
+  assert.equal(tooLong.result.complete, false);
+  assert.equal(tooLong.result.transientRetryBudgetExhausted, true);
+  assert.deepEqual(tooLong.waits, []);
+  assert.equal(tooLong.visited.length, 1);
+
+  const repeated = await auditWithResponses((url) => url === '/skills.json'
+    ? new Response('', { status: 503 })
+    : undefined, { elapsedMs: 28000 });
+  assert.equal(repeated.visited.length, 2, 'elapsed failed audits and scheduled delays share one budget');
+  assert.equal(repeated.result.transientRetryBudgetExhausted, true);
+  assert.deepEqual(repeated.waits, [2000]);
+
+  const permanent = await auditWithResponses((url) => {
+    if (url === '/') return new Response('', { status: 429 });
+    if (url === '/skills.json') return new Response('', { status: 404 });
+  });
+  assert.equal(permanent.result.complete, false);
+  assert.equal(permanent.result.failures[0].httpStatus, 404);
+  assert.deepEqual(permanent.waits, []);
+  assert.equal(permanent.visited.length, 1);
+
+  let bridgeRuns = 0;
+  const bridgeRetry = await auditWithResponses(() => undefined, {
+    legacy: async () => {
+      if (++bridgeRuns === 1) throw Object.assign(new Error('legacy probe rate limited'), { httpStatus: 429, retryAfterMs: 3000 });
+      return skipDeps.legacyProof();
+    },
+  });
+  assert.equal(bridgeRetry.result.complete, true);
+  assert.deepEqual(bridgeRetry.visited, [urls, urls]);
+  assert.deepEqual(bridgeRetry.waits, [3000]);
+
   console.log("release verification regressions passed");
 })().catch((error) => {
   console.error(error);
