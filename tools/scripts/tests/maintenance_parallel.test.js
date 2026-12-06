@@ -130,3 +130,51 @@ test("child termination and missing commands are failures, including web install
     assert.notEqual((await executeCheckAsync(root, "missing-script", plan)).exitCode, 0);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+for (const failure of [false, true]) {
+  test(`prerequisite receipts preserve plan order and drain siblings (failure=${failure})`, async () => {
+    const { executePlan } = require("../maintenance_validate.cjs");
+    const root = path.resolve(__dirname, "../../..");
+    const checks = ["security:docs", "source-credits", "preview", "validate:references", "check:aas-v1-catalog"];
+    const events = [];
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const receipt = await executePlan(root, { ...plan, checks }, async (command, args) => {
+      const canonical = [...args].find(arg => [
+        "security:docs", "check:readme-credits", "registry:preview", "sync:metadata",
+        "catalog", "build:aas-v1-catalog", "sync:web-assets", "validate:references", "check:aas-v1-catalog",
+      ].includes(arg));
+      events.push(canonical);
+      if (canonical === "security:docs") {
+        await gate;
+        events.push("security finished");
+        return { status: 0 };
+      }
+      if (canonical === "check:readme-credits") {
+        release();
+        return { status: failure ? 7 : 0 };
+      }
+      return { status: 0 };
+    });
+    assert.deepEqual(events.slice(0, 3), ["security:docs", "check:readme-credits", "security finished"]);
+    assert.equal(receipt.passed, !failure);
+    assert.deepEqual(receipt.results.map(result => result.check), failure ? checks.slice(0, 2) : checks);
+    assert.deepEqual(receipt.results.slice(0, 2).map(result => result.commands[0].exitCode), [0, failure ? 7 : 0]);
+    if (failure) assert.equal(events.length, 3);
+    else assert.deepEqual(events.slice(-3), ["sync:web-assets", "validate:references", "check:aas-v1-catalog"]);
+  });
+}
+
+test("unrecognized npm lifecycle hooks keep prerequisite execution serial", async t => {
+  const { executePlan } = require("../maintenance_validate.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-maintenance-hook-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const scripts = { ...require("../../../package.json").scripts, "presecurity:docs": "node arbitrary.js" };
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ scripts }));
+  const calls = [];
+  const receipt = await executePlan(root, { ...plan, checks: ["security:docs", "source-credits", "preview"] },
+    async (command, args) => { calls.push(args); return { status: 5 }; });
+  assert.equal(receipt.passed, false);
+  assert.equal(calls.length, 1);
+  assert.equal(receipt.results[0].exitCode, 5);
+});

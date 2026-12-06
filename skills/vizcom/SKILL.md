@@ -29,6 +29,8 @@ Trigger this skill when:
 4. **Iterative Exploration**: Use Vizcom's rendering modes and infinite canvas to tweak textures, colors, or forms until the result is striking.
 5. **Finalize**: Present the high-fidelity render.
 
+Before uploading, identify which proportions, seams, cutouts and interfaces must stay fixed. Compare each returned view against the input and reject changes to those constraints. Label renders as concept visuals and record any deliberate departures from the sketch. Confirm the user's permission before uploading non-public designs.
+
 ## Strict Rules
 
 - Use this optional service only when it fits the user's requested task and existing design system; never mandate a provider or override supplied assets.
