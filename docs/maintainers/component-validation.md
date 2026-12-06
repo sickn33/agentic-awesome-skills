@@ -60,6 +60,10 @@ before the sequential remainder. A successful summary includes the complete coun
 null shard fields, worker count and a digest of the full sorted test inventory.
 When modifying a cohort member, recheck that it reads shared source only and writes
 within isolated fixtures; return it to sequential scheduling if that no longer holds.
+When `AAS_TEST_CANDIDATE_TARBALL` is not already supplied by a release candidate,
+the suite packs one read-only, SHA-256-verified archive in a suite-owned temp
+directory for the packed-runtime tests and verifies its digest before and after
+execution while keeping every mutating fixture isolated.
 Compare complete suites and whole CI separately. No product verification, durability
 barrier or test assertion is removed, and the repository script suite is never restored from a result cache.
 

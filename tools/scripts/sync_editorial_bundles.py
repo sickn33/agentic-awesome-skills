@@ -12,9 +12,8 @@ import tempfile
 import time
 import uuid
 from collections.abc import Iterator
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 import yaml
 
@@ -948,8 +947,7 @@ def _remove_tree(path: Path, retries: int = 3, delay_seconds: float = 0.1) -> No
         raise last_error
 
 
-@dataclass(frozen=True)
-class MirroredFile:
+class MirroredFile(NamedTuple):
     content: bytes
     mode: int | None = None  # Generated files use the default non-executable mode.
 
