@@ -30,6 +30,10 @@ class SecurityPattern:
     severity: str          # error | warning | info
     description: str
     rationale: str
+    compiled: re.Pattern[str] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "compiled", re.compile(self.regex, re.IGNORECASE))
 
 
 SECURITY_PATTERNS: list[SecurityPattern] = [
@@ -130,6 +134,8 @@ _ALLOWLIST_MARKERS = (
 )
 TEXT_EXTENSIONS = {".cjs", ".js", ".json", ".md", ".mjs", ".py", ".sh", ".ts", ".txt", ".yaml", ".yml"}
 SUPPORT_FILE_PATTERN_CODES = {"SEC002", "SEC003", "SEC004", "SEC005", "SEC008"}
+_SUPPORT_FILE_PATTERNS = [pattern for pattern in SECURITY_PATTERNS if pattern.code in SUPPORT_FILE_PATTERN_CODES]
+_FRONTMATTER = re.compile(r"^---\s*\n.*?\n---\s*\n?", re.DOTALL)
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +248,8 @@ def scan_content(
             continue
 
         for pattern in active_patterns:
-            if not re.search(pattern.regex, line, re.IGNORECASE):
+            matched = pattern.compiled.search(line)
+            if not matched:
                 continue
 
             # Offensive skills get errors downgraded to warnings
@@ -250,14 +257,13 @@ def scan_content(
             if is_offensive and severity == "error":
                 severity = "warning"
 
-            matched = re.search(pattern.regex, line, re.IGNORECASE)
             result.flags.append(
                 SecurityFlag(
                     code=pattern.code,
                     severity=severity,
                     message=pattern.description,
                     line=line_no,
-                    matched_text=(matched.group(0) if matched else "").strip(),
+                    matched_text=matched.group(0).strip(),
                     pattern_regex=pattern.regex,
                 )
             )
@@ -288,9 +294,9 @@ def scan_skill_file(skill_path: Path) -> ScanResult | None:
         body = file_path.read_text(encoding="utf-8", errors="replace")
         patterns = SECURITY_PATTERNS
         if file_path.name == "SKILL.md":
-            body = re.sub(r"^---\s*\n.*?\n---\s*\n?", "", body, count=1, flags=re.DOTALL)
+            body = _FRONTMATTER.sub("", body, count=1)
         else:
-            patterns = [pattern for pattern in SECURITY_PATTERNS if pattern.code in SUPPORT_FILE_PATTERN_CODES]
+            patterns = _SUPPORT_FILE_PATTERNS
         result.flags.extend(
             scan_content(
                 skill_id=skill_path.name,
@@ -308,7 +314,7 @@ def scan_all_skills(skills_dir: Path) -> list[ScanResult]:
     results: list[ScanResult] = []
     for skill_file in sorted(skills_dir.rglob("SKILL.md")):
         skill_path = skill_file.parent
-        if any(part.startswith(".") for part in skill_path.parts):
+        if any(part.startswith(".") for part in skill_path.relative_to(skills_dir).parts):
             continue
         result = scan_skill_file(skill_path)
         if result is not None:

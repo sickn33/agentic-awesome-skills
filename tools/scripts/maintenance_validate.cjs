@@ -67,45 +67,85 @@ function canUnifyValidateAndBudget(root, checks, index) {
   }
 }
 
-function executePlan(root, plan, execute = spawnSync) {
+const INDEPENDENT_CHECKS = new Map([
+  ["security:docs", ["security:docs", "node tools/scripts/tests/docs_security_content.test.js"]],
+  ["source-credits", ["check:readme-credits", "node tools/scripts/run-python.js tools/scripts/check_readme_credits.py"]],
+  ["validate:references", ["validate:references", "node tools/scripts/run-python.js tools/scripts/validate_references.py"]],
+  ["check:aas-v1-catalog", ["check:aas-v1-catalog", "node tools/scripts/build-aas-v1-offline-catalog.js --check"]],
+]);
+
+function independentChecks(root) {
+  try {
+    const { scripts } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    return new Set([...INDEPENDENT_CHECKS].filter(([, [name, command]]) =>
+      scripts?.[name] === command && !Object.hasOwn(scripts, `pre${name}`) && !Object.hasOwn(scripts, `post${name}`)
+    ).map(([check]) => check));
+  } catch {
+    return new Set();
+  }
+}
+
+function spawnCheck(command, args, options) {
+  return new Promise(resolve => {
+    const child = spawn(command, args, options);
+    let error;
+    child.once("error", failure => { error = failure; });
+    child.once("close", status => resolve({ status, error }));
+  });
+}
+
+async function executeCheckAsync(root, check, plan, execute = spawnCheck, commands = commandsFor(check, root, plan)) {
+  const started = Date.now();
+  if (!commands.length) throw new Error(`Empty required check: ${check}`);
+  const commandTimings = [];
+  let exitCode = 0;
+  for (const [command, args] of commands) {
+    const invocation = resolveCommandInvocation(command, args);
+    const commandStarted = Date.now();
+    const result = await execute(invocation.command, invocation.args, { cwd: root, stdio: "inherit", shell: false });
+    exitCode = result?.error ? 1 : (result?.status ?? 1);
+    commandTimings.push({ command, args, elapsedMs: Date.now() - commandStarted, exitCode });
+    if (exitCode) break;
+  }
+  return { check, exitCode, elapsedMs: Date.now() - started, commands: commandTimings };
+}
+
+function failedCheck(check, error) {
+  return { check, exitCode: 1, error: String(error?.message || error) };
+}
+
+async function executePlan(root, plan, execute = spawnCheck) {
   const results = [];
+  const independent = independentChecks(root);
   for (let i = 0; i < plan.checks.length; i++) {
     const check = plan.checks[i];
-    const started = Date.now();
-    let exitCode = 0;
-    const commandTimings = [];
     if (canUnifyValidateAndBudget(root, plan.checks, i)) {
-      const command = "npm";
-      const args = ["run", "validate:with-budget"];
-      const invocation = resolveCommandInvocation(command, args);
-      const commandStarted = Date.now();
-      const r = execute(invocation.command, invocation.args, { cwd: root, stdio: "inherit", shell: false });
-      exitCode = r.error ? 1 : (r.status ?? 1);
-      commandTimings.push({ command, args, elapsedMs: Date.now() - commandStarted, exitCode });
-      results.push({ check: "validate", exitCode, elapsedMs: Date.now() - started, commands: commandTimings, unifiedWith: "check:warning-budget" });
-      if (exitCode) break;
-      results.push({ check: "check:warning-budget", exitCode: 0, elapsedMs: 0, commands: [], unifiedWith: "validate" });
+      const result = await executeCheckAsync(root, check, plan, execute, [["npm", ["run", "validate:with-budget"]]])
+        .catch(error => failedCheck(check, error));
+      results.push({ ...result, unifiedWith: "check:warning-budget" });
+      if (result.exitCode) break;
+      results.push({ check: "check:warning-budget", exitCode: 0, elapsedMs: 0, commands: [], unifiedWith: check });
       i += 1;
       continue;
     }
-    const commands = commandsFor(check, root, plan);
-    if (!commands.length) throw new Error(`Empty required check: ${check}`);
-    for (const [command, args] of commands) {
-      const invocation = resolveCommandInvocation(command, args);
-      const commandStarted = Date.now();
-      const r = execute(invocation.command, invocation.args, { cwd: root, stdio: "inherit", shell: false });
-      commandTimings.push({ command, args, elapsedMs: Date.now() - commandStarted, exitCode: r.error ? 1 : (r.status ?? 1) });
-      if (r.error || r.status !== 0) { exitCode = r.status || 1; break; }
+    // Only overlap adjacent, audited read-only commands. In particular preview
+    // remains a barrier before references and catalog checks read its outputs.
+    const group = [check];
+    if (independent.has(check) && independent.has(plan.checks[i + 1])) {
+      group.push(plan.checks[++i]);
     }
-    results.push({ check, exitCode, elapsedMs: Date.now() - started, commands: commandTimings });
-    if (exitCode) break;
+    const settled = await Promise.allSettled(group.map(name => executeCheckAsync(root, name, plan, execute)));
+    const receipts = settled.map((result, index) => result.status === "fulfilled" ? result.value
+      : failedCheck(group[index], result.reason));
+    results.push(...receipts);
+    if (receipts.some(result => result.exitCode)) break;
   }
   let passed = false;
   try { passed = verifyResults(plan.checks, results); } catch { /* retain incomplete evidence */ }
   return { ...plan, results, passed };
 }
-// Only the independent full-suite tail overlaps. Keep prerequisites ordered and
-// leave the complete, unsharded script suite as one invocation.
+// The complete, unsharded script suite and isolated web validation overlap
+// after their prerequisites have drained.
 function prepareWebCopy(root, headSha) {
   const directory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aas-validation-web-"));
   const cleanup = () => fs.rmSync(directory, { recursive: true, force: true });
@@ -139,27 +179,10 @@ function prepareWebCopy(root, headSha) {
     return { root: directory, cleanup };
   } catch (error) { cleanup(); throw error; }
 }
-function executeCheckAsync(root, check, plan) {
-  const started = Date.now();
-  return (async () => {
-    const commands = commandsFor(check, root, plan);
-    if (!commands.length) throw new Error(`Empty required check: ${check}`);
-    for (const [command, args] of commands) {
-      const invocation = resolveCommandInvocation(command, args);
-      const exitCode = await new Promise(resolve => {
-        const child = spawn(invocation.command, invocation.args, { cwd: root, stdio: "inherit", shell: false });
-        child.once("error", () => resolve(1));
-        child.once("close", code => resolve(code ?? 1));
-      });
-      if (exitCode) return { check, exitCode, elapsedMs: Date.now() - started };
-    }
-    return { check, exitCode: 0, elapsedMs: Date.now() - started };
-  })();
-}
 async function executeParallelPlan(root, plan, { prepare = prepareWebCopy, run = executeCheckAsync, serial = executePlan } = {}) {
   const started = Date.now();
   if (plan.checks.slice(-2).join(",") !== "test,web") return serial(root, plan);
-  const prerequisites = serial(root, { ...plan, checks: plan.checks.slice(0, -2) });
+  const prerequisites = await serial(root, { ...plan, checks: plan.checks.slice(0, -2) });
   if (!prerequisites.passed) return { ...plan, results: prerequisites.results, passed: false };
   let copy;
   const preparationStarted = Date.now();
@@ -167,7 +190,10 @@ async function executeParallelPlan(root, plan, { prepare = prepareWebCopy, run =
     copy = prepare(root, plan.headSha);
     const preparationMs = Date.now() - preparationStarted;
     // allSettled waits for both branches even when one fails, before cleanup.
-    const settled = await Promise.allSettled([run(root, "test", plan), run(copy.root, "web", plan)]);
+    const settled = await Promise.allSettled([
+      Promise.resolve().then(() => run(root, "test", plan)),
+      Promise.resolve().then(() => run(copy.root, "web", plan)),
+    ]);
     const tail = settled.map((result, i) => result.status === "fulfilled" ? result.value
       : { check: ["test", "web"][i], exitCode: 1, error: String(result.reason?.message || result.reason) });
     const results = [...prerequisites.results, ...tail];
@@ -193,7 +219,7 @@ async function main(argv) {
     throw new Error("Validation checkout must equal the requested head");
   if (!options.plan && git(root, ["status", "--porcelain", "--untracked-files=normal"]).toString().trim())
     throw new Error("Validation requires a clean immutable source checkout");
-  const receipt = options.plan ? plan : options.parallel ? await executeParallelPlan(root, plan) : executePlan(root, plan);
+  const receipt = options.plan ? plan : options.parallel ? await executeParallelPlan(root, plan) : await executePlan(root, plan);
   const json = JSON.stringify(receipt, null, 2) + "\n";
   if (options.output) { fs.mkdirSync(path.dirname(path.resolve(options.output)), { recursive: true }); fs.writeFileSync(options.output, json); }
   process.stdout.write(json);

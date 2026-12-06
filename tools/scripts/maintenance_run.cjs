@@ -55,7 +55,7 @@ async function drive(options, dependencies) {
           // A fork's first checks cannot exist until the sole merge authority
           // approves its workflows. This read-only hint only schedules that gate;
           // it grants no approval, review, workflow or merge authority itself.
-          if (!approvalCandidate && dependencies.approvalPending
+          if (!approvalCandidate && !attempted.has(`${candidate.pr}:${candidate.head}:approval`) && dependencies.approvalPending
               && await dependencies.approvalPending(candidate)) approvalCandidate = candidate;
           waiting = true;
           continue;
@@ -63,22 +63,25 @@ async function drive(options, dependencies) {
       }
       item = candidate; break;
     }
-    item ??= approvalCandidate; // Prefer independently ready work before waiting inside the gate.
+    // Ready merges take precedence. Start pending fork CI before unrelated
+    // intake so it can run while the coordinator advances other work.
+    if (approvalCandidate && (!item || item.action === 'intake')) item = approvalCandidate;
     if (!item && waiting) {
       await sleep(Math.min(30_000, Math.max(0, deadline - Date.now())));
       continue;
     }
     if (!item) return {status:'attention-required', pending:plan.pending, steps};
-    const action = item.action === 'merge' ? 'merge' : item.action === 'align' ? 'align' : 'intake';
-    attempted.add(`${item.pr}:${item.head}:${item.action}`);
+    const action = item === approvalCandidate ? 'approval' : item.action;
+    attempted.add(`${item.pr}:${item.head}:${action}`);
     if (action === 'align') aligned.add(item.pr);
     // The observed full SHA is always passed to the one-shot alignment endpoint.
-    const result = await dependencies.execute(action, item);
+    const result = await dependencies.execute(action, item, pulls.find(p => p.number === item.pr));
     steps.push({pr:item.pr, head:item.head, action, result});
     const failures = [result, ...(result.results || [])].filter(r => r.success === false || r.status === 'blocked');
     if (failures.some(r => ['WRITE_UNCERTAIN','STATE_LOCKED','AUTH_REQUIRED','RATE_LIMITED','INVALID_RESPONSE','NETWORK_UNAVAILABLE'].includes(r.failureCode))) {
       return {status:'blocked', steps};
     }
+    if (action === 'approval' && failures.length) attempted.add(`${item.pr}:${item.head}:merge`);
     // No repeat of a failed merge, alignment or unchanged intake in this run.
     // Other PRs remain available; a fresh invocation always re-reads live state.
   }

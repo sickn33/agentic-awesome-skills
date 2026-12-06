@@ -10,6 +10,7 @@ const test = require("node:test");
 const zlib = require("node:zlib");
 const { spawnSync } = require("node:child_process");
 const core = require("../../lib/aas-v1");
+const { packCandidateTarball, readCandidateTarball } = require("./run-test-suite");
 const { mcpBackupCleanup, mcpConfigure } = require("../../lib/aas-v1/cli/main");
 
 function octal(value, length) {
@@ -170,24 +171,10 @@ test("runtime promotion rejects a private parent beneath a replaceable ancestor"
 test("the packed runtime launches MCP from an isolated verified dependency closure", async (t) => {
   const root = await temp(t);
   const repoRoot = path.resolve(__dirname, "../../..");
-  const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
-  const packed = process.env.AAS_TEST_CANDIDATE_TARBALL ? { status: 0, stdout: process.env.AAS_TEST_CANDIDATE_TARBALL } : spawnSync(npmCommand, [
-    "pack",
-    "--ignore-scripts",
-    "--silent",
-    "--pack-destination",
-    root,
-    "--cache",
-    path.join(root, "npm-cache"),
-  ], {
-    cwd: repoRoot,
-    encoding: "utf8",
-    shell: process.platform === "win32",
-    maxBuffer: 2 * 1024 * 1024,
-  });
-  assert.equal(packed.status, 0, packed.stderr);
-  const archiveName = packed.stdout.trim().split(/\r?\n/).at(-1);
-  const archive = await fsp.readFile(process.env.AAS_TEST_CANDIDATE_TARBALL || path.join(root, archiveName));
+  const candidate = process.env.AAS_TEST_CANDIDATE_TARBALL
+    ? { archivePath: process.env.AAS_TEST_CANDIDATE_TARBALL, digest: process.env.AAS_TEST_CANDIDATE_TARBALL_SHA256 }
+    : packCandidateTarball(repoRoot, root);
+  const archive = readCandidateTarball(candidate.archivePath, candidate.digest);
   const integrity = `sha512-${crypto.createHash("sha512").update(archive).digest("base64")}`;
   const packageVersion = require(path.join(repoRoot, "package.json")).version;
   const tarballUrl = `https://registry.npmjs.org/agentic-awesome-skills/-/agentic-awesome-skills-${packageVersion}.tgz`;
