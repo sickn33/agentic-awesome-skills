@@ -1,0 +1,673 @@
+/* Laid out like a feed on the web: a rounded video card, the action rail beside it (outside
+   the video), and the post's caption overlaid on the bottom of the video. */
+.session-reels {
+  --page: #fff;
+  --text: #161823;
+  --muted: rgba(22, 24, 35, 0.56);
+  --btn: #f1f1f2;
+  --btn-hover: #e3e3e5;
+  --add: #0a8f4a;
+  --del: #d92d20;
+  --header: 64px;
+  --rail: 56px;
+  --gap: 16px;
+  position: fixed;
+  inset: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  .session-reels {
+    --page: #121212;
+    --text: #f1f1f2;
+    --muted: rgba(241, 241, 242, 0.56);
+    --btn: #2a2a2c;
+    --btn-hover: #38383b;
+    --add: #3fd47a;
+    --del: #ff6b63;
+  }
+}
+
+/* Stands alone: needs nothing from the page around it */
+.session-reels,
+.session-reels * {
+  box-sizing: border-box;
+}
+
+/* Header: back, and projects as tabs */
+.sr-top {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--header);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  background: var(--page);
+}
+
+.sr-home {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 18px;
+  background: var(--btn);
+}
+
+.sr-home:hover {
+  background: var(--btn-hover);
+}
+
+.sr-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.sr-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.sr-chips button {
+  flex: none;
+  appearance: none;
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--btn);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sr-chips button:hover {
+  background: var(--btn-hover);
+}
+
+.sr-chips button span {
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-chips button.on {
+  background: var(--text);
+  color: var(--page);
+}
+
+.sr-chips button.on span {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.sr-chips button:focus-visible,
+.sr-home:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Feed */
+.sr-feed {
+  position: absolute;
+  inset: var(--header) 0 0 0;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.sr-feed::-webkit-scrollbar {
+  display: none;
+}
+
+.sr-slot {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0 16px 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.sr-reel {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap);
+}
+
+.sr-stage {
+  position: relative;
+  /* As tall as the feed allows, but always leaving room for the rail beside it */
+  width: min((100dvh - var(--header) - 16px) * 9 / 16, 100vw - 32px - var(--rail) - var(--gap));
+  aspect-ratio: 9 / 16;
+  flex: none;
+  border-radius: 16px;
+  overflow: hidden;
+  /* The reel is paper, so everything on it is ink: no gradients, no shadows, no dark chips */
+  background: #f6f5f1;
+  color: #262521;
+}
+
+.sr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.sr-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  text-align: center;
+  color: #8f8c84;
+  pointer-events: none;
+}
+
+.sr-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(38, 37, 33, 0.1);
+  border-top-color: #262521;
+  animation: sr-spin 0.8s linear infinite;
+}
+
+@keyframes sr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Top corners of the video: play/pause, and more */
+.sr-controls {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.sr-icon-btn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #262521;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.sr-icon-btn:hover:not(:disabled) {
+  background: rgba(38, 37, 33, 0.06);
+}
+
+.sr-icon-btn:focus-visible {
+  outline: 2px solid #262521;
+  outline-offset: 0;
+}
+
+.sr-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Bottom of the video: tag, name · time, caption, sound line */
+.sr-meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 16px 16px 18px;
+  pointer-events: none;
+}
+
+.sr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(38, 37, 33, 0.06);
+  color: #55534d;
+  font-size: 13px;
+}
+
+.sr-name {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.sr-name b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.sr-name span {
+  flex: none;
+  color: #8f8c84;
+  font-size: 14px;
+}
+
+.sr-prompt {
+  display: block;
+  margin: 6px 0 0;
+}
+
+.sr-prompt span {
+  display: -webkit-box;
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sr-prompt.open span {
+  display: block;
+}
+
+/* A long caption is a button: a click opens all of it, another closes it */
+.sr-prompt-btn {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sr-prompt-btn.open {
+  display: block;
+  max-height: min(40vh, 320px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sr-prompt-btn:focus-visible {
+  outline: 2px solid #262521;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Open, the caption covers the picture: plain paper behind it, nothing darker */
+.sr-meta:has(.sr-prompt-btn.open) {
+  background: #f6f5f1;
+}
+
+/* The "sound" line: the model, then how much work */
+.sr-sound {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-sound .sr-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+}
+
+.sr-sound b {
+  font-weight: 500;
+}
+
+.sr-sound span {
+  color: #8f8c84;
+}
+
+/* Thin progress line, thicker on hover, scrubbable */
+.sr-progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 12px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.sr-progress::before,
+.sr-progress-fill {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: rgba(38, 37, 33, 0.1);
+}
+
+.sr-progress-fill {
+  background: #262521;
+  transform-origin: left;
+}
+
+.sr-progress:hover::before,
+.sr-progress:hover .sr-progress-fill {
+  height: 4px;
+}
+
+/* The rail, beside the video: bare outline icons, the count underneath */
+.sr-rail {
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 8px;
+}
+
+.sr-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+}
+
+.sr-icon {
+  display: grid;
+  place-items: center;
+}
+
+.session-reels [hidden] {
+  display: none;
+}
+
+.sr-circle {
+  width: 40px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+}
+
+.sr-stat b {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-add b {
+  color: var(--add);
+}
+
+.sr-del b {
+  color: var(--del);
+}
+
+.sr-export {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sr-export:hover:not(:disabled) .sr-circle {
+  opacity: 0.7;
+}
+
+.sr-export:focus-visible {
+  outline: none;
+}
+
+.sr-export:focus-visible .sr-circle {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.sr-export:disabled {
+  cursor: default;
+}
+
+.sr-export:disabled .sr-circle {
+  opacity: 0.45;
+}
+
+/* Previous / next, at the right edge of the page */
+.sr-nav {
+  position: fixed;
+  right: 24px;
+  top: calc(50% + var(--header) / 2);
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-nav button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--btn);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sr-nav button:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+
+.sr-nav button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.sr-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .sr-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .session-reels {
+    --header: 56px;
+    --rail: 44px;
+    --gap: 8px;
+  }
+
+  .sr-top {
+    padding: 0 12px;
+  }
+
+
+  .sr-slot {
+    padding: 0 12px 12px;
+    place-items: center;
+  }
+
+  .sr-rail {
+    gap: 18px;
+  }
+
+  .sr-stat b {
+    font-size: 12px;
+  }
+}
+
+.sr-empty {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.7;
+  padding: 0 16px;
+}
+
+.sr-empty code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.sr-drop {
+  position: fixed;
+  inset: 12px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--muted);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--page) 85%, transparent);
+  font-size: 18px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* Review before exporting */
+.sr-review {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 24px;
+  border: 0;
+  border-radius: 16px;
+  background: #f6f5f1;
+  color: #262521;
+  font: inherit;
+}
+
+.sr-review[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sr-review::backdrop {
+  background: rgba(246, 245, 241, 0.7);
+}
+
+.sr-review-title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sr-review-hint {
+  margin: 0 0 8px;
+  color: #55534d;
+}
+
+.sr-review-body:focus {
+  outline: none;
+}
+
+.sr-review-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sr-review ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.sr-review li {
+  padding: 8px 0;
+  border-top: 1px solid rgba(38, 37, 33, 0.09);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.sr-review-screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.sr-review-screens img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(38, 37, 33, 0.09);
+}
+
+.sr-review-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.sr-review-actions button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(38, 37, 33, 0.06);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sr-review-actions button.on {
+  background: #262521;
+  color: #f6f5f1;
+}
+
+.sr-review button:focus-visible,
+.sr-review a:focus-visible {
+  outline: 2px solid #262521;
+  outline-offset: 2px;
+}
