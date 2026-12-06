@@ -109,6 +109,7 @@ function draftReleaseChangelog(root, options = {}, dependencies = {}) {
   const diffOutput = run("git", ["diff", "--name-status", "--no-renames", `${base}..${head}`]);
   const addedSkills = [];
   const modifiedSkills = [];
+  const removedSkills = [];
   let securityOrDistTouched = false;
 
   for (const line of diffOutput.split(/\r?\n/)) {
@@ -119,6 +120,7 @@ function draftReleaseChangelog(root, options = {}, dependencies = {}) {
     if (skillMatch) {
       if (status === "A") addedSkills.push(skillMatch[1]);
       else if (status === "M") modifiedSkills.push(skillMatch[1]);
+      else if (status === "D") removedSkills.push(skillMatch[1]);
     }
     if (/^(?:tools\/|\.github\/|package\.json$|schemas\/)/.test(filePath)) {
       securityOrDistTouched = true;
@@ -127,10 +129,12 @@ function draftReleaseChangelog(root, options = {}, dependencies = {}) {
 
   addedSkills.sort();
   modifiedSkills.sort();
+  removedSkills.sort();
 
   const summaryParts = [];
   if (addedSkills.length) summaryParts.push(`adds ${addedSkills.length} catalog skill${addedSkills.length === 1 ? "" : "s"}`);
   if (modifiedSkills.length) summaryParts.push(`updates ${modifiedSkills.length} existing skill${modifiedSkills.length === 1 ? "" : "s"}`);
+  if (removedSkills.length) summaryParts.push(`removes ${removedSkills.length} catalog skill${removedSkills.length === 1 ? "" : "s"}`);
   if (allPulls.length) summaryParts.push(`includes ${allPulls.length} merged pull request${allPulls.length === 1 ? "" : "s"} since ${base}`);
   const summary = summaryParts.length
     ? `Draft release notes for v${version}: ${summaryParts.join(", ")}. Review and refine this summary before publishing.`
@@ -148,6 +152,11 @@ function draftReleaseChangelog(root, options = {}, dependencies = {}) {
     const shown = modifiedSkills.slice(0, 15).map((id) => `\`${id}\``).join(", ");
     const overflow = modifiedSkills.length > 15 ? `, and ${modifiedSkills.length - 15} more` : "";
     improvementLines.push(`- Refreshed ${modifiedSkills.length} existing skill${modifiedSkills.length === 1 ? "" : "s"}: ${shown}${overflow}.`);
+  }
+  if (removedSkills.length) {
+    const shown = removedSkills.slice(0, 15).map((id) => `\`${id}\``).join(", ");
+    const overflow = removedSkills.length > 15 ? `, and ${removedSkills.length - 15} more` : "";
+    improvementLines.push(`- Removed ${removedSkills.length} skill${removedSkills.length === 1 ? "" : "s"}: ${shown}${overflow}.`);
   }
   for (const pr of allPulls.slice(0, 20)) {
     const label = sanitizeLine(pr.title) || `PR #${pr.pr}`;
@@ -203,6 +212,7 @@ function draftReleaseChangelog(root, options = {}, dependencies = {}) {
     head,
     addedSkills,
     modifiedSkills,
+    removedSkills,
     verifiedCredits: contributors.map(({ pr, login, url }) => ({ pr, login, url })),
     markdown,
   };
