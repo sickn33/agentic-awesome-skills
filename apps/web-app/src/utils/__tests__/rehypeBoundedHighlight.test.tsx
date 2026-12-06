@@ -4,7 +4,7 @@ import Markdown from 'react-markdown';
 import { rehypeBoundedHighlight } from '../rehypeBoundedHighlight';
 
 function fence(text: string, language = 'js') {
-  return '\`\`\`' + language + '\n' + text + '\n\`\`\`';
+  return '```' + language + '\n' + text + '\n```';
 }
 
 describe('bounded Markdown highlighting', () => {

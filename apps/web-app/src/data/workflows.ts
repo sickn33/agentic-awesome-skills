@@ -16,7 +16,7 @@ export interface Workflow {
   steps: WorkflowStep[];
 }
 
-export const workflows: Workflow[] = manifest.workflows as Workflow[];
+export const workflows: Workflow[] = manifest.workflows;
 
 export function workflowSkillIds(workflow: Workflow): string[] {
   return [...new Set(workflow.steps.flatMap((step) => step.recommendedSkills))];

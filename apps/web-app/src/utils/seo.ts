@@ -12,13 +12,13 @@ const HOSTED_CATALOG_URL = 'https://aaskills.tech/';
 const TOPIC_ROUTE_PREFIX = '/topics';
 const HOME_CATALOG_COUNT_FALLBACK = 1969;
 
-export interface SeoLandingPageLink {
+interface SeoLandingPageLink {
   label: string;
   href?: string;
   to?: string;
 }
 
-export interface SeoLandingPageSection {
+interface SeoLandingPageSection {
   heading: string;
   body: string;
 }
@@ -72,14 +72,14 @@ export function getCanonicalUrl(canonicalPath: string, siteBaseUrl?: string): st
   return `${normalizedBase}${base === '/' ? '/' : base}`;
 }
 
-export function getAssetCanonicalUrl(canonicalPath: string): string {
+function getAssetCanonicalUrl(canonicalPath: string): string {
   return getAbsolutePublicAssetUrl(toIndexableRoutePath(canonicalPath), {
     baseUrl: import.meta.env.BASE_URL || '/',
     origin: window.location.origin,
   });
 }
 
-export function getAbsoluteAssetUrl(assetPath: string): string {
+function getAbsoluteAssetUrl(assetPath: string): string {
   return getAbsolutePublicAssetUrl(toCanonicalPath(assetPath), {
     baseUrl: import.meta.env.BASE_URL || '/',
     origin: window.location.origin,
@@ -206,7 +206,7 @@ export function getHomeFaqItems(skillCount = 0): Array<{ question: string; answe
 
 function ensureMetaTag(name: string, content: string, attributeName: 'name' | 'property'): void {
   const selector = `meta[${attributeName}="${name}"]`;
-  let tag = document.querySelector(selector) as HTMLMetaElement | null;
+  let tag = document.querySelector(selector);
 
   if (!tag) {
     tag = document.createElement('meta');
@@ -222,17 +222,17 @@ function resolveJsonLdValue(value: SeoJsonLdValue, canonicalUrl: string): Array<
     const resolved = value(canonicalUrl);
 
     if (Array.isArray(resolved)) {
-      return resolved as Array<Record<string, unknown>>;
+      return resolved;
     }
 
     return resolved ? [resolved] : null;
   }
 
   if (Array.isArray(value)) {
-    return value as Array<Record<string, unknown>>;
+    return value;
   }
 
-  return value ? [value as Record<string, unknown>] : null;
+  return value ? [value] : null;
 }
 
 function ensureJsonLdTag(rawJsonLd: Record<string, unknown>): void {
@@ -271,7 +271,7 @@ export function setPageMeta(meta: SeoMeta): void {
   ensureMetaTag('og:image', getAbsoluteAssetUrl(ogImage), 'property');
   ensureMetaTag('twitter:image', getAbsoluteAssetUrl(ogImage), 'name');
 
-  let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  let canonicalLink = document.querySelector('link[rel="canonical"]');
 
   if (!canonicalLink) {
     canonicalLink = document.createElement('link');
@@ -281,7 +281,7 @@ export function setPageMeta(meta: SeoMeta): void {
 
   canonicalLink.setAttribute('href', canonical);
 
-  const jsonLdElements = Array.from(document.querySelectorAll('script[data-seo-jsonld="true"]')) as HTMLScriptElement[];
+  const jsonLdElements = Array.from(document.querySelectorAll('script[data-seo-jsonld="true"]'));
   jsonLdElements.forEach((element) => {
     element.remove();
   });
@@ -300,7 +300,7 @@ export function setPageMeta(meta: SeoMeta): void {
   ensureMetaTag('robots', meta.robots || 'index, follow', 'name');
 }
 
-export function parseDateString(dateValue: string | undefined): number {
+function parseDateString(dateValue: string | undefined): number {
   if (!dateValue) return 0;
   const ts = Date.parse(dateValue);
   return Number.isNaN(ts) ? 0 : ts;
@@ -526,7 +526,7 @@ export function buildTopicLandingFallbackMeta(slug: string | undefined): SeoMeta
   };
 }
 
-export function buildSkillMeta(skill: Skill, _isPriority = false, canonicalPath = '/'): SeoMeta {
+export function buildSkillMeta(skill: Skill, canonicalPath = '/'): SeoMeta {
   const safeName = skill.name || 'Unnamed skill';
   const safeCategory = skill.category || 'Tools';
   const safeSource = skill.source || 'community contributors';
