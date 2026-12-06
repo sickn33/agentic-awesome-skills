@@ -67,6 +67,27 @@ Deleted top-level alias symlinks are evidence-bound only when their canonical ta
 
 Follow [the complete cycle](maintenance-cycle.md) for source PR batches from timed start through final exact-main verification. Complete that no-release cycle before preparing a release, and keep a separate overall timer for combined publication work. Record blockers once and continue independent PRs; no repeated history investigation without changed evidence. Reuse the supplied host verifier, never ad-hoc MCP scripts.
 
+For maintenance sweeps and the source stage of releases on `strict: true` main,
+use [protected consolidation](maintenance-cycle.md#consolidate-three-or-more-reviewed-prs)
+as the standard path when at least three eligible PRs are independent and
+conflict-free. Require intake and complete skill-tree review for every original
+and supply its exact 40-character SHA to `npm run pr:consolidate`. Include the
+reviewed target changelog entry before opening the consolidated PR when
+preparing an authorized release. Preserve original PR/head provenance and contributor trailers through
+the integration and the existing protected squash attribution rules. The
+assembled PR requires its own exact-head review,
+current body admission and full required checks. Only `merge:batch` can merge
+it, with strict protection and administrator enforcement. One consolidated PR
+can replace serial PR check sequences when main stays at the validated base.
+Measure actual elapsed time with the cycle and Actions journals.
+
+Keep all original PRs in the recorded cycle. Verify the replacement merge on
+protected main before the owner closes each original using
+`maintenance:cycle close`, its exact reviewed head and a rationale naming the
+merged replacement. Unresolved originals continue to block cycle verification
+and release preparation. Keep the normal protected release PR and publication
+verification after the source cycle.
+
 ## Resumable batch
 
 Use `npm run merge:batch -- --prs 123,124 --state-dir /absolute/private/state` with necessary review arguments. `--prepare-only` starts safe analyses without merging. The journal preserves attempts, timings and blocked results. Every resume fetches current GitHub state; saved green checks are not authority. Already merged PRs must have a merge commit reachable from current protected main. Independent PRs continue after one is blocked. Any blocked result gives a failing command status. If the evaluator contract changes, refresh the protected checkout before resuming.

@@ -25,6 +25,8 @@ Use for AAS maintainer sweeps, PR repairs and merge batches, runtime/catalog rel
 
 Use the release entry template at the top of the repository's `CHANGELOG.md` for new runtime releases. Preparation and rehearsal validate the target entry before creating a release branch. GitHub publication and the site build use the same changelog entry.
 
+On `strict: true` main, [consolidate three or more independent, conflict-free reviewed PRs](references/maintenance-cycle.md#consolidate-three-or-more-reviewed-prs) using `npm run pr:consolidate`. Bind every original to its reviewed full 40-character SHA after complete-tree review and intake. For an authorized release, include the target changelog entry before opening the consolidated PR. Preserve original PR/head provenance and contributor trailers. Re-review the final assembled head and require its full protected checks before merging the single PR through `merge:batch`. After verifying the merge on protected main, close each original using `maintenance:cycle close` with its exact head and merged replacement rationale. Verify the full original cycle before release preparation.
+
 GitHub Release and Pages are the default complete publication target. Use `release:publish -- X.Y.Z`, then `release:finalize` for Pages, both legacy passes and hosted verification. `release:verify -- --version X.Y.Z` defaults to `github-site` and marks npm and registry-backed local hosts as `not-requested`. The legacy `--skip-npm` flag is equivalent to the default. Explicitly authorized npm publication uses `--publish-npm` and requires the exact npm workflow to succeed before GitHub Release creation. Use `--target npm` to verify that distribution explicitly.
 
 ## Examples

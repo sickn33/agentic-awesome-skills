@@ -60,6 +60,7 @@
     "pr:preflight": "node tools/scripts/pr_preflight.cjs",
     "pr:evidence": "node tools/scripts/run-python.js tools/scripts/changed_skill_evidence.py",
     "pr:decision": "node tools/scripts/pr_decision_manifest.cjs",
+    "pr:consolidate": "node tools/scripts/consolidate_batch_pr.cjs",
     "merge:batch": "node tools/scripts/merge_batch.cjs",
     "release:preflight": "node tools/scripts/release_workflow.js preflight",
     "release:rehearse": "node tools/scripts/release_workflow.js rehearse",
