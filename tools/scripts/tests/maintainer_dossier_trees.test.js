@@ -6,17 +6,27 @@ const records = [
   { status: 'D', old_path: 'skills/deleted/SKILL.md' },
 ];
 const seenPathspecs = [];
-function run(_command, args) {
-  if (args[0] === 'rev-parse') return tree;
+const treeEntry = (root) => `040000 tree ${tree} -\t${root}\0`;
+const blobEntry = (file, mode = '100644', size = 4) => `${mode} blob ${oid} ${size}\t${file}\0`;
+function readBatch(args, options) {
+  assert.deepEqual(args, ['cat-file', '--batch']);
+  return Buffer.from(options.input.trimEnd().split('\n').map((id) => `${id} blob 4\ntest\n`).join(''));
+}
+let blobCalls = 0;
+function run(_command, args, options) {
+  if (args[0] === 'cat-file') {
+    blobCalls++;
+    return readBatch(args, options);
+  }
   const dashIndex = args.indexOf('--');
   seenPathspecs.push(args.slice(dashIndex + 1));
-  const roots = args[3] === 'base' ? ['old', 'deleted'] : ['new'];
-  return roots
-    .flatMap((root) => ['SKILL.md', 'references/guide.md'].map((f) => `100644 blob ${oid} 4\tskills/${root}/${f}`))
-    .join('\n');
+  assert.deepEqual(args.slice(0, 6), ['--literal-pathspecs', 'ls-tree', '-r', '-t', '-l', '-z']);
+  const roots = args[dashIndex - 1] === 'base' ? ['skills/old', 'skills/deleted'] : ['skills/new'];
+  return roots.map((root) => treeEntry(root) + blobEntry(root + '/SKILL.md') + blobEntry(root + '/references/guide.md')).join('');
 }
-const before = collectSkillTrees('base', records, run, () => Buffer.from('test'));
-const after = collectSkillTrees('head', records, run, () => Buffer.from('test'));
+const before = collectSkillTrees('base', records, run);
+const after = collectSkillTrees('head', records, run);
+assert.equal(blobCalls, 2, 'one batch per ref including shared blobs');
 assert.deepEqual(before.map((s) => s.root), ['skills/deleted', 'skills/old']);
 assert.deepEqual(after.map((s) => s.root), ['skills/new']);
 assert.equal(before[0].files.length, 2, 'deleted skill review retains its complete previous tree');
@@ -33,21 +43,27 @@ const nestedRecords = [
   { status: 'M', old_path: 'skills/security/aws-secrets-rotation/references/guide.md', new_path: 'skills/security/aws-secrets-rotation/references/guide.md' },
 ];
 let nestedPathspecs = null;
-const nestedRun = (_command, args) => {
-  if (args[0] === 'rev-parse') return tree;
+const nestedRun = (_command, args, options) => {
+  if (args[0] === 'cat-file') return readBatch(args, options);
   nestedPathspecs = args.slice(args.indexOf('--') + 1);
-  return [
+  return treeEntry('skills/security') + treeEntry('skills/security/aws-secrets-rotation') + [
     'skills/security/SKILL.md',
     'skills/security/aws-secrets-rotation/SKILL.md',
     'skills/security/aws-secrets-rotation/references/guide.md',
-  ]
-    .map((f) => `100644 blob ${oid} 4\t${f}`)
-    .join('\n');
+    'skills/security/aws-secrets-rotation/references/a b\n.md',
+  ].map((file) => blobEntry(file)).join('')
+    + blobEntry('skills/security/link', '120000')
+    + blobEntry('skills/security/executable', '100755')
+    + blobEntry('skills/security/oversized', '100644', 1024 * 1024 + 1);
 };
-assert.deepEqual(
-  collectSkillTrees('head', nestedRecords, nestedRun, () => Buffer.from('test')).map((s) => s.root),
-  ['skills/security', 'skills/security/aws-secrets-rotation'],
-);
+const nested = collectSkillTrees('head', nestedRecords, nestedRun);
+assert.deepEqual(nested.map((s) => s.root), ['skills/security', 'skills/security/aws-secrets-rotation']);
+assert.deepEqual(nested[0].files.slice(-3).map((file) => file.readable), [false, false, false]);
+assert(nested[1].files.some((file) => file.path.endsWith('a b\n.md') && file.sha256));
+assert.throws(() => collectSkillTrees('head', nestedRecords, (command, args, options) =>
+  args[0] === 'cat-file' ? Buffer.from(`${oid} missing\n`) : nestedRun(command, args, options)), /missing or malformed/);
+assert.throws(() => collectSkillTrees('head', nestedRecords, () =>
+  Buffer.concat([Buffer.from(blobEntry('skills/security/').slice(0, -1)), Buffer.from([255, 0])])), /canonical UTF-8/);
 assert.deepEqual(nestedPathspecs, ['skills/security']);
 
 // Copy only scopes destination, not untouched source

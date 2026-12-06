@@ -6,6 +6,7 @@ import io
 import yaml
 from collections.abc import Mapping
 from datetime import date, datetime
+from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
 
 
@@ -80,7 +81,7 @@ def parse_frontmatter(content, rel_path=None):
     except yaml.YAMLError as e:
         return None, [f"YAML Syntax Error: {e}"]
 
-def collect_validation_results(skills_dir, strict_mode=False):
+def collect_validation_results(skills_dir, strict_mode=False, inventory=None):
     errors = []
     warnings = []
     advisories = []
@@ -103,121 +104,119 @@ def collect_validation_results(skills_dir, strict_mode=False):
     valid_risk_levels = ["none", "safe", "critical", "offensive", "unknown"]
     date_pattern = re.compile(r'^\d{4}-\d{2}-\d{2}$')  # YYYY-MM-DD format
 
-    for root, dirs, files in os.walk(skills_dir):
-        # Skip .disabled or hidden directories
-        dirs[:] = [d for d in dirs if not d.startswith('.')]
-        
-        if "SKILL.md" in files:
-            skill_count += 1
-            skill_path = os.path.join(root, "SKILL.md")
-            if os.path.islink(skill_path):
-                warnings.append(f"⚠️  {os.path.relpath(skill_path, skills_dir)}: Skipping symlinked SKILL.md")
+    if inventory is None:
+        inventory = CorpusInventory(skills_dir)
+    for skill_file in inventory.skill_files(skills_dir):
+        root = skill_file.directory
+        skill_count += 1
+        skill_path = os.path.join(root, "SKILL.md")
+        if os.path.islink(skill_path):
+            warnings.append(f"⚠️  {os.path.relpath(skill_path, skills_dir)}: Skipping symlinked SKILL.md")
+            continue
+        rel_path = os.path.relpath(skill_path, skills_dir)
+
+        try:
+            content = skill_file.read_text()
+        except Exception as e:
+            errors.append(f"❌ {rel_path}: Unreadable file - {str(e)}")
+            continue
+
+        # 1. Frontmatter Check
+        metadata, fm_errors = parse_frontmatter(content, rel_path)
+        if metadata is None:
+            errors.append(f"❌ {rel_path}: Missing or malformed YAML frontmatter")
+            continue # Cannot proceed without metadata
+
+        if fm_errors:
+            for fe in fm_errors:
+                errors.append(f"❌ {rel_path}: YAML Structure Error - {fe}")
+
+        # 2. Metadata Schema Checks
+        if "name" not in metadata:
+            errors.append(f"❌ {rel_path}: Missing 'name' in frontmatter")
+        elif metadata["name"] != os.path.basename(root):
+            errors.append(f"❌ {rel_path}: Name '{metadata['name']}' does not match folder name '{os.path.basename(root)}'")
+
+        if "description" not in metadata or metadata["description"] is None:
+            errors.append(f"❌ {rel_path}: Missing 'description' in frontmatter")
+        else:
+            # agentskills-ref checks for short descriptions
+            desc = metadata["description"]
+            if not isinstance(desc, str):
+                errors.append(f"❌ {rel_path}: 'description' must be a string, got {type(desc).__name__}")
+            elif not desc.strip() or re.fullmatch(
+                r"(?:one sentence\s*[-–—]\s*what this skill does and when to invoke it[.!]?|Replace with the concrete task and when to invoke it, under 200 characters)",
+                desc.strip(), re.IGNORECASE,
+            ):
+                errors.append(f"❌ {rel_path}: Description is empty or contains the skill-template placeholder")
+            elif len(desc) > 300: # increased limit for multi-line support
+                errors.append(f"❌ {rel_path}: Description is oversized ({len(desc)} chars). Must be concise.")
+
+        # Risk Validation (Quality Bar)
+        if "risk" not in metadata:
+            msg = f"⚠️  {rel_path}: Missing 'risk' label (defaulting to 'unknown')"
+            if strict_mode: errors.append(msg.replace("⚠️", "❌"))
+            else: warnings.append(msg)
+        elif metadata["risk"] not in valid_risk_levels:
+            errors.append(f"❌ {rel_path}: Invalid risk level '{metadata['risk']}'. Must be one of {valid_risk_levels}")
+
+        # Source Validation
+        if "source" not in metadata:
+            msg = f"⚠️  {rel_path}: Missing 'source' attribution"
+            if strict_mode: errors.append(msg.replace("⚠️", "❌"))
+            else: warnings.append(msg)
+
+        source_repo = metadata.get("source_repo")
+        if source_repo is not None:
+            if not isinstance(source_repo, str) or not SOURCE_REPO_PATTERN.fullmatch(source_repo.strip()):
+                errors.append(
+                    f"❌ {rel_path}: Invalid 'source_repo' format. Must be OWNER/REPO, got '{source_repo}'"
+                )
+
+        source_type = metadata.get("source_type")
+        if source_type is not None:
+            if not isinstance(source_type, str) or source_type not in VALID_SOURCE_TYPES:
+                errors.append(
+                    f"❌ {rel_path}: Invalid 'source_type' value. Must be one of {sorted(VALID_SOURCE_TYPES)}"
+                )
+
+        # Date Added Validation (optional field)
+        if "date_added" in metadata:
+            date_added = metadata["date_added"]
+            if not isinstance(date_added, str) or not date_pattern.match(date_added):
+                errors.append(f"❌ {rel_path}: Invalid 'date_added' format. Must be YYYY-MM-DD (e.g., '2024-01-15'), got '{metadata['date_added']}'")
+        else:
+            msg = f"ℹ️  {rel_path}: Missing 'date_added' field (optional, but recommended)"
+            advisories.append(msg)
+
+        # 3. Content Checks (Triggers)
+        if not has_when_to_use_section(content):
+            msg = f"⚠️  {rel_path}: Missing '## When to Use' section"
+            if strict_mode: errors.append(msg.replace("⚠️", "❌"))
+            else: warnings.append(msg)
+
+        # 4. Security Guardrails
+        if metadata.get("risk") == "offensive":
+            if not security_disclaimer_pattern.search(content):
+                errors.append(f"🚨 {rel_path}: OFFENSIVE SKILL MISSING THE EXACT AUTHORIZED-USE DISCLAIMER")
+            if not offensive_confirmation_pattern.search(content):
+                errors.append(f"🚨 {rel_path}: OFFENSIVE SKILL MISSING THE MANDATORY PER-ACTION CONFIRMATION GATE")
+
+        # 5. Dangling Links Validation
+        # Look for markdown links: [text](href)
+        links = re.findall(r'\[[^\]]*\]\(([^)]+)\)', content)
+        for link in links:
+            link_clean = link.split('#')[0].strip()
+            # Skip empty anchors, external links, and edge cases
+            if not link_clean or link_clean.startswith(('http://', 'https://', 'mailto:', '<', '>')):
                 continue
-            rel_path = os.path.relpath(skill_path, skills_dir)
-            
-            try:
-                with open(skill_path, 'r', encoding='utf-8') as f:
-                    content = f.read()
-            except Exception as e:
-                errors.append(f"❌ {rel_path}: Unreadable file - {str(e)}")
+            if os.path.isabs(link_clean):
                 continue
-            
-            # 1. Frontmatter Check
-            metadata, fm_errors = parse_frontmatter(content, rel_path)
-            if metadata is None:
-                errors.append(f"❌ {rel_path}: Missing or malformed YAML frontmatter")
-                continue # Cannot proceed without metadata
-            
-            if fm_errors:
-                for fe in fm_errors:
-                    errors.append(f"❌ {rel_path}: YAML Structure Error - {fe}")
 
-            # 2. Metadata Schema Checks
-            if "name" not in metadata:
-                errors.append(f"❌ {rel_path}: Missing 'name' in frontmatter")
-            elif metadata["name"] != os.path.basename(root):
-                errors.append(f"❌ {rel_path}: Name '{metadata['name']}' does not match folder name '{os.path.basename(root)}'")
-
-            if "description" not in metadata or metadata["description"] is None:
-                errors.append(f"❌ {rel_path}: Missing 'description' in frontmatter")
-            else:
-                # agentskills-ref checks for short descriptions
-                desc = metadata["description"]
-                if not isinstance(desc, str):
-                    errors.append(f"❌ {rel_path}: 'description' must be a string, got {type(desc).__name__}")
-                elif not desc.strip() or re.fullmatch(
-                    r"(?:one sentence\s*[-–—]\s*what this skill does and when to invoke it[.!]?|Replace with the concrete task and when to invoke it, under 200 characters)",
-                    desc.strip(), re.IGNORECASE,
-                ):
-                    errors.append(f"❌ {rel_path}: Description is empty or contains the skill-template placeholder")
-                elif len(desc) > 300: # increased limit for multi-line support
-                    errors.append(f"❌ {rel_path}: Description is oversized ({len(desc)} chars). Must be concise.")
-
-            # Risk Validation (Quality Bar)
-            if "risk" not in metadata:
-                msg = f"⚠️  {rel_path}: Missing 'risk' label (defaulting to 'unknown')"
-                if strict_mode: errors.append(msg.replace("⚠️", "❌"))
-                else: warnings.append(msg)
-            elif metadata["risk"] not in valid_risk_levels:
-                errors.append(f"❌ {rel_path}: Invalid risk level '{metadata['risk']}'. Must be one of {valid_risk_levels}")
-
-            # Source Validation
-            if "source" not in metadata:
-                msg = f"⚠️  {rel_path}: Missing 'source' attribution"
-                if strict_mode: errors.append(msg.replace("⚠️", "❌"))
-                else: warnings.append(msg)
-
-            source_repo = metadata.get("source_repo")
-            if source_repo is not None:
-                if not isinstance(source_repo, str) or not SOURCE_REPO_PATTERN.fullmatch(source_repo.strip()):
-                    errors.append(
-                        f"❌ {rel_path}: Invalid 'source_repo' format. Must be OWNER/REPO, got '{source_repo}'"
-                    )
-
-            source_type = metadata.get("source_type")
-            if source_type is not None:
-                if not isinstance(source_type, str) or source_type not in VALID_SOURCE_TYPES:
-                    errors.append(
-                        f"❌ {rel_path}: Invalid 'source_type' value. Must be one of {sorted(VALID_SOURCE_TYPES)}"
-                    )
-
-            # Date Added Validation (optional field)
-            if "date_added" in metadata:
-                date_added = metadata["date_added"]
-                if not isinstance(date_added, str) or not date_pattern.match(date_added):
-                    errors.append(f"❌ {rel_path}: Invalid 'date_added' format. Must be YYYY-MM-DD (e.g., '2024-01-15'), got '{metadata['date_added']}'")
-            else:
-                msg = f"ℹ️  {rel_path}: Missing 'date_added' field (optional, but recommended)"
-                advisories.append(msg)
-
-            # 3. Content Checks (Triggers)
-            if not has_when_to_use_section(content):
-                msg = f"⚠️  {rel_path}: Missing '## When to Use' section"
-                if strict_mode: errors.append(msg.replace("⚠️", "❌"))
-                else: warnings.append(msg)
-
-            # 4. Security Guardrails
-            if metadata.get("risk") == "offensive":
-                if not security_disclaimer_pattern.search(content):
-                    errors.append(f"🚨 {rel_path}: OFFENSIVE SKILL MISSING THE EXACT AUTHORIZED-USE DISCLAIMER")
-                if not offensive_confirmation_pattern.search(content):
-                    errors.append(f"🚨 {rel_path}: OFFENSIVE SKILL MISSING THE MANDATORY PER-ACTION CONFIRMATION GATE")
-
-            # 5. Dangling Links Validation
-            # Look for markdown links: [text](href)
-            links = re.findall(r'\[[^\]]*\]\(([^)]+)\)', content)
-            for link in links:
-                link_clean = link.split('#')[0].strip()
-                # Skip empty anchors, external links, and edge cases
-                if not link_clean or link_clean.startswith(('http://', 'https://', 'mailto:', '<', '>')):
-                    continue
-                if os.path.isabs(link_clean):
-                    continue
-                
-                # Check if file exists relative to this skill file
-                target_path = os.path.normpath(os.path.join(root, link_clean))
-                if not os.path.exists(target_path):
-                    errors.append(f"❌ {rel_path}: Dangling link detected. Path '{link_clean}' (from '...({link})') does not exist locally.")
+            # Check if file exists relative to this skill file
+            target_path = os.path.normpath(os.path.join(root, link_clean))
+            if not os.path.exists(target_path):
+                errors.append(f"❌ {rel_path}: Dangling link detected. Path '{link_clean}' (from '...({link})') does not exist locally.")
 
     return {
         "skill_count": skill_count,

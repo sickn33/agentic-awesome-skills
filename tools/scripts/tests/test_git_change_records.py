@@ -1,9 +1,12 @@
+import io
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -30,6 +33,73 @@ def init_repo() -> Path:
 
 
 class GitChangeRecordsTests(unittest.TestCase):
+    def test_batch_reads_binary_and_non_utf8_paths_and_reports_missing_objects(self):
+        root = init_repo()
+        payload = b"\0header\n\xff\0"
+        # macOS filesystems reject invalid UTF-8 filenames, so write the tree
+        # through Git's index to exercise the exact bytes on every platform.
+        oid = subprocess.check_output(["git", "hash-object", "-w", "--stdin"], cwd=root, input=payload).strip()
+        path = b"skills/example/invalid\xff.md"
+        subprocess.run(["git", "update-index", "-z", "--index-info"], cwd=root, check=True,
+                       input=b"100644 " + oid + b"\t" + path + b"\0")
+        git(root, "commit", "-m", "binary tree")
+        commit = git(root, "rev-parse", "HEAD")
+        with git_change_records.batch_blob_reader(root) as blobs:
+            self.assertEqual(blobs.read(oid.decode()), payload)
+            self.assertEqual(git_change_records.read_path(root, commit, os.fsdecode(path)), payload)
+            self.assertIsNone(git_change_records.read_path(root, commit, "missing.md"))
+        with self.assertRaisesRegex(RuntimeError, "byte limit"):
+            with git_change_records.batch_blob_reader(root, max_blob_bytes=len(payload) - 1):
+                git_change_records.read_path(root, commit, os.fsdecode(path))
+        with self.assertRaisesRegex(RuntimeError, "is missing"):
+            with git_change_records.batch_blob_reader(root) as blobs:
+                blobs.read("1" * 40)
+        destination = root / "snapshot"
+        [unsafe] = git_change_records.materialize_tree(root, commit, "skills/example", destination)
+        self.assertEqual(unsafe["path"].encode("utf-8", "surrogateescape"), path)
+        self.assertEqual(list(destination.iterdir()), [])
+
+    def test_batch_path_with_newline_is_resolved_without_changing_request_framing(self):
+        root = init_repo()
+        name = "line\nbreak.md"
+        (root / name).write_bytes(b"payload\x00\n")
+        git(root, "add", ".")
+        git(root, "commit", "-m", "newline in path")
+        with git_change_records.batch_blob_reader(root):
+            self.assertEqual(git_change_records.read_path(root, git(root, "rev-parse", "HEAD"), name), b"payload\x00\n")
+
+    def test_ls_tree_rejects_truncated_or_malformed_records(self):
+        prefix = b"100644 blob " + b"a" * 40 + b"\tskills/example/file.md"
+        for output in (prefix, prefix + b"\0\0", prefix.replace(b" blob ", b" invalid ") + b"\0"):
+            with patch.object(git_change_records, "_run_git", return_value=output):
+                with self.assertRaisesRegex(ValueError, "NUL terminated|malformed"):
+                    git_change_records.list_tree(".", "a" * 40, "skills")
+
+    def test_batch_fails_closed_on_size_limits_and_malformed_frames(self):
+        oid = "a" * 40
+        encoded = oid.encode("ascii")
+        for output, message in [
+            (b"b" * 40 + b" blob 0\n\n", "Malformed"),
+            (encoded + b" tree 0\n\n", "Malformed"),
+            (encoded + b" blob -1\n", "Malformed"),
+            (encoded + b" blob " + b"9" * 200 + b"\n", "Malformed"),
+            (encoded + b" blob 4\n", "byte limit"),
+            (encoded + b" blob 3\nAB", "Truncated"),
+            (encoded + b" blob 3\nABC\0", "Truncated"),
+        ]:
+            with self.subTest(output=output[:70]):
+                process = SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO(output))
+                reader = git_change_records.BatchBlobReader(process, 3, 5)
+                with self.assertRaisesRegex(RuntimeError, message):
+                    reader.read(oid)
+                with self.assertRaisesRegex(RuntimeError, "cannot continue"):
+                    reader.read(oid)
+        process = SimpleNamespace(stdin=io.BytesIO(), stdout=io.BytesIO((encoded + b" blob 3\nABC\n") * 2))
+        reader = git_change_records.BatchBlobReader(process, 3, 5)
+        self.assertEqual(reader.read(oid), b"ABC")
+        with self.assertRaisesRegex(RuntimeError, "byte limit"):
+            reader.read(oid)
+
     def test_path_validator_rejects_c0_c1_del_and_invalid_utf8_surrogates(self):
         for path in (
             "skills/example/line\nbreak.md",

@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from _project_paths import find_repo_root
@@ -77,40 +78,63 @@ def login_from_email(email: str) -> str | None:
     return AUTHOR_LOGIN_OVERRIDES.get(email)
 
 
+def _github_json(command: list[str], resource: str) -> list:
+    try:
+        payload = json.loads(_run(command))
+    except (OSError, ValueError) as error:
+        raise GithubUnavailable(f"Could not read {resource}: {error}") from error
+    if not isinstance(payload, list):
+        raise GithubUnavailable(f"Unexpected {resource} response")
+    return payload
+
+
 def fetch_commit_ranking(repo: str) -> list[tuple[str, int]]:
     """Return GitHub's contributor counts, highest first, maintainers removed."""
-    payload = json.loads(_run([
+    pages = _github_json([
         "gh", "api", f"repos/{repo}/contributors?per_page=100", "--paginate", "--slurp",
-    ]))
-    entries: list[dict] = []
-    for page in payload:
-        if isinstance(page, list):
-            entries.extend(item for item in page if isinstance(item, dict))
+    ], "contributors")
     ranked = Counter()
-    for entry in entries:
-        login = entry.get("login")
-        if isinstance(login, str) and login and login not in EXCLUDED_LOGINS:
-            ranked[login] += int(entry.get("contributions") or 0)
+    for page in pages:
+        if not isinstance(page, list) or (not page and len(pages) > 1):
+            raise GithubUnavailable("Unexpected contributors page")
+        for entry in page:
+            if not isinstance(entry, dict):
+                raise GithubUnavailable("Invalid contributor entry")
+            login = entry.get("login")
+            count = entry.get("contributions")
+            if not isinstance(login, str) or not login or type(count) is not int or count < 0:
+                raise GithubUnavailable("Invalid contributor login or count")
+            if login not in EXCLUDED_LOGINS:
+                ranked[login] += count
     return [(login, count) for login, count in ranked.most_common(TOP_N)]
 
 
 def fetch_pull_request_authors(repo: str) -> dict[int, str]:
     """Map merged pull-request number to its author login."""
-    payload = json.loads(_run([
+    payload = _github_json([
         "gh", "pr", "list", "--repo", repo, "--state", "merged",
         "--limit", "3000", "--json", "number,author",
-    ]))
+    ], "merged pull requests")
     authors: dict[int, str] = {}
+    seen: set[int] = set()
     for entry in payload:
+        if not isinstance(entry, dict) or "author" not in entry:
+            raise GithubUnavailable("Invalid merged pull request entry")
         number = entry.get("number")
-        author = (entry.get("author") or {}).get("login")
-        if isinstance(number, int) and isinstance(author, str) and author:
-            authors[number] = author
+        if type(number) is not int or number < 1 or number in seen:
+            raise GithubUnavailable("Invalid or duplicate merged pull request number")
+        seen.add(number)
+        author = entry["author"]
+        if author is None:
+            continue  # GitHub can return a null author for a deleted account.
+        login = author.get("login") if isinstance(author, dict) else None
+        if not isinstance(login, str) or not login:
+            raise GithubUnavailable("Invalid merged pull request author")
+        authors[number] = login
     return authors
 
 
-def compute_skill_ranking(root: Path, pr_authors: dict[int, str]) -> list[tuple[str, int]]:
-    """Count each current canonical skill once, credited to its PR author."""
+def _read_skill_history(root: Path) -> tuple[set[str], str]:
     present = {
         path for path in _run(["git", "ls-tree", "-r", "--name-only", "HEAD", "skills/"], root).splitlines()
         if path.endswith("/SKILL.md")
@@ -120,6 +144,16 @@ def compute_skill_ranking(root: Path, pr_authors: dict[int, str]) -> list[tuple[
          "--", "skills/*/SKILL.md"],
         root,
     )
+    return present, log
+
+
+def compute_skill_ranking(root: Path, pr_authors: dict[int, str]) -> list[tuple[str, int]]:
+    """Count each current canonical skill once, credited to its PR author."""
+    present, log = _read_skill_history(root)
+    return _rank_added_skills(present, log, pr_authors)
+
+
+def _rank_added_skills(present: set[str], log: str, pr_authors: dict[int, str]) -> list[tuple[str, int]]:
     seen: set[str] = set()
     counts: Counter = Counter()
     subject: str | None = None
@@ -208,14 +242,19 @@ def sync_top_contributors(base_dir: str | Path, dry_run: bool = False) -> bool:
     root = Path(base_dir)
     metadata = load_metadata(str(root))
     repo = metadata["repo"]
-    try:
-        commit_rows = fetch_commit_ranking(repo)
-        pr_authors = fetch_pull_request_authors(repo)
-    except GithubUnavailable as error:
-        print(f"[top-contributors] skipped; GitHub API unavailable ({error})")
-        return False
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        commits = executor.submit(fetch_commit_ranking, repo)
+        authors = executor.submit(fetch_pull_request_authors, repo)
+        history = executor.submit(_read_skill_history, root)
+        try:
+            commit_rows = commits.result()
+            pr_authors = authors.result()
+        except GithubUnavailable as error:
+            print(f"[top-contributors] skipped; GitHub API unavailable ({error})")
+            return False
+        present, log = history.result()
 
-    skill_rows = compute_skill_ranking(root, pr_authors)
+    skill_rows = _rank_added_skills(present, log, pr_authors)
     if not commit_rows or not skill_rows:
         print("[top-contributors] skipped; ranking came back empty")
         return False

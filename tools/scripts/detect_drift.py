@@ -183,14 +183,15 @@ def build_current_entries(skills_dir: Path) -> dict[str, DriftEntry]:
     entries: dict[str, DriftEntry] = {}
     for skill_file in sorted(skills_dir.rglob("SKILL.md")):
         skill_path = skill_file.parent
-        if any(part.startswith(".") for part in skill_path.parts):
+        relative_path = skill_path.relative_to(skills_dir)
+        if any(part.startswith(".") for part in relative_path.parts):
             continue
         result = compute_skill_hash(skill_path)
         if result is None:
             continue
         hash_, length = result
         # Use path relative to skills_dir as ID to handle nested layouts uniquely
-        skill_id = skill_path.relative_to(skills_dir).as_posix()
+        skill_id = relative_path.as_posix()
         entries[skill_id] = DriftEntry(
             skill_id=skill_id,
             hash_=hash_,

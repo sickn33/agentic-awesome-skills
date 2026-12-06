@@ -212,6 +212,25 @@ class BuildCurrentEntriesTests(unittest.TestCase):
             self.assertNotIn(".hidden", entries)
 
 
+    def test_inventory_is_relative_to_the_skills_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshots = []
+            for checkout in (root / "visible", root / ".t3" / "worktrees" / "hidden"):
+                skills = checkout / "skills"
+                self.assertEqual(detect_drift.build_current_entries(skills), {})
+                for name in ("nested/example", "visible", ".hidden/excluded"):
+                    _write_skill(skills, name, "Inert reference text.\n")
+                (skills / "directory-link").symlink_to(skills / "nested", target_is_directory=True)
+                linked_file = skills / "linked-file"
+                linked_file.mkdir()
+                (linked_file / "SKILL.md").symlink_to(skills / "visible" / "SKILL.md")
+                entries = detect_drift.build_current_entries(skills)
+                self.assertEqual(list(entries), ["linked-file", "nested/example", "visible"])
+                snapshots.append({key: (entry.hash, entry.length) for key, entry in entries.items()})
+            self.assertEqual(snapshots[0], snapshots[1])
+
+
 # ---------------------------------------------------------------------------
 # Drift computation
 # ---------------------------------------------------------------------------

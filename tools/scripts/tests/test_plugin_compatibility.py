@@ -4,6 +4,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -31,6 +32,28 @@ class PluginCompatibilityTests(unittest.TestCase):
         skill_dir.mkdir(parents=True, exist_ok=True)
         (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
         return skill_dir
+
+    def test_primary_markdown_is_read_once_and_guide_links_are_checked(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            skills = pathlib.Path(temp_dir) / "skills"
+            primary = self._write_skill(skills, "sample", "[primary](missing-primary.md)\n") / "SKILL.md"
+            guide = primary.parent / "references" / "detailed-guide.md"
+            guide.parent.mkdir()
+            guide.write_text("[guide](../../escape.md)\n", encoding="utf-8")
+            read_text = pathlib.Path.read_text
+            reads = []
+
+            def record(path, *args, **kwargs):
+                reads.append(path)
+                return read_text(path, *args, **kwargs)
+
+            with mock.patch.object(pathlib.Path, "read_text", record):
+                result = plugin_compatibility.analyze_skill(primary.parent, skills)
+
+            self.assertEqual(reads, [primary, guide])
+            for reasons in result["blocked_reasons"].values():
+                self.assertIn("broken_local_reference", reasons)
+                self.assertIn("escaped_local_reference", reasons)
 
     def test_absolute_host_paths_block_both_targets(self):
         with tempfile.TemporaryDirectory() as temp_dir:
