@@ -34,7 +34,7 @@ export function isSkillsIndex(value: unknown): value is Skill[] {
   return value.every((item) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
     const skill = item as Record<string, unknown>;
-    if (!REQUIRED_TEXT_FIELDS.every((field) => typeof skill[field] === 'string' && (skill[field] as string).length <= 2_000)) return false;
+    if (!REQUIRED_TEXT_FIELDS.every((field) => typeof skill[field] === 'string' && skill[field].length <= 2_000)) return false;
     if (!/^[a-z0-9][a-z0-9._-]{0,199}$/.test(skill.id as string) || seenIds.has(skill.id as string)) return false;
     seenIds.add(skill.id as string);
 

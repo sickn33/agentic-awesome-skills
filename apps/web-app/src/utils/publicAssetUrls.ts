@@ -1,13 +1,11 @@
-export interface PublicAssetUrlInput {
+interface PublicAssetUrlInput {
   baseUrl: string;
   origin: string;
   pathname: string;
   documentBaseUrl?: string;
 }
 
-export type SkillsIndexUrlInput = PublicAssetUrlInput;
-
-export interface SkillMarkdownUrlInput extends PublicAssetUrlInput {
+interface SkillMarkdownUrlInput extends PublicAssetUrlInput {
   skillPath: string;
 }
 
@@ -30,12 +28,8 @@ function normalizeSkillsAssetPath(assetPath: string): string | null {
     .replace(/^\/+/, '')
     .replace(/\/SKILL\.md$/i, '');
 
-  if (/^[a-z][a-z0-9+.-]*:/i.test(normalized) || normalized.startsWith('//')) {
-    return null;
-  }
-
   const segments = normalized.split('/').filter(Boolean);
-  if (segments.length === 0 || segments[0] !== 'skills') {
+  if (segments[0] !== 'skills') {
     return null;
   }
 
@@ -86,17 +80,7 @@ function uniqueUrls(urls: string[]): string[] {
 }
 
 function appendBackupCandidates(urls: string[]): string[] {
-  const candidates = new Set<string>();
-
-  urls.forEach((url) => {
-    candidates.add(url);
-
-    if (url.endsWith('skills.json')) {
-      candidates.add(`${url}.backup`);
-    }
-  });
-
-  return Array.from(candidates);
+  return urls.flatMap((url) => [url, `${url}.backup`]);
 }
 
 export function normalizeBasePath(baseUrl: string): string {
@@ -128,7 +112,7 @@ export function getSkillsIndexCandidateUrls({
   origin,
   pathname,
   documentBaseUrl,
-}: SkillsIndexUrlInput): string[] {
+}: PublicAssetUrlInput): string[] {
   const assetPath = 'skills.json';
 
   return appendBackupCandidates(uniqueUrls([
