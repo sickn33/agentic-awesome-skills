@@ -30,7 +30,9 @@ function run(a) {
     const n = Number(a[1].split('/').at(-1));
     return JSON.stringify(proof(n, repo, dispatchedWorkflows.get(n)));
   }
-  if (a[0] === 'api') return JSON.stringify(a[1].includes('/releases/') ? { draft: false, tag_name: 'v1.2.3' } : { object: { sha } });
+  if (a[0] === 'api') return JSON.stringify(a[1].includes('/releases/') ? {
+    draft: false, tag_name: 'v1.2.3', published_at: '2026-11-01T00:00:00Z',
+  } : { object: { sha } });
   if (a[0] === 'workflow') { dispatch++; count++; dispatchedWorkflows.set(count, a[2]); return ''; }
   if (a[1] === 'list') return JSON.stringify(count ? [{ databaseId: count, headSha: sha }] : []);
   throw Error('Unexpected invocation ' + JSON.stringify(a));
@@ -43,7 +45,17 @@ try {
   assert.equal(stages[1].workflow, 'legacy-redirect-sync.yml');
   assert.equal(stages[2].workflow, 'legacy-redirect-sync.yml');
 
-  const original = finalize(process.cwd(), '1.2.3', directory, { run }); assert.equal(original.complete, true); assert.equal(dispatch, 4);
+  const original = finalize(process.cwd(), '1.2.3', directory, {
+    run, verifyNpmTarget: () => assert.fail('default finalization invoked the npm verifier'),
+  });
+  assert.equal(original.complete, true);
+  assert.equal(original.publicationTarget, 'github-site');
+  assert.equal(original.releaseComplete, true);
+  assert.equal(original.publicSurfaceAligned, true);
+  assert.equal(original.npm, 'not-requested');
+  assert.equal(original.localMcpHosts, 'not-requested');
+  assert.equal(original.fullDistributionComplete, false);
+  assert.equal(dispatch, 4);
   for (const [index, stage] of original.stages.entries()) {
     assert.equal(stage.run, index + 1);
     assert.equal(stage.runAttempt, 1);
@@ -53,6 +65,30 @@ try {
   }
   const resumed = finalize(process.cwd(), '1.2.3', directory, { run }); assert.equal(resumed.complete, true); assert.equal(dispatch, 4, 'resume must not dispatch again');
   assert.deepEqual(resumed.stages.map((s) => s.finishedAt), original.stages.map((s) => s.finishedAt), 'resume must preserve measured completion timestamps');
+  const npmOptions = { target: 'npm' };
+  const npmReport = {
+    version: '1.2.3', sha, publicationTarget: 'npm', fullDistributionComplete: true,
+    checks: [
+      { component: 'npm', status: 'passed' },
+      { component: 'local-mcp-hosts', status: 'blocked' },
+    ],
+  };
+  assert.throws(() => finalize(process.cwd(), '1.2.3', directory, {
+    run, verifyNpmTarget: () => ({ ...npmReport, fullDistributionComplete: false }),
+  }, npmOptions), /lacks successful registry and public verification/);
+  const npm = finalize(process.cwd(), '1.2.3', directory, {
+    run, verifyNpmTarget: (root, version) => {
+      assert.equal(root, process.cwd());
+      assert.equal(version, '1.2.3');
+      return npmReport;
+    },
+  }, npmOptions);
+  assert.equal(npm.releaseComplete, true);
+  assert.equal(npm.fullDistributionComplete, true);
+  assert.equal(npm.npm, 'passed');
+  assert.equal(npm.localMcpHosts, 'blocked');
+  assert.equal(dispatch, 4, 'explicit npm verification reuses the hosted public stages');
+  require('../../lib/maintenance-state').openStore(directory, process.cwd()).writeBatch('finalize-1.2.3', original);
   const unlock = require('../../lib/maintenance-state').openStore(directory, process.cwd()).acquireLock('finalize');
   try { assert.throws(() => finalize(process.cwd(), '1.2.3', directory, { run }), /locked/i); } finally { unlock(); }
   const { record } = require('../maintenance_activity.cjs'); record(process.cwd(), directory, 'start', 'review');
@@ -75,6 +111,9 @@ try {
     assert.throws(() => finalize(process.cwd(), '1.2.3', skippedDir, { run }), /skipped exact live verification/);
     const skipped = require('../../lib/maintenance-state').openStore(skippedDir, process.cwd()).readBatch('finalize-1.2.3');
     assert.deepEqual(skipped.stages.map((s) => s.status), ['passed', 'passed', 'failed']);
+    assert.equal(skipped.releaseComplete, false);
+    assert.equal(skipped.publicSurfaceAligned, false);
+    assert.equal(skipped.npm, 'not-requested');
     assert.equal(skipped.firstFailure.run, 7);
     assert.equal(dispatch, 7, 'a skipped second sync prevents dispatching the final audit');
   } finally {

@@ -1,5 +1,6 @@
 'use strict';
 const { execFileSync } = require('node:child_process');
+const path = require('node:path');
 const { openStore } = require('../lib/maintenance-state');
 const { failure, describeFailure } = require('../lib/maintenance-failures');
 const SOURCE = 'sickn33/agentic-awesome-skills', LEGACY = 'sickn33/sickn33.github.io';
@@ -221,17 +222,34 @@ function reconcile(root, version, directory, dependencies = {}, options = {}) {
   }
 }
 
-function finalize(root, version, directory, dependencies = {}) {
+function verifyNpmTarget(root, version) {
+  const report = execFileSync(process.execPath, [
+    path.join(__dirname, 'release_inspect.cjs'), 'verify', '--version', version, '--target', 'npm',
+  ], { cwd: root, encoding: 'utf8', timeout: 3600000, maxBuffer: 16 * 1024 ** 2 });
+  return JSON.parse(report);
+}
+
+function finalize(root, version, directory, dependencies = {}, { target = 'github-site' } = {}) {
   if (!/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version || '')) throw Error('Valid existing published version required');
+  if (!['github-site', 'npm'].includes(target)) throw Error('Unknown publication target');
   const run = dependencies.run || defaultGhRun(root);
   const json = (args) => JSON.parse(run(args));
   const release = json(['api', `repos/${SOURCE}/releases/tags/v${version}`]);
-  if (release.draft || release.tag_name !== `v${version}`) throw Error('Published release required; finalization never tags or publishes');
+  if (release.draft || !release.published_at || release.tag_name !== `v${version}`) throw Error('Published release required; finalization never tags or publishes');
   const store = openStore(directory, root), unlock = store.acquireLock('finalize');
   try {
     const id = `finalize-${version}`, state = store.readBatch(id) || { version, startedAt: new Date().toISOString(), stages: [] };
     const save = () => store.writeBatch(id, state);
-    state.complete = false; save();
+    Object.assign(state, {
+      publicationTarget: target,
+      complete: false,
+      releaseComplete: false,
+      publicSurfaceAligned: false,
+      fullDistributionComplete: false,
+      npm: target === 'npm' ? 'pending' : 'not-requested',
+      localMcpHosts: target === 'npm' ? 'pending' : 'not-requested',
+    });
+    save();
     let record;
     try {
       const stages = buildStages(version);
@@ -298,11 +316,26 @@ function finalize(root, version, directory, dependencies = {}) {
         }
       }
       assertFreshProof(record.completedAt);
+      if (target === 'npm') {
+        record = undefined;
+        const report = (dependencies.verifyNpmTarget || verifyNpmTarget)(root, version);
+        const npm = report.checks.find(check => check.component === 'npm');
+        if (report.version !== version || report.sha !== state.stages[0].expected || report.publicationTarget !== target
+            || !report.fullDistributionComplete || npm?.status !== 'passed') {
+          throw failure('CI_FAILED', 'Explicit npm target lacks successful registry and public verification');
+        }
+        state.npm = npm.status;
+        state.localMcpHosts = report.checks.find(check => check.component === 'local-mcp-hosts')?.status ?? 'not-requested';
+        state.fullDistributionComplete = true;
+      }
       state.complete = true;
+      state.releaseComplete = true;
+      state.publicSurfaceAligned = true;
       state.finishedAt = new Date().toISOString();
       save();
       return state;
     } catch (error) {
+      if (state.npm === 'pending') state.npm = 'blocked';
       if (record && error.failureCode === 'CI_FAILED' && record.status !== 'dispatching') record.status = 'failed';
       recordFailure(state, record, error);
       save();
@@ -324,8 +357,11 @@ if (require.main === module) {
       }
       console.log(JSON.stringify(reconcile(process.cwd(), version, directory, {}, { runId }), null, 2));
     } else {
-      const [version, directory] = args;
-      console.log(JSON.stringify(finalize(process.cwd(), version, directory), null, 2));
+      const [version, directory, ...rest] = args;
+      if (rest.length && (rest.length !== 2 || rest[0] !== '--target' || !rest[1])) {
+        throw Error('Usage: release_finalize.cjs <version> <directory> [--target github-site|npm]');
+      }
+      console.log(JSON.stringify(finalize(process.cwd(), version, directory, {}, { target: rest[1] }), null, 2));
     }
   } catch (e) {
     console.error(e.message);

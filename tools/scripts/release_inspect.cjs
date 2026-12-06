@@ -12,6 +12,7 @@ const runtime = require("../lib/aas-v1/cache/runtime");
 const {
   resolveCommandInvocation,
   isPrereleaseVersion,
+  requireProtectedSourceValidation,
 } = require("./release_workflow.js");
 const ROOT = path.resolve(__dirname, "../..");
 function run(command, args, cwd = ROOT) {
@@ -246,7 +247,7 @@ function commandAsync(command, args, cwd, timeout = 600000) {
     });
   });
 }
-async function canonicalProof(sha, options = {}) {
+async function canonicalProof(sha, { target = "github-site" } = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aas-release-verify-"));
   try {
     run("git", ["clone", "--shared", "--no-checkout", ROOT, temp]);
@@ -276,16 +277,16 @@ async function canonicalProof(sha, options = {}) {
       "require('./tools/scripts/distribution_fetch.cjs').main([process.argv[1]], {...process.env, GITHUB_REPOSITORY:'sickn33/agentic-awesome-skills'}).catch(e=>{console.error(e);process.exitCode=1})", artifactRoot], temp);
     const manifest = JSON.parse(fs.readFileSync(path.join(artifactRoot, "distribution.json")));
     const expectedIntegrity = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(path.join(artifactRoot, "package.tgz"))).digest("base64");
-    if (options.target !== "github-site") {
-    const observedIntegrity = run("npm", ["view", `agentic-awesome-skills@${manifest.version}`, "dist.integrity", "--cache", path.join(temp, ".tmp", "npm-cache")], temp);
-    if (observedIntegrity !== expectedIntegrity) throw new Error("Published npm bytes differ from the tested candidate");
+    if (target === "npm") {
+      const observedIntegrity = run("npm", ["view", `agentic-awesome-skills@${manifest.version}`, "dist.integrity", "--cache", path.join(temp, ".tmp", "npm-cache")], temp);
+      if (observedIntegrity !== expectedIntegrity) throw new Error("Published npm bytes differ from the tested candidate");
     }
     const installRoot = path.join(temp, ".tmp", "fresh-install");
     await commandAsync("npm", ["install", "--ignore-scripts", "--audit=false", "--prefix", installRoot,
-      "--cache", path.join(temp, ".tmp", "npm-cache"), options.target === "github-site" ? path.join(artifactRoot, "package.tgz") : `agentic-awesome-skills@${manifest.version}`], temp);
+      "--cache", path.join(temp, ".tmp", "npm-cache"), target === "github-site" ? path.join(artifactRoot, "package.tgz") : `agentic-awesome-skills@${manifest.version}`], temp);
     await commandAsync(process.execPath, [path.join(installRoot, "node_modules", "agentic-awesome-skills", "tools", "bin", "aas.js"), "--help"], temp);
     return { sha, snapshot: "verified", candidateRun: manifest.runId, candidateAttempt: manifest.runAttempt,
-      candidateIntegrity: expectedIntegrity, distribution: options.target === "github-site" ? "verified-candidate" : "npm", freshInstall: "passed", regeneration: "verified-by-immutable-candidate" };
+      candidateIntegrity: expectedIntegrity, distribution: target === "github-site" ? "verified-candidate" : "npm", freshInstall: "passed", regeneration: "verified-by-immutable-candidate" };
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
@@ -586,7 +587,7 @@ async function verifyReleaseOnce(options, dependencies) {
       .version !== version
   )
     throw new Error("Tagged package version mismatch");
-  const target = options.target || "npm";
+  const target = options.target ?? "github-site";
   if (!["npm", "github-site"].includes(target)) throw new Error("Unknown publication target");
   const report = {
     publicationTarget: target,
@@ -661,7 +662,6 @@ async function verifyReleaseOnce(options, dependencies) {
         const release = gh(`releases/tags/${tag}`);
         if (release.draft || !release.published_at || release.tag_name !== tag)
           throw new Error("Published GitHub Release missing");
-        if (target === "github-site") require("./release_workflow.js").requireSkippedNpmDisclosure(release.body);
         const remote = gh(`git/ref/tags/${tag}`);
         const peeled =
           remote.object.type === "tag"
@@ -673,7 +673,7 @@ async function verifyReleaseOnce(options, dependencies) {
       },
       "Verify the protected release PR and immutable remote tag.",
     ),
-    target === "github-site" ? report.checks.push({component: "npm", status: "not-requested", expected: version, observed: "Explicit github-site target; npm publication not verified"}) : check(
+    target === "github-site" ? report.checks.push({component: "npm", status: "not-requested", expected: version, observed: "Registry checks apply to the npm publication target"}) : check(
       "npm",
       version,
       async () => {
@@ -714,12 +714,7 @@ async function verifyReleaseOnce(options, dependencies) {
         const jobs = gh(
           `actions/runs/${ciProof.runId}/attempts/${ciProof.attempt || 1}/jobs?per_page=100`,
         ).jobs;
-        const mainJob = jobs?.find(
-          (job) => job.name === "main-validation-and-sync",
-        );
-        for (const name of ["Validate protected source diff with ephemeral snapshots"])
-          if (!mainJob?.steps?.some(step => step.name === name && step.conclusion === "success"))
-            throw new Error(`Exact main CI did not execute ${name}`);
+        requireProtectedSourceValidation(jobs);
         return [
           ciProof,
           workflowProof(runs, ".github/workflows/distribution-candidate.yml", sha, tag),
@@ -854,18 +849,22 @@ async function verifyReleaseOnce(options, dependencies) {
       action:
         "Reconnect each configured client, discover and invoke AAS, then attest with --client-confirmed-head <full released SHA>.",
     });
+  const personal = new Set(["local-mcp-hosts", "client-session-reload"]);
+  const passedForTarget = (check) => check.status === "passed"
+    || (target === "github-site" && check.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(check.component));
   report.machineChecksPassed = report.checks
     .filter((c) => c.component !== "client-session-reload")
-    .every((c) => (c.status === "passed" || (target === "github-site" && c.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(c.component))));
-  const personal = new Set(["local-mcp-hosts", "client-session-reload"]);
+    .every(passedForTarget);
   report.publicReleaseComplete = report.provenance.status === "passed" && report.checks
     .filter((c) => !personal.has(c.component))
-    .every((c) => (c.status === "passed" || (target === "github-site" && c.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(c.component))));
+    .every(passedForTarget);
   report.personalEnvironmentUpdated = target !== "github-site" && report.checks
     .filter((c) => personal.has(c.component))
-    .every((c) => (c.status === "passed" || (target === "github-site" && c.status === "not-requested" && ["npm", "local-mcp-hosts"].includes(c.component))));
+    .every((c) => c.status === "passed");
   report.fullDistributionComplete = target === "npm" && report.publicReleaseComplete;
   report.complete = report.publicReleaseComplete;
+  report.releaseComplete = report.complete;
+  report.publicSurfaceAligned = report.publicReleaseComplete;
   report.completionLimit =
     "Machine checks do not attest editorial approval or that already-open native clients reloaded their MCP process.";
   return report;

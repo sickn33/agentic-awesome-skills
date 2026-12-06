@@ -150,13 +150,12 @@ assert.match(publishWorkflow, /distribution_fetch\.cjs/);
 assert.match(publishWorkflow, /verify_npm_candidate\.cjs/);
 const releaseWorkflow = fs.readFileSync(path.join(repositoryRoot, "tools/scripts/release_workflow.js"), "utf8");
 assert.match(releaseWorkflow, /runPreparedReleaseTestSuite\(projectRoot\)/);
-assert.match(releaseWorkflow, /requireSuccessfulDistributionCandidate\(projectRoot, version, headCommit\)/);
-assert.match(releaseWorkflow, /requireSuccessfulDistributionCandidate\(projectRoot, version, headCommit\);\s*publishNpmUnlessSkipped\(projectRoot, version, headCommit, skipNpm\)/);
-assert.match(releaseWorkflow, /releaseNotesForPublication\(section, skipNpm\)/);
-assert.match(releaseWorkflow, /dispatchNpmPublication\(projectRoot, version, headCommit\)/);
-assert.match(releaseWorkflow, /requireSuccessfulNpmPublication\(projectRoot, version, headCommit\)/);
+assert.match(releaseWorkflow, /requireReleaseSourceChecks\(projectRoot, headCommit, execute\)/);
+assert.match(releaseWorkflow, /requireSuccessfulDistributionCandidate\(projectRoot, version, headCommit, dependencies\);\s*if \(publishNpm\) \{\s*dispatchNpmPublication\(projectRoot, version, headCommit, dependencies\);\s*requireSuccessfulNpmPublication\(projectRoot, version, headCommit, dependencies\);\s*\}/);
+assert.match(releaseWorkflow, /writeReleaseNotes\(projectRoot, version, section\)/);
 assert.match(detailedContract, /Preparation also creates the local release commit, packs its final sealed tree and runs the complete local test suite/);
-assert.match(detailedContract, /creates the GitHub Release only after npm publication succeeds/);
+assert.match(detailedContract, /GitHub Release and Pages are the default publication target/);
+assert.match(detailedContract, /Use `--publish-npm` only with explicit npm publication authorization/);
 
 const pagesWorkflow = fs.readFileSync(
   path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "pages.yml"),
