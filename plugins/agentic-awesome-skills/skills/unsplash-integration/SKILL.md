@@ -28,6 +28,8 @@ Trigger this skill when:
 3. **Download via API**: Use the Unsplash API or direct URL to source the imagery.
 4. **Dynamic Resizing**: Utilize Unsplash's dynamic image parameters (e.g., `?w=1600&q=85&fit=crop`) to ensure the image perfectly fits the layout without sacrificing performance.
 
+Record the selected photo URL, photographer, required attribution and usage terms. Inspect the expected crop at the smallest and largest layout, then confirm that the candidate resolves and the downloaded file matches the intended type. When using the configured API, follow its documented image delivery and attribution requirements.
+
 ## Strict Rules
 
 - Use this optional service only when it fits the user's requested task and existing design system; never mandate a provider or override supplied assets.

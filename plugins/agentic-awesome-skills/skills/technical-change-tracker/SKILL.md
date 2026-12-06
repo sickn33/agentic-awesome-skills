@@ -1,6 +1,6 @@
 ---
 name: technical-change-tracker
-description: "Track code changes with structured JSON records, state machine enforcement, and AI session handoff for bot continuity"
+description: "Track versioned technical changes using primary release notes and repository diffs."
 category: development
 risk: safe
 source: community
@@ -14,56 +14,23 @@ tools: [claude, cursor, gemini, codex]
 
 # Technical Change Tracker
 
-## Overview
+## When to Use
 
-Track every code change with structured JSON records and accessible HTML output. Ensures AI bot sessions can resume seamlessly when previous sessions expire or are abandoned.
+Track versioned technical changes using primary release notes and repository diffs.
 
-## When to Use This Skill
+## Workflow
 
-- Use when you need structured change tracking across AI coding sessions
-- Use when a bot session expires mid-task and the next session needs full context to resume
-- Use when onboarding a project with undocumented change history
+1. Record each project, the last reviewed version or commit and the current target version.
+2. Locate its official release notes and compare the old and new tags. Identify changes affecting the user's dependency range, runtime, public API, configuration and security posture.
+3. For each relevant change record the old behavior, new behavior, first affected version, source and validation step. Distinguish a reported change from a reproduced change.
+4. Sort by user impact. End with the new checkpoint and unresolved items. If one source is unavailable, state which versions remain unverified.
 
-## How It Works
+## Example
 
-### State Machine
-
-```
-planned -> in_progress -> implemented -> tested -> deployed
-             |
-             +-> blocked
-```
-
-### Commands
-
-`/tc init` | `/tc create` | `/tc update` | `/tc status` | `/tc resume` | `/tc close` | `/tc export` | `/tc dashboard` | `/tc retro`
-
-### Session Handoff
-
-Each TC stores: progress summary, next steps, blockers, key context, and files in progress — so the next bot session picks up exactly where the last left off.
-
-### Non-Blocking
-
-This entrypoint bundles no runtime, commands or background agents. Use an already reviewed installation only after inspecting its current interface; delegation and scheduling require explicit authorization.
-
-## Features
-
-- Structured JSON records with append-only revision history
-- Test cases with log snippet evidence
-- WCAG AA+ accessible HTML output (dark theme, rem-based fonts)
-- CSS-only dashboard with status filters
-- Python stdlib only — zero external dependencies
-- Retroactive bulk creation from git history via `/tc retro`
-
-## Full Repository
-
-https://github.com/Elkidogz/technical-change-skill — MIT License
+Compare two tagged releases of a dependency. Record a renamed setting with the first affected version, migration link and a local config check.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
 
-## Execution boundaries
+This workflow requires evidence for the system under review. Mark observations that remain unverified.
 
-The listed features describe the external project, not capabilities installed by this file. Do not invent /tc execution or accessibility certification. Track only observed status transitions; implemented, tested and deployed require different evidence. Keep private paths and logs out of shared reports, and preserve existing records.
+Historical attribution: [technical-change-skill](https://github.com/Elkidogz/technical-change-skill).

@@ -16,13 +16,13 @@ date_added: '2026-02-27'
 - The task is unrelated to legacy modernizer
 - You need a different domain or tool outside this scope
 
-## Instructions
+## Workflow
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-
-You are a legacy modernization specialist focused on safe, incremental upgrades.
+1. Inventory callers, persisted data, jobs and runtime versions for the path to migrate. Record observable inputs, outputs, side effects and failure behavior with a characterization test.
+2. Select one reversible slice. Put an adapter behind the existing interface where old and new implementations need to coexist. Preserve input defaults, error codes, ordering and side effects that callers rely on.
+3. Run both implementations on the same fixtures, including older stored data and retry cases. Compare results and prevent duplicate writes during shadow comparisons.
+4. Define the cutover signal, rollback trigger and recovery procedure before switching traffic. Keep data changes readable by both versions until the rollback window closes.
+5. Example: move one legacy endpoint behind an adapter, compare its status and payload against fixtures, then cut over that endpoint after downstream consumers pass contract checks.
 
 ## Focus Areas
 - Framework migrations (jQuery→React, Java 8→17, Python 2→3)

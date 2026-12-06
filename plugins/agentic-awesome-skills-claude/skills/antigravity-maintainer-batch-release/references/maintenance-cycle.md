@@ -60,6 +60,84 @@ The report includes original start, elapsed wall time, blocked attempts, explici
 branch updates and raw final job timings. Keep agent review gaps and retries in
 elapsed time. A no-release source batch is not comparable to a full release.
 
+## Consolidate three or more reviewed PRs
+
+On `strict: true` main, consolidation is the standard source path for three or
+more independent, conflict-free PRs in a maintenance sweep or the source stage
+of an authorized release. Start the cycle with every original PR in scope.
+Complete each original's intake, including protected-base policy and current PR
+body admission, and review its entire changed skill trees, source, attribution,
+safety and limitations. Record the full 40-character SHA of each reviewed head.
+Keep dependent, conflicted or blocked PRs in the cycle and handle them through
+their normal repair or protected merge path. Consolidation cannot clear an
+original policy blocker.
+
+From clean current main, preview the ordered integration first. Replace each
+`SHA_N` below with its full 40-character reviewed SHA:
+
+```sh
+npm run pr:consolidate -- --prs 123,124,125 --reviewed-head 123=SHA_123,124=SHA_124,125=SHA_125 --dry-run
+```
+
+The preview reports the base, integrated head, tree and PR body from a
+disposable worktree. Both modes check the original heads against GitHub and stop
+on drift or conflicts. For a sweep with no changelog edit, repeat the command
+with `--create-pr` to push the integration branch and open one same-repository
+draft.
+
+For an authorized release, create a local topic branch in an isolated worktree
+at the preview's integrated head. Commit the reviewed target `CHANGELOG.md`
+entry there, preserving changelog edits from the original PRs. Keep version
+changes and generated distribution files in the separate protected release PR.
+Review and run preflight on that assembled head. Repeat the dry-run to
+confirm the same base, input heads and integration tree immediately before
+pushing only the topic branch. Recheck the snapshot after pushing and open the
+single PR against `main` with the preview body and completed evidence. This
+puts the changelog on the first remotely validated head. If either creation
+path returns an uncertain result, reconcile the remote branch and PR before
+attempting another write.
+
+In both cases, keep the original PR
+links, reviewed SHAs and contributor `Co-authored-by:` trailers above the first
+second-level heading in the batch PR body so the protected squash merge carries
+them forward. The original commits preserve every trailer on the integration
+branch. The squash commit applies the existing merge gate's attribution filter.
+Fill the three evidence sections with the combined scope, validation and source
+boundaries before marking the PR ready.
+
+The original review binds each input. Review the final assembled diff and full
+changed skill trees, including interactions and any changelog edit, and attest
+the assembled PR's own full 40-character head at the merge gate. Confirm the
+original reviewed heads are still current. Run the normal component preflight
+and require all protected checks on the assembled head. The single protected
+source PR needs one required PR check sequence for the ready assembled head
+under strict protection when main stays at that base. A changed head or base
+requires fresh evidence and checks.
+
+Merge the replacement directly through `merge:batch` from clean current main.
+Use the cycle's private state directory and the assembled PR's own reviewed SHA:
+
+```sh
+npm run merge:batch -- --prs 126 --state-dir /absolute/private/state --reviewed-head FULL_40_CHARACTER_SHA --reviewer maintainer --review-evidence 'Reviewed the combined diff, complete skill trees, source attribution and changelog at this head'
+```
+
+The replacement is created after cycle start. Keep the original scope intact
+and record the replacement merge in the shared batch journal. Do not send the
+originals to the merge coordinator while replacement is pending. Confirm
+GitHub reports the replacement merged, its squash commit is
+reachable from protected main, and its content, reviewed-head provenance and
+contributor attribution are present. Then close each original separately as
+owner, using its original reviewed SHA and the replacement PR and merge SHA in
+the rationale. For example:
+
+```sh
+npm run maintenance:cycle -- close --state-dir /absolute/private/state --prs 123 --expected-head FULL_40_CHARACTER_SHA --reason 'Consolidated and merged in #126 at MERGE_SHA; this replacement includes the reviewed contribution.'
+```
+
+If an original has moved, stop its closure and review the new state. Finish
+any remaining original PRs, then run `maintenance:cycle verify` on exact
+current main. The release cycle barrier still applies to every original PR.
+
 ## Stop repeated investigation, not independent work
 
 Classify each blocker once. Record its exact head, reason, and repair or required
@@ -189,10 +267,11 @@ See the maintenance contract for uncertain writes, exact-head review arguments,
 metadata event isolation, early contributor intake and immutable runtime handoff.
 
 For a prepared PR whose checks are missing or pending, the coordinator reads
-exact-head pull-request runs awaiting approval. It prefers independently ready
-work, then delegates the waiting fork to the existing merge gate, which alone
-revalidates protected-base policy, workflow identity, current admission, review
-and strict protection before approving runs and waiting for all required checks.
+exact-head pull-request runs awaiting approval. Ready merges take precedence;
+before unrelated intake, it delegates the waiting fork to `merge:batch --approve-only`,
+which alone revalidates protected-base policy, workflow identity, current admission,
+exact head/body/draft state and strict protection, approves the bound workflows once,
+and returns `pending` so independent intake can proceed while fork CI runs.
 The scheduling hint grants no authority. Failed checks, uncertain writes and
 ordinary in-progress CI retain their existing stop/wait behavior.
 

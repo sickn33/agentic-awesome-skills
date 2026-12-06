@@ -29,6 +29,8 @@ Trigger this skill when:
 3. **Adapt Pattern**: Adapt the interaction to fit the project's specific brand and layout seamlessly. Use it to enhance the core narrative of the app.
 4. **Implement flawlessly**: Use CSS, Anime.js, or Framer Motion to build the specific micro-interaction with measured smoothness on target devices; frame-rate claims require profiling rather than a guarantee.
 
+Before integrating the chosen pattern, decide which state change it communicates. Try the interaction with keyboard and touch and confirm it preserves the underlying action without hover. Reduce or remove motion when reduced motion is requested. Verify that focus and pending or error feedback still work with the animation disabled.
+
 ## Strict Rules
 
 - **Scoped enhancement**: Use a micro-interaction only when it serves the requested product experience. Respect the user’s existing design, accessibility and performance constraints; ordinary clear behavior is valid, and this skill is optional.

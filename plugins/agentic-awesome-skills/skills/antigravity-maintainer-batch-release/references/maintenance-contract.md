@@ -67,6 +67,27 @@ Deleted top-level alias symlinks are evidence-bound only when their canonical ta
 
 Follow [the complete cycle](maintenance-cycle.md) for source PR batches from timed start through final exact-main verification. Complete that no-release cycle before preparing a release, and keep a separate overall timer for combined publication work. Record blockers once and continue independent PRs; no repeated history investigation without changed evidence. Reuse the supplied host verifier, never ad-hoc MCP scripts.
 
+For maintenance sweeps and the source stage of releases on `strict: true` main,
+use [protected consolidation](maintenance-cycle.md#consolidate-three-or-more-reviewed-prs)
+as the standard path when at least three eligible PRs are independent and
+conflict-free. Require intake and complete skill-tree review for every original
+and supply its exact 40-character SHA to `npm run pr:consolidate`. Include the
+reviewed target changelog entry before opening the consolidated PR when
+preparing an authorized release. Preserve original PR/head provenance and contributor trailers through
+the integration and the existing protected squash attribution rules. The
+assembled PR requires its own exact-head review,
+current body admission and full required checks. Only `merge:batch` can merge
+it, with strict protection and administrator enforcement. One consolidated PR
+can replace serial PR check sequences when main stays at the validated base.
+Measure actual elapsed time with the cycle and Actions journals.
+
+Keep all original PRs in the recorded cycle. Verify the replacement merge on
+protected main before the owner closes each original using
+`maintenance:cycle close`, its exact reviewed head and a rationale naming the
+merged replacement. Unresolved originals continue to block cycle verification
+and release preparation. Keep the normal protected release PR and publication
+verification after the source cycle.
+
 ## Resumable batch
 
 Use `npm run merge:batch -- --prs 123,124 --state-dir /absolute/private/state` with necessary review arguments. `--prepare-only` starts safe analyses without merging. The journal preserves attempts, timings and blocked results. Every resume fetches current GitHub state; saved green checks are not authority. Already merged PRs must have a merge commit reachable from current protected main. Independent PRs continue after one is blocked. Any blocked result gives a failing command status. If the evaluator contract changes, refresh the protected checkout before resuming.
@@ -98,15 +119,15 @@ resolves to the merged Git commit and test a clean registration separately.
 
 When a runtime release is requested, write truthful changelog notes based on the actual tag diff, then use `release:prepare -- X.Y.Z` from clean current main. This creates `release/vX.Y.Z`, synchronizes distribution snapshots, plugin compatibility, Codex/Claude mirrors, editorial bundles, manifests and marketplaces together, validates them, and opens a protected PR. Contributor credit comes from reviewed frontmatter and `data/source-credits.json`; generated leaderboards are never edited by hand.
 
-Preparation also creates the local release commit, packs its final sealed tree and runs the complete local test suite against that exact tarball before pushing. `release:publish` may create or reuse the immutable tag to trigger the distributed candidate. After that candidate succeeds for the exact tag and commit, the publisher rechecks the dependency inventory and live alerts, dispatches npm publication for the tested bytes, and requires the registry version, `gitHead` and integrity to match before it creates the GitHub Release. A failed npm publication leaves the release public-incomplete with no GitHub Release created by this flow. `release:publish` creates the GitHub Release only after npm publication succeeds.
+Preparation also creates the local release commit, packs its final sealed tree and runs the complete local test suite against that exact tarball before pushing. `release:publish` requires successful protected-main CI and CodeQL for the exact merged release commit. It may create or reuse the immutable tag to trigger the distributed candidate. Once that candidate succeeds for the exact tag and commit, the publisher creates the GitHub Release from the changelog entry. GitHub Release and Pages are the default publication target.
 
 Prepared release PRs and their merged main commit run snapshot/schema/reference/security/compatibility checks; the full runtime/web suite and platform matrix execute on the immutable tag candidate. The separate agent-first preview also defers a valid prepared snapshot to that candidate, avoiding a second package and platform matrix before the tag.
 
 The prepared `data/distribution-snapshot.json` binds version and tracked tree modes/content independently of commit SHA. Packaging unprepared development main fails through `prepack`. Ephemeral PR test packing explicitly uses `--ignore-scripts`; it does not produce publication authority. The release workflow seals the final staged tree after generator convergence. Exactly one merged release PR authored by the repository owner must match the version.
 
-Check out that immutable merged release commit and run `release:publish -- X.Y.Z`. It verifies protected-main ancestry, prepared snapshot and tag identity; main may have advanced. Never retag a published version. Stable npm releases use `latest`, prereleases use `next`.
+Check out that immutable merged release commit and run `release:publish -- X.Y.Z`. It verifies protected-main ancestry, prepared snapshot and tag identity; main may have advanced. Never retag a published version.
 
-If the user explicitly requests a GitHub release and prohibits npm publication, `release:publish -- X.Y.Z --skip-npm` retains release-cycle, protected ancestry, snapshot and candidate checks, then skips npm and creates a GitHub Release whose notes explicitly disclose npm unavailability. This leaves distribution and the full-release-alignment gate incomplete. Never select this mode merely because npm failed; a later normal publication requires its own authorization.
+The legacy `--skip-npm` flag is equivalent to the default. Use `--publish-npm` only with explicit npm publication authorization. That option requires a successful publication workflow for the tested bytes before the publisher creates the GitHub Release. The workflow verifies registry version, `gitHead`, integrity and the intended dist-tag (`latest` for stable releases and `next` for prereleases).
 
 `distribution-candidate.yml` validates the immutable tag, builds catalog/npm tarball/site once, and exercises the exact packed bytes on Linux and Windows with Node 22 and 24, including the supported PowerShell checks. The runtime tarball is packed through `tools/scripts/distribution_pack.cjs`, which records the release commit in the manifest the way `npm publish` from a Git checkout does: publishing a pre-built tarball otherwise leaves the registry metadata without `gitHead`, and the direct installer's `--release` identity check then fails closed. The candidate manifest binds repository, commit, workflow, run ID/attempt, version, lockfile digest and both artifact digests. Only a successful complete candidate run can feed publication. npm and Pages verify origin and digests, then consume the same bytes without regeneration or repeated full testing. Missing/expired artifacts require a new complete candidate run, never an unchecked publisher rebuild. Candidate manifest creation and verification also inspect the actual packed `package.json`: its `gitHead` must equal the immutable commit, and its npm name and version must equal the runtime manifest, even when artifact digests are valid. Packing requires both the index and working tree to match HEAD; staged changes cannot be labeled with the old release commit. Release preparation may stage changes, but they must be committed before candidate packing. Final npm verification requires registry `gitHead` to exist and match; an absent field is a blocking failure, not optional metadata. Verify a published release through its real direct installer into a disposable destination; a fixture supplying valid metadata does not exercise registry publication.
 
@@ -126,7 +147,7 @@ The downloader uses only the official repository's release URL and bounded HTTPS
 
 ## Full-release-alignment gate and measurement
 
-Every stable or prerelease version must finish with the full-release-alignment gate. Run `release:verify` against the immutable release: prepared snapshots and plugin versions, tag/GitHub Release/npm version and intended dist-tag, exact-commit CI/CodeQL/candidate/Pages, fresh npm installation and integrity, live catalog/SEO, and legacy bridge must agree. A public artifact mismatch or stale public surface keeps the public release incomplete. Independent catalog publication additionally verifies the published descriptor/archive and live `catalog-release.json`.
+Every stable or prerelease version must finish with the full-release-alignment gate. Run `release:finalize` to deploy release Pages, complete both legacy sync passes and run hosted verification. `release:verify` checks the immutable tag and GitHub Release, prepared snapshots and plugin versions, exact-commit CI/CodeQL/candidate/Pages, a fresh install and integrity of the tested package, live catalog/SEO, and the legacy bridge. A public artifact mismatch or stale public surface keeps the public release incomplete. Independent catalog publication additionally verifies the published descriptor/archive and live `catalog-release.json`.
 
 Report personal environment alignment separately. Update only authorized existing host entries, pin `agentic-awesome-skills@X.Y.Z` and `--version X.Y.Z`, and test a real MCP initialize/tools/list handshake. A separate probe is not proof that a native client reloaded its running session. Do not invent native-client confirmation. Personal reloads do not block a verified public release.
 
@@ -156,7 +177,7 @@ Run `maintenance:cycle verify` successfully on exact current main before
 `npm run release:prepare -- X.Y.Z --state-dir /absolute/private/state`.
 Preparation fails before branch creation or version changes without completed
 cycle evidence. The release PR carries `data/release-cycle.json`; publication
-and the npm workflow independently re-read live PR states, closure comments,
+and any explicitly requested npm workflow independently re-read live PR states, closure comments,
 protected-main ancestry and successful CI/CodeQL for the verified source commit.
 Reopened PRs, absent proof or failed checks block publication. Reverify if main
 moves before preparation. Never shrink the recorded scope to hide blockers.
@@ -228,19 +249,16 @@ Node is pinned to the existing cached-CI patch. Cached coverage and compile outp
 are fully verified; Git metadata, prerender and final checks remain fresh. Only
 the existing local/GitHub cache is used, with no paid remote cache or quota increase.
 
-## Explicit GitHub and site target
+## Default GitHub and site target
 
-When npm is explicitly excluded, publish with `release:publish -- X.Y.Z --skip-npm`
-and verify with `npm run release:verify -- --version X.Y.Z --target github-site`.
-The verifier requires the public npm-unavailability disclosure and all normal
-GitHub, exact-commit CI/CodeQL/candidate/Pages, snapshot, site and legacy proofs.
-It installs the verified immutable candidate locally instead of querying npm.
-`complete` and `publicReleaseComplete` refer to the selected publication target;
-`fullDistributionComplete` remains false. npm and registry-backed local hosts are
-reported `not-requested`, never passed; local configurations remain unchanged and
-no client reload is claimed. The default `npm` target retains all registry checks.
-Do not infer the GitHub/site target from a registry error. Record the selected
-target and observed timings; do not claim an overall speedup from isolated tests.
+Publish with `npm run release:publish -- X.Y.Z` and verify with
+`npm run release:verify -- --version X.Y.Z`. Verification defaults to `github-site`
+and installs the verified immutable candidate locally. The report sets
+`releaseComplete` and `publicSurfaceAligned` once all public gates pass. It reports
+npm and registry-backed local host checks as `not-requested`.
+`fullDistributionComplete` is reserved for explicit `--target npm` verification
+with the registry and candidate checks. Registry-backed local host alignment and
+client reload are reported separately. Record the selected target and observed timings.
 
 
 ## Bounded execution and critical-path scheduling
