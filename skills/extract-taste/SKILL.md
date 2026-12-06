@@ -224,7 +224,7 @@ words or pictures.
 
 ## The canvas
 
-`canvas.js` follows [create-canvas](../create-canvas/SKILL.md):
+`canvas.js` follows [create-canvas](https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/create-canvas/SKILL.md):
 names above pieces (click to copy), move handles (drag or arrows), pan by dragging empty space,
 Space-drag, middle-drag or two-finger scroll; zoom with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits,
 `0` resets. Layout is saved per page; pieces, names and sizes always come from the file.
