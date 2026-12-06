@@ -4,15 +4,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { parseRawDiff } = require("../lib/git-raw-diff");
+const { decodeGitPath, parseRawDiff, splitNulFields } = require("../lib/git-raw-diff");
 const { resolveBlobSizes } = require("../lib/git-blob-sizes");
 const { resolveLicenseContents } = require("../lib/skill-license");
 const { classifyChangeRecords } = require("../lib/workflow-contract");
 const ROOT = path.resolve(__dirname, "../..");
-function execute(command, args) {
+function execute(command, args, options = {}) {
   const r = spawnSync(command, args, {
-    cwd: ROOT,
-    encoding: "utf8",
+    cwd: options.cwd || ROOT,
+    encoding: options.binary ? null : "utf8",
+    input: options.input,
     timeout: 60000,
     maxBuffer: 32 * 1024 * 1024,
   });
@@ -48,61 +49,91 @@ function relevantSkillSubtrees(records) {
   ].sort();
 }
 
-function collectSkillTrees(ref, records, run, readBlob = oid => {
-  const result = spawnSync("git", ["cat-file", "blob", oid], {cwd: ROOT, maxBuffer: 1024 * 1024});
-  if (result.error || result.status !== 0) throw new Error("Cannot read immutable dossier blob");
-  return result.stdout;
-}) {
-  const changedPaths = relevantSkillPaths(records);
-  const subtrees = relevantSkillSubtrees(records);
+const MAX_REVIEW_BLOB = 1024 * 1024;
+
+function listTree(ref, subtrees, run = execute, cwd = ROOT) {
   if (!subtrees.length) return [];
-  const files = run("git", ["ls-tree", "-r", "-l", ref, "--", ...subtrees])
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const match = line.match(
-        /^(\d+) (\w+) ([a-f0-9]+)\s+(\d+|-)\t(.+)$/u,
-      );
-      if (!match) throw new Error("Malformed Git tree");
-      return {
-        mode: match[1],
-        type: match[2],
-        oid: match[3],
-        size: match[4] === "-" ? null : Number(match[4]),
-        path: match[5],
-      };
-    });
-  const roots = [
-    ...new Set(
-      changedPaths.flatMap((file) =>
-        files
-          .filter((entry) => entry.path.endsWith("/SKILL.md"))
-          .map((entry) => entry.path.slice(0, -9))
-          .filter((root) => file.startsWith(root + "/")),
-      ),
-    ),
-  ].sort();
-  return roots.filter(root => files.some(file => file.path === root + "/SKILL.md")).map((root) => ({
-    root,
-    tree: run("git", ["rev-parse", `${ref}:${root}`]).trim(),
-    files: files
-      .filter((f) => f.path.startsWith(root + "/"))
-      .map((file) => {
-        if (
-          file.type !== "blob" ||
-          file.mode !== "100644" ||
-          file.size > 1024 * 1024
-        )
-          return { ...file, readable: false };
-        const bytes = readBlob(file.oid);
-        return {
-          ...file,
-          sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
-        };
-      }),
-  }));
+  const output = run("git", ["--literal-pathspecs", "ls-tree", "-r", "-t", "-l", "-z", ref, "--", ...subtrees], { binary: true, cwd });
+  return splitNulFields(Buffer.from(output), { allowEmpty: true }).map((entry) => {
+    const tab = entry.indexOf(9);
+    const match = tab < 0 ? null : entry.subarray(0, tab).toString("latin1").match(
+      /^([0-7]{6}) (blob|tree|commit) ([a-f0-9]{40}|[a-f0-9]{64}) +([0-9]+|-)$/,
+    );
+    if (!match) throw new Error("Malformed Git tree");
+    return {
+      mode: match[1],
+      type: match[2],
+      oid: match[3],
+      size: match[4] === "-" ? null : Number(match[4]),
+      path: decodeGitPath(entry.subarray(tab + 1)),
+    };
+  });
 }
+
+function readBlobBatch(files, consume, run = execute, cwd = ROOT) {
+  const maxBatchBytes = 8 * 1024 * 1024;
+  for (let start = 0; start < files.length;) {
+    let end = start, expectedBytes = 0;
+    while (end < files.length) {
+      const { oid, size } = files[end];
+      if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(oid) || !Number.isSafeInteger(size) || size < 0 || size > MAX_REVIEW_BLOB)
+        throw new Error("Invalid or oversized immutable review blob");
+      if (expectedBytes + size + 96 > maxBatchBytes) break;
+      expectedBytes += size + 96;
+      end++;
+    }
+    const batch = files.slice(start, end);
+    const input = batch.map(({ oid }) => oid + "\n").join("");
+    const output = run("git", ["cat-file", "--batch"], { binary: true, input, cwd });
+    let cursor = 0;
+    for (const file of batch) {
+      const newline = output.indexOf(10, cursor);
+      const header = newline < 0 ? "" : output.subarray(cursor, newline).toString("latin1");
+      const finish = newline + 1 + file.size;
+      if (header !== `${file.oid} blob ${file.size}` || output[finish] !== 10)
+        throw new Error(`Cannot read immutable review blob ${file.oid}: missing or malformed Git object`);
+      consume(file, output.subarray(newline + 1, finish));
+      cursor = finish + 1;
+    }
+    if (cursor !== output.length) throw new Error("Unexpected trailing Git blob output");
+    start = end;
+  }
+}
+
+function collectSkillTrees(ref, records, run = execute) {
+  const changedPaths = relevantSkillPaths(records);
+  const entries = listTree(ref, relevantSkillSubtrees(records), run);
+  const trees = new Map(entries.filter((entry) => entry.type === "tree").map((entry) => [entry.path, entry.oid]));
+  const files = entries.filter((entry) => entry.type !== "tree");
+  const manifests = new Set(files.filter((file) => file.path.endsWith("/SKILL.md")).map((file) => file.path));
+  const roots = new Set();
+  for (const file of changedPaths) {
+    for (let root = path.posix.dirname(file); root.startsWith("skills/"); root = path.posix.dirname(root)) {
+      if (manifests.has(root + "/SKILL.md")) roots.add(root);
+    }
+  }
+  const collected = [...roots].sort().map((root) => {
+    if (!trees.has(root)) throw new Error(`Cannot resolve immutable skill tree ${root}`);
+    return { root, tree: trees.get(root), files: files.filter((file) => file.path.startsWith(root + "/")) };
+  });
+  const readable = new Map();
+  for (const { files: members } of collected) {
+    for (const file of members) {
+      if (file.type === "blob" && file.mode === "100644" && file.size <= MAX_REVIEW_BLOB) readable.set(file.oid, file);
+    }
+  }
+  const hashes = new Map();
+  readBlobBatch([...readable.values()], (file, bytes) => {
+    hashes.set(file.oid, crypto.createHash("sha256").update(bytes).digest("hex"));
+  }, run);
+  for (const record of collected) {
+    record.files = record.files.map((file) => file.type === "blob" && file.mode === "100644" && file.size <= MAX_REVIEW_BLOB && hashes.has(file.oid)
+      ? { ...file, sha256: hashes.get(file.oid) }
+      : { ...file, readable: false });
+  }
+  return collected;
+}
+
 function buildDossier(
   prs,
   repo = "sickn33/agentic-awesome-skills",
@@ -133,10 +164,8 @@ function buildDossier(
         pr.base.ref !== "main"
       )
         throw new Error("Invalid immutable PR identity");
-      run("git", ["fetch", "--no-tags", "origin", `pull/${number}/head`]);
-      if (run("git", ["rev-parse", "FETCH_HEAD"]).trim() !== head)
-        throw new Error("PR head changed while collecting dossier");
-      run("git", ["fetch", "--no-tags", "origin", base]);
+      // Fetch the observed commits without writing the checkout's shared FETCH_HEAD.
+      run("git", ["fetch", "--no-tags", "--no-write-fetch-head", "origin", head, base]);
       const mergeBase = run("git", ["merge-base", base, head]).trim();
       const records = parseRawDiff(
         Buffer.from(
@@ -149,12 +178,12 @@ function buildDossier(
             mergeBase,
             head,
             "--",
-          ]),
+          ], { binary: true }),
         ),
         { allowEmpty: true },
       );
       const policy = classifyChangeRecords(records, {
-        blobSizes: resolveBlobSizes(ROOT, records),
+        blobSizes: records.length ? resolveBlobSizes(ROOT, records) : new Map(),
         licenseContents: resolveLicenseContents(ROOT, records),
       });
       const skills = collectSkillTrees(head, records, run);
@@ -194,4 +223,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { buildDossier, collectSkillTrees, relevantSkillSubtrees };
+module.exports = { buildDossier, collectSkillTrees, relevantSkillSubtrees, listTree, readBlobBatch, MAX_REVIEW_BLOB };

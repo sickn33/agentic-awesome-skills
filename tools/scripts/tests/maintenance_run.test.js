@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),test=require('node:test');
 const {drive}=require('../maintenance_run.cjs');
 const options={maxSteps:20,seconds:60,allowAlign:false};
-const pr=n=>({number:n,state:'open',head:{sha:String(n).repeat(40)},mergeable_state:'clean'});
+const pr=n=>({number:n,state:'open',head:{sha:String(n).repeat(40)},mergeable_state:'clean',draft:false,body:null,base:{ref:'main',sha:'a'.repeat(40)}});
 test('driver delegates intake, reviewed merge and final verification exactly once',async()=>{
  const state={prs:[1,2],attempts:[]},pulls=[pr(1),pr(2)],seen=[];
  const report=await drive(options,{snapshot:()=>({state,pulls}),execute:async(action,item)=>{
@@ -66,12 +66,20 @@ test('real cycle entry owns one lock, invalidates stale completion and preserves
  }finally{console.log=originalLog;process.exitCode=originalExit;}
 });
 
-test('fork approval wait delegates once to the sole gate instead of waiting for nonexistent checks',async()=>{
- const pulls=[pr(1)],state={prs:[1],attempts:[{results:[{prNumber:1,headSha:pr(1).head.sha,prepared:true}]}]},seen=[];
- const report=await drive(options,{snapshot:()=>({state,pulls}),checks:()=>[{state:'missing'}],approvalPending:item=>{assert.equal(item.head,pr(1).head.sha);return true;},sleep:()=>assert.fail('must not wait before approval'),execute:async(action,item)=>{
-  seen.push(action);if(action==='merge'){assert.equal(item.pr,1);pulls[0].state='closed';}return {success:true};
+test('fork approval delegates once and continues independent intake before checks are ready',async()=>{
+ const pulls=[pr(1),pr(2)],state={prs:[1,2],attempts:[{results:[{prNumber:1,headSha:pr(1).head.sha,prepared:true}]}]},seen=[];
+ let ready=false;
+ const report=await drive(options,{snapshot:()=>({state,pulls}),checks:()=>[{state:ready?'success':'missing'}],approvalPending:item=>{assert.equal(item.head,pr(1).head.sha);return true;},sleep:()=>assert.fail('independent intake should proceed immediately'),execute:async(action,item,pull)=>{
+  seen.push([action,item?.pr]);
+  if(action==='approval') {
+   assert.deepEqual(pull,pulls[0]);
+   return {success:true,results:[{status:'pending',merged:false,approvedRuns:[99]}]};
+  }
+  if(action==='intake') {ready=true;pulls[1].state='closed';}
+  if(action==='merge') pulls[0].state='closed';
+  return {success:true};
  }});
- assert.equal(report.status,'complete');assert.deepEqual(seen,['merge','verify']);
+ assert.equal(report.status,'complete');assert.deepEqual(seen,[['approval',1],['intake',2],['merge',1],['verify',undefined]]);
 });
 test('ready PR precedes a fork waiting on workflow approval',async()=>{
  const pulls=[pr(1),pr(2)],state={prs:[1,2],attempts:[{results:pulls.map(p=>({prNumber:p.number,headSha:p.head.sha,prepared:true}))}]};
@@ -107,7 +115,12 @@ test('real cycle wiring binds approval hints to the captured head and pull_reque
    await main(['run','--state-dir','/fixture','--seconds','1','--max-steps','1'],{openStore:()=>store,run:()=> 'contract',gh:()=>pull,batch:{...batch,
     assertEffectiveMainProtection:()=>{},listCheckRuns:()=>[],
     listActionRequiredRuns:(_root,repo,head)=>{reads++;assert.equal(repo,'sickn33/agentic-awesome-skills');assert.equal(head,pull.head.sha);return runs;},
-    runBatch:async(_root,prs,opts)=>{merges++;assert.deepEqual(prs,[1]);assert.equal(opts.prepareOnly,false);assert.equal(opts.dryRun,false);return [{prNumber:1,merged:true,status:'merged'}];},
+    runBatch:async(_root,prs,opts)=>{
+     merges++;assert.deepEqual(prs,[1]);assert.equal(opts.prepareOnly,false);assert.equal(opts.dryRun,false);
+     assert.equal(opts.approvalOnly,true);
+     assert.deepEqual(opts.expectedApproval,{headOid:pull.head.sha,baseOid:pull.base.sha,draft:false,bodyDigest:require('../../lib/contribution-admission').bodyDigest(pull.body)});
+     return [{prNumber:1,headSha:pull.head.sha,merged:false,status:'pending',prepared:true}];
+    },
    }});
    assert.equal(reads,1);assert.equal(merges,valid?1:0);
   }

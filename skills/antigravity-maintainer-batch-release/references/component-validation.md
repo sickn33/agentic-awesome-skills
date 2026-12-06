@@ -46,22 +46,35 @@ paths while retaining the 188-route curated lock and rejecting unknown additions
 
 Source and main CI set `AAS_TEST_COHORT_WORKERS=2` for the full unsharded
 `npm run test`. The same complete discovered test inventory runs exactly once.
-Six reviewed groups (`aas_v1_runtime_config`, `test_report_skill_boundary_examples`,
-`aas_v1_update`, `aas_v1_cli`, `npm_package_contents`, `aas_v1_mcp`) read repository
-inputs and keep writes in their own temporary fixtures; at most two run together.
-They finish before every other group, which retains sequential execution. New or
-unreviewed groups are sequential automatically. This schedule changes no fork
-admission, review authority, command coverage, network opt-in or required check.
+The 26 entries in `ISOLATED_COHORT` in `tools/scripts/tests/run-test-suite.js`
+read shared repository inputs and keep writes within private temporary fixtures.
+The list covers the packed runtime, package contents, CLI and MCP checks, plus
+reviewed catalog, installer, Git, workflow and documentation checks. All other
+groups wait for the cohort to finish and run sequentially in discovery order.
+New groups start in that sequential remainder until reviewed for isolation.
 
-The default local value is one worker. Values other than 1 or 2 fail; two-worker
-scheduling cannot be combined with local sharding. On a failed, missing, signalled
-or rejected child result, stop dispatch, wait for both active children and fail
-before the sequential remainder. A successful summary includes the complete count,
-null shard fields, worker count and a digest of the full sorted test inventory.
-When modifying a cohort member, recheck that it reads shared source only and writes
-within isolated fixtures; return it to sequential scheduling if that no longer holds.
+The default local value is one worker. Accepted values are 1, 2, 3 and 4.
+Concurrent scheduling requires an unsharded run. On a failed, missing, signalled
+or rejected child result, the scheduler stops dispatch, drains all active children
+and fails before the sequential remainder. A successful summary includes the
+complete count, null shard fields, worker count and a digest of the full sorted
+test inventory. When modifying a cohort member, recheck its filesystem roots,
+subprocesses, ports and caches. Return it to sequential scheduling if its
+writes can escape private fixtures.
+When `AAS_TEST_CANDIDATE_TARBALL` is not already supplied by a release candidate,
+the suite packs one read-only, SHA-256-verified archive in a suite-owned temp
+directory for the packed-runtime tests and verifies its digest before and after
+execution while keeping every mutating fixture isolated.
 Compare complete suites and whole CI separately. No product verification, durability
 barrier or test assertion is removed, and the repository script suite is never restored from a result cache.
+
+On arm64 macOS with Node 26.13.1 and Python 3.14.10, the original six-group
+schedule took 127.52 seconds at two workers. Two interleaved runs per setting
+with the expanded cohort gave median wall times of 100.20 seconds at two
+workers, 90.19 seconds at three and 107.82 seconds at four. Every run used
+freshly generated CI preview data and reported the same 243-group manifest with
+null shard fields. Three workers were fastest on this host. The current CI
+and release validation settings remain at two workers pending hosted measurements.
 
 ## Turborepo web cache
 
@@ -141,9 +154,9 @@ script suite exceeded the parallel web branch in all 18 successful full receipts
 Optimize the actual critical path; task HIT rates and runner-seconds are not
 whole-cycle savings. See [the implementation notes](ci-audit-improvements.md).
 
-The original six-group isolated cohort remains at two workers. A measured
-seven-group/reordered alternative was slower locally and was rejected. All
-assertions, durability barriers, network opt-ins and coverage thresholds remain.
+The November measurement rejected a seven-group schedule. The current allowlist
+and worker cap are documented in [Scheduling the complete script suite](#scheduling-the-complete-script-suite).
+Compare complete runs on the same host and benchmark hosted changes separately.
 
 Component receipts include each sequential subcommand's arguments, elapsed time
 and exit code, including the first failure. Preview generation remains fresh and

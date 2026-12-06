@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const test=require('node:test');
 const cycle=require('../maintenance_cycle.cjs');
 assert.throws(()=>cycle.parse(['merge','--state-dir','/tmp/state','--admin','yes']),/Unknown/);
 assert.throws(()=>cycle.parse(['release','--state-dir','/tmp/state']),/Use start/);
@@ -32,3 +33,32 @@ for(const state of ['CLOSED','MERGED',undefined]) {
  assert.equal(rows[0].failureCode,'PR_NOT_OPEN');assert.equal(rows[0].status,'blocked');assert.equal(rows[0].prepared,undefined);
 }
 assert.equal(analyses,0,'closed/unknown PRs must stop before content analysis or workflow approval');
+
+const pull = number=>({number,state:'open',draft:false,body:null,mergeable_state:'unknown',base:{ref:'main',sha},head:{sha}});
+test('reads exact inventory in bounded concurrent chunks and retains input order',async()=>{
+ const numbers=Array.from({length:15},(_,i)=>15-i);
+ let active=0,peak=0;
+ const results=await cycle.readSchedulingPulls(numbers,async args=>{
+  active++;peak=Math.max(active,peak);
+  const number=Number(args.at(-1).split('/').at(-1));
+  await new Promise(resolve=>setImmediate(resolve));
+  active--;
+  return pull(number);
+ });
+ assert.deepEqual(results.map(pr=>pr.number),numbers);
+ assert.equal(peak,6);
+});
+test('invalid or partial responses stop scheduling and drain the active chunk',async()=>{
+ for(const mutation of [{number:99},{state:undefined},{head:{sha:'ab'}},{body:undefined},{draft:undefined},{base:undefined}]) {
+  let started=0, ended=0;
+  await assert.rejects(cycle.readSchedulingPulls([1,2,3,4,5,6,7],async args=>{
+   started++;
+   const number=Number(args.at(-1).split('/').at(-1));
+   await new Promise(resolve=>setImmediate(resolve));
+   ended++;
+   return number===1 ? {...pull(number),...mutation} : pull(number);
+  }),error=>error.failureCode==='INVALID_RESPONSE');
+  assert.equal(started,6);
+  assert.equal(ended,6);
+ }
+});

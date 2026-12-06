@@ -189,10 +189,11 @@ See the maintenance contract for uncertain writes, exact-head review arguments,
 metadata event isolation, early contributor intake and immutable runtime handoff.
 
 For a prepared PR whose checks are missing or pending, the coordinator reads
-exact-head pull-request runs awaiting approval. It prefers independently ready
-work, then delegates the waiting fork to the existing merge gate, which alone
-revalidates protected-base policy, workflow identity, current admission, review
-and strict protection before approving runs and waiting for all required checks.
+exact-head pull-request runs awaiting approval. Ready merges take precedence;
+before unrelated intake, it delegates the waiting fork to `merge:batch --approve-only`,
+which alone revalidates protected-base policy, workflow identity, current admission,
+exact head/body/draft state and strict protection, approves the bound workflows once,
+and returns `pending` so independent intake can proceed while fork CI runs.
 The scheduling hint grants no authority. Failed checks, uncertain writes and
 ordinary in-progress CI retain their existing stop/wait behavior.
 
