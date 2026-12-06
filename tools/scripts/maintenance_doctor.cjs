@@ -1,5 +1,6 @@
 'use strict';
 const {execFileSync} = require('node:child_process');
+const path = require('node:path');
 function doctor(root, dependencies = {}) {
   const run = dependencies.run || ((command,args) => {
     const invocation=require('./release_workflow.js').resolveCommandInvocation(command,args);
@@ -8,7 +9,7 @@ function doctor(root, dependencies = {}) {
   const checks = [];
   for (const [name,command,args] of [
     ['node',process.execPath,['--version']], ['npm','npm',['--version']],
-    ['python-yaml',process.env.ANTIGRAVITY_PYTHON || 'python3',['-c','import yaml; print(yaml.__version__)']],
+    ['python-yaml',process.execPath,[path.join(__dirname,'run-python.js'),'-c','import yaml; print(yaml.__version__)']],
     ['github-auth','gh',['api','user','--jq','.login']],
     ['full-history','git',['rev-parse','--is-shallow-repository']],
     // Exercise exactly the history traversal used by contributor generation.

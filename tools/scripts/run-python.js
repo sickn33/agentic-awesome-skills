@@ -11,59 +11,60 @@ function buildPythonEnv(env = process.env) {
   };
 }
 
-function uniqueCandidates(candidates) {
-  const seen = new Set();
-  const unique = [];
-
-  for (const candidate of candidates) {
-    const key = candidate.join('\u0000');
-    if (!seen.has(key)) {
-      seen.add(key);
-      unique.push(candidate);
-    }
-  }
-
-  return unique;
+function getConfiguredPython(env) {
+  return env.ANTIGRAVITY_PYTHON || env.npm_config_python || env.PYTHON;
 }
+
+const autoCandidates = [
+  ['python3'],
+  ['python3.14'],
+  ['python3.13'],
+  ['python3.12'],
+  ['python3.11'],
+  ['python'],
+  ['py', '-3'],
+];
 
 function getPythonCandidates(env = process.env) {
-  // Optional override for CI/local pinning without editing scripts.
-  const configuredPython =
-    env.ANTIGRAVITY_PYTHON || env.npm_config_python;
-  const candidates = [
-    configuredPython ? [configuredPython] : null,
-    // Keep this ordered list easy to update if project requirements change.
-    ['python3'],
-    ['python'],
-    ['py', '-3'],
-  ].filter(Boolean);
-
-  return uniqueCandidates(candidates);
+  const configured = getConfiguredPython(env);
+  return configured ? [[configured]] : autoCandidates;
 }
 
-function canRun(candidate, env = buildPythonEnv()) {
+function probePython(candidate, env, checkYaml) {
   const [command, ...baseArgs] = candidate;
+  const checkVersion = 'import sys\nif sys.version_info[0] != 3: sys.exit(1)';
+  const checkImport = '\ntry:\n    import yaml\nexcept Exception:\n    sys.exit(2)';
   const probe = spawnSync(
     command,
-    [...baseArgs, '-c', 'import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)'],
+    [...baseArgs, '-c', checkVersion + (checkYaml ? checkImport : '')],
     {
       env,
       stdio: 'ignore',
       shell: false,
+      timeout: 5000,
     },
   );
 
-  return probe.error == null && probe.status === 0;
-}
-
-function resolvePythonInterpreter(env = process.env, probe = canRun) {
-  const pythonEnv = buildPythonEnv(env);
-  const selected = getPythonCandidates(env).find((candidate) => probe(candidate, pythonEnv));
-  if (!selected) {
+  if (probe.error || (probe.status !== 0 && !(checkYaml && probe.status === 2))) {
     return null;
   }
-  const [command, ...baseArgs] = selected;
-  return { command, baseArgs };
+  return { hasYaml: checkYaml && probe.status === 0 };
+}
+
+function resolvePythonInterpreter(env = process.env, probe = probePython) {
+  const pythonEnv = buildPythonEnv(env);
+  const checkYaml = !getConfiguredPython(env);
+  let firstWorking = null;
+  for (const candidate of getPythonCandidates(env)) {
+    const result = probe(candidate, pythonEnv, checkYaml);
+    if (!result) continue;
+
+    const [command, ...baseArgs] = candidate;
+    const interpreter = { command, baseArgs };
+    if (!checkYaml || result.hasYaml) return interpreter;
+    firstWorking ??= interpreter;
+  }
+  return firstWorking;
 }
 
 function main(argv = process.argv.slice(2)) {
@@ -76,8 +77,11 @@ function main(argv = process.argv.slice(2)) {
   const selected = resolvePythonInterpreter(process.env);
 
   if (!selected) {
+    const configured = getConfiguredPython(process.env);
     console.error(
-      'Unable to find a Python 3 interpreter. Tried: python3, python, py -3',
+      configured
+        ? `Configured Python interpreter "${configured}" could not run as Python 3.`
+        : `Unable to find a Python 3 interpreter. Tried: ${autoCandidates.map((args) => args.join(' ')).join(', ')}`,
     );
     process.exit(1);
   }
@@ -113,8 +117,7 @@ if (require.main === module) {
 
 module.exports = {
   buildPythonEnv,
-  canRun,
   getPythonCandidates,
+  probePython,
   resolvePythonInterpreter,
-  uniqueCandidates,
 };

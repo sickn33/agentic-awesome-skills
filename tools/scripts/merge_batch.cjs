@@ -6,6 +6,7 @@ const { resolveLicenseContents } = require("../lib/skill-license");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { probePython, resolvePythonInterpreter } = require("./run-python.js");
 
 const { findProjectRoot } = require("../lib/project-root");
 const { resolveBlobSizes } = require("../lib/git-blob-sizes");
@@ -332,20 +333,16 @@ function validateChangedSkillEvidence(report, expected) {
 }
 
 function resolveIsolatedPython() {
-  const candidates = [["python3"], ["python"], ["py", "-3"]];
-  for (const candidate of candidates) {
-    const [command, ...baseArgs] = candidate;
-    const probe = spawnSync(command, [...baseArgs, "-I", "-c", "import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)"], {
-      encoding: "utf8",
-      shell: false,
-      timeout: 10_000,
-      env: { PATH: process.env.PATH || "", SYSTEMROOT: process.env.SYSTEMROOT || "" },
-    });
-    if (!probe.error && probe.status === 0) {
-      return candidate;
-    }
+  // Trusted evidence must ignore interpreter overrides and user site-packages.
+  const environment = { PATH: process.env.PATH || "", SYSTEMROOT: process.env.SYSTEMROOT || "" };
+  const interpreter = resolvePythonInterpreter(environment, (candidate, env) => {
+    const probe = probePython([...candidate, "-I"], env, true);
+    return probe?.hasYaml ? probe : null;
+  });
+  if (!interpreter) {
+    throw new Error("Unable to find an isolated Python 3 interpreter with PyYAML for trusted evidence.");
   }
-  throw new Error("Unable to find an isolated Python 3 interpreter for trusted evidence.");
+  return [interpreter.command, ...interpreter.baseArgs];
 }
 
 function createTrustedEvaluatorCache() {
