@@ -109,18 +109,30 @@ class PreviewTests(unittest.TestCase):
     def test_one_fresh_report_shared_only_within_ordered_invocation(self):
         report = {"skills": [], "summary": {}}
         events = []
-        with patch.object(registry, 'sync_plugin_compatibility', side_effect=lambda r: events.append('analyze') or report), \
-             patch.object(registry, 'generate_index', side_effect=lambda *a, **kw: events.append(('index', kw['compatibility_report'] is report))), \
+        inventories = []
+
+        def analyze(root, *, inventory):
+            events.append('analyze')
+            inventories.append(inventory)
+            return report
+
+        def index(*args, compatibility_report, inventory):
+            events.append(('index', compatibility_report is report))
+            self.assertIs(inventory, inventories[-1])
+
+        with patch.object(registry, 'sync_plugin_compatibility', side_effect=analyze), \
+             patch.object(registry, 'generate_index', side_effect=index), \
              patch.object(registry, 'mirror_canonical_index', side_effect=lambda p: events.append('mirror')), \
              patch.object(registry, 'sync_editorial_bundles', side_effect=lambda *a, **kw: events.append(('bundles', kw['compatibility_report'] is report))):
             registry.preview(pathlib.Path('/fixture'))
             registry.preview(pathlib.Path('/fixture'))
         self.assertEqual(events, ['analyze', ('index', True), 'mirror', ('bundles', True)] * 2)
+        self.assertIsNot(inventories[0], inventories[1])
 
     def test_no_bundles_mode_skips_bundle_sync(self):
         report = {"skills": [], "summary": {}}
         events = []
-        with patch.object(registry, 'sync_plugin_compatibility', side_effect=lambda r: events.append('analyze') or report), \
+        with patch.object(registry, 'sync_plugin_compatibility', side_effect=lambda r, **kw: events.append('analyze') or report), \
              patch.object(registry, 'generate_index', side_effect=lambda *a, **kw: events.append(('index', kw['compatibility_report'] is report))), \
              patch.object(registry, 'mirror_canonical_index', side_effect=lambda p: events.append('mirror')), \
              patch.object(registry, 'sync_editorial_bundles', side_effect=lambda *a, **kw: events.append('bundles')):

@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from datetime import date, datetime
 
 import yaml
+from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
 from plugin_compatibility import build_report as build_plugin_compatibility_report
 from plugin_compatibility import compatibility_by_path as plugin_compatibility_by_path
@@ -907,144 +908,143 @@ def load_category_overrides() -> dict[str, str]:
     return normalized
 
 
-def generate_index(skills_dir, output_file, compatibility_report=None):
+def generate_index(skills_dir, output_file, compatibility_report=None, inventory=None):
     print(f"🏗️ Generating index from: {skills_dir}")
     skills = []
     category_overrides = load_category_overrides()
+    if inventory is None:
+        inventory = CorpusInventory(skills_dir)
+    skill_files = inventory.skill_files(skills_dir)
     if compatibility_report is None:
-        compatibility_report = build_plugin_compatibility_report(pathlib.Path(skills_dir))
+        compatibility_report = build_plugin_compatibility_report(pathlib.Path(skills_dir), inventory=inventory)
     compatibility_lookup = plugin_compatibility_by_path(compatibility_report)
 
-    for root, dirs, files in os.walk(skills_dir):
-        # Skip .disabled or hidden directories
-        dirs[:] = [d for d in dirs if not d.startswith('.')]
-        
-        if "SKILL.md" in files:
-            skill_path = os.path.join(root, "SKILL.md")
-            if os.path.islink(skill_path):
-                print(f"⚠️ Skipping symlinked SKILL.md: {skill_path}")
-                continue
-            dir_name = os.path.basename(root)
-            parent_dir = os.path.basename(os.path.dirname(root))
-            
-            # Default values
-            rel_path = os.path.relpath(root, os.path.dirname(skills_dir))
-            # Force forward slashes for cross-platform JSON compatibility
-            skill_info = {
-                "id": dir_name,
-                "path": rel_path.replace(os.sep, '/'),
-                "category": parent_dir if parent_dir != "skills" else None,  # Will be overridden by frontmatter if present
-                "name": dir_name.replace("-", " ").title(),
-                "description": "",
-                "risk": "unknown",
-                "source": "unknown",
-                "date_added": None,
-                "plugin": {
-                    "targets": {
-                        "codex": "supported",
-                        "claude": "supported",
-                    },
-                    "setup": {
-                        "type": "none",
-                        "summary": "",
-                        "docs": None,
-                    },
-                    "reasons": [],
+    for skill_file in skill_files:
+        root = skill_file.directory
+        skill_path = os.path.join(root, "SKILL.md")
+        if os.path.islink(skill_path):
+            print(f"⚠️ Skipping symlinked SKILL.md: {skill_path}")
+            continue
+        dir_name = os.path.basename(root)
+        parent_dir = os.path.basename(os.path.dirname(root))
+
+        # Default values
+        rel_path = os.path.relpath(root, os.path.dirname(skills_dir))
+        # Force forward slashes for cross-platform JSON compatibility
+        skill_info = {
+            "id": dir_name,
+            "path": rel_path.replace(os.sep, '/'),
+            "category": parent_dir if parent_dir != "skills" else None,  # Will be overridden by frontmatter if present
+            "name": dir_name.replace("-", " ").title(),
+            "description": "",
+            "risk": "unknown",
+            "source": "unknown",
+            "date_added": None,
+            "plugin": {
+                "targets": {
+                    "codex": "supported",
+                    "claude": "supported",
                 },
+                "setup": {
+                    "type": "none",
+                    "summary": "",
+                    "docs": None,
+                },
+                "reasons": [],
+            },
+        }
+
+        try:
+            content = skill_file.read_text()
+        except Exception as e:
+            print(f"⚠️ Error reading {skill_path}: {e}")
+            continue
+
+        # Parse Metadata
+        metadata = parse_frontmatter(content)
+
+        # Merge Metadata (frontmatter takes priority)
+        name = coerce_metadata_text(metadata.get("name"))
+        description = coerce_metadata_text(metadata.get("description"))
+        risk = coerce_metadata_text(metadata.get("risk"))
+        source = coerce_metadata_text(metadata.get("source"))
+        source_type = coerce_metadata_text(metadata.get("source_type"))
+        source_repo = coerce_metadata_text(metadata.get("source_repo"))
+        license_value = coerce_metadata_text(metadata.get("license"))
+        license_source = coerce_metadata_text(metadata.get("license_source"))
+        date_added = coerce_metadata_text(metadata.get("date_added"))
+        category = coerce_metadata_text(metadata.get("category"))
+        tags_value = metadata.get("tags")
+        nested_metadata = metadata.get("metadata")
+        if tags_value is None and isinstance(nested_metadata, Mapping):
+            tags_value = nested_metadata.get("tags")
+        tags = coerce_metadata_list(tags_value)
+
+        if name is not None:
+            skill_info["name"] = name
+        if description is not None:
+            skill_info["description"] = description
+        if risk is not None:
+            skill_info["risk"] = risk
+        if source is not None:
+            skill_info["source"] = source
+        if source_type is not None:
+            skill_info["source_type"] = source_type
+        if source_repo is not None:
+            skill_info["source_repo"] = source_repo
+        if license_value is not None:
+            skill_info["license"] = license_value
+        if license_source is not None:
+            skill_info["license_source"] = license_source
+        if date_added is not None:
+            skill_info["date_added"] = date_added
+        if tags:
+            skill_info["tags"] = tags
+
+        # Category: prefer frontmatter, then folder structure, then conservative inference
+        if category is not None:
+            skill_info["category"] = category
+        elif skill_info["category"] is None:
+            inferred_category = infer_category(
+                skill_info["id"],
+                skill_info["name"],
+                skill_info["description"],
+            )
+            skill_info["category"] = inferred_category or "uncategorized"
+        if skill_info["id"] in CURATED_CATEGORY_OVERRIDES:
+            skill_info["category"] = CURATED_CATEGORY_OVERRIDES[skill_info["id"]]
+        if skill_info["id"] in category_overrides:
+            skill_info["category"] = category_overrides[skill_info["id"]]
+        skill_info["category"] = normalize_category(skill_info["category"])
+
+        plugin_info = compatibility_lookup.get(skill_info["path"])
+        if plugin_info:
+            skill_info["plugin"] = {
+                "targets": dict(plugin_info["targets"]),
+                "setup": dict(plugin_info["setup"]),
+                "reasons": list(plugin_info["reasons"]),
             }
-            
-            try:
-                with open(skill_path, 'r', encoding='utf-8') as f:
-                    content = f.read()
-            except Exception as e:
-                print(f"⚠️ Error reading {skill_path}: {e}")
-                continue
 
-            # Parse Metadata
-            metadata = parse_frontmatter(content)
-            
-            # Merge Metadata (frontmatter takes priority)
-            name = coerce_metadata_text(metadata.get("name"))
-            description = coerce_metadata_text(metadata.get("description"))
-            risk = coerce_metadata_text(metadata.get("risk"))
-            source = coerce_metadata_text(metadata.get("source"))
-            source_type = coerce_metadata_text(metadata.get("source_type"))
-            source_repo = coerce_metadata_text(metadata.get("source_repo"))
-            license_value = coerce_metadata_text(metadata.get("license"))
-            license_source = coerce_metadata_text(metadata.get("license_source"))
-            date_added = coerce_metadata_text(metadata.get("date_added"))
-            category = coerce_metadata_text(metadata.get("category"))
-            tags_value = metadata.get("tags")
-            nested_metadata = metadata.get("metadata")
-            if tags_value is None and isinstance(nested_metadata, Mapping):
-                tags_value = nested_metadata.get("tags")
-            tags = coerce_metadata_list(tags_value)
+        # Fallback for description if missing in frontmatter (legacy support)
+        if not skill_info["description"]:
+            body = content
+            fm_match = re.search(r'^---\s*\n(.*?)\n---', content, re.DOTALL)
+            if fm_match:
+                body = content[fm_match.end():].strip()
 
-            if name is not None:
-                skill_info["name"] = name
-            if description is not None:
-                skill_info["description"] = description
-            if risk is not None:
-                skill_info["risk"] = risk
-            if source is not None:
-                skill_info["source"] = source
-            if source_type is not None:
-                skill_info["source_type"] = source_type
-            if source_repo is not None:
-                skill_info["source_repo"] = source_repo
-            if license_value is not None:
-                skill_info["license"] = license_value
-            if license_source is not None:
-                skill_info["license_source"] = license_source
-            if date_added is not None:
-                skill_info["date_added"] = date_added
-            if tags:
-                skill_info["tags"] = tags
-            
-            # Category: prefer frontmatter, then folder structure, then conservative inference
-            if category is not None:
-                skill_info["category"] = category
-            elif skill_info["category"] is None:
-                inferred_category = infer_category(
-                    skill_info["id"],
-                    skill_info["name"],
-                    skill_info["description"],
-                )
-                skill_info["category"] = inferred_category or "uncategorized"
-            if skill_info["id"] in CURATED_CATEGORY_OVERRIDES:
-                skill_info["category"] = CURATED_CATEGORY_OVERRIDES[skill_info["id"]]
-            if skill_info["id"] in category_overrides:
-                skill_info["category"] = category_overrides[skill_info["id"]]
-            skill_info["category"] = normalize_category(skill_info["category"])
+            # Simple extraction of first non-header paragraph
+            lines = body.split('\n')
+            desc_lines = []
+            for line in lines:
+                if line.startswith('#') or not line.strip():
+                    if desc_lines: break
+                    continue
+                desc_lines.append(line.strip())
 
-            plugin_info = compatibility_lookup.get(skill_info["path"])
-            if plugin_info:
-                skill_info["plugin"] = {
-                    "targets": dict(plugin_info["targets"]),
-                    "setup": dict(plugin_info["setup"]),
-                    "reasons": list(plugin_info["reasons"]),
-                }
-            
-            # Fallback for description if missing in frontmatter (legacy support)
-            if not skill_info["description"]:
-                body = content
-                fm_match = re.search(r'^---\s*\n(.*?)\n---', content, re.DOTALL)
-                if fm_match:
-                    body = content[fm_match.end():].strip()
-                
-                # Simple extraction of first non-header paragraph
-                lines = body.split('\n')
-                desc_lines = []
-                for line in lines:
-                    if line.startswith('#') or not line.strip():
-                        if desc_lines: break
-                        continue
-                    desc_lines.append(line.strip())
-                
-                if desc_lines:
-                    skill_info["description"] = " ".join(desc_lines)[:250].strip()
+            if desc_lines:
+                skill_info["description"] = " ".join(desc_lines)[:250].strip()
 
-            skills.append(skill_info)
+        skills.append(skill_info)
 
     seen_ids: dict[str, str] = {}
     duplicate_ids: list[tuple[str, str, str]] = []
