@@ -34,30 +34,64 @@ function mergeIntervals(intervals) {
   return { merged, rawMs, wallClockMs, overlapMs: Math.max(0, rawMs - wallClockMs) };
 }
 
+function overlapMs(left, right) {
+  return left.wallClockMs + right.wallClockMs - mergeIntervals([...left.merged, ...right.merged]).wallClockMs;
+}
+
 function summarize(runs, scope) {
   if (!runs.length || !VALID_SCOPES.includes(scope)) throw new Error("An explicit comparable scope and nonempty runs are required");
+  const seen = new Set(), latest = new Map();
   const observations = runs.map(({ run, jobs }) => {
-    if (run.status !== "completed" || !jobs.length || jobs.some((job) => job.status !== "completed")) throw new Error("Incomplete cycle cannot be measured as complete");
-    const start = Date.parse(run.created_at), end = Math.max(...jobs.map((job) => Date.parse(job.completed_at)));
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) throw new Error("Invalid run timing");
-    const jobIntervals = jobs.map((job) => ({ start: Date.parse(job.started_at), end: Date.parse(job.completed_at) }));
+    const attempt = run.run_attempt;
+    if (!Number.isSafeInteger(attempt) || attempt < 1) throw new Error("Missing exact run attempt");
+    const key = `${run.id}:${attempt}`;
+    if (seen.has(key)) throw new Error(`Duplicate exact run attempt ${key}`);
+    seen.add(key);
+    if (!latest.has(run.id) || latest.get(run.id).run_attempt < attempt) latest.set(run.id, run);
+    const executed = jobs.filter((job) => job.conclusion !== "skipped"
+      && !(job.conclusion === "cancelled" && !job.started_at));
+    if (run.status !== "completed" || jobs.some((job) => job.status !== "completed")
+        || jobs.some((job) => (job.run_attempt != null && job.run_attempt !== attempt)
+          || (job.run_id != null && job.run_id !== run.id) || (job.head_sha != null && job.head_sha !== run.head_sha))
+        || !executed.length) throw new Error("Incomplete or mismatched run attempt cannot be measured as complete");
+    // GitHub preserves the original creation time across reruns. Its per-attempt
+    // start is the earliest supplied timestamp for a rerun's observed queue.
+    const start = parseTimestamp(attempt === 1 ? run.created_at : run.run_started_at);
+    const jobIntervals = executed.map((job) => ({
+      start: parseTimestamp(job.started_at),
+      end: parseTimestamp(job.completed_at),
+    }));
+    if (start === null || jobIntervals.some((job) => job.start === null || job.end === null || job.start < start || job.end < job.start))
+      throw new Error("Invalid run attempt timing");
     const jobUnion = mergeIntervals(jobIntervals);
+    const firstJob = jobUnion.merged[0].start, lastJob = jobUnion.merged.at(-1).end;
+    const end = parseTimestamp(run.completed_at) ?? lastJob;
+    if (end < lastJob) throw new Error("Invalid run attempt completion");
     return {
       id: run.id,
+      attempt,
       workflow: run.path,
       commit: run.head_sha,
       conclusion: run.conclusion,
       createdAt: run.created_at,
+      attemptStartedAt: new Date(start).toISOString(),
+      queueStartSource: attempt === 1 ? "created_at" : "run_started_at",
+      firstExecutedJobAt: new Date(firstJob).toISOString(),
       completedAt: new Date(end).toISOString(),
       elapsedMs: end - start,
-      firstJobWaitMs: Math.max(0, Math.min(...jobs.map((job) => Date.parse(job.started_at))) - start),
-      runnerMs: jobs.reduce((sum, job) => sum + Math.max(0, Date.parse(job.completed_at) - Date.parse(job.started_at)), 0),
+      firstJobWaitMs: firstJob - start,
+      queueInterval: { start, end: firstJob },
+      computeIntervals: jobUnion.merged,
+      runnerMs: jobUnion.rawMs,
       jobsWallClockMs: jobUnion.wallClockMs,
       jobsOverlapMs: jobUnion.overlapMs,
+      idleAfterFirstJobMs: end - firstJob - jobUnion.wallClockMs,
     };
   });
-  const startedAt = Math.min(...observations.map((run) => Date.parse(run.createdAt)));
+  const startedAt = Math.min(...observations.map((run) => Date.parse(run.attemptStartedAt)));
   const completedAt = Math.max(...observations.map((run) => Date.parse(run.completedAt)));
+  const queue = mergeIntervals(observations.map((run) => run.queueInterval));
+  const compute = mergeIntervals(observations.flatMap((run) => run.computeIntervals));
   return {
     schemaVersion: 1,
     scope,
@@ -65,11 +99,14 @@ function summarize(runs, scope) {
     startedAt: new Date(startedAt).toISOString(),
     completedAt: new Date(completedAt).toISOString(),
     elapsedMs: completedAt - startedAt,
-    successful: observations.every((run) => run.conclusion === "success"),
+    queueWallClockMs: queue.wallClockMs,
+    computeWallClockMs: compute.wallClockMs,
+    queueComputeOverlapMs: overlapMs(queue, compute),
+    successful: [...latest.values()].every((run) => run.conclusion === "success"),
     runs: observations,
     agentInterventions: null,
     limitations: [
-      "Starts at the first supplied workflow creation, not unrecorded human triage.",
+      "Starts at the first observed attempt timestamp. GitHub does not expose the requeue time before run_started_at for reruns.",
       "Runner time includes overlapping jobs; it is not wall-clock time.",
       "Different changes and queue conditions make historical comparisons observational.",
     ],
@@ -126,12 +163,12 @@ function extractActivitySummary(activity) {
     kind,
     startAt: new Date(start).toISOString(),
   }));
-  const byKind = {};
+  const byKind = Object.create(null);
   for (const interval of intervals) {
     if (!byKind[interval.kind]) byKind[interval.kind] = [];
     byKind[interval.kind].push(interval);
   }
-  const kinds = {};
+  const kinds = Object.create(null);
   for (const [kind, list] of Object.entries(byKind)) {
     const merged = mergeIntervals(list);
     kinds[kind] = { count: list.length, rawMs: merged.rawMs, wallClockMs: merged.wallClockMs, overlapMs: merged.overlapMs };
@@ -199,23 +236,24 @@ function extractActionsSummary(actionsInput) {
   const runs = Array.isArray(actionsInput.runs) ? actionsInput.runs : [];
   const runIntervals = [];
   const incompleteRuns = [];
-  const queueLags = [];
+  const queueLags = [], queueIntervals = [], computeIntervals = [];
   const sumField = (field) => runs.length && runs.every(run => Number.isFinite(run[field]))
     ? runs.reduce((sum, run) => sum + run[field], 0)
     : null;
 
   for (const run of runs) {
-    const start = parseTimestamp(run?.createdAt ?? run?.created_at);
+    const start = parseTimestamp(run?.attemptStartedAt ?? run?.createdAt ?? run?.created_at);
     const end = parseTimestamp(run?.completedAt ?? run?.completed_at);
-    if (start === null || end === null || end < start) {
-      incompleteRuns.push({ id: run?.id ?? null, workflow: run?.workflow ?? run?.path ?? null });
+    if (start === null || end === null || end < start || !Number.isSafeInteger(run?.attempt) || run.attempt < 1) {
+      incompleteRuns.push({ id: run?.id ?? null, attempt: run?.attempt ?? null, workflow: run?.workflow ?? run?.path ?? null });
       continue;
     }
-    runIntervals.push({ id: run.id, workflow: run.workflow || run.path || null, start, end, conclusion: run.conclusion || null });
+    runIntervals.push({ id: run.id, attempt: run.attempt, workflow: run.workflow || run.path || null, start, end, conclusion: run.conclusion || null });
     if (Number.isFinite(run.firstJobWaitMs)) {
-      queueLags.push({ id: run.id, workflow: run.workflow || run.path || null, firstJobWaitMs: run.firstJobWaitMs });
+      queueLags.push({ id: run.id, attempt: run.attempt, workflow: run.workflow || run.path || null, firstJobWaitMs: run.firstJobWaitMs, firstExecutedJobAt: run.firstExecutedJobAt ?? null });
     }
-
+    if (run.queueInterval) queueIntervals.push(run.queueInterval);
+    if (Array.isArray(run.computeIntervals)) computeIntervals.push(...run.computeIntervals);
   }
 
   const runUnion = mergeIntervals(runIntervals);
@@ -228,7 +266,9 @@ function extractActionsSummary(actionsInput) {
     complete: runs.length > 0 && incompleteRuns.length === 0,
     successful,
     scope: actionsInput.scope || null,
-    runCount: runs.length,
+    runCount: new Set(runs.map((run) => run.id)).size,
+    attemptCount: runs.length,
+    attempts: runs,
     runsSumElapsedMs: runUnion.rawMs,
     runsWallClockMs: runUnion.wallClockMs,
     runsOverlapMs: runUnion.overlapMs,
@@ -242,6 +282,10 @@ function extractActionsSummary(actionsInput) {
     },
     incompleteRuns,
     intervals: runIntervals,
+    queueIntervals,
+    computeIntervals,
+    queueWallClockMs: queueIntervals.length ? mergeIntervals(queueIntervals).wallClockMs : null,
+    computeWallClockMs: computeIntervals.length ? mergeIntervals(computeIntervals).wallClockMs : null,
   };
 }
 
@@ -293,9 +337,28 @@ function summarizeJournal({ activity = null, cycle = null, actions = null } = {}
     && Boolean(actionsSummary?.complete)
     && Boolean(actionsSummary?.successful);
 
+  const phases = new Map();
+  function addPhase(name, interval) {
+    if (!phases.has(name)) phases.set(name, []);
+    phases.get(name).push(interval);
+  }
+  for (const interval of activitySummary?.intervals || []) addPhase(`activity:${interval.kind}`, interval);
+  for (const interval of cycleSummary?.intervals || []) addPhase(`cycle:${interval.stage}`, interval);
+  for (const interval of actionsSummary?.queueIntervals || []) addPhase("actions:queue", interval);
+  for (const interval of actionsSummary?.computeIntervals || []) addPhase("actions:compute", interval);
+  const phaseUnions = [...phases].map(([name, intervals]) => [name, mergeIntervals(intervals)]);
+  const phaseOverlaps = [];
+  for (let i = 0; i < phaseUnions.length; i++) {
+    const [left, a] = phaseUnions[i];
+    for (const [right, b] of phaseUnions.slice(i + 1)) {
+      const ms = overlapMs(a, b);
+      if (ms > 0) phaseOverlaps.push({ phases: [left, right], ms });
+    }
+  }
+
   const stripInternal = (summary) => {
     if (!summary) return null;
-    const { intervals, startedMs, completedMs, ...publicFields } = summary;
+    const { intervals, queueIntervals, computeIntervals, startedMs, completedMs, ...publicFields } = summary;
     return publicFields;
   };
 
@@ -307,6 +370,7 @@ function summarizeJournal({ activity = null, cycle = null, actions = null } = {}
     activity: stripInternal(activitySummary),
     cycle: stripInternal(cycleSummary),
     actions: stripInternal(actionsSummary),
+    phaseOverlaps,
     combined: {
       observedRawSumMs: combined.rawMs,
       observedWallClockMs: combined.wallClockMs,
@@ -333,20 +397,30 @@ function loadJournalReport(root, stateDir, options = {}) {
   const cycle = store.readBatch("cycle");
   let actions = options.actions || null;
   if (!actions && Array.isArray(cycle?.attempts)) {
-    const verifyAttempt = [...cycle.attempts].reverse().find((attempt) => attempt?.stage === "verify" && Array.isArray(attempt?.result?.workflows) && attempt.result.workflows.length);
-    if (verifyAttempt) {
-      const workflows = verifyAttempt.result.workflows;
+    const captured = cycle.attempts.filter((attempt) => attempt?.stage === "verify")
+      .flatMap((attempt) => attempt?.result?.workflows || []);
+    const workflows = [...new Map(captured.map((entry) => [`${entry.run?.id}:${entry.run?.run_attempt}`, entry])).values()];
+    if (workflows.length) {
+      const scope = options.scope || "editorial";
       try {
-        actions = summarize(workflows, options.scope || "editorial");
+        actions = summarize(workflows, scope);
       } catch {
         actions = {
-          runs: workflows.map(({ run }) => ({
-            id: run?.id ?? null,
-            workflow: run?.path ?? null,
-            createdAt: run?.created_at ?? null,
-            completedAt: null,
-            conclusion: run?.conclusion ?? null,
-          })),
+          scope,
+          runs: workflows.map((entry) => {
+            try { return summarize([entry], scope).runs[0]; }
+            catch {
+              const { run } = entry;
+              return {
+                id: run?.id ?? null,
+                attempt: run?.run_attempt ?? null,
+                workflow: run?.path ?? null,
+                createdAt: run?.created_at ?? null,
+                completedAt: null,
+                conclusion: run?.conclusion ?? null,
+              };
+            }
+          }),
           successful: false,
         };
       }
@@ -355,12 +429,24 @@ function loadJournalReport(root, stateDir, options = {}) {
   return summarizeJournal({ activity, cycle, actions });
 }
 
-function fetchActionsRuns(ids) {
-  const gh = (args) => JSON.parse(execFileSync("gh", args, { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }));
-  return ids.map((id) => ({
-    run: gh(["api", `repos/sickn33/agentic-awesome-skills/actions/runs/${id}`]),
-    jobs: gh(["api", "--paginate", "--slurp", `repos/sickn33/agentic-awesome-skills/actions/runs/${id}/jobs?per_page=100`]).flatMap((page) => page.jobs),
-  }));
+function fetchActionsRuns(ids, gh = (args) => JSON.parse(execFileSync("gh", args, { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }))) {
+  return ids.map((selector) => {
+    const [id, attempt] = selector.split(":");
+    const endpoint = `repos/sickn33/agentic-awesome-skills/actions/runs/${id}`;
+    const run = gh(["api", attempt ? `${endpoint}/attempts/${attempt}` : endpoint]);
+    if (String(run.id) !== id || !Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1
+        || (attempt && String(run.run_attempt) !== attempt)) throw new Error("Exact Actions run attempt unavailable");
+    const jobs = gh(["api", "--paginate", "--slurp", `${endpoint}/attempts/${run.run_attempt}/jobs?per_page=100`]).flatMap((page) => page.jobs);
+    return { run, jobs };
+  });
+}
+
+function parseRunSelectors(value) {
+  const ids = value.split(",");
+  if (ids.some((id) => !/^[1-9]\d*(?::[1-9]\d*)?$/.test(id)) || new Set(ids).size !== ids.length) {
+    throw new Error("Invalid run IDs; use ID or ID:ATTEMPT");
+  }
+  return ids;
 }
 
 function main(argv) {
@@ -375,8 +461,7 @@ function main(argv) {
     let actions = null;
     if (options.runs) {
       if (!options.scope) throw new Error("Scope is required when --runs is supplied");
-      const ids = options.runs.split(",");
-      if (ids.some((id) => !/^\d+$/.test(id)) || new Set(ids).size !== ids.length) throw new Error("Invalid run IDs");
+      const ids = parseRunSelectors(options.runs);
       actions = summarize(fetchActionsRuns(ids), options.scope);
     }
     const report = loadJournalReport(process.cwd(), options["state-dir"], { actions, scope: options.scope });
@@ -385,8 +470,7 @@ function main(argv) {
     return;
   }
   if (!options.runs || !options.output || !options.scope) throw new Error("Runs, scope and output required");
-  const ids = options.runs.split(",");
-  if (ids.some((id) => !/^\d+$/.test(id)) || new Set(ids).size !== ids.length) throw new Error("Invalid run IDs");
+  const ids = parseRunSelectors(options.runs);
   const data = fetchActionsRuns(ids);
   const report = summarize(data, options.scope);
   if (options.baseline) report.comparison = compare(report, JSON.parse(fs.readFileSync(options.baseline)));
@@ -403,4 +487,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { summarize, compare, summarizeJournal, loadJournalReport, mergeIntervals };
+module.exports = { summarize, compare, summarizeJournal, loadJournalReport, mergeIntervals, fetchActionsRuns };

@@ -2,6 +2,7 @@
 "use strict";
 
 const fs = require("node:fs");
+const { isUtf8 } = require("node:buffer");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const packageMetadata = require("../../package.json");
@@ -10,7 +11,6 @@ const versions = require("../lib/aas-v1/versions");
 const { readSkillFileBytes, validateSkillFilePath } = require("../lib/aas-v1/skill-files");
 
 const ROOT = path.resolve(__dirname, "../..");
-const OUTPUT_ROOT = path.join(ROOT, "data", "aas-v1");
 const CONTENT_RELATIVE = "data/aas-v1/skill-content.v1.ndjson";
 const INDEX_RELATIVE = "data/aas-v1/skill-content-index.v1.json";
 const MANIFEST_RELATIVE = "data/aas-v1/catalog-manifest.v1.json";
@@ -27,34 +27,41 @@ function record(relativePath, bytes) {
   return { path: relativePath, size: bytes.length, sha256: sha256(bytes) };
 }
 
-function buildFileInventory(entries) {
+function buildFileInventory(root, entries) {
   const owners = new Map(entries.map((entry) => [entry.path, entry.id]));
   const files = new Map(entries.map((entry) => [entry.id, []]));
+  const primaryBytes = new Map();
   const paths = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "skills"],
-    { cwd: ROOT, maxBuffer: 8 * 1024 * 1024 }).toString("utf8").split("\0").filter(Boolean);
+    { cwd: root, maxBuffer: 8 * 1024 * 1024 }).toString("utf8").split("\0").filter(Boolean);
   for (const relativePath of [...new Set(paths)].sort(compareStrings)) {
     let directory = path.posix.dirname(relativePath);
     while (directory !== "." && !owners.has(directory)) directory = path.posix.dirname(directory);
     if (!owners.has(directory)) continue;
     const filePath = relativePath.slice(directory.length + 1);
     validateSkillFilePath(filePath);
-    let stat;
-    try { stat = fs.lstatSync(path.join(ROOT, relativePath)); }
-    catch (error) { if (error.code === "ENOENT") continue; throw error; }
-    if (stat.isSymbolicLink()) {
-      files.get(owners.get(directory)).push({ path: filePath, type: "symlink" });
-      continue;
+    const primary = filePath === "SKILL.md";
+    const records = files.get(owners.get(directory));
+    if (!primary) {
+      let stat;
+      try { stat = fs.lstatSync(path.join(root, relativePath)); }
+      catch (error) { if (error.code === "ENOENT") continue; throw error; }
+      if (stat.isSymbolicLink()) {
+        records.push({ path: filePath, type: "symlink" });
+        continue;
+      }
     }
-    const bytes = readSkillFileBytes(ROOT, relativePath, 64 * 1024 * 1024);
-    files.get(owners.get(directory)).push({ path: filePath, type: "file", size: bytes.length, sha256: sha256(bytes) });
+    const bytes = readSkillFileBytes(root, relativePath, 64 * 1024 * 1024);
+    const digest = sha256(bytes);
+    records.push({ path: filePath, type: "file", size: bytes.length, sha256: digest });
+    if (primary) primaryBytes.set(relativePath, { bytes, digest });
   }
-  return files;
+  return { files, primaryBytes };
 }
 
-function buildArtifacts() {
-  const index = JSON.parse(fs.readFileSync(path.join(ROOT, "skills_index.json"), "utf8"));
+function buildArtifacts(root = ROOT) {
+  const index = JSON.parse(fs.readFileSync(path.join(root, "skills_index.json"), "utf8"));
   const entries = [...index].sort((left, right) => compareStrings(left.id, right.id));
-  const fileInventory = buildFileInventory(entries);
+  const { files, primaryBytes } = buildFileInventory(root, entries);
   const seen = new Set();
   const lines = [];
   const contentIndex = { schemaVersion: 1, entries: {} };
@@ -63,16 +70,19 @@ function buildArtifacts() {
     if (seen.has(entry.id)) throw new Error(`Duplicate canonical skill ID: ${entry.id}`);
     seen.add(entry.id);
     const relativeSkillPath = `${entry.path}/SKILL.md`;
-    const skillPath = path.resolve(ROOT, ...relativeSkillPath.split("/"));
-    if (skillPath !== ROOT && !skillPath.startsWith(`${ROOT}${path.sep}`)) throw new Error(`Skill path escaped root: ${entry.id}`);
-    const text = fs.readFileSync(skillPath, "utf8");
-    const line = Buffer.from(`${canonicalJson({ id: entry.id, text, sha256: sha256(Buffer.from(text)) })}\n`);
+    const primary = primaryBytes.get(relativeSkillPath);
+    if (!primary) throw new Error(`Primary skill file is missing from inventory: ${relativeSkillPath}`);
+    // Keep the content digest over decoded UTF-8, while the file inventory
+    // above hashes the original bytes, including any malformed sequences.
+    const text = primary.bytes.toString("utf8");
+    const digest = isUtf8(primary.bytes) ? primary.digest : sha256(Buffer.from(text));
+    const line = Buffer.from(`${canonicalJson({ id: entry.id, text, sha256: digest })}\n`);
     lines.push(line);
     contentIndex.entries[entry.id] = {
       offset,
       length: line.length,
       sha256: sha256(line),
-      files: fileInventory.get(entry.id),
+      files: files.get(entry.id),
     };
     offset += line.length;
   }
@@ -83,7 +93,7 @@ function buildArtifacts() {
     [INDEX_RELATIVE, indexBytes],
   ]);
   const assets = [
-    ...STATIC_ASSETS.map((relativePath) => record(relativePath, fs.readFileSync(path.join(ROOT, ...relativePath.split("/"))))),
+    ...STATIC_ASSETS.map((relativePath) => record(relativePath, fs.readFileSync(path.join(root, ...relativePath.split("/"))))),
     ...[...generated].map(([relativePath, bytes]) => record(relativePath, bytes)),
   ].sort((left, right) => compareStrings(left.path, right.path));
   const catalogDigest = sha256(canonicalJson({ digestVersion: 1, assets }));
@@ -101,22 +111,55 @@ function buildArtifacts() {
   return { catalogDigest, generated, manifest };
 }
 
+function updateArtifacts(root, generated, check) {
+  const base = fs.realpathSync(root);
+  const stale = [];
+  for (const [relativePath, bytes] of generated) {
+    const outputPath = path.join(base, relativePath);
+    const parent = path.dirname(outputPath);
+    // Inspect existing parents before mkdir or any output read/write.
+    for (const directory of [path.join(base, "data"), parent]) {
+      const stat = fs.lstatSync(directory, { throwIfNoEntry: false });
+      if (stat && !stat.isDirectory()) throw new Error(`Unsafe catalog output directory: ${directory}`);
+    }
+    const existing = fs.lstatSync(outputPath, { throwIfNoEntry: false });
+    if (existing && (!existing.isFile() || existing.nlink !== 1)) {
+      throw new Error(`Unsafe catalog output file: ${relativePath}`);
+    }
+    if (existing?.size === bytes.length
+        && (process.platform === "win32" || (existing.mode & 0o7777) === 0o644)
+        && readSkillFileBytes(base, relativePath, bytes.length).equals(bytes)) {
+      const after = fs.lstatSync(outputPath);
+      if (["dev", "ino", "mode", "size", "mtimeMs", "ctimeMs"].some(key => after[key] !== existing[key])) {
+        throw new Error(`Catalog output changed during verification: ${relativePath}`);
+      }
+      continue;
+    }
+    stale.push(relativePath);
+    if (check) continue;
+    fs.mkdirSync(parent, { recursive: true });
+    const staging = fs.mkdtempSync(path.join(parent, ".offline-catalog-"));
+    try {
+      const file = path.join(staging, path.basename(relativePath));
+      fs.writeFileSync(file, bytes, { flag: "wx", mode: 0o644 });
+      if (process.platform !== "win32") fs.chmodSync(file, 0o644);
+      fs.renameSync(file, outputPath);
+    } finally {
+      fs.rmSync(staging, { recursive: true, force: true });
+    }
+  }
+  return stale;
+}
+
 function main() {
   const check = process.argv.includes("--check");
   const { generated, manifest } = buildArtifacts();
-  const stale = [];
-  for (const [relativePath, bytes] of generated) {
-    const outputPath = path.join(ROOT, ...relativePath.split("/"));
-    if (!fs.existsSync(outputPath) || !fs.readFileSync(outputPath).equals(bytes)) stale.push(relativePath);
-    if (!check) {
-      fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-      fs.writeFileSync(outputPath, bytes, { mode: 0o644 });
-    }
-  }
+  const stale = updateArtifacts(ROOT, generated, check);
   if (check && stale.length) throw new Error(`Offline catalog assets are stale: ${stale.join(", ")}`);
-  process.stdout.write(`${check ? "Validated" : "Wrote"} ${manifest.skillCount} skill records; catalog ${manifest.catalogDigest}.\n`);
+  const action = stale.length ? "Wrote" : "Validated";
+  process.stdout.write(`${action} ${manifest.skillCount} skill records; catalog ${manifest.catalogDigest}.\n`);
 }
 
 if (require.main === module) main();
 
-module.exports = { buildArtifacts };
+module.exports = { buildArtifacts, updateArtifacts };

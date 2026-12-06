@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -96,6 +97,31 @@ def init_repo(*, with_skill: bool = True) -> tuple[Path, str]:
 
 
 class ChangedSkillEvidenceTests(unittest.TestCase):
+    def test_batched_snapshot_keeps_invalid_path_out_of_evaluation(self):
+        root, base = init_repo()
+        payload = b"binary\0\xff\n"
+        oid = subprocess.check_output(["git", "hash-object", "-w", "--stdin"], cwd=root, input=payload).strip()
+        name = b"skills/example/invalid\xff.md"
+        subprocess.run(["git", "update-index", "-z", "--index-info"], cwd=root, check=True,
+                       input=b"100644 " + oid + b"\t" + name + b"\0")
+        git(root, "commit", "-m", "invalid support filename")
+        report = changed_skill_evidence.build_report(root, base, "HEAD")
+        [change] = report["changes"]
+        [unsafe] = change["unsafe_entries"]["after"]
+        self.assertEqual(unsafe["path"].encode("utf-8", "surrogateescape"), name)
+        self.assertTrue(report["blocking"])
+        self.assertIn(r"invalid\udcff.md", changed_skill_evidence.stable_json(report))
+
+    def test_oversized_snapshot_fails_without_emitting_partial_evidence(self):
+        root, base = init_repo()
+        (root / "skills/example/support.bin").write_bytes(b"X" * 2049)
+        git(root, "add", ".")
+        git(root, "commit", "-m", "oversized support")
+        reader = changed_skill_evidence.batch_blob_reader
+        with patch.object(changed_skill_evidence, "batch_blob_reader", lambda repo: reader(repo, max_blob_bytes=2048)):
+            with self.assertRaisesRegex(RuntimeError, r"snapshot byte limit \(2049 bytes\)"):
+                changed_skill_evidence.build_report(root, base, "HEAD")
+
     def test_canonical_skill_lookup_checks_only_path_ancestors(self):
         class NonIterableRoots(set):
             def __iter__(self):
