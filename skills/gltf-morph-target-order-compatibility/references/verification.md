@@ -208,7 +208,9 @@ def inspect(capture):
             found.append(finding("morph_weight_cardinality", "spec", owner=owner, expected=expected_count))
     expected = [text_value(x, 80) for x in items(row["expected_labels"], 64)]
     actual = [text_value(x, 80) for x in items(row["observed_labels"], 64)]
-    if expected and actual != expected:
+    if expected and not actual:
+        found.append(finding("exported_target_order_unverified", "unverified"))
+    elif expected and actual != expected:
         found.append(finding("exported_target_order_disagrees", "project_policy", expected=expected, observed=actual))
     return found
 
@@ -218,9 +220,11 @@ def self_test():
                 expected_labels=["smile", "blink"], observed_labels=["smile", "blink"])
     assert inspect(good) == []
     assert inspect({**good, "observed_labels": ["blink", "smile"]})[0]["code"] == "exported_target_order_disagrees"
+    assert inspect({**good, "observed_labels": []}) == [
+        finding("exported_target_order_unverified", "unverified")]
     assert inspect({**good, "node_weights": [[0]]})[0]["code"] == "morph_weight_cardinality"
     expect_error("invalid_target_count", inspect, {**good, "primitive_counts": [2, -1]})
-    return ["positive", "negative", "malformed", "node_weights"]
+    return ["positive", "negative", "missing_labels", "malformed", "node_weights"]
 
 
 if __name__ == "__main__":
