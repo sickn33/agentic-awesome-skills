@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-05T07:49:42.000Z",
-  "total": 3288,
+  "generatedAt": "2026-12-06T09:02:11.000Z",
+  "total": 3346,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -1519,7 +1519,7 @@
       "id": "agent-manager-skill",
       "canonical_id": "agent-manager-skill",
       "name": "agent-manager-skill",
-      "description": "Manage multiple local CLI agents via tmux sessions (start/stop/monitor/assign) in an explicitly authorized workspace.",
+      "description": "Coordinate authorized agent tasks using the host's available delegation and lifecycle controls.",
       "category": "ai-agents",
       "risk": "critical",
       "source": "community",
@@ -1532,15 +1532,14 @@
         "agent",
         "manager",
         "skill",
-        "multiple",
-        "local",
-        "cli",
-        "agents",
-        "via",
-        "tmux",
-        "sessions",
-        "start",
-        "stop"
+        "coordinate",
+        "authorized",
+        "tasks",
+        "host",
+        "available",
+        "delegation",
+        "lifecycle",
+        "controls"
       ],
       "path": "skills/agent-manager-skill/SKILL.md"
     },
@@ -4942,6 +4941,66 @@
       "path": "skills/andrej-karpathy/SKILL.md"
     },
     {
+      "id": "android-apk-split-signing-consistency-audit",
+      "canonical_id": "android-apk-split-signing-consistency-audit",
+      "name": "android-apk-split-signing-consistency-audit",
+      "description": "Check captured APK package names, version codes and verified signer SHA-256 sets for one split install session and selected API level.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "android",
+        "apk",
+        "signing"
+      ],
+      "triggers": [
+        "android",
+        "apk",
+        "signing",
+        "split",
+        "consistency",
+        "audit",
+        "check",
+        "captured",
+        "package",
+        "names",
+        "version",
+        "codes"
+      ],
+      "path": "skills/android-apk-split-signing-consistency-audit/SKILL.md"
+    },
+    {
+      "id": "android-app-link-association-audit",
+      "canonical_id": "android-app-link-association-audit",
+      "name": "android-app-link-association-audit",
+      "description": "Compare saved Android App Link filters and local Digital Asset Links statements with the final release application ID and signing fingerprint.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "android",
+        "app-links",
+        "release"
+      ],
+      "triggers": [
+        "android",
+        "app-links",
+        "release",
+        "app",
+        "link",
+        "association",
+        "audit",
+        "compare",
+        "saved",
+        "filters",
+        "local",
+        "digital"
+      ],
+      "path": "skills/android-app-link-association-audit/SKILL.md"
+    },
+    {
       "id": "android-cli",
       "canonical_id": "android-cli",
       "name": "android-cli",
@@ -5029,6 +5088,36 @@
         "material"
       ],
       "path": "skills/android-jetpack-compose-expert/SKILL.md"
+    },
+    {
+      "id": "android-split-install-coverage-audit",
+      "canonical_id": "android-split-install-coverage-audit",
+      "name": "android-split-install-coverage-audit",
+      "description": "Compare a saved device-targeted APK selection with the expected base, required module and single-ABI coverage for a release fixture.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "android",
+        "bundletool",
+        "release"
+      ],
+      "triggers": [
+        "android",
+        "bundletool",
+        "release",
+        "split",
+        "install",
+        "coverage",
+        "audit",
+        "compare",
+        "saved",
+        "device",
+        "targeted",
+        "apk"
+      ],
+      "path": "skills/android-split-install-coverage-audit/SKILL.md"
     },
     {
       "id": "android-ui-journey-testing",
@@ -8273,6 +8362,36 @@
       "path": "skills/async-python-patterns/SKILL.md"
     },
     {
+      "id": "asyncapi-v3-operation-contract-testing",
+      "canonical_id": "asyncapi-v3-operation-contract-testing",
+      "name": "asyncapi-v3-operation-contract-testing",
+      "description": "Verify one AsyncAPI 3.0.0 operation's declared channel message references and check that each supplied JSON payload matches exactly one message.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "asyncapi",
+        "events",
+        "contracts"
+      ],
+      "triggers": [
+        "asyncapi",
+        "events",
+        "contracts",
+        "v3",
+        "operation",
+        "contract",
+        "testing",
+        "verify",
+        "one",
+        "declared",
+        "channel",
+        "message"
+      ],
+      "path": "skills/asyncapi-v3-operation-contract-testing/SKILL.md"
+    },
+    {
       "id": "atelier-ui",
       "canonical_id": "atelier-ui",
       "name": "atelier-ui",
@@ -8724,36 +8843,6 @@
         "analysis"
       ],
       "path": "skills/audit-skills/SKILL.md"
-    },
-    {
-      "id": "auri-core",
-      "canonical_id": "auri-core",
-      "name": "auri-core",
-      "description": "Auri: assistente de voz inteligente (Alexa + modelo Claude configurado e verificado). Visao do produto, persona Vitoria Neural, stack AWS, modelo Free/Pro/Business/Enterprise, roadmap 4 fases, GTM, north star WAC e analise competitiva.",
-      "category": "voice-agents",
-      "risk": "critical",
-      "source": "community",
-      "tags": [
-        "voice-assistant",
-        "product-vision",
-        "alexa",
-        "aws"
-      ],
-      "triggers": [
-        "voice-assistant",
-        "product-vision",
-        "alexa",
-        "aws",
-        "auri",
-        "core",
-        "assistente",
-        "de",
-        "voz",
-        "inteligente",
-        "modelo",
-        "claude"
-      ],
-      "path": "skills/auri-core/SKILL.md"
     },
     {
       "id": "auth-implementation-patterns",
@@ -9813,7 +9902,7 @@
       "id": "awt-e2e-testing",
       "canonical_id": "awt-e2e-testing",
       "name": "awt-e2e-testing",
-      "description": "AI-powered E2E web testing — eyes and hands for AI coding tools. Declarative YAML scenarios, Playwright execution, visual matching (OpenCV + OCR), platform auto-detection (Flutter/React/Vue), learning DB. Install: npx skills add ksgisang/awt-skill --skill awt -g",
+      "description": "Specify and verify a browser scenario for a configured AI Watch Tester or Playwright runner.",
       "category": "test-automation",
       "risk": "critical",
       "source": "https://github.com/ksgisang/awt-skill",
@@ -9825,15 +9914,15 @@
         "awt",
         "e2e",
         "testing",
+        "specify",
+        "verify",
+        "browser",
+        "scenario",
+        "configured",
         "ai",
-        "powered",
-        "web",
-        "eyes",
-        "hands",
-        "coding",
-        "declarative",
-        "yaml",
-        "scenarios"
+        "watch",
+        "tester",
+        "playwright"
       ],
       "path": "skills/awt-e2e-testing/SKILL.md"
     },
@@ -20207,6 +20296,42 @@
       "path": "skills/citation-management/SKILL.md"
     },
     {
+      "id": "city2graph",
+      "canonical_id": "city2graph",
+      "name": "city2graph",
+      "description": "Build, combine, and analyse urban and spatial networks in Python with City2Graph: streets, morphology, GTFS/OSM transit, OD flows, proximity, and PyG.",
+      "category": "data",
+      "risk": "safe",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "c2g-dev/city2graph",
+      "license": "BSD-3-Clause",
+      "license_source": "https://github.com/c2g-dev/city2graph/blob/981f328a2cf891fa7f3b0f31b1dfdb0dbbc5df0d/LICENSE",
+      "tags": [
+        "geospatial",
+        "urban-analytics",
+        "graph-neural-networks",
+        "gtfs",
+        "overture-maps",
+        "python"
+      ],
+      "triggers": [
+        "geospatial",
+        "urban-analytics",
+        "graph-neural-networks",
+        "gtfs",
+        "overture-maps",
+        "python",
+        "city2graph",
+        "combine",
+        "analyse",
+        "urban",
+        "spatial",
+        "networks"
+      ],
+      "path": "skills/city2graph/SKILL.md"
+    },
+    {
       "id": "ckw-design",
       "canonical_id": "ckw-design",
       "name": "ckw-design",
@@ -21507,6 +21632,36 @@
       "path": "skills/cloudish/SKILL.md"
     },
     {
+      "id": "cmake-install-relocatability-testing",
+      "canonical_id": "cmake-install-relocatability-testing",
+      "name": "cmake-install-relocatability-testing",
+      "description": "Verify that a fresh CMake consumer resolves an installed target under a moved prefix, builds independently and produces the expected output.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "cmake",
+        "packaging",
+        "native"
+      ],
+      "triggers": [
+        "cmake",
+        "packaging",
+        "native",
+        "install",
+        "relocatability",
+        "testing",
+        "verify",
+        "fresh",
+        "consumer",
+        "resolves",
+        "installed",
+        "target"
+      ],
+      "path": "skills/cmake-install-relocatability-testing/SKILL.md"
+    },
+    {
       "id": "cmux",
       "canonical_id": "cmux",
       "name": "cmux",
@@ -22661,7 +22816,7 @@
       "id": "codex-review",
       "canonical_id": "codex-review",
       "name": "codex-review",
-      "description": "Professional code review with auto CHANGELOG generation, integrated with Codex AI. Use when you want professional code review before commits, you need automatic CHANGELOG generation, or reviewing large-scale refactoring.",
+      "description": "Review a concrete code change for reproducible defects and prepare an evidence-based changelog entry.",
       "category": "code-quality",
       "risk": "critical",
       "source": "community",
@@ -22671,16 +22826,15 @@
       "triggers": [
         "codex",
         "review",
-        "professional",
+        "concrete",
         "code",
-        "auto",
+        "change",
+        "reproducible",
+        "defects",
+        "prepare",
+        "evidence",
         "changelog",
-        "generation",
-        "integrated",
-        "ai",
-        "want",
-        "before",
-        "commits"
+        "entry"
       ],
       "path": "skills/codex-review/SKILL.md"
     },
@@ -24495,7 +24649,7 @@
       "id": "context7-auto-research",
       "canonical_id": "context7-auto-research",
       "name": "context7-auto-research",
-      "description": "Automatically fetch latest library/framework documentation for Claude Code via Context7 API. Use when you need up-to-date documentation for libraries and frameworks or asking about React, Next.js, Prisma, or any other popular library.",
+      "description": "Resolve a library in Context7 and retrieve documentation for the version used by the project.",
       "category": "meta",
       "risk": "critical",
       "source": "community",
@@ -24508,15 +24662,12 @@
         "context7",
         "auto",
         "research",
-        "automatically",
-        "fetch",
-        "latest",
+        "resolve",
         "library",
-        "framework",
+        "retrieve",
         "documentation",
-        "claude",
-        "code",
-        "via"
+        "version",
+        "used"
       ],
       "path": "skills/context7-auto-research/SKILL.md"
     },
@@ -25953,6 +26104,37 @@
       "path": "skills/csharp-pro/SKILL.md"
     },
     {
+      "id": "css-custom-property-invalid-values",
+      "canonical_id": "css-custom-property-invalid-values",
+      "name": "css-custom-property-invalid-values",
+      "description": "Diagnose CSS layouts and themes that lose styles after custom property substitution. Verify typed registration, inheritance, and fallbacks in a real browser.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "css",
+        "frontend",
+        "design-tokens",
+        "testing"
+      ],
+      "triggers": [
+        "css",
+        "frontend",
+        "design-tokens",
+        "testing",
+        "custom",
+        "property",
+        "invalid",
+        "values",
+        "diagnose",
+        "layouts",
+        "themes",
+        "lose"
+      ],
+      "path": "skills/css-custom-property-invalid-values/SKILL.md"
+    },
+    {
       "id": "csv-manual-export",
       "canonical_id": "csv-manual-export",
       "name": "csv-manual-export",
@@ -25986,6 +26168,36 @@
         "list"
       ],
       "path": "skills/csv-manual-export/SKILL.md"
+    },
+    {
+      "id": "csvw-metadata-contract-testing",
+      "canonical_id": "csvw-metadata-contract-testing",
+      "name": "csvw-metadata-contract-testing",
+      "description": "Check two saved CSVW-profile tables for required typed cells, duplicate primary keys and unmatched or ambiguous foreign keys.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "csvw",
+        "data-quality",
+        "tabular"
+      ],
+      "triggers": [
+        "csvw",
+        "data-quality",
+        "tabular",
+        "metadata",
+        "contract",
+        "testing",
+        "check",
+        "two",
+        "saved",
+        "profile",
+        "tables",
+        "required"
+      ],
+      "path": "skills/csvw-metadata-contract-testing/SKILL.md"
     },
     {
       "id": "ctr-predictor",
@@ -34467,6 +34679,36 @@
       "path": "skills/electron-drive-skill/SKILL.md"
     },
     {
+      "id": "elf-runpath-dependency-resolution-testing",
+      "canonical_id": "elf-runpath-dependency-resolution-testing",
+      "name": "elf-runpath-dependency-resolution-testing",
+      "description": "Check saved ELF DT_NEEDED and DT_RUNPATH evidence for a glibc fixture whose direct shared dependency cannot locate its own helper.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "elf",
+        "glibc",
+        "native"
+      ],
+      "triggers": [
+        "elf",
+        "glibc",
+        "native",
+        "runpath",
+        "dependency",
+        "resolution",
+        "testing",
+        "check",
+        "saved",
+        "dt",
+        "needed",
+        "evidence"
+      ],
+      "path": "skills/elf-runpath-dependency-resolution-testing/SKILL.md"
+    },
+    {
       "id": "elixir-pro",
       "canonical_id": "elixir-pro",
       "name": "elixir-pro",
@@ -34551,6 +34793,41 @@
         "estilo"
       ],
       "path": "skills/elon-musk/SKILL.md"
+    },
+    {
+      "id": "email-crm-contact-scorer",
+      "canonical_id": "email-crm-contact-scorer",
+      "name": "email-crm-contact-scorer",
+      "description": "Deduplicate Gmail sender exports, strip automated bots and internal teammates, score Tier 1-4 relationships, and prepare CRM data for controlled import.",
+      "category": "productivity",
+      "risk": "safe",
+      "source": "https://github.com/neutral-Stage/gmail-mcp-server/tree/2b695cd107fc61ea967035ca5f8542c7df1ff063/skills/email-crm-contact-scorer",
+      "source_type": "community",
+      "source_repo": "neutral-Stage/gmail-mcp-server",
+      "license": "MIT",
+      "license_source": "https://github.com/neutral-Stage/gmail-mcp-server/blob/2b695cd107fc61ea967035ca5f8542c7df1ff063/LICENSE",
+      "tags": [
+        "email",
+        "crm",
+        "contacts",
+        "deduplication",
+        "lead-scoring"
+      ],
+      "triggers": [
+        "email",
+        "crm",
+        "contacts",
+        "deduplication",
+        "lead-scoring",
+        "contact",
+        "scorer",
+        "deduplicate",
+        "gmail",
+        "sender",
+        "exports",
+        "strip"
+      ],
+      "path": "skills/email-crm-contact-scorer/SKILL.md"
     },
     {
       "id": "email-deliverability-gate",
@@ -34874,7 +35151,7 @@
       "id": "emblemai-crypto-wallet",
       "canonical_id": "emblemai-crypto-wallet",
       "name": "emblemai-crypto-wallet",
-      "description": "Crypto wallet management across 7 blockchains via EmblemAI Agent Hustle API. Balance checks, token swaps, portfolio analysis, and transaction execution for Solana, Ethereum, Base, BSC, Polygon, Hedera, and Bitcoin.",
+      "description": "Inspect balances and portfolio holdings through a verified read-only EmblemAI tool or public chain explorer.",
       "category": "blockchain",
       "risk": "critical",
       "source": "EmblemCompany/Agent-skills (MIT)",
@@ -34887,15 +35164,15 @@
         "emblemai",
         "crypto",
         "wallet",
-        "blockchains",
-        "via",
-        "agent",
-        "hustle",
-        "api",
-        "balance",
-        "checks",
-        "token",
-        "swaps"
+        "inspect",
+        "balances",
+        "portfolio",
+        "holdings",
+        "through",
+        "verified",
+        "read",
+        "public",
+        "chain"
       ],
       "path": "skills/emblemai-crypto-wallet/SKILL.md"
     },
@@ -36021,7 +36298,7 @@
       "id": "exa-search",
       "canonical_id": "exa-search",
       "name": "exa-search",
-      "description": "Semantic search, similar content discovery, and structured research using Exa API. Use when you need semantic/embeddings-based search, finding similar content, or searching by category (company, people, research papers, etc.).",
+      "description": "Use an available Exa search connector for semantic discovery and verify the resulting sources.",
       "category": "data-ai",
       "risk": "critical",
       "source": "community",
@@ -36032,16 +36309,13 @@
       "triggers": [
         "exa",
         "search",
+        "available",
+        "connector",
         "semantic",
-        "similar",
-        "content",
         "discovery",
-        "structured",
-        "research",
-        "api",
-        "embeddings",
-        "finding",
-        "searching"
+        "verify",
+        "resulting",
+        "sources"
       ],
       "path": "skills/exa-search/SKILL.md"
     },
@@ -37571,7 +37845,7 @@
       "id": "feraterra-arena-trading",
       "canonical_id": "feraterra-arena-trading",
       "name": "feraterra-arena-trading",
-      "description": "Inspect FeraTerra / Arena Exchange L2/L3 orderbooks, markets, leaderboard, ledger-tip signatures, and dry-run order margin previews via Remote MCP or feraterra-sdk.",
+      "description": "Audit Polymarket (py-clob-client) and Hyperliquid (hyperliquid-python-sdk) trading bots against a local C++23 Price-Time FIFO Shadow-CLOB (`pip install feraterra`), quantifying queue-ahead non-fills, cancel-latency snipes, and 1s/5s markout toxicity.",
       "category": "finance",
       "risk": "safe",
       "source": "self",
@@ -37580,25 +37854,25 @@
         "crypto",
         "trading",
         "orderbook",
-        "perpetuals",
+        "polymarket",
+        "hyperliquid",
+        "backtesting",
         "mcp",
-        "defi",
-        "market-data",
         "python"
       ],
       "triggers": [
         "crypto",
         "trading",
         "orderbook",
-        "perpetuals",
+        "polymarket",
+        "hyperliquid",
+        "backtesting",
         "mcp",
-        "defi",
-        "market-data",
         "python",
         "feraterra",
         "arena",
-        "inspect",
-        "exchange"
+        "audit",
+        "py"
       ],
       "path": "skills/feraterra-arena-trading/SKILL.md"
     },
@@ -38215,7 +38489,7 @@
       "id": "firecrawl-scraper",
       "canonical_id": "firecrawl-scraper",
       "name": "firecrawl-scraper",
-      "description": "Deep web scraping, screenshots, PDF parsing, and website crawling using Firecrawl API. Use when you need deep content extraction from web pages, page interaction is required (clicking, scrolling, etc.), or you want screenshots or PDF parsing.",
+      "description": "Extract relevant content from authorized public URLs with an existing Firecrawl connector.",
       "category": "data",
       "risk": "critical",
       "source": "community",
@@ -38226,16 +38500,14 @@
       "triggers": [
         "firecrawl",
         "scraper",
-        "deep",
-        "web",
-        "scraping",
-        "screenshots",
-        "pdf",
-        "parsing",
-        "website",
-        "crawling",
-        "api",
-        "content"
+        "extract",
+        "relevant",
+        "content",
+        "authorized",
+        "public",
+        "urls",
+        "existing",
+        "connector"
       ],
       "path": "skills/firecrawl-scraper/SKILL.md"
     },
@@ -42272,6 +42544,38 @@
       "path": "skills/git-advanced-workflows/SKILL.md"
     },
     {
+      "id": "git-archive-attribute-verification",
+      "canonical_id": "git-archive-attribute-verification",
+      "name": "git-archive-attribute-verification",
+      "description": "Fix Git source archives that include excluded files or omit required ones. Test committed export attributes against archive members from the release ref.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "git",
+        "gitattributes",
+        "archive",
+        "release",
+        "packaging"
+      ],
+      "triggers": [
+        "git",
+        "gitattributes",
+        "archive",
+        "release",
+        "packaging",
+        "attribute",
+        "verification",
+        "fix",
+        "source",
+        "archives",
+        "include",
+        "excluded"
+      ],
+      "path": "skills/git-archive-attribute-verification/SKILL.md"
+    },
+    {
       "id": "git-brief",
       "canonical_id": "git-brief",
       "name": "git-brief",
@@ -43011,6 +43315,44 @@
       "path": "skills/gitops-workflow/SKILL.md"
     },
     {
+      "id": "givagent",
+      "canonical_id": "givagent",
+      "name": "givagent",
+      "description": "Query live official error dictionaries, package supply-chain safety (OSV CVEs and OpenSSF Scorecard), LLM pricing, cloud infra status, clean Markdown docs, and verified developer gotchas via GivAgent keyless MCP.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/seankwon816/givagent-mcp",
+      "source_type": "community",
+      "source_repo": "seankwon816/givagent-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/seankwon816/givagent-mcp/blob/74a545551d9f5545e7965d5a9d81f74cd1abf542/LICENSE",
+      "tags": [
+        "mcp",
+        "diagnostics",
+        "supply-chain",
+        "llm-pricing",
+        "claude-code",
+        "codex",
+        "cursor",
+        "clean-docs"
+      ],
+      "triggers": [
+        "mcp",
+        "diagnostics",
+        "supply-chain",
+        "llm-pricing",
+        "claude-code",
+        "codex",
+        "cursor",
+        "clean-docs",
+        "givagent",
+        "query",
+        "live",
+        "official"
+      ],
+      "path": "skills/givagent/SKILL.md"
+    },
+    {
       "id": "glasser",
       "canonical_id": "glasser",
       "name": "glasser",
@@ -43077,6 +43419,306 @@
         "compare"
       ],
       "path": "skills/global-chat-agent-discovery/SKILL.md"
+    },
+    {
+      "id": "gltf-accessor-buffer-span-audit",
+      "canonical_id": "gltf-accessor-buffer-span-audit",
+      "name": "gltf-accessor-buffer-span-audit",
+      "description": "Check a non-sparse glTF accessor's byte range and alignment before decoding packed or interleaved SCALAR and VEC elements.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "accessor",
+        "buffer",
+        "span",
+        "audit",
+        "check",
+        "non",
+        "sparse",
+        "byte",
+        "range"
+      ],
+      "path": "skills/gltf-accessor-buffer-span-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-animation-sampler-timing-audit",
+      "canonical_id": "gltf-animation-sampler-timing-audit",
+      "name": "gltf-animation-sampler-timing-audit",
+      "description": "Check decoded glTF transform key times and sampler output cardinality for STEP, LINEAR and CUBICSPLINE.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "animation",
+        "sampler",
+        "timing",
+        "audit",
+        "check",
+        "decoded",
+        "transform",
+        "key",
+        "times"
+      ],
+      "path": "skills/gltf-animation-sampler-timing-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-extension-consumer-compatibility-review",
+      "canonical_id": "gltf-extension-consumer-compatibility-review",
+      "name": "gltf-extension-consumer-compatibility-review",
+      "description": "Compare glTF extension declarations and a target consumer's captured supported extensions before delivering an asset.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "extension",
+        "consumer",
+        "compatibility",
+        "review",
+        "compare",
+        "declarations",
+        "target",
+        "captured",
+        "supported"
+      ],
+      "path": "skills/gltf-extension-consumer-compatibility-review/SKILL.md"
+    },
+    {
+      "id": "gltf-glb-chunk-layout-audit",
+      "canonical_id": "gltf-glb-chunk-layout-audit",
+      "name": "gltf-glb-chunk-layout-audit",
+      "description": "Verify a captured GLB 2 header and chunk boundaries before an asset is passed to a loader.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "glb",
+        "chunk",
+        "layout",
+        "audit",
+        "verify",
+        "captured",
+        "header",
+        "boundaries",
+        "before"
+      ],
+      "path": "skills/gltf-glb-chunk-layout-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-material-uv-binding-audit",
+      "canonical_id": "gltf-material-uv-binding-audit",
+      "name": "gltf-material-uv-binding-audit",
+      "description": "Check whether the primitive supplies the effective TEXCOORD attribute for each staged texture binding.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "material",
+        "uv",
+        "binding",
+        "audit",
+        "check",
+        "whether",
+        "primitive",
+        "supplies",
+        "effective"
+      ],
+      "path": "skills/gltf-material-uv-binding-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-morph-target-order-compatibility",
+      "canonical_id": "gltf-morph-target-order-compatibility",
+      "name": "gltf-morph-target-order-compatibility",
+      "description": "Compare primitive target counts and mesh or node weights, then detect reordered product-defined morph target labels.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "morph",
+        "target",
+        "order",
+        "compatibility",
+        "compare",
+        "primitive",
+        "counts",
+        "mesh",
+        "node"
+      ],
+      "path": "skills/gltf-morph-target-order-compatibility/SKILL.md"
+    },
+    {
+      "id": "gltf-node-hierarchy-scene-audit",
+      "canonical_id": "gltf-node-hierarchy-scene-audit",
+      "name": "gltf-node-hierarchy-scene-audit",
+      "description": "Detect node cycles, multiple parents and scene roots that have parents in a captured glTF hierarchy.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "node",
+        "hierarchy",
+        "scene",
+        "audit",
+        "detect",
+        "cycles",
+        "multiple",
+        "parents",
+        "roots"
+      ],
+      "path": "skills/gltf-node-hierarchy-scene-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-primitive-topology-index-audit",
+      "canonical_id": "gltf-primitive-topology-index-audit",
+      "name": "gltf-primitive-topology-index-audit",
+      "description": "Check an indexed TRIANGLES primitive for invalid index values, incomplete groups and reserved primitive restart sentinels.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "primitive",
+        "topology",
+        "index",
+        "audit",
+        "check",
+        "indexed",
+        "triangles",
+        "invalid",
+        "values"
+      ],
+      "path": "skills/gltf-primitive-topology-index-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-skin-inverse-bind-alignment-audit",
+      "canonical_id": "gltf-skin-inverse-bind-alignment-audit",
+      "name": "gltf-skin-inverse-bind-alignment-audit",
+      "description": "Check an inverse-bind accessor's type, coverage of the joint list and affine fourth rows in a captured skin.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "skin",
+        "inverse",
+        "bind",
+        "alignment",
+        "audit",
+        "check",
+        "accessor",
+        "type",
+        "coverage"
+      ],
+      "path": "skills/gltf-skin-inverse-bind-alignment-audit/SKILL.md"
+    },
+    {
+      "id": "gltf-sparse-accessor-override-audit",
+      "canonical_id": "gltf-sparse-accessor-override-audit",
+      "name": "gltf-sparse-accessor-override-audit",
+      "description": "Replay decoded SCALAR sparse overrides and compare the observed elements after the loader applies them.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gltf",
+        "validation",
+        "offline"
+      ],
+      "triggers": [
+        "gltf",
+        "validation",
+        "offline",
+        "sparse",
+        "accessor",
+        "override",
+        "audit",
+        "replay",
+        "decoded",
+        "scalar",
+        "overrides",
+        "compare"
+      ],
+      "path": "skills/gltf-sparse-accessor-override-audit/SKILL.md"
     },
     {
       "id": "gmail-automation",
@@ -45552,6 +46194,66 @@
       "path": "skills/hipaa-compliance/SKILL.md"
     },
     {
+      "id": "hls-subtitle-rendition-group-audit",
+      "canonical_id": "hls-subtitle-rendition-group-audit",
+      "name": "hls-subtitle-rendition-group-audit",
+      "description": "Inspect a bounded HLS master playlist for missing subtitle rendition attributes, default conflicts and dangling SUBTITLES groups.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "hls",
+        "subtitles",
+        "media"
+      ],
+      "triggers": [
+        "hls",
+        "subtitles",
+        "media",
+        "subtitle",
+        "rendition",
+        "group",
+        "audit",
+        "inspect",
+        "bounded",
+        "playlist",
+        "missing",
+        "attributes"
+      ],
+      "path": "skills/hls-subtitle-rendition-group-audit/SKILL.md"
+    },
+    {
+      "id": "hls-webvtt-timestamp-mapping-testing",
+      "canonical_id": "hls-webvtt-timestamp-mapping-testing",
+      "name": "hls-webvtt-timestamp-mapping-testing",
+      "description": "Map saved WebVTT cue starts and ends to expected 90 kHz MPEG-TS ticks with the RFC 8216 default and 33-bit wrap.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "hls",
+        "webvtt",
+        "timing"
+      ],
+      "triggers": [
+        "hls",
+        "webvtt",
+        "timing",
+        "timestamp",
+        "mapping",
+        "testing",
+        "map",
+        "saved",
+        "cue",
+        "starts",
+        "ends",
+        "expected"
+      ],
+      "path": "skills/hls-webvtt-timestamp-mapping-testing/SKILL.md"
+    },
+    {
       "id": "honest-link-outreach",
       "canonical_id": "honest-link-outreach",
       "name": "honest-link-outreach",
@@ -45729,6 +46431,68 @@
         "optional"
       ],
       "path": "skills/hreflang-tag-generator/SKILL.md"
+    },
+    {
+      "id": "html-dialog-confirmation-result",
+      "canonical_id": "html-dialog-confirmation-result",
+      "name": "html-dialog-confirmation-result",
+      "description": "Fix reusable HTML dialogs that apply stale confirmation after a value-less close. Verify the current result, pending action, and focus across repeated opens.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "html",
+        "accessibility",
+        "dialogs",
+        "browser-testing"
+      ],
+      "triggers": [
+        "html",
+        "accessibility",
+        "dialogs",
+        "browser-testing",
+        "dialog",
+        "confirmation",
+        "result",
+        "fix",
+        "reusable",
+        "apply",
+        "stale",
+        "after"
+      ],
+      "path": "skills/html-dialog-confirmation-result/SKILL.md"
+    },
+    {
+      "id": "html-form-submit-intent",
+      "canonical_id": "html-form-submit-intent",
+      "name": "html-form-submit-intent",
+      "description": "Preserve which HTML submit button was used when clicks, Enter, or a scripted submit choose different actions on the same form.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "html",
+        "forms",
+        "accessibility",
+        "playwright"
+      ],
+      "triggers": [
+        "html",
+        "forms",
+        "accessibility",
+        "playwright",
+        "form",
+        "submit",
+        "intent",
+        "preserve",
+        "which",
+        "button",
+        "was",
+        "used"
+      ],
+      "path": "skills/html-form-submit-intent/SKILL.md"
     },
     {
       "id": "html-injection-testing",
@@ -49382,6 +50146,36 @@
       "path": "skills/imagera-media/SKILL.md"
     },
     {
+      "id": "ime-composition-form-testing",
+      "canonical_id": "ime-composition-form-testing",
+      "name": "ime-composition-form-testing",
+      "description": "Replay scoped browser composition and Enter events to catch early submission, duplicate submission, or loss of committed text.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ime",
+        "forms",
+        "testing"
+      ],
+      "triggers": [
+        "ime",
+        "forms",
+        "testing",
+        "composition",
+        "form",
+        "replay",
+        "scoped",
+        "browser",
+        "enter",
+        "events",
+        "catch",
+        "early"
+      ],
+      "path": "skills/ime-composition-form-testing/SKILL.md"
+    },
+    {
       "id": "implement",
       "canonical_id": "implement",
       "name": "implement",
@@ -49787,8 +50581,8 @@
       "id": "infinite-gratitude",
       "canonical_id": "infinite-gratitude",
       "name": "infinite-gratitude",
-      "description": "Plan and synthesize multi-perspective research; use parallel agents only when authorized and verify findings against sources.",
-      "category": "ai-ml",
+      "description": "Coordinate bounded research across distinct lines of inquiry, then reconcile evidence into a single report.",
+      "category": "uncategorized",
       "risk": "safe",
       "source": "https://github.com/sstklen/infinite-gratitude",
       "tags": [
@@ -49798,16 +50592,16 @@
       "triggers": [
         "infinite",
         "gratitude",
-        "plan",
-        "synthesize",
-        "multi",
-        "perspective",
+        "coordinate",
+        "bounded",
         "research",
-        "parallel",
-        "agents",
-        "authorized",
-        "verify",
-        "findings"
+        "distinct",
+        "lines",
+        "inquiry",
+        "then",
+        "reconcile",
+        "evidence",
+        "single"
       ],
       "path": "skills/infinite-gratitude/SKILL.md"
     },
@@ -49869,6 +50663,37 @@
         "discovery"
       ],
       "path": "skills/ingest-youtube/SKILL.md"
+    },
+    {
+      "id": "inline-svg-fragment-ids",
+      "canonical_id": "inline-svg-fragment-ids",
+      "name": "inline-svg-fragment-ids",
+      "description": "Fix repeated inline SVG instances that share clip paths, masks, or gradients. Verify per-instance IDs and rendered output when icons interfere.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "svg",
+        "frontend",
+        "design-system",
+        "testing"
+      ],
+      "triggers": [
+        "svg",
+        "frontend",
+        "design-system",
+        "testing",
+        "inline",
+        "fragment",
+        "ids",
+        "fix",
+        "repeated",
+        "instances",
+        "share",
+        "clip"
+      ],
+      "path": "skills/inline-svg-fragment-ids/SKILL.md"
     },
     {
       "id": "inngest",
@@ -52612,6 +53437,36 @@
       "path": "skills/kubernetes-deployment/SKILL.md"
     },
     {
+      "id": "kubernetes-endpointslice-readiness-audit",
+      "canonical_id": "kubernetes-endpointslice-readiness-audit",
+      "name": "kubernetes-endpointslice-readiness-audit",
+      "description": "Compare saved EndpointSlice ready, serving and terminating values for one Service and interpret publishNotReadyAddresses explicitly.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "kubernetes",
+        "endpointslice",
+        "readiness"
+      ],
+      "triggers": [
+        "kubernetes",
+        "endpointslice",
+        "readiness",
+        "audit",
+        "compare",
+        "saved",
+        "serving",
+        "terminating",
+        "values",
+        "one",
+        "interpret",
+        "publishnotreadyaddresses"
+      ],
+      "path": "skills/kubernetes-endpointslice-readiness-audit/SKILL.md"
+    },
+    {
       "id": "kubernetes-hardening",
       "canonical_id": "kubernetes-hardening",
       "name": "kubernetes-hardening",
@@ -52640,6 +53495,36 @@
       "path": "skills/kubernetes-hardening/SKILL.md"
     },
     {
+      "id": "kubernetes-node-drain-inventory-review",
+      "canonical_id": "kubernetes-node-drain-inventory-review",
+      "name": "kubernetes-node-drain-inventory-review",
+      "description": "Review a saved Kubernetes node inventory for mirror pods, DaemonSets, ownerless workloads and emptyDir data before planned maintenance.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "kubernetes",
+        "maintenance",
+        "inventory"
+      ],
+      "triggers": [
+        "kubernetes",
+        "maintenance",
+        "inventory",
+        "node",
+        "drain",
+        "review",
+        "saved",
+        "mirror",
+        "pods",
+        "daemonsets",
+        "ownerless",
+        "workloads"
+      ],
+      "path": "skills/kubernetes-node-drain-inventory-review/SKILL.md"
+    },
+    {
       "id": "kubernetes-ops",
       "canonical_id": "kubernetes-ops",
       "name": "kubernetes-ops",
@@ -52663,6 +53548,36 @@
         "workloads"
       ],
       "path": "skills/kubernetes-ops/SKILL.md"
+    },
+    {
+      "id": "kubernetes-pdb-eviction-feasibility-review",
+      "canonical_id": "kubernetes-pdb-eviction-feasibility-review",
+      "name": "kubernetes-pdb-eviction-feasibility-review",
+      "description": "Review a saved Kubernetes PodDisruptionBudget snapshot for percentage rounding, stale observedGeneration and inconsistent disruption allowance.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "kubernetes",
+        "pdb",
+        "maintenance"
+      ],
+      "triggers": [
+        "kubernetes",
+        "pdb",
+        "maintenance",
+        "eviction",
+        "feasibility",
+        "review",
+        "saved",
+        "poddisruptionbudget",
+        "snapshot",
+        "percentage",
+        "rounding",
+        "stale"
+      ],
+      "path": "skills/kubernetes-pdb-eviction-feasibility-review/SKILL.md"
     },
     {
       "id": "kubestellar-console",
@@ -58787,6 +59702,42 @@
       "path": "skills/mcp-builder-ms/SKILL.md"
     },
     {
+      "id": "mcp-config-guard",
+      "canonical_id": "mcp-config-guard",
+      "name": "mcp-config-guard",
+      "description": "Statically audit MCP client configs and AI agent rule files for hardcoded secrets, unpinned packages, insecure HTTP endpoints, missing timeouts, and prompt injection.",
+      "category": "security",
+      "risk": "safe",
+      "source": "https://github.com/CraftCamp1/mcp-config-guard",
+      "source_type": "community",
+      "source_repo": "CraftCamp1/mcp-config-guard",
+      "license": "MIT",
+      "license_source": "https://github.com/CraftCamp1/mcp-config-guard/blob/b6780c9937c03cb5474fcf143fba3348a9140179/LICENSE",
+      "tags": [
+        "mcp",
+        "ai-security",
+        "secrets",
+        "supply-chain",
+        "devsecops",
+        "sarif"
+      ],
+      "triggers": [
+        "mcp",
+        "ai-security",
+        "secrets",
+        "supply-chain",
+        "devsecops",
+        "sarif",
+        "config",
+        "guard",
+        "statically",
+        "audit",
+        "client",
+        "configs"
+      ],
+      "path": "skills/mcp-config-guard/SKILL.md"
+    },
+    {
       "id": "mcp-dependency-drift-audit",
       "canonical_id": "mcp-dependency-drift-audit",
       "name": "mcp-dependency-drift-audit",
@@ -59457,6 +60408,36 @@
         "decisions"
       ],
       "path": "skills/mesh-memory/SKILL.md"
+    },
+    {
+      "id": "messageformat2-variable-contract-testing",
+      "canonical_id": "messageformat2-variable-contract-testing",
+      "name": "messageformat2-variable-contract-testing",
+      "description": "Use a pinned MessageFormat 2 formatter to verify caller variables, built-in plural selection, rendered text and diagnostics offline.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "messageformat",
+        "i18n",
+        "testing"
+      ],
+      "triggers": [
+        "messageformat",
+        "i18n",
+        "testing",
+        "messageformat2",
+        "variable",
+        "contract",
+        "pinned",
+        "formatter",
+        "verify",
+        "caller",
+        "variables",
+        "built"
+      ],
+      "path": "skills/messageformat2-variable-contract-testing/SKILL.md"
     },
     {
       "id": "meta-description-optimizer",
@@ -61463,6 +62444,36 @@
         "abstractions"
       ],
       "path": "skills/moyu/SKILL.md"
+    },
+    {
+      "id": "mqtt5-session-recovery-testing",
+      "canonical_id": "mqtt5-session-recovery-testing",
+      "name": "mqtt5-session-recovery-testing",
+      "description": "Compare one saved MQTT 5 CONNACK with known pre-reconnect session state and expected project fixture delivery IDs.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "mqtt",
+        "events",
+        "recovery"
+      ],
+      "triggers": [
+        "mqtt",
+        "events",
+        "recovery",
+        "mqtt5",
+        "session",
+        "testing",
+        "compare",
+        "one",
+        "saved",
+        "connack",
+        "known",
+        "pre"
+      ],
+      "path": "skills/mqtt5-session-recovery-testing/SKILL.md"
     },
     {
       "id": "mtls-configuration",
@@ -66396,6 +67407,36 @@
       "path": "skills/opentelemetry/SKILL.md"
     },
     {
+      "id": "opentimelineio-edit-range-audit",
+      "canonical_id": "opentimelineio-edit-range-audit",
+      "name": "opentimelineio-edit-range-audit",
+      "description": "Compare an OpenTimelineIO clip's requested source range with the available media using bounded exact rational-time evidence.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "opentimelineio",
+        "media",
+        "validation"
+      ],
+      "triggers": [
+        "opentimelineio",
+        "media",
+        "validation",
+        "edit",
+        "range",
+        "audit",
+        "compare",
+        "clip",
+        "requested",
+        "source",
+        "available",
+        "bounded"
+      ],
+      "path": "skills/opentimelineio-edit-range-audit/SKILL.md"
+    },
+    {
       "id": "opentofu-migration",
       "canonical_id": "opentofu-migration",
       "name": "opentofu-migration",
@@ -68832,6 +69873,41 @@
       "path": "skills/piloterr-mcp/SKILL.md"
     },
     {
+      "id": "pinnfeed-pinnacle-odds",
+      "canonical_id": "pinnfeed-pinnacle-odds",
+      "name": "pinnfeed-pinnacle-odds",
+      "description": "Read Pinnacle prematch and live odds, no-vig fair prices, price drops and closing lines through the PinnFeed REST API or hosted MCP server. Use when the user chooses PinnFeed.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sports",
+        "odds",
+        "pinnacle",
+        "no-vig",
+        "closing-line",
+        "line-movement",
+        "mcp",
+        "api"
+      ],
+      "triggers": [
+        "sports",
+        "odds",
+        "pinnacle",
+        "no-vig",
+        "closing-line",
+        "line-movement",
+        "mcp",
+        "api",
+        "pinnfeed",
+        "read",
+        "prematch",
+        "live"
+      ],
+      "path": "skills/pinnfeed-pinnacle-odds/SKILL.md"
+    },
+    {
       "id": "pipecat-friday-agent",
       "canonical_id": "pipecat-friday-agent",
       "name": "pipecat-friday-agent",
@@ -68952,6 +70028,36 @@
         "calling"
       ],
       "path": "skills/pixeltable/SKILL.md"
+    },
+    {
+      "id": "pkg-config-static-link-closure-testing",
+      "canonical_id": "pkg-config-static-link-closure-testing",
+      "name": "pkg-config-static-link-closure-testing",
+      "description": "Check emitted public and static library flags and verify a separate consumer links against a package's declared private dependency closure.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "pkg-config",
+        "static-linking",
+        "native"
+      ],
+      "triggers": [
+        "pkg-config",
+        "static-linking",
+        "native",
+        "pkg",
+        "config",
+        "static",
+        "link",
+        "closure",
+        "testing",
+        "check",
+        "emitted",
+        "public"
+      ],
+      "path": "skills/pkg-config-static-link-closure-testing/SKILL.md"
     },
     {
       "id": "placecall",
@@ -71205,7 +72311,7 @@
       "id": "product-manager",
       "canonical_id": "product-manager",
       "name": "product-manager",
-      "description": "Guide product strategy, discovery, prioritization and metrics; upstream templates and formula collections are external prerequisites.",
+      "description": "Review product decisions, discovery evidence and requirements, and turn them into measurable experiments or delivery plans.",
       "category": "business",
       "risk": "safe",
       "source": "Digidai/product-manager-skills (MIT)",
@@ -71224,11 +72330,11 @@
         "strategy",
         "product",
         "manager",
+        "review",
+        "decisions",
         "discovery",
-        "prioritization",
-        "upstream",
-        "formula",
-        "collections"
+        "evidence",
+        "requirements"
       ],
       "path": "skills/product-manager/SKILL.md"
     },
@@ -72745,6 +73851,39 @@
       "path": "skills/pydantic-models-py/SKILL.md"
     },
     {
+      "id": "pyiceberg-schema-field-identity",
+      "canonical_id": "pyiceberg-schema-field-identity",
+      "name": "pyiceberg-schema-field-identity",
+      "description": "Evolve Apache Iceberg columns with PyIceberg while preserving field IDs and historical values. Verify renames against real reads across schema versions.",
+      "category": "data",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "pyiceberg",
+        "iceberg",
+        "schema-evolution",
+        "parquet",
+        "field-id"
+      ],
+      "triggers": [
+        "python",
+        "pyiceberg",
+        "iceberg",
+        "schema-evolution",
+        "parquet",
+        "field-id",
+        "schema",
+        "field",
+        "identity",
+        "evolve",
+        "apache",
+        "columns"
+      ],
+      "path": "skills/pyiceberg-schema-field-identity/SKILL.md"
+    },
+    {
       "id": "pypict-skill",
       "canonical_id": "pypict-skill",
       "name": "pypict-skill",
@@ -72796,6 +73935,70 @@
         "user"
       ],
       "path": "skills/pytest-skill/SKILL.md"
+    },
+    {
+      "id": "python-argparse-forwarded-options",
+      "canonical_id": "python-argparse-forwarded-options",
+      "name": "python-argparse-forwarded-options",
+      "description": "Fix Python argparse wrappers that consume options meant for a child command. Verify option ownership and preserve the forwarded argument vector.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "argparse",
+        "cli",
+        "subprocess",
+        "compatibility"
+      ],
+      "triggers": [
+        "python",
+        "argparse",
+        "cli",
+        "subprocess",
+        "compatibility",
+        "forwarded",
+        "options",
+        "fix",
+        "wrappers",
+        "consume",
+        "meant",
+        "child"
+      ],
+      "path": "skills/python-argparse-forwarded-options/SKILL.md"
+    },
+    {
+      "id": "python-csv-newline-preservation",
+      "canonical_id": "python-csv-newline-preservation",
+      "name": "python-csv-newline-preservation",
+      "description": "Fix extra blank rows and altered multiline fields in Python CSV files. Verify Windows newline handling with raw bytes and parsed records.",
+      "category": "data-ai",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "csv",
+        "windows",
+        "serialization",
+        "data-integrity"
+      ],
+      "triggers": [
+        "python",
+        "csv",
+        "windows",
+        "serialization",
+        "data-integrity",
+        "newline",
+        "preservation",
+        "fix",
+        "extra",
+        "blank",
+        "rows",
+        "altered"
+      ],
+      "path": "skills/python-csv-newline-preservation/SKILL.md"
     },
     {
       "id": "python-development",
@@ -72875,6 +74078,37 @@
         "api"
       ],
       "path": "skills/python-fastapi-development/SKILL.md"
+    },
+    {
+      "id": "python-multiprocessing-queue-drain",
+      "canonical_id": "python-multiprocessing-queue-drain",
+      "name": "python-multiprocessing-queue-drain",
+      "description": "Fix Python multiprocessing workers that hang at shutdown or lose queued results. Drain result queues while producers run and verify completion before joining.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "multiprocessing",
+        "queues",
+        "reliability"
+      ],
+      "triggers": [
+        "python",
+        "multiprocessing",
+        "queues",
+        "reliability",
+        "queue",
+        "drain",
+        "fix",
+        "workers",
+        "hang",
+        "shutdown",
+        "lose",
+        "queued"
+      ],
+      "path": "skills/python-multiprocessing-queue-drain/SKILL.md"
     },
     {
       "id": "python-packaging",
@@ -73018,6 +74252,37 @@
       "path": "skills/python-pro/SKILL.md"
     },
     {
+      "id": "python-subprocess-pipe-capture",
+      "canonical_id": "python-subprocess-pipe-capture",
+      "name": "python-subprocess-pipe-capture",
+      "description": "Fix Python subprocess capture that stalls on full output pipes or loses diagnostics at a timeout. Drain both streams and reap the owned child.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "subprocess",
+        "processes",
+        "reliability"
+      ],
+      "triggers": [
+        "python",
+        "subprocess",
+        "processes",
+        "reliability",
+        "pipe",
+        "capture",
+        "fix",
+        "stalls",
+        "full",
+        "output",
+        "pipes",
+        "loses"
+      ],
+      "path": "skills/python-subprocess-pipe-capture/SKILL.md"
+    },
+    {
       "id": "python-testing-patterns",
       "canonical_id": "python-testing-patterns",
       "name": "python-testing-patterns",
@@ -73043,6 +74308,38 @@
         "up"
       ],
       "path": "skills/python-testing-patterns/SKILL.md"
+    },
+    {
+      "id": "python-zip-resource-lifetimes",
+      "canonical_id": "python-zip-resource-lifetimes",
+      "name": "python-zip-resource-lifetimes",
+      "description": "Fix Python package resource paths that disappear after importlib.resources.as_file exits. Verify filesystem consumers against a real zip import.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "packaging",
+        "zipimport",
+        "importlib",
+        "resources"
+      ],
+      "triggers": [
+        "python",
+        "packaging",
+        "zipimport",
+        "importlib",
+        "resources",
+        "zip",
+        "resource",
+        "lifetimes",
+        "fix",
+        "package",
+        "paths",
+        "disappear"
+      ],
+      "path": "skills/python-zip-resource-lifetimes/SKILL.md"
     },
     {
       "id": "qiskit",
@@ -74476,7 +75773,7 @@
       "id": "recsys-pipeline-architect",
       "canonical_id": "recsys-pipeline-architect",
       "name": "recsys-pipeline-architect",
-      "description": "Designs composable recommendation, ranking, and feed pipelines using the six-stage Source→Hydrator→Filter→Scorer→Selector→SideEffect framework",
+      "description": "Design and evaluate a recommendation pipeline with explicit retrieval, ranking and evaluation contracts.",
       "category": "data-ai",
       "risk": "critical",
       "source": "community",
@@ -74505,8 +75802,8 @@
         "pipeline-architecture",
         "pipeline",
         "architect",
-        "designs",
-        "composable"
+        "evaluate",
+        "recommendation"
       ],
       "path": "skills/recsys-pipeline-architect/SKILL.md"
     },
@@ -75721,6 +77018,38 @@
       "path": "skills/resolving-merge-conflicts/SKILL.md"
     },
     {
+      "id": "responsive-table-scroll-boundaries",
+      "canonical_id": "responsive-table-scroll-boundaries",
+      "name": "responsive-table-scroll-boundaries",
+      "description": "Fix wide data tables that make the whole page scroll sideways. Preserve key controls and verify local table scrolling at narrow viewport widths.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ui-design",
+        "responsive-layout",
+        "tables",
+        "accessibility",
+        "playwright"
+      ],
+      "triggers": [
+        "ui-design",
+        "responsive-layout",
+        "tables",
+        "accessibility",
+        "playwright",
+        "responsive",
+        "table",
+        "scroll",
+        "boundaries",
+        "fix",
+        "wide",
+        "data"
+      ],
+      "path": "skills/responsive-table-scroll-boundaries/SKILL.md"
+    },
+    {
       "id": "restosignals",
       "canonical_id": "restosignals",
       "name": "restosignals",
@@ -76897,6 +78226,99 @@
       "path": "skills/rust-binary-record-byte-order/SKILL.md"
     },
     {
+      "id": "rust-bufread-bounded-records",
+      "canonical_id": "rust-bufread-bounded-records",
+      "name": "rust-bufread-bounded-records",
+      "description": "Bound newline-delimited Rust BufRead records before accumulation. Verify the exact byte limit, delimiter handling, EOF, and oversized-record policy.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "io",
+        "bufread",
+        "parsing",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "io",
+        "bufread",
+        "parsing",
+        "testing",
+        "bounded",
+        "records",
+        "bound",
+        "newline",
+        "delimited",
+        "before",
+        "accumulation"
+      ],
+      "path": "skills/rust-bufread-bounded-records/SKILL.md"
+    },
+    {
+      "id": "rust-bufwriter-finalization",
+      "canonical_id": "rust-bufwriter-finalization",
+      "name": "rust-bufwriter-finalization",
+      "description": "Surface Rust BufWriter errors before reporting output success. Check explicit flush, recover buffered bytes, and keep writer completion separate from durability.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "io",
+        "bufwriter",
+        "errors"
+      ],
+      "triggers": [
+        "rust",
+        "io",
+        "bufwriter",
+        "errors",
+        "finalization",
+        "surface",
+        "before",
+        "reporting",
+        "output",
+        "success",
+        "check",
+        "explicit"
+      ],
+      "path": "skills/rust-bufwriter-finalization/SKILL.md"
+    },
+    {
+      "id": "rust-c-ffi-struct-layout-testing",
+      "canonical_id": "rust-c-ffi-struct-layout-testing",
+      "name": "rust-c-ffi-struct-layout-testing",
+      "description": "Compare independently measured C and repr(C) Rust struct size, alignment and named member offsets for one exact target.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "ffi",
+        "abi"
+      ],
+      "triggers": [
+        "rust",
+        "ffi",
+        "abi",
+        "struct",
+        "layout",
+        "testing",
+        "compare",
+        "independently",
+        "measured",
+        "repr",
+        "size",
+        "alignment"
+      ],
+      "path": "skills/rust-c-ffi-struct-layout-testing/SKILL.md"
+    },
+    {
       "id": "rust-cargo-feature-unification",
       "canonical_id": "rust-cargo-feature-unification",
       "name": "rust-cargo-feature-unification",
@@ -76961,6 +78383,70 @@
         "compile"
       ],
       "path": "skills/rust-cargo-package-verification/SKILL.md"
+    },
+    {
+      "id": "rust-cargo-patch-resolution",
+      "canonical_id": "rust-cargo-patch-resolution",
+      "name": "rust-cargo-patch-resolution",
+      "description": "Verify which Rust dependency Cargo selects after adding a patch. Reproduce lockfile retention and confirm the selected source with metadata and behavior.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "cargo",
+        "dependencies",
+        "lockfile",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "cargo",
+        "dependencies",
+        "lockfile",
+        "testing",
+        "patch",
+        "resolution",
+        "verify",
+        "which",
+        "dependency",
+        "selects",
+        "after"
+      ],
+      "path": "skills/rust-cargo-patch-resolution/SKILL.md"
+    },
+    {
+      "id": "rust-child-stdin-eof",
+      "canonical_id": "rust-child-stdin-eof",
+      "name": "rust-child-stdin-eof",
+      "description": "Fix Rust child processes that wait for EOF after the parent takes ChildStdin. Close the owned write pipe and verify process exit and captured output.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "subprocess",
+        "stdin",
+        "pipes",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "subprocess",
+        "stdin",
+        "pipes",
+        "testing",
+        "child",
+        "eof",
+        "fix",
+        "processes",
+        "wait",
+        "after",
+        "parent"
+      ],
+      "path": "skills/rust-child-stdin-eof/SKILL.md"
     },
     {
       "id": "rust-clap-config-precedence",
@@ -77118,6 +78604,37 @@
         "operation"
       ],
       "path": "skills/rust-file-lock-lifetime/SKILL.md"
+    },
+    {
+      "id": "rust-flate2-gzip-members",
+      "canonical_id": "rust-flate2-gzip-members",
+      "name": "rust-flate2-gzip-members",
+      "description": "Diagnose truncated Rust gzip imports with flate2. Decode all concatenated members, verify later trailers, and keep following bytes when a gzip member is part of a larger format.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "compression",
+        "gzip",
+        "flate2"
+      ],
+      "triggers": [
+        "rust",
+        "compression",
+        "gzip",
+        "flate2",
+        "members",
+        "diagnose",
+        "truncated",
+        "imports",
+        "decode",
+        "all",
+        "concatenated",
+        "verify"
+      ],
+      "path": "skills/rust-flate2-gzip-members/SKILL.md"
     },
     {
       "id": "rust-globset-path-separators",
@@ -77754,6 +79271,69 @@
       "path": "skills/rust-tree-sitter-queries/SKILL.md"
     },
     {
+      "id": "rust-utf8-incremental-decoding",
+      "canonical_id": "rust-utf8-incremental-decoding",
+      "name": "rust-utf8-incremental-decoding",
+      "description": "Decode Rust UTF-8 across byte chunks without corrupting split characters. Verify decoder state, malformed input, and unfinished sequences at EOF.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "utf-8",
+        "encoding",
+        "streaming",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "utf-8",
+        "encoding",
+        "streaming",
+        "testing",
+        "utf8",
+        "incremental",
+        "decoding",
+        "decode",
+        "utf",
+        "byte",
+        "chunks"
+      ],
+      "path": "skills/rust-utf8-incremental-decoding/SKILL.md"
+    },
+    {
+      "id": "rust-vectored-short-writes",
+      "canonical_id": "rust-vectored-short-writes",
+      "name": "rust-vectored-short-writes",
+      "description": "Repair Rust vectored writes that silently emit only part of a frame. Advance IoSlice buffers across short writes and handle interruption and zero progress.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "io",
+        "vectored-writes",
+        "framing"
+      ],
+      "triggers": [
+        "rust",
+        "io",
+        "vectored-writes",
+        "framing",
+        "vectored",
+        "short",
+        "writes",
+        "repair",
+        "silently",
+        "emit",
+        "part",
+        "frame"
+      ],
+      "path": "skills/rust-vectored-short-writes/SKILL.md"
+    },
+    {
       "id": "rust-yrs-shared-map-identity",
       "canonical_id": "rust-yrs-shared-map-identity",
       "name": "rust-yrs-shared-map-identity",
@@ -77785,6 +79365,66 @@
         "lose"
       ],
       "path": "skills/rust-yrs-shared-map-identity/SKILL.md"
+    },
+    {
+      "id": "s3-multipart-checksum-audit",
+      "canonical_id": "s3-multipart-checksum-audit",
+      "name": "s3-multipart-checksum-audit",
+      "description": "Recompute S3 SHA-256 COMPOSITE checksum evidence using explicitly selected ordered local part bytes and canonical Base64 digests.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "s3",
+        "sha256",
+        "storage"
+      ],
+      "triggers": [
+        "s3",
+        "sha256",
+        "storage",
+        "multipart",
+        "checksum",
+        "audit",
+        "recompute",
+        "sha",
+        "256",
+        "composite",
+        "evidence",
+        "explicitly"
+      ],
+      "path": "skills/s3-multipart-checksum-audit/SKILL.md"
+    },
+    {
+      "id": "s3-multipart-completion-manifest-audit",
+      "canonical_id": "s3-multipart-completion-manifest-audit",
+      "name": "s3-multipart-completion-manifest-audit",
+      "description": "Compare one saved S3 multipart completion manifest against acknowledged part numbers, latest ETags and minimum nonfinal part sizes.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "s3",
+        "uploads",
+        "storage"
+      ],
+      "triggers": [
+        "s3",
+        "uploads",
+        "storage",
+        "multipart",
+        "completion",
+        "manifest",
+        "audit",
+        "compare",
+        "one",
+        "saved",
+        "against",
+        "acknowledged"
+      ],
+      "path": "skills/s3-multipart-completion-manifest-audit/SKILL.md"
     },
     {
       "id": "saas-authorization",
@@ -82016,6 +83656,36 @@
         "effects"
       ],
       "path": "skills/sfxmint/SKILL.md"
+    },
+    {
+      "id": "shacl-core-validation-regression-testing",
+      "canonical_id": "shacl-core-validation-regression-testing",
+      "name": "shacl-core-validation-regression-testing",
+      "description": "Run pinned offline SHACL Core fixtures and assert exact focus nodes, paths and constraint components for selected RDF contract failures.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "shacl",
+        "rdf",
+        "validation"
+      ],
+      "triggers": [
+        "shacl",
+        "rdf",
+        "validation",
+        "core",
+        "regression",
+        "testing",
+        "run",
+        "pinned",
+        "offline",
+        "fixtures",
+        "assert",
+        "exact"
+      ],
+      "path": "skills/shacl-core-validation-regression-testing/SKILL.md"
     },
     {
       "id": "shadcn",
@@ -88214,7 +89884,7 @@
       "id": "tavily-web",
       "canonical_id": "tavily-web",
       "name": "tavily-web",
-      "description": "Web search, content extraction, crawling, and research capabilities using Tavily API. Use when you need to search the web for current information, extracting content from URLs, or crawling websites.",
+      "description": "Search the web and extract source material with an already configured Tavily connector.",
       "category": "data-ai",
       "risk": "critical",
       "source": "community",
@@ -88226,15 +89896,12 @@
         "tavily",
         "web",
         "search",
-        "content",
-        "extraction",
-        "crawling",
-        "research",
-        "capabilities",
-        "api",
-        "current",
-        "information",
-        "extracting"
+        "extract",
+        "source",
+        "material",
+        "already",
+        "configured",
+        "connector"
       ],
       "path": "skills/tavily-web/SKILL.md"
     },
@@ -88747,7 +90414,7 @@
       "id": "technical-change-tracker",
       "canonical_id": "technical-change-tracker",
       "name": "technical-change-tracker",
-      "description": "Track code changes with structured JSON records, state machine enforcement, and AI session handoff for bot continuity",
+      "description": "Track versioned technical changes using primary release notes and repository diffs.",
       "category": "development",
       "risk": "safe",
       "source": "community",
@@ -88770,9 +90437,9 @@
         "change",
         "tracker",
         "track",
-        "code",
+        "versioned",
         "changes",
-        "structured"
+        "primary"
       ],
       "path": "skills/technical-change-tracker/SKILL.md"
     },
@@ -90446,6 +92113,39 @@
       "path": "skills/title-meta-length-counter/SKILL.md"
     },
     {
+      "id": "tivrin-job-search",
+      "canonical_id": "tivrin-job-search",
+      "name": "tivrin-job-search",
+      "description": "Search live direct-employer roles and stated-pay benchmarks through Tivrin's public MCP server, then review a local resume against a selected job description.",
+      "category": "uncategorized",
+      "risk": "safe",
+      "source": "https://github.com/Tivrin/tivrin-claude-cursor-skills",
+      "source_type": "community",
+      "source_repo": "Tivrin/tivrin-claude-cursor-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tivrin/tivrin-claude-cursor-skills/blob/d1dbe5db3bece6ba895a46fcec511c9e9dcd9d88/LICENSE",
+      "tags": [
+        "tivrin",
+        "job",
+        "search"
+      ],
+      "triggers": [
+        "tivrin",
+        "job",
+        "search",
+        "live",
+        "direct",
+        "employer",
+        "roles",
+        "stated",
+        "pay",
+        "benchmarks",
+        "through",
+        "public"
+      ],
+      "path": "skills/tivrin-job-search/SKILL.md"
+    },
+    {
       "id": "tmux",
       "canonical_id": "tmux",
       "name": "tmux",
@@ -91680,6 +93380,36 @@
       "path": "skills/turn-this-into-a-thread/SKILL.md"
     },
     {
+      "id": "tus-upload-offset-recovery-testing",
+      "canonical_id": "tus-upload-offset-recovery-testing",
+      "name": "tus-upload-offset-recovery-testing",
+      "description": "Replay saved tus 1.0.0 HEAD and PATCH evidence to verify offset readback, accepted chunks and stale-offset conflict preservation.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "tus",
+        "uploads",
+        "http"
+      ],
+      "triggers": [
+        "tus",
+        "uploads",
+        "http",
+        "upload",
+        "offset",
+        "recovery",
+        "testing",
+        "replay",
+        "saved",
+        "head",
+        "patch",
+        "evidence"
+      ],
+      "path": "skills/tus-upload-offset-recovery-testing/SKILL.md"
+    },
+    {
       "id": "tutorial-engineer",
       "canonical_id": "tutorial-engineer",
       "name": "tutorial-engineer",
@@ -92664,6 +94394,36 @@
       "path": "skills/understand-project-yylo/SKILL.md"
     },
     {
+      "id": "unicode-grapheme-limit-testing",
+      "canonical_id": "unicode-grapheme-limit-testing",
+      "name": "unicode-grapheme-limit-testing",
+      "description": "Compare form and API character-limit decisions using extended grapheme clusters and a pinned Intl.Segmenter baseline.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "unicode",
+        "forms",
+        "testing"
+      ],
+      "triggers": [
+        "unicode",
+        "forms",
+        "testing",
+        "grapheme",
+        "limit",
+        "compare",
+        "form",
+        "api",
+        "character",
+        "decisions",
+        "extended",
+        "clusters"
+      ],
+      "path": "skills/unicode-grapheme-limit-testing/SKILL.md"
+    },
+    {
       "id": "unified-ai-gateway",
       "canonical_id": "unified-ai-gateway",
       "name": "unified-ai-gateway",
@@ -92847,7 +94607,7 @@
       "id": "unpaid-intern",
       "canonical_id": "unpaid-intern",
       "name": "unpaid-intern",
-      "description": "A free second brain for work in plain markdown files the user owns. Turns transcripts, docs, and tickets into briefings, meeting prep, debriefs, follow-ups, and status tables.",
+      "description": "Turn user-supplied work notes into a local Markdown brief, decision log and action list.",
       "category": "productivity",
       "risk": "critical",
       "source": "https://github.com/kevinmmiddleton/unpaid-intern/tree/main/skills/unpaid-intern",
@@ -92874,9 +94634,9 @@
         "productivity",
         "unpaid",
         "intern",
-        "free",
-        "second",
-        "brain"
+        "turn",
+        "user",
+        "supplied"
       ],
       "path": "skills/unpaid-intern/SKILL.md"
     },
@@ -93583,7 +95343,7 @@
       "id": "us-watchlist-alerts",
       "canonical_id": "us-watchlist-alerts",
       "name": "us-watchlist-alerts",
-      "description": "Free US stock watchlists, price alerts and daily briefs; no API key, NYSE-holiday aware. Informational only, never places trades.",
+      "description": "Evaluate a US equity watchlist against user-defined price thresholds and report timestamped observations.",
       "category": "data",
       "risk": "safe",
       "source": "community",
@@ -93606,11 +95366,11 @@
         "finance",
         "us",
         "alerts",
-        "free",
-        "stock",
-        "watchlists",
-        "price",
-        "daily"
+        "evaluate",
+        "equity",
+        "against",
+        "user",
+        "defined"
       ],
       "path": "skills/us-watchlist-alerts/SKILL.md"
     },
@@ -93911,9 +95671,9 @@
       "id": "using-neon",
       "canonical_id": "using-neon",
       "name": "using-neon",
-      "description": "Neon is a serverless Postgres platform that separates compute and storage to offer autoscaling, branching, instant restore, and scale-to-zero. It's fully compatible with Postgres and works with any language, framework, or ORM that supports Postgres.",
+      "description": "Route legacy using-neon requests to neon-postgres for Neon database setup, connection troubleshooting, branching, and tooling.",
       "category": "database-processing",
-      "risk": "safe",
+      "risk": "critical",
       "source": "https://github.com/neondatabase/agent-skills/tree/main/skills/neon-postgres",
       "tags": [
         "using",
@@ -93922,16 +95682,16 @@
       "triggers": [
         "using",
         "neon",
-        "serverless",
+        "route",
+        "legacy",
+        "requests",
         "postgres",
-        "platform",
-        "separates",
-        "compute",
-        "storage",
-        "offer",
-        "autoscaling",
+        "database",
+        "setup",
+        "connection",
+        "troubleshooting",
         "branching",
-        "instant"
+        "tooling"
       ],
       "path": "skills/using-neon/SKILL.md"
     },
@@ -94175,7 +95935,7 @@
       "id": "uxui-principles",
       "canonical_id": "uxui-principles",
       "name": "uxui-principles",
-      "description": "Evaluate interfaces against 168 research-backed UX/UI principles, detect antipatterns, and inject UX context into AI coding sessions.",
+      "description": "Audit a concrete user flow for usability and accessibility with reproducible findings and targeted remediation.",
       "category": "design",
       "risk": "safe",
       "source": "community",
@@ -94197,10 +95957,10 @@
         "antipatterns",
         "accessibility",
         "uxui",
-        "evaluate",
-        "interfaces",
-        "against",
-        "168"
+        "audit",
+        "concrete",
+        "user",
+        "flow"
       ],
       "path": "skills/uxui-principles/SKILL.md"
     },
@@ -94892,7 +96652,7 @@
       "id": "vexor",
       "canonical_id": "vexor",
       "name": "vexor",
-      "description": "Vector-powered CLI for semantic file search with a Claude/Codex skill",
+      "description": "Locate code or documentation by intent with an existing Vexor CLI and verify candidate files against the repository.",
       "category": "development",
       "risk": "safe",
       "source": "https://github.com/scarletkc/vexor",
@@ -94901,15 +96661,17 @@
       ],
       "triggers": [
         "vexor",
-        "vector",
-        "powered",
+        "locate",
+        "code",
+        "documentation",
+        "intent",
+        "existing",
         "cli",
-        "semantic",
-        "file",
-        "search",
-        "claude",
-        "codex",
-        "skill"
+        "verify",
+        "candidate",
+        "files",
+        "against",
+        "repository"
       ],
       "path": "skills/vexor/SKILL.md"
     },
@@ -99013,6 +100775,37 @@
         "native"
       ],
       "path": "skills/xiaohongshu-content-strategist/SKILL.md"
+    },
+    {
+      "id": "xlsx-formula-cache-verification",
+      "canonical_id": "xlsx-formula-cache-verification",
+      "name": "xlsx-formula-cache-verification",
+      "description": "Verify the cached results of XLSX formulas for readers that do not recalculate. Use when exported spreadsheets show stale values, zeros, or blanks.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "spreadsheet",
+        "xlsx",
+        "data",
+        "testing"
+      ],
+      "triggers": [
+        "spreadsheet",
+        "xlsx",
+        "data",
+        "testing",
+        "formula",
+        "cache",
+        "verification",
+        "verify",
+        "cached",
+        "results",
+        "formulas",
+        "readers"
+      ],
+      "path": "skills/xlsx-formula-cache-verification/SKILL.md"
     },
     {
       "id": "xml-sitemap-visualizer",

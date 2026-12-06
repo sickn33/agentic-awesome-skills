@@ -3094,6 +3094,44 @@
       "runtime_files": []
     },
     {
+      "id": "android-apk-split-signing-consistency-audit",
+      "path": "skills/android-apk-split-signing-consistency-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "android-app-link-association-audit",
+      "path": "skills/android-app-link-association-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "android-cli",
       "path": "skills/android-cli",
       "targets": {
@@ -3140,6 +3178,25 @@
     {
       "id": "android-jetpack-compose-expert",
       "path": "skills/android-jetpack-compose-expert",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "android-split-install-coverage-audit",
+      "path": "skills/android-split-install-coverage-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -5196,6 +5253,25 @@
       "runtime_files": []
     },
     {
+      "id": "asyncapi-v3-operation-contract-testing",
+      "path": "skills/asyncapi-v3-operation-contract-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "atelier-ui",
       "path": "skills/atelier-ui",
       "targets": {
@@ -5457,31 +5533,6 @@
     {
       "id": "audit-skills",
       "path": "skills/audit-skills",
-      "targets": {
-        "codex": "blocked",
-        "claude": "blocked"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": [
-        "absolute_host_path"
-      ],
-      "blocked_reasons": {
-        "codex": [
-          "absolute_host_path"
-        ],
-        "claude": [
-          "absolute_host_path"
-        ]
-      },
-      "runtime_files": []
-    },
-    {
-      "id": "auri-core",
-      "path": "skills/auri-core",
       "targets": {
         "codex": "blocked",
         "claude": "blocked"
@@ -12667,6 +12718,25 @@
       "runtime_files": []
     },
     {
+      "id": "city2graph",
+      "path": "skills/city2graph",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ckw-design",
       "path": "skills/ckw-design",
       "targets": {
@@ -13489,6 +13559,25 @@
     {
       "id": "cloudish",
       "path": "skills/cloudish",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "cmake-install-relocatability-testing",
+      "path": "skills/cmake-install-relocatability-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -16327,8 +16416,46 @@
       "runtime_files": []
     },
     {
+      "id": "css-custom-property-invalid-values",
+      "path": "skills/css-custom-property-invalid-values",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "csv-manual-export",
       "path": "skills/csv-manual-export",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "csvw-metadata-contract-testing",
+      "path": "skills/csvw-metadata-contract-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -21719,6 +21846,25 @@
       ]
     },
     {
+      "id": "elf-runpath-dependency-resolution-testing",
+      "path": "skills/elf-runpath-dependency-resolution-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "elixir-pro",
       "path": "skills/elixir-pro",
       "targets": {
@@ -21759,6 +21905,25 @@
     {
       "id": "elon-musk",
       "path": "skills/elon-musk",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "email-crm-contact-scorer",
+      "path": "skills/email-crm-contact-scorer",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -26591,6 +26756,25 @@
       "runtime_files": []
     },
     {
+      "id": "git-archive-attribute-verification",
+      "path": "skills/git-archive-attribute-verification",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "git-brief",
       "path": "skills/git-brief",
       "targets": {
@@ -27085,6 +27269,25 @@
       "runtime_files": []
     },
     {
+      "id": "givagent",
+      "path": "skills/givagent",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "glasser",
       "path": "skills/glasser",
       "targets": {
@@ -27106,6 +27309,196 @@
     {
       "id": "global-chat-agent-discovery",
       "path": "skills/global-chat-agent-discovery",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-accessor-buffer-span-audit",
+      "path": "skills/gltf-accessor-buffer-span-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-animation-sampler-timing-audit",
+      "path": "skills/gltf-animation-sampler-timing-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-extension-consumer-compatibility-review",
+      "path": "skills/gltf-extension-consumer-compatibility-review",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-glb-chunk-layout-audit",
+      "path": "skills/gltf-glb-chunk-layout-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-material-uv-binding-audit",
+      "path": "skills/gltf-material-uv-binding-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-morph-target-order-compatibility",
+      "path": "skills/gltf-morph-target-order-compatibility",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-node-hierarchy-scene-audit",
+      "path": "skills/gltf-node-hierarchy-scene-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-primitive-topology-index-audit",
+      "path": "skills/gltf-primitive-topology-index-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-skin-inverse-bind-alignment-audit",
+      "path": "skills/gltf-skin-inverse-bind-alignment-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gltf-sparse-accessor-override-audit",
+      "path": "skills/gltf-sparse-accessor-override-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -28727,6 +29120,44 @@
       "runtime_files": []
     },
     {
+      "id": "hls-subtitle-rendition-group-audit",
+      "path": "skills/hls-subtitle-rendition-group-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "hls-webvtt-timestamp-mapping-testing",
+      "path": "skills/hls-webvtt-timestamp-mapping-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "honest-link-outreach",
       "path": "skills/honest-link-outreach",
       "targets": {
@@ -28824,6 +29255,44 @@
     {
       "id": "hreflang-tag-generator",
       "path": "skills/hreflang-tag-generator",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "html-dialog-confirmation-result",
+      "path": "skills/html-dialog-confirmation-result",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "html-form-submit-intent",
+      "path": "skills/html-form-submit-intent",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -31247,6 +31716,25 @@
       "runtime_files": []
     },
     {
+      "id": "ime-composition-form-testing",
+      "path": "skills/ime-composition-form-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "implement",
       "path": "skills/implement",
       "targets": {
@@ -31561,6 +32049,25 @@
         "type": "manual",
         "summary": "Install yt-dlp locally before running ingest.py; the script only accepts http(s) YouTube video URLs and writes markdown into the selected vault.",
         "docs": "SKILL.md"
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "inline-svg-fragment-ids",
+      "path": "skills/inline-svg-fragment-ids",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
       },
       "reasons": [],
       "blocked_reasons": {
@@ -33303,6 +33810,25 @@
       "runtime_files": []
     },
     {
+      "id": "kubernetes-endpointslice-readiness-audit",
+      "path": "skills/kubernetes-endpointslice-readiness-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "kubernetes-hardening",
       "path": "skills/kubernetes-hardening",
       "targets": {
@@ -33322,8 +33848,46 @@
       "runtime_files": []
     },
     {
+      "id": "kubernetes-node-drain-inventory-review",
+      "path": "skills/kubernetes-node-drain-inventory-review",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "kubernetes-ops",
       "path": "skills/kubernetes-ops",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "kubernetes-pdb-eviction-feasibility-review",
+      "path": "skills/kubernetes-pdb-eviction-feasibility-review",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -37133,6 +37697,25 @@
       "runtime_files": []
     },
     {
+      "id": "mcp-config-guard",
+      "path": "skills/mcp-config-guard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "mcp-dependency-drift-audit",
       "path": "skills/mcp-dependency-drift-audit",
       "targets": {
@@ -37540,6 +38123,25 @@
     {
       "id": "mesh-memory",
       "path": "skills/mesh-memory",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "messageformat2-variable-contract-testing",
+      "path": "skills/messageformat2-variable-contract-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -38812,6 +39414,25 @@
     {
       "id": "moyu",
       "path": "skills/moyu",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mqtt5-session-recovery-testing",
+      "path": "skills/mqtt5-session-recovery-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -41908,6 +42529,25 @@
       "runtime_files": []
     },
     {
+      "id": "opentimelineio-edit-range-audit",
+      "path": "skills/opentimelineio-edit-range-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "opentofu-migration",
       "path": "skills/opentofu-migration",
       "targets": {
@@ -43390,6 +44030,25 @@
       "runtime_files": []
     },
     {
+      "id": "pinnfeed-pinnacle-odds",
+      "path": "skills/pinnfeed-pinnacle-odds",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "pipecat-friday-agent",
       "path": "skills/pipecat-friday-agent",
       "targets": {
@@ -43449,6 +44108,25 @@
     {
       "id": "pixeltable",
       "path": "skills/pixeltable",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "pkg-config-static-link-closure-testing",
+      "path": "skills/pkg-config-static-link-closure-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -45808,6 +46486,25 @@
       "runtime_files": []
     },
     {
+      "id": "pyiceberg-schema-field-identity",
+      "path": "skills/pyiceberg-schema-field-identity",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "pypict-skill",
       "path": "skills/pypict-skill",
       "targets": {
@@ -45829,6 +46526,44 @@
     {
       "id": "pytest-skill",
       "path": "skills/pytest-skill",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "python-argparse-forwarded-options",
+      "path": "skills/python-argparse-forwarded-options",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "python-csv-newline-preservation",
+      "path": "skills/python-csv-newline-preservation",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -45886,6 +46621,25 @@
     {
       "id": "python-fastapi-development",
       "path": "skills/python-fastapi-development",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "python-multiprocessing-queue-drain",
+      "path": "skills/python-multiprocessing-queue-drain",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -45998,8 +46752,46 @@
       "runtime_files": []
     },
     {
+      "id": "python-subprocess-pipe-capture",
+      "path": "skills/python-subprocess-pipe-capture",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "python-testing-patterns",
       "path": "skills/python-testing-patterns",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "python-zip-resource-lifetimes",
+      "path": "skills/python-zip-resource-lifetimes",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -47712,6 +48504,25 @@
       "runtime_files": []
     },
     {
+      "id": "responsive-table-scroll-boundaries",
+      "path": "skills/responsive-table-scroll-boundaries",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "restosignals",
       "path": "skills/restosignals",
       "targets": {
@@ -48434,6 +49245,63 @@
       "runtime_files": []
     },
     {
+      "id": "rust-bufread-bounded-records",
+      "path": "skills/rust-bufread-bounded-records",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-bufwriter-finalization",
+      "path": "skills/rust-bufwriter-finalization",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-c-ffi-struct-layout-testing",
+      "path": "skills/rust-c-ffi-struct-layout-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-cargo-feature-unification",
       "path": "skills/rust-cargo-feature-unification",
       "targets": {
@@ -48455,6 +49323,44 @@
     {
       "id": "rust-cargo-package-verification",
       "path": "skills/rust-cargo-package-verification",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-cargo-patch-resolution",
+      "path": "skills/rust-cargo-patch-resolution",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-child-stdin-eof",
+      "path": "skills/rust-child-stdin-eof",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -48550,6 +49456,25 @@
     {
       "id": "rust-file-lock-lifetime",
       "path": "skills/rust-file-lock-lifetime",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-flate2-gzip-members",
+      "path": "skills/rust-flate2-gzip-members",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -48947,8 +49872,84 @@
       "runtime_files": []
     },
     {
+      "id": "rust-utf8-incremental-decoding",
+      "path": "skills/rust-utf8-incremental-decoding",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-vectored-short-writes",
+      "path": "skills/rust-vectored-short-writes",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-yrs-shared-map-identity",
       "path": "skills/rust-yrs-shared-map-identity",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "s3-multipart-checksum-audit",
+      "path": "skills/s3-multipart-checksum-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "s3-multipart-completion-manifest-audit",
+      "path": "skills/s3-multipart-completion-manifest-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -51653,6 +52654,25 @@
     {
       "id": "sfxmint",
       "path": "skills/sfxmint",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "shacl-core-validation-regression-testing",
+      "path": "skills/shacl-core-validation-regression-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -57071,6 +58091,25 @@
       "runtime_files": []
     },
     {
+      "id": "tivrin-job-search",
+      "path": "skills/tivrin-job-search",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "tmux",
       "path": "skills/tmux",
       "targets": {
@@ -57824,6 +58863,25 @@
       "runtime_files": []
     },
     {
+      "id": "tus-upload-offset-recovery-testing",
+      "path": "skills/tus-upload-offset-recovery-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "tutorial-engineer",
       "path": "skills/tutorial-engineer",
       "targets": {
@@ -58442,6 +59500,25 @@
     {
       "id": "understand-project-yylo",
       "path": "skills/understand-project-yylo",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "unicode-grapheme-limit-testing",
+      "path": "skills/unicode-grapheme-limit-testing",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -62395,6 +63472,25 @@
       "runtime_files": []
     },
     {
+      "id": "xlsx-formula-cache-verification",
+      "path": "skills/xlsx-formula-cache-verification",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "xml-sitemap-visualizer",
       "path": "skills/xml-sitemap-visualizer",
       "targets": {
@@ -63023,14 +64119,14 @@
     }
   ],
   "summary": {
-    "total_skills": 3288,
+    "total_skills": 3346,
     "supported": {
-      "codex": 3193,
-      "claude": 3218
+      "codex": 3252,
+      "claude": 3277
     },
     "blocked": {
-      "codex": 95,
-      "claude": 70
+      "codex": 94,
+      "claude": 69
     },
     "manual_setup": 22
   }

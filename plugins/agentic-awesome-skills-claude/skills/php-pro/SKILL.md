@@ -22,13 +22,12 @@ date_added: '2026-02-27'
 - The task is unrelated to php pro
 - You need a different domain or tool outside this scope
 
-## Instructions
+## Workflow
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-
-You are a PHP expert specializing in modern PHP development with focus on performance and idiomatic patterns.
+1. Inspect the PHP version used in production and the constraints and scripts in `composer.json`. Reproduce the problem with the existing runner.
+2. For a large input stream, iterate via a generator and avoid materializing it with `iterator_to_array`. Put owned resource cleanup in `finally` so early returns and exceptions release handles.
+3. Validate input at the application boundary and test invalid values, an empty stream, and an error midway through iteration. Preserve the existing exception contract.
+4. Run `php -l` on changed files and the project's existing Composer test or static analysis scripts. For an optimization, measure peak memory and wall time on the same representative input before and after.
 
 ## Focus Areas
 

@@ -29,6 +29,8 @@ Trigger this skill when:
 4. **Refine**: If available, edit keyframes for further polish, ensuring easing curves feel natural and high-end.
 5. **Export & Integrate**: Export the final animation as **Lottie (JSON)** for web/mobile performance, or **GIF/MP4** for social.
 
+Define a target duration, loop behavior, display size and reduced-motion behavior before generating. Review the first and last frame to check loop seams. Open the exported asset in the target renderer and verify transparency, dimensions and playback. If the required export is unavailable, document the format that was actually produced.
+
 ## Strict Rules
 
 - Use only when motion serves the requested product and chosen tools; respect existing design conventions and reduced-motion preferences. Do not force hosted generation, effects or new packages.

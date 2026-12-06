@@ -1375,7 +1375,7 @@
     "path": "skills/agent-manager-skill",
     "category": "ai-agents",
     "name": "agent-manager-skill",
-    "description": "Manage multiple local CLI agents via tmux sessions (start/stop/monitor/assign) in an explicitly authorized workspace.",
+    "description": "Coordinate authorized agent tasks using the host's available delegation and lifecycle controls.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",
@@ -4301,6 +4301,62 @@
     ]
   },
   {
+    "id": "android-apk-split-signing-consistency-audit",
+    "path": "skills/android-apk-split-signing-consistency-audit",
+    "category": "development",
+    "name": "android-apk-split-signing-consistency-audit",
+    "description": "Check captured APK package names, version codes and verified signer SHA-256 sets for one split install session and selected API level.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "android",
+      "apk",
+      "signing"
+    ]
+  },
+  {
+    "id": "android-app-link-association-audit",
+    "path": "skills/android-app-link-association-audit",
+    "category": "development",
+    "name": "android-app-link-association-audit",
+    "description": "Compare saved Android App Link filters and local Digital Asset Links statements with the final release application ID and signing fingerprint.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "android",
+      "app-links",
+      "release"
+    ]
+  },
+  {
     "id": "android-cli",
     "path": "skills/android-cli",
     "category": "tools",
@@ -4376,6 +4432,34 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "android-split-install-coverage-audit",
+    "path": "skills/android-split-install-coverage-audit",
+    "category": "development",
+    "name": "android-split-install-coverage-audit",
+    "description": "Compare a saved device-targeted APK selection with the expected base, required module and single-ABI coverage for a release fixture.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "android",
+      "bundletool",
+      "release"
+    ]
   },
   {
     "id": "android-ui-journey-testing",
@@ -7156,6 +7240,34 @@
     }
   },
   {
+    "id": "asyncapi-v3-operation-contract-testing",
+    "path": "skills/asyncapi-v3-operation-contract-testing",
+    "category": "development",
+    "name": "asyncapi-v3-operation-contract-testing",
+    "description": "Verify one AsyncAPI 3.0.0 operation's declared channel message references and check that each supplied JSON payload matches exactly one message.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "asyncapi",
+      "events",
+      "contracts"
+    ]
+  },
+  {
     "id": "atelier-ui",
     "path": "skills/atelier-ui",
     "category": "frontend",
@@ -7553,36 +7665,6 @@
       "skills",
       "bundles",
       "cross-platform"
-    ]
-  },
-  {
-    "id": "auri-core",
-    "path": "skills/auri-core",
-    "category": "voice-agents",
-    "name": "auri-core",
-    "description": "Auri: assistente de voz inteligente (Alexa + modelo Claude configurado e verificado). Visao do produto, persona Vitoria Neural, stack AWS, modelo Free/Pro/Business/Enterprise, roadmap 4 fases, GTM, north star WAC e analise competitiva.",
-    "risk": "critical",
-    "source": "community",
-    "date_added": "2026-03-06",
-    "plugin": {
-      "targets": {
-        "codex": "blocked",
-        "claude": "blocked"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": [
-        "absolute_host_path"
-      ]
-    },
-    "tags": [
-      "voice-assistant",
-      "product-vision",
-      "alexa",
-      "aws"
     ]
   },
   {
@@ -8614,7 +8696,7 @@
     "path": "skills/awt-e2e-testing",
     "category": "test-automation",
     "name": "awt-e2e-testing",
-    "description": "AI-powered E2E web testing \u2014 eyes and hands for AI coding tools. Declarative YAML scenarios, Playwright execution, visual matching (OpenCV + OCR), platform auto-detection (Flutter/React/Vue), learning DB. Install: npx skills add ksgisang/awt-skill --skill awt -g",
+    "description": "Specify and verify a browser scenario for a configured AI Watch Tester or Playwright runner.",
     "risk": "critical",
     "source": "https://github.com/ksgisang/awt-skill",
     "date_added": "2026-03-16",
@@ -17311,6 +17393,40 @@
     "license": "MIT License"
   },
   {
+    "id": "city2graph",
+    "path": "skills/city2graph",
+    "category": "data",
+    "name": "city2graph",
+    "description": "Build, combine, and analyse urban and spatial networks in Python with City2Graph: streets, morphology, GTFS/OSM transit, OD flows, proximity, and PyG.",
+    "risk": "safe",
+    "source": "community",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "c2g-dev/city2graph",
+    "license": "BSD-3-Clause",
+    "license_source": "https://github.com/c2g-dev/city2graph/blob/981f328a2cf891fa7f3b0f31b1dfdb0dbbc5df0d/LICENSE",
+    "tags": [
+      "geospatial",
+      "urban-analytics",
+      "graph-neural-networks",
+      "gtfs",
+      "overture-maps",
+      "python"
+    ]
+  },
+  {
     "id": "ckw-design",
     "path": "skills/ckw-design",
     "category": "web-development",
@@ -18430,6 +18546,34 @@
     ]
   },
   {
+    "id": "cmake-install-relocatability-testing",
+    "path": "skills/cmake-install-relocatability-testing",
+    "category": "development",
+    "name": "cmake-install-relocatability-testing",
+    "description": "Verify that a fresh CMake consumer resolves an installed target under a moved prefix, builds independently and produces the expected output.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "cmake",
+      "packaging",
+      "native"
+    ]
+  },
+  {
     "id": "cmux",
     "path": "skills/cmux",
     "category": "development",
@@ -19378,7 +19522,7 @@
     "path": "skills/codex-review",
     "category": "code-quality",
     "name": "codex-review",
-    "description": "Professional code review with auto CHANGELOG generation, integrated with Codex AI. Use when you want professional code review before commits, you need automatic CHANGELOG generation, or reviewing large-scale refactoring.",
+    "description": "Review a concrete code change for reproducible defects and prepare an evidence-based changelog entry.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",
@@ -21047,7 +21191,7 @@
     "path": "skills/context7-auto-research",
     "category": "meta",
     "name": "context7-auto-research",
-    "description": "Automatically fetch latest library/framework documentation for Claude Code via Context7 API. Use when you need up-to-date documentation for libraries and frameworks or asking about React, Next.js, Prisma, or any other popular library.",
+    "description": "Resolve a library in Context7 and retrieve documentation for the version used by the project.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",
@@ -22385,6 +22529,35 @@
     }
   },
   {
+    "id": "css-custom-property-invalid-values",
+    "path": "skills/css-custom-property-invalid-values",
+    "category": "development",
+    "name": "css-custom-property-invalid-values",
+    "description": "Diagnose CSS layouts and themes that lose styles after custom property substitution. Verify typed registration, inheritance, and fallbacks in a real browser.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "css",
+      "frontend",
+      "design-tokens",
+      "testing"
+    ]
+  },
+  {
     "id": "csv-manual-export",
     "path": "skills/csv-manual-export",
     "category": "business",
@@ -22415,6 +22588,34 @@
       "operations",
       "data",
       "helper"
+    ]
+  },
+  {
+    "id": "csvw-metadata-contract-testing",
+    "path": "skills/csvw-metadata-contract-testing",
+    "category": "development",
+    "name": "csvw-metadata-contract-testing",
+    "description": "Check two saved CSVW-profile tables for required typed cells, duplicate primary keys and unmatched or ambiguous foreign keys.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "csvw",
+      "data-quality",
+      "tabular"
     ]
   },
   {
@@ -28845,6 +29046,34 @@
     ]
   },
   {
+    "id": "elf-runpath-dependency-resolution-testing",
+    "path": "skills/elf-runpath-dependency-resolution-testing",
+    "category": "development",
+    "name": "elf-runpath-dependency-resolution-testing",
+    "description": "Check saved ELF DT_NEEDED and DT_RUNPATH evidence for a glibc fixture whose direct shared dependency cannot locate its own helper.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "elf",
+      "glibc",
+      "native"
+    ]
+  },
+  {
     "id": "elixir",
     "path": "skills/super-code/elixir",
     "category": "super-code",
@@ -28940,6 +29169,39 @@
       "first-principles",
       "innovation",
       "strategy"
+    ]
+  },
+  {
+    "id": "email-crm-contact-scorer",
+    "path": "skills/email-crm-contact-scorer",
+    "category": "productivity",
+    "name": "email-crm-contact-scorer",
+    "description": "Deduplicate Gmail sender exports, strip automated bots and internal teammates, score Tier 1-4 relationships, and prepare CRM data for controlled import.",
+    "risk": "safe",
+    "source": "https://github.com/neutral-Stage/gmail-mcp-server/tree/2b695cd107fc61ea967035ca5f8542c7df1ff063/skills/email-crm-contact-scorer",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "neutral-Stage/gmail-mcp-server",
+    "license": "MIT",
+    "license_source": "https://github.com/neutral-Stage/gmail-mcp-server/blob/2b695cd107fc61ea967035ca5f8542c7df1ff063/LICENSE",
+    "tags": [
+      "email",
+      "crm",
+      "contacts",
+      "deduplication",
+      "lead-scoring"
     ]
   },
   {
@@ -29230,7 +29492,7 @@
     "path": "skills/emblemai-crypto-wallet",
     "category": "blockchain",
     "name": "emblemai-crypto-wallet",
-    "description": "Crypto wallet management across 7 blockchains via EmblemAI Agent Hustle API. Balance checks, token swaps, portfolio analysis, and transaction execution for Solana, Ethereum, Base, BSC, Polygon, Hedera, and Bitcoin.",
+    "description": "Inspect balances and portfolio holdings through a verified read-only EmblemAI tool or public chain explorer.",
     "risk": "critical",
     "source": "EmblemCompany/Agent-skills (MIT)",
     "date_added": "2026-03-06",
@@ -30224,7 +30486,7 @@
     "path": "skills/exa-search",
     "category": "data-ai",
     "name": "exa-search",
-    "description": "Semantic search, similar content discovery, and structured research using Exa API. Use when you need semantic/embeddings-based search, finding similar content, or searching by category (company, people, research papers, etc.).",
+    "description": "Use an available Exa search connector for semantic discovery and verify the resulting sources.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",
@@ -31601,7 +31863,7 @@
     "path": "skills/feraterra-arena-trading",
     "category": "finance",
     "name": "feraterra-arena-trading",
-    "description": "Inspect FeraTerra / Arena Exchange L2/L3 orderbooks, markets, leaderboard, ledger-tip signatures, and dry-run order margin previews via Remote MCP or feraterra-sdk.",
+    "description": "Audit Polymarket (py-clob-client) and Hyperliquid (hyperliquid-python-sdk) trading bots against a local C++23 Price-Time FIFO Shadow-CLOB (`pip install feraterra`), quantifying queue-ahead non-fills, cancel-latency snipes, and 1s/5s markout toxicity.",
     "risk": "safe",
     "source": "self",
     "date_added": "2026-11-26",
@@ -31622,10 +31884,10 @@
       "crypto",
       "trading",
       "orderbook",
-      "perpetuals",
+      "polymarket",
+      "hyperliquid",
+      "backtesting",
       "mcp",
-      "defi",
-      "market-data",
       "python"
     ]
   },
@@ -32152,7 +32414,7 @@
     "path": "skills/firecrawl-scraper",
     "category": "data",
     "name": "firecrawl-scraper",
-    "description": "Deep web scraping, screenshots, PDF parsing, and website crawling using Firecrawl API. Use when you need deep content extraction from web pages, page interaction is required (clicking, scrolling, etc.), or you want screenshots or PDF parsing.",
+    "description": "Extract relevant content from authorized public URLs with an existing Firecrawl connector.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",
@@ -35626,6 +35888,36 @@
     }
   },
   {
+    "id": "git-archive-attribute-verification",
+    "path": "skills/git-archive-attribute-verification",
+    "category": "development",
+    "name": "git-archive-attribute-verification",
+    "description": "Fix Git source archives that include excluded files or omit required ones. Test committed export attributes against archive members from the release ref.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "git",
+      "gitattributes",
+      "archive",
+      "release",
+      "packaging"
+    ]
+  },
+  {
     "id": "git-brief",
     "path": "skills/git-brief",
     "category": "development",
@@ -36267,6 +36559,42 @@
     }
   },
   {
+    "id": "givagent",
+    "path": "skills/givagent",
+    "category": "development",
+    "name": "givagent",
+    "description": "Query live official error dictionaries, package supply-chain safety (OSV CVEs and OpenSSF Scorecard), LLM pricing, cloud infra status, clean Markdown docs, and verified developer gotchas via GivAgent keyless MCP.",
+    "risk": "safe",
+    "source": "https://github.com/seankwon816/givagent-mcp",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "seankwon816/givagent-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/seankwon816/givagent-mcp/blob/74a545551d9f5545e7965d5a9d81f74cd1abf542/LICENSE",
+    "tags": [
+      "mcp",
+      "diagnostics",
+      "supply-chain",
+      "llm-pricing",
+      "claude-code",
+      "codex",
+      "cursor",
+      "clean-docs"
+    ]
+  },
+  {
     "id": "glasser",
     "path": "skills/glasser",
     "category": "data",
@@ -36351,6 +36679,286 @@
       "agents-txt",
       "a2a",
       "developer-tools"
+    ]
+  },
+  {
+    "id": "gltf-accessor-buffer-span-audit",
+    "path": "skills/gltf-accessor-buffer-span-audit",
+    "category": "development",
+    "name": "gltf-accessor-buffer-span-audit",
+    "description": "Check a non-sparse glTF accessor's byte range and alignment before decoding packed or interleaved SCALAR and VEC elements.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-animation-sampler-timing-audit",
+    "path": "skills/gltf-animation-sampler-timing-audit",
+    "category": "development",
+    "name": "gltf-animation-sampler-timing-audit",
+    "description": "Check decoded glTF transform key times and sampler output cardinality for STEP, LINEAR and CUBICSPLINE.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-extension-consumer-compatibility-review",
+    "path": "skills/gltf-extension-consumer-compatibility-review",
+    "category": "development",
+    "name": "gltf-extension-consumer-compatibility-review",
+    "description": "Compare glTF extension declarations and a target consumer's captured supported extensions before delivering an asset.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-glb-chunk-layout-audit",
+    "path": "skills/gltf-glb-chunk-layout-audit",
+    "category": "development",
+    "name": "gltf-glb-chunk-layout-audit",
+    "description": "Verify a captured GLB 2 header and chunk boundaries before an asset is passed to a loader.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-material-uv-binding-audit",
+    "path": "skills/gltf-material-uv-binding-audit",
+    "category": "development",
+    "name": "gltf-material-uv-binding-audit",
+    "description": "Check whether the primitive supplies the effective TEXCOORD attribute for each staged texture binding.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-morph-target-order-compatibility",
+    "path": "skills/gltf-morph-target-order-compatibility",
+    "category": "development",
+    "name": "gltf-morph-target-order-compatibility",
+    "description": "Compare primitive target counts and mesh or node weights, then detect reordered product-defined morph target labels.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-node-hierarchy-scene-audit",
+    "path": "skills/gltf-node-hierarchy-scene-audit",
+    "category": "development",
+    "name": "gltf-node-hierarchy-scene-audit",
+    "description": "Detect node cycles, multiple parents and scene roots that have parents in a captured glTF hierarchy.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-primitive-topology-index-audit",
+    "path": "skills/gltf-primitive-topology-index-audit",
+    "category": "development",
+    "name": "gltf-primitive-topology-index-audit",
+    "description": "Check an indexed TRIANGLES primitive for invalid index values, incomplete groups and reserved primitive restart sentinels.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-skin-inverse-bind-alignment-audit",
+    "path": "skills/gltf-skin-inverse-bind-alignment-audit",
+    "category": "development",
+    "name": "gltf-skin-inverse-bind-alignment-audit",
+    "description": "Check an inverse-bind accessor's type, coverage of the joint list and affine fourth rows in a captured skin.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "gltf-sparse-accessor-override-audit",
+    "path": "skills/gltf-sparse-accessor-override-audit",
+    "category": "development",
+    "name": "gltf-sparse-accessor-override-audit",
+    "description": "Replay decoded SCALAR sparse overrides and compare the observed elements after the loader applies them.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gltf",
+      "validation",
+      "offline"
     ]
   },
   {
@@ -38597,6 +39205,62 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
   },
   {
+    "id": "hls-subtitle-rendition-group-audit",
+    "path": "skills/hls-subtitle-rendition-group-audit",
+    "category": "development",
+    "name": "hls-subtitle-rendition-group-audit",
+    "description": "Inspect a bounded HLS master playlist for missing subtitle rendition attributes, default conflicts and dangling SUBTITLES groups.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "hls",
+      "subtitles",
+      "media"
+    ]
+  },
+  {
+    "id": "hls-webvtt-timestamp-mapping-testing",
+    "path": "skills/hls-webvtt-timestamp-mapping-testing",
+    "category": "development",
+    "name": "hls-webvtt-timestamp-mapping-testing",
+    "description": "Map saved WebVTT cue starts and ends to expected 90 kHz MPEG-TS ticks with the RFC 8216 default and 33-bit wrap.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "hls",
+      "webvtt",
+      "timing"
+    ]
+  },
+  {
     "id": "holographic-ui",
     "path": "skills/design-it/holographic-ui",
     "category": "design-it",
@@ -38769,6 +39433,64 @@
     "tags": [
       "seo",
       "tool"
+    ]
+  },
+  {
+    "id": "html-dialog-confirmation-result",
+    "path": "skills/html-dialog-confirmation-result",
+    "category": "development",
+    "name": "html-dialog-confirmation-result",
+    "description": "Fix reusable HTML dialogs that apply stale confirmation after a value-less close. Verify the current result, pending action, and focus across repeated opens.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "html",
+      "accessibility",
+      "dialogs",
+      "browser-testing"
+    ]
+  },
+  {
+    "id": "html-form-submit-intent",
+    "path": "skills/html-form-submit-intent",
+    "category": "development",
+    "name": "html-form-submit-intent",
+    "description": "Preserve which HTML submit button was used when clicks, Enter, or a scripted submit choose different actions on the same form.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "html",
+      "forms",
+      "accessibility",
+      "playwright"
     ]
   },
   {
@@ -42101,6 +42823,34 @@
     ]
   },
   {
+    "id": "ime-composition-form-testing",
+    "path": "skills/ime-composition-form-testing",
+    "category": "development",
+    "name": "ime-composition-form-testing",
+    "description": "Replay scoped browser composition and Enter events to catch early submission, duplicate submission, or loss of committed text.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "ime",
+      "forms",
+      "testing"
+    ]
+  },
+  {
     "id": "implement",
     "path": "skills/implement",
     "category": "development",
@@ -42488,9 +43238,9 @@
   {
     "id": "infinite-gratitude",
     "path": "skills/infinite-gratitude",
-    "category": "ai-ml",
+    "category": "uncategorized",
     "name": "infinite-gratitude",
-    "description": "Plan and synthesize multi-perspective research; use parallel agents only when authorized and verify findings against sources.",
+    "description": "Coordinate bounded research across distinct lines of inquiry, then reconcile evidence into a single report.",
     "risk": "safe",
     "source": "https://github.com/sstklen/infinite-gratitude",
     "date_added": "2026-02-27",
@@ -42554,6 +43304,35 @@
     "source_repo": "adelaidasofia/ai-brain-starter",
     "license": "MIT",
     "license_source": "https://github.com/adelaidasofia/ai-brain-starter/blob/main/LICENSE"
+  },
+  {
+    "id": "inline-svg-fragment-ids",
+    "path": "skills/inline-svg-fragment-ids",
+    "category": "development",
+    "name": "inline-svg-fragment-ids",
+    "description": "Fix repeated inline SVG instances that share clip paths, masks, or gradients. Verify per-instance IDs and rendered output when icons interfere.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "svg",
+      "frontend",
+      "design-system",
+      "testing"
+    ]
   },
   {
     "id": "inngest",
@@ -45081,6 +45860,34 @@
     }
   },
   {
+    "id": "kubernetes-endpointslice-readiness-audit",
+    "path": "skills/kubernetes-endpointslice-readiness-audit",
+    "category": "development",
+    "name": "kubernetes-endpointslice-readiness-audit",
+    "description": "Compare saved EndpointSlice ready, serving and terminating values for one Service and interpret publishNotReadyAddresses explicitly.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "kubernetes",
+      "endpointslice",
+      "readiness"
+    ]
+  },
+  {
     "id": "kubernetes-hardening",
     "path": "skills/kubernetes-hardening",
     "category": "security",
@@ -45107,6 +45914,34 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
   },
   {
+    "id": "kubernetes-node-drain-inventory-review",
+    "path": "skills/kubernetes-node-drain-inventory-review",
+    "category": "development",
+    "name": "kubernetes-node-drain-inventory-review",
+    "description": "Review a saved Kubernetes node inventory for mirror pods, DaemonSets, ownerless workloads and emptyDir data before planned maintenance.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "kubernetes",
+      "maintenance",
+      "inventory"
+    ]
+  },
+  {
     "id": "kubernetes-ops",
     "path": "skills/kubernetes-ops",
     "category": "devops",
@@ -45131,6 +45966,34 @@
     "source_repo": "BagelHole/DevOps-Security-Agent-Skills",
     "license": "MIT",
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
+  },
+  {
+    "id": "kubernetes-pdb-eviction-feasibility-review",
+    "path": "skills/kubernetes-pdb-eviction-feasibility-review",
+    "category": "development",
+    "name": "kubernetes-pdb-eviction-feasibility-review",
+    "description": "Review a saved Kubernetes PodDisruptionBudget snapshot for percentage rounding, stale observedGeneration and inconsistent disruption allowance.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "kubernetes",
+      "pdb",
+      "maintenance"
+    ]
   },
   {
     "id": "kubestellar-console",
@@ -50507,6 +51370,40 @@
     }
   },
   {
+    "id": "mcp-config-guard",
+    "path": "skills/mcp-config-guard",
+    "category": "security",
+    "name": "mcp-config-guard",
+    "description": "Statically audit MCP client configs and AI agent rule files for hardcoded secrets, unpinned packages, insecure HTTP endpoints, missing timeouts, and prompt injection.",
+    "risk": "safe",
+    "source": "https://github.com/CraftCamp1/mcp-config-guard",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "CraftCamp1/mcp-config-guard",
+    "license": "MIT",
+    "license_source": "https://github.com/CraftCamp1/mcp-config-guard/blob/b6780c9937c03cb5474fcf143fba3348a9140179/LICENSE",
+    "tags": [
+      "mcp",
+      "ai-security",
+      "secrets",
+      "supply-chain",
+      "devsecops",
+      "sarif"
+    ]
+  },
+  {
     "id": "mcp-dependency-drift-audit",
     "path": "skills/mcp-dependency-drift-audit",
     "category": "security",
@@ -51108,6 +52005,34 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "messageformat2-variable-contract-testing",
+    "path": "skills/messageformat2-variable-contract-testing",
+    "category": "development",
+    "name": "messageformat2-variable-contract-testing",
+    "description": "Use a pinned MessageFormat 2 formatter to verify caller variables, built-in plural selection, rendered text and diagnostics offline.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "messageformat",
+      "i18n",
+      "testing"
+    ]
   },
   {
     "id": "meta-description-optimizer",
@@ -52824,6 +53749,34 @@
       "reasons": []
     },
     "license": "MIT"
+  },
+  {
+    "id": "mqtt5-session-recovery-testing",
+    "path": "skills/mqtt5-session-recovery-testing",
+    "category": "development",
+    "name": "mqtt5-session-recovery-testing",
+    "description": "Compare one saved MQTT 5 CONNACK with known pre-reconnect session state and expected project fixture delivery IDs.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "mqtt",
+      "events",
+      "recovery"
+    ]
   },
   {
     "id": "mtls-configuration",
@@ -57116,6 +58069,34 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
   },
   {
+    "id": "opentimelineio-edit-range-audit",
+    "path": "skills/opentimelineio-edit-range-audit",
+    "category": "development",
+    "name": "opentimelineio-edit-range-audit",
+    "description": "Compare an OpenTimelineIO clip's requested source range with the available media using bounded exact rational-time evidence.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentimelineio",
+      "media",
+      "validation"
+    ]
+  },
+  {
     "id": "opentofu-migration",
     "path": "skills/opentofu-migration",
     "category": "devops",
@@ -59292,6 +60273,39 @@
     ]
   },
   {
+    "id": "pinnfeed-pinnacle-odds",
+    "path": "skills/pinnfeed-pinnacle-odds",
+    "category": "data",
+    "name": "pinnfeed-pinnacle-odds",
+    "description": "Read Pinnacle prematch and live odds, no-vig fair prices, price drops and closing lines through the PinnFeed REST API or hosted MCP server. Use when the user chooses PinnFeed.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "sports",
+      "odds",
+      "pinnacle",
+      "no-vig",
+      "closing-line",
+      "line-movement",
+      "mcp",
+      "api"
+    ]
+  },
+  {
     "id": "pipecat-friday-agent",
     "path": "skills/pipecat-friday-agent",
     "category": "voice-agents",
@@ -59396,6 +60410,34 @@
       "rag",
       "computed-columns",
       "vector-search"
+    ]
+  },
+  {
+    "id": "pkg-config-static-link-closure-testing",
+    "path": "skills/pkg-config-static-link-closure-testing",
+    "category": "development",
+    "name": "pkg-config-static-link-closure-testing",
+    "description": "Check emitted public and static library flags and verify a separate consumer links against a package's declared private dependency closure.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "pkg-config",
+      "static-linking",
+      "native"
     ]
   },
   {
@@ -61378,7 +62420,7 @@
     "path": "skills/product-manager",
     "category": "business",
     "name": "product-manager",
-    "description": "Guide product strategy, discovery, prioritization and metrics; upstream templates and formula collections are external prerequisites.",
+    "description": "Review product decisions, discovery evidence and requirements, and turn them into measurable experiments or delivery plans.",
     "risk": "safe",
     "source": "Digidai/product-manager-skills (MIT)",
     "date_added": "2026-03-06",
@@ -62747,6 +63789,37 @@
     }
   },
   {
+    "id": "pyiceberg-schema-field-identity",
+    "path": "skills/pyiceberg-schema-field-identity",
+    "category": "data",
+    "name": "pyiceberg-schema-field-identity",
+    "description": "Evolve Apache Iceberg columns with PyIceberg while preserving field IDs and historical values. Verify renames against real reads across schema versions.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "python",
+      "pyiceberg",
+      "iceberg",
+      "schema-evolution",
+      "parquet",
+      "field-id"
+    ]
+  },
+  {
     "id": "pypict-skill",
     "path": "skills/pypict-skill",
     "category": "testing",
@@ -62817,6 +63890,66 @@
     }
   },
   {
+    "id": "python-argparse-forwarded-options",
+    "path": "skills/python-argparse-forwarded-options",
+    "category": "development",
+    "name": "python-argparse-forwarded-options",
+    "description": "Fix Python argparse wrappers that consume options meant for a child command. Verify option ownership and preserve the forwarded argument vector.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "python",
+      "argparse",
+      "cli",
+      "subprocess",
+      "compatibility"
+    ]
+  },
+  {
+    "id": "python-csv-newline-preservation",
+    "path": "skills/python-csv-newline-preservation",
+    "category": "data-ai",
+    "name": "python-csv-newline-preservation",
+    "description": "Fix extra blank rows and altered multiline fields in Python CSV files. Verify Windows newline handling with raw bytes and parsed records.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "python",
+      "csv",
+      "windows",
+      "serialization",
+      "data-integrity"
+    ]
+  },
+  {
     "id": "python-development",
     "path": "skills/python-development",
     "category": "development",
@@ -62881,6 +64014,35 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "python-multiprocessing-queue-drain",
+    "path": "skills/python-multiprocessing-queue-drain",
+    "category": "development",
+    "name": "python-multiprocessing-queue-drain",
+    "description": "Fix Python multiprocessing workers that hang at shutdown or lose queued results. Drain result queues while producers run and verify completion before joining.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "python",
+      "multiprocessing",
+      "queues",
+      "reliability"
+    ]
   },
   {
     "id": "python-packaging",
@@ -63001,6 +64163,35 @@
     }
   },
   {
+    "id": "python-subprocess-pipe-capture",
+    "path": "skills/python-subprocess-pipe-capture",
+    "category": "development",
+    "name": "python-subprocess-pipe-capture",
+    "description": "Fix Python subprocess capture that stalls on full output pipes or loses diagnostics at a timeout. Drain both streams and reap the owned child.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "python",
+      "subprocess",
+      "processes",
+      "reliability"
+    ]
+  },
+  {
     "id": "python-testing-patterns",
     "path": "skills/python-testing-patterns",
     "category": "development",
@@ -63021,6 +64212,36 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "python-zip-resource-lifetimes",
+    "path": "skills/python-zip-resource-lifetimes",
+    "category": "development",
+    "name": "python-zip-resource-lifetimes",
+    "description": "Fix Python package resource paths that disappear after importlib.resources.as_file exits. Verify filesystem consumers against a real zip import.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "python",
+      "packaging",
+      "zipimport",
+      "importlib",
+      "resources"
+    ]
   },
   {
     "id": "qiskit",
@@ -64288,7 +65509,7 @@
     "path": "skills/recsys-pipeline-architect",
     "category": "data-ai",
     "name": "recsys-pipeline-architect",
-    "description": "Designs composable recommendation, ranking, and feed pipelines using the six-stage Source\u2192Hydrator\u2192Filter\u2192Scorer\u2192Selector\u2192SideEffect framework",
+    "description": "Design and evaluate a recommendation pipeline with explicit retrieval, ranking and evaluation contracts.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-05-16",
@@ -65425,6 +66646,36 @@
     "license_source": "https://github.com/mattpocock/skills/blob/main/LICENSE"
   },
   {
+    "id": "responsive-table-scroll-boundaries",
+    "path": "skills/responsive-table-scroll-boundaries",
+    "category": "development",
+    "name": "responsive-table-scroll-boundaries",
+    "description": "Fix wide data tables that make the whole page scroll sideways. Preserve key controls and verify local table scrolling at narrow viewport widths.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-04",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "ui-design",
+      "responsive-layout",
+      "tables",
+      "accessibility",
+      "playwright"
+    ]
+  },
+  {
     "id": "restosignals",
     "path": "skills/restosignals",
     "category": "mcp",
@@ -66520,6 +67771,93 @@
     ]
   },
   {
+    "id": "rust-bufread-bounded-records",
+    "path": "skills/rust-bufread-bounded-records",
+    "category": "development",
+    "name": "rust-bufread-bounded-records",
+    "description": "Bound newline-delimited Rust BufRead records before accumulation. Verify the exact byte limit, delimiter handling, EOF, and oversized-record policy.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "io",
+      "bufread",
+      "parsing",
+      "testing"
+    ]
+  },
+  {
+    "id": "rust-bufwriter-finalization",
+    "path": "skills/rust-bufwriter-finalization",
+    "category": "development",
+    "name": "rust-bufwriter-finalization",
+    "description": "Surface Rust BufWriter errors before reporting output success. Check explicit flush, recover buffered bytes, and keep writer completion separate from durability.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "io",
+      "bufwriter",
+      "errors"
+    ]
+  },
+  {
+    "id": "rust-c-ffi-struct-layout-testing",
+    "path": "skills/rust-c-ffi-struct-layout-testing",
+    "category": "development",
+    "name": "rust-c-ffi-struct-layout-testing",
+    "description": "Compare independently measured C and repr(C) Rust struct size, alignment and named member offsets for one exact target.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "ffi",
+      "abi"
+    ]
+  },
+  {
     "id": "rust-cargo-feature-unification",
     "path": "skills/rust-cargo-feature-unification",
     "category": "development",
@@ -66579,6 +67917,66 @@
       "crates",
       "include-str",
       "release-verification"
+    ]
+  },
+  {
+    "id": "rust-cargo-patch-resolution",
+    "path": "skills/rust-cargo-patch-resolution",
+    "category": "development",
+    "name": "rust-cargo-patch-resolution",
+    "description": "Verify which Rust dependency Cargo selects after adding a patch. Reproduce lockfile retention and confirm the selected source with metadata and behavior.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "cargo",
+      "dependencies",
+      "lockfile",
+      "testing"
+    ]
+  },
+  {
+    "id": "rust-child-stdin-eof",
+    "path": "skills/rust-child-stdin-eof",
+    "category": "development",
+    "name": "rust-child-stdin-eof",
+    "description": "Fix Rust child processes that wait for EOF after the parent takes ChildStdin. Close the owned write pipe and verify process exit and captured output.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "subprocess",
+      "stdin",
+      "pipes",
+      "testing"
     ]
   },
   {
@@ -66726,6 +68124,35 @@
       "locking",
       "windows",
       "testing"
+    ]
+  },
+  {
+    "id": "rust-flate2-gzip-members",
+    "path": "skills/rust-flate2-gzip-members",
+    "category": "development",
+    "name": "rust-flate2-gzip-members",
+    "description": "Diagnose truncated Rust gzip imports with flate2. Decode all concatenated members, verify later trailers, and keep following bytes when a gzip member is part of a larger format.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "compression",
+      "gzip",
+      "flate2"
     ]
   },
   {
@@ -67324,6 +68751,65 @@
     ]
   },
   {
+    "id": "rust-utf8-incremental-decoding",
+    "path": "skills/rust-utf8-incremental-decoding",
+    "category": "development",
+    "name": "rust-utf8-incremental-decoding",
+    "description": "Decode Rust UTF-8 across byte chunks without corrupting split characters. Verify decoder state, malformed input, and unfinished sequences at EOF.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-03",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "utf-8",
+      "encoding",
+      "streaming",
+      "testing"
+    ]
+  },
+  {
+    "id": "rust-vectored-short-writes",
+    "path": "skills/rust-vectored-short-writes",
+    "category": "development",
+    "name": "rust-vectored-short-writes",
+    "description": "Repair Rust vectored writes that silently emit only part of a frame. Advance IoSlice buffers across short writes and handle interruption and zero progress.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "rust",
+      "io",
+      "vectored-writes",
+      "framing"
+    ]
+  },
+  {
     "id": "rust-yrs-shared-map-identity",
     "path": "skills/rust-yrs-shared-map-identity",
     "category": "development",
@@ -67352,6 +68838,62 @@
       "crdt",
       "offline-sync",
       "shared-map"
+    ]
+  },
+  {
+    "id": "s3-multipart-checksum-audit",
+    "path": "skills/s3-multipart-checksum-audit",
+    "category": "development",
+    "name": "s3-multipart-checksum-audit",
+    "description": "Recompute S3 SHA-256 COMPOSITE checksum evidence using explicitly selected ordered local part bytes and canonical Base64 digests.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "s3",
+      "sha256",
+      "storage"
+    ]
+  },
+  {
+    "id": "s3-multipart-completion-manifest-audit",
+    "path": "skills/s3-multipart-completion-manifest-audit",
+    "category": "development",
+    "name": "s3-multipart-completion-manifest-audit",
+    "description": "Compare one saved S3 multipart completion manifest against acknowledged part numbers, latest ETags and minimum nonfinal part sizes.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "s3",
+      "uploads",
+      "storage"
     ]
   },
   {
@@ -70891,6 +72433,34 @@
       "cc0",
       "mcp",
       "api"
+    ]
+  },
+  {
+    "id": "shacl-core-validation-regression-testing",
+    "path": "skills/shacl-core-validation-regression-testing",
+    "category": "development",
+    "name": "shacl-core-validation-regression-testing",
+    "description": "Run pinned offline SHACL Core fixtures and assert exact focus nodes, paths and constraint components for selected RDF contract failures.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "shacl",
+      "rdf",
+      "validation"
     ]
   },
   {
@@ -76202,7 +77772,7 @@
     "path": "skills/tavily-web",
     "category": "data-ai",
     "name": "tavily-web",
-    "description": "Web search, content extraction, crawling, and research capabilities using Tavily API. Use when you need to search the web for current information, extracting content from URLs, or crawling websites.",
+    "description": "Search the web and extract source material with an already configured Tavily connector.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",
@@ -76710,7 +78280,7 @@
     "path": "skills/technical-change-tracker",
     "category": "development",
     "name": "technical-change-tracker",
-    "description": "Track code changes with structured JSON records, state machine enforcement, and AI session handoff for bot continuity",
+    "description": "Track versioned technical changes using primary release notes and repository diffs.",
     "risk": "safe",
     "source": "community",
     "date_added": "2026-04-05",
@@ -78241,6 +79811,32 @@
     ]
   },
   {
+    "id": "tivrin-job-search",
+    "path": "skills/tivrin-job-search",
+    "category": "uncategorized",
+    "name": "tivrin-job-search",
+    "description": "Search live direct-employer roles and stated-pay benchmarks through Tivrin's public MCP server, then review a local resume against a selected job description.",
+    "risk": "safe",
+    "source": "https://github.com/Tivrin/tivrin-claude-cursor-skills",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Tivrin/tivrin-claude-cursor-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/Tivrin/tivrin-claude-cursor-skills/blob/d1dbe5db3bece6ba895a46fcec511c9e9dcd9d88/LICENSE"
+  },
+  {
     "id": "tmux",
     "path": "skills/tmux",
     "category": "development",
@@ -79363,6 +80959,34 @@
     ]
   },
   {
+    "id": "tus-upload-offset-recovery-testing",
+    "path": "skills/tus-upload-offset-recovery-testing",
+    "category": "development",
+    "name": "tus-upload-offset-recovery-testing",
+    "description": "Replay saved tus 1.0.0 HEAD and PATCH evidence to verify offset readback, accepted chunks and stale-offset conflict preservation.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "tus",
+      "uploads",
+      "http"
+    ]
+  },
+  {
     "id": "tutorial-engineer",
     "path": "skills/tutorial-engineer",
     "category": "content",
@@ -80272,6 +81896,34 @@
     "license_source": "https://github.com/yylo-dev/yylo-skills/blob/main/LICENSE"
   },
   {
+    "id": "unicode-grapheme-limit-testing",
+    "path": "skills/unicode-grapheme-limit-testing",
+    "category": "development",
+    "name": "unicode-grapheme-limit-testing",
+    "description": "Compare form and API character-limit decisions using extended grapheme clusters and a pinned Intl.Segmenter baseline.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-02",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "unicode",
+      "forms",
+      "testing"
+    ]
+  },
+  {
     "id": "unified-ai-gateway",
     "path": "skills/unified-ai-gateway",
     "category": "ai-ml",
@@ -80430,7 +82082,7 @@
     "path": "skills/unpaid-intern",
     "category": "productivity",
     "name": "unpaid-intern",
-    "description": "A free second brain for work in plain markdown files the user owns. Turns transcripts, docs, and tickets into briefings, meeting prep, debriefs, follow-ups, and status tables.",
+    "description": "Turn user-supplied work notes into a local Markdown brief, decision log and action list.",
     "risk": "critical",
     "source": "https://github.com/kevinmmiddleton/unpaid-intern/tree/main/skills/unpaid-intern",
     "date_added": "2026-10-19",
@@ -81086,7 +82738,7 @@
     "path": "skills/us-watchlist-alerts",
     "category": "data",
     "name": "us-watchlist-alerts",
-    "description": "Free US stock watchlists, price alerts and daily briefs; no API key, NYSE-holiday aware. Informational only, never places trades.",
+    "description": "Evaluate a US equity watchlist against user-defined price thresholds and report timestamped observations.",
     "risk": "safe",
     "source": "community",
     "date_added": "2026-10-21",
@@ -81371,8 +83023,8 @@
     "path": "skills/using-neon",
     "category": "database-processing",
     "name": "using-neon",
-    "description": "Neon is a serverless Postgres platform that separates compute and storage to offer autoscaling, branching, instant restore, and scale-to-zero. It's fully compatible with Postgres and works with any language, framework, or ORM that supports Postgres.",
-    "risk": "safe",
+    "description": "Route legacy using-neon requests to neon-postgres for Neon database setup, connection troubleshooting, branching, and tooling.",
+    "risk": "critical",
     "source": "https://github.com/neondatabase/agent-skills/tree/main/skills/neon-postgres",
     "date_added": "2026-02-27",
     "plugin": {
@@ -81597,7 +83249,7 @@
     "path": "skills/uxui-principles",
     "category": "design",
     "name": "uxui-principles",
-    "description": "Evaluate interfaces against 168 research-backed UX/UI principles, detect antipatterns, and inject UX context into AI coding sessions.",
+    "description": "Audit a concrete user flow for usability and accessibility with reproducible findings and targeted remediation.",
     "risk": "safe",
     "source": "community",
     "date_added": "2026-04-03",
@@ -82228,7 +83880,7 @@
     "path": "skills/vexor",
     "category": "development",
     "name": "vexor",
-    "description": "Vector-powered CLI for semantic file search with a Claude/Codex skill",
+    "description": "Locate code or documentation by intent with an existing Vexor CLI and verify candidate files against the repository.",
     "risk": "safe",
     "source": "https://github.com/scarletkc/vexor",
     "date_added": "2026-02-27",
@@ -85998,6 +87650,35 @@
       "marketing",
       "\u7ea2\u4e66",
       "\u5c0f\u7ea2\u4e66"
+    ]
+  },
+  {
+    "id": "xlsx-formula-cache-verification",
+    "path": "skills/xlsx-formula-cache-verification",
+    "category": "development",
+    "name": "xlsx-formula-cache-verification",
+    "description": "Verify the cached results of XLSX formulas for readers that do not recalculate. Use when exported spreadsheets show stale values, zeros, or blanks.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "spreadsheet",
+      "xlsx",
+      "data",
+      "testing"
     ]
   },
   {

@@ -32,6 +32,8 @@ custom text. Other hosts may not implement that slash command.
 RSVP presentation rate is not proof of comprehension. This skill does not guarantee
 600 WPM reading ability and does not install browser assets automatically.
 
+For a local fallback, ask for a target words-per-minute rate and divide 60,000 by that rate to compute the interval in milliseconds. Prepare a local viewer with adjustable speed, pause, restart and keyboard access. Render supplied words as text (for example via `textContent`) without inserting user text into an HTML or script template. Test play, pause and restart with a short sample before opening or delivering the viewer. Keep the original text available for reference.
+
 ## Example
 
 **User request:**

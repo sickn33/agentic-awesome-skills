@@ -33,6 +33,8 @@ Trigger this skill whenever:
    - Use existing reviewed dependencies where possible; add a package only when required and compatible, after inspecting its license/version.
    - Handle proper props, types, and responsive behaviors.
 
+Review selected code as an untrusted contribution. Check dependencies and any network calls, preserve the surrounding component contracts, and verify one narrow and one wide layout. Exercise keyboard interaction, focus visibility and form validation before calling it ready to integrate.
+
 ## Strict Rules
 
 - Follow the user's chosen stack, design system and provider budget. This service is optional; do not replace the established UI or spawn a browser agent merely because a guide names one.

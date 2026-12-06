@@ -6,7 +6,7 @@ Rehearsal and preparation require at least 3 GiB free in the temporary filesyste
 
 Before preparation, every external merged PR since the previous tag must have a verified `@login` and exact PR URL in the release section. The admission reads GitHub PR authors rather than guessing from project names. Bots and the repository owner are excluded; source notices and upstream licenses remain mandatory. Prepare notes early so missing credits fail before version generation.
 
-After an explicitly authorized GitHub/site publication has passed the protected release flow:
+After the authorized GitHub Release has passed the protected release flow, run the finalizer:
 
 ```sh
 mkdir -m 700 /absolute/private/finalization
@@ -15,7 +15,7 @@ npm run release:finalize -- X.Y.Z /absolute/private/finalization
 
 This command requires an already published release; it never publishes npm, creates a release/tag, supplies review, merges source PRs or updates local MCP hosts. It dispatches release-only Pages, a full protected legacy sync, a second full no-drift sync, and `release-final-verification.yml` on main. The existing legacy workflow alone owns its protected automation PR. Every run is bound to its observed ref SHA and a unique newly dispatched workflow run. An ambiguous dispatch remains blocked for reconciliation, never automatically repeated. Failed checks require diagnosis. Successful saved stages are re-read before reuse; concurrent writers are refused. The original journal start survives resume and each stage includes start/end timestamps, exact SHA and run ID. Keep source cycle, local preparation and finalization journals together; do not sum parallel stage savings.
 
-The final workflow runs the unchanged full GitHub/site release verifier, including candidate integrity, ancestry, exact release CI/CodeQL/Pages, catalog SEO, all redirect pairs and exact Google/Bing webmaster bytes. Its JSON is retained for seven days. Consume it only from a successful exact workflow/run/head; a downloaded JSON alone is not merge or publication authority. Existing npm exclusion remains explicit. Standard public-repository GitHub runners only; no paid cache, larger runner, quota change or organization needed.
+The final workflow runs the full GitHub/site release verifier, including candidate integrity, ancestry, exact release CI/CodeQL/Pages, catalog SEO, all redirect pairs and exact Google/Bing webmaster bytes. Its JSON is retained for seven days. Consume it only from a successful exact workflow/run/head; a downloaded JSON alone is not merge or publication authority. The default `github-site` target marks npm and registry-backed local hosts as `not-requested`. All stages must pass before `releaseComplete` and `publicSurfaceAligned` become true. An explicit `--target npm` adds local verification of an already published npm distribution after the hosted stages. Standard public-repository GitHub runners only; no paid cache, larger runner, quota change or organization needed.
 
 Live audits default to at most three complete attempts, with bounded backoff for 429/502/503/504 or transport timeouts. Active workers drain before retry. Markup, manifest, webmaster and ordinary 404 failures never retry as a success. Every successful attempt checks all selected URLs; final verification always selects all. `AAS_LEGACY_CONCURRENCY=1..64` configures final-verifier transport parallelism without changing coverage. All attempts remain in the receipt or emitted failure diagnostics.
 
