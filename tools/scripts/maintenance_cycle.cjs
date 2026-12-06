@@ -44,7 +44,24 @@ async function readSchedulingPulls(numbers, read) {
 function moduleRun(command, args) { return execFileSync(command, args, {cwd:ROOT, encoding:'utf8', timeout:120000, maxBuffer:16*1024*1024}).trim(); }
 function parse(argv) {
   const command=argv.shift(), options={command, reviewedHeads:[]};
-  if(!['start','intake','merge','align','verify','status','hosts','close','next','run'].includes(command)) throw Error('Use start, intake, merge, align, verify, status, hosts, close, next or run');
+  if(!['start','intake','merge','align','verify','status','hosts','close','close-consolidated','next','run'].includes(command)) throw Error('Use start, intake, merge, align, verify, status, hosts, close, close-consolidated, next or run');
+  if(command==='close-consolidated') {
+    for(let i=0;i<argv.length;i++) {
+      const flag=argv[i];
+      if(!['--state-dir','--batch-pr','--dry-run'].includes(flag) || Object.hasOwn(options,flag.slice(2))) throw Error('Unknown or duplicate option: '+flag);
+      if(flag==='--dry-run') options['dry-run']=true;
+      else {
+        const value=argv[++i];
+        if(!value || value.startsWith('--')) throw Error('Missing value for '+flag);
+        options[flag.slice(2)]=value;
+      }
+    }
+    if(!options['state-dir']) throw Error('A private external --state-dir is required');
+    const number=options['batch-pr'];
+    if(!/^[1-9][0-9]*$/.test(number || '') || !Number.isSafeInteger(Number(number))) throw Error('--batch-pr requires one positive PR number');
+    options['batch-pr']=Number(number);
+    return options;
+  }
   for(let i=0;i<argv.length;i+=2) {
     if(!['--state-dir','--prs','--reviewed-head','--reviewer','--review-evidence','--version','--config','--expected-head','--reason','--max-steps','--seconds','--allow-align'].includes(argv[i]) || !argv[i+1] || argv[i+1].startsWith('--')) throw Error('Unknown or incomplete option: '+argv[i]);
     if(argv[i]==='--reviewed-head') options.reviewedHeads.push(batch.assertFullSha(argv[i+1], 'Reviewed head'));
@@ -77,6 +94,101 @@ function proofForRuns(runs, sha) {
     return latest;
   });
 }
+function parseConsolidatedHeads(body) {
+  const [header, rows, trailers, ...extra] = batch.extractSummaryBlock(body).split('\n\n');
+  const count = /^Consolidates ([1-9][0-9]*) reviewed pull request heads on `[a-f0-9]{40}`\.$/.exec(header);
+  const provenance = rows?.split('\n') || [];
+  const row = /^- \[#([1-9][0-9]*)\]\(https:\/\/github\.com\/sickn33\/agentic-awesome-skills\/pull\/\1\) by @[a-z0-9][a-z0-9-]*(?:\[bot\])?, reviewed head `([a-f0-9]{40})`\. This batch supersedes that head if merged\.$/i;
+  if(!count || provenance.length!==Number(count[1]) || extra.length ||
+     (trailers && trailers.split('\n').some(line=>!line.startsWith('Co-authored-by: ')))) {
+    throw Error('Malformed consolidated PR provenance');
+  }
+  const entries = new Map();
+  for(const line of provenance) {
+    const match = row.exec(line);
+    const number = Number(match?.[1]);
+    if(!match || !Number.isSafeInteger(number) || entries.has(number) || !/^[a-f0-9]{40}$/.test(match[2])) {
+      throw Error('Malformed or duplicate consolidated PR provenance entry');
+    }
+    entries.set(number,match[2]);
+  }
+  return entries;
+}
+
+function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
+  const {MARKER, closureComment, parseComments} = require('./release_cycle_gate.cjs');
+  const pull = n => gh(['api',`repos/${REPO}/pulls/${n}`]);
+  const targetsMain = pr => pr?.base?.ref==='main' && pr.base.repo?.full_name===REPO;
+  const replacement = pull(number);
+  if(replacement?.number!==number || replacement.state!=='closed' || replacement.merged!==true ||
+     replacement.draft!==false || !targetsMain(replacement) || !Number.isFinite(Date.parse(replacement.merged_at))) {
+    throw Error(`Batch PR #${number} must be merged, ready and target ${REPO}:main`);
+  }
+  const merge = batch.assertFullSha(replacement.merge_commit_sha,'Consolidated merge SHA');
+  const entries = parseConsolidatedHeads(replacement.body);
+  if(entries.has(number)) throw Error('Consolidated PR provenance lists the batch PR itself');
+  protection();
+  const ancestry = gh(['api',`repos/${REPO}/compare/${merge}...main?per_page=1`]);
+  if(!['ahead','identical'].includes(ancestry?.status) || ancestry.merge_base_commit?.sha!==merge ||
+     ancestry.base_commit?.sha!==merge) {
+    throw Error(`Batch PR #${number} merge is not reachable from protected main`);
+  }
+  const message = ancestry.base_commit.commit?.message;
+  const summaryStart = typeof message==='string' ? message.indexOf('\n\n') : -1;
+  if(summaryStart<0 || message.slice(summaryStart+2).trim()!==batch.buildSquashMergeBody(replacement)) {
+    throw Error(`Batch PR #${number} provenance differs from its protected squash commit`);
+  }
+  const targets = [...entries].filter(([n])=>scope.includes(n));
+  if(!targets.length) throw Error('No consolidated PRs are in the recorded cycle');
+  const owner = 'sickn33';
+  if(!dryRun && gh(['api','user'])?.login!==owner) throw Error('Only the repository owner may resolve a batch PR without merge');
+
+  function readOriginal(n, head) {
+    const pr = pull(n);
+    if(pr?.number!==n || pr.head?.sha!==head || !targetsMain(pr) || pr.merged!==false ||
+       !['open','closed'].includes(pr.state)) {
+      throw failure('PR_CHANGED',`PR #${n} head or disposition changed; expected unmerged main PR at ${head}`);
+    }
+    return pr;
+  }
+
+  function prepareOriginal(n, head) {
+    const pr = readOriginal(n,head);
+    const body = `${MARKER}${head} -->\nConsolidated and merged into main via #${number} (exact head ${head}; Co-authored-by attribution preserved).`;
+    const comments = parseComments(gh(['api','--paginate','--slurp',`repos/${REPO}/issues/${n}/comments?per_page=100`]),pr);
+    const proof = closureComment(pr.state==='open' ? {...pr,closed_at:new Date().toISOString()} : pr,
+      comments.filter(comment=>comment.body===body && Date.parse(comment.created_at)>=Date.parse(replacement.merged_at)),owner);
+    if(pr.state==='closed' && !proof) throw Error(`PR #${n} is closed without exact-head owner attribution for batch #${number} before closure`);
+    return {pr,body,proof};
+  }
+
+  // Validate the full in-scope set before writing, then refresh each PR as its turn comes up.
+  const plans = targets.map(([n,head])=>prepareOriginal(n,head));
+  for(const [index,[n,head]] of targets.entries()) {
+    const {pr,body,proof} = dryRun ? plans[index] : prepareOriginal(n,head);
+    if(pr.state==='closed' || dryRun) {
+      results.push({number:n,head,status:pr.state==='closed'?'already-closed':'would-close'});
+      continue;
+    }
+    let comment = proof;
+    if(!comment) {
+      comment = gh(['api','--method','POST',`repos/${REPO}/issues/${n}/comments`,'-f',`body=${body}`]);
+      if(!Number.isSafeInteger(comment?.id) || comment.id<=0 || comment.body!==body ||
+         comment.user?.login!==owner || comment.user?.type!=='User' ||
+         !Number.isFinite(Date.parse(comment.created_at)) || !Number.isFinite(Date.parse(comment.updated_at))) {
+        throw failure('WRITE_UNCERTAIN',`Comment for PR #${n} was not confirmed; inspect before resuming`);
+      }
+    }
+    if(readOriginal(n,head).state!=='open') throw failure('PR_CHANGED',`PR #${n} closed before the closure write; inspect before resuming`);
+    const closed = gh(['api','--method','PATCH',`repos/${REPO}/pulls/${n}`,'-f','state=closed']);
+    if(closed?.number!==n || closed.state!=='closed' || closed.merged!==false || closed.head?.sha!==head ||
+       !targetsMain(closed) || !closureComment(closed,[comment],owner)) {
+      throw failure('WRITE_UNCERTAIN',`Exact-head closure for PR #${n} was not confirmed; inspect before resuming`);
+    }
+    results.push({number:n,head,status:'closed',commentId:comment.id});
+  }
+}
+
 async function main(argv, dependencies = {}) {
   const options=parse([...argv]);
   const store=(dependencies.openStore || openStore)(options['state-dir'], ROOT);
@@ -110,6 +222,15 @@ async function mainUnlocked(argv, dependencies = {}) {
   if(o.prs && o.command!=='start' && batch.parsePrList(o.prs).some(n=>!state.prs.includes(n))) throw Error('PR outside the recorded cycle');
   if(state.repository!==REPO) throw Error('Repository mismatch');
   if(o.command==='status' || o.command==='start') { console.log(JSON.stringify(state,null,2)); return; }
+  const consolidation = {
+    number:o['batch-pr'],scope:state.prs,dryRun:o['dry-run'],results:[],gh,
+    protection:()=>batch.assertEffectiveMainProtection(ROOT,REPO),
+  };
+  if(o.command==='close-consolidated' && o['dry-run']) {
+    closeConsolidated(consolidation);
+    const report={batchPr:consolidation.number,results:consolidation.results};
+    console.log(JSON.stringify(report,null,2));return report;
+  }
   const filesByTuple = new Map();
   function schedulingPull(pr) {
     const base = pr.base?.sha, head = pr.head?.sha;
@@ -198,6 +319,10 @@ async function mainUnlocked(argv, dependencies = {}) {
       // One explicit request; never force push or retry automatically.
       attempt.result=gh(['api','--method','PUT',`repos/${REPO}/pulls/${prs[0]}/update-branch`,'-f',`expected_head_sha=${expected}`]);
       if(!attempt.result || typeof attempt.result.message!=='string' || typeof attempt.result.url!=='string') throw failure('WRITE_UNCERTAIN','Branch-update response is incomplete; read current PR state before resuming');
+      attempt.success=true;
+    } else if(o.command==='close-consolidated') {
+      attempt.result={batchPr:consolidation.number,results:consolidation.results};
+      closeConsolidated(consolidation);
       attempt.success=true;
     } else if(o.command==='close') {
       const prs=batch.parsePrList(o.prs);
