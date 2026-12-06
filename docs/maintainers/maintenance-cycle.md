@@ -140,9 +140,11 @@ Dry run reports the plan without updating the cycle or GitHub.
 
 If a write is uncertain, inspect the live PR and its comments before resuming.
 Resume reuses a matching owner comment and skips a closed PR only when that
-comment binds the same reviewed head and batch PR before closure. GitHub's
-close endpoint has no conditional head parameter, so coordinate branch updates
-while closing and investigate any mismatch reported by the write response.
+comment binds the same reviewed head and batch PR before closure.
+GitHub's close API cannot bind the write to a head SHA, so a concurrent push
+between the last read and closure raises `WRITE_UNCERTAIN` when the post-write
+head check sees the new SHA. The owner must compare the live head and closure
+comment and reopen the PR if the new head needs review before resuming.
 Finish remaining original PRs through their applicable path, then run
 `maintenance:cycle verify` on exact current main. The release cycle barrier
 still applies to every original PR.
