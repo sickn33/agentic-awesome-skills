@@ -276,18 +276,34 @@ async function hoverShots(send, out) {
   return lines
 }
 
-// Runs code against an image decoded in the page; code sees img, and returns a value
-async function inImage(file, code) {
+// Send image bytes and command arguments separately from the browser function.
+async function inImage(file, inspect, ...parameters) {
   const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' }[extname(file).toLowerCase()]
   if (!mime) throw new Error('Use a png, jpg, webp, gif or avif image.')
   const data = `data:${mime};base64,${readFileSync(file).toString('base64')}`
-  return withPage(async (send) => evaluate(send, `(async () => { const img = new Image(); img.src = ${JSON.stringify(data)}; await img.decode(); ${code} })()`))
+  return withPage(async (send) => {
+    const { result: { objectId } } = await send('Runtime.evaluate', { expression: 'globalThis' })
+    const response = await send('Runtime.callFunctionOn', {
+      objectId,
+      functionDeclaration: `async function (src, ...parameters) {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        return (${inspect})(image, ...parameters)
+      }`,
+      arguments: [data, ...parameters].map((value) => ({ value })),
+      awaitPromise: true,
+      returnByValue: true,
+    })
+    if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description ?? response.exceptionDetails.text)
+    return response.result.value
+  })
 }
 
 const saveData = (file, url) => writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'))
 
-// Grid lines in source pixels, labelled at the edges: read sizes and positions off the picture
-const GRID = `
+// Draw in the source coordinate system so the labels survive scaling and cropping.
+async function drawGrid(img, region, zoom) {
   const grid = (ctx, sx, sy, sw, sh, k, step) => {
     ctx.save(); ctx.lineWidth = 1; ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.textBaseline = 'top'
     const x0 = Math.ceil(sx / step) * step, y0 = Math.ceil(sy / step) * step
@@ -298,44 +314,49 @@ const GRID = `
     ctx.restore()
   }
   const toUrl = async (c) => { const b = await c.convertToBlob({ type: 'image/png' }); return await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b) }) }
-`
+  const [x, y, w, h] = region ?? [0, 0, img.width, img.height]
+  const scale = region
+    ? Math.max(1, Math.min(zoom, 2400 / w, 2400 / h))
+    : Math.min(1, 2400 / w)
+  const step = region
+    ? [1, 2, 5, 10, 20, 50, 100, 200].find((s) => s * scale >= 36) || 200
+    : w > 1800 ? 100 : w > 700 ? 50 : 20
+  const canvas = new OffscreenCanvas(Math.round(w * scale), Math.round(h * scale))
+  const ctx = canvas.getContext('2d')
+  ctx.imageSmoothingEnabled = !region
+  ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height)
+  grid(ctx, x, y, w, h, scale, step)
+  return { url: await toUrl(canvas), w, h, step, scale }
+}
 
 async function gridImage(file, out) {
-  const r = await inImage(file, `${GRID}
-    const k = Math.min(1, 2400 / img.width), step = img.width > 1800 ? 100 : img.width > 700 ? 50 : 20
-    const c = new OffscreenCanvas(Math.round(img.width * k), Math.round(img.height * k)), ctx = c.getContext('2d')
-    ctx.drawImage(img, 0, 0, c.width, c.height); grid(ctx, 0, 0, img.width, img.height, k, step)
-    return { url: await toUrl(c), w: img.width, h: img.height, step, k }`)
+  const r = await inImage(file, drawGrid)
   saveData(out, r.url)
-  console.log(`${out}\n${r.w}×${r.h} px; a line every ${r.step} px, labelled in the image's own pixels${r.k < 1 ? ` (shown at ${Math.round(r.k * 100)}%)` : ''}.`)
+  console.log(`${out}\n${r.w}×${r.h} px; a line every ${r.step} px, labelled in the image's own pixels${r.scale < 1 ? ` (shown at ${Math.round(r.scale * 100)}%)` : ''}.`)
 }
 
 async function crop(file, box, out, zoom) {
   const [x, y, w, h] = box.split(',').map(Number)
   if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) throw new Error('Give the region as x,y,w,h in the image’s pixels (read them off `grid`).')
-  const r = await inImage(file, `${GRID}
-    const z = Math.max(1, Math.min(${zoom}, 2400 / ${w}, 2400 / ${h}))
-    const c = new OffscreenCanvas(Math.round(${w} * z), Math.round(${h} * z)), ctx = c.getContext('2d')
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(img, ${x}, ${y}, ${w}, ${h}, 0, 0, c.width, c.height)
-    const step = [1, 2, 5, 10, 20, 50, 100, 200].find((s) => s * z >= 36) || 200
-    grid(ctx, ${x}, ${y}, ${w}, ${h}, z, step)
-    return { url: await toUrl(c), step, z }`)
+  if (!Number.isFinite(zoom)) throw new Error('Give a numeric crop zoom.')
+  const r = await inImage(file, drawGrid, [x, y, w, h], zoom)
   saveData(out, r.url)
-  console.log(`${out}\n${w}×${h} px at ${Math.round(r.z * 10) / 10}×, nearest-neighbour; a line every ${r.step} px, labelled in the image's own pixels.`)
+  console.log(`${out}\n${w}×${h} px at ${Math.round(r.scale * 10) / 10}×, nearest-neighbour; a line every ${r.step} px, labelled in the image's own pixels.`)
 }
 
 async function pick(file, points) {
   const pts = points.map((p) => p.split(',').map(Number))
   if (!pts.length || pts.some((p) => p.length !== 2 || !p.every(Number.isFinite))) throw new Error('Give points as x,y in the image’s pixels.')
-  const r = await inImage(file, `
+  const r = await inImage(file, (img, coordinates) => {
     const c = new OffscreenCanvas(img.width, img.height), ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0)
     const hex = (v) => '#' + v.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')
-    return ${JSON.stringify(pts)}.map(([x, y]) => {
+    return coordinates.map(([x, y]) => {
       const d = ctx.getImageData(Math.max(0, x - 1), Math.max(0, y - 1), 3, 3).data, s = [0, 0, 0]
       for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2] }
       const n = d.length / 4, mean = s.map((v) => v / n)
       return x + ',' + y + '  ' + hex(mean) + '  (rgb ' + mean.map(Math.round).join(' ') + ')'
-    })`)
+    })
+  }, pts)
   console.log(r.join('\n'))
 }
 
@@ -377,41 +398,35 @@ async function site(url, out) {
 
 async function image(file, out) {
   mkdirSync(out, { recursive: true })
-  const mime = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' }[extname(file).toLowerCase()]
-  if (!mime) throw new Error('Use a png, jpg, webp, gif or avif image.')
-  const data = `data:${mime};base64,${readFileSync(file).toString('base64')}`
-  const result = await withPage(async (send) =>
-    evaluate(send, `(async () => {
-      const img = new Image(); img.src = ${JSON.stringify(data)}; await img.decode()
-      const s = Math.min(1, 220 / Math.max(img.width, img.height))
-      const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s))
-      const c = new OffscreenCanvas(w, h), x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h)
-      const px = x.getImageData(0, 0, w, h).data, pts = []
-      for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) pts.push([px[i], px[i + 1], px[i + 2]])
-      // linear-ish k-means in sRGB, seeded by luminance quantiles: stable from run to run
-      const lum = (p) => 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]
-      const sorted = [...pts].sort((a, b) => lum(a) - lum(b)), K = 10
-      let cs = Array.from({ length: K }, (_, i) => [...sorted[Math.floor((i + 0.5) / K * sorted.length)]])
-      let lab = new Uint8Array(pts.length)
-      for (let it = 0; it < 14; it++) {
-        const sum = cs.map(() => [0, 0, 0, 0])
-        pts.forEach((p, i) => { let b = 0, bd = Infinity; cs.forEach((c, k) => { const d = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2; if (d < bd) { bd = d; b = k } }); lab[i] = b; const s = sum[b]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++ })
-        cs = cs.map((c, k) => sum[k][3] ? [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]] : c)
-      }
-      const counts = cs.map(() => 0); lab.forEach((k) => counts[k]++)
-      const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
-      // merge near-duplicates
-      const out = []
-      cs.map((c, k) => ({ c, n: counts[k] })).sort((a, b) => b.n - a.n).forEach((e) => {
-        const m = out.find((o) => Math.hypot(o.c[0]-e.c[0], o.c[1]-e.c[1], o.c[2]-e.c[2]) < 18)
-        if (m) m.n += e.n; else if (e.n) out.push(e)
-      })
-      const sat = (c) => { const mx = Math.max(...c), mn = Math.min(...c); return mx ? (mx - mn) / mx : 0 }
-      const total = pts.length || 1
-      return { size: [img.width, img.height], palette: out.map((e) => ({ hex: hex(e.c), share: Math.round(e.n / total * 1000) / 10, lum: Math.round(lum(e.c) / 2.55), sat: Math.round(sat(e.c) * 100) })),
-        light: Math.round(pts.filter((p) => lum(p) > 160).length / total * 100), dark: Math.round(pts.filter((p) => lum(p) < 60).length / total * 100) }
-    })()`),
-  )
+  const result = await inImage(file, (img) => {
+    const s = Math.min(1, 220 / Math.max(img.width, img.height))
+    const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s))
+    const c = new OffscreenCanvas(w, h), x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h)
+    const px = x.getImageData(0, 0, w, h).data, pts = []
+    for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) pts.push([px[i], px[i + 1], px[i + 2]])
+    // linear-ish k-means in sRGB, seeded by luminance quantiles: stable from run to run
+    const lum = (p) => 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]
+    const sorted = [...pts].sort((a, b) => lum(a) - lum(b)), K = 10
+    let cs = Array.from({ length: K }, (_, i) => [...sorted[Math.floor((i + 0.5) / K * sorted.length)]])
+    let lab = new Uint8Array(pts.length)
+    for (let it = 0; it < 14; it++) {
+      const sum = cs.map(() => [0, 0, 0, 0])
+      pts.forEach((p, i) => { let b = 0, bd = Infinity; cs.forEach((c, k) => { const d = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2; if (d < bd) { bd = d; b = k } }); lab[i] = b; const s = sum[b]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++ })
+      cs = cs.map((c, k) => sum[k][3] ? [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]] : c)
+    }
+    const counts = cs.map(() => 0); lab.forEach((k) => counts[k]++)
+    const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+    // merge near-duplicates
+    const out = []
+    cs.map((c, k) => ({ c, n: counts[k] })).sort((a, b) => b.n - a.n).forEach((e) => {
+      const m = out.find((o) => Math.hypot(o.c[0]-e.c[0], o.c[1]-e.c[1], o.c[2]-e.c[2]) < 18)
+      if (m) m.n += e.n; else if (e.n) out.push(e)
+    })
+    const sat = (c) => { const mx = Math.max(...c), mn = Math.min(...c); return mx ? (mx - mn) / mx : 0 }
+    const total = pts.length || 1
+    return { size: [img.width, img.height], palette: out.map((e) => ({ hex: hex(e.c), share: Math.round(e.n / total * 1000) / 10, lum: Math.round(lum(e.c) / 2.55), sat: Math.round(sat(e.c) * 100) })),
+      light: Math.round(pts.filter((p) => lum(p) > 160).length / total * 100), dark: Math.round(pts.filter((p) => lum(p) < 60).length / total * 100) }
+  })
   writeFileSync(join(out, 'palette.json'), JSON.stringify(result, null, 2))
   console.log(`${file} · ${result.size[0]}×${result.size[1]} · ${result.light}% light, ${result.dark}% dark pixels`)
   console.log('hex       share  lum  sat')
@@ -567,7 +582,7 @@ async function check(file, out) {
       const refs = used(m[3]); if (!refs.length) continue
       if (!/^Source\b/i.test(m[2])) r.problems.push(m[1] + ' uses ' + refs.join(', ') + ': only the “Source · …” piece shows the source, whole; other pieces draw their pictures.')
     }
-    for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) for (const u of used(m[1])) r.problems.push('A script loads ' + u + ': pieces draw their pictures; never crop the source.')
+    for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) for (const u of used(m[1])) r.problems.push('A script loads ' + u + ': pieces draw their pictures; never crop the source.')
     failed = r.problems.length > 0
     console.log(`${r.title} · ${r.items.length} items`)
     console.log(r.problems.length ? '\nFix:\n' + r.problems.map((p) => '- ' + p).join('\n') : '\nNo problems.')
