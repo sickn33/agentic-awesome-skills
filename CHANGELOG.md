@@ -38,6 +38,10 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+### Added
+
+- Nine skills from Julien Thibeaut for interactive UI canvases, design documentation and audits, software photography and films, device frames, and private session reels.
+
 ## [21.11.0] - 2026-12-06 - "Release Verification and Spatial Networks"
 
 AAS adds 59 skills for release and protocol verification, spatial network analysis, reliable Rust and Python I/O, and accessible interfaces. It updates 42 existing skills and removes one, bringing the catalog to 3,346 skills.
