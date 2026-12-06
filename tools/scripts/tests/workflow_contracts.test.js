@@ -1,6 +1,8 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
+const { test } = require("node:test");
+const yaml = require("yaml");
 
 const {
   classifyChangeRecords,
@@ -312,7 +314,7 @@ assert.match(skillReviewWorkflow, /ref: \$\{\{ github\.event\.pull_request\.base
 assert.match(skillReviewWorkflow, /review_changed_skills\.cjs --plan/);
 assert.match(
   skillReviewWorkflow,
-  /timeout --signal=TERM --kill-after=30s 10m node trusted-base\/tools\/scripts\/review_changed_skills\.cjs/,
+  /timeout --signal=TERM --kill-after=30s 10m node \.\.\/trusted-base\/tools\/scripts\/review_changed_skills\.cjs/,
   "Tessl review must time out into the exact-head manual-review path instead of blocking indefinitely",
 );
 assert.match(skillReviewWorkflow, /actions\/cache\/restore@[0-9a-f]{40}/);
@@ -320,13 +322,63 @@ assert.match(skillReviewWorkflow, /actions\/cache\/save@[0-9a-f]{40}/);
 assert.match(skillReviewWorkflow, /tessl-review-v2-\$\{\{ steps\.plan\.outputs\.fingerprint \}\}/);
 assert.match(skillReviewWorkflow, /steps\.review-cache\.outputs\.cache-hit != 'true'/);
 assert.match(skillReviewWorkflow, /needs\.review-attempt\.outputs\.outcome == 'reviewed'/);
-assert.ok(
-  skillReviewWorkflow.indexOf("- name: Checkout pull request content") <
-    skillReviewWorkflow.indexOf("- name: Checkout trusted base scripts"),
-  "trusted-base checkout must happen after the root checkout so it cannot be cleaned away",
-);
 assert.doesNotMatch(skillReviewWorkflow, /pull_request_target:/);
 assert.doesNotMatch(skillReviewWorkflow, /(?:contents|pull-requests|actions): write/);
+
+function assertTrustedReviewCheckout(workflow) {
+  const attempt = workflow.jobs["review-attempt"];
+  assert.deepEqual(workflow.permissions, { contents: "read" });
+  assert.deepEqual(attempt.permissions, { contents: "read" });
+  for (const job of Object.values(workflow.jobs)) {
+    if (job.permissions) assert.deepEqual(job.permissions, { contents: "read" });
+    for (const step of job.steps) {
+      if (step.uses) assert.match(step.uses, /@[a-f0-9]{40}$/);
+    }
+  }
+  const checkouts = attempt.steps.filter(step => step.uses?.startsWith("actions/checkout@"));
+  assert.deepEqual(checkouts.map(step => step.with), [
+    {
+      ref: '${{ github.event.pull_request.head.sha }}',
+      path: "pr-content",
+      "fetch-depth": 0,
+      "persist-credentials": false,
+    },
+    {
+      ref: '${{ github.event.pull_request.base.sha }}',
+      path: "trusted-base",
+      "fetch-depth": 1,
+      "persist-credentials": false,
+      "sparse-checkout-cone-mode": false,
+      "sparse-checkout": "/tools/\n/package.json\n/package-lock.json\n/README.md\n",
+    },
+  ]);
+  for (const id of ["plan", "tessl-review"]) {
+    const step = attempt.steps.find(step => step.id === id);
+    assert.equal(step["working-directory"], "pr-content");
+    assert.match(step.run, /\bnode \.\.\/trusted-base\/tools\/scripts\/review_changed_skills\.cjs/);
+    assert.equal(step.env.BASE_SHA, checkouts[1].with.ref);
+    assert.equal(step.env.HEAD_SHA, checkouts[0].with.ref);
+  }
+}
+
+test("skill review runs pinned read-only actions and resolves tooling from the sparse protected base", () => {
+  assertTrustedReviewCheckout(yaml.parse(skillReviewWorkflow));
+});
+
+test("skill review contract rejects PR-controlled tooling, broad checkout and mutable actions", () => {
+  for (const mutate of [
+    ({ steps }) => { steps[1].with.ref = steps[0].with.ref; },
+    ({ steps }) => { steps[1].with.path = "pr-content/trusted-base"; },
+    ({ steps }) => { delete steps[1].with["sparse-checkout"]; },
+    ({ steps }) => { steps[1].uses = "actions/checkout@v5"; },
+    ({ steps }) => { steps.find(step => step.id === "plan").run = "node tools/scripts/review_changed_skills.cjs --plan"; },
+    attempt => { attempt.permissions.contents = "write"; },
+  ]) {
+    const workflow = yaml.parse(skillReviewWorkflow);
+    mutate(workflow.jobs["review-attempt"]);
+    assert.throws(() => assertTrustedReviewCheckout(workflow), assert.AssertionError);
+  }
+});
 
 const skillOnly = classifyChangedFiles(["skills/example/SKILL.md"], contract);
 assert.deepStrictEqual(skillOnly.categories, ["skill"]);
