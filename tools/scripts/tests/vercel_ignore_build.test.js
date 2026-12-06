@@ -13,10 +13,16 @@ function scratch(t) {
   return cwd;
 }
 
-function run(cwd, environment) {
+function run(cwd, environment, gitMetadata = {}) {
   return spawnSync(process.execPath, [script], {
     cwd,
-    env: { ...process.env, VERCEL_ENV: environment },
+    env: {
+      ...process.env,
+      VERCEL_ENV: environment,
+      VERCEL_GIT_COMMIT_SHA: '',
+      VERCEL_GIT_COMMIT_MESSAGE: '',
+      ...gitMetadata,
+    },
     encoding: 'utf8',
   });
 }
@@ -82,6 +88,33 @@ test('builds PR previews without relying on Git history', (t) => {
 
 test('continues a production build when Git metadata is unavailable', (t) => {
   const result = run(scratch(t), 'production');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /could not verify Git release metadata/);
+});
+
+test('skips an ordinary Vercel production commit with a source-only checkout', (t) => {
+  const result = run(scratch(t), 'production', {
+    VERCEL_GIT_COMMIT_SHA: '3f7f71161fc304ca4b3fbb33f20c7cead881cce8',
+    VERCEL_GIT_COMMIT_MESSAGE: 'chore: restrict Vercel production builds to releases (#2879)\n\nRelease tooling only.',
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+});
+
+test('builds a Vercel production release with a source-only checkout', (t) => {
+  const result = run(scratch(t), 'production', {
+    VERCEL_GIT_COMMIT_SHA: '17103eac62' + 'a'.repeat(30),
+    VERCEL_GIT_COMMIT_MESSAGE: 'chore: release v21.11.0 (#2874)\n\nRelease notes.',
+  });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, '');
+});
+
+test('continues the build when the Vercel commit SHA is incomplete', (t) => {
+  const result = run(scratch(t), 'production', {
+    VERCEL_GIT_COMMIT_SHA: '3f7f711',
+    VERCEL_GIT_COMMIT_MESSAGE: 'docs: ordinary change',
+  });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /could not verify Git release metadata/);
 });
