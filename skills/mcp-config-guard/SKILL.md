@@ -34,7 +34,7 @@ Unlike `mcp-dependency-drift-audit` (which focuses specifically on mutable npm/n
 - **Tools:** `git` and Node.js 18+ (`node`) available on `PATH`.
 - **Network access:** Only the initial `git fetch` of the public GitHub repository `CraftCamp1/mcp-config-guard` at pinned commit SHA `b6780c9937c03cb5474fcf143fba3348a9140179` (`v1.1.0`). No accounts, API keys, or paid services are required.
 - **Data sent outside the machine:** None during scanning. The scanner has zero runtime dependencies and executes offline against local files.
-- **State changes:** Read-only by default. File edits happen only if the user explicitly requests `--fix` remediation.
+- **State changes:** A default scan reads local files. Selecting `--output` or `--sarif-out` writes a report, and `--fix` can edit scanned files.
 
 ## How It Works
 
@@ -65,7 +65,7 @@ Summarize every finding by file path, rule ID (`MCP001`-`MCP016`), severity (`er
 
 - **Hardcoded secrets/tokens:** Manual remediation only. Move values to environment variables or client secret inputs and remind the user to rotate leaked credentials.
 - **Unpinned packages (`npx`/`uvx`) & plain `http://` endpoints:** Confirm exact package versions or TLS endpoint support with the user before editing working configs.
-- **Missing timeouts (`MCP004`):** Safe for opt-in `--fix` only after explicit user approval, followed immediately by `git diff` review and a fresh read-only re-scan:
+- **Fixable findings:** Review the read-only results before enabling `--fix`. The pinned CLI applies all supported fixes, including timeout insertion, syntax repairs, URL upgrades, and credential removal from URLs. Make a manual edit if the user wants only a timeout change. After an approved fix run, review `git diff` and rescan.
 
 ```bash
 (
@@ -79,7 +79,7 @@ Summarize every finding by file path, rule ID (`MCP001`-`MCP016`), severity (`er
 git diff
 ```
 
-- **CI enforcement (optional, on user request):** Propose a GitHub Actions workflow with all actions pinned to verified commit SHAs and `security-events: write` for Code Scanning upload:
+- **Optional GitHub Code Scanning:** The example sends finding messages and source paths in a SARIF report to GitHub. Inspect the intended report before adding the upload to CI, and use the pinned actions and `security-events: write` only where that upload is authorized.
 
 ```yaml
 name: MCP Config Guard
@@ -113,7 +113,7 @@ Inputs: Repository root containing .cursor/mcp.json and AGENTS.md.
 Expected result:
 - Runs pinned CraftCamp1/mcp-config-guard@b6780c9937c03cb5474fcf143fba3348a9140179 read-only scan.
 - Reports exit code (0 clean, 1 findings >= fail-on threshold) and lists each finding by file, rule ID, severity, and remediation without printing raw secret values.
-- Proposes manual secret rotation / pinning edits or opt-in --fix for MCP004 timeouts without modifying files automatically.
+- Proposes manual secret rotation and pinning edits. Describes the full supported edit scope before any opt-in fix run.
 ```
 
 ## Limitations
@@ -125,8 +125,7 @@ Expected result:
 ## Safety and side effects
 
 - **Risk level:** `safe` (read-only static file inspection by default).
-- **Data access & secrets:** Reads local MCP config and agent instruction files only; never transmits file contents or findings externally; never prints full secret values into summaries or PR comments.
-- **Writes:** None unless the user explicitly approves `--fix` or asks to create a GitHub Actions workflow file.
+- For a local scan, keep reports private and omit raw secret values from summaries. The optional GitHub workflow shares results with GitHub through annotations, a step summary, and the SARIF upload.
 
 ## Sources and related skills
 
