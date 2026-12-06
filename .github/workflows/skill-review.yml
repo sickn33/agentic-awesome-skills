@@ -44,17 +44,25 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-content
           persist-credentials: false
       - name: Checkout trusted base scripts
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           ref: ${{ github.event.pull_request.base.sha }}
           path: trusted-base
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /package.json
+            /package-lock.json
+            /README.md
       - name: Fingerprint changed skill content
         id: plan
-        run: node trusted-base/tools/scripts/review_changed_skills.cjs --plan
+        working-directory: pr-content
+        run: node ../trusted-base/tools/scripts/review_changed_skills.cjs --plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -75,10 +83,11 @@ jobs:
           token: ${{ secrets.TESSL_TOKEN || secrets.TESSL_API_TOKEN }}
       - name: Review changed skills
         id: tessl-review
+        working-directory: pr-content
         if: ${{ steps.tessl-setup.outcome == 'success' && steps.plan.outputs.has-skills == 'true' && steps.plan.outputs.requires-manual != 'true' && steps.review-cache.outputs.cache-hit != 'true' }}
         run: |
           set +e
-          timeout --signal=TERM --kill-after=30s 10m node trusted-base/tools/scripts/review_changed_skills.cjs
+          timeout --signal=TERM --kill-after=30s 10m node ../trusted-base/tools/scripts/review_changed_skills.cjs
           status=$?
           set -e
 

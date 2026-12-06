@@ -285,6 +285,27 @@ class SecurityScannerFileTests(unittest.TestCase):
                 self.assertEqual(r.status, "ok")
 
 
+    def test_scan_inventory_is_relative_to_the_skills_root(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshots = []
+            for checkout in (root / "visible", root / ".t3" / "worktrees" / "hidden"):
+                skills = checkout / "skills"
+                self.assertEqual(security_scanner.scan_all_skills(skills), [])
+                self._make_skill(skills, "nested/example", "Inert reference text.\n")
+                self._make_skill(skills, ".hidden/excluded", "Inert reference text.\n")
+                self._make_skill(skills, "visible", "Inert reference text.\n")
+                (skills / "directory-link").symlink_to(skills / "nested", target_is_directory=True)
+                linked_file = skills / "linked-file"
+                linked_file.mkdir()
+                (linked_file / "SKILL.md").symlink_to(skills / "visible" / "SKILL.md")
+                results = security_scanner.scan_all_skills(skills)
+                self.assertEqual([result.skill_id for result in results], ["linked-file", "example", "visible"])
+                snapshots.append(results)
+            self.assertEqual(snapshots[0], snapshots[1])
+
+
 class SecurityPatternCoverageTests(unittest.TestCase):
     """Verify that all defined patterns have distinct codes and work correctly."""
 

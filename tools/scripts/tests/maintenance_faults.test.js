@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
+const test=require('node:test');
 const batch=require('../merge_batch.cjs');
 const {readWithRetry,describeFailure}=require('../../lib/maintenance-failures');
 const {openStore}=require('../../lib/maintenance-state');
@@ -35,6 +36,26 @@ for(const outcome of ['lost','bad-json','null','{}','{"merged":true}']) {
   assert.equal(writes,1,'an uncertain merge is never blindly retried');cases++;
 }
 assert.throws(()=>batch.runCommand(process.execPath,['-e','setTimeout(()=>{},10000)'],process.cwd(),{capture:true,timeoutMs:50}),e=>e.code==='ETIMEDOUT');cases++;
+test('a lost workflow approval response stops the entire approval write sequence',async()=>{
+ const details={number:1,baseRefName:'main',baseRefOid:sha,headRefOid:'b'.repeat(40),state:'OPEN',body:'',isDraft:false,headRefName:'topic',headRepository:{nameWithOwner:'fork/repo'}};
+ const workflow={id:100,path:'.github/workflows/ci.yml',state:'active'};
+ const run={id:200,workflow_id:100,path:workflow.path,event:'pull_request',head_sha:details.headRefOid,head_branch:'topic',
+  head_repository:{full_name:'fork/repo'},repository:{full_name:'o/r'},pull_requests:[{number:1}],check_suite_id:300};
+ let writes=0,loads=0;
+ const [row]=await batch.runBatch('/unused',[1],{
+  approvalOnly:true,expectedApproval:batch.pullRequestTuple(details),
+  batchDependencies:{readRepositorySlug:()=> 'o/r',ensureTrustedMain:()=>sha,assertEffectiveMainProtection:()=>{},
+   loadPullRequestDetails:()=>details,mergePullRequest:()=>assert.fail('continuation must not merge')},
+  approvalDependencies:{fetchPullRequestObjects:()=>{},resolveMergeBase:()=>sha,readRawChangeRecords:()=>[],
+   recomputeChangedSkillEvidence:()=>({blocking:false}),listWorkflowDefinitions:()=>[workflow],
+   listActionRequiredRuns:()=>[run,{...run,id:201}],
+   loadPullRequestDetails:()=>{loads++;return details;},
+   approveWorkflowRun:()=>{writes++;throw Error('ECONNRESET');}},
+ });
+ assert.equal(row.failureCode,'WRITE_UNCERTAIN');
+ assert.equal(writes,1);
+ assert.equal(loads,2,'stop immediately without re-reading or approving later runs after an uncertain write');
+});
 const directory=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'aas-lock-fault-'));
 try {
   const first=openStore(directory,process.cwd()), second=openStore(directory,process.cwd());
