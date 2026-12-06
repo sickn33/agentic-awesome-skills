@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
 
 
@@ -86,17 +87,6 @@ def parse_frontmatter(content: str) -> dict[str, Any]:
     return dict(_normalize_yaml_value(parsed))
 
 
-def _iter_skill_dirs(skills_root: Path) -> list[Path]:
-    skill_dirs: list[Path] = []
-
-    for root, dirs, files in os.walk(skills_root):
-        dirs[:] = [directory for directory in dirs if not directory.startswith(".")]
-        if "SKILL.md" in files:
-            skill_dirs.append(Path(root))
-
-    return sorted(skill_dirs)
-
-
 def _skill_id_from_dir(skills_root: Path, skill_dir: Path) -> str:
     return str(skill_dir.relative_to(skills_root)).replace(os.sep, "/")
 
@@ -114,12 +104,14 @@ def _runtime_dependency_files(skill_dir: Path) -> list[str]:
     )
 
 
-def _markdown_bundle_documents(skill_dir: Path) -> list[tuple[Path, str]]:
+def _markdown_bundle_documents(skill_dir: Path, primary_content: str) -> list[tuple[Path, str]]:
     documents: list[tuple[Path, str]] = []
-    for path in (skill_dir / "SKILL.md", skill_dir / "references" / "detailed-guide.md"):
-        if path.is_symlink() or not path.is_file():
-            continue
-        documents.append((path, path.read_text(encoding="utf-8")))
+    primary = skill_dir / "SKILL.md"
+    if not primary.is_symlink() and primary.is_file():
+        documents.append((primary, primary_content))
+    guide = skill_dir / "references" / "detailed-guide.md"
+    if not guide.is_symlink() and guide.is_file():
+        documents.append((guide, guide.read_text(encoding="utf-8")))
     return documents
 
 
@@ -225,9 +217,10 @@ def _initial_target_reasons() -> dict[str, set[str]]:
     return {target: set() for target in SUPPORTED_TARGETS}
 
 
-def analyze_skill(skill_dir: Path, skills_root: Path) -> dict[str, Any]:
-    content = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-    documents = _markdown_bundle_documents(skill_dir)
+def analyze_skill(skill_dir: Path, skills_root: Path, *, content: str | None = None) -> dict[str, Any]:
+    if content is None:
+        content = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    documents = _markdown_bundle_documents(skill_dir, content)
     bundle_content = "\n".join(document_content for _, document_content in documents)
     metadata = parse_frontmatter(content)
     setup = _setup_from_metadata(metadata)
@@ -290,9 +283,15 @@ def analyze_skill(skill_dir: Path, skills_root: Path) -> dict[str, Any]:
     }
 
 
-def build_report(skills_root: Path) -> dict[str, Any]:
+def build_report(skills_root: Path, inventory=None) -> dict[str, Any]:
     skills_root = Path(skills_root)
-    skills = [analyze_skill(skill_dir, skills_root) for skill_dir in _iter_skill_dirs(skills_root)]
+    if inventory is None:
+        inventory = CorpusInventory(skills_root)
+    skill_files = sorted(inventory.skill_files(skills_root), key=lambda skill_file: Path(skill_file.directory))
+    skills = [
+        analyze_skill(Path(skill_file.directory), skills_root, content=skill_file.read_text())
+        for skill_file in skill_files
+    ]
 
     summary = {
         "total_skills": len(skills),
@@ -313,13 +312,17 @@ def build_report(skills_root: Path) -> dict[str, Any]:
     }
 
 
-def sync_plugin_compatibility(root: Path) -> dict[str, Any]:
+def sync_plugin_compatibility(root: Path, *, inventory=None) -> dict[str, Any]:
     root = Path(root)
     skills_root = root / "skills"
-    report = build_report(skills_root)
+    report = build_report(skills_root, inventory=inventory)
     output_path = root / PLUGIN_COMPATIBILITY_PATH
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    content = (json.dumps(report, indent=2, ensure_ascii=False) + "\n").replace("\n", os.linesep).encode("utf-8")
+    if output_path.parent.is_symlink() or output_path.is_symlink():
+        raise ValueError(f"Compatibility output path must not contain a symlink: {output_path}")
+    if not output_path.is_file() or output_path.read_bytes() != content:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(content)
     return report
 
 

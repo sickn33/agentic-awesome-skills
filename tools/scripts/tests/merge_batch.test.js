@@ -1,5 +1,6 @@
 const assert = require("assert");
 const path = require("path");
+const test = require("node:test");
 
 const mergeBatch = require(path.join(__dirname, "..", "merge_batch.cjs"));
 
@@ -384,6 +385,59 @@ function approvalDependencies(overrides = {}) {
     ...overrides,
   };
 }
+
+const continuationDetails = {
+  number: 450, state: "OPEN", baseRefName: "main", baseRefOid: BASE_SHA, headRefOid: HEAD_SHA,
+  headRefName: "feature/example", headRepository: { nameWithOwner: "contributor/repo" },
+  isDraft: false, mergeStateStatus: "CLEAN",
+  body: "## Change evidence\nCorrect the documented example port.\n## Validation evidence\nChecked the revised example against the source.\n## Source and operational boundaries\nOriginal text, with no external service or account required.",
+};
+
+test("approval-only mode starts the bound workflows and never invokes the merge or check wait", async () => {
+  const details = continuationDetails;
+  const approved = [];
+  let protections = 0;
+  const result = await mergeBatch.runBatch("/repo", [450], {
+    approvalOnly: true, expectedApproval: mergeBatch.pullRequestTuple(details),
+    batchDependencies: {
+      readRepositorySlug: () => "owner/repo", ensureTrustedMain: () => BASE_SHA,
+      assertEffectiveMainProtection: () => { protections++; }, loadPullRequestDetails: () => details,
+      mergePullRequest: () => assert.fail("approval-only must not enter the merge path"),
+    },
+    approvalDependencies: approvalDependencies({
+      loadPullRequestDetails: () => details, approveWorkflowRun: (_root, _repo, run) => approved.push(run.id),
+    }),
+  });
+  assert.deepStrictEqual(approved, [200]);
+  assert.deepStrictEqual(result, [{ prNumber: 450, headSha: HEAD_SHA, prepared: true, merged: false, status: "pending", reviewAttested: false, approvedRuns: [200] }]);
+  assert.strictEqual(protections, 3);
+});
+
+test("approval continuation stops on body/draft drift, invalid admission or a moved main", async () => {
+  for (const variant of ["body", "draft", "admission", "main"]) {
+    const details = variant === "admission" ? { ...continuationDetails, body: "" } : continuationDetails;
+    let prReads = 0;
+    let mainReads = 0;
+    const [result] = await mergeBatch.runBatch("/repo", [450], {
+      approvalOnly: true, expectedApproval: mergeBatch.pullRequestTuple(details),
+      batchDependencies: {
+        readRepositorySlug: () => "owner/repo",
+        ensureTrustedMain: () => ++mainReads === 3 && variant === "main" ? "f".repeat(40) : BASE_SHA,
+        assertEffectiveMainProtection() {}, loadPullRequestDetails: () => details,
+        mergePullRequest: () => assert.fail("approval-only must not merge"),
+      },
+      approvalDependencies: approvalDependencies({
+        loadPullRequestDetails: () => {
+          if (++prReads === 2 && variant === "body") return { ...details, body: details.body + " Changed." };
+          if (prReads === 2 && variant === "draft") return { ...details, isDraft: true };
+          return details;
+        },
+        approveWorkflowRun: () => assert.fail("drift and incomplete admission must stop before approval"),
+      }),
+    });
+    assert.strictEqual(result.failureCode, variant === "admission" ? "SUBMISSION_INCOMPLETE" : "PR_CHANGED");
+  }
+});
 
 {
   const prDetails = { number: 450, baseRefName: "main", baseRefOid: BASE_SHA, headRefOid: HEAD_SHA };

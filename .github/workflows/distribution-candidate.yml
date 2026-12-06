@@ -29,6 +29,40 @@ jobs:
           node-version: 24.22.1
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Install runtime dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify the sealed snapshot and pack the runtime candidate once
+        run: |
+          npm run distribution:verify
+          mkdir -p "$RUNNER_TEMP/distribution"
+          node tools/scripts/distribution_pack.cjs "$RUNNER_TEMP/distribution"
+      - name: Seal runtime-only handoff
+        run: node tools/scripts/distribution_manifest.cjs create-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: runtime-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution/*
+          if-no-files-found: error
+          retention-days: 1
+  prepared-distribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable protected candidate
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "${GITHUB_REF_TYPE}" = tag
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
@@ -51,21 +85,12 @@ jobs:
           npm audit --audit-level=high
           npm run security:docs
           git diff --exit-code
-      - name: Pack the runtime candidate once
-        run: |
-          mkdir -p "$RUNNER_TEMP/distribution"
-          node tools/scripts/distribution_pack.cjs "$RUNNER_TEMP/distribution"
-      - name: Seal runtime-only handoff
-        run: node tools/scripts/distribution_manifest.cjs create-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: runtime-candidate-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/distribution/*
-          if-no-files-found: error
-          retention-days: 1
   build:
+    needs: runtime
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    outputs:
+      attempt: ${{ steps.seal.outputs.attempt }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -134,19 +159,21 @@ jobs:
           path: ${{ runner.temp }}/aas-web-turbo
           key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
       - name: Pack immutable publication bytes
+        id: seal
         shell: bash
         run: |
+          node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
           cp apps/web-app/dist/index.html apps/web-app/dist/404.html
           touch apps/web-app/dist/.nojekyll
           tar -cf "$RUNNER_TEMP/distribution/site.tar" -C apps/web-app/dist .
           node tools/scripts/distribution_manifest.cjs create "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: distribution-candidate
           path: ${{ runner.temp }}/distribution/*
           if-no-files-found: error
           retention-days: 30
-    needs: runtime
   functional:
     needs: runtime
     strategy:
@@ -192,3 +219,29 @@ jobs:
           name: functional-${{ matrix.os }}-node-${{ matrix.node }}
           path: ${{ runner.temp }}/functional.json
           if-no-files-found: error
+  candidate-ready:
+    needs: [runtime, prepared-distribution, build, functional]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every candidate lane and the current publication attempt
+        env:
+          RUNTIME_RESULT: ${{ needs.runtime.result }}
+          PREPARED_RESULT: ${{ needs.prepared-distribution.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          FUNCTIONAL_RESULT: ${{ needs.functional.result }}
+          BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
+        shell: bash
+        run: |
+          for result in "$RUNTIME_RESULT" "$PREPARED_RESULT" "$BUILD_RESULT" "$FUNCTIONAL_RESULT"; do
+            if [ "$result" != success ]; then
+              echo "::error::Every candidate lane must succeed. See the candidate job results."
+              exit 1
+            fi
+          done
+          if [ "$BUILD_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]; then
+            echo "::error::The publication artifact must come from the current attempt. Rerun all jobs."
+            exit 1
+          fi

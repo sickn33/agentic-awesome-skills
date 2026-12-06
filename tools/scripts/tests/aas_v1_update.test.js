@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { execFileSync } = require("node:child_process");
+const { packCandidateTarball, readCandidateTarball } = require("./run-test-suite");
 const { after, before, test } = require("node:test");
 const { canonicalJson, sha256 } = require("../../lib/aas-v1/canonical-json");
 const {
@@ -53,15 +53,10 @@ async function makeAlternateBundledCatalog(sourceRoot, destinationRoot) {
 
 before(async () => {
   fixtureRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "aas-v1-update-test-"));
-  const packDirectory = path.join(fixtureRoot, "pack");
-  await fsp.mkdir(packDirectory, { mode: 0o700 });
-  if (!process.env.AAS_TEST_CANDIDATE_TARBALL) execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", packDirectory, "--silent"], {
-    cwd: ROOT,
-    env: { ...process.env, npm_config_cache: path.join(fixtureRoot, "npm-cache") },
-    stdio: "ignore",
-  });
-  const archivePath = process.env.AAS_TEST_CANDIDATE_TARBALL || path.join(packDirectory, `${packageMetadata.name}-${packageMetadata.version}.tgz`);
-  archiveBytes = await fsp.readFile(archivePath);
+  const candidate = process.env.AAS_TEST_CANDIDATE_TARBALL
+    ? { archivePath: process.env.AAS_TEST_CANDIDATE_TARBALL, digest: process.env.AAS_TEST_CANDIDATE_TARBALL_SHA256 }
+    : packCandidateTarball(ROOT, fixtureRoot);
+  archiveBytes = readCandidateTarball(candidate.archivePath, candidate.digest);
   archiveIntegrity = npmIntegrity(archiveBytes);
 });
 

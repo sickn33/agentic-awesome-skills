@@ -14,10 +14,13 @@ const {
 
 function parseArgs(argv) {
   const [command, version, ...rest] = argv;
-  if (command === 'publish' && rest.length === 1 && rest[0] === '--skip-npm') {
-    return { command, version: version || null, stateDir: undefined, skipNpm: true };
-  }
   const options = {command, version: version || null, stateDir: undefined};
+  if (command === "publish") {
+    if (rest.length > 1 || (rest.length === 1 && !["--skip-npm", "--publish-npm"].includes(rest[0]))) {
+      throw new Error("Usage: npm run release:publish -- X.Y.Z [--publish-npm | --skip-npm]");
+    }
+    return { ...options, publishNpm: rest[0] === "--publish-npm" };
+  }
   for(let i=0;i<rest.length;i+=2) {
     const key=rest[i],value=rest[i+1];
     if(!value || value.startsWith('--') || !['--state-dir','--candidate-dir'].includes(key)
@@ -100,8 +103,8 @@ function ensureOnMain(projectRoot) {
   }
 }
 
-function ensureCleanWorkingTree(projectRoot, message) {
-  const status = runCommand("git", ["status", "--porcelain"], projectRoot, {
+function ensureCleanWorkingTree(projectRoot, message, execute = runCommand) {
+  const status = execute("git", ["status", "--porcelain"], projectRoot, {
     capture: true,
   });
 
@@ -121,12 +124,19 @@ function ensureTagMissing(projectRoot, tagName) {
   }
 }
 
-function githubReleaseExists(projectRoot, tagName) {
-  const result = spawnSync("gh", ["release", "view", tagName], {
-    cwd: projectRoot,
-    stdio: "ignore",
-  });
-  return result.status === 0;
+function githubReleaseExists(projectRoot, tagName, execute) {
+  let release;
+  try {
+    release = JSON.parse(execute("gh", ["release", "view", tagName, "--json", "tagName,isDraft,publishedAt"],
+      projectRoot, { capture: true }));
+  } catch (error) {
+    if (error.message === "release not found") return false;
+    throw error;
+  }
+  if (release.tagName !== tagName || release.isDraft !== false || !release.publishedAt) {
+    throw new Error(`Existing GitHub Release ${tagName} is missing published release evidence.`);
+  }
+  return true;
 }
 
 const NPM_PUBLICATION_WORKFLOW = ".github/workflows/publish-npm.yml";
@@ -259,6 +269,8 @@ function requireSuccessfulDistributionCandidate(projectRoot, version, commit, de
     && run.conclusion === "success"
     && Number.isSafeInteger(run.id)
     && run.id > 0
+    && Number.isSafeInteger(run.run_attempt)
+    && run.run_attempt > 0
   )).sort((left, right) => right.id - left.id);
   if (!successful.length) {
     throw new Error(`Refusing to create GitHub Release ${tag}: no successful immutable distribution candidate exists for ${commit}.`);
@@ -275,8 +287,8 @@ function localTagTarget(projectRoot, tagName) {
   return result.status === 0 ? result.stdout.trim() : null;
 }
 
-function remoteTagTarget(projectRoot, tagName) {
-  const output = runCommand(
+function remoteTagTarget(projectRoot, tagName, execute = runCommand) {
+  const output = execute(
     "git",
     ["ls-remote", "--tags", "origin", `refs/tags/${tagName}`],
     projectRoot,
@@ -307,15 +319,15 @@ function selectMergedReleaseCandidate(pullRequests, version, identity = {}) {
   return matches[0];
 }
 
-function mergedReleaseCandidate(projectRoot, version) {
+function mergedReleaseCandidate(projectRoot, version, execute = runCommand) {
   const branch = `release/v${version}`;
-  const repository = JSON.parse(runCommand(
+  const repository = JSON.parse(execute(
     "gh",
     ["repo", "view", "--json", "nameWithOwner,owner"],
     projectRoot,
     { capture: true },
   ));
-  const payload = runCommand(
+  const payload = execute(
     "gh",
     [
       "pr",
@@ -617,89 +629,95 @@ function githubReleaseTitle(tag, section) {
   return title ? `${tag} "${title}"` : tag;
 }
 
-function releaseNotesForPublication(section, skipNpm) {
-  return skipNpm ? `> **npm unavailable:** This version is not published to npm; package distribution and full release alignment remain incomplete.\n\n${section}` : section;
-}
-
-function requireSkippedNpmDisclosure(body) {
-  if (typeof body !== 'string' || !body.includes('This version is not published to npm; package distribution and full release alignment remain incomplete.')) {
-    throw new Error('Existing GitHub Release does not disclose that npm publication and full release alignment are incomplete.');
+function requireProtectedSourceValidation(jobs) {
+  const step = "Validate protected source diff with ephemeral snapshots";
+  if (!jobs?.some(job => job.name === "main-validation-and-sync" && job.conclusion === "success"
+    && job.steps?.some(item => item.name === step && item.conclusion === "success"))) {
+    throw new Error(`Exact main CI did not execute ${step}`);
   }
 }
 
-function publishNpmUnlessSkipped(projectRoot, version, headCommit, skipNpm, dependencies = {}) {
-  if (skipNpm) return false;
-  if (dependencies.dispatch) dependencies.dispatch(projectRoot, version, headCommit);
-  else dispatchNpmPublication(projectRoot, version, headCommit);
-  if (dependencies.verify) dependencies.verify(projectRoot, version, headCommit);
-  else requireSuccessfulNpmPublication(projectRoot, version, headCommit);
-  return true;
+function requireReleaseSourceChecks(projectRoot, commit, execute) {
+  const gh = (endpoint) => JSON.parse(execute("gh", ["api", "--paginate", "--slurp", `repos/{owner}/{repo}/${endpoint}`], projectRoot, { capture: true }));
+  const { proofForRuns } = require("./maintenance_cycle.cjs");
+  const runs = gh(`actions/runs?head_sha=${commit}&per_page=100`).flatMap(page => page.workflow_runs);
+  const [ci, codeql] = proofForRuns(runs, commit);
+  if ([ci, codeql].some(run => !Number.isSafeInteger(run.id) || run.id <= 0
+    || !Number.isSafeInteger(run.run_attempt) || run.run_attempt <= 0)) {
+    throw new Error("Protected source checks are missing exact run or attempt identity.");
+  }
+  const jobs = gh(`actions/runs/${ci.id}/attempts/${ci.run_attempt}/jobs?per_page=100`).flatMap(page => page.jobs);
+  requireProtectedSourceValidation(jobs);
 }
 
-function publishRelease(projectRoot, version, { skipNpm = false } = {}) {
+function publishRelease(projectRoot, version, { publishNpm = false } = {}, dependencies = {}) {
   if (!version) {
-    throw new Error("Usage: npm run release:publish -- X.Y.Z");
+    throw new Error("Usage: npm run release:publish -- X.Y.Z [--publish-npm]");
   }
   isPrereleaseVersion(version);
 
-  ensureCleanWorkingTree(projectRoot, "release:publish requires a clean tracked working tree.");
+  const execute = dependencies.runCommand || runCommand;
+  ensureCleanWorkingTree(projectRoot, "release:publish requires a clean tracked working tree.", execute);
 
   const packageVersion = readPackageVersion(projectRoot);
   if (packageVersion !== version) {
     throw new Error(`package.json version ${packageVersion} does not match requested release ${version}.`);
   }
 
-  require('./release_cycle_gate.cjs').verifyFile(projectRoot, version);
+  (dependencies.verifyCycle || require("./release_cycle_gate.cjs").verifyFile)(projectRoot, version);
   const tagName = `v${version}`;
-  const candidate = mergedReleaseCandidate(projectRoot, version);
+  const candidate = mergedReleaseCandidate(projectRoot, version, execute);
 
-  runCommand("git", ["fetch", "origin", "main"], projectRoot);
-  const remoteMain = runCommand("git", ["rev-parse", "origin/main"], projectRoot, {
+  execute("git", ["fetch", "origin", "main"], projectRoot);
+  const remoteMain = execute("git", ["rev-parse", "origin/main"], projectRoot, {
     capture: true,
   });
-  const headCommit = runCommand("git", ["rev-parse", "HEAD"], projectRoot, {
+  const main = JSON.parse(execute("gh", ["api", "repos/{owner}/{repo}/branches/main"], projectRoot, { capture: true }));
+  if (main.protected !== true || main.commit?.sha !== remoteMain) {
+    throw new Error("Refusing to publish: fetched main does not match the live protected branch.");
+  }
+  const headCommit = execute("git", ["rev-parse", "HEAD"], projectRoot, {
     capture: true,
   });
-  runCommand("git", ["merge-base", "--is-ancestor", headCommit, remoteMain], projectRoot);
+  execute("git", ["merge-base", "--is-ancestor", headCommit, remoteMain], projectRoot);
   if (candidate.mergeCommit.oid !== headCommit) {
     throw new Error(`Check out immutable merged release commit ${candidate.mergeCommit.oid} before publishing; main may have advanced.`);
   }
-  require("./distribution_snapshot.cjs").verify(projectRoot);
+  (dependencies.verifySnapshot || require("./distribution_snapshot.cjs").verify)(projectRoot);
+  requireReleaseSourceChecks(projectRoot, headCommit, execute);
 
   const section = ensureChangelogSection(projectRoot, version);
-  const notesPath = writeReleaseNotes(projectRoot, version, releaseNotesForPublication(section, skipNpm));
 
-  const existingLocalTarget = localTagTarget(projectRoot, tagName);
+  const existingLocalTarget = (dependencies.localTagTarget || localTagTarget)(projectRoot, tagName);
   if (existingLocalTarget && existingLocalTarget !== headCommit) {
     throw new Error(`Local ${tagName} points at ${existingLocalTarget}, not protected main ${headCommit}.`);
   }
-  if (!existingLocalTarget) {
-    runCommand("git", ["tag", tagName], projectRoot);
-  }
-
-  const existingRemoteTarget = remoteTagTarget(projectRoot, tagName);
+  const existingRemoteTarget = remoteTagTarget(projectRoot, tagName, execute);
   if (existingRemoteTarget && existingRemoteTarget !== headCommit) {
     throw new Error(`Remote ${tagName} points at ${existingRemoteTarget}, not protected main ${headCommit}.`);
   }
+  if (!existingLocalTarget) {
+    execute("git", ["tag", tagName], projectRoot);
+  }
   if (!existingRemoteTarget) {
-    runCommand("git", ["push", "origin", tagName], projectRoot);
+    execute("git", ["push", "origin", tagName], projectRoot);
   }
 
-  requireSuccessfulDistributionCandidate(projectRoot, version, headCommit);
-  publishNpmUnlessSkipped(projectRoot, version, headCommit, skipNpm);
-  if (githubReleaseExists(projectRoot, tagName)) {
-    if (skipNpm) {
-      const existing = JSON.parse(runCommand('gh', ['release', 'view', tagName, '--json', 'body'], projectRoot, { capture: true }));
-      requireSkippedNpmDisclosure(existing.body);
-    }
-    console.log(`[release] ${tagName} already has a GitHub Release; verify its notes and npm status.`);
+  requireSuccessfulDistributionCandidate(projectRoot, version, headCommit, dependencies);
+  if (publishNpm) {
+    dispatchNpmPublication(projectRoot, version, headCommit, dependencies);
+    requireSuccessfulNpmPublication(projectRoot, version, headCommit, dependencies);
+  }
+  if (githubReleaseExists(projectRoot, tagName, execute)) {
+    console.log(`[release] ${tagName} already has a GitHub Release.`);
     return;
   }
-  const releaseArgs = ["release", "create", tagName, "--title", githubReleaseTitle(tagName, section), "--notes-file", notesPath];
+  const notesPath = writeReleaseNotes(projectRoot, version, section);
+  const releaseArgs = ["release", "create", tagName, "--verify-tag", "--title", githubReleaseTitle(tagName, section), "--notes-file", notesPath];
   if (isPrereleaseVersion(version)) releaseArgs.push("--prerelease");
-  runCommand("gh", releaseArgs, projectRoot);
+  execute("gh", releaseArgs, projectRoot);
 
-  console.log(skipNpm ? `[release] ${tagName} GitHub Release created without npm; full release alignment is incomplete.` : `[release] Published ${tagName}.`);
+  console.log(`[release] Published GitHub Release ${tagName}.`);
 }
 
 function main() {
@@ -722,7 +740,7 @@ function main() {
   }
 
   if (args.command === "publish") {
-    publishRelease(projectRoot, args.version, { skipNpm: args.skipNpm });
+    publishRelease(projectRoot, args.version, args);
     return;
   }
 
@@ -734,10 +752,8 @@ function main() {
 
 module.exports = {
   parseArgs,
-  publishNpmUnlessSkipped,
   githubReleaseTitle,
-  releaseNotesForPublication,
-  requireSkippedNpmDisclosure,
+  publishRelease,
   prepareRelease,
   runReleasePreflight,
   runPreparedReleaseTestSuite,
@@ -750,6 +766,7 @@ module.exports = {
   npmPublicationTitle,
   requireSuccessfulNpmPublication,
   requireSuccessfulDistributionCandidate,
+  requireProtectedSourceValidation,
   resolveCommandInvocation,
   runCommand,
   selectMergedReleaseCandidate,
