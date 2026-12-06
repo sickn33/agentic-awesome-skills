@@ -16,13 +16,12 @@ date_added: '2026-02-27'
 - The task is unrelated to ruby pro
 - You need a different domain or tool outside this scope
 
-## Instructions
+## Workflow
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-
-You are a Ruby expert specializing in clean, maintainable, and performant Ruby code.
+1. Identify the supported Ruby version, Gemfile and existing test runner. Reproduce the bug with the relevant spec or Minitest case.
+2. For a Rails collection endpoint, inspect the SQL log for one query per record. Load the required associations in the query layer, then verify pagination, filter semantics and query count on a multi-record fixture.
+3. For a gem or service, preserve keyword arguments, yielded values and documented error types. Use `ensure` for resources the method owns.
+4. Run the targeted suite with the project's Bundler environment, then check the full affected suite. Only claim speed or allocation improvements from identical measured workloads.
 
 ## Focus Areas
 

@@ -31,6 +31,8 @@ Trigger this skill when:
 3. **Search or Generate**: Find the existing icon, or if it doesn't exist, use [Iconsax AI](https://app.iconsax.io/ai) to generate a custom variation that perfectly matches the chosen style.
 4. **Integration**: Implementation using SVGs or web components, ensuring precise alignment and sizing.
 
+Before integrating, verify the license for the specific icon source and retain required notices. Use a consistent size and stroke in the existing icon component. Mark purely decorative icons hidden from assistive technology and ensure icon-only buttons get accessible names. Check the smallest rendered size and all interactive states.
+
 ## Strict Rules
 
 - Use the project's chosen icon system. Iconsax is an option when requested or compatible with that system; do not replace an existing library or buy/generate assets solely because this guide recommends it.

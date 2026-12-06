@@ -4,6 +4,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { decodeGitPath, splitNulFields } = require('../lib/git-raw-diff');
+const { listTree, readBlobBatch, MAX_REVIEW_BLOB } = require('./maintainer_dossier.cjs');
 
 const DEFAULT_THRESHOLD = '80';
 const DEFAULT_WORKSPACE = 'antigravity-awesome-skills';
@@ -13,28 +15,47 @@ const QUOTA_EXIT_CODE = 75;
 function runGit(args, options = {}) {
   return execFileSync('git', args, {
     cwd: options.cwd || process.cwd(),
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
+    input: options.input,
+    timeout: 60000,
+    maxBuffer: 32 * 1024 * 1024,
+    stdio: ['pipe', 'pipe', 'pipe'],
   });
 }
 
-function splitLines(output) {
-  return output
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
-
 function getChangedSkillFiles(baseSha, headSha, options = {}) {
-  if (!baseSha || !headSha) {
+  if (!baseSha || !headSha || [baseSha, headSha].some(ref => ref.startsWith('-'))) {
     throw new Error('BASE_SHA and HEAD_SHA are required');
   }
 
   const git = options.git || runGit;
-  const output = git(['diff', '--name-only', '--no-renames', '--diff-filter=ACDMR', baseSha, headSha, '--']);
-  return splitLines(output).filter(
-    (filePath) => filePath.startsWith('skills/') || /^plugins\/.+\/skills\//.test(filePath),
-  );
+  const output = git(['diff', '--name-only', '-z', '--no-renames', '--diff-filter=ACDMRT', baseSha, headSha, '--'], { cwd: options.repoRoot });
+  return splitNulFields(Buffer.from(output), { allowEmpty: true })
+    .filter((filePath) => /^(?:skills\/|plugins\/.+\/skills\/)/s.test(filePath.toString('latin1')))
+    .map(decodeGitPath);
+}
+
+function collectReviewTree(files, head, options = {}) {
+  const subtrees = [...new Set(files.map((file) => {
+    const parts = file.split('/');
+    const skillIndex = parts[0] === 'skills' ? 0 : parts.indexOf('skills', 2);
+    return parts.slice(0, skillIndex + 2).join('/');
+  }))];
+  const git = options.git || runGit;
+  const run = (_command, args, settings) => git(args, settings);
+  const repoRoot = path.resolve(options.repoRoot || process.cwd());
+  const entries = listTree(head, subtrees, run, repoRoot).filter((entry) => entry.type !== 'tree');
+  const manifests = new Set(entries.filter((entry) => entry.path.endsWith('/SKILL.md')).map((entry) => path.posix.dirname(entry.path)));
+  const dirs = new Set();
+  for (const file of files) {
+    ensureRepoRelative(file, repoRoot);
+    for (let dir = path.posix.dirname(file); dir !== '.'; dir = path.posix.dirname(dir)) {
+      if (manifests.has(dir)) {
+        dirs.add(dir);
+        break;
+      }
+    }
+  }
+  return { entries, skillDirs: [...dirs].sort(), run, repoRoot };
 }
 
 function ensureRepoRelative(filePath, repoRoot = process.cwd()) {
@@ -97,7 +118,7 @@ function reviewLabel(prNumber, skillDir) {
 }
 
 function reviewFingerprint(skillDirs, options = {}) {
-  const repoRoot = options.repoRoot || process.cwd();
+  const repoRoot = path.resolve(options.repoRoot || process.cwd());
   const hash = crypto.createHash('sha256');
   const policy = {
     cacheVersion: options.cacheVersion || DEFAULT_CACHE_VERSION,
@@ -107,8 +128,43 @@ function reviewFingerprint(skillDirs, options = {}) {
   };
 
   hash.update(`${JSON.stringify(policy)}\0`);
+  if (options.tree) {
+    const { entries, run } = options.tree;
+    const files = [...skillDirs].sort().flatMap((skillDir) => {
+      const members = entries.filter((entry) => entry.path.startsWith(skillDir + '/'));
+      // Match the worktree traversal order, including directory names as sort segments.
+      members.sort((left, right) => {
+        const a = left.path.split('/'), b = right.path.split('/');
+        for (let i = 0; i < Math.min(a.length, b.length); i++) {
+          const order = a[i].localeCompare(b[i]);
+          if (order) return order;
+        }
+        return a.length - b.length;
+      });
+      for (const file of members) {
+        if (file.type !== 'blob' || !['100644', '100755'].includes(file.mode))
+          throw new Error(`Non-regular skill content is not reviewable: ${file.path}`);
+      }
+      return members.map((file) => ({ ...file, skillDir }));
+    });
+    let previousDir;
+    readBlobBatch(files, (file, bytes) => {
+      if (file.skillDir !== previousDir) {
+        hash.update(`${file.skillDir}\0`);
+        previousDir = file.skillDir;
+      }
+      hash.update(`${file.path}\0file\0${file.mode.slice(3)}\0`);
+      hash.update(bytes);
+      hash.update('\0');
+    }, run, repoRoot);
+    return hash.digest('hex');
+  }
   for (const skillDir of [...skillDirs].sort()) {
     const skillPath = ensureRepoRelative(skillDir, repoRoot);
+    for (let directory = skillPath; directory !== repoRoot; directory = path.dirname(directory)) {
+      if (!fs.lstatSync(directory).isDirectory())
+        throw new Error(`Non-regular skill directory is not reviewable: ${path.relative(repoRoot, directory)}`);
+    }
     hash.update(`${skillDir}\0`);
     const files = [];
     function visit(directory) {
@@ -117,7 +173,7 @@ function reviewFingerprint(skillDirs, options = {}) {
         const stat = fs.lstatSync(absolute);
         if (stat.isSymbolicLink()) throw new Error(`Symlink is not reviewable: ${path.relative(repoRoot, absolute)}`);
         if (entry.isDirectory()) visit(absolute);
-        else if (entry.isFile()) files.push({ absolute, stat });
+        else if (entry.isFile() && stat.size <= MAX_REVIEW_BLOB) files.push({ absolute, stat });
         else throw new Error(`Non-regular skill content is not reviewable: ${path.relative(repoRoot, absolute)}`);
       }
     }
@@ -215,12 +271,14 @@ function main() {
   const planOnly = process.argv.includes('--plan');
 
   const files = getChangedSkillFiles(baseSha, headSha);
-  const skillDirs = getChangedSkillDirs(files);
+  const tree = collectReviewTree(files, headSha);
+  const { skillDirs } = tree;
   const unresolvedFiles = getUnresolvedChangedSkillFiles(files, skillDirs);
 
   if (planOnly) {
     writePlan(skillDirs, {
       cacheVersion: process.env.TESSL_REVIEW_CACHE_VERSION,
+      tree,
       unresolvedFiles,
       reviewPlugin,
       threshold,
@@ -238,6 +296,9 @@ function main() {
     return;
   }
 
+  if (reviewFingerprint(skillDirs, { tree }) !== reviewFingerprint(skillDirs)) {
+    throw new Error('Checked-out skill content differs from the immutable review tree');
+  }
   for (const skillDir of skillDirs) {
     const label = reviewLabel(prNumber, skillDir);
     const args = buildReviewArgs(skillDir, {
@@ -265,6 +326,7 @@ module.exports = {
   appendGitHubOutput,
   buildReviewArgs,
   ensureRepoRelative,
+  collectReviewTree,
   getChangedSkillDirs,
   getChangedSkillFiles,
   getUnresolvedChangedSkillFiles,

@@ -16,6 +16,28 @@ function run(command, args, options = {}) {
   if (result.error || result.status !== 0) throw new Error(`${command} failed (${result.status ?? 'missing status'}): ${result.error?.message || ''}`);
   return result;
 }
+function verifyPublicTree(directory) {
+  const stat = fs.lstatSync(directory, { throwIfNoEntry: false });
+  if (!stat) return; // A fresh checkout can let app:setup create it.
+  if (!stat.isDirectory()) throw new Error('Symlink or non-directory web public root');
+  function visit(current) {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const filename = path.join(current, entry.name);
+      if (entry.isDirectory()) visit(filename);
+      else if (!entry.isFile()) throw new Error(`Symlink or unsupported web public entry: ${filename}`);
+    }
+  }
+  visit(directory);
+}
+function requireSameHead(expected, actual) {
+  if (!/^[a-f0-9]{40}$/.test(expected) || expected !== actual) {
+    throw new Error('Web source HEAD changed during validation');
+  }
+  return actual;
+}
+function readHead() {
+  return run('git', ['rev-parse', 'HEAD'], { stdio: 'pipe' }).stdout.toString().trim();
+}
 function outputInventory(directory) {
   if (!fs.lstatSync(directory).isDirectory()) throw new Error('Symlink or non-directory cached web output root');
   const files = Object.create(null);
@@ -99,8 +121,12 @@ function main() {
     fs.rmSync(filename, { force: true });
   }
   const started = Date.now();
+  const head = readHead();
+  const publicDir = path.join(app, 'public');
+  verifyPublicTree(publicDir);
   run('npm', ['run', 'app:setup']);
   run('npm', ['--prefix', app, 'run', 'generate:sitemap']);
+  requireSameHead(head, readHead());
   // Remove prior outputs first: a hit must restore a complete artifact, never mix trees.
   for (const directory of [...Object.values(phases), '.ci-cache']) fs.rmSync(path.join(app, directory), { recursive: true, force: true });
   const summaries = path.join(root, '.turbo/runs');
@@ -111,7 +137,7 @@ function main() {
   const environment = turboEnvironment();
   const taskStarted = Date.now();
   run(process.execPath, [turbo, 'run', 'app:ci:test', 'app:ci:compile', '--cache=local:rw', '--cache-dir', cacheDir,
-    '--env-mode=strict', '--framework-inference=false', '--concurrency=1', '--summarize', '--output-logs=errors-only'], { env: environment });
+    '--env-mode=strict', '--framework-inference=false', '--concurrency=2', '--summarize', '--output-logs=errors-only'], { env: environment });
   const taskMs = Date.now() - taskStarted;
   const added = fs.readdirSync(summaries).filter(file => file.endsWith('.json') && !before.has(file));
   if (added.length !== 1) throw new Error('Missing or ambiguous Turbo run summary');
@@ -121,7 +147,7 @@ function main() {
   // Provenance, prerender and final verification always execute against the current head.
   const finalizeStarted = Date.now();
   run('npm', ['--prefix', app, 'run', 'build:finalize']);
-  const head = run('git', ['rev-parse', 'HEAD'], { stdio: 'pipe' }).stdout.toString().trim();
+  requireSameHead(head, readHead());
   const receipt = { schema: 1, passed: true, head, elapsedMs: Date.now() - started, taskMs, finalizeMs: Date.now() - finalizeStarted,
     toolchain: JSON.parse(environment.AAS_WEB_TOOLCHAIN),
     globalInputsDigest: digest(JSON.stringify(summary.globalCacheInputs)),
@@ -143,4 +169,4 @@ if (require.main === module) {
     else throw new Error('Usage: web_ci.cjs [cacheable test|compile]');
   } catch (error) { console.error(`Web CI failed: ${error.message}`); process.exitCode = 1; }
 }
-module.exports = { compactCache, outputInventory, verifyOutput, turboEnvironment, validateSummary };
+module.exports = { verifyPublicTree, requireSameHead, compactCache, outputInventory, verifyOutput, turboEnvironment, validateSummary };

@@ -3,13 +3,14 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { summarize, compare, summarizeJournal, loadJournalReport } = require("../maintenance_measure.cjs");
+const { summarize, compare, summarizeJournal, loadJournalReport, fetchActionsRuns } = require("../maintenance_measure.cjs");
 const { openStore } = require("../../lib/maintenance-state");
 
 const fixture = (id, start, end, conclusion = "success", jobStart = start) => ({
   run: {
     id,
     path: "ci",
+    run_attempt: 1,
     head_sha: "a".repeat(40),
     status: "completed",
     conclusion,
@@ -149,3 +150,40 @@ delete zeroJob.runnerMs;
 const partial = summarizeJournal({actions:{runs:[zeroJob]}});
 assert.equal(partial.actions.jobsWallClockSumMs, 0);
 assert.equal(partial.actions.runnerSumMs, null);
+
+const first = fixture(31, "02", "20", "failure", "06");
+first.jobs.unshift({ status: "completed", conclusion: "skipped", started_at: first.run.created_at, completed_at: null });
+const second = fixture(31, "02", "39", "success", "31");
+second.run.run_attempt = 2;
+second.run.run_started_at = "2026-10-18T10:00:25.000Z";
+second.jobs.push({ status: "completed", started_at: "2026-10-18T10:00:33.000Z", completed_at: "2026-10-18T10:00:36.000Z" });
+const overlapping = fixture(32, "28", "42", "success", "34");
+const exact = summarize([first, second, overlapping], "editorial");
+assert.equal(exact.successful, true, "latest supplied attempts determine cycle success");
+assert.deepEqual(exact.runs.map((run) => run.firstJobWaitMs), [4000, 6000, 6000]);
+assert.equal(exact.queueComputeOverlapMs, 3000);
+assert.equal(exact.runs[1].runnerMs, 11000);
+assert.equal(exact.runs[1].jobsWallClockMs, 8000);
+assert.equal(exact.runs[1].jobsOverlapMs, 3000);
+assert.equal(exact.runs[1].firstExecutedJobAt, second.jobs[0].started_at);
+assert.equal(exact.runs[1].queueStartSource, "run_started_at");
+const phases = summarizeJournal({ activity, cycle, actions: exact });
+assert.equal(phases.actions.runCount, 2);
+assert.equal(phases.actions.attemptCount, 3);
+assert.equal(phases.actions.queueWallClockMs, 13000);
+assert.equal(phases.actions.computeWallClockMs, 25000);
+assert(phases.phaseOverlaps.some(({ phases: names, ms }) => names.join("/") === "actions:queue/actions:compute" && ms === 3000));
+assert.throws(() => summarize([second, second], "editorial"), /Duplicate exact run attempt/);
+assert.throws(() => summarize([{ ...second, jobs: [{ ...second.jobs[0], run_attempt: 1 }] }], "editorial"), /mismatched/);
+assert.throws(() => summarize([{ ...first, jobs: [first.jobs[0]] }], "editorial"), /Incomplete/);
+assert.throws(() => summarize([{ ...second, run: { ...second.run, run_started_at: null } }], "editorial"), /Invalid run attempt timing/);
+assert.equal(summarizeJournal({ actions: { runs: [{ ...exact.runs[0], attempt: null }] } }).actions.complete, false);
+const apiCalls = [];
+const fetched = fetchActionsRuns(["31:2"], (args) => {
+  apiCalls.push(args.at(-1));
+  return args.includes("--paginate") ? [{ jobs: second.jobs }] : second.run;
+});
+assert.deepEqual(fetched, [second]);
+assert(apiCalls[0].endsWith("/runs/31/attempts/2"));
+assert(apiCalls[1].endsWith("/runs/31/attempts/2/jobs?per_page=100"));
+assert.throws(() => fetchActionsRuns(["31:2"], () => first.run), /attempt unavailable/);

@@ -7,12 +7,13 @@ import json
 import os
 import re
 import shutil
+import stat
 import tempfile
 import time
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 import yaml
 
@@ -169,14 +170,27 @@ def _read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+def _json_bytes(payload: dict[str, Any]) -> bytes:
+    return (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def _write_text(path: Path, content: str) -> None:
+def _safe_output_path(root: Path, path: Path) -> None:
+    current = root
+    for part in path.relative_to(root).parts:
+        current /= part
+        if current.is_symlink():
+            raise ValueError(f"Output path must not contain a symlink: {current}")
+
+
+def _write_output(root: Path, path: Path, content: bytes) -> None:
+    _safe_output_path(root, path)
+    if path.exists():
+        if not path.is_file():
+            raise ValueError(f"Unsupported output file type: {path}")
+        if path.read_bytes() == content:
+            return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8", newline="\n")
+    path.write_bytes(content)
 
 
 def _clean_group_label(group: str) -> str:
@@ -616,51 +630,6 @@ def render_bundles_doc(
     )
 
 
-def _copy_file_contents(src: Path, dest: Path, allowed_root: Path) -> None:
-    resolved_src = src.resolve(strict=True)
-    resolved_src.relative_to(allowed_root.resolve())
-
-    if resolved_src.is_dir():
-        dest.mkdir(parents=True, exist_ok=True)
-        for child in resolved_src.iterdir():
-            _copy_file_contents(child, dest / child.name, allowed_root)
-        return
-
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(resolved_src, dest)
-
-
-def _copy_skill_directory(
-    root: Path,
-    skill_id: str,
-    destination_root: Path,
-    destination_id: str | None = None,
-    portable_frontmatter: bool = False,
-) -> None:
-    skills_root = root / "skills"
-    source = (skills_root / skill_id).resolve(strict=True)
-    source.relative_to(skills_root.resolve())
-    if not source.is_dir():
-        raise ValueError(f"Editorial bundle skill '{skill_id}' is not a directory.")
-
-    skill_dest = destination_root / (destination_id or skill_id)
-    if skill_dest.exists():
-        shutil.rmtree(skill_dest)
-
-    for child in source.iterdir():
-        _copy_file_contents(child, skill_dest / child.name, skills_root)
-
-    if portable_frontmatter:
-        skill_markdown = skill_dest / "SKILL.md"
-        _write_text(
-            skill_markdown,
-            _portable_skill_markdown(skill_markdown.read_text(encoding="utf-8")),
-        )
-
-    if not (skill_dest / "SKILL.md").is_file():
-        raise ValueError(f"Copied bundle skill '{skill_id}' is missing SKILL.md in {skill_dest}")
-
-
 def _root_claude_plugin_manifest(metadata: dict[str, Any], supported_skill_count: int) -> dict[str, Any]:
     supported_label = _format_count_label(supported_skill_count)
     return {
@@ -978,87 +947,127 @@ def _remove_tree(path: Path, retries: int = 3, delay_seconds: float = 0.1) -> No
         raise last_error
 
 
-def _materialize_plugin_skills(root: Path, destination_root: Path, skill_ids: list[str]) -> None:
-    destination_root.mkdir(parents=True, exist_ok=True)
-
-    for skill_id in skill_ids:
-        _copy_skill_directory(root, skill_id, destination_root)
+class MirroredFile(NamedTuple):
+    content: bytes
+    mode: int | None = None  # Generated files use the default non-executable mode.
 
 
-def _skill_tree_files(
-    root: Path,
-    skill_ids: list[str],
-    destination_ids: dict[str, str] | None = None,
-) -> dict[str, Path]:
-    files: dict[str, Path] = {}
-    skills_root = root / "skills"
-    resolved_skills_root = skills_root.resolve()
+Inventory = dict[str, MirroredFile | None]  # None represents a directory.
 
-    def collect(source_path: Path, relative_path: Path) -> None:
-        resolved_source = source_path.resolve(strict=True)
-        resolved_source.relative_to(resolved_skills_root)
-        if resolved_source.is_dir():
-            for child in resolved_source.iterdir():
-                collect(child, relative_path / child.name)
-            return
-        files[relative_path.as_posix()] = resolved_source
 
-    for skill_id in skill_ids:
-        source_root = skills_root / skill_id
-        if not source_root.is_dir():
+class SkillInventory:
+    def __init__(self, root: Path) -> None:
+        self.skills_root = (root / "skills").resolve()
+        self.trees: dict[str, Inventory] = {}
+        self.portable_markdown: dict[str, MirroredFile] = {}
+
+    def _tree(self, skill_id: str) -> Inventory:
+        if skill_id in self.trees:
+            return self.trees[skill_id]
+        _validate_bundle_skill_id(skill_id)
+        source = (self.skills_root / skill_id).resolve(strict=True)
+        source.relative_to(self.skills_root)
+        if not source.is_dir():
             raise ValueError(f"Expected canonical skill directory is missing: {skill_id}")
-        destination_id = destination_ids.get(skill_id, skill_id) if destination_ids else skill_id
-        for child in source_root.iterdir():
-            collect(child, Path(destination_id) / child.name)
 
-    return files
+        tree: Inventory = {}
+
+        def collect(directory: Path, prefix: str, ancestors: set[Path]) -> None:
+            with os.scandir(directory) as children:
+                for child in children:
+                    path = Path(child.path)
+                    filename = prefix + child.name
+                    if child.is_symlink():
+                        path = path.resolve(strict=True)
+                        path.relative_to(self.skills_root)
+                        mode = path.stat().st_mode
+                    else:
+                        mode = child.stat(follow_symlinks=False).st_mode
+                    if stat.S_ISDIR(mode):
+                        if path in ancestors:
+                            raise ValueError(f"Cycle in canonical skill directory: {path}")
+                        tree[filename] = None
+                        collect(path, filename + "/", ancestors | {path})
+                    elif stat.S_ISREG(mode):
+                        tree[filename] = MirroredFile(path.read_bytes(), stat.S_IMODE(mode))
+                    else:
+                        raise ValueError(f"Unsupported canonical skill file type: {path}")
+
+        collect(source, "", {source})
+        if tree.get("SKILL.md") is None:
+            raise ValueError(f"Canonical skill '{skill_id}' is missing SKILL.md")
+        self.trees[skill_id] = tree
+        return tree
+
+    def add_skills(self, inventory: Inventory, skill_ids: list[str], portable: bool = False) -> None:
+        inventory["skills"] = None
+        for skill_id in skill_ids:
+            tree = self._tree(skill_id)
+            destination = _bundle_skill_destination_id(skill_id) if portable else skill_id
+            parts = destination.split("/")
+            for count in range(1, len(parts) + 1):
+                inventory["skills/" + "/".join(parts[:count])] = None
+            prefix = f"skills/{destination}/"
+            inventory.update((prefix + name, entry) for name, entry in tree.items())
+            if portable:
+                if skill_id not in self.portable_markdown:
+                    primary = tree["SKILL.md"]
+                    text = primary.content.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+                    self.portable_markdown[skill_id] = MirroredFile(
+                        _portable_skill_markdown(text).encode("utf-8"), primary.mode
+                    )
+                inventory[prefix + "SKILL.md"] = self.portable_markdown[skill_id]
 
 
-def _assert_skill_mirror_matches(
-    root: Path,
-    destination_root: Path,
-    skill_ids: list[str],
-    label: str,
-    destination_ids: dict[str, str] | None = None,
-    portable_frontmatter: bool = False,
-) -> None:
-    if destination_root.is_symlink():
-        raise ValueError(f"{label} skills directory must not be a symlink: {destination_root}")
-    if not destination_root.is_dir():
-        raise ValueError(f"{label} skills directory is missing: {destination_root}")
+def _add_generated_file(inventory: Inventory, relative_path: str, content: bytes) -> None:
+    for parent in Path(relative_path).parents:
+        if parent != Path("."):
+            inventory[parent.as_posix()] = None
+    inventory[relative_path] = MirroredFile(content)
 
-    expected_files = _skill_tree_files(root, skill_ids, destination_ids)
-    actual_files = {
-        path.relative_to(destination_root).as_posix(): path
-        for path in destination_root.rglob("*")
-        if path.is_file()
-    }
-    mirrored_symlinks = sorted(
-        path.relative_to(destination_root).as_posix()
-        for path in destination_root.rglob("*")
-        if path.is_symlink()
-    )
-    if mirrored_symlinks:
-        raise ValueError(f"{label} contains unexpected symlink: {mirrored_symlinks[0]}")
-    expected_paths = set(expected_files)
-    actual_paths = set(actual_files)
 
-    missing = sorted(expected_paths - actual_paths)
+def _inventory_drift(destination: Path, inventory: Inventory) -> str | None:
+    if destination.is_symlink():
+        raise ValueError(f"Plugin directory must not be a symlink: {destination}")
+    if not destination.is_dir():
+        if destination.exists() and not destination.is_file():
+            raise ValueError(f"Unsupported plugin destination file type: {destination}")
+        return f"missing plugin directory: {destination}"
+
+    seen: set[str] = set()
+    drift: list[str] = []
+
+    def inspect(directory: Path, prefix: str) -> None:
+        with os.scandir(directory) as children:
+            for child in sorted(children, key=lambda entry: entry.name):
+                name = prefix + child.name
+                if child.is_symlink():
+                    raise ValueError(f"{destination} contains unexpected symlink: {name}")
+                seen.add(name)
+                expected = inventory.get(name)
+                if child.is_dir(follow_symlinks=False):
+                    if name not in inventory or expected is not None:
+                        drift.append(f"unexpected mirrored directory: {name}")
+                    inspect(Path(child.path), name + "/")
+                elif child.is_file(follow_symlinks=False):
+                    if expected is None:
+                        drift.append(f"unexpected mirrored file: {name}")
+                        continue
+                    actual_mode = stat.S_IMODE(child.stat(follow_symlinks=False).st_mode)
+                    mode_matches = (actual_mode == expected.mode if expected.mode is not None
+                                    else not (actual_mode & 0o111))
+                    if not mode_matches:
+                        drift.append(f"incorrect mirrored file mode: {name}")
+                    elif Path(child.path).read_bytes() != expected.content:
+                        drift.append(f"stale mirrored file: {name}")
+                else:
+                    raise ValueError(f"Unsupported plugin destination file type: {child.path}")
+
+    inspect(destination, "")
+    missing = inventory.keys() - seen
     if missing:
-        raise ValueError(f"{label} is missing mirrored file: {missing[0]}")
-
-    unexpected = sorted(actual_paths - expected_paths)
-    if unexpected:
-        raise ValueError(f"{label} contains unexpected mirrored file: {unexpected[0]}")
-
-    for relative_path in sorted(expected_paths):
-        expected_content = expected_files[relative_path].read_bytes()
-        if portable_frontmatter and relative_path.endswith("/SKILL.md"):
-            expected_content = _portable_skill_markdown(
-                expected_files[relative_path].read_text(encoding="utf-8")
-            ).encode("utf-8")
-        if expected_content != actual_files[relative_path].read_bytes():
-            raise ValueError(f"{label} contains stale mirrored file: {relative_path}")
+        return f"missing mirrored entry: {min(missing)}"
+    return min(drift) if drift else None
 
 
 def _assert_json_matches(
@@ -1067,45 +1076,11 @@ def _assert_json_matches(
     label: str,
     allowed_root: Path,
 ) -> None:
-    relative_path = path.relative_to(allowed_root)
-    current_path = allowed_root
-    for part in relative_path.parts:
-        current_path /= part
-        if current_path.is_symlink():
-            raise ValueError(f"{label} path must not contain a symlink: {current_path}")
+    _safe_output_path(allowed_root, path)
     if not path.is_file():
         raise ValueError(f"{label} is missing: {path}")
-    expected_content = (json.dumps(expected, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-    if path.read_bytes() != expected_content:
+    if path.read_bytes() != _json_bytes(expected):
         raise ValueError(f"{label} is out of sync: {path}")
-
-
-def _assert_plugin_metadata_layout(
-    plugin_root: Path,
-    expected_relative_paths: set[str],
-    label: str,
-) -> None:
-    if plugin_root.is_symlink():
-        raise ValueError(f"{label} root must not be a symlink: {plugin_root}")
-    if not plugin_root.is_dir():
-        raise ValueError(f"{label} root is missing: {plugin_root}")
-    actual_relative_paths = {
-        path.relative_to(plugin_root).as_posix()
-        for path in plugin_root.rglob("*")
-        if path.is_file() and "skills" not in path.relative_to(plugin_root).parts[:1]
-    }
-    unexpected_symlinks = sorted(
-        path.relative_to(plugin_root).as_posix()
-        for path in plugin_root.rglob("*")
-        if path.is_symlink() and "skills" not in path.relative_to(plugin_root).parts[:1]
-    )
-    if unexpected_symlinks:
-        raise ValueError(f"{label} contains unexpected metadata symlink: {unexpected_symlinks[0]}")
-    if actual_relative_paths != expected_relative_paths:
-        missing = sorted(expected_relative_paths - actual_relative_paths)
-        unexpected = sorted(actual_relative_paths - expected_relative_paths)
-        detail = f"missing {missing[0]}" if missing else f"unexpected {unexpected[0]}"
-        raise ValueError(f"{label} metadata layout is out of sync: {detail}")
 
 
 def _bundle_asset_sources(root: Path, bundle: dict[str, Any]) -> dict[str, Path]:
@@ -1135,19 +1110,38 @@ def _bundle_asset_sources(root: Path, bundle: dict[str, Any]) -> dict[str, Path]
     return asset_sources
 
 
-def _assert_bundle_assets(
-    plugin_root: Path,
-    asset_sources: dict[str, Path],
-    label: str,
-) -> None:
-    for relative_path, source_path in asset_sources.items():
-        destination_path = plugin_root / relative_path
-        if source_path.is_symlink() or not source_path.is_file():
-            raise ValueError(f"{label} source asset is missing or unsafe: {source_path}")
-        if destination_path.is_symlink() or not destination_path.is_file():
-            raise ValueError(f"{label} asset is missing or unsafe: {relative_path}")
-        if destination_path.read_bytes() != source_path.read_bytes():
-            raise ValueError(f"{label} asset is out of sync: {relative_path}")
+def _root_plugin_inventories(
+    metadata: dict[str, Any],
+    compatibility: dict[str, dict[str, Any]],
+    sources: SkillInventory,
+) -> Iterator[tuple[str, Inventory]]:
+    for target, name, render in (
+        ("codex", ROOT_CODEX_PLUGIN_NAME, _root_codex_plugin_manifest),
+        ("claude", ROOT_CLAUDE_PLUGIN_DIRNAME, _root_claude_plugin_manifest),
+    ):
+        skill_ids = _supported_skill_ids(compatibility, target)
+        inventory: Inventory = {}
+        sources.add_skills(inventory, skill_ids)
+        _add_generated_file(inventory, f".{target}-plugin/plugin.json",
+                            _json_bytes(render(metadata, len(skill_ids))))
+        yield name, inventory
+
+
+def _bundle_plugin_inventory(
+    root: Path,
+    metadata: dict[str, Any],
+    bundle: dict[str, Any],
+    targets: set[str],
+    portable: bool,
+    sources: SkillInventory,
+) -> Inventory:
+    inventory: Inventory = {}
+    sources.add_skills(inventory, [skill["id"] for skill in bundle["skills"]], portable)
+    for relative_path, manifest in _bundle_plugin_manifests(metadata, bundle, targets):
+        _add_generated_file(inventory, relative_path, _json_bytes(manifest))
+    for relative_path, source in _bundle_asset_sources(root, bundle).items():
+        _add_generated_file(inventory, relative_path, source.read_bytes())
+    return inventory
 
 
 def check_editorial_bundle_plugins(
@@ -1160,85 +1154,35 @@ def check_editorial_bundle_plugins(
         bundle["id"]: _bundle_target_status(bundle, compatibility)
         for bundle in bundles
     }
-    codex_skill_ids = _supported_skill_ids(compatibility, "codex")
     claude_skill_ids = _supported_skill_ids(compatibility, "claude")
+    for path, expected, label in (
+        (CODEX_MARKETPLACE_PATH, _render_codex_marketplace(bundles, bundle_support), "Codex marketplace"),
+        (CLAUDE_MARKETPLACE_PATH, _render_claude_marketplace(metadata, bundles, bundle_support), "Claude marketplace"),
+        (CLAUDE_PLUGIN_PATH, _root_claude_plugin_manifest(metadata, len(claude_skill_ids)), "root Claude plugin manifest"),
+    ):
+        _assert_json_matches(root / path, expected, label, root)
 
-    _assert_json_matches(
-        root / CODEX_MARKETPLACE_PATH,
-        _render_codex_marketplace(bundles, bundle_support),
-        "Codex marketplace",
-        root,
-    )
-    _assert_json_matches(
-        root / CLAUDE_MARKETPLACE_PATH,
-        _render_claude_marketplace(metadata, bundles, bundle_support),
-        "Claude marketplace",
-        root,
-    )
-    _assert_json_matches(
-        root / CLAUDE_PLUGIN_PATH,
-        _root_claude_plugin_manifest(metadata, len(claude_skill_ids)),
-        "root Claude plugin manifest",
-        root,
-    )
-
-    codex_root = root / "plugins" / ROOT_CODEX_PLUGIN_NAME
-    claude_root = root / "plugins" / ROOT_CLAUDE_PLUGIN_DIRNAME
-    _assert_json_matches(
-        codex_root / ".codex-plugin" / "plugin.json",
-        _root_codex_plugin_manifest(metadata, len(codex_skill_ids)),
-        "root Codex plugin manifest",
-        root,
-    )
-    _assert_json_matches(
-        claude_root / ".claude-plugin" / "plugin.json",
-        _root_claude_plugin_manifest(metadata, len(claude_skill_ids)),
-        "root Claude plugin manifest",
-        root,
-    )
-    _assert_plugin_metadata_layout(
-        codex_root,
-        {".codex-plugin/plugin.json"},
-        "root Codex plugin",
-    )
-    _assert_plugin_metadata_layout(
-        claude_root,
-        {".claude-plugin/plugin.json"},
-        "root Claude plugin",
-    )
-    _assert_skill_mirror_matches(root, codex_root / "skills", codex_skill_ids, "root Codex plugin")
-    _assert_skill_mirror_matches(root, claude_root / "skills", claude_skill_ids, "root Claude plugin")
-
+    plugins_root = root / "plugins"
+    _safe_output_path(root, plugins_root)
     packages = list(_bundle_plugin_packages(bundles, bundle_support))
     expected_bundle_names = {name for name, *_ in packages}
-    actual_bundle_names = {path.name for path in _generated_bundle_paths(root / "plugins")}
+    actual_bundle_names = {path.name for path in _generated_bundle_paths(plugins_root)}
     if actual_bundle_names != expected_bundle_names:
         missing = sorted(expected_bundle_names - actual_bundle_names)
         unexpected = sorted(actual_bundle_names - expected_bundle_names)
         detail = f"missing {missing[0]}" if missing else f"unexpected {unexpected[0]}"
         raise ValueError(f"Generated bundle plugin directories are out of sync: {detail}")
 
-    for name, bundle, targets, portable_layout in packages:
-        plugin_root = root / "plugins" / name
-        skill_ids = [skill["id"] for skill in bundle["skills"]]
-        destination_ids = (
-            {skill_id: _bundle_skill_destination_id(skill_id) for skill_id in skill_ids}
-            if portable_layout
-            else None
-        )
-        label = f"bundle plugin {name}"
-        _assert_skill_mirror_matches(
-            root, plugin_root / "skills", skill_ids, label, destination_ids, portable_layout
-        )
-
-        expected_manifest_paths: set[str] = set()
-        for relative_path, manifest in _bundle_plugin_manifests(metadata, bundle, targets):
-            expected_manifest_paths.add(relative_path)
-            _assert_json_matches(plugin_root / relative_path, manifest, label, root)
-        asset_sources = _bundle_asset_sources(root, bundle)
-        expected_manifest_paths.update(asset_sources)
-        _assert_bundle_assets(plugin_root, asset_sources, label)
-        _assert_plugin_metadata_layout(plugin_root, expected_manifest_paths, label)
+    sources = SkillInventory(root)
+    for name, inventory in _root_plugin_inventories(metadata, compatibility, sources):
+        drift = _inventory_drift(plugins_root / name, inventory)
+        if drift:
+            raise ValueError(f"Root plugin {name}: {drift}")
+    for name, bundle, targets, portable in packages:
+        inventory = _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
+        drift = _inventory_drift(plugins_root / name, inventory)
+        if drift:
+            raise ValueError(f"Bundle plugin {name}: {drift}")
 
 
 def _remove_path(path: Path) -> None:
@@ -1274,14 +1218,15 @@ def _replace_directory_atomically(
 
         os.replace(staging_root, destination_root)
     except Exception:
-        if replaced_existing and backup_root.exists() and not destination_root.exists():
+        if replaced_existing and not destination_root.exists():
             os.replace(backup_root, destination_root)
         raise
+    else:
+        if replaced_existing:
+            _remove_path(backup_root)
     finally:
         if staging_root.exists():
             _remove_path(staging_root)
-        if backup_root.exists():
-            _remove_path(backup_root)
 
 
 def _supported_skill_ids(
@@ -1295,76 +1240,22 @@ def _supported_skill_ids(
     )
 
 
-def _sync_root_plugins(
-    root: Path,
-    metadata: dict[str, Any],
-    compatibility: dict[str, dict[str, Any]],
-) -> None:
-    codex_skill_ids = _supported_skill_ids(compatibility, "codex")
-    claude_skill_ids = _supported_skill_ids(compatibility, "claude")
+def _sync_plugin_inventory(destination: Path, inventory: Inventory) -> None:
+    if _inventory_drift(destination, inventory) is None:
+        return
 
-    codex_root = root / "plugins" / ROOT_CODEX_PLUGIN_NAME
-    claude_root = root / "plugins" / ROOT_CLAUDE_PLUGIN_DIRNAME
+    def populate(staging_root: Path) -> None:
+        for relative_path, entry in inventory.items():
+            path = staging_root / relative_path
+            if entry is None:
+                path.mkdir(parents=True, exist_ok=True)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(entry.content)
+            if entry.mode is not None and stat.S_IMODE(path.stat().st_mode) != entry.mode:
+                path.chmod(entry.mode)
 
-    def populate_codex_root(staging_root: Path) -> None:
-        _materialize_plugin_skills(root, staging_root / "skills", codex_skill_ids)
-        _write_json(
-            staging_root / ".codex-plugin" / "plugin.json",
-            _root_codex_plugin_manifest(metadata, len(codex_skill_ids)),
-        )
-
-    def populate_claude_root(staging_root: Path) -> None:
-        _materialize_plugin_skills(root, staging_root / "skills", claude_skill_ids)
-        _write_json(
-            staging_root / ".claude-plugin" / "plugin.json",
-            _root_claude_plugin_manifest(metadata, len(claude_skill_ids)),
-        )
-
-    _replace_directory_atomically(codex_root, populate_codex_root)
-    _replace_directory_atomically(claude_root, populate_claude_root)
-
-    claude_manifest = _root_claude_plugin_manifest(metadata, len(claude_skill_ids))
-    _write_json(root / CLAUDE_PLUGIN_PATH, claude_manifest)
-
-
-def _sync_bundle_plugin_directory(
-    root: Path,
-    metadata: dict[str, Any],
-    bundle: dict[str, Any],
-    name: str,
-    targets: set[str],
-    portable_layout: bool,
-) -> None:
-    plugin_root = root / "plugins" / name
-
-    def populate_bundle_plugin(staging_root: Path) -> None:
-        bundle_skills_root = staging_root / "skills"
-        bundle_skills_root.mkdir(parents=True, exist_ok=True)
-
-        for skill in bundle["skills"]:
-            _copy_skill_directory(
-                root,
-                skill["id"],
-                bundle_skills_root,
-                (
-                    _bundle_skill_destination_id(skill["id"])
-                    if portable_layout
-                    else None
-                ),
-                portable_layout,
-            )
-
-        for relative_path, manifest in _bundle_plugin_manifests(metadata, bundle, targets):
-            _write_json(staging_root / relative_path, manifest)
-
-        for relative_path, source_path in _bundle_asset_sources(root, bundle).items():
-            if source_path.is_symlink() or not source_path.is_file():
-                raise ValueError(f"Flagship plugin source asset is missing or unsafe: {source_path}")
-            destination_path = staging_root / relative_path
-            destination_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source_path, destination_path)
-
-    _replace_directory_atomically(plugin_root, populate_bundle_plugin)
+    _replace_directory_atomically(destination, populate)
 
 
 def sync_editorial_bundle_plugins(
@@ -1372,12 +1263,18 @@ def sync_editorial_bundle_plugins(
     metadata: dict[str, Any],
     bundles: list[dict[str, Any]],
     bundle_support: dict[str, dict[str, Any]],
+    *,
+    sources: SkillInventory | None = None,
 ) -> None:
     plugins_root = root / "plugins"
+    _safe_output_path(root, plugins_root)
+    if sources is None:
+        sources = SkillInventory(root)
     packages = list(_bundle_plugin_packages(bundles, bundle_support))
     expected_plugin_names = {name for name, *_ in packages}
-    for name, bundle, targets, portable_layout in packages:
-        _sync_bundle_plugin_directory(root, metadata, bundle, name, targets, portable_layout)
+    for name, bundle, targets, portable in packages:
+        inventory = _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
+        _sync_plugin_inventory(plugins_root / name, inventory)
 
     stale_plugin_roots = [
         plugins_root / "antigravity-awesome-skills",
@@ -1413,20 +1310,24 @@ def sync_editorial_bundles(root: Path, *, compatibility_report=None) -> None:
         for bundle in bundles
     }
 
-    _write_text(
-        root / "docs" / "users" / "bundles.md",
-        render_bundles_doc(root, metadata, bundles, compatibility),
+    plugins_root = root / "plugins"
+    _safe_output_path(root, plugins_root)
+    sources = SkillInventory(root)
+    for name, inventory in _root_plugin_inventories(metadata, compatibility, sources):
+        _sync_plugin_inventory(plugins_root / name, inventory)
+
+    _write_output(
+        root, root / "docs" / "users" / "bundles.md",
+        render_bundles_doc(root, metadata, bundles, compatibility).encode("utf-8"),
     )
-    _sync_root_plugins(root, metadata, compatibility)
-    _write_json(
-        root / CLAUDE_MARKETPLACE_PATH,
-        _render_claude_marketplace(metadata, bundles, bundle_support),
-    )
-    _write_json(
-        root / CODEX_MARKETPLACE_PATH,
-        _render_codex_marketplace(bundles, bundle_support),
-    )
-    sync_editorial_bundle_plugins(root, metadata, bundles, bundle_support)
+    claude_skill_ids = _supported_skill_ids(compatibility, "claude")
+    for path, manifest in (
+        (CLAUDE_PLUGIN_PATH, _root_claude_plugin_manifest(metadata, len(claude_skill_ids))),
+        (CLAUDE_MARKETPLACE_PATH, _render_claude_marketplace(metadata, bundles, bundle_support)),
+        (CODEX_MARKETPLACE_PATH, _render_codex_marketplace(bundles, bundle_support)),
+    ):
+        _write_output(root, root / path, _json_bytes(manifest))
+    sync_editorial_bundle_plugins(root, metadata, bundles, bundle_support, sources=sources)
 
 
 def parse_args() -> argparse.Namespace:
