@@ -38,6 +38,48 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [21.11.0] - 2026-12-06 - "Release Verification and Spatial Networks"
+
+AAS adds 59 skills for release and protocol verification, spatial network analysis, reliable Rust and Python I/O, and accessible interfaces. It updates 42 existing skills and removes one, bringing the catalog to 3,346 skills.
+
+### New skills
+
+- Verify resumable tus uploads and S3 multipart integrity, Android split installation and App Links, and native library packaging, relocatability, and ABI layout.
+- Check AsyncAPI message routing, MQTT session recovery, CSVW table contracts, and SHACL Core validation using local evidence.
+- Verify glTF and GLB layout, accessors, animation, materials, scene hierarchy, topology, skins, morph targets, and extension compatibility.
+- Diagnose Rust stream I/O and Python CLI boundary failures, and verify Git archive attributes, PyIceberg field identity, Cargo patch selection, gzip members, and XLSX formula caches.
+- Check CSS custom properties, reusable dialogs, form submitters, inline SVG IDs, and responsive tables. Test grapheme limits, IME composition, and MessageFormat 2 variables.
+- Build urban spatial networks with City2Graph. Verify Kubernetes node maintenance, OpenTimelineIO edit ranges, and HLS subtitle rendition and timestamps.
+- Add read-only workflows for inbox-to-CRM contact scoring, Pinnacle odds retrieval, and auditing MCP and agent configuration files. Add GivAgent public developer lookups and Tivrin job search, stated-pay benchmarks, and local resume review.
+
+### Improvements
+
+- Keep clipboard feedback timers independent for the two Skill Detail copy actions and clear them on unmount.
+- Restore usable Neon and video OCR workflows and update Feraterra Arena Trading to 1.0.3. Remove `auri-core` as part of the catalog audit cleanup.
+- Add ai-agent-skills, Giky API Visual Planner, Idea Landscape, Motion Graphics Skills, and the CISA KEV and NVD MCP to README Additional Sources.
+
+### Security and distribution
+
+- Apply catalog audit corrections to canonical skills and align StageShow and the Remotion fixture packages and lockfiles.
+- Preserve protected maintenance evidence and improve release draft accuracy. Make GitHub Release and Pages the default publication target.
+
+### Contributors
+
+- Thanks to @a47968207-hash ([#2845](https://github.com/sickn33/agentic-awesome-skills/pull/2845)).
+- Thanks to @CraftCamp1 ([#2855](https://github.com/sickn33/agentic-awesome-skills/pull/2855)).
+- Thanks to @FeraTerra ([#2864](https://github.com/sickn33/agentic-awesome-skills/pull/2864)).
+- Thanks to @Koushik-Katkam ([#2833](https://github.com/sickn33/agentic-awesome-skills/pull/2833), [#2834](https://github.com/sickn33/agentic-awesome-skills/pull/2834), [#2835](https://github.com/sickn33/agentic-awesome-skills/pull/2835), [#2836](https://github.com/sickn33/agentic-awesome-skills/pull/2836), [#2837](https://github.com/sickn33/agentic-awesome-skills/pull/2837), [#2838](https://github.com/sickn33/agentic-awesome-skills/pull/2838), [#2839](https://github.com/sickn33/agentic-awesome-skills/pull/2839), [#2840](https://github.com/sickn33/agentic-awesome-skills/pull/2840), [#2841](https://github.com/sickn33/agentic-awesome-skills/pull/2841)).
+- Thanks to @neutral-Stage ([#2832](https://github.com/sickn33/agentic-awesome-skills/pull/2832)).
+- Thanks to @pinnfeed ([#2844](https://github.com/sickn33/agentic-awesome-skills/pull/2844)).
+- Thanks to @ShianMike ([#2846](https://github.com/sickn33/agentic-awesome-skills/pull/2846), [#2847](https://github.com/sickn33/agentic-awesome-skills/pull/2847), [#2848](https://github.com/sickn33/agentic-awesome-skills/pull/2848), [#2849](https://github.com/sickn33/agentic-awesome-skills/pull/2849)).
+- Thanks to @seankwon816 ([#2829](https://github.com/sickn33/agentic-awesome-skills/pull/2829)).
+- Thanks to @seenmttai ([#2856](https://github.com/sickn33/agentic-awesome-skills/pull/2856)).
+- Thanks to @shisan12323 ([#2871](https://github.com/sickn33/agentic-awesome-skills/pull/2871)).
+- Thanks to @theluckystrike ([#2866](https://github.com/sickn33/agentic-awesome-skills/pull/2866)).
+- Thanks to @ysskrishna ([#2854](https://github.com/sickn33/agentic-awesome-skills/pull/2854)).
+- Thanks to @yu-ta-sato ([#2862](https://github.com/sickn33/agentic-awesome-skills/pull/2862)).
+- Thanks to @ZhangcanDing ([#2865](https://github.com/sickn33/agentic-awesome-skills/pull/2865)).
+
 ## [21.10.0] - 2026-12-05 - "Rust, Protocol, and Accessibility Diagnostics"
 
 AAS adds 22 skills for Rust packaging and concurrency diagnostics, HTTP cache and conditional-request verification, Parquet and frontend round trips, and MCP or paid-service workflows, bringing the catalog to 3,288 skills.
