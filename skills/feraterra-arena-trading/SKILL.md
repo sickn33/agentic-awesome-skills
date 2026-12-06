@@ -39,35 +39,47 @@ Unlike candle-level or mid-price backtesters that assume instant zero-latency fi
 }
 ```
 
-### Option B: Zero-Install Local MCP Wrapper (`npx` or `uvx`)
+### Option B — Local MCP wrapper
 
 ```bash
-npx -y mcp-server-feraterra
+npx mcp-server-feraterra@1.0.3
 # or via Python uv:
-uvx mcp-server-feraterra
+uvx mcp-server-feraterra==1.0.3
 ```
 
-### Option C: Local Python Drop-In Shims (`pip install feraterra`)
+### Option C — Local benchmark CLI
 
-```python
-import feraterra
+The simulation engine and MCP wrapper are separate packages. The example uses the released engine CLI and a simulation-only strategy file supplied by the user. Run it in a dedicated output directory with no exchange credentials.
 
-# Drop-in replacement for py_clob_client.client.ClobClient or hyperliquid.exchange.Exchange:
-report = feraterra.audit_polymarket_spread(spread_bps=40.0, cancel_latency_ms=150)
-print("Naive PnL ($):", report["naive_pnl_usd"], "FIFO Shadow PnL ($):", report["shadow_pnl_usd"])
+```bash
+python -m pip install feraterra==1.0.2
+feraterra benchmark \
+  --pack polymarket_news_shock \
+  --bot ./simulation-only-bot.py \
+  --cancel-latency-ms 150 \
+  --json-out baseline.json \
+  --html-out baseline.html
 ```
 
 ## Examples
 
-- **Prompt:** "Run a 150ms cancel-latency audit on a 40 bps Polymarket spread strategy and compare naive paper PnL vs L3 FIFO queue PnL."
+- **Prompt:** "Replay my local simulation-only Polymarket strategy with 150 ms cancel latency and compare naive paper PnL with L3 FIFO queue PnL."
 - **Expected output:** Side-by-side Naive Paper PnL vs Shadow-CLOB FIFO PnL, queue-missed fill count, toxic adverse-sweep fills during cancel flight, and 1s/5s markout bps.
 
 ## Limitations
 
 - Simulates execution mechanics locally on `127.0.0.1:8085` or via synthetic/historical replay; it does not execute live trades on Polymarket or Hyperliquid mainnet.
 - Historical replay accuracy depends on tick granularity (`Tardis.dev` L2/L3 incremental feeds provide tighter queue-position fidelity than coarse 1-minute snapshots).
+- The Polymarket starter benchmark and historical replay are distinct from the licensed Hyperliquid synthetic benchmark packs. Check the installed engine's available packs before selecting one.
 
 ## Safety and side effects
 
 - **Reads / network:** Local `arena-server` binds strictly to loopback (`127.0.0.1:8085`). Hosted MCP (`https://mcp.feraterra.app/mcp`) accepts only simulation parameters over HTTPS.
 - **Writes / secrets:** Requires zero wallet private keys or live exchange API secrets. Never pass live private keys into simulation configs.
+- The local benchmark executes the supplied strategy file and writes to the selected report paths. Use a simulation-only strategy with no live exchange endpoints or production credentials.
+
+## Sources
+
+- [Fera Terra engine 1.0.2 and benchmark CLI](https://pypi.org/project/feraterra/1.0.2/)
+- [MCP wrapper 1.0.3 on npm](https://www.npmjs.com/package/mcp-server-feraterra/v/1.0.3)
+- [MCP wrapper 1.0.3 on PyPI](https://pypi.org/project/mcp-server-feraterra/1.0.3/)
