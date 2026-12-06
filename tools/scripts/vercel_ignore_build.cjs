@@ -17,19 +17,30 @@ function packageVersion(revision) {
   return version;
 }
 
+function isReleaseSubject(subject) {
+  const tag = subject.match(releaseSubject)?.[1];
+  return Boolean(tag && releaseTag.test(tag));
+}
+
 function ignoreBuild() {
   if (process.env.VERCEL_ENV !== 'production') return 1;
 
   try {
     const subject = git('show', '-s', '--format=%s', 'HEAD');
-    const tag = subject.match(releaseSubject)?.[1];
-    if (releaseTag.test(tag) || git('tag', '--points-at', 'HEAD').split('\n').some(name => releaseTag.test(name))) {
+    if (isReleaseSubject(subject) || git('tag', '--points-at', 'HEAD').split('\n').some(name => releaseTag.test(name))) {
       return 1;
     }
 
     // Compare with the first parent so release squash and merge commits behave alike.
     return packageVersion('HEAD') === packageVersion('HEAD^1') ? 0 : 1;
   } catch {
+    // The Git integration exposes the exact commit subject even in a source-only build context.
+    const { VERCEL_GIT_COMMIT_SHA: sha, VERCEL_GIT_COMMIT_MESSAGE: message } = process.env;
+    const subject = message?.split(/\r?\n/, 1)[0].trim();
+    if (sha && /^[0-9a-f]{40}$/i.test(sha) && subject) {
+      return isReleaseSubject(subject) ? 1 : 0;
+    }
+
     console.warn('Vercel ignored build step could not verify Git release metadata. Continuing the build.');
     return 1;
   }
