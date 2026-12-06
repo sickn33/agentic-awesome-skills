@@ -151,7 +151,7 @@ function verifyFile(root, version, ref) {
   else proof=JSON.parse(fs.readFileSync(path.join(root,FILE),'utf8'));
   return validateProof(proof,version,dependencies(root,ref || 'HEAD'));
 }
-module.exports={dependencies,FILE,MARKER,closureComment,resolvedPull,readDispositions,validateProof,prepareProof,verifyFile};
+module.exports={dependencies,FILE,MARKER,closureComment,parseComments,resolvedPull,readDispositions,validateProof,prepareProof,verifyFile};
 if(require.main===module) {
   (async()=>{
     if(process.argv[2]==='--read-dispositions') {
