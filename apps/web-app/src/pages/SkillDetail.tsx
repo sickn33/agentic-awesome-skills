@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useParams, useLocation, Link } from 'react-router';
 import { SkillStarButton } from '../components/SkillStarButton';
 import { Icon } from '../components/ui/Icon';
@@ -94,6 +94,9 @@ export function SkillDetail(): React.ReactElement {
   const [contentLoading, setContentLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copiedFull, setCopiedFull] = useState(false);
+  const promptCopyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const fullCopyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const mounted = useRef(false);
   const [copyError, setCopyError] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [customContext, setCustomContext] = useState('');
@@ -204,16 +207,35 @@ export function SkillDetail(): React.ReactElement {
     return () => { active = false; };
   }, [skill, contextLoading, retryToken]);
 
-  const copyText = async (text: string, markCopied: (value: boolean) => void) => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(promptCopyTimer.current);
+      clearTimeout(fullCopyTimer.current);
+    };
+  }, []);
+
+  const copyText = async (text: string, markCopied: (value: boolean) => void, timer: typeof promptCopyTimer) => {
     setCopyError('');
     markCopied(false);
     try {
       await navigator.clipboard.writeText(text);
-      markCopied(true);
-      setTimeout(() => markCopied(false), 2000);
     } catch {
-      setCopyError('Clipboard unavailable. Select and copy the text directly from this page.');
+      if (mounted.current) {
+        setCopyError('Clipboard unavailable. Select and copy the text directly from this page.');
+      }
+      return;
     }
+
+    if (!mounted.current) return;
+
+    clearTimeout(timer.current);
+    markCopied(true);
+    timer.current = setTimeout(() => {
+      timer.current = undefined;
+      if (mounted.current) markCopied(false);
+    }, 2000);
   };
 
   const copyToClipboard = () => {
@@ -224,11 +246,11 @@ export function SkillDetail(): React.ReactElement {
       ? `${basePrompt}\n\nContext:\n${customContext}`
       : basePrompt;
 
-    void copyText(finalPrompt, setCopied);
+    void copyText(finalPrompt, setCopied, promptCopyTimer);
   };
 
   const copyFullToClipboard = () => {
-    void copyText(content, setCopiedFull);
+    void copyText(content, setCopiedFull, fullCopyTimer);
   };
 
   if (!contextLoading && !skill) {

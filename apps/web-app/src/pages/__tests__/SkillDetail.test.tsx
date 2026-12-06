@@ -349,6 +349,58 @@ describe('SkillDetail', () => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Use @click-test');
     });
 
+    it('replaces the reset timer on repeat copy and clears both timers on unmount', async () => {
+      const skill = createMockSkill({ id: 'copy-timers' });
+      (useSkills as Mock).mockReturnValue({ skills: [skill], stars: {}, loading: false });
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, text: async () => '# Copyable content' });
+      const { unmount } = renderWithRouter(<SkillDetail />, { route: '/skill/copy-timers', path: '/skill/:id', useProvider: false });
+      await screen.findByTestId('markdown-content');
+      const copyPrompt = screen.getByRole('button', { name: 'Copy @Skill' });
+      const copyFile = screen.getByRole('button', { name: 'Copy SKILL.md' });
+
+      vi.useFakeTimers();
+      try {
+        await act(async () => { fireEvent.click(copyPrompt); });
+        expect(vi.getTimerCount()).toBe(1);
+
+        await act(async () => {
+          fireEvent.click(copyPrompt);
+          fireEvent.click(copyFile);
+        });
+        expect(copyPrompt).toHaveTextContent('Copied!');
+        expect(copyFile).toHaveTextContent('Copied SKILL.md!');
+        expect(vi.getTimerCount()).toBe(2);
+
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+        await vi.advanceTimersByTimeAsync(2000);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('does not schedule a reset when the clipboard write resolves after unmount', async () => {
+      const skill = createMockSkill({ id: 'pending-copy' });
+      (useSkills as Mock).mockReturnValue({ skills: [skill], stars: {}, loading: false });
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, text: async () => '# Copyable content' });
+      const { unmount } = renderWithRouter(<SkillDetail />, { route: '/skill/pending-copy', path: '/skill/:id', useProvider: false });
+      await screen.findByTestId('markdown-content');
+      let finishCopy!: () => void;
+      vi.mocked(navigator.clipboard.writeText).mockReturnValueOnce(new Promise<void>((resolve) => {
+        finishCopy = resolve;
+      }));
+
+      vi.useFakeTimers();
+      try {
+        fireEvent.click(screen.getByRole('button', { name: 'Copy @Skill' }));
+        unmount();
+        await act(async () => { finishCopy(); });
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it.each(['Copy @Skill', 'Copy SKILL.md'])('reports a failed %s without claiming success', async (button) => {
       const skill = createMockSkill({ id: 'clipboard-failure', name: 'clipboard-failure' });
       (useSkills as Mock).mockReturnValue({ skills: [skill], stars: {}, loading: false });
