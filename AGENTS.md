@@ -45,7 +45,7 @@ For every repository maintenance sweep, PR merge batch, maintainer-side PR repai
 
 Treat `main` as pull-request-only; use `npm run merge:batch` with strict protection and no admin bypass. Follow [the maintenance contract](docs/maintainers/maintenance-contract.md) for resumable review, release-only snapshots, immutable artifact publication and independent catalog revisions. Ordinary merges generate ephemeral validation data; general tracked distribution refresh belongs to protected release PRs. The maintenance contract defines narrow owner-only exceptions for byte-identical lockfile replica repairs and Codex marketplace manifest hotfixes; all checks and strict protection remain required.
 
-On `strict: true` main, use `npm run pr:consolidate` as the standard source path for three or more independent, conflict-free PRs that have passed intake and complete review at their full 40-character heads. Put the target `CHANGELOG.md` entry for an authorized release in the consolidated source PR. Preserve each original PR/head and its contributor trailers, review and validate the final assembled head, and merge it only through `merge:batch`. Once the merge is verified on protected main, use `maintenance:cycle close` to record the replacement and close each original at its reviewed head. Follow the [consolidation procedure](docs/maintainers/maintenance-cycle.md#consolidate-three-or-more-reviewed-prs) and complete the original cycle before release preparation.
+On strict main, use `npm run pr:consolidate` for three or more independent, conflict-free PRs after intake and review at their full heads. Preserve contributor attribution, review and validate the assembled head, and merge through `merge:batch`. Follow the [consolidation procedure](docs/maintainers/maintenance-cycle.md#consolidate-three-or-more-reviewed-prs) for changelog placement and exact-head closure of originals.
 
 Every stable or prerelease version must finish with the full-release-alignment gate. GitHub Release and Pages are the default complete public release target. Use `--publish-npm` and `--target npm` only when npm is explicitly authorized. Verify the immutable released commit and public bytes even if main advances. Report personal MCP host updates and actual session reload separately. Only authorized existing host entries may be changed.
 
@@ -80,47 +80,12 @@ or PR-controlled ledger is authorized.
 
 Use private external review receipts and batch journals as described in the maintenance contract. They never replace current protection or exact-head evidence. Update code, rules, canonical skill, installed skill and negative regressions together when the user requests a workflow change.
 
-Use `maintenance:cycle start/intake/merge/verify` for a measured source batch (its merge delegates to `merge:batch`); finish this no-release cycle before any authorized release preparation; read `docs/maintainers/maintenance-cycle.md`. Record blockers once, continue independent PRs and reuse the existing host verifier. Do not run release steps when no release was requested.
-
+Follow the [maintenance cycle](docs/maintainers/maintenance-cycle.md) for private state, measured source batches, bounded continuation and exact-run recovery. Continue independent PRs after recording blockers. Stop on uncertain writes and reconcile their outcome before resuming.
 
 ## Mandatory release cycle barrier
 
-A release must never proceed with an unresolved PR in the recorded batch. Every
-batch PR must be merged into protected main or closed without merge with an
-owner rationale posted **before** closure and bound to its exact head. A policy
-blocker is not completion and never authorizes bypassing merge protection or
-closing an otherwise valid contribution merely to unlock publication.
+Before release preparation, verify the full recorded cycle on exact current main. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Explicitly record `--prs none` for a release-only cycle. Follow the [maintenance contract](docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier) for proof and revalidation, and [release finalization](docs/maintainers/release-finalization.md) for hosted verification. Run release steps only when authorized.
 
-Use `npm run maintenance:cycle -- close --state-dir /absolute/private/state --prs 123 --expected-head FULL_40_CHARACTER_SHA --reason 'Substantive reason, including the replacement PR when applicable'`.
-This posts the required comment before closing; uncertain writes stop without a
-retry. Plain undocumented closure does not satisfy verification. Merged PRs use
-the existing protected merge path.
+Canonical skill-tree PRs must pass mandatory evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops an active merge. Follow [contribution intake](docs/maintainers/contribution-intake.md) for proportionate, author-actionable evidence and restricted bundles.
 
-Run `maintenance:cycle verify` successfully on exact current main before
-`npm run release:prepare -- X.Y.Z --state-dir /absolute/private/state`.
-Preparation fails before branch creation or version changes without completed
-cycle evidence. The release PR carries `data/release-cycle.json`; publication
-and any explicitly requested npm workflow independently re-read live PR states, closure comments,
-protected-main ancestry and successful CI/CodeQL for the verified source commit.
-Reopened PRs, absent proof or failed checks block publication. Reverify if main
-moves before preparation. Never shrink the recorded scope to hide blockers.
-
-For a genuinely release-only task with no source PR batch, explicitly start a
-cycle with `--prs none` and verify it; no implicit no-cycle bypass is supported.
-The original batch inventory must include every PR in the authorized scope.
-
-For contribution readiness, follow `docs/maintainers/contribution-intake.md`. Ask authors to resolve substantive reproducible submission defects and provide truthful scoped evidence; retain complete-tree exact-head semantic review. Restricted bundles need a reviewed maintainer path, not relaxed fork policy.
-
-Canonical skill-tree PRs must pass mandatory evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops an active merge; content attestations cannot waive incomplete evidence. Keep author requirements proportionate and free of mandatory paid tools or unsafe live tests.
-
-For release process repairs, validate the full shared candidate path through `npm run release:rehearse -- X.Y.Z --state-dir /absolute/private/completed-cycle`. Keep changes in an isolated topic checkout while another release is active; do not modify its source, state or installed skill. Rehearsal never grants publication authority.
-
-For efficient cycles, follow the maintenance contract’s environment doctor, advisory `maintenance:cycle next`, private candidate rehearsal/promotion and default `github-site` verification target. Preserve all exact-head checks and report npm and registry-backed local hosts as `not-requested` for this target.
-
-
-For bounded deterministic continuation, use `maintenance:cycle run` under the
-current maintenance contract. Keep semantic review explicit and preserve sole
-merge authority. PR metadata checks must not cancel source validation; runtime
-handoff evidence never replaces the full successful publication candidate.
-
-Use cycle and activity journals with exact Actions runs when comparing maintenance time. Preserve full independent protected checks when reusing local generator results or advisory evidence.
+Use [component validation](docs/maintainers/component-validation.md) for cache trust, full protected checks and timing. For release tooling repairs, follow the contract's isolated `release:rehearse` procedure while preserving any active release and its installed skill.

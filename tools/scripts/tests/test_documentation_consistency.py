@@ -10,6 +10,7 @@ import yaml
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[3]
+MAINTAINER_SKILL = ROOT / 'skills/antigravity-maintainer-batch-release/SKILL.md'
 # Immutable release history and a relocated backup retain links to their old tree.
 HISTORICAL_LINKS = {'CHANGELOG.md', 'docs/maintainers/backups/README-2026-06-02.md'}
 SCRIPT_EXCEPTIONS = {
@@ -26,7 +27,7 @@ def documents():
     files = list(ROOT.glob('*.md'))
     for directory in ('docs', 'docs_zh-CN', '.github', 'skill_categorization', 'tools'):
         files.extend((ROOT / directory).rglob('*.md'))
-    files.extend([ROOT / 'apps/web-app/README.md', ROOT / 'supabase/README.md', ROOT / 'tools/README.md'])
+    files.extend([ROOT / 'apps/web-app/README.md', ROOT / 'supabase/README.md', ROOT / 'tools/README.md', MAINTAINER_SKILL])
     return sorted(set(p for p in files if p.is_file()))
 
 
@@ -62,6 +63,11 @@ def broken_links(path):
             if unquote(parsed.fragment) not in anchors(dest.read_text()):
                 failures.append(target)
     return failures
+
+
+def missing_npm_scripts(text, scripts):
+    commands = set(re.findall(r'\bnpm[ \t]+run[ \t]+([\w:-]+)', text))
+    return sorted(commands - scripts)
 
 
 class DocumentationConsistency(unittest.TestCase):
@@ -108,10 +114,14 @@ class DocumentationConsistency(unittest.TestCase):
             scripts = root_scripts
             if relative == 'apps/web-app/README.md':
                 scripts = scripts | set(json.loads((ROOT / 'apps/web-app/package.json').read_text())['scripts'])
-            commands = set(re.findall(r'npm run ([\w:-]+)', path.read_text()))
-            missing = commands - scripts - SCRIPT_EXCEPTIONS.get(relative, set())
-            failures.extend(f'{relative}: {command}' for command in sorted(missing))
+            allowed = scripts | SCRIPT_EXCEPTIONS.get(relative, set())
+            missing = missing_npm_scripts(path.read_text(), allowed)
+            failures.extend(f'{relative}: {command}' for command in missing)
         self.assertEqual(failures, [])
+
+    def test_command_lint_rejects_nonexistent_script_in_code_block(self):
+        guide = 'Run `npm run validate`.\n\n```sh\nnpm run missing-script:check -- --flag\n```\n'
+        self.assertEqual(missing_npm_scripts(guide, {'validate'}), ['missing-script:check'])
 
     def test_maintainer_ci_sequence_matches_workflows(self):
         skill = (ROOT / 'skills/antigravity-maintainer-batch-release/references/maintenance-contract.md').read_text() + (ROOT / 'skills/antigravity-maintainer-batch-release/references/skillspector.md').read_text()
@@ -143,7 +153,7 @@ class DocumentationConsistency(unittest.TestCase):
         self.assertEqual(len(states), 6)
         for state in states:
             self.assertRegex(wrapper, r'[\"\']' + re.escape(state) + r'[\"\']')
-        self.assertEqual(broken_links(ROOT / 'skills/antigravity-maintainer-batch-release/SKILL.md'), [])
+        self.assertEqual(broken_links(MAINTAINER_SKILL), [])
 
     def test_operational_contracts(self):
         agents = (ROOT / 'AGENTS.md').read_text()
