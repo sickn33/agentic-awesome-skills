@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const crypto = require("node:crypto");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
@@ -67,24 +68,70 @@ test("actual CLI executes the full cohort and unknown group; invalid modes run n
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-suite-scheduling-"));
   const directory = path.join(root, "tools/scripts/tests"); fs.mkdirSync(directory, { recursive: true });
   fs.copyFileSync(path.join(__dirname, "run-test-suite.js"), path.join(directory, "run-test-suite.js"));
-  const names = ["aas_v1_runtime_config.test.js", "aas_v1_cli.test.js"];
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({
+    name: "suite-fixture", version: "1.0.0", files: ["fixture.txt"],
+  }));
+  fs.writeFileSync(path.join(root, "fixture.txt"), "inert fixture");
+  const names = ["aas_v1_runtime_config.test.js", "aas_v1_update.test.js"];
   for (const [index, name] of names.entries()) {
-    fs.writeFileSync(path.join(directory, name), `const fs=require('node:fs'); fs.writeFileSync('started-${index}','1'); const deadline=Date.now()+5000; function wait(){if(fs.existsSync('started-${1-index}')){fs.writeFileSync('done-${index}','1');return;}if(Date.now()>deadline)process.exit(9);setTimeout(wait,5);}wait();`);
+    fs.writeFileSync(path.join(directory, name), `
+      const fs = require('node:fs');
+      const assert = require('node:assert/strict');
+      const { readCandidateTarball } = require('./run-test-suite');
+      const { AAS_TEST_CANDIDATE_TARBALL: archive, AAS_TEST_CANDIDATE_TARBALL_SHA256: digest } = process.env;
+      assert.match(digest, /^[a-f0-9]{64}$/);
+      if (process.platform !== 'win32') assert.equal(fs.statSync(archive).mode & 0o222, 0);
+      fs.writeFileSync('archive-${index}', archive);
+      fs.writeFileSync('started-${index}', '1');
+      const deadline = Date.now() + 5000;
+      function wait() {
+        if (Date.now() > deadline) process.exit(9);
+        if (!fs.existsSync('started-${1-index}')) return setTimeout(wait, 5);
+        if (${index} === 0 && process.env.FAIL_FIXTURE) process.exit(7);
+        setTimeout(() => {
+          assert(readCandidateTarball(archive, digest).length > 0);
+          fs.writeFileSync('done-${index}', '1');
+        }, 75);
+      }
+      wait();
+    `);
   }
   fs.writeFileSync(path.join(directory, "z_unknown.test.js"), "const fs=require('node:fs'); if(!fs.existsSync('done-0')||!fs.existsSync('done-1'))process.exit(8);fs.writeFileSync('unknown-done','1');");
-  const run = (workers, args = []) => spawnSync(process.execPath, [path.join(directory, "run-test-suite.js"), ...args], {
+  const baseEnv = { ...process.env };
+  delete baseEnv.AAS_TEST_CANDIDATE_TARBALL;
+  delete baseEnv.AAS_TEST_CANDIDATE_TARBALL_SHA256;
+  const run = (workers, args = [], overrides = {}) => spawnSync(process.execPath, [path.join(directory, "run-test-suite.js"), ...args], {
     cwd: root, encoding: "utf8", timeout: 15000,
-    env: { ...process.env, ENABLE_NETWORK_TESTS: "0", AAS_TEST_COHORT_WORKERS: workers },
+    env: { ...baseEnv, ENABLE_NETWORK_TESTS: "0", AAS_TEST_COHORT_WORKERS: workers, ...overrides },
   });
+  const readArchivePath = index => fs.readFileSync(path.join(root, `archive-${index}`), "utf8");
   try {
     const invalid = run("3"); assert.notEqual(invalid.status, 0); assert(!fs.existsSync(path.join(root, "started-0")));
     const sharded = run("2", ["--local", "--shard-index", "0", "--shard-count", "2"]);
     assert.notEqual(sharded.status, 0); assert.match(sharded.stderr, /cannot be combined/); assert(!fs.existsSync(path.join(root, "started-0")));
     const success = run("2"); assert.equal(success.status, 0, success.stdout + success.stderr);
     assert(fs.existsSync(path.join(root, "unknown-done")));
-    const summary = success.stdout.split("\n").filter(line => line.startsWith("[tests:timing] ")).map(line => JSON.parse(line.slice("[tests:timing] ".length))).find(record => record.type === "summary");
-    assert.equal(summary.test_count, 3); assert.equal(summary.shard_count, null); assert.equal(summary.isolated_workers, 2);
-    assert.match(summary.manifest_sha256, /^[a-f0-9]{64}$/);
+    const timings = success.stdout.split("\n").filter(line => line.startsWith("[tests:timing] "))
+      .map(line => JSON.parse(line.slice("[tests:timing] ".length)));
+    assert.equal(timings.filter(record => record.fixture === "candidate_tarball").length, 1);
+    const summary = timings.find(record => record.type === "summary");
+    assert.equal(summary.test_count, 3);
+    assert.equal(summary.shard_index, null);
+    assert.equal(summary.shard_count, null);
+    assert.equal(summary.isolated_workers, 2);
+    const expectedPaths = [...names, "z_unknown.test.js"].map(name => path.join("tools", "scripts", "tests", name)).sort();
+    assert.equal(summary.manifest_sha256, crypto.createHash("sha256").update(JSON.stringify(expectedPaths)).digest("hex"));
+    assert.deepStrictEqual(timings.filter(record => record.type === "test").map(record => record.path).sort(), expectedPaths);
+    assert.equal(readArchivePath(0), readArchivePath(1));
+    assert(!fs.existsSync(path.dirname(readArchivePath(0))));
+
+    for (const file of ["started-0", "started-1", "done-0", "done-1", "unknown-done"]) fs.unlinkSync(path.join(root, file));
+    const failed = run("2", [], { FAIL_FIXTURE: "1" });
+    assert.equal(failed.status, 7, failed.stdout + failed.stderr);
+    assert(fs.existsSync(path.join(root, "done-1")), "active sibling finished reading the candidate");
+    assert(!fs.existsSync(path.join(root, "unknown-done")));
+    assert.equal(readArchivePath(0), readArchivePath(1));
+    assert(!fs.existsSync(path.dirname(readArchivePath(0))));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

@@ -114,12 +114,14 @@ def _runtime_dependency_files(skill_dir: Path) -> list[str]:
     )
 
 
-def _markdown_bundle_documents(skill_dir: Path) -> list[tuple[Path, str]]:
+def _markdown_bundle_documents(skill_dir: Path, primary_content: str) -> list[tuple[Path, str]]:
     documents: list[tuple[Path, str]] = []
-    for path in (skill_dir / "SKILL.md", skill_dir / "references" / "detailed-guide.md"):
-        if path.is_symlink() or not path.is_file():
-            continue
-        documents.append((path, path.read_text(encoding="utf-8")))
+    primary = skill_dir / "SKILL.md"
+    if not primary.is_symlink() and primary.is_file():
+        documents.append((primary, primary_content))
+    guide = skill_dir / "references" / "detailed-guide.md"
+    if not guide.is_symlink() and guide.is_file():
+        documents.append((guide, guide.read_text(encoding="utf-8")))
     return documents
 
 
@@ -227,7 +229,7 @@ def _initial_target_reasons() -> dict[str, set[str]]:
 
 def analyze_skill(skill_dir: Path, skills_root: Path) -> dict[str, Any]:
     content = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-    documents = _markdown_bundle_documents(skill_dir)
+    documents = _markdown_bundle_documents(skill_dir, content)
     bundle_content = "\n".join(document_content for _, document_content in documents)
     metadata = parse_frontmatter(content)
     setup = _setup_from_metadata(metadata)
@@ -318,8 +320,12 @@ def sync_plugin_compatibility(root: Path) -> dict[str, Any]:
     skills_root = root / "skills"
     report = build_report(skills_root)
     output_path = root / PLUGIN_COMPATIBILITY_PATH
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    content = (json.dumps(report, indent=2, ensure_ascii=False) + "\n").replace("\n", os.linesep).encode("utf-8")
+    if output_path.parent.is_symlink() or output_path.is_symlink():
+        raise ValueError(f"Compatibility output path must not contain a symlink: {output_path}")
+    if not output_path.is_file() or output_path.read_bytes() != content:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(content)
     return report
 
 

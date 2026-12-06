@@ -4,6 +4,7 @@ const fs = require("fs");
 const { spawn, spawnSync } = require("child_process");
 const crypto = require("crypto");
 const path = require("path");
+const os = require("os");
 
 const NETWORK_TEST_ENV = "ENABLE_NETWORK_TESTS";
 const ENABLED_VALUES = new Set(["1", "true", "yes", "on"]);
@@ -235,13 +236,97 @@ function emitTiming(record) {
   console.log(`[tests:timing] ${JSON.stringify(record)}`);
 }
 
-function runNodeCommand(args, resolvedPython = null) {
+const CANDIDATE_TESTS = new Set(["aas_v1_runtime_config.test.js", "aas_v1_update.test.js"]
+  .map(name => path.join(TOOL_TESTS, name)));
+
+function candidateDigest(bytes) {
+  return crypto.createHash("sha256").update(bytes).digest("hex");
+}
+
+function readCandidateTarball(filename, expectedDigest) {
+  if (!fs.lstatSync(filename, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`Candidate tarball is missing or is not a regular file: ${filename}`);
+  }
+  const bytes = fs.readFileSync(filename);
+  if (!bytes.length || (expectedDigest !== undefined && candidateDigest(bytes) !== expectedDigest)) {
+    throw new Error(`Candidate tarball SHA-256 verification failed: ${filename}`);
+  }
+  return bytes;
+}
+
+function packCandidateTarball(repoRoot, directory, env = process.env) {
+  const { name, version } = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+  const result = spawnSync(npm, ["pack", "--ignore-scripts", "--json", "--pack-destination", directory], {
+    cwd: repoRoot,
+    env: { ...env, npm_config_cache: path.join(directory, "npm-cache") },
+    encoding: "utf8",
+    shell: process.platform === "win32",
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(result.stderr || "npm pack failed");
+  const metadata = JSON.parse(result.stdout);
+  const packages = Array.isArray(metadata) ? metadata : Object.values(metadata);
+  const filename = `${name.replace(/^@/, "").replace("/", "-")}-${version}.tgz`;
+  const archive = packages[0];
+  if (packages.length !== 1 || archive?.name !== name || archive.version !== version ||
+      archive.filename !== filename || path.basename(filename) !== filename) {
+    throw new Error("npm pack returned an unexpected candidate identity");
+  }
+  const archivePath = path.join(directory, filename);
+  const bytes = readCandidateTarball(archivePath);
+  const integrity = `sha512-${crypto.createHash("sha512").update(bytes).digest("base64")}`;
+  if (archive.size !== bytes.length || archive.integrity !== integrity) {
+    throw new Error("npm pack candidate bytes do not match its reported integrity");
+  }
+  return { archivePath, digest: candidateDigest(bytes) };
+}
+
+async function withCandidateTarball(commands, execute, env = process.env) {
+  if (!commands.some(args => CANDIDATE_TESTS.has(args.at(-1)))) return execute(env);
+  const supplied = env.AAS_TEST_CANDIDATE_TARBALL;
+  const directory = supplied ? null : fs.mkdtempSync(path.join(os.tmpdir(), "aas-suite-candidate-"));
+  const startedAt = process.hrtime.bigint();
+  try {
+    let candidate;
+    if (supplied) {
+      const archivePath = path.resolve(supplied);
+      const bytes = readCandidateTarball(archivePath, env.AAS_TEST_CANDIDATE_TARBALL_SHA256);
+      candidate = { archivePath, digest: candidateDigest(bytes) };
+    } else {
+      candidate = packCandidateTarball(process.cwd(), directory, env);
+      if (env.AAS_TEST_CANDIDATE_TARBALL_SHA256 !== undefined &&
+          env.AAS_TEST_CANDIDATE_TARBALL_SHA256 !== candidate.digest) {
+        throw new Error("Packed candidate tarball SHA-256 does not match the supplied digest");
+      }
+      fs.chmodSync(candidate.archivePath, 0o444);
+    }
+    emitTiming({
+      type: "fixture",
+      fixture: "candidate_tarball",
+      source: supplied ? "caller" : "suite",
+      elapsed_ms: Math.round(Number(process.hrtime.bigint() - startedAt) / 1_000_000),
+    });
+    const result = await execute({
+      ...env,
+      AAS_TEST_CANDIDATE_TARBALL: candidate.archivePath,
+      AAS_TEST_CANDIDATE_TARBALL_SHA256: candidate.digest,
+    });
+    readCandidateTarball(candidate.archivePath, candidate.digest);
+    return result;
+  } finally {
+    if (directory) fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+function runNodeCommand(args, resolvedPython = null, env = process.env) {
   const invocation = resolveTestInvocation(args, resolvedPython);
   const startedAt = process.hrtime.bigint();
   const result = spawnSync(invocation.executable, invocation.args, {
     env: {
-      ...process.env,
-      PYTHONDONTWRITEBYTECODE: process.env.PYTHONDONTWRITEBYTECODE || "1",
+      ...env,
+      PYTHONDONTWRITEBYTECODE: env.PYTHONDONTWRITEBYTECODE || "1",
     },
     stdio: "inherit",
     shell: false,
@@ -260,20 +345,15 @@ function runNodeCommand(args, resolvedPython = null) {
     throw result.error;
   }
 
-  if (result.signal) {
-    process.kill(process.pid, result.signal);
-  }
-
-  if (typeof result.status !== "number") {
-    process.exit(1);
-  }
-
-  if (result.status !== 0) {
-    process.exit(result.status);
+  if (result.signal || result.status !== 0) {
+    const error = new Error(`Test group failed: ${invocation.testPath}`);
+    error.exitCode = result.status || 1;
+    error.signal = result.signal;
+    throw error;
   }
 }
 
-function runNodeCommandAsync(args, report = emitTiming, resolvedPython = null) {
+function runNodeCommandAsync(args, report = emitTiming, resolvedPython = null, env = process.env) {
   const invocation = resolveTestInvocation(args, resolvedPython);
   const startedAt = process.hrtime.bigint();
   return new Promise(resolve => {
@@ -288,7 +368,7 @@ function runNodeCommandAsync(args, report = emitTiming, resolvedPython = null) {
     }
     try {
       const child = spawn(invocation.executable, invocation.args, {
-        env: { ...process.env, PYTHONDONTWRITEBYTECODE: process.env.PYTHONDONTWRITEBYTECODE || "1" },
+        env: { ...env, PYTHONDONTWRITEBYTECODE: env.PYTHONDONTWRITEBYTECODE || "1" },
         stdio: "inherit", shell: false,
       });
       child.once("error", error => finish({ error, exitCode: 1 }));
@@ -331,9 +411,11 @@ async function runIsolatedCohort(commands, workers, execute = runNodeCommandAsyn
 async function runCommandSet(commands, metadata = {}) {
   const startedAt = process.hrtime.bigint();
   const resolvedPython = resolveSuitePython(commands);
-  const executeAsync = (args) => runNodeCommandAsync(args, emitTiming, resolvedPython);
-  const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2, executeAsync) : commands;
-  for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython);
+  await withCandidateTarball(commands, async (env) => {
+    const executeAsync = (args) => runNodeCommandAsync(args, emitTiming, resolvedPython, env);
+    const remaining = metadata.workers === 2 ? await runIsolatedCohort(commands, 2, executeAsync) : commands;
+    for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython, env);
+  });
 
   const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
   emitTiming({
@@ -388,6 +470,9 @@ if (require.main === module) {
 
 module.exports = {
   NETWORK_TEST_FILES,
+  packCandidateTarball,
+  readCandidateTarball,
+  withCandidateTarball,
   ISOLATED_COHORT,
   RUN_PYTHON_SCRIPT,
   cohortWorkers,
