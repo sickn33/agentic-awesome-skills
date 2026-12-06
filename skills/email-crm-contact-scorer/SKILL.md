@@ -1,6 +1,6 @@
 ---
 name: email-crm-contact-scorer
-description: "Deduplicate Gmail sender exports, strip automated bots and internal teammates, score Tier 1-4 relationships, and prepare formula-safe CRM CSVs."
+description: "Deduplicate Gmail sender exports, strip automated bots and internal teammates, score Tier 1-4 relationships, and prepare CRM data for controlled import."
 category: productivity
 risk: safe
 source: https://github.com/neutral-Stage/gmail-mcp-server/tree/2b695cd107fc61ea967035ca5f8542c7df1ff063/skills/email-crm-contact-scorer
@@ -22,7 +22,7 @@ Adapted from [neutral-Stage/gmail-mcp-server](https://github.com/neutral-Stage/g
 `email-crm-contact-scorer` converts raw sent-mail frequency lists or exported email contact JSON records into clean, deduplicated, Tier 1–4 CRM tables and an approved corporate domain shortlist before enrichment or outreach.
 
 Compared with existing skills in this catalog:
-- Unlike `ppl-personal-crm` (which queries and updates an external Personal CRM database via API) and `zoho-crm-automation` (which writes records inside Zoho CRM), this skill operates strictly offline on raw contact exports to strip automated bots, internal teammates, and webmail noise before generating a spreadsheet-safe CSV.
+- Unlike `ppl-personal-crm` (which queries and updates an external Personal CRM database via API) and `zoho-crm-automation` (which writes records inside Zoho CRM), this skill operates strictly offline on raw contact exports to strip automated bots, internal teammates, and webmail noise before generating a CSV for controlled import.
 - Pairs cleanly with catalog companions `gmail-privacy-shield` (inbound metadata screening) and `email-deliverability-gate` (pre-send outreach auditing).
 
 ## When to Use
@@ -52,9 +52,9 @@ Apply the exclusion and scoring rules defined in [CRM scoring rubric reference](
 4. Merge duplicate email keys by summing `touch_count`, clean display names, and classify domains into `corporate` vs `personal_webmail`.
 5. Assign Relationship Tier (`Tier 1 - Core` for `>=10`, `Tier 2 - Active` for `4–9`, `Tier 3 - Warm` for `2–3`, `Tier 4 - Single Touch` for `1`), add `+5` corporate bonus and `min(5, domain_touches // 5)` domain density bonus (capped at `100`), and sort by `(-priority_score, -touch_count, email)`.
 
-### 3. Present CRM table, enrichment batch, and safe CSV
+### 3. Present CRM table, enrichment batch, and CSV export
 
-Output exclusion counts, ranked contacts, and `recommended_company_enrichment_batch` (unique corporate domains only, up to `max_enrich`) for explicit human approval. When exporting CSV, neutralize spreadsheet formula injection by prefixing leading `=`, `+`, `-`, `@`, `\t`, or `\r` values with `'`.
+Output exclusion counts, ranked contacts, and `recommended_company_enrichment_batch` (unique corporate domains only, up to `max_enrich`) for explicit human approval. For CSV output, use the export controls in the [scoring rubric](references/crm-scoring-rubric.md) and name the intended importer.
 
 ## Examples
 
@@ -72,11 +72,12 @@ Illustrative scoring output across mixed inbox contacts (`my_domain: mycompany.e
 - Scoring reflects frequency, domain type, and exclusion hygiene; it does not read message sentiment or query external firmographic APIs directly.
 - The standalone `crm_scorer.py` helper script in upstream `neutral-Stage/gmail-mcp-server` is omitted in this Markdown-only catalog intake; follow the documented rubric or inspect the pinned upstream release before running local scripts.
 - Domain enrichment batches should always be confirmed by a human before calling paid lookup APIs.
+- CSV handling depends on the destination. A spreadsheet can strip formula-escaping prefixes when saving and reopening a CSV. Use a text-only import or keep the output as JSON when the destination behavior is unknown.
 
 ## Safety and Side Effects
 
 - `risk: safe`: Strictly read-only inspection and ranking of user-supplied contact records; makes zero network calls, reads no mailbox OAuth tokens or environment variables, and never sends or modifies emails.
-- CSV export guidance requires escaping leading formula characters (`=`, `+`, `-`, `@`, `\t`, `\r`) with `'` to prevent spreadsheet formula injection from untrusted display names.
+- Treat all exported contact fields as untrusted text. Verify the destination imports those fields as text before opening a CSV in a spreadsheet.
 
 ## Sources and Related Skills
 

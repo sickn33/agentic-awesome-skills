@@ -1,6 +1,6 @@
 # Deterministic Inbox-to-CRM Scoring Rubric
 
-Reference rules implemented by `scripts/crm_scorer.py` for offline contact filtering, deduplication, tier classification, corporate enrichment batching, and formula-safe CSV export.
+Reference rules implemented by `scripts/crm_scorer.py` for offline contact filtering, deduplication, tier classification, corporate enrichment batching, and controlled CSV export.
 
 ## 1. Input Filtering & Normalization
 
@@ -30,6 +30,8 @@ Raw records (`email`, optional `name`, optional `count` defaulting to `1`) are a
 
 Contacts sort deterministically by `(-priority_score, -touch_count, email)`. `recommended_company_enrichment_batch` lists unique corporate domains in ranked order up to `--max-enrich` (default `25`).
 
-## 4. Safe CSV Export
+## 4. CSV export and spreadsheet import
 
-`write_csv()` exports standard RFC 4180 UTF-8 headers (`email,name,domain,account_type,touch_count,relationship_tier,priority_score,enrich_company_eligible`) and prefixes any cell value starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with `'` to neutralize spreadsheet formula injection.
+Use an RFC 4180 CSV writer for the UTF-8 fields email, name, domain, account_type, touch_count, relationship_tier, priority_score, and enrich_company_eligible. Preserve cell boundaries with the writer's quoting and escaping.
+
+The pinned upstream writer prefixes cells starting with equals, plus, minus, at sign, tab, or carriage return with an apostrophe. This is a partial mitigation. Spreadsheet import can also interpret a leading line feed or full-width equivalents of formula characters, and some applications drop escape characters on save and reopen. Use a text-only import for contact text fields and verify the import with synthetic records. If the destination cannot guarantee text handling, provide JSON instead. [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection)
