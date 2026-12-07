@@ -8,8 +8,8 @@ const legacyHashes = [
   "c8f02da2679334160bed3c540bf8b9acf861a3252a5dc7ce14b3855125209271",
 ];
 const topicHashes = [
-  "1afe38d0302a8b4e7d1bffe64bb7f343d92c67a54baac43fb4f89541047e60b6",
-  "5c9893cb8d790a32946d1248052d3be46ae4417c375c0263fde9d6df6e08a1b2",
+  "015effb385cdf2ad30431c199c6f1b790a63eea9c2ccdb6b2cb8d6983f8d216a",
+  "3d7fa2daab82d4c2b6fae2e580ae59b2a9a1e6b547e800dc159286bce4dc3247",
 ];
 
 function assertToolContract(tools, product = false) {

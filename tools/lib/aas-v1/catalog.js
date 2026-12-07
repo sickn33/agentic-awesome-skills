@@ -142,8 +142,11 @@ function loadBundledCatalog(options = {}) {
       if (record.id !== skill.id || typeof record.text !== "string") {
         throw new Error(`Offline topic content record is invalid: ${skill.id}`);
       }
-      indexTopicFields(index, position, [skill.id, sourceIds.get(skill.id), skill.name,
-        skill.description, skill.category, ...skill.tags, ...skill.triggers, record.text], wanted);
+      indexTopicFields(index, position, {
+        metadata: [skill.id, sourceIds.get(skill.id), skill.name,
+          skill.description, skill.category, ...skill.tags, ...skill.triggers],
+        text: record.text,
+      }, wanted);
     }
     if (key) lastTopicLookup = { key, index };
     return index;

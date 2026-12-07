@@ -2,7 +2,7 @@
 
 const { canonicalJson } = require("./canonical-json");
 const { sortedUnique, tokenize, normalizeToken, normalizeCategory } = require("./normalize");
-const { topicTerms, topicKeys } = require("./topic-index");
+const { topicTerms, topicKeys, decodeTopicPosting, formatMatchedFields } = require("./topic-index");
 
 const FORBIDDEN_QUERY_SYNTAX = /[\u0000-\u001f\u007f\\^$*?()[\]{}|]/u;
 
@@ -93,7 +93,14 @@ function searchSkills(catalog, input = {}, hostedPostings) {
     throw error;
   }
   const topicPositions = topicMode
-    ? new Map(lookupTerms.map((term) => [term, new Set(postings.get(term))]))
+    ? new Map(lookupTerms.map((term) => {
+      const byPosition = new Map();
+      for (const entry of postings.get(term) || []) {
+        const { position, mask } = decodeTopicPosting(entry);
+        byPosition.set(position, (byPosition.get(position) || 0) | mask);
+      }
+      return [term, byPosition];
+    }))
     : null;
   const normalizedQuery = query.trim().toLowerCase();
   const matches = catalog.skills.map((skill, position) => {
@@ -103,6 +110,12 @@ function searchSkills(catalog, input = {}, hostedPostings) {
     const matchedTokens = topicMode
       ? sortedUnique(matchedTopics.flatMap(({ terms }) => terms))
       : queryTokens.filter(has);
+    let matchedFieldMask = 0;
+    if (topicMode && matchedTopics.length > 0) {
+      for (const { keys } of matchedTopics) {
+        for (const key of keys) matchedFieldMask |= topicPositions.get(key).get(position) || 0;
+      }
+    }
     const prefixMatch = matchMode === "any" && skill.id.startsWith(normalizedQuery);
     const queryMatches = topicMode ? matchedTopics.length > 0
       : !normalizedQuery || (matchMode === "all"
@@ -112,15 +125,16 @@ function searchSkills(catalog, input = {}, hostedPostings) {
     const matchesQuery = queryMatches && requiredTerms.every(has)
       && (categories.length === 0 || categories.includes(normalizeCategory(skill.category)))
       && tags.every((tag) => (filterTags || []).some((value) => normalizeToken(value) === tag));
-    return { skill, matchedTokens, matchesQuery, prefixMatch };
+    return { skill, matchedTokens, matchedFieldMask, matchesQuery, prefixMatch };
   }).filter((entry) => entry.matchesQuery);
   const results = matches.slice(cursor, cursor + limit)
-    .map(({ skill, matchedTokens, prefixMatch }) => {
+    .map(({ skill, matchedTokens, matchedFieldMask, prefixMatch }) => {
       const result = {
         id: skill.id,
         name: skill.name,
         category: skill.category,
         matchedTokens,
+        ...(topicMode ? { matchedFields: formatMatchedFields(matchedFieldMask) } : {}),
         matchedRequiredTerms: requiredTerms,
         matchReason: topicMode ? "topic-tokens"
           : normalizedQuery ? (prefixMatch ? "id-prefix" : "tokens") : "filters-or-all",

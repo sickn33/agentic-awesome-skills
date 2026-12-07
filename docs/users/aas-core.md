@@ -194,12 +194,15 @@ Use available skill descriptions and instructions to decide whether each
 candidate directly addresses the requested work.
 
 Topic mode searches case-insensitively across canonical and source IDs, names,
-descriptions, categories, tags, triggers, and verified `SKILL.md` text. The
-query and each alternative are matched independently. For a multiword concept,
-each neighboring pair must occur together somewhere in the skill. Compound
-names such as `pg_dump` and `.NET` also work as search terms. The optional
-`relatedTopics` list accepts up to 16 strings of at most 64 characters, with a
-combined limit of 32 distinct lookup terms or term pairs including required terms.
+descriptions, categories, tags, triggers, and verified `SKILL.md` text. Each
+result reports `matchedFields` (`metadata`, `headings`, `body`, `repeated`) so
+the agent can distinguish dedicated coverage from a single passing mention
+without ranking or scoring. The query and each alternative are matched
+independently. For a multiword concept, each neighboring pair must occur
+together somewhere in the skill. Compound names such as `pg_dump` and `.NET`
+also work as search terms. The optional `relatedTopics` list accepts up to 16
+strings of at most 64 characters, with a combined limit of 32 distinct lookup
+terms or term pairs including required terms.
 
 For comprehensive coverage, pass each `nextCursor` as the next `cursor` with
 the same search inputs and catalog identity. Finish when `nextCursor` is null

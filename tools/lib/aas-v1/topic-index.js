@@ -19,39 +19,105 @@ function topicKeys(terms) {
   return terms.slice(1).map((term, i) => `${terms[i]} ${term}`);
 }
 
-function indexTopicFields(index, position, fields, wanted) {
-  const terms = new Set();
-  const add = (term) => {
-    if (!wanted || wanted.has(term)) terms.add(term);
+const FIELD_METADATA = 1;
+const FIELD_HEADING = 2;
+const FIELD_BODY = 4;
+const FIELD_REPEATED = 8;
+const FIELD_BITS = 4;
+const FIELD_MASK = (1 << FIELD_BITS) - 1;
+const REPEATED_THRESHOLD = 3;
+
+function decodeTopicPosting(entry) {
+  return {
+    position: Math.floor(entry / (1 << FIELD_BITS)),
+    mask: entry & FIELD_MASK,
   };
-  for (const field of fields) {
-    const text = String(field ?? "").normalize("NFKC").toLowerCase();
-    let previousTerm;
-    let previousEnd = 0;
-    for (const match of text.matchAll(TOPIC_TERMS)) {
-      const [term] = match;
-      const normalized = normalizeTopicTerm(term);
-      add(normalized);
-      // Also index components of compounds such as postgres-operator and postgresql.conf.
-      for (const component of term.split(/[./_-]/u)) {
-        if (component) add(normalizeTopicTerm(component));
-      }
-      const compounds = term.split(/[./]/u);
-      for (const compound of compounds) {
-        const words = compound.split(/[-_]/u).map(normalizeTopicTerm);
-        if (words.length > 1) for (const pair of topicKeys(words)) add(pair);
-      }
-      if (previousTerm && /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index))) {
-        add(`${previousTerm} ${normalized}`);
-      }
-      previousTerm = normalized;
-      previousEnd = match.index + term.length;
+}
+
+function formatMatchedFields(mask) {
+  const fields = [];
+  if (mask & FIELD_METADATA) fields.push("metadata");
+  if (mask & FIELD_HEADING) fields.push("headings");
+  if (mask & FIELD_BODY) fields.push("body");
+  if (mask & FIELD_REPEATED) fields.push("repeated");
+  return fields;
+}
+
+function splitMarkdownSections(markdown) {
+  const withoutFrontmatter = String(markdown ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
+  const headings = [];
+  const bodyLines = [];
+  let inFence = false;
+  for (const line of withoutFrontmatter.split(/\r?\n/u)) {
+    if (/^\s*(?:```|~~~)/.test(line)) {
+      inFence = !inFence;
+      bodyLines.push(line);
+      continue;
     }
+    const heading = !inFence && /^\s*#{1,6}\s+(.+)$/.exec(line);
+    if (heading) headings.push(heading[1]);
+    else bodyLines.push(line);
   }
-  for (const term of terms) {
+  return { headings, body: bodyLines.join("\n") };
+}
+
+function indexTopicFields(index, position, fields, wanted) {
+  const termMasks = new Map();
+  const termCounts = new Map();
+  const add = (term, bit) => {
+    if (wanted && !wanted.has(term)) return;
+    termMasks.set(term, (termMasks.get(term) || 0) | bit);
+    termCounts.set(term, (termCounts.get(term) || 0) + 1);
+  };
+  const scan = (values, bit) => {
+    for (const field of values) {
+      const text = String(field ?? "").normalize("NFKC").toLowerCase();
+      let previousTerm;
+      let previousEnd = 0;
+      for (const match of text.matchAll(TOPIC_TERMS)) {
+        const [term] = match;
+        const normalized = normalizeTopicTerm(term);
+        add(normalized, bit);
+        // Also index components of compounds such as foo-bar and config.conf.
+        for (const component of term.split(/[./_-]/u)) {
+          if (component && component !== term) add(normalizeTopicTerm(component), bit);
+        }
+        const compounds = term.split(/[./]/u);
+        for (const compound of compounds) {
+          const words = compound.split(/[-_]/u).map(normalizeTopicTerm);
+          if (words.length > 1) for (const pair of topicKeys(words)) add(pair, bit);
+        }
+        if (previousTerm && /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index))) {
+          add(`${previousTerm} ${normalized}`, bit);
+        }
+        previousTerm = normalized;
+        previousEnd = match.index + term.length;
+      }
+    }
+  };
+  if (Array.isArray(fields)) {
+    scan(fields, FIELD_METADATA);
+  } else {
+    scan(fields.metadata || [], FIELD_METADATA);
+    const { headings, body } = splitMarkdownSections(fields.text || "");
+    scan(headings, FIELD_HEADING);
+    scan([body], FIELD_BODY);
+  }
+  for (const [term, baseMask] of termMasks) {
+    const mask = baseMask | ((termCounts.get(term) || 0) >= REPEATED_THRESHOLD ? FIELD_REPEATED : 0);
     if (!index.has(term)) index.set(term, []);
-    index.get(term).push(position);
+    index.get(term).push((position * (1 << FIELD_BITS)) + mask);
   }
 }
 
-module.exports = { topicTerms, topicKeys, indexTopicFields };
+module.exports = {
+  FIELD_METADATA,
+  FIELD_HEADING,
+  FIELD_BODY,
+  FIELD_REPEATED,
+  topicTerms,
+  topicKeys,
+  decodeTopicPosting,
+  formatMatchedFields,
+  indexTopicFields,
+};

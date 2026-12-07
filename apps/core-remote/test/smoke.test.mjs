@@ -122,8 +122,8 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
       assert.equal(page.catalogDigest, catalog.digest);
       assert.equal(page.totalMatches, expected.totalMatches);
       assert.equal(page.nextCursor, expected.nextCursor);
-      assert.deepEqual(page.results.map(({ id, matchedTokens }) => ({ id, matchedTokens })),
-        expected.results.map(({ id, matchedTokens }) => ({ id, matchedTokens })));
+      assert.deepEqual(page.results.map(({ id, matchedTokens, matchedFields }) => ({ id, matchedTokens, matchedFields })),
+        expected.results.map(({ id, matchedTokens, matchedFields }) => ({ id, matchedTokens, matchedFields })));
       cursor = page.nextCursor;
     } while (cursor !== null);
   }

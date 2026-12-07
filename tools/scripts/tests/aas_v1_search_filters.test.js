@@ -184,3 +184,28 @@ test("literal technical names survive punctuation in indexed descriptions", () =
   assert.ok(tokenize("Use Next.js.").includes("next.js"));
   assert.ok(tokenize("A CI/CD pipeline").includes("ci-cd"));
 });
+
+test("topic mode reports matchedFields across metadata, headings, body, and repeated matches", () => {
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const index = new Map();
+  indexTopicFields(index, 0, {
+    metadata: ["alpha-guide", "Alpha Guide", "General workflow"],
+    text: "---\nname: alpha-guide\n---\n\n## Alpha Setup\nRun alpha once, then configure alpha again and verify alpha.\n",
+  });
+  indexTopicFields(index, 1, {
+    metadata: ["beta-guide", "Beta Guide", "General workflow"],
+    text: "---\nname: beta-guide\n---\n\n## Overview\nOptionally interoperates with alpha.\n",
+  });
+  indexTopicFields(index, 2, {
+    metadata: ["gamma-guide", "Gamma Guide", "General workflow"],
+    text: "---\nname: gamma-guide\n---\n\n```sh\n# alpha inside code fence is body, not heading\n```\n",
+  });
+  const skills = ["alpha-guide", "beta-guide", "gamma-guide"].map((id) => ({
+    id, name: id, category: "test", description: "General workflow", tags: [], triggers: [],
+  }));
+  const page = searchSkills({ skills }, { query: "alpha", matchMode: "topic" }, index);
+  const byId = new Map(page.results.map((r) => [r.id, r.matchedFields]));
+  assert.deepEqual(byId.get("alpha-guide"), ["metadata", "headings", "body", "repeated"]);
+  assert.deepEqual(byId.get("beta-guide"), ["body"]);
+  assert.deepEqual(byId.get("gamma-guide"), ["body"]);
+});
