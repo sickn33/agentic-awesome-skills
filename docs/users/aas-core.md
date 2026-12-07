@@ -177,6 +177,39 @@ Results expose `matchedTokens`, `matchedRequiredTerms`, `matchReason`, and the
 normalized `categoryFacet`. These explain retrieval, not suitability. Explicit
 search options are retained in the exported factual session trace.
 
+### Discover skills about a topic
+
+Use `matchMode: "topic"` for ordinary requests about a domain, a technology, or
+an outcome. Convert the request into a focused search and supply related names,
+tools and subtopics as alternatives in `relatedTopics`. For example:
+
+```json
+{"query":"PostgreSQL","matchMode":"topic","relatedTopics":["Postgres","psql"],"limit":50}
+```
+
+For “dammi le skill sul game design” or a request about designing levels and
+tuning how players progress, use concepts such as `game design`, `game mechanics`,
+`level design`, `difficulty balancing`, `progression design`, and `core loop`.
+Use available skill descriptions and instructions to decide whether each
+candidate directly addresses the requested work.
+
+Topic mode searches case-insensitively across canonical and source IDs, names,
+descriptions, categories, tags, triggers, and verified `SKILL.md` text. Each
+result reports `matchedFields` (`metadata`, `headings`, `body`, `repeated`) so
+the agent can distinguish dedicated coverage from a single passing mention
+without ranking or scoring. The query and each alternative are matched
+independently. For a multiword concept, each neighboring pair must occur
+together somewhere in the skill. Compound names such as `pg_dump` and `.NET`
+also work as search terms. The optional `relatedTopics` list accepts up to 16
+strings of at most 64 characters, with a combined limit of 32 distinct lookup
+terms or term pairs including required terms.
+
+For comprehensive coverage, pass each `nextCursor` as the next `cursor` with
+the same search inputs and catalog identity. Finish when `nextCursor` is null
+and check the distinct returned IDs against `totalMatches`. Matches are
+candidates for semantic review. If a page is unavailable or the catalog changes
+mid-search, report partial coverage or restart on one catalog identity.
+
 The web catalog defaults to **All words**, offers **Any word** and explicit
 **Approximate** matching, and supports additional required words. Mode, query,
 required words, and category travel in the URL. Approximate matching is a browser

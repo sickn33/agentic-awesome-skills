@@ -6,7 +6,7 @@ const core = require("..");
 const { validateManifest } = require("../stack");
 const { sanitizeValidationDetails } = require("../schema-validator");
 const { listSkillFiles, readSkillFile } = require("../skill-files");
-const { normalizeSearchInput } = require("../search");
+const { normalizeSearchInput, validateSearchCursor } = require("../search");
 
 const TOOL_NAMES = Object.freeze([
   "search_skills",
@@ -209,8 +209,10 @@ const READ_ONLY_TOOL_ANNOTATIONS = Object.freeze({
   openWorldHint: false,
 });
 
+const TOPIC_DISCOVERY_GUIDANCE = "For requests about any domain, technology, or outcome, use topic mode even when the user does not ask for all skills. Translate indirect or non-English phrasing into a short English topic and add established aliases, ecosystem or platform names, core tools, and subtopics as relatedTopics. Each topic result includes matchedFields (metadata, headings, body, repeated): matches in metadata, headings, or repeated body occurrences indicate substantial coverage even when the short description is general; inspect doubtful body-only matches with get_skill before deciding. For a topic inventory or a request for all skills, keep the same query and filters, follow nextCursor until null, and verify totalMatches and catalog identity. If any pages are unavailable, report partial coverage.";
+
 const AGENT_SELECTION_CONTRACT = [
-  "At the start of the session, explicitly offer the user an optional guided intake: explain that you can ask a few short questions to understand what they want to accomplish, and explicitly tell them they may skip the questions and let you work autonomously.",
+  "When the user requests stack composition, explicitly offer the user an optional guided intake: explain that you can ask a few short questions to understand what they want to accomplish, and explicitly tell them they may skip the questions and let you work autonomously.",
   "If the user explicitly asks you to work autonomously, skip the guided questions and begin the normal project inspection; do not ask the introductory questions again.",
   "If the user accepts the guided intake, ask the short canonical questions: what outcome they want, whether they are starting from scratch, adding a feature, or fixing a problem, which languages or frameworks they use or prefer, which important constraints apply, and how they will recognize success.",
   "After the canonical questions, you may ask additional focused questions only when the answers and project evidence leave a material ambiguity; explain briefly why each extra question matters, avoid asking for facts already available from the project, and stop once you have enough context.",
@@ -227,7 +229,7 @@ const AGENT_SELECTION_CONTRACT = [
 const TOOL_DEFINITIONS = Object.freeze([
   {
     name: "search_skills",
-    description: "Retrieve matching skills from the verified local AAS catalog in stable catalog order, without relevance scores, ranking, recommendations, or local-state changes. Search one project capability at a time and paginate or refine until plausible candidates are found. matchMode any preserves broad token/ID-prefix retrieval; all requires every whitespace-separated normalized query term. requiredTerms always requires each supplied token. Caller-supplied categories match any normalized category; tags require every tag. Omit filters and query to reach the complete catalog. Results explain matched terms without choosing skills.",
+    description: "Retrieve matching skills from the verified local AAS catalog in stable catalog order, without relevance scores, ranking, recommendations, or local-state changes. Search one project capability at a time and paginate or refine until plausible candidates are found. matchMode any preserves broad token/ID-prefix retrieval; all requires every whitespace-separated normalized query term. Topic mode searches metadata and SKILL.md text for the query or any relatedTopics alternative. Use short phrases whose neighboring words appear together. requiredTerms always requires each supplied token. Caller-supplied categories match any normalized category; tags require every tag. Omit filters and query with matchMode any to reach the complete catalog. " + TOPIC_DISCOVERY_GUIDANCE,
     annotations: READ_ONLY_TOOL_ANNOTATIONS,
     inputSchema: {
       type: "object",
@@ -236,7 +238,8 @@ const TOOL_DEFINITIONS = Object.freeze([
         query: { type: "string", maxLength: 256 },
         cursor: { type: "integer", minimum: 0 },
         limit: { type: "integer", minimum: 1, maximum: 50 },
-        matchMode: { type: "string", enum: ["any", "all"], default: "any" },
+        matchMode: { type: "string", enum: ["any", "all", "topic"], default: "any" },
+        relatedTopics: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         requiredTerms: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         categories: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         tags: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
@@ -550,7 +553,7 @@ function traceInputFor(name, args) {
       query: args.query || "",
       cursor: args.cursor ?? 0,
       limit: args.limit ?? 20,
-      ...Object.fromEntries(["matchMode", "requiredTerms", "categories", "tags"]
+      ...Object.fromEntries(["matchMode", "relatedTopics", "requiredTerms", "categories", "tags"]
         .filter((key) => args[key] !== undefined).map((key) => [key, args[key]])),
     };
   }
@@ -617,6 +620,7 @@ class McpServer {
   constructor(options = {}) {
     this.root = options.root || path.resolve(__dirname, "../../../..");
     this.catalog = options.catalog || core.loadBundledCatalog({ root: this.root });
+    this.topicLookup = options.topicLookup;
     this.catalogResolver = options.catalogResolver || (async (digest) => (digest === this.catalog.digest ? this.catalog : null));
     this.initializeAccepted = false;
     this.initialized = false;
@@ -736,7 +740,7 @@ class McpServer {
       protocolVersion: core.protocolVersion,
       capabilities: { tools: {}, resources: {} },
       serverInfo: { name: "agentic-awesome-skills", version: core.coreVersion },
-      instructions: `Local read-only AAS catalog. ${AGENT_SELECTION_CONTRACT} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
+      instructions: `Local read-only AAS catalog. ${AGENT_SELECTION_CONTRACT} ${TOPIC_DISCOVERY_GUIDANCE} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
       _meta: versionFields(this.catalog),
     });
   }
@@ -755,13 +759,19 @@ class McpServer {
       }
       let payload;
       if (name === "search_skills") {
-        assertExactKeys(args, ["query", "cursor", "limit", "matchMode", "requiredTerms", "categories", "tags"]);
+        assertExactKeys(args, ["query", "cursor", "limit", "matchMode", "relatedTopics", "requiredTerms", "categories", "tags"]);
         if (typeof args.query === "string" && [...args.query].length > 256) inputError("AAS_INPUT_QUERY_INVALID");
+        let postings;
+        if (args.matchMode === "topic" && this.topicLookup) {
+          validateSearchCursor(this.catalog.discoveryCatalog || this.catalog, args.cursor);
+          const { lookupTerms } = normalizeSearchInput(args);
+          postings = await this.topicLookup(lookupTerms);
+        }
         payload = {
           ok: true,
           status: "complete",
           ...versionFields(this.catalog),
-          ...core.searchSkills(this.catalog, args),
+          ...core.searchSkills(this.catalog, args, postings),
         };
       } else if (name === "get_skill") {
         assertExactKeys(args, ["id", "includeContent"]);

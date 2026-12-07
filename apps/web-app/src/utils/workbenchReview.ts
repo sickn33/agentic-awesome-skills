@@ -71,7 +71,7 @@ export interface PlanReview {
   };
 }
 
-export interface CatalogIdentity {
+interface CatalogIdentity {
   package: string;
   version: string;
   integrity: string;
@@ -82,7 +82,7 @@ export interface Target {
   scope: 'project' | 'user';
 }
 
-export interface ProjectProfile {
+interface ProjectProfile {
   goals: string[];
   projectType?: string;
   languages: string[];
@@ -90,13 +90,13 @@ export interface ProjectProfile {
   constraints: string[];
 }
 
-export interface Versions {
+interface Versions {
   protocolVersion: string;
   coreVersion: string;
   catalogSchemaVersion: string;
 }
 
-export interface PlanOperation {
+interface PlanOperation {
   kind: 'install' | 'replaceManaged' | 'removeManaged';
   skillId: string;
   sourceTreeDigest: string | null;
@@ -105,7 +105,7 @@ export interface PlanOperation {
   backupRequired: boolean;
 }
 
-export interface PlanOverride {
+interface PlanOverride {
   kind: 'managedDrift';
   skillId: string;
   reasonCodes: string[];
@@ -116,8 +116,8 @@ export type ParsedWorkbenchArtifact =
   | { kind: 'plan'; value: PlanReview }
   | { kind: 'evidence'; value: SelectionEvidenceReview };
 
-export type PairCheckId = 'manifestDigest' | 'catalog' | 'skills' | 'target' | 'profile' | 'evidenceManifest' | 'evidenceCatalog' | 'evidenceSkills';
-export interface WorkbenchPairReview {
+type PairCheckId = 'manifestDigest' | 'catalog' | 'skills' | 'target' | 'profile' | 'evidenceManifest' | 'evidenceCatalog' | 'evidenceSkills';
+interface WorkbenchPairReview {
   status: 'consistent' | 'inconsistent';
   checks: Array<{ id: PairCheckId; label: string; status: 'match' | 'mismatch' }>;
 }
@@ -307,8 +307,8 @@ function parseStack(value: unknown): StackManifestReview {
   return {
     schemaVersion: literal(root.schemaVersion, 2, 'stack.schemaVersion'),
     name,
-    catalog: parseCatalog(root.catalog, 'stack.catalog', 'stack') as CatalogIdentity,
-    targets: targets as Target[],
+    catalog: parseCatalog(root.catalog, 'stack.catalog', 'stack'),
+    targets,
     profile: parseProfile(root.profile, 'stack.profile'),
     skills,
   };
@@ -380,7 +380,7 @@ function parsePlan(value: unknown): PlanReview {
       kind: literal(payload.kind, 'aas.stack-plan.payload', 'plan.payload.kind'),
       versions: parseVersions(payload.versions, 'plan.payload.versions'),
       manifestDigest: digest(payload.manifestDigest, 'plan.payload.manifestDigest'),
-      catalog: parseCatalog(payload.catalog, 'plan.payload.catalog', 'plan') as CatalogIdentity,
+      catalog: parseCatalog(payload.catalog, 'plan.payload.catalog', 'plan'),
       runtime: parseCatalog(payload.runtime, 'plan.payload.runtime', 'runtime') as CatalogIdentity & { closureDigest: string },
       target: parseTarget(payload.target, 'plan.payload.target', true) as Target & { adapterVersion: string; identityDigest: string },
       installedState: {

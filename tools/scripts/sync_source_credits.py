@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from pathlib import Path
 from check_readme_credits import extract_credit_repos, normalize_repo_slug, parse_frontmatter, classify_source
 from _project_paths import find_repo_root
 

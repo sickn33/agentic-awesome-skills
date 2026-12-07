@@ -69,11 +69,41 @@ test("real audit queries can be narrowed without losing any canonical IDs", () =
   assert.deepEqual(ids, current.skills.map((skill) => skill.id));
 });
 
+test("fullwidth queries preserve SQL ID-prefix matches in the bundled catalog", () => {
+  const current = loadBundledCatalog();
+  const matches = [];
+  let cursor = 0;
+  do {
+    const sql = searchSkills(current, { query: "SQL", cursor, limit: 50 });
+    assert.deepEqual(searchSkills(current, { query: "ＳＱＬ", cursor, limit: 50 }), sql);
+    matches.push(...sql.results);
+    cursor = sql.nextCursor;
+  } while (cursor !== null);
+  for (const id of ["sqlalchemy-alembic", "sqlx-sqlite-transactions"]) {
+    assert.equal(matches.find((skill) => skill.id === id)?.matchReason, "id-prefix", id);
+  }
+});
+
+test("fullwidth technical queries match ASCII across legacy search modes", () => {
+  const current = loadBundledCatalog();
+  for (const matchMode of ["any", "all"]) {
+    let cursor = 0;
+    do {
+      const options = { matchMode, cursor, limit: 50 };
+      const ascii = searchSkills(current, { ...options, query: "Next.js" });
+      assert.ok(ascii.totalMatches > 0, matchMode);
+      assert.deepEqual(searchSkills(current, { ...options, query: "Ｎｅｘｔ．ｊｓ" }), ascii);
+      cursor = ascii.nextCursor;
+    } while (cursor !== null);
+  }
+});
+
 test("MCP preserves explicit query options in server-owned evidence trace", async () => {
   const server = new McpServer();
   await server.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
   await server.handle({ jsonrpc: "2.0", method: "notifications/initialized" });
-  const args = { query: "react accessibility", matchMode: "all", requiredTerms: ["react"], categories: ["frontend"], tags: [] };
+  const args = { query: "react accessibility", matchMode: "topic", relatedTopics: ["accessible web"],
+    requiredTerms: ["react"], categories: ["frontend"], tags: [] };
   const response = await server.handle({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_skills", arguments: args } });
   assert.equal(response.result.isError, false);
   const input = server.selectionTrace.at(-1).input;
@@ -101,6 +131,179 @@ test("MCP preserves explicit query options in server-owned evidence trace", asyn
   assert.deepEqual(server.selectionTrace.at(-1).input, { inputValid: false });
 });
 
+function retrieveTopic(catalog, input, limit) {
+  const results = [];
+  let cursor = 0;
+  let totalMatches;
+  do {
+    const page = searchSkills(catalog, { matchMode: "topic", ...input, cursor, limit });
+    totalMatches ??= page.totalMatches;
+    assert.equal(page.totalMatches, totalMatches);
+    assert.equal(page.cursor, results.length);
+    results.push(...page.results);
+    if (page.nextCursor !== null) assert.ok(page.nextCursor > cursor);
+    cursor = page.nextCursor;
+  } while (cursor !== null);
+  assert.equal(new Set(results.map(({ id }) => id)).size, totalMatches);
+  return results;
+}
+
+test("hyphenated and spaced topic queries return the same bundled catalog results", () => {
+  const current = loadBundledCatalog();
+  for (const query of ["event-sourcing", "rate-limiting", "multi-agent", "zero-trust", "fine-tuning", "level-design"]) {
+    const spaced = retrieveTopic(current, { query: query.replaceAll("-", " ") }, 50);
+    assert.ok(spaced.length > 0, query);
+    const hyphenated = retrieveTopic(current, { query }, 50);
+    assert.equal(hyphenated.length, spaced.length, query);
+    assert.deepEqual(hyphenated, spaced, query);
+  }
+});
+
+test("invisible format characters do not change search terms or ID prefixes", () => {
+  const current = loadBundledCatalog();
+  for (const matchMode of ["topic", "any", "all"]) {
+    const options = { matchMode, limit: 50 };
+    const plain = searchSkills(current, { ...options, query: "PostgreSQL" });
+    assert.ok(plain.totalMatches > 0, matchMode);
+    for (const character of "\u200B\u200C\u200D\u200E\u200F\u2060\uFEFF") {
+      assert.deepEqual(searchSkills(current, { ...options, query: `Post${character}greSQL` }), plain);
+    }
+  }
+  assert.deepEqual(
+    searchSkills(catalog, { query: "a-\u200Bmigr" }),
+    searchSkills(catalog, { query: "a-migr" }),
+  );
+  assert.deepEqual(searchTopicFixtures([["Post\u200BgreSQL"]])("PostgreSQL"), ["fixture-0"]);
+  assert.deepEqual(tokenize("Use Post\u200BgreSQL."), tokenize("Use PostgreSQL."));
+});
+
+test("PostgreSQL topic alternatives discover body-only matches and exhaust deterministic pages", () => {
+  const current = loadBundledCatalog();
+  const input = { query: "PostgreSQL", relatedTopics: ["POSTGRES", "psql"] };
+  const pages = retrieveTopic(current, input, 11);
+  const reordered = retrieveTopic(current, { query: "PSQL", relatedTopics: ["POSTGRESQL", "postgres"] }, 50);
+  assert.deepEqual(pages, reordered);
+  assert.ok(pages.some(({ id }) => id === "azure-resource-manager-postgresql-dotnet"));
+  assert.ok(pages.some(({ id }) => id === "database-migration"));
+  const legacy = new Set([input.query, ...input.relatedTopics].flatMap((query) =>
+    searchSkills(current, { query, matchMode: "all", limit: 50 }).results.map(({ id }) => id)));
+  assert.ok(!legacy.has("database-migration"));
+  assert.ok(!pages.some(({ id }) => id === "css-custom-property-invalid-values"));
+});
+
+test("agent expansions for direct and indirect game-design requests retrieve distinct design capabilities", () => {
+  const current = loadBundledCatalog();
+  // These are representative agent calls, with the original user phrasing retained as test context.
+  const cases = [
+    { prompt: "dammi le skill sul game design", query: "game design" },
+    { prompt: "Voglio progettare livelli, calibrare la difficoltà e far progredire il giocatore",
+      query: "playable prototype" },
+  ];
+  const relatedTopics = ["game mechanics", "level design", "tilemap design", "level building",
+    "difficulty balancing", "progression design", "core loop", "difficulty curve"];
+  for (const { prompt, query } of cases) {
+    const matches = retrieveTopic(current, { query, relatedTopics }, 5);
+    const results = new Map(matches.map((skill) => [skill.id, skill]));
+    assert.deepEqual(results.get("2d-games")?.matchedTokens, ["design", "tilemap"], prompt);
+    for (const id of ["game-design", "unity-ai-game-creator"]) assert.ok(results.has(id), prompt);
+    for (const id of ["css-custom-property-invalid-values", "monopoly", "temporal-golang-pro"]) {
+      assert.ok(!results.has(id), `${prompt}: exclude incidental CSS and architecture terms (${id})`);
+    }
+  }
+});
+
+function searchTopicFixtures(documents) {
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const index = new Map();
+  const skills = documents.map((document, position) => {
+    indexTopicFields(index, position, document);
+    return { id: `fixture-${position}`, name: `Fixture ${position}`, category: "test", tags: [], triggers: [] };
+  });
+  return (query, options) => searchSkills({ skills }, { ...options, query, matchMode: "topic" }, index)
+    .results.map(({ id }) => id);
+}
+
+test("topic search matches regular singulars and plurals as terms and adjacent pairs", () => {
+  const cases = [
+    ["database", "migration", "migrations"],
+    ["game", "mechanic", "mechanics"],
+    ["postgres", "index", "indexes"],
+    ["kubernetes", "deployment", "deployments"],
+    ["security", "policy", "policies"],
+    ["feature", "branch", "branches"],
+    ["item", "status", "statuses"],
+    ["mail", "address", "addresses"],
+    ["worker", "process", "processes"],
+    ["training", "class", "classes"],
+    ["shell", "alias", "aliases"],
+    ["server", "database", "databases"],
+    ["server", "response", "responses"],
+    ["scheduled", "release", "releases"],
+    ["test", "case", "cases"],
+    ["project", "phase", "phases"],
+  ];
+  for (const [prefix, singular, plural] of cases) {
+    const search = searchTopicFixtures([
+      [`${prefix}-${singular}`],
+      { text: `## ${prefix} ${plural}` },
+      [`${prefix} and ${plural}`],
+    ]);
+    for (const word of [singular, plural]) {
+      assert.deepEqual(search(word), ["fixture-0", "fixture-1", "fixture-2"], word);
+      assert.deepEqual(search(`${prefix} ${word}`), ["fixture-0", "fixture-1"], word);
+      assert.deepEqual(search(prefix, { requiredTerms: [word] }), ["fixture-0", "fixture-1", "fixture-2"], word);
+    }
+  }
+});
+
+test("topic plural rules preserve technical spellings and exact ontology aliases", () => {
+  for (const [literal, nearMiss] of [
+    ["alias", "alia"],
+    ["postgres", "postgre"],
+    ["redis", "redi"],
+    ["status", "statu"],
+    ["analysis", "analysi"],
+    ["class", "clas"],
+    ["ingress", "ingres"],
+    ["css", "cs"],
+    ["aws", "aw"],
+    ["rds", "rd"],
+    ["pg_dump", "pg_dumps"],
+    ["Next.js", "Next.j"],
+  ]) {
+    const search = searchTopicFixtures([[literal], [nearMiss]]);
+    assert.deepEqual(search(literal), ["fixture-0"], literal);
+    assert.deepEqual(search(nearMiss), ["fixture-1"], nearMiss);
+  }
+
+  const { aliases } = require("../../lib/aas-v1/ontology.v1.json");
+  for (const [alias, target] of Object.entries(aliases)) {
+    const search = searchTopicFixtures([[`${alias} deployments`], [`${target} deployment`]]);
+    assert.deepEqual(search(`${alias} deployment`), ["fixture-0", "fixture-1"], alias);
+    assert.deepEqual(search(`${target} deployments`), ["fixture-0", "fixture-1"], target);
+  }
+});
+
+test("topic index keeps technical punctuation, compound words and literal Unicode distinct", () => {
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const index = new Map();
+  indexTopicFields(index, 0, ["Use pg_dump with .NET, C++, C#, CI/CD and accessibilità. See level-design."]);
+  indexTopicFields(index, 1, ["A pg service. Dump records. NET, C, CI and CD. Generic high-level design."]);
+  const skills = ["technical", "generic"].map((id) => ({ id, name: id, category: "test", tags: [], triggers: [] }));
+  for (const query of ["PG_DUMP", ".NET", "C++", "C#", "CI/CD", "ACCESSIBILITÀ", "level-design", "level design"]) {
+    const page = searchSkills({ skills }, { query, matchMode: "topic" }, index);
+    assert.deepEqual(page.results.map(({ id }) => id), ["technical"]);
+  }
+  const search = searchTopicFixtures([["transform file-name, cache-key.cpp"], ["transform file name, cache key.cpp"]]);
+  assert.deepEqual(search("transform", { requiredTerms: ["file-name"] }), ["fixture-0"]);
+  assert.deepEqual(search("cache-key.cpp"), ["fixture-0"]);
+  for (const invalid of [{ matchMode: "topic" }, { matchMode: "topic", query: "a b", relatedTopics: Array(17).fill("a") },
+    { matchMode: "topic", query: Array.from({ length: 34 }, (_, i) => "x" + i).join(" ") },
+    { query: "a", relatedTopics: ["b"] }]) {
+    assert.throws(() => normalizeSearchInput(invalid));
+  }
+});
+
 
 test("literal technical names survive punctuation in indexed descriptions", () => {
   const skills = ["Next.js", "Node.js", "CI/CD", ".NET", "C++", "C#"].map((name, i) => ({
@@ -113,4 +316,43 @@ test("literal technical names survive punctuation in indexed descriptions", () =
   }
   assert.ok(tokenize("Use Next.js.").includes("next.js"));
   assert.ok(tokenize("A CI/CD pipeline").includes("ci-cd"));
+});
+
+test("topic mode reports matchedFields across metadata, headings, body, and repeated matches", () => {
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const index = new Map();
+  indexTopicFields(index, 0, {
+    metadata: ["alpha-guide", "Alpha Guide", "General workflow"],
+    text: "---\nname: alpha-guide\n---\n\n## Alpha Setup\nRun alpha once, then configure alpha again and verify alpha.\n",
+  });
+  indexTopicFields(index, 1, {
+    metadata: ["beta-guide", "Beta Guide", "General workflow"],
+    text: "---\nname: beta-guide\n---\n\n## Overview\nOptionally interoperates with alpha.\n",
+  });
+  indexTopicFields(index, 2, {
+    metadata: ["gamma-guide", "Gamma Guide", "General workflow"],
+    text: "---\nname: gamma-guide\n---\n\n```sh\n# alpha inside code fence is body, not heading\n```\n",
+  });
+  indexTopicFields(index, 3, {
+    metadata: ["alpha", "Alpha reference", "Alpha summary"],
+    text: "---\nname: alpha\ndescription: alpha alpha\n---\n\n## Overview\nGeneral workflow.\n",
+  });
+  indexTopicFields(index, 4, {
+    metadata: ["alpha", "Alpha reference"],
+    text: "## Alpha Setup\nRun alpha once.\n",
+  });
+  indexTopicFields(index, 5, {
+    text: "## Alpha Setup\nRun alpha, then verify alpha.\n",
+  });
+  const skills = ["alpha-guide", "beta-guide", "gamma-guide", "metadata-only", "two-in-content", "three-in-content"].map((id) => ({
+    id, name: id, category: "test", description: "General workflow", tags: [], triggers: [],
+  }));
+  const page = searchSkills({ skills }, { query: "alpha", matchMode: "topic" }, index);
+  const byId = new Map(page.results.map((r) => [r.id, r.matchedFields]));
+  assert.deepEqual(byId.get("alpha-guide"), ["metadata", "headings", "body", "repeated"]);
+  assert.deepEqual(byId.get("beta-guide"), ["body"]);
+  assert.deepEqual(byId.get("gamma-guide"), ["body"]);
+  assert.deepEqual(byId.get("metadata-only"), ["metadata"]);
+  assert.deepEqual(byId.get("two-in-content"), ["metadata", "headings", "body"]);
+  assert.deepEqual(byId.get("three-in-content"), ["headings", "body", "repeated"]);
 });

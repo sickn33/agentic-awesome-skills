@@ -18,6 +18,7 @@
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
+    "noImplicitReturns": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
 

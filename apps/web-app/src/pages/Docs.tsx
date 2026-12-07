@@ -8,7 +8,6 @@ import DocsCodeBlock from '../components/DocsCodeBlock';
 import DocsSearch from '../components/DocsSearch';
 import { loadGuide } from '../utils/docsContent';
 import docs from '../data/docs.json';
-import { seoLandingPages } from '../data/seoLandingPages';
 import socialGuides from '../data/docs-social.json';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { docsUrl } from '../utils/docs';
@@ -45,7 +44,7 @@ export default function Docs() {
   useEffect(() => {
     if (!doc) return;
     let cancelled = false;
-    loadGuide(doc.slug).then(
+    void loadGuide(doc.slug).then(
       (text) => { if (!cancelled) setLoaded({ slug: doc.slug, content: text }); },
       () => { if (!cancelled) setFailedSlug(doc.slug); },
     );
@@ -112,15 +111,15 @@ export default function Docs() {
       window.scrollTo(0, 0);
     }
   }, [hash, pathname, content]);
-  if (missing) return <NotFound />;
   if (!slug) return <GuideStart />;
+  if (!doc) return <NotFound />;
   return (
     <div className="docs-page">
       <a className="docs-skip" href={`${pathname}#docs-content`}>Skip documentation navigation</a>
       <header className="docs-header">
         <Link to="/docs/" className="docs-eyebrow">AAS / Documentation</Link>
-        {doc ? <p className="docs-title">{doc.title}</p> : <h1>A guide for every next step.</h1>}
-        <p>{doc ? doc.group : 'Start with AAS Core, explore integrations, and put your skills to work.'}</p>
+        <p className="docs-title">{doc.title}</p>
+        <p>{doc.group}</p>
       </header>
       <div className="docs-layout">
         <aside className="docs-sidebar">
@@ -131,14 +130,13 @@ export default function Docs() {
           {query.trim() ? <DocsSearch query={query} onNavigate={() => { setQuery(''); setNavigationOpen(false); }} /> : <nav aria-label="Documentation">
             <NavLink to="/docs/" end>Overview</NavLink>
             {groups.map((group) => {
-              const entries = docs.filter((entry) => entry.group === group && `${entry.title} ${entry.group}`.toLowerCase().includes(query.toLowerCase()));
-              return entries.length > 0 && <section key={group}><h2>{group}</h2>{entries.map((entry) => <NavLink key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title}</NavLink>)}</section>;
+              const entries = docs.filter((entry) => entry.group === group);
+              return <section key={group}><h2>{group}</h2>{entries.map((entry) => <NavLink key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title}</NavLink>)}</section>;
             })}
-            {!docs.some((entry) => `${entry.title} ${entry.group}`.toLowerCase().includes(query.toLowerCase())) && <p role="status">No guides found.</p>}
           </nav>}
           </div>
         </aside>
-        {doc ? <div className="docs-content" id="docs-content" tabIndex={-1}>
+        <div className="docs-content" id="docs-content" tabIndex={-1}>
           <nav className="docs-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/docs/">Documentation</Link><span aria-hidden="true">/</span><span aria-current="page">{doc.title}</span></nav>
           {metadata && <div className="docs-metadata">
             {metadata.modified && <span>Updated <time dateTime={metadata.modified}>{metadata.modified.slice(0, 10)}</time></span>}
@@ -157,22 +155,7 @@ export default function Docs() {
             {index > 0 && <Link to={`/docs/${docs[index - 1].slug}/`}>← {docs[index - 1].title}</Link>}
             {index < docs.length - 1 && <Link to={`/docs/${docs[index + 1].slug}/`}>{docs[index + 1].title} →</Link>}
           </nav>
-        </div> : <div className="docs-content" id="docs-content" tabIndex={-1}>
-          <Link className="docs-start" to="/docs/getting-started/"><span>New to AAS?</span><h2>Start with your first skill stack →</h2><p>Set up AAS Core and review the skills your agent selects for your project.</p></Link>
-          <section className="docs-audiences" aria-label="Documentation by audience">
-            <h2>Find your path</h2>
-            <div className="docs-grid">
-              <section><h3>Using AAS</h3><p>Install, discover skills, and build a reviewed stack.</p><Link to="/docs/getting-started/">User guides →</Link></section>
-              <section><h3>Building skills</h3><p>Understand skill structure and contribution standards.</p><a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/contributors/skill-anatomy.md">Developer documentation on GitHub ↗</a></section>
-              <section><h3>Maintaining AAS</h3><p>Follow protected review, merge, and release procedures.</p><a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/.github/MAINTENANCE.md">Maintainer documentation on GitHub ↗</a></section>
-              <section><h3>Core, CLI and MCP</h3><p>Configure the local runtime and understand its supported contracts.</p><Link to="/docs/aas-core/">Core reference →</Link></section>
-              <section><h3>Review a plan</h3><p>Inspect the manifest and plan produced by your agent and CLI, or load the recorded example.</p><Link to="/workbench/">Open the plan reviewer →</Link></section>
-              <section><h3>Troubleshooting</h3><p>Resolve installation issues and find recovery instructions.</p><Link to="/docs/faq/">Help and frequently asked questions →</Link></section>
-            </div>
-          </section>
-          <details className="docs-outline"><summary>Catalog topic guides</summary><nav aria-label="Catalog topic guides">{seoLandingPages.map((page) => <Link key={page.slug} to={`/topics/${page.slug}/`}>{page.h1}</Link>)}</nav></details>
-          <div className="docs-grid">{groups.map((group) => <section key={group}><h2>{group}</h2>{docs.filter((entry) => entry.group === group).map((entry) => <Link key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title}<span aria-hidden="true">↗</span></Link>)}</section>)}</div>
-        </div>}
+        </div>
       </div>
     </div>
   );

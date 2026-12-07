@@ -1,0 +1,30 @@
+{
+  "postgres": [
+    {"input": {"query": "postgres postgresql"}},
+    {"input": {"query": "database migration", "matchMode": "all"}},
+    {"input": {"query": "database backup", "matchMode": "all"}},
+    {"input": {"query": "database replication", "matchMode": "all"}},
+    {"input": {"query": "schema design", "matchMode": "all"}},
+    {"input": {"query": "query optimization", "matchMode": "all"}},
+    {"input": {"query": "database monitoring", "matchMode": "all"}},
+    {"input": {"query": "psql pgvector postgis"}},
+    {"input": {"query": "supabase neon"}}
+  ],
+  "game-design-it": [
+    {"input": {"query": "game design", "matchMode": "all"}},
+    {"input": {"query": "game development", "matchMode": "all"}},
+    {"input": {"query": "gameplay mechanics", "matchMode": "all"}},
+    {"input": {"query": "level design", "matchMode": "all"}},
+    {"input": {"query": "game progression", "matchMode": "all"}},
+    {"input": {"query": "game balancing", "matchMode": "all"}},
+    {"input": {"query": "player controls", "matchMode": "all"}}
+  ],
+  "game-design-indirect": [
+    {"input": {"query": "level design", "matchMode": "all"}},
+    {"input": {"query": "gameplay mechanics", "matchMode": "all"}},
+    {"input": {"query": "game progression", "matchMode": "all"}},
+    {"input": {"query": "difficulty balancing", "matchMode": "all"}},
+    {"input": {"query": "tilemap"}},
+    {"input": {"query": "game design", "matchMode": "all"}}
+  ]
+}

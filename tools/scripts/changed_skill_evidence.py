@@ -7,7 +7,9 @@ import json
 import re
 import tempfile
 from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import TypedDict, cast
 
 from _project_paths import find_repo_root
 from audit_skills import build_skill_report
@@ -217,7 +219,7 @@ def skill_pairs(
     return result
 
 
-def _findings_by_severity_and_code(findings: list[dict[str, object]]) -> dict[str, dict[str, list[str]]]:
+def _findings_by_severity_and_code(findings: Sequence[Mapping[str, object]]) -> dict[str, dict[str, list[str]]]:
     grouped: dict[str, dict[str, list[str]]] = {}
     for finding in findings:
         severity = str(finding.get("severity", "unknown"))
@@ -245,13 +247,72 @@ def _safe_metadata_value(value: object) -> object:
     return {"invalid_type": type(value).__name__}
 
 
-def evaluate_snapshot(snapshot_root: Path, skill_id: str) -> dict[str, object]:
+class AuditEvidenceDetails(TypedDict, total=False):
+    status: str
+    counts: dict[str, int]
+
+
+class AuditEvidence(AuditEvidenceDetails):
+    findings: dict[str, dict[str, list[str]]]
+
+
+class SecurityFlagEvidence(TypedDict):
+    code: str
+    severity: str
+    message: str
+    line: int
+    matched_text: str
+
+
+class SecurityEvidenceDetails(TypedDict, total=False):
+    skill_id: str
+    status: str
+    is_offensive: bool
+    error_count: int
+    warning_count: int
+
+
+class SecurityEvidence(SecurityEvidenceDetails):
+    flags: list[SecurityFlagEvidence]
+
+
+class RiskEvidence(TypedDict):
+    declared: object
+
+
+class LicenseEvidence(TypedDict):
+    declared: object
+    source: object
+    retained_notice: bool
+
+
+class ProvenanceEvidence(TypedDict):
+    source: object
+    source_type: str | None
+    source_repo: str | None
+
+
+class RegressionSnapshot(TypedDict):
+    audit: AuditEvidence
+    security: SecurityEvidence | None
+    risk: RiskEvidence
+
+
+class SkillSnapshot(RegressionSnapshot):
+    license: LicenseEvidence
+    provenance: ProvenanceEvidence
+
+
+def evaluate_snapshot(snapshot_root: Path, skill_id: str) -> SkillSnapshot:
     skills_root = snapshot_root / "skills"
     skill_root = skills_root / skill_id
     audit = build_skill_report(skill_root, skills_root, snapshot_root=snapshot_root)
     try:
         security = scan_skill_file(skill_root)
-        security_payload = security.to_dict() if security is not None else None
+        # ScanResult.to_dict serializes the scanner's fixed report fields.
+        security_payload: SecurityEvidence | None = (
+            cast(SecurityEvidence, security.to_dict()) if security is not None else None
+        )
     except (OSError, UnicodeError, TypeError, ValueError):
         security_payload = {
             "skill_id": skill_id,
@@ -345,7 +406,7 @@ def materialize_skill_snapshot(
     return unsafe
 
 
-def _audit_severities(snapshot: dict[str, object] | None) -> dict[str, list[str]]:
+def _audit_severities(snapshot: RegressionSnapshot | None) -> dict[str, list[str]]:
     severities: dict[str, list[str]] = defaultdict(list)
     if not snapshot:
         return severities
@@ -356,11 +417,12 @@ def _audit_severities(snapshot: dict[str, object] | None) -> dict[str, list[str]
     return severities
 
 
-def _security_severities(snapshot: dict[str, object] | None) -> dict[str, list[str]]:
+def _security_severities(snapshot: RegressionSnapshot | None) -> dict[str, list[str]]:
     severities: dict[str, list[str]] = defaultdict(list)
-    if not snapshot or snapshot.get("security") is None:
+    security = snapshot.get("security") if snapshot else None
+    if security is None:
         return severities
-    for flag in snapshot["security"]["flags"]:
+    for flag in security["flags"]:
         severities[str(flag["code"])].append(str(flag["severity"]))
     return severities
 
@@ -387,8 +449,8 @@ def _worsened_codes(
 def regression_reasons(
     skill_id: str,
     change_type: str,
-    before: dict[str, object] | None,
-    after: dict[str, object] | None,
+    before: RegressionSnapshot | None,
+    after: RegressionSnapshot | None,
 ) -> list[str]:
     if change_type == "deleted" or after is None:
         return []
@@ -435,8 +497,8 @@ def license_reasons(skill_id, change_type, before, after):
 def provenance_reasons(
     skill_id: str,
     change_type: str,
-    before: dict[str, object] | None,
-    after: dict[str, object] | None,
+    before: SkillSnapshot | None,
+    after: SkillSnapshot | None,
     readme_credits: dict[str, set[str]],
     provenance_exceptions: set[tuple[str, str, str, str]],
 ) -> tuple[list[str], list[str]]:

@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - name: Verify immutable protected candidate
         shell: bash
@@ -51,6 +52,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - name: Verify immutable protected candidate
         shell: bash
@@ -85,24 +87,21 @@ jobs:
           npm audit --audit-level=high
           npm run security:docs
           git diff --exit-code
-  build:
+  test-suite:
     needs: runtime
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    outputs:
-      attempt: ${{ steps.seal.outputs.attempt }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: 24.22.1
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            apps/web-app/package-lock.json
+          cache-dependency-path: package-lock.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
@@ -117,7 +116,47 @@ jobs:
           name: runtime-candidate-${{ github.run_attempt }}
           path: ${{ runner.temp }}/distribution
       - name: Verify exact runtime handoff
-        run: node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+        id: verify_runtime
+        shell: bash
+        run: |
+          node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          digest="$(jq -er '.artifacts[0].sha256' "$RUNNER_TEMP/distribution/runtime.json")"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - name: Run complete script test suite
+        env:
+          AAS_TEST_CANDIDATE_TARBALL: ${{ runner.temp }}/distribution/package.tgz
+          AAS_TEST_CANDIDATE_TARBALL_SHA256: ${{ steps.verify_runtime.outputs.sha256 }}
+          AAS_TEST_COHORT_WORKERS: "4"
+        shell: bash
+        run: |
+          npm run test
+          git diff --exit-code
+  web-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Verify immutable protected candidate
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "${GITHUB_REF_TYPE}" = tag
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web-app/package-lock.json
+      - name: Install web dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm run app:install
       - name: Identify web cache context
         id: web_cache
         run: |
@@ -129,17 +168,17 @@ jobs:
           key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-
-      - name: Run complete suite and isolated public site checks
+      - name: Run complete public site checks
         env:
-          AAS_TEST_CANDIDATE_TARBALL: ${{ runner.temp }}/distribution/package.tgz
           AAS_WEB_CACHE_COMPACT: "1"
           AAS_WEB_CACHE_DIR: ${{ runner.temp }}/aas-web-turbo
           AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/web-receipt.json
           VITE_BASE_PATH: /
           SEO_SITE_URL: https://aaskills.tech
+        shell: bash
         run: |
-          node tools/scripts/release_parallel_checks.cjs
-          git diff --exit-code
+          npm run app:ci
+          node -e "require('./tools/scripts/release_parallel_checks.cjs').verifyWeb(process.cwd())"
       - name: Plan bounded cache persistence
         id: cache_save
         if: success()
@@ -158,22 +197,26 @@ jobs:
         with:
           path: ${{ runner.temp }}/aas-web-turbo
           key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
-      - name: Pack immutable publication bytes
-        id: seal
+      - name: Seal verified site handoff
         shell: bash
         run: |
-          node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")" = "$GITHUB_SHA"
           cp apps/web-app/dist/index.html apps/web-app/dist/404.html
           touch apps/web-app/dist/.nojekyll
-          tar -cf "$RUNNER_TEMP/distribution/site.tar" -C apps/web-app/dist .
-          node tools/scripts/distribution_manifest.cjs create "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/site"
+          tar -cf "$RUNNER_TEMP/site/site.tar" -C apps/web-app/dist .
+          cd "$RUNNER_TEMP/site"
+          checksum="$(node -p "require('node:crypto').hash('sha256', require('node:fs').readFileSync('site.tar'))")"
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$checksum" > site.manifest
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: distribution-candidate
-          path: ${{ runner.temp }}/distribution/*
+          name: site-candidate-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/site/site.tar
+            ${{ runner.temp }}/site/site.manifest
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
   functional:
     needs: runtime
     strategy:
@@ -220,28 +263,61 @@ jobs:
           path: ${{ runner.temp }}/functional.json
           if-no-files-found: error
   candidate-ready:
-    needs: [runtime, prepared-distribution, build, functional]
+    needs: [runtime, prepared-distribution, test-suite, web-site, functional]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions: {}
+    timeout-minutes: 10
     steps:
-      - name: Require every candidate lane and the current publication attempt
+      - name: Require every candidate lane
         env:
           RUNTIME_RESULT: ${{ needs.runtime.result }}
           PREPARED_RESULT: ${{ needs.prepared-distribution.result }}
-          BUILD_RESULT: ${{ needs.build.result }}
+          TEST_RESULT: ${{ needs.test-suite.result }}
+          WEB_RESULT: ${{ needs.web-site.result }}
           FUNCTIONAL_RESULT: ${{ needs.functional.result }}
-          BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
         shell: bash
         run: |
-          for result in "$RUNTIME_RESULT" "$PREPARED_RESULT" "$BUILD_RESULT" "$FUNCTIONAL_RESULT"; do
+          for result in "$RUNTIME_RESULT" "$PREPARED_RESULT" "$TEST_RESULT" "$WEB_RESULT" "$FUNCTIONAL_RESULT"; do
             if [ "$result" != success ]; then
               echo "::error::Every candidate lane must succeed. See the candidate job results."
               exit 1
             fi
           done
-          if [ "$BUILD_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]; then
-            echo "::error::The publication artifact must come from the current attempt. Rerun all jobs."
-            exit 1
-          fi
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            tools/scripts
+            tools/lib
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24.22.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: runtime-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/distribution
+      - name: Verify exact runtime handoff
+        run: node tools/scripts/distribution_manifest.cjs verify-runtime "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: site-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site
+      - name: Verify exact site handoff
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/site"
+          checksum="$(node -p "require('node:crypto').hash('sha256', require('node:fs').readFileSync('site.tar'))")"
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$checksum" | cmp - site.manifest
+      - name: Seal immutable publication bytes
+        shell: bash
+        run: |
+          mv "$RUNNER_TEMP/site/site.tar" "$RUNNER_TEMP/distribution/site.tar"
+          node tools/scripts/distribution_manifest.cjs create "$RUNNER_TEMP/distribution" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: distribution-candidate
+          path: ${{ runner.temp }}/distribution/*
+          if-no-files-found: error
+          retention-days: 30

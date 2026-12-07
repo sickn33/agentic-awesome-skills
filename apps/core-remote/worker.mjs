@@ -4,6 +4,8 @@ import { Buffer } from "node:buffer";
 import { posix } from "node:path";
 import fullCatalog from "./dist/catalog.json";
 import payloads from "./dist/payloads.json";
+import topicShards from "./dist/topic-shards.json";
+import topicShard from "./topic-shard.cjs";
 import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
 import { productRequest, productTools, withPayload } from "./product.mjs";
@@ -15,7 +17,7 @@ const discoverySkills = fullCatalog.skills.map(skill => {
   return {
     id: skill.id, name: skill.id, category: skill.category,
     description: "Catalog entry. Bundle content is unavailable on this endpoint.",
-    searchTokens: skill.searchTokens, tags: [], triggers: [],
+    searchTokens: skill.searchTokens, topicFilterTags: skill.tags, tags: [], triggers: [],
   };
 });
 const reviewedCatalog = {
@@ -24,6 +26,33 @@ const reviewedCatalog = {
   discoveryCatalog: { ...fullCatalog, skills: discoverySkills },
 };
 const { McpServer } = server;
+async function lookupTopicPostings(assets, terms) {
+  const shards = new Map();
+  for (const term of terms) {
+    const shard = topicShard(term);
+    if (!shards.has(shard)) shards.set(shard, []);
+    shards.get(shard).push(term);
+  }
+  const postings = new Map();
+  for (const [shard, shardTerms] of shards) {
+    const asset = topicShards[shard];
+    if (!asset) continue;
+    try {
+      const response = await assets.fetch("https://assets.internal/" + asset);
+      if (!response.ok) throw new Error("Missing topic shard");
+      const index = await response.json();
+      for (const term of shardTerms) {
+        if (Object.hasOwn(index, term)) postings.set(term, index[term]);
+      }
+    } catch {
+      const error = new Error("Topic index unavailable");
+      error.code = "AAS_TOPIC_INDEX_UNAVAILABLE";
+      error.category = "unavailable";
+      throw error;
+    }
+  }
+  return postings;
+}
 const MAX_BODY = 262144;
 const json = (v, status = 200, headers = {}) =>
   new Response(JSON.stringify(v), {
@@ -167,7 +196,10 @@ export class CoreSession extends DurableObject {
     const newAudit = req.headers.get("x-new-audit") === "1";
     if (newAudit || body.method === "initialize") {
       if (this.server) return json({ error: "Already initialized" }, 409);
-      this.server = new McpServer({ root: "/aas", catalog });
+      this.server = new McpServer({
+        root: "/aas", catalog,
+        ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(this.env.ASSETS, terms) }),
+      });
       if (newAudit) {
         await this.server.handle({
           jsonrpc: "2.0",

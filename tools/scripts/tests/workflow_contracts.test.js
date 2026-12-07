@@ -208,6 +208,27 @@ assert.doesNotMatch(
   "PR and push CI must not depend on mutable upstream network clones",
 );
 assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+{
+  const YAML = require("yaml");
+  const workflowsDirectory = path.join(repositoryRoot, ".github", "workflows");
+  const candidate = YAML.parse(fs.readFileSync(path.join(workflowsDirectory, "distribution-candidate.yml"), "utf8"));
+  const ci = YAML.parse(ciWorkflow);
+  const cacheJobs = workflow => Object.values(workflow.jobs).filter(job =>
+    job.steps?.some(step => step.uses?.startsWith("actions/cache/restore@") &&
+      step.with?.path?.endsWith("/aas-web-turbo")));
+  const releaseJobs = cacheJobs(candidate);
+  const ciJobs = cacheJobs(ci);
+  assert.ok(releaseJobs.length > 0 && ciJobs.length > 0, "source CI and the release candidate both restore the web cache");
+  const nodeVersions = new Set();
+  for (const job of [...ciJobs, ...releaseJobs]) {
+    assert.equal(job["runs-on"], "ubuntu-24.04", "web cache producers and consumers must share the same Linux userland");
+    const setup = job.steps.find(step => step.uses?.startsWith("actions/setup-node@"));
+    const nodeVersion = setup?.with?.["node-version"];
+    assert.match(nodeVersion, /^\d+\.\d+\.\d+$/);
+    nodeVersions.add(nodeVersion);
+  }
+  assert.equal(nodeVersions.size, 1, "web cache producers and consumers must use the same Node patch");
+}
 const mainValidationJobStart = ciWorkflow.indexOf("  main-validation-and-sync:");
 assert.ok(mainValidationJobStart >= 0, "main-validation-and-sync job must exist");
 const mainValidationJob = ciWorkflow.slice(mainValidationJobStart);
@@ -215,7 +236,7 @@ assert.match(mainValidationJob, /maintenance_validate\.cjs/);
 assert.doesNotMatch(mainValidationJob, /create-pull-request|merge_canonical_sync/);
 assert.match(
   ciWorkflow,
-  /source-validation:[\s\S]*?- name: Run component validation[\s\S]*?maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/,
+  /source-prerequisites:[\s\S]*?- name: Run component prerequisites[\s\S]*?maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/,
   "source validation must execute an exact-diff component plan",
 );
 assert.doesNotMatch(
@@ -249,19 +270,22 @@ assert.match(
 );
 
 const sourceValidationJob = ciWorkflow.match(/^  source-validation:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:)/m)?.[0] || "";
-assert.match(sourceValidationJob, /needs: pr-policy/, "source validation should not wait for independent PR evidence");
+const sourcePrerequisitesJob = ciWorkflow.match(/^  source-prerequisites:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:)/m)?.[0] || "";
+assert.match(sourcePrerequisitesJob, /needs: pr-policy/, "source prerequisites should not wait for independent PR evidence");
 assert.doesNotMatch(sourceValidationJob, /needs:.*pr-evidence/);
 const componentPlan = require("../../lib/maintenance-impact").checkPlan("catalog");
 assert.ok(componentPlan.indexOf("preview") < componentPlan.indexOf("validate:references"),
   "source validation must refresh source-derived bundle data before validating cross-references");
 
 assert.match(
-  sourceValidationJob,
+  sourcePrerequisitesJob,
   /actions\/checkout@[0-9a-f]{40}[\s\S]*?ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/,
   "source validation must generate its preview from the exact PR head instead of GitHub's synthetic merge commit",
 );
 assert.match(sourceValidationJob, /preview_manifest_digest: \$\{\{ steps\.preview_manifest\.outputs\.manifest_digest \}\}/);
-assert.match(sourceValidationJob, /ci_artifact_preview\.cjs create/);
+assert.match(sourcePrerequisitesJob, /ci_artifact_preview\.cjs create/);
+assert.match(sourceValidationJob, /ci_component_lanes\.cjs complete/);
+assert.match(sourceValidationJob, /ci_artifact_preview\.cjs verify-summary/);
 assert.match(sourceValidationJob, /actions\/upload-artifact@[0-9a-f]{40}/);
 assert.match(
   sourceValidationJob,

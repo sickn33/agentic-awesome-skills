@@ -309,49 +309,53 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node tools/scripts/pr_metadata_plan.cjs
-  source-validation:
-    env:
-      AAS_TEST_COHORT_WORKERS: "2"
+  source-prerequisites:
     if: needs.technical-plan.outputs.needed == 'true'
-    runs-on: ubuntu-latest
-    needs:
-      - pr-policy
-      - technical-plan
+    runs-on: ubuntu-24.04
+    needs: [pr-policy, technical-plan]
     outputs:
+      test: ${{ steps.plan.outputs.test }}
+      web: ${{ steps.plan.outputs.web }}
       preview_manifest_digest: ${{ steps.preview_manifest.outputs.manifest_digest }}
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
+
       - name: Set up Python
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.10"
           cache: pip
           cache-dependency-path: tools/requirements.txt
+
       - name: Install Python dependencies
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: pip install -r tools/requirements.txt
+
       - name: Set up Node
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24.22.1
+          node-version: "24.22.1"
           cache: npm
           cache-dependency-path: |
             package-lock.json
             apps/web-app/package-lock.json
+
       - name: Fetch base branch
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: git fetch origin "${{ github.base_ref || 'main' }}"
+
       - name: Install npm dependencies
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: npm ci --audit=false
+
       - name: Verify directory structure
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: |
@@ -361,81 +365,25 @@ jobs:
           test -d tools/lib/
           test -f README.md
           test -f CONTRIBUTING.md
-      - name: Plan web cache use
-        id: web_cache_plan
+
+      - name: Run component prerequisites
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const { planFor } = require('./tools/scripts/maintenance_validate.cjs');
-          const head = process.env.HEAD_SHA;
-          const base = /^[a-f0-9]{40}$/.test(process.env.BASE_SHA || '') && !/^0+$/.test(process.env.BASE_SHA) ? process.env.BASE_SHA : head;
-          const plan = planFor(process.cwd(), base, head);
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `web=${plan.checks.includes('web')}\n`);
-          if (plan.checks.includes('web')) {
-            const { turboEnvironment } = require('./tools/scripts/web_ci.cjs');
-            const context = require('node:crypto').createHash('sha256').update(turboEnvironment().AAS_WEB_TOOLCHAIN).digest('hex');
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `context=${context}\n`);
-          }
-          NODE
-      - name: Restore free local Turborepo cache
-        if: steps.web_cache_plan.outputs.web == 'true'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: ${{ runner.temp }}/aas-web-turbo
-          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache_plan.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: |
-            ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache_plan.outputs.context }}-
-      - name: Run component validation
+        run: node tools/scripts/maintenance_validate.cjs --base "$BASE_SHA" --head "$HEAD_SHA" --prerequisites --output .tmp/pr-source/component-validation.json
+
+      - name: Select dedicated jobs from the exact component plan
+        id: plan
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
-        env:
-          AAS_WEB_CACHE_COMPACT: "1"
-          AAS_WEB_CACHE_DIR: ${{ runner.temp }}/aas-web-turbo
-          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/aas-web-ci.json
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node tools/scripts/maintenance_validate.cjs --base "$BASE_SHA" --head "$HEAD_SHA" --output .tmp/component-validation.json --parallel
-      - name: Upload component validation receipt
-        if: always() && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: component-validation-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .tmp/component-validation.json
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload web cache and fresh finalization receipt
-        if: always() && steps.web_cache_plan.outputs.web == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: web-ci-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/aas-web-ci.json
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Plan bounded cache persistence
-        id: cache_save
-        if: success() && steps.web_cache_plan.outputs.web == 'true'
-        env:
-          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/aas-web-ci.json
         run: |
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const receipt = JSON.parse(fs.readFileSync(process.env.AAS_WEB_CI_RECEIPT, 'utf8'));
-          if (!receipt.passed || receipt.tasks.length !== 2 || receipt.tasks.some(task => !['HIT', 'MISS'].includes(task.cache))) throw new Error('Invalid cache receipt');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${receipt.tasks.some(task => task.cache === 'MISS')}\n`);
-          NODE
-      - name: Save changed bounded local cache
-        if: success() && steps.cache_save.outputs.changed == 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ${{ runner.temp }}/aas-web-turbo
-          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache_plan.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
+          jq -er '"test=\(.dedicatedChecks | index("test") != null)\nweb=\(.dedicatedChecks | index("web") != null)"' \
+            .tmp/pr-source/component-validation.json >> "$GITHUB_OUTPUT"
 
       - name: Verify README source credits for changed skills
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: npm run check:readme-credits -- --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.event.pull_request.head.sha }}"
+
       - name: Create exact-head artifact preview manifest
         id: preview_manifest
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
@@ -457,7 +405,7 @@ jobs:
             args+=(--drift-file "$drift_file")
           done
           node tools/scripts/ci_artifact_preview.cjs create \
-            --output .tmp/artifact-preview/manifest.json \
+            --output ".tmp/pr-source/manifest.json" \
             --mode source-preview \
             --repository "$GITHUB_REPOSITORY" \
             --run-id "$GITHUB_RUN_ID" \
@@ -468,20 +416,285 @@ jobs:
             --categories-json "$categories_json" \
             "${args[@]}" \
             --write-github-output
-      - name: Upload exact-head artifact preview manifest
-        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: success() && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         with:
-          name: source-preview-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .tmp/artifact-preview/manifest.json
+          name: pr-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/pr-source
           if-no-files-found: error
           retention-days: 14
+
+      - name: Seal fresh preview for dedicated runners
+        if: steps.plan.outputs.test == 'true' || steps.plan.outputs.web == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          preview="$RUNNER_TEMP/pr-preview"
+          mkdir "$preview"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pr-preview-index"
+          git read-tree HEAD
+          git add --all
+          git add --force -- apps/web-app/public/skills apps/web-app/public/skills.json apps/web-app/public/api/info.json
+          git diff --cached --binary HEAD > "$preview/preview.patch"
+          node tools/scripts/ci_component_lanes.cjs seal "$preview"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.plan.outputs.test == 'true' || steps.plan.outputs.web == 'true'
+        with:
+          name: pr-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-preview
+          if-no-files-found: error
+          retention-days: 1
+
+  source-test:
+    needs: source-prerequisites
+    if: needs.source-prerequisites.outputs.test == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r tools/requirements.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install lane dependencies
+        run: npm ci --audit=false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: pr-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-preview
+
+      - name: Run dedicated script tests
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AAS_TEST_COHORT_WORKERS: "4"
+        run: node tools/scripts/ci_component_lanes.cjs test "$RUNNER_TEMP/pr-preview" "$RUNNER_TEMP/pr-lane"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: pr-source-test-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-lane
+          if-no-files-found: error
+          retention-days: 1
+
+  source-web:
+    needs: source-prerequisites
+    if: needs.source-prerequisites.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web-app/package-lock.json
+
+      - name: Install lane dependencies
+        run: npm ci --audit=false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: pr-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-preview
+
+      - name: Identify web cache context
+        id: web_cache_plan
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { turboEnvironment } = require('./tools/scripts/web_ci.cjs');
+          const context = require('node:crypto').createHash('sha256').update(turboEnvironment().AAS_WEB_TOOLCHAIN).digest('hex');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `context=${context}\n`);
+          NODE
+
+      - name: Restore free local Turborepo cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/aas-web-turbo
+          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache_plan.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache_plan.outputs.context }}-
+
+      - name: Run dedicated web coverage and build
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AAS_WEB_CACHE_COMPACT: "1"
+          AAS_WEB_CACHE_DIR: ${{ runner.temp }}/aas-web-turbo
+          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/aas-web-ci.json
+        run: node tools/scripts/ci_component_lanes.cjs web "$RUNNER_TEMP/pr-preview" "$RUNNER_TEMP/pr-lane"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: pr-source-web-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-lane
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload web cache and fresh finalization receipt
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: web-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/aas-web-ci.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Plan bounded cache persistence
+        id: cache_save
+        if: success()
+        env:
+          AAS_WEB_CI_RECEIPT: ${{ runner.temp }}/aas-web-ci.json
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const receipt = JSON.parse(fs.readFileSync(process.env.AAS_WEB_CI_RECEIPT, 'utf8'));
+          if (!receipt.passed || receipt.tasks.length !== 2 || receipt.tasks.some(task => !['HIT', 'MISS'].includes(task.cache))) throw new Error('Invalid cache receipt');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${receipt.tasks.some(task => task.cache === 'MISS')}\n`);
+          NODE
+      - name: Save changed bounded local cache
+        if: success() && steps.cache_save.outputs.changed == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/aas-web-turbo
+          key: ${{ runner.os }}-aas-web-turbo-v2-${{ steps.web_cache_plan.outputs.context }}-${{ github.sha }}-${{ github.run_attempt }}
+
+  source-validation:
+    name: ${{ needs.technical-plan.outputs.needed == 'true' && 'source-validation' || 'metadata-source-reuse' }}
+    if: always() && (needs.technical-plan.outputs.needed == 'true')
+    runs-on: ubuntu-24.04
+    needs: [pr-policy, technical-plan, source-prerequisites, source-test, source-web]
+    outputs:
+      preview_manifest_digest: ${{ steps.preview_manifest.outputs.manifest_digest }}
+    steps:
+      - name: Require each planned validation job
+        env:
+          POLICY_RESULT: ${{ needs.pr-policy.result }}
+          PREREQUISITES_RESULT: ${{ needs.source-prerequisites.result }}
+          TEST_PLANNED: ${{ needs.source-prerequisites.outputs.test }}
+          WEB_PLANNED: ${{ needs.source-prerequisites.outputs.web }}
+          TEST_RESULT: ${{ needs.source-test.result }}
+          WEB_RESULT: ${{ needs.source-web.result }}
+        shell: bash
+        run: |
+          test "$POLICY_RESULT" = success
+          test "$PREREQUISITES_RESULT" = success
+          if [ "$IS_TRUSTED_CANONICAL_SYNC_PR" = true ]; then
+            test "$TEST_RESULT:$WEB_RESULT" = skipped:skipped
+          else
+            case "$TEST_PLANNED:$TEST_RESULT" in true:success|false:skipped) ;; *) exit 1 ;; esac
+            case "$WEB_PLANNED:$WEB_RESULT" in true:success|false:skipped) ;; *) exit 1 ;; esac
+          fi
+
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          sparse-checkout: |
+            tools/lib/maintenance-impact.js
+            tools/scripts/ci_artifact_preview.cjs
+            tools/scripts/ci_component_lanes.cjs
+            tools/config/maintenance-policy.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        with:
+          name: pr-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/pr-source
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: needs.source-prerequisites.outputs.test == 'true'
+        with:
+          name: pr-source-test-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/pr-source
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: needs.source-prerequisites.outputs.web == 'true'
+        with:
+          name: pr-source-web-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/pr-source
+
+      - name: Verify complete component validation receipt
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/scripts/ci_component_lanes.cjs complete .tmp/pr-source
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        with:
+          name: component-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/pr-source/component-validation.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify the exact-head artifact preview handoff
+        id: preview_manifest
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        env:
+          EXPECTED_DIGEST: ${{ needs.source-prerequisites.outputs.preview_manifest_digest }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          node tools/scripts/ci_artifact_preview.cjs verify-summary \
+            --manifest .tmp/pr-source/manifest.json \
+            --expected-repository "$GITHUB_REPOSITORY" \
+            --expected-run-id "$GITHUB_RUN_ID" \
+            --expected-run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --expected-workflow-sha "$GITHUB_WORKFLOW_SHA" \
+            --expected-head-sha "$PR_HEAD_SHA" \
+            --expected-digest "$EXPECTED_DIGEST"
+          echo "manifest_digest=$EXPECTED_DIGEST" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        with:
+          name: source-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/pr-source/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Record canonical source-validation boundary
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true'
         run: echo "Canonical source state and exact generated tree were reproduced by required pr-policy."
-    name: ${{ needs.technical-plan.outputs.needed == 'true' && 'source-validation' || 'metadata-source-reuse' }}
+
   artifact-preview:
-    if: needs.technical-plan.outputs.needed == 'true'
+    if: >-
+      always() && !cancelled() && needs.technical-plan.outputs.needed == 'true' &&
+      needs.pr-policy.result == 'success' && needs.source-validation.result == 'success'
     runs-on: ubuntu-latest
     needs:
       - pr-policy

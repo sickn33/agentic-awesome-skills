@@ -5,7 +5,7 @@ const path = require("node:path");
 const os = require("node:os");
 const { spawn, spawnSync } = require("node:child_process");
 const { parseRawDiff } = require("../lib/git-raw-diff");
-const { classifyImpact, checkPlan, verifyResults } = require("../lib/maintenance-impact");
+const { classifyImpact, checkPlan, splitComponentChecks, verifyResults } = require("../lib/maintenance-impact");
 const { resolveCommandInvocation } = require("./release_workflow");
 
 function git(root, args) {
@@ -209,12 +209,21 @@ async function main(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--plan") options.plan = true;
     else if (argv[i] === "--parallel") options.parallel = true;
+    else if (argv[i] === "--prerequisites") options.prerequisites = true;
     else if (["--repo", "--base", "--head", "--output"].includes(argv[i]) && argv[i + 1]) options[argv[i++].slice(2)] = argv[i];
     else throw new Error(`Unknown or incomplete option: ${argv[i]}`);
   }
   if (!options.base || !options.head) throw new Error("Exact --base and --head are required");
   const root = path.resolve(options.repo || process.cwd());
+  if (options.prerequisites && (options.plan || options.parallel)) {
+    throw new Error("--prerequisites requires ordered execution");
+  }
   const plan = planFor(root, options.base, options.head);
+  if (options.prerequisites) {
+    const { prerequisites, dedicatedChecks } = splitComponentChecks(plan.checks);
+    plan.checks = prerequisites;
+    plan.dedicatedChecks = dedicatedChecks;
+  }
   if (!options.plan && git(root, ["rev-parse", "HEAD"]).toString().trim() !== plan.headSha)
     throw new Error("Validation checkout must equal the requested head");
   if (!options.plan && git(root, ["status", "--porcelain", "--untracked-files=normal"]).toString().trim())

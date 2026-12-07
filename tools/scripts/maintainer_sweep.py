@@ -6,6 +6,7 @@ Advisory orchestration only — does not merge or satisfy skill review.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -14,7 +15,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from _project_paths import find_repo_root
 from maintainer_audit import build_audit_summary
@@ -192,7 +193,25 @@ def find_rollup_status(
     return "failed"
 
 
-def summarize_pr_checks(pr: dict[str, Any]) -> dict[str, Any]:
+class CheckSummary(TypedDict):
+    checks: dict[str, str]
+    skill_review: str | None
+    manual_review_required: bool
+    ci_ready: bool
+    merge_ready_hint: bool
+
+
+class SweepPullRequest(TypedDict):
+    number: int | str | None
+    title: str | None
+    headRefOid: str | None
+    isDraft: bool | None
+    mergeable: str | None
+    summary: CheckSummary
+    approval_runs: list[dict[str, Any]]
+
+
+def summarize_pr_checks(pr: dict[str, Any]) -> CheckSummary:
     rollup = pr.get("statusCheckRollup") or []
     if not isinstance(rollup, list):
         rollup = []
@@ -201,7 +220,6 @@ def summarize_pr_checks(pr: dict[str, Any]) -> dict[str, Any]:
         checks[label] = find_rollup_status(rollup, (label,)) or "missing"
     skill_status = find_rollup_status(rollup, SKILL_REVIEW_ALIASES)
     ci_ready = all(checks[name] == "success" for name in REQUIRED_CI_CHECKS)
-    skill_required = skill_status != "missing"
     skill_ready = skill_status in ("success", "missing")
     merge_ready_hint = (
         ci_ready
@@ -262,7 +280,7 @@ def merge_dry_run_by_pr(merge_dry_runs: list[dict[str, Any]]) -> dict[int, int]:
 
 
 def build_next_actions(
-    pull_requests: list[dict[str, Any]],
+    pull_requests: Sequence[Mapping[str, Any]],
     jev: dict[str, Any] | None,
     merge_dry_runs: list[dict[str, Any]],
     ci_evidence: dict[int, dict[str, Any]],
@@ -362,15 +380,15 @@ def build_next_actions(
 
 
 def select_prs_for_ci_evidence(
-    pull_requests: list[dict[str, Any]],
+    pull_requests: Sequence[Mapping[str, Any]],
     jev: dict[str, Any] | None,
     limit: int,
-) -> list[dict[str, Any]]:
+) -> list[Mapping[str, Any]]:
     if limit <= 0:
         return []
     jev_scores = jev_urgency_by_pr(jev)
 
-    def rank(pr: dict[str, Any]) -> tuple[int, float, int]:
+    def rank(pr: Mapping[str, Any]) -> tuple[int, float, int]:
         summary = pr.get("summary") or {}
         hot = 0 if jev_scores.get(int(pr["number"]), 0) >= 15 else 1
         ci = 0 if summary.get("ci_ready") else 1
@@ -530,7 +548,7 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
     payload["action_required_runs_truncated"] = any(
         bool(pr.get("approval_runs_truncated")) for pr in pr_rows
     )
-    enriched = []
+    enriched: list[SweepPullRequest] = []
     for pr in pr_rows:
         summary = summarize_pr_checks(pr)
         enriched.append(
@@ -609,9 +627,9 @@ def build_sweep_payload(repo: Path, args: argparse.Namespace) -> dict[str, Any]:
     if not args.skip_merge_dry_run and args.max_merge_dry_run > 0:
         t0 = time.perf_counter()
         candidates = [
-            pr["number"]
+            number
             for pr in enriched
-            if pr["summary"]["merge_ready_hint"] and pr.get("number") is not None
+            if pr["summary"]["merge_ready_hint"] and (number := pr.get("number")) is not None
         ][: args.max_merge_dry_run]
         for pr_number in candidates:
             payload["merge_dry_runs"].append(run_merge_batch_dry_run(repo, int(pr_number)))

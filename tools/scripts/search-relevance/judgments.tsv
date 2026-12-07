@@ -1,0 +1,198 @@
+topic	id	judgment	evidence file	anchor	reason
+game-design	2d-games	include	skills/game-development/2d-games/SKILL.md	Tilemap Design	Playable level geometry, collision choices, and movement mechanics.
+game-design	bevy-ecs-expert	include	skills/bevy-ecs-expert/SKILL.md	use gameplay events or an explicit timer for meaningful scoring	Engine-specific movement and event or timer-driven scoring mechanics.
+game-design	game-design	include	skills/game-development/game-design/SKILL.md	Core Loop Design	GDD, core loop, balancing, progression, motivation, and playtesting.
+game-design	game-development	include	skills/game-development/SKILL.md	Designers ship levels/events without code	Decision tree plus game loops and data-driven level/mechanic iteration.
+game-design	godot-gdscript-patterns	include	skills/godot-gdscript-patterns/resources/implementation-playbook.md	Pattern 1: State Machine	Worked interaction mechanics through player movement states.
+game-design	mobile-games	include	skills/game-development/mobile-games/SKILL.md	adapting gameplay to touch controls	Touch mechanics and player-facing interruptions.
+game-design	unity-ai-game-creator	include	skills/unity-ai-game-creator/SKILL.md	core loop diagram	Blueprint for rules, progression, difficulty, and scene interaction.
+game-design	unity-developer	include	skills/unity-developer/SKILL.md	custom Unity tools for level design	Engine-specific designer tooling and data-driven mechanics.
+game-design	vr-ar	include	skills/game-development/vr-ar/SKILL.md	Move camera without player	Player-facing interaction and locomotion comfort tradeoffs.
+game-design	3d-games	exclude	skills/game-development/3d-games/SKILL.md	Level of Detail (LOD)	Rendering and collider implementation rather than level layout or a substantive gameplay design workflow.
+game-design	game-art	exclude	skills/game-development/game-art/SKILL.md	Gameplay clarity	Art production and visual readability.
+game-design	game-audio	exclude	skills/game-development/game-audio/SKILL.md	Volume Balance Reference	Sound mix balance rather than difficulty or progression.
+game-design	monopoly	exclude	skills/monopoly/SKILL.md	High-Level Design	System-design interview workflow despite the name.
+game-design	multiplayer	exclude	skills/game-development/multiplayer/SKILL.md	synchronizing state	Networking and authority architecture around existing game rules.
+game-design	pc-games	exclude	skills/game-development/pc-games/SKILL.md	Achievements | Player goals	Names achievements as a platform feature without guidance for designing progression or rewards.
+game-design	puzzle-activity-planner	exclude	skills/puzzle-activity-planner/SKILL.md	Organizing party games	Select and organize existing puzzles for an event instead of designing their mechanics.
+game-design	web-games	exclude	skills/game-development/web-games/SKILL.md	Prefetch next level	Performance guidance for existing level assets without playable level design.
+playwright	accessible-list-reordering	include	skills/accessible-list-reordering/SKILL.md	Playwright and installed Chrome	Linked worked Playwright keyboard/browser check.
+playwright	awt-e2e-testing	include	skills/awt-e2e-testing/SKILL.md	configured AI Watch Tester or Playwright runner	Explicit Playwright runner verification path.
+playwright	azure-microsoft-playwright-testing-ts	include	skills/azure-microsoft-playwright-testing-ts/SKILL.md	Run Playwright tests at scale	Playwright cloud testing.
+playwright	azure-resource-manager-playwright-dotnet	include	skills/azure-resource-manager-playwright-dotnet/SKILL.md	SDK for Microsoft Playwright Testing	Playwright testing service administration.
+playwright	boring-marketing-first-screen-check	include	skills/boring-marketing-first-screen-check/SKILL.md	Playwright takes a phone-size screenshot	Worked Playwright screenshot command.
+playwright	browser-automation	include	skills/browser-automation/SKILL.md	Playwright Test Example	Worked Playwright test.
+playwright	browser-extension-launch	include	skills/browser-extension-launch/SKILL.md	Playwright MCP 是首选参考实现	Controlled-browser extension validation with Playwright MCP reference path.
+playwright	ci-cd-and-automation	include	skills/ci-cd-and-automation/SKILL.md	Install Playwright	Playwright test execution in CI.
+playwright	cinematic-ui-ux	include	skills/cinematic-ui-ux/SKILL.md	The Playwright motion test suite	Linked Playwright test specification for motion and focus.
+playwright	css-custom-property-invalid-values	include	skills/css-custom-property-invalid-values/SKILL.md	Playwright, and installed Chrome	Linked Playwright fixture tests computed style.
+playwright	date-input-calendar-values	include	skills/date-input-calendar-values/SKILL.md	Playwright and installed Chrome	Linked date input tests with timezone emulation.
+playwright	design-how-build-design-system	include	skills/design-how-build-design-system/SKILL.md	Use Node and Playwright	Explicit Playwright capture and pixel comparison workflow.
+playwright	e2e-testing	include	skills/e2e-testing/SKILL.md	End-to-end testing workflow with Playwright	Playwright test, visual regression, and CI guidance.
+playwright	electron-drive-skill	include	skills/electron-drive-skill/SKILL.md	under Playwright	Electron UI tests via Playwright.
+playwright	ghost-qa	include	skills/ghost-qa/SKILL.md	headless Playwright browser QA	Playwright browser quality checks.
+playwright	go-playwright	include	skills/go-playwright/SKILL.md	using Playwright Go	Go Playwright browser automation.
+playwright	html-form-submit-intent	include	skills/html-form-submit-intent/SKILL.md	playwright	Linked Playwright fixture exercises submission modes.
+playwright	inline-svg-fragment-ids	include	skills/inline-svg-fragment-ids/SKILL.md	The worked fixture uses Python, Playwright	Linked Playwright SVG rendering test.
+playwright	lambdatest-agent-skills	include	skills/lambdatest-agent-skills/SKILL.md	Use when working with Selenium, Playwright	Explicit Playwright cloud testing route.
+playwright	playwright-java	include	skills/playwright-java/SKILL.md	Playwright E2E tests in Java	Java Playwright test authoring.
+playwright	playwright-skill	include	skills/playwright-skill/SKILL.md	scoped Playwright browser automation	Playwright browser automation and testing.
+playwright	responsive-table-scroll-boundaries	include	skills/responsive-table-scroll-boundaries/SKILL.md	Playwright and installed Chrome	Linked Playwright overflow test fixture.
+playwright	reverse-browser-automation	include	skills/reverse-browser-automation/SKILL.md	Playwright / agent-browser	Specific Playwright browser interaction recipes.
+playwright	robot-framework-skill	include	skills/robot-framework-skill/SKILL.md	Playwright-based modern testing	Linked Playwright-based Browser Library guidance.
+playwright	screenshots	include	skills/screenshots/SKILL.md	using Playwright	Playwright screenshot workflow with browser settings.
+playwright	smartui-skill	include	skills/smartui-skill/SKILL.md	works with Playwright	Playwright visual regression integration.
+playwright	specstream-browser-sessions	include	skills/specstream-browser-sessions/SKILL.md	over CDP (Playwright, Puppeteer)	Remote Playwright connection and session lifecycle.
+playwright	test-automator	include	skills/test-automator/SKILL.md	Microsoft Playwright Code Generation	Explicit Playwright authoring, generation, and cross-browser test coverage.
+playwright	test-framework-migration-skill	include	skills/test-framework-migration-skill/SKILL.md	between Selenium, Playwright	Worked conversion to and from Playwright.
+playwright	webapp-testing	include	skills/webapp-testing/SKILL.md	native Python Playwright scripts	Python Playwright UI testing.
+playwright	animated-github-profile	exclude	skills/animated-github-profile/SKILL.md	Planetary satellites	Decorative technology keyword in a graphic idea.
+playwright	assay	exclude	skills/assay/SKILL.md	through Playwright	Assay workflow hides Playwright as an implementation dependency.
+playwright	auto-research	exclude	skills/auto-research/SKILL.md	tools: [claude, playwright]	Playwright is a browser dependency for the research workflow.
+playwright	browser-testing-with-devtools	exclude	skills/browser-testing-with-devtools/SKILL.md	tools: [chrome-devtools-mcp, chrome, playwright]	Playwright listed as a tool but no dedicated Playwright procedure.
+playwright	e2e	exclude	skills/e2e/SKILL.md	For Playwright-only suites	Uses its own runtime and routes Playwright-only work elsewhere.
+playwright	ghost-record	exclude	skills/ghost-record/SKILL.md	The project needs the package and Playwright	Recorder runtime dependency.
+playwright	mock-hunter	exclude	skills/mock-hunter/SKILL.md	All Playwright actions happen	The QA workflow assumes a Playwright MCP browser and adds no Playwright-specific test guidance.
+playwright	skill-router	exclude	skills/skill-router/SKILL.md	For Playwright/browser tests	Referral to a specialized skill.
+playwright	tabretake	exclude	skills/tabretake/SKILL.md	local Chrome/Edge	A recorder workflow with Playwright as an implementation detail.
+playwright	uiverify-triage-visual-changes	exclude	skills/uiverify-triage-visual-changes/SKILL.md	whose CI uploads builds	Reviews vendor-hosted results from multiple producers and does not teach using Playwright.
+postgresql	aws-rds	include	skills/aws-rds/SKILL.md	Create a PostgreSQL 16 Multi-AZ instance	Managed PostgreSQL deployment and operation.
+postgresql	aws-secrets-manager	include	skills/aws-secrets-manager/SKILL.md	import psycopg2	PostgreSQL credential use and rotation.
+postgresql	azure-identity-py	include	skills/azure-identity-py/SKILL.md	For Azure Database for PostgreSQL	Database token authentication for Azure PostgreSQL.
+postgresql	azure-monitor-opentelemetry-ts	include	skills/azure-monitor-opentelemetry-ts/SKILL.md	postgreSql: { enabled: true }	Explicit PostgreSQL client instrumentation.
+postgresql	azure-postgres-ts	include	skills/azure-postgres-ts/SKILL.md	node-postgres	TypeScript PostgreSQL driver and authentication.
+postgresql	azure-resource-manager-postgresql-dotnet	include	skills/azure-resource-manager-postgresql-dotnet/SKILL.md	PostgreSQL Flexible Server SDK	Managed PostgreSQL control-plane operations.
+postgresql	backup-recovery	include	skills/backup-recovery/SKILL.md	pg_dump -U	PostgreSQL backup and restoration workflow.
+postgresql	base	include	skills/libreoffice/base/SKILL.md	sdbc:postgresql	Connect LibreOffice Base to PostgreSQL.
+postgresql	cc-skill-clickhouse-io	include	skills/cc-skill-clickhouse-io/SKILL.md	Change Data Capture (CDC)	PostgreSQL change capture into ClickHouse.
+postgresql	claimable-postgres	include	skills/claimable-postgres/SKILL.md	Provision instant temporary Postgres	Temporary database provisioning.
+postgresql	cloudish	include	skills/cloudish/SKILL.md	add the `postgresql` package	Persistent in-container PostgreSQL deployment.
+postgresql	database-admin	include	skills/database-admin/SKILL.md	PostgreSQL Operator	Explicitly supported administration including pooling, backups, and failover.
+postgresql	database-architect	include	skills/database-architect/SKILL.md	For an order service requiring atomic order/items writes	Worked PostgreSQL schema, index, and replication decisions.
+postgresql	database-backups	include	skills/database-backups/SKILL.md	pg_dump	PostgreSQL backup and recovery.
+postgresql	database-design	include	skills/database-design/SKILL.md	PostgreSQL vs Neon	Database selection and design with a linked technology comparison.
+postgresql	database-migration	include	skills/database-migration/SKILL.md	PostgreSQL to MySQL	Explicit cross-engine migration guidance.
+postgresql	database-migrations-migration-observability	include	skills/database-migrations-migration-observability/SKILL.md	io.debezium.connector.postgresql.PostgresConnector	Worked PostgreSQL CDC monitoring configuration.
+postgresql	database-migrations-sql-migrations	include	skills/database-migrations-sql-migrations/SKILL.md	zero-downtime strategies for PostgreSQL	Explicit migration playbook coverage.
+postgresql	database-optimizer	include	skills/database-optimizer/SKILL.md	pg_stat_statements	PostgreSQL diagnostics and optimization.
+postgresql	database-security	include	skills/database-security/SKILL.md	Authorized database security assessment across PostgreSQL	PostgreSQL expressly within supported security assessment.
+postgresql	datadog	include	skills/datadog/SKILL.md	### PostgreSQL	PostgreSQL integration configuration.
+postgresql	devcontainers-nix	include	skills/devcontainers-nix/SKILL.md	pgdata:/var/lib/postgresql/data	PostgreSQL development container and persisted data.
+postgresql	devops-deploy	include	skills/devops-deploy/SKILL.md	image: postgres:15	PostgreSQL Compose deployment with configuration and persistence.
+postgresql	disaster-recovery	include	skills/disaster-recovery/SKILL.md	--engine aurora-postgresql	Aurora PostgreSQL recovery setup.
+postgresql	django-pro	include	skills/django-pro/SKILL.md	PostgreSQL-specific features	Django model support for PostgreSQL-specific types.
+postgresql	docker-compose	include	skills/docker-compose/SKILL.md	POSTGRES_PASSWORD	Defines a real database service with credentials, persistence, and health check.
+postgresql	drizzle-orm-expert	include	skills/drizzle-orm-expert/SKILL.md	pg-core	PostgreSQL schema and relation patterns via Drizzle.
+postgresql	event-store-design	include	skills/event-store-design/SKILL.md	PostgreSQL Event Store Schema	Worked event-store schema.
+postgresql	fastapi-templates	include	skills/fastapi-templates/SKILL.md	PostgreSQL-backed user API	PostgreSQL application integration.
+postgresql	firewall-config	include	skills/firewall-config/SKILL.md	PostgreSQL from app tier	Controls access to PostgreSQL endpoints.
+postgresql	gcp-cloud-sql	include	skills/gcp-cloud-sql/SKILL.md	Fully Managed	GCP managed PostgreSQL deployment and migration.
+postgresql	hashicorp-vault	include	skills/hashicorp-vault/SKILL.md	Configure PostgreSQL connection	Database authentication and dynamic roles.
+postgresql	hipaa-compliance	include	skills/hipaa-compliance/SKILL.md	--engine postgres	Worked PostgreSQL RDS encryption and audit logging configuration.
+postgresql	incident-runbook-templates	include	skills/incident-runbook-templates/SKILL.md	FROM pg_stat_activity	PostgreSQL operational diagnosis.
+postgresql	kubernetes-ops	include	skills/kubernetes-ops/SKILL.md	postgres://	Kubernetes Postgres workload plus credential and persistence configuration.
+postgresql	llm-gateway	include	skills/llm-gateway/SKILL.md	Postgres connection errors	PostgreSQL persistence and service health in the gateway.
+postgresql	model-registry-governance	include	skills/model-registry-governance/SKILL.md	Start MLflow tracking server with PostgreSQL backend	PostgreSQL integration as model metadata storage.
+postgresql	n8n-workflow-patterns	include	skills/n8n-workflow-patterns/SKILL.md	Postgres (query new records)	Worked PostgreSQL synchronization and upsert workflow.
+postgresql	neon-functions	include	skills/neon-functions/SKILL.md	## Connecting to Postgres	Pooled/unpooled database connections in Neon Functions.
+postgresql	neon-object-storage	include	skills/neon-object-storage/SKILL.md	The canonical pattern for pairing storage with the database	Sync database rows and branch-local object storage.
+postgresql	neon-postgres	include	skills/neon-postgres/SKILL.md	Neon Serverless Postgres	Managed PostgreSQL setup, connections, and scaling.
+postgresql	neon-postgres-branches	include	skills/neon-postgres-branches/SKILL.md	Choose and create the right Neon branch type	Managed PostgreSQL test and migration branches.
+postgresql	neon-postgres-egress-optimizer	include	skills/neon-postgres-egress-optimizer/SKILL.md	Diagnose and fix excessive Postgres egress	PostgreSQL output and network tuning.
+postgresql	odoo-backup-strategy	include	skills/odoo-backup-strategy/SKILL.md	PostgreSQL database	Odoo database and filestore recovery.
+postgresql	odoo-docker-deployment	include	skills/odoo-docker-deployment/SKILL.md	PostgreSQL, persistent volumes	PostgreSQL as a deployed service with persistence.
+postgresql	odoo-performance-tuner	include	skills/odoo-performance-tuner/SKILL.md	PostgreSQL tuning	Query diagnosis and tuning for Odoo.
+postgresql	openshift	include	skills/openshift/SKILL.md	oc new-app postgresql-persistent	Deploy a persistent PostgreSQL service.
+postgresql	performance-tuning	include	skills/performance-tuning/SKILL.md	Database Server (PostgreSQL/MySQL)	Dedicated database tuning section.
+postgresql	postgres-best-practices	include	skills/postgres-best-practices/SKILL.md	Postgres performance optimization	Postgres query, schema, and configuration tuning.
+postgresql	postgres-readonly-queries	include	skills/postgres-readonly-queries/SKILL.md	Execute safe read-only SQL	Protected read-only database access.
+postgresql	postgresql	include	skills/postgresql/SKILL.md	Design a PostgreSQL-specific schema	PostgreSQL database design.
+postgresql	postgresql-cli	include	skills/postgresql-cli/SKILL.md	interactive terminal (psql)	PostgreSQL terminal usage.
+postgresql	postgresql-devsec	include	skills/postgresql-devsec/SKILL.md	Administer PostgreSQL	PostgreSQL backup, replication, and administration.
+postgresql	postgresql-optimization	include	skills/postgresql-optimization/SKILL.md	PostgreSQL database optimization	PostgreSQL query plans and indexes.
+postgresql	prisma-expert	include	skills/prisma-expert/SKILL.md	database operations across PostgreSQL	PostgreSQL as an explicitly supported schema and migration target.
+postgresql	production-code-audit	include	skills/production-code-audit/SKILL.md	For a request-controlled email	Worked safe PostgreSQL driver parameter binding.
+postgresql	release-gate	include	skills/release-gate/SKILL.md	The push also applies migrations	Supabase production migration sequencing and verification.
+postgresql	runbook-creation	include	skills/runbook-creation/SKILL.md	Failover the primary PostgreSQL instance	Worked PostgreSQL incident runbook.
+postgresql	saas-multi-tenant	include	skills/saas-multi-tenant/SKILL.md	shared-schema isolation	PostgreSQL tenant isolation and RLS.
+postgresql	solidping	include	skills/solidping/SKILL.md	Postgres	Explicit PostgreSQL monitoring check type.
+postgresql	sql-injection-testing	include	skills/sql-injection-testing/SKILL.md	PostgreSQL cast errors	Explicit engine-specific coverage in the canonical assessment material.
+postgresql	sql-pro	include	skills/sql-pro/SKILL.md	Modern PostgreSQL features	PostgreSQL features and migration support.
+postgresql	sql-sentinel	include	skills/sql-sentinel/SKILL.md	Works across BigQuery	Explicit PostgreSQL SQL cost/performance audit support.
+postgresql	sqlalchemy-alembic	include	skills/sqlalchemy-alembic/SKILL.md	PostgreSQL/MySQL locking semantics	Dialect migration validation and PostgreSQL DDL caveats.
+postgresql	sqlmap-database-pentesting	include	skills/sqlmap-database-pentesting/SKILL.md	PostgreSQL | Full Support	Explicit PostgreSQL assessment support in source.
+postgresql	sshepherd	include	skills/sshepherd/SKILL.md	Postgres introspection	Operational PostgreSQL introspection.
+postgresql	stripe-supabase-billing-guard	include	skills/stripe-supabase-billing-guard/SKILL.md	Postgres/Supabase billing migrations	Database migrations, RLS, and RPC for billing.
+postgresql	supabase	include	skills/supabase/SKILL.md	Row Level Security	Database mutations and database authorization.
+postgresql	supabase-automation	include	skills/supabase-automation/SKILL.md	Supabase database queries	Database queries, tables, and SQL through Supabase.
+postgresql	supabase-postgres-best-practices	include	skills/supabase-postgres-best-practices/SKILL.md	Postgres performance optimization	Postgres query tuning for Supabase.
+postgresql	supabase-production	include	skills/supabase-production/SKILL.md	A Supabase query, RPC or migration	Production database access, migrations, and RLS.
+postgresql	test-harness	include	skills/test-harness/SKILL.md	the development Postgres	Concrete PostgreSQL schema and RLS integration checks.
+postgresql	transactional-email	include	skills/transactional-email/SKILL.md	against a real Postgres with every migration	Database execution and integration tests for email delivery.
+postgresql	using-neon	include	skills/using-neon/SKILL.md	Route legacy using-neon requests	Explicit compatibility entrypoint for PostgreSQL work even though it delegates.
+postgresql	vector-database-ops	include	skills/vector-database-ops/SKILL.md	pgvector	Worked pgvector choice and operations.
+postgresql	vibe-shield	include	skills/vibe-shield/SKILL.md	Supabase SQL	Explicit audit coverage of the database SQL and policies.
+postgresql	wasp-add-feature	include	skills/wasp-add-feature/SKILL.md	PostgreSQL/SQLite database setup	Explicit first-party Wasp database setup workflow.
+postgresql	360-feedback-system	exclude	skills/360-feedback-system/SKILL.md	PostgreSQL form	Illustrative output schema for HR reporting.
+postgresql	database	exclude	skills/database/SKILL.md	PostgreSQL design	General router refers to the dedicated skill and adds no PostgreSQL-specific procedure.
+postgresql	geospatial-python	exclude	skills/geospatial-python/SKILL.md	PostGIS database queries	Explicitly outside its local workflow.
+postgresql	mesh-memory	exclude	skills/mesh-memory/SKILL.md	Embeddings run on CPU	PostgreSQL is the service storage dependency and its tuning is outside scope.
+postgresql	mysql	exclude	skills/mysql/SKILL.md	Alternative relational database	Alternative-engine link.
+postgresql	neon-ai-gateway	exclude	skills/neon-ai-gateway/SKILL.md	frontier and open-source LLMs	Gateway hosted on a Neon branch without PostgreSQL work as the objective.
+postgresql	nextjs-supabase-auth	exclude	skills/nextjs-supabase-auth/SKILL.md	Supabase Auth	Auth integration focus distinct from database operation.
+postgresql	odoo-security-rules	exclude	skills/odoo-security-rules/SKILL.md	row-level security via PostgreSQL	Explicitly out of scope.
+postgresql	vector-database-engineer	exclude	skills/vector-database-engineer/SKILL.md	pgvector	Capability list with no distinct pgvector procedure in its canonical document.
+terraform	aegisops-ai	include	skills/aegisops-ai/SKILL.md	Terraform cost changes	Terraform plan cost review.
+terraform	asset-inventory	include	skills/asset-inventory/SKILL.md	Enforce tags on all resources	Provider tagging with Terraform.
+terraform	aws-cloudtrail	include	skills/aws-cloudtrail/SKILL.md	Terraform Configuration	CloudTrail Terraform configuration.
+terraform	aws-cost-optimization	include	skills/aws-cost-optimization/SKILL.md	Terraform Budget and Alarm Example	Terraform budget and alarm workflow.
+terraform	aws-ec2	include	skills/aws-ec2/SKILL.md	Terraform EC2 with Auto Scaling	EC2 and scaling configuration.
+terraform	aws-ecs-fargate	include	skills/aws-ecs-fargate/SKILL.md	Terraform ECS Fargate Service	ECS service resource configuration.
+terraform	aws-iam	include	skills/aws-iam/SKILL.md	Terraform IAM Role with OIDC	Terraform for federated AWS roles.
+terraform	aws-rds	include	skills/aws-rds/SKILL.md	Terraform RDS Example	RDS resource configuration.
+terraform	aws-s3	include	skills/aws-s3/SKILL.md	Terraform S3 Bucket	S3 resource configuration.
+terraform	aws-secrets-manager	include	skills/aws-secrets-manager/SKILL.md	Rotation Lambda Terraform	Secret rotation resource setup.
+terraform	aws-vpc	include	skills/aws-vpc/SKILL.md	Terraform VPC Module	VPC module configuration.
+terraform	azure-aks	include	skills/azure-aks/SKILL.md	Terraform Configuration	Azure Kubernetes cluster configuration.
+terraform	azure-functions-devsec	include	skills/azure-functions-devsec/SKILL.md	Terraform Configuration	Azure Functions resource configuration.
+terraform	azure-keyvault	include	skills/azure-keyvault/references/details.md	Terraform Configuration	Linked worked Azure Key Vault configuration.
+terraform	azure-networking	include	skills/azure-networking/SKILL.md	Terraform Configuration	Linked Azure networking configuration.
+terraform	azure-sql	include	skills/azure-sql/SKILL.md	Terraform Configuration	Linked Azure SQL configuration.
+terraform	azure-vms	include	skills/azure-vms/SKILL.md	Terraform Configuration	Linked Azure VM configuration.
+terraform	cdn-setup	include	skills/cdn-setup/SKILL.md	CloudFront with Terraform	Worked CDN configuration.
+terraform	cloud-architect	include	skills/cloud-architect/SKILL.md	Advanced module design, state management	Explicit Terraform modules, state, and providers.
+terraform	cost-optimization	include	skills/cost-optimization/SKILL.md	aws_budgets_budget	Concrete infrastructure budget resources.
+terraform	devcontainers-nix	include	skills/devcontainers-nix/SKILL.md	get.opentofu.org	OpenTofu installation in a reusable development environment.
+terraform	disaster-recovery	include	skills/disaster-recovery/SKILL.md	Terraform DR Infrastructure	Linked Terraform disaster recovery configuration.
+terraform	dns-management	include	skills/dns-management/SKILL.md	Terraform DNS Management	Worked DNS resource configuration.
+terraform	firewall-config	include	skills/firewall-config/SKILL.md	Terraform Configuration	Firewall rules configured as code.
+terraform	gcp-audit-logs	include	skills/gcp-audit-logs/SKILL.md	Terraform sink	Terraform audit export and IAM.
+terraform	gcp-cloud-functions	include	skills/gcp-cloud-functions/SKILL.md	Terraform Configuration	GCP function resources as code.
+terraform	gcp-cloud-sql	include	skills/gcp-cloud-sql/SKILL.md	Terraform Configuration	GCP SQL resources as code.
+terraform	gcp-compute	include	skills/gcp-compute/SKILL.md	Terraform Configuration	GCP VM configuration as code.
+terraform	gcp-gke	include	skills/gcp-gke/SKILL.md	Terraform Configuration	GKE configuration as code.
+terraform	gcp-networking	include	skills/gcp-networking/SKILL.md	Terraform Configuration	GCP network resources as code.
+terraform	gcp-secret-manager	include	skills/gcp-secret-manager/SKILL.md	Terraform Configuration	Linked GCP Secret Manager configuration.
+terraform	gitlab-ci-patterns	include	skills/gitlab-ci-patterns/SKILL.md	Terraform Pipeline	Worked Terraform validation, plan, and apply pipeline.
+terraform	grafana-dashboards	include	skills/grafana-dashboards/SKILL.md	Terraform Provisioning	Terraform Grafana dashboard resources.
+terraform	hybrid-cloud-networking	include	skills/hybrid-cloud-networking/SKILL.md	```hcl	Worked hybrid VPN resources in HCL.
+terraform	load-balancing	include	skills/load-balancing/SKILL.md	ALB with Terraform	Worked load balancer resources.
+terraform	opentofu-migration	include	skills/opentofu-migration/SKILL.md	Migrate from Terraform to OpenTofu	Terraform state/provider migration.
+terraform	policy-as-code	include	skills/policy-as-code/SKILL.md	Terraform plan JSON	Policy evaluation against Terraform plans.
+terraform	security-automation	include	skills/security-automation/SKILL.md	Terraform resource schema	Terraform-specific Checkov checks.
+terraform	terraform-aws	include	skills/terraform-aws/SKILL.md	Provision AWS infrastructure with Terraform	Terraform AWS provisioning.
+terraform	terraform-aws-modules	include	skills/terraform-aws-modules/SKILL.md	Terraform module creation	Reusable Terraform AWS modules.
+terraform	terraform-azure	include	skills/terraform-azure/SKILL.md	Provision Azure infrastructure with Terraform	Terraform Azure provisioning.
+terraform	terraform-gcp	include	skills/terraform-gcp/SKILL.md	Provision GCP infrastructure with Terraform	Terraform GCP provisioning.
+terraform	terraform-infrastructure	include	skills/terraform-infrastructure/SKILL.md	Terraform infrastructure as code workflow	Terraform provisioning and modules.
+terraform	terraform-module-library	include	skills/terraform-module-library/SKILL.md	Production-ready Terraform module	Reusable modules across cloud providers.
+terraform	terraform-provider-lock-platform-audit	include	skills/terraform-provider-lock-platform-audit/SKILL.md	Audit .terraform.lock.hcl	Terraform dependency lock verification.
+terraform	terraform-skill	include	skills/terraform-skill/SKILL.md	Terraform infrastructure as code best practices	Terraform best practices.
+terraform	terraform-specialist	include	skills/terraform-specialist/SKILL.md	Terraform/OpenTofu specialist	Terraform and OpenTofu state and provider workflows.
+terraform	waf-setup	include	skills/waf-setup/SKILL.md	AWS WAF Terraform	WAF Terraform configuration.
+terraform	zero-trust	include	skills/zero-trust/SKILL.md	Cloudflare Access Terraform	Worked Cloudflare Access resources.
+terraform	agent-evals	exclude	skills/agent-evals/SKILL.md	kubectl, helm, terraform	Generic compatibility boilerplate.
+terraform	cloud-devops	exclude	skills/cloud-devops/SKILL.md	terraform-skill	General router links to Terraform specialists without its own Terraform procedure.
+terraform	devops-deploy	exclude	skills/devops-deploy/SKILL.md	DevOps e deploy de aplicacoes	Metadata advertises Terraform, while the infrastructure example uses SAM and no Terraform procedure.
+terraform	hashicorp-vault	exclude	skills/hashicorp-vault/SKILL.md	config.hcl	Vault configuration uses HCL but is not a Terraform resource.
+terraform	neon-postgres	exclude	skills/neon-postgres/SKILL.md	Neon equivalent of `terraform plan`	Comparison to Terraform commands while teaching Neon CLI.
