@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import contract from "../tool-contract.cjs";
 import { DatabaseSync } from "node:sqlite";
+import localCore from "../../../tools/lib/aas-v1/index.js";
+const { topicSearch } = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url), "utf8"));
 let source = fs
   .readFileSync(new URL("../dist/worker.mjs", import.meta.url), "utf8")
   .replaceAll(
@@ -84,6 +86,49 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
   );
   return { r, data: r.status === 202 ? null : await r.json() };
 }
+
+test("hosted topic pages match the verified local catalog on each endpoint", { skip: !topicSearch }, async () => {
+  const catalog = localCore.loadBundledCatalog();
+  const args = { query: "PostgreSQL", matchMode: "topic", relatedTopics: ["POSTGRES", "psql"], limit: 50 };
+  for (const endpoint of ["/mcp", "/mcp/full", "/mcp/v1"]) {
+    let session;
+    let id = 0;
+    async function invoke(method, params, notification = false) {
+      const response = await worker.fetch(new Request("https://test" + endpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "cf-connecting-ip": "192.0.2.135",
+          ...(session && { "mcp-session-id": session }),
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", method, params, ...(notification ? {} : { id: ++id }) }),
+      }), env);
+      assert.equal(response.status, notification ? 202 : 200);
+      if (notification) return;
+      session ||= response.headers.get("mcp-session-id");
+      return (await response.json()).result;
+    }
+    const initialized = await invoke("initialize", { protocolVersion: "2025-06-18" });
+    assert.match(initialized.instructions, /topic mode even when the user does not ask for all skills/);
+    await invoke("notifications/initialized", {}, true);
+    contract.assertToolContract((await invoke("tools/list", {})).tools, endpoint !== "/mcp/v1");
+    let cursor = 0;
+    do {
+      const arguments_ = { ...args, cursor };
+      const expected = localCore.searchSkills(catalog, arguments_);
+      const result = await invoke("tools/call", { name: "search_skills", arguments: arguments_ });
+      assert.equal(result.isError, false);
+      const page = result.structuredContent;
+      assert.equal(page.catalogDigest, catalog.digest);
+      assert.equal(page.totalMatches, expected.totalMatches);
+      assert.equal(page.nextCursor, expected.nextCursor);
+      assert.deepEqual(page.results.map(({ id, matchedTokens, matchedFields }) => ({ id, matchedTokens, matchedFields })),
+        expected.results.map(({ id, matchedTokens, matchedFields }) => ({ id, matchedTokens, matchedFields })));
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+  }
+});
+
 test("remote session reads canonical content, composes and validates with compiled schemas", async () => {
   let x = await call("initialize", {
     protocolVersion: "2025-06-18",
