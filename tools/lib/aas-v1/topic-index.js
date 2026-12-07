@@ -1,6 +1,7 @@
 "use strict";
 
 const ontology = require("./ontology.v1.json");
+const { normalizeSearchText } = require("./normalize");
 
 // A generic -ses rule would also strip the e from words like databases and responses.
 const pluralExceptions = new Map([
@@ -28,9 +29,16 @@ function normalizeTopicTerm(term) {
   return Object.hasOwn(ontology.aliases, singular) ? ontology.aliases[singular] : singular;
 }
 
-function topicTerms(value) {
-  return (String(value ?? "").normalize("NFKC").toLowerCase().match(TOPIC_TERMS) || [])
-    .map(normalizeTopicTerm);
+function topicTerms(value, { splitHyphens = true } = {}) {
+  const terms = normalizeSearchText(value).toLowerCase().match(TOPIC_TERMS) || [];
+  return terms.flatMap((term) => {
+    // Keep aliases and their canonical spellings equivalent.
+    if (splitHyphens && term.includes("-") && !/[./_+#]/u.test(term)
+      && !Object.hasOwn(ontology.aliases, term) && !uninflectedTerms.has(term)) {
+      return term.split("-").map(normalizeTopicTerm);
+    }
+    return normalizeTopicTerm(term);
+  });
 }
 
 function topicKeys(terms) {
@@ -90,7 +98,7 @@ function indexTopicFields(index, position, fields, wanted) {
   };
   const scan = (values, bit) => {
     for (const field of values) {
-      const text = String(field ?? "").normalize("NFKC").toLowerCase();
+      const text = normalizeSearchText(field).toLowerCase();
       let previousTerm;
       let previousEnd = 0;
       for (const match of text.matchAll(TOPIC_TERMS)) {
