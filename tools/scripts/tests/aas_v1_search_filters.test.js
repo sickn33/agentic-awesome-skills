@@ -84,6 +84,20 @@ test("fullwidth queries preserve SQL ID-prefix matches in the bundled catalog", 
   }
 });
 
+test("fullwidth technical queries match ASCII across legacy search modes", () => {
+  const current = loadBundledCatalog();
+  for (const matchMode of ["any", "all"]) {
+    let cursor = 0;
+    do {
+      const options = { matchMode, cursor, limit: 50 };
+      const ascii = searchSkills(current, { ...options, query: "Next.js" });
+      assert.ok(ascii.totalMatches > 0, matchMode);
+      assert.deepEqual(searchSkills(current, { ...options, query: "Ｎｅｘｔ．ｊｓ" }), ascii);
+      cursor = ascii.nextCursor;
+    } while (cursor !== null);
+  }
+});
+
 test("MCP preserves explicit query options in server-owned evidence trace", async () => {
   const server = new McpServer();
   await server.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
@@ -133,6 +147,35 @@ function retrieveTopic(catalog, input, limit) {
   assert.equal(new Set(results.map(({ id }) => id)).size, totalMatches);
   return results;
 }
+
+test("hyphenated and spaced topic queries return the same bundled catalog results", () => {
+  const current = loadBundledCatalog();
+  for (const query of ["event-sourcing", "rate-limiting", "multi-agent", "zero-trust", "fine-tuning", "level-design"]) {
+    const spaced = retrieveTopic(current, { query: query.replaceAll("-", " ") }, 50);
+    assert.ok(spaced.length > 0, query);
+    const hyphenated = retrieveTopic(current, { query }, 50);
+    assert.equal(hyphenated.length, spaced.length, query);
+    assert.deepEqual(hyphenated, spaced, query);
+  }
+});
+
+test("invisible format characters do not change search terms or ID prefixes", () => {
+  const current = loadBundledCatalog();
+  for (const matchMode of ["topic", "any", "all"]) {
+    const options = { matchMode, limit: 50 };
+    const plain = searchSkills(current, { ...options, query: "PostgreSQL" });
+    assert.ok(plain.totalMatches > 0, matchMode);
+    for (const character of "\u200B\u200C\u200D\u200E\u200F\u2060\uFEFF") {
+      assert.deepEqual(searchSkills(current, { ...options, query: `Post${character}greSQL` }), plain);
+    }
+  }
+  assert.deepEqual(
+    searchSkills(catalog, { query: "a-\u200Bmigr" }),
+    searchSkills(catalog, { query: "a-migr" }),
+  );
+  assert.deepEqual(searchTopicFixtures([["Post\u200BgreSQL"]])("PostgreSQL"), ["fixture-0"]);
+  assert.deepEqual(tokenize("Use Post\u200BgreSQL."), tokenize("Use PostgreSQL."));
+});
 
 test("PostgreSQL topic alternatives discover body-only matches and exhaust deterministic pages", () => {
   const current = loadBundledCatalog();
@@ -244,13 +287,16 @@ test("topic plural rules preserve technical spellings and exact ontology aliases
 test("topic index keeps technical punctuation, compound words and literal Unicode distinct", () => {
   const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
   const index = new Map();
-  indexTopicFields(index, 0, ["Use pg_dump with .NET, C++, CI/CD and accessibilità. See level-design."]);
+  indexTopicFields(index, 0, ["Use pg_dump with .NET, C++, C#, CI/CD and accessibilità. See level-design."]);
   indexTopicFields(index, 1, ["A pg service. Dump records. NET, C, CI and CD. Generic high-level design."]);
   const skills = ["technical", "generic"].map((id) => ({ id, name: id, category: "test", tags: [], triggers: [] }));
-  for (const query of ["PG_DUMP", ".NET", "C++", "CI/CD", "ACCESSIBILITÀ", "level design"]) {
+  for (const query of ["PG_DUMP", ".NET", "C++", "C#", "CI/CD", "ACCESSIBILITÀ", "level-design", "level design"]) {
     const page = searchSkills({ skills }, { query, matchMode: "topic" }, index);
     assert.deepEqual(page.results.map(({ id }) => id), ["technical"]);
   }
+  const search = searchTopicFixtures([["transform file-name, cache-key.cpp"], ["transform file name, cache key.cpp"]]);
+  assert.deepEqual(search("transform", { requiredTerms: ["file-name"] }), ["fixture-0"]);
+  assert.deepEqual(search("cache-key.cpp"), ["fixture-0"]);
   for (const invalid of [{ matchMode: "topic" }, { matchMode: "topic", query: "a b", relatedTopics: Array(17).fill("a") },
     { matchMode: "topic", query: Array.from({ length: 34 }, (_, i) => "x" + i).join(" ") },
     { query: "a", relatedTopics: ["b"] }]) {

@@ -1,7 +1,7 @@
 "use strict";
 
 const { canonicalJson } = require("./canonical-json");
-const { sortedUnique, tokenize, normalizeToken, normalizeCategory } = require("./normalize");
+const { sortedUnique, tokenize, normalizeToken, normalizeCategory, normalizeSearchText } = require("./normalize");
 const { topicTerms, topicKeys, decodeTopicPosting, formatMatchedFields } = require("./topic-index");
 
 const FORBIDDEN_QUERY_SYNTAX = /[\u0000-\u001f\u007f\\^$*?()[\]{}|]/u;
@@ -36,12 +36,12 @@ function normalizeSearchInput(input = {}) {
     const values = input[key] === undefined ? [] : input[key];
     if (!Array.isArray(values) || values.length > 16 || values.some((value) => typeof value !== "string"
       || value.length < 1 || value.length > 64 || FORBIDDEN_QUERY_SYNTAX.test(value)
-      || (singleToken && /\s/u.test(value)) || !normalize(value))) searchInputError("AAS_INPUT_SEARCH_FILTER_INVALID");
+      || (singleToken && /\s/u.test(normalizeSearchText(value))) || !normalize(value))) searchInputError("AAS_INPUT_SEARCH_FILTER_INVALID");
     return sortedUnique(values.map(normalize));
   };
   const requiredTerms = list("requiredTerms", matchMode === "topic"
     ? (value) => {
-      const terms = topicTerms(value);
+      const terms = topicTerms(value, { splitHyphens: false });
       return terms.length === 1 ? terms[0] : "";
     }
     : normalizeToken, true);
@@ -56,7 +56,7 @@ function normalizeSearchInput(input = {}) {
   if (matchMode !== "topic") {
     if (input.relatedTopics !== undefined) searchInputError("AAS_INPUT_SEARCH_FILTER_INVALID");
     const queryTokens = matchMode === "all"
-      ? sortedUnique(query.trim().split(/\s+/u).map(normalizeToken))
+      ? sortedUnique(normalizeSearchText(query).trim().split(/\s+/u).map(normalizeToken))
       : sortedUnique(tokenize(query));
     return { ...common, queryTokens };
   }
@@ -102,7 +102,7 @@ function searchSkills(catalog, input = {}, hostedPostings) {
       return [term, byPosition];
     }))
     : null;
-  const normalizedQuery = query.normalize("NFKC").trim().toLowerCase();
+  const normalizedQuery = normalizeSearchText(query).trim().toLowerCase();
   const matches = catalog.skills.map((skill, position) => {
     const document = topicMode ? null : new Set(skill.searchTokens || []);
     const has = (token) => topicMode ? topicPositions.get(token).has(position) : document.has(token);
