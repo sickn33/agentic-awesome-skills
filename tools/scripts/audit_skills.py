@@ -10,6 +10,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TypedDict, cast
 
 
 def safe_user_path(path_value, base_dir="."):
@@ -57,6 +58,49 @@ VALID_RISK_LEVELS = {"none", "safe", "critical", "offensive", "unknown"}
 DEFAULT_MARKDOWN_TOP_FINDINGS = 15
 DEFAULT_MARKDOWN_TOP_SKILLS = 20
 STRICT_BUDGET_PATH = Path("tools/config/audit-skills-strict-budget.json")
+
+
+class SkillAudit(TypedDict):
+    id: str
+    path: str
+    status: str
+    error_count: int
+    warning_count: int
+    info_count: int
+    risk: object
+    findings: list[dict[str, str]]
+
+
+class FindingCount(TypedDict):
+    code: str
+    count: int
+
+
+class AuditBudgetSummary(TypedDict):
+    errors: int
+    warnings: int
+    skills_with_warnings_only: int
+    top_finding_codes: list[FindingCount]
+
+
+class AuditSummary(AuditBudgetSummary):
+    skills_scanned: int
+    skills_ok: int
+    skills_with_errors: int
+    infos: int
+
+
+class AuditReport(TypedDict):
+    generated_at: str
+    skills_dir: str
+    summary: AuditSummary
+    skills: list[SkillAudit]
+
+
+class StrictBudget(TypedDict):
+    maxWarnings: int
+    maxWarningOnlySkills: int
+    maxTopFindingCodes: dict[str, int]
 
 
 @dataclass(frozen=True)
@@ -159,7 +203,7 @@ def build_skill_report(
     skills_dir: Path,
     *,
     snapshot_root: Path | None = None,
-) -> dict[str, object]:
+) -> SkillAudit:
     skill_file = skill_root / "SKILL.md"
     rel_dir = skill_root.relative_to(skills_dir).as_posix()
     rel_file = f"{rel_dir}/SKILL.md"
@@ -316,8 +360,8 @@ def finalize_skill_report(
     rel_file: str,
     findings: list[Finding],
     *,
-    risk: str | None = None,
-) -> dict[str, object]:
+    risk: object = None,
+) -> SkillAudit:
     severity_counts = Counter(finding.severity for finding in findings)
     if severity_counts["error"] > 0:
         status = "error"
@@ -338,11 +382,11 @@ def finalize_skill_report(
     }
 
 
-def audit_skills(skills_dir: str | Path) -> dict[str, object]:
+def audit_skills(skills_dir: str | Path) -> AuditReport:
     configure_utf8_output()
 
     skills_root = Path(skills_dir).resolve()
-    reports: list[dict[str, object]] = []
+    reports: list[SkillAudit] = []
 
     for root, dirs, files in os.walk(skills_root):
         dirs[:] = [directory for directory in dirs if not directory.startswith(".")]
@@ -365,7 +409,7 @@ def audit_skills(skills_dir: str | Path) -> dict[str, object]:
             code_counts[finding["code"]] += 1
             severity_counts[finding["severity"]] += 1
 
-    summary = {
+    summary: AuditSummary = {
         "skills_scanned": len(reports),
         "skills_ok": sum(report["status"] == "ok" for report in reports),
         "skills_with_errors": sum(report["status"] == "error" for report in reports),
@@ -387,7 +431,7 @@ def audit_skills(skills_dir: str | Path) -> dict[str, object]:
     }
 
 
-def write_markdown_report(report: dict[str, object], destination: str | Path) -> None:
+def write_markdown_report(report: AuditReport, destination: str | Path) -> None:
     summary = report["summary"]
     skills = report["skills"]
     top_findings = summary["top_finding_codes"][:DEFAULT_MARKDOWN_TOP_FINDINGS]
@@ -450,7 +494,7 @@ def write_markdown_report(report: dict[str, object], destination: str | Path) ->
     )
 
 
-def print_summary(report: dict[str, object]) -> None:
+def print_summary(report: AuditReport) -> None:
     summary = report["summary"]
     print("🔎 Skills audit completed")
     print(f"   Skills scanned: {summary['skills_scanned']}")
@@ -467,7 +511,7 @@ def print_summary(report: dict[str, object]) -> None:
             print(f"   - {item['code']}: {item['count']}")
 
 
-def load_strict_budget(repo_root: Path) -> dict[str, object]:
+def load_strict_budget(repo_root: Path) -> StrictBudget:
     budget_path = repo_root / STRICT_BUDGET_PATH
     try:
         budget = json.loads(budget_path.read_text(encoding="utf-8"))
@@ -490,10 +534,11 @@ def load_strict_budget(repo_root: Path) -> dict[str, object]:
         if not isinstance(code, str) or not isinstance(maximum, int) or maximum < 0:
             raise ValueError(f"{STRICT_BUDGET_PATH} maxTopFindingCodes values must be non-negative integers")
 
-    return budget
+    # All required fields were validated above. Keep the original JSON payload.
+    return cast(StrictBudget, budget)
 
 
-def evaluate_strict_budget(summary: dict[str, object], budget: dict[str, object]) -> list[str]:
+def evaluate_strict_budget(summary: AuditBudgetSummary, budget: StrictBudget) -> list[str]:
     issues: list[str] = []
     warnings = int(summary.get("warnings", 0))
     warning_only_skills = int(summary.get("skills_with_warnings_only", 0))
@@ -522,7 +567,7 @@ def evaluate_strict_budget(summary: dict[str, object], budget: dict[str, object]
     return issues
 
 
-def print_strict_budget_status(summary: dict[str, object], budget: dict[str, object], issues: list[str]) -> None:
+def print_strict_budget_status(summary: AuditBudgetSummary, budget: StrictBudget, issues: list[str]) -> None:
     print("   Strict audit budget:")
     print(f"   - warnings: {summary['warnings']}/{budget['maxWarnings']}")
     print(f"   - warning-only skills: {summary['skills_with_warnings_only']}/{budget['maxWarningOnlySkills']}")

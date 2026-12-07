@@ -124,7 +124,7 @@ def categorize_skill(skill_name, description):
     
     # Return the category with highest score
     if scores:
-        best_category = max(scores, key=scores.get)
+        best_category = max(scores, key=scores.__getitem__)
         return best_category
     
     return None

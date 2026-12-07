@@ -8,6 +8,7 @@ import sys
 from collections.abc import Mapping
 from datetime import date, datetime
 from pathlib import Path
+from typing import TypedDict
 
 import yaml
 
@@ -46,7 +47,7 @@ def parse_frontmatter(content: str) -> dict[str, object]:
     return dict(parsed)
 
 
-def normalize_repo_slug(value: str | None) -> str | None:
+def normalize_repo_slug(value: object) -> str | None:
     if not isinstance(value, str):
         return None
 
@@ -139,7 +140,20 @@ def credit_sets_for_head(root, head_oid, skill_files, readme_text):
     return readme_credit_sets, generated_credits
 
 
-def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[str, object]:
+class CreditsReport(TypedDict):
+    generated_credits_preview: bool
+    base_oid: str
+    head_oid: str
+    change_records: list[dict[str, object]]
+    changed_files: list[str]
+    skill_files: list[str]
+    checked_skills: list[dict[str, object]]
+    warnings: list[str]
+    errors: list[str]
+    readme_credits: dict[str, list[str]]
+
+
+def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> CreditsReport:
     root = Path(base_dir)
     base_oid, head_oid, records = read_change_records(root, base_ref, head_ref, merge_base=True)
     changed_files = sorted(
@@ -238,7 +252,7 @@ def collect_reports(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[
     }
 
 
-def check_readme_credits(base_dir: str | Path, base_ref: str, head_ref: str) -> dict[str, object]:
+def check_readme_credits(base_dir: str | Path, base_ref: str, head_ref: str) -> CreditsReport:
     return collect_reports(base_dir, base_ref, head_ref)
 
 

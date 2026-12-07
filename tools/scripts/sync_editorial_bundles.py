@@ -13,7 +13,7 @@ import time
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Callable, NamedTuple
+from typing import Any, Callable, NamedTuple, cast
 
 import yaml
 
@@ -1011,7 +1011,8 @@ class SkillInventory:
             inventory.update((prefix + name, entry) for name, entry in tree.items())
             if portable:
                 if skill_id not in self.portable_markdown:
-                    primary = tree["SKILL.md"]
+                    # _tree requires SKILL.md to be a regular file.
+                    primary = cast(MirroredFile, tree["SKILL.md"])
                     text = primary.content.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
                     self.portable_markdown[skill_id] = MirroredFile(
                         _portable_skill_markdown(text).encode("utf-8"), primary.mode
