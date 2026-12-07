@@ -16,6 +16,10 @@ assert.equal(ci.on.pull_request.paths,undefined,"required workflows must not be 
 assert.match(commands(ci.jobs["pr-policy"]), /trusted_root/);
 assert.match(commands(ci.jobs["source-prerequisites"]), /maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/);
 assert.match(commands(ci.jobs["artifact-preview"]), /manifest/);
+const previewPrerequisites = "needs.pr-policy.result == 'success' && needs.source-validation.result == 'success'";
+assert.equal(ci.jobs["artifact-preview"].if,
+  "always() && !cancelled() && (github.event_name == 'pull_request' || inputs.canonical_sync_pr == true) && " + previewPrerequisites,
+  "artifact preview must run after successful validation even when optional lanes were skipped");
 for (const job of [ci.jobs["main-validation-and-sync"],hygiene.jobs["source-health"]]) {
   assert.match(commands(job), /maintenance_validate\.cjs/);
   assert.doesNotMatch(commands(job), /create-pull-request|merge_canonical|git push|sync:repo-state/);
@@ -118,6 +122,9 @@ assert.equal(ci.jobs['main-validation-and-sync'].env.AAS_TEST_COHORT_WORKERS, "2
 assert.match(commands(ci.jobs['source-prerequisites']), /maintenance_validate\.cjs[^\n]* --prerequisites/);
 
 const metadata = load("pr-metadata");
+assert.equal(metadata.jobs["artifact-preview"].if,
+  "always() && !cancelled() && needs.technical-plan.outputs.needed == 'true' && " + previewPrerequisites,
+  "metadata fallback must verify the artifact only for a needed and successful technical plan");
 assert.deepEqual(ci.on.pull_request.types, ["opened", "synchronize", "reopened"]);
 assert.deepEqual(metadata.on.pull_request.types, ["edited", "ready_for_review", "converted_to_draft"]);
 const technicalJobs = ["source-prerequisites", "source-test", "source-web", "source-validation", "artifact-preview"];

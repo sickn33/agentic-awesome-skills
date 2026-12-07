@@ -692,7 +692,9 @@ jobs:
         run: echo "Canonical source state and exact generated tree were reproduced by required pr-policy."
 
   artifact-preview:
-    if: needs.technical-plan.outputs.needed == 'true'
+    if: >-
+      always() && !cancelled() && needs.technical-plan.outputs.needed == 'true' &&
+      needs.pr-policy.result == 'success' && needs.source-validation.result == 'success'
     runs-on: ubuntu-latest
     needs:
       - pr-policy
