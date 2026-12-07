@@ -9,11 +9,12 @@ import posixpath
 import re
 import subprocess
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
+from typing import BinaryIO, cast
 
 
 RAW_HEADER = re.compile(
@@ -24,7 +25,9 @@ SUPPORTED_STATUSES = {"A", "C", "D", "M", "R", "T"}
 FULL_OID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 MAX_BLOB_BYTES = 16 * 1024 * 1024
 MAX_BATCH_BYTES = 512 * 1024 * 1024
-_active_batch = ContextVar("git_blob_batch", default=None)
+_active_batch: ContextVar[tuple[Path, BatchBlobReader] | None] = ContextVar(
+    "git_blob_batch", default=None
+)
 
 
 @dataclass(frozen=True)
@@ -169,7 +172,7 @@ def read_blob(repo: str | Path, oid: str) -> bytes:
 class BatchBlobReader:
     """Read immutable blobs without buffering a tree or a batch in memory."""
 
-    def __init__(self, process, max_blob_bytes: int, max_batch_bytes: int):
+    def __init__(self, process: subprocess.Popen[bytes], max_blob_bytes: int, max_batch_bytes: int):
         self._process = process
         self._max_blob_bytes = max_blob_bytes
         self._remaining_bytes = max_batch_bytes
@@ -202,10 +205,12 @@ class BatchBlobReader:
             raise
 
     def _read(self, request: bytes, *, expected_oid: bytes | None = None) -> bytes | None:
-        source = self._process.stdout
+        # The batch process is opened with both binary streams piped.
+        source = cast(BinaryIO, self._process.stdout)
+        sink = cast(BinaryIO, self._process.stdin)
         # Requests cannot contain LF or NUL. Payloads are length framed.
-        self._process.stdin.write(request + b"\n")
-        self._process.stdin.flush()
+        sink.write(request + b"\n")
+        sink.flush()
         header = source.readline(max(128, len(request) + 10))
         if header == request + b" missing\n":
             if expected_oid is None:
@@ -227,7 +232,7 @@ class BatchBlobReader:
 @contextmanager
 def batch_blob_reader(
     repo: str | Path, *, max_blob_bytes: int = MAX_BLOB_BYTES, max_batch_bytes: int = MAX_BATCH_BYTES,
-):
+) -> Generator[BatchBlobReader, None, None]:
     """Share a bounded reader with path-based helpers for this repository."""
     with subprocess.Popen(
         ["git", "cat-file", "--batch"],
@@ -239,8 +244,9 @@ def batch_blob_reader(
         token = _active_batch.set((Path(repo), reader))
         try:
             yield reader
-            process.stdin.close()
-            if process.stdout.read(1) or process.wait() != 0:
+            # Popen supplies both streams because stdin and stdout use PIPE.
+            cast(BinaryIO, process.stdin).close()
+            if cast(BinaryIO, process.stdout).read(1) or process.wait() != 0:
                 raise RuntimeError("Git blob batch returned unexpected output or failed")
         finally:
             _active_batch.reset(token)
