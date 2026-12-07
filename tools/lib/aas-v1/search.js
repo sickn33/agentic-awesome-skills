@@ -2,6 +2,7 @@
 
 const { canonicalJson } = require("./canonical-json");
 const { sortedUnique, tokenize, normalizeToken, normalizeCategory } = require("./normalize");
+const { topicTerms, topicKeys } = require("./topic-index");
 
 const FORBIDDEN_QUERY_SYNTAX = /[\u0000-\u001f\u007f\\^$*?()[\]{}|]/u;
 
@@ -30,7 +31,7 @@ function normalizeSearchInput(input = {}) {
     throw error;
   }
   const matchMode = input.matchMode === undefined ? "any" : input.matchMode;
-  if (!["any", "all"].includes(matchMode)) searchInputError("AAS_INPUT_MATCH_MODE_INVALID");
+  if (!["any", "all", "topic"].includes(matchMode)) searchInputError("AAS_INPUT_MATCH_MODE_INVALID");
   const list = (key, normalize, singleToken = false) => {
     const values = input[key] === undefined ? [] : input[key];
     if (!Array.isArray(values) || values.length > 16 || values.some((value) => typeof value !== "string"
@@ -38,38 +39,79 @@ function normalizeSearchInput(input = {}) {
       || (singleToken && /\s/u.test(value)) || !normalize(value))) searchInputError("AAS_INPUT_SEARCH_FILTER_INVALID");
     return sortedUnique(values.map(normalize));
   };
-  return {
+  const requiredTerms = list("requiredTerms", matchMode === "topic"
+    ? (value) => {
+      const terms = topicTerms(value);
+      return terms.length === 1 ? terms[0] : "";
+    }
+    : normalizeToken, true);
+  const common = {
     query,
     matchMode,
-    queryTokens: matchMode === "all"
-      ? sortedUnique(query.trim().split(/\s+/u).map(normalizeToken))
-      : sortedUnique(tokenize(query)),
-    requiredTerms: list("requiredTerms", normalizeToken, true),
+    requiredTerms,
     categories: list("categories", normalizeCategory),
     tags: list("tags", normalizeToken),
     limit: validateLimit(input.limit),
   };
+  if (matchMode !== "topic") {
+    if (input.relatedTopics !== undefined) searchInputError("AAS_INPUT_SEARCH_FILTER_INVALID");
+    const queryTokens = matchMode === "all"
+      ? sortedUnique(query.trim().split(/\s+/u).map(normalizeToken))
+      : sortedUnique(tokenize(query));
+    return { ...common, queryTokens };
+  }
+  const relatedTopics = list("relatedTopics", (value) => topicTerms(value).join(" "));
+  const topicGroups = [topicTerms(query), ...relatedTopics.map((topic) => topic.split(" "))]
+    .filter((terms) => terms.length > 0)
+    .map((terms) => ({ terms, keys: topicKeys(terms) }));
+  const queryTokens = sortedUnique(topicGroups.flatMap(({ terms }) => terms));
+  const lookupTerms = sortedUnique([...topicGroups.flatMap(({ keys }) => keys), ...requiredTerms]);
+  if (topicGroups.length === 0 || lookupTerms.length > 32) {
+    searchInputError("AAS_INPUT_TOPIC_TERMS_INVALID");
+  }
+  return { ...common, queryTokens, topicGroups, lookupTerms };
 }
 
-function searchSkills(catalog, input = {}) {
-  const { query, matchMode, queryTokens, requiredTerms, categories, tags, limit } = normalizeSearchInput(input);
-  const cursor = input.cursor === undefined ? 0 : input.cursor;
+function validateSearchCursor(catalog, cursor = 0) {
   if (!Number.isInteger(cursor) || cursor < 0 || cursor > catalog.skills.length) {
     const error = new Error("cursor must be a valid catalog offset");
     error.code = "AAS_INPUT_CURSOR_INVALID";
     throw error;
   }
+  return cursor;
+}
+
+function searchSkills(catalog, input = {}, hostedPostings) {
+  const { query, matchMode, queryTokens, topicGroups, lookupTerms, requiredTerms, categories, tags, limit } = normalizeSearchInput(input);
+  const cursor = validateSearchCursor(catalog, input.cursor);
+  const topicMode = matchMode === "topic";
+  const postings = topicMode ? (hostedPostings ?? catalog.topicIndex?.(lookupTerms)) : null;
+  if (topicMode && !postings) {
+    const error = new Error("Topic index unavailable");
+    error.code = "AAS_TOPIC_INDEX_UNAVAILABLE";
+    error.category = "unavailable";
+    throw error;
+  }
+  const topicPositions = topicMode
+    ? new Map(lookupTerms.map((term) => [term, new Set(postings.get(term))]))
+    : null;
   const normalizedQuery = query.trim().toLowerCase();
-  const matches = catalog.skills.map((skill) => {
-    const document = new Set(skill.searchTokens || []);
-    const matchedTokens = queryTokens.filter((token) => document.has(token));
+  const matches = catalog.skills.map((skill, position) => {
+    const document = topicMode ? null : new Set(skill.searchTokens || []);
+    const has = (token) => topicMode ? topicPositions.get(token).has(position) : document.has(token);
+    const matchedTopics = topicMode ? topicGroups.filter(({ keys }) => keys.every(has)) : null;
+    const matchedTokens = topicMode
+      ? sortedUnique(matchedTopics.flatMap(({ terms }) => terms))
+      : queryTokens.filter(has);
     const prefixMatch = matchMode === "any" && skill.id.startsWith(normalizedQuery);
-    const matchesQuery = (!normalizedQuery || (matchMode === "all"
+    const queryMatches = topicMode ? matchedTopics.length > 0
+      : !normalizedQuery || (matchMode === "all"
       ? queryTokens.length > 0 && matchedTokens.length === queryTokens.length
-      : prefixMatch || matchedTokens.length > 0))
-      && requiredTerms.every((token) => document.has(token))
+      : prefixMatch || matchedTokens.length > 0);
+    const filterTags = topicMode ? skill.topicFilterTags ?? skill.tags : skill.tags;
+    const matchesQuery = queryMatches && requiredTerms.every(has)
       && (categories.length === 0 || categories.includes(normalizeCategory(skill.category)))
-      && tags.every((tag) => (skill.tags || []).some((value) => normalizeToken(value) === tag));
+      && tags.every((tag) => (filterTags || []).some((value) => normalizeToken(value) === tag));
     return { skill, matchedTokens, matchesQuery, prefixMatch };
   }).filter((entry) => entry.matchesQuery);
   const results = matches.slice(cursor, cursor + limit)
@@ -80,7 +122,8 @@ function searchSkills(catalog, input = {}) {
         category: skill.category,
         matchedTokens,
         matchedRequiredTerms: requiredTerms,
-        matchReason: normalizedQuery ? (prefixMatch ? "id-prefix" : "tokens") : "filters-or-all",
+        matchReason: topicMode ? "topic-tokens"
+          : normalizedQuery ? (prefixMatch ? "id-prefix" : "tokens") : "filters-or-all",
         categoryFacet: normalizeCategory(skill.category),
         description: skill.description,
         tags: skill.tags,
@@ -128,4 +171,4 @@ function diffCatalogs(left, right) {
   };
 }
 
-module.exports = { FORBIDDEN_QUERY_SYNTAX, validateLimit, normalizeSearchInput, searchSkills, getSkill, diffCatalogs };
+module.exports = { FORBIDDEN_QUERY_SYNTAX, validateLimit, validateSearchCursor, normalizeSearchInput, searchSkills, getSkill, diffCatalogs };

@@ -5,11 +5,13 @@ const path = require("node:path");
 const versions = require("./versions");
 const { canonicalJson, sha256 } = require("./canonical-json");
 const { compareStrings, sortedUnique, tokenize } = require("./normalize");
+const { indexTopicFields } = require("./topic-index");
 const { validateInstance } = require("./schema-validator");
 const { validateSkillFilePath } = require("./skill-files");
 
 const OFFLINE_MANIFEST = "data/aas-v1/catalog-manifest.v1.json";
 const CONTENT_INDEX = "data/aas-v1/skill-content-index.v1.json";
+const CONTENT_ASSET = "data/aas-v1/skill-content.v1.ndjson";
 const CATALOG_ASSET = "data/catalog.json";
 const CATALOG_PACKAGE = "agentic-awesome-skills";
 
@@ -67,8 +69,10 @@ function loadBundledCatalog(options = {}) {
   const catalogBytes = offline.verifiedAssets.get(CATALOG_ASSET);
   if (!catalogBytes) throw new Error("Offline catalog data asset is missing");
   const raw = JSON.parse(catalogBytes);
+  const sourceIds = new Map();
   const skills = (raw.skills || []).map((entry) => {
     const canonicalId = entry.canonical_id || entry.id;
+    sourceIds.set(canonicalId, entry.id);
     const contentRef = offline.contentIndex.entries?.[canonicalId];
     if (!contentRef || !Number.isSafeInteger(contentRef.offset) || !Number.isSafeInteger(contentRef.length)
       || !/^sha256-[a-f0-9]{64}$/.test(contentRef.sha256)) {
@@ -104,7 +108,7 @@ function loadBundledCatalog(options = {}) {
       untrustedContentPath: entry.path || null,
       ...(contentRef.files ? { untrustedFiles: contentRef.files } : {}),
       untrustedContentRef: {
-        assetPath: "data/aas-v1/skill-content.v1.ndjson",
+        assetPath: CONTENT_ASSET,
         offset: contentRef.offset,
         length: contentRef.length,
         sha256: contentRef.sha256,
@@ -120,6 +124,30 @@ function loadBundledCatalog(options = {}) {
     ...(offline.manifest.catalogRelease ? { catalogRelease: offline.manifest.catalogRelease } : {}),
   };
   Object.defineProperty(result, "sourceRoot", { value: root });
+  let lastTopicLookup;
+  const contentAsset = offline.manifest.assets.find((asset) => asset.path === CONTENT_ASSET);
+  Object.defineProperty(result, "topicIndex", { value(terms) {
+    const key = terms && JSON.stringify(terms);
+    if (lastTopicLookup && lastTopicLookup.key === key) return lastTopicLookup.index;
+    const content = readVerifiedAsset(root, contentAsset);
+    const index = new Map();
+    const wanted = terms && new Set(terms);
+    for (const [position, skill] of skills.entries()) {
+      const { offset, length, sha256: expectedDigest } = skill.untrustedContentRef;
+      const bytes = content.subarray(offset, offset + length);
+      if (bytes.length !== length || sha256(bytes) !== expectedDigest) {
+        throw new Error(`Offline topic content reference is invalid: ${skill.id}`);
+      }
+      const record = JSON.parse(bytes);
+      if (record.id !== skill.id || typeof record.text !== "string") {
+        throw new Error(`Offline topic content record is invalid: ${skill.id}`);
+      }
+      indexTopicFields(index, position, [skill.id, sourceIds.get(skill.id), skill.name,
+        skill.description, skill.category, ...skill.tags, ...skill.triggers, record.text], wanted);
+    }
+    if (key) lastTopicLookup = { key, index };
+    return index;
+  } });
   return result;
 }
 

@@ -8,6 +8,7 @@ const { loadBundledCatalog } = require(
   path.join(root, "tools/lib/aas-v1/catalog"),
 );
 const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/lib/aas-v1/skill-files"));
+const topicShard = require("./topic-shard.cjs");
 const catalog = loadBundledCatalog({ root });
 const out = path.join(__dirname, "dist");
 if (process.env.AAS_EXPECTED_VERSION && catalog.version !== process.env.AAS_EXPECTED_VERSION) {
@@ -66,6 +67,21 @@ for (const skill of catalog.skills) {
 }
 const view = require("./reviewed.cjs").reviewedView(catalog.skills, require("./reviewed-bundles.json"));
 fs.writeFileSync(path.join(out, "reviewed.json"), JSON.stringify(view));
+// Manual deployments can overlay this app on an older published Core runtime.
+const topicSearch = typeof catalog.topicIndex === "function";
+let shardAssets = null;
+if (topicSearch) {
+  const topics = new Map();
+  for (const [term, positions] of catalog.topicIndex()) {
+    const shard = topicShard(term);
+    if (!topics.has(shard)) topics.set(shard, Object.create(null));
+    topics.get(shard)[term] = positions;
+  }
+  shardAssets = Object.fromEntries([...topics].map(([shard, postings]) => [
+    shard, asset(Buffer.from(JSON.stringify(postings))),
+  ]));
+}
+fs.writeFileSync(path.join(out, "topic-shards.json"), JSON.stringify(shardAssets));
 const assetCount = fs.readdirSync(path.join(out, "assets")).length;
 if (assetCount > 20000) throw Error("Workers Free asset count exceeded");
 fs.writeFileSync(path.join(out, "catalog.json"), JSON.stringify(catalog));
@@ -80,6 +96,7 @@ fs.writeFileSync(
     reviewedSkills: view.ids.length,
     skillCount: catalog.skills.length,
     assets: assetCount,
+    topicSearch,
   }),
 );
 const Ajv = require("ajv/dist/2020"),

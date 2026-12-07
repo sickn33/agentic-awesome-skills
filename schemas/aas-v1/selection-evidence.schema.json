@@ -123,7 +123,8 @@
       "properties": {
         "inputValid": { "type": "boolean" },
         "query": { "type": "string", "maxLength": 256 },
-        "matchMode": { "type": "string", "enum": ["any", "all"] },
+        "matchMode": { "type": "string", "enum": ["any", "all", "topic"] },
+        "relatedTopics": { "type": "array", "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
         "requiredTerms": { "type": "array", "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
         "categories": { "type": "array", "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
         "tags": { "type": "array", "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
