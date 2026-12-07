@@ -20218,6 +20218,32 @@
     ]
   },
   {
+    "id": "component-canvas",
+    "path": "skills/component-canvas",
+    "category": "development",
+    "name": "component-canvas",
+    "description": "Build an interactive pan-and-zoom canvas for a project's live UI components and their variants.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/component-canvas",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
+  },
+  {
     "id": "composition-patterns",
     "path": "skills/composition-patterns",
     "category": "architecture",
@@ -21743,6 +21769,58 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "create-canvas",
+    "path": "skills/create-canvas",
+    "category": "development",
+    "name": "create-canvas",
+    "description": "Build a freeform, pannable and zoomable canvas for comparing live previews, designs, or other ideas.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/create-canvas",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
+  },
+  {
+    "id": "create-design-md",
+    "path": "skills/create-design-md",
+    "category": "development",
+    "name": "create-design-md",
+    "description": "Create or update DESIGN.md from an existing product repository or public site, grounding design tokens and guidance in observed evidence.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/create-design-md",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
   },
   {
     "id": "create-issue-gate",
@@ -26180,6 +26258,32 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "device-frames",
+    "path": "skills/device-frames",
+    "category": "development",
+    "name": "device-frames",
+    "description": "Frame screenshots, recordings, webpages, or live UI in dimensionally plausible phone, tablet, laptop, and monitor hardware.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/device-frames",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
   },
   {
     "id": "devlog-poster",
@@ -31035,6 +31139,32 @@
     ]
   },
   {
+    "id": "extract-taste",
+    "path": "skills/extract-taste",
+    "category": "development",
+    "name": "extract-taste",
+    "description": "Measure typography, color, spacing, and motion from permitted visual references and turn those patterns into an original editable canvas.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/extract-taste",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
+  },
+  {
     "id": "faber-language",
     "path": "skills/faber-language",
     "category": "development",
@@ -32159,6 +32289,32 @@
       "prompting",
       "film"
     ]
+  },
+  {
+    "id": "filming-software",
+    "path": "skills/filming-software",
+    "category": "development",
+    "name": "filming-software",
+    "description": "Create cinematic software product films from real screens, using planned camera moves, hard cuts, and frame-by-frame MP4 rendering.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/filming-software",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
   },
   {
     "id": "find-animation-opportunities",
@@ -42982,6 +43138,32 @@
       "workflow",
       "coding-agents"
     ]
+  },
+  {
+    "id": "improve-ui",
+    "path": "skills/improve-ui",
+    "category": "development",
+    "name": "improve-ui",
+    "description": "Audit an existing interface against its own design evidence and write implementation plans for verified problems without editing product source.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/improve-ui",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
   },
   {
     "id": "incident-management",
@@ -60025,6 +60207,32 @@
     }
   },
   {
+    "id": "photographing-software",
+    "path": "skills/photographing-software",
+    "category": "development",
+    "name": "photographing-software",
+    "description": "Create photographic software visuals by compositing real UI into device screens with a physical camera, realistic lighting, and readable detail.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/photographing-software",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
+  },
+  {
     "id": "photopea-embedded-editor",
     "path": "skills/photopea-embedded-editor",
     "category": "web-development",
@@ -72286,6 +72494,34 @@
     ]
   },
   {
+    "id": "session-reels",
+    "path": "skills/session-reels",
+    "category": "development",
+    "name": "session-reels",
+    "description": "Turn selected local Claude Code sessions into a private swipeable reel feed with reviewed MP4 export.",
+    "risk": "critical",
+    "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/session-reels",
+    "date_added": "2026-12-06",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "undeclared_runtime_dependency"
+      ]
+    },
+    "source_type": "community",
+    "source_repo": "ibelick/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
+  },
+  {
     "id": "setsuzei-japan-tax-savings",
     "path": "skills/setsuzei-japan-tax-savings",
     "category": "finance",
@@ -81134,7 +81370,7 @@
     "path": "skills/typescript-expert",
     "category": "framework",
     "name": "typescript-expert",
-    "description": "TypeScript and JavaScript expert with deep knowledge of type-level programming, performance optimization, monorepo management, migration strategies, and modern tooling.",
+    "description": "TypeScript and JavaScript expert. Use when diagnosing TypeScript compiler errors or slow type checks, migrating JavaScript to TypeScript, enabling strict mode, setting up monorepo project references, or configuring TypeScript tooling.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-02-27",

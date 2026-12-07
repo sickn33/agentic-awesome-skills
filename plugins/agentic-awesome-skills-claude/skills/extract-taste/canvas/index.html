@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · SOURCE</title>
+<!-- Fonts the items use. Load them here, not inside templates: @font-face in a shadow root is ignored. -->
+<!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap"> -->
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #fafaf9;
+    --taste-ink: #111;
+    --taste-ink-soft: #57534e;
+    --taste-line: #e7e5e4;
+    --taste-sans: system-ui, sans-serif;
+    --taste-ease: cubic-bezier(.2,.8,.2,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · SOURCE
+Source:   URL, file name or description · captured DATE
+Feels:    one line, in plain words (e.g. "quiet, editorial, nearly no colour, motion you barely notice")
+Rules:    3–6 rules that make it this and not something generic, one line each, with numbers:
+          - Display type: FAMILY 500 at 64/64, tracking -0.03em, sentence case
+          - Ink #111 on #fafaf9, one accent #ff4f00 used only for the primary action
+          - Text column ≈ 40% of the width, set left; sections 120 apart, 3× the gap inside them
+          - Motion: opacity + 8px rise, 600ms cubic-bezier(.2,.8,.2,1), 60ms stagger
+Swaps:    fonts or assets substituted, and why (e.g. "Söhne → Inter Tight: Söhne is licensed")
+Avoid:    what would break it (e.g. "gradients, bold weights, centred body text")
+-->
+
+<!-- PIECES: one element each, 200–720 wide. id is stable; data-name is what people copy.
+     The examples below show the format: replace every one. -->
+
+<!-- Palette: one strip, each band as wide as its share; below, a key per colour: hex, role, where. -->
+<template id="palette" data-name="Palette · ground, ink and one accent" data-w="640">
+  <!-- TEMPLATE EXAMPLE -->
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; border-radius: 10px; overflow: hidden; outline: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 14px; height: 14px; border-radius: 4px; margin-bottom: 8px; outline: 1px solid var(--taste-line); }
+    .role { color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:70;background:#fafaf9"></div><div style="flex:18;background:#111"></div><div style="flex:8;background:#57534e"></div><div style="flex:4;background:#ff4f00"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#fafaf9"></i>#fafaf9<div class="role">ground · 70%</div></div>
+      <div><i style="background:#111"></i>#111111<div class="role">ink · headlines, 18%</div></div>
+      <div><i style="background:#57534e"></i>#57534e<div class="role">ink · body, 8%</div></div>
+      <div><i style="background:#ff4f00"></i>#ff4f00<div class="role">accent · primary only</div></div>
+    </div>
+  </div>
+</template>
+
+<!-- Fonts: a specimen per family, set in the face, with each weight in use and what it is for. -->
+<template id="fonts" data-name="Fonts · one sans, two weights" data-w="560">
+  <!-- TEMPLATE EXAMPLE -->
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
+    .aa { font-size: 120px; line-height: .8; letter-spacing: -0.04em; font-weight: 500; }
+    .set { font-size: 15px; line-height: 22px; letter-spacing: .01em; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 22px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 22px; }
+    .weights span { font-size: 12px; font-weight: 400; color: var(--taste-ink-soft); }
+    .name { grid-column: 1 / -1; margin-top: 14px; font-size: 13px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+    <div class="weights">
+      <div style="font-weight:500">Plan the week <span>500 · headings, buttons</span></div>
+      <div style="font-weight:400">Plan the week <span>400 · body, captions</span></div>
+    </div>
+    <div class="name">System sans → swap if the source's face is licensed</div>
+  </div>
+</template>
+
+<!-- Type scale: every style in use, largest first, at real size, labelled. -->
+<template id="type-scale" data-name="Type scale · display to caption" data-w="720">
+  <!-- TEMPLATE EXAMPLE -->
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 220px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="row"><span style="font: 500 64px/64px var(--taste-sans); letter-spacing: -0.03em">Plan the week</span><span class="label">display · 500 · 64/64 · −0.03em</span></div>
+  <div class="row"><span style="font: 500 28px/34px var(--taste-sans); letter-spacing: -0.02em">Everything in one place</span><span class="label">heading · 500 · 28/34 · −0.02em</span></div>
+  <div class="row"><span style="font: 400 17px/26px var(--taste-sans); color: var(--taste-ink-soft)">Notes, owners and dates, kept beside the work.</span><span class="label">body · 400 · 17/26 · 0</span></div>
+  <div class="row"><span style="font: 400 13px/18px var(--taste-sans); color: var(--taste-ink-soft)">Updated 2 hours ago</span><span class="label">caption · 400 · 13/18 · 0</span></div>
+</template>
+
+<!-- Signature: the moment people remember, drawn at full fidelity in the source's light. Never a grey box. -->
+<template id="signature" data-name="Signature · the object under its headline" data-w="960">
+  <!-- TEMPLATE EXAMPLE -->
+  <style>
+    :host { display: block; background: #0b0b0c; color: #f5f5f7; font-family: var(--taste-sans); text-align: center; overflow: hidden; }
+    h2 { margin: 0; padding-top: 64px; font-size: 64px; line-height: 1; letter-spacing: -0.03em; font-weight: 600; }
+    .object { width: 280px; height: 280px; margin: 48px auto -60px; border-radius: 50%;
+              background: radial-gradient(60% 60% at 35% 30%, #fff 0%, #ffb08a 18%, #ff4f00 48%, #7a1d00 100%);
+              box-shadow: 0 40px 120px rgb(255 79 0 / .35), inset -20px -30px 60px rgb(0 0 0 / .35); }
+  </style>
+  <h2>Made to be held.</h2>
+  <div class="object" role="img" aria-label="A glossy orange sphere lit from the upper left"></div>
+</template>
+
+<!-- An element with its states side by side. -->
+<template id="primary-button" data-name="Button · primary and secondary, every state" data-w="560">
+  <!-- TEMPLATE EXAMPLE -->
+  <style>
+    :host { display: block; background: var(--taste-ground); font-family: var(--taste-sans); }
+    .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 16px 20px; padding: 28px; align-items: center; }
+    .label { font-size: 12px; color: var(--taste-ink-soft); }
+    button { font: 500 15px/1 var(--taste-sans); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer;
+             transition: transform 160ms var(--taste-ease), background-color 160ms; }
+    .primary { color: #fff; background: #111; } .primary:hover, .primary.is-hover { background: #2a2a2a; }
+    .secondary { color: var(--taste-ink); background: transparent; box-shadow: inset 0 0 0 1px var(--taste-line); }
+    .secondary:hover, .secondary.is-hover { background: rgb(0 0 0 / .04); }
+    button:active, button.is-press { transform: scale(.97); }
+    button:focus-visible, button.is-focus { outline: 2px solid #111; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="grid">
+    <span class="label">rest</span><span class="label">hover</span><span class="label">press</span><span class="label">focus</span>
+    <button class="primary" type="button">Continue</button><button class="primary is-hover" type="button">Continue</button><button class="primary is-press" type="button">Continue</button><button class="primary is-focus" type="button">Continue</button>
+    <button class="secondary" type="button">Cancel</button><button class="secondary is-hover" type="button">Cancel</button><button class="secondary is-press" type="button">Cancel</button><button class="secondary is-focus" type="button">Cancel</button>
+  </div>
+</template>
+
+<!-- Motion loops on its own, calmly, with Pause; reduced motion shows the end state, still. -->
+<template id="reveal" data-name="Motion · rise on scroll-in" data-w="480" data-h="240">
+  <!-- TEMPLATE EXAMPLE -->
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-ground); font-family: var(--taste-sans); }
+    .row { display: grid; gap: 12px; padding: 40px; }
+    .line { height: 14px; border-radius: 3px; background: var(--taste-line); opacity: 0; transform: translateY(8px);
+            transition: opacity 600ms var(--taste-ease), transform 600ms var(--taste-ease); }
+    .on .line { opacity: 1; transform: none; }
+    .line:nth-child(2) { transition-delay: 60ms; width: 80%; }
+    .line:nth-child(3) { transition-delay: 120ms; width: 60%; }
+    @media (prefers-reduced-motion: reduce) { .line { transition: none; opacity: 1; transform: none; } }
+    .pause { position: absolute; right: 12px; bottom: 12px; font: 12px var(--taste-sans); background: none; border: 0; color: #78716c; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 2px; }
+  </style>
+  <div class="row"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('reveal', (root) => {
+    const row = root.querySelector('.row'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { row.classList.add('on'); btn.hidden = true; return }
+    let on = false, paused = false
+    const tick = () => { if (paused) return; on = !on; row.classList.toggle('on', on) }
+    tick()
+    const id = setInterval(tick, 1800) // in, hold, out, hold: a calm loop
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+</body>
+</html>

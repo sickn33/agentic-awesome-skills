@@ -14753,6 +14753,25 @@
       "runtime_files": []
     },
     {
+      "id": "component-canvas",
+      "path": "skills/component-canvas",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "composition-patterns",
       "path": "skills/composition-patterns",
       "targets": {
@@ -15924,6 +15943,44 @@
     {
       "id": "create-branch",
       "path": "skills/create-branch",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "create-canvas",
+      "path": "skills/create-canvas",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "create-design-md",
+      "path": "skills/create-design-md",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -19847,6 +19904,25 @@
       "runtime_files": []
     },
     {
+      "id": "device-frames",
+      "path": "skills/device-frames",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "devlog-poster",
       "path": "skills/devlog-poster",
       "targets": {
@@ -23260,6 +23336,25 @@
       "runtime_files": []
     },
     {
+      "id": "extract-taste",
+      "path": "skills/extract-taste",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "faber-language",
       "path": "skills/faber-language",
       "targets": {
@@ -24060,6 +24155,25 @@
     {
       "id": "film-crew",
       "path": "skills/film-crew",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "filming-software",
+      "path": "skills/filming-software",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -31794,6 +31908,25 @@
     {
       "id": "improve-codebase-architecture",
       "path": "skills/improve-codebase-architecture",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "improve-ui",
+      "path": "skills/improve-ui",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -43878,6 +44011,25 @@
       "runtime_files": []
     },
     {
+      "id": "photographing-software",
+      "path": "skills/photographing-software",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "photopea-embedded-editor",
       "path": "skills/photopea-embedded-editor",
       "targets": {
@@ -52574,6 +52726,33 @@
         "claude": []
       },
       "runtime_files": []
+    },
+    {
+      "id": "session-reels",
+      "path": "skills/session-reels",
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "undeclared_runtime_dependency"
+      ],
+      "blocked_reasons": {
+        "codex": [
+          "undeclared_runtime_dependency"
+        ],
+        "claude": [
+          "undeclared_runtime_dependency"
+        ]
+      },
+      "runtime_files": [
+        "package.json"
+      ]
     },
     {
       "id": "setsuzei-japan-tax-savings",
@@ -64119,14 +64298,14 @@
     }
   ],
   "summary": {
-    "total_skills": 3346,
+    "total_skills": 3355,
     "supported": {
-      "codex": 3252,
-      "claude": 3277
+      "codex": 3260,
+      "claude": 3285
     },
     "blocked": {
-      "codex": 94,
-      "claude": 69
+      "codex": 95,
+      "claude": 70
     },
     "manual_setup": 22
   }
