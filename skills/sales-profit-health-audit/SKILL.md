@@ -55,17 +55,18 @@ order_id,date,sku,channel,market,gross_sales,discount,refund,payment_fee,cogs
 
 | Source | Field mapping guidance |
 | --- | --- |
-| **Shopify** | `Order Name` + `Created at` → `order_id`, ISO `date`. Line `SKU`, `price × quantity`, line discounts, and line refund allocations → `sku`, `gross_sales`, `discount`, `refund`. Join actual payment fees and recognized unit COGS. |
-| **Amazon** | Amazon order ID, purchase date, seller SKU. Derive pre-discount merchandise gross from order and item promotion fields. Join settlement refund and fee lines by order + SKU. |
-| **Etsy** | Order ID, `Date Paid`, SKU. Use pre-discount item totals and join payment account fees and refunds. |
-| **TikTok Shop** | Order ID, `Created Time`, seller SKU. Reconcile item prices, seller-funded discounts, returns, and settlement fees. |
-| **WooCommerce** | Order ID, date, SKU. Use line subtotal before coupons, allocated coupon/refund totals, and gateway fees. |
+| **Shopify** | `Order Name` + `Created at` → `order_id`, ISO `date`. Line `SKU`, `price × quantity`, line discounts, and line refund allocations → `sku`, `gross_sales`, `discount`, `refund`. Allocate order-level payment fees across lines and convert unit cost to total recognized line COGS (`cogs`). |
+| **Amazon** | Amazon order ID, purchase date, seller SKU. Derive pre-discount merchandise gross from order and item promotion fields. Join or allocate settlement refund and fee lines by order + SKU, and compute total recognized line COGS. |
+| **Etsy** | Order ID, `Date Paid`, SKU. Use pre-discount item totals, allocate order-level payment account fees across lines, and compute total recognized line COGS. |
+| **TikTok Shop** | Order ID, `Created Time`, seller SKU. Reconcile item prices, seller-funded discounts, returns, settlement fees (allocated if order-level), and total recognized line COGS. |
+| **WooCommerce** | Order ID, date, SKU. Use line subtotal before coupons, allocated coupon/refund totals, allocated order-level gateway fees, and total recognized line COGS. |
 
 Accounting rules before aggregation:
 - All numeric columns must be **non-negative** in one consistent reporting currency (up to 2 decimal places).
 - **Exclude** taxes, shipping fees, shipping refunds, and duties from `gross_sales`.
+- **Total recognized line COGS (`cogs`):** Because the 10-column contract drops `quantity`, convert per-unit COGS to **total recognized line cost** before writing each row: `cogs = unit_cogs × (quantity_sold - restocked_returned_units)`. Retain `unit_cogs` for damaged or non-restockable returned units so unrecovered return losses surface under `NEGATIVE_SKU_GROSS_PROFIT`. *(Example: 3 units sold at `$10` with `$12` unit COGS and 0 returns → `gross_sales = 30.00`, `cogs = 36.00`, `gross_profit = -6.00`.)*
+- **Order-level payment fee allocation (`payment_fee`):** When a payment processor or export provides one transaction fee per order, **never** repeat that full fee on every line item sharing `order_id`. Allocate the order's total fee proportionally across its merchandise lines by each line's share of order `gross_sales - discount` (`pre_refund_sales`) — falling back to order `gross_sales` if total `pre_refund_sales == 0`, or an equal split across lines if total `gross_sales == 0`. Round each allocated line fee to 2 decimal places and assign any rounding residual to the largest line (deterministic tie-break: first line) so `sum(line.payment_fee)` equals the order's exact transaction fee.
 - Attribute merchandise refunds to the **order date** (or explicitly disclose if the source export only supports cash/refund-date attribution; never silently mix both).
-- Use **net recognized COGS** for returned units: retain unit COGS on damaged or non-restockable refunds so actual losses surface.
 - If `cogs` or `payment_fee` is missing on a subset of rows, **do not silently zero-fill** without reporting the exact missing-row count and dollar coverage percentage.
 
 ### 2. Anchor two adjacent 7-day windows and compute metrics
@@ -100,7 +101,7 @@ Evaluate three deterministic exception flags on the **current window**:
 ### 3. Verify the result and format deliverables
 
 Before returning the audit:
-- Reconcile that the sum of per-channel `net_sales` equals total window `net_sales` (within `±0.01` rounding tolerance) and per-SKU `gross_sales` sums to total `gross_sales`.
+- Reconcile that the sum of per-channel `net_sales` equals total window `net_sales` (within `±0.01` rounding tolerance), per-SKU `gross_sales` sums to total `gross_sales`, and per-order `sum(line.payment_fee)` matches the source transaction fee when fees originate at the order level.
 - Confirm zero division-by-zero (`NaN`/`Infinity`) fields when `net_sales <= 0` or `prior_net_sales <= 0`.
 - Report:
   1. Reporting currency, exact current/prior date ranges, row counts, distinct order counts, and omitted channels or missing COGS/fee gaps.
