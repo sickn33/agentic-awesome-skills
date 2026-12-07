@@ -211,11 +211,11 @@ test("functional matrix sparse-checkout supports distribution_manifest and run-i
   }
 
   const distWorkflow = yaml.parse(fs.readFileSync(path.join(repoRoot, ".github/workflows/distribution-candidate.yml"), "utf8"));
-  const buildSteps = distWorkflow.jobs.build.steps;
-  assert.ok(buildSteps.some((s) => (s.uses || "").startsWith("actions/cache/restore@")));
-  assert.ok(buildSteps.some((s) => (s.uses || "").startsWith("actions/cache/save@")));
-  const parallelStep = buildSteps.find((s) => (s.run || "").includes("release_parallel_checks.cjs"));
-  assert.equal(parallelStep.env.AAS_WEB_CACHE_COMPACT, "1");
+  const webSteps = distWorkflow.jobs["web-site"].steps;
+  assert.ok(webSteps.some((s) => (s.uses || "").startsWith("actions/cache/restore@")));
+  assert.ok(webSteps.some((s) => (s.uses || "").startsWith("actions/cache/save@")));
+  const siteStep = webSteps.find((s) => s.run?.includes("npm run app:ci"));
+  assert.equal(siteStep.env.AAS_WEB_CACHE_COMPACT, "1");
 
   // Exercise a real sparse checkout from the local repository HEAD.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aas-sparse-functional-"));
