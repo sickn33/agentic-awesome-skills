@@ -1,18 +1,24 @@
 "use strict";
 
 const ontology = require("./ontology.v1.json");
-const aliasTargets = new Set(Object.values(ontology.aliases));
+
+// A generic -ses rule would also strip the e from words like databases and responses.
+const pluralExceptions = new Map([
+  ["aliases", "alias"],
+  ["statuses", "status"],
+]);
+const uninflectedTerms = new Set([...Object.values(ontology.aliases), ...pluralExceptions.values(), "postgres"]);
 
 // Keep technical identifiers such as .NET, C++, CI/CD and pg_dump intact.
 const TOPIC_TERMS = /\.?[\p{L}\p{M}\p{N}]+(?:[./_-][\p{L}\p{M}\p{N}]+)*(?:\+\+|#)?/gu;
 
 function normalizeTopicTerm(term) {
   if (Object.hasOwn(ontology.aliases, term)) return ontology.aliases[term];
-  if (!term.endsWith("s") || aliasTargets.has(term) || !/^[a-z]{5,}$/u.test(term)
+  if (!term.endsWith("s") || uninflectedTerms.has(term) || !/^[a-z]{5,}$/u.test(term)
     || /(?:ss|us|is)$/u.test(term)) return term;
 
   // Apply regular suffix rules only when they leave a word of at least four letters.
-  let singular = term.slice(0, -1);
+  let singular = pluralExceptions.get(term) ?? term.slice(0, -1);
   if (/[b-df-hj-np-tv-z]ies$/u.test(term)) {
     singular = term.slice(0, -3) + "y";
   } else if (/(?:[b-df-hj-np-tv-z]ches|shes|sses|xes)$/u.test(term)) {
@@ -76,11 +82,11 @@ function splitMarkdownSections(markdown) {
 
 function indexTopicFields(index, position, fields, wanted) {
   const termMasks = new Map();
-  const termCounts = new Map();
+  const contentCounts = new Map();
   const add = (term, bit) => {
     if (wanted && !wanted.has(term)) return;
     termMasks.set(term, (termMasks.get(term) || 0) | bit);
-    termCounts.set(term, (termCounts.get(term) || 0) + 1);
+    if (bit !== FIELD_METADATA) contentCounts.set(term, (contentCounts.get(term) || 0) + 1);
   };
   const scan = (values, bit) => {
     for (const field of values) {
@@ -119,7 +125,7 @@ function indexTopicFields(index, position, fields, wanted) {
     scan([body], FIELD_BODY);
   }
   for (const [term, baseMask] of termMasks) {
-    const mask = baseMask | ((termCounts.get(term) || 0) >= REPEATED_THRESHOLD ? FIELD_REPEATED : 0);
+    const mask = baseMask | ((contentCounts.get(term) || 0) >= REPEATED_THRESHOLD ? FIELD_REPEATED : 0);
     if (!index.has(term)) index.set(term, []);
     index.get(term).push((position * (1 << FIELD_BITS)) + mask);
   }
