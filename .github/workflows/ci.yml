@@ -702,7 +702,10 @@ jobs:
         run: echo "Canonical-sync content is verified by managed-path and reproducibility gates."
 
   artifact-preview:
-    if: github.event_name == 'pull_request' || inputs.canonical_sync_pr == true
+    if: >-
+      always() && !cancelled() &&
+      (github.event_name == 'pull_request' || inputs.canonical_sync_pr == true) &&
+      needs.pr-policy.result == 'success' && needs.source-validation.result == 'success'
     runs-on: ubuntu-24.04
     needs: [pr-policy, source-validation]
     steps:
