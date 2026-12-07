@@ -38,9 +38,24 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
-### Added
+## [21.12.0] - 2026-12-07 - "Agent-Driven Topic Discovery and Design Skills"
 
-- Nine skills from Julien Thibeaut for interactive UI canvases, design documentation and audits, software photography and films, device frames, and private session reels.
+AAS Core now supports domain-agnostic topic discovery across descriptions, tags, headings, and full skill content, alongside nine new UI design and presentation skills. This release brings the verified catalog to 3,355 skills, up from 3,346 in v21.11.0.
+
+### New skills
+
+- Explore, document, and refine interfaces with `component-canvas`, `create-canvas`, `create-design-md`, `extract-taste`, and `improve-ui`.
+- Present and showcase software with `device-frames`, `filming-software`, `photographing-software`, and `session-reels`, imported from Julien Thibeaut's design skills in [#2875](https://github.com/sickn33/agentic-awesome-skills/pull/2875).
+
+### Improvements
+
+- **AAS Core topic discovery**: Added `matchMode: "topic"` with caller-supplied `relatedTopics` and structural `matchedFields` (`metadata`, `headings`, `body`, `repeated`) across local and hosted MCP, plus symmetric regular-plural, hyphen/space, fullwidth NFKC, and invisible-Unicode normalization ([#2902](https://github.com/sickn33/agentic-awesome-skills/pull/2902), [#2903](https://github.com/sickn33/agentic-awesome-skills/pull/2903), [#2904](https://github.com/sickn33/agentic-awesome-skills/pull/2904), [#2907](https://github.com/sickn33/agentic-awesome-skills/pull/2907)).
+- **Catalog skills**: Updated `gridpin` with Czechia coverage and engine requirements ([#2905](https://github.com/sickn33/agentic-awesome-skills/pull/2905)) and expanded `typescript-expert` discovery triggers for compiler diagnostics, migration, strict mode, and monorepo references ([#2887](https://github.com/sickn33/agentic-awesome-skills/pull/2887)).
+- **Workbench**: Modeled explicit review states for presentation and interactions ([#2888](https://github.com/sickn33/agentic-awesome-skills/pull/2888)).
+
+### Contributors
+
+- Thanks to [@ibelick](https://github.com/ibelick) ([#2875](https://github.com/sickn33/agentic-awesome-skills/pull/2875)), [@gridpin-reserve](https://github.com/gridpin-reserve) ([#2905](https://github.com/sickn33/agentic-awesome-skills/pull/2905)), [@Koushik-Katkam](https://github.com/Koushik-Katkam) ([#2887](https://github.com/sickn33/agentic-awesome-skills/pull/2887)), and [@lavaman131](https://github.com/lavaman131) for reporting the TypeScript discovery gap.
 
 ## [21.11.0] - 2026-12-06 - "Release Verification and Spatial Networks"
 
