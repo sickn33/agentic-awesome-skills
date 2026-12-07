@@ -32,8 +32,8 @@ gridpin is an open-source command-line geocoder. It answers from a country file 
 
 ## Prerequisites
 
-- The `gridpin` program, 0.10 or later, on `PATH`. Belgium requires 0.11.0 or later. If `gridpin --version` fails, tell the user and point to https://gridpin.dev/docs#install. Do not install it without asking.
-- A sheet for each country of the list: from 29 MB (New Zealand) to 1452 MB (United States) in release 0.11.0. Downloading one needs the network once and the user's consent. Geocoding itself uses no network.
+- The `gridpin` program, 0.10 or later, on `PATH`. Belgium requires 0.11.0 or later, Czechia 0.12.0 or later. If `gridpin --version` fails, tell the user and point to https://gridpin.dev/docs#install. Do not install it without asking.
+- A sheet for each country of the list: from 29 MB (New Zealand) to 1452 MB (United States) in release 0.12.0. Downloading one needs the network once and the user's consent. Geocoding itself uses no network.
 
 ## How It Works
 
@@ -96,7 +96,7 @@ Illustrative report: 1,000 rows: 910 house, 40 near, 25 street, 25 without an an
 
 ## Limitations
 
-- Fourteen countries in release 0.11.0: Australia, Belgium, Brazil, Canada, France, Germany, Italy, Mexico, the Netherlands, New Zealand, Poland, Serbia, Spain, the United States.
+- Fifteen countries in release 0.12.0: Australia, Belgium, Brazil, Canada, Czechia, France, Germany, Italy, Mexico, the Netherlands, New Zealand, Poland, Serbia, Spain, the United States.
 - A house number or a town that the sheet lacks can be answered with a same-named street in another town, and the answer is not always marked weak. In large cities the same street name often exists in several districts. That is why step 3 compares the town and looks for rivals.
 - Quality differs by country and by how messy the input is. Measured results, including the sets where other geocoders do better, are at https://gridpin.dev/bench.
 - A Markdown batch stops at 200 rows. For more, write CSV and summarise it with a script.

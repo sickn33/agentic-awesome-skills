@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T09:02:11.000Z",
+  "generatedAt": "2026-12-07T11:23:29.000Z",
   "bundles": {
     "core-dev": {
       "description": "Core development skills across languages, frameworks, and backend/frontend fundamentals.",
@@ -1769,6 +1769,7 @@
         "community-building",
         "company-email-accounts",
         "competency-matrix",
+        "component-canvas",
         "conductor-implement",
         "confluence-automation",
         "context-optimization",
