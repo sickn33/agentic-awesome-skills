@@ -154,6 +154,66 @@ test("agent expansions for direct and indirect game-design requests retrieve dis
   }
 });
 
+function searchTopicFixtures(documents) {
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const index = new Map();
+  const skills = documents.map((document, position) => {
+    indexTopicFields(index, position, document);
+    return { id: `fixture-${position}`, name: `Fixture ${position}`, category: "test", tags: [], triggers: [] };
+  });
+  return (query, options) => searchSkills({ skills }, { ...options, query, matchMode: "topic" }, index)
+    .results.map(({ id }) => id);
+}
+
+test("topic search matches regular singulars and plurals as terms and adjacent pairs", () => {
+  const cases = [
+    ["database", "migration", "migrations"],
+    ["game", "mechanic", "mechanics"],
+    ["postgres", "index", "indexes"],
+    ["kubernetes", "deployment", "deployments"],
+    ["security", "policy", "policies"],
+    ["feature", "branch", "branches"],
+  ];
+  for (const [prefix, singular, plural] of cases) {
+    const search = searchTopicFixtures([
+      [`${prefix}-${singular}`],
+      { text: `## ${prefix} ${plural}` },
+      [`${prefix} and ${plural}`],
+    ]);
+    for (const word of [singular, plural]) {
+      assert.deepEqual(search(word), ["fixture-0", "fixture-1", "fixture-2"], word);
+      assert.deepEqual(search(`${prefix} ${word}`), ["fixture-0", "fixture-1"], word);
+      assert.deepEqual(search(prefix, { requiredTerms: [word] }), ["fixture-0", "fixture-1", "fixture-2"], word);
+    }
+  }
+});
+
+test("topic plural rules preserve technical spellings and exact ontology aliases", () => {
+  for (const [literal, nearMiss] of [
+    ["redis", "redi"],
+    ["status", "statu"],
+    ["analysis", "analysi"],
+    ["class", "clas"],
+    ["ingress", "ingres"],
+    ["css", "cs"],
+    ["aws", "aw"],
+    ["rds", "rd"],
+    ["pg_dump", "pg_dumps"],
+    ["Next.js", "Next.j"],
+  ]) {
+    const search = searchTopicFixtures([[literal], [nearMiss]]);
+    assert.deepEqual(search(literal), ["fixture-0"], literal);
+    assert.deepEqual(search(nearMiss), ["fixture-1"], nearMiss);
+  }
+
+  const { aliases } = require("../../lib/aas-v1/ontology.v1.json");
+  for (const [alias, target] of Object.entries(aliases)) {
+    const search = searchTopicFixtures([[`${alias} deployments`], [`${target} deployment`]]);
+    assert.deepEqual(search(`${alias} deployment`), ["fixture-0", "fixture-1"], alias);
+    assert.deepEqual(search(`${target} deployments`), ["fixture-0", "fixture-1"], target);
+  }
+});
+
 test("topic index keeps technical punctuation, compound words and literal Unicode distinct", () => {
   const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
   const index = new Map();

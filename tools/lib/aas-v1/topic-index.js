@@ -1,12 +1,25 @@
 "use strict";
 
 const ontology = require("./ontology.v1.json");
+const aliasTargets = new Set(Object.values(ontology.aliases));
 
 // Keep technical identifiers such as .NET, C++, CI/CD and pg_dump intact.
 const TOPIC_TERMS = /\.?[\p{L}\p{M}\p{N}]+(?:[./_-][\p{L}\p{M}\p{N}]+)*(?:\+\+|#)?/gu;
 
 function normalizeTopicTerm(term) {
-  return Object.hasOwn(ontology.aliases, term) ? ontology.aliases[term] : term;
+  if (Object.hasOwn(ontology.aliases, term)) return ontology.aliases[term];
+  if (!term.endsWith("s") || aliasTargets.has(term) || !/^[a-z]{5,}$/u.test(term)
+    || /(?:ss|us|is)$/u.test(term)) return term;
+
+  // Apply regular suffix rules only when they leave a word of at least four letters.
+  let singular = term.slice(0, -1);
+  if (/[b-df-hj-np-tv-z]ies$/u.test(term)) {
+    singular = term.slice(0, -3) + "y";
+  } else if (/(?:[b-df-hj-np-tv-z]ches|shes|sses|xes)$/u.test(term)) {
+    singular = term.slice(0, -2);
+  }
+  if (singular.length < 4) return term;
+  return Object.hasOwn(ontology.aliases, singular) ? ontology.aliases[singular] : singular;
 }
 
 function topicTerms(value) {
@@ -84,8 +97,10 @@ function indexTopicFields(index, position, fields, wanted) {
         }
         const compounds = term.split(/[./]/u);
         for (const compound of compounds) {
-          const words = compound.split(/[-_]/u).map(normalizeTopicTerm);
-          if (words.length > 1) for (const pair of topicKeys(words)) add(pair, bit);
+          const words = compound.split(/[-_]/u);
+          if (words.length > 1) {
+            for (const pair of topicKeys(words.map(normalizeTopicTerm))) add(pair, bit);
+          }
         }
         if (previousTerm && /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index))) {
           add(`${previousTerm} ${normalized}`, bit);
