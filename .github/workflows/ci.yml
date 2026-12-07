@@ -27,7 +27,7 @@ concurrency:
 jobs:
   pr-policy:
     if: github.event_name == 'pull_request' || inputs.canonical_sync_pr == true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       primary_category: ${{ steps.intake.outputs.primary_category }}
       categories: ${{ steps.intake.outputs.categories }}
@@ -185,7 +185,7 @@ jobs:
     env:
       AAS_TEST_COHORT_WORKERS: "2"
     if: github.event_name == 'pull_request' || inputs.canonical_sync_pr == true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pr-policy
     outputs:
       preview_manifest_digest: ${{ steps.preview_manifest.outputs.manifest_digest }}
@@ -367,7 +367,7 @@ jobs:
 
   pr-evidence:
     if: github.event_name == 'pull_request' || inputs.canonical_sync_pr == true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pr-policy
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -506,7 +506,7 @@ jobs:
 
   artifact-preview:
     if: github.event_name == 'pull_request' || inputs.canonical_sync_pr == true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [pr-policy, source-validation]
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -612,7 +612,7 @@ jobs:
     env:
       AAS_TEST_COHORT_WORKERS: "2"
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.canonical_sync_pr != true && github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

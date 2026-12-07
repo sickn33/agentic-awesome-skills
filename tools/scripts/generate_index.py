@@ -6,6 +6,7 @@ import re
 import sys
 from collections.abc import Mapping
 from datetime import date, datetime
+from typing import TypedDict
 
 import yaml
 from _corpus_inventory import CorpusInventory
@@ -824,7 +825,7 @@ def normalize_yaml_value(value):
     return value
 
 
-def coerce_metadata_text(value):
+def coerce_metadata_text(value: object) -> str | None:
     if value is None or isinstance(value, (Mapping, list, tuple, set)):
         return None
     if isinstance(value, str):
@@ -832,7 +833,7 @@ def coerce_metadata_text(value):
     return str(value)
 
 
-def coerce_metadata_list(value):
+def coerce_metadata_list(value: object) -> list[str]:
     if isinstance(value, set):
         values = [coerce_metadata_text(item) for item in sorted(value, key=str)]
     elif isinstance(value, (list, tuple)):
@@ -843,7 +844,7 @@ def coerce_metadata_list(value):
         return []
     return list(dict.fromkeys(item.strip() for item in values if item and item.strip()))
 
-def parse_frontmatter(content):
+def parse_frontmatter(content: str) -> dict[str, object]:
     """
     Parses YAML frontmatter, sanitizing unquoted values containing @.
     Handles single values and comma-separated lists by quoting the entire line.
@@ -908,9 +909,35 @@ def load_category_overrides() -> dict[str, str]:
     return normalized
 
 
+class PluginInfo(TypedDict):
+    targets: dict[str, str]
+    setup: dict[str, str | None]
+    reasons: list[str]
+
+
+class OptionalSkillMetadata(TypedDict, total=False):
+    source_type: str
+    source_repo: str
+    license: str
+    license_source: str
+    tags: list[str]
+
+
+class IndexedSkill(OptionalSkillMetadata):
+    id: str
+    path: str
+    category: str | None
+    name: str
+    description: str
+    risk: str
+    source: str
+    date_added: str | None
+    plugin: PluginInfo
+
+
 def generate_index(skills_dir, output_file, compatibility_report=None, inventory=None):
     print(f"🏗️ Generating index from: {skills_dir}")
-    skills = []
+    skills: list[IndexedSkill] = []
     category_overrides = load_category_overrides()
     if inventory is None:
         inventory = CorpusInventory(skills_dir)
@@ -931,7 +958,7 @@ def generate_index(skills_dir, output_file, compatibility_report=None, inventory
         # Default values
         rel_path = os.path.relpath(root, os.path.dirname(skills_dir))
         # Force forward slashes for cross-platform JSON compatibility
-        skill_info = {
+        skill_info: IndexedSkill = {
             "id": dir_name,
             "path": rel_path.replace(os.sep, '/'),
             "category": parent_dir if parent_dir != "skills" else None,  # Will be overridden by frontmatter if present

@@ -208,6 +208,27 @@ assert.doesNotMatch(
   "PR and push CI must not depend on mutable upstream network clones",
 );
 assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+{
+  const YAML = require("yaml");
+  const workflowsDirectory = path.join(repositoryRoot, ".github", "workflows");
+  const candidate = YAML.parse(fs.readFileSync(path.join(workflowsDirectory, "distribution-candidate.yml"), "utf8"));
+  const ci = YAML.parse(ciWorkflow);
+  const cacheJobs = workflow => Object.values(workflow.jobs).filter(job =>
+    job.steps?.some(step => step.uses?.startsWith("actions/cache/restore@") &&
+      step.with?.path?.endsWith("/aas-web-turbo")));
+  const releaseJobs = cacheJobs(candidate);
+  const ciJobs = cacheJobs(ci);
+  assert.ok(releaseJobs.length > 0 && ciJobs.length > 0, "source CI and the release candidate both restore the web cache");
+  const nodeVersions = new Set();
+  for (const job of [...ciJobs, ...releaseJobs]) {
+    assert.equal(job["runs-on"], "ubuntu-24.04", "web cache producers and consumers must share the same Linux userland");
+    const setup = job.steps.find(step => step.uses?.startsWith("actions/setup-node@"));
+    const nodeVersion = setup?.with?.["node-version"];
+    assert.match(nodeVersion, /^\d+\.\d+\.\d+$/);
+    nodeVersions.add(nodeVersion);
+  }
+  assert.equal(nodeVersions.size, 1, "web cache producers and consumers must use the same Node patch");
+}
 const mainValidationJobStart = ciWorkflow.indexOf("  main-validation-and-sync:");
 assert.ok(mainValidationJobStart >= 0, "main-validation-and-sync job must exist");
 const mainValidationJob = ciWorkflow.slice(mainValidationJobStart);
