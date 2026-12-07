@@ -69,6 +69,21 @@ test("real audit queries can be narrowed without losing any canonical IDs", () =
   assert.deepEqual(ids, current.skills.map((skill) => skill.id));
 });
 
+test("fullwidth queries preserve SQL ID-prefix matches in the bundled catalog", () => {
+  const current = loadBundledCatalog();
+  const matches = [];
+  let cursor = 0;
+  do {
+    const sql = searchSkills(current, { query: "SQL", cursor, limit: 50 });
+    assert.deepEqual(searchSkills(current, { query: "ＳＱＬ", cursor, limit: 50 }), sql);
+    matches.push(...sql.results);
+    cursor = sql.nextCursor;
+  } while (cursor !== null);
+  for (const id of ["sqlalchemy-alembic", "sqlx-sqlite-transactions"]) {
+    assert.equal(matches.find((skill) => skill.id === id)?.matchReason, "id-prefix", id);
+  }
+});
+
 test("MCP preserves explicit query options in server-owned evidence trace", async () => {
   const server = new McpServer();
   await server.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
@@ -173,6 +188,16 @@ test("topic search matches regular singulars and plurals as terms and adjacent p
     ["kubernetes", "deployment", "deployments"],
     ["security", "policy", "policies"],
     ["feature", "branch", "branches"],
+    ["item", "status", "statuses"],
+    ["mail", "address", "addresses"],
+    ["worker", "process", "processes"],
+    ["training", "class", "classes"],
+    ["shell", "alias", "aliases"],
+    ["server", "database", "databases"],
+    ["server", "response", "responses"],
+    ["scheduled", "release", "releases"],
+    ["test", "case", "cases"],
+    ["project", "phase", "phases"],
   ];
   for (const [prefix, singular, plural] of cases) {
     const search = searchTopicFixtures([
@@ -190,6 +215,8 @@ test("topic search matches regular singulars and plurals as terms and adjacent p
 
 test("topic plural rules preserve technical spellings and exact ontology aliases", () => {
   for (const [literal, nearMiss] of [
+    ["alias", "alia"],
+    ["postgres", "postgre"],
     ["redis", "redi"],
     ["status", "statu"],
     ["analysis", "analysi"],
@@ -260,7 +287,18 @@ test("topic mode reports matchedFields across metadata, headings, body, and repe
     metadata: ["gamma-guide", "Gamma Guide", "General workflow"],
     text: "---\nname: gamma-guide\n---\n\n```sh\n# alpha inside code fence is body, not heading\n```\n",
   });
-  const skills = ["alpha-guide", "beta-guide", "gamma-guide"].map((id) => ({
+  indexTopicFields(index, 3, {
+    metadata: ["alpha", "Alpha reference", "Alpha summary"],
+    text: "---\nname: alpha\ndescription: alpha alpha\n---\n\n## Overview\nGeneral workflow.\n",
+  });
+  indexTopicFields(index, 4, {
+    metadata: ["alpha", "Alpha reference"],
+    text: "## Alpha Setup\nRun alpha once.\n",
+  });
+  indexTopicFields(index, 5, {
+    text: "## Alpha Setup\nRun alpha, then verify alpha.\n",
+  });
+  const skills = ["alpha-guide", "beta-guide", "gamma-guide", "metadata-only", "two-in-content", "three-in-content"].map((id) => ({
     id, name: id, category: "test", description: "General workflow", tags: [], triggers: [],
   }));
   const page = searchSkills({ skills }, { query: "alpha", matchMode: "topic" }, index);
@@ -268,4 +306,7 @@ test("topic mode reports matchedFields across metadata, headings, body, and repe
   assert.deepEqual(byId.get("alpha-guide"), ["metadata", "headings", "body", "repeated"]);
   assert.deepEqual(byId.get("beta-guide"), ["body"]);
   assert.deepEqual(byId.get("gamma-guide"), ["body"]);
+  assert.deepEqual(byId.get("metadata-only"), ["metadata"]);
+  assert.deepEqual(byId.get("two-in-content"), ["metadata", "headings", "body"]);
+  assert.deepEqual(byId.get("three-in-content"), ["headings", "body", "repeated"]);
 });

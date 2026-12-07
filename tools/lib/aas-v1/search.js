@@ -102,7 +102,7 @@ function searchSkills(catalog, input = {}, hostedPostings) {
       return [term, byPosition];
     }))
     : null;
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.normalize("NFKC").trim().toLowerCase();
   const matches = catalog.skills.map((skill, position) => {
     const document = topicMode ? null : new Set(skill.searchTokens || []);
     const has = (token) => topicMode ? topicPositions.get(token).has(position) : document.has(token);
