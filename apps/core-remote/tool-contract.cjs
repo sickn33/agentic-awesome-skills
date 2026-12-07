@@ -9,7 +9,7 @@ const legacyHashes = [
 ];
 const topicHashes = [
   "015effb385cdf2ad30431c199c6f1b790a63eea9c2ccdb6b2cb8d6983f8d216a",
-  "3d7fa2daab82d4c2b6fae2e580ae59b2a9a1e6b547e800dc159286bce4dc3247",
+  "42ac6816a415fd42e7aa4f64f8f8f144b70b17581b1851683d0f792dc071905b",
 ];
 
 function assertToolContract(tools, product = false) {
