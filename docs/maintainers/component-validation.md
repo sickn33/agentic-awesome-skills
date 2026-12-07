@@ -19,16 +19,26 @@ Measure whole cycles separately from individual command timings. See the mainten
 
 ## CI execution efficiency
 
-The existing required job names and component plans are unchanged. CI opts into
-`maintenance:validate --parallel`: only a full plan's final `npm run test` and
-web coverage/build overlap, on the same runner. The complete script suite remains
-unsharded. Every prerequisite, including preview generation and catalog checks,
-must pass before either branch starts. The web branch uses a disposable clone of
-the exact head with the already-generated preview bytes and separate dependencies;
-Git history is retained for prerender timestamps. Both branches must finish and
-pass, and the receipt retains plan order regardless of completion order. Preparation
-or child-process failures fail closed; the clone is removed after both finish.
-Other profiles and the default local invocation keep sequential behavior.
+The four required job names and component plans are unchanged. PR source and
+metadata-fallback workflows run the exact plan's prerequisites first, including
+fresh preview generation. Full plans then run the unsharded script suite and
+web coverage/build in parallel on separate public `ubuntu-24.04` runners.
+Web-only plans allocate just the web runner. Catalog, editorial, runtime and
+prepared-distribution plans allocate neither dedicated runner.
+
+Each selected job checks out the exact head with complete Git history and
+applies a digest-verified patch of the fresh preview from the same workflow
+attempt. The required `source-validation` job accepts only successful planned
+jobs and skips for unplanned jobs. It verifies the complete ordered component
+receipt and uploads the exact-head manifest consumed by `artifact-preview`.
+If a technical rerun has missing artifacts for its current attempt, rerun all
+jobs for that workflow. Canonical synchronization retains the explicit
+`pr-policy` reproducibility gate.
+
+Protected main keeps `maintenance:validate --parallel` and the existing
+`main-validation-and-sync` evidence. There, only the full plan's final script
+and web checks overlap on one runner, with the web check in a disposable copy
+of the generated preview. The default local invocation remains sequential.
 
 Full-history CI checkouts use `filter: blob:none`, retaining commits/trees and
 fetching historical file contents on demand. Required diff, evidence, trusted-base
@@ -44,8 +54,9 @@ paths while retaining the 188-route curated lock and rejecting unknown additions
 
 ## Scheduling the complete script suite
 
-Source and main CI set `AAS_TEST_COHORT_WORKERS=2` for the full unsharded
-`npm run test`. The same complete discovered test inventory runs exactly once.
+The dedicated PR test job and immutable release candidate use
+`AAS_TEST_COHORT_WORKERS=4` for the full unsharded `npm run test`.
+Protected main and local release preparation use two workers. The same complete discovered test inventory runs exactly once.
 The 26 entries in `ISOLATED_COHORT` in `tools/scripts/tests/run-test-suite.js`
 read shared repository inputs and keep writes within private temporary fixtures.
 The list covers the packed runtime, package contents, CLI and MCP checks, plus
@@ -73,8 +84,7 @@ schedule took 127.52 seconds at two workers. Two interleaved runs per setting
 with the expanded cohort gave median wall times of 100.20 seconds at two
 workers, 90.19 seconds at three and 107.82 seconds at four. Every run used
 freshly generated CI preview data and reported the same 243-group manifest with
-null shard fields. Three workers were fastest on this host. The current CI
-and release validation settings remain at two workers pending hosted measurements.
+null shard fields. Three workers were fastest on this host. Compare hosted results separately.
 
 ## Turborepo web cache
 
@@ -83,7 +93,7 @@ pinned Turborepo `app:ci:test` and `app:ci:compile` tasks. The former runs the
 complete web coverage suite with unchanged thresholds; the latter runs both
 TypeScript projects and Vite. These two successful results may be reused
 independently. The repository script suite, prerequisites, admission, review and
-protected merge evidence still execute normally. The immutable release candidate and local preparation also use this verified web cache; current-commit finalization remains fresh. Their full script suite runs concurrently with an isolated web copy, and both must pass before site artifacts are collected.
+protected merge evidence still execute normally. The immutable release candidate and local preparation also use this verified web cache; current-commit finalization remains fresh. The release candidate runs the site independently of the runtime producer and tests the verified runtime archive on a dedicated runner. Local preparation overlaps the script suite and an isolated web copy. Both checks must pass before publication.
 
 Explicit inputs include ignored generated public files, app sources/configuration,
 web lockfile, external docs/data/indexes and shared tooling. Compile excludes test
@@ -135,11 +145,11 @@ are regression-checked for equivalence. Missing/skipped technical checks get
 first execution through identical jobs; existing runs are observed, not cancelled,
 and genuine failures are not automatically retried. Skipped fallback jobs never
 reuse required check names. Base retargeting requires fresh source
-validation. The tag candidate's runtime producer feeds parallel installation
-matrix and full suite/site branches, with scoped provenance verified by each.
+validation. The tag candidate's runtime producer feeds the installation matrix and complete
+script suite, while the independent site job verifies its own exact-tag provenance.
 Publication requires the full manifest and successful whole workflow.
 
-Release validation defaults to the existing two-worker complete test cohort.
+Local release validation defaults to the existing two-worker complete test cohort.
 Runtime staging limits durable file writes to four, draining failures before
 cleanup. Web cache documentation dependencies are `docs/users/**`,
 `docs/examples/workflows/mcp-contract/**` and

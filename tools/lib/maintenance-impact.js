@@ -63,6 +63,14 @@ function checkPlan(profile) {
   return [...checks, "test", "web"];
 }
 
+function splitComponentChecks(checks) {
+  const dedicated = check => check === "test" || check === "web";
+  return {
+    prerequisites: checks.filter(check => !dedicated(check)),
+    dedicatedChecks: checks.filter(dedicated),
+  };
+}
+
 function verifyResults(plan, results) {
   if (!Array.isArray(results) || results.length !== plan.length) throw new Error("Incomplete validation receipt");
   for (let i = 0; i < plan.length; i++) {
@@ -72,4 +80,4 @@ function verifyResults(plan, results) {
   return true;
 }
 
-module.exports = { loadPolicy, classifyPath, classifyImpact, checkPlan, verifyResults };
+module.exports = { loadPolicy, classifyPath, classifyImpact, checkPlan, splitComponentChecks, verifyResults };

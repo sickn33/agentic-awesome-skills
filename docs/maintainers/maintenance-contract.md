@@ -22,9 +22,9 @@ Triage all PRs/issues in the requested scope; inspect live Actions, security ale
 | Web source | Catalog contracts plus web coverage and build |
 | Unknown, policy, generators or shared dependencies | Full script suite and web coverage/build |
 
-`pr-evidence` runs in parallel with `source-validation` after `pr-policy`. Artifact preview depends on source validation. It does not wait for `pr-evidence`.
+`pr-evidence` and `source-prerequisites` start after `pr-policy`. The required `source-validation` check joins the prerequisites and any planned test and web jobs. Artifact preview depends on source validation. It does not wait for `pr-evidence`.
 
-Required checks remain `pr-policy`, `pr-evidence`, `source-validation`, `artifact-preview`, from GitHub Actions app 15368. The protected-base classifier, not PR-controlled policy, authorizes fork execution. `source-validation` generates ephemeral previews once; `artifact-preview` verifies their exact head/workflow/run-attempt manifest. `impact_profile` remains shadow-only; `validation_profile` chooses execution. Do not infer semantic approval from a green deterministic gate.
+Required checks remain `pr-policy`, `pr-evidence`, `source-validation`, `artifact-preview`, from GitHub Actions app 15368. The protected-base classifier, not PR-controlled policy, authorizes fork execution. `source-prerequisites` generates ephemeral previews once. `source-validation` uploads the manifest after the planned jobs pass, and `artifact-preview` verifies its exact head, workflow and run attempt. `impact_profile` remains shadow-only; `validation_profile` chooses execution. Do not infer semantic approval from a green deterministic gate.
 
 Merged main validates its source diff and discards generated changes. Ordinary maintenance never creates a canonical-sync PR. Repo Hygiene tests ephemeral generated state, without write permissions. Tracked indexes, plugin mirrors, manifests and catalogs describe the last prepared distribution, not necessarily current source main. Use `npm run chain` in a scratch checkout for a development view. It already includes catalog generation.
 
