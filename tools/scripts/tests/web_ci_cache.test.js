@@ -78,7 +78,7 @@ try {
   }
   const workflow = require('yaml').parse(fs.readFileSync(path.resolve(__dirname, '../../../.github/workflows/ci.yml'), 'utf8'));
   const pinned = [];
-  for (const name of ['source-validation', 'main-validation-and-sync']) {
+  for (const name of ['source-web', 'main-validation-and-sync']) {
     const steps = workflow.jobs[name].steps;
     const version = steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'];
     assert.match(version, /^\d+\.\d+\.\d+$/);

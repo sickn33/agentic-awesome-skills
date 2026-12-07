@@ -14,7 +14,7 @@ const commands = job => (job.steps || []).map(step=>step.run || "").join("\n");
 for (const name of ["pr-policy","pr-evidence","source-validation","artifact-preview"]) assert.ok(ci.jobs[name]);
 assert.equal(ci.on.pull_request.paths,undefined,"required workflows must not be path filtered");
 assert.match(commands(ci.jobs["pr-policy"]), /trusted_root/);
-assert.match(commands(ci.jobs["source-validation"]), /maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/);
+assert.match(commands(ci.jobs["source-prerequisites"]), /maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/);
 assert.match(commands(ci.jobs["artifact-preview"]), /manifest/);
 for (const job of [ci.jobs["main-validation-and-sync"],hygiene.jobs["source-health"]]) {
   assert.match(commands(job), /maintenance_validate\.cjs/);
@@ -113,25 +113,128 @@ for (const [name, job] of Object.entries(ci.jobs)) {
   if (step.with?.['sparse-checkout']) assert.equal(step.with.filter, undefined, 'filter must not override sparse checkout');
  }
 }
-for (const name of ['source-validation', 'main-validation-and-sync']) {
- assert.match(commands(ci.jobs[name]), /maintenance_validate\.cjs[^\n]* --parallel/);
-}
-assert.doesNotMatch(commands(ci.jobs['source-validation']), /--shard|turbo run|vercel/);
+assert.match(commands(ci.jobs['main-validation-and-sync']), /maintenance_validate\.cjs[^\n]* --parallel/);
+assert.equal(ci.jobs['main-validation-and-sync'].env.AAS_TEST_COHORT_WORKERS, "2");
+assert.match(commands(ci.jobs['source-prerequisites']), /maintenance_validate\.cjs[^\n]* --prerequisites/);
 
-for (const name of ["source-validation", "main-validation-and-sync"]) {
- assert.equal(ci.jobs[name].env.AAS_TEST_COHORT_WORKERS, "2");
+const metadata = load("pr-metadata");
+assert.deepEqual(ci.on.pull_request.types, ["opened", "synchronize", "reopened"]);
+assert.deepEqual(metadata.on.pull_request.types, ["edited", "ready_for_review", "converted_to_draft"]);
+const technicalJobs = ["source-prerequisites", "source-test", "source-web", "source-validation", "artifact-preview"];
+assert.deepEqual(Object.keys(metadata.jobs), ["pr-policy", "pr-evidence", "technical-plan", ...technicalJobs]);
+assert.equal(metadata.concurrency["cancel-in-progress"], false, "metadata corrections must not cancel first technical execution");
+for (const name of technicalJobs) {
+  assert.deepEqual(metadata.jobs[name].steps, ci.jobs[name].steps,
+    "first technical execution retains the same validation steps");
+}
+for (const name of ["source-validation", "artifact-preview"]) {
+  assert.match(metadata.jobs[name].name, /metadata-.*-reuse/, "skipped fallback must never shadow required check names");
+  assert.match(metadata.jobs[name].if, /needs\.technical-plan\.outputs\.needed == 'true'/);
 }
 
-const metadata=load('pr-metadata');
-assert.deepEqual(ci.on.pull_request.types,['opened','synchronize','reopened']);
-assert.deepEqual(metadata.on.pull_request.types,['edited','ready_for_review','converted_to_draft']);
-assert.deepEqual(Object.keys(metadata.jobs),['pr-policy','pr-evidence','technical-plan','source-validation','artifact-preview']);
-assert.equal(metadata.concurrency['cancel-in-progress'],false,'metadata corrections must not cancel first technical execution');
-for(const name of ['source-validation','artifact-preview']) {
- assert.deepEqual(metadata.jobs[name].steps,ci.jobs[name].steps,'first technical execution retains all original steps');
- assert.match(metadata.jobs[name].name,/metadata-.*-reuse/,'skipped fallback must never shadow required check names');
- assert.equal(metadata.jobs[name].if,"needs.technical-plan.outputs.needed == 'true'");
-}
+test("dedicated PR jobs use the generated exact-head preview and preserve the fast path", () => {
+  const prerequisites = ci.jobs["source-prerequisites"];
+  const { checkPlan, splitComponentChecks } = require("../../lib/maintenance-impact.js");
+  for (const [profile, expected] of [["full", ["test", "web"]], ["web", ["web"]],
+    ["catalog", []], ["editorial", []], ["runtime", []], ["distribution", []]]) {
+    assert.deepEqual(splitComponentChecks(checkPlan(profile)).dedicatedChecks, expected);
+  }
+  assert.equal(prerequisites.needs, "pr-policy");
+  assert.match(commands(prerequisites), /ci_component_lanes\.cjs seal/);
+  const previewUpload = prerequisites.steps.find(step => step.with?.name?.startsWith("pr-preview-"));
+  for (const lane of ["test", "web"]) {
+    const job = ci.jobs[`source-${lane}`];
+    assert.equal(job.needs, "source-prerequisites");
+    assert.equal(job.if, `needs.source-prerequisites.outputs.${lane} == 'true'`);
+    assert.equal(job["runs-on"], "ubuntu-24.04");
+    assert.equal(job.steps[0].with.ref, '${{ github.event.pull_request.head.sha }}');
+    assert.equal(job.steps[0].with["persist-credentials"], false);
+    assert.equal(job["continue-on-error"], undefined);
+    const run = job.steps.find(step => step.run?.includes(`ci_component_lanes.cjs ${lane}`));
+    const download = job.steps.find(step => step.with?.name === previewUpload.with.name);
+    assert.ok(job.steps.indexOf(download) < job.steps.indexOf(run));
+    assert.equal(run.env.HEAD_SHA, job.steps[0].with.ref);
+    if (lane === "test") assert.equal(run.env.AAS_TEST_COHORT_WORKERS, "4");
+  }
+});
+
+test("source-validation accepts only passing required lanes and skipped unplanned lanes", () => {
+  const job = ci.jobs["source-validation"];
+  assert.match(job.if, /always\(\)/);
+  assert.deepEqual(job.needs, ["pr-policy", "source-prerequisites", "source-test", "source-web"]);
+  const gate = job.steps[0];
+  const full = {
+    POLICY_RESULT: "success",
+    PREREQUISITES_RESULT: "success",
+    TEST_PLANNED: "true",
+    TEST_RESULT: "success",
+    WEB_PLANNED: "true",
+    WEB_RESULT: "success",
+    IS_TRUSTED_CANONICAL_SYNC_PR: "false",
+  };
+  const evaluate = overrides => spawnSync("bash", ["-e", "-c", gate.run], {
+    env: { ...process.env, ...full, ...overrides },
+  }).status;
+  assert.equal(evaluate({}), 0);
+  assert.equal(evaluate({ TEST_PLANNED: "false", TEST_RESULT: "skipped" }), 0);
+  assert.equal(evaluate({ TEST_PLANNED: "false", WEB_PLANNED: "false", TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
+  assert.equal(evaluate({ IS_TRUSTED_CANONICAL_SYNC_PR: "true", TEST_PLANNED: "", WEB_PLANNED: "",
+    TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
+  for (const result of ["failure", "cancelled", "skipped", ""]) {
+    for (const key of ["POLICY_RESULT", "PREREQUISITES_RESULT", "TEST_RESULT", "WEB_RESULT"]) {
+      assert.equal(evaluate({ [key]: result }), 1, `${key}=${result}`);
+    }
+  }
+  assert.equal(evaluate({ TEST_PLANNED: "false" }), 1);
+  assert.equal(evaluate({ WEB_PLANNED: "" }), 1);
+});
+
+test("the component receipt rejects missing, stale and unsuccessful dedicated evidence", () => {
+  const { checkPlan, splitComponentChecks } = require("../../lib/maintenance-impact.js");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aas-component-lanes-"));
+  const baseSha = "a".repeat(40);
+  const headSha = "b".repeat(40);
+  const env = {
+    ...process.env,
+    BASE_SHA: baseSha,
+    HEAD_SHA: headSha,
+    GITHUB_REPOSITORY: "owner/repository",
+    GITHUB_WORKFLOW_SHA: "c".repeat(40),
+    GITHUB_RUN_ID: "100",
+    GITHUB_RUN_ATTEMPT: "2",
+  };
+  const identity = {
+    repository: env.GITHUB_REPOSITORY,
+    head: env.HEAD_SHA,
+    workflow: env.GITHUB_WORKFLOW_SHA,
+    run: env.GITHUB_RUN_ID,
+    attempt: env.GITHUB_RUN_ATTEMPT,
+  };
+  const write = (name, value) => fs.writeFileSync(path.join(directory, name), JSON.stringify(value));
+  const complete = () => spawnSync(process.execPath, ["tools/scripts/ci_component_lanes.cjs", "complete", directory], {
+    cwd: root, env, encoding: "utf8",
+  }).status;
+  try {
+    const checks = checkPlan("full");
+    const { prerequisites } = splitComponentChecks(checks);
+    write("component-validation.json", {
+      baseSha, headSha, profile: "full", passed: true,
+      results: prerequisites.map(check => ({ check, exitCode: 0 })),
+    });
+    write("test.json", { ...identity, result: { check: "test", exitCode: 0 } });
+    assert.equal(complete(), 1);
+    write("web.json", { ...identity, attempt: "1", result: { check: "web", exitCode: 0 } });
+    assert.equal(complete(), 1);
+    write("web.json", { ...identity, result: { check: "web", exitCode: 1 } });
+    assert.equal(complete(), 1);
+    write("web.json", { ...identity, result: { check: "web", exitCode: 0 } });
+    assert.equal(complete(), 0);
+    const receipt = JSON.parse(fs.readFileSync(path.join(directory, "component-validation.json")));
+    assert.deepEqual(receipt.results.map(result => result.check), checks);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
 assert.deepEqual(metadata.jobs['pr-policy'].steps.slice(1),ci.jobs['pr-policy'].steps,'metadata must retain the exact protected policy implementation');
 assert.deepEqual(metadata.jobs['pr-evidence'].steps,ci.jobs['pr-evidence'].steps);
 assert.match(metadata.jobs['pr-policy'].steps[0].if,/changes.base/);

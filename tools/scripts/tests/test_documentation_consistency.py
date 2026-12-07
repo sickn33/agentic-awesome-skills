@@ -128,14 +128,17 @@ class DocumentationConsistency(unittest.TestCase):
         ci = yaml.load((ROOT / '.github/workflows/ci.yml').read_text(), Loader=yaml.BaseLoader)
         advisory = yaml.load((ROOT / '.github/workflows/skillspector-advisory.yml').read_text(), Loader=yaml.BaseLoader)
         expected = {
-            'source-validation': ['pr-policy'],
+            'source-prerequisites': ['pr-policy'],
+            'source-test': ['source-prerequisites'],
+            'source-web': ['source-prerequisites'],
+            'source-validation': ['pr-policy', 'source-prerequisites', 'source-test', 'source-web'],
             'pr-evidence': ['pr-policy'],
             'artifact-preview': ['pr-policy', 'source-validation'],
         }
         for job, needs in expected.items():
             actual = ci['jobs'][job]['needs']
             self.assertEqual(actual if isinstance(actual, list) else [actual], needs, job)
-        self.assertIn('`pr-evidence` runs in parallel with `source-validation`', skill)
+        self.assertIn('`pr-evidence` and `source-prerequisites` start after `pr-policy`', skill)
         self.assertIn('It does not wait for `pr-evidence`', skill)
         self.assertEqual(list(advisory['on']), ['pull_request'])
         self.assertEqual(advisory['on']['pull_request']['branches'], ['main'])

@@ -355,6 +355,12 @@ const ci = yaml.parse(
 const mainSteps = ci.jobs["main-validation-and-sync"].steps;
 assert.ok(mainSteps.some(step => (step.run || "").includes("maintenance_validate.cjs")));
 assert.ok(!mainSteps.some(step => ["batch_guard", "publication_guard", "canonical_pr"].includes(step.id)));
+assert.ok(mainSteps.some(step => step.name === "Validate protected source diff with ephemeral snapshots"));
+assert.equal(ci.jobs["artifact-preview"].needs.includes("source-validation"), true);
+const sourceGate = ci.jobs["source-validation"];
+const sourcePreview = sourceGate.steps.find(step => step.with?.name?.startsWith("source-preview-"));
+assert.ok(sourcePreview);
+assert.match(sourceGate.outputs.preview_manifest_digest, /steps\.preview_manifest\.outputs\.manifest_digest/);
 const checkout = ci.jobs["artifact-preview"].steps[0];
 assert.equal(checkout.with["fetch-depth"], 1);
 assert.match(checkout.if, /!=/);

@@ -236,7 +236,7 @@ assert.match(mainValidationJob, /maintenance_validate\.cjs/);
 assert.doesNotMatch(mainValidationJob, /create-pull-request|merge_canonical_sync/);
 assert.match(
   ciWorkflow,
-  /source-validation:[\s\S]*?- name: Run component validation[\s\S]*?maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/,
+  /source-prerequisites:[\s\S]*?- name: Run component prerequisites[\s\S]*?maintenance_validate\.cjs --base "\$BASE_SHA" --head "\$HEAD_SHA"/,
   "source validation must execute an exact-diff component plan",
 );
 assert.doesNotMatch(
@@ -270,19 +270,22 @@ assert.match(
 );
 
 const sourceValidationJob = ciWorkflow.match(/^  source-validation:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:)/m)?.[0] || "";
-assert.match(sourceValidationJob, /needs: pr-policy/, "source validation should not wait for independent PR evidence");
+const sourcePrerequisitesJob = ciWorkflow.match(/^  source-prerequisites:\n([\s\S]*?)(?=^  [a-z][a-z0-9-]*:)/m)?.[0] || "";
+assert.match(sourcePrerequisitesJob, /needs: pr-policy/, "source prerequisites should not wait for independent PR evidence");
 assert.doesNotMatch(sourceValidationJob, /needs:.*pr-evidence/);
 const componentPlan = require("../../lib/maintenance-impact").checkPlan("catalog");
 assert.ok(componentPlan.indexOf("preview") < componentPlan.indexOf("validate:references"),
   "source validation must refresh source-derived bundle data before validating cross-references");
 
 assert.match(
-  sourceValidationJob,
+  sourcePrerequisitesJob,
   /actions\/checkout@[0-9a-f]{40}[\s\S]*?ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/,
   "source validation must generate its preview from the exact PR head instead of GitHub's synthetic merge commit",
 );
 assert.match(sourceValidationJob, /preview_manifest_digest: \$\{\{ steps\.preview_manifest\.outputs\.manifest_digest \}\}/);
-assert.match(sourceValidationJob, /ci_artifact_preview\.cjs create/);
+assert.match(sourcePrerequisitesJob, /ci_artifact_preview\.cjs create/);
+assert.match(sourceValidationJob, /ci_component_lanes\.cjs complete/);
+assert.match(sourceValidationJob, /ci_artifact_preview\.cjs verify-summary/);
 assert.match(sourceValidationJob, /actions\/upload-artifact@[0-9a-f]{40}/);
 assert.match(
   sourceValidationJob,
