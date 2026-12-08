@@ -66,7 +66,7 @@ export function withPayload(result, fields) {
   };
 }
 
-const docsUrl = "https://aaskills.tech/docs/aas-core/";
+const docsUrl = "https://aaskills.tech/docs/aas-core/#using-aas-core-in-chatgpt";
 
 export function buildOperationalCard(item, payload, availability) {
   const { op = {}, source, limitations } = payload ?? {};

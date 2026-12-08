@@ -31,6 +31,30 @@ describe('Documentation', () => {
     expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain(description);
   });
 
+  it('opens the ChatGPT guide at the first section and renders all three paths and the example', async () => {
+    const anchor = 'using-aas-core-in-chatgpt';
+    const path = '/docs/aas-core/';
+    open(`${path}#${anchor}`);
+
+    const article = within(screen.getByRole('article'));
+    const section = await article.findByRole('heading', { name: 'Using AAS Core in ChatGPT', level: 2 });
+    expect(section).toHaveAttribute('id', anchor);
+    expect(article.getAllByRole('heading', { level: 2 })[0]).toBe(section);
+    const outline = within(screen.getByRole('navigation', { name: 'On this page' }));
+    expect(outline.getAllByRole('link')[0]).toHaveAttribute('href', `${path}#${anchor}`);
+
+    for (const name of [
+      'Find and use a skill in the conversation',
+      'Prepare a stack for Codex or Claude',
+      'Check an existing selection',
+      'End-to-end example',
+    ]) {
+      expect(article.getByRole('heading', { name, level: 3 })).toBeVisible();
+    }
+    expect(article.getByText(/Use AAS Core to find a skill for adding a FastAPI health endpoint/)).toBeVisible();
+    expect(article.getByText(/Installing skills, running local scripts, and applying changes to your repository happen locally/)).toBeVisible();
+  });
+
   it('searches body content with all terms and returns the matching excerpt', () => {
     const corpus = [{ title: 'Setup', group: 'Basics', text: `${'intro '.repeat(50)}unique-value clipboard troubleshooting` }];
     expect(searchGuides(corpus, 'unique-value clipboard')[0].snippet).toContain('unique-value clipboard');
