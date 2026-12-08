@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-06T09:02:11.000Z",
-  "total": 3346,
+  "generatedAt": "2026-12-07T11:23:29.000Z",
+  "total": 3355,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -23532,6 +23532,35 @@
       "path": "skills/complexity-cuts/SKILL.md"
     },
     {
+      "id": "component-canvas",
+      "canonical_id": "component-canvas",
+      "name": "component-canvas",
+      "description": "Build an interactive pan-and-zoom canvas for a project's live UI components and their variants.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/component-canvas",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "component",
+        "canvas"
+      ],
+      "triggers": [
+        "component",
+        "canvas",
+        "interactive",
+        "pan",
+        "zoom",
+        "live",
+        "ui",
+        "components",
+        "variants"
+      ],
+      "path": "skills/component-canvas/SKILL.md"
+    },
+    {
       "id": "composition-patterns",
       "canonical_id": "composition-patterns",
       "name": "composition-patterns",
@@ -25273,6 +25302,69 @@
         "starting"
       ],
       "path": "skills/create-branch/SKILL.md"
+    },
+    {
+      "id": "create-canvas",
+      "canonical_id": "create-canvas",
+      "name": "create-canvas",
+      "description": "Build a freeform, pannable and zoomable canvas for comparing live previews, designs, or other ideas.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/create-canvas",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "create",
+        "canvas"
+      ],
+      "triggers": [
+        "create",
+        "canvas",
+        "freeform",
+        "pannable",
+        "zoomable",
+        "comparing",
+        "live",
+        "previews",
+        "designs",
+        "other",
+        "ideas"
+      ],
+      "path": "skills/create-canvas/SKILL.md"
+    },
+    {
+      "id": "create-design-md",
+      "canonical_id": "create-design-md",
+      "name": "create-design-md",
+      "description": "Create or update DESIGN.md from an existing product repository or public site, grounding design tokens and guidance in observed evidence.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/create-design-md",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "create",
+        "md"
+      ],
+      "triggers": [
+        "create",
+        "md",
+        "update",
+        "existing",
+        "product",
+        "repository",
+        "public",
+        "site",
+        "grounding",
+        "tokens",
+        "guidance",
+        "observed"
+      ],
+      "path": "skills/create-design-md/SKILL.md"
     },
     {
       "id": "create-issue-gate",
@@ -31494,6 +31586,38 @@
       "path": "skills/development/SKILL.md"
     },
     {
+      "id": "device-frames",
+      "canonical_id": "device-frames",
+      "name": "device-frames",
+      "description": "Frame screenshots, recordings, webpages, or live UI in dimensionally plausible phone, tablet, laptop, and monitor hardware.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/device-frames",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "device",
+        "frames"
+      ],
+      "triggers": [
+        "device",
+        "frames",
+        "frame",
+        "screenshots",
+        "recordings",
+        "webpages",
+        "live",
+        "ui",
+        "dimensionally",
+        "plausible",
+        "phone",
+        "tablet"
+      ],
+      "path": "skills/device-frames/SKILL.md"
+    },
+    {
       "id": "devlog-poster",
       "canonical_id": "devlog-poster",
       "name": "devlog-poster",
@@ -36944,6 +37068,38 @@
       "path": "skills/extract-document-data/SKILL.md"
     },
     {
+      "id": "extract-taste",
+      "canonical_id": "extract-taste",
+      "name": "extract-taste",
+      "description": "Measure typography, color, spacing, and motion from permitted visual references and turn those patterns into an original editable canvas.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/extract-taste",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "extract",
+        "taste"
+      ],
+      "triggers": [
+        "extract",
+        "taste",
+        "measure",
+        "typography",
+        "color",
+        "spacing",
+        "motion",
+        "permitted",
+        "visual",
+        "references",
+        "turn",
+        "those"
+      ],
+      "path": "skills/extract-taste/SKILL.md"
+    },
+    {
       "id": "faber-language",
       "canonical_id": "faber-language",
       "name": "faber-language",
@@ -38195,6 +38351,38 @@
         "shot"
       ],
       "path": "skills/film-crew/SKILL.md"
+    },
+    {
+      "id": "filming-software",
+      "canonical_id": "filming-software",
+      "name": "filming-software",
+      "description": "Create cinematic software product films from real screens, using planned camera moves, hard cuts, and frame-by-frame MP4 rendering.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/filming-software",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "filming",
+        "software"
+      ],
+      "triggers": [
+        "filming",
+        "software",
+        "cinematic",
+        "product",
+        "films",
+        "real",
+        "screens",
+        "planned",
+        "camera",
+        "moves",
+        "hard",
+        "cuts"
+      ],
+      "path": "skills/filming-software/SKILL.md"
     },
     {
       "id": "find-animation-opportunities",
@@ -50293,6 +50481,38 @@
         "visual"
       ],
       "path": "skills/improve-codebase-architecture/SKILL.md"
+    },
+    {
+      "id": "improve-ui",
+      "canonical_id": "improve-ui",
+      "name": "improve-ui",
+      "description": "Audit an existing interface against its own design evidence and write implementation plans for verified problems without editing product source.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/improve-ui",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "improve",
+        "ui"
+      ],
+      "triggers": [
+        "improve",
+        "ui",
+        "audit",
+        "existing",
+        "interface",
+        "against",
+        "own",
+        "evidence",
+        "write",
+        "plans",
+        "verified",
+        "problems"
+      ],
+      "path": "skills/improve-ui/SKILL.md"
     },
     {
       "id": "incident-management",
@@ -69614,6 +69834,38 @@
       "path": "skills/phase-gated-debugging/SKILL.md"
     },
     {
+      "id": "photographing-software",
+      "canonical_id": "photographing-software",
+      "name": "photographing-software",
+      "description": "Create photographic software visuals by compositing real UI into device screens with a physical camera, realistic lighting, and readable detail.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/photographing-software",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "photographing",
+        "software"
+      ],
+      "triggers": [
+        "photographing",
+        "software",
+        "photographic",
+        "visuals",
+        "compositing",
+        "real",
+        "ui",
+        "device",
+        "screens",
+        "physical",
+        "camera",
+        "realistic"
+      ],
+      "path": "skills/photographing-software/SKILL.md"
+    },
+    {
       "id": "photopea-embedded-editor",
       "canonical_id": "photopea-embedded-editor",
       "name": "photopea-embedded-editor",
@@ -83502,6 +83754,38 @@
       "path": "skills/session-handoff/SKILL.md"
     },
     {
+      "id": "session-reels",
+      "canonical_id": "session-reels",
+      "name": "session-reels",
+      "description": "Turn selected local Claude Code sessions into a private swipeable reel feed with reviewed MP4 export.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/session-reels",
+      "source_type": "community",
+      "source_repo": "ibelick/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE",
+      "tags": [
+        "session",
+        "reels"
+      ],
+      "triggers": [
+        "session",
+        "reels",
+        "turn",
+        "selected",
+        "local",
+        "claude",
+        "code",
+        "sessions",
+        "private",
+        "swipeable",
+        "reel",
+        "feed"
+      ],
+      "path": "skills/session-reels/SKILL.md"
+    },
+    {
       "id": "setsuzei-japan-tax-savings",
       "canonical_id": "setsuzei-japan-tax-savings",
       "name": "setsuzei-japan-tax-savings",
@@ -93559,7 +93843,7 @@
       "id": "typescript-expert",
       "canonical_id": "typescript-expert",
       "name": "typescript-expert",
-      "description": "TypeScript and JavaScript expert with deep knowledge of type-level programming, performance optimization, monorepo management, migration strategies, and modern tooling.",
+      "description": "TypeScript and JavaScript expert. Use when diagnosing TypeScript compiler errors or slow type checks, migrating JavaScript to TypeScript, enabling strict mode, setting up monorepo project references, or configuring TypeScript tooling.",
       "category": "framework",
       "risk": "critical",
       "source": "community",
@@ -93569,16 +93853,16 @@
       "triggers": [
         "typescript",
         "javascript",
-        "deep",
-        "knowledge",
+        "diagnosing",
+        "compiler",
+        "errors",
+        "slow",
         "type",
-        "level",
-        "programming",
-        "performance",
-        "optimization",
-        "monorepo",
-        "migration",
-        "tooling"
+        "checks",
+        "migrating",
+        "enabling",
+        "strict",
+        "mode"
       ],
       "path": "skills/typescript-expert/SKILL.md"
     },

@@ -123,20 +123,31 @@ npm run merge:batch -- --prs 126 --state-dir /absolute/private/state --reviewed-
 
 The replacement is created after cycle start. Keep the original scope intact
 and record the replacement merge in the shared batch journal. Do not send the
-originals to the merge coordinator while replacement is pending. Confirm
-GitHub reports the replacement merged, its squash commit is
-reachable from protected main, and its content, reviewed-head provenance and
-contributor attribution are present. Then close each original separately as
-owner, using its original reviewed SHA and the replacement PR and merge SHA in
-the rationale. For example:
+originals to the merge coordinator while replacement is pending. Confirm its
+content and contributor attribution, then resolve the originals with the
+owner account after the replacement is merged:
 
 ```sh
-npm run maintenance:cycle -- close --state-dir /absolute/private/state --prs 123 --expected-head FULL_40_CHARACTER_SHA --reason 'Consolidated and merged in #126 at MERGE_SHA; this replacement includes the reviewed contribution.'
+npm run maintenance:cycle -- close-consolidated --state-dir /absolute/private/state --batch-pr 126 --dry-run
+npm run maintenance:cycle -- close-consolidated --state-dir /absolute/private/state --batch-pr 126
 ```
 
-If an original has moved, stop its closure and review the new state. Finish
-any remaining original PRs, then run `maintenance:cycle verify` on exact
-current main. The release cycle barrier still applies to every original PR.
+The command checks strict main protection, merge ancestry, and that the live
+provenance matches the protected squash commit. It checks every in-scope
+original's live head before posting any comments and checks again immediately
+before each closure. It posts the exact-head owner rationale before closing.
+Dry run reports the plan without updating the cycle or GitHub.
+
+If a write is uncertain, inspect the live PR and its comments before resuming.
+Resume reuses a matching owner comment and skips a closed PR only when that
+comment binds the same reviewed head and batch PR before closure.
+GitHub's close API cannot bind the write to a head SHA, so a concurrent push
+between the last read and closure raises `WRITE_UNCERTAIN` when the post-write
+head check sees the new SHA. The owner must compare the live head and closure
+comment and reopen the PR if the new head needs review before resuming.
+Finish remaining original PRs through their applicable path, then run
+`maintenance:cycle verify` on exact current main. The release cycle barrier
+still applies to every original PR.
 
 ## Stop repeated investigation, not independent work
 
