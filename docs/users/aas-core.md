@@ -1,5 +1,33 @@
 # AAS Core: Agent-Owned Skill Stacks
 
+## Using AAS Core in ChatGPT
+
+With the AAS Core app connected, ask ChatGPT to use it for the task you want to solve. ChatGPT compares the options and chooses the skills. AAS Core provides read-only catalog access and checks the structure and catalog identity of the selection.
+
+### Find and use a skill in the conversation
+
+Ask ChatGPT to search with `search_skills`. Use `availableOnly: true` when you need bundles that the ChatGPT endpoint can open. Ask it to compare plausible candidates with `compare_skills` and review their operational cards for prerequisites, side effects, and limitations. Have it read the full instructions with `get_skill` and use `list_skill_files` and `read_skill_file` to inspect relevant bundle files. ChatGPT can follow the steps supported by the tools available in your chat.
+
+### Prepare a stack for Codex or Claude
+
+Describe the project, target, goal, and constraints. After reviewing the candidates, ChatGPT can compose a manifest from the exact skill IDs with `compose_stack` and validate it with `inspect_stack`. Save the returned manifest as `aas-stack.json`. In your local development environment, use the GitHub release `v<catalogVersion>` linked in `usageGuidance.releaseUrl`. Validate against that catalog and [install the reviewed skill folders](getting-started.md#install-and-update-without-npm) for your target from the same tag. The local MCP npm example below uses an older catalog.
+
+### Check an existing selection
+
+Provide your `aas-stack.json` and, if you have one, `aas-selection-evidence.json`. Use `inspect_stack` for the manifest and `inspect_selection_evidence` to check the sidecar against that manifest and the matching verified catalog. If the hosted catalog has moved on, run the checks locally with the matching release.
+
+To capture evidence for a new selection, or when the previous handle has expired, repeat the selection starting with `startSelection: true` on the first search. Keep the returned `selectionHandle` private and pass it on subsequent selection calls through `export_selection_evidence` before `expiresAt`. Evidence export uses the actual session trace and requires the manifest digest, a project fingerprint, and a capability ledger. Keep secrets and private project content out of search queries because the sidecar records those queries verbatim.
+
+### End-to-end example
+
+> Use AAS Core to find a skill for adding a FastAPI health endpoint to my Codex project. Compare readable candidates, then give me a validated stack manifest.
+
+1. In ChatGPT, search for FastAPI with `availableOnly: true`. If the results include `fastapi-pro` and `fastapi-templates`, compare their cards and read the full instructions and relevant files for the better fit.
+2. ChatGPT can choose `fastapi-pro` for an existing API, compose a Codex project manifest, and inspect it against the active catalog. Save the validated `aas-stack.json` with that exact skill ID and catalog pin. For an audited run, start the first search with `startSelection: true` and export the separate evidence sidecar in ChatGPT once you have the project fingerprint and capability ledger.
+3. In your local development environment, open the matching GitHub tag, install the selected skill, and use it in Codex to implement and test the health endpoint. Installing skills, running local scripts, and applying changes to your repository happen locally.
+
+## How it works
+
 AAS Core lets Codex and Claude search and read the complete local AAS catalog, preserve their exact skill selection as reproducible desired state, and preview a validated plan before any target change.
 
 > **The agent inspects and chooses. AAS records and validates. You control.**
@@ -8,8 +36,6 @@ The primary durable artifact is [`aas-stack.json`](#the-stack-manifest). It reco
 
 > [!IMPORTANT]
 > **npm publishing paused.** To install or update skill files from the current release, use the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For local MCP, the examples use `agentic-awesome-skills@18.8.0` and its bundled catalog. Keep that version throughout setup, selection and planning.
-
-## How it works
 
 ```text
 your project
