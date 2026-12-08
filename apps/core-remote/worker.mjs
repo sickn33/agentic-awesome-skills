@@ -539,7 +539,7 @@ export default {
     if (url.pathname === "/health" && request.method === "GET")
       return json({
         service: "AAS Core",
-        version: "0.1.10",
+        version: "0.1.11",
         catalogVersion: fullCatalog.version,
         catalogDigest: fullCatalog.digest,
         skills: fullCatalog.skills.length,

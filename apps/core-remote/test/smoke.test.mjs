@@ -108,7 +108,7 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
 test("health reports the hosted Worker version", async () => {
   const response = await worker.fetch(new Request("https://test/health"), env);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).version, "0.1.10");
+  assert.equal((await response.json()).version, "0.1.11");
 });
 
 test("hosted topic pages match the verified local catalog on each endpoint", { skip: !topicSearch }, async () => {
@@ -547,6 +547,7 @@ test("audited selection survives eviction between every operation, with usage gu
   const inspected = await audited("inspect_stack", { manifest: composed.manifest });
   const guide = inspected.usageGuidance;
   assert.deepEqual(guide, composed.usageGuidance);
+  assert.equal(guide.docsUrl, "https://aaskills.tech/docs/aas-core/#using-aas-core-in-chatgpt");
   assert.deepEqual(guide.selectedSkillIds, ["python-pro"]);
   assert.deepEqual(guide.targets, composed.manifest.targets);
   assert.equal(guide.catalogDigest, composed.manifest.catalog.integrity);
