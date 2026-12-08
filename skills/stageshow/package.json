@@ -30,6 +30,6 @@
     "postcss": "^8.5.6"
   },
   "optionalDependencies": {
-    "portless": "0.17.0"
+    "portless": "0.18.0"
   }
 }
