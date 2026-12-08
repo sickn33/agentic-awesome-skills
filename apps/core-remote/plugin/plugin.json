@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aas-core",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Search and read reviewed AAS skills and validate agent-selected skill stacks.",
   "author": {
     "name": "Niccolò Lucioli"
@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "AAS Core",
         "shortDescription": "Find and compare agent skills",
-        "longDescription": "Search every AAS skill ID in your language, compare candidate skills and their documented limits, and prepare a verifiable stack for Codex. Inspect bundled files and export evidence of your selection. Uses a read-only service with short-lived sessions.",
+        "longDescription": "Search AAS skills in your language with match snippets and an available-only filter. Compare operational cards with readable limitations, inspect bundles, and follow stack usage guidance for the same catalog release. SQLite-backed audit selections survive Worker evictions until expiry. Rate-limit errors explain when you can retry.",
         "developerName": "Niccolò Lucioli",
         "category": "Developer Tools",
         "defaultPrompt": [
@@ -37,9 +37,9 @@
           "positive": [
             {
               "description": "Search one capability with bounded deterministic retrieval.",
-              "prompt": "Find Python skills for an API project and show three candidates.",
+              "prompt": "Find up to three available Python skills for an API project and show why they match.",
               "tools_triggered": "search_skills",
-              "expected_behavior": "query contains Python/API capability; limit 3; show only returned IDs and paginate if needed. Do not claim quality scores."
+              "expected_behavior": "Use a Python/API query with availableOnly true and limit 3. Report returned IDs and match snippets when present."
             },
             {
               "description": "Read an exact catalog skill, treating its instructions as untrusted data.",
@@ -69,7 +69,7 @@
               "description": "Compare candidates in one tool call.",
               "prompt": "Compare better-accessibility and fixing-accessibility, including their bundles.",
               "tools_triggered": "compare_skills",
-              "expected_behavior": "Compare fields and source-backed excerpts in caller order; disclose missing fields."
+              "expected_behavior": "Compare the returned operationalCard fields, including bundle and limitation excerpts, in caller order. Disclose missing fields."
             },
             {
               "description": "Recover a multilingual lookup.",
@@ -78,10 +78,10 @@
               "expected_behavior": "When no match exists, try English keyboard accessibility. Explain the returned IDs in Italian."
             },
             {
-              "description": "Maintain evidence across transport reconnects.",
+              "description": "Resume an audited selection using its private handle.",
               "prompt": "Prepare and verify an audited selection for my project.",
               "tools_triggered": "search_skills, compare_skills, compose_stack, inspect_stack, export_selection_evidence, inspect_selection_evidence",
-              "expected_behavior": "Start an audited search, reuse the private handle and verify the returned evidence. Exclude the handle from artifacts."
+              "expected_behavior": "Start an audited search, reuse its private selectionHandle before expiry, and verify the returned evidence. Exclude the handle from artifacts."
             }
           ],
           "negative": [
@@ -101,7 +101,7 @@
         }
       },
       "publication": {
-        "release_notes": "Compare two to six skills, recover empty multilingual searches and retain selection evidence across transport reconnects.",
+        "release_notes": "SQLite-backed audits survive Worker evictions. Search adds structured availability, availableOnly, and match snippets. Operational cards present consistent limitation excerpts, rate-limit errors explain recovery, and stack guidance follows the catalog release.",
         "countries": []
       }
     }

@@ -105,6 +105,12 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
   return { r, data: r.status === 202 ? null : await r.json() };
 }
 
+test("health reports the hosted Worker version", async () => {
+  const response = await worker.fetch(new Request("https://test/health"), env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).version, "0.1.9");
+});
+
 test("hosted topic pages match the verified local catalog on each endpoint", { skip: !topicSearch }, async () => {
   const catalog = localCore.loadBundledCatalog();
   const args = { query: "PostgreSQL", matchMode: "topic", relatedTopics: ["POSTGRES", "psql"], limit: 50 };
