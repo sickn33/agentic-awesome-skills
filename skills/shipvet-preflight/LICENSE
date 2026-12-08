@@ -1,0 +1,53 @@
+shipvet Dual License (Open-Core: MIT + Commercial Pro)
+
+Copyright (c) 2026 Shipvet Labs
+
+========================================================================
+1. FREE CORE — MIT LICENSE
+========================================================================
+
+All files and functionality in this repository EXCEPT the shipvet Pro
+modules and features listed in Section 2 below are licensed under the
+MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+2. SHIPVET PRO MODULES & FEATURES — COMMERCIAL LICENSE
+========================================================================
+
+The following source-available modules and gated CLI capabilities
+("Pro Features") are NOT licensed under the MIT License:
+
+  - src/reporters/sarif.mjs (SARIF 2.1.0 export via `--sarif`)
+  - src/reporters/html.mjs (Executive HTML Audit Report via `--html`)
+  - createMcpPinLockfile in src/scanner/mcp-pin.mjs (`shipvet pin`)
+  - Incremental Git diff gate (`--diff`) and custom team policy (`--policy`)
+
+Commercial License Terms:
+  1. You may inspect the Pro Features source code for security auditing
+     and verification purposes.
+  2. Executing, deploying, or using any Pro Feature in personal, team,
+     or CI/CD environments requires a valid, active `shipvet Pro` license
+     key purchased from Shipvet Labs via Polar.sh:
+     https://buy.polar.sh/polar_cl_73mIK7ZW4K5DK0PmKWCHmOJA0hQt07j8ETem9193L6n
+  3. Bypassing, modifying, or removing license verification checks
+     (`requirePro` / Polar.sh license validation) to use Pro Features
+     without a valid license key is strictly prohibited.
+  4. Pro Features are provided "AS IS", without warranty of any kind.
