@@ -54,7 +54,7 @@ jobs:
           fi
           candidate="$RUNNER_TEMP/aas-core-candidate"
           git worktree add --detach "$candidate" "$commit"
-          git archive HEAD apps/core-remote | tar -x -C "$candidate"
+          git archive HEAD apps/core-remote tools/lib/aas-v1 schemas/aas-v1 | tar -x -C "$candidate"
           cd "$candidate"
           test "$(node -p 'require("./package.json").version')" = "${TAG#v}"
           npm ci --ignore-scripts --audit=false

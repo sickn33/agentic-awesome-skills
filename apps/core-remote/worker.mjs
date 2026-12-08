@@ -8,7 +8,7 @@ import topicShards from "./dist/topic-shards.json";
 import topicShard from "./topic-shard.cjs";
 import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
-import { productRequest, productTools, withPayload } from "./product.mjs";
+import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
 import view from "./dist/reviewed.json";
 const reviewedIds = new Set(view.ids);
@@ -63,10 +63,36 @@ const json = (v, status = 200, headers = {}) =>
       ...headers,
     },
   });
-const limited = () =>
-  json({ error: "Request limit reached. Retry later." }, 429, {
-    "retry-after": "60",
-  });
+const SESSION_TTL_MS = 1200000;
+const MINUTE_MS = 60000;
+const DAY_MS = 86400000;
+const SMOKE_CLIENT = "AAS deployed smoke";
+const CHUNKED_SNAPSHOT = "null";
+const SNAPSHOT_CHARS_PER_CHUNK = 500000;
+
+function rateLimited({ scope, retryable, retryAfterSeconds, retryAt, action, message }) {
+  const nextStep = {
+    wait: "Wait until retryAt, then retry the request.",
+    "open-new-session": "Initialize a new MCP session. If the selection reached its limit, start a new audited selection.",
+    "wait-until-reset": "Wait for the daily quota to reset at 00:00 UTC, then retry.",
+  }[action];
+  return json({ error: message, code: "AAS_RATE_LIMITED", scope, retryable, retryAt, action, nextStep },
+    429, retryAfterSeconds > 0 ? { "retry-after": String(retryAfterSeconds) } : {});
+}
+
+function sessionMissing(expiresAt) {
+  return json(expiresAt === undefined ? {
+    error: "Session not found. Initialize a new session.",
+    code: "AAS_SESSION_NOT_FOUND",
+    reason: "not-found",
+  } : {
+    error: "Session expired. Initialize a new session.",
+    code: "AAS_SESSION_EXPIRED",
+    reason: "ttl-expired",
+    expiresAt: new Date(expiresAt).toISOString(),
+  }, 404);
+}
+
 export async function readBounded(request) {
   if (Number(request.headers.get("content-length")) > MAX_BODY)
     throw Error("large");
@@ -106,8 +132,8 @@ export class QuotaGuard extends DurableObject {
   async fetch(req) {
     const { ip, initialize, tool, startSelection } = await req.json();
     const now = Date.now(),
-      day = Math.floor(now / 86400000),
-      minute = Math.floor(now / 60000);
+      day = Math.floor(now / DAY_MS),
+      minute = Math.floor(now / MINUTE_MS);
     // Coalesce rejections before writing so a throttled client cannot force one SQL write per retry.
     if (minute !== this.lastFlushMinute) {
       this.lastFlushMinute = minute;
@@ -128,13 +154,13 @@ export class QuotaGuard extends DurableObject {
       }
     }
     const keys = [
-      [`day:${day}`, 50000],
-      [`ip:${ip}:${day}`, 2000],
-      [`minute:${ip}:${minute}`, 80],
-      ...(initialize || startSelection ? [[`init:${ip}:${minute}`, 5]] : []),
+      [`day:${day}`, 50000, "global-day", (day + 1) * DAY_MS],
+      [`ip:${ip}:${day}`, 2000, "ip-day", (day + 1) * DAY_MS],
+      [`minute:${ip}:${minute}`, 80, "minute", (minute + 1) * MINUTE_MS],
+      ...(initialize || startSelection ? [[`init:${ip}:${minute}`, 5, "init-minute", (minute + 1) * MINUTE_MS]] : []),
     ];
     this.sql.exec("DELETE FROM quota WHERE expires < ?", now);
-    for (const [key, max] of keys) {
+    for (const [key, max, scope, reset] of keys) {
       const row = this.sql
         .exec("SELECT count FROM quota WHERE key=?", key)
         .toArray()[0];
@@ -143,16 +169,21 @@ export class QuotaGuard extends DurableObject {
           const key = day + "/" + tool;
           this.throttled.set(key, (this.throttled.get(key) || 0) + 1);
         }
-        return limited();
+        return rateLimited({
+          scope,
+          retryable: true,
+          retryAfterSeconds: Math.ceil((reset - now) / 1000),
+          retryAt: new Date(reset).toISOString(),
+          action: scope.endsWith("-day") ? "wait-until-reset" : "wait",
+          message: "Request limit reached.",
+        });
       }
     }
-    for (const [key] of keys)
+    for (const [key, , , reset] of keys)
       this.sql.exec(
         "INSERT INTO quota VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1",
         key,
-        key.startsWith("minute:") || key.startsWith("init:")
-          ? now + 120000
-          : (day + 1) * 86400000,
+        reset,
       );
     return new Response(null, { status: 204 });
   }
@@ -173,20 +204,84 @@ export class QuotaGuard extends DurableObject {
   }
 }
 export class CoreSession extends DurableObject {
-  async alarm() {
-    this.server = null;
-    await this.ctx.storage.deleteAll();
-  }
   constructor(ctx, env) {
     super(ctx, env);
-    this.env = env;
+    this.sql = ctx.storage.sql;
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS session_state (id INTEGER PRIMARY KEY CHECK (id = 1), created INTEGER NOT NULL, expires_at INTEGER NOT NULL, count INTEGER NOT NULL, profile TEXT NOT NULL, product INTEGER NOT NULL, state_json TEXT NOT NULL)",
+    );
+    this.sql.exec("CREATE TABLE IF NOT EXISTS session_state_chunks (position INTEGER PRIMARY KEY, content TEXT NOT NULL)");
     this.server = null;
-    this.created = 0;
-    this.count = 0;
+    this.pending = Promise.resolve();
   }
-  async fetch(req) {
+
+  // Keep mutations ordered across asset fetches and calls to the audit object.
+  enqueue(run) {
+    const next = this.pending.then(run);
+    this.pending = next.catch(() => {});
+    return next;
+  }
+
+  clearSnapshot(retainExpiry = false) {
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM session_state_chunks");
+      this.sql.exec(retainExpiry
+        ? "UPDATE session_state SET state_json = '' WHERE id = 1"
+        : "DELETE FROM session_state");
+    });
+  }
+
+  saveSnapshot(profile, product) {
+    const snapshot = JSON.stringify(this.server.exportState());
+    // Chunk large traces to stay below the SQLite row size limit.
+    const chunked = snapshot.length > SNAPSHOT_CHARS_PER_CHUNK;
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM session_state_chunks");
+      if (chunked) {
+        for (let start = 0; start < snapshot.length;) {
+          let end = Math.min(start + SNAPSHOT_CHARS_PER_CHUNK, snapshot.length);
+          // Keep UTF-16 surrogate pairs together when passing TEXT through SQLite.
+          if (snapshot.charCodeAt(end - 1) >= 0xd800 && snapshot.charCodeAt(end - 1) <= 0xdbff) end--;
+          this.sql.exec("INSERT INTO session_state_chunks VALUES (?, ?)", start, snapshot.slice(start, end));
+          start = end;
+        }
+      }
+      this.sql.exec(
+        "INSERT INTO session_state VALUES (1, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET created=excluded.created, expires_at=excluded.expires_at, count=excluded.count, profile=excluded.profile, product=excluded.product, state_json=excluded.state_json",
+        this.created, this.expiresAt, this.count, profile, Number(product), chunked ? CHUNKED_SNAPSHOT : snapshot,
+      );
+    });
+  }
+
+  alarm() {
+    return this.enqueue(async () => {
+      const row = this.sql.exec("SELECT expires_at, state_json = '' AS expired FROM session_state WHERE id = 1").toArray()[0];
+      if (!row) {
+        this.server = null;
+        return;
+      }
+      const now = Date.now();
+      if (now <= row.expires_at) {
+        await this.ctx.storage.setAlarm(row.expires_at + 1);
+      } else if (row.expired || now >= row.expires_at + SESSION_TTL_MS) {
+        this.clearSnapshot();
+      } else {
+        this.server = null;
+        // Drop the trace at expiry and briefly retain the timestamp for an actionable 404.
+        this.clearSnapshot(true);
+        await this.ctx.storage.setAlarm(row.expires_at + SESSION_TTL_MS);
+      }
+    });
+  }
+
+  fetch(req) {
+    return this.enqueue(() => this.handleRequest(req));
+  }
+
+  async handleRequest(req) {
     if (req.method === "DELETE") {
       this.server = null;
+      this.clearSnapshot();
       return new Response(null, { status: 204 });
     }
     const body = await req.json();
@@ -194,31 +289,95 @@ export class CoreSession extends DurableObject {
     const profile = req.headers.get("x-profile");
     const catalog = profile === "full" || profile === "legacy" ? fullCatalog : reviewedCatalog;
     const newAudit = req.headers.get("x-new-audit") === "1";
-    if (newAudit || body.method === "initialize") {
-      if (this.server) return json({ error: "Already initialized" }, 409);
-      this.server = new McpServer({
-        root: "/aas", catalog,
-        ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(this.env.ASSETS, terms) }),
-      });
-      if (newAudit) {
-        await this.server.handle({
-          jsonrpc: "2.0",
-          id: 0,
-          method: "initialize",
-          params: { protocolVersion: "2025-06-18" },
-        });
-        await this.server.handle({
-          jsonrpc: "2.0",
-          method: "notifications/initialized",
+    const initialize = newAudit || body.method === "initialize";
+    const makeServer = () => new McpServer({
+      root: "/aas", catalog,
+      ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(this.env.ASSETS, terms) }),
+    });
+    try {
+      if (!this.server) {
+        const row = this.sql.exec("SELECT * FROM session_state WHERE id = 1").toArray()[0];
+        if (row) {
+          if (row.profile !== profile || row.product !== Number(product)) return sessionMissing();
+          if (Date.now() > row.expires_at || row.state_json === "") {
+            this.clearSnapshot();
+            return sessionMissing(row.expires_at);
+          }
+          if (initialize) return json({ error: "Already initialized" }, 409);
+          const restored = makeServer();
+          const snapshot = row.state_json === CHUNKED_SNAPSHOT
+            ? this.sql.exec("SELECT content FROM session_state_chunks ORDER BY position").toArray().map(({ content }) => content).join("")
+            : row.state_json;
+          restored.restoreState(JSON.parse(snapshot));
+          this.server = restored;
+          this.created = row.created;
+          this.expiresAt = row.expires_at;
+          this.count = row.count;
+          if (!this.isSmoke(req)) this.ctx.waitUntil(this.recordRecovery());
+        }
+      }
+      if (this.server && Date.now() > this.expiresAt) {
+        this.server = null;
+        this.clearSnapshot();
+        return sessionMissing(this.expiresAt);
+      }
+      if (initialize) {
+        if (this.server) return json({ error: "Already initialized" }, 409);
+        this.created = Date.now();
+        this.expiresAt = this.created + SESSION_TTL_MS;
+        await this.ctx.storage.setAlarm(this.expiresAt);
+        this.server = makeServer();
+        this.count = 0;
+        if (newAudit) {
+          await this.server.handle({
+            jsonrpc: "2.0",
+            id: 0,
+            method: "initialize",
+            params: { protocolVersion: "2025-06-18" },
+          });
+          await this.server.handle({ jsonrpc: "2.0", method: "notifications/initialized" });
+        }
+      }
+      if (!this.server) return sessionMissing();
+      if (this.count >= 256) {
+        return rateLimited({
+          scope: "session",
+          retryable: false,
+          retryAt: null,
+          action: "open-new-session",
+          message: "Session request limit reached.",
         });
       }
-      this.created = Date.now();
-      await this.ctx.storage.setAlarm(this.created + 1200000);
+      this.count++;
+      const response = await this.dispatch(body, profile, product, catalog, newAudit, this.isSmoke(req));
+      if (durableSessions) this.saveSnapshot(profile, product);
+      return response;
+    } catch {
+      this.server = null;
+      return json({ error: "Request could not be processed" }, 500);
     }
-    if (this.server && Date.now() - this.created > 1200000) this.server = null;
-    if (!this.server)
-      return json({ error: "Session expired. Initialize a new session." }, 404);
-    if (++this.count > 256) return limited();
+  }
+
+  isSmoke(req) {
+    return req.headers.get("x-smoke") === "1" || this.server.clientInfo?.name === SMOKE_CLIENT;
+  }
+
+  async recordRecovery() {
+    try {
+      const guard = this.env.GUARD.get(this.env.GUARD.idFromName("quota"));
+      await guard.recordTool({
+        day: Math.floor(Date.now() / DAY_MS),
+        tool: "__session__",
+        outcome: "recovered",
+        code: "eviction",
+        elapsedMs: 0,
+      });
+    } catch {
+      /* Recovery telemetry is best-effort. */
+    }
+  }
+
+  async dispatch(body, profile, product, catalog, newAudit, smoke) {
     const args = body.params?.arguments;
     if (
       product &&
@@ -260,25 +419,34 @@ export class CoreSession extends DurableObject {
       const response = await audit.fetch(
         new Request("https://session.internal/", {
           method: "POST",
-          headers: { "x-profile": profile, "x-product": "2", "x-new-audit": start ? "1" : "0" },
+          headers: { "x-profile": profile, "x-product": "2", "x-new-audit": start ? "1" : "0", "x-smoke": smoke ? "1" : "0" },
           body: JSON.stringify(body),
         }),
       );
-      if (response.status === 404)
-        return json(
-          this.server.rpcError(
-            body.id,
-            -32602,
-            "Selection expired. Start a new audited search and repeat the selection.",
-          ),
-        );
+      if (response.status === 404) {
+        const { code, reason, expiresAt } = await response.json();
+        const expired = code === "AAS_SESSION_EXPIRED" && reason === "ttl-expired";
+        const selectionCode = expired ? "AAS_SELECTION_EXPIRED" : "AAS_SELECTION_NOT_FOUND";
+        const nextStep = "Start a new audited search with startSelection: true and repeat the selection.";
+        return json(this.server.rpcError(body.id, -32602,
+          expired ? "Selection expired." : "Selection handle not found for this endpoint.", {
+            code: selectionCode,
+            reason: expired ? "ttl-expired" : "not-found",
+            ...(expired && { expiresAt }),
+            nextStep,
+          }), 200, { "x-outcome": "error", "x-code": selectionCode, "x-smoke": smoke ? "1" : "0" });
+      }
       if (!response.ok) return response;
       const rpc = await response.json();
-      if (start && rpc.result && !rpc.result.isError)
-        rpc.result = withPayload(rpc.result, { selectionHandle: handle });
       const headers = new Headers(response.headers);
-      if (this.server.clientInfo?.name === "AAS deployed smoke")
-        headers.set("x-smoke", "1");
+      if (start && rpc.result && !rpc.result.isError) {
+        rpc.result = withPayload(rpc.result, {
+          selectionHandle: handle,
+          expiresAt: headers.get("x-expires-at"),
+        });
+      }
+      headers.delete("x-expires-at");
+      if (smoke) headers.set("x-smoke", "1");
       return json(rpc, 200, Object.fromEntries(headers));
     }
     let id = args?.id;
@@ -319,35 +487,31 @@ export class CoreSession extends DurableObject {
         virtualFs.put(file, b, offset, total ?? b.length);
       }
     }
-    try {
-      const result = product
-        ? await productRequest(this.server, body, catalog, payloads)
-        : await this.server.handle(body);
-      if (body.method === "initialize" && result?.result)
-        result.result.instructions = result.result.instructions.replace(
-          "Local read-only",
-          "Remote read-only",
-        );
-      if (result?.result && body.method === "initialize" && profile === "reviewed")
-        result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
-      return result === null
-        ? new Response(null, { status: 202 })
-        : json(result, 200, {
-            "x-outcome":
-              result.error || result.result?.isError
-                ? "error"
-                : result.result?.structuredContent?.totalMatches === 0
-                  ? "empty"
-                  : "success",
-            "x-code":
-              result.result?.structuredContent?.code ||
-              String(result.error?.code || "ok"),
-            "x-smoke":
-              this.server.clientInfo?.name === "AAS deployed smoke" ? "1" : "0",
-          });
-    } catch {
-      return json({ error: "Request could not be processed" }, 500);
-    }
+    const result = product
+      ? await productRequest(this.server, body, catalog, payloads)
+      : await this.server.handle(body);
+    if (body.method === "initialize" && result?.result)
+      result.result.instructions = result.result.instructions.replace(
+        "Local read-only",
+        "Remote read-only",
+      );
+    if (result?.result && body.method === "initialize" && profile === "reviewed")
+      result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
+    return result === null
+      ? new Response(null, { status: 202 })
+      : json(result, 200, {
+          "x-outcome":
+            result.error || result.result?.isError
+              ? "error"
+              : result.result?.structuredContent?.totalMatches === 0
+                ? "empty"
+                : "success",
+          "x-code":
+            result.result?.structuredContent?.code ||
+            String(result.error?.code || "ok"),
+          "x-smoke": smoke ? "1" : "0",
+          ...(newAudit && { "x-expires-at": new Date(this.expiresAt).toISOString() }),
+        });
   }
 }
 export default {
@@ -375,7 +539,7 @@ export default {
     if (url.pathname === "/health" && request.method === "GET")
       return json({
         service: "AAS Core",
-        version: "0.1.8",
+        version: "0.1.9",
         catalogVersion: fullCatalog.version,
         catalogDigest: fullCatalog.digest,
         skills: fullCatalog.skills.length,
@@ -463,7 +627,7 @@ export default {
     if (tool && result.headers.get("x-smoke") !== "1") {
       try {
         await guard.recordTool({
-          day: Math.floor(started / 86400000),
+          day: Math.floor(started / DAY_MS),
           tool,
           outcome: result.headers.get("x-outcome") || "http-error",
           code: result.headers.get("x-code") || String(result.status),
@@ -474,7 +638,7 @@ export default {
       }
     }
     const headers = new Headers(result.headers);
-    for (const key of ["x-outcome", "x-code", "x-smoke"]) headers.delete(key);
+    for (const key of ["x-outcome", "x-code", "x-smoke", "x-expires-at"]) headers.delete(key);
     if (initialize && result.ok) headers.set("mcp-session-id", sid);
     return new Response(result.body, { status: result.status, headers });
   },

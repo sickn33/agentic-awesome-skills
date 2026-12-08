@@ -28,8 +28,8 @@ function nestedObject(depth) {
   return result;
 }
 
-async function initializedServer() {
-  const server = new McpServer({ root: ROOT });
+async function initializedServer(options = {}) {
+  const server = new McpServer({ root: ROOT, ...options });
   const initialize = await server.handle({
     jsonrpc: "2.0",
     id: 1,
@@ -523,7 +523,15 @@ test("MCP exports server-owned selection trace and structurally inspects its can
   });
   assert.equal(inspected.result.structuredContent.status, "valid");
 
-  const injected = await server.handle({
+  const snapshot = JSON.parse(JSON.stringify(server.exportState()));
+  const restored = new McpServer({ catalog });
+  restored.restoreState(snapshot);
+  assert.deepEqual(restored.exportState(), snapshot);
+  snapshot.selectionTrace[0].input.query = "externally-mutated";
+  snapshot.manifestSessions[0][1].inspected = false;
+  assert.equal(restored.exportState().selectionTrace[0].input.query, skillIds[0]);
+
+  const injected = await restored.handle({
     jsonrpc: "2.0", id: 206, method: "tools/call",
     params: {
       name: "export_selection_evidence",
@@ -533,7 +541,7 @@ test("MCP exports server-owned selection trace and structurally inspects its can
   assert.equal(injected.result.isError, true);
   assert.equal(injected.result.structuredContent.code, "AAS_MCP_ARGUMENT_UNKNOWN");
 
-  const exported = await server.handle({
+  const exported = await restored.handle({
     jsonrpc: "2.0", id: 207, method: "tools/call",
     params: {
       name: "export_selection_evidence",
@@ -556,16 +564,160 @@ test("MCP exports server-owned selection trace and structurally inspects its can
   );
   assert.equal(evidence.runtimeObservations.digestScope, "excluded-from-evidence-digest");
 
+  const originalExport = await server.handle({
+    jsonrpc: "2.0", id: 209, method: "tools/call",
+    params: { name: "export_selection_evidence", arguments: { manifestDigest, project, dimensions, capabilities } },
+  });
+  assert.deepEqual(evidence, originalExport.result.structuredContent.evidence);
+
+  await restored.handle({
+    jsonrpc: "2.0", id: 210, method: "tools/call",
+    params: { name: "search_skills", arguments: { query: "^(a+)+$" } },
+  });
+  assert.equal(restored.exportState().selectionTrace.at(-1).attempt, 3);
+  assert.equal(restored.exportState().selectionTrace.at(-1).retryOf, 4);
+
   const timingChanged = JSON.parse(JSON.stringify(evidence));
   timingChanged.runtimeObservations.calls[0].durationMicros += 999;
   assert.equal(timingChanged.digest, evidence.digest);
-  const evidenceInspection = await server.handle({
+  const evidenceInspection = await restored.handle({
     jsonrpc: "2.0", id: 208, method: "tools/call",
     params: { name: "inspect_selection_evidence", arguments: { evidence: timingChanged, manifest } },
   });
   assert.equal(evidenceInspection.result.isError, false);
   assert.equal(evidenceInspection.result.structuredContent.status, "valid");
   assert.deepEqual(evidenceInspection.result.structuredContent.selectedSkillIds, skillIds);
+});
+
+test("MCP rejects malformed session state atomically and preserves the initialization handshake", async () => {
+  const catalog = { package: "fixture", version: "1", digest: core.sha256("fixture"), skills: [] };
+  const server = new McpServer({ catalog });
+  const fresh = server.exportState();
+  assert.equal(fresh.schemaVersion, 1);
+  assert.deepEqual(Object.keys(fresh).sort(), [
+    "clientInfo", "initializeAccepted", "initialized", "manifestSessions", "runtimeObservations",
+    "schemaVersion", "selectionTrace", "traceAttempts", "traceLastFailure", "traceOverflow",
+  ]);
+  const start = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: core.protocolVersion } };
+  await server.handle(start);
+  const resumed = new McpServer({ catalog });
+  resumed.restoreState(JSON.parse(JSON.stringify(server.exportState())));
+  assert.equal(resumed.initializeAccepted, true);
+  assert.equal(resumed.initialized, false);
+  await resumed.handle({ jsonrpc: "2.0", method: "notifications/initialized" });
+  const request = { jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: { name: "search_skills", arguments: { limit: 0 } } };
+  await resumed.handle(request);
+  const snapshot = resumed.exportState();
+  for (const invalid of [
+    null, { ...snapshot, schemaVersion: 2 }, { ...snapshot, initialized: "true" },
+    { ...snapshot, clientInfo: {} }, { ...snapshot, selectionTrace: [null] },
+    { ...snapshot, runtimeObservations: [] }, { ...snapshot, traceOverflow: true },
+    { ...snapshot, traceAttempts: [...snapshot.traceAttempts, ...snapshot.traceAttempts] },
+    { ...snapshot, traceLastFailure: [] },
+    { ...snapshot, manifestSessions: [["invalid-digest", { manifest: {}, inspected: true }]] },
+  ]) {
+    assert.throws(() => resumed.restoreState(invalid), { code: "AAS_MCP_SESSION_STATE_INVALID" });
+    assert.deepEqual(resumed.exportState(), snapshot);
+  }
+  for (let index = 0; index < 512; index++) await resumed.handle(request);
+  const overflow = resumed.exportState();
+  assert.equal(overflow.selectionTrace.length, 512);
+  assert.equal(overflow.traceOverflow, true);
+  const rehydrated = new McpServer({ catalog });
+  rehydrated.restoreState(overflow);
+  assert.deepEqual(rehydrated.exportState(), overflow);
+  const result = await rehydrated.handle({ ...request, params: { name: "export_selection_evidence" } });
+  assert.equal(result.result.structuredContent.code, "AAS_EVIDENCE_TRACE_LIMIT_EXCEEDED");
+  resumed.restoreState(fresh);
+  assert.deepEqual(resumed.exportState(), fresh);
+});
+
+test("MCP reports discovery-only skill availability across content and stack entry points", async () => {
+  const full = core.loadBundledCatalog({ root: ROOT });
+  const [enabled, disabled] = full.skills;
+  const catalog = { ...full, skills: [enabled], discoveryCatalog: { skills: [enabled, disabled] } };
+  const server = await initializedServer({ catalog });
+  async function call(name, args) {
+    return (await server.handle({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name, arguments: args } }))
+      .result.structuredContent;
+  }
+  const enabledPayload = await call("get_skill", { id: enabled.id });
+  const search = await call("search_skills", { availableOnly: true });
+  assert.equal(search.catalogTotalMatches, 2);
+  assert.equal(search.availableMatches, 1);
+  assert.equal(search.totalMatches, 1);
+  assert.deepEqual(search.results[0].availability, enabledPayload.availability);
+  const profile = { goals: ["Check endpoint availability"] };
+  const { manifest } = await call("compose_stack", { skillIds: [enabled.id], profile });
+  manifest.skills = [{ id: disabled.id }];
+
+  const id = disabled.id;
+  const code = "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT";
+  const expected = {
+    code,
+    category: "unavailable",
+    details: { issues: [{ field: "id", code, keyword: "enum" }] },
+    availability: {
+      catalogPresent: true, contentAvailable: false, selectableOnEndpoint: false,
+      availabilityReason: "not-enabled-on-endpoint",
+    },
+    nextStep: "Skill exists in the catalog for discovery only and is not enabled on this endpoint. Retry search_skills with availableOnly: true, or use /mcp/full or the local AAS CLI.",
+  };
+  for (const [name, args] of [
+    ["get_skill", { id, includeContent: true }],
+    ["list_skill_files", { id }],
+    ["read_skill_file", { id, path: "SKILL.md" }],
+    ["compose_stack", { skillIds: [id], profile }],
+    ["inspect_stack", { manifest }],
+  ]) {
+    const payload = await call(name, args);
+    assert.equal(payload.ok, false, name);
+    for (const [key, value] of Object.entries(expected)) assert.deepEqual(payload[key], value, `${name} ${key}`);
+  }
+  const resource = await server.handle({
+    jsonrpc: "2.0", id: 3, method: "resources/read", params: { uri: `aas://skills/${id}` },
+  });
+  assert.deepEqual(resource.error.data, expected);
+  const missing = await call("get_skill", { id: "missing" });
+  assert.equal(missing.code, "AAS_SKILL_NOT_FOUND");
+  assert.equal(missing.availability, undefined);
+  assert.deepEqual(missing.details.issues, [{ field: "id", code: "AAS_SKILL_NOT_FOUND", keyword: "enum" }]);
+  assert.match(missing.nextStep, /exact ID/u);
+});
+
+test("MCP input errors include sanitized fields, constraints and actionable guidance", async () => {
+  const server = await initializedServer({ catalog: {
+    package: "fixture", version: "1", digest: core.sha256("fixture"), skills: [],
+  } });
+  for (const [name, args, field, code, keyword, limit] of [
+    ["search_skills", { limit: 51 }, "limit", "AAS_INPUT_LIMIT_INVALID", "maximum", 50],
+    ["search_skills", { limit: 0 }, "limit", "AAS_INPUT_LIMIT_INVALID", "minimum", 1],
+    ["search_skills", { limit: 1.5 }, "limit", "AAS_INPUT_LIMIT_INVALID", "type", "integer"],
+    ["search_skills", { cursor: 1 }, "cursor", "AAS_INPUT_CURSOR_INVALID", "maximum", 0],
+    ["search_skills", { query: "x".repeat(257) }, "query", "AAS_INPUT_QUERY_INVALID", "maxLength", 256],
+    ["search_skills", { query: "private-secret?" }, "query", "AAS_INPUT_QUERY_INVALID", "pattern"],
+    ["search_skills", { matchMode: "wrong" }, "matchMode", "AAS_INPUT_MATCH_MODE_INVALID", "enum"],
+    ["search_skills", { relatedTopics: ["wrong-mode"] }, "relatedTopics", "AAS_INPUT_SEARCH_FILTER_INVALID", "additionalProperties", false],
+    ["search_skills", { requiredTerms: ["x", null] }, "requiredTerms[]", "AAS_INPUT_SEARCH_FILTER_INVALID", "type", "string"],
+    ["search_skills", { categories: "wrong" }, "categories", "AAS_INPUT_SEARCH_FILTER_INVALID", "type", "array"],
+    ["search_skills", { tags: ["x".repeat(65)] }, "tags[]", "AAS_INPUT_SEARCH_FILTER_INVALID", "maxLength", 64],
+    ["search_skills", { availableOnly: 1 }, "availableOnly", "AAS_INPUT_SEARCH_FILTER_INVALID", "type", "boolean"],
+    ["search_skills", { "private-secret": true }, "arguments", "AAS_MCP_ARGUMENT_UNKNOWN", "additionalProperties", false],
+    ["get_skill", {}, "id", "AAS_INPUT_SKILL_ID_INVALID", "type", "string"],
+    ["get_skill", { id: "private-secret?" }, "id", "AAS_INPUT_SKILL_ID_INVALID", "pattern"],
+    ["get_skill", { id: "sample", includeContent: 1 }, "includeContent", "AAS_MCP_INCLUDE_CONTENT_INVALID", "type", "boolean"],
+  ]) {
+    const { result } = await server.handle({
+      jsonrpc: "2.0", id: 2, method: "tools/call", params: { name, arguments: args },
+    });
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent.code, code);
+    assert.deepEqual(result.structuredContent.details.issues, [{ field, code, keyword, ...(limit === undefined ? {} : { limit }) }]);
+    if (code === "AAS_INPUT_LIMIT_INVALID") assert.equal(result.structuredContent.nextStep, "Pass an integer limit between 1 and 50.");
+    else assert.ok(result.structuredContent.nextStep);
+    assert.doesNotMatch(result.content[0].text, /private-secret/u);
+  }
 });
 
 test("MCP propagates structured path-safe profile validation diagnostics", async () => {
