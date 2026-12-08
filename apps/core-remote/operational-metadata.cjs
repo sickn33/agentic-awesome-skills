@@ -75,13 +75,13 @@ const prerequisiteHeading = /^(?:prerequisites|requirements|setup|installation|e
 const runtimeNames = [
   ["Node", /\bnode(?:\.js)?\b(?:\s+(?:version\s+|v)?(\d+(?:\.\d+)*\+?))?/gi],
   ["Python", /\bpython\b(?:\s*(?:version\s+|v)?(\d+(?:\.\d+)*\+?))?/gi],
-  ["Go", /\bGo(?:\s+(\d+(?:\.\d+)*\+?))?/g],
-  ["Rust", /\bRust(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
-  ["Docker", /\bDocker(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
-  ["Deno", /\bDeno(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
-  ["Bun", /\bBun(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
+  ["Go", /\bGo\b(?:\s+(\d+(?:\.\d+)*\+?))?/g],
+  ["Rust", /\bRust\b(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
+  ["Docker", /\bDocker\b(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
+  ["Deno", /\bDeno\b(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
+  ["Bun", /\bBun\b(?:\s+(\d+(?:\.\d+)*\+?))?/gi],
 ];
-const externalTool = /\b(?:Chromium|Playwright|GitHub CLI|gh|kubectl|aws|psql|ffmpeg|jq|git|curl|terraform)\b/gi;
+const externalTool = /\b(?:(?:Google )?Chrome|Chromium|pandoc|Playwright|GitHub CLI|gh|kubectl|aws|psql|ffmpeg|jq|git|curl|terraform)\b/gi;
 const credentialName = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:API_KEY|ACCESS_KEY|CLIENT_ID|CLIENT_SECRET|PRIVATE_KEY|KEY|TOKEN|PASSWORD|SECRET|CREDENTIALS)\b|\b(?:API_KEY|ACCESS_TOKEN|CLIENT_ID|CLIENT_SECRET)\b/g;
 const sideEffect = /\b(?:network|(?:outbound|HTTP) requests?|internet|offline|filesystem|writes?|modif(?:y|ies)|subprocess(?:es)?|spawn(?:s)?|read-only|side effects?)\b/i;
 
@@ -115,7 +115,7 @@ function extractOperationalMetadata(prose, doc, sections = markdownSections(pros
   const tools = new Set(declaredList(doc, "externalTools"));
   for (const tool of runtimeText.match(externalTool) ?? []) {
     const key = tool.toLowerCase();
-    tools.add({ chromium: "Chromium", playwright: "Playwright", "github cli": "gh" }[key] ?? key);
+    tools.add({ chrome: "Google Chrome", "google chrome": "Google Chrome", chromium: "Chromium", playwright: "Playwright", "github cli": "gh" }[key] ?? key);
   }
   const credentialText = [
     ...declaredRequirements, ...declaredList(doc, "credentials"), prereqText,
