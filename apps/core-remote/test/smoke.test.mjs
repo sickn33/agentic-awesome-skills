@@ -108,7 +108,7 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
 test("health reports the hosted Worker version", async () => {
   const response = await worker.fetch(new Request("https://test/health"), env);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).version, "0.1.9");
+  assert.equal((await response.json()).version, "0.1.10");
 });
 
 test("hosted topic pages match the verified local catalog on each endpoint", { skip: !topicSearch }, async () => {
@@ -718,6 +718,28 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
     assert.deepEqual(data.result.structuredContent.availability, discovery.availability);
   }
+});
+
+test("runtime and tool names match whole words in prerequisites", () => {
+  const unrelated = metadata.extractOperationalMetadata(
+    "## Prerequisites\nGoogle JavaScript Nodes Pythonista Rustic Dockerfile Denoise Bundle ChromeOS pandocfilters",
+  );
+  assert.equal(unrelated.runtimes, undefined);
+  assert.equal(unrelated.externalTools, undefined);
+
+  const actual = metadata.extractOperationalMetadata(
+    "## Prerequisites\nNode.js v22, Python 3.12+, Go 1.24, Rust 1.86, Docker 28, Deno 2, Bun 1.2.\nPandoc, Chrome, Google Chrome, Chromium.",
+  );
+  assert.deepEqual(actual.runtimes, ["Node 22", "Python 3.12+", "Go 1.24", "Rust 1.86", "Docker 28", "Deno 2", "Bun 1.2"]);
+  assert.deepEqual(actual.externalTools, ["pandoc", "Google Chrome", "Chromium"]);
+});
+
+test("get_skill reports pandoc and Google Chrome for geo-report-pdf", async () => {
+  const client = await connectProduct("192.0.2.147");
+  const { operationalCard } = successfulPayload(await client.tool("get_skill", { id: "geo-report-pdf" }));
+  assert.ok(!(operationalCard.runtimes ?? []).some((runtime) => /^Go(?:\s|$)/.test(runtime)));
+  assert.ok(operationalCard.externalTools.includes("pandoc"));
+  assert.ok(operationalCard.externalTools.includes("Google Chrome"));
 });
 
 test("limitations end at clean boundaries and cards expose only compact author declarations", async () => {
