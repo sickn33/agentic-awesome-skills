@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { searchSkills, normalizeSearchInput } = require("../../lib/aas-v1/search");
+const { searchSkills, normalizeSearchInput, getSkill } = require("../../lib/aas-v1/search");
 const { normalizeToken, normalizeCategory, tokenize } = require("../../lib/aas-v1/normalize");
 const { loadBundledCatalog } = require("../../lib/aas-v1/catalog");
 const { McpServer } = require("../../lib/aas-v1/mcp");
@@ -103,7 +103,7 @@ test("MCP preserves explicit query options in server-owned evidence trace", asyn
   await server.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
   await server.handle({ jsonrpc: "2.0", method: "notifications/initialized" });
   const args = { query: "react accessibility", matchMode: "topic", relatedTopics: ["accessible web"],
-    requiredTerms: ["react"], categories: ["frontend"], tags: [] };
+    requiredTerms: ["react"], categories: ["frontend"], tags: [], availableOnly: true };
   const response = await server.handle({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_skills", arguments: args } });
   assert.equal(response.result.isError, false);
   const input = server.selectionTrace.at(-1).input;
@@ -182,7 +182,10 @@ test("PostgreSQL topic alternatives discover body-only matches and exhaust deter
   const input = { query: "PostgreSQL", relatedTopics: ["POSTGRES", "psql"] };
   const pages = retrieveTopic(current, input, 11);
   const reordered = retrieveTopic(current, { query: "PSQL", relatedTopics: ["POSTGRESQL", "postgres"] }, 50);
-  assert.deepEqual(pages, reordered);
+  const withoutTopicPriority = ({ matchedBy, matchedTopics, ...result }) => ({
+    ...result, matchedTopics: [...matchedTopics].sort(),
+  });
+  assert.deepEqual(pages.map(withoutTopicPriority), reordered.map(withoutTopicPriority));
   assert.ok(pages.some(({ id }) => id === "azure-resource-manager-postgresql-dotnet"));
   assert.ok(pages.some(({ id }) => id === "database-migration"));
   const legacy = new Set([input.query, ...input.relatedTopics].flatMap((query) =>
@@ -355,4 +358,80 @@ test("topic mode reports matchedFields across metadata, headings, body, and repe
   assert.deepEqual(byId.get("metadata-only"), ["metadata"]);
   assert.deepEqual(byId.get("two-in-content"), ["metadata", "headings", "body"]);
   assert.deepEqual(byId.get("three-in-content"), ["headings", "body", "repeated"]);
+});
+
+test("discovery catalog results expose endpoint availability and paginate the active match set", () => {
+  const endpoint = { skills: [catalog.skills[2], catalog.skills[3]], discoveryCatalog: catalog };
+  const input = { query: "migration postgres", limit: 1 };
+  const first = searchSkills(endpoint, input);
+  assert.equal(first.catalogTotalMatches, 3);
+  assert.equal(first.totalMatches, 3);
+  assert.equal(first.availableMatches, 1);
+  assert.equal(first.nextCursor, 1);
+  assert.deepEqual(first.results[0].availability, {
+    catalogPresent: true, contentAvailable: false, selectableOnEndpoint: false,
+    availabilityReason: "not-enabled-on-endpoint",
+  });
+
+  const enabled = searchSkills(endpoint, { ...input, availableOnly: true });
+  assert.equal(enabled.catalogTotalMatches, 3);
+  assert.equal(enabled.availableMatches, 1);
+  assert.equal(enabled.totalMatches, 1);
+  assert.equal(enabled.nextCursor, null);
+  assert.equal(enabled.results[0].id, "d-database");
+  assert.deepEqual(enabled.results[0].availability, {
+    catalogPresent: true, contentAvailable: true, selectableOnEndpoint: true,
+    availabilityReason: "enabled-on-endpoint",
+  });
+  assert.equal(searchSkills(endpoint, { ...input, cursor: 2 }).results[0].id, "d-database");
+  const enabledFirst = searchSkills(endpoint, { availableOnly: true, limit: 1 });
+  assert.equal(enabledFirst.nextCursor, 1);
+  assert.equal(searchSkills(endpoint, { availableOnly: true, limit: 1, cursor: enabledFirst.nextCursor }).results[0].id, "d-database");
+  assert.equal(searchSkills(endpoint, { query: "migration", availableOnly: true }).totalMatches, 0);
+  assert.equal(searchSkills(catalog, input).availableMatches, 3);
+  assert.throws(() => getSkill(endpoint, "b-postgres"), { code: "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT" });
+  assert.throws(() => getSkill(endpoint, "missing"), { code: "AAS_SKILL_NOT_FOUND" });
+});
+
+test("topic results identify query and alternative matches with normalized topic strings", () => {
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const skills = [
+    { id: "security", name: "Security", description: "MCP security guidance." },
+    { id: "prompts", name: "Prompt review", description: "Prompt injection in MCP." },
+    { id: "both", name: "Tool review", description: "MCP security. Review prompt injection and tool poisoning." },
+    { id: "no-mcp", name: "General guidance", description: "Review security and prompt injection." },
+  ];
+  const index = new Map();
+  skills.forEach((skill, position) => indexTopicFields(index, position, { metadata: [skill.description] }));
+  const endpoint = { skills: [skills[1]], discoveryCatalog: { skills } };
+  const input = { matchMode: "topic", query: "SECURITY", relatedTopics: ["Prompt Injection", "Tool Poisoning"], requiredTerms: ["mcp"] };
+  const page = searchSkills(endpoint, input, index);
+  assert.deepEqual(page.results.map(({ matchedBy, matchedTopics }) => [matchedBy, matchedTopics]), [
+    ["query", ["security"]],
+    ["relatedTopic", ["prompt injection"]],
+    ["both", ["security", "prompt injection", "tool poisoning"]],
+  ]);
+  assert.match(page.results[1].matchSnippet, /Prompt review — Prompt injection/);
+  const hostedCore = require("../../../apps/core-remote/pure-core.cjs");
+  const enabled = hostedCore.searchSkills(endpoint, { ...input, availableOnly: true }, index);
+  assert.deepEqual(enabled.results.map(({ id }) => id), ["prompts"]);
+  assert.equal(enabled.availableMatches, 1);
+  assert.equal(enabled.catalogTotalMatches, 3);
+  assert.deepEqual(searchSkills(endpoint, { ...input, relatedTopics: ["security"] }, index)
+    .results[0].matchedTopics, ["security"]);
+});
+
+test("legacy modes provide deterministic snippets with a matching trigger or bounded description", () => {
+  const skills = [
+    { id: "aria", name: "Aria", description: "The Architect defines the system.", searchTokens: ["aria"] },
+    { id: "wai-aria", name: "WAI-ARIA", description: "Accessibility " + "patterns ".repeat(30), searchTokens: ["aria", "accessibility"] },
+    { id: "trigger", name: "Trigger guide", description: "General guidance.", searchTokens: ["aria"], triggers: ["Validate WAI-ARIA labels"] },
+  ];
+  for (const matchMode of ["any", "all"]) {
+    const { results } = searchSkills({ skills }, { query: "aria", matchMode });
+    assert.equal(results[0].matchSnippet, "Aria — The Architect defines the system.");
+    assert.match(results[1].matchSnippet, /^WAI-ARIA — Accessibility.*patterns…$/u);
+    assert.ok([...results[1].matchSnippet].length <= 160);
+    assert.equal(results[2].matchSnippet, "Trigger guide — Validate WAI-ARIA labels");
+  }
 });

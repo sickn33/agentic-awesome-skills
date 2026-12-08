@@ -80,6 +80,7 @@ function invalidResult(issues) {
     code: "AAS_STACK_MANIFEST_INVALID",
     category: "invalidInput",
     details: sanitizeValidationDetails({ issues }),
+    nextStep: "Correct the manifest fields listed in details.issues and retry.",
   };
 }
 

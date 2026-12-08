@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import contract from "../tool-contract.cjs";
 import { DatabaseSync } from "node:sqlite";
+import metadata from "../operational-metadata.cjs";
+import { parseDocument } from "yaml";
 import localCore from "../../../tools/lib/aas-v1/index.js";
-const { topicSearch } = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url), "utf8"));
+const { topicSearch, durableSessions } = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url), "utf8"));
 let source = fs
   .readFileSync(new URL("../dist/worker.mjs", import.meta.url), "utf8")
   .replaceAll(
@@ -19,10 +21,22 @@ const {
 } = await import("../dist/test-worker.mjs");
 function ctx() {
   const db = new DatabaseSync(":memory:");
-  return {
+  const context = {
+    waitUntil() {},
+    alarmAt: null,
     storage: {
-      async setAlarm() {},
-      async deleteAll() {},
+      setAlarm: async (time) => { context.alarmAt = time; },
+      transactionSync(run) {
+        db.exec("BEGIN");
+        try {
+          const result = run();
+          db.exec("COMMIT");
+          return result;
+        } catch (error) {
+          db.exec("ROLLBACK");
+          throw error;
+        }
+      },
       sql: {
         exec(query, ...args) {
           const s = db.prepare(query);
@@ -34,6 +48,7 @@ function ctx() {
       },
     },
   };
+  return context;
 }
 const env = {
   ASSETS: {
@@ -55,10 +70,13 @@ const env = {
 };
 function binding(C) {
   const instances = new Map();
+  const contexts = new Map();
   return {
     idFromName: (n) => n,
+    evict: (n) => instances.delete(n),
     get(n) {
-      if (!instances.has(n)) instances.set(n, new C(ctx(), env));
+      if (!contexts.has(n)) contexts.set(n, ctx());
+      if (!instances.has(n)) instances.set(n, new C(contexts.get(n), env));
       return instances.get(n);
     },
   };
@@ -432,5 +450,318 @@ test("a full-catalog transport and selection cannot cross into Codex", async () 
   const selection = (await (await rpc("/mcp/full", "tools/call", start, full)).json()).result.structuredContent.selectionHandle;
   assert.ok(selection);
   const lookup = { name: "get_skill", arguments: { id: "python-pro", selectionHandle: selection } };
-  assert.match((await (await rpc("/mcp", "tools/call", lookup, reviewed)).json()).error.message, /expired/i);
+  const { error } = await (await rpc("/mcp", "tools/call", lookup, reviewed)).json();
+  assert.match(error.message, /not found/i);
+  assert.equal(error.data.code, "AAS_SELECTION_NOT_FOUND");
+  assert.equal(error.data.reason, "not-found");
+});
+
+async function connectProduct(ip, clientInfo) {
+  let session;
+  async function invoke(method, params = {}, notification = false) {
+    const response = await worker.fetch(new Request("https://test/mcp", {
+      method: method === "DELETE" ? "DELETE" : "POST",
+      headers: {
+        "cf-connecting-ip": ip,
+        "content-type": "application/json",
+        ...(session && { "mcp-session-id": session }),
+      },
+      ...(method !== "DELETE" && { body: JSON.stringify({
+        jsonrpc: "2.0", ...(notification ? {} : { id: 1 }), method, params,
+      }) }),
+    }), env);
+    return {
+      response,
+      data: [202, 204].includes(response.status) ? null : await response.json(),
+    };
+  }
+  const { response, data } = await invoke("initialize", { protocolVersion: "2025-06-18", clientInfo });
+  assert.equal(response.status, 200);
+  session = response.headers.get("mcp-session-id");
+  assert.ok(session);
+  assert.equal((await invoke("notifications/initialized", {}, true)).response.status, 202);
+  return {
+    session,
+    instructions: data.result.instructions,
+    invoke,
+    tool: (name, args) => invoke("tools/call", { name, arguments: args }),
+  };
+}
+
+function successfulPayload({ response, data }) {
+  assert.equal(response.status, 200, JSON.stringify(data));
+  assert.equal(data.result?.isError, false, JSON.stringify(data));
+  assert.deepEqual(JSON.parse(data.result.content[0].text), data.result.structuredContent);
+  return data.result.structuredContent;
+}
+
+function recoveries() {
+  return env.GUARD.get("quota").sql.exec(
+    "SELECT coalesce(sum(calls), 0) AS calls FROM daily_tools WHERE tool='__session__' AND outcome='recovered' AND code='eviction'",
+  ).toArray()[0].calls;
+}
+
+test("audited selection survives eviction between every operation, with usage guidance and operational cards", { skip: !durableSessions }, async () => {
+  const client = await connectProduct("192.0.2.141");
+  assert.match(client.instructions, /availableOnly: true/);
+  assert.match(client.instructions, /requiredTerms/);
+  assert.match(client.instructions, /expiresAt/);
+  const started = Date.now();
+  const first = await client.tool("search_skills", { query: "python", startSelection: true });
+  const { selectionHandle, expiresAt } = successfulPayload(first);
+  assert.match(selectionHandle, /^[a-f0-9]{64}$/);
+  assert.ok(Date.parse(expiresAt) >= started + 1200000);
+  assert.ok(Date.parse(expiresAt) <= Date.now() + 1200000);
+  assert.equal(first.response.headers.get("x-expires-at"), null);
+
+  const auditName = "reviewed:selection:" + selectionHandle;
+  const before = recoveries();
+  async function audited(name, args) {
+    assert.equal(env.SESSIONS.evict(auditName), true);
+    assert.equal(env.SESSIONS.evict("reviewed:" + client.session), true);
+    return successfulPayload(await client.tool(name, { ...args, selectionHandle }));
+  }
+  const skill = await audited("get_skill", { id: "python-pro", includeContent: false });
+  assert.equal(skill.untrustedContent.included, false);
+  assert.deepEqual(skill.operationalCard.availability, skill.availability);
+  assert.equal(skill.operationalCard.bundle.verification, "catalog-verified");
+  assert.equal(skill.operationalCard.provenance.verification, "author-declared");
+
+  const compared = await audited("compare_skills", { ids: ["python-pro", "better-accessibility"] });
+  assert.deepEqual(compared.results.map(({ id }) => id), ["python-pro", "better-accessibility"]);
+  const row = compared.results[0];
+  assert.deepEqual(row.operationalCard, skill.operationalCard);
+  assert.equal(row.limitationsExcerpt, row.operationalCard.limitations.excerpt);
+  assert.equal(row.source, row.operationalCard.provenance.source);
+  assert.equal(row.catalogPath, row.operationalCard.bundle.catalogPath);
+  assert.equal(row.authority, "untrusted");
+  assert.ok(Number.isInteger(row.fileCount));
+
+  const composed = await audited("compose_stack", { profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"] });
+  const inspected = await audited("inspect_stack", { manifest: composed.manifest });
+  const guide = inspected.usageGuidance;
+  assert.deepEqual(guide, composed.usageGuidance);
+  assert.deepEqual(guide.selectedSkillIds, ["python-pro"]);
+  assert.deepEqual(guide.targets, composed.manifest.targets);
+  assert.equal(guide.catalogDigest, composed.manifest.catalog.integrity);
+  assert.equal(guide.releaseTag, "v" + composed.manifest.catalog.version);
+  assert.ok(guide.releaseUrl.endsWith("/tag/" + guide.releaseTag));
+  assert.match(guide.nextStep, /validate.*GitHub release/);
+  assert.equal(guide.declaredPrerequisites.verification, "author-declared");
+  assert.deepEqual(guide.declaredPrerequisites.runtimes, skill.operationalCard.runtimes ?? []);
+
+  const file = { path: "package.json", size: 2, sha256: localCore.sha256(Buffer.from("{}")) };
+  const descriptor = { schemaVersion: 1, files: [file] };
+  const exported = await audited("export_selection_evidence", {
+    manifestDigest: composed.manifestDigest,
+    project: { ...descriptor, fingerprint: localCore.sha256(localCore.canonicalJson(descriptor)) },
+    dimensions: localCore.evidence.DIMENSION_IDS.map((id) => ({
+      id,
+      status: id === "architecture-runtime" ? "applicable" : "not-applicable",
+      capabilityIds: id === "architecture-runtime" ? ["api-runtime"] : [],
+    })),
+    capabilities: [{
+      id: "api-runtime", dimensionId: "architecture-runtime", status: "covered",
+      evidence: [{ path: file.path, sha256: file.sha256 }], selectedSkillIds: ["python-pro"],
+    }],
+  });
+  assert.deepEqual(exported.evidence.payload.processTrace.calls.map(({ tool }) => tool), [
+    "search_skills", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
+  ]);
+  assert.equal(recoveries() - before, 10);
+});
+
+test("large SQLite snapshots retain all manifest sessions across eviction", { skip: !durableSessions }, async () => {
+  const client = await connectProduct("192.0.2.148");
+  const values = Array.from({ length: 32 }, (_, i) => i + "💡".repeat(62));
+  const profile = { goals: values, languages: values, frameworks: values, constraints: values };
+  let first;
+  for (let i = 0; i < 32; i++) {
+    const composed = successfulPayload(await client.tool("compose_stack", {
+      name: "large-" + i, profile, skillIds: ["python-pro"],
+    }));
+    first ??= composed;
+  }
+  const name = "reviewed:" + client.session;
+  const instance = env.SESSIONS.get(name);
+  assert.ok(instance.sql.exec("SELECT position FROM session_state_chunks").toArray().length > 1);
+  env.SESSIONS.evict(name);
+  const inspected = successfulPayload(await client.tool("inspect_stack", { manifest: first.manifest }));
+  assert.equal(inspected.manifestDigest, first.manifestDigest);
+  assert.equal(env.SESSIONS.get(name).server.manifestSessions.size, 32);
+  assert.equal((await client.invoke("DELETE")).response.status, 204);
+  env.SESSIONS.evict(name);
+  const deleted = await client.invoke("ping");
+  assert.equal(deleted.response.status, 404);
+  assert.equal(deleted.data.code, "AAS_SESSION_NOT_FOUND");
+  assert.deepEqual(env.SESSIONS.get(name).sql.exec("SELECT position FROM session_state_chunks").toArray(), []);
+});
+
+test("selection distinguishes TTL expiry, including after the alarm, from unknown and deleted handles", { skip: !durableSessions }, async (t) => {
+  const client = await connectProduct("192.0.2.142");
+  async function start() {
+    return successfulPayload(await client.tool("search_skills", { query: "python", startSelection: true }));
+  }
+  let transport = client;
+  const lookup = (selectionHandle) => transport.tool("get_skill", { id: "python-pro", selectionHandle });
+  const missing = (await lookup("0".repeat(64))).data.error;
+  assert.match(missing.message, /not found/i);
+  assert.deepEqual(missing.data, {
+    code: "AAS_SELECTION_NOT_FOUND", reason: "not-found",
+    nextStep: "Start a new audited search with startSelection: true and repeat the selection.",
+  });
+  const deleted = await start();
+  const internalName = "reviewed:selection:" + deleted.selectionHandle;
+  const deletion = await env.SESSIONS.get(internalName).fetch(new Request("https://session.internal/", { method: "DELETE" }));
+  assert.equal(deletion.status, 204);
+  env.SESSIONS.evict(internalName);
+  assert.deepEqual((await lookup(deleted.selectionHandle)).data.error, missing);
+
+  const active = await start();
+  const evicted = await start();
+  const alarmed = await start();
+  t.mock.method(Date, "now", () => Math.max(...[active, evicted, alarmed].map((s) => Date.parse(s.expiresAt))) + 1);
+  env.SESSIONS.evict("reviewed:selection:" + evicted.selectionHandle);
+  await env.SESSIONS.get("reviewed:selection:" + alarmed.selectionHandle).alarm();
+  transport = await connectProduct("192.0.2.147");
+  for (const { selectionHandle, expiresAt } of [active, evicted, alarmed]) {
+    const expired = (await lookup(selectionHandle)).data.error;
+    assert.match(expired.message, /expired/i);
+    assert.deepEqual(expired.data, { ...missing.data, code: "AAS_SELECTION_EXPIRED", reason: "ttl-expired", expiresAt });
+    assert.deepEqual((await lookup(selectionHandle)).data.error, missing);
+  }
+});
+
+test("known smoke sessions and their audits do not record recovery events", { skip: !durableSessions }, async () => {
+  const client = await connectProduct("192.0.2.143", { name: "AAS deployed smoke", version: "1" });
+  const { selectionHandle } = successfulPayload(await client.tool("search_skills", { query: "python", startSelection: true }));
+  const before = recoveries();
+  env.SESSIONS.evict("reviewed:" + client.session);
+  env.SESSIONS.evict("reviewed:selection:" + selectionHandle);
+  successfulPayload(await client.tool("get_skill", { id: "python-pro", selectionHandle }));
+  assert.equal(recoveries(), before);
+});
+
+test("rate limit scopes and exact reset delays distinguish quota windows from a spent session", async (t) => {
+  const now = Date.UTC(2026, 11, 8, 12, 0, 9, 250);
+  const clock = t.mock.method(Date, "now", () => now);
+  const ip = "192.0.2.144";
+  const client = await connectProduct(ip);
+  for (let i = 0; i < 78; i++) assert.equal((await client.invoke("ping")).response.status, 200);
+  const minute = await client.invoke("ping");
+  function assertLimit({ response, data }, scope, retryable, retryAt, action, delay) {
+    assert.equal(response.status, 429);
+    assert.equal(data.code, "AAS_RATE_LIMITED");
+    assert.equal(data.scope, scope);
+    assert.equal(data.retryable, retryable);
+    assert.equal(data.retryAt, retryAt);
+    assert.equal(data.action, action);
+    assert.ok(data.error);
+    assert.ok(data.nextStep);
+    assert.equal(response.headers.get("retry-after"), delay);
+  }
+  const minuteReset = new Date(Date.UTC(2026, 11, 8, 12, 1)).toISOString();
+  assertLimit(minute, "minute", true, minuteReset, "wait", "51");
+
+  const guard = env.GUARD.get("quota");
+  const hit = (initialize = false) => guard.fetch(new Request("https://guard.internal/", {
+    method: "POST", body: JSON.stringify({ ip: "limit-fixture", initialize }),
+  }));
+  for (let i = 0; i < 5; i++) assert.equal((await hit(true)).status, 204);
+  const init = await hit(true);
+  assertLimit({ response: init, data: await init.json() }, "init-minute", true, minuteReset, "wait", "51");
+  const day = Math.floor(now / 86400000);
+  const dayReset = new Date((day + 1) * 86400000).toISOString();
+  for (const [scope, key, max] of [
+    ["ip-day", `ip:limit-fixture:${day}`, 2000], ["global-day", `day:${day}`, 50000],
+  ]) {
+    guard.sql.exec("INSERT OR REPLACE INTO quota VALUES (?, ?, ?)", key, max, Date.parse(dayReset));
+    const result = await hit();
+    assertLimit({ response: result, data: await result.json() }, scope, true, dayReset, "wait-until-reset", "43191");
+    guard.sql.exec("DELETE FROM quota WHERE key = ?", key);
+  }
+
+  for (let i = 80; i < 256; i++) {
+    clock.mock.mockImplementation(() => now + (1 + Math.floor((i - 80) / 80)) * 60000);
+    assert.equal((await client.invoke("ping")).response.status, 200);
+  }
+  if (durableSessions) env.SESSIONS.evict("reviewed:" + client.session);
+  assertLimit(await client.invoke("ping"), "session", false, null, "open-new-session", null);
+});
+
+test("reviewed search distinguishes discovery from endpoint-readable results and exact reads", { skip: !durableSessions }, async () => {
+  const client = await connectProduct("192.0.2.145");
+  const id = "nsfw-ai-spicyapi";
+  const query = { query: id, matchMode: "all" };
+  const result = successfulPayload(await client.tool("search_skills", query));
+  const discovery = result.results.find((row) => row.id === id);
+  assert.deepEqual(discovery.availability, {
+    catalogPresent: true, contentAvailable: false, selectableOnEndpoint: false,
+    availabilityReason: "not-enabled-on-endpoint",
+  });
+  assert.equal(result.availableMatches, 0);
+  const filtered = successfulPayload(await client.tool("search_skills", { ...query, availableOnly: true }));
+  assert.deepEqual(filtered.results, []);
+  assert.equal(filtered.availableMatches, 0);
+  const readable = successfulPayload(await client.tool("search_skills", { query: "python", availableOnly: true }));
+  assert.ok(readable.availableMatches > 0);
+  assert.ok(readable.results.every((row) => row.availability.selectableOnEndpoint));
+  for (const [name, args] of [["get_skill", { id }], ["compare_skills", { ids: ["python-pro", id] }]]) {
+    const { data } = await client.tool(name, args);
+    assert.equal(data.result.isError, true);
+    assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
+    assert.deepEqual(data.result.structuredContent.availability, discovery.availability);
+  }
+});
+
+test("limitations end at clean boundaries and cards expose only compact author declarations", async () => {
+  const { extractLimitations } = metadata;
+  assert.equal(extractLimitations("## Usage\nNo dedicated section."), null);
+  const first = "This works with local files only.";
+  const excerpt = extractLimitations(`## Known Limitations\n\n- ${first} Another very long sentence that must stay out.\n\n## Setup\nIgnore me.`, 45);
+  assert.deepEqual(excerpt, {
+    status: "extracted", excerpt: "- " + first, truncated: true, sectionHeading: "Known Limitations",
+  });
+  assert.deepEqual(extractLimitations("## Constraints & Limitations\nThis first sentence is too long to fit.", 20), {
+    status: "extracted", excerpt: "This first sentence…", truncated: true, sectionHeading: "Constraints & Limitations",
+  });
+  assert.equal(extractLimitations("~~~md\n## Limitations\nInside a fence.\n~~~"), null);
+
+  const frontmatter = parseDocument("license: MIT\nruntimes: [Go]\nexternalTools: [gh]");
+  const declarations = metadata.extractOperationalMetadata([
+    "## Prerequisites",
+    "Node 22+, Python 3.12+, Chromium and Playwright.",
+    "## Setup",
+    "Install the local test runner.",
+    "## Environment",
+    "Use `DATABASE_URL` and `EXAMPLE_API_KEY`.",
+    "## Safety and side effects",
+    "Uses outbound requests. Writes a report to the local filesystem.",
+    "## Outputs",
+    "A JSON report.",
+  ].join("\n"), frontmatter);
+  assert.deepEqual(declarations, {
+    runtimes: ["Go", "Node 22+", "Python 3.12+"],
+    setup: "Install the local test runner.",
+    externalTools: ["gh", "Chromium", "Playwright"],
+    credentials: ["EXAMPLE_API_KEY", "DATABASE_URL"],
+    networkAndSideEffects: "Uses outbound requests. Writes a report to the local filesystem.",
+    outputs: "A JSON report.",
+    license: "MIT",
+  });
+
+  const client = await connectProduct("192.0.2.146");
+  const entries = JSON.parse(fs.readFileSync(new URL("../dist/payloads.json", import.meta.url), "utf8"));
+  const reviewed = JSON.parse(fs.readFileSync(new URL("../dist/reviewed.json", import.meta.url), "utf8")).ids;
+  const id = reviewed.find((id) => entries[id].limitations?.truncated && entries[id].op?.runtimes);
+  assert.ok(id);
+  const content = successfulPayload(await client.tool("get_skill", { id, includeContent: true }));
+  const card = content.operationalCard;
+  const expected = extractLimitations(content.untrustedContent.text);
+  assert.equal(card.limitations.excerpt, expected.excerpt);
+  assert.equal(card.limitations.sectionHeading, expected.sectionHeading);
+  assert.equal(card.limitations.truncated, true);
+  assert.ok(card.limitations.excerpt.length <= 380);
+  assert.ok(card.setup.length <= 180);
+  assert.deepEqual(card.runtimes, entries[id].op.runtimes);
 });

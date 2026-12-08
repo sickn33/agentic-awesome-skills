@@ -13,6 +13,7 @@ const ISSUE_KEYWORDS = new Set([
   "enum",
   "maxItems",
   "maxLength",
+  "maximum",
   "minItems",
   "minLength",
   "minimum",
@@ -24,13 +25,17 @@ const ISSUE_KEYWORDS = new Set([
   "uniqueItems",
 ]);
 const SAFE_FIELD_SEGMENTS = new Set([
+  "arguments",
+  "_meta",
   "attempt",
+  "availableOnly",
   "calls",
   "canonicalInputBytes",
   "canonicalOutputBytes",
   "capabilities",
   "capabilityIds",
   "catalog",
+  "categories",
   "client",
   "commit",
   "constraints",
@@ -55,6 +60,7 @@ const SAFE_FIELD_SEGMENTS = new Set([
   "limit",
   "manifest",
   "manifestDigest",
+  "matchMode",
   "metadata",
   "model",
   "name",
@@ -65,18 +71,23 @@ const SAFE_FIELD_SEGMENTS = new Set([
   "profile",
   "projectType",
   "query",
+  "relatedTopics",
+  "requiredTerms",
   "retryOf",
   "runtimeObservations",
   "schemaVersion",
   "scope",
   "selectedSkillIds",
+  "selectionHandle",
   "sequence",
   "sha256",
   "skillIds",
   "skills",
   "size",
   "stack",
+  "startSelection",
   "status",
+  "tags",
   "targets",
   "toCatalogDigest",
   "tool",
@@ -90,7 +101,7 @@ function logicalField(pathValue) {
     : pathValue.replace(/^\$\.?/, "").replace(/\[(\d*)\]/g, ".$index").split(".");
   let result = "";
   for (const part of pointer.filter(Boolean).slice(0, 16)) {
-    if (/^\d+$/.test(part) || part === "$index") {
+    if (/^\d+$/.test(part) || part === "$index" || part === "[]") {
       result += "[]";
     } else if (SAFE_FIELD_SEGMENTS.has(part)) {
       result += result ? `.${part}` : part;
@@ -107,7 +118,7 @@ function issueLimit(issue) {
   if (typeof issue?.limit === "string" && /^[a-z]{1,16}$/.test(issue.limit)) return issue.limit;
   const keyword = issue?.keyword;
   const params = issue?.params;
-  if (["maxItems", "maxLength", "minItems", "minLength"].includes(keyword)
+  if (["maxItems", "maxLength", "maximum", "minItems", "minLength", "minimum"].includes(keyword)
     && Number.isSafeInteger(params?.limit) && params.limit >= 0) return params.limit;
   if (keyword === "additionalProperties") return false;
   if (keyword === "type" && typeof params?.type === "string" && /^[a-z]{1,16}$/.test(params.type)) return params.type;
