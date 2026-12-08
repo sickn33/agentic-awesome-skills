@@ -101,4 +101,4 @@ Keep external collection read-only and within the approved scope. Sherlock sends
 - [Sherlock usage](https://sherlockproject.xyz/usage)
 - [Have I Been Pwned FAQ](https://haveibeenpwned.com/FAQs)
 - [ExifTool documentation](https://exiftool.org/)
-- [Privacy by Design](../privacy-by-design/SKILL.md) covers product-level privacy design and data handling. This skill audits existing public exposure and publication files.
+- [Privacy by Design](https://github.com/sickn33/agentic-awesome-skills/tree/main/skills/privacy-by-design) covers product-level privacy design and data handling. This skill audits existing public exposure and publication files.
