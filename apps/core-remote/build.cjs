@@ -9,6 +9,7 @@ const { loadBundledCatalog } = require(
 );
 const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/lib/aas-v1/skill-files"));
 const topicShard = require("./topic-shard.cjs");
+const { extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
 const catalog = loadBundledCatalog({ root });
 const out = path.join(__dirname, "dist");
 if (process.env.AAS_EXPECTED_VERSION && catalog.version !== process.env.AAS_EXPECTED_VERSION) {
@@ -46,12 +47,17 @@ for (const skill of catalog.skills) {
   if ("sha256-" + crypto.createHash("sha256").update(bytes).digest("hex") !== ref.sha256) throw Error("Skill content differs from catalog");
   const prose = JSON.parse(bytes).text;
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(prose);
-  const source = frontmatter ? parseDocument(frontmatter[1]).get("source") : null;
-  const limits = /^## +Limitations[^\n]*\n([\s\S]*?)(?=^#{1,2} |(?![\s\S]))/mi.exec(prose);
+  const doc = frontmatter ? parseDocument(frontmatter[1]) : null;
+  const source = doc?.get("source");
+  const markdown = prose.slice(frontmatter?.[0].length ?? 0);
+  const sections = markdownSections(markdown);
+  const limitations = extractLimitations(markdown, 380, sections);
+  const op = extractOperationalMetadata(markdown, doc, sections);
   payloads[skill.id] = {
     content: asset(bytes),
-    source: typeof source === "string" ? source.slice(0, 400) : null,
-    limitations: limits?.[1]?.trim().slice(0, 350) || null,
+    ...(typeof source === "string" && source.trim() && { source: source.trim().slice(0, 400) }),
+    ...(limitations && { limitations }),
+    ...(Object.keys(op).length && { op }),
     files: {},
   };
   for (const f of skill.untrustedFiles || []) {
@@ -69,6 +75,9 @@ const view = require("./reviewed.cjs").reviewedView(catalog.skills, require("./r
 fs.writeFileSync(path.join(out, "reviewed.json"), JSON.stringify(view));
 // Manual deployments can overlay this app on an older published Core runtime.
 const topicSearch = typeof catalog.topicIndex === "function";
+const { McpServer } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
+const durableSessions = typeof McpServer.prototype.exportState === "function"
+  && typeof McpServer.prototype.restoreState === "function";
 let shardAssets = null;
 if (topicSearch) {
   const topics = new Map();
@@ -97,6 +106,7 @@ fs.writeFileSync(
     skillCount: catalog.skills.length,
     assets: assetCount,
     topicSearch,
+    durableSessions,
   }),
 );
 const Ajv = require("ajv/dist/2020"),

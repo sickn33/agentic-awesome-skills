@@ -1,5 +1,9 @@
 import core from "../../tools/lib/aas-v1/mcp/server.js";
 
+// Manual deployment can overlay this app on a catalog tag from before snapshots existed.
+export const durableSessions = typeof core.McpServer.prototype.exportState === "function"
+  && typeof core.McpServer.prototype.restoreState === "function";
+
 const traced = new Set([
   "search_skills",
   "get_skill",
@@ -16,8 +20,9 @@ const tokenSchema = {
 };
 const compare = {
   name: "compare_skills",
-  description:
-    "Compare two to six exact IDs in supplied order. Returns descriptive metadata and bundle inventory summaries. The agent judges suitability.",
+  description: durableSessions
+    ? "Compare two to six exact IDs in supplied order. Returns descriptive metadata, operational cards, and bundle inventory summaries. The agent judges suitability."
+    : "Compare two to six exact IDs in supplied order. Returns descriptive metadata and bundle inventory summaries. The agent judges suitability.",
   annotations: core.TOOL_DEFINITIONS[0].annotations,
   inputSchema: {
     type: "object",
@@ -45,8 +50,9 @@ export const productTools = [...core.TOOL_DEFINITIONS, compare].map((tool) => {
     properties.startSelection = {
       type: "boolean",
       const: true,
-      description:
-        "Start an audited workflow and return its private handle. Only use on the first search.",
+      description: durableSessions
+        ? "Start an audited workflow and return its private selectionHandle and expiresAt. Only use on the first search."
+        : "Start an audited workflow and return its private handle. Only use on the first search.",
     };
   return { ...tool, inputSchema: { ...tool.inputSchema, properties } };
 });
@@ -57,6 +63,72 @@ export function withPayload(result, fields) {
     ...result,
     structuredContent: payload,
     content: [{ type: "text", text: JSON.stringify(payload) }],
+  };
+}
+
+const docsUrl = "https://aaskills.tech/docs/aas-core/";
+
+export function buildOperationalCard(item, payload, availability) {
+  const { op = {}, source, limitations } = payload ?? {};
+  const files = item.untrustedFiles ?? [];
+  const hasDirectory = (name) =>
+    files.some(({ path }) => path === name || path.startsWith(name + "/"));
+  return {
+    availability: availability ?? {
+      catalogPresent: true,
+      contentAvailable: true,
+      selectableOnEndpoint: true,
+      availabilityReason: "enabled-on-endpoint",
+    },
+    runtimes: op.runtimes ?? null,
+    setup: op.setup ?? null,
+    externalTools: op.externalTools ?? null,
+    credentials: op.credentials ?? null,
+    networkAndSideEffects: op.networkAndSideEffects ?? null,
+    outputs: op.outputs ?? null,
+    provenance: { source: source ?? null, license: op.license ?? null, verification: "author-declared" },
+    bundle: {
+      fileCount: files.filter(({ type }) => type === "file").length,
+      totalBytes: files.reduce((total, file) => total + (file.type === "file" ? file.size : 0), 0),
+      hasScripts: hasDirectory("scripts"),
+      hasReferences: hasDirectory("references"),
+      catalogPath: item.untrustedContentPath,
+      verification: "catalog-verified",
+    },
+    limitations: {
+      status: limitations?.status ?? "none-extracted",
+      excerpt: limitations?.excerpt || null,
+      truncated: limitations?.truncated ?? false,
+      sectionHeading: limitations?.sectionHeading ?? null,
+      note: limitations
+        ? "Review the full skill instructions before use."
+        : "No limitations section was extracted. Review the full skill instructions before use.",
+    },
+    declarationNotice: "Operational fields extracted from skill metadata/prose are author-declared and unverified; availability and bundle inventory are catalog-verified.",
+  };
+}
+
+function buildUsageGuidance(catalog, payloads, manifest) {
+  const selectedSkillIds = manifest.skills.map(({ id }) => id);
+  const declarations = selectedSkillIds.map((id) => payloads[id]?.op ?? {});
+  const collect = (field) => [...new Set(declarations.flatMap((op) => op[field] ?? []))];
+  const releaseTag = "v" + catalog.version;
+  return {
+    catalogVersion: catalog.version,
+    catalogDigest: catalog.digest,
+    releaseTag,
+    selectedSkillIds,
+    targets: manifest.targets,
+    declaredPrerequisites: {
+      runtimes: collect("runtimes"),
+      setup: collect("setup"),
+      externalTools: collect("externalTools"),
+      credentials: collect("credentials"),
+      verification: "author-declared",
+    },
+    docsUrl,
+    releaseUrl: "https://github.com/sickn33/agentic-awesome-skills/releases/tag/" + releaseTag,
+    nextStep: `Save the manifest and validate it with inspect_stack against the catalog shipped in GitHub release ${releaseTag}. Follow the Core guide to preview and install the selected skill paths at that tag for each manifest target.`,
   };
 }
 
@@ -91,15 +163,17 @@ export async function productRequest(server, request, catalog, payloads) {
         params: { ...request.params, name: "get_skill", arguments: { id } },
       });
       if (!lookup.result || lookup.result.isError) return lookup;
-      const { skill } = lookup.result.structuredContent;
+      const { skill, availability } = lookup.result.structuredContent;
       const item = catalog.skills.find((s) => s.id === id);
+      const operationalCard = buildOperationalCard(item, payloads[id], availability);
       rows.push({
         ...skill,
         fileCount: item.untrustedFiles?.length ?? 0,
         catalogPath: item.untrustedContentPath,
         authority: "untrusted",
-        source: payloads[id].source,
-        limitationsExcerpt: payloads[id].limitations,
+        source: operationalCard.provenance.source,
+        limitationsExcerpt: operationalCard.limitations.excerpt,
+        operationalCard,
       });
     }
     return server.rpcResult(
@@ -114,9 +188,28 @@ export async function productRequest(server, request, catalog, payloads) {
   if (response?.result?.tools) response.result.tools = productTools;
   if (response?.result?.instructions) {
     const original = response.result.instructions;
-    response.result.instructions =
-      "Remote read-only AAS catalog. Answer focused searches directly. Ask a short question only if the answer changes the selection. Reply in the user's language. On zero matches, translate the capability to English, then broaden the query before reporting a gap. For audited workflows start the first search with startSelection:true and pass its private selectionHandle on each subsequent traced call, including export. Never expose handles in documents. When a handle expires, repeat the actual searches, comparisons, composition and inspection. " +
-      original.slice(original.indexOf("Before composing a stack"));
+    const workflow = [
+      "Remote read-only AAS catalog. Reply in the user's language.",
+      "1. Find a skill for the current task. Search with availableOnly: true when you need readable bundles. In topic mode, use requiredTerms for mandatory terms. Compare plausible candidates and read the chosen skill's instructions and operational card.",
+      "2. Prepare a stack for a project. Search each capability, choose exact IDs, compose_stack, then inspect_stack. Use usageGuidance to validate and install the pinned selection for each target.",
+      "3. Check or audit an existing selection. Inspect its manifest against the pinned catalog. To capture new evidence, start the first search with startSelection: true. Pass the private selectionHandle on subsequent traced calls through export_selection_evidence. Keep the handle private and use it before expiresAt. If it expires, repeat the audited operations.",
+    ];
+    response.result.instructions = [...workflow, original].join("\n\n");
+  }
+  const payload = response?.result?.structuredContent;
+  if (payload?.ok && request.method === "tools/call") {
+    const name = request.params.name;
+    if (name === "get_skill") {
+      const item = catalog.skills.find((skill) => skill.id === payload.skill.id);
+      response.result = withPayload(response.result, {
+        operationalCard: buildOperationalCard(item, payloads[item.id], payload.availability),
+      });
+    }
+    if (name === "compose_stack" || name === "inspect_stack") {
+      response.result = withPayload(response.result, {
+        usageGuidance: buildUsageGuidance(catalog, payloads, payload.manifest),
+      });
+    }
   }
   if (response?.result?.structuredContent?.totalMatches === 0)
     response.result = withPayload(response.result, {
