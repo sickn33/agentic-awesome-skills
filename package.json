@@ -7,6 +7,9 @@
   },
   "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,412+ agentic skills.",
   "license": "MIT",
+  "contentPolicy": {
+    "class": "dual-use"
+  },
   "scripts": {
     "validate": "node tools/scripts/run-python.js tools/scripts/validate_skills.py",
     "typecheck:python": "uvx --with PyYAML ty@1.0.0 check --python-version 3.10 tools/scripts/*.py",
@@ -133,6 +136,7 @@
     "aas_core": "tools/bin/install.js"
   },
   "files": [
+    "DISCLOSURE",
     "data/catalog.json",
     "data/plugin-compatibility.json",
     "data/aas-v1",

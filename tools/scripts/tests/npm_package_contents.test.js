@@ -58,6 +58,9 @@ for (const dependency of ["ajv", "sanitize-filename", "yaml"]) {
 const packagedEntries = new Map(packOutput[0].files.map((file) => [file.path, file]));
 const packagedFiles = new Set(packagedEntries.keys());
 
+assert.strictEqual(packageJson.contentPolicy?.class, "dual-use", "package manifest must declare dual-use content");
+assert.ok(packagedFiles.has("DISCLOSURE"), "published package must include the root DISCLOSURE file");
+
 for (const file of packagedFiles) {
   assert.ok(!file.split("/").includes("__pycache__"), `generated Python cache must not ship: ${file}`);
   assert.ok(!/\.py[co]$/i.test(file), `generated Python bytecode must not ship: ${file}`);
