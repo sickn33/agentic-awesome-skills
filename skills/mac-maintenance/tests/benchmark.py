@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -22,9 +23,9 @@ def main():
         for i in range(4):
             (root / f"dup-{i}").write_bytes(b"k" * 32768)
         commands = {
-            "search": [SCRIPTS/"mds","search",root,"--name","dup-"],
-            "duplicates": [SCRIPTS/"mds","duplicates",root,"--min-bytes","32768"],
-            "survey": [SCRIPTS/"mds","survey",root],
+            "search": [sys.executable, SCRIPTS/"mds","search",root,"--name","dup-"],
+            "duplicates": [sys.executable, SCRIPTS/"mds","duplicates",root,"--min-bytes","32768"],
+            "survey": [sys.executable, SCRIPTS/"mds","survey",root],
         }
         if shutil.which("mo"):
             commands["mole-analyze"] = ["mo","analyze","--json",root]

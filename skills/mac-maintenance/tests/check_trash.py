@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
@@ -46,7 +47,7 @@ def main(folder):
             assert not a.exists() and b.is_file()
             run("restore",receipt["trashed"],receipt["token"],b,reject=True)
         finally:
-            subprocess.run([src.parent/"mds", "restore-receipt", receipt["receipt"]], check=True, stdout=subprocess.DEVNULL)
+            subprocess.run([sys.executable, src.parent/"mds", "restore-receipt", receipt["receipt"]], check=True, stdout=subprocess.DEVNULL)
         assert hashlib.sha256(a.read_bytes()).digest()==original
         Path(receipt["receipt"]).unlink()
         print("PASS protected paths, path-bound token, same inode, near duplicate, open file, Trash, restore conflict, content hash")
