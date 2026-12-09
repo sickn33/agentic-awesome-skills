@@ -7,8 +7,8 @@ const path = require("node:path");
 const { fsyncDirectoryAsync } = require("../durability");
 const { canonicalJson, sha256 } = require("../canonical-json");
 const { NPM_PACKAGE_ARCHIVE_LIMITS: RUNTIME_ARCHIVE_LIMITS, parsePackageArchive } = require("./archive");
+const { npmPackageForVersion } = require("../npm-package");
 const {
-  CATALOG_PACKAGE,
   DIGEST_VERSION,
   RUNTIME_IDENTITY_FILE,
   cacheError,
@@ -72,10 +72,10 @@ function validateRuntimeIdentity(identity, expected = {}) {
   for (const key of Object.keys(identity)) {
     if (!allowed.has(key)) throw cacheError("AAS_RUNTIME_IDENTITY_INVALID", `unknown runtime identity field: ${key}`);
   }
-  if (identity.schemaVersion !== 1 || identity.package !== CATALOG_PACKAGE || identity.digestVersion !== DIGEST_VERSION) {
+  const version = validatePackageVersion(identity.version);
+  if (identity.schemaVersion !== 1 || identity.package !== npmPackageForVersion(version) || identity.digestVersion !== DIGEST_VERSION) {
     throw cacheError("AAS_RUNTIME_IDENTITY_INVALID", "runtime identity is incompatible");
   }
-  const version = validatePackageVersion(identity.version);
   const integrity = parseNpmIntegrity(identity.integrity).integrity;
   if (typeof identity.closureDigest !== "string" || !/^sha256-[0-9a-f]{64}$/.test(identity.closureDigest)) {
     throw cacheError("AAS_RUNTIME_IDENTITY_INVALID", "runtime closure digest is invalid");
@@ -105,7 +105,7 @@ function validateRuntimeIdentity(identity, expected = {}) {
   }
   const normalized = {
     schemaVersion: 1,
-    package: CATALOG_PACKAGE,
+    package: identity.package,
     version,
     integrity,
     closureDigest: identity.closureDigest,
@@ -125,18 +125,20 @@ function validateRuntimeIdentity(identity, expected = {}) {
 }
 
 function releaseMetadataUrl(version) {
-  return `${REGISTRY_ORIGIN}/${CATALOG_PACKAGE}/${validatePackageVersion(version)}`;
+  const exactVersion = validatePackageVersion(version);
+  return `${REGISTRY_ORIGIN}/${npmPackageForVersion(exactVersion)}/${exactVersion}`;
 }
 
 async function inspectRuntimeRelease({ version, fetcher = fetchBytes }) {
   const packageVersion = validatePackageVersion(version);
+  const packageName = npmPackageForVersion(packageVersion);
   const bytes = await fetcher(releaseMetadataUrl(packageVersion), 2 * 1024 * 1024);
   let metadata;
   try { metadata = JSON.parse(bytes.toString("utf8")); } catch {
     throw cacheError("AAS_RUNTIME_PACKUMENT_INVALID", "registry metadata is invalid JSON");
   }
   const dist = metadata?.dist;
-  if (metadata?.name !== CATALOG_PACKAGE || metadata?.version !== packageVersion
+  if (metadata?.name !== packageName || metadata?.version !== packageVersion
     || !dist || typeof dist.integrity !== "string" || typeof dist.tarball !== "string") {
     throw cacheError("AAS_RUNTIME_PACKUMENT_INVALID", "registry metadata lacks the exact runtime identity");
   }
@@ -146,7 +148,7 @@ async function inspectRuntimeRelease({ version, fetcher = fetchBytes }) {
     throw cacheError("AAS_RUNTIME_TARBALL_URL_INVALID", "runtime tarball URL is outside the pinned npm origin");
   }
   return {
-    package: CATALOG_PACKAGE,
+    package: packageName,
     version: packageVersion,
     integrity,
     tarballUrl: tarball.href,
@@ -172,8 +174,9 @@ function runtimeRecords(entries, version) {
   try { metadata = JSON.parse(byPath.get("package.json").bytes.toString("utf8")); } catch {
     throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime package metadata is invalid");
   }
-  const bin = typeof metadata.bin === "string" ? { [CATALOG_PACKAGE]: metadata.bin } : metadata.bin;
-  if (metadata.name !== CATALOG_PACKAGE || metadata.version !== version || bin?.["aas-mcp"] !== "tools/bin/aas-mcp.js") {
+  const packageName = npmPackageForVersion(version);
+  const bin = typeof metadata.bin === "string" ? { [packageName]: metadata.bin } : metadata.bin;
+  if (metadata.name !== packageName || metadata.version !== version || bin?.["aas-mcp"] !== "tools/bin/aas-mcp.js") {
     throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime package metadata does not expose the expected MCP binary");
   }
   const bundled = metadata.bundledDependencies || metadata.bundleDependencies;
@@ -401,7 +404,7 @@ async function promoteRuntime({ cacheRoot, release, parsed }) {
     await writeRuntimeAssets(stagePath, scanned.records);
     const identity = validateRuntimeIdentity({
       schemaVersion: 1,
-      package: CATALOG_PACKAGE,
+      package: npmPackageForVersion(release.version),
       version: release.version,
       integrity: release.integrity,
       closureDigest: scanned.closureDigest,

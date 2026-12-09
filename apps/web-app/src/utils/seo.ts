@@ -1,3 +1,4 @@
+import { name as npmPackage } from '../../../../package.json';
 import { buildSkillDescription } from './skillDescription.js';
 import { buildFaqItems } from './catalogFaq.js';
 import type { SeoJsonLdValue, SeoMeta, TwitterCard, Skill } from '../types';
@@ -7,6 +8,7 @@ import projectIdentity from '../data/projectIdentity.json';
 export const DEFAULT_TOP_SKILL_COUNT = 180;
 export const DEFAULT_SOCIAL_IMAGE = 'social-card.png';
 const SITE_NAME = 'Agentic Awesome Skills';
+const PACKAGE_URL = `https://www.npmjs.com/package/${npmPackage}`;
 const REPOSITORY_URL = 'https://github.com/sickn33/agentic-awesome-skills';
 const HOSTED_CATALOG_URL = 'https://aaskills.tech/';
 const TOPIC_ROUTE_PREFIX = '/topics';
@@ -110,7 +112,7 @@ function buildOrganizationSchema(): Record<string, unknown> {
     url: REPOSITORY_URL,
     sameAs: [
       'https://x.com/AASkills_',
-      'https://www.npmjs.com/package/agentic-awesome-skills',
+      PACKAGE_URL,
       HOSTED_CATALOG_URL,
     ],
     brand: {
@@ -152,7 +154,7 @@ function buildSoftwareSourceCodeSchema(canonicalUrl: string, visibleCount: numbe
     sameAs: [
       canonicalUrl,
       HOSTED_CATALOG_URL,
-      'https://www.npmjs.com/package/agentic-awesome-skills',
+      PACKAGE_URL,
     ],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,

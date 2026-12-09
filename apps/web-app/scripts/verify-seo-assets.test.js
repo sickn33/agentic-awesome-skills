@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  PACKAGE_URL,
   assertManifest,
   assertIndexDiscoveryMeta,
   assertCoreCatalogDiscoveryMeta,
@@ -27,7 +28,6 @@ import {
 
 const FIXTURE_ROOT_URL = 'https://owner.github.io/repo/';
 const FIXTURE_SOCIAL_IMAGE_URL = 'https://owner.github.io/repo/social-card.png';
-const PACKAGE_URL = 'https://www.npmjs.com/package/agentic-awesome-skills';
 
 describe('Bing Webmaster Tools verification metadata', () => {
   it('requires the current verification token', () => {
@@ -79,7 +79,7 @@ function currentIdentityJsonLd(routeUrl) {
       url: 'https://github.com/sickn33/agentic-awesome-skills',
       codeRepository: 'https://github.com/sickn33/agentic-awesome-skills',
       mainEntityOfPage: routeUrl,
-      sameAs: [...new Set([routeUrl, FIXTURE_ROOT_URL, 'https://www.npmjs.com/package/agentic-awesome-skills'])],
+      sameAs: [...new Set([routeUrl, FIXTURE_ROOT_URL, PACKAGE_URL])],
     };
     entries.push({
       '@context': 'https://schema.org',
@@ -89,7 +89,7 @@ function currentIdentityJsonLd(routeUrl) {
       url: 'https://github.com/sickn33/agentic-awesome-skills',
       sameAs: [
         'https://x.com/AASkills_',
-        'https://www.npmjs.com/package/agentic-awesome-skills',
+        PACKAGE_URL,
         FIXTURE_ROOT_URL,
       ],
     }, {
@@ -443,7 +443,7 @@ describe('seo assets verification helpers', () => {
       url: 'https://github.com/other-owner/legacy-agentic-awesome-skills',
       codeRepository: 'https://github.com/other-owner/legacy-agentic-awesome-skills',
       mainEntityOfPage: `${FIXTURE_ROOT_URL}topics/wrong/`,
-      sameAs: [FIXTURE_ROOT_URL, 'https://www.npmjs.com/package/agentic-awesome-skills'],
+      sameAs: [FIXTURE_ROOT_URL, PACKAGE_URL],
     };
     const wrongNestedIdentity = currentIdentityJsonLd(routeUrl).map((entry) =>
       entry['@type'] === 'WebPage' ? { ...entry, about: nestedWrongSource } : entry,

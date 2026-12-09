@@ -53,7 +53,7 @@ function verifyInstallationWithShell({ packageRoot, workRoot, manifest, snapshot
   }
   const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH || ''}`,
     AAS_FIXTURE_PACKAGE: packageRoot, AAS_FIXTURE_IDS: JSON.stringify(ids),
-    AAS_FIXTURE_VERSION: manifest.catalog.version, AAS_FIXTURE_HEAD: head };
+    AAS_FIXTURE_VERSION: manifest.catalog.version, AAS_FIXTURE_PACKAGE_NAME: manifest.catalog.package, AAS_FIXTURE_HEAD: head };
   if (windows) {
     for (const key of Object.keys(env)) if (key !== 'PATH' && key.toUpperCase() === 'PATH') delete env[key];
     env.GIT_CONFIG_COUNT = '2';
@@ -74,11 +74,11 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const args = process.argv.slice(2);
 if (args[0] === 'view') {
-  assert.equal(args[1], 'agentic-awesome-skills@' + process.env.AAS_FIXTURE_VERSION);
+  assert.equal(args[1], process.env.AAS_FIXTURE_PACKAGE_NAME + '@' + process.env.AAS_FIXTURE_VERSION);
   assert.equal(args[2], 'gitHead');
   process.stdout.write(JSON.stringify(process.platform === 'win32' && process.env.AAS_FIXTURE_CLONED_HEAD ? process.env.AAS_FIXTURE_CLONED_HEAD : process.env.AAS_FIXTURE_HEAD));
 } else {
-  assert.deepEqual(args.slice(0, 6), ['exec', '--yes', '--ignore-scripts', '--package=agentic-awesome-skills@' + process.env.AAS_FIXTURE_VERSION, '--', 'agentic-awesome-skills']);
+  assert.deepEqual(args.slice(0, 6), ['exec', '--yes', '--ignore-scripts', '--package=' + process.env.AAS_FIXTURE_PACKAGE_NAME + '@' + process.env.AAS_FIXTURE_VERSION, '--', 'agentic-awesome-skills']);
   const result = spawnSync(process.execPath, [path.join(process.env.AAS_FIXTURE_PACKAGE, 'tools/bin/install.js'), ...args.slice(6)], { stdio: 'inherit', env: process.env });
   process.exit(result.status === null ? 1 : result.status);
 }

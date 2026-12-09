@@ -6,7 +6,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const repoRoot = path.resolve(__dirname, "../../..");
-const { version: npmSetupVersion } = require("../../config/npm-core-setup.json");
+const { name: npmSetupPackage } = require("../../../package.json");
+const npmSetupVersion = require("../../config/npm-core-setup.json")[npmSetupPackage];
 
 const publicRoots = [
   "README.md",
@@ -84,9 +85,9 @@ const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
 const validityBoundary = /Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply\./;
 for (const slug of ["aas-core", "codex-cli-skills", "claude-code-skills"]) {
   const guide = fs.readFileSync(path.join(repoRoot, "docs/users", slug + ".md"), "utf8");
-  assert.ok(guide.includes("For local MCP, the examples use `agentic-awesome-skills@" + npmSetupVersion + "`"));
-  const packagePins = [...guide.matchAll(/--package=agentic-awesome-skills@(\S+)/g)].map((match) => match[1]);
-  assert.deepEqual([...new Set(packagePins)], [npmSetupVersion], slug + " must use the published npm setup pin");
+  assert.ok(guide.includes(`For local MCP, the examples use \`${npmSetupPackage}@${npmSetupVersion}\``));
+  const packagePins = [...guide.matchAll(/--package=(\S+)/g)].map((match) => match[1]);
+  assert.deepEqual([...new Set(packagePins)], [`${npmSetupPackage}@${npmSetupVersion}`], slug + " must use the published npm setup pin");
 }
 assert.match(coreGuide, validityBoundary);
 assert.match(readme, validityBoundary);

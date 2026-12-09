@@ -14,6 +14,8 @@ import remarkGfm from 'remark-gfm';
 import { renderSkillBody, setRootFallback } from './render-skill-body.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { name: npmPackage } = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, '../../package.json'), 'utf8'));
+const PACKAGE_URL = `https://www.npmjs.com/package/${npmPackage}`;
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
@@ -436,7 +438,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          'https://www.npmjs.com/package/agentic-awesome-skills',
+          PACKAGE_URL,
           HOSTED_CATALOG_URL,
         ],
       },
@@ -455,7 +457,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
         alternateName: projectIdentity.alternateName,
         description,
         url: REPOSITORY_URL,
-        sameAs: [...new Set([canonicalUrl, HOSTED_CATALOG_URL, 'https://www.npmjs.com/package/agentic-awesome-skills'])],
+        sameAs: [...new Set([canonicalUrl, HOSTED_CATALOG_URL, PACKAGE_URL])],
         mainEntityOfPage: canonicalUrl,
         codeRepository: REPOSITORY_URL,
         applicationCategory: 'DeveloperApplication',
@@ -480,7 +482,7 @@ function buildHomeMeta({ catalogCount, imageUrl, canonicalUrl }) {
     sameAs: [...new Set([
       canonicalUrl,
       HOSTED_CATALOG_URL,
-      'https://www.npmjs.com/package/agentic-awesome-skills',
+      PACKAGE_URL,
     ])],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
@@ -546,7 +548,7 @@ function buildHomeMeta({ catalogCount, imageUrl, canonicalUrl }) {
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          'https://www.npmjs.com/package/agentic-awesome-skills',
+          PACKAGE_URL,
           HOSTED_CATALOG_URL,
         ],
       },
@@ -678,7 +680,7 @@ function buildWorkbenchMeta({ imageUrl, canonicalUrl }) {
     name: SITE_NAME,
     description: 'Canonical source for AAS Core, its local MCP and CLI, and the supporting skills catalog and registry evidence.',
     url: REPOSITORY_URL,
-    sameAs: [canonicalUrl, catalogRootUrl, 'https://www.npmjs.com/package/agentic-awesome-skills'],
+    sameAs: [canonicalUrl, catalogRootUrl, PACKAGE_URL],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
     applicationCategory: 'DeveloperApplication',
@@ -727,7 +729,7 @@ function buildWorkbenchMeta({ imageUrl, canonicalUrl }) {
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          'https://www.npmjs.com/package/agentic-awesome-skills',
+          PACKAGE_URL,
           catalogRootUrl,
         ],
       },
@@ -761,7 +763,7 @@ function buildTopicLandingMeta({ page, featuredSkills = [], imageUrl, canonicalU
     sameAs: [...new Set([
       canonicalUrl,
       HOSTED_CATALOG_URL,
-      'https://www.npmjs.com/package/agentic-awesome-skills',
+      PACKAGE_URL,
     ])],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
@@ -850,7 +852,7 @@ function buildTopicLandingMeta({ page, featuredSkills = [], imageUrl, canonicalU
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          'https://www.npmjs.com/package/agentic-awesome-skills',
+          PACKAGE_URL,
           HOSTED_CATALOG_URL,
         ],
       },

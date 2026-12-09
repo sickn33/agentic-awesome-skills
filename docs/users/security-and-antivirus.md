@@ -1,6 +1,6 @@
 # Security, Trust, and Antivirus Alerts
 
-> **npm publishing paused.** For current skills, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
 
 ## The trust boundary
 
@@ -20,8 +20,8 @@ review.
 Use an exact selection and inspect it without execution:
 
 ```bash
-npx agentic-awesome-skills audit --skills <skill-id,skill-id>
-npx agentic-awesome-skills --skills <skill-id,skill-id> --dry-run
+npx aas_core@22.0.0 audit --skills <skill-id,skill-id>
+npx aas_core@22.0.0 --skills <skill-id,skill-id> --dry-run
 ```
 
 The audit recursively reads the selected skill directories and reports command,

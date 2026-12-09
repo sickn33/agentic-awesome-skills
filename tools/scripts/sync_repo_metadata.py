@@ -20,10 +20,13 @@ from update_readme import (
 )
 
 
-# npm setup examples advance only after that exact version is available in the registry.
+# Setup instructions follow the designated stable runtime for each package name.
+NPM_SETUP_PACKAGE = json.loads(
+    (Path(__file__).resolve().parents[2] / "package.json").read_text(encoding="utf-8")
+)["name"]
 NPM_SETUP_VERSION = json.loads(
     (Path(__file__).resolve().parents[1] / "config" / "npm-core-setup.json").read_text(encoding="utf-8")
-)["version"]
+)[NPM_SETUP_PACKAGE]
 
 ABOUT_DESCRIPTION_RE = re.compile(r'"description"\s*:\s*"([^"]*)"')
 GITHUB_HOMEPAGE_URL = "https://aaskills.tech/"
@@ -172,6 +175,7 @@ def sync_github_skill_release_pins(content: str, version: str) -> str:
 
 def sync_readme_copy(content: str, metadata: dict) -> str:
     version = metadata["version"]
+    content = sync_npm_distribution_notice(content)
     release_status = core_release_status(metadata)
     replacements = [
         (
@@ -285,6 +289,7 @@ def sync_readme_copy(content: str, metadata: dict) -> str:
 
 
 def sync_getting_started(content: str, metadata: dict) -> str:
+    content = sync_npm_distribution_notice(content)
     content, _ = replace_if_present(
         content,
         GETTING_STARTED_TITLE_RE,
@@ -337,7 +342,7 @@ def render_agent_setup_block(host: str, version: str, phase: str) -> str:
     """Render the same published package and runtime pins for both agent guides."""
     if host not in {"codex", "claude"}:
         raise ValueError("Unsupported setup host")
-    prefix = f"npm exec --yes --ignore-scripts --package=agentic-awesome-skills@{version} --"
+    prefix = f"npm exec --yes --ignore-scripts --package={NPM_SETUP_PACKAGE}@{version} --"
     config = '$HOME/.codex/config.toml' if host == 'codex' else '$HOME/.claude.json'
     configure = (f'{prefix} aas mcp configure \\\n'
                  f'  --host {host} --scope user --version {version} \\\n'
@@ -370,12 +375,36 @@ def render_agent_setup_block(host: str, version: str, phase: str) -> str:
     return '```bash\n' + command + '\n```'
 
 
-def sync_npm_setup_pins(content: str) -> str:
-    return re.sub(
-        r"((?:--package=|For local MCP, the examples use `)agentic-awesome-skills@)" + VERSION_TOKEN_PATTERN,
-        lambda match: match[1] + NPM_SETUP_VERSION,
+def sync_npm_distribution_notice(content: str) -> str:
+    if NPM_SETUP_PACKAGE != "aas_core":
+        return content
+    content = re.sub(
+        r"\*\*npm publishing paused\.\*\* Publishing new AAS versions to npm is paused while the maintainer account is locked\. "
+        r"Use GitHub for current skills and updates\. ",
+        f"**npm package.** AAS Core is published as `{NPM_SETUP_PACKAGE}` starting with v{NPM_SETUP_VERSION}. ",
         content,
     )
+    return content.replace(
+        "The npm-based bootstrap for the current Core release is paused. You can install the skills themselves directly from GitHub.",
+        "Use the pinned npm setup in the Core guide or install skill files directly from GitHub.",
+    )
+
+
+def sync_npm_setup_pins(content: str) -> str:
+    updated = re.sub(
+        r"((?:--package=|For local MCP, the examples use `))(?:agentic-awesome-skills|aas_core)@" + VERSION_TOKEN_PATTERN,
+        lambda match: f"{match[1]}{NPM_SETUP_PACKAGE}@{NPM_SETUP_VERSION}",
+        content,
+    )
+    if NPM_SETUP_PACKAGE == "aas_core":
+        updated = re.sub(
+            r"\*\*npm publishing paused\.\*\* To install or update skill files from the current release, use the "
+            r"\[GitHub installation guide\]\(getting-started\.md#install-and-update-without-npm\)\. ",
+            "",
+            updated,
+        )
+        updated = re.sub(r"(--version |--release )18\.8\.0\b", rf"\g<1>{NPM_SETUP_VERSION}", updated)
+    return updated
 
 
 def sync_agent_setup_guide(content: str, metadata: dict) -> str:
@@ -416,7 +445,7 @@ def sync_llms_text(content: str, metadata: dict) -> str:
         content,
         [
             (r"(?m)^- Current release: V[^\n]+$", f"- Current release: V{metadata['version']}."),
-            (r"Release boundary: .*", core_release_boundary(metadata, NPM_SETUP_VERSION)),
+            (r"Release boundary: .*", core_release_boundary(metadata, NPM_SETUP_VERSION, NPM_SETUP_PACKAGE)),
             (r"\d[\d,]*\+ agentic SKILL\.md playbooks", f"{skill_label} agentic SKILL.md playbooks"),
             (r"Skill count: \d[\d,]*\+\.", f"Skill count: {skill_label}."),
             (r"\d[\d,]*\+ reusable SKILL\.md playbooks", f"{skill_label} reusable SKILL.md playbooks"),

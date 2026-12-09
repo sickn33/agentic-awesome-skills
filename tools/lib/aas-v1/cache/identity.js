@@ -1,8 +1,8 @@
 "use strict";
 
 const path = require("node:path");
+const { isAasNpmPackage } = require("../npm-package");
 
-const CATALOG_PACKAGE = "agentic-awesome-skills";
 const CATALOG_IDENTITY_FILE = ".aas-catalog-identity.json";
 const RUNTIME_IDENTITY_FILE = ".aas-runtime-identity.json";
 const DIGEST_VERSION = 1;
@@ -85,10 +85,10 @@ function validateCatalogIdentity(identity, expected = {}) {
     if (!allowedKeys.has(key)) throw cacheError("AAS_CACHE_IDENTITY_INVALID", `unknown catalog identity field: ${key}`);
   }
   if (identity.schemaVersion !== 1) throw cacheError("AAS_CACHE_IDENTITY_INVALID", "catalog identity schemaVersion must be 1");
-  if (identity.package !== CATALOG_PACKAGE) throw cacheError("AAS_CACHE_IDENTITY_INVALID", `catalog package must be ${CATALOG_PACKAGE}`);
+  if (!isAasNpmPackage(identity.package)) throw cacheError("AAS_CACHE_IDENTITY_INVALID", "catalog package is not an AAS package");
   const normalized = {
     schemaVersion: 1,
-    package: CATALOG_PACKAGE,
+    package: identity.package,
     version: validatePackageVersion(identity.version),
     integrity: parseNpmIntegrity(identity.integrity).integrity,
     catalogDigest: validateCatalogDigest(identity.catalogDigest),
@@ -103,7 +103,6 @@ function validateCatalogIdentity(identity, expected = {}) {
 
 module.exports = {
   CATALOG_IDENTITY_FILE,
-  CATALOG_PACKAGE,
   RUNTIME_IDENTITY_FILE,
   DIGEST_VERSION,
   cacheError,

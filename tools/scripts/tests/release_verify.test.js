@@ -50,7 +50,7 @@ const deps = {
   resolve: () => sha,
   snapshot: (_, file) =>
     file === "package.json"
-      ? JSON.stringify({ version })
+      ? JSON.stringify({ version, name: "agentic-awesome-skills" })
       : file === "skills_index.json"
         ? index
         : JSON.stringify({ bundles: [{}] }),
@@ -109,9 +109,10 @@ const deps = {
   fetch: async (url) => {
     if (new URL(url).hostname === "registry.npmjs.org")
       return JSON.stringify({
+        name: "agentic-awesome-skills",
         "dist-tags": { latest: badNpm ? "1.2.2" : version },
         versions: {
-          [version]: { version, gitHead: npmHead, dist: { integrity: "fixture" } },
+          [version]: { version, name: "agentic-awesome-skills", gitHead: npmHead, dist: { integrity: "fixture" } },
         },
       });
     if (url.endsWith("redirect-manifest.json")) return JSON.stringify(manifest);

@@ -276,15 +276,16 @@ async function canonicalProof(sha, { target = "github-site" } = {}) {
     await commandAsync(process.execPath, ["-e",
       "require('./tools/scripts/distribution_fetch.cjs').main([process.argv[1]], {...process.env, GITHUB_REPOSITORY:'sickn33/agentic-awesome-skills'}).catch(e=>{console.error(e);process.exitCode=1})", artifactRoot], temp);
     const manifest = JSON.parse(fs.readFileSync(path.join(artifactRoot, "distribution.json")));
+    const packageName = JSON.parse(fs.readFileSync(path.join(temp, "package.json"))).name;
     const expectedIntegrity = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(path.join(artifactRoot, "package.tgz"))).digest("base64");
     if (target === "npm") {
-      const observedIntegrity = run("npm", ["view", `agentic-awesome-skills@${manifest.version}`, "dist.integrity", "--cache", path.join(temp, ".tmp", "npm-cache")], temp);
+      const observedIntegrity = run("npm", ["view", `${packageName}@${manifest.version}`, "dist.integrity", "--cache", path.join(temp, ".tmp", "npm-cache")], temp);
       if (observedIntegrity !== expectedIntegrity) throw new Error("Published npm bytes differ from the tested candidate");
     }
     const installRoot = path.join(temp, ".tmp", "fresh-install");
     await commandAsync("npm", ["install", "--ignore-scripts", "--audit=false", "--prefix", installRoot,
-      "--cache", path.join(temp, ".tmp", "npm-cache"), target === "github-site" ? path.join(artifactRoot, "package.tgz") : `agentic-awesome-skills@${manifest.version}`], temp);
-    await commandAsync(process.execPath, [path.join(installRoot, "node_modules", "agentic-awesome-skills", "tools", "bin", "aas.js"), "--help"], temp);
+      "--cache", path.join(temp, ".tmp", "npm-cache"), target === "github-site" ? path.join(artifactRoot, "package.tgz") : `${packageName}@${manifest.version}`], temp);
+    await commandAsync(process.execPath, [path.join(installRoot, "node_modules", packageName, "tools", "bin", "aas.js"), "--help"], temp);
     return { sha, snapshot: "verified", candidateRun: manifest.runId, candidateAttempt: manifest.runAttempt,
       candidateIntegrity: expectedIntegrity, distribution: target === "github-site" ? "verified-candidate" : "npm", freshInstall: "passed", regeneration: "verified-by-immutable-candidate" };
   } finally {
@@ -582,10 +583,8 @@ async function verifyReleaseOnce(options, dependencies) {
     tag = `v${version}`;
   isPrereleaseVersion(version);
   const sha = (dependencies.resolve || resolve)(tag);
-  if (
-    JSON.parse((dependencies.snapshot || snapshot)(sha, "package.json"))
-      .version !== version
-  )
+  const taggedPackage = JSON.parse((dependencies.snapshot || snapshot)(sha, "package.json"));
+  if (taggedPackage.version !== version)
     throw new Error("Tagged package version mismatch");
   const target = options.target ?? "github-site";
   if (!["npm", "github-site"].includes(target)) throw new Error("Unknown publication target");
@@ -678,12 +677,14 @@ async function verifyReleaseOnce(options, dependencies) {
       version,
       async () => {
         const metadata = JSON.parse(
-          await fetchText(`https://registry.npmjs.org/agentic-awesome-skills`),
+          await fetchText(`https://registry.npmjs.org/${taggedPackage.name}`),
         );
         const distTag = isPrereleaseVersion(version) ? "next" : "latest";
         if (
+          metadata.name !== taggedPackage.name ||
           metadata["dist-tags"]?.[distTag] !== version ||
-          metadata.versions?.[version]?.version !== version
+          metadata.versions?.[version]?.name !== taggedPackage.name ||
+          metadata.versions[version].version !== version
         )
           throw new Error("npm package or intended dist-tag mismatch");
         if (

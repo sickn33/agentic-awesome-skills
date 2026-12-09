@@ -72,11 +72,12 @@ def missing_npm_scripts(text, scripts):
 
 class DocumentationConsistency(unittest.TestCase):
     def test_onboarding_pins_match_their_distribution_channel(self):
-        github = json.loads((ROOT / 'package.json').read_text())['version']
-        npm = json.loads((ROOT / 'tools/config/npm-core-setup.json').read_text())['version']
+        package = json.loads((ROOT / 'package.json').read_text())
+        github = package['version']
+        npm = json.loads((ROOT / 'tools/config/npm-core-setup.json').read_text())[package['name']]
         version = r'([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)'
         github_pins = re.compile(r'(?:SKILL\.md@v|--pin v|--branch v)' + version)
-        npm_pins = re.compile(r'(?:agentic-awesome-skills@|--release |--version )' + version)
+        npm_pins = re.compile(r'(?:agentic-awesome-skills@|aas_core@|--release |--version )' + version)
         for name in ('getting-started.md', 'aas-core.md', 'codex-cli-skills.md', 'claude-code-skills.md'):
             content = (ROOT / 'docs/users' / name).read_text()
             source_examples = set(github_pins.findall(content))

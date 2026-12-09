@@ -13,7 +13,7 @@ const OFFLINE_MANIFEST = "data/aas-v1/catalog-manifest.v1.json";
 const CONTENT_INDEX = "data/aas-v1/skill-content-index.v1.json";
 const CONTENT_ASSET = "data/aas-v1/skill-content.v1.ndjson";
 const CATALOG_ASSET = "data/catalog.json";
-const CATALOG_PACKAGE = "agentic-awesome-skills";
+const { isAasNpmPackage } = require("./npm-package");
 
 function readVerifiedAsset(root, asset) {
   if (!asset || typeof asset.path !== "string" || /[\\\x00-\x1f]/.test(asset.path)
@@ -37,7 +37,7 @@ function loadOfflineIdentity(root) {
   const manifest = JSON.parse(text);
   validateInstance("catalog-manifest.schema.json", manifest, "AAS_CATALOG_MANIFEST_SCHEMA_INVALID");
   if (`${canonicalJson(manifest)}\n` !== text || manifest.schemaVersion !== 1 || manifest.digestVersion !== 1
-    || manifest.package !== CATALOG_PACKAGE || typeof manifest.packageVersion !== "string"
+    || !isAasNpmPackage(manifest.package) || typeof manifest.packageVersion !== "string"
     || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(manifest.packageVersion)
     || manifest.catalogSchemaVersion !== versions.catalogSchemaVersion || !Array.isArray(manifest.assets)) {
     throw new Error("Offline catalog manifest is invalid or incompatible");
