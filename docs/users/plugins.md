@@ -4,7 +4,7 @@ AAS ships first-class plugin distributions for **Claude Code** and **Codex**, pl
 
 This page explains how plugins fit beneath **AAS Core**, the orchestration layer for Codex and Claude Code. Plugins and direct installs deliver skill payloads; Core exposes the complete catalog and validates, records, and plans the exact stack chosen by the agent.
 
-> **npm publishing paused.** For current skills, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
 
 ## What a plugin is in this repo
 
@@ -32,8 +32,8 @@ Once the desired stack is clear, plugins and direct installs are two supported d
 Use the installer or clone the repository directly when you want the broadest possible coverage:
 
 ```bash
-npx agentic-awesome-skills --claude
-npx agentic-awesome-skills --codex
+npx aas_core@22.0.0 --claude
+npx aas_core@22.0.0 --codex
 ```
 
 Or clone manually into your preferred skills directory.

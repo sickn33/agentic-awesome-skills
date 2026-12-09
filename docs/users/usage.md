@@ -2,7 +2,7 @@
 
 > **Recommended path:** let Codex or Claude inspect the project, search and read the complete AAS catalog, and choose the exact skills. AAS Core records and validates that agent-owned selection.
 
-> **npm publishing paused.** For current skills, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
 
 ## Primary workflow: agent-first composition
 
@@ -39,7 +39,7 @@ If you came in through a **Claude Code** or **Codex** plugin instead of AAS Core
 
 ### What direct distribution provides
 
-When you ran `npx agentic-awesome-skills` or cloned the repository, you:
+When you ran `npx aas_core@22.0.0` or cloned the repository, you:
 
 ✅ **Downloaded 3,355+ skill files** to your computer (default: `~/.agents/skills/`; or a custom path like `~/.agent/skills/` if you used `--path`)
 ✅ **Made them available** to your AI assistant
@@ -360,7 +360,7 @@ Usually no, but if your AI doesn't recognize a skill:
 
 1. Try restarting your IDE/CLI
 2. Check the installation path matches your tool
-3. Try the explicit path: `npx agentic-awesome-skills --claude` (or `--cursor`, `--gemini`, etc.)
+3. Try the explicit path: `npx aas_core@22.0.0 --claude` (or `--cursor`, `--gemini`, etc.)
 
 ### "Can I load all skills into the model at once?"
 

@@ -6,7 +6,7 @@
 
 On unreleased `main`, `aas stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
 
-> **npm publishing paused.** For current skills, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
 
 ## General Questions
 
@@ -169,7 +169,7 @@ The package publishes separate `agentic-awesome-skills`, `aas`, and `aas-mcp` bi
 
 It depends on how you install:
 
-- **Using the installer CLI (`npx agentic-awesome-skills`)**:
+- **Using the installer CLI (`npx aas_core@22.0.0`)**:
   The default target is `~/.agents/skills/` for Antigravity's global library.
   Because Antigravity may overload when the complete catalog is present, the
   installer requires `--skills`, a metadata filter, or explicit `--all` consent
@@ -192,9 +192,9 @@ Keep the review checkout outside active skill directories; v16.7.0 resolves to `
 
 For Antigravity, ask a Codex or Claude agent with the read-only AAS Core MCP
 configured to inspect the project and choose exact IDs, then preview the selected
-set with `npx agentic-awesome-skills --antigravity --skills <ids> --dry-run`.
+set with `npx aas_core@22.0.0 --antigravity --skills <ids> --dry-run`.
 The agent chooses the IDs; AAS MCP validates them without installing. The complete catalog
-requires the explicit `npx agentic-awesome-skills --antigravity --all` override
+requires the explicit `npx aas_core@22.0.0 --antigravity --all` override
 because it can exhaust context or trigger a truncation crash loop.
 
 **Tool-specific paths:**
@@ -265,7 +265,7 @@ So it is normal for the **full library** to be larger than the **plugin-safe** p
 **Yes.** Use the same standard install flow as other platforms:
 
 ```bash
-npx agentic-awesome-skills --antigravity --skills brainstorming --dry-run
+npx aas_core@22.0.0 --antigravity --skills brainstorming --dry-run
 ```
 
 If you have an older clone created around the removed symlink workaround,
@@ -302,13 +302,13 @@ That guide shows how to run `scripts/activate-skills.sh` from a cloned copy of t
 Usually no. For OpenCode and other hosts that read from `.agents/skills`, start with a reduced install instead of copying the full library:
 
 ```bash
-npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none
+npx aas_core@22.0.0 --path .agents/skills --category development,backend --risk safe,none
 ```
 
 You can narrow further with `--tags` or exclude values with a trailing `-`:
 
 ```bash
-npx agentic-awesome-skills --path .agents/skills --tags debugging,typescript-
+npx aas_core@22.0.0 --path .agents/skills --tags debugging,typescript-
 ```
 
 To manage a reproducible exact set and inspect every install, update, or removal without writing:
@@ -351,7 +351,7 @@ Practical mitigation:
 1. Start with a reduced install in `.agents/skills`:
 
 ```bash
-npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none
+npx aas_core@22.0.0 --path .agents/skills --category development,backend --risk safe,none
 ```
 
 2. Avoid loading large autonomy/conductor-style skills until the base flow is stable.

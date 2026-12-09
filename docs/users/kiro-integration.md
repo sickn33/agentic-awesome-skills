@@ -1,6 +1,6 @@
 # Kiro CLI Integration Guide
 
-> **npm publishing paused.** For current skills, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
 
 ## Overview
 
@@ -31,7 +31,7 @@ Kiro's agentic capabilities are enhanced by skills that provide:
 
 ```bash
 # Install to Kiro's default skills directory
-npx agentic-awesome-skills --kiro
+npx aas_core@22.0.0 --kiro
 ```
 
 This installs skills to `~/.kiro/skills/`
@@ -218,7 +218,7 @@ ls -la ~/.kiro/skills/
 
 # Reinstall if needed
 rm -rf ~/.kiro/skills
-npx agentic-awesome-skills --kiro
+npx aas_core@22.0.0 --kiro
 ```
 
 ### Skill Not Found
