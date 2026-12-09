@@ -80,6 +80,12 @@ Steps: navigate -> snapshot -> click the Orders link -> read the table -> report
 Expected result: the two order numbers with their ship dates, read from the live page.
 ```
 
+## Failure Conditions
+
+- The box pauses when a trial ends without payment and every browser call returns 402. Do not retry; give the person the pay link once.
+- A site that blocks by account age, phone verification or a captcha the box cannot see through needs a person in the loop; use `browser_handoff` instead of repeated automated attempts.
+- The fixed address is one home connection. Sites that limit a single household, and anything that needs a different country, will reject it.
+
 ## Risks and Limits
 
 - The box holds the person's real sessions. Work only on pages and accounts they named, and do not export cookies, tokens or page text beyond what the task needs.
