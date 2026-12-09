@@ -404,7 +404,7 @@ async function promoteRuntime({ cacheRoot, release, parsed }) {
     await writeRuntimeAssets(stagePath, scanned.records);
     const identity = validateRuntimeIdentity({
       schemaVersion: 1,
-      package: release.package,
+      package: npmPackageForVersion(release.version),
       version: release.version,
       integrity: release.integrity,
       closureDigest: scanned.closureDigest,
