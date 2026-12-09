@@ -35,7 +35,7 @@ AAS Core lets Codex and Claude search and read the complete local AAS catalog, p
 The primary durable artifact is [`aas-stack.json`](#the-stack-manifest). It records the exact skill IDs chosen by the coding agent; it is not the output of a Core ranking system. An audit-enabled flow can also persist a separate canonical `aas-selection-evidence.json` sidecar. The local MCP is a read-only catalog, composition, and evidence boundary; a client or the `aas` CLI performs persistence, the CLI validates and plans, and Workbench is a browser-local review surface.
 
 > [!IMPORTANT]
-> **npm publishing paused.** To install or update skill files from the current release, use the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For local MCP, the examples use `agentic-awesome-skills@18.8.0` and its bundled catalog. Keep that version throughout setup, selection and planning.
+> For local MCP, the examples use `aas_core@22.0.0` and its bundled catalog. Keep that version throughout setup, selection and planning.
 
 ```text
 your project
@@ -62,7 +62,7 @@ For independent catalog updates, explicit offline pins and rollback, see [catalo
 > **Release boundary:** AAS Core landed after release 14.6.0. Use an exact Core-capable release rather than an unreviewed moving tag.
 
 ```bash
-npm exec --yes --ignore-scripts --package=agentic-awesome-skills@18.8.0 -- aas mcp configure \
+npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas mcp configure \
   --host codex \
   --scope user \
   --config /absolute/path/to/codex/config.toml \
