@@ -38,7 +38,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
-## [21.13.0] - 2026-12-09 - "Release Verification, Design Research, and Agent Workflows"
+## [22.0.0] - 2026-12-09 - "Release Verification, Design Research, and Agent Workflows"
 
 AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release checks for fonts, offline maps, Linux desktop apps and digital archives, plus practical workflows for design research, media editing, and agent tools.
 
