@@ -3,14 +3,14 @@ name: lintlang-audit
 description: Audit named agent instructions, tool definitions, and supported Python prompts with local LintLang checks; return finding codes and locations without changing files.
 category: development
 risk: safe
-source: https://github.com/hermes-labs-ai/lintlang/tree/8c624b1cc71d99b57efc92148ac8d3e05209e45c/integrations/claude-code/skills/lintlang-audit
+source: https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit
 source_repo: hermes-labs-ai/lintlang
 source_type: official
 date_added: "2026-09-26"
 author: Hermes Labs
 tags: [ai-agents, linting, prompts, static-analysis]
 license: Apache-2.0
-license_source: https://github.com/hermes-labs-ai/lintlang/blob/8c624b1cc71d99b57efc92148ac8d3e05209e45c/LICENSE
+license_source: https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE
 ---
 
 # Audit agent instructions with LintLang
@@ -22,9 +22,12 @@ supported Python prompt for ambiguous choices, conflicting requirements, schema
 gaps, and missing bounds before an agent runs. It runs LintLang 0.9.0 locally and
 reports actionable finding codes and locations without editing files or calling
 a model. This adapts the [upstream LintLang audit
-skill](https://github.com/hermes-labs-ai/lintlang/tree/8c624b1cc71d99b57efc92148ac8d3e05209e45c/integrations/claude-code/skills/lintlang-audit);
+skill](https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit);
 the Apache-2.0 notice is retained at the pinned
-[upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/8c624b1cc71d99b57efc92148ac8d3e05209e45c/LICENSE).
+[upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE).
+The original skill attribution is retained; this catalog adaptation now pins the
+[0.9.0 runner release](https://github.com/hermes-labs-ai/lintlang/releases/tag/v0.9.0)
+at commit `8c624b1cc71d99b57efc92148ac8d3e05209e45c`.
 
 ## When to Use
 
