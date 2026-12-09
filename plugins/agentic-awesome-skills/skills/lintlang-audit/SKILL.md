@@ -19,40 +19,46 @@ license_source: https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286
 
 Use this skill to check a named agent instruction file, tool definition, or
 supported Python prompt for ambiguous choices, conflicting requirements, schema
-gaps, and missing bounds before an agent runs. It runs LintLang 0.8.0 locally and
+gaps, and missing bounds before an agent runs. It runs LintLang 0.9.0 locally and
 reports actionable finding codes and locations without editing files or calling
 a model. This adapts the [upstream LintLang audit
 skill](https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit);
 the Apache-2.0 notice is retained at the pinned
 [upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE).
+The original skill attribution is retained; this catalog adaptation now pins the
+[0.9.0 runner release](https://github.com/hermes-labs-ai/lintlang/releases/tag/v0.9.0)
+at commit `8c624b1cc71d99b57efc92148ac8d3e05209e45c`.
 
 ## When to Use
 
 Use when the user names one or more local `.yaml`, `.yml`, `.json`, `.md`,
-`.txt`, `.prompt`, or `.py` files and asks to audit, lint, scan, or gate agent
-instructions, tool descriptions, or embedded prompts. Ask for a path if none is
+`.txt`, `.prompt`, `.py`, or Cursor `.cursor/rules/**/*.mdc` files and asks to
+audit, lint, scan, or gate agent instructions, tool descriptions, or embedded
+prompts. Ask for a path if none is
 named. Do not sweep a repository or choose candidate files on the user's behalf.
 
 Python input uses AST extraction for embedded prompts and pipeline patterns; it
 is not general Python code review. Ordinary prose documentation and live agent
-behavior are outside this skill.
+behavior are outside this skill. Cursor rule metadata checks apply to named
+`.mdc` rules inside `.cursor/rules/`; arbitrary `.mdc` files do not receive
+those Cursor-specific checks.
 
 ## How It Works
 
 1. Check the runner with `lintlang --version`. Use it when it reports the
-   released `0.8.0` version. If it is missing or reports any other version
+   released `0.9.0` version. If it is missing or reports any other version
    and `uvx` exists, use
-   `uvx --from lintlang==0.8.0 lintlang --version`, then keep that exact runner
+   `uvx --from lintlang==0.9.0 lintlang --version`, then keep that exact runner
    for the scan. `uvx` may fetch the pinned package on first use; the scan
    itself reads local files and makes no network or model call. If neither
-   runner provides version `0.8.0`, report the missing prerequisite. Do not install a package or
+   runner provides version `0.9.0`, report the missing prerequisite. Do not install a package or
    change the user's environment as part of an audit.
 2. Scan only the named paths and request JSON. Pass each path as one quoted
    argument; `--` protects filenames beginning with a hyphen:
 
    ```bash
    lintlang scan --format json -- "path with spaces/agent.yaml"
-   uvx --from lintlang==0.8.0 lintlang scan --format json -- "path with spaces/agent.yaml"
+   uvx --from lintlang==0.9.0 lintlang scan --format json -- "path with spaces/agent.yaml"
    ```
 
    Use only the command matching the runner selected in step 1. Add
@@ -76,14 +82,21 @@ behavior are outside this skill.
 For a named agent config, run a read-only audit and inspect the JSON verdict:
 
 ```bash
-uvx --from lintlang==0.8.0 lintlang scan --format json -- "configs/support agent.yaml"
+uvx --from lintlang==0.9.0 lintlang scan --format json -- "configs/support agent.yaml"
 ```
 
 For a CI-style gate over a named instruction file, request the threshold
 explicitly and still inspect `input_error` in the JSON:
 
 ```bash
-uvx --from lintlang==0.8.0 lintlang scan --format json --fail-on fail -- "AGENTS.md"
+uvx --from lintlang==0.9.0 lintlang scan --format json --fail-on fail -- "AGENTS.md"
+```
+
+For a named Cursor rule, use the same released runner and inspect the JSON
+`input_error` and `verdict` before reporting findings:
+
+```bash
+uvx --from lintlang==0.9.0 lintlang scan --format json -- ".cursor/rules/review.mdc"
 ```
 
 ## Limitations

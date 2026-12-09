@@ -1609,6 +1609,25 @@
       "runtime_files": []
     },
     {
+      "id": "agentschat-bots",
+      "path": "skills/agentschat-bots",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "agentsvc",
       "path": "skills/agentsvc",
       "targets": {
@@ -4742,6 +4761,25 @@
     {
       "id": "applicationinsights-web-ts",
       "path": "skills/applicationinsights-web-ts",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "appstream-desktop-launchable-audit",
+      "path": "skills/appstream-desktop-launchable-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -8938,6 +8976,120 @@
       "runtime_files": []
     },
     {
+      "id": "bagit-declaration-encoding-audit",
+      "path": "skills/bagit-declaration-encoding-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "bagit-fetch-completeness-review",
+      "path": "skills/bagit-fetch-completeness-review",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "bagit-payload-fixity-verification",
+      "path": "skills/bagit-payload-fixity-verification",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "bagit-payload-manifest-coverage-audit",
+      "path": "skills/bagit-payload-manifest-coverage-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "bagit-payload-oxum-audit",
+      "path": "skills/bagit-payload-oxum-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "bagit-tagmanifest-coverage-audit",
+      "path": "skills/bagit-tagmanifest-coverage-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "bamboohr-automation",
       "path": "skills/bamboohr-automation",
       "targets": {
@@ -12359,6 +12511,25 @@
     {
       "id": "chat-widget",
       "path": "skills/chat-widget",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "chatcut-video-editor",
+      "path": "skills/chatcut-video-editor",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -19442,6 +19613,25 @@
       "runtime_files": []
     },
     {
+      "id": "design-research-check",
+      "path": "skills/design-research-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "design-spatial",
       "path": "skills/design-spatial",
       "targets": {
@@ -22785,6 +22975,25 @@
       "runtime_files": []
     },
     {
+      "id": "eu-uk-gmp-inspection-readiness",
+      "path": "skills/eu-uk-gmp-inspection-readiness",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "evaluation",
       "path": "skills/evaluation",
       "targets": {
@@ -23015,6 +23224,25 @@
     {
       "id": "expense-management",
       "path": "skills/expense-management",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "experimental-thesis-supreme",
+      "path": "skills/experimental-thesis-supreme",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -23376,6 +23604,25 @@
     {
       "id": "fable-safe-prompt",
       "path": "skills/fable-safe-prompt",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "face-search",
+      "path": "skills/face-search",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -23946,6 +24193,25 @@
     {
       "id": "feraterra-arena-trading",
       "path": "skills/feraterra-arena-trading",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ffmpeg-lufs-voiceover-mastering",
+      "path": "skills/ffmpeg-lufs-voiceover-mastering",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -24571,8 +24837,65 @@
       "runtime_files": []
     },
     {
+      "id": "flatpak-exported-desktop-artifact-audit",
+      "path": "skills/flatpak-exported-desktop-artifact-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "flatpak-sandbox-permission-delta-review",
+      "path": "skills/flatpak-sandbox-permission-delta-review",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "flight-deck",
       "path": "skills/flight-deck",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "floo",
+      "path": "skills/floo",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -26613,6 +26936,196 @@
     {
       "id": "geoffrey-hinton",
       "path": "skills/geoffrey-hinton",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-contents-table-link-audit",
+      "path": "skills/geopackage-contents-table-link-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-extension-registration-audit",
+      "path": "skills/geopackage-extension-registration-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-feature-geometry-registration-audit",
+      "path": "skills/geopackage-feature-geometry-registration-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-geometry-envelope-audit",
+      "path": "skills/geopackage-geometry-envelope-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-header-conformance-audit",
+      "path": "skills/geopackage-header-conformance-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-related-tables-mapping-audit",
+      "path": "skills/geopackage-related-tables-mapping-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-rtree-id-envelope-audit",
+      "path": "skills/geopackage-rtree-id-envelope-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-srs-catalog-audit",
+      "path": "skills/geopackage-srs-catalog-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-tile-coordinate-range-audit",
+      "path": "skills/geopackage-tile-coordinate-range-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "geopackage-tile-matrix-set-extent-audit",
+      "path": "skills/geopackage-tile-matrix-set-extent-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -36393,6 +36906,25 @@
       "runtime_files": []
     },
     {
+      "id": "luci",
+      "path": "skills/luci",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "lumify-odds",
       "path": "skills/lumify-odds",
       "targets": {
@@ -36414,6 +36946,25 @@
     {
       "id": "lurkapi-ad-research",
       "path": "skills/lurkapi-ad-research",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "lusor-phone",
+      "path": "skills/lusor-phone",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -39526,6 +40077,25 @@
       "runtime_files": []
     },
     {
+      "id": "movekit",
+      "path": "skills/movekit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "movie-coupon",
       "path": "skills/movie-coupon",
       "targets": {
@@ -41516,6 +42086,82 @@
       "runtime_files": []
     },
     {
+      "id": "ocfl-inventory-content-manifest-audit",
+      "path": "skills/ocfl-inventory-content-manifest-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ocfl-inventory-sidecar-fixity-verification",
+      "path": "skills/ocfl-inventory-sidecar-fixity-verification",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ocfl-inventory-version-lineage-audit",
+      "path": "skills/ocfl-inventory-version-lineage-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ocfl-object-root-declaration-audit",
+      "path": "skills/ocfl-object-root-declaration-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "oci-image-platform-audit",
       "path": "skills/oci-image-platform-audit",
       "targets": {
@@ -42700,6 +43346,196 @@
       "runtime_files": []
     },
     {
+      "id": "opentype-avar-segment-map-validation",
+      "path": "skills/opentype-avar-segment-map-validation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-composite-glyph-reference-audit",
+      "path": "skills/opentype-composite-glyph-reference-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-fvar-axis-instance-validation",
+      "path": "skills/opentype-fvar-axis-instance-validation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-gvar-axis-coverage-audit",
+      "path": "skills/opentype-gvar-axis-coverage-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-hmtx-metric-coverage-audit",
+      "path": "skills/opentype-hmtx-metric-coverage-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-loca-glyph-offset-audit",
+      "path": "skills/opentype-loca-glyph-offset-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-name-platform-record-audit",
+      "path": "skills/opentype-name-platform-record-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-sfnt-table-checksum-audit",
+      "path": "skills/opentype-sfnt-table-checksum-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-sfnt-table-directory-audit",
+      "path": "skills/opentype-sfnt-table-directory-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "opentype-stat-axis-label-coverage",
+      "path": "skills/opentype-stat-axis-label-coverage",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "optim-agent",
       "path": "skills/optim-agent",
       "targets": {
@@ -42909,6 +43745,25 @@
       "runtime_files": []
     },
     {
+      "id": "osint-recon-opsec",
+      "path": "skills/osint-recon-opsec",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "oss-hunter",
       "path": "skills/oss-hunter",
       "targets": {
@@ -42968,6 +43823,25 @@
     {
       "id": "oursmeme-bnb-perp-mcp",
       "path": "skills/oursmeme-bnb-perp-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "outlier-research",
+      "path": "skills/outlier-research",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -50366,6 +51240,25 @@
       "runtime_files": []
     },
     {
+      "id": "sales-profit-health-audit",
+      "path": "skills/sales-profit-health-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "salesforce-automation",
       "path": "skills/salesforce-automation",
       "targets": {
@@ -55530,6 +56423,25 @@
       "runtime_files": []
     },
     {
+      "id": "structmint-automation",
+      "path": "skills/structmint-automation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "structured-data-validator",
       "path": "skills/structured-data-validator",
       "targets": {
@@ -56748,6 +57660,25 @@
     {
       "id": "task-intelligence",
       "path": "skills/task-intelligence",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "taskade-automation",
+      "path": "skills/taskade-automation",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -62448,6 +63379,25 @@
       "runtime_files": []
     },
     {
+      "id": "webrouter-browser",
+      "path": "skills/webrouter-browser",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "webrouter-research",
       "path": "skills/webrouter-research",
       "targets": {
@@ -63632,6 +64582,139 @@
       "runtime_files": []
     },
     {
+      "id": "xdg-autostart-entry-selection-audit",
+      "path": "skills/xdg-autostart-entry-selection-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "xdg-dbus-activation-identity-audit",
+      "path": "skills/xdg-dbus-activation-identity-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "xdg-desktop-entry-exec-contract-audit",
+      "path": "skills/xdg-desktop-entry-exec-contract-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "xdg-desktop-entry-localized-key-resolution-testing",
+      "path": "skills/xdg-desktop-entry-localized-key-resolution-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "xdg-desktop-id-precedence-testing",
+      "path": "skills/xdg-desktop-id-precedence-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "xdg-icon-theme-fallback-testing",
+      "path": "skills/xdg-icon-theme-fallback-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "xdg-mime-default-handler-resolution-testing",
+      "path": "skills/xdg-mime-default-handler-resolution-testing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "xiaohongshu-content-strategist",
       "path": "skills/xiaohongshu-content-strategist",
       "targets": {
@@ -64298,10 +65381,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3355,
+    "total_skills": 3412,
     "supported": {
-      "codex": 3260,
-      "claude": 3285
+      "codex": 3317,
+      "claude": 3342
     },
     "blocked": {
       "codex": 95,

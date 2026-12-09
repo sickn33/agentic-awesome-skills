@@ -1,11 +1,11 @@
 {
-  "name": "agentic-awesome-skills",
-  "version": "21.12.0",
+  "name": "aas_core",
+  "version": "22.0.0",
   "aasCore": {
     "includedFromMajor": 15,
     "status": "agent-first-preview"
   },
-  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,355+ agentic skills.",
+  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,412+ agentic skills.",
   "license": "MIT",
   "scripts": {
     "validate": "node tools/scripts/run-python.js tools/scripts/validate_skills.py",
@@ -129,7 +129,8 @@
   "bin": {
     "agentic-awesome-skills": "tools/bin/install.js",
     "aas": "tools/bin/aas.js",
-    "aas-mcp": "tools/bin/aas-mcp.js"
+    "aas-mcp": "tools/bin/aas-mcp.js",
+    "aas_core": "tools/bin/install.js"
   },
   "files": [
     "data/catalog.json",

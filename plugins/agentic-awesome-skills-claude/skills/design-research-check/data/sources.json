@@ -1,0 +1,1694 @@
+{
+  "_about": "Reference sources by theme, beyond the four primary galleries. Match the user's words and the matched genre against the tags. kind: gallery (web/app design), print (posters, books, packaging, identity), archive (period and subculture), regional (non-English galleries), motion (motion and interaction), 3d (3D scenes and assets), type (fonts in use, free foundries), assets (licensed photos, models, textures), components (code you may copy under its licence). Checked by hand 2026-12-01; sites change, and a login wall or bot check means 'blocked', never a workaround.",
+  "sources": [
+    {
+      "id": "godly",
+      "name": "Godly",
+      "host": "godly.website",
+      "kind": "gallery",
+      "tags": [
+        "landing",
+        "saas",
+        "startup",
+        "motion",
+        "premium",
+        "dark",
+        "tech",
+        "ai",
+        "kinetic",
+        "3d"
+      ],
+      "note": "Curated landing pages with motion previews"
+    },
+    {
+      "id": "siteinspire",
+      "name": "SiteInspire",
+      "host": "siteinspire.com",
+      "kind": "gallery",
+      "tags": [
+        "editorial",
+        "portfolio",
+        "studio",
+        "architecture",
+        "minimal",
+        "swiss",
+        "museum",
+        "culture",
+        "typography"
+      ],
+      "note": "Long-running curated sites, filter by style and subject"
+    },
+    {
+      "id": "minimalgallery",
+      "name": "Minimal Gallery",
+      "host": "minimal.gallery",
+      "kind": "gallery",
+      "tags": [
+        "minimal",
+        "quiet luxury",
+        "japanese",
+        "scandinavian",
+        "portfolio",
+        "studio",
+        "architecture"
+      ],
+      "note": "Restrained sites only"
+    },
+    {
+      "id": "landbook",
+      "name": "Land-book",
+      "host": "land-book.com",
+      "kind": "gallery",
+      "tags": [
+        "landing",
+        "saas",
+        "product",
+        "shop",
+        "app",
+        "portfolio"
+      ],
+      "note": "Large landing page library, filter by industry"
+    },
+    {
+      "id": "lapaninja",
+      "name": "Lapa Ninja",
+      "host": "lapa.ninja",
+      "kind": "gallery",
+      "tags": [
+        "landing",
+        "saas",
+        "product",
+        "app",
+        "startup"
+      ],
+      "note": "Landing pages by category"
+    },
+    {
+      "id": "onepagelove",
+      "name": "One Page Love",
+      "host": "onepagelove.com",
+      "kind": "gallery",
+      "tags": [
+        "one page",
+        "landing",
+        "portfolio",
+        "event",
+        "personal",
+        "product"
+      ],
+      "note": "Single-page sites and templates"
+    },
+    {
+      "id": "awwwards",
+      "name": "Awwwards",
+      "host": "awwwards.com",
+      "kind": "gallery",
+      "tags": [
+        "premium",
+        "motion",
+        "3d",
+        "webgl",
+        "kinetic",
+        "experimental",
+        "luxury",
+        "fashion",
+        "agency",
+        "gaming"
+      ],
+      "note": "Award sites; collections for WebGL, scroll, typography"
+    },
+    {
+      "id": "cssda",
+      "name": "CSS Design Awards",
+      "host": "cssdesignawards.com",
+      "kind": "gallery",
+      "tags": [
+        "premium",
+        "motion",
+        "agency",
+        "experimental",
+        "webgl"
+      ],
+      "note": "Award sites with UI/UX/innovation scores"
+    },
+    {
+      "id": "fwa",
+      "name": "The FWA",
+      "host": "thefwa.com",
+      "kind": "gallery",
+      "tags": [
+        "experimental",
+        "webgl",
+        "3d",
+        "interactive",
+        "campaign",
+        "gaming",
+        "music"
+      ],
+      "note": "Interactive and campaign work since 2000"
+    },
+    {
+      "id": "httpster",
+      "name": "Httpster",
+      "host": "httpster.net",
+      "kind": "gallery",
+      "tags": [
+        "brutalist",
+        "anti-design",
+        "experimental",
+        "portfolio",
+        "studio",
+        "typography"
+      ],
+      "note": "Edgier curated sites"
+    },
+    {
+      "id": "hoverstates",
+      "name": "Hoverstat.es",
+      "host": "hoverstat.es",
+      "kind": "gallery",
+      "tags": [
+        "experimental",
+        "anti-design",
+        "maximalist",
+        "acid",
+        "brutalist",
+        "kinetic"
+      ],
+      "note": "Odd, experimental web"
+    },
+    {
+      "id": "brutalistwebsites",
+      "name": "Brutalist Websites",
+      "host": "brutalistwebsites.com",
+      "kind": "gallery",
+      "tags": [
+        "brutalist",
+        "web 1.0",
+        "raw",
+        "anti-design",
+        "terminal"
+      ],
+      "note": "Raw HTML aesthetic"
+    },
+    {
+      "id": "maxibestof",
+      "name": "Maxibestof",
+      "host": "maxibestof.one",
+      "kind": "gallery",
+      "tags": [
+        "experimental",
+        "portfolio",
+        "studio",
+        "editorial",
+        "maximalist"
+      ],
+      "note": "Daily curated sites"
+    },
+    {
+      "id": "curateddesign",
+      "name": "Curated Design",
+      "host": "curated.design",
+      "kind": "gallery",
+      "tags": [
+        "saas",
+        "landing",
+        "product",
+        "dark product ui",
+        "bento"
+      ],
+      "note": "SaaS and product sites by section"
+    },
+    {
+      "id": "saaslandingpage",
+      "name": "SaaS Landing Page",
+      "host": "saaslandingpage.com",
+      "kind": "gallery",
+      "tags": [
+        "saas",
+        "landing",
+        "pricing",
+        "b2b",
+        "dashboard"
+      ],
+      "note": "SaaS pages by section (hero, pricing, footer)"
+    },
+    {
+      "id": "darkmodedesign",
+      "name": "Dark Mode Design",
+      "host": "darkmodedesign.com",
+      "kind": "gallery",
+      "tags": [
+        "dark",
+        "dark product ui",
+        "cyberpunk",
+        "terminal",
+        "gaming",
+        "night"
+      ],
+      "note": "Dark sites only"
+    },
+    {
+      "id": "madeinwebflow",
+      "name": "Made in Webflow",
+      "host": "webflow.com/made-in-webflow",
+      "kind": "gallery",
+      "tags": [
+        "landing",
+        "portfolio",
+        "motion",
+        "studio",
+        "agency"
+      ],
+      "note": "Cloneable Webflow builds; read the interactions panel for timings"
+    },
+    {
+      "id": "framergallery",
+      "name": "Framer Gallery",
+      "host": "framer.com/gallery",
+      "kind": "gallery",
+      "tags": [
+        "landing",
+        "startup",
+        "portfolio",
+        "motion",
+        "saas"
+      ],
+      "note": "Framer sites with live motion"
+    },
+    {
+      "id": "bestfolios",
+      "name": "Bestfolios",
+      "host": "bestfolios.com",
+      "kind": "gallery",
+      "tags": [
+        "portfolio",
+        "personal",
+        "resume",
+        "case study"
+      ],
+      "note": "Designer portfolios and resumes"
+    },
+    {
+      "id": "personalsites",
+      "name": "personalsit.es",
+      "host": "personalsit.es",
+      "kind": "gallery",
+      "tags": [
+        "personal",
+        "indie web",
+        "blog",
+        "web 1.0",
+        "handmade"
+      ],
+      "note": "Indie personal sites"
+    },
+    {
+      "id": "footerdesign",
+      "name": "Footer.design",
+      "host": "footer.design",
+      "kind": "gallery",
+      "tags": [
+        "footer",
+        "component",
+        "navigation"
+      ],
+      "note": "Footers only"
+    },
+    {
+      "id": "navbargallery",
+      "name": "Navbar Gallery",
+      "host": "navbar.gallery",
+      "kind": "gallery",
+      "tags": [
+        "navigation",
+        "navbar",
+        "menu",
+        "component"
+      ],
+      "note": "Navigation bars only"
+    },
+    {
+      "id": "refero",
+      "name": "Refero",
+      "host": "refero.design",
+      "kind": "gallery",
+      "tags": [
+        "app",
+        "saas",
+        "dashboard",
+        "flow",
+        "onboarding",
+        "checkout",
+        "mobile"
+      ],
+      "note": "Real product screens and flows, searchable by element"
+    },
+    {
+      "id": "pageflows",
+      "name": "Page Flows",
+      "host": "pageflows.com",
+      "kind": "gallery",
+      "tags": [
+        "flow",
+        "onboarding",
+        "signup",
+        "checkout",
+        "app",
+        "mobile"
+      ],
+      "note": "Recorded user flows (video)"
+    },
+    {
+      "id": "saasinterface",
+      "name": "SaaS Interface",
+      "host": "saasinterface.com",
+      "kind": "gallery",
+      "tags": [
+        "saas",
+        "dashboard",
+        "settings",
+        "table",
+        "app"
+      ],
+      "note": "In-app SaaS screens"
+    },
+    {
+      "id": "nicelydone",
+      "name": "Nicely Done",
+      "host": "nicelydone.club",
+      "kind": "gallery",
+      "tags": [
+        "saas",
+        "app",
+        "flow",
+        "onboarding",
+        "dashboard"
+      ],
+      "note": "Product screens and flows"
+    },
+    {
+      "id": "checklistdesign",
+      "name": "Checklist Design",
+      "host": "checklist.design",
+      "kind": "gallery",
+      "tags": [
+        "component",
+        "states",
+        "form",
+        "checkout",
+        "accessibility"
+      ],
+      "note": "What each page or element must contain"
+    },
+    {
+      "id": "reallygoodemails",
+      "name": "Really Good Emails",
+      "host": "reallygoodemails.com",
+      "kind": "gallery",
+      "tags": [
+        "email",
+        "newsletter",
+        "shop",
+        "launch"
+      ],
+      "note": "Email design"
+    },
+    {
+      "id": "gameuidatabase",
+      "name": "Game UI Database",
+      "host": "gameuidatabase.com",
+      "kind": "gallery",
+      "tags": [
+        "gaming",
+        "esports",
+        "hud",
+        "menu",
+        "pixel",
+        "sci-fi",
+        "fui"
+      ],
+      "note": "Screens from shipped games, by screen type"
+    },
+    {
+      "id": "interfaceingame",
+      "name": "Interface In Game",
+      "host": "interfaceingame.com",
+      "kind": "gallery",
+      "tags": [
+        "gaming",
+        "hud",
+        "menu",
+        "fui",
+        "sci-fi",
+        "cyberpunk"
+      ],
+      "note": "Game interface captures"
+    },
+    {
+      "id": "hudsandguis",
+      "name": "HUDS+GUIS",
+      "host": "hudsandguis.com",
+      "kind": "gallery",
+      "tags": [
+        "fui",
+        "sci-fi",
+        "cyberpunk",
+        "hud",
+        "data-dense",
+        "retro-futurism"
+      ],
+      "note": "Film and game interface design"
+    },
+    {
+      "id": "savee",
+      "name": "Savee",
+      "host": "savee.com",
+      "kind": "gallery",
+      "tags": [
+        "moodboard",
+        "editorial",
+        "fashion",
+        "luxury",
+        "photography",
+        "typography"
+      ],
+      "note": "Designers' saved images; public boards"
+    },
+    {
+      "id": "arena",
+      "name": "Are.na",
+      "host": "are.na",
+      "kind": "gallery",
+      "tags": [
+        "moodboard",
+        "niche",
+        "archive",
+        "y2k",
+        "frutiger aero",
+        "vaporwave",
+        "zine",
+        "anti-design",
+        "research"
+      ],
+      "note": "Channels for very niche aesthetics; follow a channel to its sources"
+    },
+    {
+      "id": "designspiration",
+      "name": "Designspiration",
+      "host": "designspiration.com",
+      "kind": "gallery",
+      "tags": [
+        "moodboard",
+        "print",
+        "colour",
+        "typography",
+        "packaging"
+      ],
+      "note": "Image search by colour"
+    },
+    {
+      "id": "typewolf",
+      "name": "Typewolf",
+      "host": "typewolf.com",
+      "kind": "type",
+      "tags": [
+        "typography",
+        "font pairing",
+        "editorial",
+        "luxury",
+        "swiss"
+      ],
+      "note": "Fonts in use on live sites, pairings, free alternatives"
+    },
+    {
+      "id": "fontsinuse",
+      "name": "Fonts In Use",
+      "host": "fontsinuse.com",
+      "kind": "type",
+      "tags": [
+        "typography",
+        "print",
+        "identity",
+        "poster",
+        "packaging",
+        "editorial",
+        "period",
+        "swiss",
+        "art deco",
+        "psychedelic",
+        "punk",
+        "blackletter"
+      ],
+      "note": "Archive of type in use, searchable by typeface, format and period"
+    },
+    {
+      "id": "uncut",
+      "name": "Uncut",
+      "host": "uncut.wtf",
+      "kind": "type",
+      "tags": [
+        "free fonts",
+        "experimental",
+        "display",
+        "brutalist",
+        "acid",
+        "anti-design"
+      ],
+      "note": "Catalogue of contemporary free typefaces; check each licence"
+    },
+    {
+      "id": "velvetyne",
+      "name": "Velvetyne",
+      "host": "velvetyne.fr",
+      "kind": "type",
+      "tags": [
+        "free fonts",
+        "experimental",
+        "display",
+        "acid",
+        "rave",
+        "punk",
+        "y2k"
+      ],
+      "note": "Libre (OFL) experimental display faces"
+    },
+    {
+      "id": "collletttivo",
+      "name": "Collletttivo",
+      "host": "collletttivo.it",
+      "kind": "type",
+      "tags": [
+        "free fonts",
+        "display",
+        "editorial",
+        "experimental"
+      ],
+      "note": "Open-source type collective"
+    },
+    {
+      "id": "usemodify",
+      "name": "Use & Modify",
+      "host": "usemodify.com",
+      "kind": "type",
+      "tags": [
+        "free fonts",
+        "display",
+        "experimental",
+        "editorial"
+      ],
+      "note": "Curated open-source fonts"
+    },
+    {
+      "id": "fontshare",
+      "name": "Fontshare",
+      "host": "fontshare.com",
+      "kind": "type",
+      "tags": [
+        "free fonts",
+        "grotesk",
+        "saas",
+        "editorial",
+        "display"
+      ],
+      "note": "Free-for-commercial-use faces from ITF"
+    },
+    {
+      "id": "badasslibrefonts",
+      "name": "Badass Libre Fonts by Womxn",
+      "host": "badasslibrefonts.com",
+      "kind": "type",
+      "tags": [
+        "free fonts",
+        "display",
+        "experimental",
+        "feminist",
+        "zine"
+      ],
+      "note": "Libre fonts by women designers"
+    },
+    {
+      "id": "brandnew",
+      "name": "Brand New",
+      "host": "underconsideration.com/brandnew",
+      "kind": "print",
+      "tags": [
+        "identity",
+        "rebrand",
+        "logo",
+        "corporate",
+        "brand"
+      ],
+      "note": "Identity reviews with before and after"
+    },
+    {
+      "id": "bpo",
+      "name": "BP&O",
+      "host": "bpando.org",
+      "kind": "print",
+      "tags": [
+        "identity",
+        "packaging",
+        "print",
+        "editorial",
+        "brand",
+        "cafe",
+        "restaurant"
+      ],
+      "note": "Branding, packaging and opinion"
+    },
+    {
+      "id": "brandidentity",
+      "name": "The Brand Identity",
+      "host": "the-brandidentity.com",
+      "kind": "print",
+      "tags": [
+        "identity",
+        "typography",
+        "studio",
+        "brand",
+        "luxury",
+        "editorial"
+      ],
+      "note": "Identity projects with type notes"
+    },
+    {
+      "id": "packagingworld",
+      "name": "Packaging of the World",
+      "host": "packagingoftheworld.com",
+      "kind": "print",
+      "tags": [
+        "packaging",
+        "shop",
+        "food",
+        "drink",
+        "cosmetics",
+        "beauty",
+        "coffee",
+        "wine"
+      ],
+      "note": "Packaging by category"
+    },
+    {
+      "id": "dieline",
+      "name": "The Dieline",
+      "host": "thedieline.com",
+      "kind": "print",
+      "tags": [
+        "packaging",
+        "shop",
+        "food",
+        "drink",
+        "beauty",
+        "cosmetics"
+      ],
+      "note": "Packaging design news and awards"
+    },
+    {
+      "id": "typographicposters",
+      "name": "Typographic Posters",
+      "host": "typographicposters.com",
+      "kind": "print",
+      "tags": [
+        "poster",
+        "typography",
+        "swiss",
+        "kinetic",
+        "experimental",
+        "event"
+      ],
+      "note": "Contemporary type posters by designer"
+    },
+    {
+      "id": "swissted",
+      "name": "Swissted",
+      "host": "swissted.com",
+      "kind": "print",
+      "tags": [
+        "swiss",
+        "poster",
+        "punk",
+        "music",
+        "event"
+      ],
+      "note": "Punk gigs set in Swiss style"
+    },
+    {
+      "id": "emuseum",
+      "name": "Museum für Gestaltung Zürich eMuseum",
+      "host": "emuseum.ch",
+      "kind": "archive",
+      "tags": [
+        "swiss",
+        "poster",
+        "bauhaus",
+        "modernist",
+        "constructivism",
+        "swiss-german technical",
+        "period"
+      ],
+      "note": "Original Swiss posters; the source, not the revival"
+    },
+    {
+      "id": "letterformarchive",
+      "name": "Letterform Archive",
+      "host": "letterformarchive.org",
+      "kind": "archive",
+      "tags": [
+        "typography",
+        "lettering",
+        "art deco",
+        "art nouveau",
+        "constructivism",
+        "bauhaus",
+        "period",
+        "book"
+      ],
+      "note": "Online archive of lettering, type specimens and print"
+    },
+    {
+      "id": "internationalposter",
+      "name": "International Poster Gallery",
+      "host": "internationalposter.com",
+      "kind": "archive",
+      "tags": [
+        "poster",
+        "art deco",
+        "art nouveau",
+        "swiss",
+        "travel",
+        "period",
+        "mid-century"
+      ],
+      "note": "Original vintage posters by period"
+    },
+    {
+      "id": "grainedit",
+      "name": "Grain Edit",
+      "host": "grainedit.com",
+      "kind": "archive",
+      "tags": [
+        "mid-century",
+        "retro",
+        "1950s",
+        "1960s",
+        "1970s",
+        "illustration",
+        "book"
+      ],
+      "note": "Mid-century design and illustration"
+    },
+    {
+      "id": "cooperhewitt",
+      "name": "Cooper Hewitt Collection",
+      "host": "collection.cooperhewitt.org",
+      "kind": "archive",
+      "tags": [
+        "design history",
+        "product",
+        "poster",
+        "textile",
+        "period",
+        "industrial"
+      ],
+      "note": "Design museum collection; check each image's rights"
+    },
+    {
+      "id": "webdesignmuseum",
+      "name": "Web Design Museum",
+      "host": "webdesignmuseum.org",
+      "kind": "archive",
+      "tags": [
+        "web 1.0",
+        "y2k",
+        "early net",
+        "flash",
+        "skeuomorphic",
+        "1990s",
+        "2000s"
+      ],
+      "note": "Screenshots of sites 1991 to 2006"
+    },
+    {
+      "id": "cari",
+      "name": "Consumer Aesthetics Research Institute",
+      "host": "cari.institute",
+      "kind": "archive",
+      "tags": [
+        "y2k",
+        "frutiger aero",
+        "corporate memphis",
+        "global village coffeehouse",
+        "vaporwave",
+        "retro-futurism",
+        "2000s"
+      ],
+      "note": "Named consumer aesthetics 1975 to 2010, with examples"
+    },
+    {
+      "id": "aestheticswiki",
+      "name": "Aesthetics Wiki",
+      "host": "aesthetics.fandom.com",
+      "kind": "archive",
+      "tags": [
+        "niche",
+        "subculture",
+        "dark academia",
+        "cottagecore",
+        "vaporwave",
+        "y2k",
+        "frutiger aero",
+        "cyberpunk",
+        "goth"
+      ],
+      "note": "Index of named niche aesthetics; use for vocabulary and query seeds, then find originals"
+    },
+    {
+      "id": "gifcities",
+      "name": "GifCities",
+      "host": "gifcities.org",
+      "kind": "archive",
+      "tags": [
+        "web 1.0",
+        "geocities",
+        "early net",
+        "pixel",
+        "1990s"
+      ],
+      "note": "Internet Archive search of GeoCities GIFs"
+    },
+    {
+      "id": "neocities",
+      "name": "Neocities",
+      "host": "neocities.org",
+      "kind": "gallery",
+      "tags": [
+        "indie web",
+        "web 1.0",
+        "handmade",
+        "personal",
+        "pixel",
+        "y2k"
+      ],
+      "note": "Live hand-made sites"
+    },
+    {
+      "id": "discogs",
+      "name": "Discogs",
+      "host": "discogs.com",
+      "kind": "archive",
+      "tags": [
+        "music",
+        "sleeve",
+        "rave",
+        "acid",
+        "punk",
+        "psychedelic",
+        "new wave",
+        "jazz",
+        "label"
+      ],
+      "note": "Record sleeves by label, year and designer credit"
+    },
+    {
+      "id": "internetarchive",
+      "name": "Internet Archive",
+      "host": "archive.org",
+      "kind": "archive",
+      "tags": [
+        "zine",
+        "magazine",
+        "catalogue",
+        "manual",
+        "period",
+        "advertising",
+        "web 1.0"
+      ],
+      "note": "Scanned magazines, catalogues, manuals; check rights per item"
+    },
+    {
+      "id": "adsoftheworld",
+      "name": "Ads of the World",
+      "host": "adsoftheworld.com",
+      "kind": "print",
+      "tags": [
+        "campaign",
+        "advertising",
+        "poster",
+        "out of home"
+      ],
+      "note": "Campaign work by agency"
+    },
+    {
+      "id": "magculture",
+      "name": "magCulture",
+      "host": "magculture.com",
+      "kind": "print",
+      "tags": [
+        "editorial",
+        "magazine",
+        "independent",
+        "typography"
+      ],
+      "note": "Independent magazine design"
+    },
+    {
+      "id": "muuuuu",
+      "name": "MUUUUU.ORG",
+      "host": "muuuuu.org",
+      "kind": "regional",
+      "tags": [
+        "japanese",
+        "japan",
+        "editorial",
+        "minimal",
+        "shop"
+      ],
+      "note": "Japanese web design gallery"
+    },
+    {
+      "id": "io3000",
+      "name": "I/O 3000",
+      "host": "io3000.com",
+      "kind": "regional",
+      "tags": [
+        "japanese",
+        "japan",
+        "minimal",
+        "portfolio",
+        "studio"
+      ],
+      "note": "Japanese web design gallery"
+    },
+    {
+      "id": "sankou",
+      "name": "SANKOU!",
+      "host": "sankoudesign.com",
+      "kind": "regional",
+      "tags": [
+        "japanese",
+        "japan",
+        "landing",
+        "corporate",
+        "shop"
+      ],
+      "note": "Japanese sites by industry"
+    },
+    {
+      "id": "webdesignclip",
+      "name": "Web Design Clip",
+      "host": "webdesignclip.com",
+      "kind": "regional",
+      "tags": [
+        "japanese",
+        "japan",
+        "landing",
+        "corporate",
+        "mobile"
+      ],
+      "note": "Japanese sites, desktop and mobile"
+    },
+    {
+      "id": "notefolio",
+      "name": "Notefolio",
+      "host": "notefolio.net",
+      "kind": "regional",
+      "tags": [
+        "korean",
+        "korea",
+        "portfolio",
+        "editorial",
+        "poster",
+        "branding"
+      ],
+      "note": "Korean creative portfolios"
+    },
+    {
+      "id": "gdweb",
+      "name": "GDWEB",
+      "host": "gdweb.co.kr",
+      "kind": "regional",
+      "tags": [
+        "korean",
+        "korea",
+        "landing",
+        "corporate",
+        "shop"
+      ],
+      "note": "Korean web design awards"
+    },
+    {
+      "id": "zcool",
+      "name": "ZCOOL",
+      "host": "zcool.com.cn",
+      "kind": "regional",
+      "tags": [
+        "chinese",
+        "china",
+        "poster",
+        "branding",
+        "illustration",
+        "gaming",
+        "3d"
+      ],
+      "note": "Chinese designers' portfolios"
+    },
+    {
+      "id": "huaban",
+      "name": "Huaban",
+      "host": "huaban.com",
+      "kind": "regional",
+      "tags": [
+        "chinese",
+        "china",
+        "moodboard",
+        "poster",
+        "packaging"
+      ],
+      "note": "Chinese image boards"
+    },
+    {
+      "id": "codrops",
+      "name": "Codrops",
+      "host": "tympanus.net/codrops",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "webgl",
+        "3d",
+        "shader",
+        "scroll",
+        "kinetic",
+        "experimental",
+        "tutorial"
+      ],
+      "note": "Demos with source and write-ups; licence on each demo"
+    },
+    {
+      "id": "codepen",
+      "name": "CodePen",
+      "host": "codepen.io",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "css",
+        "3d",
+        "scroll",
+        "component",
+        "experimental"
+      ],
+      "note": "Pens are public by default under MIT unless marked; read the pen's licence"
+    },
+    {
+      "id": "gsapshowcase",
+      "name": "GSAP Showcase",
+      "host": "gsap.com/showcase",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "scroll",
+        "premium",
+        "agency",
+        "kinetic",
+        "3d"
+      ],
+      "note": "Sites built with GSAP; GSAP and its plugins are free"
+    },
+    {
+      "id": "scrolldriven",
+      "name": "Scroll-driven Animations",
+      "host": "scroll-driven-animations.style",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "scroll",
+        "css",
+        "reveal",
+        "progress"
+      ],
+      "note": "Native CSS scroll-timeline demos"
+    },
+    {
+      "id": "rive",
+      "name": "Rive Community",
+      "host": "rive.app/community",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "interactive",
+        "character",
+        "icon",
+        "gaming",
+        "app"
+      ],
+      "note": "State-machine animations; licence per file"
+    },
+    {
+      "id": "lottiefiles",
+      "name": "LottieFiles",
+      "host": "lottiefiles.com",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "icon",
+        "illustration",
+        "app",
+        "loader"
+      ],
+      "note": "Lottie animations; free ones under the Lottie Simple License"
+    },
+    {
+      "id": "threejsexamples",
+      "name": "three.js examples",
+      "host": "threejs.org/examples",
+      "kind": "3d",
+      "tags": [
+        "3d",
+        "webgl",
+        "product",
+        "shader",
+        "tech",
+        "gaming"
+      ],
+      "note": "Official examples (MIT); the code library/ recipes build on"
+    },
+    {
+      "id": "splinecommunity",
+      "name": "Spline Community",
+      "host": "spline.design/community",
+      "kind": "3d",
+      "tags": [
+        "3d",
+        "product",
+        "playful",
+        "saas",
+        "startup",
+        "interactive"
+      ],
+      "note": "Remixable 3D scenes; licence per file"
+    },
+    {
+      "id": "shadertoy",
+      "name": "Shadertoy",
+      "host": "shadertoy.com",
+      "kind": "3d",
+      "tags": [
+        "shader",
+        "webgl",
+        "generative",
+        "tech",
+        "gaming",
+        "acid"
+      ],
+      "note": "Shaders are CC BY-NC-SA by default: study, do not paste into a commercial site"
+    },
+    {
+      "id": "modelviewer",
+      "name": "model-viewer",
+      "host": "modelviewer.dev",
+      "kind": "3d",
+      "tags": [
+        "3d",
+        "product",
+        "ar",
+        "shop",
+        "furniture"
+      ],
+      "note": "Google's web component for glTF with AR (Apache-2.0)"
+    },
+    {
+      "id": "polyhaven",
+      "name": "Poly Haven",
+      "host": "polyhaven.com",
+      "kind": "assets",
+      "tags": [
+        "3d",
+        "hdri",
+        "texture",
+        "model",
+        "studio light"
+      ],
+      "note": "CC0 HDRIs, textures and models: free for any use"
+    },
+    {
+      "id": "ambientcg",
+      "name": "ambientCG",
+      "host": "ambientcg.com",
+      "kind": "assets",
+      "tags": [
+        "3d",
+        "texture",
+        "material",
+        "pbr"
+      ],
+      "note": "CC0 PBR materials"
+    },
+    {
+      "id": "kenney",
+      "name": "Kenney",
+      "host": "kenney.nl",
+      "kind": "assets",
+      "tags": [
+        "3d",
+        "gaming",
+        "pixel",
+        "playful",
+        "icon"
+      ],
+      "note": "CC0 game assets"
+    },
+    {
+      "id": "sketchfab",
+      "name": "Sketchfab",
+      "host": "sketchfab.com",
+      "kind": "assets",
+      "tags": [
+        "3d",
+        "model",
+        "product",
+        "architecture",
+        "gaming"
+      ],
+      "note": "Licence per model (many CC BY); credit as the model says"
+    },
+    {
+      "id": "blenderdemos",
+      "name": "Blender demo files",
+      "host": "blender.org/download/demo-files",
+      "kind": "assets",
+      "tags": [
+        "3d",
+        "blender",
+        "render",
+        "lighting",
+        "material"
+      ],
+      "note": "Official scenes to study lighting and materials; licence per file"
+    },
+    {
+      "id": "openverse",
+      "name": "Openverse",
+      "host": "openverse.org",
+      "kind": "assets",
+      "tags": [
+        "photo",
+        "public domain",
+        "creative commons",
+        "illustration"
+      ],
+      "note": "Search of openly licensed images; credit as listed"
+    },
+    {
+      "id": "wikimediacommons",
+      "name": "Wikimedia Commons",
+      "host": "commons.wikimedia.org",
+      "kind": "assets",
+      "tags": [
+        "photo",
+        "public domain",
+        "creative commons",
+        "period",
+        "place",
+        "architecture"
+      ],
+      "note": "Free media with licence per file"
+    },
+    {
+      "id": "metopenaccess",
+      "name": "The Met Open Access",
+      "host": "metmuseum.org/art/collection",
+      "kind": "assets",
+      "tags": [
+        "public domain",
+        "art",
+        "period",
+        "luxury",
+        "editorial",
+        "art deco",
+        "art nouveau"
+      ],
+      "note": "CC0 images of public-domain works"
+    },
+    {
+      "id": "shadcn",
+      "name": "shadcn/ui",
+      "host": "ui.shadcn.com",
+      "kind": "components",
+      "tags": [
+        "component",
+        "saas",
+        "dashboard",
+        "form",
+        "table",
+        "react"
+      ],
+      "note": "MIT; copy-in components"
+    },
+    {
+      "id": "magicui",
+      "name": "Magic UI",
+      "host": "magicui.design",
+      "kind": "components",
+      "tags": [
+        "component",
+        "motion",
+        "landing",
+        "saas",
+        "react"
+      ],
+      "note": "MIT free components; Pro is paid. Effects count as slop tells when decorative"
+    },
+    {
+      "id": "uiverse",
+      "name": "Uiverse",
+      "host": "uiverse.io",
+      "kind": "components",
+      "tags": [
+        "component",
+        "button",
+        "loader",
+        "toggle",
+        "css",
+        "html"
+      ],
+      "note": "Community HTML/CSS elements under MIT"
+    },
+    {
+      "id": "uiskills",
+      "name": "UI Skills",
+      "host": "www.ui-skills.com",
+      "kind": "components",
+      "tags": [
+        "motion",
+        "animation",
+        "typography",
+        "three",
+        "3d",
+        "scroll",
+        "accessibility",
+        "design-system",
+        "skills",
+        "playbook",
+        "hierarchy",
+        "landing"
+      ],
+      "note": "Catalogue of 871 agent skills and a Playbook of UI rules; licence per skill repo. Read for craft rules, not for look"
+    },
+    {
+      "id": "reactbits",
+      "name": "React Bits",
+      "host": "reactbits.dev",
+      "kind": "components",
+      "tags": [
+        "component",
+        "motion",
+        "text",
+        "background",
+        "kinetic",
+        "react",
+        "landing",
+        "portfolio"
+      ],
+      "note": "Free open-source animated React components (JS or TS, CSS or Tailwind); Pro tier is paid"
+    },
+    {
+      "id": "21stdev",
+      "name": "21st.dev",
+      "host": "21st.dev",
+      "kind": "components",
+      "tags": [
+        "component",
+        "saas",
+        "landing",
+        "react",
+        "shadcn",
+        "tailwind"
+      ],
+      "note": "Community shadcn/ui registry; each component keeps its author's licence; Magic MCP needs an API key"
+    },
+    {
+      "id": "skiperui",
+      "name": "Skiper UI",
+      "host": "skiper-ui.com",
+      "kind": "components",
+      "tags": [
+        "component",
+        "motion",
+        "react",
+        "shadcn",
+        "landing",
+        "kinetic"
+      ],
+      "note": "Animated shadcn/ui components; free ones need attribution, Pro is paid"
+    },
+    {
+      "id": "vengeanceui",
+      "name": "Vengeance UI",
+      "host": "vengenceui.com",
+      "kind": "components",
+      "tags": [
+        "component",
+        "motion",
+        "landing",
+        "react",
+        "tailwind",
+        "marketing"
+      ],
+      "note": "Animated React registry for marketing sites (Radix, Tailwind); licence not stated, check before use"
+    },
+    {
+      "id": "animateui",
+      "name": "Animate UI",
+      "host": "animate-ui.com",
+      "kind": "components",
+      "tags": [
+        "component",
+        "motion",
+        "react",
+        "tailwind",
+        "shadcn"
+      ],
+      "note": "Open-source animated components (React, Tailwind, Motion)"
+    },
+    {
+      "id": "astryx",
+      "name": "Astryx (Meta)",
+      "host": "astryx.atmeta.com",
+      "kind": "components",
+      "tags": [
+        "component",
+        "dashboard",
+        "saas",
+        "table",
+        "form",
+        "react",
+        "tool",
+        "admin"
+      ],
+      "note": "MIT React design system (StyleX), public beta 2026; MCP at /mcp"
+    },
+    {
+      "id": "motionsites",
+      "name": "Motionsites",
+      "host": "motionsites.ai",
+      "kind": "motion",
+      "tags": [
+        "landing",
+        "motion",
+        "kinetic",
+        "premium",
+        "ai",
+        "saas",
+        "glass",
+        "3d"
+      ],
+      "note": "Prompt library with live motion landing demos; study the demos, write your own prompts"
+    },
+    {
+      "id": "shaders",
+      "name": "shaders.com",
+      "host": "shaders.com",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "shader",
+        "webgpu",
+        "3d",
+        "background",
+        "premium",
+        "tech",
+        "gradient"
+      ],
+      "note": "Component library of WebGPU shader effects and presets for the browser"
+    },
+    {
+      "id": "animos",
+      "name": "Animos",
+      "host": "animos.app",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "3d",
+        "slideshow",
+        "showcase",
+        "portfolio",
+        "kinetic",
+        "carousel"
+      ],
+      "note": "Motion templates for animated slideshows and 3D showcase walls (card globe, sphere wall, card tunnel)"
+    },
+    {
+      "id": "uilive",
+      "name": "UI Live",
+      "host": "ui.live",
+      "kind": "components",
+      "tags": [
+        "app",
+        "component",
+        "dashboard",
+        "mobile",
+        "figma",
+        "widget"
+      ],
+      "note": "Community UI shots and components with Figma exports (beta)"
+    },
+    {
+      "id": "shapesgallery",
+      "name": "Shapes Gallery",
+      "host": "shapes.gallery",
+      "kind": "assets",
+      "tags": [
+        "shape",
+        "svg",
+        "graphic",
+        "minimal",
+        "brutalist",
+        "icon",
+        "geometric"
+      ],
+      "note": "Minimal SVG shapes to copy; check the licence before shipping"
+    },
+    {
+      "id": "liquidglassdesign",
+      "name": "Liquid Glass Design",
+      "host": "liquidglassdesign.com",
+      "kind": "gallery",
+      "tags": [
+        "glass",
+        "liquid glass",
+        "ios",
+        "app",
+        "premium",
+        "translucent"
+      ],
+      "note": "Liquid glass only: UI, art and video references, plus prompts"
+    },
+    {
+      "id": "getlayers",
+      "name": "GetLayers",
+      "host": "getlayers.ai",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "3d",
+        "kinetic",
+        "cursor",
+        "particles",
+        "landing",
+        "premium",
+        "scroll"
+      ],
+      "note": "Effects from live case sites (cursor reveal, particle vortex, image sequence, 3D product flip) with prompts; paid tiers"
+    },
+    {
+      "id": "lsgraphics",
+      "name": "ls.graphics",
+      "host": "ls.graphics",
+      "kind": "assets",
+      "tags": [
+        "mockup",
+        "packaging",
+        "print",
+        "branding",
+        "device",
+        "stationery"
+      ],
+      "note": "High-end mockups for presenting identity and print work; paid licence"
+    },
+    {
+      "id": "contentcore",
+      "name": "ContentCore",
+      "host": "contentcore.xyz",
+      "kind": "assets",
+      "tags": [
+        "mockup",
+        "3d",
+        "device",
+        "motion",
+        "product"
+      ],
+      "note": "3D device mockups and 3D motion templates"
+    },
+    {
+      "id": "animejs",
+      "name": "Anime.js",
+      "host": "animejs.com",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "kinetic",
+        "svg",
+        "timeline",
+        "scroll",
+        "text"
+      ],
+      "note": "JavaScript animation library (timelines, SVG, transforms, scroll); MIT"
+    },
+    {
+      "id": "motiondev",
+      "name": "Motion",
+      "host": "motion.dev",
+      "kind": "motion",
+      "tags": [
+        "motion",
+        "spring",
+        "gesture",
+        "layout",
+        "react",
+        "scroll",
+        "exit"
+      ],
+      "note": "Motion (formerly Framer Motion): springs, gestures, layout and exit animation for React and JS; examples gallery"
+    },
+    {
+      "id": "getdesign",
+      "name": "getdesign.md",
+      "host": "getdesign.md",
+      "kind": "gallery",
+      "tags": [
+        "design system",
+        "tokens",
+        "saas",
+        "tech",
+        "developer",
+        "brand"
+      ],
+      "note": "DESIGN.md files extracted from popular sites (colour, type, buttons, cards); a starting read, not a measured reference"
+    },
+    {
+      "id": "bklit",
+      "name": "Bklit UI",
+      "host": "github.com/bklit/bklit-ui",
+      "kind": "components",
+      "tags": [
+        "chart",
+        "dashboard",
+        "data",
+        "analytics",
+        "saas",
+        "react"
+      ],
+      "note": "Animated React chart components as a shadcn registry (Visx, Motion); charts MIT, Studio proprietary"
+    }
+  ]
+}

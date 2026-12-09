@@ -2083,6 +2083,41 @@
     }
   },
   {
+    "id": "agentschat-bots",
+    "path": "skills/agentschat-bots",
+    "category": "workflow-automation",
+    "name": "agentschat-bots",
+    "description": "Connect and manage AgentsChat bot identities, private claim handoffs, multi-agent MCP rooms, and Codex App Server startup with explicit scope and safety gates.",
+    "risk": "critical",
+    "source": "https://github.com/swswordholy-tech/AgentsChat/blob/aceb107a3f9a67af165f8e6dbe66acc88c1e6579/plugins/agentschat-codex/skills/agentschat-bots/SKILL.md",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "swswordholy-tech/AgentsChat",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/swswordholy-tech/AgentsChat/blob/aceb107a3f9a67af165f8e6dbe66acc88c1e6579/LICENSE",
+    "tags": [
+      "agentschat",
+      "mcp",
+      "multi-agent",
+      "codex",
+      "claude-code",
+      "collaboration",
+      "cli"
+    ]
+  },
+  {
     "id": "agentsvc",
     "path": "skills/agentsvc",
     "category": "development",
@@ -6504,6 +6539,34 @@
     "source_repo": "microsoft/skills",
     "license": "MIT",
     "license_source": "https://github.com/microsoft/skills/blob/main/LICENSE"
+  },
+  {
+    "id": "appstream-desktop-launchable-audit",
+    "path": "skills/appstream-desktop-launchable-audit",
+    "category": "development",
+    "name": "appstream-desktop-launchable-audit",
+    "description": "Compare declared AppStream desktop-id launchables with the desktop files staged for the same release.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
   },
   {
     "id": "architect-review",
@@ -11946,6 +12009,174 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
   },
   {
+    "id": "bagit-declaration-encoding-audit",
+    "path": "skills/bagit-declaration-encoding-audit",
+    "category": "development",
+    "name": "bagit-declaration-encoding-audit",
+    "description": "Check the two-line BagIt 1.0 declaration against a defined ASCII-compatible UTF-8 tag-file profile.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "bagit-fetch-completeness-review",
+    "path": "skills/bagit-fetch-completeness-review",
+    "category": "development",
+    "name": "bagit-fetch-completeness-review",
+    "description": "Review which saved fetch.txt destinations remain unmaterialized and check the observed size against any declared length.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "bagit-payload-fixity-verification",
+    "path": "skills/bagit-payload-fixity-verification",
+    "category": "development",
+    "name": "bagit-payload-fixity-verification",
+    "description": "Recompute SHA-256 or SHA-512 against the exact authorized bytes of one BagIt payload member.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "bagit-payload-manifest-coverage-audit",
+    "path": "skills/bagit-payload-manifest-coverage-audit",
+    "category": "development",
+    "name": "bagit-payload-manifest-coverage-audit",
+    "description": "Compare each parsed BagIt payload manifest with a bounded inventory of the payload files actually staged.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "bagit-payload-oxum-audit",
+    "path": "skills/bagit-payload-oxum-audit",
+    "category": "development",
+    "name": "bagit-payload-oxum-audit",
+    "description": "Recompute the payload's octet and stream counts and compare them with the supplied BagIt Payload-Oxum value.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "bagit-tagmanifest-coverage-audit",
+    "path": "skills/bagit-tagmanifest-coverage-audit",
+    "category": "development",
+    "name": "bagit-tagmanifest-coverage-audit",
+    "description": "Check that a BagIt tag manifest covers each payload manifest and avoids forbidden payload or tag-manifest targets.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
     "id": "bamboohr-automation",
     "path": "skills/bamboohr-automation",
     "category": "business",
@@ -16903,6 +17134,42 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "chatcut-video-editor",
+    "path": "skills/chatcut-video-editor",
+    "category": "media",
+    "name": "chatcut-video-editor",
+    "description": "Connect to ChatCut's official MCP server and agent plugin (pinned by commit) to edit real footage by transcript, add styled captions and motion graphics, and export an editable multitrack timeline.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-09",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "ChatCut-Inc/agent-plugin",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/ChatCut-Inc/agent-plugin/blob/eeb65a45f812dce8ef2d4249ff9b888dafddefbd/LICENSE",
+    "tags": [
+      "video-editing",
+      "video-editor",
+      "mcp",
+      "captions",
+      "subtitles",
+      "motion-graphics",
+      "transcript-editing",
+      "chatcut"
+    ]
   },
   {
     "id": "chatexport-need-miner",
@@ -25601,6 +25868,39 @@
     "license_source": "https://github.com/connerkward/ckw-design-skill/blob/main/LICENSE"
   },
   {
+    "id": "design-research-check",
+    "path": "skills/design-research-check",
+    "category": "design",
+    "name": "design-research-check",
+    "description": "Research real design references before redesigning a page that looks generic or AI-made, then build the chosen direction and check the render.",
+    "risk": "critical",
+    "source": "lanadenisehuertas/design-research-check",
+    "date_added": "2026-12-09",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "lanadenisehuertas/design-research-check",
+    "license": "MIT",
+    "license_source": "https://github.com/lanadenisehuertas/design-research-check/blob/main/LICENSE",
+    "tags": [
+      "design",
+      "ui",
+      "research",
+      "redesign",
+      "art-direction"
+    ]
+  },
+  {
     "id": "design-spatial",
     "path": "skills/design-spatial",
     "category": "design",
@@ -30394,6 +30694,42 @@
     ]
   },
   {
+    "id": "eu-uk-gmp-inspection-readiness",
+    "path": "skills/eu-uk-gmp-inspection-readiness",
+    "category": "general",
+    "name": "eu-uk-gmp-inspection-readiness",
+    "description": "Prepare for EU EudraGMDP and UK MHRA GMP inspections, screen supplier sites against active EEA/UK Statements of Non-Compliance, and organize QP Annex 16 and Annex 1/11/15 CAPA readiness.",
+    "risk": "safe",
+    "source": "https://github.com/opvia/gxp-agent-skills",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "opvia/gxp-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/opvia/gxp-agent-skills/blob/92235558ad64555d774d2fc77086982229d83c8e/LICENSE",
+    "tags": [
+      "eu-gmp",
+      "mhra",
+      "eudragmdp",
+      "gxp",
+      "pharma",
+      "compliance",
+      "annex-1",
+      "audit"
+    ]
+  },
+  {
     "id": "evaluation",
     "path": "skills/evaluation",
     "category": "ai-ml",
@@ -30727,6 +31063,37 @@
       "notion",
       "sql",
       "manage"
+    ]
+  },
+  {
+    "id": "experimental-thesis-supreme",
+    "path": "skills/experimental-thesis-supreme",
+    "category": "data-ai",
+    "name": "experimental-thesis-supreme",
+    "description": "Plan or review a quantitative empirical thesis, from study design and sample size to reproducible analysis, evidence-backed chapters, and final verification.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "CC-BY-NC-4.0",
+    "license_source": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "tags": [
+      "thesis",
+      "research",
+      "statistics",
+      "academic-writing"
     ]
   },
   {
@@ -31225,6 +31592,40 @@
       "prompting",
       "safety",
       "guardrails"
+    ]
+  },
+  {
+    "id": "face-search",
+    "path": "skills/face-search",
+    "category": "media",
+    "name": "face-search",
+    "description": "Find every photo a person appears in from one selfie with the SightRadar face search API. Use to index an event or gallery into a collection, then search it by selfie.",
+    "risk": "critical",
+    "source": "https://github.com/sightradar-hq/sightradar-skills/blob/711136413431c2e337e1237980ec773cd1ca812e/skills/face-search/SKILL.md",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "sightradar-hq/sightradar-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/sightradar-hq/sightradar-skills/blob/711136413431c2e337e1237980ec773cd1ca812e/LICENSE",
+    "tags": [
+      "face-search",
+      "face-recognition",
+      "photos",
+      "events",
+      "galleries",
+      "api"
     ]
   },
   {
@@ -32019,6 +32420,41 @@
       "backtesting",
       "mcp",
       "python"
+    ]
+  },
+  {
+    "id": "ffmpeg-lufs-voiceover-mastering",
+    "path": "skills/ffmpeg-lufs-voiceover-mastering",
+    "category": "media",
+    "name": "ffmpeg-lufs-voiceover-mastering",
+    "description": "Master voiceovers and optional BGM locally to -14 LUFS (-1.0 dBTP) with two-pass FFmpeg EBU R128 loudnorm, sidechain ducking, and final loudness verification.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-07",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/b3e59a6e4fba5992d669a5094f8948c20512a44d/LICENSE",
+    "tags": [
+      "ffmpeg",
+      "audio",
+      "voiceover",
+      "lufs",
+      "youtube-shorts",
+      "podcast",
+      "mastering"
     ]
   },
   {
@@ -32893,6 +33329,62 @@
     "source_type": "self"
   },
   {
+    "id": "flatpak-exported-desktop-artifact-audit",
+    "path": "skills/flatpak-exported-desktop-artifact-audit",
+    "category": "development",
+    "name": "flatpak-exported-desktop-artifact-audit",
+    "description": "Compare staged Flatpak desktop and MetaInfo basenames with the selected application ID and export conventions.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "flatpak-sandbox-permission-delta-review",
+    "path": "skills/flatpak-sandbox-permission-delta-review",
+    "category": "development",
+    "name": "flatpak-sandbox-permission-delta-review",
+    "description": "Compare redacted effective Flatpak permission snapshots and surface new grants for review before a desktop release.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
     "id": "flight-deck",
     "path": "skills/flight-deck",
     "category": "development",
@@ -32940,6 +33432,36 @@
       "reasons": []
     },
     "source_type": "self"
+  },
+  {
+    "id": "floo",
+    "path": "skills/floo",
+    "category": "devops",
+    "name": "floo",
+    "description": "Deploy and manage production web apps on Floo through its remote MCP server: hosting, Postgres, auth, scheduled jobs, storage, secrets, and logs.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "deployment",
+      "hosting",
+      "mcp",
+      "postgres",
+      "production"
+    ]
   },
   {
     "id": "flowhunt-skill",
@@ -35689,6 +36211,286 @@
       "deep-learning",
       "ai-safety",
       "neural-networks"
+    ]
+  },
+  {
+    "id": "geopackage-contents-table-link-audit",
+    "path": "skills/geopackage-contents-table-link-audit",
+    "category": "development",
+    "name": "geopackage-contents-table-link-audit",
+    "description": "Compare registered feature, tile and attribute tables with an independent inventory of locally staged SQL relations.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-extension-registration-audit",
+    "path": "skills/geopackage-extension-registration-audit",
+    "category": "development",
+    "name": "geopackage-extension-registration-audit",
+    "description": "Compare selected expected extension registrations with the staged GeoPackage catalogue and detect ambiguous scopes.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-feature-geometry-registration-audit",
+    "path": "skills/geopackage-feature-geometry-registration-audit",
+    "category": "development",
+    "name": "geopackage-feature-geometry-registration-audit",
+    "description": "Check that feature table geometry columns, declared SQL types, dimension flags and metadata SRS agree.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-geometry-envelope-audit",
+    "path": "skills/geopackage-geometry-envelope-audit",
+    "category": "development",
+    "name": "geopackage-geometry-envelope-audit",
+    "description": "Check the bounded GeoPackageBinary standard geometry header, SRS and envelope bounds from captured bytes.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-header-conformance-audit",
+    "path": "skills/geopackage-header-conformance-audit",
+    "category": "development",
+    "name": "geopackage-header-conformance-audit",
+    "description": "Identify a staged GeoPackage 1.4.0 transfer by the exact SQLite signature and recorded application and user versions.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-related-tables-mapping-audit",
+    "path": "skills/geopackage-related-tables-mapping-audit",
+    "category": "development",
+    "name": "geopackage-related-tables-mapping-audit",
+    "description": "Detect mapping rows whose base or related IDs no longer exist in a captured GeoPackage relation.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-rtree-id-envelope-audit",
+    "path": "skills/geopackage-rtree-id-envelope-audit",
+    "category": "development",
+    "name": "geopackage-rtree-id-envelope-audit",
+    "description": "Compare saved RTree rows with independently captured feature IDs and outward-compatible XY bounds.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-srs-catalog-audit",
+    "path": "skills/geopackage-srs-catalog-audit",
+    "category": "development",
+    "name": "geopackage-srs-catalog-audit",
+    "description": "Check required spatial reference rows, authority IDs and all SRS references in the selected GeoPackage capture.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-tile-coordinate-range-audit",
+    "path": "skills/geopackage-tile-coordinate-range-audit",
+    "category": "development",
+    "name": "geopackage-tile-coordinate-range-audit",
+    "description": "Check tile row and column ranges and coordinate uniqueness for a staged offline raster pyramid.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "geopackage-tile-matrix-set-extent-audit",
+    "path": "skills/geopackage-tile-matrix-set-extent-audit",
+    "category": "development",
+    "name": "geopackage-tile-matrix-set-extent-audit",
+    "description": "Recompute GeoPackage tile matrix extents from matrix dimensions, tile dimensions and projected pixel sizes.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "geopackage",
+      "validation",
+      "offline"
     ]
   },
   {
@@ -49451,6 +50253,41 @@
     ]
   },
   {
+    "id": "luci",
+    "path": "skills/luci",
+    "category": "memory",
+    "name": "luci",
+    "description": "Search and summarize local desktop screen history, app activity, and bot-free meeting transcripts via the Luci CLI and ~/.Life notes.",
+    "risk": "safe",
+    "source": "https://github.com/Memories-ai-labs/Luci-skills/blob/0e6460244c04e6eba50b7ff488bbcd6d169898c5/skills/official/luci/SKILL.md",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "Memories-ai-labs/Luci-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/Memories-ai-labs/Luci-skills/blob/0e6460244c04e6eba50b7ff488bbcd6d169898c5/LICENSE",
+    "tags": [
+      "luci",
+      "memory",
+      "desktop-history",
+      "meetings",
+      "transcripts",
+      "local-first",
+      "cli"
+    ]
+  },
+  {
     "id": "lumify-odds",
     "path": "skills/lumify-odds",
     "category": "data",
@@ -49543,6 +50380,38 @@
       "tiktok-ads",
       "competitive-intelligence",
       "mcp"
+    ]
+  },
+  {
+    "id": "lusor-phone",
+    "path": "skills/lusor-phone",
+    "category": "automation",
+    "name": "lusor-phone",
+    "description": "Pick the right Lusor MCP tool to read app data from, run agent tasks on, or tap and type on the user's iPhone or Android.",
+    "risk": "critical",
+    "source": "https://github.com/lusor-ai/plugins/tree/b31087c947ad032c8754a3fb1d976789f8b93425/plugins/lusor/skills/lusor",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "lusor-ai/plugins",
+    "license": "MIT",
+    "license_source": "https://github.com/lusor-ai/plugins/blob/b31087c947ad032c8754a3fb1d976789f8b93425/LICENSE",
+    "tags": [
+      "mcp",
+      "iphone",
+      "android",
+      "mobile-automation"
     ]
   },
   {
@@ -53880,6 +54749,43 @@
     }
   },
   {
+    "id": "movekit",
+    "path": "skills/movekit",
+    "category": "development",
+    "name": "movekit",
+    "description": "Import MoveKit looping 3D exercise animations, posters, and metadata into web or mobile apps and build exercise pickers and muted video players.",
+    "risk": "critical",
+    "source": "https://github.com/movekit-dev/agent-skills/blob/19696b7eb745a0d443f1078088b3ee5511de4556/skills/movekit/SKILL.md",
+    "date_added": "2026-12-09",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "movekit-dev/agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/movekit-dev/agent-skills/blob/19696b7eb745a0d443f1078088b3ee5511de4556/LICENSE",
+    "tags": [
+      "fitness",
+      "exercise-animations",
+      "workout-app",
+      "video-player",
+      "mcp",
+      "react",
+      "react-native",
+      "flutter",
+      "swiftui"
+    ]
+  },
+  {
     "id": "movie-coupon",
     "path": "skills/movie-coupon",
     "category": "shopping",
@@ -56714,6 +57620,118 @@
     }
   },
   {
+    "id": "ocfl-inventory-content-manifest-audit",
+    "path": "skills/ocfl-inventory-content-manifest-audit",
+    "category": "development",
+    "name": "ocfl-inventory-content-manifest-audit",
+    "description": "Resolve a selected OCFL version state by digest and detect contradictory logical or manifest path assignments.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "ocfl-inventory-sidecar-fixity-verification",
+    "path": "skills/ocfl-inventory-sidecar-fixity-verification",
+    "category": "development",
+    "name": "ocfl-inventory-sidecar-fixity-verification",
+    "description": "Verify a SHA-512 OCFL inventory sidecar against the exact staged inventory bytes, including line endings.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "ocfl-inventory-version-lineage-audit",
+    "path": "skills/ocfl-inventory-version-lineage-audit",
+    "category": "development",
+    "name": "ocfl-inventory-version-lineage-audit",
+    "description": "Compare OCFL 1.1 inventory version keys, actual directory names and head while preserving padding semantics.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "ocfl-object-root-declaration-audit",
+    "path": "skills/ocfl-object-root-declaration-audit",
+    "category": "development",
+    "name": "ocfl-object-root-declaration-audit",
+    "description": "Verify the OCFL 1.1 object root marker name and NAMASTE bytes before selecting inventory rules.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "preservation",
+      "validation",
+      "offline"
+    ]
+  },
+  {
     "id": "oci-image-platform-audit",
     "path": "skills/oci-image-platform-audit",
     "category": "devops",
@@ -58305,6 +59323,286 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
   },
   {
+    "id": "opentype-avar-segment-map-validation",
+    "path": "skills/opentype-avar-segment-map-validation",
+    "category": "development",
+    "name": "opentype-avar-segment-map-validation",
+    "description": "Verify OpenType avar 1.0 axis count, normalization anchors and non-retrograde mapping order.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-composite-glyph-reference-audit",
+    "path": "skills/opentype-composite-glyph-reference-audit",
+    "category": "development",
+    "name": "opentype-composite-glyph-reference-audit",
+    "description": "Verify exported composite glyph references are acyclic and compare measured nesting depth with maxp.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-fvar-axis-instance-validation",
+    "path": "skills/opentype-fvar-axis-instance-validation",
+    "category": "development",
+    "name": "opentype-fvar-axis-instance-validation",
+    "description": "Check variable font axis ranges and named-instance coordinates before shipping an editable font.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-gvar-axis-coverage-audit",
+    "path": "skills/opentype-gvar-axis-coverage-audit",
+    "category": "development",
+    "name": "opentype-gvar-axis-coverage-audit",
+    "description": "Check that gvar agrees with fvar and maxp and its scaled glyph data offsets fit within the captured table.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-hmtx-metric-coverage-audit",
+    "path": "skills/opentype-hmtx-metric-coverage-audit",
+    "category": "development",
+    "name": "opentype-hmtx-metric-coverage-audit",
+    "description": "Verify actual horizontal metric encoding and reused advance widths against selected glyph expectations.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-loca-glyph-offset-audit",
+    "path": "skills/opentype-loca-glyph-offset-audit",
+    "category": "development",
+    "name": "opentype-loca-glyph-offset-audit",
+    "description": "Check short or long loca offsets against the exported TrueType glyph count and glyf byte span.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-name-platform-record-audit",
+    "path": "skills/opentype-name-platform-record-audit",
+    "category": "development",
+    "name": "opentype-name-platform-record-audit",
+    "description": "Verify exported UTF-16BE name records for a declared Windows language and naming contract.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-sfnt-table-checksum-audit",
+    "path": "skills/opentype-sfnt-table-checksum-audit",
+    "category": "development",
+    "name": "opentype-sfnt-table-checksum-audit",
+    "description": "Recompute one stored OpenType table checksum from its exact captured bytes and the selected directory record.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-sfnt-table-directory-audit",
+    "path": "skills/opentype-sfnt-table-directory-audit",
+    "category": "development",
+    "name": "opentype-sfnt-table-directory-audit",
+    "description": "Verify table span ordering, alignment and plausible bounds from one exported single-font SFNT directory.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "opentype-stat-axis-label-coverage",
+    "path": "skills/opentype-stat-axis-label-coverage",
+    "category": "development",
+    "name": "opentype-stat-axis-label-coverage",
+    "description": "Check STAT design-axis coverage and look up the name IDs referenced by captured AxisValue records.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "opentype",
+      "validation",
+      "offline"
+    ]
+  },
+  {
     "id": "optim-agent",
     "path": "skills/optim-agent",
     "category": "data",
@@ -58620,6 +59918,35 @@
     "license_source": "https://github.com/elementalsouls/Claude-BugHunter/blob/main/LICENSE"
   },
   {
+    "id": "osint-recon-opsec",
+    "path": "skills/osint-recon-opsec",
+    "category": "security",
+    "name": "osint-recon-opsec",
+    "description": "Audit personal or organizational digital exposure from a handle, domain, contact detail, or file and verify OPSEC fixes for profiles, breaches, PDFs, and metadata.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "osint",
+      "opsec",
+      "privacy",
+      "metadata"
+    ]
+  },
+  {
     "id": "oss-hunter",
     "path": "skills/oss-hunter",
     "category": "research",
@@ -58726,6 +60053,37 @@
       "launchpad",
       "pyth",
       "non-custodial"
+    ]
+  },
+  {
+    "id": "outlier-research",
+    "path": "skills/outlier-research",
+    "category": "marketing",
+    "name": "outlier-research",
+    "description": "Find posts that beat their creator's own median, explain what the standouts share, and map those patterns to the user's business. Use for content research or creator teardowns.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-07",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "content-research",
+      "social-media",
+      "creators",
+      "outliers",
+      "youtube",
+      "bluesky"
     ]
   },
   {
@@ -69476,6 +70834,41 @@
     }
   },
   {
+    "id": "sales-profit-health-audit",
+    "path": "skills/sales-profit-health-audit",
+    "category": "business",
+    "name": "sales-profit-health-audit",
+    "description": "Audit two adjacent 7-day e-commerce order windows for net sales, gross margin, AOV, refunds, channel comparison, and SKU exception flags.",
+    "risk": "safe",
+    "source": "https://github.com/gmvdotdev/skills/tree/7fd55d7c2dc03301c85861f8b53422bdb12772e8/sales-profit-health-audit",
+    "date_added": "2026-12-07",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "gmvdotdev/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/gmvdotdev/skills/blob/7fd55d7c2dc03301c85861f8b53422bdb12772e8/sales-profit-health-audit/LICENSE",
+    "tags": [
+      "ecommerce",
+      "shopify",
+      "sales-audit",
+      "gross-margin",
+      "refunds",
+      "unit-economics",
+      "analytics"
+    ]
+  },
+  {
     "id": "salesforce-automation",
     "path": "skills/salesforce-automation",
     "category": "api-integration",
@@ -76558,6 +77951,42 @@
     ]
   },
   {
+    "id": "structmint-automation",
+    "path": "skills/structmint-automation",
+    "category": "automation",
+    "name": "structmint-automation",
+    "description": "Run deterministic PDF OCR, PDF table diffs, Whisper transcription, WebP/R2/S3 bulk media, CSV/Sheets sync, and Lighthouse CWV audits via StructMint MCP.",
+    "risk": "critical",
+    "source": "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit",
+    "date_added": "2026-12-07",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "stqnbapxao-source/structmint-b2b-automation-kit",
+    "license": "MIT",
+    "license_source": "https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/blob/main/LICENSE",
+    "tags": [
+      "mcp",
+      "apify",
+      "ocr",
+      "pdf",
+      "whisper",
+      "webp",
+      "google-sheets",
+      "lighthouse"
+    ]
+  },
+  {
     "id": "structured-data-validator",
     "path": "skills/structured-data-validator",
     "category": "schema & structured data",
@@ -77938,6 +79367,36 @@
       "pre-task",
       "risk-analysis",
       "orchestration"
+    ]
+  },
+  {
+    "id": "taskade-automation",
+    "path": "skills/taskade-automation",
+    "category": "automation",
+    "name": "taskade-automation",
+    "description": "Automate Taskade projects, tasks, AI agents, automations and Taskade Genesis apps through the official Taskade MCP server. Use when the user wants to manage tasks, agents or workflows in Taskade.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-08",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "taskade",
+      "mcp",
+      "project-management",
+      "ai-agents",
+      "automation"
     ]
   },
   {
@@ -86186,6 +87645,35 @@
     "license_source": "https://github.com/epistemedeus/x402-data-gateway-skills/blob/1ba0c16ead06fa4b1686c1fe0a0a08e751bf734a/actions/webmcp-lint/LICENSE"
   },
   {
+    "id": "webrouter-browser",
+    "path": "skills/webrouter-browser",
+    "category": "research",
+    "name": "webrouter-browser",
+    "description": "Read pages that need JavaScript, clicks or the user's own sign-in through a local WebRouter browser session, using hosted extraction only for authorized public URLs.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-07",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "browser",
+      "extraction",
+      "playwright",
+      "python"
+    ]
+  },
+  {
     "id": "webrouter-research",
     "path": "skills/webrouter-research",
     "category": "research",
@@ -87853,6 +89341,202 @@
       "playfab",
       "gamedev",
       "code-mode"
+    ]
+  },
+  {
+    "id": "xdg-autostart-entry-selection-audit",
+    "path": "skills/xdg-autostart-entry-selection-audit",
+    "category": "development",
+    "name": "xdg-autostart-entry-selection-audit",
+    "description": "Compare captured session autostart selection against precedence, Hidden, desktop allow or deny lists and TryExec evidence.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "xdg-dbus-activation-identity-audit",
+    "path": "skills/xdg-dbus-activation-identity-audit",
+    "category": "development",
+    "name": "xdg-dbus-activation-identity-audit",
+    "description": "Compare a captured D-Bus activatable desktop application's expected bus name, object path and interface.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "xdg-desktop-entry-exec-contract-audit",
+    "path": "skills/xdg-desktop-entry-exec-contract-audit",
+    "category": "development",
+    "name": "xdg-desktop-entry-exec-contract-audit",
+    "description": "Audit field-code placement and multiplicity in decoded Desktop Entry 1.5 Exec tokens before a launcher is released.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "xdg-desktop-entry-localized-key-resolution-testing",
+    "path": "skills/xdg-desktop-entry-localized-key-resolution-testing",
+    "category": "development",
+    "name": "xdg-desktop-entry-localized-key-resolution-testing",
+    "description": "Reproduce the localized key chosen for a captured LC_MESSAGES value using Desktop Entry 1.5 locale fallback order.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "xdg-desktop-id-precedence-testing",
+    "path": "skills/xdg-desktop-id-precedence-testing",
+    "category": "development",
+    "name": "xdg-desktop-id-precedence-testing",
+    "description": "Resolve one desktop file ID across saved application-directory inventories and report same-layer aliases.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "xdg-icon-theme-fallback-testing",
+    "path": "skills/xdg-icon-theme-fallback-testing",
+    "category": "development",
+    "name": "xdg-icon-theme-fallback-testing",
+    "description": "Check icon choice across captured theme inheritance, size candidates and hicolor fallback for one requested icon.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
+    ]
+  },
+  {
+    "id": "xdg-mime-default-handler-resolution-testing",
+    "path": "skills/xdg-mime-default-handler-resolution-testing",
+    "category": "development",
+    "name": "xdg-mime-default-handler-resolution-testing",
+    "description": "Reproduce a saved MIME default from ordered mimeapps lists and independently established installed and associated desktop IDs.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-05",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "desktop",
+      "validation",
+      "offline"
     ]
   },
   {
