@@ -16,12 +16,12 @@ const {
 } = require("../../lib/aas-v1/cli/main");
 
 const ROOT = path.resolve(__dirname, "../../..");
-const PACKAGE_VERSION = require(path.join(ROOT, "package.json")).version;
+const { name: PACKAGE_NAME, version: PACKAGE_VERSION } = require(path.join(ROOT, "package.json"));
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-cli-"));
   const runtime = {
-    package: "agentic-awesome-skills",
+    package: PACKAGE_NAME,
     version: PACKAGE_VERSION,
     integrity: "sha512-VTOb3O9PSYKCDO99i3h0vOn7vHQlGtO/+jSErR80g6OGaDJoBzg3q2GE9Nu890en1/Z54hBEYiVQj/1Rl95xEg==",
     closureDigest: `sha256-${"1".repeat(64)}`,
@@ -712,7 +712,7 @@ test("production CLI resolves and re-verifies a content-addressed runtime cache"
   fs.mkdirSync(targetRoot, { mode: 0o700 });
   const integrity = item.runtime.integrity;
   const packageJson = {
-    name: "agentic-awesome-skills",
+    name: PACKAGE_NAME,
     version: item.runtime.version,
     bin: { "aas-mcp": "tools/bin/aas-mcp.js" },
     bundledDependencies: ["ajv", "sanitize-filename", "yaml"],
@@ -738,7 +738,7 @@ test("production CLI resolves and re-verifies a content-addressed runtime cache"
   const promoted = await core.cache.promoteRuntime({
     cacheRoot,
     release: {
-      package: "agentic-awesome-skills",
+      package: PACKAGE_NAME,
       version: item.runtime.version,
       integrity,
       provenance: { registryOrigin: "https://registry.npmjs.org", signaturesPresent: false, attestationsPresent: false },

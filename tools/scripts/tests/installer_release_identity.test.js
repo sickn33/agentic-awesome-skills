@@ -27,7 +27,7 @@ assert.strictEqual(
 assert.strictEqual(capturedNpmCall.command, process.platform === "win32" ? "npm.cmd" : "npm");
 assert.deepStrictEqual(capturedNpmCall.args, [
   "view",
-  `${packageMetadata.name}@15.12.0`,
+  "agentic-awesome-skills@15.12.0",
   "gitHead",
   "--json",
   "--registry",
@@ -40,6 +40,10 @@ assert.deepStrictEqual(capturedNpmCall.options, {
   encoding: "utf8",
   stdio: ["ignore", "pipe", "pipe"],
 });
+assert.equal(installer.resolvePublishedGitHead("22.0.0", (_command, args) => {
+  assert.equal(args[1], "aas_core@22.0.0");
+  return npmResult();
+}), publishedHead);
 
 assert.deepStrictEqual(
   installer.resolveNpmInvocation(["view", "example"], {

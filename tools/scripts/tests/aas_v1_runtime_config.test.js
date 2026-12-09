@@ -176,12 +176,12 @@ test("the packed runtime launches MCP from an isolated verified dependency closu
     : packCandidateTarball(repoRoot, root);
   const archive = readCandidateTarball(candidate.archivePath, candidate.digest);
   const integrity = `sha512-${crypto.createHash("sha512").update(archive).digest("base64")}`;
-  const packageVersion = require(path.join(repoRoot, "package.json")).version;
-  const tarballUrl = `https://registry.npmjs.org/agentic-awesome-skills/-/agentic-awesome-skills-${packageVersion}.tgz`;
-  const metadataUrl = `https://registry.npmjs.org/agentic-awesome-skills/${packageVersion}`;
+  const { name: packageName, version: packageVersion } = require(path.join(repoRoot, "package.json"));
+  const tarballUrl = `https://registry.npmjs.org/${packageName}/-/${packageName}-${packageVersion}.tgz`;
+  const metadataUrl = `https://registry.npmjs.org/${packageName}/${packageVersion}`;
   const fetcher = async (url) => {
     if (url === metadataUrl) return Buffer.from(JSON.stringify({
-      name: "agentic-awesome-skills",
+      name: packageName,
       version: packageVersion,
       dist: { integrity, tarball: tarballUrl },
     }));
