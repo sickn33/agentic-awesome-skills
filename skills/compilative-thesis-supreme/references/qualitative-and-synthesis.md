@@ -1,0 +1,77 @@
+# Synthesis, qualitative analysis, and evidence tracing
+
+This guide covers Phase 4 across all non-experimental tracks: turning a verified corpus (`sources/matrix.md`, `sources/notes/`, transcripts, or case files) into a structured analytical map before drafting.
+
+---
+
+## Part A — Compilative and theoretical synthesis (`analysis/synthesis-map.md`)
+
+A compilative thesis earns top marks when it **reorganizes existing knowledge into a clearer analytical structure**, not when it summarizes twenty sources in sequence.
+
+### 1. Build the synthesis map by analytical axis
+
+Create `analysis/synthesis-map.md` using the axes from `study/framework.md`:
+
+| Axis / Debate | Position / School A (with sources) | Position / School B (with sources) | Underlying reason for divergence | Evidence strength & limits | Synthesis takeaway |
+|---|---|---|---|---|---|
+| A1 | | | | | |
+
+### 2. Five synthesis moves that beat author-by-author summaries
+
+1. **Taxonomy / typology:** group approaches by mechanism, governance model, or theoretical premise—and justify the grouping criteria.
+2. **Conceptual genealogy:** trace how a concept evolved across periods or disciplines, marking genuine turning points rather than listing dates.
+3. **Structured comparison:** compare frameworks, jurisdictions, policies, or business models across identical dimensions so absences become visible.
+4. **Methodological / contextual critique:** explain *why* two reputable studies reach opposite conclusions (different definitions, institutional contexts, time windows, or data sources).
+5. **Steelmanning rival views:** articulate the strongest version of the counter-argument before evaluating its limits.
+
+---
+
+## Part B — Qualitative analysis and case studies (`analysis/coding-log.md`)
+
+When the thesis analyzes primary qualitative material (interviews, open-ended responses, archives, policy texts, media, or organizational case studies):
+
+### 1. Transparent coding workflow
+
+1. **Familiarization:** read the full corpus before locking codes; write brief analytic memos on initial patterns and surprises.
+2. **Codebook discipline:** record every code in `analysis/coding-log.md` with:
+   - Code name & parent theme
+   - Inclusion definition (when to apply it)
+   - Exclusion boundary (what looks similar but belongs elsewhere)
+   - Anchor quote (verbatim excerpt + informant/document ID + locator)
+3. **Iterative refinement:** log codebook versions (`v1 → v2`) when splitting, merging, or retiring codes, with the reason.
+4. **Cross-case comparison (for multiple cases):** build a case-by-theme matrix so every case is examined on the same dimensions—avoid describing Case A in detail and Case B only through anecdotes.
+5. **Negative-case analysis:** actively search for informants, documents, or events that contradict your emerging theme. Either refine the theme's boundary condition or report the exception openly.
+6. **Adequacy / saturation:** report transparently how many cases/documents/interviews were analyzed and where coverage stops—never overgeneralize a purposive qualitative sample to an entire population.
+
+### 2. Precision without fake quantification
+
+Avoid vague verbal inflation ("almost all interviewees felt", "a huge number of documents showed"). Instead:
+- State exact corpus counts when small and concrete (`in 6 of 9 interviews`, `across 4 of the 5 municipal plans reviewed`), **or** describe the analytical pattern without implying statistical prevalence (`a recurring tension among compliance officers…`).
+- Never compute p-values or population percentages from a non-random qualitative sample unless justified by a formal content-analysis design.
+
+---
+
+## Part C — Evidence and quote tracing (`analysis/evidence-trace.md`)
+
+Just as quantitative theses trace every number to analysis output, compilative and qualitative theses trace **every verbatim quote, interview excerpt, case fact, legal/policy reference, and secondary statistic** to its exact source before drafting.
+
+### 1. Maintain `analysis/evidence-trace.md`
+
+| Trace ID | Claim / Quote / Fact / Secondary figure | Source / Informant / Document ID | Exact locator (page, section, clause, line/timestamp) | Status (`verified` / `secondary-only` / `needs-check`) | Used in § |
+|---|---|---|---|---|---|
+| E01 | | | | | |
+
+### 2. Pre-drafting trace checks
+
+Before moving any piece of evidence into a chapter draft:
+
+1. **Verbatim quote integrity:** verify spelling, punctuation, ellipsis `[…]`, and original language against the source PDF or transcript. If translating a quote, note `[own translation]` / `[traduzione propria]` and keep the original in a footnote or appendix when university rules require it.
+2. **Secondary statistics:** when citing a number reported by another paper or institutional report (e.g., an OECD or ISTAT figure), trace the exact year, geographic scope, denominator/unit, and primary table—never copy a number quoted secondhand in a blog or news article without checking the primary release.
+3. **Primary vs secondary attribution:** never write "Foucault (1975) argues…" if you only read a summary in a 2022 textbook; verify the primary text or cite transparently as a secondary citation.
+4. **Anonymization check (qualitative):** verify that no excerpt, job title, organization detail, or date combination inadvertently re-identifies an anonymized informant.
+
+---
+
+## Checkpoint
+
+Before Phase 5 (Outline), present `analysis/synthesis-map.md` (and `analysis/coding-log.md` if qualitative) plus any unresolved `needs-check` items in `analysis/evidence-trace.md` for the student's review.
