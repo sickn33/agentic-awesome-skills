@@ -6,7 +6,7 @@ const fsp = require("node:fs/promises");
 const path = require("node:path");
 const { fsyncDirectoryAsync } = require("../durability");
 const { canonicalJson, sha256 } = require("../canonical-json");
-const { parsePackageArchive } = require("./archive");
+const { NPM_PACKAGE_ARCHIVE_LIMITS: RUNTIME_ARCHIVE_LIMITS, parsePackageArchive } = require("./archive");
 const {
   CATALOG_PACKAGE,
   DIGEST_VERSION,
@@ -21,14 +21,6 @@ const {
 const { REGISTRY_ORIGIN, fetchBytes, verifySri } = require("./update");
 
 const MAX_RUNTIME_IDENTITY_BYTES = 4 * 1024 * 1024;
-const RUNTIME_ARCHIVE_LIMITS = Object.freeze({
-  // The bundled catalog exceeds 10,000 files; keep a finite entry budget
-  // alongside the unchanged expanded-byte and compression limits.
-  maxEntries: 20000,
-  maxSingleFileBytes: 32 * 1024 * 1024,
-  maxExpandedTotalBytes: 160 * 1024 * 1024,
-  maxCompressionRatio: 128,
-});
 const REQUIRED_RUNTIME_FILES = Object.freeze([
   "package.json",
   "tools/bin/aas-mcp.js",

@@ -6,7 +6,7 @@ const https = require("node:https");
 const os = require("node:os");
 const path = require("node:path");
 const { canonicalJson } = require("../canonical-json");
-const { parsePackageArchive } = require("./archive");
+const { NPM_PACKAGE_ARCHIVE_LIMITS, parsePackageArchive } = require("./archive");
 const { cacheError, parseNpmIntegrity, validatePackageVersion } = require("./identity");
 const { promoteCatalogDirectory } = require("./promote");
 
@@ -112,7 +112,7 @@ async function updateCatalogFromRegistry({ cacheRoot, version, fetcher = fetchBy
   const archiveBytes = await fetcher(tarballUrl.href, 64 * 1024 * 1024);
   verifySri(archiveBytes, dist.integrity);
   const selectedPaths = [CATALOG_MANIFEST_PATH, ...CATALOG_ASSET_PATHS].map((asset) => `package/${asset}`);
-  const parsed = parsePackageArchive(archiveBytes, { selectPaths: selectedPaths });
+  const parsed = parsePackageArchive(archiveBytes, { limits: NPM_PACKAGE_ARCHIVE_LIMITS, selectPaths: selectedPaths });
   const byPath = new Map(parsed.entries.map((entry) => [entry.path.replace(/^package\//, ""), entry]));
   const manifest = validateCatalogManifest(byPath.get(CATALOG_MANIFEST_PATH).bytes, packageVersion);
   const sourceDir = materializeSelected(parsed.entries);

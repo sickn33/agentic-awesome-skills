@@ -59,6 +59,7 @@ AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release c
 ### Security and distribution
 
 - Align both Remotion dependencies across all three canonical fixture projects and update the optional StageShow preview dependency and lockfile.
+- Keep registry catalog updates and isolated runtime installs working as the packaged catalog grows by sharing a bounded expanded-size limit for the verified npm archive.
 
 ### Contributors
 
