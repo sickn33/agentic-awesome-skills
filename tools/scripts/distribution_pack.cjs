@@ -14,7 +14,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { parsePackageArchive } = require("../lib/aas-v1/cache/archive");
+const { NPM_PACKAGE_ARCHIVE_LIMITS, parsePackageArchive } = require("../lib/aas-v1/cache/archive");
 
 const GIT_SHA = /^[0-9a-f]{40}$/;
 const PACKAGE_NAME = /\.tgz$/;
@@ -67,6 +67,7 @@ function readTarballManifest(tarball) {
   // tar can fail while scanning otherwise valid npm archives; no extraction or
   // platform executable is needed to verify one manifest.
   const parsed = parsePackageArchive(fs.readFileSync(tarball), {
+    limits: NPM_PACKAGE_ARCHIVE_LIMITS,
     selectPaths: ["package/package.json"],
   });
   try {
