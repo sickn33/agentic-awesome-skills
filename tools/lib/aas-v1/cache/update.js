@@ -9,8 +9,8 @@ const { canonicalJson } = require("../canonical-json");
 const { NPM_PACKAGE_ARCHIVE_LIMITS, parsePackageArchive } = require("./archive");
 const { cacheError, parseNpmIntegrity, validatePackageVersion } = require("./identity");
 const { promoteCatalogDirectory } = require("./promote");
+const { npmPackageForVersion } = require("../npm-package");
 
-const PACKAGE_NAME = "agentic-awesome-skills";
 const REGISTRY_ORIGIN = "https://registry.npmjs.org";
 const CATALOG_MANIFEST_PATH = "data/aas-v1/catalog-manifest.v1.json";
 const CATALOG_ASSET_PATHS = Object.freeze([
@@ -65,7 +65,7 @@ function validateCatalogManifest(bytes, version) {
   const text = bytes.toString("utf8");
   const manifest = JSON.parse(text);
   if (`${canonicalJson(manifest)}\n` !== text || manifest.schemaVersion !== 1 || manifest.digestVersion !== 1
-    || manifest.package !== PACKAGE_NAME || manifest.packageVersion !== version
+    || manifest.package !== npmPackageForVersion(version) || manifest.packageVersion !== version
     || !Number.isSafeInteger(manifest.skillCount) || manifest.skillCount <= 0
     || !/^sha256-[a-f0-9]{64}$/.test(manifest.catalogDigest) || !Array.isArray(manifest.assets)) {
     throw cacheError("AAS_UPDATE_CATALOG_MANIFEST_INVALID", "catalog manifest is invalid or incompatible");
@@ -95,15 +95,17 @@ function materializeSelected(entries) {
 
 async function updateCatalogFromRegistry({ cacheRoot, version, fetcher = fetchBytes }) {
   const packageVersion = validatePackageVersion(version);
-  const metadataUrl = `${REGISTRY_ORIGIN}/${PACKAGE_NAME}/${packageVersion}`;
+  const packageName = npmPackageForVersion(packageVersion);
+  const metadataUrl = `${REGISTRY_ORIGIN}/${packageName}/${packageVersion}`;
   const metadataBytes = await fetcher(metadataUrl, 2 * 1024 * 1024);
   let metadata;
   try { metadata = JSON.parse(metadataBytes.toString("utf8")); } catch {
     throw cacheError("AAS_UPDATE_PACKUMENT_INVALID", "registry metadata is invalid JSON");
   }
   const dist = metadata?.dist;
-  if (!dist || typeof dist.integrity !== "string" || typeof dist.tarball !== "string") {
-    throw cacheError("AAS_UPDATE_PACKUMENT_INVALID", "registry metadata lacks dist identity");
+  if (metadata?.name !== packageName || metadata.version !== packageVersion
+    || !dist || typeof dist.integrity !== "string" || typeof dist.tarball !== "string") {
+    throw cacheError("AAS_UPDATE_PACKUMENT_INVALID", "registry metadata lacks the exact catalog identity");
   }
   const tarballUrl = new URL(dist.tarball);
   if (tarballUrl.origin !== REGISTRY_ORIGIN || tarballUrl.protocol !== "https:") {
@@ -124,7 +126,7 @@ async function updateCatalogFromRegistry({ cacheRoot, version, fetcher = fetchBy
       controlPaths: [CATALOG_MANIFEST_PATH],
       identity: {
         schemaVersion: 1,
-        package: PACKAGE_NAME,
+        package: packageName,
         version: packageVersion,
         integrity: dist.integrity,
         catalogDigest: manifest.catalogDigest,
@@ -150,7 +152,6 @@ async function updateCatalogFromRegistry({ cacheRoot, version, fetcher = fetchBy
 module.exports = {
   CATALOG_ASSET_PATHS,
   CATALOG_MANIFEST_PATH,
-  PACKAGE_NAME,
   REGISTRY_ORIGIN,
   fetchBytes,
   updateCatalogFromRegistry,

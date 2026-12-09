@@ -81,7 +81,10 @@ test("an SRI failure leaves the cache absent", async (t) => {
   const wrongIntegrity = `sha512-${Buffer.alloc(64, 0).toString("base64")}`;
   const fetcher = async (url) => {
     if (url === `${REGISTRY_ORIGIN}/${packageMetadata.name}/${packageMetadata.version}`) {
-      return Buffer.from(JSON.stringify({ dist: { integrity: wrongIntegrity, tarball: TARBALL_URL } }));
+      return Buffer.from(JSON.stringify({
+        name: packageMetadata.name, version: packageMetadata.version,
+        dist: { integrity: wrongIntegrity, tarball: TARBALL_URL },
+      }));
     }
     if (url === TARBALL_URL) return archiveBytes;
     throw new Error(`unexpected mocked registry URL: ${url}`);
@@ -103,6 +106,8 @@ test("the mocked npm registry promotes, verifies, resolves, and reuses the real 
     calls.push({ url, maximumBytes });
     if (url === `${REGISTRY_ORIGIN}/${packageMetadata.name}/${packageMetadata.version}`) {
       return Buffer.from(JSON.stringify({
+        name: packageMetadata.name,
+        version: packageMetadata.version,
         dist: {
           integrity: archiveIntegrity,
           tarball: TARBALL_URL,

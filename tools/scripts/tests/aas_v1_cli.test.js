@@ -809,7 +809,7 @@ test("installation handoff preserves the agent selection and only prepares a quo
   assert.equal(result.executes, false);
   assert.equal(result.appliesCorePlan, false);
   assert.equal(result.preview.args.at(-1), "--dry-run");
-  assert.ok(result.preview.args.includes(`--package=agentic-awesome-skills@${catalog.version}`));
+  assert.ok(result.preview.args.includes(`--package=${catalog.package}@${catalog.version}`));
   // Replace npm with a shell function that prints argv: prove quoting without invoking npm.
   const parsed = spawnSync("/bin/sh", ["-c", `npm() { printf '%s\\n' "$@"; }; ${result.preview.command}`], { encoding: "utf8", cwd: item.root });
   assert.equal(parsed.status, 0, parsed.stderr);

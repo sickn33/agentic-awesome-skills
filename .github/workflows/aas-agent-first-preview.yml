@@ -99,13 +99,13 @@ jobs:
           retention-days: 1
 
       - name: Pack the candidate without lifecycle scripts
-        run: npm pack --ignore-scripts
+        run: mkdir -p "$RUNNER_TEMP/aas-preview-candidate" && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/aas-preview-candidate"
 
       - name: Upload the exact candidate tarball
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: aas-preview-candidate
-          path: agentic-awesome-skills-*.tgz
+          path: ${{ runner.temp }}/aas-preview-candidate/*.tgz
           if-no-files-found: error
           retention-days: 7
 

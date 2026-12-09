@@ -19,9 +19,11 @@ const expected = {
   integrity: candidateIntegrity(tarball),
 };
 const metadata = {
+  name: "agentic-awesome-skills",
   "dist-tags": { latest: expected.version },
   versions: {
     [expected.version]: {
+      name: "agentic-awesome-skills",
       version: expected.version,
       gitHead: expected.commit,
       dist: { integrity: expected.integrity },
@@ -39,6 +41,7 @@ assert.deepEqual(validateMetadata(metadata, expected), {
 });
 for (const mutate of [
   (value) => { value.version = "20.2.0"; },
+  (value) => { value.name = "aas_core"; },
   (value) => { value.gitHead = "b".repeat(40); },
   (value) => { value.dist.integrity = "sha512-wrong"; },
   (_, all) => { all["dist-tags"].latest = "20.0.0"; },
@@ -49,6 +52,16 @@ for (const mutate of [
 }
 
 (async () => {
+  const migrated = { ...expected, version: "22.0.0" };
+  await verifyExpected(migrated, {
+    fetchMetadata: async (name) => {
+      assert.equal(name, "aas_core");
+      return {
+        name, "dist-tags": { latest: migrated.version },
+        versions: { [migrated.version]: { ...metadata.versions[expected.version], name, version: migrated.version } },
+      };
+    },
+  });
   let attempt = 0;
   const result = await verifyExpected(expected, {
     timeoutMs: 10,

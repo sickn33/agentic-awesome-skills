@@ -239,8 +239,10 @@ async function main() {
   fs.writeFileSync(projectEvidencePath, projectEvidenceBytes, { flag: "wx", mode: 0o600 });
 
   const metadata = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-  assert.equal(metadata.name, "agentic-awesome-skills");
-  assert.deepEqual(Object.keys(metadata.bin).sort(), ["aas", "aas-mcp", "agentic-awesome-skills"]);
+  const { name: packageName } = require("../../package.json");
+  assert.equal(metadata.name, packageName);
+  assert.deepEqual(Object.keys(metadata.bin).sort(), [...new Set(["aas", "aas-mcp", "agentic-awesome-skills", packageName])].sort());
+  assert.equal(metadata.bin[packageName], metadata.bin["agentic-awesome-skills"]);
   const aasBin = path.join(packageRoot, metadata.bin.aas);
   const mcpBin = path.join(packageRoot, metadata.bin["aas-mcp"]);
   const legacyBin = path.join(packageRoot, metadata.bin["agentic-awesome-skills"]);

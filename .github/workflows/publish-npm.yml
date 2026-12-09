@@ -73,9 +73,10 @@ jobs:
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
         run: |
           version="$(node -p "require('./package.json').version")"
+          package="$(node -p "require('./package.json').name")"
           node -e "const v=process.argv[1]; const semver=/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$/; if (!semver.test(v)) process.exit(1)" "$version"
           candidate="$RUNNER_TEMP/distribution/package.tgz"
-          if npm view "agentic-awesome-skills@$version" version --json --cache "$NPM_CONFIG_CACHE" >/dev/null 2>&1; then
+          if npm view "$package@$version" version --json --cache "$NPM_CONFIG_CACHE" >/dev/null 2>&1; then
             node tools/scripts/verify_npm_candidate.cjs "$version" "$RELEASE_COMMIT" "$candidate"
           else
             if [[ "$version" == *-* ]]; then tag=next; else tag=latest; fi

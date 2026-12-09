@@ -3,6 +3,7 @@
 
 const crypto = require("node:crypto");
 const fs = require("node:fs");
+const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
 
 const REGISTRY = "https://registry.npmjs.org";
 const MAX_RESPONSE = 32 * 1024 * 1024;
@@ -19,9 +20,10 @@ function candidateIntegrity(tarball) {
 }
 
 function validateMetadata(metadata, expected) {
+  const packageName = npmPackageForVersion(expected.version);
   const observed = metadata?.versions?.[expected.version];
-  if (!observed || observed.version !== expected.version)
-    throw new Error(`npm package ${expected.version} is not published`);
+  if (metadata?.name !== packageName || observed?.name !== packageName || observed.version !== expected.version)
+    throw new Error(`npm package ${packageName}@${expected.version} is not published`);
   if (observed.gitHead !== expected.commit)
     throw new Error("npm gitHead differs from the immutable release commit");
   if (observed.dist?.integrity !== expected.integrity)
@@ -36,8 +38,8 @@ function validateMetadata(metadata, expected) {
   };
 }
 
-async function fetchMetadata(fetchImpl = fetch) {
-  const response = await fetchImpl(`${REGISTRY}/agentic-awesome-skills`, {
+async function fetchMetadata(packageName, fetchImpl = fetch) {
+  const response = await fetchImpl(`${REGISTRY}/${packageName}`, {
     headers: { accept: "application/json" },
     signal: AbortSignal.timeout(30_000),
   });
@@ -56,7 +58,7 @@ async function verifyExpected(expected, options = {}) {
   const started = now();
   for (;;) {
     try {
-      return validateMetadata(await fetchMetadataImpl(), expected);
+      return validateMetadata(await fetchMetadataImpl(npmPackageForVersion(expected.version)), expected);
     } catch (error) {
       if (!timeoutMs || now() - started >= timeoutMs) throw error;
       await sleep(intervalMs);

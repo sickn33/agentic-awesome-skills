@@ -549,6 +549,21 @@ function prepareRelease(projectRoot, version, stateDir, options = {}) {
   } else {
     console.log(`[release] package.json already set to ${version}; keeping current version.`);
   }
+  const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
+  const packageName = npmPackageForVersion(version);
+  const packagePath = path.join(projectRoot, "package.json");
+  const packageMetadata = JSON.parse(fs.readFileSync(packagePath, "utf8"));
+  if (packageMetadata.name !== packageName) {
+    packageMetadata.name = packageName;
+    packageMetadata.bin[packageName] = packageMetadata.bin["agentic-awesome-skills"];
+    const lockPath = path.join(projectRoot, "package-lock.json");
+    const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    lock.name = packageName;
+    lock.packages[""].name = packageName;
+    lock.packages[""].bin[packageName] = packageMetadata.bin[packageName];
+    fs.writeFileSync(packagePath, JSON.stringify(packageMetadata, null, 2) + "\n");
+    fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
+  }
 
   runCommand(
     "npm",

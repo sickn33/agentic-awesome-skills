@@ -13,7 +13,8 @@ const INFORMATION_PAGES_PATH = path.join(APP_ROOT_DIR, 'src', 'data', 'informati
 const DOCS_SOCIAL_GUIDES = JSON.parse(fs.readFileSync(path.join(APP_ROOT_DIR, 'src/data/docs-social.json'), 'utf8'));
 const REPO_ROOT_DIR = path.resolve(APP_ROOT_DIR, '..', '..');
 const REPOSITORY_URL = 'https://github.com/sickn33/agentic-awesome-skills';
-const PACKAGE_URL = 'https://www.npmjs.com/package/agentic-awesome-skills';
+const { name: npmPackage } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT_DIR, 'package.json'), 'utf8'));
+export const PACKAGE_URL = `https://www.npmjs.com/package/${npmPackage}`;
 const EXPECTED_HOSTED_CATALOG_ROOT = 'https://aaskills.tech/';
 
 function safeUserPath(pathValue, baseDir = process.cwd()) {

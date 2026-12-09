@@ -7,6 +7,7 @@ const os = require("os");
 const sanitizeFilename = require("sanitize-filename");
 const { getRealPath, isPathInside, resolveSafeRealPath } = require("../lib/symlink-safety");
 const { listSkillIdsRecursive, readSkill } = require("../lib/skill-utils");
+const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
 const packageMetadata = require("../../package.json");
 
 const REPO = "https://github.com/sickn33/agentic-awesome-skills.git";
@@ -192,7 +193,7 @@ function printHelp() {
   console.log(`
 agentic-awesome-skills — installer
 
-  npx agentic-awesome-skills [install] [options]
+  npx ${packageMetadata.name} [install] [options]
 
   Fetches a verified release into temporary storage, then copies selected skills.
   Requires Git with partial clone and sparse-checkout support (Git 2.25+).
@@ -217,20 +218,20 @@ Options:
   --tag <tag>      Clone an explicitly unverified mutable Git tag or branch
 
 Examples:
-  npx agentic-awesome-skills --skills brainstorming --dry-run
-  npx agentic-awesome-skills audit --skills brainstorming
-  npx agentic-awesome-skills --cursor --risk safe,none
-  npx agentic-awesome-skills --all --dry-run
-  npx agentic-awesome-skills --kiro --skills brainstorming
-  npx agentic-awesome-skills --antigravity --skills brainstorming --dry-run
-  npx agentic-awesome-skills --antigravity --risk safe,none
-  npx agentic-awesome-skills --agy --skills brainstorming
-  npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none
-  npx agentic-awesome-skills --path .agents/skills --tags debugging,typescript-legacy-
-  npx agentic-awesome-skills --codex --skills frontend-design,game-development/2d-games --dry-run
-  npx agentic-awesome-skills --release 4.6.0 --skills brainstorming
-  npx agentic-awesome-skills --path ./my-skills --skills brainstorming
-  npx agentic-awesome-skills --claude --codex --skills brainstorming
+  npx ${packageMetadata.name} --skills brainstorming --dry-run
+  npx ${packageMetadata.name} audit --skills brainstorming
+  npx ${packageMetadata.name} --cursor --risk safe,none
+  npx ${packageMetadata.name} --all --dry-run
+  npx ${packageMetadata.name} --kiro --skills brainstorming
+  npx ${packageMetadata.name} --antigravity --skills brainstorming --dry-run
+  npx ${packageMetadata.name} --antigravity --risk safe,none
+  npx ${packageMetadata.name} --agy --skills brainstorming
+  npx ${packageMetadata.name} --path .agents/skills --category development,backend --risk safe,none
+  npx ${packageMetadata.name} --path .agents/skills --tags debugging,typescript-legacy-
+  npx ${packageMetadata.name} --codex --skills frontend-design,game-development/2d-games --dry-run
+  npx ${packageMetadata.name} --release 4.6.0 --skills brainstorming
+  npx ${packageMetadata.name} --path ./my-skills --skills brainstorming
+  npx ${packageMetadata.name} --claude --codex --skills brainstorming
 `);
 }
 
@@ -314,17 +315,17 @@ function buildAntigravitySelectionMessage() {
     "",
     "Recommended: ask a Codex or Claude agent with the read-only AAS Core MCP configured to inspect your project, search the complete catalog, and choose the exact skill IDs you need. Then have the agent preview the direct install with:",
     "",
-    "  npx agentic-awesome-skills --antigravity --skills skill-id-1,skill-id-2 --dry-run",
+    `  npx ${packageMetadata.name} --antigravity --skills skill-id-1,skill-id-2 --dry-run`,
     "",
     "Copyable agent prompt:",
-    "  Inspect this project and use the AAS MCP to search the complete catalog and choose the exact relevant skill IDs. Replace the example IDs and run npx agentic-awesome-skills --antigravity --skills skill-id-1,skill-id-2 --dry-run. Show me the plan and do not install the complete catalog.",
+    `  Inspect this project and use the AAS MCP to search the complete catalog and choose the exact relevant skill IDs. Replace the example IDs and run npx ${packageMetadata.name} --antigravity --skills skill-id-1,skill-id-2 --dry-run. Show me the plan and do not install the complete catalog.`,
     "",
     "The agent chooses the IDs; AAS MCP validates them without installing. After reviewing the dry run, repeat the generated command without --dry-run.",
     "",
     "AAS Core setup: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/aas-core.md",
     "",
     "If you intentionally accept the Antigravity context and crash-loop risk, use:",
-    "  npx agentic-awesome-skills --antigravity --all",
+    `  npx ${packageMetadata.name} --antigravity --all`,
     "",
     "Recovery: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/windows-truncation-recovery.md",
   ].join("\n");
@@ -960,7 +961,7 @@ function resolvePublishedGitHead(version, spawn = spawnSync, runtime = {}) {
   const exactVersion = normalizeExactReleaseVersion(version);
   const npmArgs = [
     "view",
-    `${packageMetadata.name}@${exactVersion}`,
+    `${npmPackageForVersion(exactVersion)}@${exactVersion}`,
     "gitHead",
     "--json",
     "--registry",
@@ -1151,7 +1152,7 @@ function getPostInstallMessages(targets, selectors = buildInstallSelectors({})) 
     messages.push(baseMessage);
     if (!hasInstallSelectors(selectors)) {
       messages.push(
-        "Example: npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none",
+        `Example: npx ${packageMetadata.name} --path .agents/skills --category development,backend --risk safe,none`,
       );
     }
   }
