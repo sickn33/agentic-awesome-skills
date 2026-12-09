@@ -14,6 +14,13 @@ const DEFAULT_ARCHIVE_LIMITS = Object.freeze({
   maxCompressionRatio: 128,
 });
 
+// The integrity-verified npm package includes the catalog, skill assets, and
+// runtime dependencies. Both registry paths validate the entire archive.
+const NPM_PACKAGE_ARCHIVE_LIMITS = Object.freeze({
+  ...DEFAULT_ARCHIVE_LIMITS,
+  maxExpandedTotalBytes: 192 * 1024 * 1024,
+});
+
 function parseOctal(buffer, field) {
   const text = buffer.toString("ascii").replace(/\0.*$/, "").trim();
   if (!/^[0-7]+$/.test(text)) throw cacheError("AAS_ARCHIVE_HEADER_INVALID", `invalid ${field}`);
@@ -195,4 +202,4 @@ function parsePackageArchive(archiveBytes, options = {}) {
   return parseTar(tarBytes, { ...options, limits });
 }
 
-module.exports = { DEFAULT_ARCHIVE_LIMITS, parsePackageArchive, parsePax, parseTar, safeArchivePath };
+module.exports = { DEFAULT_ARCHIVE_LIMITS, NPM_PACKAGE_ARCHIVE_LIMITS, parsePackageArchive, parsePax, parseTar, safeArchivePath };

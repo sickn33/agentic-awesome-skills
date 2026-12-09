@@ -38,6 +38,53 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [21.13.0] - 2026-12-09 - "Release Verification, Design Research, and Agent Workflows"
+
+AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release checks for fonts, offline maps, Linux desktop apps and digital archives, plus practical workflows for design research, media editing, and agent tools.
+
+### New skills
+
+- Verify OpenType variable fonts, GeoPackage offline maps, Flatpak and Linux desktop releases, and BagIt and OCFL preservation handoffs with forty focused checks.
+- Research design references, analyze creator posts and sales performance, and prepare evidence for EU and UK GMP inspections.
+- Master voiceovers in FFmpeg, edit footage in ChatCut, search an authorized photo collection, and integrate MoveKit exercise animations.
+- Work with local browser and desktop history, Lusor phones, Taskade projects, AgentsChat bots, StructMint document tools, and Floo deployments.
+- Add an experimental thesis workflow and an authorized OSINT exposure and operational security audit.
+
+### Improvements
+
+- Audit named Cursor rules with LintLang 0.9.0 and compare additional go-to-market API plans with Datacircle.
+- Improve hosted AAS Core query handling and runtime detection. Add a guide for using AAS Core in ChatGPT and restore reviewed bundle availability in Codex.
+- Add external source links for course packaging, educational role-play, product tours, media generation, and agent setup sharing.
+
+### Security and distribution
+
+- Align both Remotion dependencies across all three canonical fixture projects and update the optional StageShow preview dependency and lockfile.
+- Keep registry catalog updates, isolated runtime installs, and distribution verification working as the packaged catalog grows by sharing a bounded expanded-size limit for the verified npm archive.
+
+### Contributors
+
+- Thanks to @0xDrummer ([#2912](https://github.com/sickn33/agentic-awesome-skills/pull/2912)).
+- Thanks to @azandeporter ([#2918](https://github.com/sickn33/agentic-awesome-skills/pull/2918)).
+- Thanks to @EminBudak ([#2959](https://github.com/sickn33/agentic-awesome-skills/pull/2959)).
+- Thanks to @eren-commits ([#2924](https://github.com/sickn33/agentic-awesome-skills/pull/2924)).
+- Thanks to @hfmw ([#2932](https://github.com/sickn33/agentic-awesome-skills/pull/2932)).
+- Thanks to @hristo2612 ([#2960](https://github.com/sickn33/agentic-awesome-skills/pull/2960)).
+- Thanks to @illusivejosiah ([#2921](https://github.com/sickn33/agentic-awesome-skills/pull/2921)).
+- Thanks to @johnxie ([#2971](https://github.com/sickn33/agentic-awesome-skills/pull/2971)).
+- Thanks to @Koushik-Katkam ([#2933](https://github.com/sickn33/agentic-awesome-skills/pull/2933), [#2934](https://github.com/sickn33/agentic-awesome-skills/pull/2934), [#2935](https://github.com/sickn33/agentic-awesome-skills/pull/2935), [#2936](https://github.com/sickn33/agentic-awesome-skills/pull/2936)).
+- Thanks to @lanadenisehuertas ([#2953](https://github.com/sickn33/agentic-awesome-skills/pull/2953)).
+- Thanks to @leowio ([#2968](https://github.com/sickn33/agentic-awesome-skills/pull/2968)).
+- Thanks to @moxclaw ([#2961](https://github.com/sickn33/agentic-awesome-skills/pull/2961)).
+- Thanks to @OpenInterYRZ ([#2943](https://github.com/sickn33/agentic-awesome-skills/pull/2943)).
+- Thanks to @pdonohoe02 ([#2969](https://github.com/sickn33/agentic-awesome-skills/pull/2969)).
+- Thanks to @rhinorescuejason-cpu ([#2911](https://github.com/sickn33/agentic-awesome-skills/pull/2911)).
+- Thanks to @roli-lpci ([#2967](https://github.com/sickn33/agentic-awesome-skills/pull/2967)).
+- Thanks to @sightradar-code ([#2922](https://github.com/sickn33/agentic-awesome-skills/pull/2922)).
+- Thanks to @stqnbapxao-source ([#2913](https://github.com/sickn33/agentic-awesome-skills/pull/2913)).
+- Thanks to @swswordholy-tech ([#2923](https://github.com/sickn33/agentic-awesome-skills/pull/2923)).
+- Thanks to @waynehamadi ([#2966](https://github.com/sickn33/agentic-awesome-skills/pull/2966)).
+- Thanks to @yogev-nimble ([#2919](https://github.com/sickn33/agentic-awesome-skills/pull/2919)).
+
 ## [21.12.0] - 2026-12-07 - "Agent-Driven Topic Discovery and Design Skills"
 
 AAS Core now supports domain-agnostic topic discovery across descriptions, tags, headings, and full skill content, alongside nine new UI design and presentation skills. This release brings the verified catalog to 3,355 skills, up from 3,346 in v21.11.0.

@@ -255,7 +255,7 @@ async function main() {
   const tarballBytes = fs.readFileSync(tarball);
   const runtimeIntegrity = sha512Sri(tarballBytes);
   const aas = require(path.join(packageRoot, "tools/lib/aas-v1/index.js"));
-  const parsedArchive = aas.cache.parsePackageArchive(tarballBytes);
+  const parsedArchive = aas.cache.parsePackageArchive(tarballBytes, { limits: aas.cache.NPM_PACKAGE_ARCHIVE_LIMITS });
   const release = {
     package: metadata.name,
     version: metadata.version,
