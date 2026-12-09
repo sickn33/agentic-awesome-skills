@@ -128,4 +128,3 @@ Render posters in grids and lists, and mount `MoveKitPlayer` only for the select
   ))}
 </ul>
 ```
-

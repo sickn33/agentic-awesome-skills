@@ -61,7 +61,7 @@ only when all of these hold:
 - It is `https`, has no user name or password in it, and its host is a public name or
   address, not `localhost`, an intranet name or a private, loopback or link-local IP.
 - Nothing in it grants access: no token, key, signature, session or one-time code in
-  the query or fragment, and it is not a signed, invite, reset or share link.
+  the query or fragment, and it is not a signed, invite, reset or share link. Use the local route for URLs with any query or fragment.
 - Opening it does not depend on the user's account or sign-in.
 
 Anything else skips step 2. Tell the user the page will open in a local browser on this
@@ -71,15 +71,15 @@ it is a floor, not proof that a URL is public:
 
 ```python
 import ipaddress
-from urllib.parse import parse_qsl, urlsplit
-
-SECRET_HINTS = ("token", "key", "sig", "auth", "session", "secret", "password", "code")
-
+from urllib.parse import urlsplit
 
 def can_use_hosted_extract(url: str) -> bool:
     """False for URLs that must stay on this machine; True only for plain public ones."""
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
     if parts.scheme != "https" or parts.username or parts.password or "." not in host:
         return False
     if host.endswith((".localhost", ".local", ".internal", ".lan", ".corp", ".home")):
@@ -89,10 +89,7 @@ def can_use_hosted_extract(url: str) -> bool:
             return False
     except ValueError:
         pass
-    names = [name.lower() for name, _ in parse_qsl(parts.query, keep_blank_values=True)]
-    if any(hint in name for name in names for hint in SECRET_HINTS):
-        return False
-    return "=" not in parts.fragment
+    return not parts.query and not parts.fragment
 
 
 print(can_use_hosted_extract("https://quotes.toscrape.com/js/"))

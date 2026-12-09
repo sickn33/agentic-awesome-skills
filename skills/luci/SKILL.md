@@ -31,7 +31,7 @@ Unlike coding-session transcript search (`deja-history`), general vector memory 
 
 - **Installed desktop app and CLI:** The [LUCI](https://luci.memories.ai) desktop application (Apple Silicon macOS or standard 64-bit Windows 10/11 — no Copilot+ NPU required) with Agent Access enabled in `Settings -> Agent access`, which provides the local `luci` CLI launcher.
 - **Pricing and limits:** Local recording, transcription, timeline, and personal search in LUCI are free, and each account includes 5 free agent days; ongoing daily external-agent CLI access requires LUCI Pro ($8/mo billed yearly, $10/mo monthly, or $149 Lifetime).
-- **Local storage and external-agent boundary:** Capture, understanding, and storage run on the user's machine by default. When this skill is invoked from a cloud-hosted coding agent, snippets returned by the CLI enter that agent's conversation context; when paired with a local model (Ollama, Foundry Local, or LM Studio), Q&A stays on-device.
+- **Local storage and external-agent boundary:** Capture, understanding, and storage run on the user's machine by default. Confirm the approved time range and source. If output enters a hosted agent, obtain permission for the specific data before retrieving it. When this skill is invoked from a cloud-hosted coding agent, snippets returned by the CLI enter that agent's conversation context; when paired with a local model (Ollama, Foundry Local, or LM Studio), Q&A stays on-device.
 
 ## How It Works
 
@@ -87,8 +87,8 @@ Read both stderr and the exit code:
 | `0` | Success (an empty result is still success) | Answer from the result |
 | `3` | Bad arguments | Fix arguments via `--help` and rerun; do not surface internal CLI errors |
 | `2` (`didn't respond in time`) | Luci is busy | Rerun once with a smaller `--tr` or `--limit`; if it fails again, stop |
-| `2` (any other message) | Luci is not installed, could not start, or rejected the token | Stop and quote stderr verbatim |
-| `1` | Luci ran but the query failed | Stop and quote stderr verbatim |
+| `2` (any other message) | Luci is not installed, could not start, or rejected the token | Stop and report the error after removing credentials and private paths |
+| `1` | Luci ran but the query failed | Stop and report the error after removing credentials and private paths |
 
 ### 3. Corroborate with `~/.Life` notes and verify
 

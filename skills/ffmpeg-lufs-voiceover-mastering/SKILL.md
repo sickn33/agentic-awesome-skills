@@ -67,12 +67,12 @@ Unlike generic transcription or cloud TTS skills, it operates strictly on local 
 
 ### 3. Optional BGM sidechain ducking
 
-When the user also provides a background music track (`bgm.mp3`), attenuate the music bed (`volume=-18dB`) and duck it underneath the mastered voice track using `sidechaincompress`, then run a final limiter/loudnorm verification so the combined mix stays within `-1.0 dBTP`:
+When the user also provides a background music track (`bgm.mp3`), attenuate the music bed (`volume=-18dB`) and duck it underneath the mastered voice track using `sidechaincompress`, then write a new intermediate mix. The limiter reduces sample peaks without auto makeup gain. Measure the combined mix and run the same two-pass normalization on it without the speech-only filters before claiming it meets the target:
 
 ```bash
 ffmpeg -hide_banner -n -i voice_mastered_14lufs.wav -i bgm.mp3 \
-  -filter_complex "[0:a]asplit=2[v_sc][v_mix];[1:a]volume=-18dB[bgm_low];[bgm_low][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=250[bgm_ducked];[v_mix][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.89[out]" \
-  -map "[out]" -ar 48000 mix_mastered_14lufs.wav
+  -filter_complex "[0:a]asplit=2[v_sc][v_mix];[1:a]volume=-18dB[bgm_low];[bgm_low][v_sc]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=250[bgm_ducked];[v_mix][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.89:level=0[out]" \
+  -map "[out]" -ar 48000 mix_ducked.wav
 ```
 
 ### 4. Verify the exported audio
@@ -85,7 +85,7 @@ ffmpeg -hide_banner -i voice_mastered_14lufs.wav \
   -f null -
 ```
 
-Success criteria: measured integrated loudness within `+/- 0.5 LU` of target (`-14.0 LUFS` default) and `input_tp <= -1.0 dBTP`. If verification cannot run or drifts outside tolerance, report the exact measured figures rather than claiming compliance.
+Success criteria: measured integrated loudness within `+/- 0.5 LU` of target (`-14.0 LUFS` default) and `input_tp <= -1.0 dBTP`. If verification cannot run or drifts outside tolerance, report the exact measured figures rather than claiming compliance. Measure the final mix separately when one was requested. Use the actual exported path in the verification command.
 
 ## Examples
 
