@@ -10,11 +10,11 @@ try {
  const payload=path.join(work,'payload/package');fs.mkdirSync(payload,{recursive:true});
  const artifacts=path.join(work,'artifacts');fs.mkdirSync(artifacts);fs.writeFileSync(path.join(artifacts,'site.tar'),'site fixture');
  const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
- const version=require('../../../package.json').version;
+ const {name,version}=require('../../../package.json');
  const env={...process.env,GITHUB_REPOSITORY:'sickn33/agentic-awesome-skills'};
  const cli=mode=>spawnSync(process.execPath,['tools/scripts/distribution_manifest.cjs',mode,artifacts,'123','1'],{cwd:root,env,encoding:'utf8'});
  function tar(gitHead, fields={}) {
-  fs.writeFileSync(path.join(payload,'package.json'),JSON.stringify({name:'agentic-awesome-skills',version,...(gitHead===undefined?{}:{gitHead}),...fields}));
+  fs.writeFileSync(path.join(payload,'package.json'),JSON.stringify({name,version,...(gitHead===undefined?{}:{gitHead}),...fields}));
   execFileSync('tar',['-czf',path.join(artifacts,'package.tgz'),'-C',path.dirname(payload),'package']);
  }
  tar(commit);assert.equal(cli('create').status,0);assert.equal(cli('verify').status,0);
