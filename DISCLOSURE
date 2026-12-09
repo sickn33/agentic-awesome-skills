@@ -1,0 +1,9 @@
+AAS Core dual-use disclosure
+
+AAS Core includes agent instructions and examples for penetration testing,
+vulnerability assessment, and security research. These materials can aid
+defensive assessments and can also be misused against systems and software.
+
+The intended uses are authorized security assessments, defensive validation,
+and education in controlled environments. Limit testing to systems you own
+or have explicit permission to assess, and follow the agreed scope.
