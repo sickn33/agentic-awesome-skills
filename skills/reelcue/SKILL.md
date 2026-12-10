@@ -7,7 +7,7 @@ source: self
 source_repo: bmz404/ReelCue
 source_type: self
 license: MIT
-license_source: "https://github.com/bmz404/ReelCue/blob/main/LICENSE"
+license_source: "https://github.com/bmz404/ReelCue/blob/2c9d6ee8d9437f2b598494eef338c49398809f21/LICENSE"
 date_added: "2026-12-09"
 author: bmz404
 tags: [video-scoring, music-composition, sound-effects, dialogue, ffmpeg, python, agent-skill, media]
@@ -35,7 +35,7 @@ Unlike media-processing skills that transcode, cut or analyse existing audio, Re
 
 - A target video and, optionally, a reference video whose music should guide the style. If there is no reference, ReelCue scores from the footage.
 - An assistant host that can read files, inspect video frames, write and run Python and invoke FFmpeg (for example Claude Code, Codex, Antigravity or Gemini CLI). Individual clients have not all been tested upstream.
-- Python 3.10+ and an FFmpeg build with ffprobe. In an activated virtual environment, run 'python -m pip install -r requirements.txt' from the reelcue directory and use the same environment for the assistant.
+- Python 3.10+ and an FFmpeg build with ffprobe. The ReelCue CLI scripts and requirements.txt are not included in this bundle: they live in the upstream repository https://github.com/bmz404/ReelCue (release v1.0.1), which the user must clone separately. In an activated virtual environment, run 'python -m pip install -r requirements.txt' from that upstream clone and use the same environment for the assistant.
 - Changing the tempo or pitch of recorded phrases requires an FFmpeg build with the rubberband filter; check with 'ffmpeg -filters'.
 - Optional, installed separately and possibly downloading model weights: Demucs for source separation and faster-whisper for speech timing. A clean dialogue track avoids the need for separation.
 - Network access is needed only to retrieve indexed samples; media processing runs locally. No account, connector or API key is required and nothing is paid.
@@ -49,7 +49,7 @@ Ask for the footage, and for the reference if the user wants one, and confirm wh
 
 ### 2. Perform the task
 
-Analyse the reference and the target separately, mark the important on-screen events, then write the arrangement plan, cue sheet and composition script for the new edit. Render a short sketch and check it before the full mix, verify sample rights and pitch, then mix the stems and encode the video. The bundled scripts do not compose a song on their own; the assistant writes and runs the composition script. Confirm before overwriting an existing output folder.
+Analyse the reference and the target separately, mark the important on-screen events, then write the arrangement plan, cue sheet and composition script for the new edit. Render a short sketch and check it before the full mix, verify sample rights and pitch, then mix the stems and encode the video. The upstream scripts (run from the separate ReelCue clone, release v1.0.1) do not compose a song on their own; the assistant writes and runs the composition script. Confirm before overwriting an existing output folder.
 
 ### 3. Verify the result
 
@@ -74,7 +74,7 @@ Expected result (illustrative, not a measured test): full.mp4/full.wav and music
 
 ## Safety and side effects
 
-Media-processing scripts run locally; retrieving samples requires network access. How the host platform handles supplied footage depends on that platform, so keep project files, source footage, caches and history private; the cross-project duplicate check stores hashes only. The skill writes rendered media and project files into the project directory and runs Python and FFmpeg commands, so the declared risk label is critical. No credentials are involved and none should appear in outputs or tracked files. Credit existing performance phrases and describe how they were adapted; do not claim their melodies were newly written.
+The upstream ReelCue scripts, run from a separate clone of https://github.com/bmz404/ReelCue (release v1.0.1), process media locally; retrieving samples requires network access. How the host platform handles supplied footage depends on that platform, so keep project files, source footage, caches and history private; the cross-project duplicate check stores hashes only. The skill writes rendered media and project files into the project directory and runs Python and FFmpeg commands, so the declared risk label is critical. No credentials are involved and none should appear in outputs or tracked files. Credit existing performance phrases and describe how they were adapted; do not claim their melodies were newly written.
 
 ## Sources and related skills
 
