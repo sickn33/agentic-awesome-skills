@@ -39,6 +39,8 @@ Build `sources/matrix.md` as a structured table. It replaces an annotated biblio
 |---|---|---|---|---|---|---|---|---|---|
 | P01 | S01 | C01 | *(distinguish multi-study papers, conference-to-journal extensions, and overlapping cohorts)* | primary / theoretical / empirical / methodological | | | | section → claim | yes / abstract only |
 
+Use one row per publication–study–sample relationship. Reuse an ID only for the same entity. Record known or suspected cohort overlap, including partial overlap, in the Method column. A shared cohort can contribute to multiple studies without providing independent replication.
+
 Include a short **Search & Screening Log** at the top of `sources/matrix.md` recording databases, query strings, date run, and inclusion/exclusion decisions.
 
 ---

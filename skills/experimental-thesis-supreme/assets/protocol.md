@@ -39,17 +39,17 @@ Repeat the block for each hypothesis.
 - **Secondary-data provenance** *(if `secondary-data`, else `N/A`)*: dataset name, version/release date, source institution, sample construction filters, transformations, and exact prior exposure to the dataset before fixing this plan
 - **Why this design and not the alternatives:**
 
-## 4. Participants
+## 4. Sample
 
 - **Target population:**
-- **Recruitment channel and incentives:**
+- **Recruitment channel and incentives** (new collection only):
 - **Eligibility criteria:**
 - **Sample size justification type:** a priori power / resource constraint with sensitivity analysis / precision / other
 - **Inputs:** effect size and its source …; α …; power …; sidedness …; test …
-- **Result:** n analyzed per condition …; total …
-- **Expected exclusion rate and its source:** … → **n to recruit:** …
-- **Sensitivity range** (table or curve from `scripts/power.py`):
-- **Stopping rule:**
+- **Result:** target N for new collection or available N after filtering for existing data; per condition if relevant …; total …
+- **Expected exclusion rate and its source** (when recruiting): … → **n to recruit:** …
+- **Sensitivity range** (table or curve using the planned test and inferential goal):
+- **Stopping rule** (new collection only):
 - **Minimum N below which confirmatory analysis is not run:**
 
 ## 5. Measures
@@ -58,17 +58,17 @@ Repeat the block for each hypothesis.
 |---|---|---|---|---|---|
 | | IV / primary DV / secondary DV / covariate / check | | | | |
 
-- **Manipulation check** (wording, placement):
+- **Manipulation check** (if applicable; wording and placement):
 - **Attention and comprehension checks** (wording, placement):
 - **Reliability threshold and what happens below it:**
 
 ## 6. Procedure
 
-Step by step, from invitation to debriefing, with the order of blocks and the expected duration.
+For new collection, describe each step from invitation to debriefing, block order and duration. For existing data, record extraction, filtering, linkage and versioning steps.
 
 1.
 
-**Pilot:** content pilot (when, n, changes made) · soft launch (when, n, issues found)
+**Pilot** (where applicable): content pilot (when, n, changes made) · soft launch (when, n, issues found)
 
 ## 7. Analysis plan
 
@@ -127,14 +127,16 @@ Step by step, from invitation to debriefing, with the order of blocks and the ex
 - **Anonymization, storage, retention:**
 - **Deception and debriefing:**
 
-## 10. Pre-collection lock
+## 10. Protocol lock
+
+Complete before new collection or prospective analysis of existing data. Identify checks that do not apply and record the reason.
 
 - [ ] Final hypotheses confirmed by the student
 - [ ] One primary measure per hypothesis, frozen
-- [ ] Sample size calculated and realistic
+- [ ] New sample size justified, or existing sample construction and precision or sensitivity documented
 - [ ] Model written out for every confirmatory hypothesis
 - [ ] Exclusion and missing-data rules fixed
-- [ ] Instrument piloted
+- [ ] Instrument piloted where appropriate, or existing measures and provenance documented
 - [ ] Ethics requirements satisfied
 - [ ] Protocol seen by the supervisor
 

@@ -29,7 +29,7 @@ Create `analysis/synthesis-map.md` using the axes from `study/framework.md`:
 Before synthesizing across included papers:
 
 1. **Record deduplication & screening counts:** log identified records, duplicates removed, title/abstract exclusions, and full-text exclusions with reasons (PRISMA 2020 flow).
-2. **Publication-to-study mapping:** assign a shared `Study ID` in `sources/matrix.md` whenever multiple publications draw on the same underlying study, cohort, or dataset (e.g., a conference paper and its journal extension). Count independent *studies*, never duplicate publications.
+2. **Publication-to-study mapping:** assign a shared `Study ID` when multiple publications report the same study (e.g., a conference paper and its journal extension). Give distinct studies separate IDs even when they use the same cohort or dataset. Record known or suspected sample overlap and account for that dependence in the synthesis.
 3. **Risk-of-bias & extraction check:** record study-level quality/bias appraisals alongside findings so low-credibility studies do not carry equal weight in the synthesis.
 
 ---
