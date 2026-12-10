@@ -1,5 +1,7 @@
 # AAS Core — Agentic Awesome Skills
 
+> AAS Core 及其目录通过 GitHub Releases 分发，`aas_core` 的 npm 发布已永久停用。要搜索完整目录并预览项目技能计划，请先[准备发布版检出](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout)，再按[Codex 设置指南](https://aaskills.tech/docs/codex-cli-skills/)或 [Claude Code 设置指南](https://aaskills.tech/docs/claude-code-skills/)预览并批准本地 MCP 配置、验证连接、审查技能 ID 和安装预览。已知所需技能时，可使用下面的直接安装方式。
+
 > **面向编码代理的本地、确定性技能栈编排：从显式项目配置文件到任何目标变更前可审查的计划。**
 
 Codex 或 Claude 使用自身能力检查项目；AAS 不会扫描项目。代理通过本地、只读的 AAS MCP 搜索完整目录，自行评估无分数、无排名的稳定分页结果，再把 `profile` 和精确的已选技能 ID 交给 `compose_stack`。AAS Core 将选择记录为 schema 2 的 `aas-stack.json`，随后 `aas` CLI 在任何技能变更前验证该清单并生成不可变的预览计划。
@@ -17,7 +19,6 @@ Codex 或 Claude 使用自身能力检查项目；AAS 不会扫描项目。代�
 [![Codex CLI](https://img.shields.io/badge/Codex%20CLI-OpenAI-green)](https://github.com/openai/codex)
 [![Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-Google-blue)](https://github.com/google-gemini/gemini-cli)
 [![Latest Release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
-[![Install with NPX](https://img.shields.io/badge/Install-npx%20agentic--awesome--skills-black?style=for-the-badge&logo=npm)](#安装)
 [![Kiro](https://img.shields.io/badge/Kiro-AWS-orange?style=for-the-badge)](https://kiro.dev)
 [![Copilot](https://img.shields.io/badge/Copilot-GitHub-lightblue?style=for-the-badge)](https://github.com/features/copilot)
 [![OpenCode](https://img.shields.io/badge/OpenCode-CLI-gray?style=for-the-badge)](https://github.com/opencode-ai/opencode)
@@ -27,7 +28,7 @@ Codex 或 Claude 使用自身能力检查项目；AAS 不会扫描项目。代�
 
 ## 为什么开发者为这个仓库加星
 
-- **可安装，而不仅是启发式**：使用 `npx agentic-awesome-skills` 将技能放置在你的工具期望的位置。
+- **可安装，而不仅是启发式**：使用 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0` 将技能放置在你的工具期望的位置。
 - **为主要代理工作流构建**：Claude Code、Cursor、Codex CLI、Gemini CLI、Antigravity、Kiro、OpenCode、Copilot 等。
 - **广泛的覆盖范围和实用价值**：当前目录覆盖开发、测试、安全、基础设施、产品和营销。
 - **更快的入门**：捆绑包和工作流减少了从"发现这个仓库"到"使用第一个技能"的时间。
@@ -78,7 +79,7 @@ AI 代理很聪明，但仍需要**特定于任务的操作指令**。技能是�
 
    ```bash
    # 默认：~/.agents/skills（Antigravity 2.0 全局）。使用 --path 指定其他位置。
-   npx agentic-awesome-skills
+   node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
    ```
 2. **验证**：
 
@@ -141,7 +142,7 @@ AI 代理很聪明，但仍需要**特定于任务的操作指令**。技能是�
 
 ### 如何安装它？
 
-使用 `npx agentic-awesome-skills`，或工具特定标志，如 `--codex`、`--cursor`、`--gemini`、`--claude`、`--antigravity` 或 `--agy`，当你希望安装器定位到特定技能目录时。对于上下文敏感的宿主，还可以用 `--risk`、`--category` 和 `--tags` 安装较小子集。
+使用 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`，或工具特定标志，如 `--codex`、`--cursor`、`--gemini`、`--claude`、`--antigravity` 或 `--agy`，当你希望安装器定位到特定技能目录时。对于上下文敏感的宿主，还可以用 `--risk`、`--category` 和 `--tags` 安装较小子集。
 
 ### 技能和 MCP 工具有什么区别？
 
@@ -184,10 +185,10 @@ AI 代理很聪明，但仍需要**特定于任务的操作指令**。技能是�
 
 要将这些技能与 **Claude Code**、**Gemini CLI**、**Codex CLI**、**Kiro CLI**、**Kiro IDE**、**Cursor**、**Antigravity**、**OpenCode** 或 **AdaL** 一起使用：
 
-### 选项 A：npx（推荐）
+### 选项 A：从 GitHub 安装
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 ```
 
 2. 验证默认安装：
@@ -228,18 +229,18 @@ Codex 插件通过仓库本地插件入口指向相同的精选 `skills/` 树，
 
 | 工具           | 安装                                                                  | 首次使用                                              |
 | -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| Claude Code    | `npx agentic-awesome-skills --claude` 或 Claude 插件市场 | `>> /brainstorming help me plan a feature`           |
-| Cursor         | `npx agentic-awesome-skills --cursor`                              | `@brainstorming help me plan a feature`              |
-| Gemini CLI     | `npx agentic-awesome-skills --gemini`                              | `Use brainstorming to plan a feature`                |
-| Codex CLI      | `npx agentic-awesome-skills --codex`                               | `Use brainstorming to plan a feature`                |
-| Antigravity    | `npx agentic-awesome-skills --antigravity`                         | `Use @brainstorming to plan a feature`               |
-| Antigravity CLI (`agy`) | `npx agentic-awesome-skills --agy`                         | `/brainstorming help me plan a feature`              |
-| Kiro CLI       | `npx agentic-awesome-skills --kiro`                                | `Use brainstorming to plan a feature`                |
-| Kiro IDE       | `npx agentic-awesome-skills --path ~/.kiro/skills`                 | `Use @brainstorming to plan a feature`               |
+| Claude Code    | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude` 或 Claude 插件市场 | `>> /brainstorming help me plan a feature`           |
+| Cursor         | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --cursor`                              | `@brainstorming help me plan a feature`              |
+| Gemini CLI     | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --gemini`                              | `Use brainstorming to plan a feature`                |
+| Codex CLI      | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex`                               | `Use brainstorming to plan a feature`                |
+| Antigravity    | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity`                         | `Use @brainstorming to plan a feature`               |
+| Antigravity CLI (`agy`) | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --agy`                         | `/brainstorming help me plan a feature`              |
+| Kiro CLI       | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro`                                | `Use brainstorming to plan a feature`                |
+| Kiro IDE       | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path ~/.kiro/skills`                 | `Use @brainstorming to plan a feature`               |
 | GitHub Copilot | `gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent github-copilot --scope user --pin v14.2.0`（预览） | `Ask Copilot to use brainstorming to plan a feature` |
-| OpenCode       | `npx agentic-awesome-skills --path .agents/skills --category development,backend --risk safe,none` | `opencode run @brainstorming help me plan a feature` |
-| AdaL CLI       | `npx agentic-awesome-skills --path .adal/skills`                   | `Use brainstorming to plan a feature`                |
-| 自定义路径    | `npx agentic-awesome-skills --path ./my-skills`                    | 取决于你的工具                                   |
+| OpenCode       | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none` | `opencode run @brainstorming help me plan a feature` |
+| AdaL CLI       | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .adal/skills`                   | `Use brainstorming to plan a feature`                |
+| 自定义路径    | `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path ./my-skills`                    | 取决于你的工具                                   |
 
 > **GitHub Copilot（预览）**：GitHub CLI 的 `gh skill` 目前处于 preview 阶段。由于本仓库规模较大且同时包含 canonical 与 plugin 镜像，请使用精确路径，避免歧义；除非你确实要安装所有发现的副本，否则不要使用 `--all`。
 
@@ -269,7 +270,7 @@ Codex 插件通过仓库本地插件入口指向相同的精选 `skills/` 树，
 ## 此仓库包含的内容
 
 - **技能库**：`skills/` 包含可复用的 `SKILL.md` 集合。
-- **安装器**：npm CLI 将技能安装到每个工具的正确目录中。
+- **安装器**：GitHub 源码安装器将技能安装到每个工具的正确目录中。
 - **目录**：[`../CATALOG.md`](../CATALOG.md)、`skills_index.json` 和 `data/` 提供生成的索引。
 - **Web 应用**：[`../apps/web-app`](../apps/web-app) 提供搜索、过滤器、渲染和复制助手。
 - **捆绑包**：[`users/bundles.md`](users/bundles.md) 按角色分组入门技能。
@@ -439,7 +440,7 @@ Use @security-auditor to review this API endpoint for auth and validation risks.
 git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
 ```
 
-如果你有在移除的符号链接变通方法附近创建的旧克隆，请重新安装到新目录或重新运行 `npx agentic-awesome-skills` 安装器。
+如果你有在移除的符号链接变通方法附近创建的旧克隆，请重新安装到新目录或重新运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0` 安装器。
 
 ### Windows 截断或上下文崩溃循环
 

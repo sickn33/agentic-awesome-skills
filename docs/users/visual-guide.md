@@ -4,7 +4,7 @@ This guide shows the primary AAS Core workflow and the supporting catalog and di
 
 ---
 
-> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
 
 ## The Big Picture
 
@@ -78,7 +78,7 @@ agentic-awesome-skills/
 
 ```
 ┌──────────────┐
-│ 1. INSTALL   │  Run npx installer or clone to your tool path
+│ 1. INSTALL   │  Install skills from GitHub for your tool
 └──────┬───────┘
        │
        ↓
@@ -191,7 +191,7 @@ agentic-awesome-skills/
 ┌─────────────────────────────────────────┐
 │ Terminal                                │
 ├─────────────────────────────────────────┤
-│ $ npx aas_core@22.0.0               │
+│   GitHub install guide               │
 │                                         │
 │ ✓ Installing to                         │
 │   ~/.agents/skills/                     │
@@ -442,7 +442,7 @@ START HERE
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  📥 INSTALL                                                 │
-│  npx aas_core@22.0.0                                    │
+│  [GitHub install guide]                                    │
 │                                                             │
 │  🎯 USE                                                     │
 │  @skill-name [your request]                                 │

@@ -144,8 +144,6 @@ assert.strictEqual(
   "published package must declare ajv as a runtime dependency for v1 schema validation",
 );
 
-const npmSetupVersion = require("../../config/npm-core-setup.json")[packageJson.name];
-assert.match(npmSetupVersion, /^\d+\.\d+\.\d+$/);
 const coreGuide = fs.readFileSync(path.join(repoRoot, "docs", "users", "aas-core.md"), "utf8");
 const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
 assert.strictEqual(
@@ -153,22 +151,10 @@ assert.strictEqual(
   15,
   "published package must declare the first Core-capable major",
 );
-assert.ok(
-  readme.includes(`https://github.com/sickn33/agentic-awesome-skills/blob/v${packageJson.version}/docs/users/aas-core.md`),
-  "published README must link to the AAS Core guide pinned to the exact package release",
-);
-assert.ok(
-  !readme.includes("/blob/main/docs/users/aas-core.md"),
-  "published README must not direct package readers to moving main-branch Core instructions",
-);
-assert.ok(
-  coreGuide.includes(`--package=${packageJson.name}@${npmSetupVersion}`),
-  "AAS Core onboarding must pin the exact published package version",
-);
-assert.ok(
-  !coreGuide.includes(`--package=${packageJson.name}@latest`),
-  "AAS Core onboarding must not resolve a moving npm dist-tag",
-);
+assert.ok(readme.includes("(docs/users/aas-core.md)"));
+assert.match(coreGuide, /npm publication(?: of `aas_core`)? is permanently disabled/i);
+assert.match(coreGuide, /node "\$AAS_SOURCE\/tools\/bin\/aas\.js" mcp configure/);
+assert.doesNotMatch(coreGuide, /fresh managed (?:AAS )?Core MCP installation is unavailable/i);
 assert.ok(
   !/^\s*--runtime-version\b/m.test(coreGuide),
   "AAS Core onboarding command must derive the runtime version from the manifest catalog identity",

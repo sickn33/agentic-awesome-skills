@@ -136,26 +136,16 @@ assert.equal(fs.readFileSync(path.join(repositoryRoot,"docs/maintainers/componen
 assert.match(maintainerSkillUi, /\$antigravity-maintainer-batch-release/);
 assert.match(agentInstructions, /Every stable or prerelease version must finish with the full-release-alignment gate/);
 
-const publishWorkflow = fs.readFileSync(
-  path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "publish-npm.yml"),
-  "utf8",
-);
-assert.match(publishWorkflow, /name: Verify protected release provenance/);
-assert.match(publishWorkflow, /git merge-base --is-ancestor "\$tag_commit" "\$main_commit"/);
-assert.match(publishWorkflow, /ref: main/);
-assert.match(publishWorkflow, /workflow_dispatch:/);
-assert.doesNotMatch(publishWorkflow, /release:\s*\n\s+types:/);
-assert.match(publishWorkflow, /test "\$tag_commit" = "\$RELEASE_COMMIT"/);
-assert.match(publishWorkflow, /distribution_fetch\.cjs/);
-assert.match(publishWorkflow, /verify_npm_candidate\.cjs/);
+assert.equal(fs.existsSync(path.join(repositoryRoot, ".github/workflows/publish-npm.yml")), false);
+assert.equal(require("../../../package.json").private, true);
 const releaseWorkflow = fs.readFileSync(path.join(repositoryRoot, "tools/scripts/release_workflow.js"), "utf8");
 assert.match(releaseWorkflow, /runPreparedReleaseTestSuite\(projectRoot\)/);
 assert.match(releaseWorkflow, /requireReleaseSourceChecks\(projectRoot, headCommit, execute\)/);
-assert.match(releaseWorkflow, /requireSuccessfulDistributionCandidate\(projectRoot, version, headCommit, dependencies\);\s*if \(publishNpm\) \{\s*dispatchNpmPublication\(projectRoot, version, headCommit, dependencies\);\s*requireSuccessfulNpmPublication\(projectRoot, version, headCommit, dependencies\);\s*\}/);
+assert.match(releaseWorkflow, /requireSuccessfulDistributionCandidate\(projectRoot, version, headCommit, dependencies\);/);
 assert.match(releaseWorkflow, /writeReleaseNotes\(projectRoot, version, section\)/);
 assert.match(detailedContract, /Preparation also creates the local release commit, packs its final sealed tree and runs the complete local test suite/);
-assert.match(detailedContract, /GitHub Release and Pages are the default publication target/);
-assert.match(detailedContract, /Use `--publish-npm` only with explicit npm publication authorization/);
+assert.match(detailedContract, /GitHub Release and Pages are the public release target/);
+assert.match(detailedContract, /npm publication is permanently disabled/);
 
 const pagesWorkflow = fs.readFileSync(
   path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "pages.yml"),

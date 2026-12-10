@@ -5,13 +5,77 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 // Exercise the installed candidate's real CLI and copier before publication.
-// Only external npm/Git resolution is a fixture, never the installer itself.
+// Only the external Git source is a fixture.
 export function verifyInstallation(options) {
   const primary = verifyInstallationWithShell(options);
+  primary.offlineRuntime = verifyOfflineRuntime(options);
   if (process.platform === 'win32') {
     primary.windowsPowerShell51 = verifyInstallationWithShell({ ...options, windowsShell: 'powershell.exe' });
   }
   return primary;
+}
+
+function verifyOfflineRuntime({ packageRoot, workRoot, manifest }) {
+  const root = path.join(workRoot, 'offline-runtime');
+  const source = path.join(root, 'checkout');
+  fs.mkdirSync(root, { mode: 0o700 });
+  // Use the candidate's actual runtime and catalog with the selected skill
+  // trees so this probe does not re-promote the entire packed skill library.
+  for (const relative of [
+    'package.json', 'tools/bin/aas-mcp.js', 'tools/lib/aas-v1', 'data/aas-v1',
+    'data/catalog.json', 'data/plugin-compatibility.json', 'skills_index.json', 'schemas/aas-v1', 'node_modules',
+    ...manifest.skills.map(({ id }) => `skills/${id}`),
+  ]) {
+    const destination = path.join(source, relative);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.cpSync(path.join(packageRoot, relative), destination, { recursive: true });
+  }
+  const config = path.join(root, '.mcp.json');
+  const cache = path.join(root, 'cache');
+  const backups = path.join(root, 'backups');
+  const manifestPath = path.join(root, 'manifest.json');
+  const planPath = path.join(root, 'plan.json');
+  const blocker = path.join(root, 'block-network.cjs');
+  fs.writeFileSync(config, '{"mcpServers":{}}\n', { mode: 0o600 });
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  fs.writeFileSync(blocker, 'require("node:net").Socket.prototype.connect = global.fetch = () => { throw new Error("offline runtime verification"); };\n');
+  const env = { ...process.env };
+  delete env.NODE_PATH;
+  const node = (args, input) => spawnSync(process.execPath, ['--require', blocker, ...args], {
+    cwd: root, env, input, encoding: 'utf8', timeout: 240000, windowsHide: true,
+  });
+  const cli = (...args) => {
+    const result = node([path.join(packageRoot, 'tools/bin/aas.js'), ...args]);
+    assert.equal(result.status, 0, result.stderr || result.error?.message);
+    return JSON.parse(result.stdout);
+  };
+  const configure = ['mcp', 'configure', '--host', 'claude', '--scope', 'project', '--config', config,
+    '--cache-root', cache, '--backup-dir', backups, '--source-root', source];
+  const preview = cli(...configure);
+  assert.equal(preview.status, 'approvalRequired');
+  assert.equal(fs.existsSync(cache), false);
+  assert.equal(fs.existsSync(backups), false);
+  // The packed Windows harness covers verified-runtime reads. Full durable
+  // promotion needs a native directory flush for every staged directory.
+  if (process.platform === 'win32') return { previewed: true };
+  const approved = cli(...configure, '--approve', preview.approvalDigest);
+  assert.equal(approved.status, 'configured');
+  assert.equal(approved.config.backupCreated, true);
+  assert.deepEqual(approved.runtime, preview.runtime);
+  assert.equal(cli('stack', 'validate', '--manifest', manifestPath).ok, true);
+  assert.equal(cli('stack', 'plan', '--manifest', manifestPath, '--target', 'codex:project',
+    '--target-root', root, '--cache-root', cache, '--out', planPath).ok, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(planPath)).payload.runtime, approved.runtime);
+  const server = JSON.parse(fs.readFileSync(config)).mcpServers.aas;
+  const initialization = node(server.args, JSON.stringify({
+    jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'offline-runtime-check', version: '1' } },
+  }) + '\n');
+  assert.equal(initialization.status, 0, initialization.stderr || initialization.error?.message);
+  const response = JSON.parse(initialization.stdout.trim());
+  assert.equal(response.id, 1);
+  assert.ok(response.result?.serverInfo?.name, initialization.stdout);
+  return { previewed: true, configured: true, backupCreated: true, stackValidated: true, stackPlanned: true, mcpInitialized: true };
 }
 
 function verifyInstallationWithShell({ packageRoot, workRoot, manifest, snapshotTree, windowsShell = 'pwsh' }) {
@@ -30,7 +94,8 @@ function verifyInstallationWithShell({ packageRoot, workRoot, manifest, snapshot
   fs.mkdirSync(bin, { recursive: true });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
   const ids = manifest.skills.map(({ id }) => id);
-  let head = '1234567890123456789012345678901234567890';
+  const packageHead = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')).gitHead;
+  let head = packageHead || '1234567890123456789012345678901234567890';
   // Windows uses real Git against a disposable local release. This avoids
   // pretending a POSIX executable shim proves Windows process behavior.
   const source = path.join(root, 'release-source');
@@ -53,7 +118,7 @@ function verifyInstallationWithShell({ packageRoot, workRoot, manifest, snapshot
   }
   const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH || ''}`,
     AAS_FIXTURE_PACKAGE: packageRoot, AAS_FIXTURE_IDS: JSON.stringify(ids),
-    AAS_FIXTURE_VERSION: manifest.catalog.version, AAS_FIXTURE_PACKAGE_NAME: manifest.catalog.package, AAS_FIXTURE_HEAD: head };
+    AAS_FIXTURE_HEAD: head };
   if (windows) {
     for (const key of Object.keys(env)) if (key !== 'PATH' && key.toUpperCase() === 'PATH') delete env[key];
     env.GIT_CONFIG_COUNT = '2';
@@ -61,29 +126,9 @@ function verifyInstallationWithShell({ packageRoot, workRoot, manifest, snapshot
     env.GIT_CONFIG_VALUE_0 = 'https://github.com/sickn33/agentic-awesome-skills.git';
     env.GIT_CONFIG_KEY_1 = 'core.autocrlf';
     env.GIT_CONFIG_VALUE_1 = 'false';
-    env.npm_execpath = path.join(bin, 'npm-cli.js');
   }
-  const writeBin = (name, body) => {
-    const file = path.join(bin, windows ? 'npm-cli.js' : name);
-    fs.writeFileSync(file, `#!${process.execPath}\n${body}`, { mode: 0o700 });
-    if (windows) fs.writeFileSync(path.join(bin, 'npm.cmd'), `@"${process.execPath}" "${file}" %*\r\n`);
-  };
-  writeBin('npm', `
-const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
-const path = require('node:path');
-const args = process.argv.slice(2);
-if (args[0] === 'view') {
-  assert.equal(args[1], process.env.AAS_FIXTURE_PACKAGE_NAME + '@' + process.env.AAS_FIXTURE_VERSION);
-  assert.equal(args[2], 'gitHead');
-  process.stdout.write(JSON.stringify(process.platform === 'win32' && process.env.AAS_FIXTURE_CLONED_HEAD ? process.env.AAS_FIXTURE_CLONED_HEAD : process.env.AAS_FIXTURE_HEAD));
-} else {
-  assert.deepEqual(args.slice(0, 6), ['exec', '--yes', '--ignore-scripts', '--package=' + process.env.AAS_FIXTURE_PACKAGE_NAME + '@' + process.env.AAS_FIXTURE_VERSION, '--', 'agentic-awesome-skills']);
-  const result = spawnSync(process.execPath, [path.join(process.env.AAS_FIXTURE_PACKAGE, 'tools/bin/install.js'), ...args.slice(6)], { stdio: 'inherit', env: process.env });
-  process.exit(result.status === null ? 1 : result.status);
-}
-`);
-  if (!windows) writeBin('git', `
+  if (!windows) fs.writeFileSync(path.join(bin, 'git'), `#!${process.execPath}
+
 const fs = require('node:fs');
 const path = require('node:path');
 const args = process.argv.slice(2);
@@ -95,14 +140,20 @@ if (args[0] === 'clone') {
 } else if (args[2] === 'rev-parse' && args[3] === 'HEAD') {
   process.stdout.write(process.env.AAS_FIXTURE_CLONED_HEAD || process.env.AAS_FIXTURE_HEAD);
 } else if (!(args[2] === 'sparse-checkout' && args[3] === 'set')) process.exit(1);
-`);
+`, { mode: 0o700 });
   const cli = (args) => spawnSync(process.execPath, [path.join(packageRoot, 'tools/bin/aas.js'), ...args], { cwd: root, env, encoding: 'utf8', timeout: 60000 });
   const preview = () => {
     const result = cli(['stack', 'install-preview', '--manifest', manifestPath, '--destination', target, '--shell', windows ? 'powershell' : 'posix']);
     assert.equal(result.status, 0, result.stderr);
-    return JSON.parse(result.stdout);
+    const parsed = JSON.parse(result.stdout);
+    if (packageHead) assert.ok(parsed.preview.args.includes(packageHead));
+    return parsed;
   };
-  const execute = (command, extraEnv = {}) => spawnSync(windows ? windowsShell : '/bin/sh', windows ? ['-NoProfile', '-NonInteractive', '-Command', command + '; exit $LASTEXITCODE'] : ['-c', command], { cwd: root, env: { ...env, ...extraEnv }, encoding: 'utf8', timeout: 60000 });
+  const execute = (command, extraEnv = {}) => {
+    const expected = extraEnv.AAS_FIXTURE_CLONED_HEAD || head;
+    if (windows && packageHead) command = command.replace(`--commit ${packageHead}`, `--commit ${expected}`);
+    return spawnSync(windows ? windowsShell : '/bin/sh', windows ? ['-NoProfile', '-NonInteractive', '-Command', command + '; exit $LASTEXITCODE'] : ['-c', command], { cwd: root, env: { ...env, ...extraEnv }, encoding: 'utf8', timeout: 60000 });
+  };
   const handoff = preview();
   assert.deepEqual(handoff.selectedSkillIds, ids);
   const dryRun = execute(handoff.preview.command);
@@ -123,7 +174,10 @@ if (args[0] === 'clone') {
   for (const id of ids) assert.equal(snapshotTree(path.join(target, id)), snapshotTree(path.join(packageRoot, 'skills', id)));
   assert.equal(fs.readFileSync(path.join(target, 'user-note.txt'), 'utf8'), 'preserve this file');
   const beforeFailure = snapshotTree(target);
-  const movedRelease = execute(installCommand, { AAS_FIXTURE_CLONED_HEAD: 'f'.repeat(40) });
+  // The unsealed preview candidate has no embedded commit. Explicitly pin
+  // its fixture commit to keep the mismatch check for that build as well.
+  const pinnedCommand = packageHead ? installCommand : installCommand + ` --commit ${head}`;
+  const movedRelease = execute(windows && !packageHead ? pinnedCommand.replace(`--commit ${head}`, `--commit ${'f'.repeat(40)}`) : pinnedCommand, { AAS_FIXTURE_CLONED_HEAD: 'f'.repeat(40) });
   assert.notEqual(movedRelease.status, 0);
   assert.match(movedRelease.stderr, /release identity mismatch/i);
   assert.equal(snapshotTree(target), beforeFailure);

@@ -1,5 +1,7 @@
 # 使用指南：如何实际使用这些技能
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 > **安装后感到困惑？**本指南将一步步指导你接下来该做什么。
 
 ---
@@ -10,7 +12,7 @@
 
 ### 你刚刚做了什么
 
-当你运行 `npx agentic-awesome-skills` 或克隆仓库时，你：
+当你运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0` 或克隆仓库时，你：
 
 ✅ **下载了 1,936+ 个技能文件**到你的计算机（默认路径：`~/.agents/skills/`；如果你使用了 `--path`，则是自定义路径如 `~/.agent/skills/`）
 ✅ **使它们对你的 AI 助手可用**
@@ -329,7 +331,7 @@ AI: [创建测试，设置 CI/CD，部署到 Vercel]
 
 1. 尝试重启你的 IDE/CLI
 2. 检查安装路径是否与你的工具匹配
-3. 尝试显式路径：`npx agentic-awesome-skills --claude`（或 `--cursor`、`--gemini` 等）
+3. 尝试显式路径：`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude`（或 `--cursor`、`--gemini` 等）
 
 ### "我可以一次将所有技能加载到模型中吗？"
 

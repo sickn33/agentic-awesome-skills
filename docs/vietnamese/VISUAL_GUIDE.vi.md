@@ -1,5 +1,7 @@
 # Hướng dẫn Nhanh bằng Hình ảnh (Visual Guide)
 
+> Việc phát hành qua npm đã dừng vĩnh viễn. Xem [hướng dẫn cài từ GitHub](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm).
+
 **Học qua hình ảnh!** Hướng dẫn này sử dụng các sơ đồ và ví dụ trực quan để giúp bạn hiểu về các kỹ năng (skills).
 
 ---
@@ -67,7 +69,7 @@ agentic-awesome-skills/
 
 ```
 ┌──────────────┐
-│ 1. CÀI ĐẶT   │  npx agentic-awesome-skills
+│ 1. CÀI ĐẶT   │  [Cài từ GitHub]
 1 └──────┬───────┘
        │
        ↓
@@ -181,7 +183,7 @@ agentic-awesome-skills/
 ┌─────────────────────────────────────────┐
 │ Terminal                                │
 ├─────────────────────────────────────────┤
-│ $ npx agentic-awesome-skills        │
+│   Cài từ GitHub        │
 │                                         │
 │ ✓ Cài vào '~/.agents/skills'...         │
 │ ✓ Hoàn tất!                             │
@@ -312,7 +314,7 @@ Mở file skills_index.json → Tìm từ khóa → Tìm đường dẫn đến 
        │
        ↓
 ┌──────────────┐
-│ 4. KIỂM THỬ  │  Cài bằng npx hoặc --path thử nghiệm
+│ 4. KIỂM THỬ  │  Cài từ GitHub vào thư mục thử nghiệm
 └──────┬───────┘  Thử: @docker-mastery
        │
        ↓
@@ -436,7 +438,7 @@ BẮT ĐẦU TẠI ĐÂY
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  📥 CÀI ĐẶT                                                 │
-│  npx agentic-awesome-skills                             │
+│  [Cài từ GitHub]                             │
 │                                                             │
 │  🎯 SỬ DỤNG                                                 │
 │  @ten-skill [yêu cầu của bạn]                               │

@@ -79,6 +79,94 @@ async function temp(t) {
   return root;
 }
 
+async function localCheckoutFixture(root) {
+  const sourceRoot = path.join(root, "checkout");
+  const { entries } = core.cache.parsePackageArchive(releaseFixture().archive);
+  const write = async (relative, bytes) => {
+    const file = path.join(sourceRoot, relative);
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    await fsp.writeFile(file, bytes);
+  };
+  for (const entry of entries) await write(entry.path.slice("package/".length), entry.bytes);
+  return { sourceRoot, write };
+}
+
+test("local checkout hashes and promotes only the declared nested and hoisted runtime dependencies", async (t) => {
+  const root = await temp(t);
+  const { sourceRoot, write } = await localCheckoutFixture(root);
+  const metadata = JSON.parse(await fsp.readFile(path.join(sourceRoot, "package.json")));
+  metadata.dependencies = { "extra-runtime": "*" };
+  metadata.devDependencies = { turbo: "*", parse5: "*" };
+  await write("package.json", JSON.stringify(metadata));
+  await write("node_modules/ajv/package.json", JSON.stringify({
+    dependencies: { "@fixture/nested": "*", yaml: "*" }, bundleDependencies: true, devDependencies: { parse5: "*" },
+  }));
+  await write("node_modules/ajv/node_modules/@fixture/nested/package.json", JSON.stringify({ dependencies: { "extra-runtime": "*" } }));
+  await write("node_modules/extra-runtime/package.json", JSON.stringify({ dependencies: { ajv: "*" } }));
+  await write("node_modules/ajv/node_modules/parse5/package.json", "{}");
+  await write("node_modules/turbo/package.json", "{}");
+  await write("node_modules/parse5/package.json", "{}");
+  await write("node_modules/.bin/turbo", "ignored\n");
+  await write("unrelated.txt", "ignored\n");
+  const cacheRoot = path.join(root, "cache");
+  const inspected = await core.cache.inspectLocalRuntimeCheckout({ sourceRoot });
+  assert.equal(inspected.version, "14.6.0");
+  assert.deepEqual(inspected.provenance, { source: "local-checkout", signaturesPresent: false, attestationsPresent: false });
+  const { assets, closureDigest } = core.cache.runtimeRecords(inspected.parsed.entries, inspected.version);
+  const hashed = core.canonicalJson({ digestVersion: core.cache.DIGEST_VERSION, assets });
+  assert.equal(inspected.integrity, `sha512-${crypto.createHash("sha512").update(hashed).digest("base64")}`);
+  assert.equal(inspected.closureDigest, closureDigest);
+  assert.equal(fs.existsSync(cacheRoot), false);
+  await write("node_modules/turbo/package.json", "ignored change");
+  const options = { cacheRoot, sourceRoot, expectedIntegrity: inspected.integrity, expectedClosureDigest: closureDigest };
+  const installed = await core.cache.installRuntimeFromCheckout(options);
+  assert.equal(installed.status, "promoted");
+  const status = await core.cache.runtimeStatus({ cacheRoot, packageVersion: inspected.version, integrity: inspected.integrity, closureDigest });
+  assert.equal(status.status, "verified");
+  assert.deepEqual(status.identity.provenance, inspected.provenance);
+  assert.throws(() => core.cache.validateRuntimeIdentity({
+    ...status.identity, provenance: { ...status.identity.provenance, signaturesPresent: true },
+  }), { code: "AAS_RUNTIME_IDENTITY_INVALID" });
+  const files = status.identity.assets.map((asset) => asset.path);
+  assert.ok(files.includes("package/node_modules/extra-runtime/package.json"));
+  assert.ok(files.includes("package/node_modules/ajv/node_modules/@fixture/nested/package.json"));
+  assert.ok(files.includes("package/node_modules/yaml/package.json"));
+  assert.ok(files.every((file) => !/(?:turbo|parse5|unrelated\.txt)/.test(file)));
+  assert.equal((await core.cache.installRuntimeFromCheckout(options)).status, "alreadyPresent");
+  const unusedCache = path.join(root, "unused-cache");
+  await assert.rejects(core.cache.installRuntimeFromCheckout({
+    ...options, cacheRoot: unusedCache, expectedClosureDigest: core.sha256("wrong"),
+  }), { code: "AAS_RUNTIME_RELEASE_CHANGED" });
+  await write("tools/bin/aas-mcp.js", "changed\n");
+  await assert.rejects(core.cache.installRuntimeFromCheckout({
+    cacheRoot: unusedCache, sourceRoot, expectedIntegrity: inspected.integrity,
+  }), { code: "AAS_RUNTIME_RELEASE_CHANGED" });
+  assert.equal(fs.existsSync(unusedCache), false);
+});
+
+test("local checkout rejects invalid metadata, incomplete dependencies, oversized assets, and links", async (t) => {
+  const root = await temp(t);
+  const { sourceRoot, write } = await localCheckoutFixture(root);
+  await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot, version: "14.6.1" }), { code: "AAS_RUNTIME_PACKAGE_INVALID" });
+  const yaml = path.join(sourceRoot, "node_modules/yaml");
+  await fsp.rename(yaml, path.join(root, "yaml"));
+  await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_RUNTIME_DEPENDENCY_CLOSURE_MISSING" });
+  await fsp.rename(path.join(root, "yaml"), yaml);
+  await write("skills/too-large.md", "");
+  const oversized = path.join(sourceRoot, "skills/too-large.md");
+  await fsp.truncate(oversized, core.cache.RUNTIME_ARCHIVE_LIMITS.maxSingleFileBytes + 1);
+  await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_ARCHIVE_FILE_LIMIT" });
+  await fsp.unlink(oversized);
+  if (process.platform !== "win32") {
+    await fsp.symlink(path.join(root, "outside"), path.join(sourceRoot, "skills/pdf"));
+    await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_RUNTIME_CHECKOUT_ASSET_UNSAFE" });
+    await fsp.unlink(path.join(sourceRoot, "skills/pdf"));
+    await fsp.rename(yaml, path.join(root, "yaml"));
+    await fsp.symlink(path.join(root, "yaml"), yaml);
+    await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_RUNTIME_CHECKOUT_ASSET_UNSAFE" });
+  }
+});
+
 test("runtime promotion is content addressed, verifies every cached byte, and is idempotent", async (t) => {
   const root = await temp(t);
   const cacheRoot = path.join(root, "cache");
