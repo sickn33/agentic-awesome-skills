@@ -13,8 +13,7 @@ const INFORMATION_PAGES_PATH = path.join(APP_ROOT_DIR, 'src', 'data', 'informati
 const DOCS_SOCIAL_GUIDES = JSON.parse(fs.readFileSync(path.join(APP_ROOT_DIR, 'src/data/docs-social.json'), 'utf8'));
 const REPO_ROOT_DIR = path.resolve(APP_ROOT_DIR, '..', '..');
 const REPOSITORY_URL = 'https://github.com/sickn33/agentic-awesome-skills';
-const { name: npmPackage } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT_DIR, 'package.json'), 'utf8'));
-export const PACKAGE_URL = `https://www.npmjs.com/package/${npmPackage}`;
+export const GITHUB_RELEASES_URL = 'https://github.com/sickn33/agentic-awesome-skills/releases';
 const EXPECTED_HOSTED_CATALOG_ROOT = 'https://aaskills.tech/';
 
 function safeUserPath(pathValue, baseDir = process.cwd()) {
@@ -545,12 +544,8 @@ function assertCurrentIdentityUrl(value, fieldName, identityContext) {
     );
   }
 
-  if (parsed.hostname === 'npmjs.com' || parsed.hostname === 'www.npmjs.com') {
-    assert(
-      value === PACKAGE_URL,
-      `JSON-LD ${fieldName} must not use a legacy first-party package URL: ${value}`,
-    );
-  }
+  assert(!['npmjs.com', 'www.npmjs.com'].includes(parsed.hostname),
+    `JSON-LD ${fieldName} must not use an npm package URL: ${value}`);
 }
 
 function assertJsonLdIdentityUrls(htmlText, identityContext, routeUrl) {
@@ -587,7 +582,7 @@ function assertJsonLdIdentityUrls(htmlText, identityContext, routeUrl) {
   const organizationNodes = collectSchemaNodes(entries, 'Organization');
   const allowedOrganizationIdentities = new Set([
     'https://x.com/AASkills_',
-    PACKAGE_URL,
+    GITHUB_RELEASES_URL,
     identityContext.catalogRootUrl,
   ]);
   for (const organization of organizationNodes) {
@@ -608,7 +603,7 @@ function assertJsonLdIdentityUrls(htmlText, identityContext, routeUrl) {
       assert(
         sameAs.length === allowedOrganizationIdentities.size &&
           [...allowedOrganizationIdentities].every((value) => sameAs.includes(value)),
-        'Project Organization JSON-LD must expose exactly the current social, npm package, and catalog identities.',
+        'Project Organization JSON-LD must expose exactly the current social, GitHub Releases, and catalog identities.',
       );
     }
   }
@@ -617,7 +612,7 @@ function assertJsonLdIdentityUrls(htmlText, identityContext, routeUrl) {
   if (requiresRichProjectIdentity) {
     assert(sourceCodeEntries.length === 1, `${routeUrl} must expose exactly one project SoftwareSourceCode entity.`);
   }
-  const expectedSourceIdentities = [...new Set([routeUrl, identityContext.catalogRootUrl, PACKAGE_URL])];
+  const expectedSourceIdentities = [...new Set([routeUrl, identityContext.catalogRootUrl, GITHUB_RELEASES_URL])];
   for (const sourceCode of collectSchemaNodes(entries, 'SoftwareSourceCode')) {
     assert(sourceCode.url === REPOSITORY_URL, 'SoftwareSourceCode JSON-LD must use the current repository URL.');
     assert(sourceCode.codeRepository === REPOSITORY_URL, 'SoftwareSourceCode JSON-LD must use the current codeRepository URL.');
@@ -633,7 +628,7 @@ function assertJsonLdIdentityUrls(htmlText, identityContext, routeUrl) {
       sameAs.length === expectedSourceIdentities.length &&
         new Set(sameAs).size === sameAs.length &&
         expectedSourceIdentities.every((value) => sameAs.includes(value)),
-      'SoftwareSourceCode JSON-LD sameAs must contain exactly the current route, catalog root, and npm package identities.',
+      'SoftwareSourceCode JSON-LD sameAs must contain exactly the current route, catalog root, and GitHub release identities.',
     );
   }
 
@@ -784,6 +779,7 @@ export function assertIndexDiscoveryMeta(htmlText, { requireHostedUrl = false } 
   ].join(' ');
 
   assert(combined.includes('AAS Core'), 'Landing SEO metadata must lead with AAS Core.');
+  assert(description.includes('GitHub release checkout'), 'Landing SEO metadata must identify the AAS Core setup source.');
   assert(combined.includes('preview'), 'Landing SEO metadata must state the preview boundary.');
   assert(combined.includes('catalog'), 'Landing SEO metadata must identify the supporting catalog.');
   assert(
@@ -1069,6 +1065,22 @@ export function assertLlms(
     'Canonical source of truth',
     expectedCoreIncluded ? 'includes AAS Core' : 'predates AAS Core',
   ];
+  assert(
+    !/(?:\bnpx\s+(?:--\S+\s+)*|--package(?:=|\s+)|npmjs\.com\/package\/)["']?aas_core\b/i.test(text),
+    'llms.txt must not advertise npm distribution of AAS Core.',
+  );
+  assert(
+    !/fresh managed (?:AAS )?Core MCP installation is unavailable/i.test(text),
+    'llms.txt must not describe fresh AAS Core setup as unavailable.',
+  );
+  if (expectedCoreIncluded) {
+    requiredSnippets.push(
+      'GitHub release checkout',
+      'node "$AAS_SOURCE/tools/bin/aas.js" mcp configure',
+      '/docs/getting-started/#prepare-the-github-release-checkout',
+      'npm publication is permanently disabled',
+    );
+  }
 
   for (const snippet of requiredSnippets) {
     assert(text.includes(snippet), `llms.txt missing required snippet: ${snippet}`);

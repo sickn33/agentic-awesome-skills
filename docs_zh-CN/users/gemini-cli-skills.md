@@ -1,5 +1,7 @@
 # Gemini CLI 技能
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 如果您正在 GitHub 上评估 **Gemini CLI 技能**，这个仓库是一个强大的广泛起点：可安装的技能、广泛的覆盖面，以及首日使用的清晰入门指南。
 
 Agentic Awesome Skills 通过 `.gemini/skills/` 路径支持 Gemini CLI，并结合了通用工程剧本与针对 AI 系统、集成、基础设施、测试、产品和增长的专业技能。
@@ -18,7 +20,7 @@ Agentic Awesome Skills 通过 `.gemini/skills/` 路径支持 Gemini CLI，并结
 ## 安装 Gemini CLI 技能
 
 ```bash
-npx agentic-awesome-skills --gemini
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --gemini
 ```
 
 ### 验证安装

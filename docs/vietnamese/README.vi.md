@@ -1,5 +1,7 @@
 # AAS Core — Agentic Awesome Skills
 
+> AAS Core và danh mục được phân phối qua GitHub Releases. Việc phát hành `aas_core` qua npm đã dừng vĩnh viễn. Để dùng danh mục đầy đủ, hãy [chuẩn bị bản sao của bản phát hành](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout), rồi làm theo hướng dẫn cho [Codex](https://aaskills.tech/docs/codex-cli-skills/) hoặc [Claude Code](https://aaskills.tech/docs/claude-code-skills/) để xem trước và phê duyệt cấu hình MCP, kiểm tra kết nối, duyệt các kỹ năng đã chọn và xem trước kế hoạch. Có thể cài trực tiếp khi đã biết kỹ năng cần dùng.
+
 > **Ghép stack kỹ năng cục bộ, xác định cho coding agent: từ hồ sơ dự án tường minh đến kế hoạch có thể xem lại trước mọi thay đổi trên target.**
 
 Codex hoặc Claude tự kiểm tra dự án; AAS không quét repository. Agent tìm kiếm catalog cục bộ đầy đủ theo thứ tự ổn định, tự đánh giá kết quả không có điểm số hay xếp hạng, rồi gửi `profile` cùng chính xác các ID đã chọn tới `compose_stack`. AAS Core ghi nhận lựa chọn trong `aas-stack.json` schema 2; CLI xác thực manifest và tạo kế hoạch preview bất biến trước khi thay đổi kỹ năng.
@@ -70,15 +72,15 @@ Chúng tôi đã chuyển danh sách đầy đủ các kỹ năng sang một dan
 Để sử dụng các kỹ năng này với **Claude Code**, **Gemini CLI**, **Codex CLI**, **Cursor**, **Antigravity**, **Kiro**, **OpenCode** hoặc **AdaL**, hãy dùng installer CLI:
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 
 # Ví dụ theo công cụ:
-npx agentic-awesome-skills --claude
-npx agentic-awesome-skills --gemini
-npx agentic-awesome-skills --codex
-npx agentic-awesome-skills --cursor
-npx agentic-awesome-skills --kiro
-npx agentic-awesome-skills --agy
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --gemini
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --cursor
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --agy
 ```
 
 ---

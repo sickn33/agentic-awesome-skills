@@ -81,7 +81,7 @@ Suggested release template:
 Start here:
 
 - AAS Core guide: `docs/users/aas-core.md`
-- Direct skill distribution: `npx agentic-awesome-skills`
+- Direct skill distribution: [GitHub skill installation](../users/getting-started.md#install-one-skill-from-github)
 - Choose your tool: `README.md#choose-your-tool`
 - Specialized plugins: `README.md#recommended-specialized-plugins`
 - Bundles: `docs/users/bundles.md`

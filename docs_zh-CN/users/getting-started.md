@@ -1,4 +1,6 @@
-# Agentic Awesome Skills 入门指南 (V14.0.0)
+# Agentic Awesome Skills 入门指南
+
+> AAS Core 及其目录通过 GitHub Releases 分发，`aas_core` 的 npm 发布已永久停用。要搜索完整目录并预览项目技能计划，请先[准备发布版检出](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout)，再按[Codex 设置指南](https://aaskills.tech/docs/codex-cli-skills/)或 [Claude Code 设置指南](https://aaskills.tech/docs/claude-code-skills/)预览并批准本地 MCP 配置、验证连接、审查技能 ID 和安装预览。已知所需技能时，可使用下面的直接安装方式。
 
 **新手入门？本指南将在 5 分钟内帮助您增强 AI 代理的能力。**
 
@@ -20,19 +22,17 @@ AI 代理（如 **Claude Code**、**Gemini**、**Cursor**）非常智能，但�
 不要因为仓库的规模而感到恐慌。您不需要一次性安装所有内容。
 我们策划了**入门包** 以帮助您立即开始使用。
 
-您**只需安装一次完整的仓库**（通过 npx 或克隆）；入门包是按角色策划的列表，帮助您**选择要使用哪些技能**（例如 Web Wizard、Hacker Pack）——它们不是另一种安装方式。
+您可以从 GitHub 安装所需的技能。入门包是按角色策划的列表，可帮助您选择技能（例如 Web Wizard、Hacker Pack）。
 
 ### 1. 安装仓库
 
-**选项 A — npx（最简单）：**
+**选项 A — 使用 GitHub 源码安装器：**
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 ```
 
-默认情况下，这会克隆到 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `npx agentic-awesome-skills --help` 查看详细信息。
-
-如果看到 404 错误，请使用：`npx github:sickn33/agentic-awesome-skills`
+默认情况下，这会克隆到 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --help` 查看详细信息。
 
 **选项 B — git clone：**
 

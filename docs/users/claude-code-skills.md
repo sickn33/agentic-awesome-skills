@@ -3,7 +3,7 @@
 Connect Claude Code to the local AAS catalog, ask it to inspect your project and choose skills, then review a validated selection before installing anything. You do not need to copy the whole library into your project first.
 
 > [!IMPORTANT]
-> For local MCP, the examples use `aas_core@22.0.0` and its bundled catalog. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.0.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -17,9 +17,9 @@ If already configured, begin at step 3. If a step fails, keep its error and resu
 
 ## Before you start
 
-- Install Node.js 22 or newer and Claude Code, and confirm they start normally.
+- Install Claude Code and confirm it starts normally.
 - Open a bash or zsh terminal inside the project you want to work on. Keep this terminal open for the commands below.
-- The examples pin AAS to the release named in each command. Downloading the CLI and approved runtime requires network access; catalog search and reading then work locally without a cloud service or model API key for AAS.
+- [Prepare the GitHub release checkout](getting-started.md#prepare-the-github-release-checkout) with Git 2.25+ and Node.js 22+. Keep its absolute path in `AAS_SOURCE`. After preparing the checkout, AAS configuration and catalog discovery work locally.
 
 This user-scoped setup uses `~/.claude.json`, the Claude Code user MCP configuration. If you use a custom configuration location, set `AAS_CONFIG` to the actual user MCP JSON file read by that client. Project-scoped `.mcp.json` and Claude Desktop are different configurations.
 
@@ -36,7 +36,7 @@ AAS_CACHE="$HOME/.cache/aas"
 AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")"
 
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas mcp configure \
+node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
   --host claude --scope user --version 22.0.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
@@ -52,7 +52,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 <!-- aas-agent-setup:claude:approve -->
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas mcp configure \
+node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
   --host claude --scope user --version 22.0.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
@@ -109,9 +109,9 @@ In the same terminal, replace the integrity placeholder with `runtime.integrity`
 AAS_PROJECT="$PWD"
 AAS_INTEGRITY="PASTE_RUNTIME_INTEGRITY_FROM_CONFIGURATION"
 
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas stack validate --manifest "$AAS_PROJECT/aas-stack.json"
+node "$AAS_SOURCE/tools/bin/aas.js" stack validate --manifest "$AAS_PROJECT/aas-stack.json"
 
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas stack plan \
+node "$AAS_SOURCE/tools/bin/aas.js" stack plan \
   --manifest "$AAS_PROJECT/aas-stack.json" \
   --target claude:project --target-root "$AAS_PROJECT" \
   --cache-root "$AAS_CACHE" --runtime-integrity "$AAS_INTEGRITY" \
@@ -127,7 +127,7 @@ Prepare the separate direct-installer dry run from the exact selected IDs:
 
 <!-- aas-agent-setup:claude:install -->
 ```bash
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas stack install-preview \
+node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview \
   --manifest "$AAS_PROJECT/aas-stack.json" --cache-root "$AAS_CACHE" \
   --destination "$AAS_PROJECT/.claude/skills"
 ```
@@ -141,19 +141,9 @@ The [Core reference](aas-core.md) explains evidence exports, advanced configurat
 
 ## Direct install and plugins
 
-These are alternative delivery paths for users who already know which skill payload they want.
+Preview and install selected skills using the [GitHub installation guide](getting-started.md#install-one-skill-from-github).
 
-### Option A: installer CLI
-
-Preview the published npm catalog before copying it to the Claude Code skills directory. Remove `--dry-run` after reviewing the destination and selected files.
-
-<!-- aas-agent-setup:claude:direct -->
-```bash
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- agentic-awesome-skills --release 22.0.0 --claude --dry-run
-```
-<!-- /aas-agent-setup -->
-
-### Option B: Claude Code plugin marketplace
+### Claude Code plugin marketplace
 
 ```text
 /plugin marketplace add sickn33/agentic-awesome-skills

@@ -47,7 +47,7 @@ Treat `main` as pull-request-only; use `npm run merge:batch` with strict protect
 
 On strict main, use `npm run pr:consolidate` for three or more independent, conflict-free PRs after intake and review at their full heads. Preserve contributor attribution, review and validate the assembled head, and merge through `merge:batch`. Follow the [consolidation procedure](docs/maintainers/maintenance-cycle.md#consolidate-three-or-more-reviewed-prs) for changelog placement and exact-head closure of originals.
 
-Every stable or prerelease version must finish with the full-release-alignment gate. GitHub Release and Pages are the default complete public release target. Use `--publish-npm` and `--target npm` only when npm is explicitly authorized. Verify the immutable released commit and public bytes even if main advances. Report personal MCP host updates and actual session reload separately. Only authorized existing host entries may be changed.
+Every stable or prerelease version must finish with the full-release-alignment gate. GitHub Release and Pages are the public release target. npm publication is permanently disabled. Verify the immutable released commit and public bytes even if main advances. Report personal MCP host updates and actual session reload separately. Only authorized existing host entries may be changed.
 
 #### Skill Content Review Gate
 

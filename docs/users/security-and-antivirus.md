@@ -1,6 +1,6 @@
 # Security, Trust, and Antivirus Alerts
 
-> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
 
 ## The trust boundary
 
@@ -20,8 +20,8 @@ review.
 Use an exact selection and inspect it without execution:
 
 ```bash
-npx aas_core@22.0.0 audit --skills <skill-id,skill-id>
-npx aas_core@22.0.0 --skills <skill-id,skill-id> --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 audit --skills <skill-id,skill-id>
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills <skill-id,skill-id> --dry-run
 ```
 
 The audit recursively reads the selected skill directories and reports command,

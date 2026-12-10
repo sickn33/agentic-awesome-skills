@@ -31,22 +31,41 @@ Fill in `study/framework.md` one block at a time.
 
 ### 1. Compilative / literature-synthesis / theoretical track
 
+First declare the **review subtype**, because each carries different methodological obligations:
+
+- **Narrative review:** transparent scope and selection rationale, organized around conceptual axes, debates, or historical evolution.
+- **Scoping review:** maps the breadth of a field, definitions, instruments, populations, and evidence gaps using a **PCC framing** (*Population – Concept – Context*), structured charting fields, and PRISMA-ScR reporting, without necessarily running formal risk-of-bias scoring. **Descriptive mapping questions do not require rival schools or invented theoretical controversies.**
+- **Systematic review:** requires a documented, reproducible pipeline aligned with PRISMA 2020 reporting items—explicit search strings and dates, **deduplication** of records across databases, **separate `Pub ID`, `Study ID`, and `Sample / Cohort ID` mapping** (so multi-study papers, conference-to-journal extensions, and overlapping follow-up cohorts are tracked cleanly without double-counting), recorded inclusion/exclusion decisions with reasons at full-text screening, structured data extraction with verification, formal **risk-of-bias / quality appraisal**, and a pre-stated non-quantitative synthesis method. *(Formal quantitative meta-analysis requires statistical pooling and falls outside this skill.)*
+
 Define four things before synthesizing:
 
-1. **Corpus boundaries and screening criteria:** which databases, journals, periods, languages, and document types are included, and what is excluded (and why). Even a narrative review is stronger when its selection logic is transparent rather than invisible.
-2. **Analytical axes (3–5 dimensions):** the conceptual grid you apply consistently across sources (e.g., *governance mechanism*, *cost structure*, *stakeholder incentives*, *empirical evidence strength*). Axes turn a stack of summaries into a structured comparison.
+1. **Corpus boundaries and screening criteria:** which databases, journals, periods, languages, and document types are included, and what is excluded (and why).
+2. **Analytical axes (default: 3–5 dimensions):** the conceptual grid you apply consistently across sources (e.g., *governance mechanism*, *cost structure*, *stakeholder incentives*, *evidence strength*). Treat 3–5 axes as a strong default, not a rigid quota—narrower or monograph-style topics may justify fewer axes or a justified author-by-author reconstruction (e.g., philosophy or history of ideas).
 3. **Working definitions:** pin down contested terms early (citing primary authorities) so one construct keeps one name across every chapter.
-4. **Rival perspectives:** list at least two serious competing interpretations, schools of thought, or counter-examples that your synthesis must steelman and engage.
+4. **Rival perspectives and counter-evidence:** actively search for serious competing interpretations, critiques, or counter-examples and steelman them. Two rival schools is a useful default, not a requirement to invent false symmetry when the field does not divide cleanly in two.
 
 ### 2. Qualitative / case-study / document-analysis track
 
-In addition to corpus boundaries and analytical axes, define:
+**Choose the qualitative tradition before choosing tools, and keep methodology dimensions separate:**
+1. **Tradition** (reflexive TA, codebook/framework analysis, comparative case study, grounded theory, document/discourse analysis);
+2. **Orientation** (`inductive`, `deductive`, or `hybrid` — note that reflexive TA can be either inductive or deductive, as Braun & Clarke emphasize);
+3. **Interpretive level** (`semantic` vs `latent`, when relevant);
+4. **Quality criteria** coherent with the declared tradition (fixed codebooks and data saturation do not automatically transfer to reflexive thematic analysis).
 
-1. **Selection logic:** justify *why these cases or informants* (most-similar, most-different, critical case, typical vs extreme case, purposive sampling). Never claim statistical representativeness for a purposive qualitative sample.
-2. **Protocol and instruments:** draft the semi-structured interview guide, document coding sheet, or observation protocol before fieldwork (`study/protocol.md`). Keep questions open-ended and non-leading.
-3. **Coding approach:** choose and justify *deductive* (theory-driven codes), *inductive* (grounded/open coding), or *hybrid* (initial conceptual families refined by emerging themes). Specify the unit of analysis (paragraph, interview turn, policy clause, case event).
-4. **Trustworthiness criteria:** state concretely how you support credibility and auditability—source triangulation, negative-case analysis, thick description with traced verbatim excerpts, and an explicit audit trail (`analysis/coding-log.md` and `analysis/evidence-trace.md`).
-5. **Reflexivity and ethics:** note your position relative to the field/organization (e.g., internship access, insider perspective), consent procedures, and anonymization rules (pseudonyms, redacting identifying details). Report only ethics approvals actually obtained.
+| Qualitative tradition | Coding / analytic logic | Appropriate adequacy & quality criteria |
+|---|---|---|
+| **Reflexive thematic analysis** | Fluid, recursive, researcher-driven theme generation + reflexive memos | Information power, depth of engagement, transparent analytic trail (avoid forcing rigid codebooks or mechanical saturation claims) |
+| **Codebook / Framework analysis** | Structured codebook (`deductive` or `hybrid`), charted matrices across cases/themes | Explicit code boundaries, logged codebook revisions (`v1 → v2`), systematic charting |
+| **Comparative case study** | Cross-case comparison on shared analytical dimensions + within-case process tracing | Case-selection logic (most-similar/most-different, critical/typical), triangulation, rival explanations |
+| **Grounded theory** | Iterative open → axial → selective coding with constant comparison | Theoretical sampling, memo trail, theoretical saturation tied to category development |
+| **Document / Discourse / Policy analysis** | Close textual, rhetorical, or institutional-frame analysis on a bounded corpus | Explicit corpus boundaries, primary-text locators, contextual historicization |
+
+Then specify in `study/framework.md`:
+
+1. **Selection logic:** justify *why these cases, documents, or informants*. Never claim statistical representativeness for a purposive qualitative sample.
+2. **Protocol and instruments:** draft the semi-structured interview guide, document extraction sheet, or observation protocol before fieldwork (`study/protocol.md`). Keep questions open-ended and non-leading.
+3. **Trustworthiness criteria (matched to the declared tradition):** source triangulation, negative-case analysis, thick description with traced verbatim excerpts, and an explicit audit trail (`analysis/coding-log.md` and `analysis/evidence-trace.md`).
+4. **Reflexivity and ethics:** note your position relative to the field/organization (e.g., internship access, insider perspective), consent procedures, and anonymization rules (pseudonyms, redacting identifying details). Report only ethics approvals actually obtained.
 
 ### 3. Framework lock checkpoint
 

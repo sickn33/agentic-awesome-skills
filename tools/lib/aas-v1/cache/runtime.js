@@ -8,6 +8,7 @@ const { fsyncDirectoryAsync } = require("../durability");
 const { canonicalJson, sha256 } = require("../canonical-json");
 const { NPM_PACKAGE_ARCHIVE_LIMITS: RUNTIME_ARCHIVE_LIMITS, parsePackageArchive } = require("./archive");
 const { npmPackageForVersion } = require("../npm-package");
+const { collisionKey, validateRelativeAssetPath } = require("./scan");
 const {
   DIGEST_VERSION,
   RUNTIME_IDENTITY_FILE,
@@ -31,17 +32,12 @@ const REQUIRED_RUNTIME_FILES = Object.freeze([
   "skills_index.json",
 ]);
 const REQUIRED_BUNDLED_DEPENDENCIES = Object.freeze(["ajv", "sanitize-filename", "yaml"]);
+const RUNTIME_ASSET_DIRECTORIES = Object.freeze(["tools/lib/aas-v1", "data/aas-v1", "skills", "schemas/aas-v1"]);
+const CHECKOUT_SKILL_ALIASES = new Map([["skills/pdf", "pdf-official"], ["skills/xlsx", "xlsx-official"]]);
 
 function allowedRuntimeAsset(relativePath) {
-  return relativePath === "package.json"
-    || relativePath === "tools/bin/aas-mcp.js"
-    || relativePath.startsWith("tools/lib/aas-v1/")
-    || relativePath.startsWith("data/aas-v1/")
-    || relativePath === "data/catalog.json"
-    || relativePath === "data/plugin-compatibility.json"
-    || relativePath === "skills_index.json"
-    || relativePath.startsWith("skills/")
-    || relativePath.startsWith("schemas/aas-v1/")
+  return REQUIRED_RUNTIME_FILES.includes(relativePath)
+    || RUNTIME_ASSET_DIRECTORIES.some((directory) => relativePath.startsWith(`${directory}/`))
     || relativePath.startsWith("node_modules/");
 }
 
@@ -97,10 +93,15 @@ function validateRuntimeIdentity(identity, expected = {}) {
     return { path: record.path, size: record.size, sha256: record.sha256 };
   }).sort((left, right) => left.path < right.path ? -1 : left.path > right.path ? 1 : 0);
   const provenance = identity.provenance;
-  if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)
-    || Object.keys(provenance).sort().join(",") !== "attestationsPresent,registryOrigin,signaturesPresent"
-    || provenance.registryOrigin !== REGISTRY_ORIGIN || typeof provenance.signaturesPresent !== "boolean"
-    || typeof provenance.attestationsPresent !== "boolean") {
+  const provenanceKeys = provenance && typeof provenance === "object" && !Array.isArray(provenance)
+    ? Object.keys(provenance).sort().join(",") : "";
+  const registryProvenance = provenanceKeys === "attestationsPresent,registryOrigin,signaturesPresent"
+    && provenance.registryOrigin === REGISTRY_ORIGIN && typeof provenance.signaturesPresent === "boolean"
+    && typeof provenance.attestationsPresent === "boolean";
+  const checkoutProvenance = provenanceKeys === "attestationsPresent,signaturesPresent,source"
+    && provenance.source === "local-checkout" && provenance.signaturesPresent === false
+    && provenance.attestationsPresent === false;
+  if (!registryProvenance && !checkoutProvenance) {
     throw cacheError("AAS_RUNTIME_IDENTITY_INVALID", "runtime provenance is invalid");
   }
   const normalized = {
@@ -115,6 +116,9 @@ function validateRuntimeIdentity(identity, expected = {}) {
   };
   if (sha256(canonicalJson({ digestVersion: DIGEST_VERSION, assets })) !== normalized.closureDigest) {
     throw cacheError("AAS_RUNTIME_IDENTITY_INVALID", "runtime asset records do not match the closure digest");
+  }
+  if (checkoutProvenance && checkoutIntegrity(assets) !== integrity) {
+    throw cacheError("AAS_RUNTIME_IDENTITY_INVALID", "runtime asset records do not match checkout integrity");
   }
   for (const key of ["package", "version", "integrity", "closureDigest"]) {
     if (expected[key] !== undefined && normalized[key] !== expected[key]) {
@@ -189,6 +193,195 @@ function runtimeRecords(entries, version) {
     .sort((left, right) => left.path < right.path ? -1 : left.path > right.path ? 1 : 0);
   const assets = records.map(({ path: assetPath, size, sha256: digest }) => ({ path: assetPath, size, sha256: digest }));
   return { records, assets, closureDigest: sha256(canonicalJson({ digestVersion: DIGEST_VERSION, assets })) };
+}
+
+function checkoutIntegrity(assets) {
+  const digest = crypto.createHash("sha512").update(canonicalJson({ digestVersion: DIGEST_VERSION, assets })).digest("base64");
+  return `sha512-${digest}`;
+}
+
+function runtimeDependencyNames(metadata, includeBundled) {
+  const dependencies = metadata.dependencies ?? {};
+  const bundled = includeBundled ? (metadata.bundledDependencies ?? metadata.bundleDependencies ?? []) : [];
+  if (typeof dependencies !== "object" || Array.isArray(dependencies) || !Array.isArray(bundled)) {
+    throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime dependency declarations are invalid");
+  }
+  const names = new Set([...Object.keys(dependencies), ...bundled]);
+  for (const name of names) {
+    if (typeof name !== "string" || !/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i.test(name)) {
+      throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime dependency name is invalid");
+    }
+  }
+  return names;
+}
+
+async function inspectLocalRuntimeCheckout({ sourceRoot, version }) {
+  if (typeof sourceRoot !== "string" || !sourceRoot || sourceRoot.includes("\0")) {
+    throw cacheError("AAS_RUNTIME_CHECKOUT_INVALID", "runtime checkout root must be a filesystem path");
+  }
+  const root = await fsp.realpath(sourceRoot);
+  if (!(await fsp.lstat(root)).isDirectory()) {
+    throw cacheError("AAS_RUNTIME_CHECKOUT_INVALID", "runtime checkout root must be a directory");
+  }
+  const entries = [];
+  const paths = new Map();
+  const visitedDependencies = new Set();
+  let totalBytes = 0;
+
+  function unsafeAsset(relative) {
+    return cacheError("AAS_RUNTIME_CHECKOUT_ASSET_UNSAFE", `unsafe runtime checkout asset: ${relative}`);
+  }
+
+  async function assetStat(relative) {
+    const absolute = path.join(root, ...relative.split("/"));
+    try {
+      const stat = await fsp.lstat(absolute);
+      if (stat.isSymbolicLink() || await fsp.realpath(absolute) !== absolute) throw unsafeAsset(relative);
+      return stat;
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    }
+  }
+
+  function register(relative) {
+    validateRelativeAssetPath(`package/${relative}`);
+    if (relative.split("/").some((part) => /[\u0000-\u001f<>:"|?*]|[ .]$/u.test(part)
+      || /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]|CONIN\$|CONOUT\$)(?:\.|$)/i.test(part))) {
+      throw unsafeAsset(relative);
+    }
+    const key = collisionKey(relative);
+    if (paths.has(key) && paths.get(key) !== relative) throw unsafeAsset(relative);
+    paths.set(key, relative);
+    if (paths.size > RUNTIME_ARCHIVE_LIMITS.maxEntries) {
+      throw cacheError("AAS_ARCHIVE_ENTRY_LIMIT", "checkout exceeds the runtime entry-count limit");
+    }
+  }
+
+  async function readAsset(relative, stat) {
+    register(relative);
+    if (!stat.isFile() || stat.nlink !== 1) throw unsafeAsset(relative);
+    if (stat.size > RUNTIME_ARCHIVE_LIMITS.maxSingleFileBytes) {
+      throw cacheError("AAS_ARCHIVE_FILE_LIMIT", "checkout file exceeds the runtime size limit");
+    }
+    totalBytes += stat.size;
+    if (totalBytes > RUNTIME_ARCHIVE_LIMITS.maxExpandedTotalBytes) {
+      throw cacheError("AAS_ARCHIVE_TOTAL_LIMIT", "checkout exceeds the runtime byte limit");
+    }
+    const absolute = path.join(root, ...relative.split("/"));
+    const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0);
+    const handle = await fsp.open(absolute, flags);
+    try {
+      const unchanged = (current) => current?.isFile() && current.nlink === 1 && current.dev === stat.dev
+        && current.ino === stat.ino && current.size === stat.size
+        && current.mtimeMs === stat.mtimeMs && current.ctimeMs === stat.ctimeMs;
+      if (!unchanged(await handle.stat()) || !unchanged(await assetStat(relative))) throw unsafeAsset(relative);
+      const bytes = Buffer.alloc(stat.size);
+      let offset = 0;
+      while (offset < bytes.length) {
+        const { bytesRead } = await handle.read(bytes, offset, bytes.length - offset, offset);
+        if (bytesRead === 0) throw unsafeAsset(relative);
+        offset += bytesRead;
+      }
+      if (!unchanged(await handle.stat())) throw unsafeAsset(relative);
+      if (!allowedRuntimeAsset(relative)) throw unsafeAsset(relative);
+      entries.push({ path: `package/${relative}`, bytes });
+      return bytes;
+    } finally { await handle.close(); }
+  }
+
+  async function readMetadata(relative) {
+    const stat = await assetStat(relative);
+    if (!stat) throw cacheError("AAS_RUNTIME_FILE_MISSING", `runtime checkout is missing ${relative}`);
+    const bytes = await readAsset(relative, stat);
+    let metadata;
+    try { metadata = JSON.parse(bytes.toString("utf8")); } catch {
+      throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", `runtime package metadata is invalid: ${relative}`);
+    }
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+      throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", `runtime package metadata is invalid: ${relative}`);
+    }
+    return metadata;
+  }
+
+  async function walk(relative, { dependency = false, packageRoot = false } = {}) {
+    const stat = await assetStat(relative);
+    if (!stat) return;
+    if (!stat.isDirectory()) {
+      await readAsset(relative, stat);
+      return;
+    }
+    register(relative);
+    const directory = path.join(root, ...relative.split("/"));
+    const names = await fsp.readdir(directory);
+    for (const name of names.sort()) {
+      if ((dependency && name === "node_modules") || (packageRoot && name === "package.json")) continue;
+      const child = `${relative}/${name}`;
+      const aliasTarget = CHECKOUT_SKILL_ALIASES.get(child);
+      // These tracked convenience aliases are omitted from packed runtimes as well.
+      if (aliasTarget && await fsp.readlink(path.join(directory, name)).catch((error) => {
+        if (error.code === "EINVAL") return null;
+        throw error;
+      }) === aliasTarget) continue;
+      await walk(child, { dependency });
+    }
+  }
+
+  async function findDependency(parent, name) {
+    // Match Node's nested/hoisted search inside the checkout only. Check each
+    // candidate ancestor before probing its children, including scoped names.
+    let directory = parent;
+    while (true) {
+      if (path.posix.basename(directory) !== "node_modules") {
+        let candidate = directory;
+        for (const part of ["node_modules", ...name.split("/")]) {
+          candidate = candidate ? `${candidate}/${part}` : part;
+          const stat = await assetStat(candidate);
+          if (!stat) { candidate = null; break; }
+          if (!stat.isDirectory()) throw unsafeAsset(candidate);
+          register(candidate);
+        }
+        if (candidate) return candidate;
+      }
+      if (!directory) break;
+      const parentDirectory = path.posix.dirname(directory);
+      directory = parentDirectory === "." ? "" : parentDirectory;
+    }
+    throw cacheError("AAS_RUNTIME_DEPENDENCY_CLOSURE_MISSING", `runtime checkout is missing dependency ${name}`);
+  }
+
+  async function collectDependencies(metadata, parent = "") {
+    for (const name of runtimeDependencyNames(metadata, parent === "")) {
+      const relative = await findDependency(parent, name);
+      if (visitedDependencies.has(relative)) continue;
+      visitedDependencies.add(relative);
+      const dependencyMetadata = await readMetadata(`${relative}/package.json`);
+      await walk(relative, { dependency: true, packageRoot: true });
+      await collectDependencies(dependencyMetadata, relative);
+    }
+  }
+
+  const metadata = await readMetadata("package.json");
+  const packageVersion = validatePackageVersion(version === undefined ? metadata.version : version);
+  if (metadata.version !== packageVersion) {
+    throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime checkout package version does not match the requested version");
+  }
+  for (const relative of REQUIRED_RUNTIME_FILES) {
+    if (relative === "package.json" || RUNTIME_ASSET_DIRECTORIES.some((directory) => relative.startsWith(`${directory}/`))) continue;
+    const stat = await assetStat(relative);
+    if (stat) await readAsset(relative, stat);
+  }
+  for (const directory of RUNTIME_ASSET_DIRECTORIES) await walk(directory);
+  await collectDependencies(metadata);
+  const scanned = runtimeRecords(entries, packageVersion);
+  return {
+    package: npmPackageForVersion(packageVersion),
+    version: packageVersion,
+    integrity: checkoutIntegrity(scanned.assets),
+    closureDigest: scanned.closureDigest,
+    provenance: { source: "local-checkout", signaturesPresent: false, attestationsPresent: false },
+    parsed: { entries },
+  };
 }
 
 async function ensureRealDirectory(directoryPath, created, cacheRoot) {
@@ -411,7 +604,9 @@ async function promoteRuntime({ cacheRoot, release, parsed }) {
       digestVersion: DIGEST_VERSION,
       assets: scanned.assets,
       provenance: {
-        registryOrigin: release.provenance.registryOrigin,
+        ...(release.provenance.source === "local-checkout"
+          ? { source: release.provenance.source }
+          : { registryOrigin: release.provenance.registryOrigin }),
         signaturesPresent: release.provenance.signaturesPresent,
         attestationsPresent: release.provenance.attestationsPresent,
       },
@@ -451,6 +646,25 @@ async function installRuntimeFromRegistry({ cacheRoot, version, expectedIntegrit
   return { ok: true, status: promoted.status, runtimeIdentity: promoted.runtimeIdentity, targetPath: promoted.targetPath, provenance: release.provenance };
 }
 
+async function installRuntimeFromCheckout({ cacheRoot, sourceRoot, version, expectedIntegrity, expectedClosureDigest }) {
+  validateCacheRoot(cacheRoot);
+  const { parsed, ...release } = await inspectLocalRuntimeCheckout({ sourceRoot, version });
+  if ((expectedIntegrity !== undefined && expectedIntegrity !== release.integrity)
+    || (expectedClosureDigest !== undefined && expectedClosureDigest !== release.closureDigest)) {
+    throw cacheError("AAS_RUNTIME_RELEASE_CHANGED", "runtime checkout differs from the approved preview");
+  }
+  const promoted = await promoteRuntime({ cacheRoot, release, parsed });
+  if (promoted.status === "promoted") {
+    const verified = await runtimeStatus({
+      cacheRoot, packageVersion: release.version, integrity: release.integrity, closureDigest: release.closureDigest,
+    });
+    if (verified.status !== "verified") {
+      throw cacheError("AAS_RUNTIME_NOT_VERIFIED", "promoted checkout runtime did not pass byte verification");
+    }
+  }
+  return { ok: true, status: promoted.status, runtimeIdentity: promoted.runtimeIdentity, targetPath: promoted.targetPath, provenance: release.provenance };
+}
+
 function runtimeMcpPath({ cacheRoot, packageVersion, integrity }) {
   return path.join(runtimeCachePath({ cacheRoot, packageVersion, integrity }), "package", "tools", "bin", "aas-mcp.js");
 }
@@ -460,7 +674,9 @@ module.exports = {
   REQUIRED_RUNTIME_FILES,
   REQUIRED_BUNDLED_DEPENDENCIES,
   RUNTIME_ARCHIVE_LIMITS,
+  inspectLocalRuntimeCheckout,
   inspectRuntimeRelease,
+  installRuntimeFromCheckout,
   installRuntimeFromRegistry,
   promoteRuntime,
   publicRuntimeIdentity,

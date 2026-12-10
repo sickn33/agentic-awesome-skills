@@ -84,7 +84,7 @@ Typical exploratory candidates: individual-level moderators, three-way interacti
 
 ### 8. Further points
 
-- **Effect or mechanism?** "X causes Y" and "X causes Y through M" are different hypotheses. Many designs identify the effect but not the mechanism: do not promise a mediation the design cannot demonstrate.
+- **Effect of assignment vs isolated mechanism / component.** "Message A causes higher Y than Message B" (an intent-to-treat effect of the full stimulus) is a weaker, directly identifiable claim; "Message A causes higher Y *because of tone alone* (rather than length or framing)" or "through mediator M" requires isolating that specific feature or mechanism. Match the causal claim to what the manipulation actually isolates.
 - **Scope conditions.** Expectations about context that lack a precise directional prediction are described as scope conditions, not as confirmatory hypotheses.
 - **Demand effects.** Participants may guess the study's purpose and adjust. Plan countermeasures: neutral wording, distance between treatment and outcome, manipulation checks placed after the primary outcome.
 - **Multiple studies.** Number hypotheses sequentially across studies and state how later ones depend on earlier results.
