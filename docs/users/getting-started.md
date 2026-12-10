@@ -7,13 +7,13 @@ For example, ask your agent to investigate a failing test, explain the cause, pr
 > **Product boundary:** Codex or Claude owns skill selection. AAS Core provides complete local catalog access, reproducible composition, validation, and plan preview; apply and recovery remain experimental.
 
 > [!IMPORTANT]
-> **npm package.** AAS Core is published as `aas_core` starting with v22.0.0. [Install or update without npm](#install-and-update-without-npm).
+> **AAS distribution.** AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled.
 
 ## Your first result
 
 If you are evaluating skills with colleagues, [run a small team pilot](https://aaskills.tech/teams/) with one shared workflow and agree on what a successful result looks like.
 
-Choose [Codex](codex-cli-skills.md) or [Claude Code](claude-code-skills.md), then follow the six numbered steps in that guide. Already connected? Start at step 3 to verify the connection before selecting skills.
+[Prepare the GitHub release checkout](#prepare-the-github-release-checkout), choose [Codex](codex-cli-skills.md) or [Claude Code](claude-code-skills.md), then follow the six numbered steps in that guide. Already connected? Start at step 3 to verify the connection before selecting skills.
 
 | Stage | Ready to continue when |
 | --- | --- |
@@ -24,11 +24,26 @@ Choose [Codex](codex-cli-skills.md) or [Claude Code](claude-code-skills.md), the
 
 Keep the runtime integrity returned during configuration. Stop at any failed check and resolve its reported error before continuing; a copied configuration is not proof of a working connection.
 
+## Prepare the GitHub release checkout
+
+Use Git 2.25+ and Node.js 22+. Run this once in the terminal you will use for setup. If you already have a checkout containing local runtime setup, set `AAS_SOURCE` to its absolute path and run the dependency command there.
+
+The published `v22.0.0` tag predates checkout-based runtime setup. The checkout of `main` below provides that setup with the bundled release catalog. Record the checkout commit before configuring your client. Once a GitHub release includes this setup, you can clone its tag and use its matching version in the MCP commands.
+
+```bash
+AAS_SOURCE="$HOME/.local/share/aas-source"
+git clone --depth 1 --branch main https://github.com/sickn33/agentic-awesome-skills.git "$AAS_SOURCE"
+git -C "$AAS_SOURCE" rev-parse HEAD
+npm --prefix "$AAS_SOURCE" ci --omit=dev --ignore-scripts
+```
+
+`npm ci --omit=dev --ignore-scripts` installs the locked third-party runtime dependencies for this checkout. Once those dependencies are installed, AAS configures and verifies its managed runtime locally from the checkout. Keep `AAS_SOURCE` set in your terminal for the remaining commands.
+
 ## Start with AAS Core
 
 For a complete setup through your first skill selection and installation preview, follow [Codex setup](codex-cli-skills.md) or [Claude Code setup](claude-code-skills.md).
 
-In release 22.0.0, `aas stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
+In release 22.0.0, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
 
 AAS Core is the primary product path. Codex or Claude inspects your project, searches and reads the complete catalog through the local read-only AAS MCP, chooses the exact skill IDs, and uses `compose_stack` to propose an `aas-stack.json`. You review those IDs before using the `aas` CLI to validate the manifest and preview a plan.
 
@@ -97,6 +112,16 @@ git -C ./agentic-awesome-skills pull --ff-only
 ```
 
 Review the changes before copying updated skill folders into your agent's directory. Updating the checkout updates the repository files. Skills copied elsewhere are updated when you replace those copies.
+
+#### Use the installer from a GitHub checkout
+
+For filtered, multi-skill installs, [prepare the GitHub release checkout](#prepare-the-github-release-checkout) and run the installer:
+
+```bash
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex --skills brainstorming --dry-run
+```
+
+Keep `AAS_SOURCE` set in the terminal when using other installer examples. Compare the tag and commit with the corresponding GitHub Release. The installer fetches the Git tag directly, so review the selected files and destination before repeating the command without `--dry-run`.
 
 ### 2. Pick Your Persona
 

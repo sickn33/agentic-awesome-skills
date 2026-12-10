@@ -62,7 +62,7 @@ AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release c
 
 ### Security and distribution
 
-- Publish the AAS Core runtime on npm under `aas_core` starting with 22.0.0, with updated setup commands and compatibility for older pinned releases.
+- AAS v22 is distributed through GitHub Releases. npm publication is permanently disabled. A fresh managed AAS Core MCP installation is unavailable.
 - Align both Remotion dependencies across all three canonical fixture projects and update the optional StageShow preview dependency and lockfile.
 - Keep registry catalog updates, isolated runtime installs, and distribution verification working as the packaged catalog grows by sharing a bounded expanded-size limit for the verified npm archive.
 

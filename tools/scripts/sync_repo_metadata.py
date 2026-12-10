@@ -20,14 +20,6 @@ from update_readme import (
 )
 
 
-# Setup instructions follow the designated stable runtime for each package name.
-NPM_SETUP_PACKAGE = json.loads(
-    (Path(__file__).resolve().parents[2] / "package.json").read_text(encoding="utf-8")
-)["name"]
-NPM_SETUP_VERSION = json.loads(
-    (Path(__file__).resolve().parents[1] / "config" / "npm-core-setup.json").read_text(encoding="utf-8")
-)[NPM_SETUP_PACKAGE]
-
 ABOUT_DESCRIPTION_RE = re.compile(r'"description"\s*:\s*"([^"]*)"')
 GITHUB_HOMEPAGE_URL = "https://aaskills.tech/"
 RECOMMENDED_TOPICS = [
@@ -175,7 +167,6 @@ def sync_github_skill_release_pins(content: str, version: str) -> str:
 
 def sync_readme_copy(content: str, metadata: dict) -> str:
     version = metadata["version"]
-    content = sync_npm_distribution_notice(content)
     release_status = core_release_status(metadata)
     replacements = [
         (
@@ -195,8 +186,7 @@ def sync_readme_copy(content: str, metadata: dict) -> str:
                 f"**Current release: V{version}.** AAS Core supports local catalog inspection, "
                 "agent-owned selection, stack validation, and plan preview. Apply and recovery remain "
                 "experimental. [Read the AAS Core preview guide]"
-                f"(https://github.com/sickn33/agentic-awesome-skills/blob/v{version}/docs/users/aas-core.md) "
-                "for setup and exact trust boundaries."
+                "(docs/users/aas-core.md) for local MCP setup and exact trust boundaries."
                 if re.search(r"^Agentic Awesome Skills is a library of \d[\d,]*\+", content, re.MULTILINE)
                 else (
                     f"**Current release: V{version}.** {release_status}Apply and recovery remain experimental "
@@ -262,34 +252,10 @@ def sync_readme_copy(content: str, metadata: dict) -> str:
     for pattern, replacement in replacements:
         content, _ = replace_if_present(content, pattern, replacement)
 
-    compact_readme = re.search(r"^Agentic Awesome Skills is a library of \d[\d,]*\+", content, re.MULTILINE)
-    if compact_readme:
-        content = re.sub(
-            r"(--package=agentic-awesome-skills@)" + VERSION_TOKEN_PATTERN,
-            rf"\g<1>{version}",
-            content,
-        )
-        content = re.sub(
-            r"(--release )" + VERSION_TOKEN_PATTERN,
-            rf"\g<1>{version}",
-            content,
-        )
-
-    core_guide_url = (
-        "https://github.com/sickn33/agentic-awesome-skills/"
-        f"blob/v{version}/docs/users/aas-core.md"
-    )
-    content = re.sub(
-        r"https://github\.com/sickn33/agentic-awesome-skills/blob/(?:main|v[^/]+)/docs/users/aas-core\.md",
-        core_guide_url,
-        content,
-    )
-
     return sync_github_skill_release_pins(content, version)
 
 
 def sync_getting_started(content: str, metadata: dict) -> str:
-    content = sync_npm_distribution_notice(content)
     content, _ = replace_if_present(
         content,
         GETTING_STARTED_TITLE_RE,
@@ -307,7 +273,7 @@ def sync_getting_started(content: str, metadata: dict) -> str:
         content,
     )
     content = re.sub(
-        r"(--branch )v" + VERSION_TOKEN_PATTERN,
+        r"(--branch |--tag )v" + VERSION_TOKEN_PATTERN,
         rf"\g<1>v{version}",
         content,
     )
@@ -318,19 +284,9 @@ def sync_getting_started(content: str, metadata: dict) -> str:
     )
     content = sync_github_skill_release_pins(content, version)
     content = re.sub(
-        r"(agentic-awesome-skills@)" + VERSION_TOKEN_PATTERN,
-        rf"\g<1>{version}",
-        content,
-    )
-    content = re.sub(
-        r"(--release )" + VERSION_TOKEN_PATTERN,
-        rf"\g<1>{version}",
-        content,
-    )
-    content = re.sub(
         r"^For this published release, the commit is `[0-9a-f]{40}`\. "
         r"Inspect the selected trees before activation; use the direct installer for its destination and update checks\.$",
-        "Inspect the selected trees before activation. The Git tag and npm `gitHead` must agree with the release provenance; "
+        "Inspect the selected trees before activation. Confirm the Git tag in GitHub Releases; "
         "use the direct installer for its destination and update checks.",
         content,
         flags=re.MULTILINE,
@@ -338,88 +294,7 @@ def sync_getting_started(content: str, metadata: dict) -> str:
     return content
 
 
-def render_agent_setup_block(host: str, version: str, phase: str) -> str:
-    """Render the same published package and runtime pins for both agent guides."""
-    if host not in {"codex", "claude"}:
-        raise ValueError("Unsupported setup host")
-    prefix = f"npm exec --yes --ignore-scripts --package={NPM_SETUP_PACKAGE}@{version} --"
-    config = '$HOME/.codex/config.toml' if host == 'codex' else '$HOME/.claude.json'
-    configure = (f'{prefix} aas mcp configure \\\n'
-                 f'  --host {host} --scope user --version {version} \\\n'
-                 '  --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \\\n'
-                 '  --backup-dir "$AAS_BACKUP"')
-    if phase == 'preview':
-        command = (f'AAS_CONFIG="{config}"\n'
-                   'AAS_CACHE="$HOME/.cache/aas"\n'
-                   'AAS_BACKUP="$HOME/.aas-mcp-backups"\n'
-                   'mkdir -p "$(dirname "$AAS_CONFIG")"\n\n' + configure)
-    elif phase == 'approve':
-        command = 'AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"\n' + configure + ' \\\n  --approve "$AAS_APPROVAL"'
-    elif phase == 'plan':
-        command = ('AAS_PROJECT="$PWD"\n'
-                   'AAS_INTEGRITY="PASTE_RUNTIME_INTEGRITY_FROM_CONFIGURATION"\n\n'
-                   f'{prefix} aas stack validate --manifest "$AAS_PROJECT/aas-stack.json"\n\n'
-                   f'{prefix} aas stack plan \\\n'
-                   '  --manifest "$AAS_PROJECT/aas-stack.json" \\\n'
-                   f'  --target {host}:project --target-root "$AAS_PROJECT" \\\n'
-                   '  --cache-root "$AAS_CACHE" --runtime-integrity "$AAS_INTEGRITY" \\\n'
-                   '  --out "$AAS_PROJECT/aas-plan.json"')
-    elif phase == 'install':
-        command = (f'{prefix} aas stack install-preview \\\n'
-                   '  --manifest "$AAS_PROJECT/aas-stack.json" --cache-root "$AAS_CACHE" \\\n'
-                   f'  --destination "$AAS_PROJECT/{".agents" if host == "codex" else ".claude"}/skills"')
-    elif phase == 'direct':
-        command = f'{prefix} agentic-awesome-skills --release {version} --{host} --dry-run'
-    else:
-        raise ValueError("Unsupported setup phase")
-    return '```bash\n' + command + '\n```'
-
-
-def sync_npm_distribution_notice(content: str) -> str:
-    if NPM_SETUP_PACKAGE != "aas_core":
-        return content
-    content = re.sub(
-        r"\*\*npm publishing paused\.\*\* Publishing new AAS versions to npm is paused while the maintainer account is locked\. "
-        r"Use GitHub for current skills and updates\. ",
-        f"**npm package.** AAS Core is published as `{NPM_SETUP_PACKAGE}` starting with v{NPM_SETUP_VERSION}. ",
-        content,
-    )
-    return content.replace(
-        "The npm-based bootstrap for the current Core release is paused. You can install the skills themselves directly from GitHub.",
-        "Use the pinned npm setup in the Core guide or install skill files directly from GitHub.",
-    )
-
-
-def sync_npm_setup_pins(content: str) -> str:
-    updated = re.sub(
-        r"((?:--package=|For local MCP, the examples use `))(?:agentic-awesome-skills|aas_core)@" + VERSION_TOKEN_PATTERN,
-        lambda match: f"{match[1]}{NPM_SETUP_PACKAGE}@{NPM_SETUP_VERSION}",
-        content,
-    )
-    if NPM_SETUP_PACKAGE == "aas_core":
-        updated = re.sub(
-            r"\*\*npm publishing paused\.\*\* To install or update skill files from the current release, use the "
-            r"\[GitHub installation guide\]\(getting-started\.md#install-and-update-without-npm\)\. ",
-            "",
-            updated,
-        )
-        updated = re.sub(r"(--version |--release )18\.8\.0\b", rf"\g<1>{NPM_SETUP_VERSION}", updated)
-    return updated
-
-
-def sync_agent_setup_guide(content: str, metadata: dict) -> str:
-    pattern = re.compile(
-        r'(<!-- aas-agent-setup:(codex|claude):(preview|approve|plan|install|direct) -->)'
-        r'.*?(<!-- /aas-agent-setup -->)', re.DOTALL,
-    )
-    return pattern.sub(lambda match: match[1] + '\n' + render_agent_setup_block(
-        match[2], NPM_SETUP_VERSION, match[3],
-    ) + '\n' + match[4], sync_npm_setup_pins(content))
-
-
 def sync_aas_core_guide(content: str, metadata: dict) -> str:
-    if metadata["core_included"]:
-        content = sync_npm_setup_pins(content)
     return content.replace(
         "searchable, readable, selectable, and usable",
         "searchable, readable, and available for agent selection",
@@ -445,7 +320,7 @@ def sync_llms_text(content: str, metadata: dict) -> str:
         content,
         [
             (r"(?m)^- Current release: V[^\n]+$", f"- Current release: V{metadata['version']}."),
-            (r"Release boundary: .*", core_release_boundary(metadata, NPM_SETUP_VERSION, NPM_SETUP_PACKAGE)),
+            (r"Release boundary: .*", core_release_boundary(metadata)),
             (r"\d[\d,]*\+ agentic SKILL\.md playbooks", f"{skill_label} agentic SKILL.md playbooks"),
             (r"Skill count: \d[\d,]*\+\.", f"Skill count: {skill_label}."),
             (r"\d[\d,]*\+ reusable SKILL\.md playbooks", f"{skill_label} reusable SKILL.md playbooks"),
@@ -584,8 +459,6 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
     updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "getting-started.md", sync_getting_started, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "aas-core.md", sync_aas_core_guide, metadata, dry_run))
-    for slug in ["codex-cli-skills", "claude-code-skills"]:
-        updated_files += int(update_text_file(root / "docs" / "users" / f"{slug}.md", sync_agent_setup_guide, metadata, dry_run))
     updated_files += int(update_text_file(root / "apps" / "web-app" / "index.html", sync_web_index_shell, metadata, dry_run))
     updated_files += int(update_text_file(root / "apps" / "web-app" / "public" / "llms.txt", sync_llms_text, metadata, dry_run))
     updated_files += int(

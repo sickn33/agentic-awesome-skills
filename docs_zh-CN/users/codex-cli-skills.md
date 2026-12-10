@@ -1,5 +1,7 @@
 # Codex CLI 技能
 
+> AAS Core 及其目录通过 GitHub Releases 分发，`aas_core` 的 npm 发布已永久停用。要搜索完整目录并预览项目技能计划，请先[准备发布版检出](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout)，再按[Codex 完整设置指南](https://aaskills.tech/docs/codex-cli-skills/)预览并批准本地 MCP 配置、验证连接、审查技能 ID 和安装预览。已知所需技能时，可使用下面的直接安装方式。
+
 如果您想要易于安装且在本地编码循环中实用的 **Codex CLI 技能**，这个仓库就是为该确切用例而设计的。
 
 Agentic Awesome Skills 通过 `.codex/skills/` 路径支持 Codex CLI，并为您提供一套广泛的可重用任务剧本，用于规划、实现、调试、测试、安全审查和交付。
@@ -8,7 +10,7 @@ Agentic Awesome Skills 通过 `.codex/skills/` 路径支持 Codex CLI，并为�
 
 将库安装到您的 Codex 路径中，然后在提示词中直接调用专注的技能。最常见的模式是：
 
-1. 使用 `npx agentic-awesome-skills --codex` 安装
+1. 使用 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex` 安装
 2. 选择一个工作流导向的技能，例如 `@brainstorming`、`@concise-planning` 或 `@test-driven-development`
 3. 要求 Codex 将该技能应用于具体文件、功能、测试或错误修复
 
@@ -22,7 +24,7 @@ Agentic Awesome Skills 通过 `.codex/skills/` 路径支持 Codex CLI，并为�
 ## 安装 Codex CLI 技能
 
 ```bash
-npx agentic-awesome-skills --codex
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex
 ```
 
 如果您更喜欢插件风格的 Codex 集成，这个仓库还在 `.agents/plugins/marketplace.json` 和 `plugins/agentic-awesome-skills/.codex-plugin/plugin.json` 中提供了仓库本地插件元数据。

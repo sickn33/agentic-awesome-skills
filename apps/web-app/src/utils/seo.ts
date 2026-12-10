@@ -1,4 +1,3 @@
-import { name as npmPackage } from '../../../../package.json';
 import { buildSkillDescription } from './skillDescription.js';
 import { buildFaqItems } from './catalogFaq.js';
 import type { SeoJsonLdValue, SeoMeta, TwitterCard, Skill } from '../types';
@@ -8,7 +7,7 @@ import projectIdentity from '../data/projectIdentity.json';
 export const DEFAULT_TOP_SKILL_COUNT = 180;
 export const DEFAULT_SOCIAL_IMAGE = 'social-card.png';
 const SITE_NAME = 'Agentic Awesome Skills';
-const PACKAGE_URL = `https://www.npmjs.com/package/${npmPackage}`;
+const GITHUB_RELEASES_URL = 'https://github.com/sickn33/agentic-awesome-skills/releases';
 const REPOSITORY_URL = 'https://github.com/sickn33/agentic-awesome-skills';
 const HOSTED_CATALOG_URL = 'https://aaskills.tech/';
 const TOPIC_ROUTE_PREFIX = '/topics';
@@ -112,7 +111,7 @@ function buildOrganizationSchema(): Record<string, unknown> {
     url: REPOSITORY_URL,
     sameAs: [
       'https://x.com/AASkills_',
-      PACKAGE_URL,
+      GITHUB_RELEASES_URL,
       HOSTED_CATALOG_URL,
     ],
     brand: {
@@ -149,12 +148,12 @@ function buildSoftwareSourceCodeSchema(canonicalUrl: string, visibleCount: numbe
     '@type': 'SoftwareSourceCode',
     name: SITE_NAME,
     alternateName: projectIdentity.alternateName,
-    description: `AAS Core preview is a local agent-first boundary for neutral catalog retrieval, exact agent-owned selection, validation, and planning backed by ${visibleCountLabel}.`,
+    description: `Set up the AAS Core preview from a GitHub release checkout. The local MCP and CLI support agent-owned selection, validation and planning for ${visibleCountLabel}.`,
     url: REPOSITORY_URL,
     sameAs: [
       canonicalUrl,
       HOSTED_CATALOG_URL,
-      PACKAGE_URL,
+      GITHUB_RELEASES_URL,
     ],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
@@ -354,7 +353,7 @@ export function buildLandingMeta(skillCount = 0): SeoMeta {
   const visibleCount = Math.max(skillCount, 0);
   const countLabel = getCatalogCountLabel(visibleCount);
   const title = 'Agentic Awesome Skills | AI Skills & AAS Core';
-  const description = `Explore ${countLabel} reusable skills for Claude Code, Codex and Cursor. AAS Core records your agent’s catalog selection and previews a plan locally.`;
+  const description = `Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of ${countLabel} reusable skills.`;
   return {
     title,
     description,

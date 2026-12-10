@@ -3,6 +3,7 @@
 const path = require("node:path");
 const sanitizeFilename = require("sanitize-filename");
 const { npmPackageForVersion } = require("../npm-package");
+const packageMetadata = require("../../../../package.json");
 
 // Text generation only: the caller owns selection and authorizes installation.
 function installationHandoff(manifest, destination, shell = "posix") {
@@ -36,13 +37,16 @@ function installationHandoff(manifest, destination, shell = "posix") {
   const version = manifest.catalog.version;
   const packageName = npmPackageForVersion(version);
   if (manifest.catalog.package !== packageName) invalid("AAS_CLI_INSTALL_PACKAGE_INVALID");
-  const executable = shell === "powershell" ? "npm.cmd" : "npm";
-  const args = ["exec", "--yes", "--ignore-scripts", `--package=${packageName}@${version}`,
-    "--", "agentic-awesome-skills", "--release", version, "--path", destination,
-    "--skills", ids.join(","), "--dry-run"];
+  const executable = "node";
+  const installer = path.resolve(__dirname, "../../../bin/install.js");
+  const release = ["--tag", `v${version}`];
+  if (version === packageMetadata.version && /^[0-9a-f]{40}$/.test(packageMetadata.gitHead || "")) {
+    release.push("--commit", packageMetadata.gitHead);
+  }
+  const args = [installer, ...release, "--path", destination, "--skills", ids.join(","), "--dry-run"];
   return {
     executable, args,
-    command: `${executable} exec --yes --ignore-scripts --package=${packageName}@${version} -- agentic-awesome-skills --release ${version} --path ${quote(destination)} --skills ${quote(ids.join(","))} --dry-run`,
+    command: `${executable} ${quote(installer)} ${release.join(" ")} --path ${quote(destination)} --skills ${quote(ids.join(","))} --dry-run`,
   };
 }
 

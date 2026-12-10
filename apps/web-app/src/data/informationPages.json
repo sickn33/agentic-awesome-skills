@@ -513,7 +513,7 @@
     "path": "/aas-core/",
     "title": "AAS Core",
     "intro": "AAS Core",
-    "description": "Let your coding agent explore the AAS catalog, choose skills and return a selection you can review.",
+    "description": "Set up AAS Core from a GitHub release checkout so your coding agent can search the full catalog, select skills and preview a plan.",
     "lede": "AAS Core validates a selection and previews a plan before installation.",
     "sections": [
       {
@@ -527,12 +527,12 @@
         ]
       },
       {
-        "title": "Set up AAS Core",
-        "body": "Connect a supported agent and ask it to select skills for your project.",
+        "title": "Use AAS Core",
+        "body": "Configure the local MCP from a GitHub release checkout to use the complete catalog with Codex or Claude Code. npm publication of aas_core is permanently disabled.",
         "links": [
           {
-            "label": "Core guide",
-            "href": "/docs/aas-core/"
+            "label": "Set up local AAS Core",
+            "href": "/docs/getting-started/#prepare-the-github-release-checkout"
           },
           {
             "label": "Explore the remote MCP plugin",

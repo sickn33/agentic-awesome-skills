@@ -194,20 +194,6 @@ if (args[0] === "clone") {
   );
   fs.chmodSync(fakeGit, 0o755);
 
-  const fakeNpm = path.join(fakeBin, "npm");
-  fs.writeFileSync(
-    fakeNpm,
-    `#!/usr/bin/env node
-if (process.argv[2] !== "view" || !process.argv.includes("gitHead")) {
-  process.exitCode = 1;
-} else {
-  process.stdout.write(JSON.stringify(process.env.FAKE_NPM_GIT_HEAD) + "\\n");
-}
-`,
-    "utf8",
-  );
-  fs.chmodSync(fakeNpm, 0o755);
-
   const fakeGitLog = path.join(tmpRoot, "fake-git-log.jsonl");
   const fakeReleaseHead = "1111111111111111111111111111111111111111";
   const cliEnv = {
@@ -215,14 +201,14 @@ if (process.argv[2] !== "view" || !process.argv.includes("gitHead")) {
     FAKE_GIT_SOURCE: repoRoot,
     FAKE_GIT_LOG: fakeGitLog,
     FAKE_GIT_HEAD: fakeReleaseHead,
-    FAKE_NPM_GIT_HEAD: fakeReleaseHead,
     PATH: `${fakeBin}${path.delimiter}${process.env.PATH || ""}`,
   };
   const installerPath = path.resolve(__dirname, "..", "..", "bin", "install.js");
+  const releasePin = ["--tag", pinnedRef, "--commit", fakeReleaseHead];
   const beforeDryRunEntries = fs.readdirSync(existingTarget).sort();
   const dryRun = spawnSync(
     process.execPath,
-    [installerPath, "--path", existingTarget, "--release", packageVersion, "--skills", "frontend-design", "--dry-run"],
+    [installerPath, "--path", existingTarget, ...releasePin, "--skills", "frontend-design", "--dry-run"],
     { encoding: "utf8", env: cliEnv },
   );
   assert.strictEqual(dryRun.status, 0, dryRun.stderr);
@@ -242,7 +228,7 @@ if (process.argv[2] !== "view" || !process.argv.includes("gitHead")) {
   assert.ok(cloneArgs.includes("--sparse"));
   const sparseArgs = JSON.parse(fs.readFileSync(fakeGitLog, "utf8").trim().split("\n")[1]);
   assert.deepStrictEqual(sparseArgs.slice(2), ["sparse-checkout", "set", "--cone", "skills"]);
-  const checkoutFailure = spawnSync(process.execPath, [installerPath, "--path", existingTarget, "--skills", "frontend-design"], {
+  const checkoutFailure = spawnSync(process.execPath, [installerPath, "--path", existingTarget, ...releasePin, "--skills", "frontend-design"], {
     encoding: "utf8", env: { ...cliEnv, FAKE_SPARSE_FAILURE: "1" },
   });
   assert.equal(checkoutFailure.status, 1);
@@ -260,7 +246,7 @@ if (process.argv[2] !== "view" || !process.argv.includes("gitHead")) {
   const unknownTarget = path.join(tmpRoot, "unknown-target");
   const unknown = spawnSync(
     process.execPath,
-    [installerPath, "--path", unknownTarget, "--skills", "does-not-exist", "--dry-run"],
+    [installerPath, "--path", unknownTarget, ...releasePin, "--skills", "does-not-exist", "--dry-run"],
     { encoding: "utf8", env: cliEnv },
   );
   assert.strictEqual(unknown.status, 1);
@@ -287,7 +273,7 @@ if (process.argv[2] !== "view" || !process.argv.includes("gitHead")) {
   if (createdUnsafeSymlink) {
     const multiTarget = spawnSync(
       process.execPath,
-      [installerPath, "--claude", "--codex", "--skills", "frontend-design"],
+      [installerPath, "--claude", "--codex", ...releasePin, "--skills", "frontend-design"],
       {
         encoding: "utf8",
         env: { ...cliEnv, HOME: multiHome, CODEX_HOME: codexHome },
