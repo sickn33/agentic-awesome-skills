@@ -3,9 +3,10 @@
 > Fill in one block at a time. Date the document and send it to the supervisor **before** data collection starts. Leave nothing implicit: a reader who does not know you must be able to run the study and the analysis from this file. Write `[TO VERIFY: …]` where information is missing; never fill a gap with a guess.
 
 - **Version:** … · **Date fixed:** …
-- **Mode:** prospective / retrospective (plan written after collection, before analysis)
+- **Design track:** `randomized-experiment` | `quasi-experiment` | `observational-survey` | `secondary-data` *(mark inapplicable blocks below as `N/A — reason`)*
+- **Data existence vs outcome knowledge:** data not yet collected / data already collected (prior knowledge of outcomes: none / partial — specify / full — exploratory)
 - **Seen by supervisor on:** …
-- **Registration:** none / OSF / AsPredicted / other, with identifier and URL
+- **Registration:** none / OSF / OSF Secondary Data / AsPredicted / other, with identifier and URL
 
 ## 1. Research question
 
@@ -18,9 +19,10 @@ Repeat the block for each hypothesis.
 ### H1
 
 - **Tier:** primary / secondary / exploratory
+- **Inferential goal:** `nhst-vs-zero` | `minimum-effect-vs-sesoi` | `equivalence-tost`
 - **Conceptual:**
 - **Operationalized:**
-- **Statistical:** test, estimand, sidedness, α
+- **Statistical:** test, estimand, sidedness, α, null boundary, assumed true effect for planning (distinct from SESOI when goal is `minimum-effect-vs-sesoi`)
 - **Rationale** (theory and sources):
 - **Rival explanation(s):**
 - **Smallest effect size of interest and its justification:**
@@ -28,12 +30,13 @@ Repeat the block for each hypothesis.
 - **Not supported if:**
 - **Inconclusive if:**
 
-## 3. Design
+## 3. Design (or Secondary Data Provenance)
 
-- **Type:** between / within / mixed / factorial / quasi-experimental / correlational
-- **Conditions** (what each participant sees; what is identical across conditions):
-- **Unit and method of randomization** (tool, settings):
+- **Type:** between / within / mixed / factorial / quasi-experimental / observational-survey / secondary-data
+- **Conditions** *(experiments/quasi-experiments; otherwise `N/A — no manipulation`)*: what each participant sees; what is identical across conditions
+- **Unit and method of randomization** *(randomized designs; otherwise `N/A — no random assignment`)*: tool, settings
 - **Blinding:**
+- **Secondary-data provenance** *(if `secondary-data`, else `N/A`)*: dataset name, version/release date, source institution, sample construction filters, transformations, and exact prior exposure to the dataset before fixing this plan
 - **Why this design and not the alternatives:**
 
 ## 4. Participants
