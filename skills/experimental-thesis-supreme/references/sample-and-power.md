@@ -2,7 +2,15 @@
 
 Power analysis answers **how many independent units are needed to detect an effect that matters**, or, with a fixed sample, **what effects can be detected**. Four quantities are tied together for any test: sample size, effect size, significance level (α), and power (1 − β). Fix three and the fourth follows.
 
-Decide the inferential goal first. The bundled scripts cover superiority tests (is there a difference?). Precision targets, equivalence tests, and sequential designs need their own calculations; for those, simulate (see `power-simulation.md`) and say which method was used.
+Decide the **`inferential_goal`** first—it drives the null boundary, the assumed true effect used for planning, the Type I error calibration scenario, and the wording of results:
+
+| `inferential_goal` | Null boundary | Assumed true effect for power planning | Calibration check (Type I error ≈ α) |
+|---|---|---|---|
+| **`nhst-vs-zero`** (standard superiority) | `effect = 0` | SESOI or prior/pilot estimate (`> 0`) | Simulate at `true_effect = 0` |
+| **`minimum-effect-vs-sesoi`** (demonstrate effect exceeds SESOI) | `effect = SESOI` | **Strictly larger than SESOI** (`true_effect > SESOI`)—if you plan at `true_effect == SESOI`, expected rejection rate is only `α` (e.g., 5%), not 80% | Simulate at `true_effect = SESOI` (boundary of the null) |
+| **`equivalence-tost`** (rule out effects ≥ SESOI) | `|effect| = SESOI` | `true_effect = 0` (or small expected effect strictly inside `(-SESOI, +SESOI)`) | Simulate at `true_effect = ±SESOI` |
+
+The closed-form `power.py` helpers cover standard `nhst-vs-zero` tests. For `minimum-effect-vs-sesoi`, `equivalence-tost`, precision targets, or complex models, simulate with `scripts/simulate_power.py` (see `power-simulation.md`) using the exact decision rule from `study/protocol.md` and state which method was used.
 
 ## 1. Six ways to justify a sample size
 
@@ -19,7 +27,7 @@ Name which one applies. All are legitimate when stated honestly; the last is not
 
 A power calculation is only as trustworthy as the effect size fed into it. **Do not invent a number.** In order of preference:
 
-1. **Smallest effect size of interest (SESOI)** — the smallest effect that would change a decision or matter theoretically. Most defensible: you power for what matters, not for what you hope to see.
+1. **Smallest effect size of interest (SESOI)** — the smallest effect that would change a decision or matter theoretically. Use it as a planning effect for a test against zero or as the applicable null boundary for a threshold or equivalence test. For a minimum-effect test, justify a separate planning effect above that boundary.
 2. **Estimate from a prior study or pilot**, with its uncertainty and selection bias considered. Small pilots are imprecise and published effects tend to be inflated. Use a range, not a point.
 3. **Convention** (Cohen's small, medium, large) only as a last resort, and say so explicitly.
 
@@ -73,11 +81,13 @@ For logistic regression, mixed or repeated-measures models, clustered data, medi
 uv run --with statsmodels --with scipy --with pandas --with matplotlib python - <<'EOF'
 from simulate_power import simulate_power, example_two_group_difference
 gen_and_test = example_two_group_difference(effect=0.5, sd=1.0, alpha=0.05)
-print(simulate_power(gen_and_test, n=64, n_sims=2000, alpha=0.05, seed=0))
+print(simulate_power(gen_and_test, n=64, n_sims=2000, seed=0))
 EOF
 ```
 
-First check that the Type I error rate under the null is close to α. Report the Monte Carlo confidence interval, the number of simulations, the seed, and every data-generating assumption. Full patterns are in `power-simulation.md`.
+For a one-sided minimum-effect t-test in two independent groups, subtract the SESOI from each value in the treatment group, then test the shifted difference against zero in the prespecified direction. Simulate the planned true difference and repeat at the SESOI to check Type I error. Keep the SESOI in outcome units and use the exact variance assumption planned for analysis.
+
+Check the rejection rate at the relevant null boundary against α with Monte Carlo uncertainty. Report the Monte Carlo confidence interval, the number of simulations, the seed, and every data-generating assumption. Full patterns are in `power-simulation.md`.
 
 ## 4. Adjustments people forget
 
@@ -92,7 +102,7 @@ First check that the Type I error rate under the null is close to α. Report the
 
 ## 5. Fixed or already-collected sample: sensitivity analysis
 
-When the sample is constrained, or the data already exist, invert the question: with this N, what is the smallest effect detectable at 80% power? Use `mde(...)`, then judge whether that effect is plausible and meaningful given the literature.
+When the sample is constrained, or the data already exist, invert the question: with this N, what is the smallest effect detectable at 80% power? Use `mde(...)` when its test matches the zero-null design. For a threshold test, vary the assumed true effect while keeping the null threshold fixed. For equivalence, vary plausible true effects within the margins using the planned TOST. Judge the resulting sensitivity in light of the literature.
 
 **Never compute post-hoc ("observed") power** from the effect just estimated. It is circular: it restates the p-value and adds no information. Report the minimum detectable effect and the confidence interval around the observed effect instead. If the supervisor asks for observed power, explain the problem and offer the sensitivity analysis.
 

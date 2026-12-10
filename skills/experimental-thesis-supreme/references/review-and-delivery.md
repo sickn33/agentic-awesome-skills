@@ -65,13 +65,15 @@ Report both values for every mismatch (thesis and output) and where each was rea
 
 ## 4. Citation verification
 
+For final sign-off, **return to the original primary passage** (`sources/pdf/` or primary text) rather than relying solely on an earlier agent-written reading note—otherwise an earlier misreading propagates unchecked. Track substantive citations under five explicit states (`source-found`, `text-read`, `claim-supported`, `secondary-only`, `needs-verification`).
+
 For every citation in the text:
 
 1. **It exists.** Authors, year, title, venue, and DOI or URL match a real record found through a search tool or the file in `sources/pdf/`. Never confirm a reference from memory.
-2. **It says what is attributed to it.** Re-open the reading note or the source and check the specific claim, number, or quote, with the page.
+2. **The primary passage says what is attributed to it.** Check the specific claim, number, or quote directly against the original source passage and page (if an earlier reading note conflicts with the primary document, correct the note and the draft).
 3. **It is in the bibliography**, and every bibliography entry is cited in the text (unless the regulations ask for a list of all sources consulted).
 4. **The format is consistent** with the required style, in the text and in the list.
-5. **Its status is right**: preprint or published version, edition, no retraction.
+5. **Its status is right**: preprint or published version, edition, no retraction. If a source version or analysis output changes, reset dependent claims to `needs-verification`.
 
 Fix or remove anything that fails. A citation that cannot be verified is deleted along with the claim that depended on it, or the claim is marked `[TO VERIFY]` for the student.
 

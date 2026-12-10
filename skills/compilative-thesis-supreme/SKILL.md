@@ -17,14 +17,13 @@ tags: [thesis, research, literature-review, qualitative-analysis, academic-writi
 
 Maintainer [sickn33](https://x.com/sickn33). See [SOURCES.md](SOURCES.md) for upstream credits and [LICENSE](LICENSE) for distribution terms.
 
-A strong compilative or qualitative thesis is not a summary of books—it is **one disciplined argument built from verified sources and corpus evidence**: **a question worth asking → how the literature or corpus was selected and read → what the evidence actually shows across themes, debates, or cases → what it means**. Each chapter earns the next.
+## When to Use
 
-This skill holds together two jobs that students often split apart:
-
-- **the inquiry**: research question, scope, corpus/source selection criteria, literature matrix, analytical framework or qualitative coding, and evidence tracing;
-- **the text**: argumentative outline, micro-block drafting in the student's voice, bilingual IT/EN anti-slop verification, citation checks, and defense prep.
-
-The grade is won or lost in three places students skimp on: a **sharply framed question and thesis claim**, a **synthesis organized by ideas, tensions, or analytical categories (never author-by-author summaries)**, and a **critical Discussion that answers "So what?" without overclaiming**.
+- The user must write or restructure a compilative, literature-based, qualitative, theoretical, or policy thesis and needs a plan from question to defense.
+- Sources or interview material exist and need an inclusion/exclusion matrix, thematic synthesis, qualitative coding, or an evidence trace before drafting.
+- A thesis or literature review needs review for disconnected summaries, cherry-picking, untraced quotes, or overclaiming.
+- The user asks how to organize a literature review by theme, how to frame a research question, or how to prepare for a committee defense.
+- Use `experimental-thesis-supreme` instead for experiments, surveys with statistical inference, or power analysis, and `antislop-prose-supreme` when only the prose needs editing.
 
 ## Overview
 
@@ -32,22 +31,21 @@ This skill runs a supervised, evidence-first workflow for non-experimental unive
 
 It excludes quantitative empirical designs that need hypothesis testing, power analysis, or statistical inference on primary data; use `experimental-thesis-supreme` for those. For standalone prose polishing, use `antislop-prose-supreme`.
 
-## When to Use
+A strong compilative or qualitative thesis is not a summary of books—it is **one disciplined argument built from verified sources and corpus evidence**: **a question worth asking → how the literature or corpus was selected and read → what the evidence actually shows across themes, debates, or cases → what it means**. Each chapter earns the next.
 
-- The user must write or restructure a compilative, literature-based, qualitative, theoretical, or policy thesis and needs a plan from question to defense.
-- Sources or interview material exist and need an inclusion/exclusion matrix, thematic synthesis, qualitative coding, or an evidence trace before drafting.
-- A thesis or literature review needs review for author-by-author summary, cherry-picking, untraced quotes, or overclaiming.
-- The user asks how to organize a literature review by theme, how to frame a research question, or how to prepare for a committee defense.
-- Use `experimental-thesis-supreme` instead for experiments, surveys with statistical inference, or power analysis, and `antislop-prose-supreme` when only the prose needs editing.
+This skill holds together two jobs that students often split apart:
 
----
+- **the inquiry**: research question, scope, corpus/source selection criteria, literature matrix, analytical framework or qualitative coding, and evidence tracing;
+- **the text**: argumentative outline, micro-block drafting in the student's voice, bilingual IT/EN anti-slop verification, citation checks, and defense prep.
+
+The grade is won or lost in three places students skimp on: a **sharply framed question and thesis claim**, a **synthesis organized around the approved analytical framework**, and a **critical Discussion that answers "So what?" without overclaiming**.
 
 ## Non-negotiable rules
 
 1. **Nothing invented.** Never fabricate sources, citations, DOIs, page numbers, quotes, interview excerpts, policy dates, or historical facts. When information is missing, write an explicit placeholder (`[TO VERIFY: …]`) and add it to the open-questions list.
 2. **Read first, then write.** Ground every substantive claim in a source, primary document, or transcript actually read. If full text is missing, build the matrix, open with an aim or question, and leave findings, convergence, and mechanisms open until verified. Use an abstract only within its explicit scope when full text cannot be retrieved.
 3. **Trace quotes, cases, and secondary numbers before drafting.** Every verbatim quote, interview excerpt, case fact, legal/policy citation, or secondary statistic cited from another study must map to an exact locator (author, year, printed page/section, document ID, or transcript line) in `sources/notes/` or `analysis/evidence-trace.md`. Never silently attribute a secondary citation as if you read the original.
-4. **Criteria before cherry-picking.** State how sources, cases, or documents were selected and excluded (`study/framework.md`) before synthesizing. Include rival schools of thought, counter-examples, and disconfirming cases—a thesis that ignores counter-evidence collapses at the defense.
+4. **Criteria before cherry-picking.** State how sources, cases, or documents were selected and excluded (`study/framework.md`) before synthesizing. Engage relevant counter-evidence or rival interpretations. A descriptive scoping review maps the corpus without assuming a dispute.
 5. **Student supervision.** Prepare drafts and reversible checks independently. Pause for the student's decision when locking the research question and scope, approving the corpus/analytical framework, changing an approved outline, resolving disputed interpretations, or declaring the manuscript ready for delivery.
 6. **Evidence and interpretation stay distinct.** Separate what a source/informant says from what you infer, compare, or critique.
 7. **The student is the author.** Every conceptual distinction, analytical category, and critical claim must be defensible out loud in front of the committee. If the student could not explain it, clarify or teach it before writing it.
@@ -57,18 +55,29 @@ It excludes quantitative empirical designs that need hypothesis testing, power a
 
 ---
 
+## Which skill to use
+
+| Need | Primary skill |
+|---|---|
+| Compilative thesis, narrative/scoping/systematic review, qualitative/case-study thesis, theoretical thesis, or analytical report | **`compilative-thesis-supreme`** (this skill) |
+| Experiment, A/B test, quasi-experiment, quantitative survey, or secondary-data statistical inference | **`experimental-thesis-supreme`** |
+| Standalone anti-slop, tone-of-voice calibration, or prose audit on an existing draft | **`antislop-prose-supreme`** |
+| Mixed-methods thesis (quantitative + qualitative) | Coordinate both explicitly: use `experimental-thesis-supreme` for the quantitative component and `compilative-thesis-supreme` for the qualitative/synthesis component |
+
+**Rule tiers (for consistency from setup to final review):** distinguish **invariants** (never invent sources/quotes, trace locators, protect privacy), **conditional requirements** (PRISMA 2020 for systematic reviews, PCC/PRISMA-ScR for scoping, tradition-coherent coding for qualitative), **strong defaults** (thematic synthesis, 3–5 axes, engaging rival views), and **approved project decisions** (e.g., an approved author-focused outline in `study/framework.md` remains valid through Phase 7 review).
+
+**Mixed-methods coordination (when combining quantitative + qualitative):** keep one overarching research question plus explicit component sub-questions, one shared `brief.md` and `progress.md` decisions log, a **joint display table** linking quantitative estimates + qualitative themes + integrated interpretation, and a **construct-equivalence check** before declaring convergence or contradiction (verify both strands actually measured the same construct).
+
 ## Choose the inquiry track
 
-Identify the track in Phase 0 (a thesis can combine two, e.g. a literature review plus a comparative case study):
+Identify the track (and subtype) in Phase 0 (a thesis can combine two, e.g. a literature review plus a comparative case study):
 
-| Track | Best for | Core Phase 3–4 artifacts |
+| Track | Subtypes / Best for | Core Phase 3–4 artifacts |
 |---|---|---|
-| **Compilative / Literature synthesis** | Tesi compilativa, scoping/narrative/systematic review, state-of-the-art | Search log, inclusion/exclusion criteria, `sources/matrix.md`, `analysis/synthesis-map.md` |
-| **Qualitative / Case study** | Interviews, ethnography, comparative case studies, document/discourse/policy analysis | Case/informant selection rationale, protocol & codebook (`study/framework.md`), `analysis/coding-log.md`, `analysis/evidence-trace.md` |
-| **Theoretical / Conceptual** | Philosophy, law, history of ideas, conceptual critique, taxonomy building | Corpus boundary, primary vs secondary texts, analytical axes & rival positions (`study/framework.md`) |
+| **Compilative / Literature synthesis** | Specify **narrative**, **scoping**, or **systematic** review (quantitative meta-analysis falls outside this skill) | Search log, inclusion/exclusion criteria, `sources/matrix.md` (+ study-level deduplication, PRISMA 2020 screening & risk of bias for systematic reviews), `analysis/synthesis-map.md` |
+| **Qualitative / Case study** | Declare the **qualitative tradition first** (reflexive TA, codebook/framework analysis, comparative case study, grounded theory, document/discourse analysis) | Tradition-coherent protocol (`study/framework.md`), `analysis/coding-log.md` (or reflexive memos), `analysis/evidence-trace.md` |
+| **Theoretical / Conceptual** | Philosophy, law, history of ideas, conceptual critique, taxonomy building | Corpus boundary, primary vs secondary texts, analytical axes & counter-arguments (`study/framework.md`) |
 | **Analytical / Policy / Business report** | Non-experimental research reports, market/industry reviews, institutional white papers | Scope & source audit, comparative criteria matrix, evidence-traced recommendations |
-
-> If the project requires statistical hypothesis testing, experimental manipulation, power analysis, or quantitative inference on primary data, switch to **`experimental-thesis-supreme`**.
 
 ---
 
@@ -144,8 +153,8 @@ Read `references/sources-and-literature.md`. Use real search tools and local fil
 
 Read `references/question-and-framework.md` (Part B) and fill in `study/framework.md`:
 
-- **Compilative / theoretical track:** explicit inclusion/exclusion criteria for the corpus, the 3–5 analytical axes or comparison dimensions, definitions of core constructs, and at least two rival schools or counter-arguments the thesis must engage fairly.
-- **Qualitative / case-study track:** case or informant selection rationale (purposive, comparative, extreme/typical), data-gathering protocol (interview guide, archive/document criteria), initial coding strategy (deductive, inductive, or hybrid), anonymization/consent rules, and reflexivity/positionality note.
+- **Compilative / theoretical track:** choose review subtype (**narrative**, **scoping**, or **systematic**), state explicit inclusion/exclusion criteria, define core constructs, and set analytical axes (3–5 by default; adapt when the topic warrants it) plus real rival views or counter-evidence (never invent fake symmetry). For **systematic reviews**, also specify deduplication, publication-to-study mapping (to avoid double-counting overlapping papers), PRISMA 2020 screening/extraction verification, and risk-of-bias appraisal; quantitative meta-analysis is out of scope.
+- **Qualitative / case-study track:** declare the **qualitative tradition first** (e.g., reflexive thematic analysis, codebook/framework analysis, comparative case study, grounded theory, document/discourse analysis) and select quality criteria coherent with that tradition—do not force a fixed codebook or saturation claim onto traditions where they do not belong. Specify case/informant selection rationale, data-gathering protocol, anonymization/consent rules, and reflexivity/positionality.
 
 **Framework lock (checkpoint):** before heavy synthesis or drafting, confirm with the student that the question, corpus criteria, analytical axes, and ethics/privacy rules are approved (and seen by the supervisor when required).
 
@@ -153,7 +162,7 @@ Read `references/question-and-framework.md` (Part B) and fill in `study/framewor
 
 Read `references/qualitative-and-synthesis.md`.
 
-- **Compilative / theoretical:** build `analysis/synthesis-map.md` organizing the field by **ideas, tensions, and mechanisms**—never by author sequence. Map consensus, divergence, methodological/contextual reasons for disagreement, and the critical gap.
+- **Compilative / theoretical:** build `analysis/synthesis-map.md` from the approved framework. Use ideas, tensions, and mechanisms by default. For an approved author-based reconstruction, trace the development and compare the arguments. For scoping, map the extracted characteristics, coverage and gaps.
 - **Qualitative / case study:** code systematically in `analysis/coding-log.md`, compare across cases, actively search for **negative / disconfirming cases**, and assess thematic saturation or corpus adequacy.
 - **All tracks:** maintain `analysis/evidence-trace.md` mapping every key quote, case fact, policy/legal reference, and secondary statistic to its exact source and page/line locator.
 
@@ -177,11 +186,11 @@ Update `progress.md` after each subsection and append a <=200-word chapter summa
 
 Read `references/review-and-delivery.md` and `references/academic-prose-and-anti-slop.md`. Run in order:
 
-1. **Macro review:** argument arc, first-sentence coherence (`prose_audit.py --first-sentences`), thematic synthesis (zero author-by-author summary chains), fair treatment of rival views, and proportionate length.
+1. **Macro review:** argument arc, first-sentence coherence (`prose_audit.py --first-sentences`), synthesis within the approved structure, fair treatment of competing evidence where relevant, and proportionate length.
 2. **Framework & method audit:** corpus criteria, case selection, coding transparency, and limitations match `study/framework.md`.
 3. **Evidence & quote tracing:** verify every verbatim quote, interview excerpt, case fact, and secondary statistic against `analysis/evidence-trace.md` and original sources.
 4. **Citation verification:** every cited work exists, supports the exact claim attributed to it, and matches the bibliography 1-to-1.
-5. **Micro review, anti-slop & voice drift:** run `prose_audit.py` (`--claims`, `--lang auto`, and `--compare` after edits), check `voice-profile.md` alignment, verify Italian *puritas* / house mechanics, and confirm zero synthetic quirks were added.
+5. **Micro review, anti-slop & voice drift:** run `prose_audit.py` (`--claims`, `--lang auto --profile qualitative`, and `--compare` after edits), check `voice-profile.md` alignment, verify Italian *puritas* / house mechanics, and confirm zero synthetic quirks were added.
 6. **Mock defense:** committee-style questioning tailored to compilative, theoretical, and qualitative defenses.
 
 ### Phase 8 — Delivery
@@ -206,7 +215,7 @@ This skill is self-sufficient. If specialized tools or companion skills are pres
 
 ## Mistakes to avoid
 
-- Writing a "book report" (paragraph 1: Author A says…; paragraph 2: Author B says…) instead of synthesizing by idea, debate, or analytical dimension.
+- Writing a "book report" (paragraph 1: Author A says…; paragraph 2: Author B says…) when thematic synthesis is expected (reserve author-focused sections for justified cases such as philosophical or historical-intellectual monographs).
 - Cherry-picking sources that confirm the thesis while ignoring rival schools or disconfirming cases.
 - Treating secondary citations as primary sources without checking the original.
 - Padding qualitative findings with vague quantifiers ("many interviewees felt") instead of transparent counts/patterns and traced excerpts.
@@ -215,6 +224,23 @@ This skill is self-sufficient. If specialized tools or companion skills are pres
 - Writing the introduction before the argument and chapters exist.
 
 ---
+
+## File map
+
+| File | Contents |
+|---|---|
+| `assets/progress.md` | Session handover, outline tracker, decisions, placeholders, chapter summaries |
+| `assets/framework.md` | Phase 3 template for corpus/review protocol and qualitative/case-study framework |
+| `references/question-and-framework.md` | From topic to arguable question, track selection, inclusion/exclusion, analytical axes, rival views, ethics & reflexivity |
+| `references/sources-and-literature.md` | Search log, full-text discipline, literature/corpus matrix, source hierarchy, reading notes |
+| `references/qualitative-and-synthesis.md` | Thematic/comparative synthesis, qualitative coding & case comparison, negative cases, evidence & quote tracing |
+| `references/structure.md` | Chapter templates for compilative, qualitative/case-study, theoretical theses (Bachelor's & Master's/Doctoral) and analytical reports |
+| `references/drafting.md` | Two-stage micro-block drafting, separate evidence notes, chapter-by-chapter rules, calibrated non-experimental language |
+| `references/academic-prose-and-anti-slop.md` | Editing contract, cohesion & section-scale audit, 5 layered sweeps, bilingual IT/EN anti-slop catalog, discipline norms, preservation gate |
+| `references/voice-calibration.md` | Falsifiable `voice-profile.md`, Calibration Test Loop, invariants vs rhetorical latitude, side-by-side Voice Drift Check |
+| `references/review-and-delivery.md` | Macro review, framework audit, evidence/quote tracing, citation verification, micro anti-slop pass, mock defense, delivery |
+| `scripts/prose_audit.py` | Zero-dependency IT/EN prose audit (`--claims`, `--first-sentences`, anti-slop/rhythm, `--compare`) |
+| `SOURCES.md` | Provenance and licences of the material merged into this skill |
 
 ## Examples
 
@@ -241,8 +267,6 @@ Expected result: a review report listing author-by-author summary, missing negat
 cases, and every quote that lacks an exact locator, plus the corrected prose.
 ```
 
----
-
 ## Limitations
 
 - It does not fabricate sources, data, interviews, or citations; missing evidence stays as an explicit `[TO VERIFY: ...]` placeholder.
@@ -250,23 +274,3 @@ cases, and every quote that lacks an exact locator, plus the corrected prose.
 - It does not replace the supervisor, university regulations, or ethics approval, which override every default in this skill.
 - It does not perform statistical inference on primary data; use `experimental-thesis-supreme` for quantitative designs.
 - Confidential transcripts and documents must stay local unless the user explicitly authorizes an external service.
-
----
-
-## File map
-
-| File | Contents |
-|---|---|
-| `assets/progress.md` | Session handover, outline tracker, decisions, placeholders, chapter summaries |
-| `assets/framework.md` | Phase 3 template for corpus/review protocol and qualitative/case-study framework |
-| `references/question-and-framework.md` | From topic to arguable question, track selection, inclusion/exclusion, analytical axes, rival views, ethics & reflexivity |
-| `references/sources-and-literature.md` | Search log, full-text discipline, literature/corpus matrix, source hierarchy, reading notes |
-| `references/qualitative-and-synthesis.md` | Thematic/comparative synthesis, qualitative coding & case comparison, negative cases, evidence & quote tracing |
-| `references/structure.md` | Chapter templates for compilative, qualitative/case-study, theoretical theses (Bachelor's & Master's/Doctoral) and analytical reports |
-| `references/drafting.md` | Two-stage micro-block drafting, separate evidence notes, chapter-by-chapter rules, calibrated non-experimental language |
-| `references/academic-prose-and-anti-slop.md` | Editing contract, cohesion & section-scale audit, 5 layered sweeps, bilingual IT/EN anti-slop catalog, discipline norms, preservation gate |
-| `references/voice-calibration.md` | Falsifiable `voice-profile.md`, Calibration Test Loop, invariants vs rhetorical latitude, side-by-side Voice Drift Check |
-| `references/review-and-delivery.md` | Macro review, framework audit, evidence/quote tracing, citation verification, micro anti-slop pass, mock defense, delivery |
-| `scripts/prose_audit.py` | Zero-dependency IT/EN prose audit (`--claims`, `--first-sentences`, anti-slop/rhythm, `--compare`) |
-| `SOURCES.md` | Provenance and licences of the material merged into this skill |
-| `LICENSE` | MIT license for this skill |

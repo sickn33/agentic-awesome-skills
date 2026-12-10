@@ -1,5 +1,7 @@
 # Antigravity 技能捆绑包
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 > **按角色和专业知识级别组织的精选技能集合。** 不知道从哪里开始？从下面的捆绑包中选择一个，为你的角色获取一套精选技能。
 
 > 这些包是为人类提供的精选入门建议。`data/bundles.json` 中生成的捆绑包 ID 是更广泛的目录/工作流分组，不需要与下面的编辑包一一对应。
@@ -11,7 +13,7 @@
 1. **安装仓库：**
 
    ```bash
-   npx agentic-awesome-skills
+   node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
    # 或手动克隆
    git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
    ```

@@ -47,6 +47,7 @@ function parseArgs(argv = process.argv.slice(2)) {
   let pathArg = null;
   let versionArg = null;
   let tagArg = null;
+  let commitArg = null;
   let riskArg = null;
   let categoryArg = null;
   let tagsArg = null;
@@ -69,7 +70,7 @@ function parseArgs(argv = process.argv.slice(2)) {
       versionInfo = true;
       continue;
     }
-    if (["--path", "--release", "--tag", "--risk", "--category", "--tags", "--skills"].includes(a[i])) {
+    if (["--path", "--release", "--tag", "--commit", "--risk", "--category", "--tags", "--skills"].includes(a[i])) {
       const value = a[i + 1];
       if (!value || value.startsWith("--")) {
         throw new Error(`Option ${a[i]} requires a value.`);
@@ -77,6 +78,7 @@ function parseArgs(argv = process.argv.slice(2)) {
       if (a[i] === "--path") pathArg = value;
       if (a[i] === "--release") versionArg = value;
       if (a[i] === "--tag") tagArg = value;
+      if (a[i] === "--commit") commitArg = value;
       if (a[i] === "--risk") riskArg = value;
       if (a[i] === "--category") categoryArg = value;
       if (a[i] === "--tags") tagsArg = value;
@@ -132,6 +134,7 @@ function parseArgs(argv = process.argv.slice(2)) {
     pathArg,
     versionArg,
     tagArg,
+    commitArg,
     riskArg,
     categoryArg,
     tagsArg,
@@ -193,9 +196,9 @@ function printHelp() {
   console.log(`
 agentic-awesome-skills — installer
 
-  npx ${packageMetadata.name} [install] [options]
+  node tools/bin/install.js --tag <tag> [install] [options]
 
-  Fetches a verified release into temporary storage, then copies selected skills.
+  Fetches a GitHub release into temporary storage, then copies selected skills.
   Requires Git with partial clone and sparse-checkout support (Git 2.25+).
 
 Options:
@@ -214,24 +217,24 @@ Options:
   --all            Explicitly select the complete catalog, including offensive/unknown skills
   --dry-run        Preview installs/updates/removals for every target without writing
   --version        Print the installer version
-  --release <ver>  Install an exact npm release and verify its published Git commit
-  --tag <tag>      Clone an explicitly unverified mutable Git tag or branch
+  --release <ver>  Legacy only: verify a previously published npm release
+  --tag <tag>      Fetch a GitHub tag or branch
+  --commit <sha>   With --tag, verify the expected full Git commit before copying
 
 Examples:
-  npx ${packageMetadata.name} --skills brainstorming --dry-run
-  npx ${packageMetadata.name} audit --skills brainstorming
-  npx ${packageMetadata.name} --cursor --risk safe,none
-  npx ${packageMetadata.name} --all --dry-run
-  npx ${packageMetadata.name} --kiro --skills brainstorming
-  npx ${packageMetadata.name} --antigravity --skills brainstorming --dry-run
-  npx ${packageMetadata.name} --antigravity --risk safe,none
-  npx ${packageMetadata.name} --agy --skills brainstorming
-  npx ${packageMetadata.name} --path .agents/skills --category development,backend --risk safe,none
-  npx ${packageMetadata.name} --path .agents/skills --tags debugging,typescript-legacy-
-  npx ${packageMetadata.name} --codex --skills frontend-design,game-development/2d-games --dry-run
-  npx ${packageMetadata.name} --release 4.6.0 --skills brainstorming
-  npx ${packageMetadata.name} --path ./my-skills --skills brainstorming
-  npx ${packageMetadata.name} --claude --codex --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --skills brainstorming --dry-run
+  node tools/bin/install.js audit --tag ${DEFAULT_RELEASE_REF} --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --cursor --risk safe,none
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --all --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --kiro --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --skills brainstorming --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --risk safe,none
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --agy --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path .agents/skills --category development,backend --risk safe,none
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path .agents/skills --tags debugging,typescript-legacy-
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --codex --skills frontend-design,game-development/2d-games --dry-run
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path ./my-skills --skills brainstorming
+  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --claude --codex --skills brainstorming
 `);
 }
 
@@ -315,17 +318,17 @@ function buildAntigravitySelectionMessage() {
     "",
     "Recommended: ask a Codex or Claude agent with the read-only AAS Core MCP configured to inspect your project, search the complete catalog, and choose the exact skill IDs you need. Then have the agent preview the direct install with:",
     "",
-    `  npx ${packageMetadata.name} --antigravity --skills skill-id-1,skill-id-2 --dry-run`,
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --skills skill-id-1,skill-id-2 --dry-run`,
     "",
     "Copyable agent prompt:",
-    `  Inspect this project and use the AAS MCP to search the complete catalog and choose the exact relevant skill IDs. Replace the example IDs and run npx ${packageMetadata.name} --antigravity --skills skill-id-1,skill-id-2 --dry-run. Show me the plan and do not install the complete catalog.`,
+    `  Inspect this project and use the AAS MCP to search the complete catalog and choose the exact relevant skill IDs. Replace the example IDs and run node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --skills skill-id-1,skill-id-2 --dry-run. Show me the plan and do not install the complete catalog.`,
     "",
     "The agent chooses the IDs; AAS MCP validates them without installing. After reviewing the dry run, repeat the generated command without --dry-run.",
     "",
-    "AAS Core setup: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/aas-core.md",
+    "Existing AAS Core installations: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/aas-core.md",
     "",
     "If you intentionally accept the Antigravity context and crash-loop risk, use:",
-    `  npx ${packageMetadata.name} --antigravity --all`,
+    `  node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --antigravity --all`,
     "",
     "Recovery: https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/users/windows-truncation-recovery.md",
   ].join("\n");
@@ -934,10 +937,12 @@ function normalizeExactReleaseVersion(version) {
 }
 
 function resolveInstallVersion(opts) {
-  if (opts.tagArg) {
-    return null;
+  if (opts.tagArg || !opts.versionArg) return null;
+  const version = normalizeExactReleaseVersion(opts.versionArg);
+  if (Number(version.split(".", 1)[0]) >= 22) {
+    throw new Error(`AAS ${version} is distributed through GitHub. Use --tag v${version}.`);
   }
-  return normalizeExactReleaseVersion(opts.versionArg || packageMetadata.version);
+  return version;
 }
 
 function resolveNpmInvocation(args, runtime = {}) {
@@ -1029,7 +1034,7 @@ function assertClonedReleaseIdentity(actualGitHead, expectedGitHead, ref) {
   }
   if (actualGitHead !== expectedGitHead) {
     throw new Error(
-      `Release identity mismatch for ${ref}: cloned ${actualGitHead}, npm published ${expectedGitHead}. `
+      `Release identity mismatch for ${ref}: cloned ${actualGitHead}, expected ${expectedGitHead}. `
       + "The Git ref may have been moved; refusing to install unreviewed content.",
     );
   }
@@ -1152,7 +1157,7 @@ function getPostInstallMessages(targets, selectors = buildInstallSelectors({})) 
     messages.push(baseMessage);
     if (!hasInstallSelectors(selectors)) {
       messages.push(
-        `Example: npx ${packageMetadata.name} --path .agents/skills --category development,backend --risk safe,none`,
+        `Example: node tools/bin/install.js --tag ${DEFAULT_RELEASE_REF} --path .agents/skills --category development,backend --risk safe,none`,
       );
     }
   }
@@ -1258,6 +1263,9 @@ function main() {
   let ref;
   let releaseVersion;
   try {
+    if (opts.commitArg && (!opts.tagArg || opts.versionArg || !FULL_GIT_SHA_PATTERN.test(opts.commitArg))) {
+      throw new Error("--commit requires a full lowercase Git SHA, an explicit --tag, and no --release.");
+    }
     ref = resolveInstallRef(opts);
     releaseVersion = resolveInstallVersion(opts);
   } catch (error) {
@@ -1307,7 +1315,10 @@ function main() {
     return;
   }
 
-  let expectedGitHead = null;
+  let expectedGitHead = opts.commitArg;
+  if (!releaseVersion && ref === DEFAULT_RELEASE_REF && FULL_GIT_SHA_PATTERN.test(packageMetadata.gitHead || "")) {
+    expectedGitHead ||= packageMetadata.gitHead;
+  }
   if (releaseVersion) {
     try {
       console.log(`Resolving npm release identity for ${releaseVersion}…`);
@@ -1317,10 +1328,14 @@ function main() {
       process.exitCode = 1;
       return;
     }
-  } else {
+  } else if (!expectedGitHead && !opts.tagArg) {
+    console.error(`This checkout has no packaged release commit. Select a GitHub release with --tag ${DEFAULT_RELEASE_REF}.`);
+    process.exitCode = 1;
+    return;
+  } else if (!expectedGitHead) {
     console.warn(
-      "WARNING: --tag selects a mutable Git ref and skips npm release-identity verification. "
-      + "Prefer --release <version> for a fail-closed install.",
+      "WARNING: --tag selects a mutable Git ref and has no expected commit. "
+      + "Use --commit with the full Git SHA from the release to verify the checkout.",
     );
   }
 

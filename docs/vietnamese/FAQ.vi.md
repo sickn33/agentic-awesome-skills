@@ -1,5 +1,7 @@
 # ❓ Câu hỏi thường gặp (FAQ)
 
+> AAS Core và danh mục được phân phối qua GitHub Releases. Việc phát hành `aas_core` qua npm đã dừng vĩnh viễn. Để dùng danh mục đầy đủ, hãy [chuẩn bị bản sao của bản phát hành](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout), rồi làm theo hướng dẫn cho [Codex](https://aaskills.tech/docs/codex-cli-skills/) hoặc [Claude Code](https://aaskills.tech/docs/claude-code-skills/) để xem trước và phê duyệt cấu hình MCP, kiểm tra kết nối, duyệt các kỹ năng đã chọn và xem trước kế hoạch. Có thể cài trực tiếp khi đã biết kỹ năng cần dùng.
+
 **Bạn có thắc mắc?** Bạn không hề cô đơn! Dưới đây là câu trả lời cho những câu hỏi thường gặp nhất về Agentic Awesome Skills.
 
 ---
@@ -74,7 +76,7 @@ _Luôn kiểm tra nhãn rủi ro và xem xét mã nguồn trước khi dùng._
 Đường dẫn mặc định của installer là `~/.agents/skills/` cho Antigravity global:
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 ```
 
 **Các đường dẫn cụ thể cho từng công cụ:**
@@ -94,7 +96,7 @@ npx agentic-awesome-skills
 **Có.** Hãy dùng lệnh cài đặt chuẩn:
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 ```
 
 Không còn cần workaround cũ `core.symlinks=true` hoặc bật Developer Mode chỉ để cài repository này.
@@ -104,7 +106,7 @@ Không còn cần workaround cũ `core.symlinks=true` hoặc bật Developer Mod
 Chạy lại installer để lấy phiên bản mới nhất, hoặc nếu bạn cài bằng git clone thì pull trong thư mục đã clone:
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 
 # hoặc, nếu bạn tự clone repository:
 cd ~/.agents/skills

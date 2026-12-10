@@ -16,10 +16,11 @@ function parseArgs(argv) {
   const [command, version, ...rest] = argv;
   const options = {command, version: version || null, stateDir: undefined};
   if (command === "publish") {
-    if (rest.length > 1 || (rest.length === 1 && !["--skip-npm", "--publish-npm"].includes(rest[0]))) {
-      throw new Error("Usage: npm run release:publish -- X.Y.Z [--publish-npm | --skip-npm]");
+    if (rest.includes("--publish-npm")) throw new Error("AAS npm publication is permanently disabled.");
+    if (rest.length > 1 || (rest.length === 1 && rest[0] !== "--skip-npm")) {
+      throw new Error("Usage: npm run release:publish -- X.Y.Z");
     }
-    return { ...options, publishNpm: rest[0] === "--publish-npm" };
+    return options;
   }
   for(let i=0;i<rest.length;i+=2) {
     const key=rest[i],value=rest[i+1];
@@ -137,93 +138,6 @@ function githubReleaseExists(projectRoot, tagName, execute) {
     throw new Error(`Existing GitHub Release ${tagName} is missing published release evidence.`);
   }
   return true;
-}
-
-const NPM_PUBLICATION_WORKFLOW = ".github/workflows/publish-npm.yml";
-
-function npmPublicationTitle(version, commit) {
-  return `Publish npm v${version} at ${commit}`;
-}
-
-function npmPublicationRuns(projectRoot, version, commit, dependencies = {}) {
-  const execute = dependencies.runCommand || runCommand;
-  const payload = JSON.parse(execute(
-    "gh",
-    [
-      "api",
-      "--method",
-      "GET",
-      "repos/{owner}/{repo}/actions/workflows/publish-npm.yml/runs",
-      "-f",
-      "event=workflow_dispatch",
-      "-f",
-      "branch=main",
-      "-f",
-      "per_page=100",
-    ],
-    projectRoot,
-    { capture: true },
-  ));
-  if (!Array.isArray(payload.workflow_runs)) {
-    throw new Error("npm publication response is malformed.");
-  }
-  return payload.workflow_runs.filter(run => (
-    run.display_title === npmPublicationTitle(version, commit)
-    && run.path === NPM_PUBLICATION_WORKFLOW
-    && run.event === "workflow_dispatch"
-    && run.head_branch === "main"
-  )).sort((left, right) => right.id - left.id);
-}
-
-function requireSuccessfulNpmPublication(projectRoot, version, commit, dependencies = {}) {
-  const repository = JSON.parse((dependencies.runCommand || runCommand)(
-    "gh",
-    ["repo", "view", "--json", "nameWithOwner"],
-    projectRoot,
-    { capture: true },
-  )).nameWithOwner;
-  const successful = npmPublicationRuns(projectRoot, version, commit, dependencies).filter(run => (
-    run.repository?.full_name === repository
-    && run.head_repository?.full_name === repository
-    && run.status === "completed"
-    && run.conclusion === "success"
-    && Number.isSafeInteger(run.id)
-    && run.id > 0
-  ));
-  if (!successful.length) {
-    throw new Error(`Refusing to create GitHub Release v${version}: npm publication has not succeeded for ${commit}.`);
-  }
-  return successful[0];
-}
-
-function dispatchNpmPublication(projectRoot, version, commit, dependencies = {}) {
-  try {
-    return requireSuccessfulNpmPublication(projectRoot, version, commit, dependencies);
-  } catch (error) {
-    if (!/npm publication has not succeeded/u.test(error.message)) throw error;
-  }
-
-  const execute = dependencies.runCommand || runCommand;
-  const sleep = dependencies.sleep || (ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms));
-  const now = dependencies.now || Date.now;
-  const timeoutMs = dependencies.timeoutMs || 45 * 60 * 1000;
-  const intervalMs = dependencies.intervalMs || 15_000;
-  const tag = `v${version}`;
-  const started = now();
-  execute(
-    "gh",
-    ["workflow", "run", "publish-npm.yml", "--ref", "main", "-f", `tag=${tag}`, "-f", `commit=${commit}`],
-    projectRoot,
-  );
-  while (now() - started <= timeoutMs) {
-    try {
-      return requireSuccessfulNpmPublication(projectRoot, version, commit, dependencies);
-    } catch (error) {
-      if (!/npm publication has not succeeded/u.test(error.message)) throw error;
-    }
-    sleep(intervalMs);
-  }
-  throw new Error(`Timed out waiting for npm publication of v${version} at ${commit}.`);
 }
 
 function distributionCandidateRuns(projectRoot, commit, dependencies = {}) {
@@ -665,9 +579,10 @@ function requireReleaseSourceChecks(projectRoot, commit, execute) {
   requireProtectedSourceValidation(jobs);
 }
 
-function publishRelease(projectRoot, version, { publishNpm = false } = {}, dependencies = {}) {
+function publishRelease(projectRoot, version, options = {}, dependencies = {}) {
+  if (options.publishNpm) throw new Error("AAS npm publication is permanently disabled.");
   if (!version) {
-    throw new Error("Usage: npm run release:publish -- X.Y.Z [--publish-npm]");
+    throw new Error("Usage: npm run release:publish -- X.Y.Z");
   }
   isPrereleaseVersion(version);
 
@@ -719,10 +634,6 @@ function publishRelease(projectRoot, version, { publishNpm = false } = {}, depen
   }
 
   requireSuccessfulDistributionCandidate(projectRoot, version, headCommit, dependencies);
-  if (publishNpm) {
-    dispatchNpmPublication(projectRoot, version, headCommit, dependencies);
-    requireSuccessfulNpmPublication(projectRoot, version, headCommit, dependencies);
-  }
   if (githubReleaseExists(projectRoot, tagName, execute)) {
     console.log(`[release] ${tagName} already has a GitHub Release.`);
     return;
@@ -776,10 +687,6 @@ module.exports = {
   localTagTarget,
   remoteTagTarget,
   isPrereleaseVersion,
-  dispatchNpmPublication,
-  npmPublicationRuns,
-  npmPublicationTitle,
-  requireSuccessfulNpmPublication,
   requireSuccessfulDistributionCandidate,
   requireProtectedSourceValidation,
   resolveCommandInvocation,

@@ -1,5 +1,7 @@
 # 仓库增长 SEO 剧本
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 本文档保持仓库的 GitHub 面向发现的文案与以 SEO 为中心的用户文档保持一致。
 
 ## 当前定位
@@ -79,7 +81,7 @@
 
 从这里开始:
 
-- 安装: `npx agentic-awesome-skills`
+- 安装: `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`
 - 选择您的工具: `README.md#choose-your-tool`
 - 按工具分类的最佳技能: `README.md#best-skills-by-tool`
 - 捆绑包: `docs/users/bundles.md`

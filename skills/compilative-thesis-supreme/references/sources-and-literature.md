@@ -35,9 +35,11 @@ Use real search tools, library databases, archives, and the user's own files. Ne
 
 Build `sources/matrix.md` as a structured table. It replaces an annotated bibliography:
 
-| Key | Author / Institution, year | Type | Context / Corpus / Method | Core argument or finding | Analytical axis (A1–An) | Relevance to thesis | Full text |
-|---|---|---|---|---|---|---|---|
-| | | primary / theoretical / empirical / methodological | | | | section → claim | yes / abstract only |
+| Pub ID | Study ID | Sample / Cohort ID | Author / Institution, year | Type | Context / Corpus / Method | Core argument or finding | Analytical axis (A1–An) | Relevance to thesis | Full text |
+|---|---|---|---|---|---|---|---|---|---|
+| P01 | S01 | C01 | *(distinguish multi-study papers, conference-to-journal extensions, and overlapping cohorts)* | primary / theoretical / empirical / methodological | | | | section → claim | yes / abstract only |
+
+Use one row per publication–study–sample relationship. Reuse an ID only for the same entity. Record known or suspected cohort overlap, including partial overlap, in the Method column. A shared cohort can contribute to multiple studies without providing independent replication.
 
 Include a short **Search & Screening Log** at the top of `sources/matrix.md` recording databases, query strings, date run, and inclusion/exclusion decisions.
 
@@ -86,7 +88,7 @@ Rules:
 
 Before leaving Phase 2, write a concise synthesis brief:
 
-1. The **3 to 5 core themes, debates, or schools of thought** (never a list of authors) that organize the field.
+1. The core themes, debates, or schools of thought that organize the field, usually 3–5. For an approved author-focused structure, record the analytical relationships that organize the reconstruction. For scoping, list the dimensions used to map the corpus.
 2. For each: where sources converge, where they clash, and *why* (different definitions, historical periods, jurisdictions, methods, or normative assumptions).
 3. The **critical gap or unresolved tension** in one or two sentences.
 4. How the thesis's analytical framework (`study/framework.md`) addresses that tension.

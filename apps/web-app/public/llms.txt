@@ -5,9 +5,10 @@
 ## Key Facts
 
 - Current release: V22.0.0.
-- Release boundary: GitHub V22.0.0 includes AAS Core under the Agent-First Preview. The local MCP setup guides use the published aas_core@22.0.0 runtime and its bundled catalog. For current skill files, follow https://aaskills.tech/docs/getting-started/#install-and-update-without-npm
+- Release boundary: GitHub V22.0.0 includes AAS Core under the Agent-First Preview. npm publication is permanently disabled.
+- Local setup: prepare a GitHub release checkout, then run `node "$AAS_SOURCE/tools/bin/aas.js" mcp configure` with the host-specific flags in the setup guide. Start at https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout
 - Skill count: 3,412+.
-- Library: reusable agent instructions, distributed through the CLI and specialized plugins. AAS Core preview is the companion `aas` CLI and local `aas-mcp` stdio server for discovery, selection and plan review.
+- Library: reusable agent instructions, distributed through the CLI and specialized plugins. AAS Core preview provides the `aas` CLI and local `aas-mcp` stdio server for discovery, selection and plan review.
 - Agent tools: `search_skills`, `get_skill`, `compose_stack`, `inspect_stack`, `diff_stack`, `export_selection_evidence`, and `inspect_selection_evidence`.
 - Lifecycle: the client enumerates primary project capabilities, searches and compares candidates for each, covers every capability or reports a catalog gap, and chooses exact IDs. Core has no semantic policy favoring a small stack; each manifest has a technical maximum of 128 skills. Read-only `compose_stack` returns the manifest in memory, while a client or CLI persists `aas-stack.json` and optional `aas-selection-evidence.json` in an `artifact-dir` before CLI validation and immutable plan preview.
 - Agent selection contract: do not stop at the first few matches or optimize for the smallest stack; paginate or refine per-capability searches and compare multiple plausible skills with `get_skill` when available.

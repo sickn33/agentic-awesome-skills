@@ -4,7 +4,7 @@ If you searched for **Cursor skills** on GitHub, this repository is built to be 
 
 Agentic Awesome Skills supports Cursor through the `.cursor/skills/` path and keeps the entry point simple: install once, then invoke the skills you need in chat.
 
-> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
 
 ## How to use Agentic Awesome Skills with Cursor
 
@@ -20,7 +20,7 @@ Install the library into Cursor's skills directory, then call skills directly in
 ## Install Cursor Skills
 
 ```bash
-npx aas_core@22.0.0 --cursor
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --cursor --skills brainstorming --dry-run
 ```
 
 ### Verify the install

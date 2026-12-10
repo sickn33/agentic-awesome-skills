@@ -7,10 +7,9 @@ const { spawnSync } = require("child_process");
 const release = require("../release_workflow.js");
 const { validateReleaseChangelog } = require("../release_changelog.cjs");
 
-assert.strictEqual(release.parseArgs(["publish", "20.3.0", "--skip-npm"]).publishNpm, false);
-assert.strictEqual(release.parseArgs(["publish", "20.3.0"]).publishNpm, false);
-assert.strictEqual(release.parseArgs(["publish", "20.3.0", "--publish-npm"]).publishNpm, true);
-assert.throws(() => release.parseArgs(["publish", "20.3.0", "--skip-npm", "--publish-npm"]), /Usage/);
+assert.deepStrictEqual(release.parseArgs(["publish", "20.3.0", "--skip-npm"]), release.parseArgs(["publish", "20.3.0"]));
+assert.throws(() => release.parseArgs(["publish", "20.3.0", "--publish-npm"]), /permanently disabled/);
+assert.throws(() => release.publishRelease("/fixture", "20.3.0", { publishNpm: true }), /permanently disabled/);
 assert.throws(() => release.parseArgs(["prepare", "20.3.0", "--skip-npm"]), /state-dir/);
 const changelogVersion = "99.0.0-rc.1";
 const heading = `## [${changelogVersion}] - 2026-11-05 - "Release title"`;
@@ -152,60 +151,6 @@ for (const override of [
   );
 }
 
-const npmRun = {
-  id: 73,
-  repository: { full_name: "owner/repo" },
-  head_repository: { full_name: "owner/repo" },
-  path: ".github/workflows/publish-npm.yml",
-  event: "workflow_dispatch",
-  head_branch: "main",
-  display_title: release.npmPublicationTitle("1.2.3", candidateRun.head_sha),
-  status: "completed",
-  conclusion: "success",
-};
-function npmProofDependencies(runs) {
-  return {
-    runCommand(command, args) {
-      if (command === "gh" && args[0] === "repo") {
-        return JSON.stringify({ nameWithOwner: "owner/repo" });
-      }
-      if (command === "gh" && args[0] === "api") {
-        return JSON.stringify({ workflow_runs: runs });
-      }
-      throw new Error(`Unexpected command: ${command} ${args.join(" ")}`);
-    },
-  };
-}
-assert.strictEqual(
-  release.requireSuccessfulNpmPublication(
-    "/fixture",
-    "1.2.3",
-    candidateRun.head_sha,
-    npmProofDependencies([npmRun]),
-  ).id,
-  npmRun.id,
-);
-for (const override of [
-  { repository: { full_name: "attacker/repo" } },
-  { head_repository: { full_name: "attacker/repo" } },
-  { path: ".github/workflows/ci.yml" },
-  { event: "release" },
-  { head_branch: "release/v1.2.3" },
-  { display_title: release.npmPublicationTitle("9.9.9", candidateRun.head_sha) },
-  { status: "in_progress" },
-  { conclusion: "failure" },
-]) {
-  assert.throws(
-    () => release.requireSuccessfulNpmPublication(
-      "/fixture",
-      "1.2.3",
-      candidateRun.head_sha,
-      npmProofDependencies([{ ...npmRun, ...override }]),
-    ),
-    /npm publication has not succeeded/,
-  );
-}
-
 assert.throws(()=>release.prepareRelease('/fixture','1.2.3','/state',{localOnly:true,candidateDir:'/candidate'}),/Local-only/);
 let preparedSuite = null;
 release.runPreparedReleaseTestSuite("/fixture", {
@@ -239,10 +184,9 @@ fs.writeFileSync(path.join(publicationRoot, "CHANGELOG.md"), releaseEntry + "\n"
 function publicationFixture({
   mergedCommit = candidateRun.head_sha, protectedMain = true, ancestor = true,
   candidateRuns = [candidateRun], ci = "success", codeql = "success", sourceStep = "success",
-  release = null, trackNpm = false, npmRuns = [], tagged = false, remoteTag,
+  release = null, tagged = false, remoteTag,
 } = {}) {
   const calls = [];
-  let timestamp = 0;
   const commit = candidateRun.head_sha;
   const main = "e".repeat(40);
   const baseRun = { ...candidateRun, head_branch: "main" };
@@ -250,9 +194,6 @@ function publicationFixture({
     localTagTarget: () => tagged ? commit : null,
     verifyCycle: (...args) => assert.deepStrictEqual(args, [publicationRoot, version]),
     verifySnapshot: (dir) => assert.strictEqual(dir, publicationRoot),
-    now: () => timestamp,
-    sleep: () => { timestamp += 10; },
-    timeoutMs: 1,
     runCommand(command, args) {
       calls.push([command, ...args]);
       if (command === "git") {
@@ -274,10 +215,6 @@ function publicationFixture({
         assert(args.includes("--verify-tag"));
         assert.strictEqual(fs.readFileSync(args[args.indexOf("--notes-file") + 1], "utf8"), releaseEntry + "\n");
         return "";
-      }
-      if (args.some(arg => arg.includes("publish-npm.yml"))) {
-        assert(trackNpm, "publication must not query or dispatch npm by default");
-        return JSON.stringify({ workflow_runs: npmRuns });
       }
       if (args.includes("repos/{owner}/{repo}/branches/main")) return JSON.stringify({ protected: protectedMain, commit: { sha: main } });
       if (args.some(arg => arg.includes("distribution-candidate.yml"))) return JSON.stringify({ workflow_runs: candidateRuns });
@@ -312,22 +249,16 @@ for (const [options, error] of [
   [{ remoteTag: "f".repeat(40) }, /Remote v1\.2\.3 points at/],
   [{ candidateRuns: [] }, /no successful immutable distribution candidate/],
   [{ release: { tagName: "v1.2.3", isDraft: true } }, /missing published release evidence/],
-  [{ trackNpm: true, npmRuns: [{ ...npmRun, conclusion: "failure" }] }, /Timed out waiting for npm publication/],
 ]) {
   const { calls, dependencies } = publicationFixture(options);
-  const argv = ["publish", version, ...(options.trackNpm ? ["--publish-npm"] : [])];
-  assert.throws(() => release.publishRelease(publicationRoot, version, release.parseArgs(argv), dependencies), error);
+  assert.throws(() => release.publishRelease(publicationRoot, version, release.parseArgs(["publish", version]), dependencies), error);
   assert(!calls.some(createdRelease));
-  if (options.trackNpm) assert(calls.some(args => args[1] === "workflow" && args[3] === "publish-npm.yml"));
 }
 const existingRelease = publicationFixture({
   tagged: true, release: { tagName: "v1.2.3", isDraft: false, publishedAt: "2026-01-03T00:00:00Z" },
 });
 release.publishRelease(publicationRoot, version, {}, existingRelease.dependencies);
 assert(!existingRelease.calls.some(createdRelease));
-const npmFixture = publicationFixture({ trackNpm: true, npmRuns: [npmRun] });
-release.publishRelease(publicationRoot, version, release.parseArgs(["publish", version, "--publish-npm"]), npmFixture.dependencies);
-assert(npmFixture.calls.some(createdRelease));
 
 const repo = path.join(root, "repo");
 const remote = path.join(root, "remote.git");
