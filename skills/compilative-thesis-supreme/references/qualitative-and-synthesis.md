@@ -24,24 +24,29 @@ Create `analysis/synthesis-map.md` using the axes from `study/framework.md`:
 4. **Methodological / contextual critique:** explain *why* two reputable studies reach opposite conclusions (different definitions, institutional contexts, time windows, or data sources).
 5. **Steelmanning rival views:** articulate the strongest version of the counter-argument before evaluating its limits.
 
+### 3. Systematic review safeguards (when track = `systematic`)
+
+Before synthesizing across included papers:
+
+1. **Record deduplication & screening counts:** log identified records, duplicates removed, title/abstract exclusions, and full-text exclusions with reasons (PRISMA 2020 flow).
+2. **Publication-to-study mapping:** assign a shared `Study ID` when multiple publications report the same study (e.g., a conference paper and its journal extension). Give distinct studies separate IDs even when they use the same cohort or dataset. Record known or suspected sample overlap and account for that dependence in the synthesis.
+3. **Risk-of-bias & extraction check:** record study-level quality/bias appraisals alongside findings so low-credibility studies do not carry equal weight in the synthesis.
+
 ---
 
 ## Part B — Qualitative analysis and case studies (`analysis/coding-log.md`)
 
-When the thesis analyzes primary qualitative material (interviews, open-ended responses, archives, policy texts, media, or organizational case studies):
+Match the analytic procedure to the **qualitative tradition** declared in `study/framework.md`. Do not force a rigid codebook or saturation claim onto traditions where they are methodologically incoherent (e.g., reflexive thematic analysis).
 
-### 1. Transparent coding workflow
+### 1. Transparent analytic workflow
 
-1. **Familiarization:** read the full corpus before locking codes; write brief analytic memos on initial patterns and surprises.
-2. **Codebook discipline:** record every code in `analysis/coding-log.md` with:
-   - Code name & parent theme
-   - Inclusion definition (when to apply it)
-   - Exclusion boundary (what looks similar but belongs elsewhere)
-   - Anchor quote (verbatim excerpt + informant/document ID + locator)
-3. **Iterative refinement:** log codebook versions (`v1 → v2`) when splitting, merging, or retiring codes, with the reason.
-4. **Cross-case comparison (for multiple cases):** build a case-by-theme matrix so every case is examined on the same dimensions—avoid describing Case A in detail and Case B only through anecdotes.
-5. **Negative-case analysis:** actively search for informants, documents, or events that contradict your emerging theme. Either refine the theme's boundary condition or report the exception openly.
-6. **Adequacy / saturation:** report transparently how many cases/documents/interviews were analyzed and where coverage stops—never overgeneralize a purposive qualitative sample to an entire population.
+1. **Familiarization:** read the full corpus before locking codes or themes; write brief analytic memos on initial patterns and surprises.
+2. **Codebook or reflexive memo discipline:**
+   - For **codebook / framework / hybrid analyses**, record each code in `analysis/coding-log.md` with: code name & parent theme, inclusion definition, exclusion boundary, anchor quote (verbatim excerpt + informant/document ID + locator), and versioned revisions (`v1 → v2`) with rationale.
+   - For **reflexive thematic analysis**, log recursive code/theme evolution and reflexive decisions in analytic memos rather than enforcing a static codebook.
+3. **Cross-case comparison (for multiple cases):** build a case-by-theme matrix so every case is examined on the same dimensions—avoid describing Case A in detail and Case B only through anecdotes.
+4. **Negative-case analysis:** actively search for informants, documents, or events that contradict your emerging theme. Either refine the theme's boundary condition or report the exception openly.
+5. **Corpus adequacy:** justify adequacy transparently in the terms of the declared tradition (e.g., information power, complete institutional archive, comparative case coverage, or theoretical saturation where applicable)—never overgeneralize a purposive qualitative sample to an entire population.
 
 ### 2. Precision without fake quantification
 

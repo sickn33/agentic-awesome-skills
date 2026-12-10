@@ -114,7 +114,7 @@ A standardized effect is only as good as the SD you divide by. If you know the r
 difference and the SD, work in raw units and convert at the end:
 `d = (mean1 - mean2) / sd_pooled`. For paired designs, `dz` uses the SD of the
 *differences*, which depends on the within-pair correlation — see
-`closed_form_recipes.md`.
+`power-closed-form-recipes.md`.
 
 ## Common mistakes
 
