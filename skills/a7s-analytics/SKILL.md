@@ -2,12 +2,12 @@
 name: a7s-analytics
 description: "Install A7s (<2 KB web & AI analytics), migrate history from GA4/Plausible/Umami/Fathom/Matomo, or audit traffic, AI crawlers, GSC SEO radars, Cloudflare 4xx/5xx, and revenue via A7s MCP."
 category: development
-risk: safe
+risk: critical
 source: https://github.com/A7s-AI/a7s
 source_repo: A7s-AI/a7s
 source_type: official
 license: MIT
-license_source: https://github.com/A7s-AI/a7s/blob/568ee136228ce1ebc14e407a79d8305e210a3eba/skills/a7s-analytics/LICENSE
+license_source: https://github.com/A7s-AI/a7s/blob/9512d980cfc1a16146acbd288883c93ab61e348d/skills/a7s-analytics/LICENSE
 date_added: "2026-12-10"
 author: liuxiaopai-ai
 tags: [analytics, mcp, seo, geo, cloudflare, google-search-console]
@@ -69,7 +69,8 @@ Unlike general analytics tracking guides (`analytics-tracking`, `google-analytic
 
 1. Configure MCP if not connected:
    - Claude Code: `claude mcp add --transport http a7s https://a7s.ai/mcp`
-   - Cursor / OpenCode (`mcp.json`): `{ "mcpServers": { "a7s": { "url": "https://a7s.ai/mcp" } } }`
+   - Cursor (`.cursor/mcp.json`): `{ "mcpServers": { "a7s": { "url": "https://a7s.ai/mcp" } } }`
+   - OpenCode (`opencode.json`): `{ "mcp": { "a7s": { "type": "remote", "url": "https://a7s.ai/mcp" } } }`
    - VS Code (`.vscode/mcp.json`): `{ "servers": { "a7s": { "type": "http", "url": "https://a7s.ai/mcp" } } }`
 2. Follow the read-only (`0`-credit) audit sequence first:
    - Call `list_sites` (free, excluded from monthly query quota) to resolve `siteId`, domain, and timezone.
