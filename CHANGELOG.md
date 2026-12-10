@@ -38,9 +38,55 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
-### Fixed
+## [22.1.0] - 2026-12-10 - "Agent Memory, Media Pipelines, and Regulated Validation"
 
-- Improve prose preservation checks, quantitative study planning, and evidence review across `antislop-prose-supreme`, `compilative-thesis-supreme`, and `experimental-thesis-supreme`.
+AAS adds 22 skills, bringing the catalog to 3,434. The additions cover agent memory and code search, local media pipelines, regulated validation and filing readiness, Rust concurrency, and a split thesis and prose workflow set.
+
+### New skills
+
+- Recover earlier context: search past Claude Code, Codex, Gemini CLI, opencode, and Cursor sessions with `cocomem`, index a repository for semantic code search with `ccc`, and restore the original request from a session log with `hermes-blind`.
+- Close a session with `deja-reflect`, which reviews recurring command friction and stores confirmed durable project decisions.
+- Score a video from a music reference with `reelcue`, trim dead air and burn 9:16 karaoke captions with `faster-whisper-karaoke-silence-cutter`, and generate images, video, audio, and 3D through one Yir key with `yir-media`.
+- Compose image prompts and wire MCP-capable agents to hosted generation with `veida-image-studio`.
+- Install, migrate, and audit web and AI analytics with `a7s-analytics`, including AI-crawler traffic, Search Console coverage, Cloudflare errors, and revenue.
+- Reach many OpenAI-compatible models, 4K images, embeddings, and TTS from one `x-apikey` key, and screen inbound untrusted text with `little-canary` before an agent acts on it.
+- Fetch SEC EDGAR filings, Form 4 insider XML, XBRL ratios, and RAG chunks with `clearstream-sec-edgar-xbrl`.
+- Plan risk-based FDA Computer Software Assurance, GAMP 5, 21 CFR Part 11, and EU Annex 11 validation with `gxp-validation-csa`, and benchmark PAI and CMC rejection risk against 467 openFDA Complete Response Letters with `fda-crl-pai-cmc-readiness`.
+- Fix five Tokio concurrency problems with focused skills for `broadcast` lag recovery, `interval` missed ticks, `mpsc` send cancellation, `Notify` waiter registration, and `watch` update handling.
+- Extend the writing and research line with `compilative-thesis-supreme` for literature-review and theoretical theses and `antislop-prose-supreme` for bilingual prose audits.
+- Maintain a Mac with `mac-maintenance`: find verified duplicates, diagnose disk growth, audit stale Git worktrees and startup items, and restore approved Trash moves.
+
+### Improvements
+
+- Harden the prose audit script and the evidence review shared by `antislop-prose-supreme`, `compilative-thesis-supreme`, and `experimental-thesis-supreme`, and align the experimental thesis power, pre-registration, and delivery guidance with the new split.
+- Correct `taskade-automation` plan guidance: every Taskade plan, Free included, reaches the hosted MCP server, with per-person daily call limits of 100 on Free through 10,000 on Max and Enterprise.
+- Correct `structmint-automation` MCP arguments and configuration, add a recorded one-image sample capped at $0.01 per Actor event, and recover from a read-only run instead of repeating a billed launch.
+- Point the install snippets in `brooks-lint`, `linkedin-content-generator`, and `logic-lens` at the GitHub release checkout instead of npm.
+- Add OpenShortForm and DESIGN:OS CLI to the README Additional Sources, including their licensing, paid-call, and hosted-API boundaries.
+
+### Security and distribution
+
+- Retire npm distribution for good: the publish workflow is removed, AAS Core is set up from a local GitHub release checkout, and GitHub Releases plus Pages are the only distribution channels ([#3002](https://github.com/sickn33/agentic-awesome-skills/pull/3002)).
+- Give the Windows Core preview fixture private ownership so a local verification run cannot expose it to another account ([#3003](https://github.com/sickn33/agentic-awesome-skills/pull/3003)).
+
+### Contributors
+
+- Thanks to @badmonster0 ([#2997](https://github.com/sickn33/agentic-awesome-skills/pull/2997), [#2998](https://github.com/sickn33/agentic-awesome-skills/pull/2998)).
+- Thanks to @bmz404 ([#2991](https://github.com/sickn33/agentic-awesome-skills/pull/2991)).
+- Thanks to @clearstream-api ([#2990](https://github.com/sickn33/agentic-awesome-skills/pull/2990)).
+- Thanks to @GargantuaX ([#2978](https://github.com/sickn33/agentic-awesome-skills/pull/2978)).
+- Thanks to @hfmw ([#3005](https://github.com/sickn33/agentic-awesome-skills/pull/3005), [#3006](https://github.com/sickn33/agentic-awesome-skills/pull/3006)).
+- Thanks to @jangtrinh ([#2988](https://github.com/sickn33/agentic-awesome-skills/pull/2988)).
+- Thanks to @johnxie ([#2980](https://github.com/sickn33/agentic-awesome-skills/pull/2980)).
+- Thanks to @Kirandai ([#3001](https://github.com/sickn33/agentic-awesome-skills/pull/3001)).
+- Thanks to @liuxiaopai-ai ([#3008](https://github.com/sickn33/agentic-awesome-skills/pull/3008)).
+- Thanks to @NicolasMauro ([#2986](https://github.com/sickn33/agentic-awesome-skills/pull/2986)).
+- Thanks to @rhinorescuejason-cpu ([#2974](https://github.com/sickn33/agentic-awesome-skills/pull/2974)).
+- Thanks to @roli-lpci ([#3009](https://github.com/sickn33/agentic-awesome-skills/pull/3009), [#3010](https://github.com/sickn33/agentic-awesome-skills/pull/3010)).
+- Thanks to @ShianMike ([#2979](https://github.com/sickn33/agentic-awesome-skills/pull/2979)).
+- Thanks to @stqnbapxao-source ([#2981](https://github.com/sickn33/agentic-awesome-skills/pull/2981)).
+- Thanks to @thieuhoangviet ([#2989](https://github.com/sickn33/agentic-awesome-skills/pull/2989)).
+- Thanks to @vshulcz ([#3004](https://github.com/sickn33/agentic-awesome-skills/pull/3004)).
 
 ## [22.0.0] - 2026-12-09 - "Release Verification, Design Research, and Agent Workflows"
 
