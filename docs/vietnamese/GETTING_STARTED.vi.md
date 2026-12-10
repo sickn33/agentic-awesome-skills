@@ -1,4 +1,6 @@
-# Hướng dẫn Bắt đầu với Agentic Awesome Skills (V14.0.0)
+# Hướng dẫn bắt đầu với Agentic Awesome Skills
+
+> AAS Core và danh mục được phân phối qua GitHub Releases. Việc phát hành `aas_core` qua npm đã dừng vĩnh viễn. Để dùng danh mục đầy đủ, hãy [chuẩn bị bản sao của bản phát hành](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout), rồi làm theo hướng dẫn cho [Codex](https://aaskills.tech/docs/codex-cli-skills/) hoặc [Claude Code](https://aaskills.tech/docs/claude-code-skills/) để xem trước và phê duyệt cấu hình MCP, kiểm tra kết nối, duyệt các kỹ năng đã chọn và xem trước kế hoạch. Có thể cài trực tiếp khi đã biết kỹ năng cần dùng.
 
 **Bạn mới đến đây? Hướng dẫn này sẽ giúp bạn tăng cường sức mạnh cho trợ lý trợ lý AI của mình chỉ trong 5 phút.**
 
@@ -23,7 +25,7 @@ Chúng tôi đã tuyển chọn các **Gói khởi đầu** để bạn có th�
 Khuyến nghị dùng installer CLI. Mặc định, lệnh này cài vào `~/.agents/skills` cho Antigravity global:
 
 ```bash
-npx agentic-awesome-skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 ```
 
 Bạn cũng có thể dùng cờ theo công cụ, ví dụ `--claude`, `--gemini`, `--codex`, `--cursor`, `--kiro`, `--antigravity`, `--agy`, hoặc `--path <dir>` để chọn thư mục đích.

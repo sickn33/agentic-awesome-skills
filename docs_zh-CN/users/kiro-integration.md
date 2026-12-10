@@ -1,5 +1,7 @@
 # Kiro CLI 集成指南
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 ## 概述
 
 本指南说明如何将 Agentic Awesome Skills 与 **Kiro CLI** 一起使用，Kiro CLI 是 AWS 的代理式 AI 驱动编码助手。
@@ -29,7 +31,7 @@ Kiro 的代理能力通过以下技能得到增强：
 
 ```bash
 # 安装到 Kiro 的默认技能目录
-npx agentic-awesome-skills --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro
 ```
 
 这将把技能安装到 `~/.kiro/skills/`
@@ -216,7 +218,7 @@ ls -la ~/.kiro/skills/
 
 # 如需要则重新安装
 rm -rf ~/.kiro/skills
-npx agentic-awesome-skills --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro
 ```
 
 ### 技能未找到

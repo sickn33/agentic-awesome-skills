@@ -5,16 +5,16 @@
 
 Agentic Awesome Skills is a library of 3,412+ installable `SKILL.md` playbooks for Claude Code, Codex, Cursor, Gemini CLI and other AI coding agents. AAS Core helps Codex or Claude search the complete local catalog, record the skills the agent chooses, and preview a plan you can inspect before changing a target. Core does not rank or recommend skills.
 
-**Start here:** [Explore the skill catalog](https://aaskills.tech/core/) · [Codex setup](https://aaskills.tech/docs/codex-cli-skills/) · [Claude Code setup](https://aaskills.tech/docs/claude-code-skills/) · [Install or update without npm](#installation)
+**Start here:** [Codex setup](https://aaskills.tech/docs/codex-cli-skills/) · [Claude Code setup](https://aaskills.tech/docs/claude-code-skills/) · [Explore the skill catalog](https://aaskills.tech/core/) · [Install selected skills directly](#install-selected-skills-directly)
 
 > [!IMPORTANT]
-> **npm package.** AAS Core is published as `aas_core` starting with v22.0.0. [Installation and update guide](docs/users/getting-started.md#install-and-update-without-npm).
+> **AAS distribution.** AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. [Prepare the GitHub release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout).
 
 **Project identity:** Agentic Awesome Skills (AAS) was previously named **Antigravity Awesome Skills**. The official repository is [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), and the official website is [aaskills.tech](https://aaskills.tech/). Original code and tooling use MIT; original written content uses CC BY 4.0. Imported skills retain their own license and attribution requirements; see [License](#license).
 
-**Current release: V22.0.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](https://github.com/sickn33/agentic-awesome-skills/blob/v22.0.0/docs/users/aas-core.md) for setup and exact trust boundaries.
+**Current release: V22.0.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
 
-This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release; the versioned guide describes the published package.
+This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
 
 This is an independent community project, not affiliated with or endorsed by Google. Google, Antigravity, Gemini, and related names describe compatibility and install targets. The GitHub repository is canonical; the [hosted catalog](https://aaskills.tech/) and browser-local Workbench are companion discovery and review surfaces.
 
@@ -86,8 +86,6 @@ Every contribution helps us keep the skills curated, the tooling tested, and the
 
 [![Powered by Atlas Cloud](https://www.atlascloud.ai/oss-program/powered-by-atlas-cloud.svg)](https://www.atlascloud.ai?ref=M9PEA3)
 
-For a complete setup through your first skill selection and installation preview, follow [Codex setup](docs/users/codex-cli-skills.md) or [Claude Code setup](docs/users/claude-code-skills.md).
-
 ## AAS Core: Agent-First Preview
 
 Codex or Claude inspects your project and chooses exact skills. Every current catalog skill is individually searchable, readable, and available for agent selection. The read-only `compose_stack` tool validates the chosen IDs and structure in memory; a client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. `aas stack validate` checks the manifest, while `aas stack plan` writes an immutable preview for your review. Manifests have a technical maximum of 128 skills; Core does not rank or recommend candidates or install skills in this supported preview path.
@@ -95,13 +93,13 @@ Codex or Claude inspects your project and chooses exact skills. Every current ca
 > [!IMPORTANT]
 > Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply. Apply and recovery require experimental opt-in and remain outside the supported preview.
 
-The [Workbench](https://aaskills.tech/workbench) reviews stack and plan artifacts in browser memory without accessing your filesystem. See the [Core guide](https://github.com/sickn33/agentic-awesome-skills/blob/v22.0.0/docs/users/aas-core.md) for tool contracts, capability coverage, and limits.
+The [Workbench](https://aaskills.tech/workbench) reviews stack and plan artifacts in browser memory without accessing your filesystem. See the [Core guide](docs/users/aas-core.md) for tool contracts, capability coverage, and limits.
 
 ## Installation
 
 ### From selection to use
 
-With AAS Core already configured, use the [Core guide](docs/users/aas-core.md) to review the exact skill IDs your agent selects. Use the pinned npm setup in the Core guide or install skill files directly from GitHub.
+Start with the [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md) guide to configure AAS Core from a GitHub release checkout. Let your agent inspect the full catalog, review the exact skill IDs it selects, then validate the manifest and preview the plan. Use `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview` with that manifest to prepare a separate dry run for the reviewed skill IDs.
 
 ### Install selected skills directly
 
@@ -169,7 +167,7 @@ For narrower comparisons, see [Claude Code skills](docs/users/best-claude-code-s
 
 ## Troubleshooting
 
-- [Core setup and trust boundaries](https://github.com/sickn33/agentic-awesome-skills/blob/v22.0.0/docs/users/aas-core.md)
+- [Core setup and trust boundaries](docs/users/aas-core.md)
 - [Installation and everyday use](docs/users/usage.md)
 - [Windows context and truncation recovery](docs/users/windows-truncation-recovery.md)
 - [Linux/macOS overload and selective activation](docs/users/agent-overload-recovery.md)

@@ -62,17 +62,14 @@ and destination. For example, from a Codex project where `brainstorming` and
 `systematic-debugging` were actually selected:
 
 ```bash
-npm exec --yes --ignore-scripts --package=agentic-awesome-skills@16.7.0 -- \
-  agentic-awesome-skills --release 16.7.0 --path .agents/skills \
-  --skills brainstorming,systematic-debugging --dry-run
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.0.0
+gh skill preview sickn33/agentic-awesome-skills systematic-debugging@v22.0.0
 ```
 
-Replace these example IDs with the reviewed set. Confirm that this exact release
-contains them and inspect its prerequisites. If preview reports an error, correct
-the cause and rerun the preview. Only after a successful reviewed preview and
-within existing user authorization, repeat the identical command without
-`--dry-run`. Verify the resulting skill files and invoke the chosen skill on the
-real task. The direct installer owns this preview; it does not apply a Core plan.
+From the project directory, after review and within existing user authorization,
+install each reviewed skill with `gh skill install`. Use the same GitHub tag
+with `--pin v22.0.0` and choose `--agent codex --scope project`. Verify
+the resulting skill files and invoke the chosen skill on the real task.
 
 These are procedure cards, not completed case results. Keep actual output and
 limitations separate from the expected exit condition.

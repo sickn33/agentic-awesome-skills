@@ -4,9 +4,9 @@
 
 ---
 
-On unreleased `main`, `aas stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
+From the release checkout, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
 
-> For GitHub installations, use the [GitHub installation and update guide](getting-started.md#install-and-update-without-npm). npm commands require a version already published to npm.
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
 
 ## General Questions
 
@@ -159,17 +159,13 @@ permissions narrow, and require confirmation for consequential actions. See
 
 ### How do I start with AAS Core?
 
-For a complete setup through your first skill selection and installation preview, follow [Codex setup](codex-cli-skills.md) or [Claude Code setup](claude-code-skills.md).
-
-Use the pinned `aas` binary from a release whose notes explicitly state that it includes AAS Core to preview and approve local MCP configuration for Codex or Claude. Release 14.6.0 predates Core; Core-capable packages begin with the 15.x line. Restart the host if needed, then ask the agent to search the full catalog, choose exact IDs, and compose a stack without applying it. The command template and trust boundaries are in [AAS Core](aas-core.md).
-
-The package publishes separate `agentic-awesome-skills`, `aas`, and `aas-mcp` binaries. Use the explicit `aas` binary for Core lifecycle commands; the legacy `agentic-awesome-skills` entrypoint remains the direct installer.
+Prepare the [GitHub release checkout](getting-started.md#prepare-the-github-release-checkout), then follow the [Codex](codex-cli-skills.md) or [Claude Code](claude-code-skills.md) guide to configure the local MCP, verify the connection and preview a stack. AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. If you already know which skill you need, you can [install it directly](getting-started.md#install-one-skill-from-github).
 
 ### Where should I install the skills?
 
 It depends on how you install:
 
-- **Using the installer CLI (`npx aas_core@22.0.0`)**:
+- **Using the installer CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`)**:
   The default target is `~/.agents/skills/` for Antigravity's global library.
   Because Antigravity may overload when the complete catalog is present, the
   installer requires `--skills`, a metadata filter, or explicit `--all` consent
@@ -179,7 +175,7 @@ It depends on how you install:
 - **Using a manual clone or custom workspace path**:
   `.agent/skills/` is still a good universal workspace convention for Antigravity/custom setups.
 
-An npm command for a GitHub-only release can return 404. For current skills, use the exact GitHub release tag in the [installation guide](getting-started.md#install-and-update-without-npm).
+Use the exact GitHub release tag in the [installation guide](getting-started.md#install-and-update-without-npm).
 
 **Using git clone:**
 
@@ -192,9 +188,9 @@ Keep the review checkout outside active skill directories; v16.7.0 resolves to `
 
 For Antigravity, ask a Codex or Claude agent with the read-only AAS Core MCP
 configured to inspect the project and choose exact IDs, then preview the selected
-set with `npx aas_core@22.0.0 --antigravity --skills <ids> --dry-run`.
+set with `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --skills <ids> --dry-run`.
 The agent chooses the IDs; AAS MCP validates them without installing. The complete catalog
-requires the explicit `npx aas_core@22.0.0 --antigravity --all` override
+requires the explicit `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --all` override
 because it can exhaust context or trigger a truncation crash loop.
 
 **Tool-specific paths:**
@@ -265,7 +261,7 @@ So it is normal for the **full library** to be larger than the **plugin-safe** p
 **Yes.** Use the same standard install flow as other platforms:
 
 ```bash
-npx aas_core@22.0.0 --antigravity --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --skills brainstorming --dry-run
 ```
 
 If you have an older clone created around the removed symlink workaround,
@@ -302,28 +298,22 @@ That guide shows how to run `scripts/activate-skills.sh` from a cloned copy of t
 Usually no. For OpenCode and other hosts that read from `.agents/skills`, start with a reduced install instead of copying the full library:
 
 ```bash
-npx aas_core@22.0.0 --path .agents/skills --category development,backend --risk safe,none
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none
 ```
 
 You can narrow further with `--tags` or exclude values with a trailing `-`:
 
 ```bash
-npx aas_core@22.0.0 --path .agents/skills --tags debugging,typescript-
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --tags debugging,typescript-
 ```
 
 To manage a reproducible exact set and inspect every install, update, or removal without writing:
 
 ```bash
-npx agentic-awesome-skills@14.3.0 --path .agents/skills --release 14.3.0 --skills frontend-design,backend-dev-guidelines --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --skills frontend-design,backend-dev-guidelines --dry-run
 ```
 
-Default and `--release` installs fail closed unless the cloned Git commit matches
-the immutable `gitHead` recorded for that exact npm version. `--tag` intentionally
-accepts mutable Git refs and prints a warning because it skips that identity check.
-If a published version has no `gitHead` in its npm metadata, the installer names
-that missing field and links the issue tracker instead of reporting a generic
-registry error; use `--tag` only when you accept an unverifiable ref, or wait for a
-release whose candidate recorded the commit.
+Compare the tag and commit with GitHub Releases before approving installation.
 
 Remove `--dry-run` only after reviewing the plan.
 
@@ -351,7 +341,7 @@ Practical mitigation:
 1. Start with a reduced install in `.agents/skills`:
 
 ```bash
-npx aas_core@22.0.0 --path .agents/skills --category development,backend --risk safe,none
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none
 ```
 
 2. Avoid loading large autonomy/conductor-style skills until the base flow is stable.

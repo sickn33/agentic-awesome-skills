@@ -704,13 +704,13 @@ test("CLI require-evidence fails closed before writing when the sidecar is absen
   assert.equal(fs.existsSync(artifactDirectory), false);
 });
 
-test("production CLI resolves and re-verifies a content-addressed runtime cache", async (context) => {
+test("production CLI approves a local runtime offline and resolves and re-verifies its cache", async (context) => {
   const item = fixture();
   context.after(() => fs.rmSync(item.root, { recursive: true, force: true }));
   const cacheRoot = path.join(item.root, "cache");
   const targetRoot = path.join(item.root, "project");
   fs.mkdirSync(targetRoot, { mode: 0o700 });
-  const integrity = item.runtime.integrity;
+  const sourceRoot = path.join(item.root, "checkout");
   const packageJson = {
     name: PACKAGE_NAME,
     version: item.runtime.version,
@@ -735,34 +735,72 @@ test("production CLI resolves and re-verifies a content-addressed runtime cache"
     const existing = entries.findIndex(candidate => candidate.path === entry.path);
     if (existing === -1) entries.push(entry); else entries[existing] = entry;
   }
-  const promoted = await core.cache.promoteRuntime({
-    cacheRoot,
-    release: {
-      package: PACKAGE_NAME,
-      version: item.runtime.version,
-      integrity,
-      provenance: { registryOrigin: "https://registry.npmjs.org", signaturesPresent: false, attestationsPresent: false },
-    },
-    parsed: { entries },
+  for (const entry of entries) {
+    const file = path.join(sourceRoot, entry.path.slice("package/".length));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, entry.bytes);
+  }
+  const blocker = path.join(item.root, "block-network.cjs");
+  fs.writeFileSync(blocker, 'require("node:net").Socket.prototype.connect = global.fetch = () => { throw new Error("network disabled by test"); };\n');
+  const cli = (args) => spawnSync(process.execPath, ["--require", blocker, path.join(ROOT, "tools/bin/aas.js"), ...args], {
+    cwd: targetRoot, encoding: "utf8", timeout: 60000,
   });
-  assert.equal(promoted.status, "promoted");
+  const config = path.join(targetRoot, ".mcp.json");
+  const backups = path.join(item.root, "backups");
+  const originalConfig = '{"mcpServers":{}}\n';
+  fs.writeFileSync(config, originalConfig, { mode: 0o600 });
+  const configure = ["mcp", "configure", "--host", "claude", "--scope", "project", "--config", config,
+    "--cache-root", cacheRoot, "--backup-dir", backups];
+  const relative = cli([...configure, "--source-root", "checkout"]);
+  assert.notEqual(relative.status, 0);
+  assert.equal(JSON.parse(relative.stderr).code, "AAS_CLI_ABSOLUTE_PATH_REQUIRED");
+  configure.push("--source-root", sourceRoot);
+  const previewResult = cli(configure);
+  assert.equal(previewResult.status, 0, previewResult.stderr);
+  const preview = JSON.parse(previewResult.stdout);
+  assert.equal(preview.status, "approvalRequired");
+  assert.equal(fs.existsSync(cacheRoot), false);
+  assert.equal(fs.existsSync(backups), false);
+  const entrypoint = path.join(sourceRoot, "tools/bin/aas-mcp.js");
+  const originalEntrypoint = fs.readFileSync(entrypoint);
+  fs.appendFileSync(entrypoint, "// changed since preview\n");
+  const stale = cli([...configure, "--approve", preview.approvalDigest]);
+  assert.notEqual(stale.status, 0);
+  assert.equal(JSON.parse(stale.stderr).code, "AAS_ADAPTER_APPROVAL_MISMATCH");
+  assert.equal(fs.readFileSync(config, "utf8"), originalConfig);
+  assert.equal(fs.existsSync(cacheRoot), false);
+  assert.equal(fs.existsSync(backups), false);
+  fs.writeFileSync(entrypoint, originalEntrypoint);
+  const approved = cli([...configure, "--approve", preview.approvalDigest]);
+  assert.equal(approved.status, 0, approved.stderr);
+  const configured = JSON.parse(approved.stdout);
+  assert.equal(configured.status, "configured");
+  assert.equal(configured.runtimeCacheStatus, "promoted");
+  assert.equal(configured.config.backupCreated, true);
+  assert.deepEqual(configured.runtime, preview.runtime);
+  const { integrity, closureDigest, version } = configured.runtime;
+  const promoted = await core.cache.runtimeStatus({ cacheRoot, packageVersion: version, integrity, closureDigest });
+  assert.equal(promoted.status, "verified");
+  assert.equal(promoted.identity.provenance.source, "local-checkout");
+  assert.equal(JSON.parse(fs.readFileSync(config)).mcpServers.aas.args[0],
+    core.cache.runtimeMcpPath({ cacheRoot, packageVersion: version, integrity }));
 
   const manifestPath = path.join(item.root, "production-stack.json");
-  const initialized = spawnSync(process.execPath, [
-    path.join(ROOT, "tools/bin/aas.js"), "stack", "init", "--goal", "build", "--out", manifestPath,
-  ], { cwd: targetRoot, encoding: "utf8" });
+  const initialized = cli(["stack", "init", "--goal", "build", "--out", manifestPath]);
   assert.equal(initialized.status, 0, initialized.stderr);
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.skills = [{ id: "ai-agents-architect" }];
   fs.writeFileSync(manifestPath, `${core.canonicalJson(manifest)}\n`);
 
   const planPath = path.join(item.root, "production-plan.json");
-  const planned = spawnSync(process.execPath, [
-    path.join(ROOT, "tools/bin/aas.js"), "stack", "plan",
+  const validated = cli(["stack", "validate", "--manifest", manifestPath]);
+  assert.equal(validated.status, 0, validated.stderr);
+  const planned = cli([
+    "stack", "plan",
     "--manifest", manifestPath, "--target", "codex:project", "--target-root", targetRoot,
     "--cache-root", cacheRoot,
     "--out", planPath,
-  ], { cwd: targetRoot, encoding: "utf8" });
+  ]);
   assert.equal(planned.status, 0, planned.stderr);
   const plan = JSON.parse(fs.readFileSync(planPath, "utf8"));
   assert.equal(plan.payload.runtime.version, manifest.catalog.version);
@@ -809,9 +847,9 @@ test("installation handoff preserves the agent selection and only prepares a quo
   assert.equal(result.executes, false);
   assert.equal(result.appliesCorePlan, false);
   assert.equal(result.preview.args.at(-1), "--dry-run");
-  assert.ok(result.preview.args.includes(`--package=${catalog.package}@${catalog.version}`));
-  // Replace npm with a shell function that prints argv: prove quoting without invoking npm.
-  const parsed = spawnSync("/bin/sh", ["-c", `npm() { printf '%s\\n' "$@"; }; ${result.preview.command}`], { encoding: "utf8", cwd: item.root });
+  assert.deepEqual(result.preview.args.slice(1, 3), ["--tag", `v${catalog.version}`]);
+  // Replace Node with a shell function that prints argv to verify quoting.
+  const parsed = spawnSync("/bin/sh", ["-c", `node() { printf '%s\\n' "$@"; }; ${result.preview.command}`], { encoding: "utf8", cwd: item.root });
   assert.equal(parsed.status, 0, parsed.stderr);
   assert.deepEqual(parsed.stdout.trimEnd().split("\n"), result.preview.args);
   assert.deepEqual(fs.readdirSync(item.root), ["manifest.json"]);
@@ -819,7 +857,7 @@ test("installation handoff preserves the agent selection and only prepares a quo
   await assert.rejects(execute([...argv, "--shell", "fish"]), { code: "AAS_CLI_SHELL_INVALID" });
   const powershell = await execute(["stack", "install-preview", "--manifest", file, "--destination", "C:\\Users\\Nicco's Skills", "--shell", "powershell"]);
   assert.match(powershell.preview.command, /Nicco''s Skills/);
-  assert.equal(powershell.preview.executable, "npm.cmd");
+  assert.equal(powershell.preview.executable, "node");
   for (const invalid of ["bad?directory", "bad|directory", "CON", "trailing."]) {
     await assert.rejects(execute(["stack", "install-preview", "--manifest", file, "--destination", path.join(item.root, invalid)]), { code: "AAS_CLI_INSTALL_DESTINATION_INVALID" });
     const rejected = spawnSync(process.execPath, [path.join(ROOT, "tools/bin/install.js"), "--path", path.join(item.root, invalid), "--skills", "debugging-strategies", "--dry-run"], { encoding: "utf8" });

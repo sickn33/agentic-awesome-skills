@@ -4,8 +4,8 @@ import { buildInstallationPreview } from '../installationHandoff';
 describe('installation preview text', () => {
   it('pins selection and release and always previews', () => {
     const result = buildInstallationPreview(['react', 'game-development/2d-games'], '16.8.0', '.agents/skills', 'posix');
-    expect(result).toContain('--package=agentic-awesome-skills@16.8.0');
-    expect(result).toContain('--release 16.8.0');
+    expect(result).toContain('./.aas-source/tools/bin/install.js');
+    expect(result).toContain('--tag v16.8.0');
     expect(result).toContain("--skills 'react,game-development/2d-games'");
     expect(result).toMatch(/--dry-run$/);
   });

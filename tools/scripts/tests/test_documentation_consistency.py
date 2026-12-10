@@ -71,22 +71,29 @@ def missing_npm_scripts(text, scripts):
 
 
 class DocumentationConsistency(unittest.TestCase):
-    def test_onboarding_pins_match_their_distribution_channel(self):
-        package = json.loads((ROOT / 'package.json').read_text())
-        github = package['version']
-        npm = json.loads((ROOT / 'tools/config/npm-core-setup.json').read_text())[package['name']]
-        version = r'([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)'
-        github_pins = re.compile(r'(?:SKILL\.md@v|--pin v|--branch v)' + version)
-        npm_pins = re.compile(r'(?:agentic-awesome-skills@|aas_core@|--release |--version )' + version)
-        for name in ('getting-started.md', 'aas-core.md', 'codex-cli-skills.md', 'claude-code-skills.md'):
-            content = (ROOT / 'docs/users' / name).read_text()
-            source_examples = set(github_pins.findall(content))
-            runtime_examples = set(npm_pins.findall(content))
-            if name == 'getting-started.md' or source_examples:
-                self.assertEqual(source_examples, {github}, name)
-            if name != 'getting-started.md' or runtime_examples:
-                self.assertEqual(runtime_examples, {npm}, name)
-        self.assertEqual(npm_pins.findall('agentic-awesome-skills@1.2.3 --release 4.5.6'), ['1.2.3', '4.5.6'])
+    def test_onboarding_pins_match_the_github_release(self):
+        github = json.loads((ROOT / "package.json").read_text())["version"]
+        content = (ROOT / "docs/users/getting-started.md").read_text()
+        pins = re.findall(r"(?:SKILL\.md@v|--pin v|--branch v|--tag v)([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)", content)
+        self.assertEqual(set(pins), {github})
+        for prefix in ("SKILL.md@v", "--pin v", "--tag v"):
+            self.assertIn(f"{prefix}{github}", content)
+
+    def test_public_core_setup_uses_the_release_checkout(self):
+        setup_anchor = '#prepare-the-github-release-checkout'
+        local_configure = 'node "$AAS_SOURCE/tools/bin/aas.js" mcp configure'
+        npm_distribution = re.compile(
+            r'''(?:\bnpx\s+(?:--\S+\s+)*|--package(?:=|\s+)|npmjs\.com/package/)["']?aas_core\b''',
+            re.I,
+        )
+        setup_guides = {'aas-core', 'codex-cli-skills', 'claude-code-skills'}
+        for guide in ('getting-started', 'faq', 'usage', *sorted(setup_guides)):
+            with self.subTest(guide=guide):
+                content = (ROOT / f'docs/users/{guide}.md').read_text()
+                self.assertNotRegex(content, npm_distribution)
+                self.assertIn(setup_anchor, content)
+                if guide in setup_guides:
+                    self.assertIn(local_configure, content)
 
     def test_link_parser_rejects_missing_files_and_anchors(self):
         import tempfile

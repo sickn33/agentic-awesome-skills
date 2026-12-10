@@ -9,7 +9,7 @@ Read the [maintenance contract](maintenance-contract.md) for provenance, candida
 5. Run `npm run release:finalize -- X.Y.Z /absolute/private/finalization` using a private state directory. The resumable finalizer dispatches release Pages, both protected legacy sync passes and hosted verification. Follow [release finalization](release-finalization.md) for exact workflow runs, uncertain dispatch recovery and the full-release-alignment gate.
 6. `npm run release:verify -- --version X.Y.Z` defaults to `github-site`, verifying the immutable candidate and live site and marking npm and registry-backed local hosts as `not-requested`. A public artifact mismatch or stale surface blocks completion even if main advances.
 
-With explicit npm publication authorization, add `--publish-npm` to `release:publish`. That option requires the exact tagged npm workflow to succeed before GitHub Release creation. npm consumes the tested tarball and checks the registry version, `gitHead`, integrity and the `latest` or `next` dist-tag. Use `--target npm` for explicitly authorized npm verification after the hosted stages.
+AAS npm publication is permanently disabled.
 
 Report personal environment alignment separately. Pin authorized existing MCP host entries to the exact runtime version and distinguish a standalone handshake from an actual running-client reload.
 

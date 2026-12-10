@@ -10,7 +10,7 @@ Ask ChatGPT to search with `search_skills`. Use `availableOnly: true` when you n
 
 ### Prepare a stack for Codex or Claude
 
-Describe the project, target, goal, and constraints. After reviewing the candidates, ChatGPT can compose a manifest from the exact skill IDs with `compose_stack` and validate it with `inspect_stack`. Save the returned manifest as `aas-stack.json`. In your local development environment, use the GitHub release `v<catalogVersion>` linked in `usageGuidance.releaseUrl`. Validate against that catalog and [install the reviewed skill folders](getting-started.md#install-and-update-without-npm) for your target from the same tag. The local MCP npm example below uses an older catalog.
+Describe the project, target, goal, and constraints. After reviewing the candidates, ChatGPT can compose a manifest from the exact skill IDs with `compose_stack` and validate it with `inspect_stack`. Save the returned manifest as `aas-stack.json`. In your local development environment, use the GitHub release `v<catalogVersion>` linked in `usageGuidance.releaseUrl`. Validate against that catalog and [install the reviewed skill folders](getting-started.md#install-and-update-without-npm) for your target from the same tag.
 
 ### Check an existing selection
 
@@ -35,7 +35,7 @@ AAS Core lets Codex and Claude search and read the complete local AAS catalog, p
 The primary durable artifact is [`aas-stack.json`](#the-stack-manifest). It records the exact skill IDs chosen by the coding agent; it is not the output of a Core ranking system. An audit-enabled flow can also persist a separate canonical `aas-selection-evidence.json` sidecar. The local MCP is a read-only catalog, composition, and evidence boundary; a client or the `aas` CLI performs persistence, the CLI validates and plans, and Workbench is a browser-local review surface.
 
 > [!IMPORTANT]
-> For local MCP, the examples use `aas_core@22.0.0` and its bundled catalog. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. Use the same release checkout throughout setup, selection and planning.
 
 ```text
 your project
@@ -59,23 +59,23 @@ For independent catalog updates, explicit offline pins and rollback, see [catalo
 
 ## Configure the local MCP
 
-> **Release boundary:** AAS Core landed after release 14.6.0. Use an exact Core-capable release rather than an unreviewed moving tag.
+[Prepare the GitHub release checkout](getting-started.md#prepare-the-github-release-checkout) and keep `AAS_SOURCE` set. In a bash or zsh terminal, preview configuration for Codex:
 
 ```bash
-npm exec --yes --ignore-scripts --package=aas_core@22.0.0 -- aas mcp configure \
-  --host codex \
-  --scope user \
-  --config /absolute/path/to/codex/config.toml \
-  --cache-root /absolute/path/to/aas-cache
+AAS_CONFIG="$HOME/.codex/config.toml"
+AAS_CACHE="$HOME/.cache/aas"
+AAS_BACKUP="$HOME/.aas-mcp-backups"
+mkdir -p "$(dirname "$AAS_CONFIG")"
+
+node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
+  --host codex --scope user --version 22.0.0 \
+  --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
+  --backup-dir "$AAS_BACKUP"
 ```
 
-Use `--host claude` with the appropriate absolute Claude MCP configuration path for Claude. The first command is a preview and returns an approval digest without changing the host configuration. Review it, then repeat the exact command with:
+For Claude Code, use `--host claude` and set `AAS_CONFIG="$HOME/.claude.json"`. Preview returns the proposed managed configuration and its approval digest before making any change to the host configuration. Review the paths and version, then run the same command with `--approve "$AAS_APPROVAL"`, where `AAS_APPROVAL` is the returned digest.
 
-```text
---approve <approval-digest>
-```
-
-Configuration is explicit and integrity-bound. AAS installs or reuses an exact content-addressed runtime, verifies it, and changes only its managed MCP configuration section. Restart the host if it does not reload MCP configuration automatically.
+On approval, AAS promotes or reuses the exact content-addressed runtime from the checkout, verifies it, and writes its managed MCP section. Keep the returned `runtime.integrity` for planning. Restart the host and verify a catalog search and skill read. Follow the [Codex guide](codex-cli-skills.md) or [Claude Code guide](claude-code-skills.md) for all six steps.
 
 ### Native Windows and Codex
 
@@ -85,7 +85,7 @@ During preview, AAS checks the ownership of the configuration parent directory (
 
 ## Quick path
 
-1. Run the exact-version MCP configuration command above, review its approval digest, and repeat it with `--approve <approval-digest>`.
+1. Preview and approve the local MCP configuration, then verify that the client can search the catalog and read a skill.
 2. Give Codex or Claude the project outcome, target, constraints, and the selection prompt below.
 3. Let the agent search and inspect candidates, choose exact IDs, and call `compose_stack`; review the returned manifest before persisting it.
 4. Persist the selection as `aas-stack.json`, optionally with the separate evidence sidecar for an audit-enabled flow.
@@ -307,7 +307,7 @@ The digest makes later edits detectable but is not a signature or cross-session 
 To publish the manifest and exported sidecar without exposing a one-file intermediate state, use a new artifact directory:
 
 ```bash
-aas stack create \
+node "$AAS_SOURCE/tools/bin/aas.js" stack create \
   --selection /absolute/path/to/agent-selection.json \
   --evidence /absolute/path/to/exported-evidence.json \
   --artifact-dir /absolute/path/to/new-audit-artifact \
@@ -318,20 +318,20 @@ The destination must not already exist. The CLI validates both artifacts, writes
 
 ## Validate and preview the plan
 
-Use absolute paths in automation and review the JSON result from each command:
+Set `AAS_INTEGRITY` to the `runtime.integrity` from your approved MCP configuration. Use absolute paths in automation and review the JSON result from each command:
 
 ```bash
-aas stack validate --manifest /absolute/path/to/aas-stack.json
+node "$AAS_SOURCE/tools/bin/aas.js" stack validate --manifest /absolute/path/to/aas-stack.json
 
-aas stack plan \
+node "$AAS_SOURCE/tools/bin/aas.js" stack plan \
   --manifest /absolute/path/to/aas-stack.json \
   --target codex:project \
   --target-root /absolute/path/to/project \
   --cache-root /absolute/path/to/aas-cache \
-  --runtime-integrity '<npm-sri>' \
+  --runtime-integrity "$AAS_INTEGRITY" \
   --out /absolute/path/to/plan.json
 
-aas stack audit \
+node "$AAS_SOURCE/tools/bin/aas.js" stack audit \
   --manifest /absolute/path/to/aas-stack.json \
   --evidence /absolute/path/to/aas-selection-evidence.json \
   --plan /absolute/path/to/plan.json
@@ -346,7 +346,7 @@ not copied into the result. This error-handling refinement is available from 16.
 
 From 16.8.0, `--target` is inferred only when the validated manifest has one target; otherwise supply, for example, `--target codex:project`. The runtime version comes from the manifest, and its verified catalog must match the manifest's catalog. Cache location and target directory remain explicit.
 
-On unreleased `main`, the CLI can resolve the runtime when exactly one fully verified cached runtime exists for the manifest version. It reads only the explicit cache, never downloads, and rejects ambiguity. Supply `--runtime-integrity` to select an exact runtime when needed; published 16.8.0 still requires it. The npm SRI is the `runtime.integrity` returned by the approved MCP configuration.
+On unreleased `main`, the CLI can resolve the runtime when exactly one fully verified cached runtime exists for the manifest version. It reads only the explicit cache, never downloads, and rejects ambiguity. Supply `--runtime-integrity` to select an exact runtime when needed; published 16.8.0 still requires it. Use the `runtime.integrity` returned by the approved MCP configuration.
 
 `stack audit` is also read-only. It validates all three artifacts independently, resolves the manifest's pinned verified catalog, and reports whether their manifest digests, catalog identities, target, and selected skill IDs remain consistent. A structurally invalid or unverifiable artifact fails closed; a valid but differently bound artifact returns `status: "inconsistent"` with stable reason codes.
 
@@ -354,15 +354,15 @@ Stop after reviewing the plan unless you are deliberately participating in contr
 
 ## Use the reviewed selection
 
-On unreleased `main`, prepare the direct-installer preview from the agent's manifest without copying IDs manually:
+Prepare the direct-installer preview from the agent's manifest without copying IDs manually:
 
 ```bash
-aas stack install-preview \
+node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview \
   --manifest /absolute/path/to/aas-stack.json \
   --destination /absolute/path/to/project/.agents/skills
 ```
 
-For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. It does not check release availability: an unpublished source catalog is not proof that the same bytes are available from npm. Run and review the direct installer's preview before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
+For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. Use a GitHub release tag matching the catalog version in your manifest. The returned command uses the installer in the same GitHub release checkout. Review the preview before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
 
 **Prepare installation preview** in shortlist comparison or Workbench generates a copyable direct-installer command. Enter the actual skill directory and choose bash/zsh or PowerShell. The command preserves the selected IDs and exact catalog release and always includes `--dry-run`. It stays in page memory and is never executed by the browser. Workbench hides preparation while supplied artifacts are invalid or inconsistent; browser checks still do not prove semantic suitability or catalog integrity.
 
@@ -396,7 +396,7 @@ Direct installs, specialized plugins, bundles, workflows, and the legacy install
 
 | Surface | Current status |
 | --- | --- |
-| Runtime distribution | GitHub carries the current release. The local setup example above pins the separately published npm package. AAS Core status is `agent-first-preview`. |
+| Runtime distribution | Set up the local MCP and CLI from a pinned GitHub release checkout. AAS Core status is `agent-first-preview`. |
 | Catalog search and inspection | Supported preview; local and read-only |
 | Agent-owned composition | Supported preview; Core validates IDs and structure, not semantic suitability |
 | Stack validation and plan preview | Supported preview; no target skill changes |

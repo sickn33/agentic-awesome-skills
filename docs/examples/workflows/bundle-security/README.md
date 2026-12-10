@@ -108,7 +108,8 @@ To repeat the artifact audit, run outside an AAS source checkout and replace the
 paths with the example's absolute paths:
 
 ```bash
-npm exec --yes --ignore-scripts --package=agentic-awesome-skills@16.7.0 -- aas stack audit \
+AAS_CLI="/absolute/path/to/your/existing/aas.js"
+node "$AAS_CLI" stack audit \
   --manifest /absolute/path/to/bundle-security/aas-stack.json \
   --evidence /absolute/path/to/bundle-security/aas-selection-evidence.json \
   --plan /absolute/path/to/bundle-security/plan.json

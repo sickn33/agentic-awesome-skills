@@ -55,7 +55,7 @@ function parseOptions(argv) {
 const COMMAND_OPTIONS = Object.freeze({
   "catalog status": new Set(["cache-root", "version", "digest", "integrity", "help"]),
   "catalog update": new Set(["cache-root", "version", "revision", "integrity", "archive", "help"]),
-  "mcp configure": new Set(["host", "scope", "config", "cache-root", "catalog-digest", "version", "runtime-integrity", "runtime-closure-digest", "backup-dir", "retention", "approve", "help"]),
+  "mcp configure": new Set(["host", "scope", "config", "cache-root", "catalog-digest", "source-root", "version", "runtime-integrity", "runtime-closure-digest", "backup-dir", "retention", "approve", "help"]),
   "mcp backups cleanup": new Set(["config", "backup-dir", "keep", "approve", "help"]),
   "stack init": new Set(["goal", "catalog-digest", "cache-root", "host", "scope", "name", "out", "preview-windows-output", "help"]),
   "stack create": new Set(["selection", "evidence", "artifact-dir", "require-evidence", "catalog-digest", "cache-root", "out", "preview-windows-output", "help"]),
@@ -518,7 +518,7 @@ async function stackInstallPreview(options) {
     || manifest.catalog.integrity !== catalog.digest) throw cliError("AAS_PLAN_CATALOG_MISMATCH", "integrity");
   for (const skill of manifest.skills) core.getSkill(catalog, skill.id);
   if (catalog.catalogRelease) throw cliError("AAS_CATALOG_RELEASE_REQUIRES_STACK_PLAN", "invalidInput", {
-    message: "Use stack plan with an explicit compatible cached runtime; direct installers require an npm release version.",
+    message: "Use stack plan with an explicit compatible cached runtime; direct installers require a matching GitHub runtime release tag.",
   });
   const preview = installationHandoff(manifest, requireOption(options, "destination"), options.shell);
   return {
@@ -526,7 +526,7 @@ async function stackInstallPreview(options) {
     manifestDigest: validation.manifestDigest, selectedSkillIds: manifest.skills.map((skill) => skill.id),
     catalog: manifest.catalog, destination: options.destination, shell: options.shell || "posix",
     executes: false, appliesCorePlan: false, preview,
-    message: "Run the direct-installer preview, review its changes, then remove --dry-run only when installation is authorized. Release availability and installed bytes are checked by the installer; this command does not verify a published release.",
+    message: "Run the direct-installer preview, review its changes, then remove --dry-run only when installation is authorized. Confirm that the GitHub release tag matches the catalog. When an expected commit is available in this package, the installer also verifies the cloned commit.",
   };
 }
 
@@ -592,7 +592,7 @@ function help() {
       "catalog status [--cache-root <absolute> --version <semver> --digest <sha256> --integrity <npm-sri>]",
       "catalog update --cache-root <absolute> --version <semver>",
       "catalog update --cache-root <absolute> --revision <catalog-semver> --integrity <release-sri> [--archive <absolute.tgz>]",
-      "mcp configure --host codex|claude --scope user|project --config <absolute> --cache-root <absolute> [--version <semver>] [--runtime-integrity <npm-sri> --runtime-closure-digest <sha256>] [--backup-dir <absolute>] [--approve <digest>]",
+      "mcp configure --host codex|claude --scope user|project --config <absolute> --cache-root <absolute> [--source-root <absolute>] [--version <semver>] [--runtime-integrity <sri> --runtime-closure-digest <sha256>] [--backup-dir <absolute>] [--approve <digest>] (defaults to the local checkout)",
       "mcp backups cleanup --config <absolute> --backup-dir <absolute> --keep <count> [--approve <digest>]",
       "stack init --goal <goal> [--catalog-digest <sha256> --cache-root <absolute>] [--preview-windows-output]",
       "stack create --selection <json> --out <aas-stack.json> [--catalog-digest <sha256> --cache-root <absolute>]",
@@ -671,6 +671,7 @@ async function mcpConfigure(options, dependencies = {}) {
   const backupDirectory = options["backup-dir"] === undefined ? undefined : requireAbsoluteOption(options, "backup-dir");
   const retention = boundedInteger(options.retention, "retention", 1, 100, 5);
   const version = options.version || packageMetadata.version;
+  const sourceRoot = options["source-root"] === undefined ? PACKAGE_ROOT : requireAbsoluteOption(options, "source-root");
   const fetcher = dependencies.fetcher;
   const cachedIdentity = explicitCachedRuntime(options);
   const cached = cachedIdentity
@@ -678,7 +679,9 @@ async function mcpConfigure(options, dependencies = {}) {
     : null;
   const release = cached
     ? cached.runtimeIdentity
-    : await core.cache.inspectRuntimeRelease({ version, ...(fetcher ? { fetcher } : {}) });
+    : fetcher
+      ? await core.cache.inspectRuntimeRelease({ version, fetcher })
+      : core.cache.publicRuntimeIdentity(await core.cache.inspectLocalRuntimeCheckout({ sourceRoot, version: options.version }));
   const catalogDigest = options["catalog-digest"];
   if (catalogDigest) {
     const catalog = await catalogFor(options, catalogDigest);
@@ -713,12 +716,15 @@ async function mcpConfigure(options, dependencies = {}) {
   if (options.approve !== approvalDigest) throw cliError("AAS_ADAPTER_APPROVAL_MISMATCH", "approval", {});
   const installed = cachedIdentity
     ? await verifiedCachedRuntime({ cacheRoot, version: release.version, ...cachedIdentity })
-    : await core.cache.installRuntimeFromRegistry({
-      cacheRoot,
-      version: release.version,
-      expectedIntegrity: release.integrity,
-      ...(fetcher ? { fetcher } : {}),
-    });
+    : fetcher
+      ? await core.cache.installRuntimeFromRegistry({ cacheRoot, version: release.version, expectedIntegrity: release.integrity, fetcher })
+      : await core.cache.installRuntimeFromCheckout({
+        cacheRoot,
+        sourceRoot,
+        version: release.version,
+        expectedIntegrity: release.integrity,
+        expectedClosureDigest: release.closureDigest,
+      });
   const applied = await applyHostConfigPatch({ patch, approved: true, backupDirectory, retention });
   return {
     ok: true,

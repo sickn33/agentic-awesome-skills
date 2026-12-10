@@ -11,7 +11,7 @@ describe('installation handoff', () => {
     fireEvent.change(screen.getByLabelText('Skill directory'), { target: { value: '.agents/skills' } });
     expect((screen.getByLabelText('Installation preview command') as HTMLTextAreaElement).value).toContain("--skills 'react'");
     rerender(<InstallationHandoff ids={['other']} version="16.7.0" />);
-    expect((screen.getByLabelText('Installation preview command') as HTMLTextAreaElement).value).toContain("--release 16.7.0");
+    expect((screen.getByLabelText('Installation preview command') as HTMLTextAreaElement).value).toContain("--tag v16.7.0");
     expect((screen.getByLabelText('Installation preview command') as HTMLTextAreaElement).value).not.toContain("--skills 'react'");
     expect(fetch).not.toHaveBeenCalled();
     expect(localStorage.setItem).not.toHaveBeenCalled();
