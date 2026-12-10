@@ -63,7 +63,7 @@ and destination. For example, from a Codex project where `brainstorming` and
 
 ```bash
 gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.0.0
-gh skill preview sickn33/agentic-awesome-skills skills/systematic-debugging/SKILL.md@v22.0.0
+gh skill preview sickn33/agentic-awesome-skills systematic-debugging@v22.0.0
 ```
 
 From the project directory, after review and within existing user authorization,

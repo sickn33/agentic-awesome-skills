@@ -47,7 +47,7 @@ Logic Lens uses Claude Code's reasoning capabilities to:
 # Search: "logic-lens" in Claude Code > Extensions
 
 # Or install this skill from the GitHub release
-gh skill install sickn33/agentic-awesome-skills skills/logic-lens/SKILL.md --agent claude-code --scope user --pin v22.0.0
+gh skill install sickn33/agentic-awesome-skills logic-lens --agent claude-code --scope user --pin v22.0.0
 # Then invoke: @logic-lens
 ```
 

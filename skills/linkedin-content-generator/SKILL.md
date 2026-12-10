@@ -58,7 +58,7 @@ The skill is self-contained. Install it from the Agentic Awesome Skills library:
 
 ```bash
 # Install the skill from the GitHub release
-gh skill install sickn33/agentic-awesome-skills skills/linkedin-content-generator/SKILL.md --agent claude-code --scope user --pin v22.0.0
+gh skill install sickn33/agentic-awesome-skills linkedin-content-generator --agent claude-code --scope user --pin v22.0.0
 
 # Or copy manually into your Claude Code skills directory
 cp -r skills/linkedin-content-generator ~/.claude/skills/
