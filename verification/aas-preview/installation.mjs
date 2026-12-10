@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -37,6 +38,13 @@ function verifyOfflineRuntime({ packageRoot, workRoot, manifest }) {
   const planPath = path.join(root, 'plan.json');
   const blocker = path.join(root, 'block-network.cjs');
   fs.writeFileSync(config, '{"mcpServers":{}}\n', { mode: 0o600 });
+  if (process.platform === 'win32') {
+    // Hosted runners can create these paths with the Administrators group as owner.
+    const require = createRequire(import.meta.url);
+    const { hardenWindowsPrivatePath } = require(path.join(packageRoot, 'tools/lib/aas-v1/adapters/safety.js'));
+    hardenWindowsPrivatePath(root, true);
+    hardenWindowsPrivatePath(config);
+  }
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
   fs.writeFileSync(blocker, 'require("node:net").Socket.prototype.connect = global.fetch = () => { throw new Error("offline runtime verification"); };\n');
   const env = { ...process.env };
