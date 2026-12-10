@@ -76,7 +76,8 @@ class DocumentationConsistency(unittest.TestCase):
         content = (ROOT / "docs/users/getting-started.md").read_text()
         pins = re.findall(r"(?:SKILL\.md@v|--pin v|--branch v|--tag v)([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)", content)
         self.assertEqual(set(pins), {github})
-        self.assertGreaterEqual(len(pins), 4)
+        for prefix in ("SKILL.md@v", "--pin v", "--tag v"):
+            self.assertIn(f"{prefix}{github}", content)
 
     def test_public_core_setup_uses_the_release_checkout(self):
         setup_anchor = '#prepare-the-github-release-checkout'

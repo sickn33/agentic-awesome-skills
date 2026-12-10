@@ -26,13 +26,14 @@ Keep the runtime integrity returned during configuration. Stop at any failed che
 
 ## Prepare the GitHub release checkout
 
-Use Git 2.25+ and Node.js 22+. Run this once in the terminal you will use for setup. If you already have the same release in another local checkout, set `AAS_SOURCE` to its absolute path.
+Use Git 2.25+ and Node.js 22+. Run this once in the terminal you will use for setup. If you already have a checkout containing local runtime setup, set `AAS_SOURCE` to its absolute path and run the dependency command there.
 
-The published `v22.0.0` tag predates checkout-based runtime setup. To try the workflow before the next release, set `AAS_SOURCE` to the checkout containing this change and run the dependency command there. Once that change ships, use the new release tag and its matching version in the MCP commands.
+The published `v22.0.0` tag predates checkout-based runtime setup. The checkout of `main` below provides that setup with the bundled release catalog. Record the checkout commit before configuring your client. Once a GitHub release includes this setup, you can clone its tag and use its matching version in the MCP commands.
 
 ```bash
 AAS_SOURCE="$HOME/.local/share/aas-source"
-git clone --depth 1 --branch v22.0.0 https://github.com/sickn33/agentic-awesome-skills.git "$AAS_SOURCE"
+git clone --depth 1 --branch main https://github.com/sickn33/agentic-awesome-skills.git "$AAS_SOURCE"
+git -C "$AAS_SOURCE" rev-parse HEAD
 npm --prefix "$AAS_SOURCE" ci --omit=dev --ignore-scripts
 ```
 

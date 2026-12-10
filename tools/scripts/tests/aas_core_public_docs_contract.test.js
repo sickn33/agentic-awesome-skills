@@ -95,7 +95,8 @@ const localCli = 'node "$AAS_SOURCE/tools/bin/aas.js"';
 const checkoutAnchor = "#prepare-the-github-release-checkout";
 const setupGuide = fs.readFileSync(path.join(repoRoot, "docs/users/getting-started.md"), "utf8");
 const { version } = require(path.join(repoRoot, "package.json"));
-assert.ok(setupGuide.includes(`git clone --depth 1 --branch v${version} https://github.com/sickn33/agentic-awesome-skills.git "$AAS_SOURCE"`));
+assert.ok(setupGuide.includes('git clone --depth 1 --branch main https://github.com/sickn33/agentic-awesome-skills.git "$AAS_SOURCE"'));
+assert.ok(setupGuide.includes('git -C "$AAS_SOURCE" rev-parse HEAD'));
 assert.ok(setupGuide.includes('npm --prefix "$AAS_SOURCE" ci --omit=dev --ignore-scripts'));
 for (const slug of ["aas-core", "codex-cli-skills", "claude-code-skills"]) {
   const guide = fs.readFileSync(path.join(repoRoot, "docs/users", slug + ".md"), "utf8");
