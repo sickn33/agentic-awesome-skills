@@ -72,6 +72,6 @@ Expected result: Summarizes recurring public openFDA BLA facility and sterility 
 - Upstream skill repository (pinned commit `92235558ad64555d774d2fc77086982229d83c8e`, MIT): https://github.com/opvia/gxp-agent-skills
 - Interactive FDA Complete Response Letter (CRL) Explorer: https://seal.run/tools/fda-crl-explorer
 - Interactive FDA Drug Master File (DMF) Explorer: https://seal.run/tools/fda-dmf-explorer
-- 2026 State of FDA GxP Enforcement Report: https://seal.run/tools/fda-enforcement-report-2026
+- 2026 State of FDA GxP Enforcement Report & Warning Letters: https://seal.run/tools/fda-enforcement-report-2026
 - Seal GxP zero-auth MCP server (`io.github.opvia/seal-gxp`): https://seal.run/agents · https://github.com/opvia/seal-gxp-mcp
 - Open CC0 Regulatory Datasets (including `fda-complete-response-letters-2020-2026.csv`): https://github.com/opvia/fda-gxp-datasets
