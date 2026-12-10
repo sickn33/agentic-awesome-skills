@@ -37,13 +37,24 @@ The grade is won or lost in three places students skimp on: a **sharply defined 
 1. **Nothing invented.** Never fabricate sources, citations, DOIs, data, results, numbers, ethics approvals, or registrations. When information is missing, write an explicit placeholder (`[TO VERIFY: …]`) and add it to the open-questions list.
 2. **Trace results before drafting.** Match each value and claim to the named outcome, unit, comparison or model, and a specific location in verified analysis output. An unlabeled statistic stays unassigned. Naming the primary outcome elsewhere in the request or protocol does not identify the row. When a correction identifies only one value, verify that the other values belong to the same row before using them. Keep all unverified values in a separate verification list. Use empty placeholders for them and for any conclusions they support, including direction and significance. Never present simulated data as collected. Read the number log guidance in `references/analysis-and-results.md` before drafting or interpreting results supplied as notes or excerpts.
 3. **Read first, then write.** Ground substantive literature claims in the source you actually read. If access is missing, provide a matrix, questions, or an aim-based opening. Leave convergence, findings, and mechanisms open until verified. Use an abstract only within its explicit scope when full text cannot be retrieved.
-4. **Decide first, then collect.** Hypotheses, primary measure, sample size, and analysis plan are fixed before the data arrive. If data already exist, say so openly and work in retrospective mode (below). Never fake a pre-registration.
+4. **Record decisions before exposure to relevant results.** For new studies, fix hypotheses, primary measures, sample size and analysis before collection. For existing data, record what already exists and what the team has already seen.
 5. **Student supervision.** Prepare drafts and reversible checks independently. Pause for the student's decision when committing the study protocol before collection, resolving disputed data or sources, changing an approved scope, or declaring the manuscript ready for delivery. Present the decision, evidence, and recommendation together. Group routine review into meaningful batches.
 6. **Results and interpretation live in different chapters.** Results reports; Discussion interprets.
 7. **The student is the author.** Every methodological choice must be defensible out loud in front of the committee. If the student could not explain it, simplify it or teach it before writing it.
 8. **Local rules win.** University regulations, department guidelines, and the supervisor's instructions override every default in this skill, including on the use of AI tools: check what is allowed and what must be disclosed.
 9. **Participant data is protected.** No personal or non-anonymized data to external services without consent and authorization. Ask before uploading the thesis or the data to any third-party service.
 10. **Language.** Write the thesis in the language the user requests and never silently switch. This skill's instructions are in English; the output follows the user.
+
+## Which skill to use
+
+| Need | Primary skill |
+|---|---|
+| Experiment, A/B test, quasi-experiment, quantitative survey, or secondary-data inference | **`experimental-thesis-supreme`** (this skill) |
+| Compilative thesis, narrative/scoping/systematic literature review, theoretical thesis, or qualitative/case-study thesis | **`compilative-thesis-supreme`** |
+| Standalone anti-slop, tone-of-voice calibration, or prose audit on an existing draft | **`antislop-prose-supreme`** |
+| Mixed-methods thesis (quantitative + qualitative) | Coordinate both tracks explicitly: use `experimental-thesis-supreme` for the quantitative component and `compilative-thesis-supreme` for the qualitative/synthesis component |
+
+**Mixed-methods coordination (when combining quantitative + qualitative):** keep one overarching question plus component sub-questions, one shared `brief.md` and `progress.md` decisions log, a **joint display table** linking quantitative estimates + qualitative themes + integrated interpretation, and a **construct-equivalence check** before declaring a contradiction between strands.
 
 ## Where to start
 
@@ -54,7 +65,7 @@ Read `progress.md` if present to recover earlier decisions. If it conflicts with
 | "I have to write a thesis and don't know where to start", or a vague topic | Phase 0 → 1 | `references/question-and-hypotheses.md` |
 | Clear topic, study not yet designed | Phase 0 → 2 → 3 | `references/sources-and-literature.md`, then the protocol files |
 | Study designed, data not yet collected | Phase 3 (protocol audit) | `references/preregistration.md` |
-| **Data already collected** | Phase 3 in retrospective mode → 4 | `references/analysis-and-results.md` |
+| **Data already collected** | Phase 3 for existing data → 4 | `references/preregistration.md`, `references/analysis-and-results.md` |
 | Analyses done, writing needed | Phase 5 → 6 | `references/structure.md`, `references/drafting.md` |
 | Existing draft to improve | Phase 7 | `references/review-and-delivery.md` |
 | Single question ("how many participants do I need?") | The relevant file only | see file map at the bottom |
@@ -63,7 +74,7 @@ For a focused request, answer directly. If one fact blocks the requested conclus
 
 **Results without verified output.** Report the gap in the evidence notes. If the student asks for a fill-in template, use a blank marker such as `[TO VERIFY: analysis population, estimate, interval, and test from the output]`. Quote unverified numbers only in the notes. Before sending, check the thesis-ready block contains neither those numbers nor a verdict based on them. Avoid inferring power from sample size alone.
 
-**Retrospective mode (data already collected).** Reconstruct hypotheses and the analysis plan *before looking at the results*; state in the text that the plan was fixed after data collection; replace a priori power with a sensitivity analysis (minimum detectable effect at the achieved N); never compute "observed" power; treat every analysis decided after seeing the data as exploratory.
+**Existing data.** Log when the data existed, access and prior exposure to relevant results. Register a still-prospective analysis when justified and disclose prior knowledge (see `references/preregistration.md`). Label result-informed analyses exploratory. For fixed N, use sensitivity or precision analysis at the achieved N. Avoid observed power.
 
 ## Working folder
 
@@ -124,7 +135,14 @@ Read `references/sources-and-literature.md`. Find real sources, download full te
 
 ### Phase 3 — Hypotheses and study protocol
 
-This is the phase that makes a thesis experimental. Fill in `study/protocol.md` one block at a time:
+This is the phase that makes a thesis empirical and auditable. **First route by study design** so only applicable rules are enforced:
+
+- **Randomized experiment / A/B test:** full protocol (randomization unit, conditions, manipulation/attention checks, intent-to-treat vs mechanism interpretation).
+- **Quasi-experiment:** skip random assignment; foreground identification strategy, pre-treatment comparability, baseline balance, and threats to internal validity.
+- **Observational survey:** skip treatment/manipulation checks; foreground sampling frame, non-response bias, construct measurement, confounding controls, and non-causal language.
+- **Secondary / archival quantitative data:** skip primary recruitment and piloting; work in retrospective/secondary mode (data provenance, variable construction, sensitivity analysis, and explicit disclosure that data pre-existed the plan).
+
+Fill in `study/protocol.md` one block at a time:
 
 1. **Hypotheses** — `references/question-and-hypotheses.md` (Part B): falsifiable, directional, specified at three levels (conceptual, operationalized, statistical), with a smallest effect size of interest and at least one rival explanation.
 2. **Design and instrument** — `references/design-and-instrument.md`: design type, conditions, randomization, measures, scales, attention and manipulation checks, pilot.
@@ -132,14 +150,14 @@ This is the phase that makes a thesis experimental. Fill in `study/protocol.md` 
 4. **Analysis plan and pre-registration** — `references/preregistration.md`: exact model for each hypothesis, decision rules, exclusions, contingencies, optional public registration.
 5. **Ethics and privacy** — informed consent, anonymity, data retention, approval where required. Report only approvals actually obtained.
 
-**Pre-collection lock (hard gate).** Data collection may start only when all of these are true:
+**Protocol lock.** Confirm the applicable items before new data collection or a planned analysis of existing data. Record why a field is inapplicable.
 
 - [ ] final hypotheses confirmed by the user ("Is this the final hypothesis we are committing to?");
 - [ ] one primary measure per hypothesis, defined and frozen;
-- [ ] sample size calculated and realistic given the constraints;
+- [ ] new sample size justified, or existing sample construction and precision or sensitivity documented;
 - [ ] statistical model written out in full for every confirmatory hypothesis;
 - [ ] exclusion and missing-data rules fixed;
-- [ ] instrument piloted;
+- [ ] newly developed instrument piloted where appropriate, or existing measures and provenance documented;
 - [ ] ethics requirements satisfied;
 - [ ] protocol seen by the supervisor.
 
@@ -232,7 +250,6 @@ This skill is self-sufficient. If specialized tools are available in the environ
 | `references/review-and-delivery.md` | Macro and micro review, number tracing, citations, assembly, defense |
 | `scripts/prose_audit.py` | Zero-dependency IT/EN prose audit (`--claims`, `--first-sentences`, anti-slop/rhythm, `--compare`) |
 | `SOURCES.md` | Provenance and licences of the material merged into this skill |
-
 
 ## Examples
 

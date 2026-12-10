@@ -14,8 +14,7 @@ import remarkGfm from 'remark-gfm';
 import { renderSkillBody, setRootFallback } from './render-skill-body.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { name: npmPackage } = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, '../../package.json'), 'utf8'));
-const PACKAGE_URL = `https://www.npmjs.com/package/${npmPackage}`;
+const GITHUB_RELEASES_URL = 'https://github.com/sickn33/agentic-awesome-skills/releases';
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
@@ -312,7 +311,7 @@ export function buildLandingFallback({ siteBaseUrl, catalogCount }) {
     ...link,
     href: link.href.startsWith('/') ? routeToUrl(link.href, siteBaseUrl) : link.href,
   }));
-  return `<main data-prerender-fallback="true"><h1>Agentic Awesome Skills</h1><section aria-labelledby="identity-title"><h2 id="identity-title">About ${escapeHtml(projectIdentity.name)}</h2><p>${escapeHtml(projectIdentity.description)}</p><p>${escapeHtml(projectIdentity.licenseSummary)}</p><p>${escapeHtml(projectIdentity.nextStep)}</p><nav aria-label="Project and installation"><ul>${buildStaticLinkList(identityLinks)}</ul></nav></section><h2>Reusable skills for your AI coding agent.</h2><p>Explore ${catalogCount.toLocaleString('en-US')} reusable SKILL.md playbooks for Claude Code, Codex, Cursor and other coding agents. AAS Core lets your agent inspect the catalog, record its selection and preview a plan locally.</p><section id="recorded-example"><h2>Recorded example · Preview only</h2><p>Review an MCP contract. The agent chooses exact IDs; Core records and validates the choice. Review the plan before any separate installation.</p></section><section id="get-started"><h2>Start with your agent</h2><nav>${buildStaticLinkList(links)}</nav></section></main>`;
+  return `<main data-prerender-fallback="true"><h1>Agentic Awesome Skills</h1><section aria-labelledby="identity-title"><h2 id="identity-title">About ${escapeHtml(projectIdentity.name)}</h2><p>${escapeHtml(projectIdentity.description)}</p><p>${escapeHtml(projectIdentity.licenseSummary)}</p><p>${escapeHtml(projectIdentity.nextStep)}</p><nav aria-label="Project and installation"><ul>${buildStaticLinkList(identityLinks)}</ul></nav></section><h2>Reusable skills for your AI coding agent.</h2><p>Explore ${catalogCount.toLocaleString('en-US')} reusable SKILL.md playbooks for Claude Code, Codex, Cursor and other coding agents. Set up AAS Core from a GitHub release checkout so your agent can inspect the complete catalog, record its selection and preview a plan locally.</p><section id="recorded-example"><h2>Recorded example · Preview only</h2><p>Review an MCP contract. The agent chooses exact IDs; Core records and validates the choice. Review the plan before any separate installation.</p></section><section id="get-started"><h2>Start with your agent</h2><nav>${buildStaticLinkList(links)}</nav></section></main>`;
 }
 
 function buildHomeFallback({ landingPages, siteBaseUrl, skills }) {
@@ -405,7 +404,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
     : HOME_CATALOG_COUNT_FALLBACK.toLocaleString('en-US');
   const countLabel = `${formattedCount}+`;
   const title = 'Agentic Awesome Skills | AI Skills & AAS Core';
-  const description = `Explore ${countLabel} reusable skills for Claude Code, Codex and Cursor. AAS Core records your agent’s catalog selection and previews a plan locally.`;
+  const description = `Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of ${countLabel} reusable skills.`;
   const catalogBaseUrl = canonicalUrl.replace(/\/$/, '');
 
   return {
@@ -438,7 +437,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          PACKAGE_URL,
+          GITHUB_RELEASES_URL,
           HOSTED_CATALOG_URL,
         ],
       },
@@ -457,7 +456,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
         alternateName: projectIdentity.alternateName,
         description,
         url: REPOSITORY_URL,
-        sameAs: [...new Set([canonicalUrl, HOSTED_CATALOG_URL, PACKAGE_URL])],
+        sameAs: [...new Set([canonicalUrl, HOSTED_CATALOG_URL, GITHUB_RELEASES_URL])],
         mainEntityOfPage: canonicalUrl,
         codeRepository: REPOSITORY_URL,
         applicationCategory: 'DeveloperApplication',
@@ -477,12 +476,12 @@ function buildHomeMeta({ catalogCount, imageUrl, canonicalUrl }) {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
     name: SITE_NAME,
-    description: `AAS Core preview is a local agent-first boundary for neutral catalog retrieval, exact agent-owned selection, validation, and planning, backed by ${formattedCount}+ agentic skills.`,
+    description: `Set up the AAS Core preview from a GitHub release checkout. The local MCP and CLI support agent-owned selection, validation and planning for ${formattedCount}+ agentic skills.`,
     url: REPOSITORY_URL,
     sameAs: [...new Set([
       canonicalUrl,
       HOSTED_CATALOG_URL,
-      PACKAGE_URL,
+      GITHUB_RELEASES_URL,
     ])],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
@@ -548,7 +547,7 @@ function buildHomeMeta({ catalogCount, imageUrl, canonicalUrl }) {
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          PACKAGE_URL,
+          GITHUB_RELEASES_URL,
           HOSTED_CATALOG_URL,
         ],
       },
@@ -680,7 +679,7 @@ function buildWorkbenchMeta({ imageUrl, canonicalUrl }) {
     name: SITE_NAME,
     description: 'Canonical source for AAS Core, its local MCP and CLI, and the supporting skills catalog and registry evidence.',
     url: REPOSITORY_URL,
-    sameAs: [canonicalUrl, catalogRootUrl, PACKAGE_URL],
+    sameAs: [canonicalUrl, catalogRootUrl, GITHUB_RELEASES_URL],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
     applicationCategory: 'DeveloperApplication',
@@ -729,7 +728,7 @@ function buildWorkbenchMeta({ imageUrl, canonicalUrl }) {
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          PACKAGE_URL,
+          GITHUB_RELEASES_URL,
           catalogRootUrl,
         ],
       },
@@ -758,12 +757,12 @@ function buildTopicLandingMeta({ page, featuredSkills = [], imageUrl, canonicalU
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
     name: SITE_NAME,
-    description: 'AAS Core preview is a local agent-first control plane backed by an evidence-rich catalog of agentic skills.',
+    description: 'Set up the AAS Core preview from a GitHub release checkout for local catalog access, agent-owned selection and plan preview.',
     url: REPOSITORY_URL,
     sameAs: [...new Set([
       canonicalUrl,
       HOSTED_CATALOG_URL,
-      PACKAGE_URL,
+      GITHUB_RELEASES_URL,
     ])],
     mainEntityOfPage: canonicalUrl,
     codeRepository: REPOSITORY_URL,
@@ -852,7 +851,7 @@ function buildTopicLandingMeta({ page, featuredSkills = [], imageUrl, canonicalU
         url: REPOSITORY_URL,
         sameAs: [
           'https://x.com/AASkills_',
-          PACKAGE_URL,
+          GITHUB_RELEASES_URL,
           HOSTED_CATALOG_URL,
         ],
       },

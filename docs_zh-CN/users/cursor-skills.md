@@ -1,5 +1,7 @@
 # Cursor 技能
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 如果您在 GitHub 上搜索了 **Cursor 技能**，此仓库旨在作为一个实用的起点：可安装的技能、清晰的使用文档，以及与 Cursor 聊天工作流良好配合的大型库。
 
 Agentic Awesome Skills 通过 `.cursor/skills/` 路径支持 Cursor，并保持入口点简单：一次安装，然后在聊天中调用您需要的技能。
@@ -18,7 +20,7 @@ Agentic Awesome Skills 通过 `.cursor/skills/` 路径支持 Cursor，并保持�
 ## 安装 Cursor 技能
 
 ```bash
-npx agentic-awesome-skills --cursor
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --cursor
 ```
 
 ### 验证安装

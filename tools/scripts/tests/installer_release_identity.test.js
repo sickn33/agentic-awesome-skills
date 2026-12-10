@@ -5,7 +5,6 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const installer = require(path.resolve(__dirname, "..", "..", "bin", "install.js"));
-const packageMetadata = require(path.resolve(__dirname, "..", "..", "..", "package.json"));
 const installerPath = path.resolve(__dirname, "..", "..", "bin", "install.js");
 
 const publishedHead = "1111111111111111111111111111111111111111";
@@ -121,7 +120,8 @@ assert.throws(
   "an ambiguous multi-entry response must fail closed",
 );
 
-assert.strictEqual(installer.resolveInstallVersion({}), require("../../../package.json").version);
+assert.strictEqual(installer.resolveInstallVersion({}), null);
+assert.throws(() => installer.resolveInstallVersion({ versionArg: "22.0.0" }), /Use --tag v22\.0\.0/);
 assert.strictEqual(installer.resolveInstallVersion({ versionArg: "v1.2.3" }), "1.2.3");
 assert.strictEqual(
   installer.resolveInstallVersion({ versionArg: "1.2.3-rc.1+build.5" }),
@@ -190,7 +190,7 @@ if (args[0] === "clone") {
       "--path",
       target,
       "--release",
-      packageMetadata.version,
+      "15.12.0",
       "--skills",
       "safe-skill",
     ],

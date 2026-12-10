@@ -1,5 +1,6 @@
 {
   "name": "aas_core",
+  "private": true,
   "version": "22.0.0",
   "aasCore": {
     "includedFromMajor": 15,

@@ -9,7 +9,7 @@ const yaml = require("yaml");
 const root = path.resolve(__dirname,"../../..");
 const read = file => fs.readFileSync(path.join(root,file),"utf8");
 const load = file => yaml.parse(read(`.github/workflows/${file}.yml`));
-const ci = load("ci"), hygiene = load("repo-hygiene"), candidate = load("distribution-candidate"), publish = load("publish-npm"), pages = load("pages"), catalog = load("catalog-distribution");
+const ci = load("ci"), hygiene = load("repo-hygiene"), candidate = load("distribution-candidate"), pages = load("pages"), catalog = load("catalog-distribution");
 const commands = job => (job.steps || []).map(step=>step.run || "").join("\n");
 for (const name of ["pr-policy","pr-evidence","source-validation","artifact-preview"]) assert.ok(ci.jobs[name]);
 assert.equal(ci.on.pull_request.paths,undefined,"required workflows must not be path filtered");
@@ -66,19 +66,9 @@ assert.deepEqual(candidate.jobs.functional.strategy, {
 });
 assert.match(commands(candidate.jobs.functional),/distribution_manifest\.cjs verify-runtime/);
 assert.match(commands(candidate.jobs.functional),/run-installed-candidate\.mjs/);
-for (const workflow of [publish,pages]) {
-  const all = Object.values(workflow.jobs).map(commands).join("\n");
-  assert.match(all,/distribution_fetch\.cjs/);
-  assert.doesNotMatch(all,/npm run (test|app:build|sync:release-state)|npm pack/);
-}
-assert.deepEqual(Object.keys(publish.on),["workflow_dispatch"]);
-assert.deepEqual(Object.keys(publish.on.workflow_dispatch.inputs),["tag","commit"]);
-assert.equal(publish["run-name"],"Publish npm ${{ inputs.tag }} at ${{ inputs.commit }}");
-assert.match(commands(publish.jobs.publish),/git merge-base --is-ancestor "\$tag_commit" "\$main_commit"/);
-assert.match(commands(publish.jobs.publish),/test "\$tag_commit" = "\$RELEASE_COMMIT"/);
-assert.match(commands(publish.jobs.publish),/npm publish "\$candidate" --ignore-scripts --tag "\$tag"/);
-assert.match(commands(publish.jobs.publish),/then tag=next; else tag=latest/);
-assert.match(commands(publish.jobs.publish),/verify_npm_candidate\.cjs/);
+const pagesCommands = Object.values(pages.jobs).map(commands).join("\n");
+assert.match(pagesCommands,/distribution_fetch\.cjs/);
+assert.doesNotMatch(pagesCommands,/npm run (test|app:build|sync:release-state)|npm pack/);
 assert.deepEqual(pages.on.workflow_dispatch.inputs.deployment_target.options,["release"]);
 assert.match(commands(pages.jobs.build),/\.draft == false/);
 assert.match(commands(pages.jobs.build),/tag_commit[^\n]+GITHUB_SHA/);
@@ -87,7 +77,7 @@ assert.equal(catalog.jobs.candidate.if,"github.ref == 'refs/heads/main'");
 assert.doesNotMatch(Object.values(catalog.jobs).map(commands).join("\n"),/npm publish|npm version/);
 assert.match(commands(catalog.jobs.candidate),/catalog_distribution_verify\.cjs/);
 assert.deepEqual(catalog.jobs.deploy.needs,["candidate","publish"]);
-for (const workflow of [ci,hygiene,candidate,publish,pages,catalog]) {
+for (const workflow of [ci,hygiene,candidate,pages,catalog]) {
   for (const job of Object.values(workflow.jobs)) for (const step of job.steps || []) {
     if (step.uses && !step.uses.startsWith("./")) assert.match(step.uses,/@[a-f0-9]{40}$/,"actions must be immutable");
     if (step.run) assert.doesNotMatch(step.run,/git push origin (?:main|HEAD)|--admin/);

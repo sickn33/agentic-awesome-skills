@@ -13,8 +13,8 @@ Review in this order. Fix structure and evidence before polishing sentences that
 - [ ] **The question and purpose are sharp.** The introduction states a real researchable question, clear scope boundaries, and why it matters.
 - [ ] **Each chapter earns the next:** question & scope → conceptual/methodological foundation → structured synthesis or case analysis → critical discussion → conclusion.
 - [ ] **First-sentence skeleton holds.** Read paragraph openings in sequence (`scripts/prose_audit.py <file> --first-sentences`). Flag swappable "mosaic" paragraphs, intermediate treadmill restatements, unresolved threads, tangents, and vague collective attributions (`experts argue`, `molti studiosi`).
-- [ ] **Synthesis, not annotated bibliography.** Core chapters are organized by ideas, debates, analytical axes, or themes—reject any chain of "Author A (year) says… Author B (year) says…".
-- [ ] **Rival views and counter-evidence are engaged fairly.** The thesis steelmans competing schools or negative cases instead of cherry-picking confirming sources.
+- [ ] **Synthesis matches the approved framework.** By default, core chapters are organized by ideas, debates, analytical axes, or themes—flag unmotivated chains of "Author A (year) says… Author B (year) says…". If `study/framework.md` explicitly approved an author-focused or monograph structure (e.g., philosophy or history of ideas), verify analytical depth, cross-text comparison, and argument progression rather than forcing a thematic reorganization.
+- [ ] **Rival views and counter-evidence are engaged fairly (where applicable).** Steelman real competing schools or negative cases instead of cherry-picking confirming sources; for descriptive scoping/mapping reviews, do not invent artificial controversies.
 - [ ] **The Introduction promises what the thesis delivers**, no more and no less.
 - [ ] **Discussion answers "So what?"** Connects synthesis/findings back to theory and practice without merely repeating earlier chapters.
 - [ ] **Limitations are specific and honest** (corpus boundaries, language/access limits, secondary-source caveats, qualitative transferability/reflexivity), in their own subsection.
@@ -60,13 +60,23 @@ Classify any unverified item as **orphan** and either trace it to a primary loca
 
 ## 4. Citation verification
 
+For final sign-off, **return to the original primary passage** (`sources/pdf/` or primary text) rather than relying solely on an earlier agent-written reading note—otherwise an earlier misreading propagates unchecked. Track each substantive citation under one of five explicit states:
+
+| State | What is actually verified |
+|---|---|
+| `source-found` | Bibliographic record exists (authors, year, title, venue, DOI/URL) |
+| `text-read` | Relevant primary text/pages are accessible and read |
+| `claim-supported` | Original passage at exact locator supports this specific wording and scope |
+| `secondary-only` | Original known only through another source (must be cited transparently as secondary) |
+| `needs-verification` | Verification incomplete, or source version / analysis changed since last check |
+
 For every citation in the text:
 
 1. **It exists:** authors, year, title, venue, and DOI/URL match a real record in `sources/pdf/` or a verified bibliographic search. Never verify from memory.
-2. **It supports the exact claim attributed to it:** re-open the reading note or source PDF and check the specific claim or page.
+2. **The primary passage supports the exact claim attributed to it:** verify against the original source passage and locator (not just an intermediate note); if a reading note conflicts with the primary document, correct the note and the draft to match the primary document.
 3. **1-to-1 match with bibliography:** every in-text citation appears in the bibliography, and every bibliography entry is cited in the text (unless department rules ask for a wider list of consulted works).
 4. **Consistent citation style** in text, footnotes, and bibliography.
-5. **Status & edition accuracy:** published vs preprint, correct edition/translation, no retraction or superseded statute without note.
+5. **Status & edition accuracy:** published vs preprint, correct edition/translation, no retraction or superseded statute without note. If a source version changes, reset dependent claims to `needs-verification`.
 
 ---
 
@@ -111,7 +121,7 @@ Any question the student cannot answer points to a section to clarify or strengt
 
 ## Final checklist
 
-- [ ] Macro review findings resolved; zero author-by-author summary chains
+- [ ] Macro review findings resolved; structure matches approved `study/framework.md` (thematic synthesis by default, or justified analytical/monograph structure)
 - [ ] Framework / methodology audit complete
 - [ ] Every quote, case fact, and secondary number traced; zero orphans
 - [ ] Every citation verified for existence and content; 1-to-1 match with bibliography

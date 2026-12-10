@@ -83,7 +83,8 @@ To audit the saved artifacts, run from a directory outside an AAS source checkou
 (npm may otherwise resolve the local package rather than the requested executable):
 
 ```bash
-npm exec --yes --ignore-scripts --package=agentic-awesome-skills@16.7.0 -- aas stack audit \
+AAS_CLI="/absolute/path/to/your/existing/aas.js"
+node "$AAS_CLI" stack audit \
   --manifest /absolute/path/to/workbench-qa/aas-stack.json \
   --evidence /absolute/path/to/workbench-qa/aas-selection-evidence.json \
   --plan /absolute/path/to/workbench-qa/plan.json

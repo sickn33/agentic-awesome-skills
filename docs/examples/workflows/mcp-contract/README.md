@@ -53,7 +53,8 @@ The first six-file export request was 4,452 argument bytes and hit the published
 To validate all three recorded artifacts against their published catalog, run outside an AAS source checkout. npm may otherwise resolve the local package rather than the requested executable. Replace these paths with the example's absolute paths:
 
 ```bash
-npm exec --yes --ignore-scripts --package=agentic-awesome-skills@16.7.0 -- aas stack audit \
+AAS_CLI="/absolute/path/to/your/existing/aas.js"
+node "$AAS_CLI" stack audit \
   --manifest /absolute/path/to/mcp-contract/aas-stack.json \
   --evidence /absolute/path/to/mcp-contract/aas-selection-evidence.json \
   --plan /absolute/path/to/mcp-contract/plan.json

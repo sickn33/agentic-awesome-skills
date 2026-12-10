@@ -105,7 +105,7 @@ Prioritize by severity: **P0 + P1** on every pass; **P2** in context during full
 ### P0 — Credibility killers (fix immediately)
 
 - **Chat and editing residue:** `Certainly!`, `I hope this helps`, `Here is the revised version`, `Certamente!`, `Spero ti sia utile`, `Ecco la versione migliorata`, or meta-narration (`I have shortened this paragraph`). Delete entirely while protecting any substantive clause in the same sentence.
-- **Knowledge-cutoff disclaimers:** `as of my last update`, `based on available information`, `alla data del mio ultimo aggiornamento`, `sulla base delle informazioni disponibili`.
+- **Knowledge-cutoff disclaimers:** `as of my last knowledge cutoff/update`, `based on the information available to me`, `alla data del mio ultimo aggiornamento`, `fino al mio ultimo aggiornamento`. **Do not** confuse these with legitimate epistemic qualifications of the evidence (e.g., `based on available information, we cannot determine whether…`, `sulla base delle informazioni disponibili, non possiamo stabilire…`), which must be preserved.
 - **Vague collective attributions:** `experts argue`, `numerous studies have shown`, `molti studiosi ritengono`, `fonti autorevoli affermano` with no specific citation. Name and cite the verified source, or flag the gap in the review notes.
 - **Unsupported statistical "significant" / "significativo":** in research and quantitative reports, `significant`/`significativo` implies a statistical test. Pair it with the test, estimate, or interval nearby; otherwise use a non-statistical word (`substantial`, `marked`, `ampio`, `marcato`) or state the magnitude directly.
 - **Unresolved placeholders in final text:** `[TO VERIFY`, `TODO`, `TBD`, `XX`, or invented quotes/numbers.
@@ -218,8 +218,8 @@ python3 scripts/prose_audit.py draft.md --claims
 # 2. First-sentence skeleton: read paragraph openings in sequence for coherence
 python3 scripts/prose_audit.py draft.md --first-sentences
 
-# 3. Bilingual anti-slop & rhythm audit (auto-detects Italian or English)
-python3 scripts/prose_audit.py draft.md --lang auto
+# 3. Bilingual anti-slop & rhythm audit (use --profile qualitative or general for non-quantitative chapters)
+python3 scripts/prose_audit.py draft.md --lang auto --profile qualitative
 
 # 4. Post-rewrite preservation check: verify numbers, citations, and refs survived
 python3 scripts/prose_audit.py --compare before.md after.md

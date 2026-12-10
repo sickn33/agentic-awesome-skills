@@ -33,7 +33,7 @@ Indicative body share (adapt to discipline and level):
 ### Bachelor's compilative thesis (typical 3–4 chapters)
 1. **Introduction:** problem framing, central question & sub-questions, significance, core definitions, scope boundaries, chapter map.
 2. **Chapter 1 — Theoretical & conceptual foundations:** key constructs, historical/disciplinary roots, main schools of thought.
-3. **Chapter 2 — Thematic synthesis of the literature (or 2 chapters by analytical axis):** organized by ideas and debates (consensus → divergence → reasons for disagreement), never author-by-author summaries.
+3. **Chapter 2 — Thematic synthesis of the literature (or 2 chapters by analytical axis):** normally organized by ideas and debates (consensus → divergence → reasons for disagreement). Keep an approved author-focused reconstruction when it traces relationships and compares arguments.
 4. **Chapter 3 — Critical discussion, applications, and open questions:** direct answer to the question, comparative evaluation of rival positions, practical/policy/theoretical implications, limits of the literature and of this review, future directions.
 5. **Conclusions:** concise synthesis, final takeaway tied back to the question, closing sentence.
 6. **References & Appendices** (optional search log / literature matrix summary).

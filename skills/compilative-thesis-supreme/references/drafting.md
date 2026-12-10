@@ -29,7 +29,7 @@ Draft in subsections of roughly 500–1000 words and update `progress.md` after 
 
 For the full editing contract, bilingual IT/EN anti-slop catalog, section-scale pattern audit, and discipline norms, read `references/academic-prose-and-anti-slop.md`.
 
-- **One paragraph, one analytical point—never author-by-author summaries.** Open with the idea, tension, or theme; bring authors or cases in as evidence. Vary paragraph architecture across adjacent blocks (tension-first, comparison-first, evidence-first, short 2-sentence pivot) instead of repeating `generic opener → summary → didactic closer`.
+- **One paragraph, one analytical point.** Use the approved structure. Even in an author-focused section, develop an analytical point and connect it to the comparative argument. Vary paragraph architecture across adjacent blocks (tension-first, comparison-first, evidence-first, short 2-sentence pivot) instead of repeating `generic opener → summary → didactic closer`.
 - **Check paragraph openings in sequence** (`scripts/prose_audit.py <file> --first-sentences`) so they trace an argument, not a flat list of headings.
 - **Link by content, not filler glue.** Cut mechanical sentence-initial transitions (`Inoltre`, `In questo contesto`, `Moreover`, `Furthermore`) whenever repeating the construct or picking up the prior sentence's claim carries the link naturally.
 - **Keep one term per construct.** Never cycle synonyms (`governance` → `stewardship` → `oversight`) for stylistic variety when naming the same concept.

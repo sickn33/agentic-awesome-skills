@@ -36,6 +36,7 @@ import json
 import re
 import statistics
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 
 for _stream in (sys.stdout, sys.stderr):
@@ -299,7 +300,7 @@ IT_PATTERNS: list[tuple[str, str, float, str, str]] = [
     ),
     (
         r"\b(?:alla data del mio ultimo aggiornamento|fino al mio ultimo aggiornamento|"
-        r"sulla base delle informazioni disponibili)\b",
+        r"secondo il mio ultimo aggiornamento|al mio cutoff di conoscenza)\b",
         "P0",
         10.0,
         "cutoff-disclaimer",
@@ -532,10 +533,13 @@ IT_TRANSITION_START = re.compile(
 )
 
 STATS_CONTEXT = re.compile(
-    r"(p\s*[<=>≤≥]|\bci\b|\bic\b|confidence interval|intervallo di confidenza|\bt\(|\bf\(|"
+    r"(p\s*[<=>≤≥]|(?-i:\b(?:CI|IC)\b)\s*(?:=|:|\[|\(|[0-9])|95\s*%\s*(?-i:(?:CI|IC))\b|"
+    r"confidence interval|intervallo di confidenza|\bt\(|\bf\(|"
     r"χ2|chi[- ]?quadr|chi[- ]?square|\bz\s*=|\br\s*=|effect size|dimensione dell'effetto|"
-    r"cohen|odds ratio|hazard ratio|relative risk|\b(?:hr|or|rr|aor|ahr|beta|β|η²|eta)\b|"
-    r"95\s*%|statistic|anova|regression|t-test|mann-whitney|wilcoxon|kruskal|test\b|\bα|alpha\s*=)",
+    r"cohen|odds ratio|hazard ratio|relative risk|"
+    r"(?-i:\b(?:OR|HR|RR|aOR|aHR)\b)\s*(?:=|:|\(|[0-9])|"
+    r"\b(?:beta|β|η²|eta)\s*=|"
+    r"95\s*%|statistic|anova|regression|t-test|mann-whitney|wilcoxon|kruskal|test\b|\b(?:α|alpha)\s*=)",
     re.I,
 )
 
@@ -557,26 +561,137 @@ ENGLISH_STOPWORDS = {
 # ---------------------------------------------------------------------------
 
 
-def read_input(path: str) -> str:
+_W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _extract_docx_xml_text(xml_bytes: bytes, include_tables: bool) -> str:
+    """Extract paragraph text from a WordprocessingML part using ElementTree, dropping w:del."""
+    root = ET.fromstring(xml_bytes)
+    if not root.tag.startswith(_W_NS):
+        raise ValueError("unsupported WordprocessingML namespace")
+
+    def _walk(elem: ET.Element, out: list[str]) -> None:
+        tag = elem.tag
+        if tag == f"{_W_NS}del":
+            return
+        if tag == f"{_W_NS}tbl":
+            if not include_tables:
+                out.append("\n\n")
+                return
+            for tr in elem.findall(f".//{_W_NS}tr"):
+                cells: list[str] = []
+                for tc in tr.findall(f"./{_W_NS}tc"):
+                    cell_parts: list[str] = []
+                    for p in tc.findall(f".//{_W_NS}p"):
+                        p_buf: list[str] = []
+                        _walk_runs(p, p_buf)
+                        txt = "".join(p_buf).strip()
+                        if txt:
+                            cell_parts.append(txt)
+                    cells.append(" ".join(cell_parts))
+                if any(cells):
+                    out.append(" | ".join(cells) + "\n")
+            out.append("\n")
+            return
+        if tag == f"{_W_NS}p":
+            p_buf: list[str] = []
+            _walk_runs(elem, p_buf)
+            line = "".join(p_buf).strip()
+            if line:
+                out.append(line + "\n\n")
+            return
+        for child in elem:
+            _walk(child, out)
+
+    def _walk_runs(elem: ET.Element, buf: list[str]) -> None:
+        tag = elem.tag
+        if tag == f"{_W_NS}del":
+            return
+        if tag == f"{_W_NS}t" and elem.text:
+            buf.append(elem.text)
+            return
+        if tag == f"{_W_NS}tab":
+            buf.append(" ")
+            return
+        if tag in (f"{_W_NS}br", f"{_W_NS}cr"):
+            buf.append("\n")
+            return
+        for child in elem:
+            _walk_runs(child, buf)
+
+    chunks: list[str] = []
+    _walk(root, chunks)
+    return "".join(chunks)
+
+
+def read_input_with_coverage(path: str, include_tables: bool = False) -> tuple[str, dict[str, str]]:
     if path == "-":
-        return sys.stdin.read()
+        return sys.stdin.read(), {
+            "body": "checked",
+            "tables": "checked" if include_tables else "excluded-for-prose",
+            "footnotes": "n/a",
+            "endnotes": "n/a",
+        }
     if path.lower().endswith(".docx"):
         with zipfile.ZipFile(path) as zf:
-            xml = zf.read("word/document.xml").decode("utf-8")
-        # Drop tracked deletions so only active prose is inspected
-        xml = re.sub(r"<w:del\b[^>]*>.*?</w:del>", "", xml, flags=re.S)
-        xml = xml.replace("</w:p>", "\n\n")
-        return re.sub(r"<[^>]+>", "", xml)
+            names = set(zf.namelist())
+            parts: list[str] = []
+            parts.append(_extract_docx_xml_text(zf.read("word/document.xml"), include_tables=include_tables))
+            cov: dict[str, str] = {
+                "body": "checked",
+                "tables": "checked" if include_tables else "excluded-for-prose",
+                "footnotes": "absent",
+                "endnotes": "absent",
+                "other_docx_parts": "not-checked",
+            }
+            if "word/footnotes.xml" in names:
+                fn_text = _extract_docx_xml_text(zf.read("word/footnotes.xml"), include_tables=include_tables).strip()
+                if fn_text:
+                    parts.append("\n" + fn_text)
+                cov["footnotes"] = "checked"
+            if "word/endnotes.xml" in names:
+                en_text = _extract_docx_xml_text(zf.read("word/endnotes.xml"), include_tables=include_tables).strip()
+                if en_text:
+                    parts.append("\n" + en_text)
+                cov["endnotes"] = "checked"
+        return "\n".join(parts), cov
     with open(path, encoding="utf-8") as fh:
-        return fh.read()
+        return fh.read(), {
+            "body": "checked",
+            "tables": "checked" if include_tables else "excluded-for-prose",
+            "footnotes": "n/a",
+            "endnotes": "n/a",
+        }
+
+
+def read_input(path: str, include_tables: bool = False) -> str:
+    text, _ = read_input_with_coverage(path, include_tables=include_tables)
+    return text
+
+
+def _replace_keeping_newlines(match: re.Match[str]) -> str:
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def mask_direct_quotes_multiline(text: str) -> str:
+    """Replace single-line and multi-line direct quotations (no arbitrary length cap), preserving line numbers."""
+    text = re.sub(r"«[^»]{2,}»", _replace_keeping_newlines, text, flags=re.S)
+    text = re.sub(r"“[^”]{2,}”", _replace_keeping_newlines, text, flags=re.S)
+    # Double-quoted spans within the same paragraph (no blank line break)
+    text = re.sub(r'"(?:[^"\n]|\n(?!\s*\n)){2,}"', _replace_keeping_newlines, text)
+    return text
+
+
+def mask_display_math_multiline(text: str) -> str:
+    """Mask multi-line $$...$$ and \\[...\\] display math blocks while preserving line numbers."""
+    text = re.sub(r"\$\$.*?\$\$", _replace_keeping_newlines, text, flags=re.S)
+    text = re.sub(r"\\\[.*?\\\]", _replace_keeping_newlines, text, flags=re.S)
+    return text
 
 
 def mask_direct_quotes(line: str) -> str:
-    """Replace quoted spans with spaces so direct quotations are protected from style flags."""
-    line = re.sub(r"«[^»]{2,400}»", " ", line)
-    line = re.sub(r"“[^”]{2,400}”", " ", line)
-    line = re.sub(r'"[^"\n]{2,400}"', " ", line)
-    return line
+    """Replace quoted spans on a single line with spaces so direct quotations stay protected."""
+    return mask_direct_quotes_multiline(line)
 
 
 def is_latex_text(text: str, path: str = "") -> bool:
@@ -597,7 +712,10 @@ def extract_prose_lines(
         r"(?:equation|align|gather|multline|eqnarray|verbatim|lstlisting|minted|"
         r"tikzpicture|tabular|table|figure)\*?"
     )
-    for n, raw in enumerate(text.splitlines(), 1):
+    source_text = mask_display_math_multiline(text)
+    if mask_quotes:
+        source_text = mask_direct_quotes_multiline(source_text)
+    for n, raw in enumerate(source_text.splitlines(), 1):
         line = raw
         stripped = line.strip()
         if stripped.startswith(("```", "~~~")):
@@ -629,8 +747,8 @@ def extract_prose_lines(
             if re.search(rf"\\end\{{{envs}\}}", line):
                 skip_env -= 1
             continue
-        # Skip Markdown table rows and horizontal rules
-        if stripped.startswith("|") or re.match(r"^[-*_]{3,}$", stripped):
+        # Skip Markdown table rows, blockquotes (protected quotations), and horizontal rules
+        if stripped.startswith("|") or (mask_quotes and stripped.startswith(">")) or re.match(r"^[-*_]{3,}$", stripped):
             continue
         if is_latex:
             line = re.sub(r"(?<!\\)%.*", "", line)
@@ -650,8 +768,6 @@ def extract_prose_lines(
         line = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", line)
         line = re.sub(r"https?://\S+", " ", line)
         line = re.sub(r"^\s{0,3}#{1,6}\s*", "", line)
-        if mask_quotes:
-            line = mask_direct_quotes(line)
         line = re.sub(r"[{}]", "", line)
         if line.strip():
             out.append((n, line))
@@ -712,8 +828,9 @@ def detect_language(prose: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def analyse(text: str, lang_opt: str = "auto", path: str = "") -> dict:
+def analyse(text: str, lang_opt: str = "auto", path: str = "", profile: str = "quantitative") -> dict:
     latex = is_latex_text(text, path)
+    raw_lines = text.splitlines()
     lines = extract_prose_lines(text, mask_quotes=True, is_latex=latex)
     prose = "\n".join(t for _, t in lines)
     lang = detect_language(prose) if lang_opt == "auto" else lang_opt
@@ -731,20 +848,33 @@ def analyse(text: str, lang_opt: str = "auto", path: str = "") -> dict:
                 findings.append(Finding(n, sev, cat, w, m.group(0).strip(), hint))
 
         # Check unsupported statistical "significant(ly)" / "significativ*"
+        # Use unmasked raw line + immediate neighbors so inline math ($p = 0.01$) is visible.
         sig_rx = (
             r"\bsignificativ(?:o|a|i|e|amente)\b"
             if lang == "it"
             else r"\bsignificant(?:ly)?\b"
         )
+        raw_context = " ".join(
+            raw_lines[idx]
+            for idx in range(max(0, n - 2), min(len(raw_lines), n + 1))
+        )
         for m in re.finditer(sig_rx, t, re.I):
             window = t[max(0, m.start() - 140) : m.end() + 140]
-            if not STATS_CONTEXT.search(window):
-                hint = (
-                    "In una tesi sperimentale 'significativo' richiama un test statistico: affianca test/stima o usa 'ampio'/'marcato'."
-                    if lang == "it"
-                    else "In empirical prose 'significant' implies a statistical test: pair with the statistic or use 'substantial'/'marked'."
-                )
-                findings.append(Finding(n, "P0", "unsupported-significance", 2.0, m.group(0), hint))
+            if not STATS_CONTEXT.search(window) and not STATS_CONTEXT.search(raw_context):
+                if profile == "quantitative":
+                    hint = (
+                        "In prosa quantitativa 'significativo' richiama un test statistico: affianca test/stima o usa 'ampio'/'marcato'/'rilevante'."
+                        if lang == "it"
+                        else "In quantitative prose 'significant' implies a statistical test: pair with the statistic or use 'substantial'/'marked'."
+                    )
+                    findings.append(Finding(n, "P0", "unsupported-significance", 2.0, m.group(0), hint))
+                else:
+                    hint = (
+                        "[Profilo non quantitativo] Verifica se 'significativo' è generico: se possibile indica la grandezza o la proprietà concreta."
+                        if lang == "it"
+                        else "[Non-quantitative profile] Check if 'significant' is vague filler; state the concrete magnitude or property if helpful."
+                    )
+                    findings.append(Finding(n, "P2", "vague-significance", 0.5, m.group(0), hint))
 
         # Check bold-colon report bullets in narrative text
         if re.match(r"^\s*[-*]\s+\*\*[^*]{2,45}:\*\*", t):
@@ -1062,7 +1192,8 @@ EVIDENCE_SIGNALS: list[tuple[str, str]] = [
     (
         "display-or-section-ref",
         r"\b(?:Fig(?:ur[ae]s?)?\.?|Tab(?:ell[ae]|les?)?\.?|Eq(?:uazion[ei]|uations?|s)?\.?|"
-        r"Sez(?:ion[ei])?\.?|Sections?|Cap(?:itol[oi])?\.?|Appendic[ei]|Appendix|Ipotesi|H\d+)\s*[A-Z]?\d*|"
+        r"Sez(?:ion[ei])?\.?|Sections?|Cap(?:itol[oi])?\.?|Appendic[ei]|Appendix|Ipotesi)\s+[A-Z]?\d+[a-z]?\b|"
+        r"\bH\d+[a-z]?\b|"
         r"\\(?:ref|eqref|autoref|cref)\{",
     ),
     ("acronym", r"\b[A-Z]{2,}[a-z0-9-]*\b"),
@@ -1139,18 +1270,41 @@ def extract_anchors(text: str) -> dict[str, Counter]:
             text,
         )
     )
-    # Direct quotations (verbatim protection check)
+    # Direct quotations (verbatim protection check, single- and multi-line, no length cap)
     quotes = Counter(
-        m.group(0).strip()
-        for m in re.finditer(r"«[^»]{2,400}»|“[^”]{2,400}”|\"[^\"\n]{2,400}\"", text)
+        re.sub(r"\s+", " ", m.group(0).strip())
+        for m in re.finditer(
+            r'«[^»]{2,}»|“[^”]{2,}”|"(?:[^"\n]|\n(?!\s*\n)){2,}"',
+            text,
+            flags=re.S,
+        )
     )
-    # Citations: (Author, 2022), \cite{...}, [12]
-    cites_raw = (
-        re.findall(r"\\cite[tp]?\*?(?:\[[^\]]*\])*\{([^}]+)\}", text)
-        + re.findall(r"\(([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'-]+(?: et al\.)?,? \d{4}[a-z]?)\)", text)
-        + re.findall(r"\[(\d+(?:[,\u2013-]\s?\d+)*)\]", text)
+    # Citations:
+    # 1. LaTeX / BibLaTeX commands (\cite, \citep, \citet, \autocite, \textcite, \parencite, \footcite, \fullcite)
+    # 2. Parenthetical author-year including multi-author (Rossi & Bianchi, 2022; Rossi e Bianchi, 2022)
+    # 3. Narrative author-year: Rossi (2022), Rossi et al. (2022), Rossi & Bianchi (2022), Rossi e Bianchi (2022)
+    # 4. Numeric bracket citations: [12], [1, 3-5]
+    author_tok = r"[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'-]+"
+    author_group = rf"{author_tok}(?:(?:\s*(?:,|&|and|e)\s*{author_tok})*|\s+et\s+al\.)"
+    latex_cites = re.findall(
+        r"\\(?:auto|text|paren|foot|full|smart|super)?cite[tp]?\*?(?:\[[^\]]*\])*\{([^}]+)\}",
+        text,
     )
-    cites = Counter(c.strip() for c in cites_raw)
+    author_year = rf"{author_group}(?:,\s*|\s+)\d{{4}}[a-z]?"
+    page_locator = r"(?:\s*,\s*pp?\.\s*\d+(?:[-–]\d+)?)?"
+    paren_cites = re.findall(
+        rf"\(({author_year}{page_locator}(?:\s*;\s*{author_year}{page_locator})*)\)",
+        text,
+    )
+    narrative_cites = [
+        f"{a} ({y})"
+        for a, y in re.findall(rf"\b({author_group})\s*\((\d{{4}}[a-z]?)\)", text)
+    ]
+    numeric_cites = re.findall(r"\[(\d+(?:[,\u2013-]\s?\d+)*)\]", text)
+    cites = Counter(
+        re.sub(r"\s+", " ", c.strip())
+        for c in (latex_cites + paren_cites + narrative_cites + numeric_cites)
+    )
     # Display / appendix / hypothesis references
     refs = Counter(
         m.group(0).strip()
@@ -1173,7 +1327,27 @@ def extract_anchors(text: str) -> dict[str, Counter]:
     }
 
 
-def compare_preservation(old_text: str, new_text: str) -> dict:
+def _extract_number_contexts(text: str) -> list[tuple[str, str]]:
+    """Pair each numeric token with the preceding label/clause snippet to flag swapped attributions."""
+    pairs: list[tuple[str, str]] = []
+    num_rx = re.compile(r"(?:[<>≤≥=]\s*)?[+\-−]?(?<![A-Za-z_])\d+(?:[.,]\d+)?\s?%?")
+    for m in num_rx.finditer(text):
+        num = re.sub(r"\s+", " ", m.group(0).strip())
+        prefix = text[max(0, m.start() - 55) : m.start()]
+        # Keep colons and table cell labels intact so 'Gruppo A: 20%' and '| Gruppo A | 20% |' retain the label
+        prefix = re.split(r"[.;!?\n,]", prefix)[-1]
+        tokens = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]+", prefix.lower())
+        ctx = " ".join(tokens[-3:]) if tokens else ""
+        if ctx:
+            pairs.append((num, ctx))
+    return pairs
+
+
+def compare_preservation(
+    old_text: str,
+    new_text: str,
+    coverage: dict[str, str] | None = None,
+) -> dict:
     before = extract_anchors(old_text)
     after = extract_anchors(new_text)
     report: dict[str, dict[str, list[str]]] = {}
@@ -1184,11 +1358,47 @@ def compare_preservation(old_text: str, new_text: str) -> dict:
         if dropped or added:
             has_drift = True
         report[key] = {"dropped": dropped, "added": added}
+
+    # Heuristic swap check: same numbers preserved, but local preceding entity/label swapped
+    attribution_shifts: list[str] = []
+    if not report["numbers"]["dropped"] and not report["numbers"]["added"]:
+        old_ctx = _extract_number_contexts(old_text)
+        new_ctx = _extract_number_contexts(new_text)
+        if len(old_ctx) >= 2 and len(old_ctx) == len(new_ctx):
+            old_map = Counter(old_ctx)
+            new_map = Counter(new_ctx)
+            if old_map != new_map:
+                old_by_ctx: dict[str, list[str]] = {}
+                new_by_ctx: dict[str, list[str]] = {}
+                for num, ctx in old_ctx:
+                    old_by_ctx.setdefault(ctx, []).append(num)
+                for num, ctx in new_ctx:
+                    new_by_ctx.setdefault(ctx, []).append(num)
+                for ctx, old_nums in old_by_ctx.items():
+                    if ctx in new_by_ctx and sorted(old_nums) != sorted(new_by_ctx[ctx]):
+                        attribution_shifts.append(
+                            f"'{ctx}': {old_nums} -> {new_by_ctx[ctx]}"
+                        )
+
+    if has_drift:
+        status = "changes-detected"
+    elif attribution_shifts:
+        status = "attribution-shift-suspect"
+    else:
+        status = "numeric-tokens-preserved"
+
+    cov_report = dict(coverage or {"body": "checked", "tables": "checked", "footnotes": "n/a", "endnotes": "n/a"})
+    cov_report["citation_extraction"] = "heuristic-partial"
+    cov_report["semantic_verification"] = "required"
+
     return {
-        "status": "changes-detected" if has_drift else "anchors-preserved",
+        "status": status,
+        "semantic_verification_required": True,
+        "coverage": cov_report,
+        "attribution_shifts": attribution_shifts,
         "note": (
-            "Mechanical anchor check (signed numbers/operators, verbatim quotes, citations, display refs, placeholders). "
-            "Verify modality, negation, attribution attachment, scope, and causal force separately."
+            "Mechanical token check only (signed numbers/operators, verbatim quotes, heuristic citations, display refs, placeholders). "
+            "Passing this check is NOT semantic approval: verify attribution, units, negation, modality, scope, and causal force manually."
         ),
         "diff": report,
     }
@@ -1203,6 +1413,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("path", nargs="?", help="file (.md .tex .txt .docx) or - for stdin")
     ap.add_argument("--lang", choices=("auto", "it", "en"), default="auto", help="language mode (default: auto)")
+    ap.add_argument(
+        "--profile",
+        choices=("quantitative", "qualitative", "technical", "general"),
+        default="quantitative",
+        help="document profile controlling statistical-significance strictness (default: quantitative)",
+    )
     ap.add_argument("--json", action="store_true", help="emit JSON output")
     ap.add_argument("--claims", action="store_true", help="content pre-pass: flag 40+ word paragraphs with no visible evidence anchor")
     ap.add_argument("--first-sentences", action="store_true", help="print opening sentence of each paragraph in sequence")
@@ -1212,28 +1428,43 @@ def main() -> int:
 
     if args.compare:
         try:
-            old_t = read_input(args.compare[0])
-            new_t = read_input(args.compare[1])
-        except (OSError, UnicodeDecodeError, KeyError, zipfile.BadZipFile) as exc:
+            old_t, cov_old = read_input_with_coverage(args.compare[0], include_tables=True)
+            new_t, cov_new = read_input_with_coverage(args.compare[1], include_tables=True)
+        except (OSError, UnicodeDecodeError, KeyError, zipfile.BadZipFile, ET.ParseError, ValueError) as exc:
             print(f"error: cannot read comparison inputs: {exc}", file=sys.stderr)
             return 2
-        res = compare_preservation(old_t, new_t)
+        merged_cov = {
+            k: old if (old := cov_old.get(k, "n/a")) == (new := cov_new.get(k, "n/a")) else f"{old}/{new}"
+            for k in cov_old.keys() | cov_new.keys()
+        }
+        res = compare_preservation(old_t, new_t, coverage=merged_cov)
         if args.json:
             print(json.dumps(res, indent=2, ensure_ascii=False))
         else:
             print(f"Preservation check: {res['status']}")
+            cov = res["coverage"]
+            print(
+                f"Coverage: body={cov['body']}, tables={cov['tables']}, "
+                f"footnotes={cov['footnotes']}, endnotes={cov['endnotes']}, "
+                f"citations={cov['citation_extraction']}, semantic={cov['semantic_verification']}"
+            )
+            if "other_docx_parts" in cov:
+                print(f"Other DOCX parts: {cov['other_docx_parts']}")
             for k, d in res["diff"].items():
                 if d["dropped"] or d["added"]:
                     print(f"  [{k}] dropped={d['dropped']}  added={d['added']}")
+            if res.get("attribution_shifts"):
+                for shift in res["attribution_shifts"]:
+                    print(f"  [attribution-shift-suspect] {shift}")
             print(res["note"])
-        return 1 if res["status"] != "anchors-preserved" else 0
+        return 1 if res["status"] != "numeric-tokens-preserved" else 0
 
     if not args.path:
         ap.error("provide a file path (or - for stdin), or use --compare BEFORE AFTER")
 
     try:
         text = read_input(args.path)
-    except (OSError, UnicodeDecodeError, KeyError, zipfile.BadZipFile) as exc:
+    except (OSError, UnicodeDecodeError, KeyError, zipfile.BadZipFile, ET.ParseError, ValueError) as exc:
         print(f"error: cannot read {args.path}: {exc}", file=sys.stderr)
         return 2
 
@@ -1259,7 +1490,7 @@ def main() -> int:
                     print(f"  P{item['index']:<3} (L{item['line']}, {item['words']}w): {item['first_sentence']}")
         return 0
 
-    result = analyse(text, lang_opt=args.lang, path=args.path)
+    result = analyse(text, lang_opt=args.lang, path=args.path, profile=args.profile)
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:

@@ -1,5 +1,7 @@
 # Antigravity 工作流
 
+> npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+
 > 工作流手册，以更少的摩擦协调多个技能。
 
 ## 什么是工作流？
@@ -15,7 +17,7 @@
 
 ## 如何使用工作流
 
-1. 安装一次仓库（`npx agentic-awesome-skills`）。
+1. 安装一次仓库（`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`）。
 2. 选择符合您即时目标的工作流。
 3. 按顺序执行步骤，并在每个步骤中调用的列出的技能。
 4. 在每个步骤保留输出成果（计划、决策、测试、验证证据）。

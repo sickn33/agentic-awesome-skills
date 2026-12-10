@@ -55,17 +55,16 @@ def core_release_status(metadata: dict) -> str:
     )
 
 
-def core_release_boundary(metadata: dict, npm_setup_version: str, npm_package: str) -> str:
+def core_release_boundary(metadata: dict) -> str:
     version = metadata["version"]
     if not metadata["core_included"]:
         return (
-            f"Release boundary: the published V{version} package predates AAS Core; use only a release "
+            f"Release boundary: GitHub V{version} predates AAS Core; use only a release "
             "whose notes explicitly state that it includes Core."
         )
     return (
         f"Release boundary: GitHub V{version} includes AAS Core under the Agent-First Preview. "
-        f"The local MCP setup guides use the published {npm_package}@{npm_setup_version} runtime and its bundled catalog. "
-        "For current skill files, follow https://aaskills.tech/docs/getting-started/#install-and-update-without-npm"
+        "npm publication is permanently disabled."
     )
 
 

@@ -1,5 +1,7 @@
 # 📦 Gói Kỹ năng Antigravity (Skill Bundles)
 
+> Việc phát hành qua npm đã dừng vĩnh viễn. Xem [hướng dẫn cài từ GitHub](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm). Trước khi chạy các ví dụ bên dưới, hãy [chuẩn bị bản sao mã nguồn](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout).
+
 Bạn không biết bắt đầu từ đâu? Hãy chọn một gói dưới đây để sỡ hữu bộ kỹ năng được tuyển chọn phù hợp cho vai trò của bạn.
 
 ## 🚀 Gói Khởi đầu "Thiết yếu" (Essentials)
@@ -121,4 +123,4 @@ _Để tạo ra những trải nghiệm hoàn hảo đến từng pixel._
 
 ---
 
-_Để sử dụng một gói kỹ năng, hãy cài repository một lần bằng `npx agentic-awesome-skills`, rồi yêu cầu trợ lý AI sử dụng các skill được liệt kê trong gói._
+_Để sử dụng một gói kỹ năng, hãy cài repository một lần bằng `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`, rồi yêu cầu trợ lý AI sử dụng các skill được liệt kê trong gói._

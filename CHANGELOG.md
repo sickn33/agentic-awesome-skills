@@ -38,6 +38,10 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+### Fixed
+
+- Improve prose preservation checks, quantitative study planning, and evidence review across `antislop-prose-supreme`, `compilative-thesis-supreme`, and `experimental-thesis-supreme`.
+
 ## [22.0.0] - 2026-12-09 - "Release Verification, Design Research, and Agent Workflows"
 
 AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release checks for fonts, offline maps, Linux desktop apps and digital archives, plus practical workflows for design research, media editing, and agent tools.
@@ -58,7 +62,7 @@ AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release c
 
 ### Security and distribution
 
-- Publish the AAS Core runtime on npm under `aas_core` starting with 22.0.0, with updated setup commands and compatibility for older pinned releases.
+- AAS v22 is distributed through GitHub Releases. npm publication is permanently disabled. A fresh managed AAS Core MCP installation is unavailable.
 - Align both Remotion dependencies across all three canonical fixture projects and update the optional StageShow preview dependency and lockfile.
 - Keep registry catalog updates, isolated runtime installs, and distribution verification working as the packaged catalog grows by sharing a bounded expanded-size limit for the verified npm archive.
 
