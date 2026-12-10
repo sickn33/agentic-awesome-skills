@@ -75,6 +75,6 @@ Expected result: Separates the high-risk potency calculation formula and out-of-
 - 21 CFR Part 11 & EU Annex 11 Readiness Checklist: https://seal.run/tools/part-11-readiness
 - GAMP 5 (2nd Ed.) Software Category Classifier: https://seal.run/tools/gamp-category
 - Free GxP Validation & Quality Templates: https://seal.run/tools/templates
-- Paperless Validation & Working Records: https://seal.run/validation · https://seal.run/records
+- Paperless Validation, CSA Comparison & Working Records: https://seal.run/validation · https://seal.run/kneat-replacement · https://seal.run/records
 - Seal GxP zero-auth MCP server (`io.github.opvia/seal-gxp`): https://seal.run/agents · https://github.com/opvia/seal-gxp-mcp
 - Open CC0 Regulatory Datasets: https://github.com/opvia/fda-gxp-datasets
