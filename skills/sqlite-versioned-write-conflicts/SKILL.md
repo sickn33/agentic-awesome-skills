@@ -23,7 +23,7 @@ Make a stale edit observable by including the expected version in the database u
 ## Prerequisites
 
 - The read and write entry points and every path that changes the protected fields.
-- A version or equivalent concurrency token and a way to identify the intended row.
+- An identifier and concurrency token that together identify the row lifetime and revision. Check whether a deleted ID can be reused by an insert, restore, or upsert.
 - A decision about conflicts, deletions and actions that are safe to recompute.
 
 ## 1. Reproduce an interleaved edit
@@ -34,7 +34,7 @@ Make a stale edit observable by including the expected version in the database u
 
 ## 2. Make the check and write one operation
 
-- Use an update shaped like `UPDATE ... SET value = ?, version = version + 1 WHERE id = ? AND version = ?`, with bound parameters. Apply the same version discipline to all writers of those fields.
+- When row IDs are never reused, bind both ID and expected version in the update and advance the version in the same statement. When an ID can be reused, assign a fresh generation token on creation and bind it in the same `WHERE` clause as ID and version. Keep the token stable for the row's lifetime. Apply the same rules to every writer, including insert and restore paths.
 - Interpret zero affected rows as an unmatched precondition. If the protocol distinguishes deletion from a changed version, determine that outcome through the service's existing read and authorization rules.
 - Report a conflict and reload for edits that need a fresh decision. Recompute and retry only when the operation can safely apply to the newer state and a retry is part of its contract.
 - For a pure counter delta that need not preserve a user's previously viewed version, consider a database-side expression such as `value = value + ?`. Keep grouped changes and external effects inside the existing consistency design.
@@ -42,12 +42,13 @@ Make a stale edit observable by including the expected version in the database u
 ## 3. Verify success and conflict behavior
 
 - Check that the first write advances the version, the stale attempt changes zero rows and the first edit remains stored.
-- If the operation can safely recompute, reload the row, retry with the fresh token and verify the combined result.
+- If IDs can be reused, add a case where a replacement has the same ID and starting version. Require the stale write to affect zero rows and preserve the replacement.
+- If the operation can safely recompute, reload the same logical row, retry with the fresh token and verify the combined result. Treat replacement as a conflict unless the application explicitly allows applying the action to the new row.
 - Run the actual caller's conflict path and inspect what a user sees after reloading. Verify handling of contention errors separately from version conflicts.
 
 ## Example
 
-[Detect a stale update across two SQLite connections](references/compare-two-versioned-edits.md) verifies the original overwrite, the conflict response and a safe recomputation for a simple additive operation.
+[Detect a stale update across two SQLite connections](references/compare-two-versioned-edits.md) verifies the original overwrite, the conflict response, a safe recomputation for a simple additive operation, and a stale edit after deletion and reinsertion.
 
 ## Limitations
 

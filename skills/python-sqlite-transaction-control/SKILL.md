@@ -33,7 +33,7 @@ Identify the CPython and linked SQLite versions, the connection factory, the `au
 ## 2. Keep related writes in one unit
 
 - For driver-managed transactions on Python 3.12 or later, configure `autocommit=False` and group parameterized `execute()` and `executemany()` calls on one connection. Let exceptions reach the rollback boundary. Return or retry only after rollback has finished.
-- If a reviewed script owns its SQL `BEGIN` and `COMMIT`, align the driver mode and caller to that design, and handle failures with an explicit rollback on that same connection when it has an open transaction. Audit transaction statements inside the script. Avoid sending untrusted input through `executescript()`.
+- If a reviewed script owns its SQL `BEGIN` and `COMMIT`, use a compatible driver mode. With `autocommit=True`, use SQL `ROLLBACK` on the same connection after failure if `in_transaction` is true, then propagate the error. `Connection.rollback()` and the connection context manager have no effect in that mode. Audit the script's transaction statements. Pass untrusted values through separate parameterized statements.
 - Configure transaction-sensitive connection settings at the appropriate boundary. For example, SQLite must enable or disable `foreign_keys` outside an open transaction. Toggling the Python driver's `autocommit` can itself affect transaction state.
 
 ## 3. Verify persistence after failure
@@ -44,11 +44,11 @@ Identify the CPython and linked SQLite versions, the connection factory, the `au
 
 ## Example
 
-Run the [partial write and rollback fixture](references/check-what-survives-a-failed-import.md) to verify actual committed rows from a separate connection.
+Run the [partial write and rollback fixture](references/check-what-survives-a-failed-import.md) to verify actual committed rows from a separate connection and check SQL `ROLLBACK` for a script-owned transaction.
 
 ## Limitations
 
-- The reference covers the CPython `sqlite3` module, unique constraint failures, and one local writer. Check SQLAlchemy, other drivers, nested savepoints, concurrent writes, and DDL behavior in their actual environments.
+- The reference covers driver-managed and script-owned transactions in the CPython `sqlite3` module with a unique constraint failure and one local writer. Check SQLAlchemy, other drivers, nested savepoints, concurrent writes, and DDL behavior in their actual environments.
 - Projects on Python 3.11 or earlier use the legacy connection interface. Test changes on every supported runtime before replacing transaction handling.
 
 ## Safety and Side Effects

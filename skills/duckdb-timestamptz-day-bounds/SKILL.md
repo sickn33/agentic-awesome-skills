@@ -30,25 +30,27 @@ Record the DuckDB version and `TimeZone` setting. Inspect the storage type and t
 - Review comparisons and interval arithmetic for conversions that rely on that session. Run the same query with at least two different `TimeZone` values against unchanged rows and compare IDs.
 - Establish whether the intended period is a UTC day, a calendar day in a named zone, or a rolling duration. These define different boundaries.
 
-## 2. Compute each boundary in the reporting zone
+## 2. Choose a predicate for the reporting calendar
 
-- For a calendar day, form the requested date and the next date as wall-clock midnights, then use `timezone(zone, local_timestamp)` to turn each into an instant. Use a fixed name or an explicit parameter from the report configuration.
-- Filter `event_time >= day_start AND event_time < next_day_start`. A fixed 24-hour interval added to the lower instant can admit or exclude records during a daylight-saving transition.
-- Keep conversion of the two constants outside the event column expression where possible, and inspect the actual plan if pushdown matters. Parse incoming wall clocks using the source's own zone and ambiguity policy.
+- Use a fixed reporting zone or bind it from report configuration. The exact membership test is `CAST(timezone(report_zone, event_time) AS DATE) = report_date` when `event_time` is a `TIMESTAMPTZ` instant.
+- Use `event_time >= day_start AND event_time < next_day_start` when the reporting date occupies one contiguous interval with verified midnight boundaries. Compute both midnights separately in the reporting zone and convert each with `timezone(zone, local_timestamp)`. A fixed 24-hour interval can include or omit rows on a daylight-saving transition.
+- When local midnight is repeated, skipped, or a clock change moves back into the previous date, use the local-date predicate unless the required instant ranges are verified. A single midnight conversion can miss the first occurrence, and one range can fail to represent a split date.
+- If pushdown matters, inspect the actual plan. A proven wider instant bound can prune candidate rows before applying the local-date predicate. Parse incoming wall clocks using the source's own zone and ambiguity policy.
 
 ## 3. Verify by instant
 
 - Include points immediately before and at each boundary. Compare result IDs and UTC instant values rather than formatted timestamps.
-- Verify adjacent report days do not double-count the upper boundary. Include both short and long calendar days for a zone that observes daylight saving.
+- Verify adjacent report days do not double-count the upper boundary. Cover short and long days, and include samples on both sides of a midnight transition when the reporting zone and date range include one.
 - Check display formatting separately from membership in the report. Document the session settings, reporting zone, fixture rows, and the validated time-zone data version when relevant.
 
 ## Example
 
-Run the [two-session reporting fixture](references/select-a-calendar-day-by-instant.md). It compares implicit promotion across two zones and verifies an explicit 23-hour calendar day.
+Run the [two-session reporting fixture](references/select-a-calendar-day-by-instant.md). It checks an explicit 23-hour calendar day and compares the two predicates on a repeated midnight and a split reporting date.
 
 ## Limitations
 
-- The fixture uses named zones from DuckDB's ICU support and tests one spring-forward day. It does not exercise ambiguous midnight transitions, different time-zone databases, or query performance against external Parquet files.
+- The fixtures use DuckDB's ICU support for the reported dates and zones. Validate your deployment's time-zone data and any date range that depends on historical transitions or a future rule change.
+- The fixtures check row membership. Query performance and filter pushdown on external Parquet files require a separate check.
 - Local wall-clock timestamps that arrive without zone or offset information require an ingest policy before this filter can establish their instant.
 
 ## Safety and Side Effects

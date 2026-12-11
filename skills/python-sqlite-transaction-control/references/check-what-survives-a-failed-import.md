@@ -74,3 +74,57 @@ python verify_transactions.py
 ```
 
 The legacy example is expected to fail. The reopened database contains `[[1,"new"],[2,"queued"]]` because the update was committed before the script and the first insert also committed. With explicit driver-managed transactions, the duplicate rolls back both statements. The same application path with valid records then commits all three expected rows.
+
+## Roll back a script-owned transaction
+
+Save this example as `verify_sql_rollback.py`. In Python 3.12 or later, `autocommit=True` leaves an explicit SQL transaction under SQL control. A failed insert leaves the explicit transaction open in this example.
+
+```python
+import argparse
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("mode", choices=("connection-method", "sql"))
+args = parser.parse_args()
+
+with TemporaryDirectory(dir=".") as folder:
+    path = Path(folder) / "jobs.db"
+    with closing(sqlite3.connect(path, autocommit=True)) as writer:
+        writer.execute("CREATE TABLE jobs (id INTEGER PRIMARY KEY)")
+        try:
+            writer.executescript("""
+                BEGIN;
+                INSERT INTO jobs VALUES (1);
+                INSERT INTO jobs VALUES (1);
+                COMMIT;
+            """)
+        except sqlite3.IntegrityError:
+            assert writer.in_transaction
+            if args.mode == "sql":
+                writer.execute("ROLLBACK")
+            else:
+                writer.rollback()
+        else:
+            raise AssertionError("The duplicate must fail")
+
+        still_open = writer.in_transaction
+        writer_rows = writer.execute("SELECT id FROM jobs").fetchall()
+        with closing(sqlite3.connect(path, autocommit=True)) as reader:
+            reader_rows = reader.execute("SELECT id FROM jobs").fetchall()
+
+        print(json.dumps({"open": still_open, "writer_rows": writer_rows,
+                          "reader_rows": reader_rows}), flush=True)
+        assert not still_open and writer_rows == reader_rows == [], "SQL transaction was left open"
+```
+
+```text
+python verify_sql_rollback.py connection-method
+python verify_sql_rollback.py sql
+```
+
+`connection-method` exits 1 with an open transaction and an uncommitted row visible to the writer. `sql` exits 0 with a closed transaction and no rows visible to either connection. Check the outcome before closing the writer, since closing can hide the missing rollback.
