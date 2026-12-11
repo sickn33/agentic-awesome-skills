@@ -75,3 +75,24 @@ This catalog entry contains the skill instructions only. The complete suite — 
 - Documentation: https://trtc.io/document
 
 Use the official installer for a working setup; this entry is for discovery and reference.
+
+
+## Limitations
+
+- This entry contains skill instructions only; runtime scripts, hooks and MCP helpers are distributed from the official repository and are not bundled here.
+- Requires a valid Tencent Cloud account, SDKAppID and UserSig for live integration; documentation lookup works without credentials.
+- Platform-specific setup (Web, iOS, Android, HarmonyOS NEXT, Flutter, Electron) must be matched to the target project; unsupported combinations are reported rather than guessed.
+
+## Examples
+
+```text
+User request: Add video conferencing to my React app
+Inputs: existing React project, TRTC SDKAppID
+Expected result: step-by-step guided integration with working code, verified in the project
+```
+
+```text
+User request: 帮我集成离线推送，报错 800006
+Inputs: target platform (Android/iOS/Flutter), push configuration
+Expected result: diagnosis of error 800006 with the correct registration steps
+```
