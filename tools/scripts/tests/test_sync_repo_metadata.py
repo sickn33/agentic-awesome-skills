@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import re
 import sys
 import tempfile
@@ -29,6 +30,23 @@ sync_repo_metadata = load_module(
     "sync_repo_metadata_test",
 )
 update_readme = sys.modules["update_readme"]
+
+AGENT_SETUP_GUIDES = (
+    ("aas-core.md", "codex"),
+    ("codex-cli-skills.md", "codex"),
+    ("claude-code-skills.md", "claude"),
+)
+AGENT_SETUP_VERSION_RE = re.compile(r"--host ([a-z-]+) --scope user --version ([0-9A-Za-z.+-]+)")
+AGENT_SETUP_EXAMPLE_RELEASE_RE = re.compile(r"(These examples use release `v)[0-9A-Za-z.+-]+(`)")
+AGENT_SETUP_PROSE_GUIDES = ("codex-cli-skills.md", "claude-code-skills.md")
+
+
+def normalize_agent_setup_versions(content: str) -> str:
+    normalized = AGENT_SETUP_VERSION_RE.sub(
+        r"--host \1 --scope user --version <version>",
+        content,
+    )
+    return AGENT_SETUP_EXAMPLE_RELEASE_RE.sub(r"\1<version>\2", normalized)
 
 
 class SyncRepoMetadataTests(unittest.TestCase):
@@ -182,6 +200,76 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             jetski_cortex = (root / "docs" / "integrations" / "jetski-cortex.md").read_text(encoding="utf-8")
             self.assertIn("1,304+ skill", jetski_cortex)
             self.assertNotIn("1,1", jetski_cortex)
+
+    def write_agent_setup_fixture(self, root: Path) -> dict[str, str]:
+        guides_dir = root / "docs" / "users"
+        guides_dir.mkdir(parents=True)
+        originals = {}
+        for guide_name, _host in AGENT_SETUP_GUIDES:
+            content = (REPO_ROOT / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+            (guides_dir / guide_name).write_text(content, encoding="utf-8")
+            originals[guide_name] = content
+        return originals
+
+    def test_sync_curated_docs_syncs_agent_setup_runtime_version(self):
+        metadata = {"version": "22.1.0", "total_skills_label": "3,434+"}
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            originals = self.write_agent_setup_fixture(root)
+
+            updated_files = sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False)
+
+            self.assertEqual(updated_files, len(AGENT_SETUP_GUIDES))
+            for guide_name, host in AGENT_SETUP_GUIDES:
+                synced = (root / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+                original_commands = AGENT_SETUP_VERSION_RE.findall(originals[guide_name])
+                self.assertTrue(original_commands, f"{guide_name} must document the runtime setup command")
+                self.assertEqual(AGENT_SETUP_VERSION_RE.findall(synced), [(host, "22.1.0")] * len(original_commands))
+                if guide_name in AGENT_SETUP_PROSE_GUIDES:
+                    self.assertIn("These examples use release `v22.1.0`.", synced)
+                self.assertNotIn("22.0.0", synced)
+                # Only the version tokens may change; every other character must survive.
+                self.assertEqual(
+                    normalize_agent_setup_versions(synced),
+                    normalize_agent_setup_versions(originals[guide_name]),
+                )
+
+            # A second sync over already-updated guides must not rewrite anything.
+            self.assertEqual(sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False), 0)
+            for guide_name, _host in AGENT_SETUP_GUIDES:
+                self.assertNotIn("22.0.0", (root / "docs" / "users" / guide_name).read_text(encoding="utf-8"))
+
+    def test_sync_curated_docs_agent_setup_runtime_version_is_idempotent(self):
+        current_version = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+        metadata = {"version": current_version, "total_skills_label": "3,434+"}
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            originals = self.write_agent_setup_fixture(root)
+
+            for guide_name, _host in AGENT_SETUP_GUIDES:
+                pinned_versions = {version for _host, version in AGENT_SETUP_VERSION_RE.findall(originals[guide_name])}
+                self.assertEqual(
+                    pinned_versions,
+                    {current_version},
+                    f"{guide_name} must pin the runtime setup to the current release version",
+                )
+
+            self.assertEqual(sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False), 0)
+            for guide_name, _host in AGENT_SETUP_GUIDES:
+                self.assertEqual(
+                    (root / "docs" / "users" / guide_name).read_text(encoding="utf-8"),
+                    originals[guide_name],
+                )
+
+    def test_agent_setup_version_sync_leaves_unrelated_commands_untouched(self):
+        content = (REPO_ROOT / "docs" / "users" / "catalog-revisions.md").read_text(encoding="utf-8")
+
+        self.assertEqual(
+            sync_repo_metadata.sync_agent_setup_version(content, {"version": "22.1.0"}),
+            content,
+        )
 
     def test_compact_readme_sync_keeps_video_and_updates_all_counts(self):
         current = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
