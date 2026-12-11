@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T09:24:56.000Z",
+  "generatedAt": "2026-12-11T03:39:29.000Z",
   "bundles": {
     "core-dev": {
       "description": "Core development skills across languages, frameworks, and backend/frontend fundamentals.",
@@ -180,6 +180,7 @@
         "cc-skill-coding-standards",
         "cc-skill-frontend-patterns",
         "cc-skill-security-review",
+        "ccc",
         "cdk-patterns",
         "chord-market-calendar",
         "chord-onchain-trading",
@@ -191,6 +192,7 @@
         "clarvia-aeo-check",
         "claude-api",
         "claude-monitor",
+        "clearstream-sec-edgar-xbrl",
         "client-secret-exposure-audit",
         "code-audit",
         "code-showcase-core-components",
@@ -500,6 +502,7 @@
         "react-state-management",
         "react-ui-patterns",
         "redesign-existing-projects",
+        "reelcue",
         "reference-builder",
         "release-gate",
         "remotion-best-practices",
@@ -538,8 +541,13 @@
         "rust-slice-duplicate-key-ranges",
         "rust-sqlx-migration-checksums",
         "rust-sqlx-nullable-scalar-lookups",
+        "rust-tokio-broadcast-lag",
         "rust-tokio-cancellation-safe-io",
         "rust-tokio-child-timeout-cleanup",
+        "rust-tokio-interval-missed-ticks",
+        "rust-tokio-mpsc-send-cancellation",
+        "rust-tokio-notify-waiter-registration",
+        "rust-tokio-watch-updates",
         "rust-tower-service-readiness",
         "rust-tracing-async-spans",
         "rust-tree-sitter-queries",
@@ -669,9 +677,11 @@
         "wp-site-health-auditor",
         "write-design-md",
         "write-swift",
+        "x-apikey",
         "x-twitter-scraper",
         "x402-express-wrapper",
         "xvary-stock-research",
+        "yir-media",
         "youtube-full",
         "youtube-transcript-skills",
         "zeroize-audit",
@@ -808,6 +818,7 @@
         "gmail-privacy-shield",
         "graphql-architect",
         "gridpin-offline-geocoding",
+        "gxp-validation-csa",
         "hardware-security",
         "hashicorp-vault",
         "hipaa-compliance",
@@ -1091,6 +1102,7 @@
       "description": "Data engineering and analytics foundations.",
       "skills": [
         "360-feedback-system",
+        "a7s-analytics",
         "access-matrix",
         "accounting-audit-system-builder",
         "accounting-software-selection",
@@ -2499,6 +2511,7 @@
         "use-dom",
         "ux-audit",
         "uxkin-research",
+        "veida-image-studio",
         "web-review"
       ]
     },
@@ -2506,6 +2519,7 @@
       "description": "SEO, search visibility, and structured content optimization.",
       "skills": [
         "360-feedback-system",
+        "a7s-analytics",
         "access-matrix",
         "accounting-software-selection",
         "ad-creative",

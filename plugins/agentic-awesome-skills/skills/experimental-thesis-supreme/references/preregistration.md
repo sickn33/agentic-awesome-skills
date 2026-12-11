@@ -2,7 +2,7 @@
 
 A pre-analysis plan fixes every analytical decision before the data arrive. Its purpose is to stop reasonable-looking choices made after seeing the data from inflating false positives, even without any intent to cheat. For a thesis it has a second benefit: the plan becomes the first draft of the Methods chapter.
 
-A thesis does not need a public registration to benefit. At minimum, write the plan in `study/protocol.md`, date it, and send it to the supervisor before collection starts: the dated email is the audit trail. A public registration is stronger and worth doing when the study is confirmatory.
+A thesis does not need a public registration to benefit. At minimum, write the plan in `study/protocol.md`, date it, and send it to the supervisor before new data collection or before the planned analysis of existing data. For existing data, disclose prior access and relevant results already seen. A public registration is stronger and worth doing when the study is confirmatory.
 
 ## 1. Where to register
 
@@ -35,9 +35,12 @@ Check each registry's current terms before relying on the details below.
 
 ### Decision rules
 
-For each confirmatory hypothesis, state beforehand what counts as support, as falsification, and as inconclusive: the test statistic, α, the SESOI, and the mapping. Pattern:
+For each confirmatory hypothesis, state beforehand what counts as support, as falsification, and as inconclusive: the test statistic, α, the SESOI, and the mapping. Keep **statistical difference from zero** distinct from **practical relevance above the SESOI**:
 
-> If p < .05 and the difference is in the predicted direction and at least [SESOI], the hypothesis is supported. If the equivalence test rejects effects larger than [SESOI], the hypothesis is not supported. Otherwise the result is inconclusive.
+- **Testing against zero (NHST):** *If `p < α` and the estimate is in the predicted direction, the null of zero effect is rejected.* Note: a point estimate ≥ SESOI with `p < α` does **not** by itself demonstrate that the true effect exceeds the SESOI if the confidence interval extends below it.
+- **Demonstrating an effect larger than the SESOI (minimum-effect test):** *If the one-sided minimum-effect test against the SESOI is significant at `α` (equivalently, the relevant bound of the confidence interval exceeds `[SESOI]`), the study supports an effect exceeding the practical threshold.*
+- **Ruling out meaningful effects (equivalence test / TOST):** *If the equivalence test rejects effects at least as large as `[SESOI]`, the hypothesis is not supported (practically equivalent to zero).*
+- **Otherwise:** *The result is inconclusive* (neither exceeds the threshold nor rules it out).
 
 Every threshold must be justified from the design, the literature, and the decision context. Illustrative numbers are not defaults.
 
@@ -100,14 +103,14 @@ When a deviation occurs, report the planned analysis **alongside** the changed o
 - If the design changes after a pilot, create a new version that references the original; keep the original intact.
 - In the thesis, add an appendix table mapping each element of the plan to the section where it is reported, with deviations flagged.
 
-## 8. Retrospective mode
+## 8. Existing data, secondary-data pre-registration, and retrospective mode
 
-When data were collected without a plan:
+Separate **when the data were collected** from **when the relevant outcomes were inspected**:
 
-- Write the plan now, **before running any inferential analysis**, and date it.
-- State plainly in Methods that hypotheses and analysis plan were specified after data collection and before analysis. Never use the word "pre-registered".
-- If the student has already looked at results, say so, and treat the analyses as exploratory.
-- Report every measure collected and every condition run, not only those that "worked".
+- **Secondary-data pre-registration (data exist, outcomes not yet inspected or prior knowledge transparently bounded):** you *can* pre-register an analysis plan on existing/archival data (e.g., using OSF's Secondary Data Preregistration template). State explicitly when the dataset was created, its exact version, and precisely what the researcher already knew or inspected before locking the plan (e.g., codebook only, summary demographics, or prior published waves).
+- **Retrospective plan (primary data collected before fixing the plan, no inferential peeking yet):** write and date the plan before running any inferential analysis, and state plainly in Methods that the plan was specified after collection and before analysis.
+- **Post-hoc / exploratory (outcomes already inspected):** say so openly and label all analyses decided after seeing the results as exploratory. Never claim pre-registration for analyses chosen after seeing the data.
+- In all cases, report every measure analyzed and every condition run, not only those that "worked".
 
 ## Checklist
 

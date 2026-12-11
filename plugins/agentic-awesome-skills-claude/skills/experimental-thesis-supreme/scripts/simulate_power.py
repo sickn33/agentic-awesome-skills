@@ -17,6 +17,7 @@ Requires: numpy, scipy, pandas, statsmodels. Survival extensions can use lifelin
 
 from __future__ import annotations
 
+import inspect
 import math
 from numbers import Integral
 from dataclasses import dataclass, field
@@ -36,9 +37,11 @@ class PowerEstimate:
     failure_reasons: dict[str, int] = field(default_factory=dict)
     n_warned: int = 0
     warning_counts: dict[str, int] = field(default_factory=dict)
+    alpha: float | None = None
 
     def __str__(self):
-        return (f"n={self.n}: power={self.power:.3f} "
+        alpha = f", alpha={self.alpha:g}" if self.alpha is not None else ""
+        return (f"n={self.n}: power={self.power:.3f}{alpha} "
                 f"(95% MC CI {self.ci_low:.3f}-{self.ci_high:.3f}, {self.n_sims} sims; "
                 f"{self.n_failures} failed, {self.n_warned} warned)")
 
@@ -89,26 +92,47 @@ def _wilson_ci(k, n, z=1.96):
     return (max(0.0, center - half), min(1.0, center + half))
 
 
-def simulate_power(gen_and_test, n, n_sims=2000, alpha=0.05, seed=0):
+def simulate_power(gen_and_test, n, n_sims=2000, alpha=None, seed=0):
     """Estimate power at sample size `n`.
 
-    gen_and_test(n, rng) -> bool : build a dataset of size n under the assumed
-        effect, run the planned analysis, and return True iff it is significant.
-        It receives a numpy Generator `rng` so results are reproducible and each
-        replicate consumes fresh pseudorandom draws. Alpha must be used inside
-        the callback; the harness alpha argument is validated but not forwarded.
-        Raise SimulationFitError for an expected fit failure: it counts as a
-        non-rejection in the full denominator and is reported separately.
-        Other exceptions propagate so programming errors are not hidden.
+    gen_and_test(n, rng) -> bool (or gen_and_test(n, rng, alpha) -> bool):
+        Build a dataset of size n under the assumed effect, run the planned
+        analysis, and return True iff it rejects the null.
 
-    Returns a PowerEstimate including a Wilson confidence interval, so you can
-    tell whether 0.81 vs 0.79 is real or just simulation noise.
+        For a callback with a named alpha parameter, pass alpha here to forward
+        it as a keyword. For a callback that owns alpha internally, omit it here;
+        an exposed .alpha is reported and any conflicting argument is rejected.
+        An undeclared callback threshold is reported as unknown.
+
+    SimulationFitError counts as a non-rejection in the full denominator;
+    unexpected exceptions propagate. The estimate includes a Wilson interval.
     """
     if any(isinstance(value, bool) or not isinstance(value, Integral) or value < 1
            for value in (n, n_sims)):
         raise ValueError("n and n_sims must be positive integers")
-    if not 0 < alpha < 1:
+    if alpha is not None and not 0 < alpha < 1:
         raise ValueError("alpha must lie strictly between 0 and 1")
+
+    callback_alpha = getattr(gen_and_test, "alpha", None)
+    if callback_alpha is not None and not 0 < callback_alpha < 1:
+        raise ValueError("callback alpha must lie strictly between 0 and 1")
+
+    # Two-argument callbacks own their threshold. A named alpha parameter can
+    # instead receive a threshold from the harness.
+    if alpha is not None and callback_alpha is not None and alpha != callback_alpha:
+        raise ValueError(f"Conflicting alpha: harness={alpha}, callback={callback_alpha}")
+
+    kwargs = {}
+    if alpha is not None and callback_alpha is None:
+        signature = inspect.signature(gen_and_test)
+        parameter = signature.parameters.get("alpha")
+        if parameter is None or parameter.kind not in (
+            inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY
+        ):
+            raise ValueError("Provide a named alpha parameter in the callback or omit harness alpha")
+        signature.bind(n, None, alpha=alpha)
+        kwargs["alpha"] = alpha
+
     rng = np.random.default_rng(seed)
     hits = 0
     failures = {}
@@ -118,7 +142,7 @@ def simulate_power(gen_and_test, n, n_sims=2000, alpha=0.05, seed=0):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             try:
-                rejected = gen_and_test(n, rng)
+                rejected = gen_and_test(n, rng, **kwargs)
             except SimulationFitError as exc:
                 reason = str(exc) or "unspecified fit failure"
                 failures[reason] = failures.get(reason, 0) + 1
@@ -136,10 +160,11 @@ def simulate_power(gen_and_test, n, n_sims=2000, alpha=0.05, seed=0):
     return PowerEstimate(power=hits / n_sims, n_sims=n_sims, n=n,
                          ci_low=lo, ci_high=hi, n_failures=sum(failures.values()),
                          failure_reasons=failures, n_warned=n_warned,
-                         warning_counts=warning_counts)
+                         warning_counts=warning_counts,
+                         alpha=callback_alpha if alpha is None else alpha)
 
 
-def find_sample_size(gen_and_test, target_power=0.80, n_sims=2000, alpha=0.05,
+def find_sample_size(gen_and_test, target_power=0.80, n_sims=2000, alpha=None,
                      lo=10, hi=2000, seed=0, verbose=True):
     """Candidate n reaching estimated target power, via noisy bisection over n.
 
@@ -196,6 +221,7 @@ def example_two_group_difference(effect=0.5, sd=1.0, alpha=0.05):
         _, p = stats.ttest_ind(a, b, equal_var=True, alternative="two-sided")
         return p < alpha
 
+    gen_and_test.alpha = alpha
     return gen_and_test
 
 
@@ -224,6 +250,7 @@ def example_logistic_regression(beta=0.8, base_rate=0.2, x_sd=1.0, alpha=0.05):
         X = sm.add_constant(x)
         return _fit_decision(lambda: sm.Logit(y, X).fit(disp=0), 1, alpha)
 
+    gen_and_test.alpha = alpha
     return gen_and_test
 
 
@@ -263,6 +290,7 @@ def example_cluster_randomized(effect=0.3, icc=0.05, cluster_size=20,
             lambda: smf.mixedlm("y ~ arm", df, groups=df["cluster"]).fit(reml=True),
             "arm", alpha)
 
+    gen_and_test.alpha = alpha
     return gen_and_test
 
 
@@ -295,6 +323,7 @@ def example_linear_mixed_repeated(effect=0.4, n_timepoints=3, subj_sd=0.7,
             lambda: smf.mixedlm("y ~ time", df, groups=df["subj"]).fit(reml=True),
             "time", alpha)
 
+    gen_and_test.alpha = alpha
     return gen_and_test
 
 

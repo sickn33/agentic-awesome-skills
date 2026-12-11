@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T09:24:56.000Z",
-  "total": 3412,
+  "generatedAt": "2026-12-11T03:39:29.000Z",
+  "total": 3434,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -320,6 +320,42 @@
         "local"
       ],
       "path": "skills/a4a/SKILL.md"
+    },
+    {
+      "id": "a7s-analytics",
+      "canonical_id": "a7s-analytics",
+      "name": "a7s-analytics",
+      "description": "Install A7s (<2 KB web & AI analytics), migrate history from GA4/Plausible/Umami/Fathom/Matomo, or audit traffic, AI crawlers, GSC SEO radars, Cloudflare 4xx/5xx, and revenue via A7s MCP.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/A7s-AI/a7s",
+      "source_type": "official",
+      "source_repo": "A7s-AI/a7s",
+      "license": "MIT",
+      "license_source": "https://github.com/A7s-AI/a7s/blob/9512d980cfc1a16146acbd288883c93ab61e348d/skills/a7s-analytics/LICENSE",
+      "tags": [
+        "analytics",
+        "mcp",
+        "seo",
+        "geo",
+        "cloudflare",
+        "google-search-console"
+      ],
+      "triggers": [
+        "analytics",
+        "mcp",
+        "seo",
+        "geo",
+        "cloudflare",
+        "google-search-console",
+        "a7s",
+        "install",
+        "kb",
+        "web",
+        "ai",
+        "migrate"
+      ],
+      "path": "skills/a7s-analytics/SKILL.md"
     },
     {
       "id": "aas-compose-stack",
@@ -5913,6 +5949,40 @@
         "browser"
       ],
       "path": "skills/antigravity-workflows/SKILL.md"
+    },
+    {
+      "id": "antislop-prose-supreme",
+      "canonical_id": "antislop-prose-supreme",
+      "name": "antislop-prose-supreme",
+      "description": "Polish Italian or English non-fiction prose without losing meaning: audit AI-slop patterns, build a falsifiable voice profile, run layered edits, and verify changes with a bundled bilingual audit script.",
+      "category": "writing",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://opensource.org/licenses/MIT",
+      "tags": [
+        "writing",
+        "editing",
+        "anti-slop",
+        "prose",
+        "voice-calibration"
+      ],
+      "triggers": [
+        "writing",
+        "editing",
+        "anti-slop",
+        "prose",
+        "voice-calibration",
+        "antislop",
+        "supreme",
+        "polish",
+        "italian",
+        "english",
+        "non",
+        "fiction"
+      ],
+      "path": "skills/antislop-prose-supreme/SKILL.md"
     },
     {
       "id": "anywrite",
@@ -19751,6 +19821,50 @@
       "path": "skills/cc-skill-strategic-compact/SKILL.md"
     },
     {
+      "id": "ccc",
+      "canonical_id": "ccc",
+      "name": "ccc",
+      "description": "Semantic code search over the current repo with the ccc CLI: AST chunks, local or cloud embeddings, incremental index. Use for 'search the codebase', 'find code related to', 'update the index'.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/cocoindex-io/cocoindex-code/tree/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/skills/ccc",
+      "source_type": "official",
+      "source_repo": "cocoindex-io/cocoindex-code",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/cocoindex-io/cocoindex-code/blob/e1c6636a046cb7cd1ff697ea72eb336043a4a4a6/LICENSE",
+      "tags": [
+        "code-search",
+        "semantic-search",
+        "ast",
+        "tree-sitter",
+        "embeddings",
+        "indexing",
+        "context-engineering",
+        "mcp",
+        "cli",
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "python"
+      ],
+      "triggers": [
+        "code-search",
+        "semantic-search",
+        "ast",
+        "tree-sitter",
+        "embeddings",
+        "indexing",
+        "context-engineering",
+        "mcp",
+        "cli",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "path": "skills/ccc/SKILL.md"
+    },
+    {
       "id": "cdk-patterns",
       "canonical_id": "cdk-patterns",
       "name": "cdk-patterns",
@@ -21183,6 +21297,41 @@
       "path": "skills/clean-code-guard/SKILL.md"
     },
     {
+      "id": "clearstream-sec-edgar-xbrl",
+      "canonical_id": "clearstream-sec-edgar-xbrl",
+      "name": "clearstream-sec-edgar-xbrl",
+      "description": "Fetch SEC EDGAR 10-K/10-Q/8-K filings, parsed Form 4 insider XML, XBRL ratios, red flags, and RAG chunks via ClearStream MCP or Apify REST API.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "tags": [
+        "sec-edgar",
+        "xbrl",
+        "form-4",
+        "financial-filings",
+        "rag",
+        "mcp",
+        "apify"
+      ],
+      "triggers": [
+        "sec-edgar",
+        "xbrl",
+        "form-4",
+        "financial-filings",
+        "rag",
+        "mcp",
+        "apify",
+        "clearstream",
+        "sec",
+        "edgar",
+        "fetch",
+        "10"
+      ],
+      "path": "skills/clearstream-sec-edgar-xbrl/SKILL.md"
+    },
+    {
       "id": "clerk-auth",
       "canonical_id": "clerk-auth",
       "name": "clerk-auth",
@@ -22043,6 +22192,47 @@
         "change"
       ],
       "path": "skills/cockney/SKILL.md"
+    },
+    {
+      "id": "cocomem",
+      "canonical_id": "cocomem",
+      "name": "cocomem",
+      "description": "Search and read past coding-agent sessions (Claude Code, Codex, Gemini CLI, opencode, Cursor) on this machine with the cocomem CLI: earlier instructions, fixes, decisions and unfinished work.",
+      "category": "workflow-automation",
+      "risk": "safe",
+      "source": "https://github.com/cocoindex-io/cocomem/tree/e54e0162c886a6059ac1f39d25e04828297c26c2/skills/cocomem",
+      "source_type": "official",
+      "source_repo": "cocoindex-io/cocomem",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/cocoindex-io/cocomem/blob/e54e0162c886a6059ac1f39d25e04828297c26c2/LICENSE",
+      "tags": [
+        "agent-memory",
+        "session-history",
+        "recall",
+        "claude-code",
+        "codex",
+        "gemini-cli",
+        "cursor",
+        "opencode",
+        "mcp",
+        "cli",
+        "sqlite"
+      ],
+      "triggers": [
+        "agent-memory",
+        "session-history",
+        "recall",
+        "claude-code",
+        "codex",
+        "gemini-cli",
+        "cursor",
+        "opencode",
+        "mcp",
+        "cli",
+        "sqlite",
+        "cocomem"
+      ],
+      "path": "skills/cocomem/SKILL.md"
     },
     {
       "id": "coda-automation",
@@ -23744,6 +23934,40 @@
         "sentiment"
       ],
       "path": "skills/competitor-tracking/SKILL.md"
+    },
+    {
+      "id": "compilative-thesis-supreme",
+      "canonical_id": "compilative-thesis-supreme",
+      "name": "compilative-thesis-supreme",
+      "description": "Plan, research, synthesize, draft, or review a compilative thesis, literature review, qualitative study, or theoretical thesis: source matrices, thematic synthesis, evidence-backed chapters, voice calibration, and defense preparation.",
+      "category": "research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://opensource.org/licenses/MIT",
+      "tags": [
+        "thesis",
+        "research",
+        "literature-review",
+        "qualitative-analysis",
+        "academic-writing"
+      ],
+      "triggers": [
+        "thesis",
+        "research",
+        "literature-review",
+        "qualitative-analysis",
+        "academic-writing",
+        "compilative",
+        "supreme",
+        "plan",
+        "synthesize",
+        "draft",
+        "review",
+        "literature"
+      ],
+      "path": "skills/compilative-thesis-supreme/SKILL.md"
     },
     {
       "id": "compile-knowledge",
@@ -28903,6 +29127,44 @@
         "machine"
       ],
       "path": "skills/deja-history/SKILL.md"
+    },
+    {
+      "id": "deja-reflect",
+      "canonical_id": "deja-reflect",
+      "name": "deja-reflect",
+      "description": "Run an end-of-session reflection with deja-vu: review recurring command friction and corrections, inspect active notes, and store confirmed durable project decisions via deja MCP or CLI.",
+      "category": "workflow-automation",
+      "risk": "safe",
+      "source": "https://github.com/vshulcz/deja-vu/tree/effad7f877680d1d12d6510cf2d724449cd37fcc/skills/deja-reflect",
+      "source_type": "official",
+      "source_repo": "vshulcz/deja-vu",
+      "license": "MIT",
+      "license_source": "https://github.com/vshulcz/deja-vu/blob/effad7f877680d1d12d6510cf2d724449cd37fcc/LICENSE",
+      "tags": [
+        "agent-memory",
+        "reflection",
+        "session-history",
+        "claude-code",
+        "codex",
+        "cursor",
+        "mcp",
+        "cli"
+      ],
+      "triggers": [
+        "agent-memory",
+        "reflection",
+        "session-history",
+        "claude-code",
+        "codex",
+        "cursor",
+        "mcp",
+        "cli",
+        "deja",
+        "reflect",
+        "run",
+        "session"
+      ],
+      "path": "skills/deja-reflect/SKILL.md"
     },
     {
       "id": "delegate-setup",
@@ -38123,6 +38385,43 @@
       "path": "skills/fastapi-templates/SKILL.md"
     },
     {
+      "id": "faster-whisper-karaoke-silence-cutter",
+      "canonical_id": "faster-whisper-karaoke-silence-cutter",
+      "name": "faster-whisper-karaoke-silence-cutter",
+      "description": "Trim dead air (>0.35s pauses) with breath padding and generate 9:16 safe-zone word-highlighted ASS karaoke captions locally using faster-whisper (MIT) and FFmpeg.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/d30c965d7d5443cb662c360ba0a5f7669b809fd6/LICENSE",
+      "tags": [
+        "ffmpeg",
+        "faster-whisper",
+        "subtitles",
+        "karaoke",
+        "silence-removal",
+        "youtube-shorts",
+        "video"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "faster-whisper",
+        "subtitles",
+        "karaoke",
+        "silence-removal",
+        "youtube-shorts",
+        "video",
+        "faster",
+        "whisper",
+        "silence",
+        "cutter",
+        "trim"
+      ],
+      "path": "skills/faster-whisper-karaoke-silence-cutter/SKILL.md"
+    },
+    {
       "id": "favicon",
       "canonical_id": "favicon",
       "name": "favicon",
@@ -38179,6 +38478,44 @@
         "voluntary"
       ],
       "path": "skills/fda-483-readiness/SKILL.md"
+    },
+    {
+      "id": "fda-crl-pai-cmc-readiness",
+      "canonical_id": "fda-crl-pai-cmc-readiness",
+      "name": "fda-crl-pai-cmc-readiness",
+      "description": "Benchmark FDA Pre-Approval Inspection (PAI) and CMC rejection risks against 467 official openFDA NDA and BLA Complete Response Letters to prepare QA, CMC, and MSAT teams before filing.",
+      "category": "general",
+      "risk": "safe",
+      "source": "https://github.com/opvia/gxp-agent-skills",
+      "source_type": "official",
+      "source_repo": "opvia/gxp-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/opvia/gxp-agent-skills/blob/92235558ad64555d774d2fc77086982229d83c8e/LICENSE",
+      "tags": [
+        "fda-crl",
+        "pai",
+        "cmc",
+        "bla",
+        "nda",
+        "gmp",
+        "pharma",
+        "regulatory"
+      ],
+      "triggers": [
+        "fda-crl",
+        "pai",
+        "cmc",
+        "bla",
+        "nda",
+        "gmp",
+        "pharma",
+        "regulatory",
+        "fda",
+        "crl",
+        "readiness",
+        "benchmark"
+      ],
+      "path": "skills/fda-crl-pai-cmc-readiness/SKILL.md"
     },
     {
       "id": "fda-food-safety-auditor",
@@ -46120,6 +46457,44 @@
       "path": "skills/guest-posting-opportunity-finder/SKILL.md"
     },
     {
+      "id": "gxp-validation-csa",
+      "canonical_id": "gxp-validation-csa",
+      "name": "gxp-validation-csa",
+      "description": "Plan risk-based FDA Computer Software Assurance (CSA), GAMP 5 (2nd Ed.), 21 CFR Part 11, and EU GMP Annex 11 validation strategies with traceable testing requirements and audit-ready checklists.",
+      "category": "general",
+      "risk": "safe",
+      "source": "https://github.com/opvia/gxp-agent-skills",
+      "source_type": "official",
+      "source_repo": "opvia/gxp-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/opvia/gxp-agent-skills/blob/92235558ad64555d774d2fc77086982229d83c8e/LICENSE",
+      "tags": [
+        "fda-csa",
+        "gamp-5",
+        "part-11",
+        "annex-11",
+        "csv",
+        "gxp",
+        "validation",
+        "pharma"
+      ],
+      "triggers": [
+        "fda-csa",
+        "gamp-5",
+        "part-11",
+        "annex-11",
+        "csv",
+        "gxp",
+        "validation",
+        "pharma",
+        "csa",
+        "plan",
+        "risk",
+        "fda"
+      ],
+      "path": "skills/gxp-validation-csa/SKILL.md"
+    },
+    {
       "id": "handoff",
       "canonical_id": "handoff",
       "name": "handoff",
@@ -46646,6 +47021,40 @@
         "canned"
       ],
       "path": "skills/helpdesk-automation/SKILL.md"
+    },
+    {
+      "id": "hermes-blind",
+      "canonical_id": "hermes-blind",
+      "name": "hermes-blind",
+      "description": "Recover the original user request from a selected local Claude Code or Codex session log using Hermes Blind.",
+      "category": "productivity",
+      "risk": "safe",
+      "source": "https://github.com/hermes-labs-ai/hermes-blind/tree/95dacbdc8a2135c6c0554f889d1a5c581451854c/skills/hermes-blind",
+      "source_type": "official",
+      "source_repo": "hermes-labs-ai/hermes-blind",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/hermes-labs-ai/hermes-blind/blob/95dacbdc8a2135c6c0554f889d1a5c581451854c/LICENSE",
+      "tags": [
+        "session-recovery",
+        "context-management",
+        "codex",
+        "claude-code"
+      ],
+      "triggers": [
+        "session-recovery",
+        "context-management",
+        "codex",
+        "claude-code",
+        "hermes",
+        "blind",
+        "recover",
+        "original",
+        "user",
+        "request",
+        "selected",
+        "local"
+      ],
+      "path": "skills/hermes-blind/SKILL.md"
     },
     {
       "id": "hf-cli",
@@ -56705,6 +57114,39 @@
       "path": "skills/linux-troubleshooting/SKILL.md"
     },
     {
+      "id": "little-canary",
+      "canonical_id": "little-canary",
+      "name": "little-canary",
+      "description": "Screen inbound untrusted text with Little Canary and interpret routing decisions separately from behavioral coverage.",
+      "category": "security",
+      "risk": "safe",
+      "source": "https://github.com/hermes-labs-ai/little-canary",
+      "source_type": "community",
+      "source_repo": "hermes-labs-ai/little-canary",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/hermes-labs-ai/little-canary/blob/07cf44a9ac28858169c4026b8d835e4106fdf44e/skills/little-canary/LICENSE",
+      "tags": [
+        "prompt-injection",
+        "defense",
+        "screening"
+      ],
+      "triggers": [
+        "prompt-injection",
+        "defense",
+        "screening",
+        "little",
+        "canary",
+        "screen",
+        "inbound",
+        "untrusted",
+        "text",
+        "interpret",
+        "routing",
+        "decisions"
+      ],
+      "path": "skills/little-canary/SKILL.md"
+    },
+    {
       "id": "liuguang-banlan-ui",
       "canonical_id": "liuguang-banlan-ui",
       "name": "liuguang-banlan-ui",
@@ -58762,6 +59204,37 @@
         "read"
       ],
       "path": "skills/mac-api-connection-diagnostics/SKILL.md"
+    },
+    {
+      "id": "mac-maintenance",
+      "canonical_id": "mac-maintenance",
+      "name": "mac-maintenance",
+      "description": "Find files and verified duplicates on macOS, diagnose disk growth, audit stale Git worktrees and temporary files, inspect startup and app leftovers, and restore approved Trash moves.",
+      "category": "devops",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "macos",
+        "storage",
+        "diagnostics",
+        "maintenance"
+      ],
+      "triggers": [
+        "macos",
+        "storage",
+        "diagnostics",
+        "maintenance",
+        "mac",
+        "find",
+        "files",
+        "verified",
+        "duplicates",
+        "diagnose",
+        "disk",
+        "growth"
+      ],
+      "path": "skills/mac-maintenance/SKILL.md"
     },
     {
       "id": "mac-mini-llm-lab",
@@ -77898,6 +78371,44 @@
       "path": "skills/redteam-report-template/SKILL.md"
     },
     {
+      "id": "reelcue",
+      "canonical_id": "reelcue",
+      "name": "reelcue",
+      "description": "Score a video from a music reference: original score in that style, sound effects timed to on-screen actions, dialogue kept. Local Python and FFmpeg, no generation account. Use for 'score my video'.",
+      "category": "media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "bmz404/ReelCue",
+      "license": "MIT",
+      "license_source": "https://github.com/bmz404/ReelCue/blob/2c9d6ee8d9437f2b598494eef338c49398809f21/LICENSE",
+      "tags": [
+        "video-scoring",
+        "music-composition",
+        "sound-effects",
+        "dialogue",
+        "ffmpeg",
+        "python",
+        "agent-skill",
+        "media"
+      ],
+      "triggers": [
+        "video-scoring",
+        "music-composition",
+        "sound-effects",
+        "dialogue",
+        "ffmpeg",
+        "python",
+        "agent-skill",
+        "media",
+        "reelcue",
+        "score",
+        "video",
+        "music"
+      ],
+      "path": "skills/reelcue/SKILL.md"
+    },
+    {
       "id": "reference-builder",
       "canonical_id": "reference-builder",
       "name": "reference-builder",
@@ -80810,6 +81321,38 @@
       "path": "skills/rust-sqlx-nullable-scalar-lookups/SKILL.md"
     },
     {
+      "id": "rust-tokio-broadcast-lag",
+      "canonical_id": "rust-tokio-broadcast-lag",
+      "name": "rust-tokio-broadcast-lag",
+      "description": "Recover a Tokio broadcast receiver after Lagged. Verify retained messages, resynchronize revisioned state, and avoid duplicate updates after a snapshot refresh.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tokio",
+        "broadcast",
+        "async",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "tokio",
+        "broadcast",
+        "async",
+        "testing",
+        "lag",
+        "recover",
+        "receiver",
+        "after",
+        "lagged",
+        "verify",
+        "retained"
+      ],
+      "path": "skills/rust-tokio-broadcast-lag/SKILL.md"
+    },
+    {
       "id": "rust-tokio-cancellation-safe-io",
       "canonical_id": "rust-tokio-cancellation-safe-io",
       "name": "rust-tokio-cancellation-safe-io",
@@ -80873,6 +81416,134 @@
         "elapsed"
       ],
       "path": "skills/rust-tokio-child-timeout-cleanup/SKILL.md"
+    },
+    {
+      "id": "rust-tokio-interval-missed-ticks",
+      "canonical_id": "rust-tokio-interval-missed-ticks",
+      "name": "rust-tokio-interval-missed-ticks",
+      "description": "Choose and test Tokio interval behavior after missed ticks. Prevent unintended catch-up bursts and preserve the schedule required by the caller.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tokio",
+        "timers",
+        "scheduling",
+        "async"
+      ],
+      "triggers": [
+        "rust",
+        "tokio",
+        "timers",
+        "scheduling",
+        "async",
+        "interval",
+        "missed",
+        "ticks",
+        "choose",
+        "test",
+        "behavior",
+        "after"
+      ],
+      "path": "skills/rust-tokio-interval-missed-ticks/SKILL.md"
+    },
+    {
+      "id": "rust-tokio-mpsc-send-cancellation",
+      "canonical_id": "rust-tokio-mpsc-send-cancellation",
+      "name": "rust-tokio-mpsc-send-cancellation",
+      "description": "Keep an owned message when a Tokio mpsc send loses a select race. Reserve capacity first and verify retry and receiver closure behavior.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tokio",
+        "mpsc",
+        "cancellation",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "tokio",
+        "mpsc",
+        "cancellation",
+        "testing",
+        "send",
+        "keep",
+        "owned",
+        "message",
+        "loses",
+        "select",
+        "race"
+      ],
+      "path": "skills/rust-tokio-mpsc-send-cancellation/SKILL.md"
+    },
+    {
+      "id": "rust-tokio-notify-waiter-registration",
+      "canonical_id": "rust-tokio-notify-waiter-registration",
+      "name": "rust-tokio-notify-waiter-registration",
+      "description": "Prevent stranded Tokio Notify waiters in a multi-consumer queue. Register before checking state and verify coalesced notifications deterministically.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tokio",
+        "notify",
+        "concurrency",
+        "testing"
+      ],
+      "triggers": [
+        "rust",
+        "tokio",
+        "notify",
+        "concurrency",
+        "testing",
+        "waiter",
+        "registration",
+        "prevent",
+        "stranded",
+        "waiters",
+        "multi",
+        "consumer"
+      ],
+      "path": "skills/rust-tokio-notify-waiter-registration/SKILL.md"
+    },
+    {
+      "id": "rust-tokio-watch-updates",
+      "canonical_id": "rust-tokio-watch-updates",
+      "name": "rust-tokio-watch-updates",
+      "description": "Fix Tokio watch receivers that apply a state twice or expect every update. Handle initial snapshots, mark the value actually read, and drain a final unseen value.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "rust",
+        "tokio",
+        "async",
+        "watch",
+        "concurrency"
+      ],
+      "triggers": [
+        "rust",
+        "tokio",
+        "async",
+        "watch",
+        "concurrency",
+        "updates",
+        "fix",
+        "receivers",
+        "apply",
+        "state",
+        "twice",
+        "expect"
+      ],
+      "path": "skills/rust-tokio-watch-updates/SKILL.md"
     },
     {
       "id": "rust-tower-service-readiness",
@@ -98064,6 +98735,41 @@
       "path": "skills/vector-index-tuning/SKILL.md"
     },
     {
+      "id": "veida-image-studio",
+      "canonical_id": "veida-image-studio",
+      "name": "veida-image-studio",
+      "description": "Compose structured text-to-image and photo-edit prompts, and connect MCP-capable agents to the hosted Veida AI endpoint for image generation and photo editing.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/Kirandai/veida-image-studio/tree/5fd1da916a1214c6735b8bb7338da23313ef259a/skills/veida-image-studio",
+      "source_type": "official",
+      "source_repo": "Kirandai/veida-image-studio",
+      "license": "MIT",
+      "license_source": "https://github.com/Kirandai/veida-image-studio/blob/5fd1da916a1214c6735b8bb7338da23313ef259a/LICENSE",
+      "tags": [
+        "ai-image-generation",
+        "photo-editing",
+        "mcp",
+        "prompt-engineering",
+        "image-to-image"
+      ],
+      "triggers": [
+        "ai-image-generation",
+        "photo-editing",
+        "mcp",
+        "prompt-engineering",
+        "image-to-image",
+        "veida",
+        "image",
+        "studio",
+        "compose",
+        "structured",
+        "text",
+        "photo"
+      ],
+      "path": "skills/veida-image-studio/SKILL.md"
+    },
+    {
       "id": "veille-mcp",
       "canonical_id": "veille-mcp",
       "name": "veille-mcp",
@@ -102356,6 +103062,43 @@
       "path": "skills/writing-skills/SKILL.md"
     },
     {
+      "id": "x-apikey",
+      "canonical_id": "x-apikey",
+      "name": "x-apikey",
+      "description": "Discover live models and pricing on x-apikey.com and call unified OpenAI-compatible LLMs, 4K image generation, embeddings, and XVoice Studio TTS via curl or Python SDK.",
+      "category": "ai-ml",
+      "risk": "safe",
+      "source": "https://github.com/thieuhoangviet/openclaw-x-apikey/blob/c9b3cfaf83503f9a012280ba3056ee2938d61038/SKILL.md",
+      "source_type": "official",
+      "source_repo": "thieuhoangviet/openclaw-x-apikey",
+      "license": "MIT",
+      "license_source": "https://github.com/thieuhoangviet/openclaw-x-apikey/blob/c9b3cfaf83503f9a012280ba3056ee2938d61038/LICENSE",
+      "tags": [
+        "ai-gateway",
+        "openai-compatible",
+        "llm",
+        "image-generation",
+        "tts",
+        "embeddings",
+        "x-apikey"
+      ],
+      "triggers": [
+        "ai-gateway",
+        "openai-compatible",
+        "llm",
+        "image-generation",
+        "tts",
+        "embeddings",
+        "x-apikey",
+        "apikey",
+        "discover",
+        "live",
+        "models",
+        "pricing"
+      ],
+      "path": "skills/x-apikey/SKILL.md"
+    },
+    {
       "id": "x-article-publisher-skill",
       "canonical_id": "x-article-publisher-skill",
       "name": "x-article-publisher-skill",
@@ -103183,6 +103926,38 @@
         "yields"
       ],
       "path": "skills/yield-intelligence/SKILL.md"
+    },
+    {
+      "id": "yir-media",
+      "canonical_id": "yir-media",
+      "name": "yir-media",
+      "description": "Generate images, videos, audio and 3D models through the Yir API: one key for many models, quote first, submit once with an idempotency key, poll and download.",
+      "category": "media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "yir",
+        "image-generation",
+        "video-generation",
+        "audio-generation",
+        "media-api"
+      ],
+      "triggers": [
+        "yir",
+        "image-generation",
+        "video-generation",
+        "audio-generation",
+        "media-api",
+        "media",
+        "generate",
+        "images",
+        "videos",
+        "audio",
+        "3d",
+        "models"
+      ],
+      "path": "skills/yir-media/SKILL.md"
     },
     {
       "id": "youtube-automation",
