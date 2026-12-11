@@ -41,6 +41,13 @@ Save this as `verify.py` (read it first: it makes one `block_info` request and d
 ```python
 import json, sys, urllib.request, urllib.error
 
+def _key(a):
+    """nano_ and legacy xrb_ encode the same key: compare what follows the prefix."""
+    for p in ("nano_", "xrb_"):
+        if isinstance(a, str) and a.startswith(p):
+            return a[len(p):]
+    return None
+
 def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
     """Return (exit_code, dict). Integers only; 'could not ask' is never 'invalid'."""
     if not (len(block) == 64 and all(c in "0123456789abcdefABCDEF" for c in block)):
@@ -65,7 +72,8 @@ def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
     if not isinstance(c, dict) or not isinstance(amount, str) or not amount or not all(ch in "0123456789" for ch in amount):
         return 4, {"settled": False, "verdict": "invalid_node_response"}
     ok = (c.get("type") == "state" and info.get("subtype", c.get("subtype")) == "send"
-          and c.get("link_as_account") == account and int(amount) == int(expect_raw))
+          and _key(account) is not None and _key(c.get("link_as_account")) == _key(account)
+          and int(amount) == int(expect_raw))
     if not ok:
         return 3, {"settled": False, "verdict": "mismatch"}
     if info.get("confirmed") != "true":
@@ -89,7 +97,8 @@ python3 verify.py BLOCK_HASH EXPECT_RAW ACCOUNT [RPC_URL]
 - `EXPECT_RAW`: the amount you quoted, in raw, as an integer. 1 XNO is 10^30 raw, so 0.001 XNO is
   `1000000000000000000000000000`. Never use a decimal or float: it has about 15 significant digits and a raw amount
   has 30, so the low digits, where an underpayment hides, would be lost. Decimals are refused as `invalid_amount`.
-- `ACCOUNT`: the `nano_` account you expected to be paid (the block's destination, not the chain it sits on).
+- `ACCOUNT`: the `nano_` account you expected to be paid (the block's destination, not the chain it sits on). A
+  legacy `xrb_` address for the same key is accepted.
 
 ### 3. Act on the verdict
 
