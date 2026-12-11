@@ -294,7 +294,21 @@ def sync_getting_started(content: str, metadata: dict) -> str:
     return content
 
 
+def sync_agent_setup_version(content: str, metadata: dict) -> str:
+    content = re.sub(
+        r"(--host [a-z-]+ --scope user --version )" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{metadata['version']}",
+        content,
+    )
+    return re.sub(
+        r"(These examples use release `v)" + VERSION_TOKEN_PATTERN + r"(`)",
+        rf"\g<1>{metadata['version']}\g<2>",
+        content,
+    )
+
+
 def sync_aas_core_guide(content: str, metadata: dict) -> str:
+    content = sync_agent_setup_version(content, metadata)
     return content.replace(
         "searchable, readable, selectable, and usable",
         "searchable, readable, and available for agent selection",
@@ -459,6 +473,10 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
     updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "getting-started.md", sync_getting_started, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "aas-core.md", sync_aas_core_guide, metadata, dry_run))
+    for agent_guide in ("codex-cli-skills.md", "claude-code-skills.md"):
+        updated_files += int(
+            update_text_file(root / "docs" / "users" / agent_guide, sync_agent_setup_version, metadata, dry_run)
+        )
     updated_files += int(update_text_file(root / "apps" / "web-app" / "index.html", sync_web_index_shell, metadata, dry_run))
     updated_files += int(update_text_file(root / "apps" / "web-app" / "public" / "llms.txt", sync_llms_text, metadata, dry_run))
     updated_files += int(
