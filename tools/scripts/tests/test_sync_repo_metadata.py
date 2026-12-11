@@ -39,6 +39,12 @@ AGENT_SETUP_GUIDES = (
 AGENT_SETUP_VERSION_RE = re.compile(r"--host ([a-z-]+) --scope user --version ([0-9A-Za-z.+-]+)")
 AGENT_SETUP_EXAMPLE_RELEASE_RE = re.compile(r"(These examples use release `v)[0-9A-Za-z.+-]+(`)")
 AGENT_SETUP_PROSE_GUIDES = ("codex-cli-skills.md", "claude-code-skills.md")
+# The fixture rewrites every copied guide to this fixed previous release and then
+# asks the sync to move it to a target release. Neither value may come from
+# package.json: the tests must pass both before a release bump and against the
+# already-synced release candidate used by `release:rehearse`.
+AGENT_SETUP_PREVIOUS_VERSION = "20.0.0"
+AGENT_SETUP_TARGET_VERSION = "99.9.9"
 
 
 def normalize_agent_setup_versions(content: str) -> str:
@@ -201,18 +207,47 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             self.assertIn("1,304+ skill", jetski_cortex)
             self.assertNotIn("1,1", jetski_cortex)
 
-    def write_agent_setup_fixture(self, root: Path) -> dict[str, str]:
+    def write_agent_setup_fixture(self, root: Path, pin_version: str | None = AGENT_SETUP_PREVIOUS_VERSION) -> dict[str, str]:
         guides_dir = root / "docs" / "users"
         guides_dir.mkdir(parents=True)
         originals = {}
-        for guide_name, _host in AGENT_SETUP_GUIDES:
+        for guide_name, host in AGENT_SETUP_GUIDES:
             content = (REPO_ROOT / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+            commands = AGENT_SETUP_VERSION_RE.findall(content)
+            self.assertTrue(commands, f"{guide_name} must document the runtime setup command")
+            self.assertEqual(
+                {command_host for command_host, _version in commands},
+                {host},
+                f"{guide_name} must pin the runtime setup command to its own host",
+            )
+            if pin_version is not None:
+                # Pin the copied guide to a fixed previous release so the fixture no
+                # longer depends on the version currently committed in package.json.
+                pinned = sync_repo_metadata.sync_agent_setup_version(
+                    content,
+                    {"version": pin_version},
+                )
+                self.assertNotEqual(
+                    pinned,
+                    content,
+                    f"{guide_name} must contain a version pin the fixture can rewrite",
+                )
+                self.assertEqual(
+                    AGENT_SETUP_VERSION_RE.findall(pinned),
+                    [(host, pin_version)] * len(commands),
+                )
+                if guide_name in AGENT_SETUP_PROSE_GUIDES:
+                    self.assertIn(
+                        f"These examples use release `v{pin_version}`.",
+                        pinned,
+                    )
+                content = pinned
             (guides_dir / guide_name).write_text(content, encoding="utf-8")
             originals[guide_name] = content
         return originals
 
     def test_sync_curated_docs_syncs_agent_setup_runtime_version(self):
-        metadata = {"version": "22.1.0", "total_skills_label": "3,434+"}
+        metadata = {"version": AGENT_SETUP_TARGET_VERSION, "total_skills_label": "3,434+"}
 
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -225,10 +260,20 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
                 synced = (root / "docs" / "users" / guide_name).read_text(encoding="utf-8")
                 original_commands = AGENT_SETUP_VERSION_RE.findall(originals[guide_name])
                 self.assertTrue(original_commands, f"{guide_name} must document the runtime setup command")
-                self.assertEqual(AGENT_SETUP_VERSION_RE.findall(synced), [(host, "22.1.0")] * len(original_commands))
+                self.assertEqual(
+                    AGENT_SETUP_VERSION_RE.findall(synced),
+                    [(host, AGENT_SETUP_TARGET_VERSION)] * len(original_commands),
+                )
+                self.assertIn(
+                    f"--host {host} --scope user --version {AGENT_SETUP_TARGET_VERSION}",
+                    synced,
+                )
                 if guide_name in AGENT_SETUP_PROSE_GUIDES:
-                    self.assertIn("These examples use release `v22.1.0`.", synced)
-                self.assertNotIn("22.0.0", synced)
+                    self.assertIn(
+                        f"These examples use release `v{AGENT_SETUP_TARGET_VERSION}`.",
+                        synced,
+                    )
+                self.assertNotIn(AGENT_SETUP_PREVIOUS_VERSION, synced)
                 # Only the version tokens may change; every other character must survive.
                 self.assertEqual(
                     normalize_agent_setup_versions(synced),
@@ -238,15 +283,22 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             # A second sync over already-updated guides must not rewrite anything.
             self.assertEqual(sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False), 0)
             for guide_name, _host in AGENT_SETUP_GUIDES:
-                self.assertNotIn("22.0.0", (root / "docs" / "users" / guide_name).read_text(encoding="utf-8"))
+                synced = (root / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+                self.assertNotIn(AGENT_SETUP_PREVIOUS_VERSION, synced)
+                self.assertIn(AGENT_SETUP_TARGET_VERSION, synced)
 
     def test_sync_curated_docs_agent_setup_runtime_version_is_idempotent(self):
+        # Read the release from package.json so the invariant follows the repository
+        # state instead of a hardcoded version: it holds both before and after a
+        # release bump syncs package.json and the guides together.
         current_version = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))["version"]
         metadata = {"version": current_version, "total_skills_label": "3,434+"}
 
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            originals = self.write_agent_setup_fixture(root)
+            # Keep the real repository pins: this test asserts the live guides already
+            # match package.json, which stays true before and after the release bump.
+            originals = self.write_agent_setup_fixture(root, pin_version=None)
 
             for guide_name, _host in AGENT_SETUP_GUIDES:
                 pinned_versions = {version for _host, version in AGENT_SETUP_VERSION_RE.findall(originals[guide_name])}
@@ -255,6 +307,11 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
                     {current_version},
                     f"{guide_name} must pin the runtime setup to the current release version",
                 )
+                if guide_name in AGENT_SETUP_PROSE_GUIDES:
+                    self.assertIn(
+                        f"These examples use release `v{current_version}`.",
+                        originals[guide_name],
+                    )
 
             self.assertEqual(sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False), 0)
             for guide_name, _host in AGENT_SETUP_GUIDES:
@@ -267,7 +324,7 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
         content = (REPO_ROOT / "docs" / "users" / "catalog-revisions.md").read_text(encoding="utf-8")
 
         self.assertEqual(
-            sync_repo_metadata.sync_agent_setup_version(content, {"version": "22.1.0"}),
+            sync_repo_metadata.sync_agent_setup_version(content, {"version": AGENT_SETUP_TARGET_VERSION}),
             content,
         )
 
