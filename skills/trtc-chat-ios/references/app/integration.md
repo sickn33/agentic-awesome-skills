@@ -139,7 +139,7 @@ enum ChatDebugConfig {
 ```
 
 - 示例 `ChatDebugConfig.userID` 只在没有宿主账号时使用，且在确认 SDKAppID 已填写后读取；有账号时直接使用宿主 ID。清除 App 数据或重装可能改变调试 ID，届时不承诺原会话仍可见；不要自动读取设备硬件标识、手机号或其他个人数据来生成身份。
-- 用 [DebugSignature.swift](../examples/DebugSignature.swift) 的 `generate(sdkAppID:userID:secretKey:expireSeconds:issuedAt:)` 为实际登录 userID 生成 UserSig，再传给 `LoginStore`；配置、签名模板以及引用它们的调试登录调用都必须处于 `#if DEBUG` 内。非 DEBUG 分支不得引用这些调试符号，不自动移除保护或内置 SecretKey；正式登录按客户明确指定的参数来源接线。
+- 用 [DebugSignature.swift](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/DebugSignature.swift) 的 `generate(sdkAppID:userID:secretKey:expireSeconds:issuedAt:)` 为实际登录 userID 生成 UserSig，再传给 `LoginStore`；配置、签名模板以及引用它们的调试登录调用都必须处于 `#if DEBUG` 内。非 DEBUG 分支不得引用这些调试符号，不自动移除保护或内置 SecretKey；正式登录按客户明确指定的参数来源接线。
 - 生成签名前检查 `sdkAppID > 0`、`secretKey` 非空、`userID` 非空；SDKAppID 或 SecretKey 占位未填写时，在 Debug 登录入口呈现显眼的阻断提示（宿主已有错误页或主线程 `UIAlertController`），标题为“请先填写 SDKAppID 和 SecretKey”，正文指出配置文件和缺失字段。不要仅打印到控制台、静默返回或展示无说明的空白页；不请求 SDK 登录、不导航、不打印密钥或签名。userID 应由上述流程准备，不把未准备账号转成客户的第三个必填项。构建成功不代表占位配置可以登录。
 - 默认由客户自己填写 SDKAppID 和 SecretKey，不要求客户先把真实凭据发到对话里。客户明确要求代为写入时，只写入其授权的目标文件，不在方案、日志摘要或最终回复中复述完整 SecretKey 或 UserSig。
 - 提醒客户不要把填了真实 SecretKey 的文件提交到版本库。`#if DEBUG` 仅隔离编译，不保证 Debug 包中的密钥安全；上线前移除客户端密钥与签名逻辑，改用服务端签发。
@@ -200,7 +200,7 @@ LoginStore.shared.login(
 }
 ```
 
-上述 `onReady` / `onFailure` 为宿主回调；完整类型化实现见 [ChatIntegration.swift](../examples/ChatIntegration.swift)。统一在会话入口登录一次，不在每次点会话时登录；失败不导航。用 `LoginStore.shared.logout(completion:)` 处理退出结果，取消账号相关页面与订阅。订阅 `loginEventPublisher` 的 `.kickedOffline` / `.loginExpired`，交给业务重新认证。接入 TUICallKit 时，在登录成功后用同一组 `sdkAppID`、`userID`、`userSig` 初始化（见下文“可选 TUICallKit”），不在登录前或登录失败时初始化。
+上述 `onReady` / `onFailure` 为宿主回调；完整类型化实现见 [ChatIntegration.swift](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/ChatIntegration.swift)。统一在会话入口登录一次，不在每次点会话时登录；失败不导航。用 `LoginStore.shared.logout(completion:)` 处理退出结果，取消账号相关页面与订阅。订阅 `loginEventPublisher` 的 `.kickedOffline` / `.loginExpired`，交给业务重新认证。接入 TUICallKit 时，在登录成功后用同一组 `sdkAppID`、`userID`、`userSig` 初始化（见下文“可选 TUICallKit”），不在登录前或登录失败时初始化。
 
 不添加不存在的 `LoginStore.initSDK/destroySDK`。不混接经典 `TUILogin` 与当前 `LoginStore` 两条登录生命周期。不把真实密钥放入本 Skill 或其提交记录。
 

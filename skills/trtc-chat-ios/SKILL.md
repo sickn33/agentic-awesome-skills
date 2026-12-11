@@ -80,7 +80,7 @@ tools: [claude-code, cursor, codebuddy, codex-cli]
 ## 可选资源（不是默认读取项）
 
 - [公开 API 地图](references/shared/api-map.md)：跨模块可访问性与定义位置，不代替源码修改指南。
-- [接入示例](references/examples/ChatIntegration.swift)、[自定义消息示例](references/examples/CustomMessage.swift)：仅应用接入需要时读取。
+- [接入示例](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/ChatIntegration.swift)、[自定义消息示例](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/CustomMessage.swift)：仅应用接入需要时读取。
 - [Skill 校验器](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/scripts/validate_skill.py)：检查交付资源完整性；维护者测试留在开发仓库，不随 Skill 安装。
 
 基线：以发布版为准——命令式 `TUIChatKit 9.1.7825`、声明式 `TUIChatKit_Swift 9.1.7821`，任务组织参考 Android Skill 1.1.2。不承诺其他版本/模型自动达到同样速度或正确率。

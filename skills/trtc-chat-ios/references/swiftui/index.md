@@ -29,7 +29,7 @@
 
 ## 共用与不共用
 
-- 共用：[凭据](../shared/credentials.md)、[签名模板](../examples/DebugSignature.swift)、[公共约束](../shared/constraints.md) 的凭据/副作用/验证声明部分、[测试数据](../app/demo-data.md)、[能力边界](../shared/boundaries.md) 的三层职责。
+- 共用：[凭据](../shared/credentials.md)、[签名模板](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/DebugSignature.swift)、[公共约束](../shared/constraints.md) 的凭据/副作用/验证声明部分、[测试数据](../app/demo-data.md)、[能力边界](../shared/boundaries.md) 的三层职责。
 - 不共用：命令式 [API 地图](../shared/api-map.md)、[应用定制](../app/customization.md)、命令式源码索引与七个模块指南、`references/examples` 下的两份 UIKit 模板（`ChatIntegration.swift`、`CustomMessage.swift`）。声明式对应内容都在本目录。
 
 基线：2026-11-18 内部开发源码（podspec 9.1.7822）与已发布 Pod 9.1.7821 的静态核对，见 [声明式接入·版本](integration.md#目录与版本)。

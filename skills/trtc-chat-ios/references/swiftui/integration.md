@@ -56,7 +56,7 @@ end
 
 ## 登录
 
-登录参数来源、默认客户端 DEBUG 签名、“只填 SDKAppID 和 SecretKey”、三次风险提示、交付标题与回复结构，**与命令式完全一致**，按 [命令式接入·登录](../app/integration.md#登录) 的全部规则执行；签名使用共用的 [DebugSignature.swift](../examples/DebugSignature.swift)，配置文件同样包在 `#if DEBUG` 内。
+登录参数来源、默认客户端 DEBUG 签名、“只填 SDKAppID 和 SecretKey”、三次风险提示、交付标题与回复结构，**与命令式完全一致**，按 [命令式接入·登录](../app/integration.md#登录) 的全部规则执行；签名使用共用的 [DebugSignature.swift](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/DebugSignature.swift)，配置文件同样包在 `#if DEBUG` 内。
 
 只有 UI 写法不同：
 
@@ -64,7 +64,7 @@ end
 - **登录时机**：在根视图或其持有的 `ObservableObject` 中只登录一次（`.task` / `.onAppear` 加状态防重入），不要在 `body` 计算、每个子页 `onAppear` 或 `updateUIViewController` 中登录。
 - **状态驱动切页**：用 `.onReceive(LoginStore.shared.state.subscribe(StatePublisherSelector(keyPath: \LoginState.loginStatus)))` 在主线程切换登录页与聊天页；登录失败保留 `ErrorInfo.code` 和 `message`，不导航。
 
-完整可类型检查的写法见 [声明式接入示例](examples/ChatIntegration.swift)。不添加不存在的 `LoginStore.initSDK/destroySDK`，不混接经典 `TUILogin`。
+完整可类型检查的写法见 [声明式接入示例](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/swiftui/examples/ChatIntegration.swift)。不添加不存在的 `LoginStore.initSDK/destroySDK`，不混接经典 `TUILogin`。
 
 ## 导航与页面
 

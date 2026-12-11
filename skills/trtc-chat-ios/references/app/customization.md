@@ -66,7 +66,7 @@ let messages = ChatMessageListConfig(
 
 ## 自定义消息完整链路
 
-采用 [CustomMessage.swift](../examples/CustomMessage.swift) 中的真实接口：
+采用 [CustomMessage.swift](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/CustomMessage.swift) 中的真实接口：
 
 1. 定义稳定命名空间 `businessID` 与 payload 版本，JSON 编码而不是拼接。
 2. 创建页面前一次注册 `MessageListHelper.registerCustomMessageCell(businessID:summaryProvider:makeContentView:)`（9.1.7825 前在 `MessageListView` 上）。

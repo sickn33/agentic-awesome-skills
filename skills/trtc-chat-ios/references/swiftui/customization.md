@@ -63,7 +63,7 @@ let messages = ChatMessageListConfig(
 
 ## 自定义消息完整链路
 
-按 [声明式自定义消息示例](examples/CustomMessage.swift)：
+按 [声明式自定义消息示例](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/swiftui/examples/CustomMessage.swift)：
 
 1. 定义稳定的 `businessID` 与 payload 版本，用 `JSONEncoder` 编码，顶层带 `businessID`。
 2. 创建页面前注册一次 `MessageListView.registerCustomMessageCell(businessID:summaryProvider:contentViewBuilder:)`，`contentViewBuilder` 返回 `AnyView`。
