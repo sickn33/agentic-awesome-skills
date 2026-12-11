@@ -128,3 +128,66 @@ python verify_sql_rollback.py sql
 ```
 
 `connection-method` exits 1 with an open transaction and an uncommitted row visible to the writer. `sql` exits 0 with a closed transaction and no rows visible to either connection. Check the outcome before closing the writer, since closing can hide the missing rollback.
+
+## Preserve an existing caller transaction
+
+Save as `verify_transaction_owner.py`. The caller starts a transaction and writes row `10` before the import is attempted. The guarded path rejects that connection before executing the script.
+
+```python
+import argparse
+import json
+import sqlite3
+from contextlib import closing
+
+
+SCRIPT = """
+    BEGIN;
+    INSERT INTO jobs VALUES (1);
+    INSERT INTO jobs VALUES (1);
+    COMMIT;
+"""
+
+
+def run_import(db, guard):
+    if guard and db.in_transaction:
+        raise RuntimeError("The import requires an idle connection")
+
+    try:
+        db.executescript(SCRIPT)
+    except sqlite3.DatabaseError:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("mode", choices=("unconditional", "guarded"))
+args = parser.parse_args()
+
+with closing(sqlite3.connect(":memory:", autocommit=True)) as db:
+    db.execute("CREATE TABLE jobs (id INTEGER PRIMARY KEY)")
+    db.execute("BEGIN")
+    db.execute("INSERT INTO jobs VALUES (10)")
+    try:
+        run_import(db, args.mode == "guarded")
+    except (sqlite3.DatabaseError, RuntimeError) as error:
+        outcome = type(error).__name__
+    else:
+        raise AssertionError("The import must stop with an open caller transaction")
+
+    active = db.in_transaction
+    rows = db.execute("SELECT id FROM jobs").fetchall()
+    print(json.dumps({"open": active, "rows": rows, "outcome": outcome}), flush=True)
+    assert active and rows == [(10,)], "The caller's transaction must survive"
+    assert outcome == "RuntimeError"
+    db.execute("COMMIT")
+    assert not db.in_transaction
+    assert db.execute("SELECT id FROM jobs").fetchall() == [(10,)]
+```
+
+```text
+python verify_transaction_owner.py unconditional
+python verify_transaction_owner.py guarded
+```
+
+`unconditional` exits 1 after the nested `BEGIN` fails and the import rolls back row `10`. `guarded` exits 0, leaves the caller transaction open, and lets the caller commit its own row.

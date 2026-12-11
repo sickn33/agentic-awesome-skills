@@ -33,7 +33,7 @@ Identify the CPython and linked SQLite versions, the connection factory, the `au
 ## 2. Keep related writes in one unit
 
 - For driver-managed transactions on Python 3.12 or later, configure `autocommit=False` and group parameterized `execute()` and `executemany()` calls on one connection. Let exceptions reach the rollback boundary. Return or retry only after rollback has finished.
-- If a reviewed script owns its SQL `BEGIN` and `COMMIT`, use a compatible driver mode. With `autocommit=True`, use SQL `ROLLBACK` on the same connection after failure if `in_transaction` is true, then propagate the error. `Connection.rollback()` and the connection context manager have no effect in that mode. Audit the script's transaction statements. Pass untrusted values through separate parameterized statements.
+- When a reviewed script owns `BEGIN` and `COMMIT`, use `autocommit=True` with an idle connection dedicated to the operation. Check `in_transaction` before entering the script's error handler. If a caller transaction is already open, stop and leave it to its owner. After a script failure, roll back only the transaction the script started. If that transaction is still open, issue SQL `ROLLBACK` on the same connection, then propagate the error. Python's `Connection.rollback()` and the connection context manager have no effect in this mode. Audit the script's transaction statements. Pass untrusted values through separate parameterized statements.
 - Configure transaction-sensitive connection settings at the appropriate boundary. For example, SQLite must enable or disable `foreign_keys` outside an open transaction. Toggling the Python driver's `autocommit` can itself affect transaction state.
 
 ## 3. Verify persistence after failure
@@ -44,7 +44,7 @@ Identify the CPython and linked SQLite versions, the connection factory, the `au
 
 ## Example
 
-Run the [partial write and rollback fixture](references/check-what-survives-a-failed-import.md) to verify actual committed rows from a separate connection and check SQL `ROLLBACK` for a script-owned transaction.
+Run the [partial write and rollback fixture](references/check-what-survives-a-failed-import.md) to verify actual committed rows from a separate connection and check SQL `ROLLBACK` for a script-owned transaction and preservation of caller-owned work.
 
 ## Limitations
 
