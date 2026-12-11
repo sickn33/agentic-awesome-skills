@@ -11,7 +11,7 @@ date_added: "2026-12-10"
 tags: [video-review, video-annotation, mcp, ffmpeg, remotion, manim, qa, frame-accurate]
 tools: [claude, codex, cursor, antigravity, gemini]
 license: "MIT"
-license_source: "https://github.com/oldsixxiaolv/video-annotator/blob/271f547f09f914176ea4bc022b7b6dac6d4c481d/LICENSE"
+license_source: "https://github.com/oldsixxiaolv/video-annotator/blob/c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b/LICENSE"
 ---
 
 # Video Annotator
@@ -29,11 +29,11 @@ This entry is a reviewed pointer, not an executable bundle. It contains no scrip
 | Pinned identity | Value |
 | --- | --- |
 | Upstream repository | [`oldsixxiaolv/video-annotator`](https://github.com/oldsixxiaolv/video-annotator) |
-| Release tag | `v0.9.4` |
-| Commit SHA | [`271f547f`](https://github.com/oldsixxiaolv/video-annotator/tree/271f547f09f914176ea4bc022b7b6dac6d4c481d) (`271f547f09f914176ea4bc022b7b6dac6d4c481d`) |
-| Root tree SHA | `2b3eb4be757ff920e3b82f7ef6b504274f3b1de0` |
-| npm package | `video-annotator@0.9.4` (shasum `405916b5fbfebfae50f856638325a6c8ffb45cc5`) |
-| MCP Registry ID | `io.github.oldsixxiaolv/video-annotator` (`0.9.4`) |
+| Release tag | `v0.9.5` |
+| Commit SHA | [`c88ccadf`](https://github.com/oldsixxiaolv/video-annotator/tree/c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b) (`c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b`) |
+| Root tree SHA | `5c2725c77808663e75aad2c7cb75a7e52d0a7afd` |
+| npm package | `video-annotator@0.9.5` (shasum `3ff2fc3a68ca625f77d84461f44b74146cb74aff`) |
+| MCP Registry ID | `io.github.oldsixxiaolv/video-annotator` (`0.9.5`) |
 | License | MIT (retained in `LICENSE`, blob `d2139a9c3f7161fb2c751bf9daa2a82fb8549c03`) |
 
 ## When to Use
@@ -52,14 +52,14 @@ This entry is a reviewed pointer, not an executable bundle. It contains no scrip
 
 ### 1. Clone and verify the pinned commit before activating
 
-Tell the user this downloads commit `271f547f09f914176ea4bc022b7b6dac6d4c481d` from `github.com` into a temporary directory for inspection, and wait for confirmation before running:
+Tell the user this downloads commit `c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b` from `github.com` into a temporary directory for inspection, and wait for confirmation before running:
 
 ```bash
 set -e
 review_dir="$(mktemp -d)"
 git clone --quiet --filter=blob:none --no-checkout https://github.com/oldsixxiaolv/video-annotator.git "$review_dir/src"
-git -C "$review_dir/src" checkout --quiet 271f547f09f914176ea4bc022b7b6dac6d4c481d
-test "$(git -C "$review_dir/src" rev-parse '271f547f09f914176ea4bc022b7b6dac6d4c481d^{tree}')" = '2b3eb4be757ff920e3b82f7ef6b504274f3b1de0' && echo TREE-OK
+git -C "$review_dir/src" checkout --quiet c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b
+test "$(git -C "$review_dir/src" rev-parse 'c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b^{tree}')" = '5c2725c77808663e75aad2c7cb75a7e52d0a7afd' && echo TREE-OK
 ```
 
 Review `mcp_server/server.mjs`, `lib/workbench_server.mjs`, `bin/video-annotator.mjs`, and `scripts/pre_invocation_hook.mjs` (and optionally run `npm run lint && npm test`) before registering the server.
@@ -144,6 +144,6 @@ Expected result (illustrative): export_annotations(video_path="./renders/cut_v2.
 
 ## Sources and related skills
 
-- Upstream repository (MIT, pinned commit `271f547f09f914176ea4bc022b7b6dac6d4c481d`): [oldsixxiaolv/video-annotator](https://github.com/oldsixxiaolv/video-annotator/tree/271f547f09f914176ea4bc022b7b6dac6d4c481d); MIT notice retained at `skills/video-annotator/LICENSE`.
+- Upstream repository (MIT, pinned commit `c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b`): [oldsixxiaolv/video-annotator](https://github.com/oldsixxiaolv/video-annotator/tree/c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b); MIT notice retained at `skills/video-annotator/LICENSE`.
 - Related catalog skills: `remotion`, `cinetic`, `ultrafast` (video generation), `chatcut-video-editor` (hosted transcript editing), `reelcue` (video scoring), `lookdev` (general parameter tuning studio).
 - Affiliation: I (`oldsixxiaolv`) am the author and maintainer of the upstream `oldsixxiaolv/video-annotator` repository.
