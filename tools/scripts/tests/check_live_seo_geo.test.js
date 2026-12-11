@@ -1,8 +1,10 @@
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const { assertLiveSeoDocuments, assertLiveDiscoveryPages, readExpectedState, fetchDocument } = require('../check-live-seo-geo');
 
 const expected = { countLabel: '1,987+', releaseLabel: 'V15.3.0', pluginCount: 21 };
-const description = 'Explore 1,987+ reusable skills for Claude Code, Codex and Cursor. AAS Core records your agent’s catalog selection and previews a plan locally.';
+const description = 'Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of 1,987+ reusable skills.';
 const page = (content) => `<html><body><main><h1>Page</h1>${content}</main></body></html>`;
 const packBody = (count) => page(`Install related skills as one pack. Included skills. Using your pack.
   <a href="/docs/plugins/">Install</a><a href="/core/">Catalog</a><a href="/skill/example/">Example</a>
@@ -35,6 +37,34 @@ assert.throws(
   /stale snippet/,
 );
 
+// The live probe must track the landing copy that ships from seo.ts, so a copy
+// edit cannot silently desync the source of truth from the homepage check.
+const seoSource = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'apps', 'web-app', 'src', 'utils', 'seo.ts'), 'utf8');
+const landingSource = seoSource.slice(seoSource.indexOf('export function buildLandingMeta'));
+const landingTemplate = landingSource.match(/const description = `([^`]+)`;/)?.[1];
+assert.ok(landingTemplate, 'buildLandingMeta must declare an extractable description template');
+assert.match(landingTemplate, /\$\{countLabel\}/, 'landing description must interpolate the catalog count label');
+const landingDescription = landingTemplate.replace(/\$\{countLabel\}/g, expected.countLabel);
+const homeWith = (value) => documents.home.replace(description, value);
+assert.doesNotThrow(
+  () => assertLiveSeoDocuments({ ...documents, home: homeWith(landingDescription) }, expected),
+  'the current seo.ts landing description must satisfy the live homepage check',
+);
+// Apostrophes are never asserted, so prerendered entity encoding cannot flake.
+assert.doesNotThrow(
+  () => assertLiveSeoDocuments({ ...documents, home: homeWith(landingDescription.replace(/’/g, '&#8217;')) }, expected),
+  'entity-encoded apostrophes must still satisfy the live homepage check',
+);
+// Stale pre-AAS-Core copy must fail at any catalog size.
+for (const stale of [
+  'Explore 1,987+ reusable skills for Claude Code, Codex and Cursor. AAS Core records your agent’s catalog selection and previews a plan locally.',
+  'Explore 3,434+ reusable skills',
+]) {
+  assert.throws(
+    () => assertLiveSeoDocuments({ ...documents, home: homeWith(stale) }, expected),
+    /home description/,
+  );
+}
 
 assert.throws(() => assertLiveSeoDocuments({ ...documents, plugins: documents.plugins.replace('21 AI', '15 AI') }, expected), /21 AI coding workflow packs/);
 assert.doesNotThrow(() => assertLiveSeoDocuments({ ...documents, plugins: documents.plugins.replace('21 AI', '22 AI').replace(packBody(21), packBody(22)) }, { ...expected, pluginCount: 22 }));
