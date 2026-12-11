@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T09:24:56.000Z",
+  "generatedAt": "2026-12-11T03:39:29.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -192,6 +192,7 @@
     "error-diagnostics-trace": "error-diagnostics-error-trace",
     "error-diagnostics-debug": "error-diagnostics-smart-debug",
     "eu-uk-readiness": "eu-uk-gmp-inspection-readiness",
+    "faster-whisper-cutter": "faster-whisper-karaoke-silence-cutter",
     "fda-medtech-auditor": "fda-medtech-compliance-auditor",
     "featured-tool-generator": "featured-tool-schema-generator",
     "ffmpeg-lufs-mastering": "ffmpeg-lufs-voiceover-mastering",
@@ -370,6 +371,9 @@
     "rust-sqlx-lookups": "rust-sqlx-nullable-scalar-lookups",
     "rust-tokio-io": "rust-tokio-cancellation-safe-io",
     "rust-tokio-cleanup": "rust-tokio-child-timeout-cleanup",
+    "rust-tokio-ticks": "rust-tokio-interval-missed-ticks",
+    "rust-tokio-cancellation": "rust-tokio-mpsc-send-cancellation",
+    "rust-tokio-registration": "rust-tokio-notify-waiter-registration",
     "rust-tower-readiness": "rust-tower-service-readiness",
     "rust-utf8-decoding": "rust-utf8-incremental-decoding",
     "rust-yrs-identity": "rust-yrs-shared-map-identity",

@@ -105,7 +105,7 @@ Prioritize by severity: **P0 + P1** for every drafting block; **P2** for polish 
 ### P0 — Credibility killers (fix immediately)
 
 - **Chat and editing residue:** `Certainly!`, `I hope this helps`, `Here is the revised version`, `Certamente!`, `Spero ti sia utile`, `Ecco la versione migliorata`, or meta-narration (`I have shortened this paragraph`). Delete entirely while protecting any substantive clause in the same sentence.
-- **Knowledge-cutoff disclaimers:** `as of my last update`, `based on available information`, `alla data del mio ultimo aggiornamento`, `sulla base delle informazioni disponibili`.
+- **Knowledge-cutoff disclaimers:** `as of my last knowledge cutoff/update`, `based on the information available to me`, `alla data del mio ultimo aggiornamento`, `fino al mio ultimo aggiornamento`. **Do not** confuse these with legitimate epistemic qualifications of the evidence (e.g., `based on available information, we cannot determine whether…`, `sulla base delle informazioni disponibili, non possiamo stabilire…`), which must be preserved.
 - **Vague collective attributions:** `experts argue`, `numerous studies have shown`, `molti studiosi ritengono`, `fonti autorevoli affermano` with no specific citation. Name and cite the verified study, or flag the gap in the evidence notes.
 - **Unsupported statistical "significant" / "significativo":** in empirical theses, `significant`/`significativo` implies a statistical test. Pair it with the test, estimate, and interval nearby; otherwise use a non-statistical word (`substantial`, `marked`, `ampio`, `marcato`) or state the magnitude directly.
 - **Unresolved placeholders in final text:** `[TO VERIFY`, `TODO`, `TBD`, `XX`, or invented quotes/numbers.

@@ -3,7 +3,7 @@
 Connect Claude Code to the local AAS catalog, ask it to inspect your project and choose skills, then review a validated selection before installing anything. You do not need to copy the whole library into your project first.
 
 > [!IMPORTANT]
-> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.0.0`. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.1.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -37,7 +37,7 @@ AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host claude --scope user --version 22.0.0 \
+  --host claude --scope user --version 22.1.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -53,7 +53,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host claude --scope user --version 22.0.0 \
+  --host claude --scope user --version 22.1.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
   --approve "$AAS_APPROVAL"

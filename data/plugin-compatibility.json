@@ -193,6 +193,25 @@
       "runtime_files": []
     },
     {
+      "id": "a7s-analytics",
+      "path": "skills/a7s-analytics",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "aas-compose-stack",
       "path": "skills/aas-compose-stack",
       "targets": {
@@ -3697,6 +3716,25 @@
     {
       "id": "antigravity-workflows",
       "path": "skills/antigravity-workflows",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "antislop-prose-supreme",
+      "path": "skills/antislop-prose-supreme",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -12376,6 +12414,25 @@
       "runtime_files": []
     },
     {
+      "id": "ccc",
+      "path": "skills/ccc",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "cdk-patterns",
       "path": "skills/cdk-patterns",
       "targets": {
@@ -13291,6 +13348,25 @@
       "runtime_files": []
     },
     {
+      "id": "clearstream-sec-edgar-xbrl",
+      "path": "skills/clearstream-sec-edgar-xbrl",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "clerk-auth",
       "path": "skills/clerk-auth",
       "targets": {
@@ -13806,6 +13882,25 @@
     {
       "id": "cockney",
       "path": "skills/cockney",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "cocomem",
+      "path": "skills/cocomem",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -14869,6 +14964,25 @@
     {
       "id": "competitor-tracking",
       "path": "skills/competitor-tracking",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "compilative-thesis-supreme",
+      "path": "skills/compilative-thesis-supreme",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -18142,6 +18256,25 @@
     {
       "id": "deja-history",
       "path": "skills/deja-history",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "deja-reflect",
+      "path": "skills/deja-reflect",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -24001,6 +24134,25 @@
       "runtime_files": []
     },
     {
+      "id": "faster-whisper-karaoke-silence-cutter",
+      "path": "skills/faster-whisper-karaoke-silence-cutter",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "favicon",
       "path": "skills/favicon",
       "targets": {
@@ -24022,6 +24174,25 @@
     {
       "id": "fda-483-readiness",
       "path": "skills/fda-483-readiness",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "fda-crl-pai-cmc-readiness",
+      "path": "skills/fda-crl-pai-cmc-readiness",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -29002,6 +29173,25 @@
       "runtime_files": []
     },
     {
+      "id": "gxp-validation-csa",
+      "path": "skills/gxp-validation-csa",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "handoff",
       "path": "skills/handoff",
       "targets": {
@@ -29327,6 +29517,25 @@
     {
       "id": "helpdesk-automation",
       "path": "skills/helpdesk-automation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "hermes-blind",
+      "path": "skills/hermes-blind",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -35832,6 +36041,25 @@
       "runtime_files": []
     },
     {
+      "id": "little-canary",
+      "path": "skills/little-canary",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "liuguang-banlan-ui",
       "path": "skills/liuguang-banlan-ui",
       "targets": {
@@ -37060,6 +37288,25 @@
     {
       "id": "mac-api-connection-diagnostics",
       "path": "skills/mac-api-connection-diagnostics",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mac-maintenance",
+      "path": "skills/mac-maintenance",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -48998,6 +49245,25 @@
       "runtime_files": []
     },
     {
+      "id": "reelcue",
+      "path": "skills/reelcue",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "reference-builder",
       "path": "skills/reference-builder",
       "targets": {
@@ -50803,6 +51069,25 @@
       "runtime_files": []
     },
     {
+      "id": "rust-tokio-broadcast-lag",
+      "path": "skills/rust-tokio-broadcast-lag",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "rust-tokio-cancellation-safe-io",
       "path": "skills/rust-tokio-cancellation-safe-io",
       "targets": {
@@ -50824,6 +51109,82 @@
     {
       "id": "rust-tokio-child-timeout-cleanup",
       "path": "skills/rust-tokio-child-timeout-cleanup",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tokio-interval-missed-ticks",
+      "path": "skills/rust-tokio-interval-missed-ticks",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tokio-mpsc-send-cancellation",
+      "path": "skills/rust-tokio-mpsc-send-cancellation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tokio-notify-waiter-registration",
+      "path": "skills/rust-tokio-notify-waiter-registration",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "rust-tokio-watch-updates",
+      "path": "skills/rust-tokio-watch-updates",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -61764,6 +62125,25 @@
       "runtime_files": []
     },
     {
+      "id": "veida-image-studio",
+      "path": "skills/veida-image-studio",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "veille-mcp",
       "path": "skills/veille-mcp",
       "targets": {
@@ -64424,6 +64804,25 @@
       "runtime_files": []
     },
     {
+      "id": "x-apikey",
+      "path": "skills/x-apikey",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "x-article-publisher-skill",
       "path": "skills/x-article-publisher-skill",
       "targets": {
@@ -64943,6 +65342,25 @@
       "runtime_files": []
     },
     {
+      "id": "yir-media",
+      "path": "skills/yir-media",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "youtube-automation",
       "path": "skills/youtube-automation",
       "targets": {
@@ -65381,10 +65799,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3412,
+    "total_skills": 3434,
     "supported": {
-      "codex": 3317,
-      "claude": 3342
+      "codex": 3339,
+      "claude": 3364
     },
     "blocked": {
       "codex": 95,
