@@ -124,7 +124,7 @@ Illustrative expected response: `valid: true`, `type: "be_ogm"`, `check_digits: 
 
 ## Safety and side effects
 
-- **Risk level**: `safe` (read-only analysis and local file inspection; zero destructive writes or fund transfers).
+- **Risk level**: `critical` because remote validation can disclose financial records. Keep checks local unless the user approves the precise data and destination.
 - **External data disclosure**: Sending actual company invoices, VAT IDs, IBANs, or SEPA XML files to third-party endpoints (`ec.europa.eu`, `recherche-entreprises.api.gouv.fr`, `directory.peppol.eu`, or `compliance.bltech.tech`) transmits that data outside the local machine. Always confirm with the user before transmitting real production invoices or banking data, and prefer local open-source validators when strict data residency prohibits external calls.
 - **Secret hygiene**: Never hardcode or log API keys, Polar license keys, or bank credentials in tracked files or outputs.
 - **XXE defense**: Always parse untrusted invoice and SEPA XML with external entities (`<!DOCTYPE`, `<!ENTITY`) disabled.
