@@ -102,7 +102,10 @@ test("failed migration restores the complete previous clone", t => {
     if (to === path.join(root, child)) throw new Error("failed migration");
     return rename(from, to);
   });
-  assert.throws(() => update(child), /failed migration/);
+  assert.throws(() => update(child), /Git checkout protected/);
+  assert.equal(read(path.join(root, "notes.txt")), "uncommitted");
+  assert.throws(() => installForTarget(path.dirname(root), { path: root, migrateClone: true },
+    undefined, [child]), /failed migration/);
   assert.equal(read(path.join(root, ".git/config")), "local config");
   assert.equal(read(path.join(root, "notes.txt")), "uncommitted");
 });
@@ -118,4 +121,65 @@ test("an edit to the manifest during replacement survives rollback", t => {
   assert.throws(() => update(child), /Manifest changed/);
   assert.equal(read(manifest), "user edit");
   assert.equal(read(path.join(root, child, "SKILL.md")), "v1");
+});
+
+const { listArchives, recover } = require("../../bin/recover.js");
+
+test("recover a private copy without changing the live selection or the archive", t => {
+  const { root, child, update, write } = fixture(t);
+  write(root, "family/è mio.txt", "personal");
+  update(child);
+  const { archives: [archive] } = listArchives(root);
+  assert.deepEqual(archive.sections, ["originals"]);
+  assert.throws(() => recover(root, archive.name, "../plan.json"), /Choose/);
+  assert.throws(() => recover(root, "../other", "originals"), /Choose/);
+  const first = recover(root, archive.name, "originals");
+  assert.equal(first.files, 3);
+  assert.equal(read(path.join(first.destination, "family/è mio.txt")), "personal");
+  assert.equal(read(path.join(root, child, "SKILL.md")), "v2");
+  assert.notEqual(recover(root, archive.name, "originals").destination, first.destination);
+  const link = path.join(path.dirname(root), archive.name, "recovery/originals/link");
+  fs.linkSync(path.join(root, child, "SKILL.md"), link);
+  const before = fs.readdirSync(path.dirname(root));
+  assert.throws(() => recover(root, archive.name, "originals"), /Refusing/);
+  assert.deepEqual(fs.readdirSync(path.dirname(root)), before);
+  fs.mkdirSync(root + ".aas-update-lock");
+  assert.throws(() => recover(root, archive.name, "originals"), /lock present/);
+});
+
+test("all directory profiles install the same selected nested files in a synthetic home", t => {
+  const { root, child } = fixture(t);
+  const home = path.join(path.dirname(root), "fake home");
+  const { spawnSync } = require("node:child_process");
+  const installer = require.resolve("../../bin/install.js");
+  const code = `
+    const { getTargets, parseArgs, installForTarget } = require(process.argv[1]);
+    const options = parseArgs(["--cursor", "--codex", "--claude", "--gemini", "--kiro", "--antigravity", "--agy"]);
+    const targets = getTargets(options);
+    if (targets.length !== 7) throw Error("Profile missing");
+    for (const target of targets) {
+      if (!target.path.startsWith(process.env.HOME + require("node:path").sep)) throw Error("Outside fixture");
+      installForTarget(process.argv[2], target, undefined, [process.argv[3]]);
+    }
+  `;
+  const run = spawnSync(process.execPath, ["-e", code, installer, path.dirname(root), child], {
+    encoding: "utf8", env: { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, "custom") },
+  });
+  assert.equal(run.status, 0, run.stderr);
+  for (const dir of [".cursor", "custom", ".claude", ".gemini", ".kiro", ".agents", ".gemini/antigravity-cli"]) {
+    const dest = path.join(home, dir, "skills");
+    assert.equal(read(path.join(dest, child, "SKILL.md")), "v2");
+    assert.equal(fs.existsSync(path.join(dest, "family/SKILL.md")), false);
+  }
+});
+
+test("migration requires an explicit path and refuses linked worktrees even when opted in", t => {
+  const { root, child, write } = fixture(t);
+  const { getTargets, parseArgs } = require("../../bin/install.js");
+  assert.throws(() => getTargets(parseArgs(["--codex", "--migrate-clone"])), /requires --path/);
+  const [target] = getTargets(parseArgs(["--path", root, "--migrate-clone"]));
+  assert.equal(target.migrateClone, true);
+  write(root, ".git", "gitdir: ../other");
+  assert.throws(() => installForTarget(path.dirname(root), target, undefined, [child]), /linked Git/);
+  assert.equal(read(path.join(root, ".git")), "gitdir: ../other");
 });

@@ -55,6 +55,7 @@ function parseArgs(argv = process.argv.slice(2)) {
   let skillsArg = null;
   let versionInfo = false;
   let dryRun = false;
+  let migrateClone = false;
   let installAll = false;
   let auditOnly = false;
   let cursor = false,
@@ -85,6 +86,10 @@ function parseArgs(argv = process.argv.slice(2)) {
       if (a[i] === "--tags") tagsArg = value;
       if (a[i] === "--skills") skillsArg = value;
       i += 1;
+      continue;
+    }
+    if (a[i] === "--migrate-clone") {
+      migrateClone = true;
       continue;
     }
     if (a[i] === "--dry-run") {
@@ -142,6 +147,7 @@ function parseArgs(argv = process.argv.slice(2)) {
     skillsArg,
     versionInfo,
     dryRun,
+    ...(migrateClone ? { migrateClone } : {}),
     installAll,
     auditOnly,
     cursor,
@@ -156,8 +162,9 @@ function parseArgs(argv = process.argv.slice(2)) {
 
 function getTargets(opts) {
   const targets = [];
+  if (opts.migrateClone && !opts.pathArg) throw new Error("--migrate-clone requires --path");
   if (opts.pathArg) {
-    return [{ name: "Custom", path: resolveDir(opts.pathArg) }];
+    return [{ name: "Custom", path: resolveDir(opts.pathArg), migrateClone: opts.migrateClone }];
   }
   if (opts.cursor) {
     targets.push({ name: "Cursor", path: path.join(HOME, ".cursor", "skills") });
@@ -216,6 +223,7 @@ Options:
   --tags <csv>     Install only skills matching these tags
   --skills <csv>   Set exact managed skill names, ids, or nested skill paths
   --all            Explicitly select the complete catalog, including offensive/unknown skills
+  --migrate-clone  Allow moving an existing Git checkout at an explicit --path into recovery
   --dry-run        Preview installs/updates/removals for every target without writing
   --version        Print the installer version
   --release <ver>  Legacy only: verify a previously published npm release
@@ -1220,7 +1228,10 @@ function installForTarget(tempDir, target, selectors = buildInstallSelectors({})
     }
     ensureTargetIsDirectory(root);
     const clone = path.join(lock, "previous-clone");
-    if (fs.existsSync(path.join(root, ".git"))) {
+    const gitMarker = fs.lstatSync(path.join(root, ".git"), { throwIfNoEntry: false });
+    if (gitMarker) {
+      if (!gitMarker.isDirectory()) throw new Error("Cannot migrate a linked Git checkout");
+      if (target.migrateClone !== true) throw new Error("Git checkout protected. Review --dry-run, then use --path with --migrate-clone.");
       fs.renameSync(root, clone);
       console.warn("Previous repository moved to " + clone);
     }
@@ -1357,7 +1368,7 @@ function printDryRunPlan(plan) {
     console.log(`  ${target.name}: ${target.path}`);
     console.log(`    target: ${target.targetExists ? "existing directory" : "will be created"}`);
     if (target.replacesRepositoryClone) {
-      console.log("    migration: existing repository clone will be backed up and replaced");
+      console.log("    migration: moving a repository requires --path and --migrate-clone");
     }
     console.log("    existing different or removed files may create a private sibling backup");
     console.log(`    install/update managed entries (${target.installOrUpdate.length}):`);
@@ -1533,6 +1544,9 @@ function main() {
       return;
     }
 
+    if (dryRunPlan.targets.some(item => item.replacesRepositoryClone) && !opts.migrateClone) {
+      throw new Error("Git checkout protected. Review --dry-run, then use --path with --migrate-clone.");
+    }
     console.log(`\nInstalling for ${targets.length} target(s):`);
     for (const target of targets) {
       console.log(`\n${target.name}:`);
@@ -1574,6 +1588,7 @@ module.exports = {
   copyRecursiveSync,
   replaceManagedEntry,
   getPostInstallMessages,
+  getTargets,
   buildCloneArgs,
   buildDryRunPlan,
   buildDryRunTargetPlan,
