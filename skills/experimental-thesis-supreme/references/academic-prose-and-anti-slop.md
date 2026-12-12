@@ -182,7 +182,7 @@ Adapt prose to the thesis's discipline rather than one uniform "academic" templa
 
 | Discipline | Person and voice | Hedging and precision | Typical features and conventions |
 |---|---|---|---|
-| **Social sciences / psychology / management** | Impersonal or `we`/`noi` (APA/department rules); active where actor matters | Explicit, theory-framed; causal language only for randomized designs | Longer synthesized paragraphs; APA effect sizes and CIs; `participants`/`partecipanti` (never `subjects` for people); person-first language |
+| **Social sciences / psychology / management** | Impersonal or `we`/`noi` (APA/department rules); active where actor matters | Explicit, theory-framed; calibrate causal language to the identification strategy and its assumptions | Longer synthesized paragraphs; APA effect sizes and CIs; `participants`/`partecipanti` (never `subjects` for people); person-first language |
 | **Economics / econometrics** | `we`/`I` or impersonal, active | Identification-strategy vocabulary (`exogenous`, `instrument`, `identified`) | Precise estimand and robustness framing; distinction between statistical and economic significance |
 | **Biomedical / clinical** | `we` common; passive acceptable in Methods | Calibrated to design (CONSORT for RCTs, STROBE for observational) | Structured abstracts; CIs and exact units (SI); `patients` for clinical populations, `participants` for community samples; standardized nomenclature |
 | **Life sciences / neuroscience** | `we`, active | Mechanistic claims strictly tied to causal manipulation | Declarative findings; exact species/gene/atlas conventions (italics for genes, upright for proteins); precise technique names |
@@ -219,7 +219,7 @@ python3 scripts/prose_audit.py draft/ch3_methods.md --claims
 python3 scripts/prose_audit.py draft/ch5_discussion.md --first-sentences
 
 # 3. Bilingual anti-slop & rhythm audit (auto-detects Italian or English)
-python3 scripts/prose_audit.py draft/ch5_discussion.md --lang auto
+python3 scripts/prose_audit.py draft/ch5_discussion.md --lang auto --profile quantitative
 
 # 4. Post-rewrite preservation check: verify numbers, citations, and refs survived
 python3 scripts/prose_audit.py --compare draft/ch5_before.md draft/ch5_discussion.md

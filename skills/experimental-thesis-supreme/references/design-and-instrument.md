@@ -12,7 +12,7 @@ Choose the simplest valid design. Complexity costs participants.
 | Within-subjects (repeated measures) | Small sample, quick measure, no contamination risk | Order and learning effects: counterbalance condition order |
 | Mixed | One factor between, one within | More complex analysis: the student must be able to explain it |
 | Vignettes or scenarios | Manipulating information inside a questionnaire | Realism; the manipulation must change one thing only |
-| Quasi-experiment | Pre-existing groups, no random assignment | No strong causal conclusion; check baseline differences |
+| Quasi-experiment | Nonrandom allocation via a threshold, timing or other assignment mechanism | Justify identification and examine competing explanations. Limit causal conclusions to contrasts supported by the design and assumptions. |
 | Correlational | No manipulation possible | Associations only; no causal language |
 
 If the study is not a true experiment, state it in the Methods chapter and adjust the language throughout the thesis.

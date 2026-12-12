@@ -80,3 +80,11 @@ Before moving any piece of evidence into a chapter draft:
 ## Checkpoint
 
 Before Phase 5 (Outline), present `analysis/synthesis-map.md` (and `analysis/coding-log.md` if qualitative) plus any unresolved `needs-check` items in `analysis/evidence-trace.md` for the student's review.
+
+## Screening log export
+
+For a new review limited to databases and registers, run python3 scripts/review_flow.py decisions.json output-dir --lang en for English or --lang it for Italian (default). Supply source names and reasons in the target language. The SVG labels are localized, while the JSON and CSV keep stable field names and preserve input text. It writes matrix.csv, flow.json and flow.svg. Use a separate output directory. Enter a JSON array with one record per search hit. Every object needs string fields id, source, title and decision. Allowed decisions are duplicate (reason names retained record id), excluded (title/abstract reason), unavailable (retrieval reason), full_excluded (full-text reason), included (requires study, design, finding, limits and locator). Use the same study id only for reports of one study. Track sample overlap separately in the evidence matrix. The diagram counts study IDs and does not establish independence. Example format only:
+
+    [{"id":"r1","source":"Database A","title":"Example report","decision":"included","study":"s1","design":"survey","finding":"record actual finding","limits":"scope","locator":"p. 7"}]
+
+Record actual retrieval and screening decisions, never invent a flow for a narrative review. Validate duplicates, repeated samples and exclusion reasons yourself. The adapted PRISMA 2020 diagram assumes one report per retained record and one study per included report. For multiple studies per report, additional retrieval pathways, automated exclusions or updates use the applicable official template instead. The script checks internal structure, not review quality. See https://www.prisma-statement.org/prisma-2020-flow-diagram (Page et al., 2021, CC BY 4.0).

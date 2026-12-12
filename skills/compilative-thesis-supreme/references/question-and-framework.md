@@ -31,7 +31,7 @@ Fill in `study/framework.md` one block at a time.
 
 ### 1. Compilative / literature-synthesis / theoretical track
 
-First declare the **review subtype**, because each carries different methodological obligations:
+For a theoretical inquiry specify the corpus and interpretive method. Declare a **review subtype** only when conducting a literature review.
 
 - **Narrative review:** transparent scope and selection rationale, organized around conceptual axes, debates, or historical evolution.
 - **Scoping review:** maps the breadth of a field, definitions, instruments, populations, and evidence gaps using a **PCC framing** (*Population – Concept – Context*), structured charting fields, and PRISMA-ScR reporting, without necessarily running formal risk-of-bias scoring. **Descriptive mapping questions do not require rival schools or invented theoretical controversies.**

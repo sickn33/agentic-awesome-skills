@@ -39,11 +39,18 @@ class PowerEstimate:
     warning_counts: dict[str, int] = field(default_factory=dict)
     alpha: float | None = None
 
+    @property
+    def failure_bounds(self):
+        """Bounds if failed replicates were all non-rejections or all rejections."""
+        return (self.power, min(1., self.power + self.n_failures / self.n_sims))
+
     def __str__(self):
         alpha = f", alpha={self.alpha:g}" if self.alpha is not None else ""
+        sensitivity = (f" [failure sensitivity {self.power:.3f}-{self.failure_bounds[1]:.3f}, review fits]"
+                       if self.n_failures else "")
         return (f"n={self.n}: power={self.power:.3f}{alpha} "
                 f"(95% MC CI {self.ci_low:.3f}-{self.ci_high:.3f}, {self.n_sims} sims; "
-                f"{self.n_failures} failed, {self.n_warned} warned)")
+                f"{self.n_failures} failed, {self.n_warned} warned){sensitivity}")
 
 
 class SimulationFitError(RuntimeError):
@@ -255,12 +262,15 @@ def example_logistic_regression(beta=0.8, base_rate=0.2, x_sd=1.0, alpha=0.05):
 
 
 def example_cluster_randomized(effect=0.3, icc=0.05, cluster_size=20,
-                               resid_sd=1.0, alpha=0.05):
+                               resid_sd=1.0, alpha=0.05, *, analysis="mixed"):
     """Cluster-randomized trial: clusters (not individuals) are randomized.
 
     Ignoring the clustering (analyzing individuals as independent) would badly
     overstate power -- that is pseudoreplication. Here `n` is the number of
-    clusters PER ARM; the analysis is a mixed model with a random cluster intercept.
+    clusters PER ARM. Set analysis before simulating. "mixed" uses a random
+    intercept REML model with Powell and the asymptotic Wald test. "means_t"
+    uses a two-sided pooled t test of independent, equal-size cluster means
+    under the Gaussian model with common variance. Never switch after a fit fails.
     """
     import statsmodels.formula.api as smf
     import pandas as pd
@@ -270,12 +280,30 @@ def example_cluster_randomized(effect=0.3, icc=0.05, cluster_size=20,
     if isinstance(cluster_size, bool) or not isinstance(cluster_size, Integral) or cluster_size < 2:
         raise ValueError("cluster_size must be an integer >= 2")
 
+    if analysis not in ("mixed", "means_t"):
+        raise ValueError("choose mixed or means_t before simulation")
+
     # split total variance into between-cluster (tau^2) and residual by the ICC
     tau = math.sqrt(icc * resid_sd**2 / (1 - icc)) if icc > 0 else 0.0
 
     def gen_and_test(n, rng):  # n clusters per arm
         if n < 2:
             raise ValueError("cluster example requires at least two clusters per arm")
+        if analysis == "means_t":
+            # Row-major draws preserve the mixed example's order: one random
+            # intercept followed by all residuals for that cluster.
+            from scipy.special import stdtr
+            z = rng.standard_normal((2, n, cluster_size + 1))
+            means = tau*z[:, :, 0] + resid_sd*z[:, :, 1:].mean(axis=2)
+            means[1] += effect
+            se = math.sqrt(means.var(axis=1, ddof=1).sum()/n)
+            if not np.isfinite(se) or se <= 0:
+                raise SimulationFitError("undefined cluster standard error")
+            t = (means[1].mean() - means[0].mean()) / se
+            p = 2*stdtr(2*n-2, -abs(t))
+            if not np.isfinite(t) or not np.isfinite(p):
+                raise SimulationFitError("invalid cluster statistic")
+            return bool(p < alpha)
         rows = []
         cid = 0
         for arm in (0, 1):
@@ -287,7 +315,7 @@ def example_cluster_randomized(effect=0.3, icc=0.05, cluster_size=20,
                 cid += 1
         df = pd.DataFrame(rows, columns=["y", "arm", "cluster"])
         return _fit_decision(
-            lambda: smf.mixedlm("y ~ arm", df, groups=df["cluster"]).fit(reml=True),
+            lambda: smf.mixedlm("y ~ arm", df, groups=df["cluster"]).fit(reml=True, method="powell", disp=False),
             "arm", alpha)
 
     gen_and_test.alpha = alpha
@@ -320,7 +348,7 @@ def example_linear_mixed_repeated(effect=0.4, n_timepoints=3, subj_sd=0.7,
                 rows.append((y, t, s))
         df = pd.DataFrame(rows, columns=["y", "time", "subj"])
         return _fit_decision(
-            lambda: smf.mixedlm("y ~ time", df, groups=df["subj"]).fit(reml=True),
+            lambda: smf.mixedlm("y ~ time", df, groups=df["subj"]).fit(reml=True, method="powell", disp=False),
             "time", alpha)
 
     gen_and_test.alpha = alpha
