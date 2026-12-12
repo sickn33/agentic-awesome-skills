@@ -61,8 +61,10 @@ function findPackedTarball(destination) {
 
 function readTarballManifest(tarball) {
   const stat = fs.statSync(tarball);
-  if (!stat.isFile() || stat.size > 64 * 1024 * 1024)
-    throw new Error("Packed candidate archive exceeds the runtime limit");
+  if (!stat.isFile()) throw new Error("Packed candidate archive must be a regular file");
+  const limit = NPM_PACKAGE_ARCHIVE_LIMITS.maxCompressedBytes;
+  if (stat.size > limit)
+    throw new Error(`Packed candidate archive exceeds the runtime limit (${stat.size} > ${limit} bytes)`);
   // Use the same bounded, inert parser as runtime installation. Native Windows
   // tar can fail while scanning otherwise valid npm archives; no extraction or
   // platform executable is needed to verify one manifest.

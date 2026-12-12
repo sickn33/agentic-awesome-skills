@@ -639,7 +639,7 @@ async function installRuntimeFromRegistry({ cacheRoot, version, expectedIntegrit
   if (expectedIntegrity !== undefined && release.integrity !== parseNpmIntegrity(expectedIntegrity).integrity) {
     throw cacheError("AAS_RUNTIME_RELEASE_CHANGED", "runtime release integrity differs from the approved preview");
   }
-  const archive = await fetcher(release.tarballUrl, 64 * 1024 * 1024);
+  const archive = await fetcher(release.tarballUrl, RUNTIME_ARCHIVE_LIMITS.maxCompressedBytes);
   verifySri(archive, release.integrity);
   const parsed = parsePackageArchive(archive, { limits: RUNTIME_ARCHIVE_LIMITS });
   const promoted = await promoteRuntime({ cacheRoot, release, parsed });

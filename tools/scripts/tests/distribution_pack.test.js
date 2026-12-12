@@ -23,6 +23,10 @@ try {
   assert.equal(result.commit, commit, "the packer records HEAD as the release commit");
   assert.equal(path.basename(result.tarball), "package.tgz", "the packed candidate keeps the expected artifact name");
   assert.equal(readTarballGitHead(result.tarball), commit, "the packed manifest records gitHead for the registry");
+  const oversized = path.join(out, "oversized.tgz");
+  fs.writeFileSync(oversized, "");
+  fs.truncateSync(oversized, 80 * 1024 * 1024 + 1);
+  assert.throws(() => readTarballGitHead(oversized), /runtime limit .83886081 > 83886080 bytes/);
   const originalPath = process.env.PATH;
   try {
     process.env.PATH = "";

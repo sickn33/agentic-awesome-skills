@@ -111,7 +111,7 @@ async function updateCatalogFromRegistry({ cacheRoot, version, fetcher = fetchBy
   if (tarballUrl.origin !== REGISTRY_ORIGIN || tarballUrl.protocol !== "https:") {
     throw cacheError("AAS_UPDATE_TARBALL_URL_INVALID", "registry tarball URL is outside the pinned origin");
   }
-  const archiveBytes = await fetcher(tarballUrl.href, 64 * 1024 * 1024);
+  const archiveBytes = await fetcher(tarballUrl.href, NPM_PACKAGE_ARCHIVE_LIMITS.maxCompressedBytes);
   verifySri(archiveBytes, dist.integrity);
   const selectedPaths = [CATALOG_MANIFEST_PATH, ...CATALOG_ASSET_PATHS].map((asset) => `package/${asset}`);
   const parsed = parsePackageArchive(archiveBytes, { limits: NPM_PACKAGE_ARCHIVE_LIMITS, selectPaths: selectedPaths });

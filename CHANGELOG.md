@@ -58,6 +58,7 @@ AAS adds 41 skills, bringing the catalog to 3,475. This release covers Tencent R
 
 ### Security and distribution
 
+- Raise the compressed runtime package limit from 64 to 80 MiB for the larger catalog. The 192 MiB extraction limit and integrity checks remain in place.
 - Bundle the Apache-2.0 license with `lintlang-audit`. Keep RTC signing keys on the server and limit VidNavigator requests to its documented endpoint. The bundled video helper refuses to overwrite an existing output.
 
 ### Contributors
