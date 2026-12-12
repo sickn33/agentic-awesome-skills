@@ -52,15 +52,24 @@ so a `transform` placed directly on them stays sharp at any scale.
 
 A param is a constant or animated:
 
+Choose one of these parameter objects. The second uses alternative position and scale drivers and requires an authorized local audio file.
+
 ```json
-"size": 64
-"position": { "keys": [ { "t": 0, "v": [540, 2100], "ease": "out_expo" },
-                        { "t": 0.8, "v": [540, 960] } ] }
-"rotation": { "keys": [ { "t": 0, "v": 0 }, { "t": 1, "v": 10 } ], "repeat": "pingpong" }
-"position": { "wiggle": { "frequency": 2, "amplitude": 10, "base": [540, 960] } }
-"scale":    { "oscillate": { "frequency": 0.5, "amplitude": 0.05, "base": 1 } }
-"opacity":  { "expr": "0.5 + 0.5 * sin(t * 3)" }
-"scale":    { "audio": { "src": "song.mp3", "band": "low", "range": [1, 1.15] } }
+{
+  "size": 64,
+  "position": { "keys": [ { "t": 0, "v": [540, 2100], "ease": "out_expo" },
+                          { "t": 0.8, "v": [540, 960] } ] },
+  "rotation": { "keys": [ { "t": 0, "v": 0 }, { "t": 1, "v": 10 } ], "repeat": "pingpong" },
+  "scale":    { "oscillate": { "frequency": 0.5, "amplitude": 0.05, "base": 1 } },
+  "opacity":  { "expr": "0.5 + 0.5 * sin(t * 3)" }
+}
+```
+
+```json
+{
+  "position": { "wiggle": { "frequency": 2, "amplitude": 10, "base": [540, 960] } },
+  "scale":    { "audio": { "src": "song.mp3", "band": "low", "range": [1, 1.15] } }
+}
 ```
 
 - **Keys**: `t` in seconds (the node's local time), `v` the value, `ease`
@@ -80,7 +89,9 @@ A param is a constant or animated:
 ## timing
 
 ```json
-"timing": { "in": 2, "out": 6, "offset": 2, "speed": 0.5 }
+{
+  "timing": { "in": 2, "out": 6, "offset": 2, "speed": 0.5 }
+}
 ```
 
 - `in`, `out`: when the node is on screen. Outside its window a composite

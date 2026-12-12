@@ -73,7 +73,7 @@ Verified 2026-10-23 against [Google Play listing limits](https://support.google.
   - Subtitle: 30 characters
   - Promotional Text: 170 characters (editable without app update)
   - Description: 4,000 characters
-  - Keywords: 100 UTF-8 bytes (comma-separated, no spaces)
+  - Keywords: 100 UTF-8 bytes (omit spaces after commas, keep spaces within phrases)
   - What's New: 4,000 characters
 - **Google Play Store**:
   - Title: 30 characters
@@ -84,6 +84,9 @@ Verified 2026-10-23 against [Google Play listing limits](https://support.google.
 ## Input Requirements
 
 ### Keyword Research
+
+Planning brief only. Supply your own evidence for competitors and search volume.
+
 ```json
 {
   "app_name": "MyApp",
@@ -95,55 +98,77 @@ Verified 2026-10-23 against [Google Play listing limits](https://support.google.
 ```
 
 ### Metadata Optimization
+
+Pass these named arguments to `optimize_app_metadata`. Choose `apple` or `google`.
+
 ```json
 {
-  "platform": "apple" | "google",
+  "platform": "apple",
   "app_info": {
     "name": "MyApp",
     "category": "Productivity",
     "target_audience": "Professionals aged 25-45",
-    "key_features": ["Task management", "Team collaboration", "AI assistance"],
+    "key_features": [
+      "Task management",
+      "Team collaboration",
+      "AI assistance"
+    ],
     "unique_value": "AI-powered task prioritization"
   },
-  "current_metadata": {
-    "title": "Current Title",
-    "subtitle": "Current Subtitle",
-    "description": "Current description..."
-  },
-  "target_keywords": ["productivity", "task manager", "todo"]
+  "target_keywords": [
+    "productivity",
+    "task manager",
+    "todo"
+  ]
 }
 ```
 
 ### Review Analysis
+
+Pass prefiltered, anonymized reviews to `analyze_reviews`. The function receives records from you.
+
 ```json
 {
-  "app_id": "com.myapp.app",
-  "platform": "apple" | "google",
-  "date_range": "last_30_days" | "last_90_days" | "all_time",
-  "rating_filter": [1, 2, 3, 4, 5],
-  "language": "en"
+  "app_name": "MyApp",
+  "reviews": [
+    {
+      "id": "sample-1",
+      "rating": 4,
+      "text": "Easy to learn. Calendar sync is slow.",
+      "date": "2026-01-15"
+    }
+  ]
 }
 ```
 
 ### ASO Score Calculation
+
+Pass these synthetic inputs by name to `calculate_aso_score`. Report a heuristic score only when supported by supplied data.
+
 ```json
 {
   "metadata": {
-    "title_quality": 0.8,
     "description_quality": 0.7,
-    "keyword_density": 0.6
+    "keyword_density": 0.6,
+    "title_keyword_count": 2,
+    "title_length": 24,
+    "description_length": 2100
   },
   "ratings": {
     "average_rating": 4.5,
-    "total_ratings": 15000
+    "total_ratings": 15000,
+    "recent_ratings_30d": 250
   },
   "conversion": {
-    "impression_to_install": 0.05
+    "impression_to_install": 0.05,
+    "downloads_last_30_days": 500,
+    "downloads_trend": "stable"
   },
-  "keyword_rankings": {
+  "keyword_performance": {
     "top_10": 5,
     "top_50": 12,
-    "top_100": 18
+    "top_100": 18,
+    "improving_keywords": 3
   }
 }
 ```
@@ -162,7 +187,7 @@ Verified 2026-10-23 against [Google Play listing limits](https://support.google.
 - Subtitle/promotional text (Apple)
 - Short description (Google)
 - Full description (both platforms)
-- Keyword field (Apple - 100 chars)
+- Keyword field (Apple - 100 UTF-8 bytes)
 - Character count validation for all fields
 - Keyword density analysis
 - Before/after comparison
@@ -334,7 +359,7 @@ Generates comprehensive pre-launch and update checklists.
 3. **Feature Benefits**: Focus on user benefits, not just features
 4. **A/B Test Everything**: Test titles, descriptions, screenshots systematically
 5. **Update Regularly**: Refresh metadata every major update
-6. **Character Limits**: Use every character—don't waste valuable space
+6. **Character Limits**: Keep copy readable within each field limit
 7. **Apple Keyword Field**: No plurals, duplicates, or spaces between commas
 
 ### Visual Assets

@@ -19,35 +19,35 @@ a substitute for a durable compliance evidence archive.
 ```yaml
 access_review_checklist:
   preparation:
-    - [ ] Define scope (systems, user populations, review period)
-    - [ ] Assign review owners for each system
-    - [ ] Extract current access data from all identity sources
-    - [ ] Correlate identities across platforms via SSO mapping
-    - [ ] Generate review packages for each manager
+    - "[ ] Define scope (systems, user populations, review period)"
+    - "[ ] Assign review owners for each system"
+    - "[ ] Extract current access data from all identity sources"
+    - "[ ] Correlate identities across platforms via SSO mapping"
+    - "[ ] Generate review packages for each manager"
 
   execution:
-    - [ ] Managers notified with review assignments and deadline
-    - [ ] Privileged access reviewed first (admin, root, service accounts)
-    - [ ] Each user's access certified (approve, modify, or revoke)
-    - [ ] Inactive accounts flagged for disable/removal
-    - [ ] Stale credentials (keys, tokens) flagged for rotation
-    - [ ] Outside collaborators and contractors verified
-    - [ ] Service account ownership confirmed
+    - "[ ] Managers notified with review assignments and deadline"
+    - "[ ] Privileged access reviewed first (admin, root, service accounts)"
+    - "[ ] Each user's access certified (approve, modify, or revoke)"
+    - "[ ] Inactive accounts flagged for disable/removal"
+    - "[ ] Stale credentials (keys, tokens) flagged for rotation"
+    - "[ ] Outside collaborators and contractors verified"
+    - "[ ] Service account ownership confirmed"
 
   remediation:
-    - [ ] Revocations executed within SLA (5 business days)
-    - [ ] Access modifications completed within SLA (10 business days)
-    - [ ] Exceptions documented with business justification
-    - [ ] Exception approvals recorded from security team
-    - [ ] Changes verified in target systems
+    - "[ ] Revocations executed within SLA (5 business days)"
+    - "[ ] Access modifications completed within SLA (10 business days)"
+    - "[ ] Exceptions documented with business justification"
+    - "[ ] Exception approvals recorded from security team"
+    - "[ ] Changes verified in target systems"
 
   reporting:
-    - [ ] Review completion rate documented (target: 100%)
-    - [ ] Non-response escalations documented
-    - [ ] Remediation actions summarized
-    - [ ] Exception register updated
-    - [ ] Evidence archived for audit (retained according to approved legal/security policy)
-    - [ ] Metrics compared to prior review cycle
+    - "[ ] Review completion rate documented (target: 100%)"
+    - "[ ] Non-response escalations documented"
+    - "[ ] Remediation actions summarized"
+    - "[ ] Exception register updated"
+    - "[ ] Evidence archived for audit (retained according to approved legal/security policy)"
+    - "[ ] Metrics compared to prior review cycle"
 ```
 
 

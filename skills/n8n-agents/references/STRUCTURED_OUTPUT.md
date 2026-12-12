@@ -29,12 +29,16 @@ The parser, with `autoFix` and its own fixer model:
 
 Wire the parser to the agent, and a **coding-capable fixer model** to the parser:
 
+Merge these entries into the workflow’s `connections` object.
+
 ```json
-"Structured Output Parser": {
-  "ai_outputParser": [[{ "node": "AI Agent", "type": "ai_outputParser", "index": 0 }]]
-},
-"Fixer LLM": {
-  "ai_languageModel": [[{ "node": "Structured Output Parser", "type": "ai_languageModel", "index": 0 }]]
+{
+  "Structured Output Parser": {
+    "ai_outputParser": [[{ "node": "AI Agent", "type": "ai_outputParser", "index": 0 }]]
+  },
+  "Fixer LLM": {
+    "ai_languageModel": [[{ "node": "Structured Output Parser", "type": "ai_languageModel", "index": 0 }]]
+  }
 }
 ```
 

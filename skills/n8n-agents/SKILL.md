@@ -60,15 +60,19 @@ The Agent has a **main input** (the prompt / user message) and up to four **sub-
 
 A sub-node connects FROM itself TO the agent. In workflow JSON the connection lives on the **sub-node**, keyed by the `ai_*` type:
 
+Merge these entries into the workflow’s `connections` object.
+
 ```json
-"Main LLM": {
-  "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
-},
-"Simple Memory": {
-  "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]]
-},
-"Search customer DB": {
-  "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+{
+  "Main LLM": {
+    "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+  },
+  "Simple Memory": {
+    "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]]
+  },
+  "Search customer DB": {
+    "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+  }
 }
 ```
 

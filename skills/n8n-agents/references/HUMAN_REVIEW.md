@@ -23,12 +23,16 @@ The review node sits **between** the wrapped tool and the agent on the `ai_tool`
 
 In workflow JSON, the wrapped tool's `ai_tool` output points at the **review node**, and the review node's `ai_tool` output points at the **agent**:
 
+Merge these entries into the workflow’s `connections` object.
+
 ```json
-"Refund customer": {
-  "ai_tool": [[{ "node": "Slack approval", "type": "ai_tool", "index": 0 }]]
-},
-"Slack approval": {
-  "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+{
+  "Refund customer": {
+    "ai_tool": [[{ "node": "Slack approval", "type": "ai_tool", "index": 0 }]]
+  },
+  "Slack approval": {
+    "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+  }
 }
 ```
 
@@ -36,15 +40,9 @@ Do NOT wire the wrapped tool into the agent's `main` input — that flags the wr
 
 ---
 
-## Tell the agent the review is there
+## Describe the approval boundary
 
-Because the agent doesn't see the review node, it doesn't know its tool is gated. Models with safety priors hedge on destructive-looking tools (send, delete, refund, charge): they refuse, ask the user for confirmation first, or pick a less-direct option. With review wrapping the tool, that caution doubles up — the model self-censors AND a human reviews, and sometimes the model never even reaches the review step.
-
-If you see the agent over-hedging on a wrapped tool, add a note to the **wrapped tool's description** (per the modular-prompt principle in **SYSTEM_PROMPT.md**):
-
-> This tool is gated by a human review step. Invoke only within the authorized task scope. A human will see the exact parameters and approve before anything is sent. Don't ask the user for confirmation first.
-
-Don't pre-emptively add this to every wrapped tool — many agents use the tool freely without it. Deploy when the symptom (hedging, refusing, talking itself out of trying) actually shows up.
+Document the effect, scope and approver in the tool description. Only propose actions the user authorized. Approval must bind the exact recipient, resource, amount and currency where applicable. Reject changed parameters, missing permissions, timeouts and denials. Verify the review branch with synthetic data before connecting a live tool. Never add a direct connection around review.
 
 ---
 
@@ -55,7 +53,7 @@ Don't pre-emptively add this to every wrapped tool — many agents use the tool 
 - **Non-chat triggers** — order received, form submitted, schedule fired. The action is taken on someone's behalf, and a person approves before it runs.
 - **Production agent tools** where the cost of a wrong call (money, trust, reputation) outweighs a one-step delay.
 
-Skip review when the tool is read-only, idempotent and cheap to undo, or the deployment is internal/exploratory with mocked services.
+Preserve every required review even for internal tools. Use mocked services for exploratory work.
 
 ---
 
@@ -129,12 +127,16 @@ message: =Refund {{ $tool.parameters.amount }} to {{ $tool.parameters.customerId
 
 ### Put values in the button labels
 
+Merge these fields into the corresponding node parameters.
+
 ```json
-"approvalOptions": {
-  "values": {
-    "approvalType": "double",
-    "approveLabel": "=Approve {{ $tool.parameters.amount }} refund",
-    "disapproveLabel": "Cancel"
+{
+  "approvalOptions": {
+    "values": {
+      "approvalType": "double",
+      "approveLabel": "=Approve {{ $tool.parameters.amount }} refund",
+      "disapproveLabel": "Cancel"
+    }
   }
 }
 ```

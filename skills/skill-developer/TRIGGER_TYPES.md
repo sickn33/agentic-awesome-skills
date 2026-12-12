@@ -25,8 +25,15 @@ Topic-based activation where user explicitly mentions the subject.
 ### Configuration
 
 ```json
-"promptTriggers": {
-  "keywords": ["layout", "grid", "toolbar", "submission"]
+{
+  "promptTriggers": {
+    "keywords": [
+      "layout",
+      "grid",
+      "toolbar",
+      "submission"
+    ]
+  }
 }
 ```
 
@@ -58,11 +65,13 @@ Action-based activation where user describes what they want to do rather than th
 ### Configuration
 
 ```json
-"promptTriggers": {
-  "intentPatterns": [
-    "(create|add|implement).*?(feature|endpoint)",
-    "(how does|explain).*?(layout|workflow)"
-  ]
+{
+  "promptTriggers": {
+    "intentPatterns": [
+      "(create|add|implement).*?(feature|endpoint)",
+      "(how does|explain).*?(layout|workflow)"
+    ]
+  }
 }
 ```
 
@@ -121,15 +130,17 @@ Domain/area-specific activation based on file location in the project.
 ### Configuration
 
 ```json
-"fileTriggers": {
-  "pathPatterns": [
-    "frontend/src/**/*.tsx",
-    "form/src/**/*.ts"
-  ],
-  "pathExclusions": [
-    "**/*.test.ts",
-    "**/*.spec.ts"
-  ]
+{
+  "fileTriggers": {
+    "pathPatterns": [
+      "frontend/src/**/*.tsx",
+      "form/src/**/*.ts"
+    ],
+    "pathExclusions": [
+      "**/*.test.ts",
+      "**/*.spec.ts"
+    ]
+  }
 }
 ```
 
@@ -199,13 +210,18 @@ Technology-specific activation based on what the code imports or uses (Prisma, c
 ### Configuration
 
 ```json
-"fileTriggers": {
-  "contentPatterns": [
-    "import.*[Pp]risma",
-    "PrismaService",
-    "\\.findMany\\(",
-    "\\.create\\("
-  ]
+{
+  "fileTriggers": {
+    "contentPatterns": [
+      "import.*[Pp]risma",
+      "PrismaService",
+      "\\.findMany\\(",
+      "\\.create\\("
+    ],
+    "pathPatterns": [
+      "form/src/**/*.ts"
+    ]
+  }
 }
 ```
 
@@ -274,30 +290,13 @@ useState|useEffect              # React hooks
 ❌ Use overly generic keywords ("system", "work")
 ❌ Make intent patterns too broad (false positives)
 ❌ Make patterns too specific (false negatives)
-❌ Forget to test with regex tester (https://regex101.com/)
+❌ Forget to test with regex tester (a local tester with synthetic examples)
 ❌ Use greedy regex: `.*` instead of `.*?`
 ❌ Match too broadly in file paths
 
 ### Testing Your Triggers
 
-**Test keyword/intent triggers:**
-```bash
-echo '{"session_id":"test","prompt":"your test prompt"}' | \
-  npx tsx .claude/hooks/skill-activation-prompt.ts
-```
-
-**Test file path/content triggers:**
-```bash
-cat <<'EOF' | npx tsx .claude/hooks/skill-verification-guard.ts
-{
-  "session_id": "test",
-  "tool_name": "Edit",
-  "tool_input": {"file_path": "/path/to/test/file.ts"}
-}
-EOF
-```
-
----
+Use the [Step 3 fixtures](SKILL.md#step-3-test-triggers) with matching, excluded and unrelated cases. Test regular expressions locally on synthetic strings.
 
 **Related Files:**
 - [SKILL.md](SKILL.md) - Main skill guide

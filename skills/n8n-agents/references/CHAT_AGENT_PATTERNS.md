@@ -115,25 +115,29 @@ The error path is the easy one to forget — without it the indicator sits forev
 
 ### Threading as session continuity
 
-Use the surface's thread primitive as the memory `sessionKey`:
+Before the workflow call, validate the sender and channel access. Have the trusted `Filter bot` step set `authorizedThreadKey` to a stable serialization of the authenticated workspace, channel and thread identifiers, including a user identifier when memory is private. Reject missing identifiers. Ignore any caller-supplied key. Keep the original thread timestamp separately for replies.
+
+Merge these fields into the corresponding node parameters.
 
 ```json
-"workflowInputs": {
-  "value": {
-    "chatInput": "={{ $('Filter bot').item.json.text }}",
-    "threadId":  "={{ $('Filter bot').item.json.thread_ts || $('Filter bot').item.json.ts }}"
+{
+  "workflowInputs": {
+    "value": {
+      "chatInput": "={{ $('Filter bot').item.json.text }}",
+      "threadId":  "={{ $('Filter bot').item.json.authorizedThreadKey }}"
+    }
   }
 }
 ```
 
-Namespace the session key by authenticated workspace, channel and thread. `thread_ts || ts` is the Slack thread component: replies in a thread carry `thread_ts` (referencing the parent), the parent itself only has `ts`. Falling back to `ts` makes the parent message the session key for its thread, so each thread is a fresh conversation and memory doesn't leak across threads. **User ID, channel ID, or workspace ID alone are wrong — they cross conversations.** When sending the reply, target the same thread (`otherOptions.thread_ts.replyValues.thread_ts` = the same `thread_ts || ts`).
+Namespace the session key by authenticated workspace, channel and thread. `thread_ts || ts` is the Slack thread component: replies in a thread carry `thread_ts` (referencing the parent), the parent itself only has `ts`. Falling back to `ts` makes the parent message the session key for its thread, so each thread is a fresh conversation when combined with the verified namespace. **User ID, channel ID, or workspace ID alone are wrong — they cross conversations.** When sending the reply, target the same thread (`otherOptions.thread_ts.replyValues.thread_ts` = the same `thread_ts || ts`).
 
 ### Error UX: surface, don't hang
 
-The error branch sends a short message with a link to the failed execution:
+Give users a generic failure message and an opaque support reference. Only authorized operators in a private channel should receive an execution link.
 
 ```
-There was a workflow error. https://<n8n-host>/workflow/<id>/executions/{{ $execution.id }}
+Private operator notification only. Workflow error at https://<n8n-host>/workflow/<id>/executions/{{ $execution.id }}
 ```
 
 `$execution.id` is the live execution ID at the time the error fires. Parameterize the host across environments.
@@ -142,13 +146,17 @@ There was a workflow error. https://<n8n-host>/workflow/<id>/executions/{{ $exec
 
 ## The agent core
 
-A sub-workflow with two declared inputs: `chatInput` (the user's message) and `threadId` (the surface's thread/session ID). Returns the agent's final output — a string, a structured object, or a surface-specific envelope (Block Kit, adaptive card).
+A sub-workflow with two declared inputs: `chatInput` (the user's message) and `threadId` (the verified, namespaced memory key). Returns the agent's final output — a string, a structured object, or a surface-specific envelope (Block Kit, adaptive card).
 
 The only chat-specific wiring beyond **MEMORY.md** is plumbing `threadId` straight to `sessionKey`:
 
+Merge these fields into the corresponding node parameters.
+
 ```json
-"sessionIdType": "customKey",
-"sessionKey": "={{ $json.threadId }}"
+{
+  "sessionIdType": "customKey",
+  "sessionKey": "={{ $json.threadId }}"
+}
 ```
 
 `threadId` flows trigger → (pass-through nodes) → memory. Don't put it behind `$fromAI`.
@@ -210,7 +218,7 @@ One extra API call per invocation; in exchange the sub-agent never returns "that
 | No bot-user-ID filter at the top of the shell | Bot's own messages re-trigger the workflow — infinite loop | Trigger-level exclusion (Slack `options.userIds`) or a Filter on `$json.user !== '<BOT_USER_ID>'` first |
 | Bot ID in Telegram's `userIds` expecting exclusion | It's an **allowlist** — only the bot would fire, so no human gets through; looks "fixed" but is silent | Telegram bots don't see their own messages; use `userIds` only to allowlist humans |
 | Loading indicator removed only on success | User sees the bot stuck "thinking" forever after any error | `onError: 'continueErrorOutput'` + remove on both branches |
-| User/channel/workspace ID as the session key | Conversations cross threads in the same channel | Use the thread primitive (Slack `thread_ts || ts`) |
+| User/channel/workspace ID as the session key | Conversations cross threads in the same channel | Namespace `thread_ts || ts` by verified workspace and channel |
 | One workflow when multi-surface/sub-agent/reuse is already needed | Can't reuse, UX leaks into reasoning, hard to test in isolation | Split into shell + core + sub-agents (only once a need is real) |
 | Sub-agent that reads/writes shared memory | Caller can't reason about behavior, not safely retryable | Sub-agents are stateless — full context in `chatInput` |
 | Hardcoded domain schema in a sub-agent's prompt | Schema rots, sub-agent picks invalid options later | Re-fetch and template it at runtime |
