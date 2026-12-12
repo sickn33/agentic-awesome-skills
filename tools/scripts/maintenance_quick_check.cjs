@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { resolveCommandInvocation } = require('./release_workflow');
 
 function isSafeRepoPath(filePath) {
@@ -13,7 +16,7 @@ function isSafeRepoPath(filePath) {
 function plan(paths) {
   const safePaths = (Array.isArray(paths) ? paths : []).filter(isSafeRepoPath);
   const selected = new Map();
-  const add = (command, args) => selected.set(JSON.stringify([command, args]), [command, args]);
+  const add = (command, args, ...scope) => selected.set(JSON.stringify([command, args]), [command, args, ...scope]);
 
   // Canonical skill changes
   if (safePaths.some((p) => /^skills\/[^/]+\/.+/.test(p))) {
@@ -35,9 +38,14 @@ function plan(paths) {
   }
 
   // AAS Core (v1 CLI / MCP / schemas / offline catalog)
-  if (safePaths.some((p) => /^tools\/(?:bin|lib\/aas-v1)\//.test(p) || /^(?:schemas|data)\/aas-v1\//.test(p) || p === 'tools/scripts/build-aas-v1-offline-catalog.js')) {
-    add('npm', ['run', 'test:aas-v1']);
-    add('node', ['tools/scripts/build-aas-v1-offline-catalog.js', '--check']);
+  if (safePaths.some((p) => /^tools\/(?:bin|lib\/aas-v1)\//.test(p) || /^(?:schemas|data)\/aas-v1\//.test(p)
+    || /^tools\/scripts\/tests\/aas_v1_.*\.test\.js$/.test(p) || p === 'tools/scripts/build-aas-v1-offline-catalog.js')) {
+    // Source main can advance past the last distribution. A change to the
+    // snapshot itself must still pass against its committed bytes.
+    const tracked = safePaths.some((p) => /^(?:data\/aas-v1\/|(?:data\/)?skills_index\.json$|data\/catalog\.json$)/.test(p));
+    const target = tracked ? 'checkout' : 'preview';
+    add('npm', ['run', 'test:aas-v1'], target);
+    add('node', ['tools/scripts/build-aas-v1-offline-catalog.js', '--check'], target);
   }
 
   // Changelog and release credit tooling
@@ -60,6 +68,50 @@ function plan(paths) {
   return [...selected.values()];
 }
 
+function runCheck(command, argv, cwd, env) {
+  const invocation = resolveCommandInvocation(command, argv);
+  const r = spawnSync(invocation.command, invocation.args, { cwd, env, stdio: 'inherit', shell: false });
+  if (r.error || r.status !== 0) {
+    const detail = r.error ? ' (' + r.error.message + ')' : '';
+    throw new Error('First failing quick check: ' + [command, ...argv].join(' ') + detail + '; fix before pushing, do not blindly retry.');
+  }
+}
+
+function runChecks(commands, head, git) {
+  // Git hooks export paths to the invoking checkout. Nested Git processes
+  // (including test fixtures) must resolve their own working directories.
+  const env = { ...process.env };
+  for (const key of git(['rev-parse', '--local-env-vars']).split(/\s+/)) delete env[key];
+  const root = git(['rev-parse', '--show-toplevel']);
+  let preview;
+  try {
+    for (const [command, argv, target] of commands) {
+      if (target !== 'preview') {
+        runCheck(command, argv, root, env);
+        continue;
+      }
+      if (!preview) {
+        preview = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'aas-quick-core-'));
+        runCheck('git', ['clone', '--quiet', '--shared', '--no-checkout', '--', root, preview], root, env);
+        runCheck('git', ['checkout', '--quiet', '--detach', head], preview, env);
+        // The stdio and packed-runtime tests deliberately verify a physical
+        // dependency tree. An external module search path cannot prove that.
+        const installed = path.join(root, 'node_modules');
+        const destination = path.join(preview, 'node_modules');
+        if (!fs.lstatSync(installed, { throwIfNoEntry: false })?.isDirectory()) {
+          throw new Error('Core quick checks need local dependencies. Run npm ci in the source checkout.');
+        }
+        if (fs.lstatSync(destination, { throwIfNoEntry: false })) throw new Error('Unexpected tracked node_modules');
+        fs.cpSync(installed, destination, { recursive: true, verbatimSymlinks: true });
+        runCheck('npm', ['run', 'chain'], preview, env);
+      }
+      runCheck(command, argv, preview, env);
+    }
+  } finally {
+    if (preview) fs.rmSync(preview, { recursive: true, force: true });
+  }
+}
+
 function main(args) {
   const options = {};
   for (let i = 0; i < args.length; i++) {
@@ -75,11 +127,7 @@ function main(args) {
   const paths = git(['diff', '--name-only', '-z', `${base}...${head}`]).split('\0').filter(Boolean);
   const commands = plan(paths);
   console.log(`[quick-check] ${commands.length} targeted checks; full protected validation remains mandatory.`);
-  for (const [command, argv] of commands) {
-    const invocation = resolveCommandInvocation(command, argv);
-    const r = spawnSync(invocation.command, invocation.args, { stdio: 'inherit', shell: false });
-    if (r.error || r.status !== 0) throw new Error(`First failing quick check: ${command} ${argv.join(' ')}; fix before pushing, do not blindly retry.`);
-  }
+  runChecks(commands, head, git);
 }
 
 module.exports = { plan };
