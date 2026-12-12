@@ -180,6 +180,7 @@ function audit(root, catalog, ledger) {
     const footprint = { id, files: items.length, bytes: items.reduce((sum, f) => sum + (f.size || 0), 0) };
     footprints.push(footprint);
     const manifests = items.filter(f => /(^|\/)(package\.json|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod)$/.test(f.path));
+    const manifestRefs = new Map(manifests.map(m => [path.posix.basename(m.path), []]));
     for (const item of items) {
       const file = base + "/" + item.path;
       const flag = (code, line, hint) => findings.push({ code, id, file, line, hint });
@@ -207,6 +208,9 @@ function audit(root, catalog, ledger) {
       }
       counts.markdown++;
       inspectMarkdown(text, file, files, counts, flag, base);
+      for (const [name, refs] of manifestRefs) {
+        if (text.includes(name)) refs.push(item.path);
+      }
       if (file !== guide) continue;
       const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
       footprint.guideBytes = item.size;
@@ -220,16 +224,21 @@ function audit(root, catalog, ledger) {
       const alias = /Compatibility alias of `([a-z0-9_-]+)`/i.exec(body);
       if (alias) aliases.set(id, alias[1]);
       group("same-body", body.trim().replace(/\s+/g, " "), id);
-      for (const dep of manifests) {
-        if (!text.includes(path.posix.basename(dep.path))) {
-          findings.push({ code: "manifest-not-mentioned", id, file: base + "/" + dep.path });
-        }
-      }
       // A statement such as "no API key required" must not contradict itself.
       const noKey = /\b(?:no credentials required|no api key (?:is )?(?:needed|required))\b/gi;
       if (body.match(noKey) &&
           /\b(?:API[_ -]?KEY|ACCESS_TOKEN)\b/i.test(body.replace(noKey, ""))) flag("credential-claims");
       if (/(?:\/Users\/|[A-Z]:[\\/]Users[\\/])[^\s/\\]+[\\/]/.test(body)) flag("host-path");
+    }
+    // Evaluate after the entire bundle so the result is independent of file order.
+    for (const dep of manifests) {
+      const refs = manifestRefs.get(path.posix.basename(dep.path));
+      if (refs.some(ref => base + "/" + ref === guide)) continue;
+      const hint = refs.length ? "mentioned-in-supporting-markdown"
+        : /(^|\/)(?:examples?|test-corpus|templates?|boilerplate)\//i.test(dep.path)
+          ? "possible-example" : "inspect-setup";
+      findings.push({ code: "manifest-not-mentioned", id, file: base + "/" + dep.path, hint,
+        references: refs.slice(0, 3) });
     }
   }
   const duplicates = [...groups.values()].filter(g => g.ids.length > 1);

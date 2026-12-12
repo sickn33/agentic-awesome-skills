@@ -170,7 +170,7 @@ its CPU worker, decodes this model at 7.5-8.4 tok/s on the same host.
 
 ## `nvme` + B70 expert tier, 55 GiB (campaign N137, 2026-10-09)
 
-Same session, "tier off / tier on". Full tables, the 120 GiB pair and quality: [b70-tier.md](b70-tier.md).
+Same session, "tier off / tier on". Full tables, the 120 GiB pair and quality: [b70-tier.md](https://github.com/sybil-solutions/glm-flash-lite/blob/6fe077da79a4d6fc842cf9f50cb703e4409924ca/docs/b70-tier.md).
 
 | prefill size | prefill speed | decode speed | concurrency | kv cache | gpu count |
 |---|---|---|---|---|---|
@@ -196,7 +196,7 @@ reverses it. Analysis: `docs/latency-glm53-c1.md` in [moetier](https://github.co
 
 ## Raw files
 
-[`results/`](../results/) holds:
+[`results/`](https://github.com/sybil-solutions/glm-flash-lite/tree/6fe077da79a4d6fc842cf9f50cb703e4409924ca/results/) holds:
 
 - campaign runs G067, G066a, C056, C052e, N119-S2a-55g, N119-S3a-55g, N119-S3b2-55g and N119-S3-decode-kl;
 - the 2026-10-08 arms N129-pfon-55g (n129_pfon), N129-s16-r48-16g and N129-s16-r16-16g;

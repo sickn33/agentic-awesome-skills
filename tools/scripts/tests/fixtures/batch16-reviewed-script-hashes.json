@@ -1,7 +1,11 @@
 {
   "skills/drizzle-migration-conflict/scripts/check_drizzle_migrations.py": "6f6096c3ace94bf4ec2a30c2a82234d964454dba544c3cc1578e88a6fbd76810",
-  "skills/diary/scripts/master_diary_sync.py": "c80d5f2a29114b6c42d0562acabb8b5cef545734c421ef5add0f52465b25c3bc",
+  "skills/diary/scripts/master_diary_sync.py": "75da6e2d2b908772cacf565296ac682926900aff73816f91fa749e8972d02df2",
   "skills/youtube-notetaker/scripts/serve.py": "849ec65a3653110ddc5dcd39a128e5f215b5981711341f15473e9e8968e2951a",
   "skills/audio-transcriber/examples/basic-transcription.sh": "b36877b86332ca33f36fc45041c9e1dd61dfb68d230f400cc779dfa16afafe5a",
-  "skills/shopify-development/scripts/shopify_graphql.py": "4406b00ca1dc0966d8dfbf6e5248973a83f71a465c6f4799bc079be8213707ba"
+  "skills/shopify-development/scripts/shopify_graphql.py": "4406b00ca1dc0966d8dfbf6e5248973a83f71a465c6f4799bc079be8213707ba",
+  "skills/diary/scripts/fetch_diaries.py": "7404757992c59d58d67812aeab6c47565a15a2425067c7b48e7969c87b168045",
+  "skills/diary/scripts/prepare_context.py": "d5f8b0616cb5a90ebc55067cfc57b1f39ecfb99ed545856244c16e604d214b3f",
+  "skills/sybil-glm53-offload-setup/docker/preflight.py": "081ce39e4463c5e6394d58783a0782058140530b5130ca164db414a570f014f9",
+  "skills/sybil-glm53-offload-setup/bench/score_ref_panel.py": "20b432c614c53229a2b3952c5bb7d7fd53109e636a2fb04a86e89741a1260fb4"
 }

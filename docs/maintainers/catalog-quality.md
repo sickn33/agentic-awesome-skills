@@ -22,3 +22,5 @@ Static findings are advisory. A stale digest, broken inventory or failed targete
 ## Reading individual findings
 
 A failed structured block retains its format and line. The `hint` field identifies multiple independently valid JSON lines, an ellipsis, possible template syntax, a comment line or a remaining syntax issue. These are review hints, including when malformed data contains a comment. Check the surrounding instructions before editing. A link outside the catalog may work in a full checkout and fail in a standalone bundle. The scanner reports it separately without inspecting the host. A no-key statement alone does not count as a second mention of an API key.
+
+For manifests absent from the main guide, `references` lists up to three supporting Markdown paths mentioning the same basename. The `hint` distinguishes those mentions, possible examples and remaining setup checks. A mention of `package.json` may concern an unrelated project. Inspect the document and exact manifest before adding installation instructions. Missing mentions are advisory even for a manifest containing only comments.

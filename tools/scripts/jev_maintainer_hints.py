@@ -245,12 +245,17 @@ def resolve_skill_dir_for_path(repo: Path, file_path: str, head: str) -> str | N
     parts = directory.split("/")
     while parts:
         candidate = "/".join(parts)
-        if skill_md_exists_at_ref(repo, candidate, head) or (
-            (repo / candidate / "SKILL.md").is_file()
-        ):
+        if skill_md_exists_at_ref(repo, candidate, head):
             return candidate
         parts.pop()
     return None
+
+
+def review_range(repo: Path, base: str, head: str) -> tuple[str, str]:
+    """Freeze the PR comparison for discovery, evidence and advisory caching."""
+    head_oid = resolve_commit_oid(repo, head)
+    base_oid = resolve_commit_oid(repo, base)
+    return run_git(repo, "merge-base", base_oid, head_oid).strip(), head_oid
 
 
 def list_changed_skill_dirs(repo: Path, base: str, head: str) -> list[str]:
@@ -587,7 +592,10 @@ def discover_open_pr_skill_targets(
         if not pr.get("headRefOid"):
             continue
         try:
-            head_ref = fetch_pr_head_ref(repo, number)
+            base_sha, head_ref = review_range(repo, base_sha, fetch_pr_head_ref(repo, number))
+            if head_ref != pr["headRefOid"]:
+                print(f"Skipping #{number}: head changed since inventory", file=sys.stderr)
+                continue
         except subprocess.CalledProcessError:
             continue
         skill_dirs = list_changed_skill_dirs(repo, base_sha, head_ref)
@@ -712,14 +720,15 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        for skill_rel in list_changed_skill_dirs(repo, args.base, args.head):
+        base, head = review_range(repo, args.base, args.head)
+        for skill_rel in list_changed_skill_dirs(repo, base, head):
             eval_targets.append(
                 {
                     "pr_number": None,
                     "pr_meta": None,
                     "skill_dir": skill_rel,
-                    "base": args.base,
-                    "head": args.head,
+                    "base": base,
+                    "head": head,
                 },
             )
 
