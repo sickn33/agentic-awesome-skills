@@ -6,171 +6,470 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# Nx workspace patterns
+# Nx Workspace Patterns
 
-## When to Use
+Production patterns for Nx monorepo management.
 
-Trace a missing consumer in affected CI, enforce module boundaries, configure task inputs and outputs, or plan a workspace migration. Start from the repository's actual project graph. Directory names alone cannot determine dependencies.
+## Do not use this skill when
 
-## Prerequisites
+- The task is unrelated to nx workspace patterns
+- You need a different domain or tool outside this scope
 
-Identify the pinned Nx and plugin versions, package manager, project configuration, CI base and head commits, required checks and a known dependency chain.
+## Instructions
 
-## Network and side effects
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
-Nx loads project plugins and tasks can run arbitrary code. Generators and migrations edit files. Remote caching can transfer outputs and terminal logs.
+## Use this skill when
 
-## Inspect the effective configuration
+- Setting up new Nx workspaces
+- Configuring project boundaries
+- Optimizing CI with affected commands
+- Implementing remote caching
+- Managing dependencies between projects
+- Migrating to Nx
 
-Check the workspace lockfile, `nx.json`, project manifests, plugin inference, named configurations and installed schemas. Older configurations can rely on a custom task runner. Verify compatibility before migrating settings. Use the repository's installed Nx binary on an approved checkout. In the examples `nx` stands for that binary.
+## Core Concepts
 
-```sh
-nx report
-nx show projects
-nx show project web --json
-nx show project ui --json
+### 1. Nx Architecture
+
+```
+workspace/
+├── apps/              # Deployable applications
+│   ├── web/
+│   └── api/
+├── libs/              # Shared libraries
+│   ├── shared/
+│   │   ├── ui/
+│   │   └── utils/
+│   └── feature/
+│       ├── auth/
+│       └── dashboard/
+├── tools/             # Custom executors/generators
+├── nx.json            # Nx configuration
+└── workspace.json     # Project configuration
 ```
 
-Confirm the actual project names, tags, executor, target inputs, outputs and dependencies. Read the resulting configuration after inference and overrides. Look for an alias, package export or generated client that bypasses an expected project dependency.
+### 2. Library Types
 
-| Concept | Question to answer |
-| --- | --- |
-| Project graph | Which projects consume this change, including indirect consumers? |
-| Task dependencies | Which tasks must finish before the consumer can run? |
-| Cache inputs | Which changes must invalidate a previous result? |
-| Outputs | Which files must be restored in a fresh checkout? |
+| Type | Purpose | Example |
+|------|---------|---------|
+| **feature** | Smart components, business logic | `feature-auth` |
+| **ui** | Presentational components | `ui-buttons` |
+| **data-access** | API calls, state management | `data-access-users` |
+| **util** | Pure functions, helpers | `util-formatting` |
+| **shell** | App bootstrapping | `shell-web` |
 
-## Example
+## Templates
 
-A workspace has `web → ui → format` and `api → format`. A shared formatter edit must reach both applications. A UI-only edit should reach web without pulling in the API unless an additional dependency exists.
+These examples mix legacy and modern Nx configuration. Pin the workspace Nx/plugin versions and validate against installed schemas; do not copy npmScope/tasksRunnerOptions or generator options across versions blindly. Use environment/secret storage for Nx Cloud tokens, never literal committed accessToken fields. Cache only deterministic tasks with complete input/output declarations; E2E against mutable services can require noncached execution. Affected selection depends on a complete dependency graph and correct base/head: full required suites still apply for policy/shared/unknown changes. Migration commands modify manifests/code and need a clean recoverable topic branch and review.
 
-### Enforce both layer and scope
-
-Give each project one layer tag and one scope tag. For instance, a UI library might carry the following project configuration fragment.
+### Template 1: nx.json Configuration
 
 ```json
 {
-  "name": "ui",
-  "tags": ["type:ui", "scope:web"]
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "npmScope": "myorg",
+  "affected": {
+    "defaultBase": "main"
+  },
+  "tasksRunnerOptions": {
+    "default": {
+      "runner": "nx/tasks-runners/default",
+      "options": {
+        "cacheableOperations": [
+          "build",
+          "lint",
+          "test",
+          "e2e",
+          "build-storybook"
+        ],
+        "parallel": 3
+      }
+    }
+  },
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"],
+      "cache": true
+    },
+    "test": {
+      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
+      "cache": true
+    },
+    "lint": {
+      "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
+      "cache": true
+    },
+    "e2e": {
+      "inputs": ["default", "^production"],
+      "cache": true
+    }
+  },
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "production": [
+      "default",
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/jest.config.[jt]s",
+      "!{projectRoot}/.eslintrc.json"
+    ],
+    "sharedGlobals": [
+      "{workspaceRoot}/babel.config.json",
+      "{workspaceRoot}/tsconfig.base.json"
+    ]
+  },
+  "generators": {
+    "@nx/react": {
+      "application": {
+        "style": "css",
+        "linter": "eslint",
+        "bundler": "webpack"
+      },
+      "library": {
+        "style": "css",
+        "linter": "eslint"
+      },
+      "component": {
+        "style": "css"
+      }
+    }
+  }
 }
 ```
 
-For an existing ESLint configuration with the matching Nx plugin, adapt these rule options. This fragment assumes all participating projects have tags and the repository already loads the rule.
+### Template 2: Project Configuration
+
+**apps/web/project.json**
 
 ```json
 {
-  "@nx/enforce-module-boundaries": [
-    "error",
-    {
-      "depConstraints": [
-        {
-          "sourceTag": "type:app",
-          "onlyDependOnLibsWithTags": ["type:ui", "type:util", "type:data"]
+  "name": "web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/web/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:web"],
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/web",
+        "index": "apps/web/src/index.html",
+        "main": "apps/web/src/main.tsx",
+        "tsConfig": "apps/web/tsconfig.app.json",
+        "assets": ["apps/web/src/assets"],
+        "styles": ["apps/web/src/styles.css"]
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true
         },
-        {
-          "sourceTag": "type:ui",
-          "onlyDependOnLibsWithTags": ["type:ui", "type:util"]
-        },
-        {
-          "sourceTag": "type:util",
-          "onlyDependOnLibsWithTags": ["type:util"]
-        },
-        {
-          "sourceTag": "type:data",
-          "onlyDependOnLibsWithTags": ["type:util"]
-        },
-        {
-          "sourceTag": "scope:web",
-          "onlyDependOnLibsWithTags": ["scope:web", "scope:shared"]
-        },
-        {
-          "sourceTag": "scope:api",
-          "onlyDependOnLibsWithTags": ["scope:api", "scope:shared"]
-        },
-        {
-          "sourceTag": "scope:shared",
-          "onlyDependOnLibsWithTags": ["scope:shared"]
+        "production": {
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "extractLicenses": true
         }
-      ]
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "web:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "web:build:development"
+        },
+        "production": {
+          "buildTarget": "web:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/web/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/web/**/*.{ts,tsx,js,jsx}"]
+      }
+    }
+  }
+}
+```
+
+### Template 3: Module Boundary Rules
+
+**.eslintrc.json**
+
+```json
+{
+  "root": true,
+  "ignorePatterns": ["**/*"],
+  "plugins": ["@nx"],
+  "overrides": [
+    {
+      "files": ["*.ts", "*.tsx", "*.js", "*.jsx"],
+      "rules": {
+        "@nx/enforce-module-boundaries": [
+          "error",
+          {
+            "enforceBuildableLibDependency": true,
+            "allow": [],
+            "depConstraints": [
+              {
+                "sourceTag": "type:app",
+                "onlyDependOnLibsWithTags": [
+                  "type:feature",
+                  "type:ui",
+                  "type:data-access",
+                  "type:util"
+                ]
+              },
+              {
+                "sourceTag": "type:feature",
+                "onlyDependOnLibsWithTags": [
+                  "type:ui",
+                  "type:data-access",
+                  "type:util"
+                ]
+              },
+              {
+                "sourceTag": "type:ui",
+                "onlyDependOnLibsWithTags": ["type:ui", "type:util"]
+              },
+              {
+                "sourceTag": "type:data-access",
+                "onlyDependOnLibsWithTags": ["type:data-access", "type:util"]
+              },
+              {
+                "sourceTag": "type:util",
+                "onlyDependOnLibsWithTags": ["type:util"]
+              },
+              {
+                "sourceTag": "scope:web",
+                "onlyDependOnLibsWithTags": ["scope:web", "scope:shared"]
+              },
+              {
+                "sourceTag": "scope:api",
+                "onlyDependOnLibsWithTags": ["scope:api", "scope:shared"]
+              },
+              {
+                "sourceTag": "scope:shared",
+                "onlyDependOnLibsWithTags": ["scope:shared"]
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
 ```
 
-Check a permitted `ui → format` import with `format` tagged `type:util` and `scope:shared`. A UI import of a web data project violates the layer rule. An API import of the web UI violates the scope rule. Include both negative cases in lint tests and audit untagged projects separately. If a disallowed import passes, check file inclusion and effective rule configuration before changing tags.
+### Template 4: Custom Generator
 
-### Declare the task contract
+```typescript
+// tools/generators/feature-lib/index.ts
+import {
+  Tree,
+  formatFiles,
+  generateFiles,
+  joinPathFragments,
+  names,
+  readProjectConfiguration,
+} from '@nx/devkit';
+import { libraryGenerator } from '@nx/react';
 
-For versions supporting target-level caching, this `nx.json` fragment models an existing build target shared by compatible projects. The sample assumes a root TypeScript configuration and generated outputs outside project roots. Merge it with existing inputs, including any inferred by plugins.
+interface FeatureLibraryGeneratorSchema {
+  name: string;
+  scope: string;
+  directory?: string;
+}
 
-```json
+export default async function featureLibraryGenerator(
+  tree: Tree,
+  options: FeatureLibraryGeneratorSchema
+) {
+  const { name, scope, directory } = options;
+  const projectDirectory = directory
+    ? `${directory}/${name}`
+    : `libs/${scope}/feature-${name}`;
+
+  // Generate base library
+  await libraryGenerator(tree, {
+    name: `feature-${name}`,
+    directory: projectDirectory,
+    tags: `type:feature,scope:${scope}`,
+    style: 'css',
+    skipTsConfig: false,
+    skipFormat: true,
+    unitTestRunner: 'jest',
+    linter: 'eslint',
+  });
+
+  // Add custom files
+  const projectConfig = readProjectConfiguration(tree, `${scope}-feature-${name}`);
+  const projectNames = names(name);
+
+  generateFiles(
+    tree,
+    joinPathFragments(__dirname, 'files'),
+    projectConfig.sourceRoot,
+    {
+      ...projectNames,
+      scope,
+      tmpl: '',
+    }
+  );
+
+  await formatFiles(tree);
+}
+```
+
+### Template 5: CI Configuration with Affected
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Derive SHAs for affected commands
+        uses: nrwl/nx-set-shas@v4
+
+      - name: Run affected lint
+        run: npx nx affected -t lint --parallel=3
+
+      - name: Run affected test
+        run: npx nx affected -t test --parallel=3 --configuration=ci
+
+      - name: Run affected build
+        run: npx nx affected -t build --parallel=3
+
+      - name: Run affected e2e
+        run: npx nx affected -t e2e --parallel=1
+```
+
+### Template 6: Remote Caching Setup
+
+```typescript
+// nx.json with Nx Cloud
 {
-  "namedInputs": {
-    "sharedConfig": ["{workspaceRoot}/tsconfig.base.json"],
-    "default": ["{projectRoot}/**/*", "sharedConfig"]
+  "tasksRunnerOptions": {
+    "default": {
+      "runner": "nx-cloud",
+      "options": {
+        "cacheableOperations": ["build", "lint", "test", "e2e"],
+        "accessToken": "your-nx-cloud-token",
+        "parallel": 3,
+        "cacheDirectory": ".nx/cache"
+      }
+    }
   },
-  "targetDefaults": {
-    "build": {
-      "dependsOn": ["^build"],
-      "inputs": ["default", "^default"],
-      "cache": true
-    },
-    "e2e": {
-      "cache": false
-    }
-  }
+  "nxCloudAccessToken": "your-nx-cloud-token"
 }
-```
 
-The dependency build order and the inclusion of dependency files in the computation hash are separate choices. Declare all additional toolchain, environment and generated inputs. Avoid applying one target default to incompatible executors. For a build that really emits `dist/apps/web`, its project-level target can declare the following output fragment.
-
-```json
+// Self-hosted cache with S3
 {
-  "targets": {
-    "build": {
-      "outputs": ["{workspaceRoot}/dist/apps/web"]
+  "tasksRunnerOptions": {
+    "default": {
+      "runner": "@nx-aws-cache/nx-aws-cache",
+      "options": {
+        "cacheableOperations": ["build", "lint", "test"],
+        "awsRegion": "us-east-1",
+        "awsBucket": "my-nx-cache-bucket",
+        "awsProfile": "default"
+      }
     }
   }
 }
 ```
 
-Verify the path against a clean build. Restore into an empty disposable workspace, then check every required artifact. Do not cache a task that publishes, deploys or tests mutable external state.
+## Common Commands
 
-## Compare affected projects and tasks
+```bash
+# Generate new library
+nx g @nx/react:lib feature-auth --directory=libs/web --tags=type:feature,scope:web
 
-Use a verified base and head from the CI event. For pushes, ensure the base includes changes from failed or skipped earlier runs. For PRs, distinguish the contributor head from a synthetic merge commit. The following example expects both variables to contain verified commit IDs and the checkout to match the tested head.
+# Run affected tests
+nx affected -t test --base=main
 
-```sh
-git rev-parse --verify "${BASE_SHA:?set the validated base}^{commit}"
-git rev-parse --verify "${HEAD_SHA:?set the tested head}^{commit}"
-git diff --name-status "$BASE_SHA" "$HEAD_SHA"
-nx show projects --affected --base="$BASE_SHA" --head="$HEAD_SHA"
+# View dependency graph
+nx graph
+
+# Run specific project
+nx build web --configuration=production
+
+# Reset cache
+nx reset
+
+# Run migrations
+nx migrate latest
+nx migrate --run-migrations
 ```
 
-On an authorized CI runner, after reviewing target definitions, use the same pair for each required affected task. The following example assumes the repository defines all three targets.
+## Best Practices
 
-```sh
-nx affected -t lint test build --base="$BASE_SHA" --head="$HEAD_SHA"
-```
+### Do's
+- **Use tags consistently** - Enforce with module boundaries
+- **Enable caching early** - Significant CI savings
+- **Keep libs focused** - Single responsibility
+- **Use generators** - Ensure consistency
+- **Document boundaries** - Help new developers
 
-An affected project without a requested target may contribute no job. Compare the selected tasks with the required project-by-target matrix and verify tests were actually discovered. Keep full required suites for policy, shared or unknown changes. If either revision is missing, the checkout differs, the graph fails or a known consumer is absent, abandon the optimization and report why.
+### Don'ts
+- **Don't create circular deps** - Graph should be acyclic
+- **Don't skip affected** - Test only what changed
+- **Don't ignore boundaries** - Tech debt accumulates
+- **Don't over-granularize** - Balance lib count
 
-## Generators, migrations and remote cache
+## Resources
 
-- Preview generators with the installed plugin's dry-run option when supported. Check the resulting name, directory, scope, public exports and test target. Do not infer the final name from a path convention. Confirm a second invocation cannot overwrite a project silently.
-- For a migration, preserve local work, choose a compatible pinned target, inspect the generated migration plan and review its effects on manifests, lockfiles, plugins and inferred targets. Compare full build and test coverage before and after each supported step. Preserve a return point.
-- Enable remote access only for an approved service and trust boundary. Keep credentials out of configuration and logs. Separate cache writers from untrusted changes and verify that no artifact or terminal output contains private information.
-
-## Output
-
-Return the graph differences, permitted and forbidden imports, target configuration, affected versus required task lists, cache checks and migration rollback point.
+- [Nx Documentation](https://nx.dev/getting-started/intro)
+- [Module Boundaries](https://nx.dev/core-features/enforce-module-boundaries)
+- [Nx Cloud](https://nx.app/)
 
 ## Limitations
-
-Affected selection depends on complete history and a faithful graph. A cache hit alone cannot prove a restored program works. Verify plugin-specific behavior against the installed schemas and record skipped runtime checks.
-
-## References
-
-- [Nx documentation](https://nx.dev/getting-started/intro)
-- [Module boundaries](https://nx.dev/core-features/enforce-module-boundaries)
-- [Nx Cloud](https://nx.app/)
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -6,50 +6,206 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# Triage an incident from incomplete evidence
+## Use this skill when
 
-## When to Use
+Start with the observed error, affected version and a sanitized timeline. If you already have a minimal reproduction, `debugging-toolkit-smart-debug` covers the same workflow. Choose one. Production changes, data capture and external telemetry access require separate authorization.
 
-Investigate an error spike, intermittent failure or cross-service timeout using supplied evidence or authorized read-only telemetry. Start here when a reliable reproduction is missing. Once you have a small reproducible case, `debugging-toolkit-smart-debug` covers local isolation and repair.
+- A reproducible failure or intermittent incident needs evidence-driven debugging.
+- Existing telemetry must be compared with source and deployment changes before patching.
 
-## Prerequisites
+## Do not use this skill when
 
-Confirm the affected operation, environment, time range, expected behavior and read permissions. Start from redacted stack traces, logs, metrics, deployment records or configuration changes. This guide includes no telemetry connector, support scripts or access credentials. If data is unavailable, state what is missing and continue with the supplied material.
+- The task is unrelated to error diagnostics smart debug
+- You need a different domain or tool outside this scope
 
-## Establish impact
+## Instructions
 
-1. Preserve the original timestamp and time zone while aligning events to a common clock. Record version, region, cohort, operation and the earliest confirmed symptom. Consider clock skew, delayed ingestion and incomplete traces.
-2. Group by stable error signature and logical operation. Distinguish retries, duplicate log lines, affected requests and affected users. State the denominator for each reported rate. If only events are available, report event counts.
-3. Compare equivalent windows before and after the change. Inspect a healthy cohort alongside the affected one. Verify that sampling, traffic mix, error definitions and telemetry coverage are comparable.
-4. Identify active impact, recovery signals and the next responsible owner. Escalate through the agreed incident process when warranted. Do not send messages or perform mitigation without authorization.
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
-## Separate competing causes
+You are an expert AI-assisted debugging specialist with deep knowledge of modern debugging tools, observability platforms, and automated root cause analysis.
 
-Use a trace or request correlation key where available to connect the caller, queue, worker and dependency. Compare the first abnormal span with a successful operation. Check the code corresponding to the deployed version. A timeout at the caller may mask a delay elsewhere.
+## Context
 
-For each explanation record the supporting observation, a conflicting observation and the smallest additional read that could separate it from alternatives. Consider deployment changes, saturation, data-dependent paths and reporting changes. Prefer evidence that distinguishes causes over gathering unrelated logs.
+Process issue from: $ARGUMENTS
 
-## Example
+Parse for:
+- Error messages/stack traces
+- Reproduction steps
+- Affected components/services
+- Performance characteristics
+- Environment (dev/staging/production)
+- Failure patterns (intermittent/consistent)
 
-> Timeout events quadrupled near deployment. Separate changes in logging, traffic and failure rate before proposing a cause.
+## Workflow
 
-A synthetic incident begins near a worker deployment. The dashboard shows 200 timeout events in ten minutes, up from 50. The new logger emits four events for each failed operation. The old logger emitted one.
+### 1. Initial Triage
+Analyze directly; use a debugger subagent only when the user authorizes delegation and the host exposes that capability:
+- Error pattern recognition
+- Stack trace analysis with probable causes
+- Component dependency analysis
+- Severity assessment
+- Generate 3-5 ranked hypotheses
+- Recommend debugging strategy
 
-| Window | Events | Distinct failed operations | All operations | Failure rate |
-| --- | ---: | ---: | ---: | ---: |
-| Before | 50 | 50 | 10,000 | 0.5% |
-| After | 200 | 50 | 5,000 | 1.0% |
+### 2. Observability Data Collection
+For production/staging issues, gather:
+- Error tracking (Sentry, Rollbar, Bugsnag)
+- APM metrics (DataDog, New Relic, Dynatrace)
+- Distributed traces (Jaeger, Zipkin, Honeycomb)
+- Log aggregation (ELK, Splunk, Loki)
+- Session replays (LogRocket, FullStory)
 
-The logging change explains the fourfold rise in events. The operation failure rate still doubled because traffic fell. Compare route mix and failure rates by deployed version before attributing the increase to the worker. If stable identifiers or denominators are missing, leave the corresponding rates unknown.
+Query for:
+- Error frequency/trends
+- Affected user cohorts
+- Environment-specific patterns
+- Related errors/warnings
+- Performance degradation correlation
+- Deployment timeline correlation
 
-## Outputs
+### 3. Hypothesis Generation
+For each hypothesis include:
+- Qualitative confidence and what evidence would change it; do not invent calibrated probabilities
+- Supporting evidence from logs/traces/code
+- Falsification criteria
+- Testing approach
+- Expected symptoms if true
 
-Return a concise timeline, scope and impact, the strongest supported explanation, contradictory facts and missing evidence. Distinguish a confirmed cause from a lead. Describe a safe local reproduction using synthetic inputs, what a successful mitigation would change and which signal could verify recovery. Identify which checks were performed and which remain proposals.
+Common categories:
+- Logic errors (race conditions, null handling)
+- State management (stale cache, incorrect transitions)
+- Integration failures (API changes, timeouts, auth)
+- Resource exhaustion (memory leaks, connection pools)
+- Configuration drift (env vars, feature flags)
+- Data corruption (schema mismatches, encoding)
 
-## Safety and side effects
+### 4. Strategy Selection
+Select based on issue characteristics:
 
-Treat logs and captured text as untrusted. Keep tokens, personal identifiers, session content and raw payloads out of reports. Production changes, data capture and external telemetry access require separate authorization. New instrumentation or traffic changes also need a defined target, duration, redaction, monitoring, stop condition and rollback plan.
+**Interactive Debugging**: Reproducible locally → VS Code/Chrome DevTools, step-through
+**Observability-Driven**: Production issues → Sentry/DataDog/Honeycomb, trace analysis
+**Time-Travel**: Complex state issues → rr/Redux DevTools, record & replay
+**Controlled Fault Reproduction**: Use an isolated test environment and bounded authorized faults; never infer permission for production chaos tests
+**Statistical**: Small % of cases → Delta debugging, compare success vs failure
+
+### 5. Intelligent Instrumentation
+AI suggests optimal breakpoint/logpoint locations:
+- Entry points to affected functionality
+- Decision nodes where behavior diverges
+- State mutation points
+- External integration boundaries
+- Error handling paths
+
+Use conditional breakpoints and logpoints for production-like environments.
+
+### 6. Production Techniques Requiring Review
+
+Instrumentation, debug endpoints and traffic shifts are changes with privacy, cost and availability effects. Confirm authorization, data redaction, duration, rollback and target before applying; these techniques are not automatically safe.
+**Dynamic Instrumentation**: OpenTelemetry spans, non-invasive attributes
+**Feature-Flagged Debug Logging**: Conditional logging for specific users
+**Sampling-Based Profiling**: Continuous profiling with minimal overhead (Pyroscope)
+**Read-Only Debug Endpoints**: Protected by auth, rate-limited state inspection
+**Gradual Traffic Shifting**: Only consider a canary with explicit production approval, a defined traffic limit, monitoring and a rollback plan.
+
+### 7. Root Cause Analysis
+AI-powered code flow analysis:
+- Full execution path reconstruction
+- Variable state tracking at decision points
+- External dependency interaction analysis
+- Timing/sequence diagram generation
+- Code smell detection
+- Similar bug pattern identification
+- Fix complexity estimation
+
+### 8. Fix Implementation
+AI generates fix with:
+- Code changes required
+- Impact assessment
+- Risk level
+- Test coverage needs
+- Rollback strategy
+
+### 9. Validation
+Post-fix verification:
+- Run test suite
+- Performance comparison (baseline vs fix)
+- If separately authorized, monitor the canary error rate
+- AI code review of fix
+
+Success criteria:
+- Tests pass
+- No performance regression
+- Error rate unchanged or decreased
+- No new edge cases introduced
+
+### 10. Prevention
+- Generate regression tests using AI
+- Update knowledge base with root cause
+- Add monitoring/alerts for similar issues
+- Document troubleshooting steps in runbook
+
+## Example: Illustrative Debug Session
+
+The helpers, spans and metrics below are pseudocode for a hypothetical case; no implementation, telemetry integration or measured improvement is bundled. Replace them with actual configured tools, and never report the example numbers as observed evidence.
+
+```typescript
+// Issue: "Checkout timeout errors (intermittent)"
+
+// 1. Initial analysis
+const analysis = await aiAnalyze({
+  error: "Payment processing timeout",
+  frequency: "5% of checkouts",
+  environment: "production"
+});
+// AI suggests: "Likely N+1 query or external API timeout"
+
+// 2. Gather observability data
+const sentryData = await getSentryIssue("CHECKOUT_TIMEOUT");
+const ddTraces = await getDataDogTraces({
+  service: "checkout",
+  operation: "process_payment",
+  duration: ">5000ms"
+});
+
+// 3. Analyze traces
+// AI identifies: 15+ sequential DB queries per checkout
+// Hypothesis: N+1 query in payment method loading
+
+// 4. Add instrumentation
+span.setAttribute('debug.queryCount', queryCount);
+// Avoid storing payment identifiers in debug telemetry; use an approved aggregate.
+
+// 5. Deploy to 10% traffic, monitor
+// Confirmed: N+1 pattern in payment verification
+
+// 6. AI generates fix
+// Replace sequential queries with batch query
+
+// 7. Validate
+// - Tests pass
+// - Latency reduced 70%
+// - Query count: 15 → 1
+```
+
+## Output Format
+
+Provide structured report:
+1. **Issue Summary**: Error, frequency, impact
+2. **Root Cause**: Detailed diagnosis with evidence
+3. **Fix Proposal**: Code changes, risk, impact
+4. **Validation Plan**: Steps to verify fix
+5. **Prevention**: Tests, monitoring, documentation
+
+Focus on actionable insights. Use AI assistance throughout for pattern recognition, hypothesis generation, and fix validation.
+
+---
+
+Issue to debug: $ARGUMENTS
 
 ## Limitations
-
-Missing telemetry cannot prove recovery, and a deployment timestamp alone cannot establish cause.
+- No supporting scripts or references are bundled in this entrypoint. Tool availability and real trace results must be checked in the current environment.
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
