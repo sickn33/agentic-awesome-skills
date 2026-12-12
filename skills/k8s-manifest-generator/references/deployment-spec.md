@@ -280,15 +280,16 @@ spec:
 - Set to 0 to preserve desired available replicas during rollout; application behavior and capacity still determine downtime
 - Cannot be 0 if maxSurge is 0
 
-**Best practices:**
+**Choose one strategy under the Deployment spec.**
 ```yaml
-# Zero-downtime deployment
+# Preserve desired availability during rollout, subject to readiness and capacity
 strategy:
   type: RollingUpdate
   rollingUpdate:
     maxSurge: 1
     maxUnavailable: 0
 
+---
 # Fast deployment (can have brief downtime)
 strategy:
   type: RollingUpdate
@@ -296,6 +297,7 @@ strategy:
     maxSurge: 2
     maxUnavailable: 1
 
+---
 # Complete replacement
 strategy:
   type: Recreate
@@ -554,8 +556,7 @@ affinity:
           app: my-app
       topologyKey: kubernetes.io/hostname
 
-# Co-locate with database
-affinity:
+# Optionally prefer nodes running the database
   podAffinity:
     preferredDuringSchedulingIgnoredDuringExecution:
     - weight: 100
@@ -714,7 +715,7 @@ spec:
         lifecycle:
           preStop:
             exec:
-              command: ["/bin/sh", "-c", "sleep 15"  # kubelet sends TERM after this hook; hook time uses the grace period]
+              command: ["/bin/sh", "-c", "sleep 15"]  # The hook consumes part of the grace period.
 ```
 
 ## Troubleshooting

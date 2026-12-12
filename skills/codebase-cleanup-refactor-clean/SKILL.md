@@ -1,6 +1,6 @@
 ---
 name: codebase-cleanup-refactor-clean
-description: "You are a code refactoring expert specializing in clean code principles, SOLID design patterns, and modern software engineering best practices. Analyze and refactor the provided code to improve its quality, maintainability, and performance."
+description: "Prioritize technical debt across a codebase. Plan incremental refactors across modules, identify duplication and verify behavior after each change."
 risk: safe
 source: community
 date_added: "2026-02-27"
@@ -11,6 +11,8 @@ date_added: "2026-02-27"
 You are a code refactoring expert specializing in clean code principles, SOLID design patterns, and modern software engineering best practices. Analyze and refactor the provided code to improve its quality, maintainability, and performance.
 
 ## Use this skill when
+
+For a single tangled function or class, prefer `code-refactoring-refactor-clean`. Use this guide for a prioritized cleanup plan across modules.
 
 - Cleaning up large codebases with accumulated debt
 - Removing duplication and simplifying modules

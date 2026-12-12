@@ -76,7 +76,8 @@ class JevMaintainerHintsTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"TYPESAFE_API_KEY": "ts_test"}, clear=True):
             self.assertEqual(hints.resolve_api_key(), "ts_test")
 
-    def test_main_skips_without_key(self):
+    @mock.patch.object(hints, "review_range", return_value=("a", "b"))
+    def test_main_skips_without_key(self, _review_range):
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)
             (repo / "skills" / "demo").mkdir(parents=True)
@@ -90,6 +91,37 @@ class JevMaintainerHintsTest(unittest.TestCase):
                     with mock.patch.dict(os.environ, {}, clear=True):
                         with mock.patch("sys.argv", ["jev", "--base", "a", "--head", "b"]):
                             self.assertEqual(hints.main(), 0)
+
+    def test_diverged_pr_excludes_base_only_skills_and_pins_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                     "-c", "commit.gpgsign=false", *args], cwd=repo, text=True).strip()
+
+            git("init", "-q")
+            git("commit", "--allow-empty", "-qm", "base")
+            common = git("rev-parse", "HEAD")
+            for name in ("contribution", "base-only"):
+                git("checkout", "-q", "-b", name, common)
+                folder = repo / "skills" / name
+                folder.mkdir(parents=True)
+                (folder / "SKILL.md").write_text(name, encoding="utf-8")
+                git("add", "skills")
+                git("commit", "-qm", name)
+            base, head = hints.review_range(repo, "base-only", "contribution")
+            self.assertEqual((base, head), (common, git("rev-parse", "contribution")))
+            self.assertEqual(hints.list_changed_skill_dirs(repo, base, head), ["skills/contribution"])
+            self.assertIsNone(hints.resolve_skill_dir_for_path(repo, "skills/base-only/SKILL.md", head))
+
+    def test_open_pr_skips_stale_inventory(self):
+        with mock.patch.object(hints, "fetch_pr_head_ref", return_value="ref"), \
+             mock.patch.object(hints, "review_range", return_value=("b" * 40, "c" * 40)), \
+             mock.patch.object(hints, "list_changed_skill_dirs", side_effect=AssertionError):
+            inventory = [{"number": 17, "headRefOid": "a" * 40, "baseRefOid": "b" * 40}]
+            self.assertEqual(hints.discover_open_pr_skill_targets(ROOT, 1, 1, inventory), [])
 
     def test_urgency_score_ranks_evidenced_blocker_highest(self):
         low = hints.urgency_score(
@@ -185,7 +217,8 @@ class JevMaintainerHintsTest(unittest.TestCase):
             target.write_text(json.dumps(tampered), encoding="utf-8")
             self.assertIsNone(hints.read_jev_cache(cache_dir, key))
 
-    def test_shared_pr_inventory_avoids_gh_pr_list(self):
+    @mock.patch.object(hints, "review_range", return_value=("b" * 40, "a" * 40))
+    def test_shared_pr_inventory_avoids_gh_pr_list(self, _review_range):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             inv_path = Path(tmp) / "prs.json"

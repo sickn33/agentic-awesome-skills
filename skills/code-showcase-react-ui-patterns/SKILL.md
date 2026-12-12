@@ -1,6 +1,6 @@
 ---
 name: code-showcase-react-ui-patterns
-description: Modern React UI patterns for loading states, error handling, and data fetching. Use when building UI components, handling async data, or managing UI states.
+description: "Use Claude Code Showcase React examples for cached query results, retry controls, empty states and mutation feedback in forms."
 risk: critical
 source: https://github.com/ChrisWiles/claude-code-showcase/tree/main/.claude/skills/react-ui-patterns
 source_repo: ChrisWiles/claude-code-showcase
@@ -13,7 +13,7 @@ license_source: https://github.com/ChrisWiles/claude-code-showcase/blob/main/LIC
 # React UI Patterns
 ## When to Use
 
-Use this skill when you need modern React UI patterns for loading states, error handling, and data fetching. Use when building UI components, handling async data, or managing UI states.
+Choose this edition for the Showcase examples. It overlaps with `react-ui-patterns`. Adapt the TSX fragments to your query client, components and error handling policy.
 
 
 ## Core Principles
@@ -36,7 +36,8 @@ const { data, loading, error, refetch } = useGetItemsQuery();
 
 if (error) return <ErrorState error={error} onRetry={refetch} />;
 if (loading && !data) return <LoadingState />;
-if (!data?.items.length) return <EmptyState />;
+if (!data?.items) return <UnavailableState onRetry={refetch} />;
+if (!data.items.length) return <EmptyState />;
 
 return <ItemList items={data.items} />;
 ```
@@ -60,7 +61,7 @@ Is it loading AND we have no data?
 Do we have data?
   → Yes, with items: Show the data
   → Yes, but empty: Show empty state
-  → No: Show loading (fallback)
+  → No: Show unavailable state with retry when the query is idle
 ```
 
 ### Skeleton vs Spinner
@@ -211,6 +212,7 @@ const MyForm = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (loading) return;
     if (!isValid) {
       toast.error({ title: 'Please fix errors' });
       return;

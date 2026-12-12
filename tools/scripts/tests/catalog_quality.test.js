@@ -185,3 +185,64 @@ test("a no-key disclaimer alone never triggers a conflicting credential claim", 
   assert.deepEqual(check("No API key is required. No API key needed."), []);
   assert.deepEqual(check("No API key needed. Set API_KEY."), ["credential-claims"]);
 });
+
+test("dependency review distinguishes supporting docs and examples regardless of inventory order", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-dependencies-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const files = Object.entries({
+    "SKILL.md": "See the detailed guide.",
+    "references/setup.md": "Review scripts/requirements.txt",
+    "scripts/requirements.txt": "# Only the standard library",
+    "examples/app/package.json": "{}",
+    "go.mod": "module example",
+  }).map(([name, text]) => {
+    const file = path.join(root, "skills/demo", name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+    return { type: "file", path: name, size: Buffer.byteLength(text), sha256: sha256(text) };
+  });
+  for (const untrustedFiles of [files, [...files].reverse()]) {
+    const skill = { id: "demo", description: "demo", untrustedContentPath: "skills/demo/SKILL.md", untrustedFiles };
+    const { findings } = audit(root, { skills: [skill] }, {});
+    assert.deepEqual(findings.map(f => f.hint).sort(),
+      ["inspect-setup", "mentioned-in-supporting-markdown", "possible-example"]);
+    assert.deepEqual(findings.find(f => f.file.endsWith(".txt")).references, ["references/setup.md"]);
+  }
+});
+
+test("Devcontainer snippets and Deployment alternatives have usable structure", () => {
+  const source = file => fs.readFileSync(path.resolve(__dirname, "../../../skills", file), "utf8");
+  const dev = source("devcontainer-setup/SKILL.md");
+  assert.doesNotMatch(dev, /uv run \/opt\/post_install\.py/);
+  const snippets = [...dev.matchAll(/```json\n([\s\S]*?)\n[ \t]*```/g)].map(m => JSON.parse(m[1]));
+  assert.ok(snippets.some(s => Array.isArray(s) && s.includes("golang.go")));
+  assert.ok(snippets.every(s => s && typeof s === "object"));
+  const text = source("k8s-manifest-generator/references/deployment-spec.md");
+  const docs = [...text.matchAll(/```yaml\n([\s\S]*?)\n[ \t]*```/g)]
+    .flatMap(m => require("yaml").parseAllDocuments(m[1], { schema: "core" }));
+  for (const doc of docs) assert.deepEqual(doc.errors, []);
+  const examples = docs.map(doc => doc.toJS({ maxAliasCount: 10 }));
+  assert.ok(examples.some(e => e?.strategy?.type === "Recreate"));
+  assert.ok(examples.some(e => e?.affinity?.podAffinity && e.affinity.podAntiAffinity));
+  assert.ok(examples.some(e => e?.spec?.template?.spec?.containers?.some(c =>
+    Array.isArray(c.lifecycle?.preStop?.exec?.command))));
+});
+
+test("overlapping editions explain the alternative and distinguish their scope", () => {
+  const guide = id => fs.readFileSync(path.resolve(__dirname, "../../../skills", id, "SKILL.md"), "utf8");
+  const description = id => /^description: (.+)$/m.exec(guide(id))[1].replace(/^"|"$/g, "");
+  for (const [edition, alternative] of [
+    ["code-showcase-testing-patterns", "testing-patterns"],
+    ["code-showcase-react-ui-patterns", "react-ui-patterns"],
+    ["codebase-cleanup-refactor-clean", "code-refactoring-refactor-clean"],
+    ["codebase-cleanup-deps-audit", "dependency-management-deps-audit"],
+    ["error-diagnostics-smart-debug", "debugging-toolkit-smart-debug"],
+    ["supabase-postgres-best-practices", "postgres-best-practices"],
+  ]) {
+    assert.notEqual(description(edition), description(alternative));
+    assert.ok(guide(edition).includes("`" + alternative + "`"));
+  }
+  const tests = guide("code-showcase-testing-patterns");
+  assert.doesNotMatch(tests, /\bit\([^\n]*=>\s*\{\s*\}\)/);
+  assert.match(tests, /import \{[^}]*waitFor[^}]*\} from '@testing-library\/react-native'/);
+});

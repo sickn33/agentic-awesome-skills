@@ -2,33 +2,34 @@
 """
 Master Diary Sync Script v2
 Two-mode operation:
-  --inject-only : Scan desktop projects, inject today's diaries into global diary.
+  --inject-only : Scan the approved project collection and create a new global note.
   --sync-only   : Push the global diary to Notion and Obsidian.
 
 Usage:
   python master_diary_sync.py --inject-only
   python master_diary_sync.py --sync-only
-  python master_diary_sync.py              # Runs both sequentially (legacy mode)
+  Choose an explicit mode. Without a mode the script exits without syncing.
 """
 
 import os
 import sys
-import re
+import tempfile
 import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
 
 # --- Configuration ---
-DESKTOP = Path(os.environ.get("DESKTOP_PATH", str(Path(os.environ.get("USERPROFILE", "")) / "OneDrive" / "Desktop")))
-DESKTOP_FALLBACK = Path(os.environ.get("USERPROFILE", "")) / "Desktop"
-GLOBAL_DIARY_ROOT = Path(os.environ.get("GLOBAL_DIARY_ROOT", str(Path(__file__).resolve().parent.parent / "diary")))
+GLOBAL_DIARY_ROOT = Path(os.environ.get("GLOBAL_DIARY_ROOT", ""))
 OBSIDIAN_DAILY_NOTES = Path(os.environ["OBSIDIAN_DAILY_NOTES"]) if os.environ.get("OBSIDIAN_DAILY_NOTES", "").strip() else None
 NOTION_SYNC_SCRIPT = Path(__file__).resolve().parent / "sync_to_notion.py"
 
 
 def get_desktop():
-    return DESKTOP if DESKTOP.exists() else DESKTOP_FALLBACK
+    root = Path(os.environ.get("DESKTOP_PATH", ""))
+    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        sys.exit("Set DESKTOP_PATH to an approved absolute project collection directory")
+    return root
 
 
 def get_today():
@@ -37,7 +38,10 @@ def get_today():
 
 def get_global_path(date_str):
     y, m, _ = date_str.split("-")
-    return GLOBAL_DIARY_ROOT / y / m / f"{date_str}.md"
+    path = GLOBAL_DIARY_ROOT / y / m / f"{date_str}.md"
+    if path.resolve() != GLOBAL_DIARY_ROOT.resolve() / y / m / path.name:
+        sys.exit("Unexpected link under GLOBAL_DIARY_ROOT")
+    return path
 
 
 # ── INJECT MODE ───────────────────────────────────────────────
@@ -47,11 +51,11 @@ def scan_project_diaries(date_str):
     desktop = get_desktop()
     results = []
 
-    for project_dir in desktop.iterdir():
-        if not project_dir.is_dir():
+    for project_dir in sorted(desktop.iterdir()):
+        if project_dir.is_symlink() or not project_dir.is_dir():
             continue
         diary_dir = project_dir / "diary"
-        if not diary_dir.exists():
+        if diary_dir.is_symlink() or not diary_dir.is_dir():
             continue
 
         # Validation: Check for naked YYYY-MM-DD.md which is forbidden in projects
@@ -61,9 +65,9 @@ def scan_project_diaries(date_str):
             print(f"   Ironclad Rule: Project diaries MUST have a suffix (e.g., {date_str}-{project_dir.name}.md)")
 
         # Support both flat and YYYY/MM hierarchical structures
-        for md_file in diary_dir.rglob(f"{date_str}*.md"):
+        for md_file in sorted(diary_dir.rglob(f"{date_str}-*.md")):
             # Skip the naked one if it exists to prevent accidental injection
-            if md_file.name == f"{date_str}.md":
+            if md_file.is_symlink() or not md_file.is_file():
                 continue
             results.append({
                 "path": md_file,
@@ -75,82 +79,53 @@ def scan_project_diaries(date_str):
 
 
 def inject_into_global(global_path, project_diaries, date_str):
-    """
-    Inject project diary content into the global diary.
-    This is a MECHANICAL injection — AI will rewrite it in a later step.
-    Each project gets its own clearly marked section.
-    """
-    # Read or initialize global content
-    if global_path.exists():
-        global_content = global_path.read_text(encoding="utf-8")
-    else:
-        global_content = f"# 📔 全域日誌：{date_str}\n\n## 今日全域回顧 (Global Summary)\n（待 AI 重寫）\n\n---\n\n## 🚀 專案進度 (Project Accomplishments)\n\n---\n\n## 💡 改善與學習 (Improvements & Learnings)\n\n---\n"
-
+    """Publish a complete new note without replacing an existing diary."""
+    sections = [
+        f"# 📔 全域日誌：{date_str}",
+        "## 今日全域回顧 (Global Summary)",
+        "## 🚀 專案進度 (Project Accomplishments)",
+    ]
     for diary in project_diaries:
-        proj_name = diary["project"]
-        proj_content = diary["content"]
-        marker = f"### 📁 {proj_name}"
-
-        # Remove old block for this project if exists (to support re-injection)
-        pattern = re.escape(marker) + r".*?(?=### 📁 |## 💡|## 🎯|---(?:\s*\n## )|\Z)"
-        global_content = re.sub(pattern, "", global_content, flags=re.DOTALL)
-
-        # Find insertion point: after "## 🚀 專案進度"
-        insertion_anchor = "## 🚀 專案進度 (Project Accomplishments)"
-        if insertion_anchor not in global_content:
-            insertion_anchor = "## 🚀 專案進度"
-
-        if insertion_anchor in global_content:
-            # Extract the meaningful content from the project diary (skip its H1 title)
-            lines = proj_content.split("\n")
-            meaningful = []
-            for line in lines:
-                if line.startswith("# "):
-                    continue  # Skip H1 title
-                if line.startswith("*Allen") or line.startswith("*Generated"):
-                    continue  # Skip footer
-                meaningful.append(line)
-            clean_content = "\n".join(meaningful).strip()
-
-            injection = f"\n{marker}\n{clean_content}\n"
-            global_content = global_content.replace(
-                insertion_anchor,
-                f"{insertion_anchor}{injection}"
-            )
-        else:
-            global_content += f"\n{marker}\n{proj_content}\n"
-
-    # Ensure directory exists and write
+        content = diary["content"]
+        sections.append(f"### 📁 {diary['project']}\n{content}")
+    sections.append("## 💡 改善與學習 (Improvements & Learnings)")
     global_path.parent.mkdir(parents=True, exist_ok=True)
-    global_path.write_text(global_content, encoding="utf-8")
+    # Stage privately in the same directory. A link publishes the completed
+    # bytes only if the destination does not exist, even with concurrent writers.
+    stage = tempfile.NamedTemporaryFile(dir=global_path.parent, prefix=".diary-",
+                                        mode="w", encoding="utf-8", delete=False)
+    staged = Path(stage.name)
+    try:
+        with stage:
+            stage.write("\n\n".join(sections) + "\n")
+            stage.flush()
+            os.fsync(stage.fileno())
+        os.link(staged, global_path)
+    finally:
+        staged.unlink()
     return global_path
 
 
 def run_inject(date_str):
-    """Execute inject-only mode."""
+    """Create today's first global note only with an authorized project scan."""
     print(f"=== INJECT MODE: {date_str} ===")
     global_path = get_global_path(date_str)
+    if os.path.lexists(global_path):
+        sys.exit("Global diary exists. Preserve it and merge approved entries manually.")
 
-    # 1. Scan
     diaries = scan_project_diaries(date_str)
+    if not diaries:
+        sys.exit("No matching project diaries. No global file created.")
     print(f"🔍 Found {len(diaries)} valid project diaries.")
     for d in diaries:
         print(f"   - {d['project']}: {d['path']}")
 
-    if not diaries:
-        print("ℹ️  No new project diaries found. Nothing to inject.")
-        # Still ensure global file exists for AI to rewrite
-        if not global_path.exists():
-            global_path.parent.mkdir(parents=True, exist_ok=True)
-            global_path.write_text(
-                f"# 📔 全域日誌：{date_str}\n\n## 今日全域回顧 (Global Summary)\n\n---\n\n## 🚀 專案進度 (Project Accomplishments)\n\n---\n\n## 💡 改善與學習 (Improvements & Learnings)\n\n---\n",
-                encoding="utf-8"
-            )
-        print(f"📄 Global diary ready at: {global_path}")
-        return
-
-    # 2. Inject
-    result = inject_into_global(global_path, diaries, date_str)
+    try:
+        result = inject_into_global(global_path, diaries, date_str)
+    except FileExistsError:
+        sys.exit("Another writer created the global diary. Inspect it before merging.")
+    except OSError as error:
+        sys.exit(f"Could not publish the note. Check the directory and hard-link support: {error}")
     print(f"✅ Injected into global diary: {result}")
     print("⏸️  Now hand off to AI for intelligent rewrite (Step 3).")
 
@@ -228,10 +203,15 @@ def run_sync(date_str):
     print(f"=== SYNC MODE: {date_str} ===")
     global_path = get_global_path(date_str)
 
-    if not global_path.exists():
+    if not global_path.is_file():
         print(f"❌ Global diary not found: {global_path}")
-        print("   Please run --inject-only first, then let AI rewrite.")
+        print("   Check the authorized diary root and date before syncing.")
         sys.exit(1)
+
+    if OBSIDIAN_DAILY_NOTES is not None and (
+        not OBSIDIAN_DAILY_NOTES.is_absolute() or not OBSIDIAN_DAILY_NOTES.is_dir()
+    ):
+        sys.exit("Check OBSIDIAN_DAILY_NOTES before syncing")
 
     # 4a. Notion
     notion_ok = sync_to_notion(global_path)
@@ -251,20 +231,16 @@ def run_sync(date_str):
 # ── MAIN ──────────────────────────────────────────────────────
 
 def main():
-    if not os.environ.get("GLOBAL_DIARY_ROOT", "").strip():
-        sys.exit("Set GLOBAL_DIARY_ROOT explicitly to an authorized private directory")
+    if not GLOBAL_DIARY_ROOT.is_absolute() or not GLOBAL_DIARY_ROOT.is_dir():
+        sys.exit("Set GLOBAL_DIARY_ROOT to an existing absolute private directory")
+    if len(sys.argv) != 2:
+        sys.exit("Expected exactly one argument")
     date_str = get_today()
-
-    if len(sys.argv) > 1:
-        mode = sys.argv[1]
-        if mode == "--inject-only":
-            run_inject(date_str)
-        elif mode == "--sync-only":
-            run_sync(date_str)
-        else:
-            print(f"❌ Unknown mode: {mode}")
-            print("Usage: python master_diary_sync.py [--inject-only | --sync-only]")
-            sys.exit(1)
+    mode = sys.argv[1]
+    if mode == "--inject-only":
+        run_inject(date_str)
+    elif mode == "--sync-only":
+        run_sync(date_str)
     else:
         sys.exit("Choose --inject-only or --sync-only explicitly; no default cloud sync")
 

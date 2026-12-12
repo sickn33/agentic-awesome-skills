@@ -58,6 +58,90 @@ class ReviewedBoundaries(unittest.TestCase):
             self.assertIsNone(value)
             self.assertTrue(error)
 
+    def test_context_omits_private_requirement_urls_and_options(self):
+        ns = helpers('skills/diary/scripts/prepare_context.py', ['extract_tech_stack'], {'re': re})
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'requirements.txt').write_text(
+                'demo[cli]>=1.2\n--index-url https://private.invalid\n'
+                'helper @ https://private.invalid/archive.zip\n../private/project\n')
+            summary = ' '.join(ns['extract_tech_stack'](root))
+            self.assertIn('demo', summary)
+            self.assertNotIn('private', summary)
+
+    def test_fetch_fails_before_printing_partial_material(self):
+        import io
+        import contextlib
+        import sys
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            project = root / 'local.md'
+            project.write_text('local marker')
+            target = root / '2026/01/2026-01-01.md'
+            target.parent.mkdir(parents=True)
+            ns = helpers('skills/diary/scripts/fetch_diaries.py', ['main'],
+                         {'GLOBAL_DIARY_ROOT': root, 'safe_user_path': Path,
+                          'sys': SimpleNamespace(stdout=None, argv=['fetch', str(project)], exit=sys.exit),
+                          'get_today': lambda: '2026-01-01'})
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                ns['main']()
+            self.assertIn('local marker', output.getvalue())
+            for broken in (target, project):
+                target.write_text('global marker')
+                broken.write_bytes(b'\xff')
+                with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit):
+                    ns['main']()
+                self.assertEqual(output.getvalue(), '')
+
+    def test_diary_rejects_mixed_modes_and_redirected_notes(self):
+        import sys
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            ns = helpers('skills/diary/scripts/master_diary_sync.py', ['main', 'get_global_path'],
+                         {'GLOBAL_DIARY_ROOT': root, 'get_today': lambda: '2026-01-01',
+                          'sys': SimpleNamespace(argv=['sync', '--sync-only', '--inject-only'], exit=sys.exit)})
+            with self.assertRaises(SystemExit):
+                ns['main']()
+            (root / 'other').mkdir()
+            (root / '2026').symlink_to(root / 'other', target_is_directory=True)
+            with self.assertRaises(SystemExit):
+                ns['get_global_path']('2026-01-01')
+            (root / 'diary').symlink_to(root / 'other', target_is_directory=True)
+            (root / 'other/2026-01-01.md').write_text('## Next Steps\n- [ ] private')
+            context = helpers('skills/diary/scripts/prepare_context.py', ['extract_latest_diary_todos'], {})
+            self.assertEqual(context['extract_latest_diary_todos'](root), (None, []))
+
+    def test_diary_publish_preserves_similar_names_repeated_entries_and_competing_edits(self):
+        ns = helpers('skills/diary/scripts/master_diary_sync.py', ['inject_into_global'],
+                     {'os': os, 'tempfile': tempfile, 'Path': Path})
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'note è.md'
+            entries = [{'project': project, 'content': value} for project, value in
+                       [('App Web', 'first'), ('App', 'second'), ('App', 'third')]]
+            publish = ns['inject_into_global']
+            publish(path, entries, '2026-01-01')
+            for entry in entries:
+                self.assertIn(entry['content'], path.read_text(encoding='utf-8'))
+            path.write_bytes(b'### App Web\nmanual notes')
+            with self.assertRaises(FileExistsError):
+                publish(path, entries, '2026-01-01')
+            self.assertEqual(path.read_bytes(), b'### App Web\nmanual notes')
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_failed_diary_publish_never_exposes_partial_note(self):
+        def fail(*args):
+            raise OSError('simulated I/O failure')
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'global.md'
+            for fault in ('fsync', 'link'):
+                api = SimpleNamespace(fsync=os.fsync, link=os.link)
+                setattr(api, fault, fail)
+                ns = helpers('skills/diary/scripts/master_diary_sync.py', ['inject_into_global'],
+                             {'os': api, 'tempfile': tempfile, 'Path': Path})
+                with self.assertRaisesRegex(OSError, 'simulated'):
+                    ns['inject_into_global'](path, [{'project': 'A', 'content': 'entry'}], '2026-01-01')
+                self.assertEqual(list(path.parent.iterdir()), [])
+
     def test_unconfigured_obsidian_does_not_copy_to_cwd_or_overwrite(self):
         ns = helpers('skills/diary/scripts/master_diary_sync.py', ['backup_to_obsidian'], {'OBSIDIAN_DAILY_NOTES': None, 'shutil': shutil})
         with tempfile.TemporaryDirectory() as temp:
