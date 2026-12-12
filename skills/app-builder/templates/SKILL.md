@@ -1,6 +1,6 @@
 ---
 name: templates
-description: "Project scaffolding templates for new applications. Use when creating new projects from scratch. Contains 12 templates for various tech stacks."
+description: "Project scaffolding templates for new applications. Use when creating new projects from scratch. Contains 13 templates for various tech stacks."
 risk: critical
 source: community
 date_added: "2026-02-27"
@@ -21,6 +21,7 @@ date_added: "2026-02-27"
 | [nextjs-fullstack](nextjs-fullstack/TEMPLATE.md) | Next.js + Prisma | Full-stack web app |
 | [nextjs-saas](nextjs-saas/TEMPLATE.md) | Next.js + Stripe | SaaS product |
 | [nextjs-static](nextjs-static/TEMPLATE.md) | Next.js + Framer | Landing page |
+| [nuxt-app](nuxt-app/TEMPLATE.md) | Nuxt 3 + Pinia | Vue full-stack app |
 | [express-api](express-api/TEMPLATE.md) | Express + JWT | REST API |
 | [python-fastapi](python-fastapi/TEMPLATE.md) | FastAPI | Python API |
 | [react-native-app](react-native-app/TEMPLATE.md) | Expo + Zustand | Mobile app |
@@ -41,7 +42,7 @@ date_added: "2026-02-27"
 4. Follow its tech stack and structure
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when starting a new project from a listed stack. For an existing application, check its framework and lockfile before proposing scaffolding. Treat template versions as historical examples and verify compatibility separately.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

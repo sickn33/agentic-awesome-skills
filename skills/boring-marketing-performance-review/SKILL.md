@@ -206,6 +206,8 @@ Correct the numbers before reasoning from them. The quirks table in the referenc
 
 Walk the funnel with the period's actual counts: **sessions → leads → sales** (or the brand's equivalent stages). Compute each stage's conversion, compare against the attainable rates in the reference, and name the stage that leaks worst *relative to attainable*: not the smallest number, the worst ratio.
 
+Use ordered stages with the same eligible unit and observation window. Report both counts lost and loss rates. If comparable benchmarks or sufficient data are missing, mark the bottleneck unresolved and prioritize measurement. Treat the labels below as hypotheses to test, since the counts alone cannot identify a cause.
+
 - Top leak at sessions → **traffic problem** → keyword/SEO/ads/distribution skills.
 - Top leak at session→lead → **conversion problem** → landing page, lead magnet, offer-page copy.
 - Leads fine but lead→sale broken → **offer problem** → positioning, pricing, sequence/sales path.
@@ -235,7 +237,7 @@ a measurement one: `/boring-marketing-ads-incrementality-check` before any budge
 "works" entry in learnings only when its count is plausible against the denominator and
 either it captures new intent with clean tracking or a pause or lift test showed it.
 
-One bottleneck per funnel, stated as the headline of the diagnosis. Five problems ranked equally is a review that changes nothing; the discipline is picking the stage where a fix multiplies through everything downstream. Other observations survive as secondary findings, explicitly subordinated.
+When supported, name one bottleneck per funnel in the headline and keep other findings secondary. Otherwise state the evidence gap and the next measurement as the headline.
 
 ---
 

@@ -292,11 +292,11 @@ every module that owns a field list, grouped by the layer its catalog gives it, 
 **Layer 6: Engage** - 7 modules
 
 - `skills/announcement-board/SKILL.md` - Announcement Board (13 fields)
-- `skills/culture-retention/SKILL.md` - Culture & Retention (18 fields)
+- `skills/culture-retention/SKILL.md` - Culture & Retention (17 fields)
 - `skills/dei-dashboard/SKILL.md` - DEI Dashboard (11 fields)
 - `skills/employee-suggestion-hub/SKILL.md` - Employee Suggestion Hub (13 fields)
 - `skills/events-activities/SKILL.md` - Events & Activities (20 fields)
-- `skills/health-wellness/SKILL.md` - Health & Wellness (13 fields)
+- `skills/health-wellness/SKILL.md` - Health & Wellness (12 fields)
 - `skills/internal-communication/SKILL.md` - Internal Communication (12 fields)
 
 **Layer 7: Protect** - 13 modules
@@ -317,7 +317,7 @@ every module that owns a field list, grouped by the layer its catalog gives it, 
 
 **Layer 8: Operate** - 16 modules
 
-- `skills/budget-cash-flow/SKILL.md` - Budget & Cash Flow (15 fields)
+- `skills/budget-cash-flow/SKILL.md` - Budget & Cash Flow (16 fields)
 - `skills/clients-accounts/SKILL.md` - Clients & Accounts (21 fields)
 - `skills/invoices-billing/SKILL.md` - Invoices & Billing (26 fields)
 - `skills/payments-received/SKILL.md` - Payments Received (13 fields)
@@ -467,7 +467,7 @@ The dates in my register are sorting alphabetically.
 documentation example: emit empty templates unless the user explicitly requests examples.
 
 ```csv
-Employee ID,Employee Name,Leave Type,Start Date,End Date,Days,Reason,Status,Approver
+Leave Request,Annual Leave Balance,Approver,Days Requested,Department,Emergency Contact,Employee Name,End Date,Handover Notes,Leave ID,Leave Type,Manager,Notes,Reason,Sick Leave Balance,Start Date,Status
 ```
 
 

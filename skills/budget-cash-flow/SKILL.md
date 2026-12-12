@@ -229,7 +229,6 @@ and anything pointing at another table stays `relation`.
 | 13 | Status | `select` | `VARCHAR(100)` | `string` | Select (add options after import) | `Active` |
 | 14 | Notes | `long_text` | `TEXT` | `string` | Text | `Forecast refreshed after the February numbers; the delivery line is still optimistic.` |
 | 15 | Budget ID | `id` | `SERIAL PRIMARY KEY` | `integer` | Text (preserve source ID) | `(blank)` |
-
 | 16 | Currency | `text` | `CHAR(3)` | `string` | Text | `USD` |
 
 ## Select Options

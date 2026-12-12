@@ -12,4 +12,4 @@ fields and avoid repeating sensitive identifiers. Template requests remain empty
 Do not claim that removing a message erases service storage.
 
 
-See the [Common Pitfalls](references/common-pitfalls.md) reference for the full guidance.
+See the [Common Pitfalls](common-pitfalls.md) reference for the full guidance.
