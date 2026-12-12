@@ -110,6 +110,8 @@ Illustrative expected result:
 
 ## Limitations
 
+Speaker clusters are provisional labels. Do not infer identity or sensitive traits from a voice. Check overlapping speech and speaker changes manually with authorized audio, and keep intermediate tracks private.
+
 - Running `--model large-v2 --diarize` on CPU is significantly slower than NVIDIA CUDA; on CPU-only machines, prefer `--model small --compute_type int8` for shorter clips or run diarization only when multi-speaker attribution is required.
 - Speaker diarization via `pyannote` requires a user-owned Hugging Face token (`HF_TOKEN`) and manual acceptance of model terms on Hugging Face; without it, WhisperX still performs word-level forced alignment without speaker labels.
 - Heavy simultaneous cross-talk (multiple speakers talking over each other) can still cause occasional word-to-speaker attribution errors that require quick review in `work/audio_16k.json`.

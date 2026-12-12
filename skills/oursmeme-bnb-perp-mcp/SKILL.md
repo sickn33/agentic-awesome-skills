@@ -2,7 +2,7 @@
 name: oursmeme-bnb-perp-mcp
 description: "Query BNB Chain perpetual markets, 0-fee or low-fee launch parameters, and build unsigned on-chain calldata through the public OursMeme Streamable HTTP MCP endpoint."
 category: finance
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-11-29"
@@ -27,6 +27,8 @@ Unlike cross-venue fee comparison skills such as `perp-dex-costs` or EVM spot sw
 - Use `perp-dex-costs` instead when comparing fees across multiple perp venues, and use a spot DEX skill when routing standard AMM token swaps.
 
 ## Prerequisites
+
+Use synthetic examples for review. Do not connect a wallet, sign a transaction or authorize spending based on a tool response. Exclude from youth-facing workflows.
 
 - Network access to `https://devapi.ours.meme/api/mcp` via an MCP client or `curl` (`POST` JSON-RPC 2.0 with `Accept: application/json, text/event-stream`).
 - Read-only tools require no API key, no account, and no wallet.

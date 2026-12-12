@@ -24,6 +24,8 @@ Verify prerequisites before execution without printing credentials.
 
 ## Workflow
 
+Set a maximum run cost and result count before starting an Actor. If pricing, access rights or the data destination are unclear, stop at the proposed input. Use the smallest permitted dataset. Exclude personal contact details, enrichment and outreach unless explicitly authorized for the purpose.
+
 Copy this checklist and track progress:
 
 ```

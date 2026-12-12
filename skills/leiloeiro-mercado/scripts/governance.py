@@ -1,109 +1,135 @@
-"""
-Modulo de governanca para leiloeiro-ia.
-
-Implementa action_log, rate_limit, confirmation_request e warning_threshold
-para skills baseadas em conhecimento (knowledge-only).
-"""
+"""Optional local advisory bookkeeping; no automatic authorization or atomic rate enforcement."""
 from __future__ import annotations
-
+from collections import deque
+from datetime import datetime, timezone
 import json
+import math
 import os
-from datetime import datetime
+import stat
 from pathlib import Path
 
-# Diretorio de dados
-DATA_DIR = Path(os.environ.get("LEILOEIRO_STATE_DIR", str(Path.home() / ".local" / "state" / "leiloeiro-ia")))
-# Import does not create storage. Configure/authorize persistence before log_action.
+RATE_LIMIT_WINDOW = 60
+RATE_LIMIT_MAX = 30
+WARNING_THRESHOLD = 0.8
+MAX_LOG_BYTES = 1_000_000
 
-LOG_FILE = DATA_DIR / "action_log.jsonl"
-RATE_LIMIT_WINDOW = 60  # segundos
-RATE_LIMIT_MAX = 30  # max acoes por janela
-WARNING_THRESHOLD = 0.8  # 80% do limite
+
+def _log_path():
+    configured = os.environ.get("LEILOEIRO_STATE_DIR")
+    if not configured:
+        return None
+    directory = Path(configured).expanduser()
+    if not directory.is_absolute() or ".." in directory.parts:
+        raise ValueError("Choose an absolute private directory")
+    if any(p.is_symlink() for p in (directory, *directory.parents)):
+        raise ValueError("Log directory must not contain symlinks")
+    path = directory / "action_log.jsonl"
+    if path.is_symlink():
+        raise ValueError("Refusing symlink log")
+    if directory.exists() and os.name == "posix":
+        info = directory.stat()
+        if info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError("Choose a private directory")
+    if path.exists():
+        _check_file(path.lstat())
+    return path
+
+
+def _check_file(info):
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError("Expected a single regular log file")
+    if os.name == "posix" and (info.st_uid != os.getuid() or info.st_mode & 0o077):
+        raise ValueError("Use a private log file")
+    if info.st_size > MAX_LOG_BYTES:
+        raise ValueError("Log size limit exceeded")
+
+
+def _open_log(path, mode):
+    flags = os.O_RDONLY if mode == "rb" else os.O_WRONLY | os.O_APPEND | os.O_CREAT
+    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        _check_file(os.fstat(fd))
+        return os.fdopen(fd, mode)
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 def log_action(action: str, details: dict | None = None) -> dict:
-    """Registra acao no action_log para auditoria."""
-    entry = {
-        "timestamp": datetime.utcnow().isoformat(),
-        "action": action,
-        "details": {k: str(v)[:200] for k, v in (details or {}).items()
-                    if k in {"skill", "status", "request_id"}},
-    }
-    DATA_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
-    with os.fdopen(os.open(LOG_FILE, flags, 0o600), "a", encoding="utf-8") as f:
-        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    # Never persist arbitrary action strings, documents or party identifiers.
+    safe_action = action if action in {"query", "review", "draft", "check"} else "unspecified"
+    entry = {"timestamp": datetime.now(timezone.utc).isoformat(), "action": safe_action, "details": {}}
+    path = _log_path()
+    if path is None:
+        return entry
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    record = (json.dumps(entry) + "\n").encode()
+    with _open_log(path, "ab") as stream:
+        if os.fstat(stream.fileno()).st_size + len(record) > MAX_LOG_BYTES:
+            raise ValueError("Log size limit reached; apply approved retention")
+        stream.write(record)
     return entry
 
 
-def check_rate(action: str = "query") -> bool:
-    """Verifica rate_limit — retorna True se dentro do limite."""
-    if not LOG_FILE.exists():
-        return True
-    now = datetime.utcnow()
-    count = 0
-    with open(LOG_FILE, "r", encoding="utf-8") as f:
-        for line in f:
-            try:
-                entry = json.loads(line)
-                ts = datetime.fromisoformat(entry["timestamp"])
-                if 0 <= (now - ts).total_seconds() <= RATE_LIMIT_WINDOW:
-                    count += 1
-            except (json.JSONDecodeError, KeyError, ValueError):
+def get_recent_actions(limit: int = 20) -> list:
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+        raise ValueError("Limit must be 1..1000")
+    path = _log_path()
+    if path is None or not path.exists():
+        return []
+    entries = deque(maxlen=limit)
+    with _open_log(path, "rb") as stream:
+        data = stream.read(MAX_LOG_BYTES + 1)
+    if len(data) > MAX_LOG_BYTES:
+        raise ValueError("Log size limit exceeded")
+    for line in data.splitlines():
+        try:
+            item = json.loads(line.decode("utf-8"))
+            if not isinstance(item, dict):
                 continue
+            stamp = datetime.fromisoformat(item["timestamp"])
+        except (KeyError, ValueError, TypeError, RecursionError):
+            continue
+        entries.append({"timestamp": stamp.isoformat(), "action": "recorded", "details": {}})
+    return list(entries)
+
+
+def check_rate(action: str = "query") -> bool:
+    """Advisory count of prior local records only; not a reservation or spend limiter."""
+    now = datetime.now(timezone.utc)
+    count = 0
+    for entry in get_recent_actions(1000):
+        try:
+            ts = datetime.fromisoformat(entry["timestamp"])
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+            if 0 <= (now - ts).total_seconds() <= RATE_LIMIT_WINDOW:
+                count += 1
+        except (ValueError, TypeError):
+            continue
     if count >= RATE_LIMIT_MAX:
-        raise RateLimitExceeded(f"Rate limit excedido: {count}/{RATE_LIMIT_MAX} em {RATE_LIMIT_WINDOW}s")
+        raise RateLimitExceeded("Advisory local action count exceeded")
     return True
 
 
 def requires_confirmation(action: str, risk_level: str = "alto") -> dict:
-    """Gera confirmation_request para acoes de alto risco."""
-    return {
-        "type": "confirmation_request",
-        "action": action,
-        "risk_level": risk_level,
-        "message": f"Acao '{action}' requer confirmacao do usuario (risco: {risk_level})",
-        "confirmed": False,
-    }
+    return {"type": "confirmation_request", "confirmed": False,
+            "message": "Obtain actual user authorization in the host; this object is not approval."}
 
 
 def check_warning_threshold(current_value: float, threshold: float = WARNING_THRESHOLD) -> list:
-    """Verifica warning_threshold e retorna warnings se ultrapassado."""
-    warnings = []
-    if current_value >= threshold:
-        warnings.append({
-            "type": "RATE_LIMIT_WARNING",
-            "message": f"warning_threshold atingido: {current_value:.0%} do limite",
-            "threshold": threshold,
-            "current": current_value,
-        })
-    return warnings
-
-
-def get_recent_actions(limit: int = 20) -> list:
-    """Retorna acoes recentes do audit_log."""
-    if not LOG_FILE.exists():
-        return []
-    actions = []
-    with open(LOG_FILE, "r", encoding="utf-8") as f:
-        for line in f:
-            try:
-                actions.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue
-    return actions[-limit:]
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (current_value, threshold)):
+        raise ValueError("Finite ratios required")
+    if current_value < 0 or not 0 <= threshold <= 1:
+        raise ValueError("Invalid ratio/threshold")
+    return ([{"type": "RATE_LIMIT_WARNING", "threshold": threshold, "current": current_value}]
+            if current_value >= threshold else [])
 
 
 class RateLimitExceeded(Exception):
-    """Excecao quando rate limit e excedido."""
     pass
 
 
 if __name__ == "__main__":
-    import sys
-    recent = get_recent_actions(20)
-    if recent:
-        for a in recent:
-            print(f"[{a['timestamp']}] {a['action']}: {a.get('details', {})}")
-    else:
-        print("Nenhuma acao registrada.")
+    print(f"Recent local records: {len(get_recent_actions())}; no details displayed.")

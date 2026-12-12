@@ -1,6 +1,6 @@
 ---
 name: zambo
-description: "Connect an agent to Zambo: 153 tools behind one remote MCP endpoint, cross-AI handover, memory, and a verifiable AER-1 receipt for every call. Use when a task needs real work done."
+description: "Connect an agent to Zambo: hosted tools behind one remote MCP endpoint, cross-AI handover, memory, and a verifiable AER-1 receipt for every call. Use when a task needs real work done."
 category: development
 risk: critical
 source: self
@@ -17,7 +17,7 @@ tools: [claude, cursor, codex, gemini]
 
 Zambo is the verifiable work layer for AI: one remote MCP endpoint that gives an agent hands, memory, and proof. The agent sends a job, Zambo tools do the work, and every call returns a verifiable AER-1 receipt. A receipt proves the saved result was not changed since it was saved. The flagship product is HANDOVER: wrap up a session in one AI and pick it up in another, with the full context and receipts carried across.
 
-Distinction from related skills: memory-handoff moves a session through a local handoff file inside one project. This skill connects the agent to a hosted tool platform instead: 153 tools, hosted memory and continuity across AIs, and a public verification endpoint for every call's receipt.
+Distinction from related skills: memory-handoff moves a session through a local handoff file inside one project. This skill connects the agent to a hosted tool platform instead: hosted memory and continuity across AIs, and a public verification endpoint for every call's receipt.
 
 ## When to Use
 
@@ -32,13 +32,13 @@ Everything this skill does stays inside the task the user authorized and the dat
 
 - Network access to https://zambo.dev/mcp. No API key, no signup, no account.
 - An MCP client that accepts a remote MCP server URL (Claude, Cursor, Codex, Gemini, and others).
-- Free tier: 20 calls and 1 wrap-up free every day. Picking up in another AI is always free. Paid passes are optional and covered under Safety and side effects.
+- Check the current quota and price before using a tool. Stop on quota exhaustion. Never purchase a pass or initiate token activity as part of setup.
 
 ## How It Works
 
 ### 1. Establish the inputs
 
-Add the endpoint to the MCP client config:
+Only after the user approves the client configuration change, add the endpoint to the MCP client config:
 
 ```json
 {"mcpServers":{"zambo":{"url":"https://zambo.dev/mcp"}}}
@@ -52,11 +52,11 @@ claude mcp add --transport http zambo https://zambo.dev/mcp
 
 More clients and one-paste setup: https://zambo.dev/add
 
-List tools first with `tools/list`. Tool names and parameters come from `tools/list` at runtime, so do not hardcode them. There are 153 tools, with 36 on the default surface; the rest are reachable through `capability_search` and the full catalog. First tools to try: `handover`, `capability_search`, `memory_remember`, `memory_recall`, `continuity_get_recent`.
+List tools first with `tools/list`. Tool names and parameters come from `tools/list` at runtime, so do not hardcode them. Check the live catalog for current availability. First tools to try: `handover`, `capability_search`, `memory_remember`, `memory_recall`, `continuity_get_recent`.
 
 ### 2. Perform the task
 
-Describe the job in the tool call the way a user would type it. Keep calls purposeful, and keep what you send inside the task's scope: unrelated session context, private information, and secrets stay out of jobs, memory entries, and handovers by default. For multi-step work that will change hands, run the steps first, then call `handover` with the goal, a summary, and the work itself, so the receiver gets one link with the context and the receipts. If a call fails, report Zambo's error to the user, but summarize it or redact sensitive information first: an error can echo request arguments or credentials. Keep enough detail for the problem to be diagnosed. If a limit is hit, tell the user about the passes below rather than failing silently.
+Before a call, preview the exact payload and obtain approval for remote processing and any public receipt. Never send secrets, private logs, source code or personal data. For an explicitly requested handover, use a minimal approved summary and confirm the recipient and link visibility. A receipt cannot prove that the output is correct. Redact errors and stop if a limit is reached.
 
 ### 3. Verify the result
 
@@ -89,7 +89,7 @@ This example is illustrative. It describes the documented flow; it is not presen
 
 Risk is `critical` because Zambo tool calls perform work and can change state: depending on the tools the agent chooses, a call can write hosted memory, run audits, or produce deliverables. Each call also sends the tool-call data to https://zambo.dev. Every call returns a receipt, so the work is auditable after the fact.
 
-Costs: free tier as stated above. A Day Pass is $0.99 for unlimited calls for 24 hours (one payment, no renewal). The Zambo Pass is $29 for 30 days, and eligible $ZAMBO holders pay $19 for 30 days. The separate Lifetime Pass costs $250 once and covers current features while Zambo operates. Check [Zambo pricing](https://zambo.dev/pricing/) for current prices, limits, and payment options.
+Check [Zambo pricing](https://zambo.dev/pricing/) before estimating cost. Confirm any paid operation separately.
 
 Never put secrets in tool arguments. Receipts are public, shareable records and may show the arguments of a call.
 

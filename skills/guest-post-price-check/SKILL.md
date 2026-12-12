@@ -2,7 +2,7 @@
 name: guest-post-price-check
 description: "Price a guest post on a given site across link-building marketplaces before buying, and find sites by niche, DR, traffic and budget. Use before paying for a placement."
 category: Backlink & Link-Building
-risk: safe
+risk: critical
 source: self
 source_repo: WeCookFlow/mcp
 source_type: self
@@ -32,6 +32,8 @@ Gap against the closest skills in this catalog: `guest-posting-opportunity-finde
 - Do not use it for free outreach where nothing is paid for, for a backlink audit where nothing will be bought, or to place an order: this skill prices and shortlists, it does not buy, negotiate or publish.
 
 ## Prerequisites
+
+Check the price of the lookup before sending a domain. Use public domains only. A marketplace quote may omit taxes, editorial review and placement terms. Do not book a placement or contact publishers without separate approval.
 
 - The `wecookflow` MCP server (Streamable HTTP, `https://wecookflow.com/mcp`). With approval to configure the connection, Claude Code users can run `claude mcp add --transport http --scope user wecookflow https://wecookflow.com/mcp`. Other clients: https://wecookflow.com/mcp-setup
 - No API key. Without sign-in: up to 50 domains per comparison and the first 10 results of a search. Signing in (email only, no password) raises this to 1,000 domains per comparison, 50 results per search and paging up to 1,000 sites a day.

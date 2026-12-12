@@ -436,12 +436,7 @@ python agent-orchestrator/scripts/match_skills.py "mercado imobiliario leilao"
 
 ## Governança
 
-Esta skill implementa as seguintes políticas de governança:
-
-- **action_log**: Análises de mercado são registradas pelo log_action para rastreabilidade
-- **rate_limit**: Controle via check_rate integrado ao ecossistema
-- **requires_confirmation**: Projeções de ROI negativo geram confirmation_request ao usuário
-- **warning_threshold**: ROI abaixo do CDI dispara warning_threshold com alerta automático
+O helper é manual e opcional. Não há integração automática com o ecossistema, controle atômico de chamadas, comparação automática com o CDI ou confirmação humana pelo script. Documente hipóteses e solicite revisão independente antes de qualquer decisão.
 
 Políticas adicionais:
 - **Responsável:** Ecossistema Leiloeiro IA

@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Integrate TRTC Call (TUICallKit) into a Flutter or native iOS Swift app: 1v1 and group audio/video calls, embedding a call button in IM chat, feature extension and troubleshooting.
 
+### Working from this catalog
+
+For TUICallKit on Flutter or native iOS, distinguish an incoming call from joining a meeting. Test accept, decline, hang-up and permission denial on test accounts. Route missing offline alerts separately to trtc-push.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 **调用入口**：本文件由 `trtc/SKILL.md` 在 `product = call` 时 Read。支持 Flutter 与 iOS 原生（Swift）；
 其他平台走 `trtc-docs`。

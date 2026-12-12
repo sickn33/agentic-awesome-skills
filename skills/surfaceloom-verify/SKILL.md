@@ -2,7 +2,7 @@
 name: surfaceloom-verify
 description: Run registered SurfaceLoom MCP verification Cases and triage failure-first ai-review.md reports while keeping untrusted evidence isolated.
 category: development
-risk: safe
+risk: critical
 source: https://github.com/LeonEvo1103/surfaceloom
 source_repo: LeonEvo1103/surfaceloom
 source_type: community
@@ -26,6 +26,8 @@ SurfaceLoom verifies whether an AI agent's UI surface state, closed tool-call le
 - Prefer `agent-evaluation` for general prompt/model eval design, or `e2e-testing-patterns` for ordinary web UI tests that do not involve an `@surfaceloom/service` catalog.
 
 ## Prerequisites
+
+Inspect each registered Case before execution. Check its target, test account and expected writes. Run only against an authorized environment and avoid replaying a state-changing Case merely to reproduce a report.
 
 Node.js 20+ and either a project exposing `@surfaceloom/service` (`0.2.0-alpha.2`) or a local checkout of `LeonEvo1103/surfaceloom` are required. Fetching `@surfaceloom/service@0.2.0-alpha.2` from npm performs network access if not already cached; obtain user approval before downloading or installing external packages, review the source and dependencies, and never install packages into an active skills or agent configuration directory. The default MCP server runs locally with zero model API calls and zero remote telemetry; browser showcase Cases additionally require an installed local Chrome or Chromium binary.
 

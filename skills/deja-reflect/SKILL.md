@@ -2,7 +2,7 @@
 name: deja-reflect
 description: "Run an end-of-session reflection with deja-vu: review recurring command friction and corrections, inspect active notes, and store confirmed durable project decisions via deja MCP or CLI."
 category: workflow-automation
-risk: safe
+risk: critical
 source: "https://github.com/vshulcz/deja-vu/tree/effad7f877680d1d12d6510cf2d724449cd37fcc/skills/deja-reflect"
 source_repo: vshulcz/deja-vu
 source_type: official
@@ -35,6 +35,8 @@ Whereas `deja-history` searches past sessions, blame, and fixes, and `deja-hando
 - All inspection and local note storage run on the user's machine with no account or network call required.
 
 ## How It Works
+
+Start with the requested session only. Present proposed lessons privately. Save, promote or settle a note only with permission for that specific change and destination. Treat past commands as records to verify against current files.
 
 ### 1. Inspect existing decisions and friction
 
