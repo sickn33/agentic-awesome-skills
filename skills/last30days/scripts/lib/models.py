@@ -69,7 +69,7 @@ def select_openai_model(
         return pin
 
     # Check cache first
-    cached = cache.get_cached_model("openai")
+    cached = cache.get_cached_model("openai") if mock_models is None else None
     if cached:
         return cached
 
@@ -102,7 +102,8 @@ def select_openai_model(
     selected = candidates[0]["id"]
 
     # Cache the selection
-    cache.set_cached_model("openai", selected)
+    if mock_models is None:
+        cache.set_cached_model("openai", selected)
 
     return selected
 
@@ -127,21 +128,8 @@ def select_xai_model(
     if policy == "pinned" and pin:
         return pin
 
-    # Use alias system
-    if policy in XAI_ALIASES:
-        alias = XAI_ALIASES[policy]
-
-        # Check cache first
-        cached = cache.get_cached_model("xai")
-        if cached:
-            return cached
-
-        # Cache the alias
-        cache.set_cached_model("xai", alias)
-        return alias
-
-    # Default to latest
-    return XAI_ALIASES["latest"]
+    # Aliases are local configuration. A previous policy must not override this one.
+    return XAI_ALIASES.get(policy, XAI_ALIASES["latest"])
 
 
 def get_models(

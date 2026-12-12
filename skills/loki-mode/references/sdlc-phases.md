@@ -169,25 +169,30 @@ npx redoc-cli bundle .loki/specs/openapi.yaml -o docs/api.html
 5. Create staging and production environments
 
 ### CI/CD Pipeline:
+Conceptual stage dependencies only. This outline is not an executable workflow. Keep deployment subject to separate approval.
+
 ```yaml
 name: CI/CD Pipeline
-on: [push, pull_request]
+events: [push, pull_request]
 jobs:
   test:
-    - Lint
-    - Type check
-    - Unit tests
-    - Contract tests
-    - Security scan
+    steps:
+      - Lint
+      - Type check
+      - Unit tests
+      - Contract tests
+      - Security scan
   deploy-staging:
     needs: test
-    - Deploy to staging
-    - Smoke tests
+    steps:
+      - Deploy to staging
+      - Smoke tests
   deploy-production:
     needs: deploy-staging
-    - Blue-green deploy
-    - Health checks
-    - Auto-rollback on errors
+    steps:
+      - Blue-green deploy
+      - Health checks
+      - Auto-rollback on errors
 ```
 
 ---
