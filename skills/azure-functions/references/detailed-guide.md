@@ -867,22 +867,24 @@ Recommended fix:
 
 ## Configure maximum timeout (Consumption)
 
+**host.json — Max for Consumption**
+
 ```json
-// host.json
 {
   "version": "2.0",
-  "functionTimeout": "00:10:00"  // Max for Consumption
+  "functionTimeout": "00:10:00"
 }
 ```
 
 
 ## Upgrade to Premium plan for longer timeouts
 
+**Premium plan - 30 min default, unbounded available — Use "-1" only on a supporting plan; default remains 30 minutes**
+
 ```json
-// Premium plan - 30 min default, unbounded available
 {
   "version": "2.0",
-  "functionTimeout": "00:30:00"  // Use "-1" only on a supporting plan; default remains 30 minutes
+  "functionTimeout": "00:30:00"
 }
 ```
 
@@ -1048,8 +1050,9 @@ var host = new HostBuilder()
 
 ## Configure logging levels
 
+**host.json**
+
 ```json
-// host.json
 {
   "version": "2.0",
   "logging": {
@@ -1123,8 +1126,9 @@ Recommended fix:
 
 ## Check extension bundle (most common)
 
+**host.json - Extension bundles handle most cases**
+
 ```json
-// host.json - Extension bundles handle most cases
 {
   "version": "2.0",
   "extensionBundle": {

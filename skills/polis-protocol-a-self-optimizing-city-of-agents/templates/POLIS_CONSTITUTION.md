@@ -124,7 +124,7 @@ Create a file in `_polis/contracts/open/` with the schema below. Then:
 - If the polis has a router (script or designated routing agent), call it to recommend an owner.
 - Otherwise, write the contract and post `opened contract` to the chronicle. Another citizen will claim it.
 
-```yaml
+```markdown
 ---
 contract_id: <slug>
 title: <human-readable>

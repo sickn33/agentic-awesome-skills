@@ -390,13 +390,7 @@ gh pr create --title "Fix #${ISSUE_NUMBER}: concise description" \
 ```
 
 **Link PR to Issue Automatically**
-```yaml
-# .github/pull_request_template.md
----
-name: Pull Request
-about: Create a pull request to merge your changes
----
-
+```markdown
 ## Related Issue
 Closes #___
 

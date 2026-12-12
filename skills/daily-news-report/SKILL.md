@@ -100,7 +100,7 @@ Wave 1 (Parallel):
   - Worker A: Tier1 Batch A (HN, HuggingFace Papers)
   - Worker B: Tier1 Batch B (OneUsefulThing, Paul Graham)
 
-Wait for results → Evaluate count
+decision: Wait for results and evaluate count
 
 If < 15 high-quality items:
   Wave 2 (Parallel):
@@ -374,7 +374,7 @@ To ensure usability across different Agent environments, the following checks mu
     -   Describe material source/coverage gaps; avoid invented runtime warnings.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for a dated news digest with source links. Confirm the topic, time window and publication language. Prefer fewer verified items over filling a quota.
 
 ## Limitations
 

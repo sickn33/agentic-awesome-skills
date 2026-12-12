@@ -39,8 +39,9 @@ Devcontainer features, lifecycle hooks, Nix shell hooks, direnv and dependency i
 
 ### Basic Configuration
 
+**.devcontainer/devcontainer.json**
+
 ```json
-// .devcontainer/devcontainer.json
 {
   "name": "My Project",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
@@ -69,8 +70,9 @@ Devcontainer features, lifecycle hooks, Nix shell hooks, direnv and dependency i
 
 ### Docker Compose Dev Container
 
+**.devcontainer/devcontainer.json**
+
 ```json
-// .devcontainer/devcontainer.json
 {
   "name": "Full Stack Dev",
   "dockerComposeFile": "docker-compose.yml",
@@ -352,8 +354,9 @@ jobs:
 
 ### GitHub Codespaces
 
+**.devcontainer/devcontainer.json — works in Codespaces**
+
 ```json
-// .devcontainer/devcontainer.json — works in Codespaces
 {
   "name": "Codespaces Dev",
   "image": "mcr.microsoft.com/devcontainers/universal:2",

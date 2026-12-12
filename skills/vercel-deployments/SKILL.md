@@ -58,8 +58,9 @@ vercel env pull .env.local
 
 ## Project Configuration
 
+**vercel.json**
+
 ```json
-// vercel.json
 {
   "framework": "nextjs",
   "buildCommand": "npm run build",

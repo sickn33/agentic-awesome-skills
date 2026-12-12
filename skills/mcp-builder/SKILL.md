@@ -276,3 +276,5 @@ It does not infer safety from tool annotations. See the evaluation guide for lim
 - Tool annotations are hints. Server-side authorization remains necessary on every call.
 - The helper has bounded rounds/calls but is not a sandbox for a hostile server. A
   stdio connection launches the specified executable; inspect it and use a safe fixture.
+
+The optional evaluation harness uses `scripts/requirements.txt`. Review the Python packages separately from the server being built. Confirm provider access, data scope and costs before a live evaluation.

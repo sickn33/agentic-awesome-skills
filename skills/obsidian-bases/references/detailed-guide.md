@@ -68,24 +68,32 @@ Filters narrow down results. They can be applied globally or per-view.
 ```yaml
 # Single filter
 filters: 'status == "done"'
+```
 
+```yaml
 # AND - all conditions must be true
 filters:
   and:
     - 'status == "done"'
     - 'priority > 3'
+```
 
+```yaml
 # OR - any condition can be true
 filters:
   or:
     - 'file.hasTag("book")'
     - 'file.hasTag("article")'
+```
 
+```yaml
 # NOT - exclude matching items
 filters:
   not:
     - 'file.hasTag("archived")'
+```
 
+```yaml
 # Nested filters
 filters:
   or:
@@ -194,11 +202,13 @@ When subtracting two dates, the result is a **Duration** type (not a number).
 
 **IMPORTANT:** Duration does NOT support `.round()`, `.floor()`, `.ceil()` directly. Access a numeric field first (like `.days`), then apply number functions.
 
+Each list item is an independent formula string. Copy the expression without the list marker.
+
 ```yaml
 # CORRECT: Calculate days between dates
-"(date(due_date) - today()).days"                    # Returns number of days
-"(now() - file.ctime).days"                          # Days since created
-"(date(due_date) - today()).days.round(0)"           # Rounded days
+- "(date(due_date) - today()).days"                    # Returns number of days
+- "(now() - file.ctime).days"                          # Days since created
+- "(date(due_date) - today()).days.round(0)"           # Rounded days
 
 # WRONG - will cause error:
 # "((date(due) - today()) / 86400000).round(0)"      # Duration doesn't support division then round
@@ -206,13 +216,15 @@ When subtracting two dates, the result is a **Duration** type (not a number).
 
 ### Date Arithmetic
 
+Each list item is an independent formula string. Copy the expression without the list marker.
+
 ```yaml
 # Duration units: y/year/years, M/month/months, d/day/days,
 #                 w/week/weeks, h/hour/hours, m/minute/minutes, s/second/seconds
-"now() + \"1 day\""       # Tomorrow
-"today() + \"7d\""        # A week from today
-"now() - file.ctime"      # Returns Duration
-"(now() - file.ctime).days"  # Get days as number
+- "now() + \"1 day\""       # Tomorrow
+- "today() + \"7d\""        # A week from today
+- "now() - file.ctime"      # Returns Duration
+- "(now() - file.ctime).days"  # Get days as number
 ```
 
 
@@ -316,7 +328,7 @@ Embed in Markdown files:
 
 ```yaml
 # WRONG - colon in unquoted string
-displayName: Status: Active
+# displayName: Status: Active
 
 # CORRECT
 displayName: "Status: Active"
@@ -326,8 +338,8 @@ displayName: "Status: Active"
 
 ```yaml
 # WRONG - double quotes inside double quotes
-formulas:
-  label: "if(done, "Yes", "No")"
+# formulas:
+#   label: "if(done, "Yes", "No")"
 
 # CORRECT - single quotes wrapping double quotes
 formulas:
@@ -340,7 +352,7 @@ formulas:
 
 ```yaml
 # WRONG - Duration is not a number
-"(now() - file.ctime).round(0)"
+# "(now() - file.ctime).round(0)"
 
 # CORRECT - access .days first, then round
 "(now() - file.ctime).days.round(0)"
@@ -350,7 +362,7 @@ formulas:
 
 ```yaml
 # WRONG - crashes if due_date is empty
-"(date(due_date) - today()).days"
+# "(date(due_date) - today()).days"
 
 # CORRECT - guard with if()
 'if(due_date, (date(due_date) - today()).days, "")'

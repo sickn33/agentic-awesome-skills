@@ -318,7 +318,7 @@ uv run scripts/paper_manager.py search --query "transformer attention"
 When linking papers to models or datasets, proper YAML frontmatter is required:
 
 **Model Card Example:**
-```yaml
+````markdown
 ---
 language:
   - en
@@ -344,10 +344,10 @@ This model is based on the approach described in [Our Paper](https://arxiv.org/a
   year={2023}
 }
 ```
-```
+````
 
 **Dataset Card Example:**
-```yaml
+```markdown
 ---
 language:
   - en
@@ -580,3 +580,5 @@ Planned features for future versions:
 - Integration with LaTeX workflows
 - Automated figure and table extraction
 - Paper metrics and impact tracking
+
+<!-- AAS adaptation: corrected example formatting. Original attribution and license remain in SKILL.md. -->

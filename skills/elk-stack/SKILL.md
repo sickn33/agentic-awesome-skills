@@ -97,8 +97,9 @@ volumes:
 
 ### Index Templates
 
+`PUT _index_template/logs-template`
+
 ```json
-PUT _index_template/logs-template
 {
   "index_patterns": ["logs-*"],
   "template": {
@@ -123,8 +124,9 @@ PUT _index_template/logs-template
 
 ### Index Lifecycle Management
 
+`PUT _ilm/policy/logs-policy`
+
 ```json
-PUT _ilm/policy/logs-policy
 {
   "policy": {
     "phases": {
@@ -294,17 +296,23 @@ logging.files:
 
 ### Basic Queries
 
+**Search all logs**
+
+`GET logs-*/_search`
+
 ```json
-// Search all logs
-GET logs-*/_search
 {
   "query": {
     "match_all": {}
   }
 }
+```
 
-// Search by keyword
-GET logs-*/_search
+**Search by keyword**
+
+`GET logs-*/_search`
+
+```json
 {
   "query": {
     "match": {
@@ -312,9 +320,13 @@ GET logs-*/_search
     }
   }
 }
+```
 
-// Filter by field
-GET logs-*/_search
+**Filter by field**
+
+`GET logs-*/_search`
+
+```json
 {
   "query": {
     "bool": {
@@ -332,9 +344,11 @@ GET logs-*/_search
 
 ### Aggregations
 
+**Count by log level**
+
+`GET logs-*/_search`
+
 ```json
-// Count by log level
-GET logs-*/_search
 {
   "size": 0,
   "aggs": {
@@ -343,9 +357,13 @@ GET logs-*/_search
     }
   }
 }
+```
 
-// Error rate over time
-GET logs-*/_search
+**Error rate over time**
+
+`GET logs-*/_search`
+
+```json
 {
   "size": 0,
   "aggs": {
@@ -400,8 +418,9 @@ Create dashboard with:
 
 ### Watcher (X-Pack)
 
+`PUT _watcher/watch/error_alert`
+
 ```json
-PUT _watcher/watch/error_alert
 {
   "trigger": {
     "schedule": { "interval": "5m" }

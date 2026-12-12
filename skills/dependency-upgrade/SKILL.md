@@ -286,8 +286,9 @@ describe('E2E Tests', () => {
 ## Automated Dependency Updates
 
 ### Renovate Configuration
+**renovate.json**
+
 ```json
-// renovate.json
 {
   "extends": ["config:base"],
   "packageRules": [

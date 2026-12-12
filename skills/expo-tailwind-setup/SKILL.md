@@ -38,8 +38,9 @@ npx expo install tailwindcss@^4 nativewind@5.0.0-preview.2 react-native-css@0.0.
 
 Add resolutions for lightningcss compatibility:
 
+**package.json**
+
 ```json
-// package.json
 {
   "resolutions": {
     "lightningcss": "1.30.1"

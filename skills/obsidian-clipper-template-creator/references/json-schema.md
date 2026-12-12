@@ -42,18 +42,20 @@ The Obsidian Web Clipper imports templates via JSON files.
 The `properties` array defines the YAML frontmatter of the note.
 
 ```json
-"properties": [
-    {
-        "name": "category",
-        "value": "Recipes",
-        "type": "text"
-    },
-    {
-        "name": "published",
-        "value": "{{published}}",
-        "type": "datetime"
-    }
-]
+{
+  "properties": [
+      {
+          "name": "category",
+          "value": "Recipes",
+          "type": "text"
+      },
+      {
+          "name": "published",
+          "value": "{{published}}",
+          "type": "datetime"
+      }
+  ]
+}
 ```
 
 ### Property Types

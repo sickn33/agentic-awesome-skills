@@ -100,8 +100,9 @@ Configure webhook URLs in the dashboard or via `POST /api/account/webhooks`. Sen
 
 ### Example 1: Send with media, effects, and a status callback
 
+`POST /api/send-message`
+
 ```json
-POST /api/send-message
 {
   "number": "+15551234567",
   "from_number": "+1YOUR_SENDBLUE_NUMBER",
@@ -116,8 +117,9 @@ POST /api/send-message
 
 ### Example 2: Group message
 
+`POST /api/send-group-message`
+
 ```json
-POST /api/send-group-message
 {
   "numbers": ["+15551234567", "+15557654321"],
   "from_number": "+1YOUR_SENDBLUE_NUMBER",
@@ -129,8 +131,9 @@ The response returns a `group_id` — persist it to send follow-ups into the sam
 
 ### Example 3: React to a message
 
+`POST /api/send-reaction`
+
 ```json
-POST /api/send-reaction
 {
   "from_number": "+1YOUR_SENDBLUE_NUMBER",
   "message_handle": "<message_handle from prior send>",

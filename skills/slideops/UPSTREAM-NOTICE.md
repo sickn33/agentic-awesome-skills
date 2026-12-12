@@ -16,3 +16,7 @@ License wording is unchanged; text-only trailing whitespace and EOF blank lines 
 | `references/diagrams.md` | `skills/slideops/references/diagrams.md` | `118c72e8fc363955121f0ba73b9ed80811865dba` | text-only trailing whitespace and EOF blank lines normalized |
 
 2026-10-23 adaptations: citation HTML parsing/strict gate, source path/attribute escaping, full commit stamps, missing bundled-reference/install claims and unsafe tooling/render/automation recipes corrected. MIT license preserved; scripts AST-parsed only, no deck/browser runtime executed.
+
+### Local modifications
+
+Moved the filename note outside the JSON example in `references/diagrams.md`.

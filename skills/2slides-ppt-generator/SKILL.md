@@ -1,6 +1,6 @@
 ---
 name: 2slides-ppt-generator
-description: "AI-powered presentation generation via the 2slides API — create slides from text, match a reference image style, summarize documents into decks, add AI voice narration, and export pages/audio. Use for any \"make slides\", \"create a deck\", or \"slides from this document\" request."
+description: "AI-powered presentation generation via the 2slides API — create slides from text, match a reference image style, summarize documents into decks, add AI voice narration, and export pages/audio. Use when the user chooses 2slides and authorizes sending the source material to this service."
 category: api-integration
 risk: critical
 source: community
@@ -24,6 +24,8 @@ plugin:
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
 ## When to Use This Skill
+
+First confirm that 2slides is the intended provider and that external processing and credit use are authorized. The tasks below describe supported formats.
 
 - Use when the user asks to "create a presentation", "make slides", or "generate a deck" from text or an outline.
 - Use when the user wants slides that match the style of a reference image ("create slides like this image").
@@ -50,3 +52,5 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 - Results are AI-generated drafts intended as a starting point, not a final, fact-checked deliverable — review content before use.
 - This skill does not replace environment-specific validation or expert review. Stop and ask for clarification if the API key, required inputs, or intended cost/scope are missing.
 - Rate limits apply (Fast PPT 10/min, Nano Banana 6/min); poll async jobs every 20–30s rather than tight-looping.
+
+The bundled Python helper uses `requirements.txt`. Review its HTTP dependencies in an isolated environment before sending any material.

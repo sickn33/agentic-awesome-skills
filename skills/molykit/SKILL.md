@@ -14,7 +14,7 @@ date_added: "2026-03-06"
 
 Best practices for building AI chat interfaces with Makepad using MolyKit - a toolkit for cross-platform AI chat applications.
 
-**Source codebase**: `/Users/zhangalex/Work/Projects/FW/robius/moly/moly-kit`
+Locate the `moly-kit` crate in the current repository and confirm its version in `Cargo.toml`.
 
 ## When to Use
 Use this skill when:

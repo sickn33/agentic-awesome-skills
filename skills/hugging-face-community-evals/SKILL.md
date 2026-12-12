@@ -13,7 +13,7 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Overview
 ## When to Use
 
-Use this skill when you need run evaluations for Hugging Face Hub models using inspect-ai and lighteval on local hardware. Use for backend selection, local GPU evals, and choosing between vLLM / Transformers / accelerate. Not for HF Jobs orchestration, model-card PRs, .eval_results publication, or community-evals...
+Use for a Hugging Face community evaluation with Inspect AI. Identify the task, model and compute budget before starting a run.
 
 
 This skill is for **running evaluations against models on the Hugging Face Hub on local hardware**.
@@ -224,3 +224,5 @@ See:
 - Use this skill only when the task clearly matches its upstream product or API scope.
 - Verify commands, API behavior, pricing, quotas, credentials, and deployment effects against current official documentation before making changes.
 - Do not treat generated examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+<!-- AAS adaptation: clarified the selection guidance for this skill. -->

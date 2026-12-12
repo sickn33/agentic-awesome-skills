@@ -13,7 +13,7 @@ license_source: https://github.com/Dimillian/Skills/blob/main/LICENSE
 # Review and Simplify Changes
 ## When to Use
 
-Use this skill when you need review a git diff or explicit file scope for reuse, code quality, efficiency, clarity, and standards issues, then optionally apply safe Codex-driven fixes. Use when the user asks to "simplify code", "review changed code", "check for code reuse", "review code quality", "review...
+Use when reviewing a specific diff for unnecessary complexity and applying focused simplifications while preserving behavior.
 
 
 Review changed code for reuse, quality, efficiency, and clarity issues. Use Codex sub-agents to review in parallel, but keep those sub-agents read-only: they should only inspect code and send findings back to the main agent. Only the main agent may apply high-confidence, behavior-preserving fixes.

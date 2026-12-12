@@ -32,7 +32,7 @@ Do not invoke a step that requires one of these files. Obtain the original mater
 # Frontend Slides
 ## When to Use
 
-Use this skill when you need create stunning, animation-rich HTML presentations from scratch or by converting PowerPoint files. Use when the user wants to build a presentation, convert a PPT/PPTX to web, or create slides for a talk/pitch. Helps non-designers discover their aesthetic through visual exploration...
+Choose this guide for an HTML slide deck or PowerPoint-to-HTML conversion. Confirm the output format before converting an editable deck.
 
 
 Create zero-dependency, animation-rich HTML presentations that run entirely in the browser.

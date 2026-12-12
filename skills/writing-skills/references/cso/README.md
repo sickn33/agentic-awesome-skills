@@ -41,7 +41,9 @@ description: Use when executing implementation plans with independent tasks
 ```yaml
 # ❌ BAD: Workflow summary
 description: Analyzes git diff, generates commit message in conventional format
+```
 
+```yaml
 # ✅ GOOD: Trigger conditions only
 description: Use when generating commit messages or reviewing staged changes
 ```
@@ -151,7 +153,7 @@ Cover multiple ways to describe same thing:
 ```yaml
 description: "Use when [SPECIFIC TRIGGER]."
 metadata:
-  triggers: [error1], [symptom2], [tool3]
+  triggers: "error1, symptom2, tool3"
 ```
 
 **Examples**:
@@ -161,17 +163,23 @@ metadata:
 description: "Use when tests have race conditions, timing dependencies, or pass/fail inconsistently."
 metadata:
   triggers: flaky tests, timeout, race condition
+```
 
+```yaml
 # Pattern skill
 description: "Use when complex data structures make code hard to follow."
 metadata:
   triggers: nested loops, multiple flags, confusing state
+```
 
+```yaml
 # Reference skill
 description: "Use when working with React Router and authentication."
 metadata:
   triggers: 401 redirect, login flow, protected routes
+```
 
+```yaml
 # Discipline skill
 description: "Use when implementing any feature or bugfix, before writing implementation code."
 metadata:
@@ -185,10 +193,14 @@ Metadata loading depends on the host. Keep descriptions clear and consistent; no
 ```yaml
 # ❌ BAD: First person
 description: "I can help you with async tests"
+```
 
+```yaml
 # ❌ BAD: Second person
 description: "You can use this for race conditions"
+```
 
+```yaml
 # ✅ GOOD: Third person
 description: "Handles async tests with race conditions"
 ```
@@ -264,7 +276,7 @@ Result: Never loaded (too generic, agents couldn't identify relevance).
 ✅ **After** (specific triggers):
 
 ```yaml
-description: Use when analyzing BigQuery data. Triggers: revenue metrics, pipeline data, API usage, campaign attribution.
+description: "Use when analyzing BigQuery data. Triggers: revenue metrics, pipeline data, API usage, campaign attribution."
 ```
 
 Result: Loads for relevant queries, includes domain keywords.

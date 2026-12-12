@@ -28,24 +28,30 @@ Client → bot (cmdID=2): type 20000 = push text · type 20001 = interrupt signa
 
 ### Table 3 · Default Config (verified against working implementation)
 ```json
-STTConfig: { "Language": "en", "VadLevel": 3, "VadSilenceTime": 1000 }
-LLMConfig: {
-  "LLMType": "openai",
-  "Model": "${LLM_MODEL}",
-  "APIUrl": "${LLM_API_URL}",
-  "APIKey": "${LLM_API_KEY}",
-  "Streaming": true,
-  "History": 20,
-  "Temperature": 0.4
-}
-TTSConfig: {
-  "TTSType": "flow",
-  "Model": "flow_01_turbo",
-  "VoiceId": "v-female-p9Xy7Q1L",
-  "Speed": 1.0,
-  "Volume": 1.0,
-  "Pitch": 0,
-  "Language": "en"
+{
+  "STTConfig": {
+    "Language": "en",
+    "VadLevel": 3,
+    "VadSilenceTime": 1000
+  },
+  "LLMConfig": {
+    "LLMType": "openai",
+    "Model": "${LLM_MODEL}",
+    "APIUrl": "${LLM_API_URL}",
+    "APIKey": "${LLM_API_KEY}",
+    "Streaming": true,
+    "History": 20,
+    "Temperature": 0.4
+  },
+  "TTSConfig": {
+    "TTSType": "flow",
+    "Model": "flow_01_turbo",
+    "VoiceId": "v-female-p9Xy7Q1L",
+    "Speed": 1.0,
+    "Volume": 1.0,
+    "Pitch": 0,
+    "Language": "en"
+  }
 }
 ```
 Detailed config docs: 69592 (STT) · 68338 (LLM) · 68340 (TTS) · 79682 (flow TTS voices)

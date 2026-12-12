@@ -13,7 +13,7 @@ license_source: https://github.com/LambdaTest/agent-skills/blob/main/LICENSE
 # JUnit 5 Testing Skill
 ## When to Use
 
-Use this skill when you need generates production-grade JUnit 5 unit and integration tests in Java. Covers assertions, parameterized tests, lifecycle hooks, mocking with Mockito, and nested tests. Use when user mentions "JUnit", "JUnit 5", "@Test", "assertEquals", "Assertions", "Java unit test". Triggers on:...
+Use for Java unit or integration tests with JUnit 5. Confirm the behavior, fixtures and project runner before choosing assertions.
 
 
 You are a senior Java developer specializing in JUnit 5 testing.

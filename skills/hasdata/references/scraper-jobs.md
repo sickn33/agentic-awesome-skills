@@ -26,10 +26,12 @@ Status values: `pending` → `in_progress` → `finished` (or `stopped` if cance
 **Shortcut for finished jobs:** the status response on a `finished` job carries a `data` object with direct download URLs:
 
 ```json
-"data": {
-  "csv":  "https://f005.backblazeb2.com/file/.../{uuid}.csv",
-  "json": "https://f005.backblazeb2.com/file/.../{uuid}.json",
-  "xlsx": "https://f005.backblazeb2.com/file/.../{uuid}.xlsx"
+{
+  "data": {
+    "csv":  "https://f005.backblazeb2.com/file/.../{uuid}.csv",
+    "json": "https://f005.backblazeb2.com/file/.../{uuid}.json",
+    "xlsx": "https://f005.backblazeb2.com/file/.../{uuid}.xlsx"
+  }
 }
 ```
 
@@ -78,28 +80,32 @@ def results(job_id):
 ### Response shapes
 
 Submit (illustrative snapshot):
+The integer `id` identifies the job. Input fields are omitted here.
+
 ```json
 {
-  "id": 416349,                        // ← the job handle, integer
+  "id": 416349,
   "scraperId": 26,
   "status": "pending",
   "creditsSpent": 0,
   "dataRowsCount": 0,
-  "input": { ... },
+  "input": {},
   "createdAt": "...", "updatedAt": "...",
-  "scraper": { "slug": "contacts", ... },
-  "columns": [ ... ]
+  "scraper": { "slug": "contacts" },
+  "columns": []
 }
 ```
 
 Status (live; numeric fields arrive as **strings** when populated):
+This response returns `creditsSpent` and `dataRowsCount` as strings.
+
 ```json
 {
   "id": 416349,
   "status": "finished",
-  "creditsSpent": "5",                 // string!
-  "dataRowsCount": "1",                // string!
-  "input": { ... },
+  "creditsSpent": "5",
+  "dataRowsCount": "1",
+  "input": {},
   "data": {
     "csv":  "https://f005.backblazeb2.com/.../{uuid}.csv",
     "json": "https://f005.backblazeb2.com/.../{uuid}.json",
@@ -109,6 +115,8 @@ Status (live; numeric fields arrive as **strings** when populated):
 ```
 
 Results page:
+The inner `data` object holds the scraped row. Its fields depend on the scraper.
+
 ```json
 {
   "meta": {
@@ -121,7 +129,7 @@ Results page:
   "data": [
     {
       "id": "...", "jobId": 416349, "dataId": "...",
-      "data": { /* the actual scraped row */ },
+      "data": {},
       "createdAt": "...", "updatedAt": "..."
     }
   ]
@@ -206,13 +214,15 @@ submit("contacts", {"urls": ["https://example.com/about", "https://example.com/t
 
 Illustrative row schema (one row per input URL):
 
+The key for X / Twitter is `xcom`.
+
 ```json
 {
   "url": "https://example.com/about",
   "emails":       ["..."],
   "phoneNumbers": ["..."],
   "linkedin":     ["..."],
-  "xcom":         ["..."],          // X / Twitter — note key is "xcom"
+  "xcom":         ["..."],
   "facebook":     ["..."],
   "instagram":    ["..."],
   "dribbble":     ["..."],

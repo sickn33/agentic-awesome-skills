@@ -940,15 +940,19 @@ Enable Tap dsp: false    ← 天籁 3A
 
 **解决方案**: 使用 npm `overrides` 或 pnpm `pnpm.overrides` 强制指定版本：
 
+**package.json（npm）**
+
 ```json
-// package.json（npm）
 {
   "overrides": {
     "trtc-electron-sdk": "^12.x.x"
   }
 }
+```
 
-// package.json（pnpm）
+**package.json（pnpm）**
+
+```json
 {
   "pnpm": {
     "overrides": {

@@ -16,11 +16,11 @@ Tribal knowledge to avoid common mistakes.
 
 ```yaml
 # ❌ BAD: Mixed list and map
-metadata:
-  references:
-  triggers: a, b, c
-  - item1
-  - item2
+# metadata:
+#   references:
+#   triggers: a, b, c
+#   - item1
+#   - item2
 
 # ✅ GOOD: Consistent structure
 metadata:
@@ -33,10 +33,12 @@ metadata:
 ### Multiline Description
 
 ```yaml
-# ❌ BAD: Line breaks create parsing errors
+# ❌ Avoid ambiguous continuation lines
 description: Use when creating skills.
   Also for updating.
+```
 
+```yaml
 # ✅ GOOD: Use YAML multiline syntax
 description: >-
   Use when creating or updating skills.
@@ -73,10 +75,12 @@ SKILL.md
 ### Description = Triggers, NOT Workflow
 
 ```yaml
-# ❌ BAD: Agent reads this and skips the full skill
+# ❌ BAD: Too vague to select reliably
 description: Analyzes code, finds bugs, suggests fixes
+```
 
-# ✅ GOOD: Agent reads full skill to understand workflow
+```yaml
+# ✅ GOOD: Describe the task that triggers the guide
 description: Use when debugging errors or reviewing code quality
 ```
 
@@ -85,7 +89,9 @@ description: Use when debugging errors or reviewing code quality
 ```yaml
 # ❌ BAD: Triggers AFTER violation
 description: Use when you forgot to write tests
+```
 
+```yaml
 # ✅ GOOD: Triggers BEFORE violation
 description: Use when implementing any feature, before writing code
 ```

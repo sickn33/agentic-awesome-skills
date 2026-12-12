@@ -16,15 +16,19 @@ or npm overrides.
 
 **Incorrect (version ranges, multiple versions):**
 
+**packages/app/package.json**
+
 ```json
-// packages/app/package.json
 {
   "dependencies": {
     "react-native-reanimated": "^3.0.0"
   }
 }
+```
 
-// packages/ui/package.json
+**packages/ui/package.json**
+
+```json
 {
   "dependencies": {
     "react-native-reanimated": "^3.5.0"
@@ -34,8 +38,9 @@ or npm overrides.
 
 **Correct (exact versions, single source of truth):**
 
+**package.json (root)**
+
 ```json
-// package.json (root)
 {
   "pnpm": {
     "overrides": {
@@ -43,15 +48,21 @@ or npm overrides.
     }
   }
 }
+```
 
-// packages/app/package.json
+**packages/app/package.json**
+
+```json
 {
   "dependencies": {
     "react-native-reanimated": "3.16.1"
   }
 }
+```
 
-// packages/ui/package.json
+**packages/ui/package.json**
+
+```json
 {
   "dependencies": {
     "react-native-reanimated": "3.16.1"

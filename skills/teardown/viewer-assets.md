@@ -37,7 +37,9 @@ Labels use the bundled Inter unless the page sets `--annotation-font`. When the 
 `colors` sets the starting look: `hues` maps part IDs to line hues from 0 to 360, and `fills` lists the part IDs that start filled. Use it when color carries meaning, such as red, green and blue subpixels, and leave it out otherwise. Reset returns to these colors.
 
 ```json
-"colors": {"hues": {"red": 25, "green": 145, "blue": 260}, "fills": ["red", "green", "blue"]}
+{
+  "colors": {"hues": {"red": 25, "green": 145, "blue": 260}, "fills": ["red", "green", "blue"]}
+}
 ```
 
 The drawing selector appears only when the configuration holds more than one drawing.

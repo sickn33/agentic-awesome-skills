@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from config import (
-    SESSIONS_DIR,
+    SESSIONS_DIR, ARCHIVE_DIR,
     DECISION_MARKERS,
     PENDING_MARKERS,
 )
@@ -18,7 +18,7 @@ from models import SessionSummary, PendingTask, SessionEntry
 def get_next_session_number() -> int:
     """Retorna o próximo número de sessão disponível."""
     SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
-    existing = list(SESSIONS_DIR.glob("session-*.md"))
+    existing = [*SESSIONS_DIR.glob("session-*.md"), *ARCHIVE_DIR.glob("session-*.md")]
     if not existing:
         return 1
     numbers = []
@@ -315,5 +315,6 @@ def save_session_summary(summary: SessionSummary):
         lines.append("---")
         lines.append(f"*Sessão anterior: [session-{prev:03d}](session-{prev:03d}.md)*")
 
-    path.write_text("\n".join(lines), encoding="utf-8")
+    with path.open("x", encoding="utf-8") as output:
+        output.write("\n".join(lines))
     return path

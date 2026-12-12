@@ -67,7 +67,8 @@ The top level of `alert_condition` must always be a GROUP node. This GROUP conta
 {
   "type": "GROUP",
   "operator": "AND",
-  "conditions": [...]
+  "conditions": [{ "type": "UNARY", "predicate": {"name": "null", "negated": false},
+    "value": [{"type": "FIELD", "field": "column_name"}] }]
 }
 ```
 

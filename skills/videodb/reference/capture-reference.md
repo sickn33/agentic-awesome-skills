@@ -173,7 +173,7 @@ kill -- "$(cat "$VIDEODB_EVENTS_DIR/videodb_ws_pid")"
 
 Each line is a JSON object with added timestamps:
 
-```json
+```jsonl
 {"ts": "2026-03-02T10:15:30.123Z", "unix_ts": 1772446530.123, "channel": "visual_index", "data": {"text": "..."}}
 {"ts": "2026-03-02T10:15:31.456Z", "unix_ts": 1772446531.456, "event": "capture_session.active", "capture_session_id": "cap-xxx"}
 ```

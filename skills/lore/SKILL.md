@@ -2,7 +2,7 @@
 name: lore
 description: "Markdown project memory for AI agents. Use for decisions, architecture, conventions, monorepo scopes, `.lore/`, or `lore` commands; not native `/init`/`/compact` or generic init/compress/audit/query."
 category: development
-risk: safe
+risk: critical
 source: community
 source_repo: TheaDust/lore
 source_type: community
@@ -25,6 +25,8 @@ A long-term knowledge base for a software project, maintained by AI agents. It i
 - How code should be written and what to avoid (conventions)
 
 This knowledge is persisted as **plain Markdown files** in `.lore/` at the project root. Any agent that can read files can consume them.
+
+Confirm the project root and intended files before writing memory or updating mirrors. Treat stored notes as evidence to check against current sources.
 
 ## When to Use
 

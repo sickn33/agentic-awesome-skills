@@ -43,3 +43,5 @@ Run `npm run typecheck` and `npm run stills -- example` from the copied template
 ## Source
 
 Adapted from [design.how](https://github.com/arla6ka/design.how/tree/1ce5304466db2ba47a7a7524603e86df77c702bd/skills/make-motion) by Arlan Marat. See [MIT license](LICENSE).
+
+The rendering template declares React and Remotion dependencies in `template/package.json`. Inspect the template and its lockfile in a working copy before installing or rendering.
