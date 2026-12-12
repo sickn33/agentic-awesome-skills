@@ -45,7 +45,7 @@ For each disputed comparison, explain how each material difference affects the i
 
 Use references/structure.md to plan the argument and references/drafting.md to write evidence-backed sections. For voice and revision use references/voice-calibration.md and references/academic-prose-and-anti-slop.md. For final checks and defense preparation use references/review-and-delivery.md.
 
-## Local verification
+## Limitations and local verification
 
 Read difficult pairs against the source before viewing any score (references/meaning-review.md).
 For local checks of revisions, citations or results use references/local-audits.md. Model inference is optional.

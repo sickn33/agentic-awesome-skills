@@ -36,7 +36,7 @@ Preserve the communicative function of each passage and its framing, including i
 
 If new evidence or statistical interpretation is needed, separate that question from the edit. Keep a supportable original when clarification would require guessing. For substantial changes compare claims in both directions. Check translated terms at the same level of specificity. Deliver only the requested text when asked for clean copy.
 
-## Local verification
+## Limitations and local verification
 
 Read difficult pairs against the source before viewing any score (references/meaning-review.md).
 For local checks of revisions, citations or results use references/local-audits.md. Model inference is optional.
