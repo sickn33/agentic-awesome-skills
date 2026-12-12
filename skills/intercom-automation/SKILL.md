@@ -253,7 +253,7 @@ Verify the workspace and current discovered schemas before using these historica
 | List companies | INTERCOM_LIST_ALL_COMPANIES | page, per_page |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Intercom connection in Rube MCP to review a support conversation or prepare an approved reply. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

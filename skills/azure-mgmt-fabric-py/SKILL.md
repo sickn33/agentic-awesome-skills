@@ -259,7 +259,7 @@ capacity = poller.result()
 8. **Monitor capacity usage** via Azure Monitor metrics
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to inspect and manage Fabric capacity resources.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

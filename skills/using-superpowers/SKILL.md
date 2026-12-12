@@ -94,7 +94,7 @@ The skill itself tells you which.
 User instructions can constrain both the goal and the workflow. Follow explicit user constraints and higher-priority host instructions when they conflict with this guidance.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when deciding which available skill applies to a request and in what order to consult relevant guidance.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

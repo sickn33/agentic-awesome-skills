@@ -358,7 +358,7 @@ var value = await db.StringGetAsync("key");
 | `Microsoft.Azure.StackExchangeRedis` | Azure-specific Redis extensions | `dotnet add package Microsoft.Azure.StackExchangeRedis` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Redis cache resources and service settings.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

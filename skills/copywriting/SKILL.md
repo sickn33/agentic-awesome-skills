@@ -246,7 +246,7 @@ If the copy feels clever but unclear,
 rewrite it until it feels obvious.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a marketing page needs a clearer value proposition, headline or call to action.
 
 ## Example
 

@@ -84,7 +84,7 @@ App Builder Process:
 ```
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for an application request that still needs a stack, project structure and implementation plan.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

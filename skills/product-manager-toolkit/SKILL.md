@@ -356,7 +356,7 @@ python scripts/customer_interview_analyzer.py interview.txt json
 ```
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when research findings must become prioritized features, a roadmap or product requirements.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

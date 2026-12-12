@@ -13,7 +13,9 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Gradio
 ## When to Use
 
-Use this skill when you need build Gradio web UIs and demos in Python. Use when creating or editing Gradio apps, components, event listeners, layouts, or chatbots.
+Use this skill to build Gradio web UIs and demos in Python. Use when creating or editing Gradio apps, components, event listeners, layouts, or chatbots.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Gradio is a Python library for building interactive web UIs and ML demos. This skill covers the core API, patterns, and examples.

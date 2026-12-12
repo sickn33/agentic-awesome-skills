@@ -218,7 +218,7 @@ Verify tenant/workspace, exact ticket IDs and requested fields before writes. A 
 | Service request | FRESHSERVICE_CREATE_SERVICE_REQUEST | item_display_id, email, quantity |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Freshservice connection in Rube MCP to review service desk tickets or prepare an IT request. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

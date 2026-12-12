@@ -13,7 +13,7 @@ license_source: https://github.com/microsoft/skills/blob/main/LICENSE
 # Azure Queue Storage library for Rust
 ## When to Use
 
-Use this skill when you need azure Queue Storage library for Rust. Send, receive, and manage queue messages. Triggers: "queue storage rust", "QueueClient rust", "send message rust", "receive messages rust", "QueueServiceClient rust", "queue rust".
+Use the Rust Queue Storage client when the target is a queue in an Azure Storage account.
 
 
 Client library for Azure Queue Storage — send, receive, and manage queue messages.

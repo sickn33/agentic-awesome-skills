@@ -316,7 +316,7 @@ AZURE_COMMUNICATION_USER_TOKEN=<user-access-token>
 - "Azure Communication Services chat"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to manage chat threads, participants and message history.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

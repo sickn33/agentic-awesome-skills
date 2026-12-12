@@ -237,7 +237,7 @@ async def broadcast():
 7. **Close connections** gracefully with reasons
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to publish messages and manage groups from the server side of Web PubSub.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

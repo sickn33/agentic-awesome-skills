@@ -221,7 +221,7 @@ Freshdesk uses page-based pagination:
 | List company fields | `FRESHDESK_LIST_COMPANY_FIELDS` | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Freshdesk connection in Rube MCP to triage customer tickets by status or requester. Confirm the account and scope before making changes.
 
 ## Example
 

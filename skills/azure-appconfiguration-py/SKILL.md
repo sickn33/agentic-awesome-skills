@@ -251,7 +251,7 @@ async def main():
 7. **Use feature flags** for gradual rollouts and A/B testing
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to read application settings or feature flags from an App Configuration store.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

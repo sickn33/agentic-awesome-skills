@@ -365,7 +365,7 @@ Before delivering UI code, verify these items:
 - [ ] `prefers-reduced-motion` respected
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a product brief needs coordinated choices for visual style, typography, palette and components.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

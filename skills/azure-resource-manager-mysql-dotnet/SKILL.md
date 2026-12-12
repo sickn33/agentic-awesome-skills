@@ -398,7 +398,7 @@ string connectionString = $"Server={server.Data.FullyQualifiedDomainName};" +
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/mysql/Azure.ResourceManager.MySql |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to provision or configure MySQL Flexible Server resources.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -312,7 +312,7 @@ EVENT_GRID_ACCESS_KEY=<your-access-key>
 - "webhook events"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to publish or consume discrete events routed through Event Grid topics.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

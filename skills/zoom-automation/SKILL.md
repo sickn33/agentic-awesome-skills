@@ -219,7 +219,7 @@ Most Zoom list endpoints use token-based pagination:
 | List archived files | `ZOOM_LIST_ARCHIVED_FILES` | `from`, `to` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Zoom connection in Rube MCP to schedule or inspect meetings for a selected host. Confirm the account and scope before making changes.
 
 ## Example
 

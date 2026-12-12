@@ -44,7 +44,7 @@ When a user provides a file or pattern argument:
 If no files specified, ask the user which files to review.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when reviewing an existing interface against web design and accessibility guidelines.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

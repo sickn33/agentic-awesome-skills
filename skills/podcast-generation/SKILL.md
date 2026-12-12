@@ -137,7 +137,7 @@ player.play().catch(() => URL.revokeObjectURL(audioUrl));
 - **PCM conversion**: Use scripts/pcm_to_wav.py for audio format conversion
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a written script needs spoken audio through Azure OpenAI Realtime. Confirm text sharing and cost first.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

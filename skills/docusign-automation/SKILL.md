@@ -209,7 +209,7 @@ created (draft) -> sent -> delivered -> signed -> completed
 | Add template to envelope | DOCUSIGN_ADD_TEMPLATES_TO_DOCUMENT_IN_ENVELOPE | envelopeId, documentId, templateId |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the DocuSign connection in Rube MCP to review an envelope template or prepare an approved signature request. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -293,7 +293,7 @@ except CosmosHttpResponseError as e:
 | scripts/setup_cosmos_container.py | CLI tool for creating containers with partitioning, throughput, and indexing |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to work directly with Cosmos DB containers, items and partition-aware queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

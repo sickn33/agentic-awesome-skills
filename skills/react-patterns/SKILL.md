@@ -210,7 +210,7 @@ Use this image as a reference for a better file structure of the project
 > **Remember:** React is about composition. Build small, combine thoughtfully.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when deciding how to share behavior between React components using hooks and composition.
 
 ## Example
 

@@ -26,7 +26,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use
 
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to review search intent, headings and explanatory copy on a page that hosts an interactive tool.
 Use it whenever the user mentions poor rankings, tools not getting indexed, all tool pages ranking the same, duplicate content warnings, "how do I make each tool page unique", thin content, or Google not ranking tool pages.
 
 ## Limitations

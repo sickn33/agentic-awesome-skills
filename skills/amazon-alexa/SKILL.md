@@ -27,7 +27,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para projetar intents, frases de exemplo e respostas de voz de uma skill da Alexa.
 
 ## Do Not Use This Skill When
 

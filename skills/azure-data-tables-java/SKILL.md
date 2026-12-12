@@ -311,7 +311,7 @@ COSMOS_TABLE_ENDPOINT=https://<account>.table.cosmosdb.azure.com
 - "table entity CRUD"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to query or update entities by partition and row keys in Table Storage.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

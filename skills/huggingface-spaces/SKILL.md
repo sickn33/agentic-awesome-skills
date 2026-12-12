@@ -13,7 +13,9 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Hugging Face Spaces
 ## When to Use
 
-Use this skill when you need build, deploy, and maintain applications on Hugging Face Spaces — Gradio / Docker / Static SDKs, ZeroGPU and dedicated hardware, model loading, debugging, buckets, inference providers, community grants. Use whenever the user asks to create or host an app on Hugging Face, port existing code to a Space, diagnose build/runtime errors, or choose storage and inference hardware.
+Use for a demo hosted on Hugging Face Spaces, including deployment configuration and runtime issues.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Hugging Face Spaces host machine-learning applications. Each Space has a git repository; live catalog totals change. This skill covers creating, building, debugging, and maintaining them.

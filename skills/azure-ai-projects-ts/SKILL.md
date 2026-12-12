@@ -295,7 +295,7 @@ import {
 5. **Filter deployments** - Use `modelPublisher` filter to find specific models
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to access agents, connections and other resources through an Azure AI project client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -220,7 +220,7 @@ Automate Telegram operations through Composio's Telegram toolkit via Rube MCP.
 | Answer callback | TELEGRAM_ANSWER_CALLBACK_QUERY | callback_query_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Telegram connection in Rube MCP to prepare messages, photos or documents for an approved chat. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

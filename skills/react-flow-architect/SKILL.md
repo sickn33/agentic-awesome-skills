@@ -42,7 +42,7 @@ export default function InteractiveGraph() {
 Install the reviewed compatible package version in the host project and run its typecheck/browser checks. Hooks such as useReactFlow need a ReactFlowProvider ancestor outside the component invoking them; the minimal example avoids that hook. No compile or browser execution is asserted here.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to design the graph state, node relationships and interactions of a React Flow editor.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

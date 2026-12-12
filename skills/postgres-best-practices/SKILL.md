@@ -55,7 +55,7 @@ Each rule file contains:
 For the complete guide with all rules expanded: `AGENTS.md`
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when reviewing PostgreSQL query plans, indexes or schema choices for a specific workload.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

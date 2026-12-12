@@ -216,7 +216,7 @@ queue_client.send_message(b"Binary content")
 7. **Consider Service Bus** for advanced features (sessions, topics)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to enqueue, inspect or process messages with Queue Storage.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

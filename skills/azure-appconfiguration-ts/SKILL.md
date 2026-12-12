@@ -351,7 +351,7 @@ import {
 7. **RBAC roles** - `App Configuration Data Reader` for read-only access
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to read application settings or feature flags from an App Configuration store.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

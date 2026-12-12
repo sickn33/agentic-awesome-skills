@@ -121,7 +121,7 @@ After saving the plan, offer execution choice:
 - Use an installed executing-plans procedure if available; otherwise carry the saved plan and project instructions into the new session.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when agreed requirements need an ordered implementation plan with files, steps and verification.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

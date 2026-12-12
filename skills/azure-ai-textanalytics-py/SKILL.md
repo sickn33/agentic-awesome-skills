@@ -231,7 +231,7 @@ async def analyze():
 6. **Use context manager** or close client explicitly
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to extract entities, key phrases or sentiment from documents.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

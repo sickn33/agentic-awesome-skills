@@ -196,7 +196,7 @@ Kit uses cursor-based pagination:
 | Delete broadcast | KIT_DELETE_BROADCAST | id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the ConvertKit (Kit) connection in Rube MCP to look up subscribers or manage subscriber tags. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

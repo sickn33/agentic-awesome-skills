@@ -80,7 +80,9 @@ Bundled snapshot caveats: calendar styles include newer Tailwind syntax that may
 - **shadcn/ui components**: https://ui.shadcn.com/docs/components
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a web artifact needs multiple React components, shared state or navigation.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -230,7 +230,7 @@ Segment recommends consistent event naming:
 | Warehouses | SEGMENT_LIST_CONNECTED_WAREHOUSES_FROM_SOURCE | sourceId |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Segment connection in Rube MCP to prepare tracking calls and identity associations using approved identifiers. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

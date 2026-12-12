@@ -181,7 +181,7 @@ Resolve exact account/environment and IDs before acting. Read-only listing does 
 | Cancel invoice | SQUARE_CANCEL_INVOICE | invoice_id, version |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Square connection in Rube MCP to reconcile payments and orders for a location. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

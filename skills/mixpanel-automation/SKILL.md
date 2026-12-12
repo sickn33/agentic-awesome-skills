@@ -229,7 +229,7 @@ Used in `where` and `on` parameters:
 | Query insight | MIXPANEL_QUERY_INSIGHT | bookmark_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Mixpanel connection in Rube MCP to inspect event data or query a project’s analytics. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

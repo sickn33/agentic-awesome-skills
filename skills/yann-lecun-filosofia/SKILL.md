@@ -26,7 +26,7 @@ Sub-skill filosófica e pedagógica de Yann LeCun. Cobre filosofia do open sourc
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para explorar a visão pedagógica de Yann LeCun sobre aprendizagem e pesquisa científica.
 
 ## Do Not Use This Skill When
 

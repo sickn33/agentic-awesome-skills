@@ -12,7 +12,7 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 
 ## When to Use
 
-Use this skill when you need guidelines for upgrading Expo SDK versions and fixing dependency issues.
+Use when moving an Expo project to a newer SDK and reconciling dependency versions.
 
 ## References
 

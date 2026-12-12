@@ -26,7 +26,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para uma análise simulada de vantagens competitivas e valor de longo prazo, sem atribuir recomendações reais.
 
 ## Do Not Use This Skill When
 

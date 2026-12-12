@@ -167,7 +167,7 @@ Backward pagination:
 | List custom fields | HELPDESK_LIST_CUSTOM_FIELDS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the HelpDesk connection in Rube MCP to find support tickets and manage ticket views. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

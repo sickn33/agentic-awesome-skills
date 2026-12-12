@@ -304,7 +304,7 @@ export default defineConfig(
 6. **HTML reporter first** — When using Azure reporter, list HTML reporter before Azure reporter
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to configure an existing Microsoft Playwright Testing suite and its browser runs.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

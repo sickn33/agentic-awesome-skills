@@ -107,7 +107,7 @@ Use existing project design context when available, including `.claude/apple-des
 *Built by [Raintree Technology](https://raintree.technology) · [More developer tools](https://raintree.technology)*
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when adapting interactions to touch, pointer, keyboard or other Apple input methods.
 
 ## Example
 

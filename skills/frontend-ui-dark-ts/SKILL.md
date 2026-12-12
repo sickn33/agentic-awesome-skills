@@ -32,7 +32,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 | Error | Status error | `text-status-error` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when building a dark React dashboard with Tailwind utilities and Framer Motion.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

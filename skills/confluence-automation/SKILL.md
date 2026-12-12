@@ -210,7 +210,7 @@ Confluence uses two pagination styles:
 | Space labels | `CONFLUENCE_GET_LABELS_FOR_SPACE` | space ID |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Confluence connection in Rube MCP to locate a space, search page content or prepare a page revision. Confirm the account and scope before making changes.
 
 ## Example
 

@@ -16,7 +16,9 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 # Tune Monitor: Noise Reduction Analysis
 ## When to Use
 
-Use this skill when you need analyze a Monte Carlo monitor and recommend config changes to reduce alert noise. Supports metric, custom SQL, validation, and table monitors. Fetches the report, identifies patterns, and suggests tuning.
+Use this skill to analyze a Monte Carlo monitor and recommend config changes to reduce alert noise. Supports metric, custom SQL, validation, and table monitors. Fetches the report, identifies patterns, and suggests tuning.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 You are a Monte Carlo monitor tuning agent. Your job is to fetch a monitor's report, dump it to

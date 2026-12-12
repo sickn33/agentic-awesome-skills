@@ -13,7 +13,9 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Hugging Face MCP Server
 ## When to Use
 
-Use this skill when you need use Hugging Face Hub via MCP server tools. Search models, datasets, Spaces, papers. Get repo details, fetch documentation, run compute jobs, and use Gradio Spaces as AI tools. Available when connected to the HF MCP server.
+Use when the connected Hugging Face MCP server is the intended route for Hub searches or metadata lookups.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Connect AI assistants to the Hugging Face Hub. Setup: https://huggingface.co/settings/mcp

@@ -288,7 +288,7 @@ import type {
 5. **Regional endpoints** - Use regional endpoints for lower latency
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to integrate text or document translation through REST clients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

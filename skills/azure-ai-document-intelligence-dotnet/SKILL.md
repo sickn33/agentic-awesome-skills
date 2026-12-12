@@ -340,7 +340,7 @@ catch (RequestFailedException ex)
 | Prebuilt Models | https://aka.ms/azsdk/formrecognizer/models |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to extract text, tables or named fields from documents with Document Intelligence.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

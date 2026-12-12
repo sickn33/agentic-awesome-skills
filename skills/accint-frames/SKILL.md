@@ -13,7 +13,9 @@ license_source: https://github.com/maxbaluev/accreted-intelligence/blob/main/LIC
 # frames
 ## When to Use
 
-Use this skill when you need drain acc's deliberation queue — open/waiting brain_frames checkpointed by headless runs — via acc_act(runtime="continue").
+Use this skill to drain acc's deliberation queue — open/waiting brain_frames checkpointed by headless runs — via acc_act(runtime="continue").
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Routing sugar over the two MCP verbs — no logic lives here.

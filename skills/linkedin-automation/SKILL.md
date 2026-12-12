@@ -180,7 +180,7 @@ Read-only profile access does not authorize posting or comments. Resolve the exa
 | Comment on post | LINKEDIN_CREATE_COMMENT_ON_POST | post_id, text, actor |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the LinkedIn connection in Rube MCP to prepare an approved post for the intended profile or organization. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

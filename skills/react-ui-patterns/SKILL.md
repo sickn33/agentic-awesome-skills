@@ -292,7 +292,7 @@ Before completing any UI component:
 - **formik-patterns**: Apply form submission patterns
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a React view must show loading, error, empty and populated states consistently.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

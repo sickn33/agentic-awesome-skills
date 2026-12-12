@@ -238,7 +238,7 @@ Typical CMS content creation flow:
 | Get order | `WEBFLOW_GET_ORDER` | `site_id`, `order_id` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Webflow connection in Rube MCP to work with CMS items and site publishing settings. Confirm the account and scope before making changes.
 
 ## Example
 

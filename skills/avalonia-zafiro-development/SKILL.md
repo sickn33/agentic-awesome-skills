@@ -36,7 +36,7 @@ These are project/toolkit conventions, not universal .NET rules; follow the actu
 3.  **Reactive Pipelines**: Ensure DynamicData operators are used instead of plain Rx where applicable.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Choose this for cross-cutting Avalonia and Zafiro conventions spanning views and view models.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
