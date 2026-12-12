@@ -12,11 +12,12 @@ tags: [python, sqlite, returning, transactions, data-integrity]
 
 # Python sqlite3 batch RETURNING
 
-Use a result-producing execution path when later code needs generated IDs or other values from a SQLite write. Python's `sqlite3.executemany()` discards result rows, including rows from `RETURNING`.
+Use a result-producing execution path when later code needs generated IDs or other values from a SQLite write. Do not rely on `sqlite3.executemany()` to collect `RETURNING` rows. The CPython 3.11 example discards them. Other driver builds can raise an exception partway through a batch.
 
 ## When to Use
 
 - A batch insert updates the database but `fetchall()` returns an empty list after `executemany()`.
+- A batch raises `InterfaceError` after an earlier parameter set has already modified the current transaction.
 - The caller needs an identifier or generated value for each successful input row.
 - A batch rewrite must preserve the current rollback and conflict behavior.
 
@@ -30,7 +31,7 @@ Use a result-producing execution path when later code needs generated IDs or oth
 
 1. Reproduce the statement against a disposable database. Compare the records written with the records actually received through the cursor.
 2. Confirm whether the call uses `executemany()` or `execute()`. The choice matters even when their SQL text is the same.
-3. Locate where the caller consumes identifiers and what happens after a partial or conflicting batch.
+3. Locate where the caller consumes identifiers and what happens after a partial or conflicting batch. On error, propagate the exception to the transaction owner. Roll back the failed unit of work before retrying. If prior writes may have committed, reconcile them first to avoid duplicate inserts.
 
 ## 2. Collect results inside the transaction
 

@@ -58,6 +58,8 @@ python verify_batch_returning.py per-row
 python verify_batch_returning.py rollback
 ```
 
+These expected results apply to the CPython 3.11 fixture. In a separate two-row test on CPython 3.13 with SQLite 3.45.3 and CPython 3.15 with SQLite 3.54.1, the batch raised `InterfaceError` with one uncommitted row visible on the writing connection. A second connection saw zero rows. Rolling back removed the partial write. Record the runtime and transaction mode when comparing results.
+
 - `batch` exits 1. Both rows are committed and the cursor returns no generated IDs.
 - `per-row` exits 0. Both generated IDs and labels match the rows queried after commit.
 - `rollback` exits 0. The first statement produced a row before the duplicate raised `IntegrityError`. The final query shows an empty table.
