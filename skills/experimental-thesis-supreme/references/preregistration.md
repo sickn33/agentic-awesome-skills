@@ -94,7 +94,7 @@ Plans change. Hiding the change is the problem, not the change. Log each deviati
 
 Distinguish **principled** deviations (fixing a validity problem found after the plan was fixed) from **convenience** deviations (changing the analysis because the planned one gave unfavourable results). The first can strengthen a study; the second destroys its credibility.
 
-When a deviation occurs, report the planned analysis **alongside** the changed one. The changed analysis never replaces the planned one.
+Document the original plan, change, reason, timing and prior access to results. Report both analyses when the planned procedure remains valid and feasible. If it fails or cannot be applied, record why and what could not be estimated. Keep any replacement clearly identified.
 
 ## 7. Timing
 

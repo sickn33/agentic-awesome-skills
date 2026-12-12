@@ -35,7 +35,7 @@ Benchmarks and conversions between d, f, r, η², odds ratios, h, and w are in `
 
 ## 3. Running the calculations
 
-The scripts need Python with statsmodels, scipy, numpy, pandas, and matplotlib. Run them from the skill's `scripts/` directory with `uv`, which needs no permanent install:
+From the skill’s scripts directory, use Python with NumPy, SciPy and statsmodels. Some simulation examples use pandas. Matplotlib is needed for plotting. In an existing environment replace the uv invocation below with python3 - and the same input block. The optional uv examples may download packages.
 
 ```bash
 cd <skill-dir>/scripts
