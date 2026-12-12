@@ -1026,3 +1026,24 @@ assert.deepEqual(mergeBatch.reviewedSkillIds([{status:"R",old_path:"skills/befor
 assert.deepEqual(mergeBatch.reviewedSkillIds([{status:"D",old_path:"skills/removed/SKILL.md",new_path:null}]),["removed"]);
 assert.throws(()=>mergeBatch.reviewedSkillIds([{status:"M",old_path:"LICENSE",new_path:"LICENSE"}]),/canonical skill paths/);
 assert.throws(()=>mergeBatch.reviewedSkillIds([{status:"R",old_path:"skills/before/SKILL.md",new_path:"docs/after.md"}]),/canonical skill paths/);
+
+test("a cross-boundary rename needs fresh full-head review and cannot use a skill receipt", () => {
+  const update = { status: "M", old_path: "skills/demo/SKILL.md", new_path: "skills/demo/SKILL.md" };
+  const out = { status: "R", old_path: "skills/demo/sample.gif", new_path: "docs/sample.gif" };
+  const into = { status: "R", old_path: out.new_path, new_path: out.old_path };
+  for (const move of [out, into]) {
+    for (const records of [[move], [move, update], [update, move, {status:"A", new_path:"docs/index.md"}]]) {
+      assert.throws(() => mergeBatch.canUseSkillReceipt(records, new Set([BASE_SHA]), HEAD_SHA, 123),
+        /requires --reviewed-head/);
+      assert.equal(mergeBatch.canUseSkillReceipt(records, new Set([HEAD_SHA]), HEAD_SHA, 123), false);
+      assert.equal(mergeBatch.isSkillContentRecord(move), true);
+    }
+  }
+  assert.equal(mergeBatch.canUseSkillReceipt([update], new Set(), HEAD_SHA, 123), true);
+  assert.equal(mergeBatch.canUseSkillReceipt([{...into, status:"C"}], new Set(), HEAD_SHA, 123), true);
+  assert.equal(mergeBatch.canUseSkillReceipt([{...out, status:"C"}], new Set(), HEAD_SHA, 123), false);
+  assert.equal(mergeBatch.canUseSkillReceipt([], new Set(), HEAD_SHA, 123), false);
+  assert.equal(mergeBatch.canUseSkillReceipt([
+    {...out, new_path:"skills/another/sample.gif"}
+  ], new Set(), HEAD_SHA, 123), true);
+});
