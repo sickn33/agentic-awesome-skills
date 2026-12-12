@@ -1,6 +1,6 @@
 ---
 name: app-store-optimization
-description: "Complete App Store Optimization (ASO) toolkit for researching, optimizing, and tracking mobile app performance on Apple App Store and Google Play Store"
+description: "Draft Apple App Store and Google Play metadata and analyze supplied reviews and performance data with local ASO calculators. Requires owner data for ranking and conversion analysis."
 risk: critical
 source: community
 date_added: "2026-02-27"
@@ -8,7 +8,7 @@ date_added: "2026-02-27"
 
 # App Store Optimization (ASO) Skill
 
-This comprehensive skill provides complete ASO capabilities for successfully launching and optimizing mobile applications on the Apple App Store and Google Play Store.
+Use the local tools to prepare a draft listing or review evidence supplied by the app owner. Label assumptions and missing metrics explicitly.
 
 ## Scope, evidence and safe use
 

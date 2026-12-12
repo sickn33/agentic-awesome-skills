@@ -1,7 +1,6 @@
 ---
 name: disaster-recovery
-description: Implement disaster recovery strategies and runbooks. Configure RPO/RTO
-  targets and failover procedures. Use when planning for business continuity.
+description: "Plan service recovery after an outage. Set RTO and RPO targets, compare recovery strategies and prepare AWS cross-region failover runbooks and recovery drills."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

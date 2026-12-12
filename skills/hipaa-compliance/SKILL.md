@@ -1,7 +1,6 @@
 ---
 name: hipaa-compliance
-description: Implement HIPAA security and privacy rules. Configure PHI protections
-  and BAA requirements. Use when handling healthcare data.
+description: "Organize a HIPAA safeguard review for protected health information (PHI). Map administrative, physical and technical controls to evidence, track agreements and identify gaps for review."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

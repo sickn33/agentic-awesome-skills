@@ -1,7 +1,6 @@
 ---
 name: audit-logging
-description: Implement centralized audit logging and SIEM integration. Configure log
-  retention and security monitoring. Use when implementing audit trail requirements.
+description: "Plan centralized audit logging and SIEM ingestion across hosts and applications. Choose events, structure JSON logs, configure forwarding and review retention."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

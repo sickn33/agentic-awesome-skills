@@ -1,7 +1,6 @@
 ---
 name: gdpr-compliance
-description: Implement GDPR data protection requirements. Configure consent management,
-  data subject rights, and privacy by design. Use when processing EU personal data.
+description: "Prepare a GDPR evidence review. Map personal data processing, document legal bases and consent, and plan access requests (DSARs) and processor agreement checks."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

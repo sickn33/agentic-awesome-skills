@@ -1,7 +1,6 @@
 ---
 name: pci-dss-compliance
-description: Implement PCI DSS requirements for payment card data. Configure cardholder
-  data environment and security controls. Use when processing payment cards.
+description: "Prepare a PCI DSS assessment of a cardholder data environment. Scope payment flows and review segmentation, encryption, monitoring and supporting evidence with the assessor."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

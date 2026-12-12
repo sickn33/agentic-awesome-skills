@@ -1,7 +1,6 @@
 ---
 name: access-review
-description: Conduct periodic access reviews and certifications. Implement access
-  governance and recertification workflows. Use when managing access compliance.
+description: "Run access audits and user permission reviews for AWS IAM, GitHub and Okta. Flag dormant accounts and unused permissions, collect owner decisions and prepare access certification evidence."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -285,9 +284,9 @@ def list_external_access_candidates():
 
 ## Contents
 
-- [Certification Workflow Automation](references/details.md)
-- [Access Review Checklist](references/details.md)
-- [Best Practices](references/details.md)
+- [Certification Workflow Automation](references/details.md#certification-workflow-automation)
+- [Access Review Checklist](references/details.md#access-review-checklist)
+- [Best Practices](references/details.md#best-practices)
 
 ## When to Use
 
@@ -305,7 +304,10 @@ def list_external_access_candidates():
 ### Example
 
 ```markdown
-Map this skill's control checklist to our current evidence and list gaps.
+Using the redacted team membership export and owner roster, list accounts
+with no current owner. Separate confirmed departures from missing evidence.
+Return the account alias, permission, reviewer, decision and follow-up date.
+Do not change any access.
 ```
 
 > Adapted from [BagelHole/DevOps-Security-Agent-Skills](https://github.com/BagelHole/DevOps-Security-Agent-Skills) (MIT); frontmatter, When to Use/Limitations, and safety boundaries added for upstream compliance. Docs-only import: helper scripts and templates not bundled.

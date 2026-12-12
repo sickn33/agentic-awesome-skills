@@ -1,7 +1,6 @@
 ---
 name: incident-management
-description: Implement incident management processes and escalation procedures. Configure
-  on-call schedules and post-incident reviews. Use when managing production incidents.
+description: "Coordinate service outages and on-call response. Assign severity, escalate to owners, run an incident room and write a postmortem. Use incident-response for suspected security breaches."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
