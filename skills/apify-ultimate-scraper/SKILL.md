@@ -42,12 +42,9 @@ Replace the example URL and field names with verified values. Save the validated
 
 Replace `ACTOR_ID` with the verified identifier. Choose a new output path before starting. Each command below starts a separate remote run, including the preview. Do not repeat a paid run to change formats.
 
-**Quick answer** - Display top few results in chat (no file saved)
-   - **CSV** - Full export with all fields
-   - **JSON** - Full export in JSON format
-2. **Number of results**: Based on character of use case
-
-### Step 4: Run the Script
+- For a terminal preview, omit `--output`. Summarize only the requested public fields.
+- For a spreadsheet, set `--output` to a new CSV path and use `--format csv`.
+- For structured data, set `--output` to a new JSON path and use `--format json`.
 
 **Preview in the terminal without a local export**
 ```bash
