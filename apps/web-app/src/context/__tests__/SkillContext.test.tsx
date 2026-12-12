@@ -4,23 +4,26 @@ import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { SkillProvider, useSkills } from '../SkillContext';
 
+const { readCounts } = vi.hoisted(() => ({ readCounts: vi.fn() }));
+
 // Keep tests deterministic by skipping real Supabase requests.
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     from: vi.fn(() => ({
-      select: vi.fn().mockResolvedValue({ data: [], error: null }),
+      select: vi.fn(() => ({ abortSignal: readCounts })),
     })),
   },
 }));
 
 function SkillsProbe() {
-  const { skills, loading, error, refreshSkills } = useSkills();
+  const { skills, loading, error, refreshSkills, stars } = useSkills();
 
   return (
     <div>
       <span data-testid="loading">{loading ? 'loading' : 'ready'}</span>
       <span data-testid="count">{skills.length}</span>
       <span data-testid="ids">{skills.map((skill) => skill.id).join(',')}</span>
+      <span data-testid="stars">{JSON.stringify(stars)}</span>
       <span data-testid="error">{error ?? ''}</span>
       <button type="button" onClick={() => void refreshSkills()}>refresh</button>
     </div>
@@ -29,6 +32,7 @@ function SkillsProbe() {
 
 describe('SkillProvider', () => {
   beforeEach(() => {
+    readCounts.mockReset().mockResolvedValue({ data: [], error: null });
     (global.fetch as Mock).mockReset();
     (global.fetch as Mock).mockImplementation(() => Promise.reject(new Error('unexpected fetch')));
     window.history.pushState({}, '', '/agentic-awesome-skills/');
@@ -163,6 +167,26 @@ describe('SkillProvider', () => {
     await waitFor(() => expect(screen.getByTestId('ids').textContent).toBe('primary'));
     expect(global.fetch).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('loading').textContent).toBe('ready');
+  });
+
+  it('renders the local catalog before optional counts and ignores invalid feed data', async () => {
+    const primary = { id: 'item', path: 'skills/item', category: 'core', name: 'Item', description: 'Current index' };
+    (global.fetch as Mock).mockResolvedValueOnce({ ok: true, text: async () => JSON.stringify([primary]) });
+    let resolveCounts!: (value: unknown) => void;
+    readCounts.mockReturnValueOnce(new Promise((resolve) => { resolveCounts = resolve; }));
+    const { unmount } = render(<SkillProvider><SkillsProbe /></SkillProvider>);
+    await waitFor(() => expect(readCounts).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('loading').textContent).toBe('ready');
+    expect(screen.getByTestId('ids').textContent).toBe('item');
+    expect(screen.getByTestId('stars').textContent).toBe('{}');
+    await act(async () => resolveCounts({ data: [
+      { skill_id: 'item', star_count: 7 }, { skill_id: 'no', star_count: -1 },
+      { skill_id: 'wrong', star_count: '5' }, { skill_id: '../path', star_count: 1 }, null,
+    ] }));
+    expect(screen.getByTestId('stars').textContent).toBe('{"item":7}');
+    const signal = readCounts.mock.calls[0][0];
+    unmount();
+    expect(signal.aborted).toBe(true);
   });
 
   it('aborts on unmount without requesting the backup catalog', async () => {

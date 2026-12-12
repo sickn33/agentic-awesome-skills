@@ -1,8 +1,24 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { Skill, StarMap } from '../types';
-import { supabase } from '../lib/supabase';
 import { getSkillsIndexCandidateUrls } from '../utils/publicAssetUrls';
-import { isSkillsIndex } from '../utils/skillsIndex';
+import { isCatalogSkillId, isSkillsIndex } from '../utils/skillsIndex';
+
+// The read-only community feed is independent of the authoritative local
+// catalog. Download its SDK only once that catalog is ready for use.
+async function communityStars(signal: AbortSignal): Promise<StarMap> {
+    const { supabase } = await import('../lib/supabase');
+    if (signal.aborted || !supabase) return {};
+    const { data, error } = await supabase.from('skill_stars').select('skill_id, star_count').abortSignal(signal);
+    const stars: StarMap = Object.create(null);
+    if (!error && Array.isArray(data)) {
+        for (const row of data) {
+            if (isCatalogSkillId(row?.skill_id) && Number.isSafeInteger(row.star_count) && row.star_count >= 0) {
+                stars[row.skill_id] = row.star_count;
+            }
+        }
+    }
+    return stars;
+}
 
 interface SkillContextType {
     skills: Skill[];
@@ -76,22 +92,10 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
 
             setSkills(data);
 
-            // Star counts are optional metadata. They must never delay the
-            // authoritative local catalog or make valid routes look missing.
-            if (supabase) {
-                void supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count')
-                    .then(({ data: starData, error }) => {
-                        if (signal.aborted || error || !starData) return;
-                        const starMap: StarMap = {};
-                        starData.forEach((item: { skill_id: string; star_count: number }) => {
-                            starMap[item.skill_id] = item.star_count;
-                        });
-                        setStars(starMap);
-                    }, () => { /* Keep the local catalog usable when stars are offline. */ });
-            }
-
+            void communityStars(signal).then(
+                (counts) => { if (!signal.aborted) setStars(counts); },
+                () => { /* An offline feed must not turn a valid catalog into an error. */ },
+            );
         } catch (err) {
             if (signal.aborted) return;
             const message = err instanceof Error ? err.message : 'Unable to load the skills catalog.';

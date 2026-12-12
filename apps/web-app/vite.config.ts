@@ -9,6 +9,14 @@ import archive from './src/data/releases.json' with { type: 'json' };
 
 const releaseNotes = fs.readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
 const { version } = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+// Ship the browser's release list immediately. Keep the archived bodies in
+// the original, versioned JSON asset until someone opens or searches them.
+const archiveHeaders = {
+  fetchedAt: archive.fetchedAt,
+  releases: archive.releases.map((release, index) => ({
+    ...release, body: index === 0 ? release.body : undefined,
+  })),
+};
 
 // https://vite.dev/config/
 // VITE_BASE_PATH set in CI for GitHub Pages (e.g. /agentic-awesome-skills/); default / for local dev
@@ -23,6 +31,7 @@ export default defineConfig({
     __CATALOG_COUNT__: JSON.parse(fs.readFileSync(new URL('../../skills_index.json', import.meta.url), 'utf8')).length,
     __DOCS_METADATA__: 'globalThis.__AAS_DOCS_METADATA__',
     __AAS_RELEASE_ENTRIES__: JSON.stringify(releaseArchiveEntries(releaseNotes, version, archive.releases)),
+    __AAS_ARCHIVE_HEADERS__: JSON.stringify(archiveHeaders),
   },
   server: {
     fs: {
