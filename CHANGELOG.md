@@ -38,6 +38,62 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [22.2.0] - 2026-12-12 - "Real-Time Communication, SQL and Media Workflows"
+
+AAS adds 41 skills, bringing the catalog to 3,475. This release covers Tencent RTC integrations, SQL correctness, video editing and independent acceptance checks.
+
+### New skills
+
+- Choose among 14 Tencent RTC guides for calls, chat, conferencing, push notifications, voice assistants and SDK log analysis. The guides distinguish local documentation from the separately installed runtime.
+- Check time-zone boundaries in DuckDB, handle SQLite transactions and write conflicts, and calculate running totals when rows share a sort key. Five SQL guides include verification examples.
+- Plan, build and independently verify an increment with the four three-session skills. Save evidence with `task-archive`, evaluate work with `hermes-rubric-assessment-gate` and inspect MCP results with `surfaceloom-verify`.
+- Annotate frames, align speaker captions, review timelines and edit hosted video with `video-annotator`, `whisperx-diarized-captions`, `vidnavigator-watch` and `vidmoat-editing`. Check public clip metrics with `cutline-drops`.
+- Create editable draw.io diagrams, plan a GreatPages landing page and design bilingual interfaces with `suzhe-ui`. Inventory WordPress ACF fields and review web accessibility and consent signals.
+- Review invoice arithmetic and backtest assumptions, research public sources with `suprsonic-web-data` and `shapers-x402`, and compare disclosed cashback offers with `dark-money`.
+
+### Improvements
+
+- Validate the checksum before comparing modern and legacy Nano addresses. Keep the approved request and idempotency key together when retrying a YIR media job.
+- Preview a pinned skill by name when GitHub CLI cannot find its directory. Discover ten additional community resources in the README.
+
+### Security and distribution
+
+- Bundle the Apache-2.0 license with `lintlang-audit`. Keep RTC signing keys on the server and limit VidNavigator requests to its documented endpoint. The bundled video helper refuses to overwrite an existing output.
+
+### Contributors
+
+- Thanks to @AIPID72 ([#3056](https://github.com/sickn33/agentic-awesome-skills/pull/3056)).
+- Thanks to @allangreatsoftwares ([#3060](https://github.com/sickn33/agentic-awesome-skills/pull/3060)).
+- Thanks to @dhyabi2 ([#3057](https://github.com/sickn33/agentic-awesome-skills/pull/3057)).
+- Thanks to @Explor3Universe ([#3061](https://github.com/sickn33/agentic-awesome-skills/pull/3061)).
+- Thanks to @founden-bot ([#3052](https://github.com/sickn33/agentic-awesome-skills/pull/3052)).
+- Thanks to @fredabila ([#3049](https://github.com/sickn33/agentic-awesome-skills/pull/3049)).
+- Thanks to @GargantuaX ([#3055](https://github.com/sickn33/agentic-awesome-skills/pull/3055)).
+- Thanks to @gdfsdjj145 ([#3041](https://github.com/sickn33/agentic-awesome-skills/pull/3041), [#3053](https://github.com/sickn33/agentic-awesome-skills/pull/3053)).
+- Thanks to @Guerrier-florian ([#2992](https://github.com/sickn33/agentic-awesome-skills/pull/2992), [#2993](https://github.com/sickn33/agentic-awesome-skills/pull/2993)).
+- Thanks to @hatemmezlini ([#2996](https://github.com/sickn33/agentic-awesome-skills/pull/2996)).
+- Thanks to @ichenpipi ([#2994](https://github.com/sickn33/agentic-awesome-skills/pull/2994)).
+- Thanks to @Integerous ([#3011](https://github.com/sickn33/agentic-awesome-skills/pull/3011)).
+- Thanks to @ivklgn ([#3058](https://github.com/sickn33/agentic-awesome-skills/pull/3058)).
+- Thanks to @jamesdamonstone ([#3027](https://github.com/sickn33/agentic-awesome-skills/pull/3027)).
+- Thanks to @jeremy665 ([#3020](https://github.com/sickn33/agentic-awesome-skills/pull/3020)).
+- Thanks to @LeonEvo1103 ([#3050](https://github.com/sickn33/agentic-awesome-skills/pull/3050)).
+- Thanks to @Luca-Blight ([#3054](https://github.com/sickn33/agentic-awesome-skills/pull/3054)).
+- Thanks to @mikaozhao-dot ([#3042](https://github.com/sickn33/agentic-awesome-skills/pull/3042)).
+- Thanks to @oldsixxiaolv ([#3036](https://github.com/sickn33/agentic-awesome-skills/pull/3036)).
+- Thanks to @rarora2026-gif ([#3059](https://github.com/sickn33/agentic-awesome-skills/pull/3059)).
+- Thanks to @rhinorescuejason-cpu ([#3043](https://github.com/sickn33/agentic-awesome-skills/pull/3043)).
+- Thanks to @Robocular ([#3038](https://github.com/sickn33/agentic-awesome-skills/pull/3038)).
+- Thanks to @roli-lpci ([#3045](https://github.com/sickn33/agentic-awesome-skills/pull/3045), [#3046](https://github.com/sickn33/agentic-awesome-skills/pull/3046), [#3051](https://github.com/sickn33/agentic-awesome-skills/pull/3051)).
+- Thanks to @shawnlee1011 ([#3044](https://github.com/sickn33/agentic-awesome-skills/pull/3044)).
+- Thanks to @ShianMike ([#3048](https://github.com/sickn33/agentic-awesome-skills/pull/3048)).
+- Thanks to @Shomiko ([#3000](https://github.com/sickn33/agentic-awesome-skills/pull/3000)).
+- Thanks to @Sophie0609 ([#3047](https://github.com/sickn33/agentic-awesome-skills/pull/3047)).
+- Thanks to @tunglambk ([#3039](https://github.com/sickn33/agentic-awesome-skills/pull/3039)).
+- Thanks to @usernamap ([#3062](https://github.com/sickn33/agentic-awesome-skills/pull/3062)).
+- Thanks to @websanya ([#2999](https://github.com/sickn33/agentic-awesome-skills/pull/2999)).
+- Thanks to @xinyanghu7 ([#3063](https://github.com/sickn33/agentic-awesome-skills/pull/3063)).
+
 ## [22.1.0] - 2026-12-10 - "Agent Memory, Media Pipelines, and Regulated Validation"
 
 AAS adds 22 skills, bringing the catalog to 3,434. The additions cover agent memory and code search, local media pipelines, regulated validation and filing readiness, Rust concurrency, and a split thesis and prose workflow set.
