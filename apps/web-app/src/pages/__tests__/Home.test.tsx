@@ -350,6 +350,55 @@ describe('Home', () => {
       );
     }
 
+    it('counts matches before the category filter and can recover without losing any other filters', async () => {
+      localStorage.setItem('aas_skill_shortlist', JSON.stringify(['current', 'other', 'stale']));
+      const skills = [
+        createMockSkill({ id: 'current', category: 'databases', name: 'Data migration', source_type: 'official' }),
+        createMockSkill({ id: 'other', category: 'database', name: 'Data migration', source_type: 'community' }),
+        createMockSkill({ id: 'outside', category: 'design', name: 'Data migration', source_type: 'official' }),
+        createMockSkill({ id: 'stale', category: 'design', name: 'Data backup', source_type: 'official' }),
+      ];
+      renderCatalog(['/?q=data&required=migration&scope=shortlist&source=official&category=design&sort=az'], 0, skills);
+      expect(screen.getByText('No skills found')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'All categories, 1 skill' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Database (1)' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Design (0)' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Build & test, 1 skill')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Search all categories (1)' }));
+      await waitFor(() => expect(screen.getByTestId('location')).not.toHaveTextContent('category='));
+      for (const filter of ['q=data', 'required=migration', 'scope=shortlist', 'source=official', 'sort=az']) {
+        expect(screen.getByTestId('location')).toHaveTextContent(filter);
+      }
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+      expect(screen.getByText('@Data migration')).toBeInTheDocument();
+    });
+
+    it('offers any-word recovery only when it would work under the same constraints', async () => {
+      const skills = [
+        createMockSkill({ id: 'a', name: 'Cloud export', category: 'backend', risk: 'safe' }),
+        createMockSkill({ id: 'b', name: 'Cloud storage', category: 'backend', risk: 'safe' }),
+        createMockSkill({ id: 'c', name: 'Data export', category: 'backend', risk: 'critical' }),
+      ];
+      renderCatalog(['/?q=data+cloud&required=export&risk=safe&category=backend'], 0, skills);
+      expect(screen.getByText('No skills found')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Search all categories/ })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Match any word (1)' }));
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('match=any'));
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+      expect(screen.getByText('@Cloud export')).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText('Required search terms'), { target: { value: 'absent' } });
+      fireEvent.change(screen.getByLabelText('Search matching'), { target: { value: 'all' } });
+      expect(screen.queryByRole('button', { name: /Match any word/ })).not.toBeInTheDocument();
+    });
+
+    it('explains oversized URL terms without silently broadening the results', () => {
+      renderCatalog(['/?required=' + 'x'.repeat(1025)]);
+      expect(screen.getByRole('status')).toHaveTextContent('Shorten required terms to 1024 characters.');
+      expect(screen.queryByTestId('skill-item')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(screen.getByTestId('skill-item')).toBeInTheDocument();
+    });
+
     it('removes individual shared filters and clears all without deleting the shortlist', async () => {
       const skill = createMockSkill({ id: 'react-safe', name: 'React', description: 'React components', category: 'frontend', risk: 'safe' });
       renderCatalog(['/?q=react&category=frontend&risk=safe'], 0, [skill]);

@@ -1,8 +1,35 @@
 import searchText from 'aas-search-text';
-import type { Skill } from '../types';
+import type { CategoryStats, Skill } from '../types';
 
 const { normalizeSearchText, normalizeToken, tokenize } = searchText;
 export const categoryFacet = searchText.normalizeCategory;
+export const MAX_QUERY_LENGTH = 256;
+export const MAX_REQUIRED_LENGTH = 1024;
+
+export function categoryCounts(skills: readonly Skill[]): CategoryStats {
+  const counts: CategoryStats = Object.create(null);
+  for (const skill of skills) {
+    const category = categoryFacet(skill.category);
+    counts[category] = (counts[category] || 0) + 1;
+  }
+  return counts;
+}
+
+type CatalogFilters = {
+  risk: string;
+  source: string;
+  shortlist: ReadonlySet<string> | null;
+};
+
+/** Leave category out so each option predicts the size of that result set. */
+export function filterCatalogScope(skills: readonly Skill[], { risk, source, shortlist }: CatalogFilters) {
+  if (risk === 'all' && source === 'all' && !shortlist) return skills;
+  return skills.filter((skill) => (
+    (risk === 'all' || (skill.risk || 'unknown') === risk)
+    && (source === 'all' || (skill.source_type || 'community') === source)
+    && (!shortlist || shortlist.has(skill.id))
+  ));
+}
 
 export type SearchMode = 'all' | 'any' | 'fuzzy';
 export function searchMode(value: string | null): SearchMode {
@@ -65,6 +92,11 @@ export function createCatalogSearch(skills: readonly Skill[]) {
   }
 
   return (query: string, mode: SearchMode, required = ''): SearchResult => {
+    // Shared URLs can bypass the inputs' maxLength. Never silently drop
+    // required terms or run an unbounded fuzzy match on a pasted URL.
+    if (query.length > MAX_QUERY_LENGTH || required.length > MAX_REQUIRED_LENGTH) {
+      return { skills: [], explanation: () => '' };
+    }
     if (!query.trim() && !required.trim()) return { skills, explanation: () => '' };
     const requiredTerms = terms(required);
     const fuzzy = mode === 'fuzzy';
