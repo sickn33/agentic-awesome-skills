@@ -1584,6 +1584,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  assertSafeDestinationPath,
+  resolveInstallManifestPath,
   assertSafeInstallAncestors,
   copyRecursiveSync,
   replaceManagedEntry,

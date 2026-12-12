@@ -4,7 +4,8 @@
 // Offline recovery only. Never apply an archive to the live installation.
 const fs = require("node:fs");
 const path = require("node:path");
-const { assertSafeInstallAncestors } = require("./install.js");
+const { assertSafeInstallAncestors, assertSafeDestinationPath, resolveInstallManifestPath,
+  readInstallManifest, normalizeManifestEntries } = require("./install.js");
 const SECTIONS = ["originals", "interrupted", "previous-clone", "partial-clone"];
 
 function directory(dir) {
@@ -16,16 +17,58 @@ function listArchives(target) {
   const parent = path.dirname(target);
   directory(parent);
   const prefix = path.basename(target) + ".aas-history-";
-  const archives = [];
+  const archives = [], incomplete = [];
   for (const name of fs.readdirSync(parent).sort()) {
     if (!name.startsWith(prefix) || !/^[a-zA-Z0-9]{6}$/.test(name.slice(prefix.length))) continue;
     const source = path.join(parent, name, "recovery");
+    // A crash between mkdtemp and rename can leave an empty archive.
+    directory(path.join(parent, name));
+    if (!fs.lstatSync(source, { throwIfNoEntry: false })) {
+      incomplete.push(name);
+      continue;
+    }
     directory(source);
     const sections = SECTIONS.filter(part => fs.lstatSync(path.join(source, part),
       { throwIfNoEntry: false })?.isDirectory());
     archives.push({ name, sections, modified: fs.statSync(source).mtime.toISOString() });
   }
-  return { archives, locked: !!fs.lstatSync(target + ".aas-update-lock", { throwIfNoEntry: false }) };
+  return { archives, incomplete, locked: !!fs.lstatSync(target + ".aas-update-lock", { throwIfNoEntry: false }) };
+}
+
+// Only check managed paths. Never infer ownership of other local files.
+function diagnose(target) {
+  const { archives, incomplete, locked } = listArchives(target);
+  const result = { archives: archives.length, incomplete, locked, issues: [], managed: 0 };
+  if (locked) {
+    result.issues.push("update-lock-present");
+    return result;
+  }
+  if (!fs.lstatSync(target, { throwIfNoEntry: false })) {
+    result.issues.push("target-missing");
+    return result;
+  }
+  directory(target);
+  if (!fs.existsSync(resolveInstallManifestPath(target))) {
+    result.issues.push("manifest-missing");
+    return result;
+  }
+  const { entries, invalid } = normalizeManifestEntries(readInstallManifest(target, true));
+  if (invalid.length) throw new Error("Unsafe manifest entries");
+  result.managed = entries.length;
+  for (const entry of entries) {
+    const dest = path.resolve(target, entry);
+    assertSafeDestinationPath(dest, target);
+    if (!fs.lstatSync(dest, { throwIfNoEntry: false })?.isDirectory()) {
+      result.issues.push({ entry, reason: "missing-directory" });
+    } else if (entry !== "docs") {
+      const guide = path.join(dest, "SKILL.md");
+      const stat = fs.lstatSync(guide, { throwIfNoEntry: false });
+      if (!stat?.isFile() || stat.nlink !== 1 || !stat.size) {
+        result.issues.push({ entry, reason: "missing-empty-or-linked-guide" });
+      }
+    }
+  }
+  return result;
 }
 
 function copyTree(source, dest) {
@@ -74,14 +117,19 @@ function recover(target, name, section) {
 if (require.main === module) {
   const [action, target, name, section, ...extra] = process.argv.slice(2);
   try {
-    if (!target || extra.length || !(action === "list" && !name || action === "export" && name && section)) {
-      throw new Error("Usage: node tools/bin/recover.js list <target> | export <target> <archive-name> <section>");
+    const readOnly = ["list", "doctor"].includes(action) && name === undefined;
+    const exporting = action === "export" && name && section;
+    if (!target || extra.length || !(readOnly || exporting)) {
+      throw new Error("Usage: node tools/bin/recover.js list|doctor <target> | export <target> <archive-name> <section>");
     }
     const root = path.resolve(target);
-    console.log(JSON.stringify(action === "list" ? listArchives(root) : recover(root, name, section), null, 2));
+    const report = action === "doctor" ? diagnose(root)
+      : action === "list" ? listArchives(root) : recover(root, name, section);
+    console.log(JSON.stringify(report, null, 2));
+    if (action === "doctor" && (report.issues.length || report.incomplete.length)) process.exitCode = 1;
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
   }
 }
-module.exports = { listArchives, recover };
+module.exports = { diagnose, listArchives, recover };
