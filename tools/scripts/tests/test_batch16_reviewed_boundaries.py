@@ -58,6 +58,39 @@ class ReviewedBoundaries(unittest.TestCase):
             self.assertIsNone(value)
             self.assertTrue(error)
 
+    def test_disk_probe_preserves_collisions_and_checks_readback(self):
+        import errno
+        import io
+        import mmap
+        # Exercise file creation locally. Simulate direct I/O independently of the host OS.
+        api = SimpleNamespace(path=os.path, getpid=os.getpid, open=os.open, close=os.close,
+                              unlink=os.unlink, O_RDONLY=os.O_RDONLY, O_RDWR=os.O_RDWR,
+                              O_CREAT=os.O_CREAT, O_EXCL=os.O_EXCL, O_DIRECT=0,
+                              pwritev=lambda fd, buffers, offset: os.write(fd, buffers[0]))
+        probe = helpers('skills/sybil-glm53-offload-setup/docker/preflight.py', ['odirect'],
+                        {'os': api, 'BLOCK': 4096, 'mmap': mmap, 'errno': errno,
+                         'sys': SimpleNamespace(stderr=io.StringIO()), 'fstype': lambda _: 'test'})['odirect']
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / f'.odirect-probe-{os.getpid()}'
+            path.write_bytes(b'keep me')
+            self.assertEqual(probe(temp), 1)
+            self.assertEqual(path.read_bytes(), b'keep me')
+            api.preadv = lambda *_: 7
+            self.assertEqual(probe(str(path)), 1)
+            path.unlink()
+            self.assertEqual(probe(temp), 1)
+            api.preadv = lambda *_: 4096
+            self.assertEqual(probe(temp), 1)
+
+            def read(fd, buffers, offset):
+                os.lseek(fd, offset, os.SEEK_SET)
+                buffers[0][:] = os.read(fd, 4096)
+                return 4096
+
+            api.preadv = read
+            self.assertEqual(probe(temp), 0)
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
     def test_context_omits_private_requirement_urls_and_options(self):
         ns = helpers('skills/diary/scripts/prepare_context.py', ['extract_tech_stack'], {'re': re})
         with tempfile.TemporaryDirectory() as temp:

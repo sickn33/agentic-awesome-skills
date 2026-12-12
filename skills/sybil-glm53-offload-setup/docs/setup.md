@@ -101,11 +101,9 @@ Tell the user which mode you chose and why, and what to expect. Then continue.
 The store needs a local NVMe filesystem that supports `O_DIRECT`: plain xfs or ext4 on the drive or on an md RAID0.
 
 - **Not suitable:** a loop file on btrfs, network filesystems, FUSE, or tmpfs. Some LUKS setups refuse `O_DIRECT` too.
-- **Check it** with the image's own probe. It needs no GPU:
+- **Check it** from the installed skill directory on Linux. Use a private, approved scratch directory on the target filesystem with no concurrent writers. The bundled probe exclusively creates a temporary file, unlinks it and verifies a 4 KiB write and read. An existing probe name stops the check. The separately published image may contain a different helper.
   ```bash
-  IMG=ghcr.io/sybil-solutions/glm53-flash-offload@sha256:aa74200f16c86588b101be2315aed2f643d148559179eef52a02599016b56e69
-  timeout 900 docker pull "$IMG"
-  mkdir -p /path/on/nvme/glm53 && docker run --rm -v /path/on/nvme/glm53:/nvx "$IMG" python3 /opt/glm53/docker/preflight.py odirect /nvx && echo O_DIRECT_OK
+  python3 docker/preflight.py odirect /path/to/private/nvme/scratch
   ```
 Use an existing scratch filesystem. Modifying system storage or firmware requires its own procedure.
 

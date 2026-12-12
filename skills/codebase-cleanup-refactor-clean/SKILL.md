@@ -1,7 +1,7 @@
 ---
 name: codebase-cleanup-refactor-clean
 description: "Prioritize technical debt across a codebase. Plan incremental refactors across modules, identify duplication and verify behavior after each change."
-risk: safe
+risk: critical
 source: community
 date_added: "2026-02-27"
 ---
@@ -35,7 +35,7 @@ $ARGUMENTS
 
 - Identify high-impact refactor candidates and risks.
 - Break work into small, testable steps.
-- Apply changes with a focus on readability and stability.
+- For a plan-only request, stop before editing. Apply authorized changes in reversible steps.
 - Validate with tests and targeted regression checks.
 - If detailed patterns are required, open `resources/implementation-playbook.md`.
 

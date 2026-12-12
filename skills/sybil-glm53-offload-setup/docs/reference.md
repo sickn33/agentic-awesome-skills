@@ -1,7 +1,7 @@
 # glm-flash-lite: full reference
 
 The complete previous README: every campaign table, quality check, image smoke, configuration variable and
-reproduction pin. The short start-here page is the [README](../README.md); current tables are in
+reproduction pin. The short start-here page is the [README](https://github.com/sybil-solutions/glm-flash-lite/blob/6fe077da79a4d6fc842cf9f50cb703e4409924ca/README.md); current tables are in
 [results.md](results.md), mechanisms and every NVMe-mode setting in [how-it-works.md](how-it-works.md). Since this page
 was written, the NVMe-mode image moved to `ghcr.io/sybil-solutions/glm53-flash-offload@sha256:4732a063...` (v4.2-nvme,
 repo `3bdb502`; before it `99b8926e`, repo `7f1ee89`, local-ai-registry lab acceptance PR #187); the commands below
@@ -46,7 +46,7 @@ GLM53_K_OVL=1`.
 | - | - | 31.57 tok/s aggregate (15.78 per stream) | 2 | 131,072 tokens | 1 |
 | - | - | 33.98 tok/s aggregate (8.62 per stream) | 4 | 131,072 tokens | 1 |
 
-Raw sweep / panel JSONs for every table: [`results/`](../results/). Earlier steps of the same configuration: C056 (staging 2.0 GB, no fused kernels) prefill 626 / 808, decode C1 27.20 /
+Raw sweep / panel JSONs for every table: [`results/`](https://github.com/sybil-solutions/glm-flash-lite/tree/6fe077da79a4d6fc842cf9f50cb703e4409924ca/results/). Earlier steps of the same configuration: C056 (staging 2.0 GB, no fused kernels) prefill 626 / 808, decode C1 27.20 /
 C2 30.72 / C4 34.72 aggregate, C1 at 32k 26.15; C052c (C056 without `-ambs 4`, streams then decode one after
 another) C1 27.32 / C2 27.06 / C4 27.45.
 
@@ -348,7 +348,7 @@ extensions mounted, S3b2 env). Both arms got 1,280 slots and both ran while the 
 The image is at or above the campaign build on the same host state, so the gap to S3b2 comes from the host
 conditions, not the image. The S3b2 table above stays the measured reference. A re-measure with the desktop
 stream and the other slots idle is pending. Raw files, including both scripts:
-[`results/P003-nvme-image-smoke/`](../results/P003-nvme-image-smoke/) (`ab/` for the A/B).
+[`results/P003-nvme-image-smoke/`](https://github.com/sybil-solutions/glm-flash-lite/tree/6fe077da79a4d6fc842cf9f50cb703e4409924ca/results/P003-nvme-image-smoke/) (`ab/` for the A/B).
 
 Run P002b, 2026-10-01, digest `bb633b0b` (streaming fix), README command on a bridge network. The host had one RTX 3090
 left, device 0, which also drives the display (~1 GB less free VRAM than P001's headless GPU 1); every number is within
@@ -364,7 +364,7 @@ left, device 0, which also drives the display (~1 GB less free VRAM than P001's 
 Delivery equals the generation rate from the first bin, with no end-of-answer burst (digest `1159044a`: ~14.4 tok/s
 delivered, ~50 % of the text in the final flush). The local-ai-registry lab gates on the registry launch form all pass,
 including speed: load, chat, reasoning, tools, context (93,437-token prompt), speed 28.8 tok/s over the first 30 s right
-after the context gate; 330 s. Raw files and the bin script: [`results/P002b-stream-fix-smoke/`](../results/P002b-stream-fix-smoke/).
+after the context gate; 330 s. Raw files and the bin script: [`results/P002b-stream-fix-smoke/`](https://github.com/sybil-solutions/glm-flash-lite/tree/6fe077da79a4d6fc842cf9f50cb703e4409924ca/results/P002b-stream-fix-smoke/).
 
 Run P001, 2026-10-01, RTX 3090 (GPU 1 of the measured host), anonymous `docker pull` of the digest, then the README
 command on a bridge network; every number within 5 % of the campaign's G067 (710 / 951, 28.15 / 31.57 / 33.98,
@@ -374,7 +374,7 @@ launch form) also loaded and served, so the flag is recommended but not required
 local-ai-registry lab gates on that start: load, chat, reasoning, tools and context (93,437-token prompt, needle
 found) pass; the speed gate measured 14.4 tok/s over its first 30 s window: that was the half-speed streaming defect of
 this digest (see Known issues), not cache re-warm. Raw files:
-[`results/P001-image-smoke/`](../results/P001-image-smoke/).
+[`results/P001-image-smoke/`](https://github.com/sybil-solutions/glm-flash-lite/tree/6fe077da79a4d6fc842cf9f50cb703e4409924ca/results/P001-image-smoke/).
 
 ## Configuration
 
