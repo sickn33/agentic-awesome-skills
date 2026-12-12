@@ -16,31 +16,14 @@
 
 ### 1. Pipeline as Code 配置
 
-```yaml
-# GitHub Actions 审计要点
-# ❌ 危险模式
-on:
-  pull_request_target:  # 可访问 secrets 的 PR 触发
-    types: [opened]
+GitHub Actions 审计时，分别检查以下配置：
 
-# ❌ 脚本注入
-- run: echo "${{ github.event.issue.title }}"  # 用户输入 → shell
-
-# ❌ 不受限的 token 权限
-permissions: write-all
-
-# ✅ 安全模式
-on:
-  pull_request:  # 无 secrets 访问
-    types: [opened]
-
-# ✅ 固定到 SHA
-- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-
-# ✅ 最小权限
-permissions:
-  contents: read
-```
+| 检查项 | 审计要求 |
+| --- | --- |
+| 触发事件 | 对外部贡献使用低权限的 `pull_request` 检查。禁止在具有写权限或可读取密钥的环境中执行不可信代码。 |
+| 输入处理 | 将议题标题等外部输入作为数据传递，不直接拼接到脚本中。 |
+| 依赖版本 | 将第三方 Action 固定到经过审核的完整提交 SHA。 |
+| 令牌权限 | 默认只授予所需的读取权限，逐项说明需要额外权限的作业。 |
 
 ### 2. 密钥管理
 

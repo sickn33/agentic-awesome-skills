@@ -227,9 +227,7 @@ Every M365 attempt logs to JSONL:
 ```
 
 **Per-user tracker** (atomic):
-```json
-{"user1@<client>.example": 1, "user2@<client>.example": 1, ...}
-```
+Record counts under pseudonymous identifiers. Keep the identity mapping separate and omit credentials from the tracker.
 
 Log approved egress and operators for correlation, without IP rotation to
 evade protections. Apply a defined retention period; do not automatically carry
