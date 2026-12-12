@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { VirtuosoGrid } from 'react-virtuoso';
-import { categoryFacet, matchCatalogSkill, searchMode, type SearchMode } from '../utils/catalogSearch';
+import { categoryFacet, createCatalogSearch, searchMode, type SearchMode } from '../utils/catalogSearch';
 import { CatalogNavigation } from '../components/CatalogNavigation';
 import { CategoryRail } from '../components/CategoryRail';
 import { GuidedDiscovery } from '../components/GuidedDiscovery';
@@ -118,7 +118,7 @@ export function Home(): React.ReactElement {
   const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
 
   useEffect(() => {
-    const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 300);
+    const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 100);
     return () => window.clearTimeout(timeoutId);
   }, [search]);
 
@@ -171,7 +171,7 @@ export function Home(): React.ReactElement {
     setView(getAllowedFilter(searchParams, 'view', VIEW_OPTIONS, 'skills'));
     const nextSearch = getInitialFilter(searchParams, 'q', '');
     setSearch(nextSearch);
-    setDebouncedSearch(nextSearch); // avoid a 300ms unfiltered flash on load/nav
+    setDebouncedSearch(nextSearch); // avoid an unfiltered flash on load/nav
     setCategoryFilter(getCategoryFilter(searchParams, categories, skills.length > 0));
     setMatchMode(searchMode(searchParams.get('match')));
     setRequiredTerms(getInitialFilter(searchParams, 'required', ''));
@@ -181,11 +181,12 @@ export function Home(): React.ReactElement {
     setSortBy(getAllowedFilter(searchParams, 'sort', SORT_OPTIONS, 'default'));
   }, [categories, searchParams, skills.length]);
 
-  const searchMatches = useMemo(() => new Map(skills.map((skill) => [skill.id, matchCatalogSkill(skill, debouncedSearch, matchMode, requiredTerms)])), [skills, debouncedSearch, matchMode, requiredTerms]);
+  const searchCatalog = useMemo(() => createCatalogSearch(skills), [skills]);
+  const searchMatches = useMemo(() => searchCatalog(debouncedSearch, matchMode, requiredTerms),
+    [searchCatalog, debouncedSearch, matchMode, requiredTerms]);
 
   const filteredSkills = useMemo(() => {
-    let result = [...skills];
-    result = result.filter((skill) => searchMatches.get(skill.id)?.matches);
+    let result = [...searchMatches.skills];
     if (categoryFilter !== 'all') result = result.filter((skill) => categoryFacet(skill.category) === categoryFilter);
     if (riskFilter !== 'all') result = result.filter((skill) => (skill.risk || 'unknown') === riskFilter);
     if (sourceFilter !== 'all') result = result.filter((skill) => (skill.source_type || 'community') === sourceFilter);
@@ -194,7 +195,7 @@ export function Home(): React.ReactElement {
     if (sortBy === 'newest') result.sort((a, b) => (b.date_added || '').localeCompare(a.date_added || ''));
     if (sortBy === 'az') result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [categoryFilter, searchMatches, riskFilter, scopeFilter, shortlistIds, skills, sortBy, sourceFilter, stars]);
+  }, [categoryFilter, searchMatches, riskFilter, scopeFilter, shortlistIds, sortBy, sourceFilter, stars]);
 
   const shortlistSkills = useMemo(() => skills.filter((skill) => shortlistIds.includes(skill.id)), [shortlistIds, skills]);
 
@@ -429,7 +430,7 @@ export function Home(): React.ReactElement {
               listClassName="catalog-result-list"
               itemContent={(index) => {
                 const skill = filteredSkills[index];
-                return <SkillCard key={skill.id} skill={skill} starCount={stars[skill.id] || 0} matchExplanation={searchMatches.get(skill.id)?.explanation} shortlisted={shortlistIds.includes(skill.id)} onToggleShortlist={toggleShortlist} />;
+                return <SkillCard key={skill.id} skill={skill} starCount={stars[skill.id] || 0} matchExplanation={searchMatches.explanation(skill)} shortlisted={shortlistIds.includes(skill.id)} onToggleShortlist={toggleShortlist} />;
               }}
             />
           )}

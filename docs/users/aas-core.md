@@ -203,6 +203,13 @@ Results expose `matchedTokens`, `matchedRequiredTerms`, `matchReason`, and the
 normalized `categoryFacet`. These explain retrieval, not suitability. Explicit
 search options are retained in the exported factual session trace.
 
+The web catalog and local Core share literal word matching. Accented words
+and non-Latin scripts retain their spelling. For example, `accessibilità` and
+`東京` can match those words in a description. Copying `Ｎｏｄｅ．ｊｓ` or
+`Node.js.` also finds `Node.js`. This normalization does not translate queries.
+If the catalog uses another language, try its terms or supply alternative names
+in topic mode.
+
 ### Discover skills about a topic
 
 Use `matchMode: "topic"` for ordinary requests about a domain, a technology, or
@@ -229,6 +236,11 @@ together somewhere in the skill. Compound names such as `pg_dump` and `.NET`
 also work as search terms. The optional `relatedTopics` list accepts up to 16
 strings of at most 64 characters, with a combined limit of 32 distinct lookup
 terms or term pairs including required terms.
+
+Local Core builds a compact index in memory on the first topic search.
+Later searches on that catalog reuse it after checking the content digest.
+Catalogs above the memory limits use a direct scan with the same matching
+rules. Neither path writes an index to disk or executes the indexed text.
 
 For comprehensive coverage, pass each `nextCursor` as the next `cursor` with
 the same search inputs and catalog identity. Finish when `nextCursor` is null

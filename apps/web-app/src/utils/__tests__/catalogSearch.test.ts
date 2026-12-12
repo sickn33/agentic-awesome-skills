@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMockSkill } from '../../factories/skill';
-import { categoryFacet, matchCatalogSkill } from '../catalogSearch';
+import { categoryFacet, createCatalogSearch, matchCatalogSkill } from '../catalogSearch';
 
 describe('explicit catalog search', () => {
   const skills = [
@@ -23,6 +23,48 @@ describe('explicit catalog search', () => {
     expect(categoryFacet('front-end')).toBe('frontend');
     expect(categoryFacet('databases')).toBe('database');
     expect(categoryFacet('constructor')).toBe('constructor');
+  });
+
+  it('uses the original catalog order, explains only matched words and intersects all required terms', () => {
+    const search = createCatalogSearch(skills);
+    const result = search('postgres migration POSTGRES', 'any');
+    expect(result.skills).toEqual(skills.slice(0, 2));
+    expect(result.explanation(skills[0])).toBe('Matched terms: migration');
+    expect(result.explanation(skills[1])).toBe('Matched terms: postgres, migration');
+    expect(search('migration postgres', 'all').skills).toEqual([skills[1]]);
+    expect(search('postgres migration', 'any', 'migration database').skills).toEqual(skills.slice(0, 2));
+    expect(search('postgres', 'any', 'absent').skills).toEqual([]);
+    expect(search('', 'all', 'migration').skills).toEqual(skills.slice(0, 2));
+    expect(search('pstgrs', 'fuzzy', 'migration').skills).toEqual([skills[1]]);
+    expect(search('', 'any').skills).toBe(skills);
+  });
+
+  it('builds once on demand and never reuses an older catalog based on IDs alone', () => {
+    let reads = 0;
+    const entry = { ...skills[2], get description() { reads++; return 'Initial content'; } };
+    const search = createCatalogSearch([entry]);
+    expect(search('', 'all').skills).toHaveLength(1);
+    expect(reads).toBe(0);
+    expect(search('initial', 'all').skills).toHaveLength(1);
+    expect(search('content', 'any', 'initial').skills).toHaveLength(1);
+    expect(reads).toBe(1);
+    const updated = createCatalogSearch([{ ...skills[2], description: 'Replacement' }]);
+    expect(updated('initial', 'all').skills).toEqual([]);
+    expect(updated('replacement', 'all').skills).toHaveLength(1);
+  });
+
+  it('preserves multilingual words, accent distinctions and copied technical names', () => {
+    const entries = [
+      createMockSkill({ id: 'one', description: '“Accessibilità” per Ｎｏｄｅ．ｊｓ. 東京、検索。' }),
+      createMockSkill({ id: 'two', description: 'Accessibilitè per Post\u200BgreSQL.' }),
+    ];
+    const search = createCatalogSearch(entries);
+    expect(search('ACCESSIBILITA\u0300', 'all', '東京').skills).toEqual([entries[0]]);
+    expect(search('検索', 'any').skills).toEqual([entries[0]]);
+    expect(search('Node.js.', 'all').skills).toEqual([entries[0]]);
+    expect(search('PostgreSQL', 'all').skills).toEqual([entries[1]]);
+    expect(search('ＰＳＴＧＲＳ', 'fuzzy', 'accessibilitè').skills).toEqual([entries[1]]);
+    expect(search('per', 'all', '未収録').skills).toEqual([]);
   });
 });
 

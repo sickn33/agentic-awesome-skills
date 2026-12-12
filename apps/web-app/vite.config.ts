@@ -16,6 +16,9 @@ const base = process.env.VITE_BASE_PATH ?? '/';
 
 export default defineConfig({
   base,
+  // Prebundle the same CommonJS tokenizer used by the CLI and MCP in dev too.
+  resolve: { alias: { 'aas-search-text': fileURLToPath(new URL('../../tools/lib/aas-v1/normalize.js', import.meta.url)) } },
+  optimizeDeps: { include: ['aas-search-text'] },
   define: {
     __CATALOG_COUNT__: JSON.parse(fs.readFileSync(new URL('../../skills_index.json', import.meta.url), 'utf8')).length,
     __DOCS_METADATA__: 'globalThis.__AAS_DOCS_METADATA__',

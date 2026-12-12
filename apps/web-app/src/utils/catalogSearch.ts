@@ -1,25 +1,20 @@
-import ontology from '../../../../tools/lib/aas-v1/ontology.v1.json';
+import searchText from 'aas-search-text';
 import type { Skill } from '../types';
+
+const { normalizeSearchText, normalizeToken, tokenize } = searchText;
+export const categoryFacet = searchText.normalizeCategory;
 
 export type SearchMode = 'all' | 'any' | 'fuzzy';
 export function searchMode(value: string | null): SearchMode {
   return value === 'any' || value === 'fuzzy' ? value : 'all';
 }
 
-function alias(map: Record<string, string>, value: string): string {
-  return Object.prototype.hasOwnProperty.call(map, value) ? map[value] : value;
-}
-
-export function categoryFacet(value: string): string {
-  return alias(ontology.categoryAliases, (value || 'uncategorized').normalize('NFKC').trim().toLowerCase().replace(/[\s_]+/g, '-'));
-}
-
-function token(value: string): string {
-  return alias(ontology.aliases, value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9+#./-]+/g, '-').replace(/^-+|-+$/g, ''));
+function fields(skill: Skill): string[] {
+  return [skill.id, skill.name, skill.description, skill.category, ...(skill.tags || [])];
 }
 
 function terms(value: string): string[] {
-  return [...new Set(value.trim().split(/\s+/).map(token).filter(Boolean))];
+  return [...new Set(normalizeSearchText(value).trim().split(/\s+/u).map(normalizeToken).filter(Boolean))];
 }
 
 function fuzzyMatch(needle: string, haystack: string): boolean {
@@ -27,28 +22,88 @@ function fuzzyMatch(needle: string, haystack: string): boolean {
   for (const character of needle) {
     const found = haystack.indexOf(character, cursor);
     if (found === -1) return false;
-    cursor = found + 1;
+    cursor = found + character.length;
   }
   return true;
 }
 
-/** Literal modes share Core token aliases. Fuzzy matching is an explicit browser option.
- * Neither mode ranks results or uses risk/source metadata to decide eligibility. */
-export function matchCatalogSkill(skill: Skill, query: string, mode: SearchMode, required = ''): { matches: boolean; explanation: string } {
-  const fields = [skill.id, skill.name, skill.description, skill.category, ...(skill.tags || [])].map((field) => String(field || ''));
-  const tokens = new Set(fields.flatMap((field) => [
-    token(field),
-    ...field.split(/[\s,:;()[\]{}!?"']+/).map((piece) => token(piece.replace(/\.+$/, ''))),
-    ...field.split(/[\s/.,:;()_-]+/).map(token),
-  ]).filter(Boolean));
-  const requiredTerms = terms(required);
-  if ((required.trim() && !requiredTerms.length) || !requiredTerms.every((term) => tokens.has(term))) return { matches: false, explanation: '' };
-  const queryTerms = mode === 'fuzzy' ? query.trim().toLowerCase().split(/\s+/).filter(Boolean) : terms(query);
-  const matched = queryTerms.filter((term) => mode === 'fuzzy'
-    ? fields.some((field) => fuzzyMatch(term, field.toLowerCase()))
-    : tokens.has(term));
-  const matches = !query.trim() || (queryTerms.length > 0 && (mode === 'any' ? matched.length > 0 : matched.length === queryTerms.length));
-  const explanation = [matched.length ? `${mode === 'fuzzy' ? 'Approximate match' : 'Matched terms'}: ${matched.join(', ')}` : '',
-    requiredTerms.length ? `Required: ${requiredTerms.join(', ')}` : ''].filter(Boolean).join(' · ');
-  return { matches, explanation };
+type SearchResult = {
+  skills: readonly Skill[];
+  explanation: (skill: Skill) => string;
+};
+
+/**
+ * Own the index for exactly one catalog snapshot. Browsing without text needs
+ * no index, and a refresh with the same IDs can still change every description.
+ */
+export function createCatalogSearch(skills: readonly Skill[]) {
+  const missing = new Set<Skill>();
+  const fuzzyFields = new Map<Skill, string[]>();
+  let postings: Map<string, Set<Skill>> | undefined;
+
+  function lookup(term: string) {
+    if (!postings) {
+      postings = new Map();
+      for (const skill of skills) {
+        for (const word of tokenize(fields(skill))) {
+          const matches = postings.get(word);
+          if (matches) matches.add(skill);
+          else postings.set(word, new Set([skill]));
+        }
+      }
+    }
+    return postings.get(term) ?? missing;
+  }
+
+  function foldedFields(skill: Skill) {
+    let folded = fuzzyFields.get(skill);
+    if (!folded) {
+      folded = fields(skill).map((field) => normalizeSearchText(field).toLowerCase());
+      fuzzyFields.set(skill, folded);
+    }
+    return folded;
+  }
+
+  return (query: string, mode: SearchMode, required = ''): SearchResult => {
+    if (!query.trim() && !required.trim()) return { skills, explanation: () => '' };
+    const requiredTerms = terms(required);
+    const fuzzy = mode === 'fuzzy';
+    const queryTerms = fuzzy
+      ? normalizeSearchText(query).trim().toLowerCase().split(/\s+/u).filter(Boolean)
+      : terms(query);
+    if ((required.trim() && !requiredTerms.length) || (query.trim() && !queryTerms.length)) {
+      return { skills: [], explanation: () => '' };
+    }
+
+    const mandatory = requiredTerms.map(lookup);
+    const literal = fuzzy ? [] : queryTerms.map(lookup);
+    if (mode === 'all') mandatory.push(...literal);
+    // Posting sets iterate in catalog order. Start with the narrowest required
+    // set and keep that order even when the caller supplied terms in reverse.
+    const smallest = mandatory.sort((a, b) => a.size - b.size)[0];
+    const candidates = smallest ? [...smallest] : skills;
+    const matches = candidates.filter((skill) => {
+      if (!mandatory.every((set) => set.has(skill))) return false;
+      if (mode === 'any' && literal.length) return literal.some((set) => set.has(skill));
+      if (fuzzy && queryTerms.length) {
+        const values = foldedFields(skill);
+        return queryTerms.every((term) => values.some((field) => fuzzyMatch(term, field)));
+      }
+      return true;
+    });
+
+    // The grid needs explanations only for visible results.
+    function explanation(skill: Skill): string {
+      const matched = mode === 'any' ? queryTerms.filter((_, i) => literal[i].has(skill)) : queryTerms;
+      return [matched.length ? `${fuzzy ? 'Approximate match' : 'Matched terms'}: ${matched.join(', ')}` : '',
+        requiredTerms.length ? `Required: ${requiredTerms.join(', ')}` : ''].filter(Boolean).join(' · ');
+    }
+    return { skills: matches, explanation };
+  };
+}
+
+export function matchCatalogSkill(skill: Skill, query: string, mode: SearchMode, required = '') {
+  const result = createCatalogSearch([skill])(query, mode, required);
+  const matches = result.skills.length > 0;
+  return { matches, explanation: matches ? result.explanation(skill) : '' };
 }

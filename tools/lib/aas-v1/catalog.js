@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const versions = require("./versions");
 const { canonicalJson, sha256 } = require("./canonical-json");
-const { compareStrings, sortedUnique, tokenize } = require("./normalize");
-const { indexTopicFields } = require("./topic-index");
+const { compareStrings, sortedUnique, catalogTokensV1 } = require("./normalize");
+const { compileTopicLookup, indexTopicFields } = require("./topic-index");
 const { validateInstance } = require("./schema-validator");
 const { validateSkillFilePath } = require("./skill-files");
 
@@ -96,7 +96,7 @@ function loadBundledCatalog(options = {}) {
       category: entry.category || "unknown",
       tags: sortedUnique(entry.tags || []),
       triggers: sortedUnique(entry.triggers || []),
-      searchTokens: sortedUnique(tokenize([
+      searchTokens: sortedUnique(catalogTokensV1([
         canonicalId,
         entry.id,
         entry.name,
@@ -124,31 +124,43 @@ function loadBundledCatalog(options = {}) {
     ...(offline.manifest.catalogRelease ? { catalogRelease: offline.manifest.catalogRelease } : {}),
   };
   Object.defineProperty(result, "sourceRoot", { value: root });
-  let lastTopicLookup;
   const contentAsset = offline.manifest.assets.find((asset) => asset.path === CONTENT_ASSET);
-  Object.defineProperty(result, "topicIndex", { value(terms) {
-    const key = terms && JSON.stringify(terms);
-    if (lastTopicLookup && lastTopicLookup.key === key) return lastTopicLookup.index;
-    const content = readVerifiedAsset(root, contentAsset);
-    const index = new Map();
-    const wanted = terms && new Set(terms);
-    for (const [position, skill] of skills.entries()) {
+  function* topicDocuments(content) {
+    for (const skill of skills) {
       const { offset, length, sha256: expectedDigest } = skill.untrustedContentRef;
       const bytes = content.subarray(offset, offset + length);
       if (bytes.length !== length || sha256(bytes) !== expectedDigest) {
         throw new Error(`Offline topic content reference is invalid: ${skill.id}`);
       }
       const record = JSON.parse(bytes);
-      if (record.id !== skill.id || typeof record.text !== "string") {
+      if (record.id !== skill.id || typeof record.text !== "string" || sha256(record.text) !== record.sha256) {
         throw new Error(`Offline topic content record is invalid: ${skill.id}`);
       }
-      indexTopicFields(index, position, {
+      yield {
         metadata: [skill.id, sourceIds.get(skill.id), skill.name,
           skill.description, skill.category, ...skill.tags, ...skill.triggers],
         text: record.text,
-      }, wanted);
+      };
     }
-    if (key) lastTopicLookup = { key, index };
+  }
+
+  let lookup;
+  Object.defineProperty(result, "topicIndex", { value(terms) {
+    // Reverify the asset even on a cache hit. Never reuse postings across
+    // catalog instances, keep search terms, or expose mutable cached arrays.
+    const content = readVerifiedAsset(root, contentAsset);
+    if (terms && lookup === undefined) {
+      lookup = skills.every((skill) => skill.untrustedContentRef.length <= 1024 * 1024)
+        ? compileTopicLookup(topicDocuments(content)) : null;
+    }
+    if (terms && lookup) return lookup(terms);
+
+    // Full hosted shard builds use text keys. Oversize local catalogs keep
+    // the exact streaming path, retaining only the requested postings.
+    const index = new Map();
+    const wanted = terms && new Set(terms);
+    let position = 0;
+    for (const fields of topicDocuments(content)) indexTopicFields(index, position++, fields, wanted);
     return index;
   } });
   return result;

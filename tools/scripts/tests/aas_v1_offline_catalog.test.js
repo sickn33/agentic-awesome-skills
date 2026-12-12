@@ -4,7 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-const { buildArtifacts } = require("../build-aas-v1-offline-catalog");
+const { buildArtifacts, updateArtifacts } = require("../build-aas-v1-offline-catalog");
+const { loadBundledCatalog } = require("../../lib/aas-v1/catalog");
 const { CATALOG_ASSET_PATHS } = require("../../lib/aas-v1/cache");
 const versions = require("../../lib/aas-v1/versions");
 
@@ -48,6 +49,38 @@ function fixture(t) {
   require("node:child_process").execFileSync("git", ["init", "-q"], { cwd: root });
   return root;
 }
+
+function searchFixture(t, text) {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, "data/catalog.json"), JSON.stringify({
+    skills: [{ id: "sample", description: "Test entry", path: "skills/sample/SKILL.md" }],
+  }));
+  fs.writeFileSync(path.join(root, "skills/sample/SKILL.md"), text);
+  updateArtifacts(root, buildArtifacts(root).generated, false);
+  return root;
+}
+
+test("local topic lookups are isolated, immutable to callers and reverify even a repeated query", t => {
+  const root = searchFixture(t, "## First topic\nInteractive data.\n");
+  const catalog = loadBundledCatalog({ root });
+  const other = loadBundledCatalog({ root: searchFixture(t, "## Second topic\n") });
+  const terms = ["first topic", "second topic"];
+  const expected = new Map([["first topic", [2]]]);
+  const first = catalog.topicIndex(terms);
+  assert.deepEqual(first, expected);
+  first.get("first topic").push(42);
+  assert.deepEqual(catalog.topicIndex(terms), expected);
+  assert.deepEqual(other.topicIndex(terms), new Map([["second topic", [2]]]));
+  assert.deepEqual(catalog.topicIndex(["interactive"]), new Map([["interactive", [4]]]));
+  assert.deepEqual(catalog.topicIndex(terms), expected);
+  const content = path.join(root, "data/aas-v1/skill-content.v1.ndjson");
+  const original = fs.readFileSync(content, "utf8");
+  fs.writeFileSync(content, original.replace("First", "Other"));
+  assert.throws(() => catalog.topicIndex(terms), /digest mismatch/);
+  assert.throws(() => catalog.topicIndex(["other"]), /digest mismatch/);
+  fs.writeFileSync(content, original);
+  assert.deepEqual(catalog.topicIndex(terms), expected);
+});
 
 test("single primary snapshot uses raw file bytes and separately hashes decoded UTF-8", t => {
   const root = fixture(t);
