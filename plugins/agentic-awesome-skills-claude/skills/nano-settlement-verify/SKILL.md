@@ -41,12 +41,35 @@ Save this as `verify.py` (read it first: it makes one `block_info` request and d
 ```python
 import json, sys, urllib.request, urllib.error
 
+import hashlib
+
+def _key(account):
+    """Decode a Nano address and verify its reversed five-byte BLAKE2b checksum."""
+    if not isinstance(account, str):
+        return None
+    prefix, _, payload = account.partition("_")
+    if prefix not in ("nano", "xrb") or len(payload) != 60 or payload[0] not in "13":
+        return None
+    alphabet = "13456789abcdefghijkmnopqrstuwxyz"
+    value = 0
+    for char in payload:
+        digit = alphabet.find(char)
+        if digit < 0:
+            return None
+        value = (value << 5) | digit
+    key = (value >> 40).to_bytes(32, "big")
+    checksum = hashlib.blake2b(key, digest_size=5).digest()[::-1]
+    return key if checksum == (value & ((1 << 40) - 1)).to_bytes(5, "big") else None
+
 def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
     """Return (exit_code, dict). Integers only; 'could not ask' is never 'invalid'."""
     if not (len(block) == 64 and all(c in "0123456789abcdefABCDEF" for c in block)):
         return 3, {"settled": False, "verdict": "invalid_block"}
     if not expect_raw or not all(c in "0123456789" for c in expect_raw) or int(expect_raw) <= 0:
         return 3, {"settled": False, "verdict": "invalid_amount"}
+    destination = _key(account)
+    if destination is None:
+        return 3, {"settled": False, "verdict": "invalid_account"}
     body = json.dumps({"action": "block_info", "json_block": "true", "hash": block}).encode()
     req = urllib.request.Request(rpc, body, {"Content-Type": "application/json", "User-Agent": "nano-verify-inline"})
     try:
@@ -65,7 +88,8 @@ def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
     if not isinstance(c, dict) or not isinstance(amount, str) or not amount or not all(ch in "0123456789" for ch in amount):
         return 4, {"settled": False, "verdict": "invalid_node_response"}
     ok = (c.get("type") == "state" and info.get("subtype", c.get("subtype")) == "send"
-          and c.get("link_as_account") == account and int(amount) == int(expect_raw))
+          and _key(c.get("link_as_account")) == destination
+          and int(amount) == int(expect_raw))
     if not ok:
         return 3, {"settled": False, "verdict": "mismatch"}
     if info.get("confirmed") != "true":
@@ -89,7 +113,8 @@ python3 verify.py BLOCK_HASH EXPECT_RAW ACCOUNT [RPC_URL]
 - `EXPECT_RAW`: the amount you quoted, in raw, as an integer. 1 XNO is 10^30 raw, so 0.001 XNO is
   `1000000000000000000000000000`. Never use a decimal or float: it has about 15 significant digits and a raw amount
   has 30, so the low digits, where an underpayment hides, would be lost. Decimals are refused as `invalid_amount`.
-- `ACCOUNT`: the `nano_` account you expected to be paid (the block's destination, not the chain it sits on).
+- `ACCOUNT`: the `nano_` account you expected to be paid (the block's destination, not the chain it sits on). A
+  legacy `xrb_` address for the same key is accepted. Both [address encodings](https://docs.nano.org/integration-guides/the-basics/) must have a valid length, alphabet and checksum.
 
 ### 3. Act on the verdict
 
@@ -97,7 +122,7 @@ python3 verify.py BLOCK_HASH EXPECT_RAW ACCOUNT [RPC_URL]
 | --- | --- | --- |
 | 0 | `settled` | continue to the order binding and atomic replay check below |
 | 2 | `unconfirmed` | the node has the block but it is not confirmed: wait briefly, ask again |
-| 3 | `mismatch`, `no_such_block`, `invalid_amount`, `invalid_block` | do not serve |
+| 3 | `mismatch`, `no_such_block`, `invalid_amount`, `invalid_block`, `invalid_account` | do not serve |
 | 4 | `node_unreachable`, `invalid_node_response`, `node_error` | verification failed: do not serve; investigate or retry with a trusted RPC |
 | 64 | usage | fix the call |
 

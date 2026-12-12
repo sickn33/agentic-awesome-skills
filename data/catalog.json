@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T03:39:29.000Z",
-  "total": 3434,
+  "generatedAt": "2026-12-12T01:47:06.000Z",
+  "total": 3475,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -506,6 +506,37 @@
         "program"
       ],
       "path": "skills/ab-testing/SKILL.md"
+    },
+    {
+      "id": "accept-session",
+      "canonical_id": "accept-session",
+      "name": "accept-session",
+      "description": "Independently verify one increment against its agreed scope and Definition of Done.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
+      "source_type": "community",
+      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
+      "license": "MIT",
+      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
+      "tags": [
+        "accept",
+        "session"
+      ],
+      "triggers": [
+        "accept",
+        "session",
+        "independently",
+        "verify",
+        "one",
+        "increment",
+        "against",
+        "agreed",
+        "scope",
+        "definition",
+        "done"
+      ],
+      "path": "skills/accept-session/SKILL.md"
     },
     {
       "id": "acceptance-orchestrator",
@@ -27111,6 +27142,45 @@
       "path": "skills/customs-trade-compliance/SKILL.md"
     },
     {
+      "id": "cutline-drops",
+      "canonical_id": "cutline-drops",
+      "name": "cutline-drops",
+      "description": "Check public short-video metrics, flag unusual engagement and estimate clipping payouts with Cutline MCP. Paid x402 verification requires explicit approval.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "official",
+      "source_repo": "Robocular/cutline-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/Robocular/cutline-mcp/blob/eade625df59f728256df93518c944199817ce3c7/LICENSE",
+      "tags": [
+        "video",
+        "tiktok",
+        "instagram-reels",
+        "youtube-shorts",
+        "clipping",
+        "view-verification",
+        "mcp",
+        "x402",
+        "creator-economy"
+      ],
+      "triggers": [
+        "video",
+        "tiktok",
+        "instagram-reels",
+        "youtube-shorts",
+        "clipping",
+        "view-verification",
+        "mcp",
+        "x402",
+        "creator-economy",
+        "cutline",
+        "drops",
+        "check"
+      ],
+      "path": "skills/cutline-drops/SKILL.md"
+    },
+    {
       "id": "cv-generator",
       "canonical_id": "cv-generator",
       "name": "cv-generator",
@@ -27326,6 +27396,37 @@
         "62386"
       ],
       "path": "skills/dali-short-address-commissioner/SKILL.md"
+    },
+    {
+      "id": "dark-money",
+      "canonical_id": "dark-money",
+      "name": "dark-money",
+      "description": "Route a Dark Money member's purchase through a tracked cashback link so they earn cashback at 200+ online stores.",
+      "category": "shopping",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "cashback",
+        "shopping",
+        "finance",
+        "mcp"
+      ],
+      "triggers": [
+        "cashback",
+        "shopping",
+        "finance",
+        "mcp",
+        "dark",
+        "money",
+        "route",
+        "member",
+        "purchase",
+        "through",
+        "tracked",
+        "link"
+      ],
+      "path": "skills/dark-money/SKILL.md"
     },
     {
       "id": "darkmoon-pentest",
@@ -31771,6 +31872,37 @@
       "path": "skills/deterministic-design/SKILL.md"
     },
     {
+      "id": "dev-session",
+      "canonical_id": "dev-session",
+      "name": "dev-session",
+      "description": "Implement a single approved increment on its own branch and report the agreed acceptance checks.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
+      "source_type": "community",
+      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
+      "license": "MIT",
+      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
+      "tags": [
+        "dev",
+        "session"
+      ],
+      "triggers": [
+        "dev",
+        "session",
+        "single",
+        "approved",
+        "increment",
+        "own",
+        "branch",
+        "report",
+        "agreed",
+        "acceptance",
+        "checks"
+      ],
+      "path": "skills/dev-session/SKILL.md"
+    },
+    {
       "id": "dev-to-hashnode",
       "canonical_id": "dev-to-hashnode",
       "name": "dev-to-hashnode",
@@ -34086,6 +34218,43 @@
       "path": "skills/draft-my-comments/SKILL.md"
     },
     {
+      "id": "drawio-diagrams",
+      "canonical_id": "drawio-diagrams",
+      "name": "drawio-diagrams",
+      "description": "Use when creating, validating, or re-exporting editable .drawio architecture, DFD, sequence, and slide diagrams with non-crossing orthogonal routing and native CLI export.",
+      "category": "design",
+      "risk": "critical",
+      "source": "https://github.com/websanya/drawio-diagrams/tree/efaab0cb1069ede2059d7dba8b2b7424e61b06f3/skills/drawio-diagrams",
+      "source_type": "official",
+      "source_repo": "websanya/drawio-diagrams",
+      "license": "MIT",
+      "license_source": "https://github.com/websanya/drawio-diagrams/blob/efaab0cb1069ede2059d7dba8b2b7424e61b06f3/LICENSE",
+      "tags": [
+        "drawio",
+        "diagrams",
+        "architecture",
+        "dfd",
+        "sequence-diagram",
+        "orthogonal-routing",
+        "export"
+      ],
+      "triggers": [
+        "drawio",
+        "diagrams",
+        "architecture",
+        "dfd",
+        "sequence-diagram",
+        "orthogonal-routing",
+        "export",
+        "creating",
+        "validating",
+        "re",
+        "exporting",
+        "editable"
+      ],
+      "path": "skills/drawio-diagrams/SKILL.md"
+    },
+    {
       "id": "drizzle-migration-conflict",
       "canonical_id": "drizzle-migration-conflict",
       "name": "drizzle-migration-conflict",
@@ -34277,6 +34446,39 @@
         "hive"
       ],
       "path": "skills/duckdb-analytics/SKILL.md"
+    },
+    {
+      "id": "duckdb-timestamptz-day-bounds",
+      "canonical_id": "duckdb-timestamptz-day-bounds",
+      "name": "duckdb-timestamptz-day-bounds",
+      "description": "Fix DuckDB TIMESTAMPTZ filters whose results change with the session time zone. Define calendar-day bounds explicitly and verify DST and boundary rows.",
+      "category": "data",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "duckdb",
+        "sql",
+        "timestamp",
+        "timezone",
+        "dst",
+        "analytics"
+      ],
+      "triggers": [
+        "duckdb",
+        "sql",
+        "timestamp",
+        "timezone",
+        "dst",
+        "analytics",
+        "timestamptz",
+        "day",
+        "bounds",
+        "fix",
+        "filters",
+        "whose"
+      ],
+      "path": "skills/duckdb-timestamptz-day-bounds/SKILL.md"
     },
     {
       "id": "duplicate-content-checker",
@@ -36769,6 +36971,43 @@
       "path": "skills/etsy-shop-sales-history/SKILL.md"
     },
     {
+      "id": "eu-einvoicing-en16931-compliance",
+      "canonical_id": "eu-einvoicing-en16931-compliance",
+      "name": "eu-einvoicing-en16931-compliance",
+      "description": "Audit and convert European EN 16931 B2B e-invoices (Factur-X PDF/A-3, XRechnung 3.0, Peppol BIS 3.0 UBL), EU VAT/VIES Art. 138, and ISO 20022 SEPA pain.001 XML.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "einvoicing",
+        "factur-x",
+        "peppol",
+        "xrechnung",
+        "en16931",
+        "sepa",
+        "vat",
+        "vies",
+        "europe",
+        "compliance"
+      ],
+      "triggers": [
+        "einvoicing",
+        "factur-x",
+        "peppol",
+        "xrechnung",
+        "en16931",
+        "sepa",
+        "vat",
+        "vies",
+        "europe",
+        "compliance",
+        "eu",
+        "audit"
+      ],
+      "path": "skills/eu-einvoicing-en16931-compliance/SKILL.md"
+    },
+    {
       "id": "eu-uk-gmp-inspection-readiness",
       "canonical_id": "eu-uk-gmp-inspection-readiness",
       "name": "eu-uk-gmp-inspection-readiness",
@@ -36805,6 +37044,43 @@
         "inspection"
       ],
       "path": "skills/eu-uk-gmp-inspection-readiness/SKILL.md"
+    },
+    {
+      "id": "eu-web-compliance",
+      "canonical_id": "eu-web-compliance",
+      "name": "eu-web-compliance",
+      "description": "Heuristic static scanner and implementation patterns for Next.js, React, and HTML frontends targeting GDPR/CNIL consent gating, EAA/WCAG 2.1 AA, and EU legal footers.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/Guerrier-florian/eu-web-compliance",
+      "source_type": "community",
+      "source_repo": "Guerrier-florian/eu-web-compliance",
+      "license": "MIT",
+      "license_source": "https://github.com/Guerrier-florian/eu-web-compliance/blob/main/LICENSE",
+      "tags": [
+        "gdpr",
+        "cnil",
+        "accessibility",
+        "wcag",
+        "eaa",
+        "compliance",
+        "frontend"
+      ],
+      "triggers": [
+        "gdpr",
+        "cnil",
+        "accessibility",
+        "wcag",
+        "eaa",
+        "compliance",
+        "frontend",
+        "eu",
+        "web",
+        "heuristic",
+        "static",
+        "scanner"
+      ],
+      "path": "skills/eu-web-compliance/SKILL.md"
     },
     {
       "id": "evaluation",
@@ -46002,6 +46278,38 @@
       "path": "skills/graphql-schema/SKILL.md"
     },
     {
+      "id": "greatpages-landing-page",
+      "canonical_id": "greatpages-landing-page",
+      "name": "greatpages-landing-page",
+      "description": "Creates, redesigns and publishes high-converting landing pages on GreatPages through its MCP server. Use for lead capture, sales, local business, event and launch pages.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "landing-page",
+        "greatpages",
+        "mcp",
+        "seo",
+        "lead-capture"
+      ],
+      "triggers": [
+        "landing-page",
+        "greatpages",
+        "mcp",
+        "seo",
+        "lead-capture",
+        "landing",
+        "page",
+        "creates",
+        "redesigns",
+        "publishes",
+        "high",
+        "converting"
+      ],
+      "path": "skills/greatpages-landing-page/SKILL.md"
+    },
+    {
       "id": "gridpin-offline-geocoding",
       "canonical_id": "gridpin-offline-geocoding",
       "name": "gridpin-offline-geocoding",
@@ -47055,6 +47363,40 @@
         "local"
       ],
       "path": "skills/hermes-blind/SKILL.md"
+    },
+    {
+      "id": "hermes-rubric-assessment-gate",
+      "canonical_id": "hermes-rubric-assessment-gate",
+      "name": "hermes-rubric-assessment-gate",
+      "description": "Gate saved Hermes Rubric 1.2.3 assessments offline on evidence coverage and a caller-defined score threshold, with JUnit output for CI.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/hermes-labs-ai/hermes-rubric",
+      "source_type": "community",
+      "source_repo": "hermes-labs-ai/hermes-rubric",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/hermes-labs-ai/hermes-rubric/blob/7e76838657e4bafe0d5b35928eb7ae85e3c0abc7/LICENSE",
+      "tags": [
+        "agent-evaluation",
+        "evidence-coverage",
+        "junit",
+        "ci"
+      ],
+      "triggers": [
+        "agent-evaluation",
+        "evidence-coverage",
+        "junit",
+        "ci",
+        "hermes",
+        "rubric",
+        "assessment",
+        "gate",
+        "saved",
+        "assessments",
+        "offline",
+        "evidence"
+      ],
+      "path": "skills/hermes-rubric-assessment-gate/SKILL.md"
     },
     {
       "id": "hf-cli",
@@ -72334,6 +72676,37 @@
       "path": "skills/plan-ledger-tasks-yylo/SKILL.md"
     },
     {
+      "id": "plan-session",
+      "canonical_id": "plan-session",
+      "name": "plan-session",
+      "description": "Agree on a product backlog, a Definition of Done and a sequence of testable increments with the project owner.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
+      "source_type": "community",
+      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
+      "license": "MIT",
+      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
+      "tags": [
+        "plan",
+        "session"
+      ],
+      "triggers": [
+        "plan",
+        "session",
+        "agree",
+        "product",
+        "backlog",
+        "definition",
+        "done",
+        "sequence",
+        "testable",
+        "increments",
+        "owner"
+      ],
+      "path": "skills/plan-session/SKILL.md"
+    },
+    {
       "id": "plan-writing",
       "canonical_id": "plan-writing",
       "name": "plan-writing",
@@ -76425,6 +76798,70 @@
         "uv"
       ],
       "path": "skills/python-pro/SKILL.md"
+    },
+    {
+      "id": "python-sqlite-batch-returning",
+      "canonical_id": "python-sqlite-batch-returning",
+      "name": "python-sqlite-batch-returning",
+      "description": "Fix Python sqlite3 batches that write rows but discard RETURNING records. Collect generated values and verify the transaction result.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "sqlite",
+        "returning",
+        "transactions",
+        "data-integrity"
+      ],
+      "triggers": [
+        "python",
+        "sqlite",
+        "returning",
+        "transactions",
+        "data-integrity",
+        "batch",
+        "fix",
+        "sqlite3",
+        "batches",
+        "write",
+        "rows",
+        "discard"
+      ],
+      "path": "skills/python-sqlite-batch-returning/SKILL.md"
+    },
+    {
+      "id": "python-sqlite-transaction-control",
+      "canonical_id": "python-sqlite-transaction-control",
+      "name": "python-sqlite-transaction-control",
+      "description": "Fix partial SQLite writes in Python after an error. Trace sqlite3 autocommit and executescript boundaries, then verify rollback from a separate connection.",
+      "category": "database",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "python",
+        "sqlite",
+        "sqlite3",
+        "transactions",
+        "rollback"
+      ],
+      "triggers": [
+        "python",
+        "sqlite",
+        "sqlite3",
+        "transactions",
+        "rollback",
+        "transaction",
+        "control",
+        "fix",
+        "partial",
+        "writes",
+        "after",
+        "error"
+      ],
+      "path": "skills/python-sqlite-transaction-control/SKILL.md"
     },
     {
       "id": "python-subprocess-pipe-capture",
@@ -86183,6 +86620,43 @@
       "path": "skills/shader-programming-glsl/SKILL.md"
     },
     {
+      "id": "shapers-x402",
+      "canonical_id": "shapers-x402",
+      "name": "shapers-x402",
+      "description": "Discover and verify engineers and scientists from public work (GitHub PRs, ORCID papers, patents, SBIR) over stateless Base USDC x402 endpoints.",
+      "category": "mcp",
+      "risk": "critical",
+      "source": "https://github.com/Luca-Blight/shapers-mcp",
+      "source_type": "community",
+      "source_repo": "Luca-Blight/shapers-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/Luca-Blight/shapers-mcp/blob/aa3a27e7f0a3936ffdbf0a77bfe489a1f41a9ccd/LICENSE",
+      "tags": [
+        "mcp",
+        "x402",
+        "usdc",
+        "technical-recruiting",
+        "research",
+        "patents",
+        "sourcing"
+      ],
+      "triggers": [
+        "mcp",
+        "x402",
+        "usdc",
+        "technical-recruiting",
+        "research",
+        "patents",
+        "sourcing",
+        "shapers",
+        "discover",
+        "verify",
+        "engineers",
+        "scientists"
+      ],
+      "path": "skills/shapers-x402/SKILL.md"
+    },
+    {
       "id": "shark",
       "canonical_id": "shark",
       "name": "shark",
@@ -89090,6 +89564,37 @@
       "path": "skills/sql-pro/SKILL.md"
     },
     {
+      "id": "sql-running-totals-tied-order",
+      "canonical_id": "sql-running-totals-tied-order",
+      "name": "sql-running-totals-tied-order",
+      "description": "Fix SQL running totals that jump or vary when events share a timestamp. Specify the window frame, stable row order, partition, and report cutoff.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sql",
+        "analytics",
+        "window-functions",
+        "testing"
+      ],
+      "triggers": [
+        "sql",
+        "analytics",
+        "window-functions",
+        "testing",
+        "running",
+        "totals",
+        "tied",
+        "order",
+        "fix",
+        "jump",
+        "vary",
+        "events"
+      ],
+      "path": "skills/sql-running-totals-tied-order/SKILL.md"
+    },
+    {
       "id": "sql-sentinel",
       "canonical_id": "sql-sentinel",
       "name": "sql-sentinel",
@@ -89193,6 +89698,38 @@
         "enforce"
       ],
       "path": "skills/sqlite-development/SKILL.md"
+    },
+    {
+      "id": "sqlite-versioned-write-conflicts",
+      "canonical_id": "sqlite-versioned-write-conflicts",
+      "name": "sqlite-versioned-write-conflicts",
+      "description": "Prevent stale reads from overwriting newer SQLite changes. Use versioned conditional writes and verify the conflict path with separate connections.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sqlite",
+        "concurrency",
+        "versioning",
+        "data-integrity",
+        "optimistic-locking"
+      ],
+      "triggers": [
+        "sqlite",
+        "concurrency",
+        "versioning",
+        "data-integrity",
+        "optimistic-locking",
+        "versioned",
+        "write",
+        "conflicts",
+        "prevent",
+        "stale",
+        "reads",
+        "overwriting"
+      ],
+      "path": "skills/sqlite-versioned-write-conflicts/SKILL.md"
     },
     {
       "id": "sqlmap-database-pentesting",
@@ -91323,6 +91860,74 @@
       "path": "skills/supply-chain-security/SKILL.md"
     },
     {
+      "id": "suprsonic-web-data",
+      "canonical_id": "suprsonic-web-data",
+      "name": "suprsonic-web-data",
+      "description": "Get Google results, Maps places and reviews, pages as Markdown, screenshots, company data and verified work emails through the Suprsonic API with one key.",
+      "category": "research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "web-search",
+        "serp",
+        "scraping",
+        "enrichment",
+        "email-verification",
+        "api"
+      ],
+      "triggers": [
+        "web-search",
+        "serp",
+        "scraping",
+        "enrichment",
+        "email-verification",
+        "api",
+        "suprsonic",
+        "web",
+        "data",
+        "get",
+        "google",
+        "results"
+      ],
+      "path": "skills/suprsonic-web-data/SKILL.md"
+    },
+    {
+      "id": "surfaceloom-verify",
+      "canonical_id": "surfaceloom-verify",
+      "name": "surfaceloom-verify",
+      "description": "Run registered SurfaceLoom MCP verification Cases and triage failure-first ai-review.md reports while keeping untrusted evidence isolated.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/LeonEvo1103/surfaceloom",
+      "source_type": "community",
+      "source_repo": "LeonEvo1103/surfaceloom",
+      "license": "MIT",
+      "license_source": "https://github.com/LeonEvo1103/surfaceloom/blob/dc9536f07921796c1ad2d8e5f5eb500b49c55a39/LICENSE",
+      "tags": [
+        "testing",
+        "mcp",
+        "ai-agents",
+        "playwright",
+        "verification"
+      ],
+      "triggers": [
+        "testing",
+        "mcp",
+        "ai-agents",
+        "playwright",
+        "verification",
+        "surfaceloom",
+        "verify",
+        "run",
+        "registered",
+        "cases",
+        "triage",
+        "failure"
+      ],
+      "path": "skills/surfaceloom-verify/SKILL.md"
+    },
+    {
       "id": "survey-generator",
       "canonical_id": "survey-generator",
       "name": "survey-generator",
@@ -91354,6 +91959,43 @@
         "curated"
       ],
       "path": "skills/survey-generator/SKILL.md"
+    },
+    {
+      "id": "suzhe-ui",
+      "canonical_id": "suzhe-ui",
+      "name": "suzhe-ui",
+      "description": "Build restrained commerce and editorial web UIs with CJK/Latin tokens, one signature visual per page, device-tiered motion, and 16 rejected anti-patterns.",
+      "category": "frontend",
+      "risk": "none",
+      "source": "https://github.com/suzhe-ai/suzhe-ui",
+      "source_type": "community",
+      "source_repo": "suzhe-ai/suzhe-ui",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/suzhe-ai/suzhe-ui/blob/3ec71dac38d7d35eb5563e7cb427f0baafe7d551/LICENSE",
+      "tags": [
+        "frontend",
+        "ui-ux",
+        "design-systems",
+        "typography",
+        "cjk",
+        "motion",
+        "web-performance"
+      ],
+      "triggers": [
+        "frontend",
+        "ui-ux",
+        "design-systems",
+        "typography",
+        "cjk",
+        "motion",
+        "web-performance",
+        "suzhe",
+        "ui",
+        "restrained",
+        "commerce",
+        "editorial"
+      ],
+      "path": "skills/suzhe-ui/SKILL.md"
     },
     {
       "id": "sveltekit",
@@ -92262,6 +92904,42 @@
         "web"
       ],
       "path": "skills/tapline-search-api/SKILL.md"
+    },
+    {
+      "id": "task-archive",
+      "canonical_id": "task-archive",
+      "name": "task-archive",
+      "description": "Persist task plans, decisions, and verification evidence to .agent-archive/ at milestones so multi-session debugging, design, and review workflows resume cleanly.",
+      "category": "workflow-automation",
+      "risk": "critical",
+      "source": "https://github.com/ichenpipi/task-archive/tree/6776bb7417e84ceef20819cf33f3c1a6d1977224/skills/task-archive",
+      "source_type": "community",
+      "source_repo": "ichenpipi/task-archive",
+      "license": "MIT",
+      "license_source": "https://github.com/ichenpipi/task-archive/blob/6776bb7417e84ceef20819cf33f3c1a6d1977224/LICENSE",
+      "tags": [
+        "task-archive",
+        "handoff",
+        "session-continuity",
+        "checkpoint",
+        "workflow",
+        "cli"
+      ],
+      "triggers": [
+        "task-archive",
+        "handoff",
+        "session-continuity",
+        "checkpoint",
+        "workflow",
+        "cli",
+        "task",
+        "archive",
+        "persist",
+        "plans",
+        "decisions",
+        "verification"
+      ],
+      "path": "skills/task-archive/SKILL.md"
     },
     {
       "id": "task-intelligence",
@@ -94125,6 +94803,38 @@
       "path": "skills/threat-modeling-expert/SKILL.md"
     },
     {
+      "id": "three-session-setup",
+      "canonical_id": "three-session-setup",
+      "name": "three-session-setup",
+      "description": "Set up templates for separate planning, implementation and acceptance sessions in an existing repository.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
+      "source_type": "community",
+      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
+      "license": "MIT",
+      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
+      "tags": [
+        "three",
+        "session",
+        "setup"
+      ],
+      "triggers": [
+        "three",
+        "session",
+        "setup",
+        "set",
+        "up",
+        "separate",
+        "planning",
+        "acceptance",
+        "sessions",
+        "existing",
+        "repository"
+      ],
+      "path": "skills/three-session-setup/SKILL.md"
+    },
+    {
       "id": "threejs-animation",
       "canonical_id": "threejs-animation",
       "name": "threejs-animation",
@@ -95283,6 +95993,41 @@
       "path": "skills/trading-ledger/SKILL.md"
     },
     {
+      "id": "trading-overfitting-dsr-validator",
+      "canonical_id": "trading-overfitting-dsr-validator",
+      "name": "trading-overfitting-dsr-validator",
+      "description": "Audit closed-trade CSV backtests for curve-fitting with Deflated Sharpe Ratio, t-stat, Ex-Top-5 stripping, and deterministic bootstrap.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/AIPID72/trading-overfitting-dsr-validator",
+      "source_type": "community",
+      "source_repo": "AIPID72/trading-overfitting-dsr-validator",
+      "license": "MIT",
+      "license_source": "https://github.com/AIPID72/trading-overfitting-dsr-validator/blob/main/LICENSE",
+      "tags": [
+        "quant",
+        "backtesting",
+        "overfitting",
+        "python",
+        "csv"
+      ],
+      "triggers": [
+        "quant",
+        "backtesting",
+        "overfitting",
+        "python",
+        "csv",
+        "trading",
+        "dsr",
+        "validator",
+        "audit",
+        "closed",
+        "trade",
+        "backtests"
+      ],
+      "path": "skills/trading-overfitting-dsr-validator/SKILL.md"
+    },
+    {
       "id": "traffic-potential-calculator",
       "canonical_id": "traffic-potential-calculator",
       "name": "traffic-potential-calculator",
@@ -95768,6 +96513,482 @@
         "procedures"
       ],
       "path": "skills/trpc-fullstack/SKILL.md"
+    },
+    {
+      "id": "trtc",
+      "canonical_id": "trtc",
+      "name": "trtc",
+      "description": "Use for Tencent RTC (TRTC) requests: integrate, build, troubleshoot, price, migrate or query SDK/docs.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "tencent",
+        "rtc",
+        "requests",
+        "integrate",
+        "troubleshoot",
+        "price",
+        "migrate",
+        "query"
+      ],
+      "path": "skills/trtc/SKILL.md"
+    },
+    {
+      "id": "trtc-ai-oral-coach",
+      "canonical_id": "trtc-ai-oral-coach",
+      "name": "trtc-ai-oral-coach",
+      "description": "Build an AI English speaking coach powered by Tencent Cloud TRTC Conversational AI (voice-first).",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "ai",
+        "oral",
+        "coach",
+        "english",
+        "speaking",
+        "powered",
+        "tencent",
+        "cloud"
+      ],
+      "path": "skills/trtc-ai-oral-coach/SKILL.md"
+    },
+    {
+      "id": "trtc-ai-realtime-interpreter",
+      "canonical_id": "trtc-ai-realtime-interpreter",
+      "name": "trtc-ai-realtime-interpreter",
+      "description": "Build real-time AI interpretation powered by Tencent Cloud TRTC Conversational AI (voice-first).",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "ai",
+        "realtime",
+        "interpreter",
+        "real",
+        "time",
+        "interpretation",
+        "powered",
+        "tencent"
+      ],
+      "path": "skills/trtc-ai-realtime-interpreter/SKILL.md"
+    },
+    {
+      "id": "trtc-ai-service",
+      "canonical_id": "trtc-ai-service",
+      "name": "trtc-ai-service",
+      "description": "Build AI customer service powered by Tencent Cloud TRTC Conversational AI (voice-first).",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "ai",
+        "customer",
+        "powered",
+        "tencent",
+        "cloud",
+        "conversational",
+        "voice",
+        "first"
+      ],
+      "path": "skills/trtc-ai-service/SKILL.md"
+    },
+    {
+      "id": "trtc-call",
+      "canonical_id": "trtc-call",
+      "name": "trtc-call",
+      "description": "Integrate TRTC Call (TUICallKit) into a Flutter or native iOS Swift app: 1v1 and group audio/video calls, embedding a call button in IM chat, feature extension and troubleshooting.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "call",
+        "integrate",
+        "tuicallkit",
+        "flutter",
+        "native",
+        "ios",
+        "swift",
+        "app"
+      ],
+      "path": "skills/trtc-call/SKILL.md"
+    },
+    {
+      "id": "trtc-chat",
+      "canonical_id": "trtc-chat",
+      "name": "trtc-chat",
+      "description": "Chat (IM) integration domain skill for Vue 3 Web: full/direct chat integration (Path A/B/C/D), customization and troubleshooting. Entered via the root trtc dispatcher after product=chat routing.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "chat",
+        "im",
+        "integration",
+        "domain",
+        "skill",
+        "vue",
+        "web",
+        "full"
+      ],
+      "path": "skills/trtc-chat/SKILL.md"
+    },
+    {
+      "id": "trtc-chat-android",
+      "canonical_id": "trtc-chat-android",
+      "name": "trtc-chat-android",
+      "description": "Android Chat (IM) integration for TUIKit: View/Compose UI integration, customization, troubleshooting, demo data and capability boundaries.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "chat",
+        "android",
+        "im",
+        "integration",
+        "tuikit",
+        "view",
+        "compose",
+        "ui"
+      ],
+      "path": "skills/trtc-chat-android/SKILL.md"
+    },
+    {
+      "id": "trtc-chat-ios",
+      "canonical_id": "trtc-chat-ios",
+      "name": "trtc-chat-ios",
+      "description": "Integrate or troubleshoot Tencent TUIChatKit for iOS, tracing UIKit and SwiftUI components, configuration and source changes.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "chat",
+        "ios",
+        "integrate",
+        "troubleshoot",
+        "tencent",
+        "tuichatkit",
+        "tracing",
+        "uikit"
+      ],
+      "path": "skills/trtc-chat-ios/SKILL.md"
+    },
+    {
+      "id": "trtc-chat-ohos",
+      "canonical_id": "trtc-chat-ohos",
+      "name": "trtc-chat-ohos",
+      "description": "HarmonyOS NEXT / OpenHarmony ArkTS Chat UI for TUIKit AtomicX: existing app or demo integration, customization, troubleshooting, demo data and capability boundaries.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "chat",
+        "ohos",
+        "harmonyos",
+        "next",
+        "openharmony",
+        "arkts",
+        "ui",
+        "tuikit"
+      ],
+      "path": "skills/trtc-chat-ohos/SKILL.md"
+    },
+    {
+      "id": "trtc-conference",
+      "canonical_id": "trtc-conference",
+      "name": "trtc-conference",
+      "description": "Build a TRTC Conference Web app step by step: capability overview, scenario matching, integration mode selection, screen sharing, in-meeting chat, feature extension and troubleshooting.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "conference",
+        "web",
+        "app",
+        "step",
+        "capability",
+        "overview",
+        "scenario",
+        "matching"
+      ],
+      "path": "skills/trtc-conference/SKILL.md"
+    },
+    {
+      "id": "trtc-docs",
+      "canonical_id": "trtc-docs",
+      "name": "trtc-docs",
+      "description": "Check Tencent RTC pricing, quotas, errors, API usage, product comparisons and migration decisions against official documentation.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "docs",
+        "check",
+        "tencent",
+        "rtc",
+        "pricing",
+        "quotas",
+        "errors",
+        "api"
+      ],
+      "path": "skills/trtc-docs/SKILL.md"
+    },
+    {
+      "id": "trtc-push",
+      "canonical_id": "trtc-push",
+      "name": "trtc-push",
+      "description": "Integrate and troubleshoot TIMPush (Tencent Cloud IM Push) on Android, iOS, Flutter, uni-app, HarmonyOS and server APIs: vendor channels, APNs, badges, console limits and 800006 errors.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "push",
+        "integrate",
+        "troubleshoot",
+        "timpush",
+        "tencent",
+        "cloud",
+        "im",
+        "android"
+      ],
+      "path": "skills/trtc-push/SKILL.md"
+    },
+    {
+      "id": "trtc-sdk-log-analysis",
+      "canonical_id": "trtc-sdk-log-analysis",
+      "name": "trtc-sdk-log-analysis",
+      "description": "Manual SDK runtime troubleshooting workflow for TRTC, IM, TUI, application and crash logs.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "sdk",
+        "log",
+        "analysis",
+        "manual",
+        "runtime",
+        "troubleshooting",
+        "im",
+        "tui"
+      ],
+      "path": "skills/trtc-sdk-log-analysis/SKILL.md"
+    },
+    {
+      "id": "trtc-voice-ai-starter",
+      "canonical_id": "trtc-voice-ai-starter",
+      "name": "trtc-voice-ai-starter",
+      "description": "Use when the user has a conversational AI / voice agent integration intent but has not named a specific scenario.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "Tencent-RTC/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Tencent-RTC/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform"
+      ],
+      "triggers": [
+        "trtc",
+        "real-time-communication",
+        "sdk-integration",
+        "multi-platform",
+        "voice",
+        "ai",
+        "starter",
+        "user",
+        "conversational",
+        "agent",
+        "integration",
+        "intent"
+      ],
+      "path": "skills/trtc-voice-ai-starter/SKILL.md"
     },
     {
       "id": "trust-calibrator",
@@ -99551,6 +100772,44 @@
       "path": "skills/viboscope/SKILL.md"
     },
     {
+      "id": "video-annotator",
+      "canonical_id": "video-annotator",
+      "name": "video-annotator",
+      "description": "Local frame-accurate video review workbench over stdio MCP (pinned by commit): draw boxes, target moves, arrows, or ranges, verify v1 vs v2 pixel diffs, run FFmpeg QC, and export EDL/FCPXML.",
+      "category": "media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "oldsixxiaolv/video-annotator",
+      "license": "MIT",
+      "license_source": "https://github.com/oldsixxiaolv/video-annotator/blob/c88ccadf3fcc7f9a216ef72fd80fa1c708bdb91b/LICENSE",
+      "tags": [
+        "video-review",
+        "video-annotation",
+        "mcp",
+        "ffmpeg",
+        "remotion",
+        "manim",
+        "qa",
+        "frame-accurate"
+      ],
+      "triggers": [
+        "video-review",
+        "video-annotation",
+        "mcp",
+        "ffmpeg",
+        "remotion",
+        "manim",
+        "qa",
+        "frame-accurate",
+        "video",
+        "annotator",
+        "local",
+        "frame"
+      ],
+      "path": "skills/video-annotator/SKILL.md"
+    },
+    {
       "id": "video-content-extractor",
       "canonical_id": "video-content-extractor",
       "name": "video-content-extractor",
@@ -99688,6 +100947,81 @@
         "stream"
       ],
       "path": "skills/videodb-skills/SKILL.md"
+    },
+    {
+      "id": "vidmoat-editing",
+      "canonical_id": "vidmoat-editing",
+      "name": "vidmoat-editing",
+      "description": "Edit existing footage on a hosted Vidmoat timeline over MCP, adjust pacing, captions, motion and sound, then verify the saved edit against the brief.",
+      "category": "media",
+      "risk": "critical",
+      "source": "https://github.com/fredabila/vidmoat-skill/tree/2438a95560e53212df3b9392bdaf3da5e2c971e3",
+      "source_type": "community",
+      "source_repo": "fredabila/vidmoat-skill",
+      "license": "CC-BY-4.0",
+      "license_source": "https://github.com/fredabila/vidmoat-skill/blob/2438a95560e53212df3b9392bdaf3da5e2c971e3/LICENSE",
+      "tags": [
+        "video-editing",
+        "video-editor",
+        "mcp",
+        "captions",
+        "pacing",
+        "motion",
+        "sound-design",
+        "vidmoat"
+      ],
+      "triggers": [
+        "video-editing",
+        "video-editor",
+        "mcp",
+        "captions",
+        "pacing",
+        "motion",
+        "sound-design",
+        "vidmoat",
+        "editing",
+        "edit",
+        "existing",
+        "footage"
+      ],
+      "path": "skills/vidmoat-editing/SKILL.md"
+    },
+    {
+      "id": "vidnavigator-watch",
+      "canonical_id": "vidnavigator-watch",
+      "name": "vidnavigator-watch",
+      "description": "Watch an online video by link: read what it says and shows, scene by scene with on-screen text, and answer with timestamps. YouTube, TikTok, Instagram, X and more.",
+      "category": "media",
+      "risk": "critical",
+      "source": "official",
+      "source_type": "official",
+      "source_repo": "vidnavigator/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/vidnavigator/skills/blob/main/LICENSE",
+      "tags": [
+        "video",
+        "transcript",
+        "youtube",
+        "tiktok",
+        "instagram",
+        "scenes",
+        "mcp"
+      ],
+      "triggers": [
+        "video",
+        "transcript",
+        "youtube",
+        "tiktok",
+        "instagram",
+        "scenes",
+        "mcp",
+        "vidnavigator",
+        "watch",
+        "online",
+        "link",
+        "read"
+      ],
+      "path": "skills/vidnavigator-watch/SKILL.md"
     },
     {
       "id": "vietqr-emv-offline",
@@ -101729,6 +103063,44 @@
       "path": "skills/whatsapp-cloud-api/SKILL.md"
     },
     {
+      "id": "whisperx-diarized-captions",
+      "canonical_id": "whisperx-diarized-captions",
+      "name": "whisperx-diarized-captions",
+      "description": "Run WhisperX (BSD-2-Clause) locally for forced phoneme word-level alignment and pyannote speaker diarization, generating speaker-labeled 9:16 safe-zone ASS/SRT captions with FFmpeg.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/ea11fcbb9f043e5ff7712f0cfb04f597667815a4/LICENSE",
+      "tags": [
+        "whisperx",
+        "ffmpeg",
+        "diarization",
+        "subtitles",
+        "captions",
+        "podcast",
+        "youtube-shorts",
+        "video"
+      ],
+      "triggers": [
+        "whisperx",
+        "ffmpeg",
+        "diarization",
+        "subtitles",
+        "captions",
+        "podcast",
+        "youtube-shorts",
+        "video",
+        "diarized",
+        "run",
+        "bsd",
+        "clause"
+      ],
+      "path": "skills/whisperx-diarized-captions/SKILL.md"
+    },
+    {
       "id": "why-did-this-post-flop",
       "canonical_id": "why-did-this-post-flop",
       "name": "why-did-this-post-flop",
@@ -102762,6 +104134,42 @@
         "html"
       ],
       "path": "skills/worktable-mcp/SKILL.md"
+    },
+    {
+      "id": "wp-acf-to-blocks",
+      "canonical_id": "wp-acf-to-blocks",
+      "name": "wp-acf-to-blocks",
+      "description": "Inventory WordPress ACF fields, repeaters and Flexible Content before migrating to Gutenberg blocks and Block Bindings while preserving existing post metadata.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/Guerrier-florian/wp-acf-to-blocks",
+      "source_type": "community",
+      "source_repo": "Guerrier-florian/wp-acf-to-blocks",
+      "license": "MIT",
+      "license_source": "https://github.com/Guerrier-florian/wp-acf-to-blocks/blob/main/LICENSE",
+      "tags": [
+        "wordpress",
+        "gutenberg",
+        "acf",
+        "migration",
+        "block-theme",
+        "php"
+      ],
+      "triggers": [
+        "wordpress",
+        "gutenberg",
+        "acf",
+        "migration",
+        "block-theme",
+        "php",
+        "wp",
+        "blocks",
+        "inventory",
+        "fields",
+        "repeaters",
+        "flexible"
+      ],
+      "path": "skills/wp-acf-to-blocks/SKILL.md"
     },
     {
       "id": "wp-guard",

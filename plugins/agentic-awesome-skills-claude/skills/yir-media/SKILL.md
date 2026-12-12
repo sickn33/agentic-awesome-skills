@@ -72,31 +72,57 @@ Base URL `https://gateway.yir.ai`. `{kind}` is `images`, `videos`, `audio` or
 
 ### 1. Pick a model and read its contract
 
-Run the blocks in one shell session. Keep the key out of command arguments by
-passing the header on stdin, and stop whenever `yir_ok` prints an error:
+Run the blocks in order in one `bash` session. Every request goes through
+`yir_call`, which keeps the key out of command arguments (the header is passed
+on stdin) and succeeds only for an HTTP 2xx response whose body is a JSON object
+without `error`. `yir_need` then checks the fields each step relies on. When
+either prints `yir: ...`, stop and show the user that message; the later blocks
+also refuse to run on a missing or invalid earlier result.
 
 ```bash
 workdir=$(mktemp -d "${TMPDIR:-/tmp}/yir.XXXXXX")
-test -n "${YIR_API_KEY:-}" || { echo "Set YIR_API_KEY first." >&2; exit 1; }
+test -n "${YIR_API_KEY:-}" || echo "yir: set YIR_API_KEY first" >&2
 
-yir_get() {
-  curl --silent --show-error --max-time 60 \
-    --header @- "https://gateway.yir.ai$1" <<EOF
+# yir_call METHOD PATH OUT [BODY_FILE [IDEMPOTENCY_KEY]]
+# Sets yir_http (HTTP status, 000 when no response arrived) and yir_retryable
+# (1 for no response, HTTP 429 or 5xx: the same request may be sent again).
+yir_call() {
+  local method=$1 path=$2 out=$3 body=${4:-} key=${5:-}
+  set -- --silent --show-error --max-time 60 --request "$method" \
+    --header @- --output "$out" --write-out '%{http_code}'
+  if [ -n "$body" ]; then set -- "$@" --header "Content-Type: application/json" --data "@$body"; fi
+  if [ -n "$key" ]; then set -- "$@" --header "Idempotency-Key: $key"; fi
+  : > "$out"
+  yir_retryable=1
+  yir_http=$(curl "$@" "https://gateway.yir.ai$path" <<EOF
 Authorization: Bearer ${YIR_API_KEY}
 EOF
+  ) || { yir_http=000; echo "yir: no response for $method $path (network error or timeout)" >&2; return 1; }
+  case "$yir_http" in 429|5??) yir_retryable=1 ;; *) yir_retryable=0 ;; esac
+  if ! jq -s -e 'length == 1 and (.[0] | type == "object")' "$out" >/dev/null 2>&1; then
+    echo "yir: HTTP $yir_http with an empty or non-JSON-object body for $method $path" >&2; return 1
+  fi
+  case "$yir_http" in
+    2??) jq -e 'has("error") | not' "$out" >/dev/null && return 0 ;;
+  esac
+  # API errors come back as {"error": {"code", "message", "action"}}.
+  echo "yir: HTTP $yir_http for $method $path" >&2; jq '.error // .' "$out" >&2; return 1
 }
 
-# API errors come back as {"error": {"code", "message", "action"}}.
-yir_ok() { if jq -e '.error' "$1" >/dev/null; then jq '.error' "$1" >&2; return 1; fi; }
-
-yir_get "/v1/models?include=parameters" > "$workdir/models.json" && yir_ok "$workdir/models.json"
-jq -r '.models[] | [.id, ([.operations[].operation] | join(","))] | @tsv' \
-  "$workdir/models.json"
+# yir_need FILE JQ_TEST WHAT: fail unless the response has the fields a step needs.
+yir_need() {
+  jq -s -e "length == 1 and (.[0] | ($2))" "$1" >/dev/null 2>&1 ||
+    { echo "yir: response is missing $3 ($1)" >&2; return 1; }
+}
 
 export YIR_MODEL="openai/gpt-image-2"
-yir_get "/v1/models/${YIR_MODEL}?view=contract" > "$workdir/contract.json" && yir_ok "$workdir/contract.json"
-jq '.operations[] | {operation, input_modes, parameters: [.parameters[] | {name, required, values, default}]}' \
-  "$workdir/contract.json"
+yir_call GET "/v1/models?include=parameters" "$workdir/models.json" &&
+  yir_need "$workdir/models.json" '.models | type == "array"' "the models list" &&
+  jq -r '.models[] | [.id, ([.operations[]?.operation] | join(","))] | @tsv' "$workdir/models.json" &&
+yir_call GET "/v1/models/${YIR_MODEL}?view=contract" "$workdir/contract.json" &&
+  yir_need "$workdir/contract.json" '.operations | type == "array" and length > 0' "the model's operations" &&
+  jq '.operations[] | {operation, input_modes, parameters: [.parameters[]? | {name, required, values, default}]}' \
+    "$workdir/contract.json"
 ```
 
 Use only parameter names and values from the contract. A value that is valid on
@@ -106,23 +132,17 @@ than dropping references or lowering quality silently.
 ### 2. Build the request and quote it
 
 ```bash
+rm -f "$workdir/quote.json"
+yir_need "$workdir/contract.json" '.operations | type == "array" and length > 0' "a valid contract (run step 1)" &&
 jq -n --arg model "$YIR_MODEL" --arg prompt "A quiet observatory above a sea of clouds" '{
   model: $model,
   input: { type: "text", prompt: $prompt },
   parameters: { resolution: "1K", aspect_ratio: "16:9", n: 1 }
-}' > "$workdir/request.json"
-
-yir_post() {
-  curl --silent --show-error --max-time 60 --request POST \
-    --header @- --header "Content-Type: application/json" \
-    --data "@$2" "https://gateway.yir.ai$1" <<EOF
-Authorization: Bearer ${YIR_API_KEY}
-EOF
-}
-
-yir_post /v1/images/quotes "$workdir/request.json" > "$workdir/quote.json" && yir_ok "$workdir/quote.json"
-jq '{available: .supply.available, expected: (.expected_amount // .primary.amount), official: .official.amount}' \
-  "$workdir/quote.json"
+}' > "$workdir/request.json" &&
+yir_call POST /v1/images/quotes "$workdir/quote.json" "$workdir/request.json" &&
+  yir_need "$workdir/quote.json" '.supply.available | type == "boolean"' "supply.available" &&
+  jq '{available: .supply.available, expected: (.expected_amount // .primary.amount), official: .official.amount}' \
+    "$workdir/quote.json"
 ```
 
 Input shapes:
@@ -137,49 +157,85 @@ References are public HTTPS URLs, or `file_id`s from the Files API
 
 Tell the user the model, the spec, the expected amount in USD and, when present,
 the official price. If `supply.available` is `false` or the amount is `null`,
-say so; an unknown price is not zero. Stop here until the user approves.
+say so; an unknown price is not zero. Propose a hard cap (the expected amount,
+plus any headroom you suggest) and stop here until the user approves that exact
+cap.
 
 ### 3. Submit exactly once
 
-Add the approved amount as `max_cost` (a USD string, with a little headroom) and
-submit with a new idempotency key. If the request times out, resend the same
-body with the same key: Yir returns the original Job instead of a second one.
-A new key creates a new, separately charged Job.
+Prepare the submission once per approved request. This writes the body with
+the approved `max_cost` and a new idempotency key, and refuses to run without a
+valid, available quote:
 
 ```bash
-jq --arg cap "0.05" '. + {max_cost: $cap}' "$workdir/request.json" > "$workdir/submit.json"
-idem="yir-$(date +%s)-$RANDOM"
-
-curl --silent --show-error --max-time 60 --request POST \
-  --header @- --header "Content-Type: application/json" \
-  --header "Idempotency-Key: $idem" \
-  --data "@$workdir/submit.json" \
-  "https://gateway.yir.ai/v1/images/generations" > "$workdir/job.json" <<EOF
-Authorization: Bearer ${YIR_API_KEY}
-EOF
-
-yir_ok "$workdir/job.json" && job_id=$(jq -er '.id' "$workdir/job.json")
+approved_cap="0.05"   # the exact USD cap the user approved, headroom included
+rm -f "$workdir/submit.json" "$workdir/idem" "$workdir/job.json"
+yir_need "$workdir/quote.json" '.supply.available == true' "an available quote" &&
+  jq --arg cap "$approved_cap" '. + {max_cost: $cap}' "$workdir/request.json" > "$workdir/submit.json" &&
+  printf 'yir-%s\n' "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" > "$workdir/idem"
 ```
+
+Then send it:
+
+```bash
+job_id=
+if test -s "$workdir/submit.json" && test -s "$workdir/idem"; then
+  yir_call POST /v1/images/generations "$workdir/job.json" "$workdir/submit.json" "$(cat "$workdir/idem")" &&
+    yir_need "$workdir/job.json" '(.id | type) == "string" or (.id | type) == "number"' "the Job id" &&
+    job_id=$(jq -r '.id | tostring' "$workdir/job.json") && echo "Submitted Job $job_id"
+else
+  echo "yir: no prepared submission; quote and get approval first" >&2
+fi
+```
+
+If the send fails with `yir_retryable=1` (no response, HTTP 429 or 5xx), the
+outcome is unknown: rerun only the send block. It reuses the saved body and key,
+and Yir returns the original Job instead of creating a second one. Do not rerun
+the preparation block for a retry; a new key creates a new, separately charged
+Job. Any other error created no Job: fix the request, quote again and ask again.
 
 `422 YIR_BUDGET_EXCEEDED` means no channel fits the cap: quote again and ask the
 user before raising it. Never raise `max_cost` automatically.
 
 ### 4. Wait, then download
 
+Polling and downloading never submit again. If they fail, the Job keeps running
+and can be read later by its ID.
+
 ```bash
-for _ in $(seq 1 60); do
-  status=$(yir_get "/v1/jobs/$job_id/status?wait=20" | jq -r '.status')
-  case "$status" in succeeded|failed|cancelled) break ;; esac
-done
+status=
+if [ -n "${job_id:-}" ]; then
+  for _ in $(seq 1 60); do
+    if yir_call GET "/v1/jobs/$job_id/status?wait=20" "$workdir/status.json" &&
+      yir_need "$workdir/status.json" '.status | type == "string"' "the Job status"; then
+      status=$(jq -r '.status' "$workdir/status.json")
+      case "$status" in succeeded|failed|cancelled) break ;; esac
+    elif [ "$yir_retryable" = 1 ]; then
+      sleep 5
+    else
+      break
+    fi
+  done
+else
+  echo "yir: no Job id; nothing to wait for" >&2
+fi
 
-yir_get "/v1/jobs/$job_id" > "$workdir/job.json"
-jq '{status, error, charged: .billing.total_charged_by_yir, files: [.result.files[]?.url]}' "$workdir/job.json"
+case "$status" in
+  succeeded|failed|cancelled)
+    yir_call GET "/v1/jobs/$job_id" "$workdir/final.json" &&
+      yir_need "$workdir/final.json" '.status | type == "string"' "the Job status" &&
+      jq '{status, error, charged: .billing.total_charged_by_yir, files: [.result.files[]?.url]}' "$workdir/final.json" ;;
+  *) [ -z "${job_id:-}" ] || echo "yir: Job $job_id is not finished (last status: ${status:-unknown}); read it later with GET /v1/jobs/$job_id, do not resubmit" >&2 ;;
+esac
 
-mkdir -p ./yir-output
-jq -r '.result.files[]?.url' "$workdir/job.json" | while read -r url; do
-  curl --fail --silent --show-error --location --proto '=https' \
-    --output "./yir-output/$(basename "${url%%\?*}")" "$url"
-done
+if [ "$status" = succeeded ] && yir_need "$workdir/final.json" '.status == "succeeded" and ([.result.files[]?.url | strings] | length > 0)' "result file URLs"; then
+  mkdir -p ./yir-output
+  jq -r '.result.files[]?.url | strings' "$workdir/final.json" | while IFS= read -r url; do
+    curl --fail --silent --show-error --location --proto '=https' \
+      --output "./yir-output/$(basename "${url%%\?*}")" "$url" ||
+      echo "yir: download failed for $url; read GET /v1/jobs/$job_id again for a fresh link, do not resubmit" >&2
+  done
+fi
 ```
 
 Statuses are `queued`, `running`, `delivering`, then `succeeded`, `failed` or
