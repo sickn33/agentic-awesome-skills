@@ -46,26 +46,7 @@ UUID：可能不可枚举，但仍可能被参数污染（如响应里含 link�
 
 ### 3.2 Mass Assignment（OWASP API #3）
 
-加额外字段试服务端是否接受：
-
-```json
-// 注册接口
-POST /api/users
-{"username":"hunter","email":"a@b.c","password":"...",
- "is_admin":true,        // 试这个
- "role":"admin",          // 或这个
- "verified":true,
- "balance":1000000,
- "tier":"premium"}
-
-// 更新接口
-PATCH /api/users/me
-{"is_admin":true}
-PATCH /api/orders/123
-{"status":"shipped","price":0.01}
-```
-
-发现：JSON 自动绑定模型字段时，未做字段白名单。
+审计时对照接口契约，区分客户端可写字段和由服务端管理的字段。报告中注明权限边界、预期行为与已确认的差异。
 
 ### 3.3 资源消耗 / 速率（OWASP API #4）
 

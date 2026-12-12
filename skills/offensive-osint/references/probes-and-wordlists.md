@@ -935,24 +935,9 @@ Increasingly common; often forgotten when behind a NAT.
 
 **GitHub Actions secret-leak patterns to look for in workflows:**
 
-```yaml
-# Anti-pattern: secret echoed to log
-run: echo "${{ secrets.MY_API_KEY }}"
+> AAS editorial update. The original workflow fragments are summarized here as review criteria.
 
-# Anti-pattern: secret in environment without mask
-env:
-  KEY: ${{ secrets.MY_API_KEY }}
-run: ./deploy.sh   # script may echo $KEY
-
-# Anti-pattern: pull_request_target with checkout of fork code (CVE class)
-on: pull_request_target
-jobs:
-  test:
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}   # checks out fork code with secrets in env
-```
+Review workflow permissions, trust boundaries for external contributions and the handling of secrets in logs. Report the affected step and exposure scope without copying secret values. If disclosure is confirmed, notify the owner and arrange revocation.
 
 ### 16.20 Documentation / Wiki Leak Paths
 
