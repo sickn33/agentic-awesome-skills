@@ -183,3 +183,47 @@ test("migration requires an explicit path and refuses linked worktrees even when
   assert.throws(() => installForTarget(path.dirname(root), target, undefined, [child]), /linked Git/);
   assert.equal(read(path.join(root, ".git")), "gitdir: ../other");
 });
+
+const { diagnose } = require("../../bin/recover.js");
+
+test("an interrupted archive creation does not hide earlier recoverable copies", t => {
+  const { root, update, child } = fixture(t);
+  update(child);
+  const empty = root + ".aas-history-ABC123";
+  fs.mkdirSync(empty);
+  const { archives, incomplete } = listArchives(root);
+  assert.deepEqual(incomplete, [path.basename(empty)]);
+  assert.equal(archives.length, 1);
+  assert.ok(recover(root, archives[0].name, "originals").files > 0);
+  assert.deepEqual(fs.readdirSync(empty), []);
+});
+
+test("doctor checks nested selections without reading or replacing personal files", t => {
+  const { root, manifest, child, write } = fixture(t);
+  write(root, "unmanaged/private.txt", "untouched");
+  assert.deepEqual(diagnose(root).issues, []);
+  write(root, "family/child/SKILL.md", "");
+  assert.deepEqual(diagnose(root).issues, [{ entry: child, reason: "missing-empty-or-linked-guide" }]);
+  assert.equal(read(path.join(root, child, "SKILL.md")), "");
+  fs.writeFileSync(manifest, JSON.stringify({ entries: ["../outside"] }));
+  assert.throws(() => diagnose(root), /Unsafe manifest/);
+  fs.mkdirSync(root + ".aas-update-lock");
+  assert.deepEqual(diagnose(root).issues, ["update-lock-present"]);
+  assert.equal(read(path.join(root, "unmanaged/private.txt")), "untouched");
+});
+
+test("doctor CLI reports incomplete installations and leaves them unchanged", t => {
+  const { root, manifest, child } = fixture(t);
+  const run = () => require("node:child_process").spawnSync(process.execPath,
+    [require.resolve("../../bin/recover.js"), "doctor", root], { encoding: "utf8" });
+  const healthy = run();
+  assert.equal(healthy.status, 0, healthy.stderr);
+  assert.equal(JSON.parse(healthy.stdout).managed, 2);
+  const bytes = fs.readFileSync(manifest);
+  fs.rmSync(path.join(root, child), { recursive: true });
+  const missing = run();
+  assert.equal(missing.status, 1);
+  assert.deepEqual(JSON.parse(missing.stdout).issues, [{ entry: child, reason: "missing-directory" }]);
+  assert.deepEqual(fs.readFileSync(manifest), bytes);
+  assert.equal(fs.existsSync(path.join(root, child)), false);
+});

@@ -61,10 +61,10 @@ For each track in `conductor/tracks/`:
 
 Read `conductor/tracks/{trackId}/plan.md`:
 
-- Count total tasks (lines matching `- [x]`, `- [~]`, `- [ ]` with Task prefix)
+- Count total tasks (lines matching `- [x]`, `- [~]`, `- [ ]` or `- [!]` with Task prefix)
 - Count completed tasks (`[x]`)
 - Count in-progress tasks (`[~]`)
-- Count pending tasks (`[ ]`)
+- Count pending tasks (`[ ]`) and blocked tasks (`[!]`) separately
 - Identify current phase (first phase with incomplete tasks)
 - Identify next pending task
 
@@ -284,18 +284,21 @@ For each plan.md:
   - Complete: count lines matching /^- \[x\] Task/
   - In Progress: count lines matching /^- \[~\] Task/
   - Pending: count lines matching /^- \[ \] Task/
-  - Total: Complete + In Progress + Pending
+  - Blocked: count lines matching /^- \[!\] Task/
+  - Total: Complete + In Progress + Pending + Blocked
+  - Report standalone verification checkboxes separately from Task counts.
 ```
 
 ### Phase Detection
 
 ```
-Current phase = first phase header followed by any incomplete task ([ ] or [~])
+Current phase = first phase header followed by any incomplete task ([ ], [~] or [!])
 ```
 
 ### Progress Bar
 
 ```
+if total == 0: return "N/A"
 filled = floor((completed / total) * 20)
 empty = 20 - filled
 bar = "[" + "#".repeat(filled) + ".".repeat(empty) + "]"
@@ -312,28 +315,29 @@ Active: {trackId} - Task {X.Y}
 
 ## JSON Output
 
-If invoked with `--json`:
+If invoked with `--json`, report the observed counts. For example, a six-task track later in development could look like this.
 
 ```json
 {
-  "project": "{name}",
-  "timestamp": "ISO_TIMESTAMP",
+  "project": "Demo",
+  "timestamp": "2025-01-16T10:00:00Z",
   "tracks": {
-    "total": N,
-    "completed": X,
-    "in_progress": Y,
-    "pending": Z
+    "total": 1,
+    "completed": 0,
+    "in_progress": 1,
+    "pending": 0
   },
   "tasks": {
-    "total": M,
-    "completed": A,
-    "in_progress": B,
-    "pending": C
+    "total": 6,
+    "completed": 2,
+    "in_progress": 1,
+    "pending": 3,
+    "blocked": 0
   },
   "current": {
-    "track": "{trackId}",
-    "phase": N,
-    "task": "{X.Y}"
+    "track": "user-auth_20250115",
+    "phase": 1,
+    "task": "1.3"
   },
   "blockers": []
 }

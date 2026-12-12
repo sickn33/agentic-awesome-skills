@@ -143,9 +143,12 @@ For a target named `skills`, look beside it for the printed `skills.aas-history-
 From the checkout, use the offline helper to list archives and export one section to a **new private sibling directory**. Substitute the exact archive name and section from the list. The export contains regular files for comparison, with executable permissions removed. Never run recovered files without inspecting them. Links and special files stop the export. The helper leaves both the target and the archive untouched.
 
 ```sh
+node tools/bin/recover.js doctor "/path/to/skills"
 node tools/bin/recover.js list "/path/to/skills"
 node tools/bin/recover.js export "/path/to/skills" skills.aas-history-ABC123 originals
 ```
+
+Run `doctor` against the installation directory, not the repository that supplied the skills. It reads the manifest and checks managed directories and nonempty guide files. A nonzero exit means the scan failed or found an issue such as a lock, an incomplete archive or a missing guide. It does not check file contents, identify local edits or repair anything. An incomplete history directory without a recovery folder is listed separately and does not prevent exporting other backups. Compare exported files and back up your own changes before using the installer's `--dry-run` with the original selection.
 
 If `skills.aas-update-lock` remains, first confirm no installer is running. Copy the target and lock directory to a private location. Inspect the same recovery paths inside the lock. When present, `plan.json` lists replacements and the previous manifest encoded in base64. Reconcile both versions in a fresh directory before moving the abandoned lock aside. Never blindly replace a newer save. The lock coordinates this installer on one local target. It cannot guarantee atomic visibility across directories or recovery from disk failure.
 
