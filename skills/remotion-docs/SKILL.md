@@ -55,10 +55,9 @@ https://www.remotion.dev/docs/lambda/rendermediaonlambda.md
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Does the installed version support this option on a composition?
+
+Identify the exact package version. Check the corresponding API documentation and local type definitions. Report the supported signature and any version discrepancy.
 
 ## Limitations
 

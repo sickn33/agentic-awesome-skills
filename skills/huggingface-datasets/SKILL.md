@@ -118,10 +118,9 @@ hf upload <namespace>/<repo> /absolute/reviewed-redacted-export codex/<selected-
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I need the first ten rows of a validation split to inspect the label format.
+
+Check the available dataset configurations and splits first. Request only the required page and report field names, label types and missing values without copying personal data.
 
 ## Limitations
 

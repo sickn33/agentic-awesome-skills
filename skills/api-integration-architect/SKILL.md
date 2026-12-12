@@ -239,10 +239,9 @@ The semaphore caps concurrency, not request rate; add a tested token bucket/sche
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Our order API timed out after accepting a payment request. How do we avoid charging twice?
+
+Trace the request ID through the order and payment logs using redacted records. Check the provider's idempotency contract before retrying. In a mock, drop the first response and verify that replaying the same request creates one charge.
 
 ## Limitations
 

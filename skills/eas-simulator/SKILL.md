@@ -237,10 +237,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I have an iOS simulator build and no local Mac. Can I check the sign-in layout?
+
+Check whether the build and account support a remote session. Confirm costs first. For an authorized session, verify the session ID and device before capturing a screen with synthetic data, then stop that session.
 
 ## Limitations
 

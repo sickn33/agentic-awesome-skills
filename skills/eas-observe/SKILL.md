@@ -67,10 +67,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Startup slowed down after the last Android release. The app already uses EAS Observe.
+
+Compare the same startup metric across both builds with matching device filters and time windows. Report sample counts and identify gaps before attributing the change to code.
 
 ## Limitations
 

@@ -306,10 +306,9 @@ See the `makepad-2.0-vector` skill for Tween details.
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The hover style changes immediately instead of fading in.
+
+Verify that the installed widget implements animator states. Inspect the initial state, transition duration and hover event. Check rapid pointer entry and exit for jumps.
 
 ## Limitations
 

@@ -444,10 +444,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The Expo web app loads in preview but its API route returns 404.
+
+Check the export mode and route location, then inspect the generated server output. Compare the preview route with the expected path before proposing any production deployment.
 
 ## Limitations
 

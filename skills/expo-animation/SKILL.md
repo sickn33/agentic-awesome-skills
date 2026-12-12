@@ -283,10 +283,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The sheet jumps when I reverse the drag halfway through opening it.
+
+Trace the gesture and transition values at the handoff. Resume from the current position. Check interrupted and completed gestures on a device with normal and reduced motion settings.
 
 ## Limitations
 

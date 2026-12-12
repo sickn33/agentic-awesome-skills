@@ -254,10 +254,9 @@ Some command examples:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I need one configuration file from a pinned Hub revision without downloading the model weights.
+
+Check the installed hf download options. Specify the repository, exact filename and revision, then verify the resolved local path and contents. Confirm access before downloading private files.
 
 ## Limitations
 

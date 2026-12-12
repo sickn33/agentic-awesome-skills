@@ -262,10 +262,9 @@ If a Remotion component mainly consists of video and audio clips, see Video edit
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The designer can see the heading in Studio but cannot resize it.
+
+Inspect the heading's markup and whether the supported interactive element exposes its style values. Verify that selecting and resizing it updates the intended element only.
 
 ## Limitations
 

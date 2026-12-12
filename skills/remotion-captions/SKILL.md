@@ -45,10 +45,9 @@ To import captions from a .srt file, load the [import-srt-captions.md](import-sr
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> A caption stays visible over the next speaker's first word.
+
+Compare transcript timestamps with composition frames at the actual frame rate. Check the frame before the handoff, the boundary frame and the next frame for overlap.
 
 ## Limitations
 

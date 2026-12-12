@@ -96,10 +96,9 @@ For follow-up prompts, use Remotion Best Practices
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Set up a blank composition in a new project directory.
+
+Verify the destination is empty and inspect the chosen scaffold version before installation. After authorized setup, confirm the composition appears in Studio and renders a sample frame.
 
 ## Limitations
 

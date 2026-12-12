@@ -432,10 +432,9 @@ Report:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The Actor returns a list of products. I want a table with title and price, plus a link to the dataset.
+
+Use synthetic items with a missing price and a zero price. Map the display columns and dataset link to the appropriate schema files. Preview both records and check that zero remains visible.
 
 ## Limitations
 

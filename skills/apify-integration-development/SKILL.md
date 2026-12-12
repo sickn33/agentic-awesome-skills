@@ -160,10 +160,9 @@ Support for integration questions: `integrations@apify.com`. Contact us both for
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> A customer clicks Import in our app. The selected Actor may run for several minutes.
+
+Sketch the asynchronous run lifecycle. Save the run ID, show progress and fetch the dataset after success. Test a failed run and a repeated completion event with a stub so the same import cannot be applied twice.
 
 ## Limitations
 

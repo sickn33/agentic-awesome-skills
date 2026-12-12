@@ -102,10 +102,9 @@ longbridge-derivatives/
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Why do two option quotes with the same strike have different implied volatilities?
+
+Compare the underlying, expiry, option side, timestamp and quote source. Show which fields differ and flag stale data before interpreting the values.
 
 ## Limitations
 

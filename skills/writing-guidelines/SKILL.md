@@ -54,10 +54,9 @@ If no files specified, ask the user which files to review.
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Check the onboarding copy for unclear instructions and inconsistent button names.
+
+Compare the text with the available guidelines and actual interface labels. For each issue, cite the file and line and suggest a replacement. Flag any rules you could not verify.
 
 ## Limitations
 

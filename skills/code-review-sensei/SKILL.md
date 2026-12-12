@@ -165,10 +165,9 @@ For every code review, evaluate across 5 dimensions:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Review this change that caches account preferences.
+
+Check whether the cache key includes the account identifier. Simulate two accounts requesting different preferences and cite the changed line if the second request receives the first account's value.
 
 ## Limitations
 

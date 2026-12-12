@@ -136,10 +136,9 @@ longbridge-quant/
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Two moving averages disagree even though they use the same period.
+
+Align candle frequency, trading sessions, adjustment settings and warm-up history. Recalculate both on a shared sample and identify the first divergent observation.
 
 ## Limitations
 

@@ -189,10 +189,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> We have a signed Android build for internal testing. Check whether it is ready for submission.
+
+Check the package identifier, version code, signing configuration and intended testing track against the release brief. Report mismatches and stop before upload.
 
 ## Limitations
 

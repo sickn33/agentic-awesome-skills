@@ -252,10 +252,9 @@ ScrollYView{
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> A large list loses the selected row when it scrolls out of view.
+
+Inspect the installed list widget's reuse model. Keep selection keyed by a stable record ID and verify it after scrolling away, returning and reordering rows.
 
 ## Limitations
 

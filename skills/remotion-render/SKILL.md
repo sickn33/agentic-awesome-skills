@@ -36,10 +36,9 @@ See [Transparent videos](transparent-videos.md) for alpha-compatible codec/pixel
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Export the final composition at its existing frame rate without overwriting yesterday's file.
+
+Identify the composition, inspect its duration and frame rate, and choose a new output path. After rendering, verify the encoded dimensions, duration and first and last frames.
 
 ## Limitations
 

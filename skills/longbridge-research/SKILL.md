@@ -170,10 +170,9 @@ longbridge-research/
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Did the consensus earnings estimate change after the last company report?
+
+Compare dated snapshots for the same fiscal period, currency and earnings definition. Separate actual results from analyst estimates and disclose missing historical coverage.
 
 ## Limitations
 

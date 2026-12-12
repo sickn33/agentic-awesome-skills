@@ -159,10 +159,9 @@ If the user is **actively editing** a dbt model file (making code changes, not j
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The dashboard looks wrong. Should we check the table or investigate an alert?
+
+Use the dashboard lineage and available incident details to identify the relevant asset. Route a named anomaly to root-cause analysis or a general status request to asset health.
 
 ## Limitations
 

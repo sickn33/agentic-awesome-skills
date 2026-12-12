@@ -22,7 +22,7 @@ risk: unknown
 ---
 ## When to Use
 
-<!-- AAS modified the selection guidance on 2026-12-12. -->
+<!-- AAS modified the selection guidance and example on 2026-12-12. -->
 - Use the Ontoly graph to compare intended module boundaries with actual service ownership, coupling and cycles.
 
 # Architecture Review
@@ -69,10 +69,9 @@ Do not implement compiler, query, MCP, SDK, or business logic in the skill. Do n
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Billing is supposed to depend on a public catalog interface. Which modules bypass it?
+
+Inspect the Ontoly graph for edges from billing to catalog internals. Verify each suspected edge in source and report a concrete path or the limits of graph coverage.
 
 ## Limitations
 
