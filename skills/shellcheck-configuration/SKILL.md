@@ -6,411 +6,169 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# ShellCheck Configuration and Static Analysis
+# ShellCheck configuration and static analysis
 
-Comprehensive guidance for configuring and using ShellCheck to improve shell script quality, catch common pitfalls, and enforce best practices through static code analysis.
+## When to Use
 
-## Do not use this skill when
+Configure a shell lint gate, investigate a diagnostic or check whether a script targets the right interpreter. Use `posix-shell-pro` for a portability rewrite. Start by deciding whether the review covers a working file, the staged index or a specific commit.
 
-- The task is unrelated to shellcheck configuration and static analysis
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the installed ShellCheck version, target shells, reviewed config, script inventory and sourced files. The staged example uses Git and Python 3.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Network and side effects
 
-## Use this skill when
+ShellCheck parses scripts without running them. External-source mode can read other files. Git may fetch missing objects. Keep private source and diagnostic logs local.
 
-- Setting up linting for shell scripts in CI/CD pipelines
-- Analyzing existing shell scripts for issues
-- Understanding ShellCheck error codes and warnings
-- Configuring ShellCheck for specific project requirements
-- Integrating ShellCheck into development workflows
-- Suppressing false positives and configuring rule sets
-- Enforcing consistent code quality standards
-- Migrating scripts to meet quality gates
+## Choose a reproducible baseline
 
-## ShellCheck Fundamentals
+Confirm the available options against the pinned executable. A version-controlled CI toolchain and a matching editor configuration make disagreements easier to diagnose. Review inherited settings and the filesystem visible to the analyzer. Avoid supplying credentials to lint jobs.
 
-### What is ShellCheck?
-
-ShellCheck is a static analysis tool that analyzes shell scripts and detects problematic patterns. It supports:
-- Bash, sh, dash, ksh, and other POSIX shells
-- Over 100 different warnings and errors
-- Configuration for target shell and flags
-- Integration with editors and CI/CD systems
-
-### Installation
-
-```bash
-# macOS with Homebrew
-brew install shellcheck
-
-# Ubuntu/Debian
-apt-get install shellcheck
-
-# From source
-git clone https://github.com/koalaman/shellcheck.git
-cd shellcheck
-make build
-make install
-
-# Verify installation
+```sh
 shellcheck --version
+shellcheck --help
+shellcheck --norc --shell=sh --format=gcc ./scripts/portable.sh
+shellcheck --norc --shell=bash --format=gcc ./scripts/build.bash
 ```
 
-## Configuration Files
+These commands assume two existing files with known dialects. For a mixed tree, use accurate shebangs or a reviewed file-to-dialect mapping. Do not blanket-force Bash onto portable scripts or POSIX sh onto scripts that require Bash arrays.
 
-### .shellcheckrc (Project Level)
+Start with a small project configuration. For example, on a version supporting this optional check, a `.shellcheckrc` could contain the following line.
 
-Create `.shellcheckrc` in your project root:
-
-```
-# Specify target shell
-shell=bash
-
-# Enable optional checks
-enable=avoid-nullary-conditions
+```text
 enable=require-variable-braces
-
-# Disable specific warnings
-disable=SC1091
-disable=SC2086
 ```
 
-### Options and diagnostic reference
+Run the same input with and without configuration discovery to explain any difference. `--norc` deliberately bypasses file-based configuration. Verify the pinned release's handling of project and user settings, editor configuration, inline directives and `SHELLCHECK_OPTS`.
 
-Use the installed `shellcheck --help` and official diagnostic pages. Do not rely
-on invented SHELLCHECK_SHELL/STRICT/CONFIG environment variables or numeric-code
-ranges as categories. Set `--shell=bash` (or sh), `--enable` and exclusions
-explicitly; scope suppressions narrowly with a recorded reason.
+## Example
 
-- SC2086: unquoted expansions can split/glob. For a Bash array, iterate with
-  `for item in "${items[@]}"; do ...; done`; quoting an entire scalar list changes
-  semantics and is not a universal fix.
-- SC2206: `array=( $items )` still performs splitting/globbing; construct an array
-  deliberately or use a suitable read/mapfile operation for the actual format.
-- SC2181: check the command directly with `if command; then ...; fi`.
-- SC2015: `a && b || c` also runs c when b fails; use if/else when that matters.
-- SC3010: `[[ ... ]]` is not POSIX sh; use a valid `[ ... ]` or case construct.
+A script accepts filenames as separate arguments. The input includes `quarter one.csv` and a literal `*.csv`. Expanding a single unquoted string can split the first name and match the second against the current directory. Preserve the argument boundaries.
 
-See [SC2086](https://www.shellcheck.net/wiki/SC2086) and the
-[official project/options](https://github.com/koalaman/shellcheck).
-
-## Practical Configuration Examples
-
-### Minimal Configuration (Strict POSIX)
-
-```bash
-#!/bin/bash
-# Configure for maximum portability
-
-shellcheck \
-  --shell=sh \
-  --external-sources \
-  --check-sourced \
-  script.sh
-```
-
-### Development Configuration (Bash with Relaxed Rules)
-
-```bash
-#!/bin/bash
-# Configure for Bash development
-
-shellcheck \
-  --shell=bash \
-  --exclude=SC1091,SC2119 \
-  --enable=all \
-  script.sh
-```
-
-### CI/CD Integration Configuration
-
-```bash
-#!/bin/bash
-set -Eeuo pipefail
-
-# Analyze all shell scripts and fail on issues
-find . -type f -name "*.sh" | while read -r script; do
-    echo "Checking: $script"
-    shellcheck \
-        --shell=bash \
-        --format=gcc \
-        --exclude=SC1091 \
-        "$script" || exit 1
+```sh
+#!/bin/sh
+for file in "$@"; do
+    printf '%s\n' "$file" || exit 1
 done
 ```
 
-### .shellcheckrc for Project
+Expect two printed lines for those two inputs, even when the working directory contains matching files. The loop retains an empty argument and skips the body when there are none. This human-readable output is unsuitable for round-tripping names containing newlines.
 
-```
-# Shell dialect to analyze against
-shell=bash
-
-# Enable optional checks
-enable=avoid-nullary-conditions,require-variable-braces,check-unassigned-uppercase
-
-# Disable specific warnings
-# SC1091: Not following sourced files (many false positives)
-disable=SC1091
-
-# SC2119: Use function_name instead of function_name -- (arguments)
-disable=SC2119
-
-# External files to source for context
-external-sources=true
-```
-
-## Integration Patterns
-
-### Pre-commit Hook Configuration
+When a Bash caller already has an array, retain each element explicitly.
 
 ```bash
-#!/bin/bash
-# .git/hooks/pre-commit
-
-#!/bin/bash
-set -e
-
-# Find all shell scripts changed in this commit
-git diff --cached --name-only | grep '\.sh$' | while read -r script; do
-    echo "Linting: $script"
-
-    if ! shellcheck "$script"; then
-        echo "ShellCheck failed on $script"
-        exit 1
-    fi
+#!/usr/bin/env bash
+files=('quarter one.csv' '*.csv')
+for file in "${files[@]}"; do
+    printf '%s\n' "$file" || exit 1
 done
 ```
 
-### GitHub Actions Workflow
+### Triage the diagnostic
 
-```yaml
-name: ShellCheck
+| Code | Decision | Check |
+| --- | --- | --- |
+| SC2086 | Preserve one argument with quotes or keep multiple arguments separate | Spaces, glob characters, empty values |
+| SC2206 | Build a Bash array from a defined format instead of implicit splitting | Embedded delimiters and trailing fields |
+| SC2181 | Test the command directly in `if` and capture failure status immediately if needed | Nonzero result propagates correctly |
+| SC2015 | Replace ambiguous `a && b || c` with explicit branches | Failure of `b` must not accidentally trigger `c` |
+| SC3010 | Use POSIX test or `case` for a sh target | Check syntax with each intended shell |
+| SC1091 | Verify the resolved helper and allowed source paths | Missing or unreviewed sources remain visible |
 
-on: [push, pull_request]
+For example, distinguish a missing path from failure to write the status message. Here `file` is a required argument.
 
-jobs:
-  shellcheck:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Run ShellCheck
-        run: |
-          sudo apt-get install shellcheck
-          find . -type f -name "*.sh" -print0 | xargs -0 shellcheck
-```
-
-### GitLab CI Pipeline
-
-```yaml
-shellcheck:
-  stage: lint
-  image: koalaman/shellcheck-alpine
-  script:
-    - find . -type f -name "*.sh" -print0 | xargs -0 shellcheck
-  allow_failure: false
-```
-
-## Handling ShellCheck Violations
-
-### Suppressing Specific Warnings
-
-```bash
-#!/bin/bash
-
-# Disable warning for entire line
-# shellcheck disable=SC2086
-for file in $(ls -la); do
-    echo "$file"
-done
-
-# Disable for entire script
-# shellcheck disable=SC1091,SC2119
-
-# Disable multiple warnings (format varies)
-command_that_fails() {
-    # shellcheck disable=SC2015
-    [ -f "$1" ] && echo "found" || echo "not found"
-}
-
-# Disable specific check for source directive
-# shellcheck source=./helper.sh
-source helper.sh
-```
-
-### Common Violations and Fixes
-
-#### SC2086: Double quote to prevent word splitting
-
-```bash
-# Problem
-for i in $list; do done
-
-# Solution
-for i in "${list[@]}"; do printf '%s\n' "$i"; done  # Bash array, not a scalar list
-```
-
-#### SC2181: Check exit code directly
-
-```bash
-# Problem
-some_command
-if [ $? -eq 0 ]; then
-    echo "success"
-fi
-
-# Solution
-if some_command; then
-    echo "success"
-fi
-```
-
-#### SC2015: Use if-then instead of && ||
-
-```bash
-# Problem
-[ -f "$file" ] && echo "exists" || echo "not found"
-
-# Solution - clearer intent
+```sh
+#!/bin/sh
+file=${1:?provide a path}
 if [ -f "$file" ]; then
-    echo "exists"
+    printf '%s\n' 'present' || exit 1
 else
-    echo "not found"
+    printf '%s\n' 'no regular file detected' || exit 1
 fi
 ```
 
-#### SC2016: Expressions don't expand in single quotes
+## Inspect staged bytes
 
-```bash
-# Problem
-echo 'Variable value: $VAR'
+A pre-commit hook that pipes line-delimited paths into ShellCheck can break on unusual filenames and lint unstaged edits. The following local Python example reads the index from the repository root and checks changed regular `.sh` and `.bash` files by blob ID. It uses no shell interpolation, executes no project scripts, and deliberately avoids loading rc files or following external sources.
 
-# Solution
-echo "Variable value: $VAR"
+```python
+import os
+import subprocess
+import sys
+
+def git(*args):
+    return subprocess.check_output(["git", "--no-replace-objects", *args])
+
+if git("ls-files", "--unmerged", "-z"):
+    sys.exit("Resolve index conflicts before linting")
+
+names = git("diff", "--cached", "--no-renames", "--name-only",
+            "--diff-filter=AMT", "-z").split(b"\0")
+pending = {name for name in names if name.endswith((b".sh", b".bash"))}
+env = dict(os.environ)
+env.pop("SHELLCHECK_OPTS", None)
+failed = False
+checked = 0
+
+for entry in git("ls-files", "--stage", "-z").split(b"\0"):
+    if not entry:
+        continue
+    metadata, path = entry.split(b"\t", 1)
+    if path not in pending:
+        continue
+    mode, oid, stage = metadata.split()
+    if stage != b"0" or mode not in (b"100644", b"100755"):
+        sys.exit(f"Review non-regular index entry {path!r}")
+    content = git("cat-file", "blob", oid.decode("ascii"))
+    print(f"Checking {path!r}", flush=True)
+    result = subprocess.run(
+        ["shellcheck", "--norc", "--format=gcc", "-"],
+        input=content, env=env, check=False,
+    )
+    failed |= result.returncode != 0
+    pending.remove(path)
+    checked += 1
+
+if pending:
+    sys.exit("Index changed or a selected blob was unavailable")
+print(f"Checked {checked} staged scripts")
+sys.exit(1 if failed else 0)
 ```
 
-#### SC2009: Use pgrep instead of grep
+Run this only in a trusted, stable checkout with a controlled tool path. The files need shebangs or explicit dialect directives because stdin has no filename. A missing executable, unreadable blob or analyzer failure must fail the check. A zero-file run describes this narrow scope only. Keep complete CI coverage for extensionless programs and scripts affected through shared includes.
 
-```bash
-# Problem
-ps aux | grep -v grep | grep myprocess
+| Staged case | Expected observation |
+| --- | --- |
+| Lint error staged, fix only in the working file | The staged check still reports the error |
+| A filename contains a tab or newline | One blob reaches the analyzer |
+| Deleted script | The removed path is excluded |
+| A selected path becomes a symlink | The check stops before reading the destination |
 
-# Solution
-pgrep -f myprocess
+## Configure complete CI checks
+
+Use a clean checkout of the exact candidate. Select regular files from a reviewed inventory and record the selected, checked and failed counts. When sourced helpers are needed, restrict resolution to approved project files in an isolated workspace. Review configuration and directives before enabling source traversal. Keep changes to diagnostics visible in review.
+
+For independent scripts in a trusted directory, a POSIX `find` implementation supporting batched execution can pass filenames as separate arguments.
+
+```sh
+find ./scripts -type f \( -name '*.sh' -o -name '*.bash' \) \
+    -exec shellcheck --format=gcc {} +
 ```
 
-## Performance Optimization
+Verify the expected files exist. A successful empty traversal can conceal a wrong directory. Preserve analyzer exit status when formatting reports. GCC output suits line annotations. For machine parsing, inspect the pinned version's JSON format and distinguish lint findings from invocation errors.
 
-### Checking Multiple Files
+Scope a suppression to the smallest applicable command, record the invariant that makes it safe and include a regression case. Avoid blanket exclusions. Reuse a cached result only when the executable version, flags, dialect, config, script path and bytes, resolved sources and trust boundary match.
 
-```bash
-#!/bin/bash
+## Output
 
-# Sequential checking
-for script in *.sh; do
-    shellcheck "$script"
-done
-
-# Parallel checking (faster)
-find . -name "*.sh" -print0 | \
-    xargs -0 -P 4 -n 1 shellcheck
-```
-
-Bind cached results to ShellCheck version/options, shell dialect, rc files and sourced-file contents as well as the main script. The hash-only example below is insufficient for CI reuse when those inputs change. Pre-commit checks must inspect staged bytes (including partially staged files) rather than silently linting a different working tree. Use NUL-delimited paths and exclude deleted files.
-
-### Caching Results
-
-```bash
-#!/bin/bash
-
-CACHE_DIR=".shellcheck_cache"
-mkdir -p "$CACHE_DIR"
-
-check_script() {
-    local script="$1"
-    local hash
-    local cache_file
-
-    hash=$(sha256sum "$script" | cut -d' ' -f1)
-    cache_file="$CACHE_DIR/$hash"
-
-    if [[ ! -f "$cache_file" ]]; then
-        if shellcheck "$script" > "$cache_file" 2>&1; then
-            touch "$cache_file.ok"
-        else
-            return 1
-        fi
-    fi
-
-    [[ -f "$cache_file.ok" ]]
-}
-
-find . -name "*.sh" | while read -r script; do
-    check_script "$script" || exit 1
-done
-```
-
-## Output Formats
-
-### Default Format
-
-```bash
-shellcheck script.sh
-
-# Output:
-# script.sh:1:3: warning: foo is referenced but not assigned. [SC2154]
-```
-
-### GCC Format (for CI/CD)
-
-```bash
-shellcheck --format=gcc script.sh
-
-# Output:
-# script.sh:1:3: warning: foo is referenced but not assigned.
-```
-
-### JSON Format (for parsing)
-
-```bash
-shellcheck --format=json script.sh
-
-# Output:
-# [{"file": "script.sh", "line": 1, "column": 3, "level": "warning", "code": 2154, "message": "..."}]
-```
-
-### Quiet Format
-
-```bash
-shellcheck --format=quiet script.sh
-
-# Returns non-zero if issues found, no output otherwise
-```
-
-## Best Practices
-
-1. **Run ShellCheck in CI/CD** - Catch issues before merging
-2. **Configure for your target shell** - Don't analyze bash as sh
-3. **Document exclusions** - Explain why violations are suppressed
-4. **Address violations** - Don't just disable warnings
-5. **Enable strict mode** - Use `--enable=all` with careful exclusions
-6. **Update regularly** - Keep ShellCheck current for new checks
-7. **Use pre-commit hooks** - Catch issues locally before pushing
-8. **Integrate with editors** - Get real-time feedback during development
-
-## Resources
-
-- **ShellCheck GitHub**: https://github.com/koalaman/shellcheck
-- **ShellCheck Wiki**: https://www.shellcheck.net/wiki/
-- **Error Code Reference**: https://www.shellcheck.net/
+Return the checked revision, file list or count, dialects, configuration, findings by rule and location, proposed fixes, suppression reasons and unresolved coverage gaps.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Linting cannot prove runtime behavior or portability. The example checks staged scripts independently and assumes the index is stable. A project with sourced helpers needs a separate complete check against a consistent tree.
+
+## References
+
+- [ShellCheck project and options](https://github.com/koalaman/shellcheck)
+- [ShellCheck diagnostic reference](https://www.shellcheck.net/wiki/)
+- [SC2086](https://www.shellcheck.net/wiki/SC2086)

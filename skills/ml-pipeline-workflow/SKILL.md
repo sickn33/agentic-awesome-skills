@@ -1,278 +1,99 @@
 ---
 name: ml-pipeline-workflow
-description: "Complete end-to-end MLOps pipeline orchestration from data preparation through model deployment."
+description: "Build or repair a machine learning DAG with explicit stage inputs, safe retries, time-aware splits, model validation and a separate deployment decision."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
+
+# ML pipeline workflow
+
+## When to Use
+
+Use this skill to turn a training notebook into a repeatable workflow, review a failed DAG or add batch, streaming or scheduled retraining to an existing project. It covers the dependencies and outputs of one pipeline. Use `mlops-engineer` for platform permissions and release governance.
+
+## Prerequisites
+
+Collect the prediction unit and horizon, data owner, source snapshot, label delay, expected refresh schedule, success metric, baseline and authorized execution environment. Identify the workflow engine and its version before writing adapter code. Start with a local design if credentials, budget or target access are missing.
+
+## Define the stages
+
+Make the output of every stage a versioned input to the next. Reserve evaluation and approval steps even for the first implementation. This YAML describes a dependency graph. It needs an adapter for Airflow, Dagster, Kubeflow, Prefect or another runner.
+
+```yaml
+stages:
+  - name: snapshot
+    dependencies: []
+  - name: validate_data
+    dependencies: [snapshot]
+  - name: split
+    dependencies: [validate_data]
+  - name: baseline
+    dependencies: [split]
+  - name: train_and_select
+    dependencies: [split]
+  - name: evaluate
+    dependencies: [baseline, train_and_select]
+  - name: package
+    dependencies: [evaluate]
+  - name: approve
+    dependencies: [package]
+  - name: deploy
+    dependencies: [approve]
+```
+
+A completed job can still return a rejected candidate. Have the next stage check the upstream decision and artifact identity in addition to the task status. In a design-only run, stop before any release action.
+
+| Stage | Required output | Stop condition |
+| --- | --- | --- |
+| Snapshot and validation | Immutable source version, schema, freshness, key counts and quality report | Missing partition, unexplained duplicate, unauthorized data or incompatible schema |
+| Split | Frozen membership, cutoff times, label windows and group overlap check | Related entities leak across a required group split or outcomes are still immature |
+| Baseline and training | Baseline rule, fitted transforms, selected model and experiment history | Inputs differ between runs, training budget exhausted or tuning touches the holdout |
+| Evaluation | Paired candidate and baseline results on the untouched holdout, uncertainty, slices and decision | Required evidence missing, threshold missed or unacceptable regression |
+| Packaging | Candidate digest, preprocessing, runtime, schemas and reference input/output checks | Serving decisions differ beyond agreed tolerances |
+| Approval and delivery | Scoped approval, target, recorded version, health checks and rollback package | Artifact drift, missing approval, wrong target or failed readiness checks |
+
+Fit transforms inside each training fold. Choose hyperparameters and thresholds on validation data. Log the code revision, dependency versions, feature definition, random seeds and actual configuration. For distributed jobs record worker count and checkpoint lineage. A final holdout opened for diagnosis is no longer untouched for a revised model.
+
+## Example
+
+A fictional weekly job predicts events in the next seven days. Outcomes arrive two days after the window closes. At a cutoff of **10 May at 00:00 UTC**, a row scored **1 May at 00:00 UTC** has a seven-day window ending 8 May and a label due 10 May. A row scored 2 May has a label due 11 May.
+
+Include the first row in training only if the complete label was already available at the cutoff. Exclude the second even if a later extract contains its outcome. Record the cutoff and label availability time in the split manifest. A retry on 12 May must reproduce that membership or start a new run with a different snapshot.
+
+## Retries and recovery
+
+1. Derive a stage identity from the named input versions, code, configuration and environment. Write each attempt to its own staging location. Verify the output before publishing a completion record.
+2. On retry, accept a previous result only when its identity, content digest and validation record match. Investigate uncertain writes before repeating them. Retry transient infrastructure failures within a cap. Quarantine invalid data instead of retrying it unchanged.
+3. When a feature definition changes, invalidate its fitted state and downstream consumers. If the same definition also affects the baseline, rerun that branch. Retain the prior lineage.
+4. For a live incident, follow the approved rollback plan and verify the restored version and error rate. Record which partitions or downstream outputs might need correction.
+
+## Adapt the graph
+
+- **Batch training.** Check complete input partitions, training cutoff and output counts. Compare a retry with a clean run on a small synthetic partition before scheduling.
+- **Streaming features.** Define event and arrival time, late data policy, deduplication key and state expiration. Compare online feature values with point-in-time offline reconstruction, including an out-of-order event.
+- **Continuous training.** Treat drift as a signal to investigate input quality and delayed labels. Bound any approved retraining schedule. Run evaluation for every candidate before an independent release decision.
+- **Deployment.** Set an observation window, stop rule, monitoring owner and rollback test before switching traffic. Keep shadow outputs free of operational side effects. Track task quality again when outcomes arrive.
+
 ## Supporting material availability
 
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+This bundle contains the inline procedure only. The original external materials below are absent.
 
 - `<support-root>/assets/pipeline-dag.yaml.template`
 - `<support-root>/references/data-preparation.md`
 - `<support-root>/references/model-training.md`
+- The model validation and deployment guides, training configuration and validation checklist named `model-validation.md`, `model-deployment.md`, `training-config.yaml` and `validation-checklist.md`.
 
-Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+No verified download source is supplied. When an upstream-specific step depends on one of these files, request the original installation or material, check its provenance, license and requirements, and inspect its contents before use. Never invent missing assets, substitute unrelated files or claim that an unavailable procedure ran. The inline design can proceed independently.
 
+## Output
 
-# ML Pipeline Workflow
+Return the graph, inputs, artifact references, verified stage outcomes and unresolved blockers. Identify the first stage that must be repeated after any correction.
 
-Complete end-to-end MLOps pipeline orchestration from data preparation through model deployment.
+## Network and side effects
 
-## Do not use this skill when
-
-- The task is unrelated to ml pipeline workflow
-- You need a different domain or tool outside this scope
-
-## Instructions
-
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-
-## Overview
-
-This skill provides comprehensive guidance for building production ML pipelines that handle the full lifecycle: data ingestion → preparation → training → validation → deployment → monitoring.
-
-## Use this skill when
-
-- Building new ML pipelines from scratch
-- Designing workflow orchestration for ML systems
-- Implementing data → model → deployment automation
-- Setting up reproducible training workflows
-- Creating DAG-based ML orchestration
-- Integrating ML components into production systems
-
-## What This Skill Provides
-
-### Core Capabilities
-
-1. **Pipeline Architecture**
-   - End-to-end workflow design
-   - DAG orchestration patterns (Airflow, Dagster, Kubeflow)
-   - Component dependencies and data flow
-   - Error handling and retry strategies
-
-2. **Data Preparation**
-   - Data validation and quality checks
-   - Feature engineering pipelines
-   - Data versioning and lineage
-   - Train/validation/test splitting strategies
-
-3. **Model Training**
-   - Training job orchestration
-   - Hyperparameter management
-   - Experiment tracking integration
-   - Distributed training patterns
-
-4. **Model Validation**
-   - Validation frameworks and metrics
-   - A/B testing infrastructure
-   - Performance regression detection
-   - Model comparison workflows
-
-5. **Deployment Automation**
-   - Model serving patterns
-   - Canary deployments
-   - Blue-green deployment strategies
-   - Rollback mechanisms
-
-### Reference Documentation
-
-The following upstream reference guides are not bundled in this catalog tree; obtain and inspect them before relying on their procedures:
-- **data-preparation.md** - Data cleaning, validation, and feature engineering
-- **model-training.md** - Training workflows and best practices
-- **model-validation.md** - Validation strategies and metrics
-- **model-deployment.md** - Deployment patterns and serving architectures
-
-### Assets and Templates
-
-The following upstream assets are not bundled in this catalog tree:
-- **pipeline-dag.yaml.template** - DAG template for workflow orchestration
-- **training-config.yaml** - Training configuration template
-- **validation-checklist.md** - Pre-deployment validation checklist
-
-## Usage Patterns
-
-### Basic Pipeline Setup
-
-```python
-# 1. Define pipeline stages
-stages = [
-    "data_ingestion",
-    "data_validation",
-    "feature_engineering",
-    "model_training",
-    "model_validation",
-    "model_deployment"
-]
-
-# 2. Configure dependencies
-# See assets/pipeline-dag.yaml.template for full example
-```
-
-### Production Workflow
-
-1. **Data Preparation Phase**
-   - Ingest raw data from sources
-   - Run data quality checks
-   - Apply feature transformations
-   - Version processed datasets
-
-2. **Training Phase**
-   - Load versioned training data
-   - Execute training jobs
-   - Track experiments and metrics
-   - Save trained models
-
-3. **Validation Phase**
-   - Run validation test suite
-   - Compare against baseline
-   - Generate performance reports
-   - Approve for deployment
-
-4. **Deployment Phase**
-   - Package model artifacts
-   - Deploy to serving infrastructure
-   - Configure monitoring
-   - Validate production traffic
-
-## Evaluation boundaries
-
-Split by the actual independence unit (for example entity/time), fit preprocessing only on training data, and keep the final test set out of tuning. Pin datasets/code/model artifacts and record baseline metrics plus uncertainty. Cloud training, external experiment tracking and deployment require data-sharing/cost authorization. Treat the inline YAML as a conceptual DAG, not a directly executable Airflow/Kubeflow schema.
-
-## Best Practices
-
-### Pipeline Design
-
-- **Modularity**: Each stage should be independently testable
-- **Idempotency**: Re-running stages should be safe
-- **Observability**: Log metrics at every stage
-- **Versioning**: Track data, code, and model versions
-- **Failure Handling**: Implement retry logic and alerting
-
-### Data Management
-
-- Use data validation libraries (Great Expectations, TFX)
-- Version datasets with DVC or similar tools
-- Document feature engineering transformations
-- Maintain data lineage tracking
-
-### Model Operations
-
-- Separate training and serving infrastructure
-- Use model registries (MLflow, Weights & Biases)
-- Implement gradual rollouts for new models
-- Monitor model performance drift
-- Maintain rollback capabilities
-
-### Deployment Strategies
-
-- Start with shadow deployments
-- Use canary releases for validation
-- Implement A/B testing infrastructure
-- Set up automated rollback triggers
-- Monitor latency and throughput
-
-## Integration Points
-
-### Orchestration Tools
-
-- **Apache Airflow**: DAG-based workflow orchestration
-- **Dagster**: Asset-based pipeline orchestration
-- **Kubeflow Pipelines**: Kubernetes-native ML workflows
-- **Prefect**: Modern dataflow automation
-
-### Experiment Tracking
-
-- MLflow for experiment tracking and model registry
-- Weights & Biases for visualization and collaboration
-- TensorBoard for training metrics
-
-### Deployment Platforms
-
-- AWS SageMaker for managed ML infrastructure
-- Google Vertex AI for GCP deployments
-- Azure ML for Azure cloud
-- Kubernetes + KServe for cloud-agnostic serving
-
-## Progressive Disclosure
-
-Start with the basics and gradually add complexity:
-
-1. **Level 1**: Simple linear pipeline (data → train → deploy)
-2. **Level 2**: Add validation and monitoring stages
-3. **Level 3**: Implement hyperparameter tuning
-4. **Level 4**: Add A/B testing and gradual rollouts
-5. **Level 5**: Multi-model pipelines with ensemble strategies
-
-## Common Patterns
-
-### Batch Training Pipeline
-
-```yaml
-# See assets/pipeline-dag.yaml.template
-stages:
-  - name: data_preparation
-    dependencies: []
-  - name: model_training
-    dependencies: [data_preparation]
-  - name: model_evaluation
-    dependencies: [model_training]
-  - name: model_deployment
-    dependencies: [model_evaluation]
-```
-
-### Real-time Feature Pipeline
-
-```python
-# Stream processing for real-time features
-# Combined with batch training
-# See references/data-preparation.md
-```
-
-### Continuous Training
-
-```python
-# Automated retraining on schedule
-# Triggered by data drift detection
-# See references/model-training.md
-```
-
-## Troubleshooting
-
-### Common Issues
-
-- **Pipeline failures**: Check dependencies and data availability
-- **Training instability**: Review hyperparameters and data quality
-- **Deployment issues**: Validate model artifacts and serving config
-- **Performance degradation**: Monitor data drift and model metrics
-
-### Debugging Steps
-
-1. Check pipeline logs for each stage
-2. Validate input/output data at boundaries
-3. Test components in isolation
-4. Review experiment tracking metrics
-5. Inspect model artifacts and metadata
-
-## Next Steps
-
-After setting up your pipeline:
-
-1. Explore **hyperparameter-tuning** skill for optimization
-2. Learn **experiment-tracking-setup** for MLflow/W&B
-3. Review **model-deployment-patterns** for serving strategies
-4. Implement monitoring with observability tools
-
-## Related Skills
-
-- **experiment-tracking-setup**: MLflow and Weights & Biases integration
-- **hyperparameter-tuning**: Automated hyperparameter optimization
-- **model-deployment-patterns**: Advanced deployment strategies
+A pipeline run can write artifacts and checkpoints. Obtain separate authorization for cloud training, data sharing, paid runs, external tracking and deployment.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+This graph is conceptual. It cannot start jobs or grant deployment approval. Do not infer production readiness from a parsed configuration.

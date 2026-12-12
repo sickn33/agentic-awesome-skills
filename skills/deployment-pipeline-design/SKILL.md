@@ -6,274 +6,110 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# Deployment Pipeline Design
+# Deployment pipeline design
 
-Architecture patterns for multi-stage CI/CD pipelines with approval gates and deployment strategies.
+## When to Use
 
-## Do not use this skill when
+Design or review the path from an accepted commit to a verified production change. Use this guide to decide what may run in parallel, which artifact advances, who approves it, how to observe the rollout and when to stop. A design review alone authorizes no release.
 
-- The task is unrelated to deployment pipeline design
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the service, region, environment, release owner, prior revision, candidate commit, critical user journey and dependencies. Read the actual CI rules and runbook.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Network and side effects
 
-## Purpose
+Design review is read-only. Publishing artifacts, changing traffic, notifying others and restoring a release require authorization for the exact target.
 
-Design robust, secure deployment pipelines that balance speed with safety through proper stage organization and approval workflows.
+## Define the change
 
-## Use this skill when
+Confirm the environment protection and deploy identity. Establish the data migration requirements, allowed deployment window, available capacity, ownership of stop decisions and access to monitoring.
 
-- Design CI/CD architecture
-- Implement deployment gates
-- Configure multi-environment pipelines
-- Establish deployment best practices
-- Implement progressive delivery
+For each stage name the inputs, permitted identity, evidence produced and blocking conditions. Separate untrusted PR validation from protected release work. A job that builds untrusted input must have no production credentials or route to write trusted release artifacts.
 
-## Pipeline Stages
+## Design the stages
 
-### Standard Pipeline Flow
+| Stage | Required evidence | Stop when |
+| --- | --- | --- |
+| Source | Reviewed immutable revision and required checks on the intended base | Review is stale or a required job is missing |
+| Build | Locked toolchain, exact inputs, build record and immutable artifact digest | Input or output identity is ambiguous |
+| Verify | Tests, policy checks and scans bound to that revision and artifact | A gate failed, was skipped or examined different bytes |
+| Staging | Same digest deployed to an approved staging target, with configuration differences listed | Target identity or dependency compatibility is uncertain |
+| Approval | Authorized decision naming the candidate, destination and recovery revision | Artifact, environment, approver set or window changed |
+| Rollout | Serialized change with bounded exposure and a monitored hold at each step | Another operation is active, observations are incomplete or a threshold is crossed |
+| Close | Observed deployed digest, user-facing checks and baseline comparison | Only the deployment command's exit status is known |
 
-```
-┌─────────┐   ┌──────┐   ┌─────────┐   ┌────────┐   ┌──────────┐
-│  Build  │ → │ Test │ → │ Staging │ → │ Approve│ → │Production│
-└─────────┘   └──────┘   └─────────┘   └────────┘   └──────────┘
-```
+Build once. Transfer the reviewed artifact between jobs and verify its digest against a trusted record at each handoff. Give each job its own checkout or explicit artifact input, pinned tools and scoped credentials. Run independent checks in parallel while preserving the gate that joins them. Caches may accelerate work but cannot serve as promotion evidence.
 
-### Detailed Stage Breakdown
+## Protect the decision
 
-1. **Source** - Code checkout
-2. **Build** - Compile, package, containerize
-3. **Test** - Unit, integration, security scans
-4. **Staging Deploy** - Deploy to staging environment
-5. **Integration Tests** - E2E, smoke tests
-6. **Approval Gate** - Manual approval required
-7. **Production Deploy** - Canary, blue-green, rolling
-8. **Verification** - Health checks, monitoring
-9. **Rollback** - Automated rollback on failure
+- Verify who may approve and bypass the platform's protected environment, whether self-approval is allowed and whether independent reviewers are required. A manual button, elapsed delay or notification alone cannot prove approval.
+- Bind any multi-approver rule to the same candidate and target. On a superseding release, cancel or retire the stale proposal before it can promote. Recheck the live target and expected previous digest immediately before a change.
+- Specify a lock per target, bounded wait, release conditions and recovery owner. If a write times out, reconcile the actual deployment and controller history before deciding whether another operation is safe.
+- Use only authorized notification destinations. Exclude credentials, private logs and sensitive deployment parameters.
 
-## Approval Gate Patterns
+## Choose a rollout
 
-### Pattern 1: Manual Approval
+| Strategy | Appropriate when | Critical check |
+| --- | --- | --- |
+| Rolling | Old and new replicas can coexist | Readiness, surge capacity, version skew and database compatibility |
+| Blue-green | A parallel environment and controlled routing switch are available | Session continuity, background workers, shared state and verified route back |
+| Canary | The candidate cohort and stable baseline are separately observable | Traffic distribution, sample size, error budget and an enforced hold before each expansion |
+| Feature flag | Deployment and user exposure can be separated | Default state, fallback behavior, owner, expiry and permanent effects of writes |
 
-```yaml
-# GitHub Actions
-production-deploy:
-  needs: staging-deploy
-  environment:
-    name: production
-    url: https://app.example.com
-  runs-on: ubuntu-latest
-  steps:
-    - name: Deploy to production
-      run: |
-        # Deployment commands
-```
+For a data migration, split compatible expansion, backfill, verification and retirement. Identify the last revision that can read the new data. Delay removal of old fields until dependent services and the recovery plan permit it.
 
-### Pattern 2: Delayed Deployment
+## Example
 
-```yaml
-# GitLab CI
-deploy:production:
-  stage: deploy
-  script:
-    - deploy.sh production
-  environment:
-    name: production
-  when: delayed
-  start_in: 30 minutes
-  only:
-    - main
-```
+A fictional API has a healthy prior release. The team proposes exposure at 5%, 25%, then 100%. For each partial stage it requires at least 15 minutes and 1,000 candidate requests, a comparable stable cohort and a candidate failure rate no more than 0.5 percentage points above stable. These values illustrate a decision rule. Choose actual limits with the service owner before rollout.
 
-### Pattern 3: Multi-Approver
+| Observation | Calculation | Decision |
+| --- | --- | --- |
+| After 15 minutes only 300 candidate requests arrived | Minimum volume missing | Hold. Stop at the agreed timeout if volume stays too low. |
+| Candidate has 12 failures in 1,200 requests and stable has 20 in 10,000 | 1.0% versus 0.2%, a gap of 0.8 percentage points | Stop expansion and invoke the reviewed recovery decision. |
+| Metrics return an empty array | No denominator | Mark verification incomplete and escalate. |
 
-Configure the platform's actual protected-environment approval policy and verify who may approve or bypass it. For Azure, bind manual validation to the installed task version and its supported agentless job rather than placing it in an arbitrary deployment hook. Record required approvers and evidence; notifications alone are not approval.
+Use consistent time windows, request definitions and retry treatment. Check latency, saturation and a business-critical transaction too. Even a passing illustration cannot establish statistical significance. At full exposure, compare against the predeclared historical baseline if the live control is gone.
 
-## Deployment Strategies
+### Check a promotion predicate locally
 
-### 1. Rolling Deployment
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: my-app
-spec:
-  replicas: 10
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 2
-      maxUnavailable: 1
-```
-
-**Characteristics:**
-- Gradual rollout
-- Availability depends on readiness, capacity and compatible changes
-- Easy rollback
-- Best for most applications
-
-### 2. Blue-Green Deployment
-
-```bash
-# Blue (current)
-kubectl apply -f blue-deployment.yaml
-kubectl patch service my-app --type merge -p '{"spec":{"selector":{"app":"my-app","version":"blue"}}}'
-
-# Green (new)
-kubectl apply -f green-deployment.yaml
-# Test green environment
-kubectl patch service my-app --type merge -p '{"spec":{"selector":{"app":"my-app","version":"green"}}}'
-
-# Rollback if needed
-kubectl patch service my-app --type merge -p '{"spec":{"selector":{"app":"my-app","version":"blue"}}}'
-```
-
-**Characteristics:**
-- Instant switchover
-- Easy rollback
-- Doubles infrastructure cost temporarily
-- Good for high-risk deployments
-
-### 3. Canary Deployment
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: Rollout
-metadata:
-  name: my-app
-spec:
-  replicas: 10
-  strategy:
-    canary:
-      steps:
-      - setWeight: 10
-      - pause: {duration: 5m}
-      - setWeight: 25
-      - pause: {duration: 5m}
-      - setWeight: 50
-      - pause: {duration: 5m}
-      - setWeight: 100
-```
-
-**Characteristics:**
-- Gradual traffic shift
-- Risk mitigation
-- Real user testing
-- Requires service mesh or similar
-
-### 4. Feature Flags
+The following Python example evaluates an already validated pair of counts for the partial stage above. The caller must first check source identity, metric freshness, equivalent time windows, cohort labels and minimum stable volume. This predicate has no deployment capability.
 
 ```python
-from flagsmith import Flagsmith
-
-flagsmith = Flagsmith(environment_key="API_KEY")
-
-if flagsmith.has_feature("new_checkout_flow"):
-    # New code path
-    process_checkout_v2()
-else:
-    # Existing code path
-    process_checkout_v1()
+def compare_errors(minutes, candidate_total, candidate_failed, stable_total, stable_failed):
+    values = (minutes, candidate_total, candidate_failed, stable_total, stable_failed)
+    if any(type(x) is not int or x < 0 for x in values):
+        return "invalid"
+    if candidate_failed > candidate_total or stable_failed > stable_total:
+        return "invalid"
+    if minutes < 15 or candidate_total < 1000 or stable_total == 0:
+        return "hold"
+    # Cross-multiply to compare the difference against 0.005 exactly.
+    difference = candidate_failed * stable_total - stable_failed * candidate_total
+    if 200 * difference > candidate_total * stable_total:
+        return "stop"
+    return "error check passed"
 ```
 
-**Characteristics:**
-- Deploy without releasing
-- A/B testing
-- Instant rollback
-- Granular control
-
-## Pipeline Orchestration
-
-### Multi-stage implementation contract
-
-Build once, record the commit and immutable artifact digest, run tests/security checks on that artifact, deploy to authorized staging, run integration checks, obtain configured production approval, then deploy that same digest with bounded progressive traffic. Each job must establish its own checkout, locked tools, scoped credentials and artifact transfer. Verify rollout and application metrics before promotion; do not immediately promote a canary and thereby skip its observation window. Notifications require an explicitly configured authorized recipient and destination.
-
-## Pipeline Best Practices
-
-1. **Fail fast** - Run quick tests first
-2. **Parallel execution** - Run independent jobs concurrently
-3. **Caching** - Cache dependencies between runs
-4. **Artifact management** - Store build artifacts
-5. **Environment parity** - Keep environments consistent
-6. **Secrets management** - Use secret stores (Vault, etc.)
-7. **Deployment windows** - Schedule deployments appropriately
-8. **Monitoring integration** - Track deployment metrics
-9. **Rollback automation** - Auto-rollback on failures
-10. **Documentation** - Document pipeline stages
-
-## Rollback Strategies
-
-### Automated Rollback
-
-```yaml
-deploy-and-verify:
-  steps:
-    - name: Deploy new version
-      run: kubectl apply -f k8s/
-
-    - name: Wait for rollout
-      run: kubectl rollout status deployment/my-app
-
-    - name: Health check
-      id: health
-      run: |
-        for i in {1..10}; do
-          if curl -sf https://app.example.com/health; then
-            exit 0
-          fi
-          sleep 10
-        done
-        exit 1
-
-    - name: Rollback on failure
-      if: failure()
-      run: kubectl rollout undo deployment/my-app
+```python
+assert compare_errors(15, 300, 1, 10000, 20) == "hold"
+assert compare_errors(15, 1200, 12, 10000, 20) == "stop"
+assert compare_errors(15, 1000, 7, 10000, 20) == "error check passed"
+assert compare_errors(15, 1000, 1001, 10000, 20) == "invalid"
+assert compare_errors(15, 1000, 0, 0, 0) == "hold"
 ```
 
-### Manual Rollback
+The third case is exactly at the agreed limit. Only the error check passes. The pipeline must still enforce timeouts, critical incident stops, other health checks and explicit promotion policy.
 
-```bash
-# List revision history
-kubectl rollout history deployment/my-app
+## Recovery and evidence
 
-# Rollback to previous version
-kubectl rollout undo deployment/my-app
+Before rollout, verify the prior artifact remains available, its configuration still works and reversal is authorized. On failure, stop promotion. Determine whether the candidate actually reached the target. A failed build or a failure before any deployment must not trigger an indiscriminate rollback of an unrelated revision.
 
-# Rollback to specific revision
-kubectl rollout undo deployment/my-app --to-revision=3
-```
+If the current digest matches the failed candidate and reversal is safe, follow the approved procedure for restoring the exact previous digest or routing traffic back. For irreversible writes, pause and involve the data owner before choosing restoration or a forward repair. Verify recovery with the same application checks and record any residual effects.
 
-## Monitoring and Metrics
+## Output
 
-### Key Pipeline Metrics
-
-- **Deployment Frequency** - How often deployments occur
-- **Lead Time** - Time from commit to production
-- **Change Failure Rate** - Percentage of failed deployments
-- **Mean Time to Recovery (MTTR)** - Time to recover from failure
-- **Pipeline Success Rate** - Percentage of successful runs
-- **Average Pipeline Duration** - Time to complete pipeline
-
-### Integration with Monitoring
-
-Define a measured baseline, minimum traffic, observation interval and justified thresholds. Query a verified metrics endpoint with bounded timeouts and validate the provider status, result shape and numeric values. Missing/empty/malformed metrics are an incomplete verification, never a healthy result. Stop promotion and escalate when verification is unavailable. A fixed sleep and a shell comparison cannot establish deployment health.
-
-## Approval and orchestration checklist
-
-Bind the artifact to an immutable commit/image digest, verify the exact target and existing deploy identity, require protected environment approval for production, and record health criteria and an explicit rollback revision. Every job runs on its own checkout/runtime; transfer verified artifacts rather than assuming the previous runner filesystem remains available. These are schematic examples, not a complete credential or orchestration template. No unbundled playbook is needed.
-
-## Related Skills
-
-- `github-actions-templates` - For GitHub Actions implementation
-- `gitlab-ci-patterns` - For GitLab CI implementation
-- `secrets-management` - For secrets handling
+Return the stage diagram, artifact and approval records, observed versus intended traffic, decision times, failed checks and recovery state. For longer-term improvements compare lead time, deployment frequency, failure rate and recovery time over equivalent periods with named denominators.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Validate metric status, time range, labels, finite values and denominators. Missing or malformed metrics must block promotion. A health endpoint cannot establish that a user journey works. Verify permissions, commands and rollback support against the protected target before execution.

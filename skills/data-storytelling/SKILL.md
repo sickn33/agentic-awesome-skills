@@ -1,188 +1,53 @@
 ---
 name: data-storytelling
-description: "Transform raw data into compelling narratives that drive decisions and inspire action."
+description: "Turn verified numbers into a decision brief, dashboard or slide sequence with traceable comparisons, accessible charts and explicit uncertainty."
 risk: safe
 source: community
 date_added: "2026-02-27"
 ---
 
-# Data Storytelling
+# Data storytelling
 
-Transform raw data into compelling narratives that drive decisions and inspire action.
+## When to Use
 
-## Do not use this skill when
+Use this skill for a quarterly review, executive summary, analytical report or presentation that asks an audience to make a decision. If the denominator or source is disputed, reconcile it first. A sharper headline cannot rescue an unsupported result.
 
-- The task is unrelated to data storytelling
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the audience and decision. Obtain the approved source table, date of extraction, metric definitions and comparison period. Find out what the reader would otherwise choose and which evidence could change their mind.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- Use the frameworks and examples below; verify calculations against the supplied source data.
+## Build the story from evidence
 
-## Use this skill when
+1. **Write a claim register.** For every headline figure record the source and cell or query, population, numerator, denominator, unit, period, calculation and rounding. Label each claim as observed, inferred or projected.
+2. **Choose a comparison.** Prefer a decision-relevant baseline such as a prior complete period, an agreed target or a comparable group. Check equal observation windows, changing segment mix, exclusions and denominator size.
+3. **Test the explanation.** Look for a conflicting segment, alternative definition or missing observation that could reverse the conclusion. If a data gap could change the decision, make resolving it the next action.
+4. **Draft the headline.** Name the metric, change and context in one sentence. Use percentage points for the difference between percentages and name the baseline for relative changes. Leave relative growth undefined for a zero baseline.
+5. **Make the request.** Give the proposed action, owner, decision date and evidence that would trigger a reassessment. Keep a projected benefit tied to its assumptions.
 
-- Presenting analytics to executives
-- Creating quarterly business reviews
-- Building investor presentations
-- Writing data-driven reports
-- Communicating insights to non-technical audiences
-- Making recommendations based on data
+## Examples
 
-## Core Concepts
+The cases below use synthetic data. They illustrate calculations and possible decisions. Replace every input with verified figures for an actual report.
 
-### 1. Story Structure
+### A problem worth investigating
 
-```
-Setup → Conflict → Resolution
+Of 500 customers who left last quarter, 365 left during their first 90 days. That is 73% of departures. To estimate the risk of leaving early, obtain the count of eligible new customers with a full 90-day observation window, including those who stayed.
 
-Setup: Context and baseline
-Conflict: The problem or opportunity
-Resolution: Insights and recommendations
-```
+A defensible opening is “Most departures occurred in the first 90 days. Which signup cohorts should we investigate?” Show the distribution of departures by tenure and ask the retention lead for a cohort analysis. Multiplying departures by projected lifetime value cannot establish preventable annual losses.
 
-### 2. Narrative Arc
+### A trend with competing explanations
 
-```
-1. Hook: Grab attention with surprising insight
-2. Context: Establish the baseline
-3. Rising Action: Build through data points
-4. Climax: The key insight
-5. Resolution: Recommendations
-6. Call to Action: Next steps
-```
+A product team introduced a new signup flow and extra support calls in the same quarter. Compare equally mature trial cohorts.
 
-### 3. Three Pillars
-
-| Pillar        | Purpose  | Components                       |
-| ------------- | -------- | -------------------------------- |
-| **Data**      | Evidence | Numbers, trends, comparisons     |
-| **Narrative** | Meaning  | Context, causation, implications |
-| **Visuals**   | Clarity  | Charts, diagrams, highlights     |
-
-## Story Frameworks
-
-The numeric stories below are synthetic teaching examples, not observed customer outcomes or benchmarks. Replace their figures with verified input, show assumptions, and distinguish association from causation. Recalculate totals before recommending spending or forecasting impact.
-
-### Framework 1: The Problem-Solution Story
-
-```markdown
-# Customer Churn Analysis
-
-## The Hook
-
-"We're losing $2.4M annually to preventable churn."
-
-## The Context
-
-- Current churn rate: 8.5% (industry average: 5%)
-- Average customer lifetime value: $4,800
-- 500 customers churned last quarter
-
-## The Problem
-
-Analysis of churned customers reveals a pattern:
-
-- 73% churned within first 90 days
-- Common factor: < 3 support interactions
-- Low feature adoption in first month
-
-## The Insight
-
-[Show engagement curve visualization]
-Customers who don't engage in the first 14 days
-are 4x more likely to churn.
-
-## The Solution
-
-1. Implement 14-day onboarding sequence
-2. Proactive outreach at day 7
-3. Feature adoption tracking
-
-## Expected Impact
-
-- Reduce early churn by 40%
-- Save $960K annually
-- Payback period: 3 months
-
-## Call to Action
-
-Approve $50K budget for onboarding automation.
-```
-
-### Framework 2: The Trend Story
-
-```markdown
-# Q4 Performance Analysis
-
-## Where We Started
-
-Q3 ended with $1.2M MRR, 15% below target.
-Team morale was low after missed goals.
-
-## What Changed
-
-[Timeline visualization]
-
-- Oct: Launched self-serve pricing
-- Nov: Reduced friction in signup
-- Dec: Added customer success calls
-
-## The Transformation
-
-[Before/after comparison chart]
 | Metric | Q3 | Q4 | Change |
-|----------------|--------|--------|--------|
-| Trial → Paid | 8% | 15% | +87% |
-| Time to Value | 14 days| 5 days | -64% |
-| Expansion Rate | 2% | 8% | +300% |
+| --- | ---: | ---: | ---: |
+| Trials converting within 30 days | 80/1,000 | 180/1,200 | 8% to 15%, up 7 percentage points |
+| Median days to first value among converters | 14 | 5 | Down 9 days |
 
-## Key Insight
+Relative conversion growth is `(15 − 8) / 8 = 87.5%`. A chart can show when each intervention began. It cannot isolate either intervention's effect. The time measure also excludes trials that never converted. Ask for the full cohort's completion curve and a comparison that separates the two changes before expanding the program.
 
-Self-serve + high-touch creates compound growth.
-Customers who self-serve AND get a success call
-have 3x higher expansion rate.
+### A choice between options
 
-## Going Forward
-
-Double down on hybrid model.
-Target: $1.8M MRR by Q2.
-```
-
-### Framework 3: The Comparison Story
-
-```markdown
-# Market Opportunity Analysis
-
-## The Question
-
-Should we expand into EMEA or APAC first?
-
-## The Comparison
-
-[Side-by-side market analysis]
-
-### EMEA
-
-- Market size: $4.2B
-- Growth rate: 8%
-- Competition: High
-- Regulatory: Complex (GDPR)
-- Language: Multiple
-
-### APAC
-
-- Market size: $3.8B
-- Growth rate: 15%
-- Competition: Moderate
-- Regulatory: Varied
-- Language: Multiple
-
-## The Analysis
-
-[Weighted scoring matrix visualization]
+A team scores two possible launch regions from 1 to 5. A higher score always means more favorable conditions, including less competitive pressure and greater operational ease. Agree on weights, scoring definitions and mandatory constraints before comparing the options.
 
 | Factor      | Weight | EMEA Score | APAC Score |
 | ----------- | ------ | ---------- | ---------- |
@@ -192,276 +57,56 @@ Should we expand into EMEA or APAC first?
 | Ease        | 25%    | 2          | 3          |
 | **Total**   |        | **3.05**   | **4.05**   |
 
-## The Recommendation
+Multiply each score by its weight, then sum each column. APAC leads by 1.00 point. If its growth score drops from 5 to 2, its total falls to 3.15. A further one-point drop in ease would take it to 2.90 and reverse the ordering.
 
-APAC first. Higher growth, less competition.
-Start with Singapore hub (English, business-friendly).
-Enter EMEA in Year 2 with localization ready.
+Ask the research owner to verify growth and operating assumptions. Keep a failed mandatory constraint outside the weighting exercise. These hypothetical scores carry no evidence about actual markets.
 
-## Risk Mitigation
+## Visualize the evidence
 
-- Timezone coverage: Hire 24/7 support
-- Cultural fit: Local partnerships
-- Payment: Multi-currency from day 1
-```
+| Reader's question | Visual | Check |
+| --- | --- | --- |
+| What changed over time? | Line chart with labeled events | Keep intervals consistent, mark missing periods and distinguish projections. |
+| How do categories compare? | Sorted bars or dots | Start magnitude bars at zero. Use consistent units and a common scale. |
+| Where did the total move? | Contribution bars or a waterfall | Reconcile contributions to the headline, including any residual. |
+| How uncertain is the ranking? | Points with ranges or a sensitivity table | Explain how each range was obtained and which changes reverse the choice. |
 
-## Visualization Techniques
+For a progressive reveal, keep the same axes and population while adding the baseline, the important segment and a verified event. Label the series directly, pair color with shapes or text and provide a text summary or accessible table. Use ranges only when the method and inputs support them.
 
-### Technique 1: Progressive Reveal
+### Example chart
 
-```markdown
-Start simple, add layers:
-
-Slide 1: "Revenue is growing" [single line chart]
-Slide 2: "But growth is slowing" [add growth rate overlay]
-Slide 3: "Driven by one segment" [add segment breakdown]
-Slide 4: "Which is saturating" [add market share]
-Slide 5: "We need new segments" [add opportunity zones]
-```
-
-### Technique 2: Contrast and Compare
-
-```markdown
-Before/After:
-┌─────────────────┬─────────────────┐
-│ BEFORE │ AFTER │
-│ │ │
-│ Process: 5 days│ Process: 1 day │
-│ Errors: 15% │ Errors: 2% │
-│ Cost: $50/unit │ Cost: $20/unit │
-└─────────────────┴─────────────────┘
-
-This/That (emphasize difference):
-┌─────────────────────────────────────┐
-│ CUSTOMER A vs B │
-│ ┌──────────┐ ┌──────────┐ │
-│ │ ████████ │ │ ██ │ │
-│ │ $45,000 │ │ $8,000 │ │
-│ │ LTV │ │ LTV │ │
-│ └──────────┘ └──────────┘ │
-│ Onboarded No onboarding │
-└─────────────────────────────────────┘
-```
-
-### Technique 3: Annotation and Highlight
+This optional Python example requires Matplotlib. The horizontal line marks the first period's rate. Its label makes the comparison visible without attributing the change to a particular intervention.
 
 ```python
 import matplotlib.pyplot as plt
-import pandas as pd
 
-fig, ax = plt.subplots(figsize=(12, 6))
-
-# Plot the main data
-ax.plot(dates, revenue, linewidth=2, color='#2E86AB')
-
-# Add annotation for key events
-ax.annotate(
-    'Product Launch\n+32% spike',
-    xy=(launch_date, launch_revenue),
-    xytext=(launch_date, launch_revenue * 1.2),
-    fontsize=10,
-    arrowprops=dict(arrowstyle='->', color='#E63946'),
-    color='#E63946'
-)
-
-# Highlight a region
-ax.axvspan(growth_start, growth_end, alpha=0.2, color='green',
-           label='Growth Period')
-
-# Add threshold line
-ax.axhline(y=target, color='gray', linestyle='--',
-           label=f'Target: ${target:,.0f}')
-
-ax.set_title('Revenue Growth Story', fontsize=14, fontweight='bold')
-ax.legend()
+periods = ["Q3", "Q4"]
+converted = [80, 180]
+trials = [1000, 1200]
+rates = [100 * n / d for n, d in zip(converted, trials)]
+fig, ax = plt.subplots(figsize=(6, 4))
+bars = ax.bar(periods, rates, width=0.5, color="#275A82")
+for bar, rate, n, d in zip(bars, rates, converted, trials):
+    ax.text(bar.get_x() + bar.get_width() / 2, rate + 0.4,
+            f"{rate:.0f}% ({n}/{d})", ha="center")
+ax.axhline(rates[0], linestyle="--", color="#3F4145", label="Q3 baseline")
+ax.set_ylim(0, 20)
+ax.set_ylabel("Trials converting within 30 days (%)")
+ax.set_title("Trial conversion rose by 7 percentage points")
+ax.legend(loc="upper left")
+fig.tight_layout()
 ```
 
-## Presentation Templates
+## Choose the format
 
-### Template 1: Executive Summary Slide
+- **Executive slide.** Use the decision as the title, one annotated chart, the strongest caveat and a specific ask. Keep the denominator and source visible without speaker notes.
+- **Presentation.** Move from the baseline to the change, then examine the strongest alternative explanation. Close with the options, their trade-offs and what would justify the next step. Put methods and supporting cuts in an appendix.
+- **Dashboard.** Show the headline, comparison period, metric definition, data freshness and active filters. Separate a zero from missing data or an incomplete period. Connect each drill-down to a question the reader can act on.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  KEY INSIGHT                                                │
-│  ══════════════════════════════════════════════════════════│
-│                                                             │
-│  "Customers who complete onboarding in week 1              │
-│   have 3x higher lifetime value"                           │
-│                                                             │
-├──────────────────────┬──────────────────────────────────────┤
-│                      │                                      │
-│  THE DATA            │  THE IMPLICATION                     │
-│                      │                                      │
-│  Week 1 completers:  │  ✓ Prioritize onboarding UX         │
-│  • LTV: $4,500       │  ✓ Add day-1 success milestones     │
-│  • Retention: 85%    │  ✓ Proactive week-1 outreach        │
-│  • NPS: 72           │                                      │
-│                      │  Investment: $75K                    │
-│  Others:             │  Expected ROI: 8x                    │
-│  • LTV: $1,500       │                                      │
-│  • Retention: 45%    │                                      │
-│  • NPS: 34           │                                      │
-│                      │                                      │
-└──────────────────────┴──────────────────────────────────────┘
-```
+## Output
 
-### Template 2: Data Story Flow
+Deliver the requested slide, presentation or dashboard with a verified headline, the underlying comparison, an explicit caveat and the next decision.
 
-```
-Slide 1: THE HEADLINE
-"We can grow 40% faster by fixing onboarding"
-
-Slide 2: THE CONTEXT
-Current state metrics
-Industry benchmarks
-Gap analysis
-
-Slide 3: THE DISCOVERY
-What the data revealed
-Surprising finding
-Pattern identification
-
-Slide 4: THE DEEP DIVE
-Root cause analysis
-Segment breakdowns
-Statistical significance
-
-Slide 5: THE RECOMMENDATION
-Proposed actions
-Resource requirements
-Timeline
-
-Slide 6: THE IMPACT
-Expected outcomes
-ROI calculation
-Risk assessment
-
-Slide 7: THE ASK
-Specific request
-Decision needed
-Next steps
-```
-
-### Template 3: One-Page Dashboard Story
-
-```markdown
-# Monthly Business Review: January 2024
-
-## THE HEADLINE
-
-Revenue up 15% but CAC increasing faster than LTV
-
-## KEY METRICS AT A GLANCE
-
-┌────────┬────────┬────────┬────────┐
-│ MRR │ NRR │ CAC │ LTV │
-│ $125K │ 108% │ $450 │ $2,200 │
-│ ▲15% │ ▲3% │ ▲22% │ ▲8% │
-└────────┴────────┴────────┴────────┘
-
-## WHAT'S WORKING
-
-✓ Enterprise segment growing 25% MoM
-✓ Referral program driving 30% of new logos
-✓ Support satisfaction at all-time high (94%)
-
-## WHAT NEEDS ATTENTION
-
-✗ SMB acquisition cost up 40%
-✗ Trial conversion down 5 points
-✗ Time-to-value increased by 3 days
-
-## ROOT CAUSE
-
-[Mini chart showing SMB vs Enterprise CAC trend]
-SMB paid ads becoming less efficient.
-CPC up 35% while conversion flat.
-
-## RECOMMENDATION
-
-1. Shift $20K/mo from paid to content
-2. Launch SMB self-serve trial
-3. A/B test shorter onboarding
-
-## NEXT MONTH'S FOCUS
-
-- Launch content marketing pilot
-- Complete self-serve MVP
-- Reduce time-to-value to < 7 days
-```
-
-## Writing Techniques
-
-### Headlines That Work
-
-```markdown
-BAD: "Q4 Sales Analysis"
-GOOD: "Q4 Sales Beat Target by 23% - Here's Why"
-
-BAD: "Customer Churn Report"
-GOOD: "We're Losing $2.4M to Preventable Churn"
-
-BAD: "Marketing Performance"
-GOOD: "Content Marketing Delivers 4x ROI vs. Paid"
-
-Formula:
-[Specific Number] + [Business Impact] + [Actionable Context]
-```
-
-### Transition Phrases
-
-```markdown
-Building the narrative:
-• "This leads us to ask..."
-• "When we dig deeper..."
-• "The pattern becomes clear when..."
-• "Contrast this with..."
-
-Introducing insights:
-• "The data reveals..."
-• "What surprised us was..."
-• "The inflection point came when..."
-• "The key finding is..."
-
-Moving to action:
-• "This insight suggests..."
-• "Based on this analysis..."
-• "The implication is clear..."
-• "Our recommendation is..."
-```
-
-### Handling Uncertainty
-
-```markdown
-Acknowledge limitations:
-• "With 95% confidence, we can say..."
-• "The sample size of 500 shows..."
-• "While correlation is strong, causation requires..."
-• "This trend holds for [segment], though [caveat]..."
-
-Present ranges:
-• "Impact estimate: $400K-$600K"
-• "Confidence interval: 15-20% improvement"
-• "Best case: X, Conservative: Y"
-```
-
-## Best Practices
-
-### Do's
-
-- **Start with the "so what"** - Lead with insight
-- **Use the rule of three** - Three points, three comparisons
-- **Show, don't tell** - Let data speak
-- **Make it personal** - Connect to audience goals
-- **End with action** - Clear next steps
-
-### Don'ts
-
-- **Don't data dump** - Curate ruthlessly
-- **Don't bury the insight** - Front-load key findings
-- **Don't use jargon** - Match audience vocabulary
-- **Don't show methodology first** - Context, then method
-- **Don't forget the narrative** - Numbers need meaning
+Before delivery, recompute each headline independently from source counts, check it against the chart and speaker notes, and read the document without the visuals. Flag unsupported comparisons and disclose any chart that has not been rendered or reviewed at its final size.
 
 ## Resources
 
@@ -469,7 +114,10 @@ Present ranges:
 - [The Pyramid Principle (Barbara Minto)](https://www.amazon.com/Pyramid-Principle-Logic-Writing-Thinking/dp/0273710516)
 - [Resonate (Nancy Duarte)](https://www.duarte.com/resonate/)
 
+## Network and side effects
+
+Charts can be prepared locally. Do not upload source data, share a dashboard or distribute the presentation without authorization.
+
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Protect sensitive records and small identifying groups. Label scenarios, confidence intervals and hypotheses distinctly. A change after an event alone cannot establish cause or justify a spending forecast.

@@ -5,424 +5,105 @@ risk: critical
 source: community
 date_added: "2026-02-27"
 ---
-## Supporting material availability
 
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+# Database migration across application versions
 
-- `<support-root>/references/orm-switching.md`
-- `<support-root>/references/schema-migration.md`
-- `<support-root>/references/data-transformation.md`
-- `<support-root>/references/rollback-strategies.md`
-- `<support-root>/assets/schema-migration-template.sql`
-- `<support-root>/assets/data-migration-script.py`
-- `<support-root>/scripts/test-migration.sh`
+## When to Use
 
-Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+Plan a schema change, ORM switch, data transformation, database move or engine upgrade that must preserve application behavior. Use this guide to coordinate application releases, data movement and recovery. For engine-specific locking and index work, review the target engine's migration procedures as well.
 
+## Prerequisites
 
-# Database Migration
+Identify the source and destination, schema revision, engine, ORM and runner versions, affected clients, permitted downtime and recovery evidence.
 
-Master database schema and data migrations across ORMs (Sequelize, TypeORM, Prisma), including rollback strategies and zero-downtime deployments.
+## Network and side effects
 
-## Do not use this skill when
+Plan from supplied schemas. Connecting to a database can expose records. Schema changes, data copies, traffic shifts and restores need explicit authorization.
 
-- The task is unrelated to database migration
-- You need a different domain or tool outside this scope
+## Establish the migration contract
 
-## Instructions
+List every reader and writer, including background jobs, imports and older clients. Record the row count, largest partitions, active write rate, replication lag, maintenance window and allowed data loss.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+Agree on invariants with the owner. For each changed field specify its physical name, type, units, null behavior, default, precision, uniqueness, relationships and conversion rule. Decide how to handle rejected values and conflicting writes. Keep sensitive records out of examples and logs.
 
-## Use this skill when
+Before any write, require authorization for that target, a reviewed migration artifact and a tested recovery path. Verify the backup chain and restoration on an isolated destination, including indexes, sequences, constraints, grants and application compatibility. A table copy alone cannot provide this recovery evidence.
 
-- Migrating between different ORMs
-- Performing schema transformations
-- Moving data between databases
-- Implementing rollback procedures
-- Zero-downtime deployments
-- Database version upgrades
-- Data model refactoring
+## Separate expansion, backfill and cutover
 
-## ORM Migrations
+| Phase | Change under review | Evidence needed to proceed |
+| --- | --- | --- |
+| Expand | Add compatible structures while retaining the current representation. | Generated SQL inspected for locks, rewrites, unexpected data loss and implicit commits. Old readers and writers still work. |
+| Update writers | Keep the old value authoritative. Update both representations atomically where possible, or capture changes with an ordered, replayable stream. | All writers covered, including updates and deletes. Record how retries and older deployments are handled. |
+| Backfill | Process bounded batches using a stable key. Guard against overwriting a newer edit. | Each committed range has a checkpoint, exceptions and retry outcome. Latency and lag stay within agreed limits. |
+| Reconcile | Compare keys, transformed values, nulls, constraints and domain totals at a shared snapshot or change-stream position. | No unexplained differences, unprocessed changes or unowned exceptions. |
+| Switch reads | Compare old and new reads for a small cohort, then expand only after checks pass. | Correct results and healthy service metrics. Old reads still work if traffic returns. |
+| Retire | Schedule the old representation for a separate, explicitly authorized change. | No remaining clients, agreed retention satisfied and a recovery plan for data written since cutover. |
 
-### Sequelize Migrations
+Keep each independently deployable change in its own versioned migration. Set stop thresholds for lock waits, lag, error rate and batch duration. Reconcile a timeout or unknown commit outcome against the schema, migration history and stored data before retrying.
+
+## Example — add a display name
+
+A project stores `users.name` and wants `users.display_name`. For this example the new value is an exact copy, including nulls. Check that the new type and collation preserve all accepted values. If the change only affects an application property, consider mapping it to the existing column without a physical migration.
+
+Choose **one** adapter for the expansion. These fragments assume a compatible disposable schema and an existing project migration runner. They illustrate only the additional nullable column.
+
+### Sequelize
+
+Inside a reviewed migration's `up` function, use the project's query interface. Inspect the emitted SQL for the configured dialect.
+
 ```javascript
-// migrations/20231201-create-users.js
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable('users', {
-      id: {
-        type: Sequelize.INTEGER,
-        primaryKey: true,
-        autoIncrement: true
-      },
-      email: {
-        type: Sequelize.STRING,
-        unique: true,
-        allowNull: false
-      },
-      createdAt: Sequelize.DATE,
-      updatedAt: Sequelize.DATE
-    });
-  },
-
-  down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable('users');
-  }
-};
-
-// Run: npx sequelize-cli db:migrate
-// Rollback: npx sequelize-cli db:migrate:undo
+await queryInterface.addColumn('users', 'display_name', {
+  type: Sequelize.STRING(200),
+  allowNull: true
+});
 ```
 
-### TypeORM Migrations
+### TypeORM
+
+With `TableColumn` imported from the installed TypeORM package and the project's `QueryRunner`, check the physical table and column names against the naming strategy.
+
 ```typescript
-// migrations/1701234567-CreateUsers.ts
-import { MigrationInterface, QueryRunner, Table } from 'typeorm';
-
-export class CreateUsers1701234567 implements MigrationInterface {
-  public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.createTable(
-      new Table({
-        name: 'users',
-        columns: [
-          {
-            name: 'id',
-            type: 'int',
-            isPrimary: true,
-            isGenerated: true,
-            generationStrategy: 'increment'
-          },
-          {
-            name: 'email',
-            type: 'varchar',
-            isUnique: true
-          },
-          {
-            name: 'created_at',
-            type: 'timestamp',
-            default: 'CURRENT_TIMESTAMP'
-          }
-        ]
-      })
-    );
-  }
-
-  public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.dropTable('users');
-  }
-}
-
-// Run: npm run typeorm migration:run
-// Rollback: npm run typeorm migration:revert
+await queryRunner.addColumn("users", new TableColumn({
+  name: "display_name",
+  type: "varchar",
+  length: "200",
+  isNullable: true
+}));
 ```
 
-### Prisma Migrations
+### Prisma
+
+For an existing model mapped to `users`, keep the old field and add the following field inside the model. Confirm the provider supports the native type. Inspect the draft SQL before deployment to catch a destructive interpretation of a rename.
+
 ```prisma
-// schema.prisma
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  createdAt DateTime @default(now())
-}
-
-// Generate migration: npx prisma migrate dev --name create_users
-// Apply: npx prisma migrate deploy
+displayName String? @map("display_name") @db.VarChar(200)
 ```
 
-## Schema Transformations
+### Check the race
 
-### Adding Columns with Defaults
-```javascript
-// Illustrative migration: lock/rewrite behavior depends on engine/version/table size
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    await queryInterface.addColumn('users', 'status', {
-      type: Sequelize.STRING,
-      defaultValue: 'active',
-      allowNull: false
-    });
-  },
+Suppose a batch reads `Ari` at row version 7. A concurrent writer saves `Ari Lee` to both columns and advances to version 8. An unconditional copy of the value held by the batch would undo that edit.
 
-  down: async (queryInterface) => {
-    await queryInterface.removeColumn('users', 'status');
-  }
-};
-```
+- Require a matching row version when applying the prepared value, or derive it from a locked, current row. A zero-row conditional write needs a fresh read and a decision about a conflict or deletion.
+- Do not use a null destination alone as a progress marker when null is a legitimate result. Track committed key ranges and reconcile concurrent changes separately.
+- In the fixture, the final pair must be `Ari Lee` in both fields. A deleted row must stay absent and a row with two valid nulls must count as processed. Replaying a committed range must preserve all three outcomes.
 
-### Renaming Columns (Expand/Contract Sketch)
+## Handle transformations and transfers
 
-This sketch is not sufficient for concurrent writes. Deploy compatible dual writes before a bounded backfill, reconcile changes during backfill, switch reads only after validation, and drop the old column only after all readers/writers migrate. A one-time UPDATE alone can lose updates.
-```javascript
-// Step 1: Add new column
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    await queryInterface.addColumn('users', 'full_name', {
-      type: Sequelize.STRING
-    });
+- For text-to-integer conversions, check signs, range, empty strings, leading zeros and invalid input. Keep the original value when a round trip loses information. An address with embedded commas needs a defined parser and a review path for ambiguous cases.
+- When switching ORMs, compare table mappings, implicit defaults, cascades, relation loading, transaction boundaries and generated SQL. Assign migration history to a single owner and verify schema equivalence before baselining a new runner.
+- For PostgreSQL to MySQL transfers, build fixtures for time zones, decimal precision, case-sensitive uniqueness, JSON values versus SQL nulls and generated identifiers. Verify the next generated key and foreign keys after transfer. Do not rely on equal row counts.
+- For a blue-green move, establish a consistent source snapshot and its change position, replay changes through cutover and prevent two independent writers. A traffic switch back requires accounting for writes accepted by the new system.
 
-    // Copy data from old column
-    await queryInterface.sequelize.query(
-      'UPDATE users SET full_name = name'
-    );
-  },
+## Recovery
 
-  down: async (queryInterface) => {
-    await queryInterface.removeColumn('users', 'full_name');
-  }
-};
+A failed transactional step can roll back only the statements covered by that transaction. Verify actual engine and runner behavior. After commit, prefer reverting reads while compatible writes remain intact. Supply a reverse migration only if it preserves data. Otherwise document the forward repair or tested restore, the loss boundary and who authorizes it. Never replace a live database automatically after a failed migration.
 
-// Step 2: Update application to use new column
+## Output
 
-// Step 3: Remove old column
-module.exports = {
-  up: async (queryInterface) => {
-    await queryInterface.removeColumn('users', 'name');
-  },
+Deliver a compatibility matrix, versioned steps, backfill checkpoints, reconciliation checks, a cutover decision and recovery options for each application version.
 
-  down: async (queryInterface, Sequelize) => {
-    await queryInterface.addColumn('users', 'name', {
-      type: Sequelize.STRING
-    });
-  }
-};
-```
-
-### Changing Column Types
-
-This example is a breaking, potentially lossy migration, not a zero-downtime recipe. Validate casts and range/null handling first. Preserve original values until a separately approved contract step; casting back cannot recover discarded data.
-```javascript
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    // For large tables, use multi-step approach
-
-    // 1. Add new column
-    await queryInterface.addColumn('users', 'age_new', {
-      type: Sequelize.INTEGER
-    });
-
-    // 2. Copy and transform data
-    await queryInterface.sequelize.query(`
-      UPDATE users
-      SET age_new = CAST(age AS INTEGER)
-      WHERE age IS NOT NULL
-    `);
-
-    // 3. Drop old column
-    await queryInterface.removeColumn('users', 'age');
-
-    // 4. Rename new column
-    await queryInterface.renameColumn('users', 'age_new', 'age');
-  },
-
-  down: async (queryInterface, Sequelize) => {
-    await queryInterface.changeColumn('users', 'age', {
-      type: Sequelize.STRING
-    });
-  }
-};
-```
-
-## Data Transformations
-
-### Complex Data Migration
-
-Illustrative parsing only: define and validate an address schema first; splitting on commas is lossy. Use bounded batches with checkpoints and keep the source column until reconciliation and a tested recovery plan pass. The down() reconstruction below does not recover original formatting.
-```javascript
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    // Get all records
-    const [users] = await queryInterface.sequelize.query(
-      'SELECT id, address_string FROM users'
-    );
-
-    // Transform each record
-    for (const user of users) {
-      const addressParts = user.address_string.split(',');
-
-      await queryInterface.sequelize.query(
-        `UPDATE users
-         SET street = :street,
-             city = :city,
-             state = :state
-         WHERE id = :id`,
-        {
-          replacements: {
-            id: user.id,
-            street: addressParts[0]?.trim(),
-            city: addressParts[1]?.trim(),
-            state: addressParts[2]?.trim()
-          }
-        }
-      );
-    }
-
-    // Drop old column
-    await queryInterface.removeColumn('users', 'address_string');
-  },
-
-  down: async (queryInterface, Sequelize) => {
-    // Reconstruct original column
-    await queryInterface.addColumn('users', 'address_string', {
-      type: Sequelize.STRING
-    });
-
-    await queryInterface.sequelize.query(`
-      UPDATE users
-      SET address_string = CONCAT(street, ', ', city, ', ', state)
-    `);
-
-    await queryInterface.removeColumn('users', 'street');
-    await queryInterface.removeColumn('users', 'city');
-    await queryInterface.removeColumn('users', 'state');
-  }
-};
-```
-
-## Rollback Strategies
-
-### Transaction-Based Migrations
-```javascript
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    const transaction = await queryInterface.sequelize.transaction();
-
-    try {
-      await queryInterface.addColumn(
-        'users',
-        'verified',
-        { type: Sequelize.BOOLEAN, defaultValue: false },
-        { transaction }
-      );
-
-      await queryInterface.sequelize.query(
-        'UPDATE users SET verified = true WHERE email_verified_at IS NOT NULL',
-        { transaction }
-      );
-
-      await transaction.commit();
-    } catch (error) {
-      await transaction.rollback();
-      throw error;
-    }
-  },
-
-  down: async (queryInterface) => {
-    await queryInterface.removeColumn('users', 'verified');
-  }
-};
-```
-
-### Checkpoint-Based Recovery
-
-Use the database engine's tested backup/snapshot and point-in-time recovery procedure, verified in a disposable restore environment. Record the recovery point, schema, constraints, indexes, sequences, permissions and application compatibility before migration. A `CREATE TABLE AS SELECT` copy is not a complete backup and must never be used to DROP and recreate a live table during automatic error recovery. It omits important schema properties and can lose concurrent writes. Stop on uncertain partial state and reconcile before retrying.
-
-## Zero-Downtime Migrations
-
-### Blue-Green Deployment Strategy
-```javascript
-// Phase 1: Make changes backward compatible
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    // Add new column (both old and new code can work)
-    await queryInterface.addColumn('users', 'email_new', {
-      type: Sequelize.STRING
-    });
-  }
-};
-
-// Phase 2: Deploy code that writes to both columns
-
-// Phase 3: Backfill data
-module.exports = {
-  up: async (queryInterface) => {
-    await queryInterface.sequelize.query(`
-      UPDATE users
-      SET email_new = email
-      WHERE email_new IS NULL
-    `);
-  }
-};
-
-// Phase 4: Deploy code that reads from new column
-
-// Phase 5: Remove old column
-module.exports = {
-  up: async (queryInterface) => {
-    await queryInterface.removeColumn('users', 'email');
-  }
-};
-```
-
-## Cross-Database Migrations
-
-### PostgreSQL to MySQL
-```javascript
-// Handle differences
-module.exports = {
-  up: async (queryInterface, Sequelize) => {
-    const dialectName = queryInterface.sequelize.getDialect();
-
-    if (dialectName === 'mysql') {
-      await queryInterface.createTable('users', {
-        id: {
-          type: Sequelize.INTEGER,
-          primaryKey: true,
-          autoIncrement: true
-        },
-        data: {
-          type: Sequelize.JSON  // MySQL JSON type
-        }
-      });
-    } else if (dialectName === 'postgres') {
-      await queryInterface.createTable('users', {
-        id: {
-          type: Sequelize.INTEGER,
-          primaryKey: true,
-          autoIncrement: true
-        },
-        data: {
-          type: Sequelize.JSONB  // PostgreSQL JSONB type
-        }
-      });
-    }
-  }
-};
-```
-
-## Resources
-
-- **references/orm-switching.md**: ORM migration guides
-- **references/schema-migration.md**: Schema transformation patterns
-- **references/data-transformation.md**: Data migration scripts
-- **references/rollback-strategies.md**: Rollback procedures
-- **assets/schema-migration-template.sql**: SQL migration templates
-- **assets/data-migration-script.py**: Data migration utilities
-- **scripts/test-migration.sh**: Migration testing script
-
-## Best Practices
-
-1. **Plan Recovery**: Provide a tested down() only when genuinely reversible; otherwise document a forward fix or tested restore and the data-loss boundary
-2. **Test Migrations**: Test on staging first
-3. **Use Transactions**: Atomic migrations when possible
-4. **Backup First**: Always backup before migration
-5. **Small Changes**: Break into small, incremental steps
-6. **Monitor**: Watch for errors during deployment
-7. **Document**: Explain why and how
-8. **Idempotent**: Migrations should be rerunnable
-
-## Common Pitfalls
-
-- Not testing rollback procedures
-- Making breaking changes without downtime strategy
-- Forgetting to handle NULL values
-- Not considering index performance
-- Ignoring foreign key constraints
-- Migrating too much data at once
+This bundle contains the inline guide only. No external scripts, templates or credentials are required to draft the plan. Verify project-specific tools, permissions and licenses before any execution. Report the exact checks observed, remaining assumptions and whether the downtime objective has been demonstrated.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+This guide cannot guarantee zero downtime, automatic reversal or cross-engine equivalence. If the writer inventory, reconciliation point or recovery evidence is incomplete, report the gap and stop before cutover.

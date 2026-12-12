@@ -1,289 +1,170 @@
 ---
 name: gitlab-ci-patterns
-description: "Comprehensive GitLab CI/CD pipeline patterns for automated testing, building, and deployment."
+description: "Design or debug GitLab CI jobs, merge request rules, caches, artifacts, protected deployment gates and Terraform plan review."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-# GitLab CI Patterns
+# GitLab CI patterns
 
-Comprehensive GitLab CI/CD pipeline patterns for automated testing, building, and deployment.
+## When to Use
 
-## Do not use this skill when
+Diagnose missing or duplicated pipelines, design test and build jobs, pass artifacts across runners, or review the gate between a successful build and an authorized deployment. For pipeline design outside GitLab, use `deployment-pipeline-design`.
 
-- The task is unrelated to gitlab ci patterns
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the GitLab version, CI includes, runner isolation, protected refs and expected pipeline events. Check the project’s required job names.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Network and side effects
 
-## Purpose
+CI runners execute project code. Includes, package installs and artifact uploads can contact services. Keep untrusted jobs isolated and authorize deployments separately.
 
-Create efficient GitLab CI pipelines with proper stage organization, caching, and deployment strategies.
+## Establish the execution boundary
 
-## Use this skill when
+Read the merged configuration, executor details, installed tools and environment rules. Resolve template versions and image digests before trusting them. A runner can execute repository code during checkout, dependency installation and tests. Keep untrusted code on isolated runners without production access, shared writable caches, privileged containers or host sockets.
 
-- Automate GitLab-based CI/CD
-- Implement multi-stage pipelines
-- Configure GitLab Runners
-- Deploy to Kubernetes from GitLab
-- Implement GitOps workflows
+Write a small event table before editing YAML. Decide which pipeline sources are allowed, which jobs must exist in each pipeline, and which data each job may read or publish. Distinguish rules for creating the pipeline from rules for including individual jobs.
 
-## Basic Pipeline Structure
+## Example pipeline
+
+This example covers merge requests and pushes to the default branch. It deliberately omits branch-only pushes, tags, scheduled and manually created pipelines. Preserve any additional required paths in the target project. The example assumes an approved runner with a compatible Node.js and npm toolchain, a root lockfile, a lint script, noninteractive tests and a build that emits `dist/index.html`.
 
 ```yaml
-stages:
-  - build
-  - test
-  - deploy
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - when: never
 
-variables:
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: "/certs"
+stages: [check, build, inspect, review]
 
-build:
-  stage: build
-  image: node:20
+default:
+  before_script:
+    - npm ci --ignore-scripts --cache .npm --prefer-offline
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm-downloads
+    paths:
+      - .npm/
+    policy: pull
+
+lint:
+  stage: check
   script:
-    - npm ci
+    - npm run lint
+
+test:
+  stage: check
+  script:
+    - npm test
+
+package_site:
+  stage: build
+  script:
     - npm run build
+    - test -s dist/index.html
   artifacts:
     paths:
       - dist/
-    expire_in: 1 hour
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
+    expire_in: 1 day
 
-test:
-  stage: test
-  image: node:20
+inspect_site:
+  stage: inspect
+  before_script: []
+  cache: []
+  needs:
+    - job: package_site
+      artifacts: true
   script:
-    - npm ci
-    - npm run lint
-    - npm test
-  coverage: '/Lines\s*:\s*(\d+\.\d+)%/'
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
+    - test -s dist/index.html
 
-deploy:
-  stage: deploy
-  image: bitnami/kubectl:latest
+review_candidate:
+  stage: review
+  before_script: []
+  cache: []
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+      when: manual
+      allow_failure: false
+    - when: never
   script:
-    - kubectl apply -f k8s/
-    - kubectl rollout status deployment/my-app
-  only:
-    - main
-  environment:
-    name: production
-    url: https://app.example.com
+    - printf '%s\n' "$CI_COMMIT_SHA"
 ```
 
-## Docker Build and Push
+The review job only prints the candidate commit. Blocking manual jobs can pause a pipeline. Verify separately who can start the job, approve the environment or bypass it. A production job needs protected environment policy, artifact verification and an authorized deployment identity.
 
-```yaml
-build-docker:
-  stage: build
-  image: docker:24
-  services:
-    - docker:24-dind
-  before_script:
-    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
-    - docker build -t $CI_REGISTRY_IMAGE:latest .
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker push $CI_REGISTRY_IMAGE:latest
-  only:
-    - main
-    - tags
-```
+`npm ci` replaces installed dependencies. Cache only approved package downloads. The example uses a read-only cache and tolerates a cold start. Configure a separate trusted writer only if appropriate. Omit the cache entirely if it may disclose private packages. If dependencies need install scripts, review their prerequisites and side effects before allowing them.
 
-## Multi-Environment Deployment
+Use job artifacts and `needs` for the actual release input. Avoid relying on a prior runner's disk. Jobs with explicit needs can run before unrelated checks finish, so trace every required dependency through the graph. Match producer and consumer rules. A missing required producer should block promotion.
 
-```yaml
-.deploy_template: &deploy_template
-  image: bitnami/kubectl:latest
-  before_script:
-    - kubectl config set-cluster k8s --server="$KUBE_URL" --certificate-authority="$KUBE_CA_FILE"
-    - kubectl config set-credentials admin --token="$KUBE_TOKEN"
-    - kubectl config set-context default --cluster=k8s --user=admin
-    - kubectl config use-context default
+### Expected behavior
 
-deploy:staging:
-  <<: *deploy_template
-  stage: deploy
-  script:
-    - kubectl apply -f k8s/ -n staging
-    - kubectl rollout status deployment/my-app -n staging
-  environment:
-    name: staging
-    url: https://staging.example.com
-  only:
-    - develop
+| Event | Jobs and evidence |
+| --- | --- |
+| Merge request | Lint and test can run together. Both must succeed before packaging. The inspection job reads the transferred artifact. No protected manual job. |
+| Push to protected default branch | Same automated checks, then a blocking manual review. No deployment occurs. |
+| Build command returns success without the expected file | File check fails. No candidate can advance. |
+| Tag or schedule | No pipeline from these example rules. Add a separate reviewed path if one is required. |
 
-deploy:production:
-  <<: *deploy_template
-  stage: deploy
-  script:
-    - kubectl apply -f k8s/ -n production
-    - kubectl rollout status deployment/my-app -n production
-  environment:
-    name: production
-    url: https://app.example.com
-  when: manual
-  only:
-    - main
-```
+## Moving a build between environments
+
+1. Build the image once using a reviewed builder. Record its digest and source revision. Verify the resulting image against the project's scan policy. A mutable tag cannot identify a tested release.
+2. Keep publication credentials off untrusted pipelines. Restrict any registry write to its approved repository. Use a short-lived deploy identity scoped to the intended cluster and namespace. Verify the endpoint, CA, context and expected workload before any change.
+3. For GitOps, propose the exact digest in the authorized deployment repository and observe reconciliation. For a direct rollout, gate it through the protected environment and serialize changes to the same target. Record the previous revision and recovery conditions.
+4. Check workload readiness, service behavior and error rates for the agreed interval. Stop on missing data, a stale approval or an unexpected revision. Reconcile an uncertain write before attempting another deployment.
 
 ## Terraform Pipeline
 
+In a project with an existing `terraform/` directory and a pinned Terraform executable on an approved runner, this independent check fits the earlier `check` stage. It skips the example's Node setup and cache.
+
 ```yaml
-stages:
-  - validate
-  - plan
-  - apply
-
-variables:
-  TF_ROOT: ${CI_PROJECT_DIR}/terraform
-  TF_VERSION: "1.6.0"
-
-before_script:
-  - cd ${TF_ROOT}
-  - terraform --version
-
-validate:
-  stage: validate
-  image: hashicorp/terraform:${TF_VERSION}
+terraform_format:
+  stage: check
+  before_script: []
+  cache: []
   script:
-    - terraform init -backend=false
-    - terraform validate
-    - terraform fmt -check
-
-plan:
-  stage: plan
-  image: hashicorp/terraform:${TF_VERSION}
-  script:
-    - terraform init
-    - terraform plan -out=tfplan
-  artifacts:
-    paths:
-      - ${TF_ROOT}/tfplan
-    expire_in: 1 day
-
-apply:
-  stage: apply
-  image: hashicorp/terraform:${TF_VERSION}
-  script:
-    - terraform init
-    - terraform apply -auto-approve tfplan
-  dependencies:
-    - plan
-  when: manual
-  only:
-    - main
+    - terraform fmt -check -recursive terraform/
 ```
 
-## Security Scanning
+An incorrectly formatted file should fail this job without rewriting the checkout. A formatting pass says nothing about provider validation, authorization or state. Review the infrastructure diff independently.
+
+Next check dependency pins, module sources and the selected workspace. Even validation can download code or start provider plugins. Use an approved environment.
+
+| Stage | Expected evidence | Stop condition |
+| --- | --- | --- |
+| Validate | Reviewed provider lockfile, module versions and successful configuration validation | Unexpected source, initialization failure or unsupported version |
+| Plan | Saved plan tied to the exact commit, backend, workspace and inputs | Unexpected deletion, replacement, privilege change or incomplete plan |
+| Review | Authorized reviewer has inspected the intended change and target | Different plan digest, expired approval or missing protection |
+| Apply | Authorized protected job consumes the same verified plan and records the actual result | State changed, plan is stale or identity differs |
+
+For example, a plan proposes one resource update. While approval is pending another pipeline changes state. Stop the old job, check current state, generate a fresh plan and obtain review for the new result. Never silently replace the approved plan. A saved Terraform plan may contain sensitive inputs. Restrict artifact access, retention and logs. Keep it out of general caches.
+
+## Keep child pipelines accountable
+
+Suppose frontend and API jobs belong to the same merge gate. A trusted static child definition can split them out. On an instance supporting `strategy: mirror`, the parent can reflect the result of that child. This is an independent fragment for a project that already has the referenced file.
 
 ```yaml
-include:
-  - template: Security/SAST.gitlab-ci.yml
-  - template: Security/Dependency-Scanning.gitlab-ci.yml
-  - template: Security/Container-Scanning.gitlab-ci.yml
-
-trivy-scan:
-  stage: test
-  image: aquasec/trivy:latest
-  script:
-    - trivy image --exit-code 1 --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-  allow_failure: false
-```
-
-## Caching Strategies
-
-```yaml
-# Cache node_modules
-build:
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
-    policy: pull-push
-
-# Global cache
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - .cache/
-    - vendor/
-
-# Separate cache per job
-job1:
-  cache:
-    key: job1-cache
-    paths:
-      - build/
-
-job2:
-  cache:
-    key: job2-cache
-    paths:
-      - dist/
-```
-
-## Dynamic Child Pipelines
-
-```yaml
-generate-pipeline:
-  stage: build
-  script:
-    - python generate_pipeline.py > child-pipeline.yml
-  artifacts:
-    paths:
-      - child-pipeline.yml
-
-trigger-child:
-  stage: deploy
+component_checks:
+  stage: check
   trigger:
     include:
-      - artifact: child-pipeline.yml
-        job: generate-pipeline
-    strategy: depend
+      - local: .gitlab/component-checks.yml
+    strategy: mirror
 ```
 
-## Template scope
+The child needs rules that include jobs for the `parent_pipeline` source. Inspect the expanded pipeline for an empty child, an omitted required job and a failing child job. In the last case, the parent trigger must fail and later stages must stay blocked. Check the installed GitLab version and use a supported blocking strategy before relying on this pattern.
 
-The examples are inline scaffolds. Use verified image digests and installed command versions, a protected scoped kubeconfig and protected production environments. `KUBE_CA_FILE` must point to a verified CI file variable. Do not deploy from untrusted merge requests or automatically grant new credentials. No external template is required by the inline examples.
+## Validation
 
-## Best Practices
+Use GitLab CI Lint on the intended instance with permission before supplying private configuration. Inspect the merged configuration, include revisions, required jobs, manual behavior and artifacts. Test child-pipeline generation only in an isolated environment and review the generated YAML as executable code. A child failure must reach the required parent status.
 
-1. **Use specific image tags** (node:20, not node:latest)
-2. **Cache dependencies** appropriately
-3. **Use artifacts** for build outputs
-4. **Implement manual gates** for production
-5. **Use environments** for deployment tracking
-6. **Enable merge request pipelines**
-7. **Use pipeline schedules** for recurring jobs
-8. **Implement security scanning**
-9. **Use CI/CD variables** for secrets
-10. **Monitor pipeline performance**
+## Output
 
-## Related Skills
-
-- `github-actions-templates` - For GitHub Actions
-- `deployment-pipeline-design` - For architecture
-- `secrets-management` - For secrets handling
+Provide reviewed job definitions, the event matrix, artifact transfer path, blocking conditions, configuration version and unverified assumptions.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Valid YAML cannot establish runner compatibility, access policy, scanner availability or a successful rollout. No registry, cluster or infrastructure change is authorized by this example.

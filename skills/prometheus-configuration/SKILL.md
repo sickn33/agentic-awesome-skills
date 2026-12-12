@@ -5,421 +5,140 @@ risk: critical
 source: community
 date_added: "2026-02-27"
 ---
-## Supporting material availability
 
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+# Prometheus configuration and rules
 
-- `<support-root>/assets/prometheus.yml.template`
-- `<support-root>/references/scrape-configs.md`
-- `<support-root>/references/recording-rules.md`
-- `<support-root>/scripts/validate-prometheus.sh`
+## When to Use
 
-Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+Draft a scrape configuration, diagnose missing targets, build recording and alert rules, or review a monitoring rollout. Decide first whether the project owns a standalone Prometheus configuration or an operator-managed deployment.
 
+## Prerequisites
 
-# Prometheus Configuration
+Identify the Prometheus version, deployment owner, expected targets, metric types, label contract and scrape budget. Use a matching promtool for local validation.
 
-Complete guide to Prometheus setup, metric collection, scrape configuration, and recording rules.
+## Network and side effects
 
-## Do not use this skill when
+A running scraper contacts targets and stores samples. Reloads, discovery access, remote writes and notification delivery require approval for the specific deployment.
 
-- The task is unrelated to prometheus configuration
-- You need a different domain or tool outside this scope
+## Example — a self-contained configuration
 
-## Instructions
+For a disposable local exercise, the two file examples below form a pair. They assume the server listens on its default local port and exposes its own metrics. The rule path is relative to the configuration file. Put both files in the same directory if you choose to validate them. No exporters, cloud credentials, Kubernetes access or alert delivery are needed for this example.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+### prometheus.yml
 
-## Purpose
-
-Configure Prometheus for comprehensive metric collection, alerting, and monitoring of infrastructure and applications.
-
-## Use this skill when
-
-- Set up Prometheus monitoring
-- Configure metric scraping
-- Create recording rules
-- Design alert rules
-- Implement service discovery
-
-## Prometheus Architecture
-
-```
-┌──────────────┐
-│ Applications │ ← Instrumented with client libraries
-└──────┬───────┘
-       │ /metrics endpoint
-       ↓
-┌──────────────┐
-│  Prometheus  │ ← Scrapes metrics periodically
-│    Server    │
-└──────┬───────┘
-       │
-       ├─→ AlertManager (alerts)
-       ├─→ Grafana (visualization)
-       └─→ Long-term storage (Thanos/Cortex)
-```
-
-Pin and inspect chart/image versions and values before installing. The Helm PVC fragment also needs a suitable StorageClass and capacity; verify rendered manifests. The Compose example lacks Alertmanager, exporters, Kubernetes API credentials/RBAC, TLS files and rule mounts referenced by the full configuration: provide those explicitly or remove unused jobs. Keep monitoring APIs private and protect labels/config responses from exposing tenant data or secrets. Bound metric label cardinality and validate rules with promtool; thresholds are illustrative, not universal SLOs. An absent error series may require a deliberate zero-fill strategy and zero traffic should not become an assumed healthy percentage.
-
-## Installation
-
-### Kubernetes with Helm
-
-```bash
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo update
-
-helm install prometheus prometheus-community/kube-prometheus-stack \
-  --namespace monitoring \
-  --create-namespace \
-  --set prometheus.prometheusSpec.retention=30d \
-  --set prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.accessModes[0]=ReadWriteOnce \
-  --set prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage=50Gi
-```
-
-### Docker Compose
-
-```yaml
-version: '3.8'
-services:
-  prometheus:
-    image: prom/prometheus:latest
-    ports:
-      - "127.0.0.1:9090:9090"
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
-      - prometheus-data:/prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--storage.tsdb.retention.time=30d'
-
-volumes:
-  prometheus-data:
-```
-
-## Configuration File
-
-**prometheus.yml:**
 ```yaml
 global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
-  external_labels:
-    cluster: 'production'
-    region: 'us-west-2'
+  scrape_interval: 30s
+  scrape_timeout: 10s
+  evaluation_interval: 30s
 
-# Alertmanager configuration
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-          - alertmanager:9093
-
-# Load rules files
 rule_files:
-  - /etc/prometheus/rules/*.yml
+  - local.rules.yml
 
-# Scrape configurations
 scrape_configs:
-  # Prometheus itself
-  - job_name: 'prometheus'
+  - job_name: prometheus
     static_configs:
-      - targets: ['localhost:9090']
-
-  # Node exporters
-  - job_name: 'node-exporter'
-    static_configs:
-      - targets:
-        - 'node1:9100'
-        - 'node2:9100'
-        - 'node3:9100'
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: instance
-        regex: '([^:]+)(:[0-9]+)?'
-        replacement: '${1}'
-
-  # Kubernetes pods with annotations
-  - job_name: 'kubernetes-pods'
-    kubernetes_sd_configs:
-      - role: pod
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
-        action: keep
-        regex: "true"
-      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
-        action: replace
-        target_label: __metrics_path__
-        regex: (.+)
-      - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
-        action: replace
-        regex: ([^:]+)(?::\d+)?;(\d+)
-        replacement: $1:$2
-        target_label: __address__
-      - source_labels: [__meta_kubernetes_namespace]
-        action: replace
-        target_label: namespace
-      - source_labels: [__meta_kubernetes_pod_name]
-        action: replace
-        target_label: pod
-
-  # Application metrics
-  - job_name: 'my-app'
-    static_configs:
-      - targets:
-        - 'app1.example.com:9090'
-        - 'app2.example.com:9090'
-    metrics_path: '/metrics'
-    scheme: 'https'
-    tls_config:
-      ca_file: /etc/prometheus/ca.crt
-      cert_file: /etc/prometheus/client.crt
-      key_file: /etc/prometheus/client.key
+      - targets: ["127.0.0.1:9090"]
 ```
 
-**Reference:** See `assets/prometheus.yml.template`
-
-## Scrape Configurations
-
-### Static Targets
+### local.rules.yml
 
 ```yaml
-scrape_configs:
-  - job_name: 'static-targets'
-    static_configs:
-      - targets: ['host1:9100', 'host2:9100']
-        labels:
-          env: 'production'
-          region: 'us-west-2'
-```
-
-### File-based Service Discovery
-
-```yaml
-scrape_configs:
-  - job_name: 'file-sd'
-    file_sd_configs:
-      - files:
-        - /etc/prometheus/targets/*.json
-        - /etc/prometheus/targets/*.yml
-        refresh_interval: 5m
-```
-
-**targets/production.json:**
-```json
-[
-  {
-    "targets": ["app1:9090", "app2:9090"],
-    "labels": {
-      "env": "production",
-      "service": "api"
-    }
-  }
-]
-```
-
-### Kubernetes Service Discovery
-
-```yaml
-scrape_configs:
-  - job_name: 'kubernetes-services'
-    kubernetes_sd_configs:
-      - role: service
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scrape]
-        action: keep
-        regex: "true"
-      - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_scheme]
-        action: replace
-        target_label: __scheme__
-        regex: (https?)
-      - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_path]
-        action: replace
-        target_label: __metrics_path__
-        regex: (.+)
-```
-
-**Reference:** See `references/scrape-configs.md`
-
-## Recording Rules
-
-Create pre-computed metrics for frequently queried expressions:
-
-```yaml
-# /etc/prometheus/rules/recording_rules.yml
 groups:
-  - name: api_metrics
-    interval: 15s
+  - name: local_scrape_health
     rules:
-      # HTTP request rate per service
-      - record: job:http_requests:rate5m
-        expr: sum by (job) (rate(http_requests_total[5m]))
-
-      # Error rate percentage
-      - record: job:http_requests_errors:rate5m
-        expr: sum by (job) (rate(http_requests_total{status=~"5.."}[5m]))
-
-      - record: job:http_requests_error_rate:percentage
-        expr: |
-          (job:http_requests_errors:rate5m / job:http_requests:rate5m) * 100
-
-      # P95 latency
-      - record: job:http_request_duration:p95
-        expr: |
-          histogram_quantile(0.95,
-            sum by (job, le) (rate(http_request_duration_seconds_bucket[5m]))
-          )
-
-  - name: resource_metrics
-    interval: 30s
-    rules:
-      # CPU utilization percentage
-      - record: instance:node_cpu:utilization
-        expr: |
-          100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
-
-      # Memory utilization percentage
-      - record: instance:node_memory:utilization
-        expr: |
-          100 - ((node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100)
-
-      # Disk usage percentage
-      - record: instance:node_disk:utilization
-        expr: |
-          100 - ((node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100)
+      - record: job:up:sum
+        expr: sum by (job) (up{job="prometheus"})
+      - alert: SelfScrapeFailing
+        expr: up{job="prometheus"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scrape failing for {{ $labels.instance }}"
+      - alert: SelfScrapeMissing
+        expr: absent_over_time(up{job="prometheus"}[5m])
+        labels:
+          severity: warning
+        annotations:
+          summary: "No self-scrape samples in the last five minutes"
 ```
 
-**Reference:** See `references/recording-rules.md`
+### Local checks
 
-## Alert Rules
-
-```yaml
-# /etc/prometheus/rules/alert_rules.yml
-groups:
-  - name: availability
-    interval: 30s
-    rules:
-      - alert: ServiceDown
-        expr: up{job="my-app"} == 0
-        for: 1m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Service {{ $labels.instance }} is down"
-          description: "{{ $labels.job }} has been down for more than 1 minute"
-
-      - alert: HighErrorRate
-        expr: job:http_requests_error_rate:percentage > 5
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High error rate for {{ $labels.job }}"
-          description: "Error rate is {{ $value }}% (threshold: 5%)"
-
-      - alert: HighLatency
-        expr: job:http_request_duration:p95 > 1
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High latency for {{ $labels.job }}"
-          description: "P95 latency is {{ $value }}s (threshold: 1s)"
-
-  - name: resources
-    interval: 1m
-    rules:
-      - alert: HighCPUUsage
-        expr: instance:node_cpu:utilization > 80
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High CPU usage on {{ $labels.instance }}"
-          description: "CPU usage is {{ $value }}%"
-
-      - alert: HighMemoryUsage
-        expr: instance:node_memory:utilization > 85
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High memory usage on {{ $labels.instance }}"
-          description: "Memory usage is {{ $value }}%"
-
-      - alert: DiskSpaceLow
-        expr: instance:node_disk:utilization > 90
-        for: 5m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Low disk space on {{ $labels.instance }}"
-          description: "Disk usage is {{ $value }}%"
-```
-
-## Validation
+With the matching installed tool, review the exact files before running these structural checks from their directory.
 
 ```bash
-# Validate configuration
 promtool check config prometheus.yml
-
-# Validate rules
-promtool check rules /etc/prometheus/rules/*.yml
-
-# Test query
-promtool query instant http://localhost:9090 'up'
+promtool check rules local.rules.yml
 ```
 
-**Reference:** See `scripts/validate-prometheus.sh`
+A passing configuration check cannot prove the target is reachable or notifications are delivered. If checking a running instance is authorized, inspect the loaded rule group, target status and sample timestamps. Record which checks ran and their output. These are expected results for synthetic inputs after the relevant windows have elapsed.
 
-## Best Practices
+| Input | Recorded healthy targets | Expected alert state |
+| --- | --- | --- |
+| The self-scrape succeeds repeatedly | 1 | Neither alert fires. |
+| The job remains discovered and every scrape fails for over two minutes | 0 | The failing alert fires. Samples with `up = 0` still count as observations. |
+| The job disappears and five minutes pass without samples | No series once stale | The missing alert fires while Prometheus is still evaluating rules. |
+| The server itself stops | No new evaluations | An independent observer is needed to detect the outage. |
 
-1. **Use consistent naming** for metrics (prefix_name_unit)
-2. **Set appropriate scrape intervals** (15-60s typical)
-3. **Use recording rules** for expensive queries
-4. **Implement high availability** (multiple Prometheus instances)
-5. **Configure retention** based on storage capacity
-6. **Use relabeling** for metric cleanup
-7. **Monitor Prometheus itself**
-8. **Implement federation** for large deployments
-9. **Use Thanos/Cortex** for long-term storage
-10. **Document custom metrics**
+For multiple expected targets, compare against an independent inventory. A job-wide absence rule misses one lost instance if another is still present.
 
-## Troubleshooting
+## Add application metrics separately
 
-**Check scrape targets:**
-```bash
-curl http://localhost:9090/api/v1/targets
+Verify counter names and labels against a redacted sample. Suppose `http_requests_total` has a bounded `status` label for job `api` and `http_request_duration_seconds_bucket` is a classic histogram. This optional rule group needs those metrics. After confirming the contract, indent the fragment two spaces so its `- name` lines up with `- name: local_scrape_health` in the existing `groups` list. Repeat both structural checks.
+
+```yaml
+- name: api_requests
+  rules:
+    - record: job:http_requests:rate5m
+      expr: sum by (job) (rate(http_requests_total{job="api"}[5m]))
+    - record: job:http_errors:rate5m
+      expr: sum by (job) (rate(http_requests_total{job="api",status=~"5.."}[5m]))
+    - record: job:http_errors:ratio5m
+      expr: job:http_errors:rate5m / (job:http_requests:rate5m > 0)
+    - record: job:http_duration_seconds:p95
+      expr: |
+        histogram_quantile(0.95,
+          sum by (job, le) (
+            rate(http_request_duration_seconds_bucket{job="api"}[5m])
+          )
+        )
+    - alert: ApiErrorRatioHigh
+      expr: (job:http_errors:ratio5m > 0.05) and on(job) (job:http_requests:rate5m >= 1)
+      for: 5m
+      annotations:
+        summary: "Elevated HTTP error fraction for {{ $labels.job }}"
 ```
 
-**Check configuration:**
-```bash
-curl http://localhost:9090/api/v1/status/config
-```
+Keep dependent rules in evaluation order within one group. In a shared server, add tenant and cluster filters and retain the same grouping labels throughout. Calculate rates before aggregating counters. For classic histograms keep `le` through aggregation and report the unit used by the metric.
 
-**Test query:**
-```bash
-curl 'http://localhost:9090/api/v1/query?query=up'
-```
+The thresholds are illustrative. With 2 errors per second among 20 requests per second, the ratio is 0.10, or 10%. The example alert needs that condition to persist through the configured interval. Zero total traffic yields no ratio. A missing error counter also yields no ratio. Only fill a missing numerator with zero when the instrumentation contract guarantees it, using a matching, healthy total series. Check low traffic and missing metrics independently before declaring recovery.
 
-## Reference Files
+## Choose a target source
 
-- `assets/prometheus.yml.template` - Complete configuration template
-- `references/scrape-configs.md` - Scrape configuration patterns
-- `references/recording-rules.md` - Recording rule examples
-- `scripts/validate-prometheus.sh` - Validation script
+| Source | Required checks |
+| --- | --- |
+| Static targets | Confirm the address from the scraper's network namespace, scheme, port, path and TLS identity. Keep endpoints unique after relabeling. |
+| File discovery | Mount the actual target file read-only. Verify refresh behavior, permissions, resulting labels and the expected target count. |
+| Kubernetes discovery | Restrict namespaces and service permissions. Compare discovered labels with keep/drop rules. Review every annotation that can change the target address, scheme or path. |
+| Prometheus Operator | Inspect the live selector logic for monitors and rules. Match service labels and the named metrics port. Confirm the operator accepted the resource and the target appeared. |
 
-## Related Skills
+Preserve stable service and environment labels. Avoid raw URLs, request IDs, user IDs and secret values. For host exporters, check CPU units, memory availability and filesystem identity. Preserve mountpoint and device when diagnosing a full disk. Exclude inappropriate filesystems explicitly and handle zero capacity.
 
-- `grafana-dashboards` - For visualization
-- `slo-implementation` - For SLO monitoring
-- `distributed-tracing` - For request tracing
+## Deployment and troubleshooting
+
+- **Helm or containers.** Pin the chart or image and review the rendered configuration. Include mounts for every rule, discovery file and required certificate. Verify storage class, volume permissions, retention and available space. Keep the API private and protect configuration and label responses.
+- **Retention and resilience.** Estimate active series, samples per scrape, ingestion rate and growth. Include headroom for compaction. Check replica labeling, deduplication and any approved remote storage or federation separately.
+- **No samples.** Compare expected targets with discovered, dropped and active targets. For a known target inspect the last scrape error, timeout, DNS, authentication and TLS. For an absent job verify configuration loading and discovery before editing rules.
+- **Wrong results.** Inspect the raw metric, rate, grouped series and final expression in order. Check label mismatches, counter resets, sampling intervals and the evaluation timestamp.
+- **No alert received.** Distinguish a missing series, false condition, pending alert, firing alert and downstream routing problem. This example does not configure Alertmanager. Any delivery test needs an approved test receiver.
+- **Rollout.** Retain the previous configuration and rules as a pair. Compare target counts, scrape failures, rule evaluation errors and resource usage before and after the approved change. Stop and use the reviewed recovery procedure if coverage drops.
+
+## Output
+
+Return the proposed configuration and rule files, target inventory, expected outcomes, recorded validation evidence, unresolved assumptions and rollout or reversal criteria.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+This bundle contains inline examples only. Match all settings to the installed release and deployment model. Self-monitoring cannot detect every server failure. A successful scrape does not establish application health or the completeness of business metrics.
