@@ -156,6 +156,14 @@ function main() {
   const { generated, manifest } = buildArtifacts();
   const stale = updateArtifacts(ROOT, generated, check);
   if (check && stale.length) throw new Error(`Offline catalog assets are stale: ${stale.join(", ")}`);
+  if (check) {
+    const { run, summarize } = require("./catalog_quality.cjs");
+    const summary = summarize(run(ROOT));
+    console.log(summary);
+    if (process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_STEP_SUMMARY) {
+      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+    }
+  }
   const action = stale.length ? "Wrote" : "Validated";
   process.stdout.write(`${action} ${manifest.skillCount} skill records; catalog ${manifest.catalogDigest}.\n`);
 }
