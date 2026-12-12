@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Android Chat (IM) integration for TUIKit: View/Compose UI integration, customization, troubleshooting, demo data and capability boundaries. Entered via the root trtc dispatcher after product=chat, platform=android routing.
 
+### Working from this catalog
+
+For Android chat, identify Compose or Views from the existing project. Check a conversation across activity recreation and verify one message listener after resume.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 ## §0 入口门禁（禁止绕过 Root）
 

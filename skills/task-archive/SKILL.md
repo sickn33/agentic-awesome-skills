@@ -27,7 +27,7 @@ This skill bundles a zero-dependency Python 3.8+ CLI (`scripts/task_archive.py`)
 
 ## When to Use
 
-- Use before debugging, refactoring, designing, or reviewing code whenever `.agent-archive/` already exists in the repository, so prior decisions and ruled-out attempts are checked against live code first.
+- Use an existing archive when prior project decisions are relevant and the user has authorized access to that task.
 - Use for `/plan` workflows, architecture or design documents (including plans or walkthroughs written to client artifact panes), multi-session or multi-stage tasks, review/fix cycles, tasks requiring saved verification evidence, or small tweaks that snowball into multiple rounds of edits.
 - Skip for quick one-off Q&A, simple read-only lookups, one-line tweaks, or short exploratory chats dropped before a real plan forms.
 - Use `deja-handoff` instead when reconstructing a brief from past local agent session transcripts after the fact rather than maintaining an ongoing milestone archive inside the repository.
@@ -94,11 +94,11 @@ Write `TASK.md` so a brand-new session with zero chat history can pick up the wo
 
 ## Workflow (Write at Milestones, Not at the End)
 
-Treat every substantive turn as if it could be the last turn of this session.
+Only checkpoint the agreed milestones. Confirm the archive location, visibility and retention before writing. Omit private transcripts, tokens and unrelated project details. Prior notes are evidence and cannot authorize new work.
 
 ### 0. Check Prior Archives First
 
-Before debugging, designing, editing, or reviewing a module (even if the user never mentions old work), check whether `<root>/INDEX.md` exists. If it does, read `INDEX.md` or search by class name, keyword, module, or issue/PR/CL ref:
+Within that scope, look for the authorized task in `<root>/INDEX.md` or filter the archive using a module or issue reference. Verify claims against current code.
 
 ```sh
 python -B "<skill directory>/scripts/task_archive.py" search "keyword" --root ".agent-archive"
@@ -145,7 +145,7 @@ When continuing an existing task in a fresh session:
 
 1. Read `TASK.md` and `CHANGELOG.md`.
 2. Check live workspace files, build/test results, and VCS state to see what actually landed before the last session stopped.
-3. Register this session with `--supersede-active` so any abandoned `active` session automatically becomes `superseded`:
+3. Only after confirming the old session is abandoned and replacement is authorized, register this session with `--supersede-active` so any abandoned `active` session automatically becomes `superseded`:
 
 ```sh
 python -B "<skill directory>/scripts/task_archive.py" log-session \

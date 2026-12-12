@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 HarmonyOS NEXT / OpenHarmony ArkTS Chat UI for TUIKit AtomicX: existing app or demo integration, customization, troubleshooting, demo data and capability boundaries. Entered via the root trtc dispatcher.
 
+### Working from this catalog
+
+For HarmonyOS chat, identify the ArkTS module and installed AtomicX version. Verify page lifecycle and listener removal by reopening a sample conversation.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 ## 入口与事实基线
 

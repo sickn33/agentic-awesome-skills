@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Build real-time AI interpretation powered by Tencent Cloud TRTC Conversational AI (voice-first). Covers multilingual meeting interpretation, bilingual subtitles, transcription and meeting fanout for beginners.
 
+### Working from this catalog
+
+For TRTC interpretation, map each input language to its destination. Test turn changes and muted input with consented samples. Check that translated audio cannot feed back into its source.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 > 本文档是 Coding Agent 的执行 SOP，也是面向用户的参考指南。
 > 任何涉及"实时翻译 / AI 会议翻译 / 用 TRTC 做同声传译"的自然语言意图，都应先读本文件再动手。

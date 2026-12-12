@@ -23,6 +23,8 @@ Unlike generic transcription or cloud TTS skills, it operates strictly on local 
 
 ## When to Use
 
+Process only authorized voice and music tracks. Keep originals separate and compare the final encoded file against the delivery target. A platform-specific loudness requirement takes precedence over the example target.
+
 - Use when the user asks to normalize, master, or level a voiceover, podcast track, or Shorts narration to `-14 LUFS` (YouTube / TikTok / Reels) or `-16 LUFS` (stereo podcasts).
 - Use when the user wants to blend a spoken voice track with a background music file so the music ducks cleanly underneath speech.
 - Do **not** use for audio transcription or speech-to-text (use an audio transcription skill instead) or for removing heavy studio reverb/bleed that requires neural source separation.

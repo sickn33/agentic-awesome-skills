@@ -30,6 +30,8 @@ Use Cinetic for a short film or animated product demo when the requested output 
 
 ## Prerequisites and boundaries
 
+- Review `kit/package.json` and `kit/package-lock.json` before installing the scaffold. Use `--no-install` for a source-only preview. Check lifecycle scripts and downloads in an isolated project before allowing execution.
+
 - Node 22 or later, ffmpeg 6 or later with ffprobe, and Chromium for rendering. Remotion may download its browser on the first render. Check Remotion's separate license before use.
 - Scaffold into a new, user-authorized project folder. Start with `--no-install` when dependency setup is outside the task. Rendering writes local output files, and asset lookups can send search terms to external providers. Use public or non-sensitive queries. Keep optional provider keys in the environment and omit paid services unless the user's request authorizes them.
 - Use the kit and rendering tools only with trusted film projects. The preview and analysis tools can evaluate project source, including expressions in film constants. For an existing video from another source, keep it outside unfamiliar project trees and run any analysis from a trusted workspace.

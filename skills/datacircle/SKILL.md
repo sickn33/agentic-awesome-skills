@@ -1,6 +1,6 @@
 ---
 name: datacircle
-description: "Every plan of every GTM API on datacircle.dev, as one file you download and query. Use the file to compare or price a GTM API."
+description: "Compare GTM API plans from a dated Datacircle export, normalizing price, units, coverage and missing fields for a specified workload."
 category: data
 risk: critical
 source: self
@@ -13,7 +13,7 @@ tools: [claude, cursor, gemini]
 
 # Datacircle
 
-Find the best GTM APIs. We benchmark all the GTM APIs and we put the results on our website. With this skill you get every plan of every GTM API on datacircle.dev as one file.
+Record the download date and source. Coverage depends on the export. For example, compare two plans at 1,000 successful lookups per month including minimum spend and charges for misses. Mark unknown rates as unknown and verify shortlisted terms with the provider before budgeting. A comparison does not authorize buying credits or uploading prospect data.
 
 ## When to use
 

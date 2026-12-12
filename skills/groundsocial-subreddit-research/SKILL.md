@@ -2,7 +2,7 @@
 name: groundsocial-subreddit-research
 description: "Find the right subreddits for a topic, read their rules, size and top posts, and collect recurring questions and pain points before posting or doing market research."
 category: marketing
-risk: safe
+risk: critical
 source: community
 source_repo: shivanshmehendiratta/groundsocial-skills
 source_type: community
@@ -33,6 +33,8 @@ Disclosure: the API is a paid product made by the skill author (Groundsocial). L
 - Use `apify-reddit-scraper` instead when the user only wants raw posts or comments exported at volume.
 
 ## Prerequisites
+
+Use public, authorized community data. Limit the time window and number of posts, omit usernames and paraphrase patterns across posts. Research does not authorize messaging members or posting.
 
 - A Groundsocial API key in `GROUNDSOCIAL_API_KEY` (100 free credits at https://groundsocial.dev/app/sign-in?new=1, no card), or the Groundsocial MCP server (`https://api.groundsocial.dev/mcp`) connected in the client. With MCP, call the tool whose name is the endpoint id with underscores, e.g. `reddit_search_posts`.
 - Network access. Every call sends the query text to Groundsocial and spends credits; a typical run of 5 subreddits costs about 30 to 60 credits. Tell the user before a run that will cost more than about 200 credits.

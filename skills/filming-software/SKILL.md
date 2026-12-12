@@ -54,6 +54,8 @@ headless Chrome); ask before adding dependencies.
 
 ## 2. Capture
 
+Use a clean demo account with fictional records and notifications disabled. Review the first and last frame of each take for account identifiers, tokens and unrelated windows. Replace sensitive takes before sharing or rendering externally.
+
 - Capture each page whole at the device's viewport and 2×, one screen at a time. Scroll the
   page once first so reveal animations have played.
 - **Hide only bars** after the first screen: fixed or sticky elements under ~30% of the
