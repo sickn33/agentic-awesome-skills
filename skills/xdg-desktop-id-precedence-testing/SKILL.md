@@ -19,7 +19,7 @@ Resolve one desktop file ID across saved application-directory inventories and r
 ## When to Use
 
 - Use when a host shows the wrong launcher because two packages expose the same desktop file ID.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-mime-default-handler-resolution-testing` if the question is which desktop ID handles a file type by default.
 
 ## Prerequisites
 

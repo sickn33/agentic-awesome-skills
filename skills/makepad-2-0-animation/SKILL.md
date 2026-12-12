@@ -1,6 +1,6 @@
 ---
 name: makepad-2-0-animation
-description: Makepad 2.0 guidance for animation; use when building or debugging Makepad UI code.
+description: "Implement Makepad 2.0 widget transitions and animator states using the syntax supported by the installed revision."
 source_repo: zhanghandong/makepad-skills
 source_type: community
 source: community
@@ -8,8 +8,7 @@ date_added: '2026-09-21'
 risk: safe
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this when a widget has the right layout but its state transition, timing or easing is wrong.
 
 # Makepad 2.0 Animation Skill
 
@@ -307,10 +306,9 @@ See the `makepad-2.0-vector` skill for Tween details.
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The hover style changes immediately instead of fading in.
+
+Verify that the installed widget implements animator states. Inspect the initial state, transition duration and hover event. Check rapid pointer entry and exit for jumps.
 
 ## Limitations
 

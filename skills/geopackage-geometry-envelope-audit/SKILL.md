@@ -19,7 +19,7 @@ Check the bounded GeoPackageBinary standard geometry header, SRS and envelope bo
 ## When to Use
 
 - Use when a feature's extent or header fails to match its declared SRS after export.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-rtree-id-envelope-audit` if the stored geometry looks correct but an index lookup misses the feature.
 
 ## Prerequisites
 

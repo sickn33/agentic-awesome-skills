@@ -19,7 +19,7 @@ Compare selected expected extension registrations with the staged GeoPackage cat
 ## When to Use
 
 - Use when an exporter creates extension tables or columns but does not publish their expected registrations.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-related-tables-mapping-audit` if registration is present but a relationship points to a missing ID.
 
 ## Prerequisites
 

@@ -19,7 +19,7 @@ Compare staged Flatpak desktop and MetaInfo basenames with the selected applicat
 ## When to Use
 
 - Use when a Flatpak build completes but its primary launcher or software-center file is missing on the host.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `appstream-desktop-launchable-audit` if the filenames are correct but a software center cannot resolve the launchable ID.
 
 ## Prerequisites
 

@@ -11,8 +11,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when a Monte Carlo connector needs authentication rules derived from the connection type schema. Keep real credentials out of examples.
 
 # Connection Auth Rules Builder
 

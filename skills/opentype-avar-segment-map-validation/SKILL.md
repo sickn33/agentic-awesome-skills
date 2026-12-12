@@ -19,7 +19,7 @@ Verify OpenType avar 1.0 axis count, normalization anchors and non-retrograde ma
 ## When to Use
 
 - Use when a variable font axis changes direction or fails to apply nonlinear normalization after export.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-fvar-axis-instance-validation` if the design-space bounds or named coordinates may be wrong.
 
 ## Prerequisites
 

@@ -19,8 +19,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to turn build, test and deployment steps into a CI/CD pipeline. Confirm the deployment target before enabling writes.
 
 # DevOps Pipeline Builder
 
@@ -194,10 +193,9 @@ For any production deployment, verify:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Pull requests should run tests, but only tagged releases may deploy.
+
+Separate test and deployment jobs. Inspect the event conditions and permissions with a pull request fixture and a release tag fixture. Confirm that the pull request cannot reach deployment credentials.
 
 ## Limitations
 

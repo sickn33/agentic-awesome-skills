@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to export an existing Remotion composition to a video file. Check the composition ID, output path and encoding options first.
 
 ## General rendering strategy
 
@@ -37,10 +36,9 @@ See [Transparent videos](transparent-videos.md) for alpha-compatible codec/pixel
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Export the final composition at its existing frame rate without overwriting yesterday's file.
+
+Identify the composition, inspect its duration and frame rate, and choose a new output path. After rendering, verify the encoded dimensions, duration and first and last frames.
 
 ## Limitations
 

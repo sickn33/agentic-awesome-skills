@@ -21,8 +21,9 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+
+<!-- AAS modified the selection guidance and example on 2026-12-12. -->
+- Use when a new contributor needs a first tour of entry points, key modules and call paths in an Ontoly-indexed repository.
 
 # Codebase Onboarding
 
@@ -66,10 +67,9 @@ Do not implement compiler, query, MCP, SDK, or business logic in the skill. Do n
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I just joined the team. Where should I start to understand how a new order is stored?
+
+Use the available Ontoly graph to identify the entry point, service and persistence layer. Confirm the path in source and point to a test that exercises it.
 
 ## Limitations
 

@@ -69,6 +69,12 @@ In the final message, list each imported part with its level, what a person can 
 
 Migrate Remotion or other animation code and footage into HyperFrames, recording editability and frame comparison limits.
 
+## Bundled comparison fixtures
+
+The three sample projects under `assets/test-corpus/tier-*/remotion-src/` each have a separate `package.json`. These dependencies are for replaying the sample comparisons. Migrating a user project does not require installing them. Before a replay, inspect the runner, package scripts, pinned versions and remote assets. Use a disposable directory and obtain approval for downloads or paid rendering.
+
+<!-- AAS added fixture scope and replay precautions on 2026-12-12. -->
+
 ## Examples
 
 Illustrative request: "Use `remotion-to-hyperframes` for an authorized HyperFrames project." Inspect the supplied inputs and installed toolchain, apply the workflow above, and report the resulting files and observed checks. This is an example, not a measured render.

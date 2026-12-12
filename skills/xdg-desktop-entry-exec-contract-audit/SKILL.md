@@ -19,7 +19,7 @@ Audit field-code placement and multiplicity in decoded Desktop Entry 1.5 Exec to
 ## When to Use
 
 - Use when a Linux launcher works from a terminal but mishandles the desktop's file or URL arguments.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-dbus-activation-identity-audit` if the launcher delegates activation to D-Bus.
 
 ## Prerequisites
 

@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to turn a transcript into timed on-screen captions or adjust how caption groups appear across video frames.
 
 All captions must be processed in JSON. The captions must use the [`Caption`](https://www.remotion.dev/docs/captions/caption.md) type which is the following:
 
@@ -46,10 +45,9 @@ To import captions from a .srt file, load the [import-srt-captions.md](import-sr
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> A caption stays visible over the next speaker's first word.
+
+Compare transcript timestamps with composition frames at the actual frame rate. Check the frame before the handoff, the boundary frame and the next frame for overlap.
 
 ## Limitations
 

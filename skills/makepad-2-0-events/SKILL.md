@@ -1,6 +1,6 @@
 ---
 name: makepad-2-0-events
-description: Makepad 2.0 guidance for events; use when building or debugging Makepad UI code.
+description: "Trace Makepad 2.0 widget actions, event routing and handlers when input does not reach the expected component."
 source_repo: zhanghandong/makepad-skills
 source_type: community
 source: community

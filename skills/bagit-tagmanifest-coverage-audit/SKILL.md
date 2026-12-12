@@ -19,7 +19,7 @@ Check that a BagIt tag manifest covers each payload manifest and avoids forbidde
 ## When to Use
 
 - Use when a transfer validates payload paths yet fails to include the payload manifests in tag fixity coverage.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `bagit-payload-manifest-coverage-audit` if you are comparing files under data/ with the payload manifest.
 
 ## Prerequisites
 

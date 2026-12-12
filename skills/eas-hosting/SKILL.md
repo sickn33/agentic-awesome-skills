@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Eas Hosting; use when the workflow matches the user goal.
+description: "Deploy an Expo web export and API routes to EAS Hosting and distinguish preview deployments from production."
 name: eas-hosting
 version: 1.0.0
 license: MIT
@@ -16,6 +16,10 @@ risk: critical
 EAS Hosting deploys your Expo **web app and API routes** to Expo's managed edge (Cloudflare Workers). Export the web bundle with `npx expo export -p web` and ship it with `eas deploy` - the same command deploys any Expo Router API routes bundled alongside it. This skill covers deploying a website, authoring API routes, and the hosting runtime; see the Deployment section below for the deploy workflow.
 
 These are partial route examples, not production authentication or data-access implementations. Presence of an Authorization header is not verification: validate issuer, audience, signature and expiry with the chosen provider, derive tenant identity server-side and enforce object ownership. Return 401 until a real verifier is implemented. Bound request bodies, upstream timeouts and paid AI calls; rate-limit and redact upstream errors. Public CORS is only for intentionally public endpoints, not access control. Native clients need a configured absolute HTTPS API origin; browser-relative fetch examples are not universally valid in React Native. Verify Expo runtime limits against current EAS docs; Workers capabilities are not all exposed by EAS Hosting.
+
+## When to Use
+
+Choose this when the target is a hosted website or API route. For a signed mobile store build, see eas-app-stores.
 
 ## When to Use API Routes
 
@@ -440,10 +444,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> The Expo web app loads in preview but its API route returns 404.
+
+Check the export mode and route location, then inspect the generated server output. Compare the preview route with the expected path before proposing any production deployment.
 
 ## Limitations
 

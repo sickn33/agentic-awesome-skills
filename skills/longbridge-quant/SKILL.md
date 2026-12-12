@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Longbridge Quant; use when the workflow matches the user goal.
+description: "Analyze historical price series with Longbridge indicator scripts, quantitative methods and pairs analysis."
 name: longbridge-quant
 license: MIT
 metadata:
@@ -16,10 +16,6 @@ source: longbridge
 date_added: '2026-09-21'
 risk: critical
 ---
-## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
-
 # Longbridge Quant
 
 Quantitative analysis frameworks and CLI indicator scripting via Longbridge.
@@ -140,10 +136,9 @@ longbridge-quant/
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Two moving averages disagree even though they use the same period.
+
+Align candle frequency, trading sessions, adjustment settings and warm-up history. Recalculate both on a shared sample and identify the first divergent observation.
 
 ## Limitations
 

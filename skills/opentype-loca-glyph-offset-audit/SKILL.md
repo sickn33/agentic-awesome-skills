@@ -19,7 +19,7 @@ Check short or long loca offsets against the exported TrueType glyph count and g
 ## When to Use
 
 - Use when a font with empty or composite glyphs develops a truncated or inconsistent location table.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-gvar-axis-coverage-audit` if the affected offsets belong to variable glyph data.
 
 ## Prerequisites
 

@@ -10,8 +10,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when you need to inspect dataset splits, filter rows or page through records with the Hugging Face Dataset Viewer API.
 
 # Hugging Face Dataset Viewer
 
@@ -119,10 +118,9 @@ hf upload <namespace>/<repo> /absolute/reviewed-redacted-export codex/<selected-
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I need the first ten rows of a validation split to inspect the label format.
+
+Check the available dataset configurations and splits first. Request only the required page and report field names, label types and missing values without copying personal data.
 
 ## Limitations
 

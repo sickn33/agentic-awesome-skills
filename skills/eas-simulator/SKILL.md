@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Eas Simulator; use when the workflow matches the user goal.
+description: "Run and interact with a remote iOS simulator or Android emulator on EAS infrastructure when local devices are unavailable."
 name: eas-simulator
 version: 1.0.0
 license: MIT
@@ -11,10 +11,6 @@ source: expo
 date_added: '2026-09-21'
 risk: critical
 ---
-## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
-
 # EAS Simulator
 
 > **EAS service - costs apply.** EAS Simulator is a hosted EAS service. Session usage is subject to your account's pricing and limits. See https://expo.dev/pricing for current terms.
@@ -241,10 +237,9 @@ If an AI agent repeatedly failed or the user had to take over an Expo task, load
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> I have an iOS simulator build and no local Mac. Can I check the sign-in layout?
+
+Check whether the build and account support a remote session. Confirm costs first. For an authorized session, verify the session ID and device before capturing a screen with synthetic data, then stop that session.
 
 ## Limitations
 

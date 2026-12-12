@@ -20,8 +20,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when connecting two services requires decisions about authentication, data mapping, retries or handling a partial failure.
 
 # API Integration Architect
 
@@ -240,10 +239,9 @@ The semaphore caps concurrency, not request rate; add a tested token bucket/sche
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Our order API timed out after accepting a payment request. How do we avoid charging twice?
+
+Trace the request ID through the order and payment logs using redacted records. Check the provider's idempotency contract before retrying. In a mock, drop the first response and verify that replaying the same request creates one charge.
 
 ## Limitations
 
