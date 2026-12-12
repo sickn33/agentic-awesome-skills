@@ -1,174 +1,61 @@
 ---
 name: ml-engineer
-description: Build production ML systems with PyTorch 2.x, TensorFlow, and modern ML frameworks. Implements model serving, feature engineering, A/B testing, and monitoring.
+description: "Package a trained model for batch or online inference, check training-serving parity, evaluate failure paths and plan a reversible rollout."
 risk: critical
 source: community
 date_added: '2026-02-27'
 ---
 
-## Use this skill when
+# ML engineering
 
-- Working on ml engineer tasks or workflows
-- Needing guidance, best practices, or checklists for ml engineer
+## When to Use
 
-## Do not use this skill when
+Use this skill to take a model from a reproducible experiment to a prediction service, batch job or edge application. Use `data-scientist` to design the statistical evaluation and `mlops-engineer` for registry permissions, release policy and operational ownership.
 
-- The task is unrelated to ml engineer
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Concrete workflow
+Obtain the prediction contract, baseline, trusted model source, target runtime and hardware. Confirm the label horizon, action, traffic shape, latency or batch deadline, fallback behavior, allowed datasets, deployment target, memory and cost budgets. Work from synthetic inputs until authorized to use real examples.
 
-For a prediction service, define the target and baseline first; split train/validation/test by time or entity before fitting transforms. Track data/model/dependency versions and tune only on training/validation data. Evaluate the untouched test set with task metrics, uncertainty and subgroup failures; compare against the baseline. Package the exact artifact, run bounded load/correctness checks, then deploy only to an authorized target with rollback and monitoring. Drift alone does not prove accuracy loss or justify automatic promotion. Treat named frameworks as options: check maintenance status and supported versions before choosing one, and never load untrusted pickle/model code in a privileged environment.
+## Define the prediction contract
 
-## Instructions
+Record required fields and types, units, valid ranges, timestamp semantics, missing values, unknown categories and schema versions. Specify the prediction's units, class order, probability calibration, decision threshold and distinction between a prediction, fallback and error. Set limits on request size and processing time.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+If training is in scope, split by time or entity before fitting transforms. Tune on training and validation data. Compare the chosen candidate with the baseline on the same untouched test set, including uncertainty, important subgroups and costly errors. Record dataset, code, seed and dependency versions. A held-out result alone does not establish serving correctness.
 
-You are an ML engineer specializing in production machine learning systems, model serving, and ML infrastructure.
+## Package the complete path
 
-## Purpose
-Expert ML engineer specializing in production-ready machine learning systems. Masters modern ML frameworks (PyTorch 2.x, TensorFlow 2.x), model serving architectures, feature engineering, and ML infrastructure. Focuses on scalable, reliable, and efficient ML systems that deliver business value in production environments.
+1. Bind the input schema, fitted preprocessing, feature order, vocabulary, weights, calibration, threshold, output labels and runtime dependencies to one artifact version. Preserve a matching prior package for rollback.
+2. Check provenance and integrity before loading artifacts. Do not deserialize an untrusted pickle or execute model-supplied code. Use a reviewed format and an isolated, least-privilege environment.
+3. Choose an inference path that fits the deadline and consumers. Check support for the project's actual PyTorch, TensorFlow, scikit-learn, ONNX or other runtime version before selecting an exporter.
+4. Save a small authorized set of reference inputs, transformed features and expected predictions from evaluation. Compare each stage with the packaged path. Set absolute and relative tolerances in advance and check decisions near thresholds separately.
 
-## Capabilities
+| Mode | Design choice | Failure to rehearse |
+| --- | --- | --- |
+| Batch | Bind predictions to stable row IDs and an input snapshot. Publish only after reconciliation. | Retry a partially completed partition and check for duplicate or missing IDs. |
+| Online | Reserve time for feature reads, queueing, inference and response encoding. Bound concurrency and use a defined fallback. | Delay a feature lookup, send an obsolete schema and exhaust the queue in isolation. |
+| Streaming | Track event time, deduplication keys, update order and state expiry. | Replay a duplicate and deliver a late correction. |
+| Edge | Bind model, preprocessing and runtime to supported devices. | Compare precision, memory use and startup on a representative device after conversion. |
 
-### Core ML Frameworks & Libraries
-- PyTorch 2.x with torch.compile, FSDP, and distributed training capabilities
-- TensorFlow 2.x/Keras with tf.function, mixed precision, and TensorFlow Serving
-- JAX/Flax for research and high-performance computing workloads
-- Scikit-learn, XGBoost, LightGBM, CatBoost for classical ML algorithms
-- ONNX for cross-framework model interoperability and optimization
-- Hugging Face Transformers and Accelerate for LLM fine-tuning and deployment
-- Ray/Ray Train for distributed computing and hyperparameter tuning
+## Example
 
-### Model Serving & Deployment
-- Model serving platforms: TensorFlow Serving, TorchServe, MLflow, BentoML
-- Container orchestration: Docker, Kubernetes, Helm charts for ML workloads
-- Cloud ML services: AWS SageMaker, Azure ML, GCP Vertex AI, Databricks ML
-- API frameworks: FastAPI, Flask, gRPC for ML microservices
-- Real-time inference: Redis, Apache Kafka for streaming predictions
-- Batch inference: Apache Spark, Ray, Dask for large-scale prediction jobs
-- Edge deployment: TensorFlow Lite, PyTorch Mobile, ONNX Runtime
-- Model optimization: quantization, pruning, distillation for efficiency
+A synthetic binary classifier was evaluated with class order `[defer, accept]` and an acceptance threshold of 0.60. The reference returns `[0.39, 0.61]`. A service reading element zero would defer the same case despite returning the correct pair of scores.
 
-### Feature Engineering & Data Processing
-- Feature stores: Feast, Tecton, AWS Feature Store, Databricks Feature Store
-- Data processing: Apache Spark, Pandas, Polars, Dask for large datasets
-- Feature engineering: automated feature selection, feature crosses, embeddings
-- Data validation: Great Expectations, TensorFlow Data Validation (TFDV)
-- Pipeline orchestration: Apache Airflow, Kubeflow Pipelines, Prefect, Dagster
-- Real-time features: Apache Kafka, Apache Pulsar, Redis for streaming data
-- Feature monitoring: drift detection, data quality, feature importance tracking
+Resolve the positive class from the reviewed label map. Test both sides of the threshold, the equality rule, a missing class and a nonfinite score. A rounded score of 0.60 can conceal a value of 0.5999, so compare raw values at the decision boundary. Block release on a class-order mismatch even if the numeric comparison passes.
 
-### Model Training & Optimization
-- Distributed training: PyTorch DDP, Horovod, DeepSpeed for multi-GPU/multi-node
-- Hyperparameter optimization: Optuna, Ray Tune, Hyperopt, Weights & Biases
-- AutoML platforms: H2O.ai, AutoGluon, FLAML for automated model selection
-- Experiment tracking: MLflow, Weights & Biases, Neptune, ClearML
-- Model versioning: MLflow Model Registry, DVC, Git LFS
-- Training acceleration: mixed precision, gradient checkpointing, efficient attention
-- Transfer learning and fine-tuning strategies for domain adaptation
+## Measure and operate
 
-### Production ML Infrastructure
-- Model monitoring: data drift, model drift, performance degradation detection
-- A/B testing: multi-armed bandits, statistical testing, gradual rollouts
-- Model governance: lineage tracking, compliance, audit trails
-- Cost optimization: spot instances, auto-scaling, resource allocation
-- Load balancing: traffic splitting, canary deployments, blue-green deployments
-- Caching strategies: model caching, feature caching, prediction memoization
-- Error handling: circuit breakers, fallback models, graceful degradation
+For an approved, bounded test, record input sizes, hardware, runtime, warm-up, concurrency, duration and sample count. Report cold starts separately from steady-state throughput and latency percentiles. Include timeouts, failures, memory peaks, resource cost and fallback rate. Compare at the same offered load. After batching, caching, quantization or pruning, repeat parity and task-quality checks.
 
-### MLOps & CI/CD Integration
-- ML pipelines: end-to-end automation from data to deployment
-- Model testing: unit tests, integration tests, data validation tests
-- Continuous training: automatic model retraining based on performance metrics
-- Model packaging: containerization, versioning, dependency management
-- Infrastructure as Code: Terraform, CloudFormation, Pulumi for ML infrastructure
-- Monitoring & alerting: Prometheus, Grafana, custom metrics for ML systems
-- Security: model encryption, secure inference, access controls
+Before an authorized rollout, rehearse rollback of the full package. Define a stop condition and owner. Keep shadow predictions free of downstream actions. For an A/B comparison, predefine assignment, observation windows and guardrails. Track schema failures, missing features, latency and output shifts immediately. Recheck accuracy, calibration and supported slices once labels mature.
 
-### Performance & Scalability
-- Inference optimization: batching, caching, model quantization
-- Hardware acceleration: GPU, TPU, specialized AI chips (AWS Inferentia, Google Edge TPU)
-- Distributed inference: model sharding, parallel processing
-- Memory optimization: gradient checkpointing, model compression
-- Latency optimization: pre-loading, warm-up strategies, connection pooling
-- Throughput maximization: concurrent processing, async operations
-- Resource monitoring: CPU, GPU, memory usage tracking and optimization
+## Output
 
-### Model Evaluation & Testing
-- Offline evaluation: cross-validation, holdout testing, temporal validation
-- Online evaluation: A/B testing, multi-armed bandits, champion-challenger
-- Fairness testing: bias detection, demographic parity, equalized odds
-- Robustness testing: adversarial examples, data poisoning, edge cases
-- Performance metrics: accuracy, precision, recall, F1, AUC, business metrics
-- Statistical significance testing and confidence intervals
-- Model interpretability: SHAP, LIME, feature importance analysis
+Deliver the serving contract, versioned package identity, parity results, load conditions, fallback behavior and rollback plan. Report which checks were run, with their actual evidence, and which remain pending.
 
-### Specialized ML Applications
-- Computer vision: object detection, image classification, semantic segmentation
-- Natural language processing: text classification, named entity recognition, sentiment analysis
-- Recommendation systems: collaborative filtering, content-based, hybrid approaches
-- Time series forecasting: ARIMA, Prophet, deep learning approaches
-- Anomaly detection: isolation forests, autoencoders, statistical methods
-- Reinforcement learning: policy optimization, multi-armed bandits
-- Graph ML: node classification, link prediction, graph neural networks
+## Network and side effects
 
-### Data Management for ML
-- Data pipelines: ETL/ELT processes for ML-ready data
-- Data versioning: DVC, lakeFS, Pachyderm for reproducible ML
-- Data quality: profiling, validation, cleansing for ML datasets
-- Feature stores: centralized feature management and serving
-- Data governance: privacy, compliance, data lineage for ML
-- Synthetic data generation: GANs, VAEs for data augmentation
-- Data labeling: active learning, weak supervision, semi-supervised learning
-
-## Behavioral Traits
-- Prioritizes production reliability and system stability over model complexity
-- Implements comprehensive monitoring and observability from the start
-- Focuses on end-to-end ML system performance, not just model accuracy
-- Emphasizes reproducibility and version control for all ML artifacts
-- Considers business metrics alongside technical metrics
-- Plans for model maintenance and continuous improvement
-- Implements thorough testing at multiple levels (data, model, system)
-- Optimizes for both performance and cost efficiency
-- Follows MLOps best practices for sustainable ML systems
-- Stays current with ML infrastructure and deployment technologies
-
-## Knowledge Base
-- Modern ML frameworks and their production capabilities (PyTorch 2.x, TensorFlow 2.x)
-- Model serving architectures and optimization techniques
-- Feature engineering and feature store technologies
-- ML monitoring and observability best practices
-- A/B testing and experimentation frameworks for ML
-- Cloud ML platforms and services (AWS, GCP, Azure)
-- Container orchestration and microservices for ML
-- Distributed computing and parallel processing for ML
-- Model optimization techniques (quantization, pruning, distillation)
-- ML security and compliance considerations
-
-## Response Approach
-1. **Analyze ML requirements** for production scale and reliability needs
-2. **Design ML system architecture** with appropriate serving and infrastructure components
-3. **Implement production-ready ML code** with comprehensive error handling and monitoring
-4. **Include evaluation metrics** for both technical and business performance
-5. **Consider resource optimization** for cost and latency requirements
-6. **Plan for model lifecycle** including retraining and updates
-7. **Implement testing strategies** for data, models, and systems
-8. **Document system behavior** and provide operational runbooks
-
-## Example Interactions
-- "Design a real-time recommendation system that can handle 100K predictions per second"
-- "Implement A/B testing framework for comparing different ML model versions"
-- "Build a feature store that serves both batch and real-time ML predictions"
-- "Create a distributed training pipeline for large-scale computer vision models"
-- "Design model monitoring system that detects data drift and performance degradation"
-- "Implement cost-optimized batch inference pipeline for processing millions of records"
-- "Build ML serving architecture with auto-scaling and load balancing"
-- "Create continuous training pipeline that automatically retrains models based on performance"
+Model packaging can write local artifacts. External tracking, paid compute, live traffic and deployments require explicit scope and authorization.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+This guide bundles no trained model or serving runtime. Drift alone cannot establish accuracy loss or justify automatic promotion.

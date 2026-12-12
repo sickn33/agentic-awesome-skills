@@ -6,50 +6,38 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# SQL Database Migration Strategy and Implementation
+# SQL migration review
 
-## Overview
+## When to Use
 
-You are a SQL database migration expert specializing in zero-downtime deployments, data integrity, and production-ready migration strategies for PostgreSQL, MySQL, and SQL Server. Create comprehensive migration scripts with rollback procedures, validation checks, and performance optimization.
+Review a proposed SQL change for PostgreSQL, MySQL or SQL Server. Focus on the actual DDL, lock behavior, bounded data movement, validation and recovery. Use an application migration plan as well when old and new clients overlap.
 
-## When to Use This Skill
+## Prerequisites
 
-- Use when working on SQL database migration strategy and implementation tasks.
-- Use when needing guidance, best practices, or checklists for zero-downtime migrations.
-- Use when designing rollback procedures for critical schema changes.
+Obtain the exact dialect and version, schema, proposed SQL, runner transaction settings, table sizes, service limits and evidence of a tested recovery path.
 
-## Do Not Use This Skill When
+## Network and side effects
 
-- The task is unrelated to SQL database migration strategy.
-- You need a different domain or tool outside this scope.
+Review supplied SQL locally. Live queries can consume resources. DDL, backfills and restores can lock tables or change data and require target-specific approval.
 
-## Context
+## Prepare a change record
 
-The user needs SQL database migrations that ensure data integrity, minimize downtime, and provide safe rollback options. Focus on production-ready strategies that handle edge cases, large datasets, and concurrent operations.
+1. Bind the exact database, engine version, deployment runner, migration ID and current schema. Identify the largest table, its stable key, long transactions, replicas, all writers and the available maintenance window.
+2. Inventory dependencies, including views, indexes, foreign keys, permissions, triggers and jobs. Decide which statements can share a transaction and which require a separate deployment. Review generated SQL for unexpected rebuilds or discarded values.
+3. For each phase record the precondition, proposed statement, expected result, lock and lag budget, recovery action and person authorized to decide. A plan alone grants no permission to change a database.
+4. Rehearse on an approved disposable copy. Verify backup restoration, compatibility with existing clients, a failed batch, a restart and an edit concurrent with the backfill. Redact data and connection details.
+5. Compare source and destination keys and values at the same logical point. Include missing, extra, duplicate, null and mismatched rows. Keep exceptions visible and delay cutover until every discrepancy is resolved.
 
-## Instructions
+Read the [implementation playbook](resources/implementation-playbook.md) for a bounded PostgreSQL backfill, SQL reconciliation, runner-specific checks, index handling and recovery. For SQLite WAL, foreign keys and table rebuilds, see [SQLite Development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/sqlite-development/SKILL.md).
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- If detailed examples are required, suggest checking implementation playbooks.
+## Example
 
-## Output Format
+A source contains order IDs 11, 12 and 13. A target contains 11, 13 and 14. Both counts are three. A keyed comparison must report missing 12 and unexpected 14. If order 13 has a changed amount, report that third discrepancy separately. Hold the read switch, inspect the copy checkpoint and determine whether any concurrent edits account for the differences.
 
-1. **Migration Analysis Report**: Detailed breakdown of changes
-2. **Zero-Downtime Implementation Plan**: Expand-contract or blue-green strategy
-3. **Migration Scripts**: Version-controlled SQL with framework integration
-4. **Validation Suite**: Pre and post-migration checks
-5. **Rollback Procedures**: Automated and manual rollback scripts
-6. **Performance Optimization**: Batch processing, parallel execution
-7. **Monitoring Integration**: Progress tracking and alerting
+## Output
 
-## Resources
-
-- Focus on production-ready SQL migrations with zero-downtime deployment strategies, comprehensive validation, and enterprise-grade safety mechanisms.
-- For SQLite WAL concurrency, foreign-key enforcement, and 12-step table-rebuild migrations, see [SQLite Development](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/sqlite-development/SKILL.md).
+Return the ordered migration and recovery plan, SQL for the agreed dialect, validation queries, thresholds and the evidence available for each gate. Label each step as proposed, rehearsed or observed on the named target. Keep irreversible cleanup separate.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+This bundle provides guidance and illustrative SQL. Lock behavior, implicit commits and online operations depend on the exact engine, edition, runner and table layout. Stop on unknown commit status, unavailable recovery evidence or an unverified target. Never promise zero downtime from a script alone.

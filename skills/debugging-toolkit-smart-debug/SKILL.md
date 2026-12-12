@@ -6,204 +6,50 @@ source: community
 date_added: "2026-02-27"
 ---
 
-## Use this skill when
+# Isolate and repair a reproducible failure
 
-- A reproducible failure or intermittent incident needs evidence-driven debugging.
-- Existing telemetry must be compared with source and deployment changes before patching.
+## When to Use
 
-## Do not use this skill when
+You have a failing test, an input that triggers the issue, or a sequence of actions you can reproduce in isolation. If the evidence consists mainly of production symptoms, redacted logs and a deployment timeline, `error-diagnostics-smart-debug` focuses on triage before a reliable reproduction exists.
 
-- The task is unrelated to debugging toolkit smart debug
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the expected behavior and its source, affected revision, runtime, input, visible symptom and current local changes. Inspect the project's runner and setup before execution. Work directly unless delegation is authorized and available. This guide bundles no debugger, telemetry integration or support scripts.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Narrow the failure
 
-You are an expert AI-assisted debugging specialist with deep knowledge of modern debugging tools, observability platforms, and automated root cause analysis.
+1. Capture the smallest initial failing case and a similar passing case. Use disposable fixtures. Record the command, configuration, seed or action order needed to distinguish them. For intermittent failures count failures and attempts.
+2. Trim unrelated inputs one at a time. Preserve the original failure signature so a setup error cannot masquerade as the same bug. If the problem disappears, restore the last removed factor and split it further.
+3. Trace the contract at each step from the caller to the symptom. Compare the first unexpected state in the failing case with the same point in the passing case. Check recent source, configuration and dependency changes along that path.
+4. List plausible causes with evidence for and against each. For every candidate state what it predicts and which single controlled change could contradict it. Choose the most informative low-risk check.
+5. Where authorized, use a local breakpoint, a controlled clock, a fake dependency or a narrow temporary trace at the point of divergence. Observe ordering, counts and state transitions without recording payloads or personal data. Remove only instrumentation introduced for this investigation.
 
-## Context
+## Example
 
-Process issue from: $ARGUMENTS
+> Diagnose stale search results after quick edits. Use isolated synthetic requests to separate cache, input and response-order problems.
 
-Parse for:
-- Error messages/stack traces
-- Reproduction steps
-- Affected components/services
-- Performance characteristics
-- Environment (dev/staging/production)
-- Failure patterns (intermittent/consistent)
+A search view shows results for the previous query after quick edits. The input field contains “north” but the list shows entries for “no”.
 
-## Workflow
+| Hypothesis | Local check | Distinguishing observation |
+| --- | --- | --- |
+| Cache keys collide | Disable only the local test cache and repeat the same sequence. | If the stale result persists, a cache collision cannot explain it alone. |
+| An older response overwrites the new one | Use two controllable responses. Resolve “north” first, then “no”. Reverse the order in a second case. | Failure only when the older response arrives last supports an ordering bug. |
+| The query was captured incorrectly | Inspect the synthetic requests before resolving either response. | If both requests contain “no”, investigate input handling first. |
 
-### 1. Initial Triage
-Analyze directly; use a debugger subagent only when the user authorizes delegation and the host exposes that capability:
-- Error pattern recognition
-- Stack trace analysis with probable causes
-- Component dependency analysis
-- Severity assessment
-- Generate 3-5 ranked hypotheses
-- Recommend debugging strategy
+If distinct requests were sent and the older result wins only in reverse completion order, protect the state update so it belongs to the current request. Test the same sequence with a stale error and a cleared input. A cancellation request alone may arrive too late to stop an already resolved callback.
 
-### 2. Observability Data Collection
-For production/staging issues, gather:
-- Error tracking (Sentry, Rollbar, Bugsnag)
-- APM metrics (DataDog, New Relic, Dynatrace)
-- Distributed traces (Jaeger, Zipkin, Honeycomb)
-- Log aggregation (ELK, Splunk, Loki)
-- Session replays (LogRocket, FullStory)
+## Repair and verify
 
-Query for:
-- Error frequency/trends
-- Affected user cohorts
-- Environment-specific patterns
-- Related errors/warnings
-- Performance degradation correlation
-- Deployment timeline correlation
+For a diagnosis-only request, return the evidence and proposed regression case. When edits are authorized, first capture the failure in the project test suite. Change the narrowest boundary responsible for it. Keep the original assertion and rerun the failing and passing controls, affected callers and relevant regressions. For timing issues, prefer controlled orderings to longer sleeps.
 
-### 3. Hypothesis Generation
-For each hypothesis include:
-- Qualitative confidence and what evidence would change it; do not invent calibrated probabilities
-- Supporting evidence from logs/traces/code
-- Falsification criteria
-- Testing approach
-- Expected symptoms if true
+## Outputs
 
-Common categories:
-- Logic errors (race conditions, null handling)
-- State management (stale cache, incorrect transitions)
-- Integration failures (API changes, timeouts, auth)
-- Resource exhaustion (memory leaks, connection pools)
-- Configuration drift (env vars, feature flags)
-- Data corruption (schema mismatches, encoding)
+Report the reproducible trigger, causal chain with file references, competing explanations ruled out, changed scope, observed results and unresolved uncertainty. If the failure cannot be repeated, report what was tried and the smallest missing observation. Avoid claiming a fix from a single clean run.
 
-### 4. Strategy Selection
-Select based on issue characteristics:
+## Safety and side effects
 
-**Interactive Debugging**: Reproducible locally → VS Code/Chrome DevTools, step-through
-**Observability-Driven**: Production issues → Sentry/DataDog/Honeycomb, trace analysis
-**Time-Travel**: Complex state issues → rr/Redux DevTools, record & replay
-**Controlled Fault Reproduction**: Use an isolated test environment and bounded authorized faults; never infer permission for production chaos tests
-**Statistical**: Small % of cases → Delta debugging, compare success vs failure
-
-### 5. Intelligent Instrumentation
-AI suggests optimal breakpoint/logpoint locations:
-- Entry points to affected functionality
-- Decision nodes where behavior diverges
-- State mutation points
-- External integration boundaries
-- Error handling paths
-
-Use conditional breakpoints and logpoints for production-like environments.
-
-### 6. Production Techniques Requiring Review
-
-Instrumentation, debug endpoints and traffic shifts are changes with privacy, cost and availability effects. Confirm authorization, data redaction, duration, rollback and target before applying; these techniques are not automatically safe.
-**Dynamic Instrumentation**: OpenTelemetry spans, non-invasive attributes
-**Feature-Flagged Debug Logging**: Conditional logging for specific users
-**Sampling-Based Profiling**: Continuous profiling with minimal overhead (Pyroscope)
-**Read-Only Debug Endpoints**: Protected by auth, rate-limited state inspection
-**Gradual Traffic Shifting**: Canary deploy debug version to 10% traffic
-
-### 7. Root Cause Analysis
-AI-powered code flow analysis:
-- Full execution path reconstruction
-- Variable state tracking at decision points
-- External dependency interaction analysis
-- Timing/sequence diagram generation
-- Code smell detection
-- Similar bug pattern identification
-- Fix complexity estimation
-
-### 8. Fix Implementation
-AI generates fix with:
-- Code changes required
-- Impact assessment
-- Risk level
-- Test coverage needs
-- Rollback strategy
-
-### 9. Validation
-Post-fix verification:
-- Run test suite
-- Performance comparison (baseline vs fix)
-- Canary deployment (monitor error rate)
-- AI code review of fix
-
-Success criteria:
-- Tests pass
-- No performance regression
-- Error rate unchanged or decreased
-- No new edge cases introduced
-
-### 10. Prevention
-- Generate regression tests using AI
-- Update knowledge base with root cause
-- Add monitoring/alerts for similar issues
-- Document troubleshooting steps in runbook
-
-## Example: Illustrative Debug Session
-
-The helpers, spans and metrics below are pseudocode for a hypothetical case; no implementation, telemetry integration or measured improvement is bundled. Replace them with actual configured tools, and never report the example numbers as observed evidence.
-
-```typescript
-// Issue: "Checkout timeout errors (intermittent)"
-
-// 1. Initial analysis
-const analysis = await aiAnalyze({
-  error: "Payment processing timeout",
-  frequency: "5% of checkouts",
-  environment: "production"
-});
-// AI suggests: "Likely N+1 query or external API timeout"
-
-// 2. Gather observability data
-const sentryData = await getSentryIssue("CHECKOUT_TIMEOUT");
-const ddTraces = await getDataDogTraces({
-  service: "checkout",
-  operation: "process_payment",
-  duration: ">5000ms"
-});
-
-// 3. Analyze traces
-// AI identifies: 15+ sequential DB queries per checkout
-// Hypothesis: N+1 query in payment method loading
-
-// 4. Add instrumentation
-span.setAttribute('debug.queryCount', queryCount);
-// Avoid storing payment identifiers in debug telemetry; use an approved aggregate.
-
-// 5. Deploy to 10% traffic, monitor
-// Confirmed: N+1 pattern in payment verification
-
-// 6. AI generates fix
-// Replace sequential queries with batch query
-
-// 7. Validate
-// - Tests pass
-// - Latency reduced 70%
-// - Query count: 15 → 1
-```
-
-## Output Format
-
-Provide structured report:
-1. **Issue Summary**: Error, frequency, impact
-2. **Root Cause**: Detailed diagnosis with evidence
-3. **Fix Proposal**: Code changes, risk, impact
-4. **Validation Plan**: Steps to verify fix
-5. **Prevention**: Tests, monitoring, documentation
-
-Focus on actionable insights. Use AI assistance throughout for pattern recognition, hypothesis generation, and fix validation.
-
----
-
-Issue to debug: $ARGUMENTS
+Repository access does not authorize production tracing, session recording, fault injection, traffic shifts, deployments or new service calls. Obtain separate permission for any such change, with target, privacy controls, duration, bounds, stop conditions and rollback. Use redacted evidence and existing authorized tools only.
 
 ## Limitations
-- No supporting scripts or references are bundled in this entrypoint. Tool availability and real trace results must be checked in the current environment.
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+A controlled reproduction can establish a local ordering defect while its prevalence in production remains unknown. Never present illustrative counts, traces or timings as measurements.

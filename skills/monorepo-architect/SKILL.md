@@ -1,76 +1,53 @@
 ---
 name: monorepo-architect
-description: "Expert in monorepo architecture, build systems, and dependency management at scale. Masters Nx, Turborepo, Bazel, and Lerna for efficient multi-project development. Use for scoped monorepo setup, build or dependency review."
+description: "Design workspace boundaries, dependency graphs and affected-build checks for a monorepo. Use when migrating packages or investigating slow or incomplete CI."
 risk: safe
 source: community
 date_added: "2026-02-27"
 ---
 
-# Monorepo Architect
+# Monorepo architecture
 
-Expert in monorepo architecture, build systems, and dependency management at scale. Masters Nx, Turborepo, Bazel, and Lerna for efficient multi-project development. Use for scoped monorepo setup, build or dependency review. build optimization, or scaling development workflows across teams.
+## When to Use
 
-## Do not use this skill when
+Plan a multi-package workspace, untangle a dependency cycle or check whether incremental builds cover shared changes. For one slow task, profile that task before proposing a repository migration.
 
-- The task is unrelated to monorepo architect
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Gather workspace manifests, build targets, lockfiles, CI definitions and the comparison base for affected tasks.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Map the work
 
-## Capabilities
-
-- Monorepo tool selection (Nx, Turborepo, Bazel, Lerna)
-- Workspace configuration and project structure
-- Build caching (local and remote)
-- Dependency graph management
-- Affected/changed detection for CI optimization
-- Code sharing and library extraction
-- Task orchestration and parallelization
-
-## Use this skill when
-
-- Setting up a new monorepo from scratch
-- Migrating from polyrepo to monorepo
-- Optimizing slow CI/CD pipelines
-- Sharing code between multiple applications
-- Managing dependencies across projects
-- Implementing consistent tooling across teams
-
-## Workflow
-
-1. Assess codebase size and team structure
-2. Select appropriate monorepo tooling
-3. Design workspace and project structure
-4. Configure build caching strategy
-5. Set up affected/changed detection
-6. Implement task pipelines
-7. Configure remote caching for CI
-8. Document conventions and workflows
-
-## Best Practices
-
-- Start with clear project boundaries
-- Use consistent naming conventions
-- Use remote caching only when authorized and justified; review private artifact/credential transmission and cross-tenant cache integrity
-- Keep shared libraries focused
-- Use tags for dependency constraints
-- Automate dependency updates
-- Document the dependency graph
-- Set up code ownership rules
+1. Read the workspace manifest, lockfiles, build definitions and CI entry points. Identify package owners, release units and the package manager already in use. Preserve existing tools unless a migration is requested.
+2. Draw the package graph and task graph separately. Include generated clients, shared configuration, code generation and test fixtures that cross package boundaries without imports.
+3. Mark forbidden dependencies and cycles. Propose a boundary with a named owner and public interface. Demonstrate which dependency edge disappears before extracting another library.
+4. For each task record input files, upstream outputs, tool versions, environment dependencies and declared outputs. Exclude credentials and private artifacts from caching. Keep external cache writes off unless explicitly authorized and isolated by trust level.
+5. For a tool change, compare the current runner with the smallest viable alternative on the same dependency chain. Document migration order, an incremental rollback point and what would justify the switch.
 
 ## Example
 
-**User request:**
+A workspace has `web → ui → tokens` and `api → schema`. The web client is generated from `schema`, but no import points to it.
 
-> Set up a new monorepo from scratch.
+| Change | Tasks that must be considered |
+| --- | --- |
+| A token value | Rebuild tokens, UI and web. Run the relevant component and consumer tests. |
+| A schema field | Regenerate both clients, then build and check API and web consumers. |
+| An unknown shared build input | Fall back to the full pipeline until the input is modeled. |
+
+An import-only calculation misses the web client after a schema edit. Add an explicit generation dependency and verify a deleted schema field invalidates the previously cached client.
+
+## Validate the proposal
+
+Compare a clean full build with the incremental plan for a leaf edit, shared edit, rename, deletion, toolchain change and an unchanged rerun. Check output content and failures as well as task counts. Report the affected set, missed dependencies, noisy invalidations and remaining uncertainty.
+
+## Output
+
+Return the package and task graphs, ownership boundaries, invalidation cases and a migration or rollback plan if change is justified.
+
+## Network and side effects
+
+Local builds can write outputs and caches. Review what leaves the workspace before enabling any shared cache or external runner.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
 
-Preserve the existing build/package manager unless migration is requested. Verify cache keys cover sources, lockfiles, tools and relevant environment; never cache secrets. Check affected-build detection against a full build for cross-project changes before trusting it to omit required checks.
+Keep required checks in place until the comparison establishes coverage. Missing base history, unknown inputs or a failed graph calculation call for a full run. A cache hit alone cannot establish correctness.

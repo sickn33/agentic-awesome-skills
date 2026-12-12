@@ -1,429 +1,148 @@
 ---
 name: dependency-upgrade
-description: "Master major dependency version upgrades, compatibility analysis, staged upgrade strategies, and comprehensive testing approaches."
+description: "Plan dependency upgrades across workspaces by tracing resolved versions, checking peer and runtime constraints, testing affected consumers and preserving rollback options."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
-## Supporting material availability
 
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+# Dependency upgrades
 
-- `<support-root>/references/semver.md`
-- `<support-root>/references/compatibility-matrix.md`
-- `<support-root>/references/staged-upgrades.md`
-- `<support-root>/references/testing-strategy.md`
-- `<support-root>/assets/upgrade-checklist.md`
-- `<support-root>/assets/compatibility-matrix.csv`
-- `<support-root>/scripts/audit-dependencies.sh`
+## When to Use
 
-Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+Plan or implement a dependency change when a framework update, compatibility conflict, security advisory or runtime migration affects one or more consumers. For a version inventory alone, stop after inspection and return the evidence.
 
+## Prerequisites
 
-# Dependency Upgrade
+Identify the requested package, consuming workspaces, package manager, lockfiles, runtime range and current revision. Obtain the exact candidate versions.
 
-Master major dependency version upgrades, compatibility analysis, staged upgrade strategies, and comprehensive testing approaches.
+## Network and side effects
 
-## Do not use this skill when
+Local inventory can stay offline. Registry requests may expose package names. Installs replace files and can execute package scripts. Review tools before permitting changes.
 
-- The task is unrelated to dependency upgrade
-- You need a different domain or tool outside this scope
+## Establish a baseline
 
-## Instructions
+1. Confirm lockfile ownership. Record local changes and the exact installed and locked versions. Distinguish a stale local installation from a conflict in the lockfile.
+2. Locate every path to the dependency. In a trusted npm project, `npm ls --depth=0` shows top-level installations and `npm explain react` explains a package named `react`. For Yarn, use the project's supported `yarn why` invocation. Follow transitive dependencies back to the smallest parent that can accept the fix.
+3. Identify the behavior at risk. Capture passing and already-failing baseline checks against the unchanged revision. Include a small fixture for the affected API, import, binary or user flow.
+4. Consult versioned release notes, peer ranges, runtime requirements, migration instructions and relevant advisories for the exact candidates. Record uncertain compatibility as unknown. Get approval before sending dependency names or registry metadata to external services.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+This guide is self-contained. No separate compatibility files, audit scripts or migration utilities ship with it.
 
-## Use this skill when
+### Inspect without upgrading
 
-- Upgrading major framework versions
-- Updating security-vulnerable dependencies
-- Modernizing legacy dependencies
-- Resolving dependency conflicts
-- Planning incremental upgrade paths
-- Testing compatibility matrices
-- Automating dependency updates
+In an existing, trusted npm checkout, compare the installed paths and lockfile for the chosen dependency. Replace `react` with the requested package. Offline mode avoids contacting a registry. Treat nonzero status, missing packages or a stale installation as findings to investigate.
 
-## Semantic Versioning Review
-
-```
-MAJOR.MINOR.PATCH (e.g., 2.3.1)
-
-MAJOR: Breaking changes
-MINOR: New features, backward compatible
-PATCH: Bug fixes, backward compatible
-
-^2.3.1 = >=2.3.1 <3.0.0 (minor updates)
-~2.3.1 = >=2.3.1 <2.4.0 (patch updates)
-2.3.1 = exact version
+```sh
+npm ls react --all --offline
+npm explain react --offline
+git diff -- package.json package-lock.json
+git diff --cached -- package.json package-lock.json
 ```
 
-Separate inspection from mutation: npm audit fix/dedupe, yarn dedupe and ncu -u change dependency state. Pin and review codemods/CLI packages before running; the changelog-parser/react-codeshift command shapes below are illustrative and must be checked against the actual official tool, not assumed runnable. Regex migration is not syntax-aware and can corrupt strings/comments/imports; use reviewed AST transforms and inspect every diff. SemVer promises do not prove compatibility and caret rules differ below 1.0. Select exact targets from release notes/peer requirements instead of latest. --force/--legacy-peer-deps bypass protections rather than resolve incompatibility. A matching React version or DOM snapshot is not full runtime/visual verification. Do not overwrite an existing UPGRADE_PLAN.md or enable automerge implicitly.
+For example, one plugin may keep an older nested version despite the new top-level dependency. The following local inspection reads a standard npm lockfile with a `packages` map. It lists versions at ordinary install paths without loading the dependency code or printing registry URLs.
 
-## Dependency Analysis
-
-### Audit Dependencies
-```bash
-# npm
-npm outdated
-npm audit
-npm audit fix
-
-# yarn
-yarn outdated
-yarn audit
-
-# Check for major updates
-npx npm-check-updates
-npx npm-check-updates -u  # Update package.json
+```sh
+node - react <<'NODE'
+const fs = require('node:fs');
+const requested = process.argv[2];
+const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+if (![2, 3].includes(lock.lockfileVersion) || !lock.packages) {
+  throw new Error('Review this lockfile format with the project package manager');
+}
+const suffix = '/node_modules/' + requested;
+const rows = Object.entries(lock.packages)
+  .filter(([path]) => ('/' + path).endsWith(suffix))
+  .map(([path, pkg]) => ({ path, version: pkg.version ?? null, link: !!pkg.link }));
+console.log(JSON.stringify(rows, null, 2));
+if (!rows.length) process.exitCode = 1;
+NODE
 ```
 
-### Analyze Dependency Tree
-```bash
-# See why a package is installed
-npm ls package-name
-yarn why package-name
+Two paths with different versions require a consumer-by-consumer review. Equal versions alone do not rule out duplicate instances. Follow links, aliases and workspaces through the resolver. A package absent at ordinary paths may still appear under an alias or another lockfile.
 
-# Find duplicate packages
-npm dedupe
-yarn dedupe
+## Build a compatibility matrix
 
-# Visualize dependencies
-npx madge --image graph.png src/
-```
+Separate the requested range from the selected version. In npm's ordinary stable-version rules, `^2.3.1` allows updates below 3.0.0, `~2.3.1` below 2.4.0 and `^0.3.1` below 0.4.0. Check prereleases, overrides and package-manager differences against the project's actual resolver. A version range alone cannot establish source compatibility.
 
-## Compatibility Matrix
+For each direct and transitive consumer record its current version, candidate, allowed peer range, required runtime, changed API and evidence source. Identify the overlapping ranges before choosing an order. If a necessary set must move together, test it as one reviewed unit.
 
-```javascript
-// compatibility-matrix.js
-const compatibilityMatrix = {
-  'react': {
-    '16.x': {
-      'react-dom': '^16.0.0',
-      'react-router-dom': '^5.0.0',
-      '@testing-library/react': '^11.0.0'
-    },
-    '17.x': {
-      'react-dom': '^17.0.0',
-      'react-router-dom': '^5.0.0 || ^6.0.0',
-      '@testing-library/react': '^12.0.0'
-    },
-    '18.x': {
-      'react-dom': '^18.0.0',
-      'react-router-dom': '^6.0.0',
-      '@testing-library/react': '^13.0.0'
-    }
-  }
-};
+## Example
 
-function checkCompatibility(packages) {
-  // Validate package versions against matrix
+A fictional workspace has a renderer at 2.8.0 and two plugins. The goal is to support renderer 3.1.0.
+
+| Component | Current constraint | Candidate evidence | Decision |
+| --- | --- | --- | --- |
+| Chart plugin 1.4 | Renderer 2 only | Plugin 1.6 accepts 2 and 3 | Move to 1.6 first and verify against 2.8.0 |
+| Export plugin 5 | Renderer 2 only | Plugin 6 requires renderer 3 and a new export option | Upgrade with the renderer and change the option in the same step |
+| Reporting app | Uses both plugins | Report preview and export use different paths | Verify both paths and every other workspace sharing the renderer |
+
+If plugin 6 also requires a runtime outside the supported range, stop and present alternatives. A runtime migration changes the scope. A successful install that ignores peer checks leaves the incompatibility unresolved.
+
+For a concrete acceptance test, keep a report fixture with two rows, one blank value and a non-ASCII label. Verify the preview row count, exported field order, blank handling and label encoding. Also test an unsupported option. A DOM snapshot alone cannot establish exported file correctness.
+
+### Specify the migration before touching callers
+
+Suppose plugin 5 accepts a boolean second argument for headings and plugin 6 accepts an options object. A local adapter can preserve the old caller contract during the transition. These fictional signatures describe the exercise.
+
+```js
+function exportReport(writeRows, rows, includeHeadings = true) {
+  return writeRows(rows, { headings: includeHeadings });
 }
 ```
 
-## Staged Upgrade Strategy
+A focused contract test for the example can use an injected stub.
 
-### Phase 1: Planning
-```bash
-# 1. Identify current versions
-npm list --depth=0
-
-# 2. Check for breaking changes
-# Read CHANGELOG.md and MIGRATION.md
-
-# 3. Create upgrade plan
-echo "Upgrade order:
-1. TypeScript
-2. React
-3. React Router
-4. Testing libraries
-5. Build tools" > UPGRADE_PLAN.md
-```
-
-### Phase 2: Incremental Updates
-```bash
-# Don't upgrade everything at once!
-
-# Step 1: Update TypeScript
-npm install typescript@latest
-
-# Test
-npm run test
-npm run build
-
-# Step 2: Update React (one major version at a time)
-npm install react@17 react-dom@17
-
-# Test again
-npm run test
-
-# Step 3: Continue with other packages
-npm install react-router-dom@6
-
-# And so on...
-```
-
-### Phase 3: Validation
-```javascript
-// tests/compatibility.test.js
-describe('Dependency Compatibility', () => {
-  it('should have compatible React versions', () => {
-    const reactVersion = require('react/package.json').version;
-    const reactDomVersion = require('react-dom/package.json').version;
-
-    expect(reactVersion).toBe(reactDomVersion);
-  });
-
-  it('should not have peer dependency warnings', () => {
-    // Run npm ls and check for warnings
-  });
+```js
+const assert = require('node:assert/strict');
+const rows = [['Málaga', ''], ['Oslo', '3']];
+const capture = (values, options) => ({ values, options });
+assert.deepEqual(exportReport(capture, rows), {
+  values: rows, options: { headings: true }
+});
+assert.deepEqual(exportReport(capture, rows, false), {
+  values: rows, options: { headings: false }
 });
 ```
 
-## Breaking Change Handling
+The second case catches a default that accidentally turns explicit `false` into `true`. The stub checks the handoff only. Compare the actual files from both versions to establish export compatibility.
 
-### Identifying Breaking Changes
-```bash
-# Use changelog parsers
-npx changelog-parser react 16.0.0 17.0.0
+## Apply one reviewed change at a time
 
-# Or manually check
-curl https://raw.githubusercontent.com/facebook/react/main/CHANGELOG.md
-```
+- Use an authorized topic branch or disposable checkout that preserves the user's work. Pin the target version. Change the intended workspace with the repository's existing package manager. Preserve its lockfile format and install settings.
+- Inspect new and removed packages, integrity fields, registry hosts, licenses, lifecycle scripts and unrelated lockfile changes. Investigate unexpected churn before proceeding. Keep generated lockfiles under the package manager's control.
+- Treat audit fixes, deduplication, interactive upgrades, codemods and manifest rewrites as mutations. Avoid force flags and peer-check bypasses. Review the exact version and source of any migration tool. Prefer a scoped syntax-aware transformation with a preview over global text replacement. Recheck comments, strings and unrelated identifiers.
+- Reinstall from the candidate lockfile in a clean, approved environment. npm ci replaces the installed dependency tree. Verify required install scripts and outbound access before enabling them.
+- Compare the baseline and candidate using the same runtime and fixtures. Check types, build, unit and integration behavior, relevant error paths and the affected user journey. Include visual comparisons for visible changes and supported platform combinations for native packages.
 
-### Codemod for Automated Fixes
-```bash
-# React upgrade codemods
-npx react-codeshift <transform> <path>
+## Decide and recover
 
-# Example: Update lifecycle methods
-npx react-codeshift \
-  --parser tsx \
-  --transform react-codeshift/transforms/rename-unsafe-lifecycles.js \
-  src/
-```
+For a security fix, confirm the resolved version on every affected path against the advisory. Report any remaining occurrences separately. For a breaking change, document the old and new calls, a failing example and the smallest migration. A green build can coexist with duplicate runtimes or a broken consumer.
 
-### Custom Migration Script
-```javascript
-// migration-script.js
-const fs = require('fs');
-const glob = require('glob');
+If a checkpoint fails, preserve the diff and redacted logs. Restore only the task-owned changes to manifests, lockfiles, generated files and source adaptations after verifying that no later work would be overwritten. Restore dependencies from the original lockfile in an isolated environment and recheck the baseline. A package downgrade may require a separate data recovery plan.
 
-glob('src/**/*.tsx', (err, files) => {
-  files.forEach(file => {
-    let content = fs.readFileSync(file, 'utf8');
+If requested, propose Renovate or Dependabot updates grouped by compatibility, with a reviewer and bounded open PRs. Keep auto-merge and deployment disabled unless separately approved.
 
-    // Replace old API with new API
-    content = content.replace(
-      /componentWillMount/g,
-      'UNSAFE_componentWillMount'
-    );
+### Keep automated updates reviewable
 
-    // Update imports
-    content = content.replace(
-      /import { Component } from 'react'/g,
-      "import React, { Component } from 'react'"
-    );
+If the repository uses Dependabot, adapt this example for a single npm root. Check for an existing update entry first. This opens ordinary proposals subject to the project's review policy. It neither authorizes an unattended rollout nor replaces security-update settings.
 
-    fs.writeFileSync(file, content);
-  });
-});
-```
-
-## Testing Strategy
-
-### Unit Tests
-```javascript
-// Ensure tests pass before and after upgrade
-npm run test
-
-// Update test utilities if needed
-npm install @testing-library/react@latest
-```
-
-### Integration Tests
-```javascript
-// tests/integration/app.test.js
-describe('App Integration', () => {
-  it('should render without crashing', () => {
-    render(<App />);
-  });
-
-  it('should handle navigation', () => {
-    const { getByText } = render(<App />);
-    fireEvent.click(getByText('Navigate'));
-    expect(screen.getByText('New Page')).toBeInTheDocument();
-  });
-});
-```
-
-### Visual Regression Tests
-```javascript
-// visual-regression.test.js
-describe('Visual Regression', () => {
-  it('should match snapshot', () => {
-    const { container } = render(<App />);
-    expect(container.firstChild).toMatchSnapshot();
-  });
-});
-```
-
-### E2E Tests
-```javascript
-// cypress/e2e/app.cy.js
-describe('E2E Tests', () => {
-  it('should complete user flow', () => {
-    cy.visit('/');
-    cy.get('[data-testid="login"]').click();
-    cy.get('input[name="email"]').type('user@example.com');
-    cy.get('button[type="submit"]').click();
-    cy.url().should('include', '/dashboard');
-  });
-});
-```
-
-## Automated Dependency Updates
-
-### Renovate Configuration
-**renovate.json**
-
-```json
-{
-  "extends": ["config:base"],
-  "packageRules": [
-    {
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": false
-    },
-    {
-      "matchUpdateTypes": ["major"],
-      "automerge": false,
-      "labels": ["major-update"]
-    }
-  ],
-  "schedule": ["before 3am on Monday"],
-  "timezone": "America/New_York"
-}
-```
-
-### Dependabot Configuration
 ```yaml
-# .github/dependabot.yml
 version: 2
 updates:
-  - package-ecosystem: "npm"
+  - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    reviewers:
-      - "team-leads"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
+      interval: weekly
+    open-pull-requests-limit: 3
 ```
 
-## Rollback Plan
+For a project with several lockfiles, account for each managed root. If Renovate already owns a dependency, avoid introducing a second bot that opens competing proposals. Validate the config and review the first proposed diff for scope before extending coverage.
 
-```bash
-# Work on a topic branch with a clean or separately preserved starting state.
-# Record the original full commit SHA and lockfile before changing dependencies.
-# If validation fails, keep the failed diff and logs for diagnosis.
-# Review and revert only task-owned manifest/lockfile changes when appropriate,
-# then use npm ci to restore the recorded lockfile; never delete the branch or others' work.
-```
+## Output
 
-## Common Upgrade Patterns
-
-### Lock File Management
-```bash
-# npm
-npm install --package-lock-only  # Update lock file only
-npm ci  # Clean install from lock file
-
-# yarn
-yarn install --frozen-lockfile  # CI mode
-yarn upgrade-interactive  # Interactive upgrades
-```
-
-### Peer Dependency Resolution
-```bash
-# npm 7+: strict peer dependencies
-npm install --legacy-peer-deps  # Ignore peer deps
-
-# npm 8+: override peer dependencies
-npm install --force
-```
-
-### Workspace Upgrades
-```bash
-# Update all workspace packages
-npm install --workspaces
-
-# Update specific workspace
-npm install package@latest --workspace=packages/app
-```
-
-## Resources
-
-- **references/semver.md**: Semantic versioning guide
-- **references/compatibility-matrix.md**: Common compatibility issues
-- **references/staged-upgrades.md**: Incremental upgrade strategies
-- **references/testing-strategy.md**: Comprehensive testing approaches
-- **assets/upgrade-checklist.md**: Step-by-step checklist
-- **assets/compatibility-matrix.csv**: Version compatibility table
-- **scripts/audit-dependencies.sh**: Dependency audit script
-
-## Best Practices
-
-1. **Read Changelogs**: Understand what changed
-2. **Upgrade Incrementally**: One major version at a time
-3. **Test Thoroughly**: Unit, integration, E2E tests
-4. **Check Peer Dependencies**: Resolve conflicts early
-5. **Use Lock Files**: Ensure reproducible installs
-6. **Automate Updates**: Use Renovate or Dependabot
-7. **Monitor**: Watch for runtime errors post-upgrade
-8. **Document**: Keep upgrade notes
-
-## Upgrade Checklist
-
-```markdown
-Pre-Upgrade:
-- [ ] Review current dependency versions
-- [ ] Read changelogs for breaking changes
-- [ ] Create feature branch
-- [ ] Backup current state (git tag)
-- [ ] Run full test suite (baseline)
-
-During Upgrade:
-- [ ] Upgrade one dependency at a time
-- [ ] Update peer dependencies
-- [ ] Fix TypeScript errors
-- [ ] Update tests if needed
-- [ ] Run test suite after each upgrade
-- [ ] Check bundle size impact
-
-Post-Upgrade:
-- [ ] Full regression testing
-- [ ] Performance testing
-- [ ] Update documentation
-- [ ] Deploy to staging
-- [ ] Monitor for errors
-- [ ] Deploy to production
-```
-
-## Common Pitfalls
-
-- Upgrading all dependencies at once
-- Not testing after each upgrade
-- Ignoring peer dependency warnings
-- Forgetting to update lock file
-- Not reading breaking change notes
-- Skipping major versions
-- Not having rollback plan
+Return the compatibility matrix, version and lockfile changes, consumer checks, unresolved risks and rollback reference.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Use the repository's configured registry and approved credentials. Missing version history, unavailable platforms or an incomplete lockfile prevent confident compatibility claims. Document those gaps. Never invent audit results or overwrite the user's existing upgrade plan.

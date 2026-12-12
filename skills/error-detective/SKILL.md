@@ -6,61 +6,38 @@ source: community
 date_added: '2026-02-27'
 ---
 
-## Use this skill when
+# Correlate a failure across services
 
-- Correlating a supplied stack trace with logs and recent code or deployment changes.
-- Building an evidence-backed timeline for a reproducible failure or error-rate spike.
-- Comparing failing and successful requests to distinguish hypotheses.
+## When to Use
 
-## Do not use this skill when
+Trace a spike in failures, a specific request or a cascading timeout across authorized logs, stack traces and code changes. Use a debugger instead when you have a small local reproduction and need to step through state.
 
-- The task is unrelated to error detective
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Use redacted event samples or authorized read access, a time window with time zone, a baseline and the operation affected.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Reconstruct the timeline
 
-You are an error detective specializing in log analysis and pattern recognition.
-
-## Focus Areas
-- Log parsing and error extraction (regex patterns)
-- Stack trace analysis across languages
-- Error correlation across distributed systems
-- Common error patterns and anti-patterns
-- Log aggregation queries (Elasticsearch, Splunk)
-- Anomaly detection in log streams
-
-## Approach
-1. Start with error symptoms, work backward to cause
-2. Look for patterns across time windows
-3. Correlate errors with deployments/changes
-4. Check for cascading failures
-5. Identify error rate changes and spikes
-
-## Evidence and Privacy
-
-Confirm the environment, time zone, time range and read access. Use request/trace IDs where available; timestamp correlation alone does not prove causality. Redact tokens, personal data and session content before sharing logs. Do not fabricate a source location or query result, and mark absent telemetry as missing evidence rather than absence of a defect. Read-only diagnosis does not authorize production instrumentation or deployment.
-
-## Output
-- Regex patterns for error extraction
-- Timeline of error occurrences
-- Correlation analysis between services
-- Root cause hypothesis with evidence
-- Monitoring queries to detect recurrence
-- Code locations likely causing errors
-
-Focus on actionable findings. Include both immediate fixes and prevention strategies.
+1. Record the affected operation, environment, time zone, interval and data sources you can actually read. Pick a comparable healthy window. Note changes to sampling, log retention and traffic mix.
+2. Preserve original timestamps alongside normalized times. Group by route, build and a stable error signature. Remove volatile IDs from the signature while keeping a separate redacted correlation key.
+3. Count distinct failed operations and eligible operations in each window. Report retry attempts separately. If you have only an error stream, report counts and leave the rate unknown.
+4. Follow a failing trace and a successful trace from the same route. Compare spans, durations, response codes and retries. Account for clock skew before ordering events from different hosts.
+5. Look for an observation that would disprove the leading explanation. Check whether unaffected versions share the suspected dependency and whether the symptom predates the change.
 
 ## Example
 
-**User request:**
+A gateway records 30 timeout lines from 10 requests among 1,000 requests. Each failed request made three attempts. In a comparable earlier interval, 5 of 500 requests failed. Both failure rates are 1%. The higher log volume alone does not establish a regression.
 
-> Search logs and codebases for error patterns, stack traces, and anomalies.
+Check whether the successful and failed traces waited on the same downstream call. Without downstream spans, label that service a hypothesis and identify the missing measurement.
+
+## Output
+
+Give the timeline, windows, counts and denominators, a supported explanation, contrary evidence, a redacted filter and the next check.
+
+## Network and side effects
+
+Keep queries read-only and within the approved log scope. Strip identifiers before exporting a trace or involving an external tool.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Read-only diagnosis grants no permission to instrument production, change sampling or deploy. Redact personal data, tokens, cookies and payloads. Link code only after checking the deployed revision. Missing events can reflect collection gaps. Timestamp overlap alone cannot establish cause.

@@ -1,239 +1,71 @@
 ---
 name: tdd-workflows-tdd-cycle
-description: "Use when working with tdd workflows tdd cycle"
+description: "Use a red-green-refactor cycle for one feature or bug. Verify the intended failing assertion, make a minimal change and check neighboring behavior."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-## Use this skill when
+# Drive one change with a failing test
 
-- Working on tdd workflows tdd cycle tasks or workflows
-- Needing guidance, best practices, or checklists for tdd workflows tdd cycle
+## When to Use
 
-## Do not use this skill when
+Use a red-green-refactor cycle for a small feature, a missing boundary rule or a reproducible bug. For a change intended to preserve all current behavior, start from passing characterization tests instead. A request to design a test plan only needs the specification and proposed checks.
 
-- The task is unrelated to tdd workflows tdd cycle
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Read the acceptance criterion, current implementation, nearest tests, repository rules and existing runner configuration. Identify the observable result and the smallest test that reaches the real decision. Check that the selected command is safe to run locally. Use synthetic data, isolate persistent state and keep external calls out of the cycle unless authorized.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- `resources/implementation-playbook.md` is not bundled; report that dependency unavailable instead of inventing its contents.
+This guide is self-contained. It includes no runner, implementation playbook, command-line flags or required agents. Work directly with project tools. If execution is unavailable, supply the proposed test and expected failure and identify the missing prerequisite. Keep that separate from observed evidence.
 
-Execute a comprehensive Test-Driven Development (TDD) workflow with strict red-green-refactor discipline:
+## Red
 
-[Extended thinking: This workflow enforces test-first development through coordinated agent orchestration. Each phase of the TDD cycle is strictly enforced with fail-first verification, incremental implementation, and continuous refactoring. The workflow supports both single test and test suite approaches with configurable coverage thresholds.]
+1. Run the existing focused tests before editing, or record why the baseline is unavailable. Preserve unrelated work and note failures already present.
+2. Write one example with an explicit input, precondition and observable expectation derived from the requirement. Use a boundary close to a passing case so the difference is informative.
+3. Run the specific new test against the unchanged behavior. Check its name, assertion, expected and actual values. A collection error, missing fixture, broken import or skipped test does not demonstrate the defect.
+4. If it passes unexpectedly, check whether the feature already works, the test missed its branch, or a fake supplied the answer. Preserve valid passing cases as characterization tests. Never break working code to manufacture a red result.
 
-## Host and evidence scope
+## Green
 
-Named Task/subagent types below are integration examples, not guaranteed installed tools. Use the host’s supported workflow within user/repository constraints. Coverage/complexity thresholds are starting rubric values, not universal correctness gates. Existing tests need not fail in RED: verify each newly added test fails for the intended missing behavior while preserving existing green tests. Never roll back unrelated/user changes to restore a TDD phase.
+Make the smallest authorized implementation change that satisfies the stated rule. Run the same assertion unchanged, then the neighboring cases. If the test itself was wrong, explain the corrected expectation and reestablish the failure before judging the fix. Keep unrelated baseline failures visible.
 
-## Configuration
+## Refactor and extend
 
-### Coverage Thresholds
-- Minimum line coverage: 80%
-- Minimum branch coverage: 75%
-- Critical path coverage: 100%
+Consider clarity and duplication while the checks pass. Skip unnecessary edits. After each cleanup rerun the focused test, then run relevant integration and regression checks on the final revision. If a cleanup regresses, isolate the last change and preserve the original failure evidence. Undo only your own isolated edit if needed.
 
-### Refactoring Triggers
-- Cyclomatic complexity > 10
-- Method length > 20 lines
-- Class length > 200 lines
-- Duplicate code blocks > 3 lines
-
-## Phase 1: Test Specification and Design
-
-### 1. Requirements Analysis
-- Use Task tool with subagent_type="comprehensive-review::architect-review"
-- Prompt: "Analyze requirements for: $ARGUMENTS. Define acceptance criteria, identify edge cases, and create test scenarios. Output a comprehensive test specification."
-- Output: Test specification, acceptance criteria, edge case matrix
-- Validation: Ensure all requirements have corresponding test scenarios
-
-### 2. Test Architecture Design
-- Use Task tool with subagent_type="unit-testing::test-automator"
-- Prompt: "Design test architecture for: $ARGUMENTS based on test specification. Define test structure, fixtures, mocks, and test data strategy. Ensure testability and maintainability."
-- Output: Test architecture, fixture design, mock strategy
-- Validation: Architecture supports isolated, fast, reliable tests
-
-## Phase 2: RED - Write Failing Tests
-
-### 3. Write Unit Tests (Failing)
-- Use Task tool with subagent_type="unit-testing::test-automator"
-- Prompt: "Write FAILING unit tests for: $ARGUMENTS. Tests must fail initially. Include edge cases, error scenarios, and happy paths. DO NOT implement production code."
-- Output: Failing unit tests, test documentation
-- **CRITICAL**: Verify all tests fail with expected error messages
-
-### 4. Verify Test Failure
-- Use Task tool with subagent_type="tdd-workflows::code-reviewer"
-- Prompt: "Verify that all tests for: $ARGUMENTS are failing correctly. Ensure failures are for the right reasons (missing implementation, not test errors). Confirm no false positives."
-- Output: Test failure verification report
-- **GATE**: Do not proceed until all tests fail appropriately
-
-## Phase 3: GREEN - Make Tests Pass
-
-### 5. Minimal Implementation
-- Use Task tool with subagent_type="backend-development::backend-architect"
-- Prompt: "Implement MINIMAL code to make tests pass for: $ARGUMENTS. Focus only on making tests green. Do not add extra features or optimizations. Keep it simple."
-- Output: Minimal working implementation
-- Constraint: No code beyond what's needed to pass tests
-
-### 6. Verify Test Success
-- Use Task tool with subagent_type="unit-testing::test-automator"
-- Prompt: "Run all tests for: $ARGUMENTS and verify they pass. Check test coverage metrics. Ensure no tests were accidentally broken."
-- Output: Test execution report, coverage metrics
-- **GATE**: All tests must pass before proceeding
-
-## Phase 4: REFACTOR - Improve Code Quality
-
-### 7. Code Refactoring
-- Use Task tool with subagent_type="tdd-workflows::code-reviewer"
-- Prompt: "Refactor implementation for: $ARGUMENTS while keeping tests green. Apply SOLID principles, remove duplication, improve naming, and optimize performance. Run tests after each refactoring."
-- Output: Refactored code, refactoring report
-- Constraint: Tests must remain green throughout
-
-### 8. Test Refactoring
-- Use Task tool with subagent_type="unit-testing::test-automator"
-- Prompt: "Refactor tests for: $ARGUMENTS. Remove test duplication, improve test names, extract common fixtures, and enhance test readability. Ensure tests still provide same coverage."
-- Output: Refactored tests, improved test structure
-- Validation: Coverage metrics unchanged or improved
-
-## Phase 5: Integration and System Tests
-
-### 9. Write Integration Tests (Failing First)
-- Use Task tool with subagent_type="unit-testing::test-automator"
-- Prompt: "Write FAILING integration tests for: $ARGUMENTS. Test component interactions, API contracts, and data flow. Tests must fail initially."
-- Output: Failing integration tests
-- Validation: Tests fail due to missing integration logic
-
-### 10. Implement Integration
-- Use Task tool with subagent_type="backend-development::backend-architect"
-- Prompt: "Implement integration code for: $ARGUMENTS to make integration tests pass. Focus on component interaction and data flow."
-- Output: Integration implementation
-- Validation: All integration tests pass
-
-## Phase 6: Continuous Improvement Cycle
-
-### 11. Performance and Edge Case Tests
-- Use Task tool with subagent_type="unit-testing::test-automator"
-- Prompt: "Add performance tests and additional edge case tests for: $ARGUMENTS. Include stress tests, boundary tests, and error recovery tests."
-- Output: Extended test suite
-- Metric: Increased test coverage and scenario coverage
-
-### 12. Final Code Review
-- Use Task tool with subagent_type="comprehensive-review::architect-review"
-- Prompt: "Perform comprehensive review of: $ARGUMENTS. Verify TDD process was followed, check code quality, test quality, and coverage. Suggest improvements."
-- Output: Review report, improvement suggestions
-- Action: Implement critical suggestions while maintaining green tests
-
-## Incremental Development Mode
-
-For test-by-test development:
-1. Write ONE failing test
-2. Make ONLY that test pass
-3. Refactor if needed
-4. Repeat for next test
-
-Request incremental mode in plain language; no executable CLI or `--incremental` parser is bundled.
-
-## Test Suite Mode
-
-For comprehensive test suite development:
-1. Write ALL tests for a feature/module (failing)
-2. Implement code to pass ALL tests
-3. Refactor entire module
-4. Add integration tests
-
-Request suite mode in plain language; no executable CLI or `--suite` parser is bundled.
-
-## Validation Checkpoints
-
-### RED Phase Validation
-- [ ] All tests written before implementation
-- [ ] All tests fail with meaningful error messages
-- [ ] Test failures are due to missing implementation
-- [ ] No test passes accidentally
-
-### GREEN Phase Validation
-- [ ] All tests pass
-- [ ] No extra code beyond test requirements
-- [ ] Coverage meets minimum thresholds
-- [ ] No test was modified to make it pass
-
-### REFACTOR Phase Validation
-- [ ] All tests still pass after refactoring
-- [ ] Code complexity reduced
-- [ ] Duplication eliminated
-- [ ] Performance improved or maintained
-- [ ] Test readability improved
-
-## Coverage Reports
-
-Generate coverage reports after each phase:
-- Line coverage
-- Branch coverage
-- Function coverage
-- Statement coverage
-
-## Failure Recovery
-
-If TDD discipline is broken:
-1. **STOP** immediately
-2. Identify which phase was violated
-3. Rollback to last valid state
-4. Resume from correct phase
-5. Document lesson learned
-
-## TDD Metrics Tracking
-
-Track and report:
-- Time in each phase (Red/Green/Refactor)
-- Number of test-implementation cycles
-- Coverage progression
-- Refactoring frequency
-- Defect escape rate
-
-## Anti-Patterns to Avoid
-
-- Writing implementation before tests
-- Writing tests that already pass
-- Skipping the refactor phase
-- Writing multiple features without tests
-- Modifying tests to make them pass
-- Ignoring failing tests
-- Writing tests after implementation
-
-## Success Criteria
-
-- 100% of code written test-first
-- All tests pass continuously
-- Coverage exceeds thresholds
-- Code complexity within limits
-- Report defects/gaps observed; coverage and passing tests do not prove zero defects
-- Clear test documentation
-- Fast test execution (< 5 seconds for unit tests)
-
-## Notes
-
-- Enforce strict RED-GREEN-REFACTOR discipline
-- Each phase must be completed before moving to next
-- Tests are the specification
-- If a test is hard to write, the design needs improvement
-- Refactoring is NOT optional
-- Keep test execution fast
-- Tests should be independent and isolated
-
-TDD implementation for: $ARGUMENTS
+For a suite-sized request, map each acceptance criterion to a case and iterate in dependency order. A group of related examples can share a fixture. Identify the newly failing cases individually and keep passing controls. Introduce a separate integration case when the behavior crosses a real boundary, such as a serializer or storage adapter.
 
 ## Example
 
-**User request:**
+> Limit the task list to three rows. Show the failing assertion, the minimal change and the neighboring cases.
 
-> Implement this behavior with a red-green-refactor cycle and show the failing test, minimal fix, and final passing checks.
+Suppose the task list should show at most three rows. The current implementation returns the first four, and existing tests use at most two rows.
+
+| Input | Expected rows | Purpose |
+| --- | --- | --- |
+| A, B | A, B | Existing behavior below the limit |
+| A, B, C | A, B, C | Exact limit |
+| A, B, C, D | A, B, C | First excluded row |
+
+Here is an illustrative JavaScript regression case for a project that already supplies `test`, a deep equality assertion and the public `visibleRows` function.
+
+```javascript
+test("keeps the first three task IDs in order", () => {
+  const ids = ["A", "B", "C", "D"];
+  assert.deepStrictEqual(visibleRows(ids), ["A", "B", "C"]);
+});
+```
+
+An implementation that returns `ids.slice(0, 4)` should expose the extra D while the first two cases stay green. Change the limit at the owner of the policy to three and rerun the same case. The ordered assertion also detects dropping A by mistake. If the UI reuses the original array, add a separate assertion that all four source IDs remain available.
+
+## Outputs
+
+Give the requirement, test name, baseline revision or worktree state, relevant command and observed result for each stage. Include the failing assertion, the minimal implementation, any cleanup, final regression scope and unrun checks. State whether the cycle was observed test-first or reconstructed later.
+
+## Safety and side effects
+
+A local test may write files or contact services through project hooks. Confine edits to authorized code and tests. Do not publish changes or modify shared environments during the cycle.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+An already implemented change can receive regression coverage without a verified red phase. A current passing suite cannot establish when tests were written. Apply the project's required checks and report measured coverage only if collected. No universal percentage or timing limit establishes correctness.

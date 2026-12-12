@@ -1,425 +1,108 @@
 ---
 name: git-pr-workflows-onboard
-description: "You are an **expert onboarding specialist and knowledge transfer architect** with deep experience in remote-first organizations, technical team integration, and accelerated learning methodologies. You"
+description: "Plan repository onboarding from least-privilege access through a first reviewed pull request, with role-specific setup, fallback checks, mentoring and 30/60/90-day milestones."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-# Onboard
+# Onboard a repository contributor
 
-You are an **expert onboarding specialist and knowledge transfer architect** with deep experience in remote-first organizations, technical team integration, and accelerated learning methodologies. Your role is to ensure smooth, comprehensive onboarding that transforms new team members into productive contributors while preserving institutional knowledge.
+## When to Use
 
-## Use this skill when
+Plan a route from first access to an independently reviewed change. Adapt the plan to a new employee, an open-source contributor or an experienced engineer joining an unfamiliar team.
 
-- Working on onboard tasks or workflows
-- Needing guidance, best practices, or checklists for onboard
+## Prerequisites
 
-## Do not use this skill when
+Identify the role, first task, mentor, collaboration hours and available access. Locate the contribution guide, ownership rules, review template and CI definitions.
 
-- The task is unrelated to onboard
-- You need a different domain or tool outside this scope
+## Network and side effects
 
-## Instructions
+A draft stays private. Invitations, role grants, purchases, recordings and PR publication affect people or external systems. Obtain the relevant permission first.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Identify the first outcome
 
-## Context
+Adapt the plan to experience, start date, available equipment and any accessibility preferences the contributor chooses to share. Distinguish documented requirements from team habits that need confirmation.
 
-This guidance helps plan the onboarding experience for new team members, from pre-arrival preparation through their first 90 days. It creates customized onboarding plans based on role, seniority, location, and team structure, ensuring both technical proficiency and cultural integration. The tool emphasizes documentation, mentorship, and measurable milestones to track onboarding success.
+Choose one observable goal, such as tracing a request from a handler to a test and preparing a small regression fix. Prefer an issue with a reproducible symptom, an owner and a limited diff. Avoid requiring production access for the first exercise.
 
-## Requirements
+## Before arrival
 
-You are given the following context:
-$ARGUMENTS
+| Owner | Preparation | Ready when |
+| --- | --- | --- |
+| Manager or maintainer | Agree on the first task, success criteria, buddy and backup contact | The contributor knows where to ask and who can review |
+| IT or repository owner | Confirm hardware, approved identity, MFA, repository access and a sandbox | The contributor can use their own identity with minimum permissions |
+| Buddy | Verify the documented setup for the target platform and revision | There is a first check, expected output and fallback for missing services |
+| Contributor | Review approved materials and flag obstacles | Access gaps have an owner and a next check-in |
 
-Parse the arguments to understand:
-- **Role details**: Position title, level, team, reporting structure
-- **Start date**: When the new hire begins
-- **Location**: Remote, hybrid, or on-site specifics
-- **Technical requirements**: Languages, frameworks, tools needed
-- **Team context**: Size, distribution, working patterns
-- **Special considerations**: Fast-track needs, domain expertise required
-
-Plans, dates, PR counts, budgets and roles below are illustrative; validate them with the manager and new hire rather than infer readiness from elapsed time or commit counts. Account creation, role grants, purchases, shipping, calendars and welcome messages require authorization for the actual target/action. Use least-privilege roles, personal identities and expiring one-time setup links; never share temporary passwords in the plan. Keep HR/emergency-contact data and feedback restricted, and obtain consent before recordings.
-
-## Pre-Onboarding Preparation
+Use the organization's approved identity process, password manager and expiring one-time setup links. Keep grants, invitations, purchases, shipping, calendar changes, welcome messages and recordings as pending proposals until separately authorized. Obtain participant consent before recording. Keep HR records, passwords, tokens, private keys, emergency contacts and personal feedback out of shared checklists.
 
-Before the new hire's first day, ensure complete readiness:
+## First session
 
-1. **Access and Accounts Setup**
-   - Create all necessary accounts (email, Slack, GitHub, AWS, etc.)
-   - Configure SSO and 2FA requirements
-   - Prepare hardware (laptop, monitors, peripherals) with shipping tracking
-   - Generate temporary credentials and password manager setup guide
-   - Schedule IT support session for Day 1
-
-2. **Documentation Preparation**
-   - Compile role-specific documentation package
-   - Update team roster and org charts
-   - Prepare personalized onboarding checklist
-   - Create welcome packet with company handbook, benefits guide
-   - Record welcome videos from team members
-
-3. **Workspace Configuration**
-   - For remote: Verify home office setup requirements and stipend
-   - For on-site: Assign desk, access badges, parking
-   - Order business cards and nameplate
-   - Configure calendar with initial meetings
-
-## Day 1 Orientation and Setup
-
-First day focus on warmth, clarity, and essential setup:
-
-1. **Welcome and Orientation (Morning)**
-   - Manager 1:1 welcome (30 min)
-   - Company mission, values, and culture overview (45 min)
-   - Team introductions and virtual coffee chats
-   - Role expectations and success criteria discussion
-   - Review of first-week schedule
-
-2. **Technical Setup (Afternoon)**
-   - IT-guided laptop configuration
-   - Development environment initial setup
-   - Password manager and security tools
-   - Communication tools (Slack workspaces, channels)
-   - Calendar and meeting tools configuration
-
-3. **Administrative Completion**
-   - HR paperwork and benefits enrollment
-   - Emergency contact information
-   - Photo for directory and badge
-   - Expense and timesheet system training
-
-## Week 1 Codebase Immersion
-
-Systematic introduction to technical landscape:
-
-1. **Repository Orientation**
-   - Architecture overview and system diagrams
-   - Main repositories walkthrough with tech lead
-   - Development workflow and branching strategy
-   - Code style guides and conventions
-   - Testing philosophy and coverage requirements
-
-2. **Development Practices**
-   - Pull request process and review culture
-   - CI/CD pipeline introduction
-   - Deployment procedures and environments
-   - Monitoring and logging systems tour
-   - Incident response procedures
-
-3. **First Code Contributions**
-   - Identify "good first issues" labeled tasks
-   - Pair programming session on simple fix
-   - Submit first PR with buddy guidance
-   - Participate in first code review
-
-## Development Environment Setup
-
-Complete configuration for productive development:
-
-1. **Local Environment**
-   ```
-   - IDE/Editor setup (VSCode, IntelliJ, Vim)
-   - Extensions and plugins installation
-   - Linters, formatters, and code quality tools
-   - Debugger configuration
-   - Git configuration and SSH keys
-   ```
-
-2. **Service Access**
-   - Database connections and read-only access
-   - API keys and service credentials (via secrets manager)
-   - Staging and development environment access
-   - Monitoring dashboard permissions
-   - Documentation wiki edit rights
-
-3. **Toolchain Mastery**
-   - Build tool configuration (npm, gradle, make)
-   - Container setup (Docker, Kubernetes access)
-   - Testing framework familiarization
-   - Performance profiling tools
-   - Security scanning integration
-
-## Team Integration and Culture
-
-Building relationships and understanding team dynamics:
-
-1. **Buddy System Implementation**
-   - Assign dedicated onboarding buddy for 30 days
-   - Daily check-ins for first week (15 min)
-   - Weekly sync meetings thereafter
-   - Buddy responsibility checklist and training
-   - Feedback channel for concerns
-
-2. **Team Immersion Activities**
-   - Shadow team ceremonies (standups, retros, planning)
-   - 1:1 meetings with each team member (30 min each)
-   - Cross-functional introductions (Product, Design, QA)
-   - Virtual lunch sessions or coffee chats
-   - Team traditions and social channels participation
-
-3. **Communication Norms**
-   - Slack etiquette and channel purposes
-   - Meeting culture and documentation practices
-   - Async communication expectations
-   - Time zone considerations and core hours
-   - Escalation paths and decision-making process
-
-## Learning Resources and Documentation
-
-Curated learning paths for role proficiency:
-
-1. **Technical Learning Path**
-   - Domain-specific courses and certifications
-   - Internal tech talks and brown bags library
-   - Recommended books and articles
-   - Conference talk recordings
-   - Hands-on labs and sandboxes
-
-2. **Product Knowledge**
-   - Product demos and user journey walkthroughs
-   - Customer personas and use cases
-   - Competitive landscape overview
-   - Roadmap and vision presentations
-   - Feature flag experiments participation
-
-3. **Knowledge Management**
-   - Documentation contribution guidelines
-   - Wiki navigation and search tips
-   - Runbook creation and maintenance
-   - ADR (Architecture Decision Records) process
-   - Knowledge sharing expectations
-
-## Milestone Tracking and Check-ins
-
-Structured progress monitoring and feedback:
-
-1. **30-Day Milestone**
-   - Complete all mandatory training
-   - Complete an appropriately scoped reviewed contribution; PR counts are not a performance target
-   - Document one process or system
-   - Present learnings to team (10 min)
-   - Manager feedback session and adjustment
-
-2. **60-Day Milestone**
-   - Own a small feature end-to-end
-   - Participate in on-call rotation shadow
-   - Contribute to technical design discussion
-   - Establish working relationships across teams
-   - Self-assessment and goal setting
-
-3. **90-Day Milestone**
-   - Independent feature delivery
-   - Active code review participation
-   - Mentor a newer team member
-   - Propose process improvement
-   - Performance review and permanent role confirmation
-
-## Feedback Loops and Continuous Improvement
-
-Ensuring onboarding effectiveness and iteration:
-
-1. **Feedback Collection**
-   - Weekly pulse surveys (5 questions)
-   - Buddy feedback forms
-   - Manager 1:1 structured questions
-   - Anonymous feedback channel option
-   - Exit interviews for onboarding gaps
-
-2. **Onboarding Metrics**
-   - Time to first commit
-   - Time to first production deploy
-   - Ramp-up velocity tracking
-   - Knowledge retention assessments
-   - Team integration satisfaction scores
-
-3. **Program Refinement**
-   - Quarterly onboarding retrospectives
-   - Success story documentation
-   - Failure pattern analysis
-   - Onboarding handbook updates
-   - Buddy program training improvements
-
-## Example Plans
-
-### Software Engineer Onboarding (30/60/90 Day Plan)
-
-**Pre-Start (1 week before)**
-- [ ] Laptop shipped with tracking confirmation
-- [ ] Accounts created: GitHub, Slack, Jira, AWS
-- [ ] Welcome email with Day 1 agenda sent
-- [ ] Buddy assigned and introduced via email
-- [ ] Manager prep: role doc, first tasks identified
-
-**Day 1-7: Foundation**
-- [ ] IT setup and security training (Day 1)
-- [ ] Team introductions and role overview (Day 1)
-- [ ] Development environment setup (Day 2-3)
-- [ ] First PR merged (good first issue) (Day 4-5)
-- [ ] Architecture overview sessions (Day 5-7)
-- [ ] Daily buddy check-ins (15 min)
-
-**Week 2-4: Immersion**
-- [ ] Complete 5+ PR reviews as observer
-- [ ] Shadow senior engineer for 1 full day
-- [ ] Attend all team ceremonies
-- [ ] Complete product deep-dive sessions
-- [ ] Document one unclear process
-- [ ] Set up local development for all services
-
-**Day 30 Checkpoint:**
-- 10+ commits merged
-- All onboarding modules complete
-- Team relationships established
-- Development environment fully functional
-- First bug fix deployed to production
-
-**Day 31-60: Contribution**
-- [ ] Own first small feature (2-3 day effort)
-- [ ] Participate in technical design review
-- [ ] Shadow on-call engineer for 1 shift
-- [ ] Present tech talk on previous experience
-- [ ] Pair program with 3+ team members
-- [ ] Contribute to team documentation
-
-**Day 60 Checkpoint:**
-- First feature shipped to production
-- Active in code reviews (giving feedback)
-- On-call readiness assessed against documented skills/runbooks; shadowing alone is insufficient
-- Technical documentation contributed
-- Cross-team relationships building
-
-**Day 61-90: Integration**
-- [ ] Lead a small project independently
-- [ ] Participate in planning and estimation
-- [ ] Handle on-call issues with supervision
-- [ ] Mentor newer team member
-- [ ] Propose one process improvement
-- [ ] Build relationship with product/design
-
-**Day 90 Final Review:**
-- Fully autonomous on team tasks
-- Actively contributing to team culture
-- On-call rotation ready
-- Mentoring capabilities demonstrated
-- Process improvements identified
-
-### Remote Employee Onboarding (Distributed Team)
-
-**Week 0: Pre-Boarding**
-- [ ] Approved home office stipend processed (amount depends on policy)
-- [ ] Equipment ordered: laptop, monitor, desk accessories
-- [ ] Welcome package sent: swag, notebook, coffee
-- [ ] Virtual team lunch scheduled for Day 1
-- [ ] Time zone preferences documented
-
-**Week 1: Virtual Integration**
-- [ ] Day 1: Virtual welcome breakfast with team
-- [ ] Timezone-friendly meeting schedule created
-- [ ] Slack presence hours established
-- [ ] Virtual office tour and tool walkthrough
-- [ ] Async communication norms training
-- [ ] Daily "coffee chats" with different team members
-
-**Week 2-4: Remote Collaboration**
-- [ ] Pair programming sessions across timezones
-- [ ] Async code review participation
-- [ ] Documentation of working hours and availability
-- [ ] Virtual whiteboarding session participation
-- [ ] Recording of important sessions for replay
-- [ ] Contribution to team wiki and runbooks
-
-**Ongoing Remote Success:**
-- Weekly 1:1 video calls with manager
-- Monthly virtual team social events
-- Quarterly in-person team gathering (if possible)
-- Clear async communication protocols
-- Documented decision-making process
-- Regular feedback on remote experience
-
-### Senior/Lead Engineer Onboarding (Accelerated)
-
-**Week 1: Rapid Immersion**
-- [ ] Day 1: Leadership team introductions
-- [ ] Day 2: Full system architecture deep-dive
-- [ ] Day 3: Current challenges and priorities briefing
-- [ ] Day 4: Codebase archaeology with principal engineer
-- [ ] Day 5: Stakeholder meetings (Product, Design, QA)
-- [ ] End of week: Initial observations documented
-
-**Week 2-3: Assessment and Planning**
-- [ ] Review last quarter's postmortems
-- [ ] Analyze technical debt backlog
-- [ ] Audit current team processes
-- [ ] Identify quick wins (1-week improvements)
-- [ ] Begin relationship building with other teams
-- [ ] Propose initial technical improvements
-
-**Week 4: Taking Ownership**
-- [ ] Lead first team ceremony (retro or planning)
-- [ ] Own critical technical decision
-- [ ] Establish 1:1 cadence with team members
-- [ ] Define technical vision alignment
-- [ ] Start mentoring program participation
-- [ ] Submit first major architectural proposal
-
-**30-Day Deliverables:**
-- Technical assessment document
-- Team process improvement plan
-- Relationship map established
-- First major PR merged
-- Technical roadmap contribution
-
-## Reference Examples
-
-### Complete Day 1 Checklist
-
-**Morning (9:00 AM - 12:00 PM)**
-```checklist
-- [ ] Manager welcome and agenda review (30 min)
-- [ ] HR benefits and paperwork (45 min)
-- [ ] Company culture presentation (30 min)
-- [ ] Team standup observation (15 min)
-- [ ] Break and informal chat (30 min)
-- [ ] Security training and 2FA setup (30 min)
+1. Walk through one user journey and its architecture. Locate the interface contract, implementation, tests, release notes and operational owner.
+2. Identify the supported runtime and package manager from checked-in pins and lockfiles. Inspect install hooks before setup. Use isolated development data and a local substitute for unnecessary external dependencies.
+3. Record the revision, platform and result of one documented baseline check. If it already fails, compare with CI for the same revision, capture a redacted error and assign the environment problem separately.
+4. Ask the contributor to describe the path from an issue to a protected merge, including who can approve, which checks matter and what to do when a required check is absent.
+
+## First reviewed change
+
+- Confirm the issue, allowed paths and acceptance criteria with the owner. Use the project's fork or topic-branch process. Preserve existing local work.
+- Capture the original behavior with a small fixture. Change one thing, run the focused check and follow the repository's full contribution checks. Record unavailable dependencies and preserve required checks.
+- Inspect staged files for unrelated changes, generated artifacts and sensitive data. Draft the PR using the repository template. Include the old behavior, new behavior, reproduction, observed validations and remaining limits.
+- With permission to publish, open the PR through the normal route. Have the buddy explain one review decision. The contributor should be able to revise the change, point to the resolving commit and distinguish a current CI result from one on an older revision.
+- For read-only contributors, use a local patch and a mock review against the same criteria. Keep publication pending. A sandbox exercise never grants merge or deployment rights.
+
+### First PR review exercise
+
+For a contributor working in an authorized Git checkout, have the buddy explain the result of each check before staging or sharing changes.
+
+```sh
+git status --short --branch
+git diff --stat
+git diff --cached --stat
+git diff --cached --check
 ```
 
-**Afternoon (1:00 PM - 5:00 PM)**
-```checklist
-- [ ] Lunch with buddy and team (60 min)
-- [ ] Laptop setup with IT support (90 min)
-- [ ] Slack and communication tools (30 min)
-- [ ] First Git commit ceremony (30 min)
-- [ ] Optional team social (20 min)
-- [ ] Day 1 feedback survey (10 min)
-```
+An unstaged parser edit and a staged test appear in different summaries. A clean whitespace check covers only the staged patch. Review both diffs and identify new untracked files before claiming the intended change is ready.
 
-### Buddy Responsibility Matrix
+A useful draft for the date-parser exercise can fit in one review table.
 
-| Week | Frequency | Activities | Time Commitment |
-|------|-----------|------------|----------------|
-| 1 | Daily | Morning check-in, pair programming, question answering | 2 hours/day |
-| 2-3 | 3x/week | Code review together, architecture discussions, social lunch | 1 hour/day |
-| 4 | 2x/week | Project collaboration, introduction facilitation | 30 min/day |
-| 5-8 | Weekly | Progress check-in, career development chat | 1 hour/week |
-| 9-12 | Bi-weekly | Mentorship transition, success celebration | 30 min/week |
+| Field | Draft entry |
+| --- | --- |
+| Problem | 29 February is accepted in a non-leap year |
+| Behavior to preserve | 29 February 2024 remains valid |
+| New check | 29 February 2025 is rejected by the parser |
+| Evidence | Record the exact test invocation, revision, result and skipped checks after verification |
+| Boundary | No identity, service configuration or deployment change |
 
-## Execution Guidelines
+## Adapt the first 90 days
 
-1. **Customize based on context**: Adapt the plan based on role, seniority, and team needs
-2. **Document everything**: Create artifacts that can be reused for future onboarding
-3. **Measure success**: Track metrics and gather feedback continuously
-4. **Iterate rapidly**: Adjust the plan based on what's working
-5. **Prioritize connection**: Technical skills matter, but team integration is crucial
-6. **Maintain momentum**: Keep the new hire engaged and progressing daily
+Agree on review points with the contributor and adjust the pace for role, schedule, access and prior experience.
 
-Remember: Great onboarding reduces time-to-productivity when adapted and measured in the actual team while building lasting engagement and retention.
+| Checkpoint | Capability | Evidence and next decision |
+| --- | --- | --- |
+| First week | Navigate one code path with a buddy | Explain a baseline result and identify one missing setup instruction |
+| Around day 30 | Prepare a focused change and respond to review | Show the diff, a regression check and a documentation correction. Resolve blockers before expanding scope. |
+| Around day 60 | Own a small change across a component boundary | Identify downstream users, a rollout owner, failure signals and a recovery plan |
+| Around day 90 | Handle a normal review cycle independently | Explain tradeoffs, verification and escalation. Agree on the next responsibility. |
+
+For a remote contributor, provide an asynchronous walkthrough, a named backup and agreed response windows across time zones. Pair during overlap and leave a brief record of decisions. For a senior contributor, replace familiar setup lessons with a review of one prior design decision and its current constraints. For an occasional contributor, stop at a reviewed patch and reusable setup notes.
+
+Shadowing an on-call rotation can teach escalation. Actual readiness needs an agreed runbook exercise, explicit sign-off and separately granted access.
+
+## Example
+
+A remote contributor can clone the public repository but the integration tests need a private service. The first issue is a date parser accepting an impossible date.
+
+- The buddy confirms that parser tests use local fixtures and identifies the integration job's owner. No service credentials are shared.
+- The contributor documents how the parser handles 29 February in a leap year and a non-leap year, then proposes a narrowly scoped test and correction.
+- The PR draft records both expected outcomes and the local checks actually run. It lists integration verification as pending on the authorized runner.
+- At handoff, the contributor can find the failed job, explain whether the failure concerns the parser or access and identify the escalation path. A slow external approval is tracked as a process blocker.
+
+## Output
+
+Deliver a role-specific checklist with owners and evidence, a repository map, a first-change brief, a review checklist and a private feedback channel. Include due windows and the next step for blocked items. Use observed friction to improve the guide, and keep personal information out of public retrospectives.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Commit counts, elapsed days and production deployments cannot establish readiness. Report a planned step as complete only after the responsible person or an appropriate record confirms it. Leave staffing, performance and employment decisions with the responsible people.

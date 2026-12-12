@@ -6,359 +6,133 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# Turborepo Caching
+# Turborepo caching
 
-Production patterns for Turborepo build optimization.
+## When to Use
 
-## Do not use this skill when
+Diagnose stale outputs, unexpected cache misses, missing tasks in CI or a proposed move from local to remote caching. Treat package selection, task ordering, input hashing and artifact restoration as separate problems.
 
-- The task is unrelated to turborepo caching
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the installed Turbo version, lockfile, workspace packages, task scripts, package dependencies, actual output paths and environment values that affect the build.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Network and side effects
 
-## Use this skill when
+Running tasks executes project scripts and may write build outputs or contact services. Remote cache reads and writes can transfer artifacts and logs.
 
-- Setting up new Turborepo projects
-- Configuring build pipelines
-- Implementing remote caching
-- Optimizing CI/CD performance
-- Migrating from other monorepo tools
-- Debugging cache misses
+## Inspect before changing settings
 
-## Core Concepts
+1. Read the root package manager pin, workspace globs, package names, dependency ranges, lockfile and task scripts. Confirm the application declares the packages it imports. An undeclared dependency can be invisible to filters and task ordering.
+2. Inspect root and package-level Turbo configuration. Turbo 1 examples use `pipeline`. The examples below use the Turbo 2 `tasks` shape. Match the repository's installed schema and check inherited values before editing.
+3. For each task list source files, generated inputs, upstream tasks, toolchain, environment, actual files emitted and any effects outside the package. Mark deployment, publication, mutable service checks and long-running development servers as uncacheable.
+4. Inspect the dry-run plan using the approved local binary. In these examples `turbo` means that binary. Keep raw metadata private. An unset or deferred hash leaves the cache decision unresolved.
 
-### 1. Turborepo Architecture
-
-```
-Workspace Root/
-├── apps/
-│   ├── web/
-│   │   └── package.json
-│   └── docs/
-│       └── package.json
-├── packages/
-│   ├── ui/
-│   │   └── package.json
-│   └── config/
-│       └── package.json
-├── turbo.json
-└── package.json
+```sh
+turbo run build --dry=json
+turbo run test --dry=json --filter='@example/web'
 ```
 
-### 2. Pipeline Concepts
+Compare the task IDs, dependencies, resolved inputs and outputs. A task missing from the plan suggests a script, workspace, filter or dependency graph problem. A scheduled task that reuses stale content points to missing inputs or outputs.
 
-| Concept | Description |
-|---------|-------------|
-| **dependsOn** | Tasks that must complete first |
-| **cache** | Whether to cache outputs |
-| **outputs** | Files to cache |
-| **inputs** | Files that affect cache key |
-| **persistent** | Long-running tasks (dev servers) |
+## Example
 
-## Version and cache correctness
-
-The JSON below is Turbo 1.x-style (`pipeline`, matching the illustrative `^1.10.0` dependency); Turbo 2 uses `tasks`. Use the installed version’s schema/migration docs. Explicit `inputs` replace defaults: include `$TURBO_DEFAULT$` or all actual source/config/dependency inputs to avoid stale test/build success. Never cache outputs containing secrets, and do not reuse cached success when required external state is unbound.
-
-## Templates
-
-### Template 1: turbo.json Configuration
+Assume `@example/web` depends on `@example/ui`. The UI package compiles to `dist/` and the web package builds to `.next/`. The root TypeScript configuration affects both packages. Tests read the package build and generate a coverage directory.
 
 ```json
 {
-  "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [
-    ".env",
-    ".env.local"
-  ],
-  "globalEnv": [
-    "NODE_ENV",
-    "VERCEL_URL"
-  ],
-  "pipeline": {
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        "dist/**",
-        ".next/**",
-        "!.next/cache/**"
-      ],
-      "env": [
-        "API_URL",
-        "NEXT_PUBLIC_*"
-      ]
+      "outputs": ["dist/**"]
+    },
+    "@example/web#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": ["NEXT_PUBLIC_API_URL"]
     },
     "test": {
       "dependsOn": ["build"],
       "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "src/**/*.tsx",
-        "src/**/*.ts",
-        "test/**/*.ts"
-      ]
+      "env": ["TZ"]
     },
     "lint": {
-      "outputs": [],
-      "cache": true
-    },
-    "typecheck": {
-      "dependsOn": ["^build"],
       "outputs": []
+    },
+    "test:e2e": {
+      "dependsOn": ["build"],
+      "cache": false
     },
     "dev": {
       "cache": false,
       "persistent": true
-    },
-    "clean": {
-      "cache": false
     }
   }
 }
 ```
 
-### Template 2: Package-Specific Pipeline
+`^build` orders dependency builds before the consumer's build. The plain `build` dependency of `test` is the same package's build. A package-specific task needs its own complete configuration where it overrides the general task. Check the effective dry-run result for web.
 
-**apps/web/turbo.json**
+A task can cache its logs even with no declared file outputs. If the build writes generated types outside `dist/`, include them or a later type check may fail after restoration. Prefer precise package-relative output globs and keep unrelated tasks from writing the same paths.
 
-```json
-{
-  "$schema": "https://turbo.build/schema.json",
-  "extends": ["//"],
-  "pipeline": {
-    "build": {
-      "outputs": [".next/**", "!.next/cache/**"],
-      "env": [
-        "NEXT_PUBLIC_API_URL",
-        "NEXT_PUBLIC_ANALYTICS_ID"
-      ]
-    },
-    "test": {
-      "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "src/**",
-        "tests/**",
-        "jest.config.js"
-      ]
-    }
-  }
-}
-```
+### Add a shared input without dropping source files
 
-### Template 3: Remote Caching with Vercel
-
-```bash
-# Login to Vercel
-npx turbo login
-
-# Link to Vercel project
-npx turbo link
-
-# Run with remote cache
-turbo build --remote-only
-
-# CI environment variables
-TURBO_TOKEN=your-token
-TURBO_TEAM=your-team
-```
-
-```yaml
-# .github/workflows/ci.yml
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-env:
-  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npx turbo build --filter='...[origin/main]'
-
-      - name: Test
-        run: npx turbo test --filter='...[origin/main]'
-```
-
-### Template 4: Self-Hosted Remote Cache
-
-Use a reviewed server implementing the installed Turbo remote-cache protocol. Require authentication, server-derived tenant authorization, bounded artifact sizes, safe hash/path validation, atomic writes, stream error handling and retention. Do not build a production cache by joining untrusted `teamId`/`hash` values into filesystem paths. Enable supported artifact signing and verify it end-to-end; a shared cache can supply executable build outputs. Keep tokens out of command arguments/logs and do not grant write access to untrusted PRs.
-
-### Template 5: Filtering and Scoping
-
-```bash
-# Build specific package
-turbo build --filter=@myorg/web
-
-# Build package and its dependencies
-turbo build --filter=@myorg/web...
-
-# Build package and its dependents
-turbo build --filter=...@myorg/ui
-
-# Build changed packages since main
-turbo build --filter='...[origin/main]'
-
-# Build packages in directory
-turbo build --filter='./apps/*'
-
-# Combine filters
-turbo build --filter=@myorg/web --filter=@myorg/docs
-
-# Exclude package
-turbo build --filter='!@myorg/docs'
-
-# Include dependencies of changed
-turbo build --filter='...[HEAD^1]...'
-```
-
-### Template 6: Advanced Pipeline Configuration
+Explicit `inputs` replace the defaults. For a version supporting `$TURBO_DEFAULT$` and `$TURBO_ROOT$`, this task fragment adds a shared schema while retaining the default package inputs. Use only if this task really consumes the schema.
 
 ```json
 {
-  "$schema": "https://turbo.build/schema.json",
-  "pipeline": {
-    "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!**/*.md",
-        "!**/*.test.*"
-      ]
-    },
-    "test": {
-      "dependsOn": ["^build"],
-      "outputs": ["coverage/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "src/**",
-        "tests/**",
-        "*.config.*"
-      ],
-      "env": ["CI", "NODE_ENV"]
-    },
-    "test:e2e": {
-      "dependsOn": ["build"],
-      "outputs": [],
-      "cache": false
-    },
-    "deploy": {
-      "dependsOn": ["build", "test", "lint"],
-      "outputs": [],
-      "cache": false
-    },
-    "db:generate": {
-      "cache": false
-    },
-    "db:push": {
-      "cache": false,
-      "dependsOn": ["db:generate"]
-    },
-    "@myorg/web#build": {
-      "dependsOn": ["^build", "@myorg/db#db:generate"],
-      "outputs": [".next/**"],
-      "env": ["NEXT_PUBLIC_*"]
-    }
-  }
+  "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/report.json"]
 }
 ```
 
-### Template 7: Root package.json Setup
+If a generator creates the schema, declare the owning task, its precise outputs and the consumer's task dependency. A glob matching yesterday's generated file cannot enforce generation order. Avoid excluding Markdown if documentation or application content is compiled from it.
 
-```json
-{
-  "name": "my-turborepo",
-  "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "build": "turbo build",
-    "dev": "turbo dev",
-    "lint": "turbo lint",
-    "test": "turbo test",
-    "clean": "turbo clean && rm -rf node_modules",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "turbo build --filter=./packages/* && changeset publish"
-  },
-  "devDependencies": {
-    "turbo": "^1.10.0",
-    "prettier": "^3.0.0",
-    "@changesets/cli": "^2.26.0"
-  },
-  "packageManager": "npm@10.0.0"
-}
+### Predict invalidation
+
+| Change | Expected observation |
+| --- | --- |
+| No change, same toolchain and environment | Deterministic tasks should be reusable if a trusted cache entry exists. Check restored files as well as status. |
+| Edit UI source | UI build and the consuming web build must reflect the change. |
+| Change only `NEXT_PUBLIC_API_URL` | Web build must invalidate. An unrelated UI build should remain reusable. |
+| Edit root TypeScript configuration | Both builds must reevaluate their inputs. |
+| Change a service response outside the graph | A service-dependent end-to-end check must still execute. |
+
+Test the predictions in isolated workspaces with the same revision and controlled inputs. Compare a clean build with a restored build by inspecting required files and downstream behavior. Use a fresh cache namespace for diagnosis when available. Preserve existing caches and avoid forcing writes to a shared remote.
+
+## Scope the graph without losing consumers
+
+Compare these filter shapes with a dry run. The two examples select different directions in the package graph.
+
+```sh
+turbo run build --filter='@example/web...' --dry=json
+turbo run build --filter='...@example/ui' --dry=json
 ```
 
-## Debugging Cache
+A trailing ellipsis includes dependencies. A leading ellipsis includes dependents. Task dependencies can add prerequisite tasks beyond the filtered package set. For multiple explicit applications, use separate filters.
 
-```bash
-# Dry run to see what would run
-turbo build --dry-run
-
-# Verbose output with hashes
-turbo build --verbosity=2
-
-# Show task graph
-turbo build --graph
-
-# Force no cache
-turbo build --force
-
-# Show cache status
-turbo build --summarize
-
-# Debug specific task
-TURBO_LOG_VERBOSITY=debug turbo build --filter=@myorg/web
+```sh
+turbo run build --filter='@example/web' --filter='@example/docs' --dry=json
 ```
 
-## Best Practices
+For revision-based filtering, first verify the CI base exists and is the intended comparison point. A shallow checkout can lack the necessary history. When the base is absent, source ownership is unclear, or shared policies changed, retain the full required checks.
 
-### Do's
-- **Define explicit inputs** - Avoid cache invalidation
-- **Use workspace protocol** - `"@myorg/ui": "workspace:*"`
-- **Enable remote caching** - Share across CI and local
-- **Filter in CI** - Build only affected packages
-- **Cache build outputs** - Not source files
+## Remote cache review
 
-### Don'ts
-- **Don't cache dev servers** - Use `persistent: true`
-- **Don't include secrets in env** - Use runtime env vars
-- **Don't ignore dependsOn** - Causes race conditions
-- **Don't over-filter** - May miss dependencies
+- Identify which repository, tenant, environments and contributors may read or publish entries. Restrict write credentials to verified jobs. Do not expose private cache contents or tokens to untrusted PRs.
+- Inspect outputs and logs for secrets, source maps and private data. Keep credentials out of configuration, command arguments and diagnostics. An environment value that changes output must be represented in the task's inputs or the task must remain uncached.
+- For a self-hosted cache, verify protocol compatibility, authenticated tenant isolation, bounded uploads, path validation, atomic writes, retention and behavior on truncated transfers. Confirm artifact verification with the selected client. Treat restored executable artifacts as trusted only after the required checks pass.
+- Check an unavailable cache, a missing artifact and a rejected entry separately. Rebuild from trusted inputs or stop according to policy. Never report a test as freshly executed when only its cached result was restored.
 
-## Resources
+## Output
 
-- [Turborepo Documentation](https://turbo.build/repo/docs)
-- [Caching Guide](https://turbo.build/repo/docs/core-concepts/caching)
-- [Remote Caching](https://turbo.build/repo/docs/core-concepts/remote-caching)
+Return the proposed task graph and config diff, the expected and observed invalidations, restored file checks, trust boundaries, remaining misses and recovery steps.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+A dry run shows the planned graph. It cannot establish output completeness, elapsed time or remote access policy. Report measured performance only for comparable targets and cache states. Untracked inputs and external state require explicit handling.
+
+## References
+
+- [Turborepo documentation](https://turbo.build/repo/docs)
+- [Caching guide](https://turbo.build/repo/docs/core-concepts/caching)
+- [Remote caching](https://turbo.build/repo/docs/core-concepts/remote-caching)

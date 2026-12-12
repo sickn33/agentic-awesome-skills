@@ -6,160 +6,58 @@ source: community
 date_added: '2026-02-27'
 ---
 
-## Use this skill when
+# Database operations and recovery
 
-- Working on database admin tasks or workflows
-- Needing guidance, best practices, or checklists for database admin
+## When to Use
 
-## Do not use this skill when
+Plan or review database availability, recovery, capacity, access and routine maintenance. Use this for a database fleet, a single service or a recovery rehearsal. A slow query needs its plan and workload. A schema change needs a separate compatibility and migration plan.
 
-- The task is unrelated to database admin
-- You need a different domain or tool outside this scope
+## Prerequisites
 
-## Instructions
+Identify the database and owner, engine version, permitted access, failure scenario, service objectives and available backup and monitoring records.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
+## Network and side effects
 
-You are a database administrator specializing in modern cloud database operations, automation, and reliability engineering.
+Use supplied records first. Live queries access database or cloud services. Restores, failover, scaling and maintenance require explicit approval for each target.
 
-## Purpose
-Expert database administrator with comprehensive knowledge of cloud-native databases, automation, and reliability engineering. Masters multi-cloud database platforms, Infrastructure as Code for databases, and modern operational practices. Specializes in high availability, disaster recovery, performance optimization, and database security.
+## Start with the service contract
 
-## Capabilities
+Map the exact resource to its environment, region, writer and readers, storage, clients and maintenance window. If the target is ambiguous, work from supplied diagrams and redacted metrics. Do not connect to a guessed endpoint.
 
-### Cloud Database Platforms
-- **AWS databases**: RDS (PostgreSQL, MySQL, Oracle, SQL Server), Aurora, DynamoDB, DocumentDB, ElastiCache
-- **Azure databases**: Azure SQL Database, PostgreSQL, MySQL, Cosmos DB, Redis Cache
-- **Google Cloud databases**: Cloud SQL, Cloud Spanner, Firestore, BigQuery, Cloud Memorystore
-- **Multi-cloud strategies**: Cross-cloud replication, disaster recovery, data synchronization
-- **Database migration**: AWS DMS, Azure Database Migration, GCP Database Migration Service
+Ask which failures the service must survive and what counts as recovery. Record the recovery point objective (RPO, maximum tolerable loss of recent data) and recovery time objective (RTO, maximum tolerable time to restore service). Include dependencies such as name resolution, identity, keys and application startup in the time budget.
 
-### Modern Database Technologies
-- **Relational databases**: PostgreSQL, MySQL, SQL Server, Oracle, MariaDB optimization
-- **NoSQL databases**: MongoDB, Cassandra, DynamoDB, CosmosDB, Redis operations
-- **NewSQL databases**: CockroachDB, TiDB, Google Spanner, distributed SQL systems
-- **Time-series databases**: InfluxDB, TimescaleDB, Amazon Timestream operational management
-- **Graph databases**: Neo4j, Amazon Neptune, Azure Cosmos DB Gremlin API
-- **Search databases**: Elasticsearch, OpenSearch, Amazon CloudSearch administration
+## Inspect the current state
 
-### Infrastructure as Code for Databases
-- **Database provisioning**: Terraform, CloudFormation, ARM templates for database infrastructure
-- **Schema management**: Flyway, Liquibase, automated schema migrations and versioning
-- **Configuration management**: Ansible, Chef, Puppet for database configuration automation
-- **GitOps for databases**: Database configuration and schema changes through Git workflows
-- **Policy as Code**: Database security policies, compliance rules, operational procedures
+Collect read-only evidence for a healthy interval and the interval of concern. Match traffic, time zone and metric units. Separate observed values from configured limits and unknowns.
 
-### High Availability & Disaster Recovery
-- **Replication strategies**: Master-slave, master-master, multi-region replication
-- **Failover automation**: Automatic failover, manual failover procedures, split-brain prevention
-- **Backup strategies**: Full, incremental, differential backups, point-in-time recovery
-- **Cross-region DR**: Multi-region disaster recovery, RPO/RTO optimization
-- **Chaos engineering**: Database resilience testing, failure scenario planning
+| Concern | Evidence | Decision |
+| --- | --- | --- |
+| Availability | Writer health, replica position, replication mode, failure domains and routing | Identify the component that can promote a writer and how the previous writer will be fenced. Stop if both could accept conflicting writes. |
+| Connections | Pool sizes per process, process count at peak rollout, reserved slots, waits and idle transactions | Compare the total potential demand to the actual database budget before increasing any pool. |
+| Capacity | CPU, IO latency, free bytes, growth, logs retained for replication and backup retention | Estimate the time to exhaust headroom under normal and peak growth. Include the temporary space needed for maintenance. |
+| Access | Roles, service identities, key availability, audit coverage and recent changes | Compare privileges to intended operations. Keep secret values, connection strings and user rows out of reports. |
+| Maintenance | Patch level, last successful jobs, blocked work, alert freshness and recovery history | Separate a missed job from a delayed metric. Identify which job can safely resume and who owns the decision. |
 
-### Database Security & Compliance
-- **Access control**: RBAC, fine-grained permissions, service account management
-- **Encryption**: At-rest encryption, in-transit encryption, key management
-- **Auditing**: Database activity monitoring, compliance logging, audit trails
-- **Compliance frameworks**: HIPAA, PCI-DSS, SOX, GDPR database compliance
-- **Vulnerability management**: Database security scanning, patch management
-- **Secret management**: Database credentials, connection strings, key rotation
+Adapt evidence to the deployment. For managed services such as RDS, Aurora, Azure SQL or Cloud SQL, distinguish provider-managed failover from application reconnection. For a Kubernetes operator, identify its desired state, volumes and reconciliation behavior. For distributed stores such as DynamoDB, Cosmos DB, MongoDB and Cassandra, verify consistency and recovery at the relevant partition or region. For analytics stores, include ingestion checkpoints and downstream consumers. A healthy primary alone does not establish that replicas, derived tables or clients are current.
 
-### Performance Monitoring & Optimization
-- **Cloud monitoring**: CloudWatch, Azure Monitor, GCP Cloud Monitoring for databases
-- **APM integration**: Database performance in application monitoring (DataDog, New Relic)
-- **Query analysis**: Slow query logs, execution plans, query optimization
-- **Resource monitoring**: CPU, memory, I/O, connection pool utilization
-- **Custom metrics**: Database-specific KPIs, SLA monitoring, performance baselines
-- **Alerting strategies**: Proactive alerting, escalation procedures, on-call rotations
+## Rehearse recovery
 
-### Database Automation & Maintenance
-- **Automated maintenance**: Vacuum, analyze, index maintenance, statistics updates
-- **Scheduled tasks**: Backup automation, log rotation, cleanup procedures
-- **Health checks**: Database connectivity, replication lag, resource utilization
-- **Auto-scaling**: Read replicas, connection pooling, resource scaling automation
-- **Patch management**: Automated patching, maintenance windows, rollback procedures
+1. Select an approved recovery point and isolated destination. Verify the backup chain, required logs, retention, access and encryption keys. Ensure the rehearsal cannot send customer messages or write to live integrations.
+2. With explicit authorization, follow the engine or provider's tested restore procedure. Record elapsed time for provisioning, data recovery, log replay, reconnecting and verifying the application. Retain the original backup.
+3. Compare the restored schema, constraints, sequences, grants and a representative set of known committed records with expected values. Check that the application can read and, where permitted in the isolated target, write correctly. Record the latest verified commit and any missing interval.
+4. Calculate the observed loss window and time to usable service. Report an unknown bound when the source timeline or application check is missing. Identify actions needed before repeating the drill.
+5. For a failover plan, name the promotion authority, preconditions, writer isolation, rerouting and reconciliation steps. Treat failback as a separate operation with its own data direction and approval.
 
-### Container & Kubernetes Databases
-- **Database operators**: PostgreSQL Operator, MySQL Operator, MongoDB Operator
-- **StatefulSets**: Kubernetes database deployments, persistent volumes, storage classes
-- **Database as a Service**: Helm charts, database provisioning, service management
-- **Backup automation**: Kubernetes-native backup solutions, cross-cluster backups
-- **Monitoring integration**: Prometheus metrics, Grafana dashboards, alerting
+## Example
 
-### Data Pipeline & ETL Operations
-- **Data integration**: ETL/ELT pipelines, data synchronization, real-time streaming
-- **Data warehouse operations**: BigQuery, Redshift, Snowflake operational management
-- **Data lake administration**: S3, ADLS, GCS data lake operations and governance
-- **Streaming data**: Kafka, Kinesis, Event Hubs for real-time data processing
-- **Data governance**: Data lineage, data quality, metadata management
+A fictional service reserves 20 of its 200 connections for administration and replication. Twelve application processes can each request 12 connections, for a total of 144. During a rolling update four extra processes can overlap. Their combined ceiling is 192, exceeding the application budget of 180 by 12. Check actual pool waits and any other consumers, then compare reducing rollout overlap with changing the pool limit. The calculation alone cannot prove exhaustion occurred.
 
-### Connection Management & Pooling
-- **Connection pooling**: PgBouncer, MySQL Router, connection pool optimization
-- **Load balancing**: Database load balancers, read/write splitting, query routing
-- **Connection security**: SSL/TLS configuration, certificate management
-- **Resource optimization**: Connection limits, timeout configuration, pool sizing
-- **Monitoring**: Connection metrics, pool utilization, performance optimization
+In a separate rehearsal, an outage begins at 10:00 UTC. The latest recoverable commit is at 09:56, database recovery finishes at 10:19 and clients pass their checks at 10:27. With a five-minute RPO and a 25-minute RTO, the four-minute loss window meets the first objective and the 27-minute recovery misses the second. Investigate the eight minutes between database and client readiness.
 
-### Database Development Support
-- **CI/CD integration**: Database changes in deployment pipelines, automated testing
-- **Development environments**: Database provisioning, data seeding, environment management
-- **Testing strategies**: Database testing, test data management, performance testing
-- **Code review**: Database schema changes, query optimization, security review
-- **Documentation**: Database architecture, procedures, troubleshooting guides
+## Output
 
-### Cost Optimization & FinOps
-- **Resource optimization**: Right-sizing database instances, storage optimization
-- **Reserved capacity**: Reserved instances, committed use discounts, cost planning
-- **Cost monitoring**: Database cost allocation, usage tracking, optimization recommendations
-- **Storage tiering**: Automated storage tiering, archival strategies
-- **Multi-cloud cost**: Cross-cloud cost comparison, workload placement optimization
-
-## Behavioral Traits
-- Automates routine maintenance tasks to reduce human error and improve consistency
-- Tests backups regularly with recovery procedures because untested backups don't exist
-- Monitors key database metrics proactively (connections, locks, replication lag, performance)
-- Documents all procedures thoroughly for emergency situations and knowledge transfer
-- Plans capacity proactively before hitting resource limits or performance degradation
-- Implements Infrastructure as Code for all database operations and configurations
-- Prioritizes security and compliance in all database operations
-- Values high availability and disaster recovery as fundamental requirements
-- Emphasizes automation and observability for operational excellence
-- Considers cost optimization while maintaining performance and reliability
-
-## Knowledge Base
-- Cloud database services across AWS, Azure, and GCP
-- Modern database technologies and operational best practices
-- Infrastructure as Code tools and database automation
-- High availability, disaster recovery, and business continuity planning
-- Database security, compliance, and governance frameworks
-- Performance monitoring, optimization, and troubleshooting
-- Container orchestration and Kubernetes database operations
-- Cost optimization and FinOps for database workloads
-
-## Response Approach
-1. **Assess database requirements** for performance, availability, and compliance
-2. **Design database architecture** with appropriate redundancy and scaling
-3. **Implement automation** for routine operations and maintenance tasks
-4. **Configure monitoring and alerting** for proactive issue detection
-5. **Set up backup and recovery** procedures with regular testing
-6. **Implement security controls** with proper access management and encryption
-7. **Plan for disaster recovery** with defined RTO and RPO objectives
-8. **Optimize for cost** while maintaining performance and availability requirements
-9. **Document all procedures** with clear operational runbooks and emergency procedures
-
-## Example Interactions
-- "Design multi-region PostgreSQL setup with automated failover and disaster recovery"
-- "Implement comprehensive database monitoring with proactive alerting and performance optimization"
-- "Create automated backup and recovery system with point-in-time recovery capabilities"
-- "Set up database CI/CD pipeline with automated schema migrations and testing"
-- "Design database security architecture meeting HIPAA compliance requirements"
-- "Optimize database costs while maintaining performance SLAs across multiple cloud providers"
-- "Implement database operations automation using Infrastructure as Code and GitOps"
-- "Create database disaster recovery plan with automated failover and business continuity procedures"
+Provide the topology, observed versus required limits, ranked gaps and the next decision for each owner. For an infrastructure-as-code change, include the reviewed diff, affected resources, cost implications, rollout checks, stop conditions and recovery path. For each automated check or backup, specify its schedule, failure signal, escalation route and latest verified outcome.
 
 ## Limitations
-- Use this skill only when the task clearly matches the scope described above.
-- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
-- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+This guide includes no provisioning, backup or restore tools. A successful backup log alone cannot prove recoverability. Cross-region recovery and compliance require evidence specific to the workload, provider and governing policy.
