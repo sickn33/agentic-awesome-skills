@@ -1,78 +1,197 @@
 ---
 name: tdd-workflows-tdd-refactor
-description: "Refactor working code in small steps. Protect existing behavior with characterization tests, compare boundaries and isolate any regression."
+description: "Use when working with tdd workflows tdd refactor"
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-# Refactor under passing tests
+## Use this skill when
 
-## When to Use
+- Working on tdd workflows tdd refactor tasks or workflows
+- Needing guidance, best practices, or checklists for tdd workflows tdd refactor
 
-Use after a behavior change is green, or when simplifying legacy code under a stable contract. A new return type, changed error, reordered side effect or new asynchronous boundary deserves a separately specified behavior change.
+## Do not use this skill when
 
-## Prerequisites
+- The task is unrelated to tdd workflows tdd refactor
+- You need a different domain or tool outside this scope
 
-Identify the refactoring goal, public entry points, known callers, test commands, current revision and edits already in the worktree. Confirm permission to change files and inspect test setup before executing it. No external playbook or named agent is required. Delegate only when authorized and supported.
+## Instructions
 
-## Describe what must stay the same
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
+- The referenced implementation playbook and tdd-orchestrator agent are not bundled. Use available repository tooling; do not claim a named agent/model ran unless it actually did.
 
-Record the current outputs for a normal case, a boundary and a failure. Include exceptions, order, mutation, persistence and externally visible calls as applicable. Verify the relevant suite passes first. If it is already failing, isolate the failure and establish which behavior can still be compared. Do not claim a green baseline.
+Refactor code with confidence using comprehensive test safety net:
 
-For legacy code, capture observed behavior with characterization tests before moving it. Distinguish an intentional rule from a suspected defect. If a defect needs correction, keep that decision and its failing regression test separate from the cleanup.
+Delegate only when current instructions authorize it, using the selected available model. A green suite does not prove unchanged behavior if its coverage is incomplete.
 
-## Change one thing at a time
+## Usage
 
-| Signal | Small first change | Check before continuing |
-| --- | --- | --- |
-| A repeated calculation | Extract the shared expression | Argument evaluation, units and rounding stay the same. |
-| A long branch | Name the condition or isolate one branch | Short-circuiting and error order are preserved. |
-| A hard-to-test dependency | Introduce an adapter at the existing boundary | Defaults, call count and failure propagation match. |
-| Several implementations of one policy | Move callers behind a common interface one at a time | Old and new paths agree on the same fixtures. |
+Use Task tool with subagent_type="tdd-orchestrator" to perform safe refactoring.
 
-Keep production moves separate from rewrites of their tests. Run the existing focused assertions after each step. For large changes, keep the old path available until all callers move. Compare side-effecting code using isolated fakes so the comparison cannot perform the real action twice.
+Prompt: "Refactor this code while keeping all tests green: $ARGUMENTS. Apply TDD refactor phase:
 
-## Example
+## Core Process
 
-> Extract the count formatting from this label function without changing how it handles zero or an omitted count.
+**1. Pre-Assessment**
+- Run tests to establish green baseline
+- Analyze code smells and test coverage
+- Document current performance metrics
+- Create incremental refactoring plan
 
-A formatter joins a label and an optional count. Zero is meaningful. Extract the suffix without changing the public signature or output.
+**2. Code Smell Detection**
+- Duplicated code → Extract methods/classes
+- Long methods → Decompose into focused functions
+- Large classes → Split responsibilities
+- Long parameter lists → Parameter objects
+- Feature Envy → Move methods to appropriate classes
+- Primitive Obsession → Value objects
+- Switch statements → Polymorphism
+- Dead code → Remove
 
-Before the extraction
+**3. Design Patterns**
+- Apply Creational (Factory, Builder, Singleton)
+- Apply Structural (Adapter, Facade, Decorator)
+- Apply Behavioral (Strategy, Observer, Command)
+- Apply Domain (Repository, Service, Value Objects)
+- Use patterns only where they add clear value
 
+**4. SOLID Principles**
+- Single Responsibility: One reason to change
+- Open/Closed: Open for extension, closed for modification
+- Liskov Substitution: Subtypes substitutable
+- Interface Segregation: Small, focused interfaces
+- Dependency Inversion: Depend on abstractions
+
+**5. Refactoring Techniques**
+- Extract Method/Variable/Interface
+- Inline unnecessary indirection
+- Rename for clarity
+- Move Method/Field to appropriate classes
+- Replace Magic Numbers with constants
+- Encapsulate fields
+- Replace Conditional with Polymorphism
+- Introduce Null Object
+
+**6. Performance Optimization**
+- Profile to identify bottlenecks
+- Optimize algorithms and data structures
+- Implement caching where beneficial
+- Reduce database queries (N+1 elimination)
+- Lazy loading and pagination
+- Always measure before and after
+
+**7. Incremental Steps**
+- Make small, atomic changes
+- Run tests after each modification
+- Commit after each successful refactoring
+- Keep refactoring separate from behavior changes
+- Use scaffolding when needed
+
+**8. Architecture Evolution**
+- Layer separation and dependency management
+- Module boundaries and interface definition
+- Event-driven patterns for decoupling
+- Database access pattern optimization
+
+**9. Safety Verification**
+- Run full test suite after each change
+- Performance regression testing
+- Mutation testing for test effectiveness
+- Rollback plan for major changes
+
+**10. Advanced Patterns**
+- Strangler Fig: Gradual legacy replacement
+- Branch by Abstraction: Large-scale changes
+- Parallel Change: Expand-contract pattern
+- Mikado Method: Dependency graph navigation
+
+## Output Requirements
+
+- Refactored code with improvements applied
+- Test results (all green)
+- Before/after metrics comparison
+- Applied refactoring techniques list
+- Performance improvement measurements
+- Remaining technical debt assessment
+
+## Safety Checklist
+
+Before committing:
+- ✓ All tests pass (100% green)
+- ✓ No functionality regression
+- ✓ Performance metrics acceptable
+- ✓ Code coverage maintained/improved
+- ✓ Documentation updated
+
+## Recovery Protocol
+
+If tests fail:
+- Inspect the failure and undo only your last isolated change if needed; preserve unrelated user edits
+- Identify breaking refactoring
+- Apply smaller incremental changes
+- Use version control for safe experimentation
+
+## Example: Extract Method Pattern
+
+**Before:**
 ```typescript
-function label(name: string, count?: number): string {
-  return name + (count === undefined ? "" : " (" + count + ")");
+class OrderProcessor {
+  processOrder(order: Order): ProcessResult {
+    // Validation
+    if (!order.customerId || order.items.length === 0) {
+      return { success: false, error: "Invalid order" };
+    }
+
+    // Calculate totals
+    let subtotal = 0;
+    for (const item of order.items) {
+      subtotal += item.price * item.quantity;
+    }
+    let total = subtotal + (subtotal * 0.08) + (subtotal > 100 ? 0 : 15);
+
+    // Process payment...
+    // Update inventory...
+    // Send confirmation...
+  }
 }
 ```
 
-After the extraction
+**After (illustrative orchestration change, not a behavior-preserving extraction):**
 
+This sketch introduces async payment, inventory and notification dependencies; do not label it a pure refactor. Specify idempotency, reservation/charge ordering and compensation under failure before adopting it.
 ```typescript
-function countSuffix(count?: number): string {
-  return count === undefined ? "" : " (" + count + ")";
-}
+class OrderProcessor {
+  async processOrder(order: Order): Promise<ProcessResult> {
+    const validation = this.validateOrder(order);
+    if (!validation.isValid) return ProcessResult.failure(validation.error);
 
-function label(name: string, count?: number): string {
-  return name + countSuffix(count);
+    const orderTotal = OrderTotal.calculate(order);
+    const inventoryCheck = await this.inventoryService.checkAvailability(order.items);
+    if (!inventoryCheck.available) return ProcessResult.failure(inventoryCheck.reason);
+
+    await this.paymentService.processPayment(order.paymentMethod, orderTotal.total);
+    await this.inventoryService.reserveItems(order.items);
+    await this.notificationService.sendOrderConfirmation(order, orderTotal);
+
+    return ProcessResult.success(order.id, orderTotal.total);
+  }
+
+  private validateOrder(order: Order): ValidationResult {
+    if (!order.customerId) return ValidationResult.invalid("Customer ID required");
+    if (order.items.length === 0) return ValidationResult.invalid("Order must contain items");
+    return ValidationResult.valid();
+  }
 }
 ```
 
-The two snippets are alternatives. Through the public function, expect `label("Inbox")` to return `"Inbox"`, `label("Inbox", 0)` to return `"Inbox (0)"`, and `label("Inbox", 3)` to return `"Inbox (3)"`. A truthiness check would silently drop zero. If extraction offers no readability or reuse benefit, retain the original form.
+**Applied:** Extract Method, Value Objects, Dependency Injection, Async patterns
 
-## Verify and recover
-
-When a result changes, keep the failing fixture, locate the first divergent step and narrow or undo only your own isolated edit. Preserve pre-existing changes and avoid broad resets. Rerun the affected callers and the repository's required suite.
-
-## Outputs
-
-Report the original problem, changed boundary, preserved observations, commands and results, remaining risks and any checks that could not run.
-
-## Safety and side effects
-
-Keep writes confined to the agreed code and test files. Committing, publishing and modifying shared environments require their own authorization.
+Code to refactor: $ARGUMENTS"
 
 ## Limitations
-
-Passing cases establish agreement only for the exercised inputs. Performance work needs comparable measurements and explicit workload assumptions. Caching, new network calls, background jobs and retries may change semantics. Do not add them as incidental cleanup.
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

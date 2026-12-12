@@ -6,112 +6,394 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# Service mesh observability
+# Service Mesh Observability
 
-## When to Use
+Complete guide to observability patterns for Istio, Linkerd, and service mesh deployments.
 
-Explain a latency or error spike across service boundaries, design a mesh dashboard, or review the evidence behind an alert. For policy or route changes, first establish whether the offending hop is in the application, the data plane or the control plane.
+## Do not use this skill when
 
-## Prerequisites
+- The task is unrelated to service mesh observability
+- You need a different domain or tool outside this scope
 
-Identify the mesh, versions, deployment mode, telemetry backend, service pair, namespace, observation window and time zone. Obtain a redacted metric and label sample.
+## Instructions
 
-## Network and side effects
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
-Live queries reach monitoring services. Traffic inspection can expose tenant data. Obtain approval for capture, export, collector changes and alert delivery.
+## Use this skill when
 
-## Establish the observation point
+- Setting up distributed tracing across services
+- Implementing service mesh metrics and dashboards
+- Debugging latency and error issues
+- Defining SLOs for service communication
+- Visualizing service dependencies
+- Troubleshooting mesh connectivity
 
-1. Map one user operation to the hops it may produce. Label each signal by what it counts, such as end-user requests, proxy attempts, completed downstream calls or connections.
-2. Select a single reporter for each metric. Compare caller and destination observations side by side. Combining them can count one exchange twice while hiding attempts that never reached the destination.
-3. Identify the relevant cluster, namespace, workload revision and service. Check whether a label can be absent or equal to `unknown`. Keep those series visible while diagnosing instrumentation.
-4. Verify the scrape targets and freshness of both proxies, the metric type, time units and any relabeling or sampling. A monitor for the control plane alone cannot prove workload proxy coverage.
-5. Establish the baseline with comparable traffic. Include request volume, errors, latency distribution and saturation. A quiet or unobserved route needs a separate state from a healthy route.
+## Core Concepts
 
-## Istio query patterns
+### 1. Three Pillars of Observability
 
-These PromQL examples assume one cluster, an HTTP service named `catalog` in namespace `shop`, and a destination reporter with the indicated labels. Verify the actual schema. In a shared backend, filter to the approved cluster and tenant on every expression.
-
-### Request rate and errors
-
-```promql
-sum(rate(istio_requests_total{
-  reporter="destination",
-  destination_service_namespace="shop",
-  destination_service_name="catalog"
-}[5m]))
+```
+┌─────────────────────────────────────────────────────┐
+│                  Observability                       │
+├─────────────────┬─────────────────┬─────────────────┤
+│     Metrics     │     Traces      │      Logs       │
+│                 │                 │                 │
+│ • Request rate  │ • Span context  │ • Access logs   │
+│ • Error rate    │ • Latency       │ • Error details │
+│ • Latency P50   │ • Dependencies  │ • Debug info    │
+│ • Saturation    │ • Bottlenecks   │ • Audit trail   │
+└─────────────────┴─────────────────┴─────────────────┘
 ```
 
-Compute the fraction of observed destination attempts with HTTP 5xx responses. The comparison in the denominator filters out nonpositive traffic while retaining the actual rate.
+### 2. Golden Signals for Mesh
 
-```promql
-sum(rate(istio_requests_total{
-  reporter="destination",
-  destination_service_namespace="shop",
-  destination_service_name="catalog",
-  response_code=~"5.."
-}[5m]))
-/
-(sum(rate(istio_requests_total{
-  reporter="destination",
-  destination_service_namespace="shop",
-  destination_service_name="catalog"
-}[5m])) > 0)
+| Signal | Description | Alert Threshold |
+|--------|-------------|-----------------|
+| **Latency** | Request duration P50, P99 | P99 > 500ms |
+| **Traffic** | Requests per second | Anomaly detection |
+| **Errors** | 5xx error rate | > 1% |
+| **Saturation** | Resource utilization | > 80% |
+
+## Templates
+
+These are version-specific fragments, not a complete deployable stack. Pin mesh/collector/operator versions, export or render the supported schema and review manifests before applying. Supply Services, RBAC and receiver/provider wiring separately; a ServiceMonitor for istiod does not by itself scrape every workload proxy. Thresholds are examples requiring service-specific SLOs.
+
+Keep tracing/tap output inside authorized environments, redact sensitive attributes and restrict access. The anonymous Kiali example is for isolated trusted development only; configure authenticated access and narrow namespace/RBAC scope before shared use; see [Kiali authentication](https://kiali.io/docs/configuration/authentication/anonymous/).
+
+### Template 1: Istio with Prometheus & Grafana
+
+```yaml
+# Install Prometheus
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus
+  namespace: istio-system
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+      - job_name: 'istio-mesh'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - istio-system
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: istio-telemetry
+---
+# ServiceMonitor for Prometheus Operator
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: istio-mesh
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      app: istiod
+  endpoints:
+    - port: http-monitoring
+      interval: 15s
 ```
 
-Use percentage formatting for a fraction from zero to one. An absent error series may mean no errors or incomplete telemetry. Only assign zero when the instrumentation contract guarantees it and the matching total is present and positive. For gRPC check the application's status labels and handling of cancellations. HTTP 5xx alone may miss those failures.
-
-### Tail latency
-
-For a classic histogram in milliseconds, calculate per-series rates and aggregate buckets before estimating a percentile. Keep `le` and each grouping label needed to distinguish the cohorts. Check the bucket resolution around the service objective.
+### Template 2: Key Istio Metrics Queries
 
 ```promql
-histogram_quantile(
-  0.99,
-  sum by (le, destination_workload) (
-    rate(istio_request_duration_milliseconds_bucket{
-      reporter="destination",
-      destination_service_namespace="shop",
-      destination_service_name="catalog"
-    }[5m])
-  )
-)
+# Request rate by service
+sum(rate(istio_requests_total{reporter="destination"}[5m])) by (destination_service_name)
+
+# Error rate (5xx)
+sum(rate(istio_requests_total{reporter="destination", response_code=~"5.."}[5m]))
+  / sum(rate(istio_requests_total{reporter="destination"}[5m])) * 100
+
+# P99 latency
+histogram_quantile(0.99,
+  sum(rate(istio_request_duration_milliseconds_bucket{reporter="destination"}[5m]))
+  by (le, destination_service_name))
+
+# TCP connections
+sum(istio_tcp_connections_opened_total{reporter="destination"}) by (destination_service_name)
+
+# Request size
+histogram_quantile(0.99,
+  sum(rate(istio_request_bytes_bucket{reporter="destination"}[5m]))
+  by (le, destination_service_name))
 ```
 
-Do not average percentiles across proxies. Display counts next to the estimate and flag sparse windows. For TCP-only traffic, use the rate of connection opens, closes and bytes transferred. A cumulative count of opens is not a gauge of active connections.
+### Template 3: Jaeger Distributed Tracing
 
-## Linkerd, traces and topology
+```yaml
+# Jaeger installation for Istio
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  meshConfig:
+    enableTracing: true
+    defaultConfig:
+      tracing:
+        sampling: 100.0  # 100% in dev, lower in prod
+        zipkin:
+          address: jaeger-collector.istio-system:9411
+---
+# Jaeger deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jaeger
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      app: jaeger
+  template:
+    metadata:
+      labels:
+        app: jaeger
+    spec:
+      containers:
+        - name: jaeger
+          image: jaegertracing/all-in-one:1.50
+          ports:
+            - containerPort: 5775   # UDP
+            - containerPort: 6831   # Thrift
+            - containerPort: 6832   # Thrift
+            - containerPort: 5778   # Config
+            - containerPort: 16686  # UI
+            - containerPort: 14268  # HTTP
+            - containerPort: 14250  # gRPC
+            - containerPort: 9411   # Zipkin
+          env:
+            - name: COLLECTOR_ZIPKIN_HOST_PORT
+              value: ":9411"
+```
 
-- With an existing authorized Linkerd Viz installation, inspect the service and its edges, compare route statistics where labels exist, and verify that the reporting workloads participate in the mesh. Keep its metric names and units separate from the Istio examples.
-- Check trace context through the gateway, application, asynchronous boundary and downstream service. Inspect the sampling decision and clock alignment before interpreting a missing span. Compare a healthy and a failing trace with the same route and revision.
-- For OpenTelemetry, verify the mesh provider, protocol, authenticated receiver, processing pipeline and exporter as a chain. A Jaeger backend needs a matching enabled receiver and reachable service port. Confirm TLS, certificate identity, redaction, queue limits, rejection counts and dropped spans before raising sampling. See the [OpenTelemetry migration guide](https://opentelemetry.io/docs/compatibility/migration/).
-- Avoid exposing dashboard or collector endpoints publicly. For Kiali require authenticated access and namespace-scoped permissions. Do not copy an [anonymous access example](https://kiali.io/docs/configuration/authentication/anonymous/) into a shared environment.
-- For Grafana, provide route, cluster, namespace, revision and reporter filters. A table of source and destination pairs is useful on its own. A node graph additionally needs the visualization's expected node and edge fields and stable identifiers. Exclude raw request IDs, user IDs and URLs from metric labels.
+### Template 4: Linkerd Viz Dashboard
 
-## Example — retries and a missing hop
+```bash
+# Install Linkerd viz extension
+linkerd viz install | kubectl apply -f -
 
-A fictional window contains 100 user operations, 10 of which make one additional attempt. The caller observes 110 attempts. The destination observes 108 and records 6 HTTP 5xx responses. The destination fraction is 6/108, about 5.56%. Summing both reporters produces 218 observations, which describes neither unique operations nor attempts.
+# Access dashboard
+linkerd viz dashboard
 
-Verify time windows, label scope and scrape coverage, then use authorized redacted traces to investigate the two-attempt difference. A caller timeout, a rejected connection or missing telemetry remain possible. The number of failed user operations is unknown until you inspect final outcomes at the application boundary.
+# CLI commands for observability
+# Top requests
+linkerd viz top deploy/my-app
 
-## Dashboard and alert review
+# Per-route metrics
+linkerd viz routes deploy/my-app --to deploy/backend
 
-| View | Pair with | Decision |
-| --- | --- | --- |
-| Request and error rates | Traffic floor, scrape health and unobserved routes | Separate user impact from a broken telemetry pipeline. |
-| Tail latency by revision | Request volume, saturation, queueing and retries | Compare affected and healthy cohorts before blaming a release. |
-| Dependency graph | Redacted trace or representative access record | Confirm which hop contributes to the delay. |
-| Certificate expiry | Actual issuer, workload identity and renewal status | Verify the signal covers mesh certificates before paging their owner. |
+# Live traffic inspection
+linkerd viz tap deploy/my-app --to deploy/backend
 
-Set thresholds and sustained windows from the service's agreed objectives. Check the same reporter, filters and units in dashboard and alert expressions. Review expected outcomes for healthy traffic, no traffic, a missing target, a counter reset and a single failing revision. Validate alerts against isolated data before any authorized routing change.
+# Service edges (dependencies)
+linkerd viz edges deployment -n my-namespace
+```
 
-## Output
+### Template 5: Grafana Dashboard JSON
 
-Return the scoped query set, units and labels, comparison window, evidence by hop, missing signals, dashboard panels and alert checks. Separate observations from hypotheses.
+```json
+{
+  "dashboard": {
+    "title": "Service Mesh Overview",
+    "panels": [
+      {
+        "title": "Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(istio_requests_total{reporter=\"destination\"}[5m])) by (destination_service_name)",
+            "legendFormat": "{{destination_service_name}}"
+          }
+        ]
+      },
+      {
+        "title": "Error Rate",
+        "type": "gauge",
+        "targets": [
+          {
+            "expr": "sum(rate(istio_requests_total{response_code=~\"5..\"}[5m])) / sum(rate(istio_requests_total[5m])) * 100"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {"value": 0, "color": "green"},
+                {"value": 1, "color": "yellow"},
+                {"value": 5, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "title": "P99 Latency",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, sum(rate(istio_request_duration_milliseconds_bucket{reporter=\"destination\"}[5m])) by (le, destination_service_name))",
+            "legendFormat": "{{destination_service_name}}"
+          }
+        ]
+      },
+      {
+        "title": "Service Topology",
+        "type": "nodeGraph",
+        "targets": [
+          {
+            "expr": "sum(rate(istio_requests_total{reporter=\"destination\"}[5m])) by (source_workload, destination_service_name)"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
-## Limitations
+### Template 6: Kiali Service Mesh Visualization
 
-This guide supplies no cluster, collector or dashboard deployment. Sampling can bias trace counts. Proxy metrics alone cannot establish end-user success, application correctness or the cause of an outage. Keep raw traffic and trace attributes in the authorized environment.
+```yaml
+# Kiali installation
+apiVersion: kiali.io/v1alpha1
+kind: Kiali
+metadata:
+  name: kiali
+  namespace: istio-system
+spec:
+  auth:
+    strategy: anonymous  # or openid, token
+  deployment:
+    accessible_namespaces:
+      - "**"
+  external_services:
+    prometheus:
+      url: http://prometheus.istio-system:9090
+    tracing:
+      url: http://jaeger-query.istio-system:16686
+    grafana:
+      url: http://grafana.istio-system:3000
+```
+
+### Template 7: OpenTelemetry Integration
+
+Use OTLP to a Jaeger OTLP-enabled receiver and expose its 4317 Service port. The native Jaeger Collector exporter was removed from standard distributions; see [OpenTelemetry migration](https://opentelemetry.io/docs/compatibility/migration/). Plaintext `insecure: true` below is an isolated-network example; use authenticated TLS for untrusted links. Configure the referenced Istio `otel` extension provider separately.
+
+```yaml
+# OpenTelemetry Collector for mesh
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector-config
+data:
+  config.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+      zipkin:
+        endpoint: 0.0.0.0:9411
+
+    processors:
+      batch:
+        timeout: 10s
+
+    exporters:
+      otlp/jaeger:
+        endpoint: jaeger-collector:4317
+        tls:
+          insecure: true
+      prometheus:
+        endpoint: 0.0.0.0:8889
+
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp, zipkin]
+          processors: [batch]
+          exporters: [otlp/jaeger]
+        metrics:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [prometheus]
+---
+# Istio Telemetry v2 with OTel
+apiVersion: telemetry.istio.io/v1alpha1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+    - providers:
+        - name: otel
+      randomSamplingPercentage: 10
+```
+
+## Alerting Rules
+
+```yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mesh-alerts
+  namespace: istio-system
+spec:
+  groups:
+    - name: mesh.rules
+      rules:
+        - alert: HighErrorRate
+          expr: |
+            sum(rate(istio_requests_total{response_code=~"5.."}[5m])) by (destination_service_name)
+            / sum(rate(istio_requests_total[5m])) by (destination_service_name) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "High error rate for {{ $labels.destination_service_name }}"
+
+        - alert: HighLatency
+          expr: |
+            histogram_quantile(0.99, sum(rate(istio_request_duration_milliseconds_bucket[5m]))
+            by (le, destination_service_name)) > 1000
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High P99 latency for {{ $labels.destination_service_name }}"
+
+        - alert: MeshCertExpiring
+          expr: |
+            (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 < 7
+          labels:
+            severity: warning
+          annotations:
+            summary: "Mesh certificate expiring in less than 7 days"
+```
+
+## Best Practices
+
+### Do's
+- **Sample appropriately** - 100% in dev, 1-10% in prod
+- **Use trace context** - Propagate headers consistently
+- **Set up alerts** - For golden signals
+- **Correlate metrics/traces** - Use exemplars
+- **Retain strategically** - Hot/cold storage tiers
+
+### Don'ts
+- **Don't over-sample** - Storage costs add up
+- **Don't ignore cardinality** - Limit label values
+- **Don't skip dashboards** - Visualize dependencies
+- **Don't forget costs** - Monitor observability costs
 
 ## Resources
 
@@ -119,3 +401,8 @@ This guide supplies no cluster, collector or dashboard deployment. Sampling can 
 - [Linkerd Observability](https://linkerd.io/2.14/features/dashboard/)
 - [OpenTelemetry](https://opentelemetry.io/)
 - [Kiali](https://kiali.io/)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -5,113 +5,405 @@ risk: critical
 source: community
 date_added: "2026-02-27"
 ---
+# Incident Runbook Templates
 
-# Incident runbook templates
+Adaptable templates for incident response runbooks covering detection, triage, mitigation, resolution, and communication.
 
-## When to Use
+## Do not use this skill when
 
-Draft a service outage or database incident runbook, check whether an existing procedure is safe to follow, or organize observations during an authorized response. Use an on-call handoff when the immediate need is transferring ownership.
+- The task is unrelated to incident runbook templates
+- You need a different domain or tool outside this scope
 
-## Prerequisites
+## Instructions
 
-Identify the affected service, environment, user journey, owner, escalation policy, authorized evidence sources and approved recovery procedures.
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
-## Network and side effects
+## Use this skill when
 
-Draft locally. Live checks contact service or database endpoints. Paging, publication, traffic changes and intervention require specific authorization.
+- Creating incident response procedures
+- Building service-specific runbooks
+- Establishing escalation paths
+- Documenting recovery procedures
+- Responding to active incidents
+- Onboarding on-call engineers
 
-## Put this at the top of each runbook
+## Core Concepts
 
-| Field | Record before use |
-| --- | --- |
-| Scope | Service, critical user journey, environment, region, account, cluster context, namespace, database and explicit exclusions |
-| Authority | Incident lead, service owner, responder permissions, escalation contact and backup |
-| Evidence | Dashboard or query, metric definitions, healthy baseline, observation window and time zone |
-| Change control | Exact deployment revision, configuration, approved recovery procedure, stop conditions and decision owner |
-| Communication | Approved channel, audience, update cadence, latest update and time of next update |
-| Currency | Owner, last review, last exercise, tool versions and untested steps |
+### 1. Incident Severity Levels
 
-Use the team's current severity and response policy. Record observed impact, affected population, duration and uncertainty. Escalate credible data loss, suspected compromise, unknown ownership or missing access through the approved path immediately. Avoid inventing response deadlines or financial impact.
+| Severity | Impact | Response Time | Example |
+|----------|--------|---------------|---------|
+| **SEV1** | Complete outage, data loss | 15 min | Production down |
+| **SEV2** | Major degradation | 30 min | Critical feature broken |
+| **SEV3** | Minor impact | 2 hours | Non-critical bug |
+| **SEV4** | Minimal impact | Next business day | Cosmetic issue |
 
-Start with authorized read-only evidence. Keep raw logs, credentials, query text and customer records out of shared updates. Every mutation requires a service-specific procedure, a verified target, explicit authority, a recovery path and an owner. Posting a message, paging someone or changing traffic requires separate authority. This template supplies no executable rollback or smoke-test scripts.
+### 2. Runbook Structure
 
-## Template 1 — service outage
+```
+1. Overview & Impact
+2. Detection & Alerts
+3. Initial Triage
+4. Mitigation Steps
+5. Root Cause Investigation
+6. Resolution Procedures
+7. Verification & Rollback
+8. Communication Templates
+9. Escalation Matrix
+```
 
-### Establish impact
+## Runbook prerequisites
 
-1. Confirm the alert time and freshness. Compare user reports, service metrics and a known-good interval. Check whether monitoring itself lost coverage.
-2. Scope the impact by region, endpoint, deployment revision and dependency. Count affected operations and attempts separately. Identify the denominator and time window for every percentage.
-3. On the approved cluster, inspect ready replicas, restarts, recent rollout history and events for the named service. Compare with the last known healthy configuration. A running process may still fail the critical user journey.
-4. Record the first confirmed symptom, last known good state and recent changes in one time zone. Keep hypotheses separate from verified facts.
+Bind service, namespace, cluster context, database, owners, approved incident authority, evidence sources and rollback revision before adapting these templates. Thresholds, financial amounts, impact percentages and resolution messages are illustrative, never observed incident facts. Read-only triage comes first; mutations require an approved service-specific response. Verify actual smoke/rollback scripts in the target project before using them. No script is bundled or implied by this template.
 
-### Pick the next check
+## Runbook Templates
 
-| Symptom | Read-only check | Decision before mitigation |
-| --- | --- | --- |
-| Broad failure | Compare ready endpoints with rollout history and dependency health. | Before rollback, verify the last good revision still supports the current schema, flags and message formats. |
-| Slow responses | Compare request duration with queue time, pool waits and downstream latency. | Scaling application replicas can exhaust a shared pool. Confirm available downstream capacity first. |
-| Partial failure | Group errors by route, release and redacted error signature. Check an unaffected cohort. | Limit any approved flag change to the failing path. Record the previous value and fallback behavior. |
-| Traffic spike | Compare unique requests with retries, admitted traffic and queue depth. | Determine whether retries amplify load. Any capacity or admission change needs a measured limit and a reversal condition. |
+### Template 1: Service Outage Runbook
 
-### Record one intervention at a time
+````markdown
+# [Service Name] Outage Runbook
 
-Capture the hypothesis, target, change, approver, operator, UTC time, expected signal, observation window and reversal threshold. Check the actual outcome before another action. If effects are unknown, inspect the current deployment and event history before repeating anything.
+## Overview
+**Service**: Payment Processing Service
+**Owner**: Platform Team
+**Slack**: #payments-incidents
+**PagerDuty**: payments-oncall
 
-A successful rollout is only one signal. Confirm representative traffic, error and latency recovery, backlog drain, dependent services and data integrity. Use only a verified, authorized test that avoids real customer transactions. Reconcile ambiguous outcomes with the owner before any retry that could duplicate an operation.
+## Impact Assessment
+- [ ] Which customers are affected?
+- [ ] What percentage of traffic is impacted?
+- [ ] Are there financial implications?
+- [ ] What's the blast radius?
 
-## Example — distinguish recovery from lost traffic
+## Detection
+### Alerts
+- `payment_error_rate > 5%` (PagerDuty)
+- `payment_latency_p99 > 2s` (Slack)
+- `payment_success_rate < 95%` (PagerDuty)
 
-A fictional checkout endpoint reports 60 failed attempts among 600 over five minutes, or 10%. After traffic is diverted the old endpoint reports zero attempts. Its failure percentage is undefined. Check the new route, end-to-end completions and pending outcomes before reporting improvement. If the new route shows 6 failures among 600 attempts, its observed attempt failure rate is 1%. It still takes a defined stability window and reconciliation to close the incident.
+### Dashboards
+- [Payment Service Dashboard](https://grafana/d/payments)
+- [Error Tracking](https://sentry.io/payments)
+- [Dependency Status](https://status.stripe.com)
 
-## Template 2 — database incident
+## Initial Triage (First 5 Minutes)
 
-Confirm the engine, instance role and database name before inspecting metrics. The following PostgreSQL example counts client sessions on the connected database without returning statement text. Adapt it to the installed version and permissions.
+### 1. Assess Scope
+```bash
+# Check service health
+kubectl get pods -n payments -l app=payment-service
 
+# Check recent deployments
+kubectl rollout history deployment/payment-service -n payments
+
+# Check error rates
+curl -s "http://prometheus:9090/api/v1/query?query=sum(rate(http_requests_total{status=~'5..'}[5m]))"
+```
+
+### 2. Quick Health Checks
+- [ ] Can you reach the service? `curl -I https://api.company.com/payments/health`
+- [ ] Database connectivity? Check connection pool metrics
+- [ ] External dependencies? Check Stripe, bank API status
+- [ ] Recent changes? Check deploy history
+
+### 3. Initial Classification
+| Symptom | Likely Cause | Go To Section |
+|---------|--------------|---------------|
+| All requests failing | Service down | Section 4.1 |
+| High latency | Database/dependency | Section 4.2 |
+| Partial failures | Code bug | Section 4.3 |
+| Spike in errors | Traffic surge | Section 4.4 |
+
+## Mitigation Procedures
+
+### 4.1 Service Completely Down
+```bash
+# Step 1: Check pod status
+kubectl get pods -n payments
+
+# Step 2: If pods are crash-looping, check logs
+kubectl logs -n payments -l app=payment-service --tail=100
+
+# Step 3: Check recent deployments
+kubectl rollout history deployment/payment-service -n payments
+
+# Step 4: ROLLBACK if recent deploy is suspect
+kubectl rollout undo deployment/payment-service -n payments
+
+# Step 5: Scale up if resource constrained
+kubectl scale deployment/payment-service -n payments --replicas=10
+
+# Step 6: Verify recovery
+kubectl rollout status deployment/payment-service -n payments
+```
+
+### 4.2 High Latency
+```bash
+# Step 1: Check database connections
+kubectl exec -n payments deploy/payment-service -- \
+  curl localhost:8080/metrics | grep db_pool
+
+# Step 2: Check slow queries (if DB issue)
+psql -h $DB_HOST -U $DB_USER -c "
+  SELECT pid, now() - query_start AS duration, query
+  FROM pg_stat_activity
+  WHERE state = 'active' AND now() - query_start > interval '5 seconds'
+  ORDER BY duration DESC;"
+
+# Step 3: Kill long-running queries if needed
+# No generic query termination: identify an exact authorized PID/database/owner,
+# reconfirm it is not our connection, then use the approved database runbook.
+
+# Step 4: Check external dependency latency
+curl -w "@curl-format.txt" -o /dev/null -s https://api.stripe.com/v1/health
+
+# Step 5: Enable circuit breaker if dependency is slow
+kubectl set env deployment/payment-service \
+  STRIPE_CIRCUIT_BREAKER_ENABLED=true -n payments
+```
+
+### 4.3 Partial Failures (Specific Errors)
+```bash
+# Step 1: Identify error pattern
+kubectl logs -n payments -l app=payment-service --tail=500 | \
+  grep -i error | sort | uniq -c | sort -rn | head -20
+
+# Step 2: Check error tracking
+# Go to Sentry: https://sentry.io/payments
+
+# Step 3: If specific endpoint, enable feature flag to disable
+curl -X POST https://api.company.com/internal/feature-flags \
+  -d '{"flag": "DISABLE_PROBLEMATIC_FEATURE", "enabled": true}'
+
+# Step 4: If data issue, check recent data changes
+psql -h $DB_HOST -c "
+  SELECT * FROM audit_log
+  WHERE table_name = 'payment_methods'
+  AND created_at > now() - interval '1 hour';"
+```
+
+### 4.4 Traffic Surge
+```bash
+# Step 1: Check current request rate
+kubectl top pods -n payments
+
+# Step 2: Scale horizontally
+kubectl scale deployment/payment-service -n payments --replicas=20
+
+# Step 3: Enable rate limiting
+kubectl set env deployment/payment-service \
+  RATE_LIMIT_ENABLED=true \
+  RATE_LIMIT_RPS=1000 -n payments
+
+# Step 4: If attack, block suspicious IPs
+kubectl apply -f - <<EOF
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: block-suspicious
+  namespace: payments
+spec:
+  podSelector:
+    matchLabels:
+      app: payment-service
+  ingress:
+  - from:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 192.168.1.0/24  # Suspicious range
+EOF
+```
+
+## Verification Steps
+```bash
+# Verify service is healthy
+curl -s https://api.company.com/payments/health | jq
+
+# Verify error rate is back to normal
+curl -s "http://prometheus:9090/api/v1/query?query=sum(rate(http_requests_total{status=~'5..'}[5m]))" | jq '.data.result[0].value[1]'
+
+# Verify latency is acceptable
+curl -s "http://prometheus:9090/api/v1/query?query=histogram_quantile(0.99,sum(rate(http_request_duration_seconds_bucket[5m]))by(le))" | jq
+
+# Smoke test critical flows
+./scripts/smoke-test-payments.sh
+```
+
+## Rollback Procedures
+```bash
+# Rollback Kubernetes deployment
+kubectl rollout undo deployment/payment-service -n payments
+
+# Rollback database migration (if applicable)
+./scripts/db-rollback.sh $MIGRATION_VERSION
+
+# Rollback feature flag
+curl -X POST https://api.company.com/internal/feature-flags \
+  -d '{"flag": "NEW_PAYMENT_FLOW", "enabled": false}'
+```
+
+## Escalation Matrix
+
+| Condition | Escalate To | Contact |
+|-----------|-------------|---------|
+| > 15 min unresolved SEV1 | Engineering Manager | @manager (Slack) |
+| Data breach suspected | Security Team | #security-incidents |
+| Financial impact > $10k | Finance + Legal | @finance-oncall |
+| Customer communication needed | Support Lead | @support-lead |
+
+## Communication Templates
+
+### Initial Notification (Internal)
+```
+🚨 INCIDENT: Payment Service Degradation
+
+Severity: SEV2
+Status: Investigating
+Impact: ~20% of payment requests failing
+Start Time: [TIME]
+Incident Commander: [NAME]
+
+Current Actions:
+- Investigating root cause
+- Scaling up service
+- Monitoring dashboards
+
+Updates in #payments-incidents
+```
+
+### Status Update
+```
+📊 UPDATE: Payment Service Incident
+
+Status: Mitigating
+Impact: Reduced to ~5% failure rate
+Duration: 25 minutes
+
+Actions Taken:
+- Rolled back deployment v2.3.4 → v2.3.3
+- Scaled service from 5 → 10 replicas
+
+Next Steps:
+- Continuing to monitor
+- Root cause analysis in progress
+
+ETA to Resolution: ~15 minutes
+```
+
+### Resolution Notification
+```
+✅ RESOLVED: Payment Service Incident
+
+Duration: 45 minutes
+Impact: ~5,000 affected transactions
+Root Cause: Memory leak in v2.3.4
+
+Resolution:
+- Rolled back to v2.3.3
+- Transactions auto-retried successfully
+
+Follow-up:
+- Postmortem scheduled for [DATE]
+- Bug fix in progress
+```
+````
+
+### Template 2: Database Incident Runbook
+
+````markdown
+# Database Incident Runbook
+
+## Quick Reference
+| Issue | Command |
+|-------|---------|
+| Check connections | `SELECT count(*) FROM pg_stat_activity;` |
+| Query recovery | Identify exact PID/database/owner and use the approved recovery runbook |
+| Check replication lag | `SELECT extract(epoch from (now() - pg_last_xact_replay_timestamp()));` |
+| Check locks | `SELECT * FROM pg_locks WHERE NOT granted;` |
+
+## Connection Pool Exhaustion
 ```sql
-SELECT state, wait_event_type, count(*) AS sessions
+-- Check current connections
+SELECT datname, usename, state, count(*)
 FROM pg_stat_activity
-WHERE datname = current_database()
-  AND backend_type = 'client backend'
-  AND pid <> pg_backend_pid()
-GROUP BY state, wait_event_type
-ORDER BY sessions DESC;
+GROUP BY datname, usename, state
+ORDER BY count(*) DESC;
+
+-- Identify long-running connections
+SELECT pid, usename, datname, state, query_start, query
+FROM pg_stat_activity
+WHERE state != 'idle'
+ORDER BY query_start;
+
+-- Inventory scoped idle connections; this query performs no termination.
+SELECT pid, datname, usename, state, state_change
+FROM pg_stat_activity
+WHERE datname = current_database() AND pid <> pg_backend_pid()
+  AND state = 'idle' AND state_change < now() - interval '10 minutes';
+-- Do not terminate connections in bulk. Reconfirm ownership, transaction impact
+-- and a specific approved recovery step with the database owner.
 ```
 
-- **Connection exhaustion.** Compare pool queue length, timeouts, sessions idle in a transaction, lock waits and server capacity. A database-specific count omits other databases and reserved slots. Never terminate sessions in bulk. Route any proposed intervention to the database owner with the exact current session, owner, transaction impact and authorization.
-- **Replica lag.** Compare the primary's log position with the standby's receive and replay positions on the same timeline. Matching receive and replay positions only describe what arrived. A disconnected standby may have replayed everything it received while remaining behind the primary. Last replay time can also be old during an idle period. Treat missing positions as unknown.
-- **Disk pressure.** Verify the affected volume, growth rate, retained logs, temporary files and replica health. Escalate to the storage or database owner. Preserve recovery logs and backups. Never use a full table rewrite or improvised file deletion as an emergency default.
+## Replication Lag
+```sql
+-- Check lag on replica
+SELECT
+  CASE
+    WHEN pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() THEN 0
+    ELSE extract(epoch from now() - pg_last_xact_replay_timestamp())
+  END AS lag_seconds;
 
-For each branch record the evidence that supports or weakens the hypothesis, approved next action and latest time to escalate. Confirm successful client operations and replicated data before declaring recovery. Pause if the writer role or data-loss boundary is unclear.
-
-## Communication drafts
-
-Use only confirmed facts and mark unknowns. Keep these drafts unsent until authorized.
-
-```text
-Investigating | [incident ID] | [UTC time]
-We observe [symptom] affecting [scope] since [time or unknown].
-[Owner] is checking [next observation]. Next update by [UTC time].
-
-Monitoring | [incident ID] | [UTC time]
-[Confirmed action] completed at [time]. [Metric] changed from [value]
-to [value] over [window]. [Remaining impact or uncertainty].
-[Owner] will verify [recovery criteria] by [UTC time].
-
-Resolved | [incident ID] | [UTC time]
-[Critical flow] met [criteria] during [window] with [traffic volume].
-[Data reconciliation outcome]. [Remaining follow-up, owner and due date].
+-- If lag > 60s, consider:
+-- 1. Check network between primary/replica
+-- 2. Check replica disk I/O
+-- 3. Consider failover if unrecoverable
 ```
 
-## Output
+## Disk Space Critical
+```bash
+# Check disk usage
+df -h /var/lib/postgresql/data
 
-Provide a scoped runbook with impact measures, triage branches, intervention and reversal criteria, escalation owners, verification steps and unsent update drafts.
+# Find large tables
+psql -c "SELECT relname, pg_size_pretty(pg_total_relation_size(relid))
+FROM pg_catalog.pg_statio_user_tables
+ORDER BY pg_total_relation_size(relid) DESC
+LIMIT 10;"
 
-## Limitations
+# VACUUM to reclaim space
+# VACUUM FULL requires an exclusive lock and extra disk space;
+# never use it as a generic disk emergency remedy. Escalate to the DBA.
 
-A template cannot establish severity, diagnose the cause or authorize access. Keep the incident open when recovery evidence is incomplete. After a response, review false leads, missing permissions and failed steps with the service owner. Update the runbook and rehearse changed decisions on a disposable scenario.
+# If emergency, delete old data or expand disk
+```
+````
+
+## Best Practices
+
+### Do's
+- **Keep runbooks updated** - Review after every incident
+- **Test runbooks regularly** - Game days, chaos engineering
+- **Include rollback steps** - Always have an escape hatch
+- **Document assumptions** - What must be true for steps to work
+- **Link to dashboards** - Quick access during stress
+
+### Don'ts
+- **Don't assume knowledge** - Write for 3 AM brain
+- **Don't skip verification** - Confirm each step worked
+- **Don't forget communication** - Keep stakeholders informed
+- **Don't work alone** - Escalate early
+- **Don't skip postmortems** - Learn from every incident
 
 ## Resources
 
-- [Google SRE Book — Managing Incidents](https://sre.google/sre-book/managing-incidents/)
+- [Google SRE Book - Incident Management](https://sre.google/sre-book/managing-incidents/)
 - [PagerDuty Incident Response](https://response.pagerduty.com/)
 - [Atlassian Incident Management](https://www.atlassian.com/incident-management)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
