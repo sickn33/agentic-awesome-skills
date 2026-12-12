@@ -34,7 +34,7 @@ Preserve the primary native command's exit code through logging and reporting. `
 
 ## 2. Preserve the status and apply the contract
 
-- In a wrapper that handles native exit codes explicitly, capture `$LASTEXITCODE` immediately after the command or its output pipeline. Keep that code in a separate variable before reporting or cleanup.
+- Capture `$LASTEXITCODE` immediately after the primary native command or a pipeline that processes its output with cmdlets such as `Tee-Object`. A second native program in the pipeline can replace that status. When native post-processing is required, capture the primary status before starting it or collect each process's exit status independently.
 - Map tool-specific result codes according to the caller's contract. If post-processing is also mandatory, define how to report its failure when the main command succeeds.
 - At the script entry point, return the selected process status explicitly with `exit $code`. In reusable functions, return or throw through the function's interface and let the entry point choose the process status.
 - Handle logging and cleanup exceptions through the script's error path so a failed write cannot masquerade as a successful run.
