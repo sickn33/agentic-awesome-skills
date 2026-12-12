@@ -2,15 +2,13 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import type { Skill, StarMap } from '../types';
 import { getSkillsIndexCandidateUrls } from '../utils/publicAssetUrls';
 import { isCatalogSkillId, isSkillsIndex } from '../utils/skillsIndex';
+import { readCommunityCounts } from '../lib/supabase';
 
-// The read-only community feed is independent of the authoritative local
-// catalog. Download its SDK only once that catalog is ready for use.
+// The optional public feed must never block the local catalog.
 async function communityStars(signal: AbortSignal): Promise<StarMap> {
-    const { supabase } = await import('../lib/supabase');
-    if (signal.aborted || !supabase) return {};
-    const { data, error } = await supabase.from('skill_stars').select('skill_id, star_count').abortSignal(signal);
+    const data = await readCommunityCounts(signal);
     const stars: StarMap = Object.create(null);
-    if (!error && Array.isArray(data)) {
+    if (Array.isArray(data)) {
         for (const row of data) {
             if (isCatalogSkillId(row?.skill_id) && Number.isSafeInteger(row.star_count) && row.star_count >= 0) {
                 stars[row.skill_id] = row.star_count;
@@ -32,7 +30,7 @@ const SkillContext = createContext<SkillContextType | undefined>(undefined);
 
 export function SkillProvider({ children }: { children: React.ReactNode }) {
     const [skills, setSkills] = useState<Skill[]>([]);
-    const [stars, setStars] = useState<StarMap>({});
+    const [stars, setStars] = useState<StarMap>(() => Object.create(null));
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const request = useRef<AbortController | null>(null);

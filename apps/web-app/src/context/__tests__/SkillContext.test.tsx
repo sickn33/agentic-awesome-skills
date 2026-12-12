@@ -8,11 +8,7 @@ const { readCounts } = vi.hoisted(() => ({ readCounts: vi.fn() }));
 
 // Keep tests deterministic by skipping real Supabase requests.
 vi.mock('../../lib/supabase', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({ abortSignal: readCounts })),
-    })),
-  },
+  readCommunityCounts: readCounts,
 }));
 
 function SkillsProbe() {
@@ -32,7 +28,7 @@ function SkillsProbe() {
 
 describe('SkillProvider', () => {
   beforeEach(() => {
-    readCounts.mockReset().mockResolvedValue({ data: [], error: null });
+    readCounts.mockReset().mockResolvedValue([]);
     (global.fetch as Mock).mockReset();
     (global.fetch as Mock).mockImplementation(() => Promise.reject(new Error('unexpected fetch')));
     window.history.pushState({}, '', '/agentic-awesome-skills/');
@@ -179,14 +175,25 @@ describe('SkillProvider', () => {
     expect(screen.getByTestId('loading').textContent).toBe('ready');
     expect(screen.getByTestId('ids').textContent).toBe('item');
     expect(screen.getByTestId('stars').textContent).toBe('{}');
-    await act(async () => resolveCounts({ data: [
+    await act(async () => resolveCounts([
       { skill_id: 'item', star_count: 7 }, { skill_id: 'no', star_count: -1 },
       { skill_id: 'wrong', star_count: '5' }, { skill_id: '../path', star_count: 1 }, null,
-    ] }));
+    ]));
     expect(screen.getByTestId('stars').textContent).toBe('{"item":7}');
     const signal = readCounts.mock.calls[0][0];
     unmount();
     expect(signal.aborted).toBe(true);
+  });
+
+  it('keeps the validated index usable when the public feed is offline', async () => {
+    const item = { id: 'item', path: 'skills/item', category: 'core', name: 'Item', description: 'Current index' };
+    (global.fetch as Mock).mockResolvedValueOnce({ ok: true, text: async () => JSON.stringify([item]) });
+    readCounts.mockRejectedValueOnce(new Error('Offline'));
+    render(<SkillProvider><SkillsProbe /></SkillProvider>);
+    await waitFor(() => expect(screen.getByTestId('ids').textContent).toBe('item'));
+    expect(screen.getByTestId('error').textContent).toBe('');
+    expect(screen.getByTestId('stars').textContent).toBe('{}');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
   it('aborts on unmount without requesting the backup catalog', async () => {
