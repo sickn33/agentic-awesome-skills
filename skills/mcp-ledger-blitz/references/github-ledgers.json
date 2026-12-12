@@ -1,0 +1,1424 @@
+[
+  {
+    "repo": "FlicLabs/awesome-mcp-and-skills",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "data/entries.json + README.md",
+    "notes": "Open community ledger mirrored live at https://mcpmails.com/directory (or instant web/API submit at https://mcpmails.com/directory/submit for live badge + feed.json + llms.txt indexing)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "punkpeye/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Largest community MCP server list; match category heading, emoji tags (cloud/local/language), and Glama badge conventions",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "TensorBlock/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Large MCP directory; match exact markdown bullet format and category",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "yzfly/Awesome-MCP-ZH",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Chinese-language awesome MCP server directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Sagargupta16/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated awesome MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "mcpHQ/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "MCPHQ curated MCP server list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "toolsdk-ai/toolsdk-mcp-registry",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "packages/<category>/<slug>.json",
+    "notes": "JSON package registry for ToolSDK MCP directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ever-works/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "categories/<category>-mcp-servers.md",
+    "notes": "Categorized markdown files including mcp-directories-marketplaces.md and per-domain files",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "cline/mcp-marketplace",
+    "lane": "mcp_servers",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (marketplace submission template)",
+    "notes": "Official Cline MCP Marketplace intake via structured GitHub Issue (requires working GitHub repo + icon)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "rohitg00/awesome-devops-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "DevOps & infrastructure focused MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "demcp/awesome-web3-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Web3, crypto, and on-chain payment MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "YuzeHao2023/Awesome-MCP-Servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Active 1k+ star awesome MCP servers catalog",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "pathintegral-institute/mcpm.sh",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "mcp-registry/servers/<slug>.json",
+    "notes": "Strict JSON schema (server-schema.json) with 4 CI checks; include both zero-auth and authenticated installation configs if supported",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "MobinX/awesome-mcp-list",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Active high-velocity MCP list; rebase cleanly if main advances",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "docker/mcp-registry",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "servers/<slug>/server.yaml + readme.md + tools.json",
+    "notes": "Official Docker MCP Registry; supports remote Streamable HTTP YAML entries (Prettier-formatted)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "VoltAgent/official-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "VoltAgent curated official MCP servers directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "tolkonepiu/best-of-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "projects.yaml",
+    "notes": "Fast-merging YAML catalog with yamllint/prettier CI checks",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "metorial/metorial-index",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "catalog/<owner>/<repo>/<slug>/{categories,listing,server}.yaml",
+    "notes": "Metorial index YAML catalog (3 files per entry)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Kilo-Org/kilo-marketplace",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "mcps/<slug>/MCP.yaml + mcps/marketplace.yaml",
+    "notes": "Kilo Code MCP marketplace; regenerate mcps/marketplace.yaml alongside MCP.yaml",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "badkk/awesome-crypto-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Crypto/USDC/x402-compatible MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "AIAnytime/Awesome-MCP-Servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "servers/<slug>.json + README.md",
+    "notes": "Run repo build.py and lint.py after adding servers/<slug>.json",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "win4r/Awesome-Claude-MCP-Servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Claude-focused MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "lobstercare/mcp-hub",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md + README.fr.md",
+    "notes": "Bilingual EN/FR MCP hub; update both README.md and README.fr.md",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "mctrinh/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated awesome MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "collabnix/awesome-mcp-lists",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Collabnix community MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "royyannick/awesome-blockchain-mcps",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Blockchain and crypto payments MCP servers",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "TrueHaiq/awesome-mcp",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Awesome MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "abordage/awesome-mcp",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "repositories.yaml",
+    "notes": "YAML catalog with automated repo/URL validation CI",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ravitemer/mcp-registry",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "servers/<slug>.yaml",
+    "notes": "Must conform to repo Zod ServerSchema",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Albertchamberlain/Awesome-MCP",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "data/catalog.yaml + README.md",
+    "notes": "YAML-backed MCP catalog with CI test check",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "stacklok/toolhive-catalog",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "registries/toolhive/servers/<slug>/server.json",
+    "notes": "ToolHive MCP catalog using Official MCP ServerJSON schema",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "habitoai/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated MCP servers list with CodeRabbit review",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "wundercorp/awesome-mcp",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "servers/<category>/<slug>/server.json",
+    "notes": "Structured catalog validated by validate-catalog.mjs",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "JustInCache/awesome-mcp-collection",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Awesome MCP collection",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "VipinMI2024/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Awesome MCP servers list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "bhavyshekhaliya/awesome-public-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Alphabetical markdown table of public MCP servers",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "bgizdov/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "contributions/<slug>.json",
+    "notes": "JSON contribution file per server",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "punkpeye/awesome-remote-mcp-servers",
+    "lane": "remote_mcp",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Primary hosted/remote Streamable HTTP & SSE MCP server directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "jaw9c/awesome-remote-mcp-servers",
+    "lane": "remote_mcp",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Major remote MCP server list (auth column, transport, URL)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "sylviangth/awesome-remote-mcp-servers",
+    "lane": "remote_mcp",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Remote MCP server table; keep badge and server count synced",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "obot-platform/mcp-catalog",
+    "lane": "remote_mcp",
+    "submit_via": "pr",
+    "target_file": "remotes/<slug>.yaml",
+    "notes": "Obot MCP catalog YAML for hosted remote Streamable HTTP MCP servers",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "VoltAgent/awesome-agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Flagship Agent Skills directory; match exact table/bullet format",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "travisvn/awesome-claude-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Major Claude Skills awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "BehiSecc/awesome-claude-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Popular Claude Skills curated list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "heilcheng/awesome-agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated cross-client Agent Skills list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "libukai/awesome-agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated Agent Skills list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "rohitg00/awesome-claude-code-toolkit",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Claude Code skills, plugins, and MCP toolkit list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Prat011/awesome-llm-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "LLM & Agent Skills catalog",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "skillmatic-ai/awesome-agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Skillmatic curated Agent Skills list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "karanb192/awesome-claude-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated Claude Skills list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "helloianneo/awesome-claude-code-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Claude Code skills catalog",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "davila7/claude-code-templates",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "cli-tool/components/mcps/<cat>/<slug>.json + cli-tool/components/skills/<cat>/<skill>/SKILL.md",
+    "notes": "Powers aitmpl.com; add MCP JSON and/or SKILL.md under cli-tool/components/",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "awesome-opencode/awesome-opencode",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "data/projects/<slug>.yaml",
+    "notes": "YAML project entries for OpenCode ecosystem",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "openai/plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": ".agents/plugins/marketplace.json + .agents/plugins/api_marketplace.json",
+    "notes": "OpenAI Codex plugins marketplace registry",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "hashgraph-online/awesome-ai-plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "AI plugins and MCP integrations directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "sickn33/agentic-awesome-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "skills/<skill-name>/SKILL.md",
+    "notes": "51k+ star Antigravity/Agentic skills repo; include retained LICENSE, run local validate/validate:references/security:docs checks",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "github/awesome-copilot",
+    "lane": "agent_skills",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (External Plugin Intake)",
+    "notes": "42k+ star official Copilot catalog; automated intake bot validates Open Agent Plugins 1.0.0 plugin.json + mcp.json ($schema + streamable-http), vally lint, install smoke test, and version match",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "composio-community/awesome-codex-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "17k+ star Codex skills awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "tech-leads-club/agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (mandatory skill proposal before PR)",
+    "notes": "7k+ star catalog; CONTRIBUTING.md requires non-members to open a skill proposal issue before a PR",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "0xNyk/awesome-hermes-agent",
+    "lane": "agent_skills",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (issue-only intake)",
+    "notes": "6k+ star list; CONTRIBUTING.md forbids direct PRs \u2014 submit via issue only",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "davepoon/buildwithclaude",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": ".claude-plugin/marketplace.json",
+    "notes": "3.8k+ star Claude plugin directory; pin commit SHA in marketplace.json",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "composio-community/awesome-claude-plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "2k+ star Claude plugins list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "webfuse-com/awesome-claude",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "1.7k+ star Claude ecosystem list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "hashgraph-online/awesome-codex-plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "1.6k+ star Codex plugins list with 5 CI checks (alphabetical order strictly enforced)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "numman-ali/n-skills",
+    "lane": "agent_skills",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (issue-first proposal before PR)",
+    "notes": "1k+ star n-skills catalog; open issue for maintainer approval before PR",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "laolaoshiren/claude-code-skills-zh",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Chinese Claude Code skills markdown table (state real GitHub star count honestly)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "spencerpauly/awesome-cursor-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Cursor skills directory; follow CONTRIBUTING.md bullet format",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Piebald-AI/awesome-gemini-cli",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Gemini CLI awesome list; CI runs star-check (author must star repo) + requires full PR template",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ananddtyagi/cc-marketplace",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": ".claude-plugin/marketplace.json + plugins/<slug>/",
+    "notes": "Claude Code community marketplace; add plugin dir + marketplace.json entry",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Code-and-Sorts/awesome-copilot-agents",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Copilot agents & Agent Skills list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "RoggeOhta/awesome-codex-cli",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Codex CLI plugins & skills list with shields star badge",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "jqueryscript/awesome-claude-code",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Claude Code skills & tools directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "w95/awesome-claude-corporate-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "<category>/<skill>/SKILL.md + README.md",
+    "notes": "Enterprise/corporate Claude skills (e.g. 06-legal-compliance/)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "LangGPT/awesome-claude-code",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "LangGPT Claude Code MCP servers & plugins table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "itgoyo/awesome-agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Standalone Agent Skills markdown table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "biTQ-m/awesome-antigravity-plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md + README_CN.md",
+    "notes": "Antigravity plugins list; maintain EN+CN parity and pass scripts/validate.py",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "JayLZhou/Awesome-Agent-Skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Agent Skills ecosystem table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "CommandCodeAI/agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "skills/<skill>/SKILL.md + README.md",
+    "notes": "CommandCode Agent Skills repo",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "subinium/awesome-claude-code",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Claude Code skills & plugins table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "hao-ji-xing/awesome-cursor",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Cursor skills list with shields star badge",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "yzfly/awesome-skills-zh",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Chinese Agent Skills list with badgen badge",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "GiladShoham/awesome-claude-plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": ".claude-plugin/marketplace.json + plugins/<slug>/",
+    "notes": "Run ./validate-plugins.sh locally before opening PR",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "MichaelZelbel/awesome-antigravity",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Google Antigravity skills & tools awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "flaqai/awesome_codex_skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "data/skills.json + README*.md (15 locales)",
+    "notes": "Update data/skills.json and regenerate/verify all 15 READMEs with npm run check:readme",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "jmanhype/awesome-claude-code",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Claude Code MCP servers & skills table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Chat2AnyLLM/awesome-repo-configs",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "skill_repos.json + plugin_repos.json",
+    "notes": "Central JSON config repo that feeds Chat2AnyLLM/awesome-claude-skills and awesome-claude-plugins",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "VoltAgent/awesome-openclaw-skills",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md + categories/<category>.md",
+    "notes": "Major OpenClaw skills directory; update both README.md and category file",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "hesamsheikh/awesome-openclaw-usecases",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "OpenClaw use-cases awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "rohitg00/awesome-openclaw",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated OpenClaw tools & skills list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Evolink-AI/awesome-openclaw-usecases-moltbook",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "usecases/<num>-<slug>.md + README.md",
+    "notes": "Keep ToC section anchor count and total use-case count synchronized in README.md",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "alvinreal/awesome-openclaw",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "OpenClaw plugins & channel integrations",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "BlockRunAI/awesome-OpenClaw-Money-Maker",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "OpenClaw commercial/monetization MCP servers & tools",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "EthanYolo01/Awesome-OpenClaw",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "OpenClaw skills & plugins table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "LHL3341/awesome-claws",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md + README.zh.md",
+    "notes": "Sync both EN and ZH READMEs",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ZeroLu/awesome-openclaw",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md + README-zh-CN.md",
+    "notes": "Sync both EN and zh-CN READMEs",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "composio-community/awesome-openclaw-plugins",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "OpenClaw plugins directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "e2b-dev/awesome-ai-agents",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Classic AI agents & tools awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "kyrolabs/awesome-agents",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Curated autonomous agents & frameworks list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "kaushikb11/awesome-llm-agents",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "LLM agents & tools list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "mahseema/awesome-ai-tools",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "6.7k+ star AI tools catalog",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ikaijua/Awesome-AITools",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md + README-CN.md + CHANGELOG.md",
+    "notes": "6.4k+ star list with link-check CI; update EN, CN, and CHANGELOG.md",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "slavakurilyak/awesome-ai-agents",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "awesome-agents.json + catalog/ + README.md",
+    "notes": "3k+ star catalog; keep awesome-agents.json edit strictly additive (do not rewrite existing JSON escapes) and include AI disclosure in PR body",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "caramaschiHG/awesome-ai-agents-2026",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "2k+ star 2026 AI agents directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "jim-schwoebel/awesome_ai_agents",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "2k+ star AI agents catalog (alphabetical within section)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Jenqyang/Awesome-AI-Agents",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "1.2k+ star AI agents list with shields badge",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "dariubs/awesome-workflow-automation",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "readme.md",
+    "notes": "1.2k+ star workflow automation list (has dedicated Platforms with MCP Support section; lowercase readme.md)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "best-of-ai/best-of-ai",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "content/tools/<slug>.md",
+    "notes": "Markdown file with YAML frontmatter per tool",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "xpaysh/awesome-x402",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Major HTTP x402 services & ecosystem awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Daehan-Base/awesome-x402-on-base",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Base-chain HTTP x402 services directory",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Recall-Kitchen/awesome-x402-mcp-services",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Combined x402 + MCP services awesome list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Merit-Systems/awesome-agentic-commerce",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Agentic commerce ecosystem list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "damoahdominic/awesome-agentic-commerce",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Agentic commerce platforms & tools list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "MentionNetwork/awesome-agentic-commerce",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Enforces awesome-lint & strict alphabetical order",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "tsubasakong/awesome-agent-payments-protocol",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Agent payments protocol & live x402 services list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "GOATNetwork/awesome-agentic-commerce",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Agentic commerce tools & frameworks list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "X402blockchains/awesome-x402",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "x402 APIs and MCP services (disclose affiliation in PR body)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "payapi-market/awesome-x402-apis",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "data/external.md",
+    "notes": "Edit data/external.md only and verify npm test passes",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "Vaquill-AI/awesome-legaltech",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "LegalTech awesome list (relevant for Certified Mail, legal notices, compliance tools)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "jshorwitz/awesome-agentic-advertising",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Agentic advertising & ad-ops tools/MCPs",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "jmedia65/awesome-ai-marketing",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "AI marketing tools & MCP integrations",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "bekatom/awesome-growth-hacking",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Growth hacking tools list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "bestofmarketing/awesome-marketing",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "readme.md",
+    "notes": "Marketing automation awesome list (lowercase readme.md)",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ronakganatra/awesome-marketing",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Marketing & CRM tools list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "alternbits/awesome-ai-marketing",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "AI marketing & email automation list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "LLazyEmail/awesome-email-marketing",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md + website/docs/tools/automation-platforms.md",
+    "notes": "Sync README.md and website/docs/ so docs-sync-feedback CI stays green",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "marketinguys/awesome-email-marketing",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Email automation tools list",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "tanko-r/awesome-legal-tech",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "LegalTech markdown table with country flag",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "chen-friedman/awesome-legaltech",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "LegalTech table with Agentic AI & Automation section",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "ishandutta2007/Awesome-Legal",
+    "lane": "verticals",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Legal SaaS products markdown table",
+    "star_gate": 0,
+    "skip_reason": null
+  },
+  {
+    "repo": "hesreallyhim/awesome-claude-code",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Strict automated gate: repo must be >= 14 days old OR >= 100 GitHub stars",
+    "star_gate": 100,
+    "skip_reason": "Requires repo age >= 14 days or >= 100 stars"
+  },
+  {
+    "repo": "AlexMili/Awesome-MCP",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Automated bot auto-closes PRs for repos < 30 days old or < 10 stars",
+    "star_gate": 10,
+    "skip_reason": "Requires repo age >= 30 days and >= 10 stars"
+  },
+  {
+    "repo": "GetBindu/awesome-claude-code-and-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Automated pr-star-gate.yml auto-closes entries < 10 stars",
+    "star_gate": 10,
+    "skip_reason": "Requires >= 10 GitHub stars (pr-star-gate.yml)"
+  },
+  {
+    "repo": "JackyST0/awesome-agent-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Automated entry-star-gate.yml auto-closes entries < 512 stars",
+    "star_gate": 512,
+    "skip_reason": "Requires >= 512 GitHub stars (entry-star-gate.yml)"
+  },
+  {
+    "repo": "wong2/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "web",
+    "target_file": "https://mcpservers.org/submit",
+    "notes": "GitHub repo README points to web submission form at mcpservers.org/submit",
+    "star_gate": 0,
+    "skip_reason": "Web-form submission only (https://mcpservers.org/submit)"
+  },
+  {
+    "repo": "anthropics/claude-plugins-community",
+    "lane": "agent_skills",
+    "submit_via": "web",
+    "target_file": "https://clau.de/plugin-directory-submission",
+    "notes": "Read-only mirror; submit via official Anthropic Claude Plugin Directory form (must pass `claude plugin validate --strict --profile directory`)",
+    "star_gate": 0,
+    "skip_reason": "Read-only mirror; submit via https://clau.de/plugin-directory-submission"
+  },
+  {
+    "repo": "lawve-ai/awesome-legal-skills",
+    "lane": "verticals",
+    "submit_via": "web",
+    "target_file": "https://lawve.ai/new/skill",
+    "notes": "Web-form-only intake auto-synced to GitHub upon review",
+    "star_gate": 0,
+    "skip_reason": "Web-form submission only (https://lawve.ai/new/skill)"
+  },
+  {
+    "repo": "JSONbored/awesome-claude",
+    "lane": "agent_skills",
+    "submit_via": "web",
+    "target_file": "https://heyclau.de/tools/submit",
+    "notes": "Hosted services fail CI tools_category_routing in content/skills/ and must submit via heyclau.de/tools/submit; standalone local skills can PR content/skills/",
+    "star_gate": 0,
+    "skip_reason": "Hosted services must use https://heyclau.de/tools/submit"
+  },
+  {
+    "repo": "vincentkoc/awesome-openclaw",
+    "lane": "openclaw",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (maintainer approval before PR)",
+    "notes": "Requires maintainer-approved issue before opening a PR",
+    "star_gate": 0,
+    "skip_reason": "Requires approved issue before PR"
+  },
+  {
+    "repo": "bh-rat/awesome-mcp-enterprise",
+    "lane": "mcp_servers",
+    "submit_via": "issue",
+    "target_file": "GitHub Issue (enterprise proposal)",
+    "notes": "Scoped strictly to enterprise MCP platforms, gateways, and registries; requires proposal issue before PR",
+    "star_gate": 0,
+    "skip_reason": "Enterprise MCP platforms/gateways only; issue-first"
+  },
+  {
+    "repo": "Piebald-AI/awesome-gemini-cli-extensions",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Requires a valid gemini-extension.json extension manifest in target repo",
+    "star_gate": 0,
+    "skip_reason": "Requires gemini-extension.json manifest"
+  },
+  {
+    "repo": "appcypher/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Archived repository",
+    "star_gate": 0,
+    "skip_reason": "Archived repository"
+  },
+  {
+    "repo": "michaellatman/mcp-get",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "packages/",
+    "notes": "Archived repository",
+    "star_gate": 0,
+    "skip_reason": "Archived repository"
+  },
+  {
+    "repo": "ComposioHQ/awesome-claude-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "PRs disabled on repo",
+    "star_gate": 0,
+    "skip_reason": "External PRs disabled"
+  },
+  {
+    "repo": "ccplugins/awesome-claude-code-plugins",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "External fork PR creation blocked by repository policy",
+    "star_gate": 0,
+    "skip_reason": "External PRs disabled by repo policy"
+  },
+  {
+    "repo": "modelcontextprotocol/servers",
+    "lane": "mcp_servers",
+    "submit_via": "web",
+    "target_file": "Official MCP Registry (mcp-publisher)",
+    "notes": "Reference servers only; external servers publish to registry.modelcontextprotocol.io via mcp-publisher",
+    "star_gate": 0,
+    "skip_reason": "Reference servers only; use Official MCP Registry"
+  },
+  {
+    "repo": "PipedreamHQ/awesome-mcp-servers",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Exclusively lists mcp.pipedream.com/app/* Pipedream connectors",
+    "star_gate": 0,
+    "skip_reason": "Pipedream-hosted connectors only"
+  },
+  {
+    "repo": "acuvity/mcp-servers-registry",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "charts/",
+    "notes": "Containerized Helm charts / Dockerfiles only (no remote HTTP-only servers)",
+    "star_gate": 0,
+    "skip_reason": "Containerized Helm/Docker servers only"
+  },
+  {
+    "repo": "chatmcp/mcpso",
+    "lane": "mcp_servers",
+    "submit_via": "web",
+    "target_file": "https://mcp.so",
+    "notes": "Web app repo for mcp.so (paid $69 directory; community listing PRs sit unmerged)",
+    "star_gate": 0,
+    "skip_reason": "Paid web directory ($69); listing PRs unmerged"
+  },
+  {
+    "repo": "apappascs/mcp-servers-hub",
+    "lane": "mcp_servers",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Auto-curated Top 100 list with 0 merged community PRs",
+    "star_gate": 0,
+    "skip_reason": "Auto-curated Top 100; does not merge community PRs"
+  },
+  {
+    "repo": "x402-foundation/x402",
+    "lane": "x402_commerce",
+    "submit_via": "web",
+    "target_file": "https://x402scan.com/resources/register",
+    "notes": "Protocol/SDK/facilitator repo only; directs x402 resource endpoints to x402scan.com and x402-list.com",
+    "star_gate": 0,
+    "skip_reason": "SDKs/facilitators only; register endpoints on x402scan.com / x402-list.com"
+  },
+  {
+    "repo": "michielpost/x402-dev",
+    "lane": "x402_commerce",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Requires paid x402/payment CI gate to merge PRs",
+    "star_gate": 0,
+    "skip_reason": "Paid PR merge gate (x402/payment)"
+  },
+  {
+    "repo": "Zijian-Ni/awesome-ai-agents-2026",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Automated pr-spam-guard.yml rejects multi-list parallel submissions",
+    "star_gate": 0,
+    "skip_reason": "Automated pr-spam-guard declines multi-list submissions"
+  },
+  {
+    "repo": "steven2358/awesome-generative-ai",
+    "lane": "ai_agents",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "PRs restricted to collaborators only",
+    "star_gate": 0,
+    "skip_reason": "Collaborator-only PR policy"
+  },
+  {
+    "repo": "rmyndharis/antigravity-skills",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "skills/",
+    "notes": "Policy explicitly rejects skills tied to a specific hosted service (accepts generic standalone utility skills only)",
+    "star_gate": 0,
+    "skip_reason": "Rejects hosted-service skills (generic standalone skills only)"
+  },
+  {
+    "repo": "sundial-org/awesome-openclaw-skills",
+    "lane": "openclaw",
+    "submit_via": "web",
+    "target_file": "https://clawhub.ai",
+    "notes": "Indexes only skills published to openclaw/skills / ClawHub",
+    "star_gate": 0,
+    "skip_reason": "ClawHub-indexed skills only (publish via npx clawhub publish)"
+  },
+  {
+    "repo": "machinae/awesome-claws",
+    "lane": "openclaw",
+    "submit_via": "pr",
+    "target_file": "README.md",
+    "notes": "Independent claw-inspired agents only; excludes OpenClaw plugins/MCPs",
+    "star_gate": 0,
+    "skip_reason": "Excludes OpenClaw plugins/MCPs"
+  },
+  {
+    "repo": "quemsah/awesome-claude-plugins",
+    "lane": "agent_skills",
+    "submit_via": "web",
+    "target_file": "GitHub Crawler",
+    "notes": "Automated GitHub crawler index (add .claude-plugin/marketplace.json + claude-code topic to get auto-indexed)",
+    "star_gate": 0,
+    "skip_reason": "Auto-crawled via GitHub topics + .claude-plugin/"
+  },
+  {
+    "repo": "PatrickJS/awesome-cursorrules",
+    "lane": "agent_skills",
+    "submit_via": "pr",
+    "target_file": "rules/",
+    "notes": "Strictly .mdc Cursor prompt rule files, not MCP servers or Agent Skills",
+    "star_gate": 0,
+    "skip_reason": "Cursor .mdc prompt rules only"
+  }
+]
