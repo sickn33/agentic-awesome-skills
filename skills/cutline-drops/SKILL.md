@@ -1,6 +1,6 @@
 ---
 name: cutline-drops
-description: "Verify live TikTok, Instagram Reels, and YouTube Shorts view counts, audit clip batches for suspicious engagement ratios, calculate clipping CPM ROI, and browse open 0%-creator-fee clipping drops via the remote Cutline MCP server and optional Base USDC x402 API."
+description: "Check public short-video metrics, flag unusual engagement and estimate clipping payouts with Cutline MCP. Paid x402 verification requires explicit approval."
 category: media
 risk: critical
 source: community

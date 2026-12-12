@@ -1,6 +1,6 @@
 ---
 name: wp-acf-to-blocks
-description: Migrate WordPress legacy themes from ACF / ACF Pro (fields, repeaters, Flexible Content) to native Gutenberg blocks, Block Bindings, block.json v3, and theme.json v3 while preserving existing post meta.
+description: "Inventory WordPress ACF fields, repeaters and Flexible Content before migrating to Gutenberg blocks and Block Bindings while preserving existing post metadata."
 risk: safe
 source: https://github.com/Guerrier-florian/wp-acf-to-blocks
 source_repo: Guerrier-florian/wp-acf-to-blocks
