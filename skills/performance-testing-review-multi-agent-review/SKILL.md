@@ -1,6 +1,6 @@
 ---
 name: performance-testing-review-multi-agent-review
-description: "Review a defined code diff from relevant correctness, authorization and performance perspectives; delegate only when authorized and reproduce findings centrally."
+description: "Compatibility alias of error-debugging-multi-agent-review. Review a code diff from multiple perspectives and delegate only when authorized."
 risk: critical
 source: community
 date_added: "2026-02-27"

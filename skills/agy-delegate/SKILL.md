@@ -76,11 +76,11 @@ Antigravity it will **not** commit (you will). Keep one task per brief. Full gui
 ### 2. Dispatch
 
 Send the brief to Antigravity with a separately obtained, reviewed upstream helper. It wraps `agy --print`, captures the run, and
-writes a structured `result.json` - so your only job is "run a command, read a file." (`<skill-dir>`
+writes a structured `result.json` - so your only job is "run a command, read a file." (`<reviewed-runtime>`
 below means the reviewed upstream runtime directory; this installed catalog directory has no executable helper.)
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a model label:                 add --model "<label from agy models>"
 # reasoning effort (low, medium, high): add --effort high
 # read-only (plan mode — no edits):     add --read-only

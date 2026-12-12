@@ -76,15 +76,14 @@ aws configure
 
 ## Criar Skill Com Template
 
+```bash
 ask new \
   --template hello-world \
   --skill-name auri \
   --language pt-BR
-
-
-## └── .Ask/Ask-Resources.Json
-
 ```
+
+Confira o arquivo `ask-resources.json` no projeto gerado, se disponível.
 
 ## 2.3 Configurar Invocation Name
 
@@ -466,22 +465,31 @@ def handle_discovery(event, context):
 
 ## Deploy Completo (Skill + Lambda)
 
+Exemplos para revisão. Confirme a conta, a região, os custos e a autorização antes de alterar recursos. Use apenas um dos caminhos de implantação e mantenha segredos fora do repositório e dos logs.
+
+```bash
 cd auri/
 ask deploy
+```
 
 
 ## Verificar Status
 
+```bash
 ask status
+```
 
 
 ## Testar No Simulador
 
+```bash
 ask dialog --locale pt-BR
+```
 
 
 ## Teste Especifico De Intent
 
+```bash
 ask simulate \
   --text "abrir auri" \
   --locale pt-BR \
@@ -490,6 +498,7 @@ ask simulate \
 
 ## Criar Lambda Manualmente
 
+```bash
 aws lambda create-function \
   --function-name auri-skill \
   --runtime python3.11 \
@@ -498,9 +507,11 @@ aws lambda create-function \
   --timeout 8 \
   --memory-size 512 \
   --zip-file fileb://function.zip
+```
 
 ## Adicionar Trigger Alexa
 
+```bash
 aws lambda add-permission \
   --function-name auri-skill \
   --statement-id alexa-skill-trigger \
@@ -512,13 +523,16 @@ aws lambda add-permission \
 
 ## Usar Secrets Manager
 
+```bash
 aws secretsmanager create-secret \
   --name auri/anthropic-key \
   --secret-string file://PRIVATE_UNTRACKED_SECRET_FILE.json
+```
 
 
 ## Lambda Acessa Via Sdk:
 
+```python
 import boto3, json
 def get_secret(secret_name):
     client = boto3.client('secretsmanager')

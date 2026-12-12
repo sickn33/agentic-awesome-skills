@@ -23,12 +23,10 @@ actually ran into `result.json` — if something behaves oddly, check which bina
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-(`<skill-dir>` is wherever this skill is installed — the folder containing its `SKILL.md`. On Claude
-Code it's the printed "Base directory for this skill"; on other orchestrators substitute that install
-path. See [`SKILL.md`](../SKILL.md) if you need to locate it.)
+(`<reviewed-runtime>` is the directory of the separately reviewed upstream runtime. The AAS documentation does not include this helper.)
 
 Options:
 
@@ -152,7 +150,7 @@ Two alternatives exist if you ever want them, but the helper is the recommended 
   summary, and thread-id extraction the helper does for you.
 - **The openai-codex Claude Code plugin's companion CLI** (`task`/`status`/`result`) — richer job
   tracking if you have that plugin installed. It runs Codex as a background job behind a broker process,
-  so you track jobs through `queued`/`running` states; the bundled helper instead spawns `codex`
+  so you track jobs through `queued`/`running` states; the separately reviewed upstream helper instead spawns `codex`
   in-process and blocks until completion, so the only state to track is whether `result.json` exists —
   which is why it's the default here.
 

@@ -60,7 +60,7 @@ Re-dispatch the correction with the needed context:
 
 ```bash
 echo "The fix is right, but the tests mock the DB session: use the real migrated fixture and
-remove the unused import." | node "<skill-dir>/scripts/relay.mjs" --cd /path/to/repo --allow-all-tools
+remove the unused import." | node "<reviewed-runtime>/scripts/relay.mjs" --cd /path/to/repo --allow-all-tools
 ```
 
 Use `--session <id>` from the previous run's `result.json` to resume the session with the delta

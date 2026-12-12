@@ -1,7 +1,7 @@
 # debate-review JSON contracts
 
 Three documents flow through one run. Each implementer returns its document as the only fenced
-```json block in its final message. The script extracts it and checks it against the contract below.
+`json` block in its final message. The script extracts it and checks it against the contract below.
 Anything that fails the check stops the run. Nothing gets posted.
 
 The script reads sections 1, 2, and 3 below by heading order and pastes them into the briefs. Don't

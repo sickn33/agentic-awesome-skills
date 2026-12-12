@@ -163,9 +163,12 @@ Formas de enviar parametros:
 ```json
 {
   "update_id": 123,
-  "message": { ... },
-  "callback_query": { ... },
-  "inline_query": { ... }
+  "message": {
+    "message_id": 1,
+    "date": 1709000000,
+    "chat": { "id": 123, "type": "private" },
+    "text": "Hello"
+  }
 }
 ```
 
@@ -173,10 +176,10 @@ Formas de enviar parametros:
 ```json
 {
   "message_id": 1,
-  "from": { "id": 123, "first_name": "User" },
+  "from": { "id": 123, "is_bot": false, "first_name": "User" },
   "chat": { "id": 123, "type": "private" },
   "date": 1709000000,
-  "text": "Hello",
+  "text": "/start",
   "entities": [{ "type": "bot_command", "offset": 0, "length": 6 }]
 }
 ```
@@ -185,8 +188,9 @@ Formas de enviar parametros:
 ```json
 {
   "id": "query123",
-  "from": { "id": 123 },
-  "message": { ... },
+  "from": { "id": 123, "is_bot": false, "first_name": "User" },
+  "inline_message_id": "example-inline-id",
+  "chat_instance": "example-chat-instance",
   "data": "callback_data_string"
 }
 ```
@@ -233,7 +237,7 @@ Formas de enviar parametros:
 ```
 
 ### MarkdownV2
-```
+````
 *bold*
 _italic_
 __underline__
@@ -247,7 +251,7 @@ python code
 [link](https://example\.com)
 [user](tg://user?id=123)
 >blockquote
-```
+````
 
 **Caracteres a escapar no MarkdownV2:** `_ * [ ] ( ) ~ ` > # + - = | { } . !`
 

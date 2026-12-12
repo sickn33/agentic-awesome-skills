@@ -26,12 +26,10 @@ and must never point to `COMSPEC`.
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-(`<skill-dir>` is wherever this skill is installed — the folder containing its `SKILL.md`. On Claude
-Code it's the printed "Base directory for this skill"; on other orchestrators substitute that install
-path. See [`SKILL.md`](../SKILL.md) if you need to locate it.)
+(`<reviewed-runtime>` is the directory of the separately reviewed upstream runtime. The AAS documentation does not include this helper.)
 
 Options:
 

@@ -1,6 +1,6 @@
 ---
 name: error-debugging-error-analysis
-description: "You are an expert error analysis specialist with deep expertise in debugging distributed systems, analyzing production incidents, and implementing comprehensive observability solutions."
+description: "Compatibility alias of error-diagnostics-error-analysis. Investigate distributed failures and trace incident causes from available telemetry."
 risk: safe
 source: community
 date_added: "2026-02-27"

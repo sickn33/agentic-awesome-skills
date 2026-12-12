@@ -17,7 +17,7 @@ commits.
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
 | Flag | Effect |
@@ -47,7 +47,7 @@ cwd, so they mean what they look like they mean regardless of flag order.
 LM Studio - so a delegated run can go to a model on the user's own hardware:
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo \
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo \
   --model openai/<served-model-name> --api-base http://127.0.0.1:<port>/v1 \
   --edit-format whole --file src/target.py
 ```
