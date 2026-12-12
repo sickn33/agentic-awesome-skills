@@ -58,6 +58,29 @@ class ReviewedBoundaries(unittest.TestCase):
             self.assertIsNone(value)
             self.assertTrue(error)
 
+    def test_packaged_reference_panel_is_lossless_and_rejects_partial_data(self):
+        load = helpers('skills/sybil-glm53-offload-setup/bench/score_ref_panel.py', ['load_panel'],
+                       {'json': json, 'hashlib': hashlib, 'Path': Path})['load_panel']
+        source = ROOT / 'skills/sybil-glm53-offload-setup/reference/glm-5.3-flash-exl3-ref-panel.json'
+        rows = load(source)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
+                         '3445baefa35851f7f431b4f46fc2266a9d234d79526b1d4fc1216093f552f269')
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'panel.json'
+            path.write_text('[{"prompt":"example"}]')
+            self.assertEqual(load(path), [{'prompt': 'example'}])
+            shutil.copyfile(source, path)
+            with self.assertRaisesRegex(ValueError, 'Missing'):
+                load(path)
+            for i in (1, 2):
+                suffix = f'.part{i}.json'
+                shutil.copyfile(source.with_suffix(suffix), path.with_suffix(suffix))
+            self.assertEqual(load(path), rows)
+            path.with_suffix('.part2.json').write_text('[]')
+            with self.assertRaisesRegex(ValueError, 'digest'):
+                load(path)
+
     def test_disk_probe_preserves_collisions_and_checks_readback(self):
         import errno
         import io

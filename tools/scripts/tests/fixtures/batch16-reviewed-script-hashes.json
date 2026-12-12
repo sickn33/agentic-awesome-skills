@@ -6,5 +6,6 @@
   "skills/shopify-development/scripts/shopify_graphql.py": "4406b00ca1dc0966d8dfbf6e5248973a83f71a465c6f4799bc079be8213707ba",
   "skills/diary/scripts/fetch_diaries.py": "7404757992c59d58d67812aeab6c47565a15a2425067c7b48e7969c87b168045",
   "skills/diary/scripts/prepare_context.py": "d5f8b0616cb5a90ebc55067cfc57b1f39ecfb99ed545856244c16e604d214b3f",
-  "skills/sybil-glm53-offload-setup/docker/preflight.py": "081ce39e4463c5e6394d58783a0782058140530b5130ca164db414a570f014f9"
+  "skills/sybil-glm53-offload-setup/docker/preflight.py": "081ce39e4463c5e6394d58783a0782058140530b5130ca164db414a570f014f9",
+  "skills/sybil-glm53-offload-setup/bench/score_ref_panel.py": "20b432c614c53229a2b3952c5bb7d7fd53109e636a2fb04a86e89741a1260fb4"
 }
