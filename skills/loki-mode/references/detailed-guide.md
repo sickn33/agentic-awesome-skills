@@ -598,7 +598,7 @@ confidence < 0.40   -->  Escalate immediately
 
 ```yaml
 principles:
-  - "Less is more" - focused beats comprehensive
+  - Less is more — focused beats comprehensive
   - Manual selection outperforms automatic RAG
   - Fresh conversations per major task
   - Remove outdated information aggressively

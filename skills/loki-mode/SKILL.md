@@ -19,6 +19,8 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## Prerequisites
 
+The two `package.json` files under `examples/todo-app-generated/backend` and `examples/todo-app-generated/frontend` belong to a historical sample. Neither is required to read this guide. Review each manifest, lockfile and lifecycle script before any isolated install. The example report describes a past dependency state and is not a current test result. Consult the [demo notes](demo/README.md) for the archived GIF.
+
 ```bash
 # Launch with normal permission prompts enabled
 claude

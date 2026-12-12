@@ -282,7 +282,7 @@ handoff(
     "pre_fetched": {
       "files": ["src/auth/middleware.ts", "src/routes/index.ts"],
       "architecture": "...",
-      "recent_changes": [...]
+      "recent_changes": []
     }
   },
   "return_expected": true,

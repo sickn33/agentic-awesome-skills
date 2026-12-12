@@ -8,6 +8,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from lib import models
+from unittest.mock import patch
+
+
+def setUpModule():
+    # Keep unit tests independent of real provider settings and model caches.
+    for target in ("get_cached_model", "set_cached_model"):
+        isolated = patch.object(models.cache, target, return_value=None)
+        isolated.start()
+        unittest.addModuleCleanup(isolated.stop)
+
 
 
 class TestParseVersion(unittest.TestCase):
@@ -84,17 +94,20 @@ class TestSelectXAIModel(unittest.TestCase):
             "fake-key",
             policy="latest"
         )
-        self.assertEqual(result, "grok-4-latest")
+        self.assertEqual(result, "grok-4-1-fast")
 
     def test_stable_policy(self):
-        # Clear cache first to avoid interference
-        from lib import cache
-        cache.MODEL_CACHE_FILE.unlink(missing_ok=True)
         result = models.select_xai_model(
             "fake-key",
             policy="stable"
         )
-        self.assertEqual(result, "grok-4")
+        self.assertEqual(result, "grok-4-1-fast")
+
+    def test_alias_does_not_inherit_cached_policy(self):
+        with patch.dict(models.XAI_ALIASES, stable="stable-test", latest="latest-test"):
+            with patch.object(models.cache, "get_cached_model", return_value="previous"):
+                self.assertEqual(models.select_xai_model("fake", "stable"), "stable-test")
+                self.assertEqual(models.select_xai_model("fake", "latest"), "latest-test")
 
     def test_pinned_policy(self):
         result = models.select_xai_model(
@@ -128,7 +141,7 @@ class TestGetModels(unittest.TestCase):
         mock_xai = [{"id": "grok-4-latest", "created": 1704067200}]
         result = models.get_models(config, mock_openai, mock_xai)
         self.assertEqual(result["openai"], "gpt-5.2")
-        self.assertEqual(result["xai"], "grok-4-latest")
+        self.assertEqual(result["xai"], "grok-4-1-fast")
 
 
 if __name__ == "__main__":
