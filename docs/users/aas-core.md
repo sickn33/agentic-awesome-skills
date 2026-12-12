@@ -257,6 +257,11 @@ fields; Core also has indexed trigger metadata, so result sets can differ.
 
 ### Read the complete bundle
 
+Core checks that each catalog ID maps to one distinct, in-bounds record.
+When you ask for content, it reads just that record, verifies both the record
+and text digests, and checks the ID before returning any text. If a local file
+has changed, restore it from the pinned catalog before retrying.
+
 After `get_skill`, follow its relative references with `list_skill_files`, for
 example `{"id":"debugging-strategies","limit":20}`. Follow `nextCursor` until
 it is `null`. Then call `read_skill_file` with
