@@ -156,7 +156,7 @@ Fan out **one subagent per source**, all in parallel, using the Task/Agent tool
   source_url: <full URL>
   source_type: review | reddit | youtube | forum | social
   date: <as precise as the page allows; "undated" if truly absent>
-  context: <one line: who's speaking, star rating, what they were replying to>
+  context: "<one line: who's speaking, star rating, what they were replying to>"
   intensity: <1-5 per the rubric in voc-mining-judgment.md>
   theme: pain | desire | objection | vocabulary | switching-trigger
   segment_signal: <role/identity cues in the text, or "none">

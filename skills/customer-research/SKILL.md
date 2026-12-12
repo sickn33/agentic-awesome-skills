@@ -53,6 +53,7 @@ Most engagements combine both. Establish which mode applies before proceeding.
 - Segment responses by customer tier, use case, or tenure before drawing conclusions
 - Flag: what open-ended answers say vs. what multiple-choice answers say (they often conflict)
 - Identify recurring and contradictory responses across the full sample; do not discard a fixed percentage as noise
+- Report returns per eligible invitee when eligibility is known, valid answers per return and selections per valid respondent. Keep explicit “none” separate from missing answers. For multiple responses count each person once per option and disclose that percentages may exceed 100% in total. Check nonresponse before generalizing.
 
 **Customer support conversations**
 - Mine for: recurring complaints, confusion points, feature requests, and "I wish it could…" language
@@ -99,7 +100,7 @@ After extracting from individual assets:
 1. **Cluster by theme** — group similar pains, outcomes, and triggers across assets
 2. **Frequency + intensity scoring** — how often does a theme appear, and how strongly is it felt?
 3. **Segment by customer profile** — do patterns differ by company size, role, use case, or tenure?
-4. **Identify the "money quotes"** — 5-10 verbatim quotes that best represent each theme
+4. **Identify the "money quotes"** — use up to 10 verified verbatim quotes per theme. For coded labels alone, report that quotations are unavailable and omit the quote bank. Count distinct speakers for interview reach and label repeated mentions separately.
 5. **Flag contradictions** — where do customers say one thing but do another?
 
 ### Research Quality Guardrails

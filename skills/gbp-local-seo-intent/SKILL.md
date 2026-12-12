@@ -146,7 +146,7 @@ Never ask for a Notion password or token.
 
 ```csv
 Row ID,Row Type,GBP Element,Value,Primary Keyword,Supporting Keywords,Search Intent,Landing Page URL,Media Attached,Post Type,Call To Action,Publish Date,Expiry Date,Review Rating,Review Date,Review Reply Status,Reviewer Response,Category Role,Visibility,Action Type,Data Quality Status,Verified,Owner,Review Date Check,Status,Notes
-,Profile,Business description,"Example Retail is a home and kitchen goods shop in Example City selling cookware, storage and small appliances, with same-day local delivery across Example City and the surrounding area. Walk in for advice, order online, or call the shop.",example retail example city,"home and kitchen goods shop; small appliance shop",Local intent,https://example.com/,None,None,None,,, , ,Not applicable,Not applicable,Not applicable,Public,Set up,Incomplete,false,Unknown,2026-10-27,Planned,"Example row - replace every value before use."
+,Profile,Business description,"Example Retail is a home and kitchen goods shop in Example City selling cookware, storage and small appliances, with same-day local delivery across Example City and the surrounding area. Walk in for advice, order online, or call the shop.",example retail example city,"home and kitchen goods shop; small appliance shop",Local intent,https://example.com/,None,None,None,,,,,Not applicable,Not applicable,Not applicable,Public,Set up,Incomplete,false,Unknown,2026-10-27,Planned,"Example row - replace every value before use."
 ```
 
 ```sql

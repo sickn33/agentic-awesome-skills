@@ -286,7 +286,7 @@ python scripts/create_pdf_slides.py \
 --aspect-ratio RATIO           # 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 (default: 16:9)
 --resolution 1K|2K|4K          # default: 2K
 --page N                        # 0=auto, 1-100 (default: 1)
---content-detail concise|standard # default: standard
+--content-detail concise|standard # default: concise
 ```
 
 **Step 3: Handle Results**
@@ -696,7 +696,7 @@ The scripts implement a subset of parameters from [2slides API](https://2slides.
 | | `--aspect-ratio` | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 |
 | | `--resolution` | 1K, 2K, 4K |
 | | `--content-detail` | concise, standard |
-| `create_pdf_slides.py` | Same as above + `--design-style` / `--design-spec` (free text) | |
+| `create_pdf_slides.py` | `--content` (required), `--language`, `--aspect-ratio`, `--resolution`, `--page`, `--content-detail`, `--design-style` / `--design-spec` | Design accepts free text. PDF generation has no `--mode` option. |
 | `generate_narration.py` | `--voice` | 30 voices (Puck, Aoede, Charon, …); use `--list-voices` |
 | | `--language` | Auto, English, Spanish, Arabic, Portuguese, Indonesian, Japanese, Russian, Hindi, French, German, Vietnamese, Turkish, Polish, Italian, Korean, Simplified Chinese, Traditional Chinese |
 | | `--multi-speaker` | enabled when present |

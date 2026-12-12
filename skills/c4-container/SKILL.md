@@ -116,8 +116,8 @@ For each container API, create an OpenAPI/Swagger specification:
 ```yaml
 openapi: 3.1.0
 info:
-  title: [Container Name] API
-  description: [API description]
+  title: "[Container Name] API"
+  description: "[API description]"
   version: 1.0.0
 servers:
   - url: https://api.example.com
@@ -125,8 +125,8 @@ servers:
 paths:
   /api/resource:
     get:
-      summary: [Operation summary]
-      description: [Operation description]
+      summary: "[Operation summary]"
+      description: "[Operation description]"
       parameters:
         - name: param1
           in: query
@@ -134,7 +134,7 @@ paths:
             type: string
       responses:
         '200':
-          description: [Response description]
+          description: "[Response description]"
           content:
             application/json:
               schema:

@@ -1,6 +1,6 @@
 ---
 name: screen-reader-testing
-description: "Practical guide to testing web applications with screen readers for comprehensive accessibility validation."
+description: "Test web forms and announcements with screen readers, including VoiceOver on Safari. Check navigation, ARIA and dynamic feedback."
 risk: safe
 source: community
 date_added: "2026-02-27"
