@@ -55,11 +55,11 @@ This is an independent community project, not affiliated with or endorsed by Goo
 
 ## Watch the Introduction
 
-A 40-second introduction to Agentic Awesome Skills and AAS Core, with music and on-screen explanations.
+In 50 seconds, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
 
-https://github.com/user-attachments/assets/0129747c-3e92-4a18-805f-58fe2e59909b
+https://github.com/user-attachments/assets/9aff61fb-681e-4277-9e3e-bc5101e0db69
 
-You can also [watch the video on the AAS website](https://aaskills.tech/).
+[Explore the AAS library](https://aaskills.tech/).
 
 ## Support the Project
 
