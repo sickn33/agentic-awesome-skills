@@ -244,7 +244,7 @@ class LaunchChecklistGenerator:
                     {'task': 'Subtitle (30 chars max)', 'status': 'pending'},
                     {'task': 'Promotional text (170 chars max)', 'status': 'pending'},
                     {'task': 'Description (4000 chars max)', 'status': 'pending'},
-                    {'task': 'Keywords (100 chars, comma-separated)', 'status': 'pending'},
+                    {'task': 'Keywords (100 UTF-8 bytes including commas)', 'status': 'pending'},
                     {'task': 'Category selection (primary + secondary)', 'status': 'pending'}
                 ]
             },
@@ -466,9 +466,10 @@ class LaunchChecklistGenerator:
             validation_results['warnings'].append("Subtitle is empty - consider adding for better discoverability")
 
         keywords = app_data.get('keywords', '')
-        if len(keywords) < 80:
-            validation_results['warnings'].append(
-                f"Keywords field underutilized ({len(keywords)}/100 chars) - add more keywords"
+        keyword_bytes = len(keywords.encode("utf-8"))
+        if keyword_bytes > 100:
+            validation_results['errors'].append(
+                f"Keywords exceed limit: {keyword_bytes}/100 UTF-8 bytes"
             )
 
     def _validate_google_compliance(

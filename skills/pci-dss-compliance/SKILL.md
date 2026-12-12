@@ -1,7 +1,6 @@
 ---
 name: pci-dss-compliance
-description: Implement PCI DSS requirements for payment card data. Configure cardholder
-  data environment and security controls. Use when processing payment cards.
+description: "Prepare a PCI DSS assessment of a cardholder data environment. Scope payment flows and review segmentation, encryption, monitoring and supporting evidence with the assessor."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -372,62 +371,62 @@ time_synchronization:
 ```yaml
 pci_dss_checklist:
   scoping:
-    - [ ] CDE boundaries identified and documented
-    - [ ] All in-scope systems inventoried
-    - [ ] Network segmentation validated
-    - [ ] Data flow diagrams current and accurate
-    - [ ] SAQ type determined (if applicable)
-    - [ ] Third-party service providers identified
+    - "[ ] CDE boundaries identified and documented"
+    - "[ ] All in-scope systems inventoried"
+    - "[ ] Network segmentation validated"
+    - "[ ] Data flow diagrams current and accurate"
+    - "[ ] SAQ type determined (if applicable)"
+    - "[ ] Third-party service providers identified"
 
   network_security:
-    - [ ] Firewalls/security groups restrict CDE access
-    - [ ] Default deny rules on all CDE boundaries
-    - [ ] Wireless networks segmented from CDE
-    - [ ] Remote access uses MFA
-    - [ ] All firewall rules documented with business justification
-    - [ ] Rules reviewed semi-annually
+    - "[ ] Firewalls/security groups restrict CDE access"
+    - "[ ] Default deny rules on all CDE boundaries"
+    - "[ ] Wireless networks segmented from CDE"
+    - "[ ] Remote access uses MFA"
+    - "[ ] All firewall rules documented with business justification"
+    - "[ ] Rules reviewed semi-annually"
 
   data_protection:
-    - [ ] PAN masked when displayed (BIN and last four max with documented exceptions)
-    - [ ] Stored PAN encrypted with AES-256 or equivalent
-    - [ ] Sensitive auth data not stored after authorization
-    - [ ] Encryption keys managed per Req 3.6/3.7
-    - [ ] TLS 1.2+ for all cardholder data transmission
-    - [ ] Tokenization implemented where feasible
+    - "[ ] PAN masked when displayed (BIN and last four max with documented exceptions)"
+    - "[ ] Stored PAN encrypted with AES-256 or equivalent"
+    - "[ ] Sensitive auth data not stored after authorization"
+    - "[ ] Encryption keys managed per Req 3.6/3.7"
+    - "[ ] TLS 1.2+ for all cardholder data transmission"
+    - "[ ] Tokenization implemented where feasible"
 
   access_control:
-    - [ ] Access restricted on need-to-know basis
-    - [ ] Unique IDs for all users
-    - [ ] MFA for all access into CDE
-    - [ ] MFA for all remote/non-console admin access
-    - [ ] Default/vendor passwords changed
-    - [ ] Shared/group accounts not used (or tightly controlled)
-    - [ ] Access reviewed at least every 6 months
+    - "[ ] Access restricted on need-to-know basis"
+    - "[ ] Unique IDs for all users"
+    - "[ ] MFA for all access into CDE"
+    - "[ ] MFA for all remote/non-console admin access"
+    - "[ ] Default/vendor passwords changed"
+    - "[ ] Shared/group accounts not used (or tightly controlled)"
+    - "[ ] Access reviewed at least every 6 months"
 
   monitoring:
-    - [ ] Audit logs capture all required events (Req 10.2)
-    - [ ] Log entries include all required fields (Req 10.3)
-    - [ ] Logs protected from modification
-    - [ ] Logs retained 12 months (3 months immediately available)
-    - [ ] Time synchronization configured (NTP)
-    - [ ] Daily log review process or automated alerting
-    - [ ] File integrity monitoring on critical files
+    - "[ ] Audit logs capture all required events (Req 10.2)"
+    - "[ ] Log entries include all required fields (Req 10.3)"
+    - "[ ] Logs protected from modification"
+    - "[ ] Logs retained 12 months (3 months immediately available)"
+    - "[ ] Time synchronization configured (NTP)"
+    - "[ ] Daily log review process or automated alerting"
+    - "[ ] File integrity monitoring on critical files"
 
   testing:
-    - [ ] Internal vulnerability scans quarterly
-    - [ ] External ASV scans quarterly (passing)
-    - [ ] Internal penetration test annually
-    - [ ] External penetration test annually
-    - [ ] Segmentation test annually (or after changes)
-    - [ ] Applicable public-web-app protections and assessments verified against current 6.4 requirements; a WAF is not a blanket testing substitute
-    - [ ] IDS/IPS monitoring all CDE network traffic
+    - "[ ] Internal vulnerability scans quarterly"
+    - "[ ] External ASV scans quarterly (passing)"
+    - "[ ] Internal penetration test annually"
+    - "[ ] External penetration test annually"
+    - "[ ] Segmentation test annually (or after changes)"
+    - "[ ] Applicable public-web-app protections and assessments verified against current 6.4 requirements; a WAF is not a blanket testing substitute"
+    - "[ ] IDS/IPS monitoring all CDE network traffic"
 
   policies:
-    - [ ] Information security policy reviewed annually
-    - [ ] Security awareness training for all personnel
-    - [ ] Incident response plan documented and tested
-    - [ ] Third-party service provider compliance confirmed
-    - [ ] Risk assessment performed annually
+    - "[ ] Information security policy reviewed annually"
+    - "[ ] Security awareness training for all personnel"
+    - "[ ] Incident response plan documented and tested"
+    - "[ ] Third-party service provider compliance confirmed"
+    - "[ ] Risk assessment performed annually"
 ```
 
 ## Best Practices

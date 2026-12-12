@@ -1,7 +1,7 @@
 ---
 name: monorepo-management
 description: "Build efficient, scalable monorepos that enable code sharing, consistent tooling, and atomic changes across multiple packages and applications."
-risk: safe
+risk: critical
 source: community
 date_added: "2026-02-27"
 ---
@@ -28,8 +28,8 @@ Build efficient, scalable monorepos that enable code sharing, consistent tooling
 
 ## Instructions
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
+- Identify the existing package manager, lockfile, workspace boundaries and task runner. Keep a planning request read-only. Installation, remote caching, deployment and publication require separate authorization.
+- Select the relevant configuration files from the playbook. Preserve existing scripts, check task dependencies and run the affected tests before a wider migration.
 - Provide actionable steps and verification.
 - If detailed examples are required, open `resources/implementation-playbook.md`.
 

@@ -1,7 +1,6 @@
 ---
 name: audit-logging
-description: Implement centralized audit logging and SIEM integration. Configure log
-  retention and security monitoring. Use when implementing audit trail requirements.
+description: "Plan centralized audit logging and SIEM ingestion across hosts and applications. Choose events, structure JSON logs, configure forwarding and review retention."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -248,7 +247,9 @@ def audit_trail(audit_logger, resource_name):
 
 ## Fluentd / Fluent Bit Log Aggregation
 
-```yaml
+This example uses Fluent Bit classic configuration syntax. Review log access, redaction and the approved destination before enabling forwarding.
+
+```ini
 # fluent-bit.conf - lightweight agent on each node
 [SERVICE]
     Flush         5
@@ -350,36 +351,36 @@ For local verification, use a project-reviewed manifest with a fixed approved di
 ```yaml
 siem_integration:
   log_sources:
-    - [ ] Operating system auth logs (syslog, journald)
-    - [ ] Application audit logs (structured JSON)
-    - [ ] Cloud provider audit trails (CloudTrail, Activity Log, Audit Logs)
-    - [ ] Database query and access logs
-    - [ ] Network flow logs and firewall logs
-    - [ ] Container and orchestrator logs (Kubernetes audit)
-    - [ ] WAF and CDN access logs
-    - [ ] VPN and remote access logs
+    - "[ ] Operating system auth logs (syslog, journald)"
+    - "[ ] Application audit logs (structured JSON)"
+    - "[ ] Cloud provider audit trails (CloudTrail, Activity Log, Audit Logs)"
+    - "[ ] Database query and access logs"
+    - "[ ] Network flow logs and firewall logs"
+    - "[ ] Container and orchestrator logs (Kubernetes audit)"
+    - "[ ] WAF and CDN access logs"
+    - "[ ] VPN and remote access logs"
 
   normalization:
-    - [ ] Common event format (CEF) or OCSF schema
-    - [ ] Consistent timestamp format (ISO 8601 / UTC)
-    - [ ] Unified user identity fields
-    - [ ] Standardized severity levels
+    - "[ ] Common event format (CEF) or OCSF schema"
+    - "[ ] Consistent timestamp format (ISO 8601 / UTC)"
+    - "[ ] Unified user identity fields"
+    - "[ ] Standardized severity levels"
 
   alerting_rules:
-    - [ ] Multiple failed login attempts (brute force)
-    - [ ] Login from unusual location or device
-    - [ ] Privilege escalation events
-    - [ ] Sensitive data bulk export
-    - [ ] Administrative action outside change window
-    - [ ] Service account anomalous activity
-    - [ ] Log forwarding gap or interruption
+    - "[ ] Multiple failed login attempts (brute force)"
+    - "[ ] Login from unusual location or device"
+    - "[ ] Privilege escalation events"
+    - "[ ] Sensitive data bulk export"
+    - "[ ] Administrative action outside change window"
+    - "[ ] Service account anomalous activity"
+    - "[ ] Log forwarding gap or interruption"
 
   operational:
-    - [ ] Log pipeline health monitoring
-    - [ ] Storage capacity alerting
-    - [ ] Retention policy enforcement verified
-    - [ ] Backup of log archives confirmed
-    - [ ] Access to log systems restricted and audited
+    - "[ ] Log pipeline health monitoring"
+    - "[ ] Storage capacity alerting"
+    - "[ ] Retention policy enforcement verified"
+    - "[ ] Backup of log archives confirmed"
+    - "[ ] Access to log systems restricted and audited"
 ```
 
 ## Best Practices

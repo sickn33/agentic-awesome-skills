@@ -154,7 +154,19 @@ class LocalizationHelper:
             if field not in limits:
                 continue
 
-            # Estimate target length
+            # A character expansion factor cannot predict the byte length of a translation.
+            if platform == "apple" and field == "keywords":
+                warnings.append("keywords: validate the actual translation against 100 UTF-8 bytes")
+                localized_metadata[field] = {
+                    "original_text": text,
+                    "original_length": len(text.encode("utf-8")),
+                    "length_unit": "UTF-8 bytes",
+                    "estimated_target_length": None,
+                    "character_limit": limits[field],
+                    "fits_within_limit": None,
+                    "translation_notes": ["Validate the supplied translation in UTF-8 bytes."],
+                }
+                continue
             estimated_length = int(len(text) * char_multiplier)
             limit = limits[field]
 
@@ -278,7 +290,9 @@ class LocalizationHelper:
             if field not in limits:
                 continue
 
-            actual_length = len(text.encode("utf-8")) if platform == "apple" and field == "keywords" else len(text)
+            is_keyword_field = platform == "apple" and field == "keywords"
+            unit = "UTF-8 bytes" if is_keyword_field else "characters"
+            actual_length = len(text.encode("utf-8")) if is_keyword_field else len(text)
             limit = limits[field]
             is_within_limit = actual_length <= limit
 
@@ -293,7 +307,7 @@ class LocalizationHelper:
             if not is_within_limit:
                 validation_results['is_valid'] = False
                 validation_results['errors'].append(
-                    f"{field} exceeds limit: {actual_length}/{limit} characters"
+                    f"{field} exceeds limit: {actual_length}/{limit} {unit}"
                 )
 
         # Quality checks

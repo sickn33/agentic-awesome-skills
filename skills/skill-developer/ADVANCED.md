@@ -34,8 +34,7 @@ Ideas and concepts for future improvements to the skill system.
 {
   "my-advanced-skill": {
     "dependsOn": ["prerequisite-skill", "base-skill"],
-    "type": "domain",
-    ...
+    "type": "domain"
   }
 }
 ```
@@ -123,8 +122,7 @@ Ideas and concepts for future improvements to the skill system.
   "my-skill": {
     "version": "2.1.0",
     "minClaudeVersion": "1.5.0",
-    "changelog": "Added support for new workflow patterns",
-    ...
+    "changelog": "Added support for new workflow patterns"
   }
 }
 ```
@@ -157,7 +155,7 @@ Ideas and concepts for future improvements to the skill system.
 
 ## Skill Testing Framework
 
-**Illustrative custom-system state (verify actual implementation):** Manual testing with npx tsx commands
+**Illustrative custom-system state (verify actual implementation):** Local fixture testing
 
 **Future Enhancement:** Automated skill testing
 

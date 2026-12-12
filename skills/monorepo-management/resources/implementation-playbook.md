@@ -70,8 +70,9 @@ cd my-monorepo
 
 ### Configuration
 
+`turbo.json`
+
 ```json
-// turbo.json
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": ["**/.env.*local"],
@@ -99,8 +100,9 @@ cd my-monorepo
 }
 ```
 
+`package.json (root)`
+
 ```json
-// package.json (root)
 {
   "name": "my-monorepo",
   "private": true,
@@ -113,8 +115,7 @@ cd my-monorepo
     "dev": "turbo run dev",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "clean": "turbo run clean"
+    "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {
     "turbo": "^2.0.0",
@@ -127,8 +128,9 @@ cd my-monorepo
 
 ### Package Structure
 
+`packages/ui/package.json`
+
 ```json
-// packages/ui/package.json
 {
   "name": "@repo/ui",
   "version": "0.0.0",
@@ -245,8 +247,9 @@ nx generate @nx/js:lib utils
 
 ### Configuration
 
+`nx.json`
+
 ```json
-// nx.json
 {
   "extends": "nx/presets/npm.json",
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
@@ -300,8 +303,9 @@ nx run-many --target=build --all --parallel=3
 
 ### TypeScript Configuration
 
+`packages/tsconfig/base.json`
+
 ```json
-// packages/tsconfig/base.json
 {
   "compilerOptions": {
     "strict": true,
@@ -317,8 +321,11 @@ nx run-many --target=build --all --parallel=3
   },
   "exclude": ["node_modules"]
 }
+```
 
-// packages/tsconfig/react.json
+`packages/tsconfig/react.json`
+
+```json
 {
   "extends": "./base.json",
   "compilerOptions": {
@@ -326,8 +333,11 @@ nx run-many --target=build --all --parallel=3
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   }
 }
+```
 
-// apps/web/tsconfig.json
+`apps/web/tsconfig.json`
+
+```json
 {
   "extends": "@repo/tsconfig/react.json",
   "compilerOptions": {
@@ -462,22 +472,19 @@ import type { User, CreateUserInput } from '@repo/types';
 
 ### Turborepo Caching
 
+This is an alternative, partial task configuration. Preserve any build dependencies needed by your tests. Keep `$TURBO_DEFAULT$` when adding inputs. Exclude framework caches and secrets from shared artifacts.
+
+`turbo.json`
+
 ```json
-// turbo.json
 {
   "tasks": {
     "build": {
-      // Build depends on dependencies being built first
       "dependsOn": ["^build"],
-
-      // Cache these outputs
-      "outputs": ["dist/**", ".next/**"],
-
-      // Cache based on these inputs (default: all files)
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
       "inputs": ["$TURBO_DEFAULT$", "tsconfig.json"]
     },
     "test": {
-      // Run tests in parallel, don't depend on build
       "cache": true,
       "outputs": ["coverage/**"]
     }
@@ -506,6 +513,8 @@ npx turbo link
 
 ### GitHub Actions
 
+Example for an isolated, unprivileged runner. Before enabling it, use supported versions for your project, pin reviewed actions by commit and keep secrets out of untrusted builds.
+
 ```yaml
 # .github/workflows/ci.yml
 name: CI
@@ -516,6 +525,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -524,6 +536,7 @@ jobs:
       - uses: actions/checkout@v3
         with:
           fetch-depth: 0  # For Nx affected commands
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v2
         with:
@@ -550,17 +563,17 @@ jobs:
         run: pnpm turbo run type-check
 ```
 
-### Deploy Affected Only
+### Identify affected apps
 
 ```yaml
-# Deploy only changed apps
-- name: Deploy affected apps
+# Use a fetched comparison base for this pull request
+- name: Identify affected apps
   run: |
     set -euo pipefail
     pnpm nx show projects --affected --base=origin/main --head=HEAD --json > affected.json
+    jq -e 'type == "array"' affected.json >/dev/null
     if jq -e 'index("web") != null' affected.json >/dev/null; then
-      echo "Deploying web app"
-      pnpm --filter web deploy
+      echo "Web changed. Review deployment separately."
     fi
 ```
 
@@ -587,6 +600,8 @@ jobs:
 Review cache trust and upload contents before enabling remote caching; never cache credentials, personal data or privileged outputs for untrusted pull requests. The examples mix separate tool setups: pin compatible Node/package-manager/tool releases and adapt legacy ESLint config before use.
 
 ## Publishing Packages
+
+Only run release steps for an explicitly authorized release. The example workflow assumes an approved release script, a protected environment and separate credentials. Never expose those credentials to a pull request build.
 
 ```bash
 # Using Changesets

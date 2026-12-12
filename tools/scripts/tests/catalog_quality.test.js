@@ -246,3 +246,113 @@ test("overlapping editions explain the alternative and distinguish their scope",
   assert.doesNotMatch(tests, /\bit\([^\n]*=>\s*\{\s*\}\)/);
   assert.match(tests, /import \{[^}]*waitFor[^}]*\} from '@testing-library\/react-native'/);
 });
+
+function examples(id, format, file = "SKILL.md") {
+  const source = fs.readFileSync(path.resolve(__dirname, "../../../skills", id, file), "utf8");
+  const blocks = [...source.matchAll(/^```(\w+)\r?\n([\s\S]*?)\r?\n```[ \t]*\r?$/gm)]
+    .filter((match) => match[1] === format);
+  assert.ok(blocks.length, `${id}/${file} has no ${format} examples`);
+  return blocks.map(([, , body]) => format === "json" ? JSON.parse(body) : require("yaml").parse(body));
+}
+
+test("YAML checklists remain strings and each safeguard retains its own actions", () => {
+  const refs = ["access-review", "asset-inventory", "change-management", "disaster-recovery",
+    "gcp-audit-logs", "gdpr-compliance", "vendor-management"];
+  const entries = ["audit-logging", "azure-monitor-audit", "gdpr-compliance", "hipaa-compliance",
+    "incident-management", "pci-dss-compliance"];
+  const docs = [...refs.flatMap(id => examples(id, "yaml", "references/details.md")),
+    ...entries.flatMap(id => examples(id, "yaml"))];
+  function count(value) {
+    if (typeof value === "string") return Number(/^\[[ xX]\] /.test(value));
+    return value && typeof value === "object" ? Object.values(value).reduce((n, v) => n + count(v), 0) : 0;
+  }
+  assert.ok(count(docs) >= 402);
+  const { administrative_safeguards, technical_safeguards } = docs.find(d => d.security_rule).security_rule;
+  const rules = Object.values({ ...administrative_safeguards, ...technical_safeguards });
+  assert.equal(rules.length, 12);
+  for (const rule of rules) {
+    assert.ok(rule.title && Array.isArray(rule.actions) && rule.actions.length);
+  }
+  const playbook = examples("incident-response", "yaml", "references/details.md")
+    .find(doc => doc.playbook === "compromised-credentials");
+  const containment = playbook.steps["2_contain"];
+  assert.ok(containment.actions.length && containment.guidance.length);
+});
+
+test("video recipes resolve inputs and reproduce the distributed node maps", () => {
+  const recipes = examples("ultrafast", "json", "references/recipes.md");
+  assert.equal(recipes.length, 4);
+  for (const [i, nodes] of recipes.entries()) {
+    for (const node of Object.values(nodes)) {
+      for (const ref of Object.values(node.inputs || {})) assert.ok(Object.hasOwn(nodes, ref), ref);
+    }
+    const output = ["finish", "out", "out", "top"][i];
+    assert.ok(Object.hasOwn(nodes, output));
+    if (i === 0 || i === 2) {
+      const file = i === 0 ? "vertical-promo" : "explainer-chart";
+      const asset = JSON.parse(fs.readFileSync(path.resolve(__dirname,
+        "../../../skills/ultrafast/assets/examples", file + ".json"), "utf8"));
+      assert.deepEqual(nodes, asset.nodes);
+      assert.equal(output, asset.output);
+    }
+  }
+  examples("ultrafast", "json", "references/document.md");
+});
+
+test("custom skill rules have a version and a skills map, with bounded file triggers", () => {
+  for (const file of ["SKILL.md", "SKILL_RULES_REFERENCE.md"]) {
+    const rules = examples("skill-developer", "json", file).filter(doc => doc.skills);
+    assert.equal(rules.length, file === "SKILL.md" ? 1 : 2);
+    for (const doc of rules) {
+      assert.equal(doc.version, "1.0");
+      for (const rule of Object.values(doc.skills)) {
+        assert.ok(rule.priority && rule.type && rule.enforcement);
+        if (rule.enforcement === "block") assert.ok(rule.blockMessage && !rule.skipConditions);
+      }
+    }
+  }
+  for (const doc of examples("skill-developer", "json", "TRIGGER_TYPES.md")) {
+    if (doc.fileTriggers) assert.ok(doc.fileTriggers.pathPatterns.length);
+  }
+  for (const file of ["TROUBLESHOOTING.md", "ADVANCED.md"]) examples("skill-developer", "json", file);
+});
+
+test("workflow examples route refunds only through approval and use scoped thread keys", () => {
+  const [edges] = examples("n8n-agents", "json", "references/HUMAN_REVIEW.md");
+  const targets = name => edges[name].ai_tool.flat().map(edge => edge.node);
+  assert.deepEqual(targets("Refund customer"), ["Slack approval"]);
+  assert.deepEqual(targets("Slack approval"), ["AI Agent"]);
+  const chat = examples("n8n-agents", "json", "references/CHAT_AGENT_PATTERNS.md");
+  assert.match(JSON.stringify(chat), /authorizedThreadKey/);
+  for (const file of ["SKILL.md", "references/STRUCTURED_OUTPUT.md", "references/SUBWORKFLOW_AS_TOOL.md"]) {
+    examples("n8n-agents", "json", file);
+  }
+});
+
+test("collection, metadata and build examples are separate JSON documents", () => {
+  const [collection, item, fragment, env] = examples("postman-collection-generator", "json");
+  assert.equal(collection.item[0].request.url, item.request.url.raw);
+  assert.equal(collection.variable[0].value, "https://example.invalid");
+  assert.equal(env.values.find(v => v.key === "api_key").value, "");
+  assert.deepEqual(JSON.parse(fragment.body.raw), { key: "value" });
+  const [, metadata, reviews, score] = examples("app-store-optimization", "json");
+  assert.deepEqual(Object.keys(metadata).sort(), ["app_info", "platform", "target_keywords"]);
+  assert.ok(reviews.app_name && reviews.reviews.length);
+  assert.deepEqual(Object.keys(score).sort(), ["conversion", "keyword_performance", "metadata", "ratings"]);
+  const configs = examples("monorepo-management", "json", "resources/implementation-playbook.md");
+  assert.ok(configs.some(c => c.tasks?.build) && configs.some(c => c.scripts?.build));
+});
+
+test("ASO function table names real module entry points without importing skill code", () => {
+  const dir = path.resolve(__dirname, "../../../skills/app-store-optimization");
+  const guide = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8");
+  const rows = [...guide.matchAll(/^\| \[(\w+\.py)\]\(\1\) \| `(\w+)\(([^)]*)\)`/gm)];
+  assert.deepEqual(rows.map(row => row[1]).sort(), fs.readdirSync(dir).filter(f => f.endsWith(".py")).sort());
+  for (const [, file, name, args] of rows) {
+    const source = fs.readFileSync(path.join(dir, file), "utf8");
+    const definition = [...source.matchAll(/^def (\w+)\(([^)]*)\)/gm)].find(m => m[1] === name);
+    assert.ok(definition, file);
+    const parameters = [...definition[2].matchAll(/(?:^|,)\s*(\w+)\s*:/g)].map(m => m[1]);
+    assert.deepEqual(parameters, args.split(", "), name);
+  }
+});

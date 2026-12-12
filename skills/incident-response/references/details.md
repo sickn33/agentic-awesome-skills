@@ -42,11 +42,12 @@ steps:
     - Determine scope (single user, service account, API key)
 
   2_contain:
-    - Disable compromised accounts immediately
-    - Revoke active sessions and tokens
-    - Rotate API keys and service account credentials
-    - Block source IP if identified
-    commands:
+    actions:
+      - Disable compromised accounts immediately
+      - Revoke active sessions and tokens
+      - Rotate API keys and service account credentials
+      - Block source IP if identified
+    guidance:
       - "Owner-approved action: deactivate the confirmed exposed access key, preserve metadata and rotate dependent workloads"
       - "Revoke sessions through the identity system; password-reset-required alone does not revoke sessions"
       - "Preserve MFA; remove/replace a device only if its compromise is established"

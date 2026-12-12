@@ -1,7 +1,6 @@
 ---
 name: asset-inventory
-description: Maintain IT asset inventory and configuration management database. Track
-  hardware, software, and cloud resources. Use when managing IT assets.
+description: "Build an IT asset inventory or reconcile cloud resources with a CMDB. Use for asset schemas, ownership tags, configuration records and inventory coverage checks."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

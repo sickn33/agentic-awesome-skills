@@ -1,7 +1,6 @@
 ---
 name: vendor-management
-description: Implement vendor risk management programs. Assess third-party security
-  and maintain vendor inventory. Use when managing supplier security.
+description: "Assess third-party vendor risk. Tier suppliers, prepare due diligence questionnaires, track contract and SLA evidence and plan reassessments through offboarding."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
