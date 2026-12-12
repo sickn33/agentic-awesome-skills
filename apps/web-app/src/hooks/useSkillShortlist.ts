@@ -12,12 +12,14 @@ function readStoredValue(): string | null | undefined {
   }
 }
 
-function parseIds(raw: string | null | undefined): string[] {
+function parseIds(raw: string | null | undefined): string[] | null {
+  if (raw === null) return [];
+  if (raw === undefined) return null;
   try {
-    const value: unknown = JSON.parse(raw || '[]');
-    return Array.isArray(value) ? [...new Set(value.filter(isCatalogSkillId))] : [];
+    const value: unknown = JSON.parse(raw);
+    return Array.isArray(value) ? [...new Set(value.filter(isCatalogSkillId))] : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -38,16 +40,18 @@ export function useSkillShortlist() {
   // A primitive snapshot stays stable across renders. Receiving an update
   // from another tab or component must never trigger a write back to storage.
   const snapshot = useSyncExternalStore(subscribe, readStoredValue, () => null);
-  const ids = useMemo(() => parseIds(snapshot), [snapshot]);
+  const ids = useMemo(() => parseIds(snapshot) ?? [], [snapshot]);
   const [saveError, setSaveError] = useState('');
 
   const update = useCallback((change: (current: string[]) => string[]) => {
     try {
       // The storage event may not have arrived yet. Apply the edit to the
       // most recent saved IDs, not the snapshot at the last render.
-      const raw = readStoredValue();
-      if (raw === undefined) throw new Error('Storage unavailable');
-      const current = parseIds(raw);
+      const current = parseIds(readStoredValue());
+      if (current === null) {
+        setSaveError('Unable to save. Your existing shortlist could not be read and was left unchanged.');
+        return false;
+      }
       const next = [...new Set(change(current).filter(isCatalogSkillId))];
       if (next.length !== current.length || next.some((id, i) => id !== current[i])) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));

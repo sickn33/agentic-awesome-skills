@@ -32,6 +32,18 @@ describe('useSkillShortlist', () => {
       expect(result.current.ids).toEqual([]);
     });
 
+    it.each(['', '{"ids":["old"]}', '["old"'])('does not overwrite unreadable storage %j', (raw) => {
+      localStorage.setItem(STORAGE_KEY, raw);
+      const { result } = renderHook(() => useSkillShortlist());
+      act(() => { expect(result.current.addMany(['new'])).toBe(false); });
+      expect(result.current.saveError).toContain('left unchanged');
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+      localStorage.setItem(STORAGE_KEY, '["old"]');
+      act(() => { expect(result.current.addMany(['new'])).toBe(true); });
+      expect(result.current.ids).toEqual(['old', 'new']);
+      expect(result.current.saveError).toBe('');
+    });
+
     it('drops non-string entries from stored JSON', () => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(['skill-1', 42, null, 'skill-2']));
       const { result } = renderHook(() => useSkillShortlist());

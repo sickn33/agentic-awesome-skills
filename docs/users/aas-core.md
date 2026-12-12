@@ -108,8 +108,9 @@ In the [hosted catalog](https://aaskills.tech/), add candidate skills to your sh
 
 Select **Review shortlist** to see saved IDs that are missing from the current
 catalog. They stay in browser storage until you remove them. Comparison and
-sharing use the available entries. If the browser rejects a save, check its
-storage settings and retry.
+sharing use the available entries. A successful local save appears in other
+tabs on the same site. If the browser rejects a save, check its storage settings
+and retry. The catalog leaves an unreadable saved list unchanged.
 
 Enter the project outcome and select Codex or Claude as the project target, preview the brief, then copy it into your coding agent with the local AAS MCP configured. The brief includes exact candidate IDs and the catalog version. It asks the agent to inspect the complete catalog and explain its final selection, including any additions or omissions. A shortlist is input to that review, not an approved stack.
 

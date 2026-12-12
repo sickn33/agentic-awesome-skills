@@ -1,22 +1,23 @@
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
-// Mock localStorage
-type LocalStore = Record<string, string>;
+// jsdom exposes scrollTo but has no layout or scrolling implementation.
+window.scrollTo = vi.fn();
 
+// Preserve empty strings and keys that also exist on Object.prototype.
 const localStorageMock = (() => {
-  let store: LocalStore = {};
+  const store = new Map<string, string>();
 
   return {
-    getItem: vi.fn((key: string) => store[key] || null),
+    getItem: vi.fn((key: string) => store.get(String(key)) ?? null),
     setItem: vi.fn((key: string, value: string) => {
-      store[key] = value.toString();
+      store.set(String(key), String(value));
     }),
     removeItem: vi.fn((key: string) => {
-      delete store[key];
+      store.delete(String(key));
     }),
     clear: vi.fn(() => {
-      store = {};
+      store.clear();
     }),
   };
 })();
