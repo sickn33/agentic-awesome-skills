@@ -56,6 +56,21 @@ function checkExample(format, source) {
   }
 }
 
+// Keep every syntax failure visible. These hints separate likely illustrative
+// fragments from copyable data without silently accepting malformed input.
+function exampleHint(format, source) {
+  if (format === "json") {
+    const rows = source.trim().split(/\r?\n/);
+    if (rows.length > 1 && rows.every(row => {
+      try { JSON.parse(row); return true; } catch { return false; }
+    })) return "multiple-json-values";
+  }
+  if (/\.\.\.|…/.test(source)) return "ellipsis";
+  if (/\{\{|\{%|<[%A-Za-z][^>]*>/.test(source)) return "template";
+  if (/^\s*(?:\/\/|\/\*|#)/m.test(source)) return "comment";
+  return "inspect-syntax";
+}
+
 function inspectMarkdown(text, file, files, counts, flag, base = path.posix.dirname(file)) {
   const lines = text.split(/\r?\n/);
   let fence;
@@ -77,7 +92,7 @@ function inspectMarkdown(text, file, files, counts, flag, base = path.posix.dirn
         }
         counts[format] = (counts[format] || 0) + 1;
         try { checkExample(format, source); }
-        catch { flag("example-" + format, start); }
+        catch { flag("example-" + format, start, exampleHint(format, source)); }
       }
       continue;
     }
@@ -95,7 +110,10 @@ function inspectMarkdown(text, file, files, counts, flag, base = path.posix.dirn
       try { ref = decodeURIComponent(ref); }
       catch { flag("link-encoding", i + 1); continue; }
       const resolved = path.posix.join(path.posix.dirname(file), ref).replace(/\/$/, "");
-      if (!files.has(resolved)) flag("link-unresolved", i + 1);
+      if (!files.has(resolved)) {
+        const outside = resolved !== "skills" && !resolved.startsWith("skills/");
+        flag(outside && file.startsWith("skills/") ? "link-outside-catalog" : "link-unresolved", i + 1);
+      }
     }
   }
   if (fence) flag("unclosed-fence", fence.start);
@@ -164,7 +182,7 @@ function audit(root, catalog, ledger) {
     const manifests = items.filter(f => /(^|\/)(package\.json|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod)$/.test(f.path));
     for (const item of items) {
       const file = base + "/" + item.path;
-      const flag = (code, line) => findings.push({ code, id, file, line });
+      const flag = (code, line, hint) => findings.push({ code, id, file, line, hint });
       counts.files++;
       counts.bytes += item.size || 0;
       if (file.split("/").some(part => /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)|[. ]$|[<>"|?*]/i.test(part))) flag("windows-name");
@@ -207,8 +225,10 @@ function audit(root, catalog, ledger) {
           findings.push({ code: "manifest-not-mentioned", id, file: base + "/" + dep.path });
         }
       }
-      if (/\b(?:API[_ -]?KEY|ACCESS_TOKEN)\b/i.test(body) &&
-          /\b(?:no credentials required|no api key (?:is )?(?:needed|required))\b/i.test(body)) flag("credential-claims");
+      // A statement such as "no API key required" must not contradict itself.
+      const noKey = /\b(?:no credentials required|no api key (?:is )?(?:needed|required))\b/gi;
+      if (body.match(noKey) &&
+          /\b(?:API[_ -]?KEY|ACCESS_TOKEN)\b/i.test(body.replace(noKey, ""))) flag("credential-claims");
       if (/(?:\/Users\/|[A-Z]:[\\/]Users[\\/])[^\s/\\]+[\\/]/.test(body)) flag("host-path");
     }
   }
@@ -235,6 +255,7 @@ function summarize(report) {
     "### Catalog review",
     `${counts.skills} guides, ${counts.files} files, ${counts.markdown} Markdown documents. ${view.enabled} readable on reviewed Core.`,
     `Review needed for ${ids.length} recorded fingerprints (changed or absent): ${ids.slice(0, 40).join(", ") || "none"}.`,
+    `${view.discoveryOnly} IDs without a review record. Check provenance and bundled files before granting access.`,
     `${findings.length} static review leads and ${duplicates.length} identical description/body groups. Run node tools/scripts/catalog_quality.cjs for paths. No automatic approval.`,
   ].join("\n");
 }

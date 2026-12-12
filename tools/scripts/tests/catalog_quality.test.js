@@ -31,7 +31,7 @@ test("Markdown review respects nested examples, directory links, code spans and 
   inspectMarkdown(text, "s/SKILL.md", new Set(["s/refs", "s/refs/a b.md"]), counts,
     (...finding) => findings.push(finding));
   assert.deepEqual(counts, { links: 3, json: 1 });
-  assert.deepEqual(findings, [["link-unresolved", 7], ["example-json", 9], ["unclosed-fence", 12]]);
+  assert.deepEqual(findings, [["link-unresolved", 7], ["example-json", 9, "inspect-syntax"], ["unclosed-fence", 12]]);
 });
 
 test("structured syntax checks avoid evaluating content", () => {
@@ -127,4 +127,61 @@ test("bundled templates distinguish JSON, separate YAML documents and external r
     });
   }
   assert.doesNotMatch(source("debate-review/SKILL.md"), /<skill-dir>\/scripts\/review-pr\.mjs/);
+});
+
+test("failed snippets keep their diagnostics and distinguish JSON lines from templates", () => {
+  const hints = [];
+  for (const body of ['{}\n{}', '{"x": ...}', '{"x": {{value}}}', '// note\n{}', '{"x":1,}']) {
+    inspectMarkdown("~~~json\n" + body + "\n~~~", "skills/example/SKILL.md", new Set(), {},
+      (code, line, hint) => {
+        assert.equal(code, "example-json");
+        assert.equal(line, 1);
+        hints.push(hint);
+      });
+  }
+  assert.deepEqual(hints, ["multiple-json-values", "ellipsis", "template", "comment", "inspect-syntax"]);
+  const links = [];
+  inspectMarkdown("[repo](../../README.md) [missing](./data.json)", "skills/example/SKILL.md",
+    new Set(), { links: 0 }, code => links.push(code));
+  assert.deepEqual(links, ["link-outside-catalog", "link-unresolved"]);
+});
+
+test("Conductor metadata and status examples are consistent JSON", () => {
+  function example(id) {
+    const file = path.resolve(__dirname, "../../../skills", id, "SKILL.md");
+    return JSON.parse(fs.readFileSync(file, "utf8").split("```json").at(-1).split("```")[0]);
+  }
+  const created = example("conductor-new-track"), status = example("conductor-status");
+  assert.equal(created.id, status.current.track);
+  assert.equal(created.tasks.total, status.tasks.total);
+  for (const counts of [status.tracks, status.tasks]) {
+    assert.equal(counts.completed + counts.in_progress + counts.pending + (counts.blocked ?? 0), counts.total);
+  }
+});
+
+test("rclone offline command references and Ceph dump remain usable", () => {
+  const base = path.resolve(__dirname, "../../../skills/rclone-cli/references");
+  const files = new Set(fs.readdirSync(base, { recursive: true }).map(name => name.split(path.sep).join("/")));
+  for (const file of ["bisync.md", "providers/webdav.md", "providers/s3.md"]) {
+    inspectMarkdown(fs.readFileSync(path.join(base, file), "utf8"), file, files, { links: 0 },
+      (code, line, hint) => {
+        assert.notEqual(code, "link-unresolved", file + ":" + line);
+        if (file === "providers/s3.md" && code === "example-json") assert.notEqual(hint, "inspect-syntax");
+      });
+  }
+});
+
+test("a no-key disclaimer alone never triggers a conflicting credential claim", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-credentials-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = "skills/example/SKILL.md";
+  fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  function check(text) {
+    fs.writeFileSync(path.join(root, file), text);
+    const skill = { id: "example", description: "example", untrustedContentPath: file,
+      untrustedFiles: [{ type: "file", path: "SKILL.md", size: Buffer.byteLength(text), sha256: sha256(text) }] };
+    return audit(root, { skills: [skill] }, {}).findings.map(f => f.code);
+  }
+  assert.deepEqual(check("No API key is required. No API key needed."), []);
+  assert.deepEqual(check("No API key needed. Set API_KEY."), ["credential-claims"]);
 });

@@ -18,3 +18,7 @@ The existing offline catalog check prints a review summary and includes it in th
 4. **Dependencies and size.** Inspect `footprints` for aggregate bytes, guide size, common runtime manifests and mentions of cost, credentials or external services. A mention alone cannot establish a requirement. A manifest can belong to a nested example. Verify the setup instructions before proposing a correction. Byte counts are uncompressed file sizes, not token estimates.
 
 Static findings are advisory. A stale digest, broken inventory or failed targeted regression remains an error. Add focused regression cases for confirmed defects, use synthetic fixtures for installer changes and record anything untested. The scanner never executes bundled scripts, follows external URLs, installs dependencies or writes review decisions.
+
+## Reading individual findings
+
+A failed structured block retains its format and line. The `hint` field identifies multiple independently valid JSON lines, an ellipsis, possible template syntax, a comment line or a remaining syntax issue. These are review hints, including when malformed data contains a comment. Check the surrounding instructions before editing. A link outside the catalog may work in a full checkout and fail in a standalone bundle. The scanner reports it separately without inspecting the host. A no-key statement alone does not count as a second mention of an API key.
