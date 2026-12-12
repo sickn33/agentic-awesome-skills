@@ -38,12 +38,24 @@ describe('useSkillShortlist', () => {
       expect(result.current.ids).toEqual(['skill-1', 'skill-2']);
     });
 
-    it('stays usable when the browser rejects storage reads', () => {
-      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-        throw new DOMException('Storage access denied', 'SecurityError');
-      });
+    it('keeps unique catalog IDs in order without rewriting stored data on mount', () => {
+      const raw = JSON.stringify(['a.b', 'a', 'a.b', 'two words', 'a', '../file', '_bad', 'x'.repeat(201), 'old-name']);
+      localStorage.setItem(STORAGE_KEY, raw);
+      const { result } = renderHook(() => useSkillShortlist());
+      expect(result.current.ids).toEqual(['a.b', 'a', 'old-name']);
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(raw);
+    });
 
-      expect(() => renderHook(() => useSkillShortlist())).not.toThrow();
+    it('stays usable when the browser rejects storage reads', () => {
+      vi.mocked(localStorage.getItem).withImplementation(() => {
+        throw new DOMException('Storage access denied', 'SecurityError');
+      }, () => {
+        const { result } = renderHook(() => useSkillShortlist());
+        act(() => result.current.addMany(['new']));
+        expect(result.current.ids).toEqual([]);
+        expect(result.current.saveError).toContain('Unable to save');
+        expect(localStorage.setItem).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -77,6 +89,10 @@ describe('useSkillShortlist', () => {
 
       expect(result.current.ids).toEqual([]);
       expect(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')).toEqual([]);
+      expect(result.current.saveError).toContain('Unable to save');
+      act(() => result.current.toggle('react'));
+      expect(result.current.ids).toEqual(['react']);
+      expect(result.current.saveError).toBe('');
     });
 
     it('stays referentially stable across renders (memo-friendly)', () => {
@@ -98,6 +114,34 @@ describe('useSkillShortlist', () => {
   });
 
   describe('Cross-tab / cross-hook sync', () => {
+    it('applies edits to the latest saved selection before the storage event arrives', () => {
+      const { result } = renderHook(() => useSkillShortlist());
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(['other-tab']));
+      act(() => result.current.addMany(['new', 'new', 'invalid id']));
+      expect(result.current.ids).toEqual(['other-tab', 'new']);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(['other-tab', 'new', 'later']));
+      act(() => result.current.removeMany(['other-tab', 'already-removed']));
+      expect(result.current.ids).toEqual(['new', 'later']);
+    });
+
+    it('does not re-create cleared storage or echo same-tab changes', () => {
+      const first = renderHook(() => useSkillShortlist());
+      const second = renderHook(() => useSkillShortlist());
+      const write = vi.mocked(localStorage.setItem);
+      write.mockClear();
+      act(() => first.result.current.addMany(['shared']));
+      act(() => second.result.current.addMany(['shared']));
+      expect(write).toHaveBeenCalledTimes(1);
+      act(() => {
+        localStorage.removeItem(STORAGE_KEY);
+        window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+      });
+      expect(first.result.current.ids).toEqual([]);
+      expect(second.result.current.ids).toEqual([]);
+      expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+      expect(write).toHaveBeenCalledTimes(1);
+    });
+
     it('syncs when another tab writes via the storage event', async () => {
       const { result } = renderHook(() => useSkillShortlist());
       act(() => {

@@ -350,6 +350,33 @@ describe('Home', () => {
       );
     }
 
+    it('shows missing saved IDs separately and only removes them on request', () => {
+      const stored = JSON.stringify(['retired', 'current']);
+      localStorage.setItem('aas_skill_shortlist', stored);
+      renderCatalog(['/?scope=shortlist'], 0, [createMockSkill({ id: 'current' })]);
+      expect(screen.getByText('1 selected · 1 unavailable')).toBeInTheDocument();
+      const review = document.getElementById('shortlist-review')!;
+      review.scrollIntoView = vi.fn();
+      fireEvent.click(screen.getByRole('button', { name: 'Review shortlist' }));
+      expect(within(review).getByText('retired')).toBeVisible();
+      expect(localStorage.getItem('aas_skill_shortlist')).toBe(stored);
+      fireEvent.click(within(review).getByRole('button', { name: 'Remove unavailable IDs' }));
+      expect(JSON.parse(localStorage.getItem('aas_skill_shortlist')!)).toEqual(['current']);
+      expect(within(review).queryByText('retired')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'In shortlist' })).toBeVisible();
+    });
+
+    it('announces rejected writes and clears the warning after a successful retry', () => {
+      renderCatalog(['/']);
+      vi.mocked(localStorage.setItem).mockImplementationOnce(() => { throw new Error('Rejected'); });
+      fireEvent.click(screen.getByRole('button', { name: 'Add to shortlist' }));
+      expect(screen.getByRole('alert')).toHaveTextContent('Unable to save your shortlist');
+      expect(screen.queryByRole('button', { name: 'Review shortlist' })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Add to shortlist' }));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'In shortlist' })).toBeVisible();
+    });
+
     it('counts matches before the category filter and can recover without losing any other filters', async () => {
       localStorage.setItem('aas_skill_shortlist', JSON.stringify(['current', 'other', 'stale']));
       const skills = [

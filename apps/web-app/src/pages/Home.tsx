@@ -93,7 +93,10 @@ export function Home(): React.ReactElement {
   const [syncMsg, setSyncMsg] = useState<SyncMessage | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchFocusRequest, setSearchFocusRequest] = useState(0);
-  const { ids: shortlistIds, toggle: toggleShortlist, clear: clearShortlist, addMany: addToShortlist } = useSkillShortlist();
+  const {
+    ids: shortlistIds, toggle: toggleShortlist, clear: clearShortlist,
+    addMany: addToShortlist, removeMany, saveError,
+  } = useSkillShortlist();
   // Set right before writing the URL ourselves so the URL->state listener below
   // can tell its own writes apart from browser navigation (back/forward) and
   // restore filters from the URL instead of letting them get overwritten back.
@@ -213,6 +216,11 @@ export function Home(): React.ReactElement {
   }, [categoryFilter, debouncedSearch, filteredSkills.length, matchMode, requiredTerms, scope, searchCatalog]);
 
   const shortlistSkills = useMemo(() => skills.filter((skill) => selectedIds.has(skill.id)), [selectedIds, skills]);
+  const missingIds = useMemo(() => {
+    if (loading || error || shortlistSkills.length === shortlistIds.length) return [];
+    const available = new Set(shortlistSkills.map((skill) => skill.id));
+    return shortlistIds.filter((id) => !available.has(id));
+  }, [loading, error, shortlistSkills, shortlistIds]);
 
   const openPanel = (id: 'guided-discovery' | 'shortlist-review' | 'skill-collections') => {
     setActivePanel(id);
@@ -282,6 +290,7 @@ export function Home(): React.ReactElement {
 
       <div className="catalog-content">
           <CatalogNavigation active={view as 'skills' | 'workflows' | 'collections'} onSelect={(next) => { setView(next); setActivePanel(null); }} />
+        {saveError && <p className="catalog-notice" role="alert">{saveError}</p>}
         <div hidden={view !== 'skills'}>
         <section className="catalog-hero">
           <h1>Find the skills for your next project.</h1>
@@ -374,7 +383,7 @@ export function Home(): React.ReactElement {
                 <span className="sr-only">Filter by shortlist</span>
                 <select aria-label="Filter by shortlist" value={scopeFilter} onChange={(event) => setScopeFilter(event.target.value)}>
                   <option value="all">Full catalog</option>
-                  <option value="shortlist">My shortlist ({shortlistIds.length})</option>
+                  <option value="shortlist">My shortlist ({shortlistSkills.length})</option>
                 </select>
               </label>
               <label>
@@ -401,13 +410,27 @@ export function Home(): React.ReactElement {
         </section>
 
         {(shortlistIds.length > 0 || activePanel === 'shortlist-review') && <div className="catalog-selection-bar" aria-label="Current selection">
-          <span>{shortlistIds.length} selected</span>
+          <span>{shortlistSkills.length} selected{missingIds.length > 0 && ` · ${missingIds.length} unavailable`}</span>
           <button type="button" aria-expanded={activePanel === 'shortlist-review'} aria-controls="shortlist-review" onClick={() => openPanel('shortlist-review')}>Review shortlist</button>
           <button type="button" onClick={() => setView('collections')}>Save as collection</button>
         </div>}
         {activePanel && <button className="catalog-close-panel" type="button" onClick={() => { const trigger = document.querySelector<HTMLButtonElement>(`button[aria-controls="${activePanel}"]`); setActivePanel(null); trigger?.focus(); }}>Close panel</button>}
-        <div hidden={activePanel !== 'shortlist-review'}><details className="platform-panel" id="shortlist-review"><summary>Review your shortlist <span>{shortlistIds.length} selected</span></summary><div className="platform-panel__body"><ShortlistReview suggestedGoal={discoveryGoal} skills={shortlistSkills} onRemove={toggleShortlist} onClear={clearShortlist} /></div></details></div>
-
+        <div hidden={activePanel !== 'shortlist-review'}>
+          <details className="platform-panel" id="shortlist-review">
+            <summary>Review your shortlist <span>{shortlistSkills.length} selected</span></summary>
+            <div className="platform-panel__body">
+              {missingIds.length > 0 && (
+                <div className="catalog-notice">
+                  <p>These saved IDs are unavailable in this catalog. Comparison and sharing include only available skills.</p>
+                  <p className="collection-ids">{missingIds.join(', ')}</p>
+                  <button type="button" onClick={() => removeMany(missingIds)}>Remove unavailable IDs</button>
+                </div>
+              )}
+              <ShortlistReview suggestedGoal={discoveryGoal} skills={shortlistSkills}
+                onRemove={toggleShortlist} onClear={clearShortlist} />
+            </div>
+          </details>
+        </div>
 
         <section id="catalog-results" className="catalog-results" aria-labelledby="catalog-results-title" aria-busy={resultsPending}>
           <header>

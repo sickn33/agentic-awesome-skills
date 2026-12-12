@@ -79,6 +79,8 @@
 .catalog-layout .catalog-toolbar select { padding-right: 8px; }
 .catalog-content .catalog-results > header { margin-top: 24px; }
 .catalog-results .skill-row__open { gap: 4px; padding-inline: 10px; }
+.catalog-notice { margin-block: 12px; padding: 12px 16px; border-left: 3px solid var(--accent-solid); background: var(--surface-card); line-height: 1.5; }
+.catalog-notice button { margin-top: 8px; }
 .catalog-recovery { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .catalog-recovery button { cursor: pointer; min-height: 44px; }
 .catalog-recovery button:first-child { background: var(--accent-solid); color: #001014; border-color: var(--accent-solid); }
