@@ -41,3 +41,4 @@ void sortData(std::vector<int>& myVector) {
     // Use std::ranges (C++20) for cleaner, safer iteration
     std::ranges::sort(myVector);
 }
+```

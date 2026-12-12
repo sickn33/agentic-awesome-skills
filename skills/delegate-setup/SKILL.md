@@ -51,7 +51,7 @@ Example lane: **feature** → implementer `opencode`, model `opencode/grok`, var
 9. Never edit `AGENTS.md`, `CLAUDE.md`, or other user agent-instruction files.
 10. Never run a `*-delegate` relay from this skill.
 
-(`<skill-dir>` is this skill’s install directory — the folder that contains this `SKILL.md`.)
+(`<reviewed-runtime>` is the separately reviewed upstream runtime directory. The AAS documentation does not include this helper.)
 
 ## Flow
 
@@ -63,7 +63,7 @@ This is a docs-only tree: scripts/discover.mjs, config.mjs and lane.mjs are abse
 
 
 ```bash
-node "<skill-dir>/scripts/discover.mjs"
+node "<reviewed-runtime>/scripts/discover.mjs"
 ```
 
 Summarize installed vs missing, auth (`true` / `false` / `null` = unknown), and whether models were
@@ -73,7 +73,7 @@ work), `unsupported`, or `failed`.
 ### 2. Load existing (effective map)
 
 ```bash
-node "<skill-dir>/scripts/config.mjs" load --cwd "$PWD"
+node "<reviewed-runtime>/scripts/config.mjs" load --cwd "$PWD"
 ```
 
 - Neither present → “No lanes configured yet.”
@@ -97,7 +97,7 @@ anything — one question, three options, not a wizard:
 - **Interview** → the four questions (allocation policy, never model rankings) and how to ask them
   (one medium per round) live in [references/setup-dialogue.md](references/setup-dialogue.md) — read
   it before you ask.
-- **Usage scan** → `node "<skill-dir>/scripts/discover.mjs" --usage`. Tell the user it is metadata
+- **Usage scan** → `node "<reviewed-runtime>/scripts/discover.mjs" --usage`. Tell the user it is metadata
   only before running it. Each discovered CLI gains `usage: { sessions, lastUsed }`; `null` means no
   probe is wired — unknown, not unused.
 - **Both** → run the scan first, then ask only what the numbers cannot answer.
@@ -188,8 +188,8 @@ JSON** into it with the orchestrator's file-writing tool, and use that populated
 validation/write attempt, whether it succeeds or fails.
 
 ```bash
-node "<skill-dir>/scripts/config.mjs" validate "<lanes-json>"
-node "<skill-dir>/scripts/config.mjs" write --scope global "<lanes-json>"
+node "<reviewed-runtime>/scripts/config.mjs" validate "<lanes-json>"
+node "<reviewed-runtime>/scripts/config.mjs" write --scope global "<lanes-json>"
 # or:  write --scope project --cwd /path/to/repo "<lanes-json>"
 ```
 

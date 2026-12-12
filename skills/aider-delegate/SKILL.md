@@ -79,7 +79,7 @@ running on the user's own hardware - llama.cpp's server, Ollama, vLLM, LM Studio
 that serves the same API. Pair `--model` with `--api-base`:
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo \
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo \
   --model openai/<served-model-name> --api-base http://127.0.0.1:<port>/v1
 ```
 
@@ -126,11 +126,11 @@ context. Include the goal, current state, what to change, what to leave untouche
 
 ### 2. Dispatch
 
-Use the bundled helper. It wraps Aider's headless `--message-file` mode, captures the run, and writes
-`result.json`. (`<skill-dir>` is the installed folder containing this `SKILL.md`.)
+Use the separately reviewed upstream helper. It wraps Aider's headless `--message-file` mode, captures the run, and writes
+`result.json`. (`<reviewed-runtime>` is the separately reviewed upstream runtime directory. The AAS documentation does not include this helper.)
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a model:                        add --model <name>
 # point at an OpenAI-compatible server:  add --api-base <url>
 # scope the edit surface:                add --file <path> (repeatable), --read <path> for context only

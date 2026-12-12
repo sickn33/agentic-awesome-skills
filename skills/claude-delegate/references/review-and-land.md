@@ -89,7 +89,7 @@ Send only the review delta:
 ```bash
 echo "The runtime fix is correct. Replace the mocked database test with the existing migrated fixture,
 remove the unused import, rerun the original gates, and leave the tree uncommitted." |
-  node "<skill-dir>/scripts/relay.mjs" --session <id> --cd /path/to/repo
+  node "<reviewed-runtime>/scripts/relay.mjs" --session <id> --cd /path/to/repo
 ```
 
 Use `--resume-last` only when the latest session for that cwd is unambiguous. `--session <id>` is safer

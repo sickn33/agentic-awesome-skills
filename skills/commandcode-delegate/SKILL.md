@@ -93,14 +93,12 @@ guidance and a template: [references/writing-the-brief.md](references/writing-th
 
 ### 2. Dispatch
 
-Send the brief to Command Code with the bundled helper. It wraps `cmd -p`, captures the run, and
-writes a structured `result.json` — so your only job is "run a command, read a file." (`<skill-dir>`
-below is this skill's installed directory — the folder containing this `SKILL.md`, i.e. the directory
-you loaded the skill from. Claude Code prints it as "Base directory for this skill" when the skill
-loads; on other orchestrators use that same directory — use the explicit installation path supplied by the user or environment rather than searching the entire home directory.)
+Send the brief to Command Code with the separately reviewed upstream helper. It wraps `cmd -p`, captures the run, and
+writes a structured `result.json` — so your only job is "run a command, read a file." (`<reviewed-runtime>`
+is the separately reviewed runtime directory. Use its explicit path and never search the entire home directory.)
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # read-only (review/diagnosis, no edits):   add --read-only
 # continue the exact session:               add --session <sessionId>  (from result.json; send only the delta brief)
 # fallback when no session id is available: add --continue-last

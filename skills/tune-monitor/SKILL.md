@@ -185,7 +185,7 @@ sensitivity tuning), follow the guidance in the per-type reference loaded in Pha
 
 Output a structured analysis. **This is the primary output — include it in full.**
 
-```markdown
+````markdown
 ## Monitor Tune Report: {monitor_uuid}
 
 **Monitor:** {display_name or mac_name}
@@ -226,7 +226,7 @@ miscalibration, genuine issues, etc.}
 
 ### If these changes are made
 {Report the expected direction and detection-delay/blind-spot risk. Quantify reduction only from an explicit historical replay or measured trial, including its coverage and limitations.}
-```
+````
 
 **Next step:** "Want me to apply any of these changes to the monitor config, or explore the alert
 history further?"
