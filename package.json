@@ -1,12 +1,12 @@
 {
   "name": "aas_core",
   "private": true,
-  "version": "22.1.0",
+  "version": "22.2.0",
   "aasCore": {
     "includedFromMajor": 15,
     "status": "agent-first-preview"
   },
-  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,434+ agentic skills.",
+  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,475+ agentic skills.",
   "license": "MIT",
   "contentPolicy": {
     "class": "dual-use"
