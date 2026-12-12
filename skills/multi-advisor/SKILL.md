@@ -28,7 +28,7 @@ Conselho de especialistas — consulta multiplos agentes do ecossistema em paral
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use quando uma decisão precisa de pareceres de áreas diferentes e uma síntese das divergências.
 
 ## Do Not Use This Skill When
 

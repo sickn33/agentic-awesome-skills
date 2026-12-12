@@ -274,7 +274,7 @@ async def translate_text():
 7. **Include alignment** for applications needing word mapping
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to translate individual strings or detect their language without a document batch.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

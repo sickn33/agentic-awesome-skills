@@ -209,7 +209,7 @@ git worktree remove <worktree-path>
 - **using-git-worktrees** - Cleans up worktree created by that skill
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use after implementation and checks to decide how to integrate or preserve a branch.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

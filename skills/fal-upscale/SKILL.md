@@ -14,7 +14,7 @@ Upscale and enhance image and video resolution using AI
 
 ## When to Use This Skill
 
-Use this skill when you need to work with upscale and enhance image and video resolution using ai.
+Use when increasing the resolution of an image or video with a fal model. Check upload permissions and price first.
 
 ## Procedure
 

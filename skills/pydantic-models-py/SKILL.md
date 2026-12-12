@@ -59,7 +59,7 @@ class MyInDB(MyResponse):
 3. Add corresponding TypeScript types
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when Python inputs, updates and responses require separate Pydantic validation models.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

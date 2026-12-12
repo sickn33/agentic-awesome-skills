@@ -255,7 +255,7 @@ This skill exists to answer one question with confidence:
 If the answer is unclear, **do not exit this skill**.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for a requested multi-reviewer design discussion where independent critiques can expose competing assumptions.
 
 ## Example
 

@@ -255,7 +255,7 @@ for manifest in client.list_manifest_properties("my-image"):
 7. **Check manifest.tags** before deleting to avoid removing tagged images
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to inspect container repositories, tags and artifact manifests.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

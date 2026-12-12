@@ -241,7 +241,7 @@ filter: "contains(subject, 'Review') and categories/any(c:c eq 'Work')"
 | Mailbox settings | OUTLOOK_GET_MAILBOX_SETTINGS | select |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Outlook Calendar connection in Rube MCP to inspect availability or prepare an event for an approved set of attendees. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

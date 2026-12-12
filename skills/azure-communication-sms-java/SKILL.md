@@ -276,7 +276,7 @@ SMS_FROM_NUMBER=+14255550100
 - "delivery report SMS", "Azure Communication Services SMS"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to integrate SMS delivery and reporting for approved recipients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

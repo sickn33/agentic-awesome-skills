@@ -358,7 +358,7 @@ var response = await orgResource.GetAsync();
 - [Azure SDK for .NET](https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/mongodbatlas)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage the MongoDB Atlas integration through Azure Resource Manager.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

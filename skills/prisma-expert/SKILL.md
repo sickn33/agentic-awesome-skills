@@ -377,7 +377,7 @@ const updateWithVersion = await prisma.post.update({
 5. **Migration in Production Dev Mode**: Never use `migrate dev` in production
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a Prisma schema, migration or client query needs to match the underlying database.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

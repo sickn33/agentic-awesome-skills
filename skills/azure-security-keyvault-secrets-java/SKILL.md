@@ -355,7 +355,7 @@ secretClient.setSecret(new KeyVaultSecret("cert-password", "CertP@ss!")
 - "Azure secrets", "vault secrets"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to read secret metadata or manage secret versions using the Key Vault client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

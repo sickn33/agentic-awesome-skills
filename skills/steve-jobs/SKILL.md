@@ -28,7 +28,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para uma crítica simulada de produto com foco em simplicidade e apresentação, sem atribuir falas reais.
 
 ## Do Not Use This Skill When
 

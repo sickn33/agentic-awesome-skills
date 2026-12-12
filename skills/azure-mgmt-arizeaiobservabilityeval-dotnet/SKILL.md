@@ -233,7 +233,7 @@ var data = await org.GetAsync();
 - [Arize AI](https://arize.com/)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Arize AI observability resources through Azure Resource Manager.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

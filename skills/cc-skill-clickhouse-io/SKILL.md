@@ -423,7 +423,7 @@ pgClient.on('notification', async (msg) => {
 **Remember**: ClickHouse excels at analytical workloads. Design tables for your query patterns, batch inserts, and leverage materialized views for real-time aggregations.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when analytical query performance depends on ClickHouse table design or ingestion patterns.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

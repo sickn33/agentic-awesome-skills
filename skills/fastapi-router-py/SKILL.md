@@ -62,7 +62,7 @@ async def list_items() -> list[Item]:
 5. Add frontend API functions
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when adding a Python FastAPI router with typed request bodies, dependencies and responses.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

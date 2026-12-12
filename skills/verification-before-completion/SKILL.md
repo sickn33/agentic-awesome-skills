@@ -141,7 +141,7 @@ Run the command. Read the output. THEN claim the result.
 This is non-negotiable.
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use before declaring a fix complete to identify and run the checks that substantiate the claim.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

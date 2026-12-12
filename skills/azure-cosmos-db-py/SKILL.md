@@ -256,7 +256,7 @@ async def test_get_project_by_id_returns_project(mock_cosmos_container):
 - Minimal document conversion overhead
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to design and test a NoSQL service layer around Cosmos DB. For direct client calls, see `azure-cosmos-py`.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

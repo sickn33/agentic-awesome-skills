@@ -312,7 +312,7 @@ import {
 6. **Use noEcho** - Prevent message echo back to sender when needed
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to manage Web PubSub clients, group delivery and realtime messages.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

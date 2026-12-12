@@ -238,7 +238,7 @@ Most OneDrive tools accept either paths or IDs:
 | Version history | `ONE_DRIVE_GET_ITEM_VERSIONS` | `item_id` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the OneDrive connection in Rube MCP to locate a drive item or move files within an approved destination. Confirm the account and scope before making changes.
 
 ## Example
 

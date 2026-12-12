@@ -284,7 +284,7 @@ CONTENT_SAFETY_KEY=<your-api-key>
 - "harmful content filter"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to classify supplied text or images with a Content Safety resource.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

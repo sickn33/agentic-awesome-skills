@@ -369,7 +369,7 @@ AZURE_AUTHORITY_HOST=https://login.microsoftonline.com/
 - "AZURE_CLIENT_ID", "AZURE_TENANT_ID"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to choose credentials and authenticate an Azure SDK client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -170,7 +170,7 @@ SEO fundamentals should be validated using **multiple signals**, not single metr
 > There are no permanent shortcuts.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to assess whether a page can be discovered, indexed and understood for its intended search query.
 
 ## Example
 

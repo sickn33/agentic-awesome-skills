@@ -242,7 +242,7 @@ metadata = client.metadata_schemas.create_or_update(
 6. **Add contacts** for API ownership and support
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to manage an API Center inventory, definitions and versions.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -27,7 +27,7 @@ Motor de crescimento para produtos digitais -- growth hacking, SEO, ASO, viral l
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para escolher canais de aquisição e testar hipóteses de retenção ou indicação com métricas de produto.
 
 ## Do Not Use This Skill When
 

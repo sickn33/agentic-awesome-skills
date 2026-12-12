@@ -230,7 +230,7 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 | List key events | GOOGLE_ANALYTICS_LIST_KEY_EVENTS | parent, pageSize |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Google Analytics connection in Rube MCP to identify an account and property and run a scoped analytics report. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

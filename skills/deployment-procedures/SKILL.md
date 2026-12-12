@@ -243,7 +243,7 @@ Before deploying:
 > **Remember:** Every deployment is a risk. Minimize risk through preparation, not speed.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when planning rollout order, post-deploy checks and rollback criteria for a release.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

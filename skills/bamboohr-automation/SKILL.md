@@ -225,7 +225,7 @@ For keeping external systems in sync with BambooHR:
 | Benefit coverages | BAMBOOHR_BENEFIT_GET_COVERAGES | (check schema) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the BambooHR connection in Rube MCP to look up authorized employee records or review changes. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

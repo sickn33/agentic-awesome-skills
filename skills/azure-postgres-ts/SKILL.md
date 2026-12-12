@@ -427,7 +427,7 @@ import {
 | Passwordless Connection | https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-connect-with-managed-identity |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to connect application code to Azure Database for PostgreSQL and run queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

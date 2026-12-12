@@ -207,7 +207,7 @@ criteria: '((Last_Name:equals:Doe)AND(Email:contains:example.com))'
 | Update related records | ZOHO_UPDATE_RELATED_RECORDS | module, record_id, related_module, data |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Zoho CRM connection in Rube MCP to find and update CRM records in a specified module. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -346,7 +346,7 @@ Current references: [Microsoft provider model](https://learn.microsoft.com/agent
 - references/advanced.md: OpenAPI, citations, structured outputs
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Choose this for a Python agent built with Microsoft Agent Framework and an Azure AI backend.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -256,7 +256,7 @@ When using project paths as identifiers:
 | List project users | `GITLAB_LIST_PROJECT_USERS` | `id`, `search` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the GitLab connection in Rube MCP to manage project issues and merge requests. Confirm the account and scope before making changes.
 
 ## Example
 

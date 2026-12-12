@@ -183,7 +183,7 @@ Reading data does not authorize video/photo publication. Resolve exact account a
 | Check publish status | TIKTOK_FETCH_PUBLISH_STATUS | publish_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TikTok connection in Rube MCP to prepare a video or photo post for the selected account. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

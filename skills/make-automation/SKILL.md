@@ -202,7 +202,7 @@ Instead of relying solely on Make's toolkit, build equivalent automation directl
 5. Save as a recipe via RUBE_CREATE_UPDATE_RECIPE for reuse
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Make connection in Rube MCP to inspect scenarios and operations for an automation workflow. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

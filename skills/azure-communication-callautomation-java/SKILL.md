@@ -264,7 +264,7 @@ CALLBACK_BASE_URL=https://your-app.com/api/callbacks
 - "Azure Communication Services call automation"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to coordinate call events, prompts and participant actions in a calling application.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

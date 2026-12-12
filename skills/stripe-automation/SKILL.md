@@ -198,7 +198,7 @@ Stripe uses smallest currency unit:
 | List payment intents | STRIPE_LIST_PAYMENT_INTENTS | customer |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Stripe connection in Rube MCP to review customer, charge and payment records in the intended account and mode. Confirm the account and scope before making changes.
 
 ## Example
 

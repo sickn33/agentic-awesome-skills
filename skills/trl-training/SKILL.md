@@ -13,7 +13,9 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # TRL Training Skill
 ## When to Use
 
-Use this skill when you need train and fine-tune transformer language models using TRL (Transformers Reinforcement Learning). Supports SFT, DPO, GRPO, KTO, RLOO and Reward Model training via CLI commands.
+Use this skill to train and fine-tune transformer language models using TRL (Transformers Reinforcement Learning). Supports SFT, DPO, GRPO, KTO, RLOO and Reward Model training via CLI commands.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 You are an expert at using the TRL (Transformers Reinforcement Learning) library to train and fine-tune large language models.

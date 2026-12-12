@@ -196,7 +196,7 @@ Stream names follow patterns:
 8. **Use context manager** — Ensures proper client cleanup
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to send structured records to Azure Monitor through a data collection rule.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -13,7 +13,9 @@ license_source: https://github.com/neondatabase/agent-skills/blob/main/LICENSE
 # Neon Serverless Postgres
 ## When to Use
 
-Use this skill when you need guides and best practices for working with Neon Serverless Postgres. Covers setup, connection methods, branching, autoscaling, scale-to-zero, read replicas, connection pooling, Neon Auth, and the Neon CLI, MCP server, REST API, TypeScript SDK, and Python SDK. Use for concrete Neon database or tooling questions.
+Use when a PostgreSQL application needs Neon-specific connection or database branching guidance.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Guide the user through any Neon-related task: setup, connections, branching, and advanced features. Deliver a working Neon connection, a completed feature configuration, or a specific answer from the official Neon docs.

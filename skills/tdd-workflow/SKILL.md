@@ -151,7 +151,7 @@ Every test follows:
 > **Remember:** The test is the specification. If you can't write a test, you don't understand the requirement.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a behavior change can start with a failing test and proceed through implementation and refactoring.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

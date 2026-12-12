@@ -158,7 +158,7 @@ The bundled checker is a heuristic, capped at 50 sorted source files. It uses En
 | `scripts/i18n_checker.py` | Detect hardcoded strings & missing translations | `python scripts/i18n_checker.py <project_path>` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when extracting translatable strings or handling locale-specific formatting and text direction.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

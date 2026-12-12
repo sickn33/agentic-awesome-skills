@@ -57,7 +57,7 @@ Before finalizing architecture:
 - [ ] Team expertise matches chosen patterns
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a design choice needs explicit requirements, trade-offs and a recorded decision.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

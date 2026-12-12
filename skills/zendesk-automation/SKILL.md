@@ -216,7 +216,7 @@ new -> open -> pending -> solved -> closed
 | Count orgs | ZENDESK_COUNT_ZENDESK_ORGANIZATIONS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Zendesk connection in Rube MCP to review support tickets and prepare a ticket update. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

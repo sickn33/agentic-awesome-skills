@@ -366,7 +366,7 @@ AZURE_KEYVAULT_URL=https://<vault-name>.vault.azure.net
 - "key rotation", "wrap unwrap key"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to manage Key Vault keys and perform cryptographic operations without exporting private keys.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

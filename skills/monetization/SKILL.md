@@ -27,7 +27,7 @@ Estrategia e implementacao de monetizacao para produtos digitais - Stripe, subsc
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para comparar modelos de receita, assinaturas e limites entre planos gratuitos e pagos.
 
 ## Do Not Use This Skill When
 

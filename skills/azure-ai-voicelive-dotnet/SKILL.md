@@ -272,7 +272,7 @@ if (serverEvent is SessionUpdateError error)
 | Quickstart | https://learn.microsoft.com/azure/ai-services/speech-service/voice-live-quickstart |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to build an interactive voice session that handles audio and realtime events.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

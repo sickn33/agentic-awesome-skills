@@ -225,7 +225,7 @@ native code. No framework is universally fastest or smallest.
 ---
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when designing a mobile screen around reach, touch targets and platform conventions.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

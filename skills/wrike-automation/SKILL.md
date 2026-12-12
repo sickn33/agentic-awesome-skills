@@ -238,7 +238,7 @@ Discover the installed tool schema and current vendor behavior before using any 
 | Invite user | WRIKE_CREATE_INVITATION | email, role |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Wrike connection in Rube MCP to manage tasks within project folders. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -349,7 +349,7 @@ If you need more context:
 - **programmatic-seo**: For comparison pages mentioned in post-launch
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to coordinate release timing, audience, channel selection and follow-up for a product announcement.
 
 ## Example
 

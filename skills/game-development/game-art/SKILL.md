@@ -187,7 +187,7 @@ assets/
 > **Remember:** Art serves gameplay. If it doesn't help the player, it's decoration.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when the visual direction of a game must translate into asset and animation requirements.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

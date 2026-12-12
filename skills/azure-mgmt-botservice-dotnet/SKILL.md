@@ -339,7 +339,7 @@ catch (RequestFailedException ex)
 | Azure Bot Service Docs | https://learn.microsoft.com/azure/bot-service/ |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to configure Bot Service registrations and channels through the management API.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

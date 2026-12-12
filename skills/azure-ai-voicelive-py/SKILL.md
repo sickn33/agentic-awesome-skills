@@ -322,7 +322,7 @@ except ConnectionError as e:
 - **All Models & Types**: See references/models.md
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to build an interactive voice session that handles audio and realtime events.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

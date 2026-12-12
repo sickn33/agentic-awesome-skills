@@ -275,7 +275,7 @@ from azure.ai.contentunderstanding.models import (
 7. **Use URL sources** when possible to avoid upload overhead
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to configure analyzers and inspect fields extracted from documents or media.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

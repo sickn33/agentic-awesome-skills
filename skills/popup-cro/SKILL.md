@@ -349,7 +349,7 @@ Multiple CTAs or mixed goals destroy performance.
 * **ab-test-setup** – Test popup variants safely
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to tune the timing, targeting and offer of a modal, banner or exit prompt.
 
 ## Example
 

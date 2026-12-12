@@ -235,7 +235,7 @@ Box tools use double underscore notation for nested objects:
 | Create zip download | `BOX_CREATE_ZIP_DOWNLOAD` | item IDs |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Box connection in Rube MCP to locate a folder or transfer approved files. Confirm the account and scope before making changes.
 
 ## Example
 
