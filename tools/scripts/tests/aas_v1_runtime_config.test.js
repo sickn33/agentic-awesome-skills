@@ -65,9 +65,12 @@ function releaseFixture() {
   const tarballUrl = "https://registry.npmjs.org/agentic-awesome-skills/-/agentic-awesome-skills-14.6.0.tgz";
   const metadataUrl = "https://registry.npmjs.org/agentic-awesome-skills/14.6.0";
   const metadata = Buffer.from(JSON.stringify({ name: "agentic-awesome-skills", version: "14.6.0", dist: { integrity, tarball: tarballUrl } }));
-  const fetcher = async (url) => {
+  const fetcher = async (url, maximumBytes) => {
     if (url === metadataUrl) return metadata;
-    if (url === tarballUrl) return archive;
+    if (url === tarballUrl) {
+      assert.equal(maximumBytes, 80 * 1024 * 1024);
+      return archive;
+    }
     throw new Error(`unexpected URL: ${url}`);
   };
   return { archive, fetcher, integrity };

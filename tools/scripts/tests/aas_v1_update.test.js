@@ -129,7 +129,7 @@ test("the mocked npm registry promotes, verifies, resolves, and reuses the real 
   assert.equal(result.provenance.attestationsPresent, true);
   assert.deepEqual(calls, [
     { url: `${REGISTRY_ORIGIN}/${packageMetadata.name}/${packageMetadata.version}`, maximumBytes: 2 * 1024 * 1024 },
-    { url: TARBALL_URL, maximumBytes: 64 * 1024 * 1024 },
+    { url: TARBALL_URL, maximumBytes: 80 * 1024 * 1024 },
   ]);
 
   const status = await catalogStatus({
