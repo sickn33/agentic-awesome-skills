@@ -202,9 +202,7 @@ Read `{project_root}/.trtc-session.yaml`：
    Execution Contract、R1/R2/...、session 字段名（`phase_a_state`、`q1_usersig_source`、
    `pending_todos`、`skipped_platform_configs`、`verify_overrides` 等）、verify 脚本名。
    用户看到的应该是自然语言：「我先给你看改动」「我先检查一下代码」「有几处需要你手动补一下」。
-2. **凭证安全**：不得要求用户在对话中发送 SecretKey，不得把 SecretKey 写入 session、
-   生成源码或版本库。local-dev 代码只能通过 `String.fromEnvironment('TRTC_SECRET_KEY')`
-   读取，并指导用户使用 `--dart-define` 在本地运行时注入；生产必须由后端签发 UserSig。
+2. **凭证安全**：调试和生产均由服务端鉴权后为当前用户签发短期 UserSig。客户端只接收同一应用的 SDKAppID、userID 和 UserSig。不得把 SecretKey 放入客户端、构建参数、源码、日志或对话。
 3. **有候选项必须用选择框**：任何决策点只要存在固定候选项，一律用 `AskUserQuestion`。
    不得把候选项改成 Markdown 列表让用户手打。
 4. **用用户语言回复**：中文 → 中文，英文 → 英文；代码标识符、包名、文件路径保持原始形式。

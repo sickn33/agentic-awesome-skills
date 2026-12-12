@@ -25,7 +25,7 @@ python3 "$SEED" --self-test
 python3 "$SEED" --current-user customer_8472
 ```
 
-`customer_8472` 只是示例，必须替换为客户**已确认**的真实体验 userID；没有自有账号时省略 `--current-user`。Node 对应同目录的 `seed_demo_data.js`；JDK 11+ 对应 `java <同目录>/SeedDemoData.java`，用**相同模式和已确认参数**。脚本支持环境变量 `TIM_SDKAPPID/TIM_SECRETKEY/TIM_ADMIN/TIM_ADMIN_USERSIG/TIM_REGION/TIM_CURRENT_USER`，也支持 `--sdkappid/--secretkey/--admin/--usersig/--region/--current-user`；命令行覆盖环境变量，避免使用带密钥的命令行选项。区域先经结构化提问确认，不能根据 IP 猜测。不要以示例地址代替实际 REST endpoint。
+`customer_8472` 只是示例，必须替换为客户**已确认**的真实体验 userID；没有自有账号时省略 `--current-user`。Node 对应同目录的 `seed_demo_data.js`；JDK 11+ 对应 `java <同目录>/SeedDemoData.java`，用**相同模式和已确认参数**。脚本支持环境变量 `TIM_SDKAPPID/TIM_SECRETKEY/TIM_ADMIN/TIM_ADMIN_USERSIG/TIM_REGION/TIM_CURRENT_USER`。不要通过命令行传递密钥或签名。区域先经结构化提问确认，不能根据 IP 猜测。不要以示例地址代替实际 REST endpoint。
 
 ## 预览 → 再次确认 → 实际创建
 

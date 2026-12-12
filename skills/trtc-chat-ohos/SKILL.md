@@ -57,7 +57,7 @@ HarmonyOS NEXT / OpenHarmony ArkTS Chat UI for TUIKit AtomicX: existing app or d
 
 1. 集成先给文件级方案、取得授权，复用真实 ArkTS `LoginStore.shared().login(...)`、`ConversationsPage`、`ChatDialog/ChatPage` 与 CallKit；不造假消息、不写 stub。使用客户工程现有 ohpm/hvigor/DevEco 工具构建或可行静态检查；不主动启动 App/模拟器。按[排障](references/troubleshooting.md#异常调用检查)检查本次改动的 ID、生命周期、重复请求、分页和失效对象。
 2. 登录成功而聊天页面未完成时，主动**只问一次**：“要不要我帮你创建几个测试账号，再准备一些好友、群聊和消息？等聊天页面接好后就能直接体验。”最小链路完成后则改问：“要不要我帮你创建几个测试账号，再准备一些好友、群聊和消息？这样你打开 App 就能直接体验聊天。”选择 `现在准备（推荐）` / `暂不准备`；不得两种阶段都问，不说“造数/灌数据/seed/dry-run”。同意后先确定客户实际登录 userID，再按[体验数据](references/demo-data.md)预览并再次确认；拒绝不追问。
-3. 如客户明确选择把 SecretKey 置于客户端以仿照 Demo 调试，**方案、发起写入审批前、交付时各说明一次**“客户端密钥可被提取，生产推荐服务端签发 UserSig”；调试选择可实施但不能称为生产安全方案，密钥不得进入上报或答案。按[公共约束](references/constraints.md#凭据与权限)处理。
+3. 调试和生产均由服务端鉴权后为当前用户签发短期 UserSig。客户端只接收同一应用的 SDKAppID、userID 和 UserSig。不得把 SecretKey 放入客户端、构建参数、源码、日志或对话。
 4. 交付区分已构建/静态检查、因工具链未验证、待客户在设备验证、当前缺失的公开扩展点；不把本仓库新建文档称为已实际编译客户 App。
 
 ---

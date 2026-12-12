@@ -83,7 +83,7 @@ Use the Vue 3 workflow only for a matching Chat integration request.
 | phase | 允许动作 |
 |-------|----------|
 | `detect` | 探测 + session 初始化 + A.1 |
-| `collect_credentials` | 收集 SDKAppID / SecretKey |
+| `collect_credentials` | 确认 SDKAppID 和服务端签发 UserSig 的接口，禁止索取密钥 |
 | `collect_mode` | Full / Direct |
 | `scaffold` | 脚手架 |
 | `slices` | 一轮一 slice |

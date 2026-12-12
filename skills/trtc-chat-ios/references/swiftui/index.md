@@ -18,7 +18,7 @@
 | --- | --- |
 | 修改组件源码、修内部 bug、新增公开配置 | [声明式源码任务索引](source/index.md)，再读命中的模块指南 |
 | 首次接入、依赖来源、环境对象、导航、Call 选择 | [声明式接入](integration.md) |
-| 登录参数来源、客户端 SecretKey 调试、交付提示 | [声明式接入·登录](integration.md#登录)（规则与命令式共用） |
+| 登录参数与服务端签名 | [声明式接入·登录](integration.md#登录) |
 | UserSig 生成/编码、70003/60010/6032、首次收发 | [凭据与账号](../shared/credentials.md) |
 | 用公开开关、外观、菜单、自定义消息定制 App | [声明式定制](customization.md) |
 | 查公开构造器、哪些类型不能在 App 中调用 | [声明式 API 地图](api-map.md) |
@@ -29,7 +29,7 @@
 
 ## 共用与不共用
 
-- 共用：[凭据](../shared/credentials.md)、[签名模板](https://github.com/Tencent-RTC/agent-skills/blob/main/skills/trtc-chat-ios/references/examples/DebugSignature.swift)、[公共约束](../shared/constraints.md) 的凭据/副作用/验证声明部分、[测试数据](../app/demo-data.md)、[能力边界](../shared/boundaries.md) 的三层职责。
+- 共用：[凭据](../shared/credentials.md)、[公共约束](../shared/constraints.md) 的凭据/副作用/验证声明部分、[测试数据](../app/demo-data.md)、[能力边界](../shared/boundaries.md) 的三层职责。
 - 不共用：命令式 [API 地图](../shared/api-map.md)、[应用定制](../app/customization.md)、命令式源码索引与七个模块指南、`references/examples` 下的两份 UIKit 模板（`ChatIntegration.swift`、`CustomMessage.swift`）。声明式对应内容都在本目录。
 
 基线：2026-11-18 内部开发源码（podspec 9.1.7822）与已发布 Pod 9.1.7821 的静态核对，见 [声明式接入·版本](integration.md#目录与版本)。

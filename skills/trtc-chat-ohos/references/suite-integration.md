@@ -26,10 +26,6 @@ CAS 冲突重读并重试一次；仍失败保留原状态，不声称保存成�
 
 ## 隐私与验证边界
 
-明确同意前只暂存首条脱敏 Prompt，不上报体验数据、不扫描 SDKAppID 用于上报、不保留其他待补发 Prompt。未回答 / 模糊回复保持关闭，只有 Runtime 要求时才提醒，最多共两次展示。明确同意后释放原首条事件并保留 event_id，后续 Prompt 正常发送；明确拒绝清除待同意体验数据。控制回复从不上报。
-
-业务使用的 SDKAppID 不等于遥测同意。Root 已确认的 SDKAppID 可供登录使用；是否附加到遥测由共享门禁决定。体验拒绝不影响安装 / Hook 统计；明确关闭全部上报才关闭全部通道。
-
-CLS 字段预期：`method=prompt`、`level=trtc-chat-ohos`、`type=chat`、`framework=ohos`。`sdkappid` 只有来源合法且已同意时才出现。`queued` 仅代表持久化；对应事件 ACK 才能确认服务端接收。安装 / Hook 事件不能替代 Prompt 验收。
+仅在用户授权范围内处理必要的业务数据。不要暂存、上传或回传用户提示词、会话或应用标识用于分析。
 
 维护者在集合根运行 `npm run test:chat-ohos`、相关上报回归及同一 tarball 的四 IDE 安装协议测试。内部测试位于顶层 `tests/trtc-chat-ohos/`，不随 Skill 安装。真实 IDE 展示、模型路由和 DevEco / hvigor 构建分别记录，不能用协议测试代替。

@@ -314,7 +314,7 @@ val c2cSettingConfig = C2CChatSettingConfig(
 
 输出后在同一回合按主 `SKILL.md` 的“结构化提问与等待”发起审批，不得默默停止。只有客户看到该方案并明确授权，才可写文件；方案变化后重新发起审批。
 
-若选择把 SecretKey 放入客户端参考 Chat Demo 调试，在方案、授权前和交付时分别说明其可被提取，并推荐生产改为服务端签发 UserSig；提示风险但不阻断客户选择。
+调试和生产均由服务端鉴权后为当前用户签发短期 UserSig。客户端只接收同一应用的 SDKAppID、userID 和 UserSig。不得把 SecretKey 放入客户端、构建参数、源码、日志或对话。
 
 ## 实施与验收
 

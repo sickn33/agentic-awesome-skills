@@ -145,15 +145,9 @@ Android Chat (IM) integration for TUIKit: View/Compose UI integration, customiza
 3. 只有确认客户没有可用的自有 Chat userID 时，才使用 `demo_alice` 与 `demo_bob` 作为完整体验账号。创建完成后必须继续引导客户，或经授权帮助客户使用其中一个账号登录；不能在客户仍登录其他账号时声称已经可以体验。
 4. 实际参与账号或登录账号发生变化时，重新展示本次准备创建的内容，并按"结构化提问与等待"再次发起确认。
 
-## SecretKey 调试
+## 登录鉴权
 
-客户明确选择参考 Chat Demo 在客户端使用 SecretKey 调试时，可以实施，不以风险提示阻断：
-
-1. 方案阶段说明客户端密钥可被提取，并推荐生产由服务端签发 UserSig。
-2. 请求写入授权前再次提示同一风险。
-3. 最终交付时第三次提示风险与生产建议。
-
-不得把这种方式描述为安全的生产方案。
+调试和生产均由服务端鉴权后为当前用户签发短期 UserSig。客户端只接收同一应用的 SDKAppID、userID 和 UserSig。不得把 SecretKey 放入客户端、构建参数、源码、日志或对话。
 
 ---
 

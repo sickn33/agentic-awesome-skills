@@ -42,7 +42,7 @@
 
 管理员 UserSig 只用于服务端 REST；客户端登录仍使用目标用户自己的 UserSig。
 
-如果客户使用生产 SecretKey，允许继续，但在方案、执行确认前和完成后分别说明：这会在当前 Chat 应用中创建真实测试账号、好友关系、群聊和消息，重复执行会新增重复消息；客户端持有 SecretKey 可被提取，生产仍推荐服务端签发 UserSig。
+仅在隔离测试应用中使用测试凭据，明确授权后才能创建真实测试账号、好友关系、群聊和消息。
 
 ## 面向客户的说法
 
@@ -93,7 +93,7 @@ AI 自行检测环境，按以下顺序选择第一个可用实现：
 三种脚本都支持：
 
 - 环境变量：`TIM_SDKAPPID`、`TIM_SECRETKEY`、`TIM_ADMIN`、`TIM_ADMIN_USERSIG`、`TIM_REGION`、`TIM_CURRENT_USER`
-- 命令行：`--sdkappid`、`--secretkey`、`--admin`、`--usersig`、`--region`、`--current-user`
+- 不通过命令行传递密钥或签名。
 - 模式：`--self-test`、默认预览、`--apply`
 
 命令行参数覆盖环境变量。具体说明使用脚本 `--help`，不要在本 reference 复制完整参数手册。
