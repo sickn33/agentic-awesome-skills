@@ -62,7 +62,11 @@ Local sync only runs from a clean `main`/`master` checkout with Git available. B
 - `SEO_SITE_URL`: optional override for sitemap and prerendered canonical URL generation when testing non-default hosts.
 - `WEBSITE_BASE_URL`: optional sitemap-only fallback used when `SEO_SITE_URL` is not set.
 
-Saving a skill is intentionally browser-local for now. The UI should not imply a shared write path until the project has a real backend contract for persistence, abuse controls, and deployment.
+Saving a skill writes only to browser storage. Once the catalog loads, a separate
+public GET requests `skill_id` and `star_count` from `skill_stars` using the
+publishable key. It sends no browser cookies, search terms or saved lists.
+Use only public values in `VITE_*` settings. The catalog stays usable if the
+count request fails.
 
 ## Deploy Model
 

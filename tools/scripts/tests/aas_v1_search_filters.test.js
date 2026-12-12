@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { searchSkills, normalizeSearchInput, getSkill } = require("../../lib/aas-v1/search");
-const { normalizeToken, normalizeCategory, tokenize } = require("../../lib/aas-v1/normalize");
+const { catalogTokensV1, normalizeToken, normalizeCategory, tokenize } = require("../../lib/aas-v1/normalize");
 const { loadBundledCatalog } = require("../../lib/aas-v1/catalog");
 const { McpServer } = require("../../lib/aas-v1/mcp");
 const core = require("../../lib/aas-v1");
@@ -434,4 +434,68 @@ test("legacy modes provide deterministic snippets with a matching trigger or bou
     assert.ok([...results[1].matchSnippet].length <= 160);
     assert.equal(results[2].matchSnippet, "Trigger guide — Validate WAI-ARIA labels");
   }
+});
+
+test("literal queries keep non-Latin words and accent distinctions in all explicit filters", () => {
+  const skills = ["Accessibilità 東京、検索。", "Accessibilitè 速度"].map((description, i) => ({
+    id: "literal-" + i, name: "Example", category: "test", description,
+    tags: [i === 0 ? "検索" : "速度"], searchTokens: catalogTokensV1([description]),
+  }));
+  const before = JSON.stringify(skills);
+  assert.deepEqual(catalogTokensV1(["Build API.", "español", "東京"]), ["build-api.", "build", "api", "build", "api", "espa-ol"]);
+  for (const matchMode of ["any", "all"]) {
+    for (const query of ["ACCESSIBILITA\u0300", "東京", "検索"]) {
+      const result = searchSkills({ skills }, { matchMode, query });
+      assert.deepEqual(result.results.map((entry) => entry.id), ["literal-0"]);
+    }
+    const result = searchSkills({ skills }, { matchMode, requiredTerms: ["accessibilitè"], tags: ["速度"] });
+    assert.deepEqual(result.results.map((entry) => entry.id), ["literal-1"]);
+    assert.equal(searchSkills({ skills }, { matchMode, query: "未収録" }).totalMatches, 0);
+  }
+  assert.equal(normalizeToken("CI/CD."), "ci-cd");
+  assert.equal(normalizeToken("Node.js."), "node.js");
+  assert.equal(normalizeToken(".NET."), ".net");
+  assert.equal(JSON.stringify(skills), before);
+});
+
+test("compact topic lookup matches all hosted postings, field masks and document positions", () => {
+  const { compileTopicLookup, indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const documents = [
+    { metadata: ["CI/CD", ".NET integrations", "ci-cd"], text: "## CI/CD pipelines\nCI/CD with CI/CD." },
+    { metadata: [], text: "" },
+    { metadata: ["first second", "second first"], text: "## 説明\nアクセス 手順\npg_dump file-name.cpp\n" },
+    { text: "---\nsecret: hidden\n---\n## Accessibilità\nC++ C# and \u200BNet. Net. Net." },
+    { metadata: ["__proto__", "constructor"], text: "~~~\n# example\n~~~\nAn end-to-end example." },
+  ];
+  const hosted = new Map();
+  documents.forEach((doc, i) => indexTopicFields(hosted, i, doc));
+  const lookup = compileTopicLookup(documents);
+  const keys = [...hosted.keys()].reverse();
+  assert.deepEqual(lookup([...keys, "unseen", "second unseen", "first first first"]), hosted);
+  const result = lookup(["ci-cd", "first second", "second first"]);
+  result.get("ci-cd").length = 0;
+  result.delete("first second");
+  assert.deepEqual(lookup(keys), hosted);
+  assert.deepEqual(lookup([]), new Map());
+  assert.deepEqual(compileTopicLookup([])(keys), new Map());
+  for (const field of ["words", "characters", "postings"]) {
+    assert.equal(compileTopicLookup(documents, { words: 100, characters: 1000, postings: 100, [field]: 1 }), null);
+  }
+});
+
+test("counting off-page results never constructs a snippet or reads unrelated tokens", () => {
+  const input = {
+    skills: Array.from({ length: 60 }, (_, index) => ({
+      id: "skill-" + index, name: "Entry", category: "test",
+      get searchTokens() { throw new Error("empty search does not need tokens"); },
+      get description() {
+        assert.ok(index >= 10 && index < 15);
+        return "Only visible on this page.";
+      },
+    })),
+  };
+  const page = searchSkills(input, { cursor: 10, limit: 5 });
+  assert.equal(page.totalMatches, 60);
+  assert.equal(page.nextCursor, 15);
+  assert.deepEqual(page.results.map(({ id }) => id), ["skill-10", "skill-11", "skill-12", "skill-13", "skill-14"]);
 });

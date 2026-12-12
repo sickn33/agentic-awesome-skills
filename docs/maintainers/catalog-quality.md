@@ -10,6 +10,12 @@ node tools/scripts/catalog_quality.cjs --mirrors > catalog-review.json
 
 The existing offline catalog check prints a review summary and includes it in the GitHub Actions job summary. The JSON command emits a complete local report. Omit `--mirrors` when the two complete distributions are unavailable. A missing, extra, changed or unsafe file in either full mirror makes the mirror command fail. Target exclusions come from the generated plugin compatibility report. This comparison checks the Codex and Claude directory trees. It does not certify client behavior, marketplace updates or every optional starter pack.
 
+## Check a committed Core change
+
+Run `npm run maintenance:quick-check -- --base origin/main --head HEAD` from a clean branch with dependencies installed. For Core source and test changes, the command runs `npm run chain` in a temporary local clone of that commit. The tests and catalog check share that preview. The command removes the clone on success or failure and leaves your working tree untouched.
+
+When the diff changes the offline snapshot or its generated indexes, Core checks read the committed files directly so generation cannot hide an inconsistent snapshot. Full preflight, CI and exact-head review still apply.
+
 ## Read the results
 
 1. **Core availability.** Compare `availability.changed` and `availability.absent` against the previous report. A changed guide, asset or metadata field can leave a skill searchable but unavailable to read. Inspect the complete tree, suitability, provenance and notices under the [Core review rules](../../apps/core-remote/README.md#codex-plugin-update) before changing any fingerprint. Never refresh the ledger mechanically. `discoveryOnly` counts entries without a ledger record. Changed entries are reported separately.

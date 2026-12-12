@@ -106,6 +106,12 @@ Workbench downloads the public catalog only after you open discovery. Artifact r
 
 In the [hosted catalog](https://aaskills.tech/), add candidate skills to your shortlist. Open the comparison above the search results to inspect descriptions, declared risk, manual setup, plugin packaging, source, and license metadata. Missing metadata is shown explicitly; it does not make a skill unavailable to Core.
 
+Select **Review shortlist** to see saved IDs that are missing from the current
+catalog. They stay in browser storage until you remove them. Comparison and
+sharing use the available entries. A successful local save appears in other
+tabs on the same site. If the browser rejects a save, check its storage settings
+and retry. The catalog leaves an unreadable saved list unchanged.
+
 Enter the project outcome and select Codex or Claude as the project target, preview the brief, then copy it into your coding agent with the local AAS MCP configured. The brief includes exact candidate IDs and the catalog version. It asks the agent to inspect the complete catalog and explain its final selection, including any additions or omissions. A shortlist is input to that review, not an approved stack.
 
 The catalog stores shortlisted IDs in browser-local storage. The goal and brief remain in page memory until copied. Workbench does not consume the brief: after the agent returns a manifest and you review it, persist and validate the manifest, generate the immutable CLI plan, then explicitly import those two artifacts into Workbench. If clipboard access is unavailable, select the brief text from its preview.
@@ -203,6 +209,13 @@ Results expose `matchedTokens`, `matchedRequiredTerms`, `matchReason`, and the
 normalized `categoryFacet`. These explain retrieval, not suitability. Explicit
 search options are retained in the exported factual session trace.
 
+The web catalog and local Core share literal word matching. Accented words
+and non-Latin scripts retain their spelling. For example, `accessibilità` and
+`東京` can match those words in a description. Copying `Ｎｏｄｅ．ｊｓ` or
+`Node.js.` also finds `Node.js`. This normalization does not translate queries.
+If the catalog uses another language, try its terms or supply alternative names
+in topic mode.
+
 ### Discover skills about a topic
 
 Use `matchMode: "topic"` for ordinary requests about a domain, a technology, or
@@ -230,6 +243,11 @@ also work as search terms. The optional `relatedTopics` list accepts up to 16
 strings of at most 64 characters, with a combined limit of 32 distinct lookup
 terms or term pairs including required terms.
 
+Local Core builds a compact index in memory on the first topic search.
+Later searches on that catalog reuse it after checking the content digest.
+Catalogs above the memory limits use a direct scan with the same matching
+rules. Neither path writes an index to disk or executes the indexed text.
+
 For comprehensive coverage, pass each `nextCursor` as the next `cursor` with
 the same search inputs and catalog identity. Finish when `nextCursor` is null
 and check the distinct returned IDs against `totalMatches`. Matches are
@@ -243,7 +261,18 @@ convenience and is not part of MCP. Both surfaces retain catalog order unless a
 web user explicitly chooses another sort. The web searches displayed catalog
 fields; Core also has indexed trigger metadata, so result sets can differ.
 
+Category counts reflect the words, risk, source and shortlist filters already
+in effect. Each count shows how many results you would see in that category.
+On an empty results page, **Search all categories** and **Match any word**
+appear only when that change alone would find something. Applying either
+keeps your required words and other filters.
+
 ### Read the complete bundle
+
+Core checks that each catalog ID maps to one distinct, in-bounds record.
+When you ask for content, it reads just that record, verifies both the record
+and text digests, and checks the ID before returning any text. If a local file
+has changed, restore it from the pinned catalog before retrying.
 
 After `get_skill`, follow its relative references with `list_skill_files`, for
 example `{"id":"debugging-strategies","limit":20}`. Follow `nextCursor` until

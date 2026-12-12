@@ -41,6 +41,52 @@ async function initializedServer(options = {}) {
   return server;
 }
 
+test("MCP reads one bounded record and refuses unsafe, changed or malformed content", async t => {
+  const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "aas-record-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const directory = path.join(root, "data");
+  fs.mkdirSync(directory);
+  const file = path.join(directory, "content.ndjson");
+  const offset = 1024 * 1024 + 8;
+  const text = "Synthetic record";
+  const record = { id: "sample", text, sha256: core.sha256(text) };
+  const read = async (value, patch = {}) => {
+    const bytes = Buffer.from(value);
+    fs.writeFileSync(file, Buffer.concat([Buffer.alloc(offset), bytes]));
+    const skill = {
+      id: record.id, name: "Sample", category: "testing", description: "", tags: [], triggers: [],
+      untrustedContentRef: { assetPath: "data/content.ndjson", offset, length: bytes.length, sha256: core.sha256(bytes), ...patch },
+    };
+    const server = await initializedServer({ root, catalog: core.syntheticCatalog([skill]) });
+    const reply = await server.handle({
+      jsonrpc: "2.0", id: 2, method: "tools/call",
+      params: { name: "get_skill", arguments: { id: skill.id, includeContent: true } },
+    });
+    return reply.result.structuredContent;
+  };
+  const valid = JSON.stringify(record);
+  assert.equal((await read(valid)).untrustedContent.text, text);
+  for (const [bytes, patch, code] of [
+    [valid, { offset: offset + 1 }, "AAS_MCP_CONTENT_FILE_INVALID"],
+    [valid, { assetPath: "../content.ndjson" }, "AAS_MCP_CONTENT_PATH_INVALID"],
+    [valid, { sha256: core.sha256("changed") }, "AAS_MCP_CONTENT_DIGEST_MISMATCH"],
+    [JSON.stringify({ ...record, id: "other" }), {}, "AAS_MCP_CONTENT_RECORD_INVALID"],
+    [JSON.stringify({ ...record, text: "changed" }), {}, "AAS_MCP_CONTENT_RECORD_INVALID"],
+    ["invalid JSON", {}, "AAS_MCP_CONTENT_RECORD_INVALID"],
+    [Buffer.alloc(1024 * 1024 + 1), {}, "AAS_MCP_CONTENT_FILE_INVALID"],
+  ]) {
+    const response = await read(bytes, patch);
+    assert.equal(response.code, code);
+    assert.equal(response.category, "integrity");
+    assert.equal(JSON.stringify(response).includes(root), false);
+    assert.equal(response.untrustedContent, undefined);
+  }
+  const moved = path.join(root, "other");
+  fs.renameSync(directory, moved);
+  fs.symlinkSync(moved, directory, process.platform === "win32" ? "junction" : "dir");
+  assert.equal((await read(valid)).code, "AAS_MCP_CONTENT_FILE_INVALID");
+});
+
 test("MCP bounds composed manifest session state and evicts the oldest digest", async () => {
   const server = await initializedServer();
   const catalog = core.loadBundledCatalog({ root: ROOT });
@@ -875,13 +921,20 @@ test("resource URI rejects percent encoding and accepts underscore skill ids", a
 
 test("production MCP modules have no network, process-spawn, or filesystem-write capability", () => {
   const directory = path.join(ROOT, "tools", "lib", "aas-v1", "mcp");
-  const source = fs.readdirSync(directory)
+  const modules = fs.readdirSync(directory)
     .filter((name) => name.endsWith(".js"))
     .map((name) => fs.readFileSync(path.join(directory, name), "utf8"))
     .join("\n");
+  const reader = fs.readFileSync(path.join(directory, "..", "skill-files.js"), "utf8");
+  assert.match(modules, /readSkillFileBytes\(root, ref\.assetPath, MAX_READ_BYTES, ref\)/);
+  assert.doesNotMatch(modules, /node:fs/);
+  const source = [modules, reader].join("\n");
   assert.doesNotMatch(source, /node:(?:net|http|https|tls|dgram|dns|child_process|worker_threads)/);
   assert.doesNotMatch(source, /\b(?:writeFile|appendFile|mkdir|rename|unlink|rm|copyFile|createWriteStream)(?:Sync)?\s*\(/);
   assert.match(source, /fs\.(?:readFileSync|readSync)\(/);
+  assert.match(reader, /fs\.constants\.O_RDONLY/);
+  assert.match(reader, /fs\.constants\.O_NOFOLLOW/);
+  assert.doesNotMatch(reader, /fs\.constants\.O_(?:WRONLY|RDWR|CREAT|TRUNC|APPEND)/);
 });
 
 test("stdio counts the newline in the byte boundary and bounds its pending request queue", async () => {

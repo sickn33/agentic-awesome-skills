@@ -1,8 +1,22 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { Skill, StarMap } from '../types';
-import { supabase } from '../lib/supabase';
 import { getSkillsIndexCandidateUrls } from '../utils/publicAssetUrls';
-import { isSkillsIndex } from '../utils/skillsIndex';
+import { isCatalogSkillId, isSkillsIndex } from '../utils/skillsIndex';
+import { readCommunityCounts } from '../lib/supabase';
+
+// The optional public feed must never block the local catalog.
+async function communityStars(signal: AbortSignal): Promise<StarMap> {
+    const data = await readCommunityCounts(signal);
+    const stars: StarMap = Object.create(null);
+    if (Array.isArray(data)) {
+        for (const row of data) {
+            if (isCatalogSkillId(row?.skill_id) && Number.isSafeInteger(row.star_count) && row.star_count >= 0) {
+                stars[row.skill_id] = row.star_count;
+            }
+        }
+    }
+    return stars;
+}
 
 interface SkillContextType {
     skills: Skill[];
@@ -16,13 +30,15 @@ const SkillContext = createContext<SkillContextType | undefined>(undefined);
 
 export function SkillProvider({ children }: { children: React.ReactNode }) {
     const [skills, setSkills] = useState<Skill[]>([]);
-    const [stars, setStars] = useState<StarMap>({});
+    const [stars, setStars] = useState<StarMap>(() => Object.create(null));
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const latestRequestRef = useRef(0);
+    const request = useRef<AbortController | null>(null);
 
     const fetchSkillsAndStars = useCallback(async (silent = false) => {
-        const requestId = ++latestRequestRef.current;
+        request.current?.abort();
+        request.current = new AbortController();
+        const { signal } = request.current;
         if (!silent) setLoading(true);
         setError(null);
         try {
@@ -39,12 +55,14 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
 
             for (const url of candidateUrls) {
                 try {
-                    const res = await fetch(url);
+                    const res = await fetch(url, { signal });
+                    if (signal.aborted) return;
                     if (!res.ok) {
                         throw new Error(`Request failed (${res.status}) for ${url}`);
                     }
 
                     const rawBody = await res.text();
+                    if (signal.aborted) return;
                     let parsed: unknown;
 
                     try {
@@ -61,6 +79,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                     data = parsed;
                     break;
                 } catch (err) {
+                    if (signal.aborted) return;
                     lastError = err instanceof Error ? err : new Error(String(err));
                 }
             }
@@ -69,38 +88,34 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                 throw lastError || new Error('Unable to load skills.json from any known source');
             }
 
-            if (requestId !== latestRequestRef.current) return;
-
             setSkills(data);
 
-            // Star counts are optional metadata. They must never delay the
-            // authoritative local catalog or make valid routes look missing.
-            if (supabase) {
-                void supabase
-                    .from('skill_stars')
-                    .select('skill_id, star_count')
-                    .then(({ data: starData, error }) => {
-                        if (requestId !== latestRequestRef.current || error || !starData) return;
-                        const starMap: StarMap = {};
-                        starData.forEach((item: { skill_id: string; star_count: number }) => {
-                            starMap[item.skill_id] = item.star_count;
-                        });
-                        setStars(starMap);
-                    });
-            }
-
+            void communityStars(signal).then(
+                (counts) => { if (!signal.aborted) setStars(counts); },
+                () => { /* An offline feed must not turn a valid catalog into an error. */ },
+            );
         } catch (err) {
-            if (requestId !== latestRequestRef.current) return;
+            if (signal.aborted) return;
             const message = err instanceof Error ? err.message : 'Unable to load the skills catalog.';
             setError(message);
             console.error('SkillContext: Failed to load skills', err);
         } finally {
-            if (requestId === latestRequestRef.current) setLoading(false);
+            if (!signal.aborted) setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        void Promise.resolve().then(() => fetchSkillsAndStars());
+        // StrictMode can dispose the first mount before this microtask runs.
+        // A duplicate request can exhaust the local asset rate limit and
+        // replace the primary catalog with an older fallback.
+        let active = true;
+        queueMicrotask(() => {
+            if (active) void fetchSkillsAndStars();
+        });
+        return () => {
+            active = false;
+            request.current?.abort();
+        };
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {

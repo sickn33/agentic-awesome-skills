@@ -26,6 +26,13 @@ const corePlan = plan(['tools/lib/aas-v1/selector.js', 'schemas/aas-v1/plan.sche
 assert.equal(corePlan.length, 2);
 assert(corePlan.some(([cmd, args]) => cmd === 'npm' && args.join(' ') === 'run test:aas-v1'));
 assert(corePlan.some(([, args]) => args.includes('tools/scripts/build-aas-v1-offline-catalog.js')));
+assert(corePlan.every(([, , target]) => target === 'preview'));
+assert.deepEqual(plan(['tools/scripts/tests/aas_v1_catalog.test.js']), corePlan);
+for (const snapshot of ['skills_index.json', 'data/catalog.json', 'data/aas-v1/catalog-manifest.v1.json']) {
+  const checks = plan(['tools/lib/aas-v1/catalog.js', snapshot]);
+  assert.equal(checks.length, 2);
+  assert(checks.every(([, , target]) => target === 'checkout'));
+}
 
 // Changelog changes select changelog validate + draft/credit tests
 const changelogPlan = plan(['CHANGELOG.md']);
@@ -72,6 +79,63 @@ try {
   fs.writeFileSync(path.join(tmp, 'README.md'), 'dirty');
   assert.match(run().stderr, /Commit source/);
   assert(!fs.existsSync(path.join(tmp, 'called')));
+
+  // Model a pre-push hook on a source-only branch whose release snapshot is
+  // stale. The fixture verifies both commands see the same fresh checkout.
+  git(['restore', 'README.md']);
+  fs.mkdirSync(path.join(tmp, 'tools/lib/aas-v1'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, '.gitignore'), 'node_modules/\n');
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ scripts: {
+    chain: 'node generate.js',
+    'test:aas-v1': 'node verify.js',
+  } }));
+  fs.writeFileSync(path.join(tmp, 'generate.js'), [
+    "console.log('generated-in=' + process.cwd());",
+    "const sha = require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();",
+    "require('node:fs').writeFileSync('snapshot', sha);",
+    "if (process.env.FAIL_GENERATION === 'yes') process.exit(1);",
+  ].join('\n'));
+  fs.writeFileSync(path.join(tmp, 'verify.js'), [
+    "const fs = require('node:fs');",
+    "require('node:assert/strict').equal(fs.readFileSync('snapshot', 'utf8'), process.env.EXPECTED_HEAD);",
+    "require('node:assert/strict').equal(fs.readFileSync('node_modules/local', 'utf8'), 'installed');",
+    "fs.writeFileSync('node_modules/local', 'preview');",
+    "fs.writeFileSync('tested', 'yes');",
+    "console.log('ran-tests');",
+  ].join('\n'));
+  fs.writeFileSync(path.join(tmp, 'tools/scripts/build-aas-v1-offline-catalog.js'), [
+    "require('node:assert/strict').equal(process.argv[2], '--check');",
+    "require('node:fs').readFileSync('tested');",
+    "console.log('checked-catalog');",
+  ].join('\n'));
+  fs.writeFileSync(path.join(tmp, 'snapshot'), 'old');
+  fs.writeFileSync(path.join(tmp, 'tools/lib/aas-v1/catalog.js'), '// source');
+  git(['add', '.']);
+  git(['commit', '-qm', 'core']);
+  const coreHead = git(['rev-parse', 'HEAD']);
+  const hook = (fail) => spawnSync(process.execPath, [
+    path.resolve(__dirname, '../maintenance_quick_check.cjs'), '--base', head, '--head', coreHead,
+  ], {
+    cwd: tmp, encoding: 'utf8',
+    env: { ...process.env, GIT_DIR: path.join(tmp, '.git'), GIT_WORK_TREE: tmp,
+      EXPECTED_HEAD: coreHead, FAIL_GENERATION: fail ? 'yes' : 'no' },
+  });
+  assert.match(hook(false).stderr, /need local dependencies/);
+  fs.mkdirSync(path.join(tmp, 'node_modules'));
+  fs.writeFileSync(path.join(tmp, 'node_modules/local'), 'installed');
+  for (const fail of [false, true]) {
+    const result = hook(fail);
+    assert.equal(result.status, fail ? 1 : 0, result.stderr);
+    const generated = [...result.stdout.matchAll(/^generated-in=(.+)$/gm)];
+    assert.equal(generated.length, 1, result.stdout);
+    assert(!fs.existsSync(generated[0][1]), 'temporary clone must be removed even on failure');
+    assert.equal(result.stdout.includes('ran-tests'), !fail);
+    assert.equal(result.stdout.includes('checked-catalog'), !fail);
+    if (fail) assert.match(result.stderr, /First failing quick check: npm run chain/);
+    assert.equal(fs.readFileSync(path.join(tmp, 'snapshot'), 'utf8'), 'old');
+    assert.equal(fs.readFileSync(path.join(tmp, 'node_modules/local'), 'utf8'), 'installed');
+    assert.equal(git(['status', '--porcelain']), '');
+  }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
