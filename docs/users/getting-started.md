@@ -89,6 +89,15 @@ gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --
 
 Use the exact path to the skill's `SKILL.md` on GitHub. Review its instructions and supporting files before activating it. Change `--agent` to your host, such as `claude-code`, `cursor`, or `gemini-cli`. Run `gh skill install --help` for the complete list. Use `--scope project` from your project for a project-level install, or `--dir <directory>` for a custom path. With Antigravity, start with a small selection to avoid context overload.
 
+If GitHub shows the skill at the selected tag but `gh skill` reports that the directory is missing, use the skill name with the same tag. Some GitHub CLI versions look up exact paths through the [repository contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content), which returns up to 1,000 entries per directory. The AAS `skills/` directory exceeds that limit.
+
+```sh
+gh skill preview sickn33/agentic-awesome-skills little-canary@v22.1.0
+gh skill install sickn33/agentic-awesome-skills little-canary --agent codex --scope user --pin v22.1.0
+```
+
+If the name matches multiple skills, use the [release checkout](#download-the-repository-or-update-a-git-clone) and copy the exact reviewed directory.
+
 #### Update a skill or switch from npm
 
 Find the new tag in [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases/latest). Preview at the new tag, then repeat the install with that tag and the same destination. GitHub CLI skips pinned skills during `gh skill update`, so use the install command to change the pin.
