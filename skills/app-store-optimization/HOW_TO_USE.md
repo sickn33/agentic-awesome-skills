@@ -15,6 +15,8 @@ Verified 2026-10-23 against [Google Play listing limits](https://support.google.
 
 ## Example Invocations
 
+Use the [local function table](SKILL.md#local-functions) to decide which parts can be computed. Request missing measurements first.
+
 ### Keyword Research
 
 **Example 1: Basic Keyword Research**
@@ -94,9 +96,9 @@ Is this statistically significant? Should I implement variant B?
 Hey Claude—I just added the "app-store-optimization" skill. I currently only have English metadata. Which markets should I localize for first? I'm a bootstrapped startup with moderate budget.
 ```
 
-**Example 12: Translate Metadata**
+**Example 12: Review Localized Metadata**
 ```
-Hey Claude—I just added the "app-store-optimization" skill. Can you help me translate my app metadata to Spanish for the Mexico market? Here's my English metadata: [paste metadata]. Check if it fits within character limits.
+Hey Claude—I just added the "app-store-optimization" skill. Check my supplied Mexican Spanish listing against the field limits. I have included the original and the reviewed translation.
 ```
 
 ### Review Analysis
@@ -190,7 +192,9 @@ Hey Claude—I just added the "app-store-optimization" skill. Can you identify s
 - App category
 - App information (name, features, target audience)
 
-## What You'll Get
+## Possible deliverables
+
+Scope these to the supplied evidence. Visual assessment, translation review and impact estimates need separate evidence and human judgment.
 
 ### Keyword Research Output
 - Prioritized keyword list with search volume estimates
@@ -279,7 +283,7 @@ Hey Claude—I just added the "app-store-optimization" skill. Can you identify s
 1. Localization planning → Market prioritization → Metadata translation → ROI analysis → Phased rollout
 
 ### Ongoing Optimization
-1. Monthly keyword ranking tracking → Quarterly metadata updates → Continuous A/B testing → Review monitoring → Seasonal campaigns
+1. Monthly review of supplied keyword rankings → Quarterly metadata updates → Continuous A/B testing → Review monitoring → Seasonal campaigns
 
 ## Need Help?
 

@@ -17,220 +17,15 @@ Verified 2026-10-23 against [Google Play listing limits](https://support.google.
 
 ## Overview
 
-A comprehensive App Store Optimization (ASO) skill that provides complete capabilities for researching, optimizing, and tracking mobile app performance on the Apple App Store and Google Play Store. This skill empowers app developers and marketers to maximize their app's visibility, downloads, and success in competitive app marketplaces.
-
-## What This Skill Does
-
-This skill provides end-to-end ASO capabilities across seven key areas:
-
-1. **Research & Analysis**: Keyword research, competitor analysis, market trends, review sentiment
-2. **Metadata Optimization**: Title, description, keywords with platform-specific character limits
-3. **Conversion Optimization**: A/B testing framework, visual asset optimization
-4. **Rating & Review Management**: Sentiment analysis, response strategies, issue identification
-5. **Launch & Update Strategies**: Pre-launch checklists, timing optimization, update planning
-6. **Analytics & Tracking**: ASO scoring, keyword rankings, performance benchmarking
-7. **Localization**: Multi-language strategy, translation management, ROI analysis
-
-## Key Features
-
-### Comprehensive Keyword Research
-- Search volume and competition analysis
-- Long-tail keyword discovery
-- Competitor keyword extraction
-- Keyword difficulty scoring
-- Strategic prioritization
-
-### Platform-Specific Metadata Optimization
-- **Apple App Store**:
-  - Title (30 chars)
-  - Subtitle (30 chars)
-  - Promotional Text (170 chars)
-  - Description (4000 chars)
-  - Keywords field (100 UTF-8 bytes)
-- **Google Play Store**:
-  - Title (30 chars)
-  - Short Description (80 chars)
-  - Full Description (4000 chars)
-- Character limit validation
-- Keyword density analysis
-- Multiple optimization strategies
-
-### Competitor Intelligence
-- Analysis of supplied competitor records
-- Metadata strategy analysis
-- Visual asset assessment
-- Gap identification
-- Competitive positioning
-
-### ASO Health Scoring
-- 0-100 overall score
-- Four-category breakdown (Metadata, Ratings, Keywords, Conversion)
-- Strengths and weaknesses identification
-- Prioritized action recommendations
-- Expected impact estimates
-
-### Approximate A/B Planning
-- Test design and hypothesis formulation
-- Sample size calculation
-- Statistical significance analysis
-- Duration estimation
-- Implementation recommendations
-
-### Global Localization
-- Market prioritization (Tier 1/2/3)
-- Translation cost estimation
-- Character limit adaptation by language
-- Cultural keyword considerations
-- ROI analysis
-
-### Review Intelligence
-- Sentiment analysis
-- Common theme extraction
-- Bug and issue identification
-- Feature request clustering
-- Professional response templates
-
-### Launch Planning
-- Platform-specific checklists
-- Timeline generation
-- Compliance validation
-- Optimal timing recommendations
-- Seasonal campaign planning
-
-## Python Modules
-
-This skill includes 8 powerful Python modules:
-
-### 1. keyword_analyzer.py
-**Purpose**: Analyzes keywords for search volume, competition, and relevance
-
-**Key Functions**:
-- `analyze_keyword()`: Single keyword analysis
-- `compare_keywords()`: Multi-keyword comparison and ranking
-- `find_long_tail_opportunities()`: Generate long-tail variations
-- `calculate_keyword_density()`: Analyze keyword usage in text
-- `extract_keywords_from_text()`: Extract keywords from reviews/descriptions
-
-### 2. metadata_optimizer.py
-**Purpose**: Optimizes titles, descriptions, keywords with character limit validation
-
-**Key Functions**:
-- `optimize_title()`: Generate optimal title options
-- `optimize_description()`: Create conversion-focused descriptions
-- `optimize_keyword_field()`: Maximize Apple's 100-char keyword field
-- `validate_character_limits()`: Ensure platform compliance
-- `calculate_keyword_density()`: Analyze keyword integration
-
-### 3. competitor_analyzer.py
-**Purpose**: Analyzes competitor ASO strategies
-
-**Key Functions**:
-- `analyze_competitor()`: Single competitor deep-dive
-- `compare_competitors()`: Multi-competitor analysis
-- `identify_gaps()`: Find competitive opportunities
-- `_calculate_competitive_strength()`: Score competitor ASO quality
-
-### 4. aso_scorer.py
-**Purpose**: Calculates comprehensive ASO health score
-
-**Key Functions**:
-- `calculate_overall_score()`: 0-100 ASO health score
-- `score_metadata_quality()`: Evaluate metadata optimization
-- `score_ratings_reviews()`: Assess rating quality and volume
-- `score_keyword_performance()`: Analyze ranking positions
-- `score_conversion_metrics()`: Evaluate conversion rates
-- `generate_recommendations()`: Prioritized improvement actions
-
-### 5. ab_test_planner.py
-**Purpose**: Plans and tracks A/B tests for ASO elements
-
-**Key Functions**:
-- `design_test()`: Create test hypothesis and structure
-- `calculate_sample_size()`: Determine required visitors
-- `calculate_significance()`: Assess statistical validity
-- `track_test_results()`: Monitor ongoing tests
-- `generate_test_report()`: Create comprehensive test reports
-
-### 6. localization_helper.py
-**Purpose**: Manages multi-language ASO optimization
-
-**Key Functions**:
-- `identify_target_markets()`: Prioritize localization markets
-- `translate_metadata()`: Adapt metadata for languages
-- `adapt_keywords()`: Cultural keyword adaptation
-- `validate_translations()`: Character limit validation
-- `calculate_localization_roi()`: Estimate investment returns
-
-### 7. review_analyzer.py
-**Purpose**: Analyzes user reviews for actionable insights
-
-**Key Functions**:
-- `analyze_sentiment()`: Calculate sentiment distribution
-- `extract_common_themes()`: Identify frequent topics
-- `identify_issues()`: Surface bugs and problems
-- `find_feature_requests()`: Extract desired features
-- `track_sentiment_trends()`: Monitor changes over time
-- `generate_response_templates()`: Create review responses
-
-### 8. launch_checklist.py
-**Purpose**: Generates comprehensive launch and update checklists
-
-**Key Functions**:
-- `generate_prelaunch_checklist()`: Complete submission validation
-- `validate_app_store_compliance()`: Check guidelines compliance
-- `create_update_plan()`: Plan update cadence
-- `optimize_launch_timing()`: Recommend launch dates
-- `plan_seasonal_campaigns()`: Identify seasonal opportunities
+Start with the [workflow and function table](SKILL.md#workflow). The eight Python modules work with supplied data. See [examples](HOW_TO_USE.md) for what to provide. The original version date above describes the upstream bundle.
 
 ## Installation
 
-### For Claude Code (Desktop/CLI)
-
-#### Project-Level Installation
-```bash
-# Copy skill folder to project
-cp -r app-store-optimization /path/to/your/project/.claude/skills/
-
-# Claude will auto-load the skill when working in this project
-```
-
-#### User-Level Installation (Available in All Projects)
-```bash
-# Copy skill folder to user-level skills
-cp -r app-store-optimization ~/.claude/skills/
-
-# Claude will load this skill in all your projects
-```
-
-### For Claude Apps (Browser)
-
-1. Use the `skill-creator` skill to import the skill
-2. Or manually import via Claude Apps interface
-
-### Verification
-
-To verify installation:
-```bash
-# Check if skill folder exists
-ls ~/.claude/skills/app-store-optimization/
-
-# You should see:
-# SKILL.md
-# keyword_analyzer.py
-# metadata_optimizer.py
-# competitor_analyzer.py
-# aso_scorer.py
-# ab_test_planner.py
-# localization_helper.py
-# review_analyzer.py
-# launch_checklist.py
-# sample_input.json
-# expected_output.json
-# HOW_TO_USE.md
-# README.md
-```
+Use the host’s reviewed skill installation process. Preserve any existing customizations and verify that the host lists this guide before relying on it. Reading the guide needs no account. Running a calculator requires a local Python 3 environment and a reviewed copy of its module.
 
 ## Usage Examples
+
+These are example requests. Ask for missing source data before analysis. Use owner-supplied translations and measurements.
 
 ### Example 1: Complete Keyword Research
 
@@ -428,14 +223,8 @@ This skill is designed to help app developers and marketers succeed in competiti
 
 Developed by Claude Skills Factory
 Based on industry-standard ASO best practices
-Platform requirements current as of November 2025
+Original platform guidance dates from November 2025. Verify current requirements before submitting.
 
 ## License
 
 This skill is provided as-is for use with Claude Code and Claude Apps. Customize and extend as needed for your specific use cases.
-
----
-
-**Ready to optimize your app?** Start with keyword research, then move to metadata optimization, and finally implement A/B testing for continuous improvement. The skill handles everything from pre-launch planning to ongoing optimization.
-
-For detailed usage examples, see [HOW_TO_USE.md](HOW_TO_USE.md).

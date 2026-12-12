@@ -342,3 +342,17 @@ test("collection, metadata and build examples are separate JSON documents", () =
   const configs = examples("monorepo-management", "json", "resources/implementation-playbook.md");
   assert.ok(configs.some(c => c.tasks?.build) && configs.some(c => c.scripts?.build));
 });
+
+test("ASO function table names real module entry points without importing skill code", () => {
+  const dir = path.resolve(__dirname, "../../../skills/app-store-optimization");
+  const guide = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8");
+  const rows = [...guide.matchAll(/^\| \[(\w+\.py)\]\(\1\) \| `(\w+)\(([^)]*)\)`/gm)];
+  assert.deepEqual(rows.map(row => row[1]).sort(), fs.readdirSync(dir).filter(f => f.endsWith(".py")).sort());
+  for (const [, file, name, args] of rows) {
+    const source = fs.readFileSync(path.join(dir, file), "utf8");
+    const definition = [...source.matchAll(/^def (\w+)\(([^)]*)\)/gm)].find(m => m[1] === name);
+    assert.ok(definition, file);
+    const parameters = [...definition[2].matchAll(/(?:^|,)\s*(\w+)\s*:/g)].map(m => m[1]);
+    assert.deepEqual(parameters, args.split(", "), name);
+  }
+});
