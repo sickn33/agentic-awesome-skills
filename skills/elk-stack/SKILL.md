@@ -460,34 +460,16 @@ Create dashboard with:
 }
 ```
 
-## Common Issues
+## Troubleshooting
 
-### Issue: High Disk Usage
-**Problem**: Elasticsearch consuming too much disk
-**Solution**: Implement ILM policies, reduce retention
+| Symptom | First check |
+| --- | --- |
+| Disk pressure | Compare shard sizes and retention with the approved retention schedule. Check backups before changing deletion policies. |
+| Slow search | Profile a representative query and check mappings and filters before changing shard counts. |
+| Parsing failures | Reproduce the failure with a redacted event and compare the grok pattern with the current source format. |
+| Memory pressure | Review heap, field data and container limits together before resizing. |
 
-### Issue: Slow Searches
-**Problem**: Queries taking too long
-**Solution**: Optimize index settings, add more shards, use filters
-
-### Issue: Log Parsing Failures
-**Problem**: Logs not parsed correctly
-**Solution**: Test grok patterns, check for log format changes
-
-### Issue: Memory Pressure
-**Problem**: Elasticsearch OOM errors
-**Solution**: Increase heap size (max 50% of RAM), limit field data
-
-## Best Practices
-
-- Implement index lifecycle management
-- Use index templates for consistent mappings
-- Parse logs at ingestion time
-- Limit stored fields to reduce storage
-- Use data streams for time-series data
-- Monitor cluster health
-- Implement proper security (X-Pack)
-- Regular index maintenance
+Keep index templates and ingestion pipelines versioned. Test changes with synthetic logs. Limit stored fields, restrict access and confirm the destination before enabling a webhook.
 
 ## Related Skills
 
@@ -502,9 +484,6 @@ Create dashboard with:
 
 ### Example
 
-```bash
-git status && git diff --stat
-kubectl diff -f manifest.yaml
-```
+Given one anonymized application event, map the timestamp, level and service fields. Show a query for errors in the last five minutes and explain how to verify the result locally.
 
 > Adapted from [BagelHole/DevOps-Security-Agent-Skills](https://github.com/BagelHole/DevOps-Security-Agent-Skills) (MIT); frontmatter, When to Use/Limitations, and safety boundaries added for upstream compliance. Docs-only import: helper scripts and templates not bundled.
