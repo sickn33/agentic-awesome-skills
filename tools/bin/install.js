@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+const { createHash } = require("node:crypto");
 const { spawnSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
@@ -786,7 +787,7 @@ function resolveInstallManifestPath(targetPath) {
   return manifestPath;
 }
 
-function readInstallManifest(targetPath) {
+function readInstallManifest(targetPath, strict = false) {
   const manifestPath = resolveInstallManifestPath(targetPath);
   if (!fs.existsSync(manifestPath)) {
     return [];
@@ -807,11 +808,13 @@ function readInstallManifest(targetPath) {
     }
     if (length > MAX_INSTALL_MANIFEST_BYTES) throw new Error("Manifest exceeds the size limit");
     const parsed = JSON.parse(bytes.subarray(0, length).toString("utf8"));
-    if (!parsed || !Array.isArray(parsed.entries)) {
+    if (!parsed || !Array.isArray(parsed.entries) || (strict && parsed.entries.some(e => typeof e !== "string"))) {
+      if (strict) throw new Error("Invalid manifest entries");
       return [];
     }
     return parsed.entries.filter((entry) => typeof entry === "string");
   } catch (error) {
+    if (strict) throw new Error("Cannot safely update with an unreadable manifest", { cause: error });
     console.warn(`  Ignoring invalid install manifest at ${manifestPath}`);
     return [];
   } finally {
@@ -856,12 +859,36 @@ function writeInstallManifest(targetPath, installEntries) {
     resolveInstallManifestPath(targetPath);
     fs.renameSync(stagedManifest, manifestPath);
   } finally {
-    fs.rmSync(stageRoot, { recursive: true, force: true });
+    try { fs.rmSync(stageRoot, { recursive: true, force: true }); }
+    catch (error) { console.warn("Manifest staging cleanup failed at " + stageRoot + ": " + error.message); }
+  }
+}
+
+// Preserve the freshly installed descendants of a deselected parent.
+function removeExceptSelected(targetPath, entry, next, parents) {
+  if (next.has(entry)) return;
+  const candidate = resolveManagedPath(targetPath, entry);
+  if (!candidate) throw new Error("Invalid managed path");
+  assertSafeDestinationPath(candidate, targetPath);
+  if (!parents.has(entry)) {
+    fs.rmSync(candidate, { recursive: true, force: true });
+    return;
+  }
+  if (!fs.lstatSync(candidate).isDirectory()) throw new Error("Missing selected subtree");
+  for (const child of fs.readdirSync(candidate)) {
+    if (child.includes("\\")) throw new Error("Unsupported filename in managed subtree");
+    removeExceptSelected(targetPath, path.join(entry, child), next, parents);
   }
 }
 
 function pruneRemovedEntries(targetPath, previousEntries, installEntries) {
   const next = new Set(installEntries.map(normalizeInstallEntry));
+  const parents = new Set();
+  for (const selected of next) {
+    for (let p = path.dirname(selected); p !== "."; p = path.dirname(p)) {
+      parents.add(p);
+    }
+  }
   const normalizedPrevious = normalizeManifestEntries(previousEntries);
   for (const entry of normalizedPrevious.invalid) {
     console.warn(`  Skipping unsafe managed entry path from manifest: ${entry}`);
@@ -876,7 +903,7 @@ function pruneRemovedEntries(targetPath, previousEntries, installEntries) {
       continue;
     }
     assertSafeDestinationPath(candidate, targetPath);
-    fs.rmSync(candidate, { recursive: true, force: true });
+    removeExceptSelected(targetPath, normalizedEntry, next, parents);
     console.log(`  Removed stale managed entry: ${normalizedEntry}`);
   }
 }
@@ -898,8 +925,7 @@ function ensureTargetIsDirectory(targetPath) {
       // Fall through to the error below for dangling links or non-directory targets.
     }
   }
-  console.error(`  Install path exists but is not a directory: ${targetPath}`);
-  process.exit(1);
+  throw new Error(`Install path exists but is not a directory: ${targetPath}`);
 }
 
 function isSafeGitRef(ref) {
@@ -1065,62 +1091,167 @@ function resolveInstallRef(opts) {
   return version ? `v${version}` : DEFAULT_RELEASE_REF;
 }
 
-function installForTarget(
-  tempDir,
-  target,
-  selectors = buildInstallSelectors({}),
-  installEntries = null,
-  requestedSkills = [],
-) {
-  // Resolve all selection errors before creating or changing the target.
-  const resolvedInstallEntries = installEntries || getInstallEntries(tempDir, selectors, requestedSkills);
-
-  assertSafeInstallAncestors(path.dirname(path.resolve(target.path)));
-  if (fs.existsSync(target.path)) {
-    ensureTargetIsDirectory(target.path);
-    const targetStats = fs.lstatSync(target.path);
-    if (targetStats.isSymbolicLink()) {
-      console.error(
-        `  Refusing to migrate or update through symlinked target: ${target.path}`,
-      );
-      console.error("  Choose a real directory path, or replace the symlink manually before retrying.");
-      process.exit(1);
-    }
-    const gitDir = path.join(target.path, ".git");
-    if (fs.existsSync(gitDir)) {
-      console.log(`  Migrating from full-repo install to skills-only layout…`);
-      const backupPath = `${target.path}_backup_${Date.now()}`;
-      try { 
-        fs.cpSync(target.path, backupPath, { recursive: true });
-        fs.rmSync(target.path, { recursive: true, force: true });
-        console.log(`  ⚠️  Safety Backup created at: ${backupPath}`);
-        fs.mkdirSync(target.path, { recursive: true, mode: targetStats.mode });
-      } catch (err) {
-        console.error(`  Migration Error: ${err.message}`);
-        process.exit(1);
-      }
-    } else {
-      console.log(`  Updating existing install at ${target.path}…`);
-    }
-  } else {
-    const parent = path.dirname(target.path);
-    if (!fs.existsSync(parent)) {
-      try {
-        fs.mkdirSync(parent, { recursive: true });
-      } catch (e) {
-        console.error(`  Cannot create parent directory: ${parent}`, e.message);
-        process.exit(1);
-      }
-    }
-    fs.mkdirSync(target.path, { recursive: true });
+// A lock is never stolen. A crashed writer leaves plan.json and the original
+// directory entries for offline reconciliation before the next update.
+function sameInstallTree(a, b) {
+  const x = fs.lstatSync(a, { throwIfNoEntry: false });
+  const y = fs.lstatSync(b, { throwIfNoEntry: false });
+  if (!x || !y) return !x && !y;
+  if (x.isSymbolicLink() || y.isSymbolicLink()) throw new Error("Unexpected link during update");
+  if (x.isFile() && y.isFile()) {
+    return x.size === y.size && (x.mode & 0o777) === (y.mode & 0o777)
+      && fs.readFileSync(a).equals(fs.readFileSync(b));
   }
+  if (!x.isDirectory() || !y.isDirectory()) return false;
+  const names = fs.readdirSync(a);
+  return names.length === fs.readdirSync(b).length &&
+    names.every(name => sameInstallTree(path.join(a, name), path.join(b, name)));
+}
 
-  const managedEntries = getManagedEntries(resolvedInstallEntries, target);
-  const previousEntries = readInstallManifest(target.path);
-  installSkillsIntoTarget(tempDir, target.path, resolvedInstallEntries);
-  pruneRemovedEntries(target.path, previousEntries, managedEntries);
-  writeInstallManifest(target.path, managedEntries);
-  console.log(`  ✓ Installed to ${target.path}`);
+// Do not roll back an already committed manifest over a concurrent user save.
+function fileSeal(root, file) {
+  const full = path.join(root, file);
+  assertSafeDestinationPath(full, root);
+  if (!fs.lstatSync(full).isFile()) throw new Error("Non-regular destination");
+  return createHash("sha256").update(fs.readFileSync(full)).digest("hex");
+}
+
+function updateLockedTarget(target, tempDir, resolvedInstallEntries, lock, state) {
+  const desired = getManagedEntries(resolvedInstallEntries);
+  const previous = readInstallManifest(target, true);
+  const prior = normalizeManifestEntries(previous);
+  if (prior.invalid.length) throw new Error("Cannot safely update with unsafe manifest entries");
+  const paths = new Set([...prior.entries, ...desired]);
+  const incoming = path.join(lock, "incoming");
+  fs.mkdirSync(incoming);
+  installSkillsIntoTarget(tempDir, incoming, resolvedInstallEntries);
+  const entries = [];
+  for (const entry of paths) {
+    const dest = path.resolve(target, entry);
+    if (entry.split(path.sep)[0] === INSTALL_MANIFEST_FILE) throw new Error("Reserved manifest path");
+    assertSafeDestinationPath(dest, target);
+    let ancestor = path.dirname(entry);
+    while (ancestor !== "." && !paths.has(ancestor)) ancestor = path.dirname(ancestor);
+    if (ancestor !== ".") continue;
+    const staged = path.join(incoming, entry);
+    if (sameInstallTree(dest, staged)) {
+      // The entire root, including selected children, is already installed.
+      fs.rmSync(staged, { recursive: true, force: true });
+      continue;
+    }
+    entries.push({ entry, old: fs.existsSync(dest), next: fs.existsSync(staged) });
+  }
+  const manifest = resolveInstallManifestPath(target);
+  const oldManifest = fs.existsSync(manifest) ? fs.readFileSync(manifest) : null;
+  if (!entries.length && oldManifest &&
+      JSON.stringify([...previous].sort()) === JSON.stringify([...desired].sort())) return;
+
+  fs.writeFileSync(path.join(lock, "plan.json"), JSON.stringify({
+    entries, desired, previous: oldManifest?.toString("base64") ?? null,
+  }), { flag: "wx", mode: 0o600 });
+
+  const expected = new Map();
+  for (const file of fs.readdirSync(incoming, { recursive: true })) {
+    if (fs.lstatSync(path.join(incoming, file)).isFile()) expected.set(file, fileSeal(incoming, file));
+  }
+  const moved = [];
+  try {
+    for (const item of entries) {
+      const dest = path.join(target, item.entry);
+      const old = path.join(lock, "originals", item.entry);
+      assertSafeDestinationPath(dest, target);
+      const change = { dest, old, item, installed: false };
+      if (item.old) {
+        fs.mkdirSync(path.dirname(old), { recursive: true });
+        fs.renameSync(dest, old);
+      }
+      moved.push(change);
+      if (fs.lstatSync(dest, { throwIfNoEntry: false })) throw new Error("Destination changed: " + dest);
+      if (item.next) {
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.renameSync(path.join(incoming, item.entry), dest);
+        change.installed = true;
+      }
+    }
+    resolveInstallManifestPath(target);
+    const current = fs.existsSync(manifest) ? fs.readFileSync(manifest) : null;
+    if (oldManifest ? !current?.equals(oldManifest) : current !== null) {
+      throw new Error("Manifest changed during update");
+    }
+    writeInstallManifest(target, desired);
+  } catch (error) {
+    state.restoring = true;
+    for (const { dest, old, item, installed } of moved.reverse()) {
+      if (!item.old && !installed) continue;
+      assertSafeDestinationPath(dest, target);
+      if (fs.lstatSync(dest, { throwIfNoEntry: false })) {
+        const partial = path.join(lock, "interrupted", item.entry);
+        fs.mkdirSync(path.dirname(partial), { recursive: true });
+        fs.renameSync(dest, partial);
+      }
+      if (item.old) fs.renameSync(old, dest);
+    }
+    state.restoring = false;
+    throw error;
+  }
+  try {
+    for (const [file, hash] of expected) {
+      if (fileSeal(target, file) !== hash) console.warn("File changed during update; kept current bytes: " + file);
+    }
+  } catch (error) { console.warn("Committed; verify changed files: " + error.message); }
+}
+
+function installForTarget(tempDir, target, selectors = buildInstallSelectors({}), installEntries = null, requestedSkills = []) {
+  const resolved = installEntries || getInstallEntries(tempDir, selectors, requestedSkills);
+  const root = path.resolve(target.path);
+  if (path.dirname(root) === root) throw new Error("Refusing filesystem root");
+  assertSafeInstallAncestors(path.dirname(root));
+  fs.mkdirSync(path.dirname(root), { recursive: true });
+  const lock = root + ".aas-update-lock";
+  try { fs.mkdirSync(lock, { mode: 0o700 }); }
+  catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    throw new Error("Update locked. Check active writer or recover from " + lock);
+  }
+  const state = { restoring: false };
+  try {
+    if (fs.lstatSync(root, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error("Refusing to migrate or update through symlinked target: " + root);
+    }
+    ensureTargetIsDirectory(root);
+    const clone = path.join(lock, "previous-clone");
+    if (fs.existsSync(path.join(root, ".git"))) {
+      fs.renameSync(root, clone);
+      console.warn("Previous repository moved to " + clone);
+    }
+    try {
+      fs.mkdirSync(root, { recursive: true });
+      updateLockedTarget(root, tempDir, resolved, lock, state);
+    } catch (error) {
+      if (!state.restoring && fs.existsSync(clone)) {
+        state.restoring = true;
+        if (fs.existsSync(root)) fs.renameSync(root, path.join(lock, "partial-clone"));
+        fs.renameSync(clone, root);
+        state.restoring = false;
+      }
+      throw error;
+    }
+    console.log(`  ✓ Installed to ${root}`);
+  } finally {
+    if (state.restoring) {
+      console.warn("Restore incomplete; target locked for recovery at " + lock);
+    } else if (["originals", "interrupted", "previous-clone", "partial-clone"].some(
+      name => fs.existsSync(path.join(lock, name)),
+    )) {
+      // Retain original inodes, including writes through an already open editor.
+      console.warn("Recovery files retained in " + lock);
+      const archive = fs.mkdtempSync(root + ".aas-history-");
+      fs.renameSync(lock, path.join(archive, "recovery"));
+      console.warn("Recovery directory moved to " + archive);
+    } else {
+      fs.rmSync(lock, { recursive: true, force: true });
+    }
+  }
 }
 
 function isOpenCodeStylePath(targetPath) {
@@ -1228,6 +1359,7 @@ function printDryRunPlan(plan) {
     if (target.replacesRepositoryClone) {
       console.log("    migration: existing repository clone will be backed up and replaced");
     }
+    console.log("    existing different or removed files may create a private sibling backup");
     console.log(`    install/update managed entries (${target.installOrUpdate.length}):`);
     for (const entry of target.installOrUpdate) {
       console.log(`      ${entry}`);
