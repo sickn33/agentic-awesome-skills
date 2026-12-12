@@ -31,8 +31,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when a data request is ambiguous and you need to identify the relevant Monte Carlo asset, incident or monitoring workflow.
 
 # Monte Carlo Context Detection
 

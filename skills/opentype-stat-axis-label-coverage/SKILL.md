@@ -19,7 +19,7 @@ Check STAT design-axis coverage and look up the name IDs referenced by captured 
 ## When to Use
 
 - Use when a font style picker shows an incomplete axis label after a variable-font export.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-name-platform-record-audit` if a referenced name exists but the Windows string decodes incorrectly.
 
 ## Prerequisites
 

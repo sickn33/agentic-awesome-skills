@@ -20,8 +20,9 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+
+<!-- AAS modified the selection guidance on 2026-12-12. -->
+- Use when an Ontoly graph needs to explain why one package depends on another, directly or through intermediate modules.
 
 # Dependency Analysis
 

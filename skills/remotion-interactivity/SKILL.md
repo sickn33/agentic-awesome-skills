@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when a Remotion composition needs interactive markup for selecting, resizing or editing elements in Remotion Studio.
 
 By writing Remotion markup in a specific way, the Remotion Studio is able to recognize the structure of the code and makes it interactive:
 

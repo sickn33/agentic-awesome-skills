@@ -1,15 +1,6 @@
 # Usage Examples
 
-Provider-backed Inspect runs send prompts to a remote inference provider and may incur charges; they are not local inference. The lighteval wrapper below is blocked pending a release-specific migration; these are historical examples, not runnable recommendations.
-
-This document provides practical examples for **running evaluations locally** against Hugging Face Hub models.
-
-## What this skill covers
-
-- `inspect-ai` local runs
-- `inspect-ai` with `vllm` or Transformers backends
-- `lighteval` local runs with `vllm` or `accelerate`
-- smoke tests and backend fallback patterns
+Use `inspect_vllm_uv.py` for local GPU inference. The provider-backed script sends prompts externally and may incur charges. Confirm the recipient, data and budget before using it. The bundled LightEval wrapper refuses execution pending compatibility work.
 
 ## What this skill does NOT cover
 
@@ -19,13 +10,13 @@ This document provides practical examples for **running evaluations locally** ag
 - model-card PR creation
 - Hugging Face Jobs orchestration
 
-If you want to run these same scripts remotely, use the `hugging-face-jobs` skill and pass one of the scripts in `scripts/`.
+Check model access, package versions and task availability before running any example.
 
 ## Setup
 
 ```bash
 cd skills/huggingface-community-evals
-export HF_TOKEN=hf_xxx
+# For a gated model, supply HF_TOKEN through a secret manager.
 uv --version
 ```
 
@@ -37,7 +28,7 @@ nvidia-smi
 
 ## inspect-ai examples
 
-### Quick smoke test
+### Remote inference with local orchestration
 
 ```bash
 uv run scripts/inspect_eval_uv.py \
@@ -66,38 +57,6 @@ uv run scripts/inspect_vllm_uv.py \
   --limit 20
 ```
 
-## lighteval examples
+## Remote compute
 
-### Single task
-
-```bash
-uv run scripts/lighteval_vllm_uv.py \
-  --model meta-llama/Llama-3.2-3B-Instruct \
-  --tasks "leaderboard|mmlu|5" \
-  --max-samples 20
-```
-
-### Multiple tasks
-
-```bash
-uv run scripts/lighteval_vllm_uv.py \
-  --model meta-llama/Llama-3.2-3B-Instruct \
-  --tasks "leaderboard|mmlu|5,leaderboard|gsm8k|5" \
-  --max-samples 20 \
-  --use-chat-template
-```
-
-### accelerate fallback
-
-```bash
-uv run scripts/lighteval_vllm_uv.py \
-  --model microsoft/phi-2 \
-  --tasks "leaderboard|mmlu|5" \
-  --backend accelerate \
-  --trust-remote-code \
-  --max-samples 20
-```
-
-## Hand-off to Hugging Face Jobs
-
-When local hardware is not enough, switch to the `hugging-face-jobs` skill and run one of these scripts remotely. Keep the script path and args; move the orchestration there.
+If local hardware is insufficient, report the constraint. For a requested job on Hugging Face Jobs, use `hugging-face-jobs` to review compute, access, data transfer and cost before submitting anything.

@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Hf Cli; use when the workflow matches the user goal.
+description: "Use the Hugging Face hf CLI to inspect Hub repositories, manage local downloads or prepare an authorized upload."
 name: hf-cli
 source_repo: huggingface/skills
 source_type: official
@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this when the task needs terminal commands for Hub files, repositories or authentication. For row-level dataset queries, see huggingface-datasets.
 
 Install using the current official documented method for your environment. If choosing the hosted installer, download it to a private temporary file, inspect it and its network/dependency effects, then execute that same reviewed file only within the authorized installation scope; do not pipe an unread script to a shell.
 

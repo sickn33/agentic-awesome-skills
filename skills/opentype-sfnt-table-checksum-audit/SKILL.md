@@ -19,7 +19,7 @@ Recompute one stored OpenType table checksum from its exact captured bytes and t
 ## When to Use
 
 - Use when a table survives rewriting while the font's original checksum record may still be present.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-sfnt-table-directory-audit` if you first need to establish a reliable table span.
 
 ## Prerequisites
 

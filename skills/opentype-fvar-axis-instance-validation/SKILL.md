@@ -19,7 +19,7 @@ Check variable font axis ranges and named-instance coordinates before shipping a
 ## When to Use
 
 - Use when a named instance jumps to an unexpected setting after an exporter changes the available design axes.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-avar-segment-map-validation` if the axis range is valid but normalized positions map incorrectly.
 
 ## Prerequisites
 

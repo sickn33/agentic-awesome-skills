@@ -19,7 +19,7 @@ Compare OCFL 1.1 inventory version keys, actual directory names and head while p
 ## When to Use
 
 - Use when an OCFL object copy appears to contain a version hole, a different head or renamed version folders.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `ocfl-object-root-declaration-audit` if the object version marker itself is uncertain.
 
 ## Prerequisites
 

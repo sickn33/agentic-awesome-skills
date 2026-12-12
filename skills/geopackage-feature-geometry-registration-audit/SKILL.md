@@ -19,7 +19,7 @@ Check that feature table geometry columns, declared SQL types, dimension flags a
 ## When to Use
 
 - Use when an exported vector layer becomes unreadable because its metadata points to the wrong geometry declaration.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-geometry-envelope-audit` if the column is registered and the question concerns a single geometry header.
 
 ## Prerequisites
 

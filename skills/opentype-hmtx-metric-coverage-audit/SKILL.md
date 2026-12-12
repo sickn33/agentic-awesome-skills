@@ -19,7 +19,7 @@ Verify actual horizontal metric encoding and reused advance widths against selec
 ## When to Use
 
 - Use when a compact hmtx export changes a glyph's spacing despite preserving the number of glyphs.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-composite-glyph-reference-audit` if the problem involves component nesting or cycles.
 
 ## Prerequisites
 

@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when an implementation depends on a Remotion API signature, option or example that needs checking against the documentation.
 
 This skill teaches you how to discover and read current Remotion documentation.
 If this is not relevant, load Remotion Best Practices instead.

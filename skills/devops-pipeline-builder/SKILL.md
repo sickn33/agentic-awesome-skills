@@ -19,8 +19,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to turn build, test and deployment steps into a CI/CD pipeline. Confirm the deployment target before enabling writes.
 
 # DevOps Pipeline Builder
 

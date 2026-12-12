@@ -1,6 +1,6 @@
 ---
 name: makepad-2-0-animation
-description: Makepad 2.0 guidance for animation; use when building or debugging Makepad UI code.
+description: "Implement Makepad 2.0 widget transitions and animator states using the syntax supported by the installed revision."
 source_repo: zhanghandong/makepad-skills
 source_type: community
 source: community
@@ -8,8 +8,7 @@ date_added: '2026-09-21'
 risk: safe
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this when a widget has the right layout but its state transition, timing or easing is wrong.
 
 # Makepad 2.0 Animation Skill
 

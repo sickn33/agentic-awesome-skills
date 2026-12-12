@@ -19,8 +19,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when a SaaS team needs to choose a value metric and turn customer segments into concrete pricing tiers.
 
 # SaaS Pricing Strategist
 

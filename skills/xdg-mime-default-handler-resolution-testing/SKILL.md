@@ -19,7 +19,7 @@ Reproduce a saved MIME default from ordered mimeapps lists and independently est
 ## When to Use
 
 - Use when a file opens in the wrong application after a package or user preference update.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-desktop-id-precedence-testing` if the selected ID is correct but resolves to the wrong file.
 
 ## Prerequisites
 

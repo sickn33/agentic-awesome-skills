@@ -19,7 +19,7 @@ Recompute the payload's octet and stream counts and compare them with the suppli
 ## When to Use
 
 - Use when an ingest job needs a quick completeness check before a separate fixity pass.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `bagit-payload-fixity-verification` if counts match but a file may have changed without changing size.
 
 ## Prerequisites
 

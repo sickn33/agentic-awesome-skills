@@ -19,7 +19,7 @@ Verify the OCFL 1.1 object root marker name and NAMASTE bytes before selecting i
 ## When to Use
 
 - Use when an object directory is mistaken for a storage root or its declaration no longer matches the expected version.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `ocfl-inventory-sidecar-fixity-verification` if the root marker is valid and you need to check inventory bytes.
 
 ## Prerequisites
 

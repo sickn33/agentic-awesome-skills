@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Eas Simulator; use when the workflow matches the user goal.
+description: "Run and interact with a remote iOS simulator or Android emulator on EAS infrastructure when local devices are unavailable."
 name: eas-simulator
 version: 1.0.0
 license: MIT
@@ -11,10 +11,6 @@ source: expo
 date_added: '2026-09-21'
 risk: critical
 ---
-## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
-
 # EAS Simulator
 
 > **EAS service - costs apply.** EAS Simulator is a hosted EAS service. Session usage is subject to your account's pricing and limits. See https://expo.dev/pricing for current terms.

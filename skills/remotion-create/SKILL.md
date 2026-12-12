@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to scaffold a new Remotion project after confirming the destination and package version. For an existing composition, start with its source.
 
 These are instructions for making a new Remotion project and composition.  
 If this is not the next task, see Remotion Best Practices

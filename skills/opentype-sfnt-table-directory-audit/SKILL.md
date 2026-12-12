@@ -19,7 +19,7 @@ Verify table span ordering, alignment and plausible bounds from one exported sin
 ## When to Use
 
 - Use when an exported TTF or OTF appears to have overlapping or out-of-file table offsets.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-sfnt-table-checksum-audit` if the table span is known and you need to verify its contents.
 
 ## Prerequisites
 

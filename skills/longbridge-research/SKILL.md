@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Longbridge Research; use when the workflow matches the user goal.
+description: "Inspect analyst ratings, earnings estimates and company events with Longbridge research tools."
 name: longbridge-research
 license: MIT
 metadata:
@@ -16,10 +16,6 @@ source: longbridge
 date_added: '2026-09-21'
 risk: critical
 ---
-## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
-
 # Longbridge Research
 
 Institutional data, sell-side research, and investment research frameworks via Longbridge.

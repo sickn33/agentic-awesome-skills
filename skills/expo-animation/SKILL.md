@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Expo Animation; use when the workflow matches the user goal.
+description: "Implement animation and gesture-driven transitions in Expo and React Native, then check motion on a physical device."
 name: expo-animation
 version: 1.0.0
 license: MIT
@@ -10,8 +10,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use for motion inside an interactive app, such as a view transition or a gesture response. For exporting a video composition, see remotion-render.
 
 # Building Animations in Expo
 

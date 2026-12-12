@@ -181,7 +181,7 @@ npx --yes eas-cli@latest simulator:exec npx agent-device@latest screenshot ./liv
 #    VERIFY it's the REMOTE sim, not a silent local-sim fallback (agent-device falls back to a LOCAL sim with no
 #    error when the dotenv lacks remote config → believable but WRONG screenshots). Decisive tells: `simulator:get
 #    --json` returns the id `start` printed, AND the attach's "Session state:" path is under /Users/expo/ (remote
-#    VM), not /Users/gabe/ (your Mac). The `sessions/` vs `remote-diagnostics/` directory name is NOT reliable.
+#    VM), not /Users/<you>/ (your Mac). The `sessions/` vs `remote-diagnostics/` directory name is NOT reliable.
 
 # 4. Fast Refresh: edit a source file → it hits the remote sim with no reload. Screenshot again to confirm.
 # 5. Stop: npx --yes eas-cli@latest simulator:stop   # then kill the Metro process

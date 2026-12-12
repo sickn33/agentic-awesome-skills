@@ -9,8 +9,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use to export an existing Remotion composition to a video file. Check the composition ID, output path and encoding options first.
 
 ## General rendering strategy
 

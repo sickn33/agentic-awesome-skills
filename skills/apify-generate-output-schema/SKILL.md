@@ -10,8 +10,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when an existing Apify Actor needs dataset fields or output links described in its schema files. Start from a representative output record.
 
 # Generate Actor output schema
 

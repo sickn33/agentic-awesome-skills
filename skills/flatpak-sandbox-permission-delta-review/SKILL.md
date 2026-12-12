@@ -19,7 +19,7 @@ Compare redacted effective Flatpak permission snapshots and surface new grants f
 ## When to Use
 
 - Use when a new build appears to widen file, socket, device, network or D-Bus access.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `flatpak-exported-desktop-artifact-audit` if the regression concerns exported launchers or metadata filenames.
 
 ## Prerequisites
 

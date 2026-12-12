@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Apify Integration Development; use when the workflow matches the user goal.
+description: "Design an Apify Actor integration for another application, from choosing the integration pattern to handling run results."
 name: apify-integration-development
 source_repo: apify/agent-skills
 source_type: official
@@ -8,8 +8,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this when a host application needs to start an Actor and consume its results. For an existing Actor's output metadata, see apify-generate-output-schema.
 
 # Apify Integration Development
 

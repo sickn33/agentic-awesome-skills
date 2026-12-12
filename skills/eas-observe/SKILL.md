@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Eas Observe; use when the workflow matches the user goal.
+description: "Investigate Expo app startup, navigation and custom event performance using EAS Observe."
 name: eas-observe
 version: 1.1.0
 license: MIT
@@ -10,8 +10,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this when you need app performance measurements from an instrumented build. Check consent and remove sensitive event properties first.
 
 # EAS Observe
 

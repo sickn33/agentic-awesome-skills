@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Eas App Stores; use when the workflow matches the user goal.
+description: "Prepare Expo or React Native builds for App Store or Google Play distribution, including signing and submission checks."
 name: eas-app-stores
 version: 1.1.0
 license: MIT
@@ -10,8 +10,7 @@ date_added: '2026-09-21'
 risk: critical
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Choose this for a mobile store build or submission. Confirm the app identifier, target account and release track before uploading.
 
 # App Store Deployment
 

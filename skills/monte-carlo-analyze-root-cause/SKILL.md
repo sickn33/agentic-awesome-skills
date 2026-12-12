@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Monte Carlo Analyze Root Cause; use when the workflow matches the user goal.
+description: "Trace a Monte Carlo data incident through upstream dependencies and recent changes to test possible causes."
 name: monte-carlo-analyze-root-cause
 risk: critical
 source: https://github.com/monte-carlo-data/mc-agent-toolkit/tree/main/skills/analyze-root-cause
@@ -15,7 +15,9 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 
 ## When to Use
 
-- Use when the user goal matches this upstream workflow.
+<!-- AAS modified the selection guidance on 2026-12-12. -->
+
+- Choose this when a specific anomaly needs an explanation. For a general report on freshness and monitoring coverage, see monte-carlo-asset-health.
 
 # Monte Carlo Root Cause Analysis Skill
 

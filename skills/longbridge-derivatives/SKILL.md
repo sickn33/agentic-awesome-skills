@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Longbridge Derivatives; use when the workflow matches the user goal.
+description: "Read option chains, implied volatility and Greeks using Longbridge derivatives data."
 name: longbridge-derivatives
 license: MIT
 metadata:
@@ -16,10 +16,6 @@ source: longbridge
 date_added: '2026-09-21'
 risk: unknown
 ---
-## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
-
 # Longbridge Derivatives
 
 Options and warrants data for HK / US markets via the Longbridge CLI.

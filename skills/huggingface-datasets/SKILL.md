@@ -10,8 +10,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use when you need to inspect dataset splits, filter rows or page through records with the Hugging Face Dataset Viewer API.
 
 # Hugging Face Dataset Viewer
 
