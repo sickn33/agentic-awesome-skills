@@ -19,10 +19,12 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     const [stars, setStars] = useState<StarMap>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const latestRequestRef = useRef(0);
+    const request = useRef<AbortController | null>(null);
 
     const fetchSkillsAndStars = useCallback(async (silent = false) => {
-        const requestId = ++latestRequestRef.current;
+        request.current?.abort();
+        request.current = new AbortController();
+        const { signal } = request.current;
         if (!silent) setLoading(true);
         setError(null);
         try {
@@ -39,12 +41,14 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
 
             for (const url of candidateUrls) {
                 try {
-                    const res = await fetch(url);
+                    const res = await fetch(url, { signal });
+                    if (signal.aborted) return;
                     if (!res.ok) {
                         throw new Error(`Request failed (${res.status}) for ${url}`);
                     }
 
                     const rawBody = await res.text();
+                    if (signal.aborted) return;
                     let parsed: unknown;
 
                     try {
@@ -61,6 +65,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                     data = parsed;
                     break;
                 } catch (err) {
+                    if (signal.aborted) return;
                     lastError = err instanceof Error ? err : new Error(String(err));
                 }
             }
@@ -68,8 +73,6 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             if (!Array.isArray(data)) {
                 throw lastError || new Error('Unable to load skills.json from any known source');
             }
-
-            if (requestId !== latestRequestRef.current) return;
 
             setSkills(data);
 
@@ -80,27 +83,37 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
                     .from('skill_stars')
                     .select('skill_id, star_count')
                     .then(({ data: starData, error }) => {
-                        if (requestId !== latestRequestRef.current || error || !starData) return;
+                        if (signal.aborted || error || !starData) return;
                         const starMap: StarMap = {};
                         starData.forEach((item: { skill_id: string; star_count: number }) => {
                             starMap[item.skill_id] = item.star_count;
                         });
                         setStars(starMap);
-                    });
+                    }, () => { /* Keep the local catalog usable when stars are offline. */ });
             }
 
         } catch (err) {
-            if (requestId !== latestRequestRef.current) return;
+            if (signal.aborted) return;
             const message = err instanceof Error ? err.message : 'Unable to load the skills catalog.';
             setError(message);
             console.error('SkillContext: Failed to load skills', err);
         } finally {
-            if (requestId === latestRequestRef.current) setLoading(false);
+            if (!signal.aborted) setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        void Promise.resolve().then(() => fetchSkillsAndStars());
+        // StrictMode can dispose the first mount before this microtask runs.
+        // A duplicate request can exhaust the local asset rate limit and
+        // replace the primary catalog with an older fallback.
+        let active = true;
+        queueMicrotask(() => {
+            if (active) void fetchSkillsAndStars();
+        });
+        return () => {
+            active = false;
+            request.current?.abort();
+        };
     }, [fetchSkillsAndStars]);
 
     const refreshSkills = useCallback(async () => {

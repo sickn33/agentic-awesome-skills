@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
@@ -150,6 +151,33 @@ describe('SkillProvider', () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
+  it('requests the primary catalog only once when effects are replayed', async () => {
+    (global.fetch as Mock).mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify([{
+        id: 'primary', path: 'skills/primary', category: 'core', name: 'Primary', description: 'Current index',
+      }]),
+    });
+
+    render(<StrictMode><SkillProvider><SkillsProbe /></SkillProvider></StrictMode>);
+    await waitFor(() => expect(screen.getByTestId('ids').textContent).toBe('primary'));
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('loading').textContent).toBe('ready');
+  });
+
+  it('aborts on unmount without requesting the backup catalog', async () => {
+    (global.fetch as Mock).mockImplementationOnce((_url, { signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason));
+    }));
+    const { unmount } = render(<SkillProvider><SkillsProbe /></SkillProvider>);
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+    const { signal } = (global.fetch as Mock).mock.calls[0][1];
+    unmount();
+    await Promise.resolve();
+    expect(signal.aborted).toBe(true);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the newest refresh result when an older request resolves later', async () => {
     let resolveInitial: ((value: Response) => void) | undefined;
     const initialResponse = new Promise<Response>((resolve) => {
@@ -179,6 +207,7 @@ describe('SkillProvider', () => {
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: 'refresh' }));
+    expect((global.fetch as Mock).mock.calls[0][1].signal.aborted).toBe(true);
 
     await waitFor(() => {
       expect(screen.getByTestId('ids').textContent).toBe('newest-skill');
