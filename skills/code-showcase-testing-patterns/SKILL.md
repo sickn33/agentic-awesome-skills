@@ -1,6 +1,6 @@
 ---
 name: code-showcase-testing-patterns
-description: "Use the Claude Code Showcase Jest examples for React Native components, themed rendering, test factories and mocked GraphQL hooks."
+description: "Use when writing Jest tests for React Native screens with theme providers, mocked GraphQL hooks or repeated setup. Build reusable factories and verify visible behavior after a press."
 risk: critical
 source: https://github.com/ChrisWiles/claude-code-showcase/tree/main/.claude/skills/testing-patterns
 source_repo: ChrisWiles/claude-code-showcase
