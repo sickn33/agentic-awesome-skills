@@ -155,10 +155,15 @@ function prepareWebCopy(root, headSha) {
     git(directory, ["remote", "remove", "origin"]);
     // Preview generators have already run once. Copy their actual bytes, not a
     // second generation, and retain exact Git history for prerender lastmod.
-    const patch = git(root, ["diff", "--binary", "HEAD", "--"]);
-    if (patch.length) {
-      const result = spawnSync("git", ["apply", "--binary", "-"], { cwd: directory, input: patch });
-      if (result.error || result.status !== 0) throw new Error(result.error?.message || result.stderr.toString());
+    // Generated registries can exceed spawnSync's output buffer. Keep the
+    // binary diff outside both checkouts and only apply a completed patch.
+    const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aas-preview-diff-"));
+    try {
+      const patch = path.join(scratch, "preview.patch");
+      git(root, ["diff", "--binary", "--no-ext-diff", "--no-textconv", "--output", patch, "HEAD", "--"]);
+      if (fs.statSync(patch).size) git(directory, ["apply", "--binary", "--", patch]);
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
     }
     const untracked = git(root, ["ls-files", "--others", "--exclude-standard", "-z"]).toString().split("\0").filter(Boolean);
     for (const file of untracked) {
