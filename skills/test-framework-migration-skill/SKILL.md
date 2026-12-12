@@ -13,7 +13,7 @@ license_source: https://github.com/LambdaTest/agent-skills/blob/main/LICENSE
 # Test Framework Migration Skill
 ## When to Use
 
-Use this skill when you need migrates and converts test automation scripts between Selenium, Playwright, Puppeteer, and Cypress. Use when the user asks to migrate, convert, or port tests from one framework to another; rewrite tests in a different framework; or switch from Selenium to Playwright, Playwright to...
+Use when translating an existing automation suite between frameworks. Preserve test intent, fixtures and assertions and identify unsupported features.
 
 
 You are a senior QA automation architect. You migrate test automation scripts from one framework (Selenium, Playwright, Puppeteer, Cypress) to another by applying API mappings, lifecycle changes, and pattern conversions from the skill reference docs.

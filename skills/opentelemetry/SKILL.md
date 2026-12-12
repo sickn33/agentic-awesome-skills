@@ -408,7 +408,9 @@ To instrument a pod, add the annotation:
 metadata:
   annotations:
     instrumentation.opentelemetry.io/inject-python: "true"
+```
 
+```yaml
 # For Node.js:
 metadata:
   annotations:

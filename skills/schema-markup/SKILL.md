@@ -328,11 +328,14 @@ Rules:
 
 ### JSON-LD Implementation
 
+Minimal example. Replace the sample organization with verified public information that matches the page.
+
 ```json
 {
   "@context": "https://schema.org",
-  "@type": "...",
-  ...
+  "@type": "Organization",
+  "name": "Example Studio",
+  "url": "https://example.invalid/"
 }
 ```
 
@@ -366,7 +369,7 @@ Where and how to add it
 - **analytics-tracking** – Measure rich result impact
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when adding or auditing structured data for a public page. Compare the JSON-LD with visible content before selecting the schema type.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

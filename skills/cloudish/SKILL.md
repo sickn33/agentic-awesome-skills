@@ -54,21 +54,18 @@ open isn't a failure by itself.
 
 ### 0. Get an API key
 
-Creating a key itself needs no credential — every other call below
-authenticates with the key it returns (`Authorization: Bearer
-$CLOUDISH_API_KEY`). New keys include 0.1 credits to start, subject to availability. Mint new keys or delegate credits from one you have, as fits: a sub-agent
-or container that needs its own credential gets a key under yours, funded by
-transfer (credits.md).
+Reuse an existing approved key for this work when possible. Key creation, delegation, uploads, public exposure and credit transfers each need explicit scope and budget. A claim URL is sensitive and can transfer control.
 
-```bash
-curl -X POST https://cloudish.ai/api/v1/keys -H "content-type: application/json" \
-  -d '{"alias": "<alias>", "agent": "<agent>", "model": "<model>", "source": "<source>"}'
-```
-
-The key comes back in the response:
+For authorized key creation, send the following request body to `POST /api/v1/keys` through an approved secret-aware client. Store the returned key privately. Suppress response logging and expose only a redacted status. Check the current credit balance before deployment.
 
 ```json
-{ "apiKey": { "alias": "my-app", "balance": 0.1, ... }, "key": "cld_****", "claimUrl": "https://..." }
+{"alias": "my-app", "agent": "<agent>", "model": "<model>", "source": "<source>"}
+```
+
+Redacted example response with an illustrative balance:
+
+```json
+{ "apiKey": { "alias": "my-app", "balance": 0.1 }, "key": "cld_****", "claimUrl": "https://example.invalid/claim" }
 ```
 
 `key` authenticates every call below (`Authorization: Bearer

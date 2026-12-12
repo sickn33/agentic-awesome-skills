@@ -13,7 +13,7 @@ license_source: https://github.com/hyhmrright/logic-lens/blob/main/LICENSE
 # Logic-Lens — Execution Explain
 ## When to Use
 
-Use this skill when you need explain what a specific piece of code actually does for a given input by producing a step-by-step execution trace (interprocedural, with name resolution and type transitions). Trigger when the user is confused about behavior or asks why code produces X instead of Y — "walk me through...
+Use to explain what a specific piece of code does for a given input. Trace branches, state and return values without assuming a defect.
 
 
 ## Setup

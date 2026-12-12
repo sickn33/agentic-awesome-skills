@@ -13,7 +13,7 @@ license_source: https://github.com/zxkane/aws-skills/blob/main/LICENSE
 # AWS Bedrock AgentCore
 ## When to Use
 
-Use this skill when you need aWS Bedrock AgentCore comprehensive expert for deploying and managing AI agents at scale. Use when working with any AgentCore service including Gateway, Runtime, Memory, Identity, Code Interpreter, Browser, Observability, Agent Registry, or Evaluations. Covers agent deployment, MCP...
+Use for Amazon Bedrock AgentCore runtime, tool access and deployment planning. Confirm the account, region and permitted operations.
 
 
 AWS Bedrock AgentCore provides a complete platform for deploying and scaling AI agents with nine core services. This skill covers service selection, deployment patterns, and integration workflows using AWS CLI.

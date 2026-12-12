@@ -15,12 +15,9 @@ This skill is adapted from the official 2slides skill repository ([`2slides/slid
 
 Users must have a 2slides API key and credits:
 
-1. **Get API Key:** Visit https://2slides.com/api to create an account and API key
-   - New users receive **500 free credits** (~50 Fast PPT pages)
-2. **Purchase Credits (Optional):** Visit https://2slides.com/pricing to buy additional credits
-   - Pay-as-you-go, no subscriptions
-   - Credits never expire
-   - Up to 20% off on larger packages
+1. Use an existing authorized account. Review the [API settings](https://2slides.com/api) privately.
+2. Check the account balance and [current prices](https://2slides.com/pricing). Confirm the upload, expected page count and maximum cost before generating. Never purchase credits or assume an onboarding allowance.
+
 3. **Set API Key:** Store the key in environment variable: `SLIDES_2SLIDES_API_KEY`
 
 ```bash
@@ -34,7 +31,9 @@ export SLIDES_2SLIDES_API_KEY
 python -m pip install -r requirements.txt
 ```
 
-**Credit Costs:**
+**Historical credit examples**
+
+Treat prices, free allowances and link expiration times throughout this guide as examples. Confirm current terms in the account.
 - Fast PPT: 10 credits/page
 - Nano Banana 1K/2K: 100 credits/page
 - Nano Banana 4K: 200 credits/page
@@ -214,10 +213,10 @@ Sync mode returns completed results; async mode returns a job to poll:
 ```json
 {
   "slideUrl": "https://2slides.com/workspace?jobId=...",
-  "pdfUrl": "https://...pdf...",
+  "pdfUrl": "https://example.invalid/deck.pdf",
   "status": "completed",
-  "message": "Successfully generated N slides",
-  "slidePageCount": N
+  "message": "Successfully generated 3 slides",
+  "slidePageCount": 3
 }
 ```
 
@@ -295,10 +294,10 @@ Returns same structure as create-like-this:
 ```json
 {
   "slideUrl": "https://2slides.com/workspace?jobId=...",
-  "pdfUrl": "https://...pdf...",
+  "pdfUrl": "https://example.invalid/deck.pdf",
   "status": "completed",
-  "message": "Successfully generated N slides",
-  "slidePageCount": N
+  "message": "Successfully generated 3 slides",
+  "slidePageCount": 3
 }
 ```
 
@@ -505,7 +504,7 @@ The ZIP archive contains:
 - **Transcripts:** Text transcripts of narration
 
 **Notes:**
-- **Cost:** Completely FREE (no credits used)
+- **Cost:** Check current export pricing before use.
 - Download URLs valid for **1 hour only**
 - Includes all pages and voice files
 - High quality PNG export
@@ -610,20 +609,7 @@ If rate limited, wait before retrying or check plan limits.
 
 ### Purchasing Credits
 
-2slides uses a pay-as-you-go credit system with no subscriptions required.
-
-**Credit Packages:** (Current promotion: up to 20% off)
-- 2,000 credits: $5.00
-- 4,000 credits: $9.50 (5% off)
-- 10,000 credits: $22.50 (10% off)
-- 20,000 credits: $42.50 (15% off)
-- 40,000 credits: $80.00 (20% off)
-
-**New users receive 500 free credits** for onboarding (~50 Fast PPT pages).
-
-**Credits never expire** - use them at your own pace.
-
-**Purchase credits at:** https://2slides.com/pricing
+Refer the account owner to [current pricing](https://2slides.com/pricing). Do not rely on historical promotions, credit lifetimes or free exports. A generation request does not authorize a purchase.
 
 ### Download URL Expiration
 

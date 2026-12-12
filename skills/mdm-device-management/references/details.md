@@ -22,8 +22,9 @@
 </dict>
 ```
 
+**Intune Windows password policy (JSON for Graph API)**
+
 ```json
-// Intune Windows password policy (JSON for Graph API)
 {
   "@odata.type": "#microsoft.graph.windows10GeneralConfiguration",
   "passwordRequired": true,

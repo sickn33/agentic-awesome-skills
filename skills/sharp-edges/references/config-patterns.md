@@ -86,9 +86,17 @@ sanitize_input: false
 **Pattern**: Any boolean that disables a security control.
 
 **The typo problem:**
+Each alternative below is a separate invalid input for a strict Boolean field. Reject all three before applying a configuration.
+
 ```yaml
 verify_ssl: fasle   # Typo - what does the parser do?
+```
+
+```yaml
 verify_ssl: "false" # String "false" - truthy in many languages!
+```
+
+```yaml
 verify_ssl: 0       # Integer 0 - falsy, but is it valid?
 ```
 
@@ -153,13 +161,9 @@ encryption_disabled: true
 ```yaml
 # In config file
 verify_ssl: true
-
-# But overrideable by environment?
-VERIFY_SSL=false  # Which wins?
-
-# And command line?
---no-verify-ssl   # Now there are three sources
 ```
+
+An environment setting such as `VERIFY_SSL=false` and an explicit command-line override can conflict with the file. Define precedence and reject insecure combinations.
 
 **Fix**: Document precedence clearly; warn on conflicts; fail on contradictions.
 

@@ -1277,8 +1277,7 @@ Implement the [current official webhook signature verification](https://docs.age
 
 ```json
 {
-  "id": "resource_id",
-  "..."
+  "id": "resource_id"
 }
 ```
 
@@ -1286,8 +1285,8 @@ Implement the [current official webhook signature verification](https://docs.age
 
 ```json
 {
-  "data": [...],
-  "total": 42
+  "data": [{"id":"resource_id"}],
+  "total": 1
 }
 ```
 

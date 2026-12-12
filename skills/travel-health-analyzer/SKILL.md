@@ -358,6 +358,8 @@ Write: data/travel-health-logs/pre-trip-assessment-YYYY-MM-DD.json
 - 包含时间戳
 
 ### 日志格式
+仅用于说明数据结构。空对象和空数组表示未提供评估结果。
+
 ```json
 {
   "log_id": "log_20250728_pretrip",
@@ -365,10 +367,10 @@ Write: data/travel-health-logs/pre-trip-assessment-YYYY-MM-DD.json
   "trip_id": "trip_20250801_seasia",
   "generated_at": "2025-07-28T10:00:00.000Z",
   "assessment_results": {
-    "health_status": "suitable_for_travel",
-    "vaccination_status": "completed",
-    "risk_assessment": {...},
-    "recommendations": [...]
+    "health_status": "unknown",
+    "vaccination_status": "unknown",
+    "risk_assessment": {},
+    "recommendations": []
   }
 }
 ```

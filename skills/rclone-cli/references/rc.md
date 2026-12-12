@@ -365,7 +365,7 @@ For example, if you wished to run a sync with the `--checksum`
 parameter, you would pass this parameter in your JSON blob.
 
 ```json
-"_config":{"CheckSum": true}
+{"_config":{"CheckSum": true}}
 ```
 
 If using `rclone rc` this could be passed as
@@ -381,9 +381,14 @@ Note that it is possible to set some values as strings or integers -
 see [data types](#data-types) for more info. Here is an example
 setting the equivalent of `--buffer-size` in string or integer format.
 
+Equivalent request bodies. Use one representation at a time.
+
 ```json
-"_config":{"BufferSize": "42M"}
-"_config":{"BufferSize": 44040192}
+{"_config":{"BufferSize": "42M"}}
+```
+
+```json
+{"_config":{"BufferSize": 44040192}}
 ```
 
 If you wish to check the `_config` assignment has worked properly then
@@ -417,7 +422,7 @@ For example, if you wished to run a sync with these flags
 you would pass this parameter in your JSON blob.
 
 ```json
-"_filter":{"MaxSize":"1M", "IncludeRule":["a","b"], "MaxAge":"42s"}
+{"_filter":{"MaxSize":"1M", "IncludeRule":["a","b"], "MaxAge":"42s"}}
 ```
 
 If using `rclone rc` this could be passed as
@@ -433,9 +438,14 @@ Note that it is possible to set some values as strings or integers -
 see [data types](#data-types) for more info. Here is an example
 setting the equivalent of `--buffer-size` in string or integer format.
 
+Equivalent request bodies. Use one representation at a time.
+
 ```json
-"_filter":{"MinSize": "42M"}
-"_filter":{"MinSize": 44040192}
+{"_filter":{"MinSize": "42M"}}
+```
+
+```json
+{"_filter":{"MinSize": 44040192}}
 ```
 
 If you wish to check the `_filter` assignment has worked properly then
@@ -517,6 +527,8 @@ An example of this might be the `--log-level` flag. Note that the
 `Name` of the option becomes the command line flag with `_` replaced
 with `-`.
 
+One option from the response, with the example values shortened.
+
 ```json
 {
     "Advanced": false,
@@ -530,8 +542,7 @@ with `-`.
         {
             "Help": "",
             "Value": "ALERT"
-        },
-        ...
+        }
     ],
     "Exclusive": true,
     "FieldName": "LogLevel",
@@ -546,7 +557,7 @@ with `-`.
     "Type": "LogLevel",
     "Value": null,
     "ValueStr": "NOTICE"
-},
+}
 ```
 
 Note that the `Help` may be multiple lines separated by `\n`. The
@@ -2177,10 +2188,12 @@ Examples:
 
 This will give the reply
 
+`addr` records the listening address and `id` identifies this instance. This is sample output.
+
 ```json
 {
-    "addr": "[::]:4321", // Address the server was started on
-    "id": "nfs-ecfc6852" // Unique identifier for the server instance
+    "addr": "[::]:4321",
+    "id": "nfs-ecfc6852"
 }
 ```
 
@@ -2726,3 +2739,5 @@ for more info on how to use the profiling and for a general overview
 see [the Go team's blog post on profiling go programs](https://blog.golang.org/profiling-go-programs).
 
 The profiling hook is [zero overhead unless it is used](https://stackoverflow.com/q/26545159/164234).
+
+<!-- AAS adaptation: corrected example formatting. Original attribution and license remain in SKILL.md. -->

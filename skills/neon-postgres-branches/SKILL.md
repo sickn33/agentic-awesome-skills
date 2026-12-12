@@ -13,7 +13,7 @@ license_source: https://github.com/neondatabase/agent-skills/blob/main/LICENSE
 # Neon Postgres Branching
 ## When to Use
 
-Use this skill when you need choose and create the right Neon branch type for testing and development. Use when users ask about Neon branching, migration testing with real data, isolated test environments, schema-only branch workflows for sensitive data, or branch creation via Neon CLI or Neon MCP. Triggers...
+Use when choosing a Neon Postgres branch for isolated development or testing. Confirm which parent data may be copied and when the branch should expire.
 
 
 The outcome of this skill should be a created Neon branch (or a clear, actionable next step if creation cannot proceed).
@@ -292,3 +292,5 @@ Common CI/CD use cases for Neon branches:
 - Do not treat generated examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
 
 Treat dated expiry values, Beta labels, CLI flags and neon.ts APIs as historical examples; verify the installed version and current official docs. Choose an actual future expiration within current service limits and the user's retention budget. Normal branches can expose production rows to test credentials: access approval and minimization apply even without a physical copy. Schema-only copies can still contain sensitive schema/default/function text. Verify branch/project IDs and connection endpoint before migrations; branch isolation does not isolate external triggers or network side effects. Never reset/delete branches merely to clear blockers without explicit destructive scope. Protect credentials in ignored private files and redact output.
+
+<!-- AAS adaptation: clarified the selection guidance for this skill. -->

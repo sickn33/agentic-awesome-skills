@@ -131,8 +131,9 @@ hooks:
 
 ### Parameter Injection Pattern
 
+**infra/main.parameters.json**
+
 ```json
-// infra/main.parameters.json
 {
   "parameters": {
     "environmentName": { "value": "${AZURE_ENV_NAME}" },

@@ -355,12 +355,17 @@ Extract:
 
 ### 5.1 Never Hardcode Secrets
 
-```json
-// WRONG - never do this
-"secrets": [{ "value": "sk-abc123..." }]
+Reject records with a literal `value` for a secret. Record only the variable name and its purpose.
 
-// CORRECT - reference via environment variable
-"secrets": [{ "name": "API_KEY", "purpose": "..." }]
+```json
+{
+  "secrets": [
+    {
+      "name": "API_KEY",
+      "purpose": "Read the approved service at runtime"
+    }
+  ]
+}
 ```
 
 ### 5.2 Test Values

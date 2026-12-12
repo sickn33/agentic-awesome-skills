@@ -102,6 +102,9 @@ function inspectMarkdown(text, file, files, counts, flag, base = path.posix.dirn
       continue;
     }
     if (/^(?: {4}|\t)/.test(line)) continue;
+    if (/^Use this skill when you need .+\.\.\.$/.test(line)) {
+      flag("truncated-trigger", i + 1);
+    }
     const prose = line.replace(/`[^`]*`/g, "code");
     for (const match of prose.matchAll(/\[[^\[\]\n]*\]\((<[^>\n]+>|[^()\s]+)(?:\s+"[^"]*")?\)/g)) {
       let ref = match[1].replace(/^<|>$/g, "").split(/[?#]/)[0];
@@ -201,7 +204,12 @@ function audit(root, catalog, ledger) {
           continue;
         }
         const format = file.split(".").at(-1).toLowerCase();
-        if (bytes.length > 65536) { flag("example-skipped"); continue; }
+        // File reads are already bounded by MAX_READ_BYTES and hash-checked above.
+        // JSON parsing is data-only. Retain the tighter cap for YAML and CSV.
+        if (bytes.length > 65536 && !["json", "jsonl", "ndjson"].includes(format)) {
+          flag("example-skipped");
+          continue;
+        }
         counts[format] = (counts[format] || 0) + 1;
         try { checkExample(format, text); } catch { flag("file-" + format); }
         continue;

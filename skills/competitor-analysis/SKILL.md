@@ -96,3 +96,5 @@ Compilation writes `index.html`, `matrix.html`, `mentions.html`, `results.csv` a
 ## Limitations
 
 The helpers use a deliberately limited Markdown/string parser, lexical URL screening and nontransactional local output writes. They do not provide a sandbox, DNS/redirect security, source verification or a guarantee of complete discovery. Partial research cannot establish absence, market-wide uniqueness, legal compliance or benchmark superiority. Browser screenshots and report visuals require inspection in the target environment; remote workflows and paid services are not exercised by static review.
+
+`scripts/package.json` selects ES modules for the local scripts. It declares no runtime packages.

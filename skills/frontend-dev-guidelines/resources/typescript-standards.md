@@ -10,8 +10,9 @@ TypeScript best practices for type safety and maintainability in React frontend 
 
 TypeScript strict mode is **enabled** in the project:
 
+**tsconfig.json**
+
 ```json
-// tsconfig.json
 {
     "compilerOptions": {
         "strict": true,

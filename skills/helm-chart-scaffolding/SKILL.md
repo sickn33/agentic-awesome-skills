@@ -40,6 +40,10 @@ Pin Helm, Kubernetes, image and dependency versions; historical Bitnami versions
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
 
+## Validate rendered output
+
+Blocks marked `gotemplate` use Helm’s Go template syntax. Place each fragment in the intended chart context, including its values and named helpers. Run local lint and template rendering on a reviewed chart with representative test values. Parse the rendered resources as YAML and verify their names, selectors and references. Avoid real secrets and cluster access for this check.
+
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.

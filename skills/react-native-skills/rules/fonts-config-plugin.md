@@ -35,8 +35,9 @@ function App() {
 
 **Correct (config plugin, fonts embedded at build):**
 
+**app.json**
+
 ```json
-// app.json
 {
   "expo": {
     "plugins": [

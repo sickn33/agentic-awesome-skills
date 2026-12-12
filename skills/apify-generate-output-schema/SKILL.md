@@ -368,20 +368,26 @@ If `key_value_store_schema.json` was generated in Phase 3, add a second property
 1. Read the current `actor.json`
 2. Add or update the `storages.dataset` reference:
    ```json
-   "storages": {
-       "dataset": "./dataset_schema.json"
+   {
+     "storages": {
+         "dataset": "./dataset_schema.json"
+     }
    }
    ```
 3. If `key_value_store_schema.json` was generated, add the reference:
    ```json
-   "storages": {
-       "dataset": "./dataset_schema.json",
-       "keyValueStore": "./key_value_store_schema.json"
+   {
+     "storages": {
+         "dataset": "./dataset_schema.json",
+         "keyValueStore": "./key_value_store_schema.json"
+     }
    }
    ```
 4. Add or update the `output` reference:
    ```json
-   "output": "./output_schema.json"
+   {
+     "output": "./output_schema.json"
+   }
    ```
 5. If `actor.json` had inline `storages.dataset` or `storages.keyValueStore` objects (not string paths), migrate their content into the respective schema files and replace the inline objects with file path strings
 

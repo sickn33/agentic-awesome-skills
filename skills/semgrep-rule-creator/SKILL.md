@@ -48,7 +48,9 @@ When writing Semgrep rules, reject these common shortcuts:
 ```yaml
 # BAD: Matches any function call
 pattern: $FUNC(...)
+```
 
+```yaml
 # GOOD: Specific dangerous function
 pattern: eval(...) # security-allowlist: Semgrep sink pattern
 ```

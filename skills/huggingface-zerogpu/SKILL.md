@@ -13,7 +13,7 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Hugging Face ZeroGPU
 ## When to Use
 
-Use this skill when you need aI demos and GPU compute with Gradio Spaces and Hugging Face Spaces ZeroGPU. Use when writing or reviewing code that uses `@spaces.GPU`, configuring `python_version` or `requirements.txt` for a ZeroGPU Space, or handling ZeroGPU-specific code constraints — pickle-based process...
+Use when adapting a Gradio demo for Hugging Face ZeroGPU. Check the runtime, supported operations and available quota before running GPU work.
 
 
 Rules and patterns for ML demos on Hugging Face Spaces with **ZeroGPU** hardware. Covers `@spaces.GPU`, duration and quota tuning, process isolation, the CUDA availability model, concurrency safety, and CUDA build constraints.
@@ -310,3 +310,5 @@ If you install a CUDA-dependent wheel via direct URL, the wheel filename encodes
 - Use this skill only when the task clearly matches its upstream product or API scope.
 - Verify commands, API behavior, pricing, quotas, credentials, and deployment effects against current official documentation before making changes.
 - Do not treat generated examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+<!-- AAS adaptation: clarified the selection guidance for this skill. -->

@@ -92,8 +92,9 @@ npm install --save-dev semantic-release \
 
 ### Configuration
 
+**.releaserc.json**
+
 ```json
-// .releaserc.json
 {
   "branches": ["main"],
   "plugins": [
@@ -191,8 +192,9 @@ npm install --save-dev standard-version
 
 ### Configuration
 
+**.versionrc.json**
+
 ```json
-// .versionrc.json
 {
   "types": [
     { "type": "feat", "section": "Features" },
@@ -241,8 +243,9 @@ npx standard-version --skip.changelog
 
 ### NPM Scripts
 
+**package.json**
+
 ```json
-// package.json
 {
   "scripts": {
     "release": "standard-version",

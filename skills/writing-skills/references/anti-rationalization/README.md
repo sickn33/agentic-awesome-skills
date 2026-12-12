@@ -103,7 +103,9 @@ Add to description: symptoms of when you're ABOUT to violate:
 ```yaml
 # ❌ BAD: Only describes what skill does
 description: TDD methodology for writing code
+```
 
+```yaml
 # ✅ GOOD: Includes pre-violation symptoms
 description: Use when implementing any feature or bugfix, before writing implementation code
 metadata:

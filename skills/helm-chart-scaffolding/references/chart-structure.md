@@ -207,7 +207,7 @@ serviceMonitor:
 ### Common Templates
 
 #### _helpers.tpl
-```yaml
+```gotemplate
 {{/*
 Standard naming helpers
 */}}
@@ -401,7 +401,7 @@ appVersion: "1.5.0" # Application version
 
 ### Test Files
 
-```yaml
+```gotemplate
 # templates/tests/test-connection.yaml
 apiVersion: v1
 kind: Pod
@@ -430,7 +430,7 @@ helm test my-release --logs
 
 Helm hooks allow intervention at specific points:
 
-```yaml
+```gotemplate
 apiVersion: batch/v1
 kind: Job
 metadata:

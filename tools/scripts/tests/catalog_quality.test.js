@@ -252,7 +252,11 @@ function examples(id, format, file = "SKILL.md") {
   const blocks = [...source.matchAll(/^```(\w+)\r?\n([\s\S]*?)\r?\n```[ \t]*\r?$/gm)]
     .filter((match) => match[1] === format);
   assert.ok(blocks.length, `${id}/${file} has no ${format} examples`);
-  return blocks.map(([, , body]) => format === "json" ? JSON.parse(body) : require("yaml").parse(body));
+  if (format === "json") return blocks.map(([, , body]) => JSON.parse(body));
+  return blocks.flatMap(([, , body]) => require("yaml").parseAllDocuments(body).map(doc => {
+    assert.equal(doc.errors.length, 0, doc.errors[0]?.message);
+    return doc.toJS({ maxAliasCount: 100 });
+  }));
 }
 
 test("YAML checklists remain strings and each safeguard retains its own actions", () => {
@@ -355,4 +359,73 @@ test("ASO function table names real module entry points without importing skill 
     const parameters = [...definition[2].matchAll(/(?:^|,)\s*(\w+)\s*:/g)].map(m => m[1]);
     assert.deepEqual(parameters, args.split(", "), name);
   }
+});
+
+test("unfinished activation sentences are reported in prose but not in quoted fixtures", () => {
+  const clipped = "Use this skill when you need to export a presentation from...";
+  const flags = [];
+  inspectMarkdown([clipped, "```text", clipped, "```", "Use this skill when you need a draft."].join("\n"),
+    "skills/example/SKILL.md", new Set(), {}, (...args) => flags.push(args));
+  assert.deepEqual(flags, [["truncated-trigger", 1]]);
+});
+
+test("bounded JSON files are checked past 64 KiB without expanding the file read limit", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-json-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, "skills/example");
+  fs.mkdirSync(dir, { recursive: true });
+  const row = JSON.stringify({ text: "è".repeat(34000) });
+  const contents = { "SKILL.md": "# Test", "valid.json": row, "bad.json": row + ",",
+    "rows.jsonl": row + "\n[]", "bad.jsonl": row + "\n{", "large.yaml": row, "huge.json": "x".repeat(1048577) };
+  const files = Object.entries(contents).map(([name, data]) => {
+    fs.writeFileSync(path.join(dir, name), data);
+    return { type: "file", path: name, size: Buffer.byteLength(data), sha256: sha256(data) };
+  });
+  const skill = { id: "example", description: "Test", untrustedContentPath: "skills/example/SKILL.md", untrustedFiles: files };
+  const report = audit(root, { skills: [skill] }, {});
+  assert.equal(report.counts.json, 2);
+  assert.equal(report.counts.jsonl, 2);
+  assert.deepEqual(report.findings.map(f => [path.basename(f.file), f.code]), [
+    ["bad.json", "file-json"], ["bad.jsonl", "file-jsonl"],
+    ["large.yaml", "example-skipped"], ["huge.json", "over-read-limit"],
+  ]);
+});
+
+test("alternative configurations and thresholds are independent documents", () => {
+  const compose = examples("docker-compose", "yaml").filter(d => d?.services?.web);
+  const production = compose.find(d => d.services.web.deploy?.replicas === 3);
+  assert.ok(production);
+  assert.equal(production.services.web.ports, undefined);
+  const gates = examples("llmops-platform-engineering", "yaml").filter(d => d?.gates);
+  assert.ok(gates.some(d => d.gates.groundedness && !d.gates.p95_latency));
+  assert.ok(gates.some(d => d.gates.p95_latency && !d.gates.groundedness));
+  const options = examples("lore", "json", "references/config.md").find(d => d.schema_version);
+  assert.equal(options.auto_mirror, false);
+  assert.equal(options.sync_updates_mirror, false);
+  assert.equal(options.sync_trust, "low");
+});
+
+test("approval previews avoid external effects and hold all scripts inside workflow steps", () => {
+  const docs = examples("github-workflow-automation", "yaml", "references/detailed-guide.md");
+  const triage = docs.find(d => d?.name === "Preview issue triage");
+  assert.deepEqual(triage.permissions, {});
+  const script = triage.jobs.triage.steps[0].with.script;
+  assert.match(script, /context\.payload\.issue/);
+  assert.doesNotMatch(script, /github\.rest|\$\{\{/);
+  const cleanup = docs.find(d => d?.name === "Preview branch cleanup");
+  assert.deepEqual(cleanup.permissions, { contents: "read" });
+  assert.equal(cleanup.jobs.preview.steps[0].with["persist-credentials"], false);
+  assert.match(cleanup.jobs.preview.steps[1].run, /git for-each-ref/);
+});
+
+test("API examples retain pagination and response shape after JSON extraction", () => {
+  const page = examples("api-designer", "json").find(d => d.pagination);
+  assert.equal(page.data.length, page.pagination.limit);
+  assert.equal(page.pagination.totalPages, Math.ceil(page.pagination.total / page.pagination.limit));
+  const saved = examples("postman-openapi-converter", "json").find(d => d.response);
+  assert.equal(JSON.parse(saved.response[0].body).id, 1);
+  assert.equal(saved.response[0].code, 200);
+  const group = examples("monte-carlo-monitor-creation", "json", "references/validation-monitor.md")
+    .find(d => d.type === "GROUP" && d.operator === "AND");
+  assert.ok(group.conditions.length);
 });

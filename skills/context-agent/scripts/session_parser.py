@@ -8,7 +8,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional
 
-from config import CLAUDE_SESSION_DIR, FILE_MODIFYING_TOOLS
+from config import FILE_MODIFYING_TOOLS
 from models import SessionEntry
 
 
@@ -16,7 +16,7 @@ def parse_session_file(path: Path) -> list[SessionEntry]:
     """Lê um arquivo JSONL e retorna lista de SessionEntry."""
     entries = []
     with open(path, "r", encoding="utf-8") as f:
-        for line in f:
+        for number, line in enumerate(f, 1):
             line = line.strip()
             if not line:
                 continue
@@ -25,8 +25,8 @@ def parse_session_file(path: Path) -> list[SessionEntry]:
                 entry = _parse_raw_entry(raw)
                 if entry:
                     entries.append(entry)
-            except json.JSONDecodeError:
-                continue
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"JSONL inválido na linha {number}") from exc
     return entries
 
 
@@ -181,26 +181,3 @@ def get_session_metadata(entries: list[SessionEntry]) -> dict:
         "message_count": len(user_msgs) + len(assistant_msgs),
         "tool_call_count": sum(len(e.tool_calls) for e in entries),
     }
-
-
-def get_latest_session_file() -> Optional[Path]:
-    """Encontra o arquivo JSONL mais recente."""
-    if not CLAUDE_SESSION_DIR.exists():
-        return None
-    jsonl_files = sorted(
-        CLAUDE_SESSION_DIR.glob("*.jsonl"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )
-    return jsonl_files[0] if jsonl_files else None
-
-
-def get_all_session_files() -> list[Path]:
-    """Retorna todos os arquivos JSONL ordenados por data de modificação."""
-    if not CLAUDE_SESSION_DIR.exists():
-        return []
-    return sorted(
-        CLAUDE_SESSION_DIR.glob("*.jsonl"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )

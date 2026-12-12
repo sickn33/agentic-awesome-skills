@@ -20,7 +20,7 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 # HyperExecute Operator
 ## When to Use
 
-Use this skill when you need operates HyperExecute end-to-end for TestMu AI/LambdaTest cloud test execution: analyze projects, create YAML, validate locally, run CLI jobs, debug failures, and wire CI. Use when the user mentions HyperExecute, hyperexecute.yaml, HyperExecute CLI, autosplit, matrix execution,...
+Use when configuring a HyperExecute test run for TestMu AI or LambdaTest. Confirm the target suite, credentials and authorized cloud usage before scheduling jobs.
 
 
 ## Quick Start

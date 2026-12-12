@@ -5,7 +5,7 @@ Orquestra save, load, status, search, archive e maintain.
 
 Uso:
   python context_manager.py init              # Bootstrap do sistema
-  python context_manager.py save [--session PATH]  # Salvar contexto da sessão
+  python context_manager.py save --session PATH  # Salvar contexto da sessão
   python context_manager.py load              # Carregar contexto (briefing)
   python context_manager.py status            # Status rápido
   python context_manager.py search QUERY      # Buscar no histórico
@@ -29,11 +29,11 @@ if sys.stderr.encoding != "utf-8":
 sys.path.insert(0, str(Path(__file__).parent))
 
 from config import (
-    DATA_DIR, SESSIONS_DIR, ARCHIVE_DIR, LOGS_DIR,
+    DATA_DIR, SESSIONS_DIR, ARCHIVE_DIR, LOGS_DIR, validate_storage,
     ACTIVE_CONTEXT_PATH, PROJECT_REGISTRY_PATH,
 )
 from session_parser import (
-    parse_session_file, get_latest_session_file, get_session_metadata,
+    parse_session_file, get_session_metadata,
     extract_files_modified, extract_tool_calls,
 )
 from session_summary import (
@@ -41,7 +41,7 @@ from session_summary import (
 )
 from active_context import (
     load_active_context, update_active_context,
-    save_active_context, sync_to_memory, check_drift,
+    save_active_context,
 )
 from project_registry import (
     load_registry, save_registry, detect_projects_from_session, update_project,
@@ -71,9 +71,6 @@ def cmd_init(args):
         projects = load_registry()
         save_registry(projects)
 
-    # Sincronizar com MEMORY.md
-    sync_to_memory()
-
     print("Context Agent inicializado com sucesso!")
     print(f"  Diretório de dados: {DATA_DIR}")
     print(f"  Sessões: {SESSIONS_DIR}")
@@ -84,15 +81,9 @@ def cmd_init(args):
 
 def cmd_save(args):
     """Salva contexto da sessão atual."""
-    # Encontrar arquivo de sessão
-    if args.session:
-        session_path = Path(args.session)
-    else:
-        session_path = get_latest_session_file()
-
-    if not session_path or not session_path.exists():
-        print("Nenhum arquivo de sessão encontrado.")
-        sys.exit(1)
+    session_path = Path(args.session)
+    if session_path.is_symlink() or not session_path.is_file() or session_path.suffix.lower() != ".jsonl":
+        sys.exit("Indique um arquivo JSONL regular autorizado.")
 
     print(f"Processando sessão: {session_path.name}")
 
@@ -137,11 +128,7 @@ def cmd_save(args):
     ctx = update_active_context(ctx, summary)
     save_active_context(ctx, projects)
 
-    # 7. Sincronizar com MEMORY.md
-    sync_to_memory()
-    print("  MEMORY.md sincronizado")
-
-    # 8. Indexar para busca
+    # 7. Indexar para busca
     init_search_db()
     sections = {
         "topics": "\n".join(summary.topics),
@@ -176,11 +163,6 @@ def cmd_status(args):
     """Status rápido."""
     status = get_quick_status()
     print(status)
-
-    # Verificar drift
-    if check_drift():
-        print("\n⚠ ACTIVE_CONTEXT.md e MEMORY.md estão dessincronizados.")
-        print("  Execute: python context_manager.py maintain")
 
 
 def cmd_search(args):
@@ -224,7 +206,7 @@ def cmd_archive(args):
 
 
 def cmd_maintain(args):
-    """Auto-manutenção: arquivar, comprimir, sincronizar."""
+    """Auto-manutenção: arquivar, comprimir, reindexar."""
     from session_summary import get_next_session_number
     current = get_next_session_number() - 1
 
@@ -233,12 +215,7 @@ def cmd_maintain(args):
         compress_maintain(current)
         print("Sessões antigas arquivadas.")
 
-    # 2. Verificar e corrigir drift
-    if check_drift():
-        sync_to_memory()
-        print("MEMORY.md ressincronizado.")
-
-    # 3. Reindexar busca
+    # 2. Reindexar busca
     init_search_db()
     reindex_all(SESSIONS_DIR)
     print("Índice de busca reconstruído.")
@@ -257,7 +234,7 @@ def main():
 
     # save
     save_parser = subparsers.add_parser("save", help="Salvar contexto da sessão")
-    save_parser.add_argument("--session", help="Path para arquivo JSONL específico")
+    save_parser.add_argument("--session", required=True, help="Path para arquivo JSONL específico")
 
     # load
     subparsers.add_parser("load", help="Carregar contexto (briefing)")
@@ -295,7 +272,11 @@ def main():
         "maintain": cmd_maintain,
     }
 
-    commands[args.command](args)
+    try:
+        validate_storage(args.command == "init")
+        commands[args.command](args)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

@@ -110,7 +110,7 @@ class BundledExamples(unittest.TestCase):
         self.assertIsInstance(yaml.safe_load(block)[0]["context"], str)
 
     def test_event_timestamps(self):
-        block = example("videodb/reference/capture-reference.md", "json", '"unix_ts"')
+        block = example("videodb/reference/capture-reference.md", "jsonl", '"unix_ts"')
         for line in block.strip().splitlines():
             item = json.loads(line)
             utc = datetime.fromtimestamp(item["unix_ts"], timezone.utc)

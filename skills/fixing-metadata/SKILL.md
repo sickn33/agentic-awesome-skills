@@ -13,7 +13,7 @@ license_source: https://github.com/ibelick/ui-skills/blob/main/LICENSE
 
 ## When to Use
 
-Use this skill when you need audit and fix HTML metadata including page titles, meta descriptions, canonical URLs, Open Graph tags, Twitter cards, favicons, JSON-LD structured data, and robots directives. Use when adding SEO metadata, fixing social share previews, reviewing Open Graph tags, setting up canonical...
+Use when correcting a page’s title, description, canonical URL, social preview or other HTML metadata. Check the rendered head.
 
 ## Workflow
 

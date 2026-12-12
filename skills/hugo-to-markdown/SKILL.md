@@ -13,7 +13,7 @@ license_source: https://github.com/chaunsin/agent-skills/blob/master/LICENSE
 # Hugo To Markdown
 ## When to Use
 
-Use this skill when you need convert Hugo documentation sites and Hugo-managed content into standard Markdown. Use when Agent needs to inspect a local Hugo repository, read hugo.toml or config files, content/, archetypes/, layouts/_shortcodes/, layouts/_markup/, and related docs content, then produce Markdown...
+Choose this guide to convert a local Hugo site to portable Markdown while preserving links and accounting for frontmatter and shortcodes.
 
 
 ## Overview
@@ -199,3 +199,5 @@ Use these scripts when helpful:
 - Use this skill only when the task clearly matches its upstream source and local project context.
 - Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
 - Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+<!-- AAS adaptation: clarified the selection guidance for this skill. -->
