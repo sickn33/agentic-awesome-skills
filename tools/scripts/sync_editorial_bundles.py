@@ -12,6 +12,7 @@ import tempfile
 import time
 import uuid
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, NamedTuple, cast
 
@@ -1184,15 +1185,39 @@ def check_editorial_bundle_plugins(
         raise ValueError(f"Generated bundle plugin directories are out of sync: {detail}")
 
     sources = SkillInventory(root)
-    for name, inventory in _root_plugin_inventories(metadata, compatibility, sources):
-        drift = _inventory_drift(plugins_root / name, inventory)
+
+    def inventories() -> Iterator[tuple[str, Inventory]]:
+        yield from _root_plugin_inventories(metadata, compatibility, sources)
+        for name, bundle, targets, portable in packages:
+            yield name, _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
+
+    _process_plugins(plugins_root, inventories(), check=True)
+
+
+def _process_plugins(
+    plugins_root: Path, inventories: Iterator[tuple[str, Inventory]], *, check: bool = False,
+) -> None:
+    # Build snapshots on the caller thread. Workers only read completed inventories
+    # and own disjoint sibling directories, including their staging and backup paths.
+    jobs = list(inventories)
+    if len({name.casefold() for name, _ in jobs}) != len(jobs):
+        raise ValueError("Duplicate plugin destination")
+
+    def process(job: tuple[str, Inventory]) -> None:
+        name, inventory = job
+        destination = plugins_root / name
+        if not check:
+            _sync_plugin_inventory(destination, inventory)
+            return
+        drift = _inventory_drift(destination, inventory)
         if drift:
-            raise ValueError(f"Root plugin {name}: {drift}")
-    for name, bundle, targets, portable in packages:
-        inventory = _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
-        drift = _inventory_drift(plugins_root / name, inventory)
-        if drift:
-            raise ValueError(f"Bundle plugin {name}: {drift}")
+            kind = "Root" if name in (ROOT_CODEX_PLUGIN_NAME, ROOT_CLAUDE_PLUGIN_DIRNAME) else "Bundle"
+            raise ValueError(f"{kind} plugin {name}: {drift}")
+
+    # map reports errors in manifest order. Join running swaps before pruning or raising.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for _ in pool.map(process, jobs):
+            pass
 
 
 def _remove_path(path: Path) -> None:
@@ -1290,9 +1315,11 @@ def sync_editorial_bundle_plugins(
         sources = SkillInventory(root)
     packages = list(_bundle_plugin_packages(bundles, bundle_support))
     expected_plugin_names = {name for name, *_ in packages}
-    for name, bundle, targets, portable in packages:
-        inventory = _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
-        _sync_plugin_inventory(plugins_root / name, inventory)
+    inventories = (
+        (name, _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources))
+        for name, bundle, targets, portable in packages
+    )
+    _process_plugins(plugins_root, inventories)
 
     stale_plugin_roots = [
         plugins_root / "antigravity-awesome-skills",
@@ -1331,8 +1358,7 @@ def sync_editorial_bundles(root: Path, *, compatibility_report=None) -> None:
     plugins_root = root / "plugins"
     _safe_output_path(root, plugins_root)
     sources = SkillInventory(root)
-    for name, inventory in _root_plugin_inventories(metadata, compatibility, sources):
-        _sync_plugin_inventory(plugins_root / name, inventory)
+    _process_plugins(plugins_root, _root_plugin_inventories(metadata, compatibility, sources))
 
     _write_output(
         root, root / "docs" / "users" / "bundles.md",

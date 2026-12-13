@@ -6,6 +6,7 @@ import errno
 import pathlib
 import sys
 import tempfile
+import threading
 from unittest import mock
 import unittest
 
@@ -606,6 +607,64 @@ Keep this body byte-for-byte.
             with self.assertRaisesRegex(ValueError, "unexpected symlink"):
                 editorial_bundles._sync_plugin_inventory(root / "one", inventory)
             self.assertEqual(first.read_bytes(), b"changed")
+
+    def test_parallel_plugins_check_and_stage_independent_snapshots(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            inventory = {"file": editorial_bundles.MirroredFile(b"data", 0o751)}
+            jobs = [("one", inventory), ("two", inventory)]
+            original = editorial_bundles._inventory_drift
+            barrier = threading.Barrier(2, timeout=10)
+
+            def inspect(path, expected):
+                barrier.wait()
+                return original(path, expected)
+
+            with mock.patch.object(editorial_bundles, "_inventory_drift", inspect):
+                editorial_bundles._process_plugins(root, iter(jobs))
+                editorial_bundles._process_plugins(root, iter(jobs), check=True)
+            (root / "one/file").write_bytes(b"edit")
+            self.assertEqual((root / "two/file").read_bytes(), b"data")
+            with self.assertRaisesRegex(ValueError, "Bundle plugin one: stale mirrored file"):
+                editorial_bundles._process_plugins(root, iter(jobs), check=True)
+            with self.assertRaisesRegex(ValueError, "Duplicate plugin destination"):
+                editorial_bundles._process_plugins(root, iter(jobs + [("ONE", inventory)]))
+
+    def test_parallel_plugins_reject_symlinks_even_after_drift(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            for name in ("one", "two"):
+                (root / name).mkdir()
+            (root / "two/a").write_bytes(b"stale")
+            (root / "two/z").symlink_to(root / "one", target_is_directory=True)
+            for check in (True, False):
+                with self.assertRaisesRegex(ValueError, "unexpected symlink"):
+                    editorial_bundles._process_plugins(root, iter([("one", {}), ("two", {})]), check=check)
+                self.assertTrue((root / "two/z").is_symlink())
+
+    def test_parallel_failed_install_rolls_back_and_joins_sibling(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            jobs = [(name, {"new": editorial_bundles.MirroredFile(b"new")}) for name in ("one", "two")]
+            for name, _ in jobs:
+                (root / name).mkdir()
+                (root / name / "old").write_bytes(b"old")
+            replace = os.replace
+            barrier = threading.Barrier(2, timeout=10)
+
+            def install(source, destination):
+                if ".staging-" in source.name:
+                    barrier.wait()
+                    if destination == root / "one":
+                        raise OSError("install failed")
+                replace(source, destination)
+
+            with mock.patch.object(os, "replace", install):
+                with self.assertRaisesRegex(OSError, "install failed"):
+                    editorial_bundles._process_plugins(root, iter(jobs))
+            self.assertEqual((root / "one/old").read_bytes(), b"old")
+            self.assertEqual((root / "two/new").read_bytes(), b"new")
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["one", "two"])
 
     def test_failed_staging_leaves_original_and_no_temporary_paths(self):
         with tempfile.TemporaryDirectory() as temp_dir:
