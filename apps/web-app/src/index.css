@@ -2255,7 +2255,7 @@ textarea {
     content: '✓';
   }
 
-  .skill-row__save > div > span {
+  .skill-row__save [data-community-count] {
     display: none;
   }
 

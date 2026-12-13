@@ -27,8 +27,9 @@ function validateSkillFilePath(value) {
   return value;
 }
 
-// Check every directory component as well as the leaf. Never follow bundle links.
-function readSkillFileBytes(root, relativePath, maximumBytes = MAX_READ_BYTES) {
+// A content record can be a small range in a much larger verified stream.
+// Apply the same directory and file checks to full reads and positional reads.
+function readSkillFileBytes(root, relativePath, maximumBytes = MAX_READ_BYTES, range) {
   validateSkillFilePath(relativePath);
   const base = fs.realpathSync(root);
   const parts = relativePath.split("/");
@@ -43,22 +44,27 @@ function readSkillFileBytes(root, relativePath, maximumBytes = MAX_READ_BYTES) {
   const candidate = path.join(current, parts.at(-1));
   const prior = fs.lstatSync(candidate);
   if (!prior.isFile() || prior.isSymbolicLink() || prior.nlink !== 1) fail("AAS_SKILL_FILE_UNSAFE");
-  if (prior.size > maximumBytes) fail("AAS_SKILL_FILE_TOO_LARGE");
+  const start = range ? range.offset : 0;
+  const length = range ? range.length : prior.size;
+  if (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(length) || length < 0
+    || length > prior.size - start) fail("AAS_SKILL_FILE_CHANGED");
+  if (length > maximumBytes) fail("AAS_SKILL_FILE_TOO_LARGE");
   const fd = fs.openSync(candidate, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
     const before = fs.fstatSync(fd);
     if (!before.isFile() || before.nlink !== 1 || before.dev !== prior.dev || before.ino !== prior.ino
-      || before.size !== prior.size) fail("AAS_SKILL_FILE_CHANGED");
+      || before.size !== prior.size || before.mtimeMs !== prior.mtimeMs
+      || before.ctimeMs !== prior.ctimeMs) fail("AAS_SKILL_FILE_CHANGED");
     // Fixed allocation and read count keep a growing file from escaping the byte limit.
-    const bytes = Buffer.alloc(before.size);
+    const bytes = Buffer.alloc(length);
     let offset = 0;
     while (offset < bytes.length) {
-      const count = fs.readSync(fd, bytes, offset, bytes.length - offset, offset);
+      const count = fs.readSync(fd, bytes, offset, bytes.length - offset, start + offset);
       if (!count) fail("AAS_SKILL_FILE_CHANGED");
       offset += count;
     }
     const after = fs.fstatSync(fd);
-    if (after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs
+    if (after.nlink !== 1 || after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs
       || fs.realpathSync(candidate) !== candidate) fail("AAS_SKILL_FILE_CHANGED");
     for (const directory of directories) {
       const stat = fs.lstatSync(directory.path);

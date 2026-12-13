@@ -139,6 +139,45 @@ class ChangedSkillEvidenceTests(unittest.TestCase):
             changed_skill_evidence.canonical_skill_id("docs/example.md", roots)
         )
 
+    def test_move_out_of_skill_is_covered_but_copy_out_is_not(self):
+        root, _ = init_repo()
+        skill = root / "skills/example"
+        (skill / "demo.bin").write_bytes(b"demo\0data")
+        (skill / "retained.bin").write_bytes(b"retained\0data")
+        git(root, "add", ".")
+        git(root, "commit", "-m", "add bundled assets")
+        base = git(root, "rev-parse", "HEAD")
+        (root / "docs").mkdir()
+        git(root, "mv", "skills/example/demo.bin", "docs/demo.bin")
+        (root / "docs/copy.bin").write_bytes((skill / "retained.bin").read_bytes())
+        git(root, "add", ".")
+        git(root, "commit", "-m", "archive one asset and copy another")
+
+        _, _, raw = changed_skill_evidence.read_change_records(root, base, "HEAD")
+        self.assertCountEqual([item.status for item in raw], ["R", "C"])
+        [move] = [item for item in raw if item.status == "R"]
+        report = changed_skill_evidence.build_report(root, base, "HEAD")
+        [change] = report["changes"]
+        self.assertEqual(change["change_type"], "modified")
+        self.assertEqual(change["old_skill_id"], "example")
+        self.assertEqual(change["records"], [move.to_dict()])
+        self.assertIsNotNone(change["before"])
+        self.assertIsNotNone(change["after"])
+
+    def test_rename_with_asset_moved_out_preserves_both_records(self):
+        root, _ = init_repo()
+        (root / "skills/example/guide.txt").write_text("guide", encoding="utf-8")
+        git(root, "add", ".")
+        git(root, "commit", "-m", "add guide")
+        base = git(root, "rev-parse", "HEAD")
+        git(root, "mv", "skills/example/guide.txt", "guide.txt")
+        git(root, "mv", "skills/example", "skills/renamed")
+        git(root, "commit", "-m", "rename skill and move guide")
+        _, _, raw = changed_skill_evidence.read_change_records(root, base, "HEAD")
+        [change] = changed_skill_evidence.build_report(root, base, "HEAD")["changes"]
+        self.assertEqual(change["change_type"], "renamed")
+        self.assertEqual(change["records"], [r.to_dict() for r in raw])
+
     def test_copy_into_existing_skill_is_a_modification(self):
         record = changed_skill_evidence.ChangeRecord(
             status="C",

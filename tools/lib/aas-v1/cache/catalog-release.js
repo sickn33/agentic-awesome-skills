@@ -9,8 +9,7 @@ const { validatePackageVersion, cacheError } = require("./identity");
 const { validateRelativeAssetPath } = require("./scan");
 const { verifySri, CATALOG_MANIFEST_PATH, CATALOG_ASSET_PATHS } = require("./update");
 const { promoteCatalogDirectory } = require("./promote");
-const { loadBundledCatalog } = require("../catalog");
-const LIMITS = Object.freeze({ maxFiles: 20000, maxEntries: 40000, maxFileBytes: 32 * 1024 * 1024, maxTotalBytes: 256 * 1024 * 1024, maxDepth: 32 });
+const { loadBundledCatalog, CATALOG_RELEASE_LIMITS: LIMITS } = require("../catalog");
 function compatible(release, runtimeVersion) {
   if (release?.schemaVersion !== 1 || !Number.isSafeInteger(release.runtimeMajor)
       || typeof release.minimumRuntime !== "string") return false;
@@ -53,7 +52,7 @@ async function updateCatalogRelease({ cacheRoot, revision, integrity, archive, r
   const bytes = archive ? fs.readFileSync(archive) : await fetcher(`https://github.com/sickn33/agentic-awesome-skills/releases/download/catalog-v${revision}/catalog.tgz`, 64 * 1024 * 1024);
   if (bytes.length > 64 * 1024 * 1024) throw new Error("Catalog archive limit exceeded");
   verifySri(bytes, integrity);
-  const parsed = parsePackageArchive(bytes, { limits: { maxEntries: 40000, maxExpandedTotalBytes: LIMITS.maxTotalBytes } });
+  const parsed = parsePackageArchive(bytes, { limits: { maxEntries: LIMITS.maxEntries, maxExpandedTotalBytes: LIMITS.maxTotalBytes } });
   const entries = new Map(parsed.entries.map(entry => [entry.path.replace(/^package\//, ""), entry]));
   const control = entries.get(CATALOG_MANIFEST_PATH);
   if (!control) throw new Error("Catalog manifest missing");
@@ -62,10 +61,11 @@ async function updateCatalogRelease({ cacheRoot, revision, integrity, archive, r
       || !/^[a-f0-9]{40}$/.test(manifest.catalogRelease.sourceCommit || ""))
     throw cacheError("AAS_CATALOG_RELEASE_INCOMPATIBLE", "catalog revision or runtime compatibility mismatch");
   const paths = manifest.assets.map(asset => validateRelativeAssetPath(asset.path));
-  if (new Set(paths).size !== paths.length || ![...CATALOG_ASSET_PATHS, "skills_index.json"].every(file => paths.includes(file))
+  const assetPaths = new Set(paths);
+  if (assetPaths.size !== paths.length || ![...CATALOG_ASSET_PATHS, "skills_index.json"].every(file => assetPaths.has(file))
       || paths.some(file => !CATALOG_ASSET_PATHS.includes(file) && file !== "skills_index.json" && !file.startsWith("skills/")))
     throw new Error("Independent catalog asset allowlist invalid");
-  if (entries.size !== paths.length + 1 || [...entries.keys()].some(file => file !== CATALOG_MANIFEST_PATH && !paths.includes(file)))
+  if (entries.size !== paths.length + 1 || [...entries.keys()].some(file => file !== CATALOG_MANIFEST_PATH && !assetPaths.has(file)))
     throw new Error("Independent catalog contains undeclared files");
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-catalog-release-"));
   try {
@@ -77,14 +77,15 @@ async function updateCatalogRelease({ cacheRoot, revision, integrity, archive, r
       fs.writeFileSync(output, entry.bytes, { mode: 0o600, flag: "wx" });
     }
     const catalog = loadBundledCatalog({ root: temporary });
-    const index = JSON.parse(fs.readFileSync(path.join(temporary, "skills_index.json")));
+    const index = JSON.parse(entries.get("skills_index.json").bytes);
     if (!Array.isArray(index) || new Set(index.map(entry => entry.id)).size !== index.length
         || canonicalJson(index.map(entry => entry.id).sort()) !== canonicalJson(catalog.skills.map(entry => entry.id).sort()))
       throw new Error("Catalog installation index disagrees with verified catalog");
+    const byId = new Map(catalog.skills.map(skill => [skill.id, skill]));
     for (const entry of index) {
       validateRelativeAssetPath(entry.path);
-      if (!entry.path.startsWith("skills/") || !paths.includes(`${entry.path}/SKILL.md`)
-          || catalog.skills.find(skill => skill.id === entry.id)?.untrustedContentPath !== `${entry.path}/SKILL.md`)
+      if (!entry.path.startsWith("skills/") || !assetPaths.has(`${entry.path}/SKILL.md`)
+          || byId.get(entry.id)?.untrustedContentPath !== `${entry.path}/SKILL.md`)
         throw new Error("Catalog installation index is not confined to verified skill trees");
     }
     const promoted = await promoteCatalogDirectory({ cacheRoot, sourceDir: temporary, allowlist: paths,

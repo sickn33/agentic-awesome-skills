@@ -2,3 +2,13 @@
 declare const __DOCS_METADATA__: Record<string, { commit: string; modified?: string; sourcePath: string }>;
 
 declare const __CATALOG_COUNT__: number;
+
+declare module 'aas-search-text' {
+  const searchText: {
+    normalizeCategory(value: string): string;
+    normalizeSearchText(value: string): string;
+    normalizeToken(value: string): string;
+    tokenize(value: string | string[]): string[];
+  };
+  export default searchText;
+}

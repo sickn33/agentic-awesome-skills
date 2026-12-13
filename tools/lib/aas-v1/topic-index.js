@@ -88,13 +88,21 @@ function splitMarkdownSections(markdown) {
   return { headings, body: bodyLines.join("\n") };
 }
 
-function indexTopicFields(index, position, fields, wanted) {
+// The hosted shard builder and local search must agree on every field and
+// occurrence. Only the key representation differs between the two consumers.
+function topicFieldMasks(fields, keyFor, wanted) {
   const termMasks = new Map();
-  const contentCounts = new Map();
-  const add = (term, bit) => {
-    if (wanted && !wanted.has(term)) return;
-    termMasks.set(term, (termMasks.get(term) || 0) | bit);
-    if (bit !== FIELD_METADATA) contentCounts.set(term, (contentCounts.get(term) || 0) + 1);
+  const add = (bit, first, second) => {
+    const key = keyFor(first, second);
+    if (wanted && !wanted.has(key)) return;
+    // Bits above the field mask count non-metadata occurrences up to three.
+    const previous = termMasks.get(key) || 0;
+    let mask = previous | bit;
+    if (bit !== FIELD_METADATA && !(mask & FIELD_REPEATED)) {
+      mask += 1 << FIELD_BITS;
+      if ((mask >> FIELD_BITS) >= REPEATED_THRESHOLD) mask |= FIELD_REPEATED;
+    }
+    termMasks.set(key, mask);
   };
   const scan = (values, bit) => {
     for (const field of values) {
@@ -104,20 +112,22 @@ function indexTopicFields(index, position, fields, wanted) {
       for (const match of text.matchAll(TOPIC_TERMS)) {
         const [term] = match;
         const normalized = normalizeTopicTerm(term);
-        add(normalized, bit);
+        add(bit, normalized);
         // Also index components of compounds such as foo-bar and config.conf.
-        for (const component of term.split(/[./_-]/u)) {
-          if (component && component !== term) add(normalizeTopicTerm(component), bit);
-        }
-        const compounds = term.split(/[./]/u);
-        for (const compound of compounds) {
-          const words = compound.split(/[-_]/u);
-          if (words.length > 1) {
-            for (const pair of topicKeys(words.map(normalizeTopicTerm))) add(pair, bit);
+        if (/[./_-]/u.test(term)) {
+          for (const compound of term.split(/[./]/u)) {
+            let previousWord;
+            for (const component of compound.split(/[-_]/u)) {
+              if (!component) continue;
+              const word = normalizeTopicTerm(component);
+              add(bit, word);
+              if (previousWord) add(bit, previousWord, word);
+              previousWord = word;
+            }
           }
         }
         if (previousTerm && /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index))) {
-          add(`${previousTerm} ${normalized}`, bit);
+          add(bit, previousTerm, normalized);
         }
         previousTerm = normalized;
         previousEnd = match.index + term.length;
@@ -132,11 +142,77 @@ function indexTopicFields(index, position, fields, wanted) {
     scan(headings, FIELD_HEADING);
     scan([body], FIELD_BODY);
   }
-  for (const [term, baseMask] of termMasks) {
-    const mask = baseMask | ((contentCounts.get(term) || 0) >= REPEATED_THRESHOLD ? FIELD_REPEATED : 0);
+  return termMasks;
+}
+
+function indexTopicFields(index, position, fields, wanted) {
+  const asText = (first, second) => second === undefined ? first : first + " " + second;
+  for (const [term, flags] of topicFieldMasks(fields, asText, wanted)) {
     if (!index.has(term)) index.set(term, []);
-    index.get(term).push((position * (1 << FIELD_BITS)) + mask);
+    index.get(term).push((position * (1 << FIELD_BITS)) + (flags & FIELD_MASK));
   }
+}
+
+// Keep a bounded, exact in-memory index per verified local catalog. Intern only
+// single words. A pair uses two word IDs (zero denotes a missing second word),
+// followed by the four field bits. All 44 bits fit exactly in a JS number.
+const WORD_BASE = 2 ** 20;
+const FIELD_BASE = 1 << FIELD_BITS;
+const TOPIC_LIMITS = { words: 300_000, characters: 6_000_000, postings: 6_000_000 };
+
+function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
+  const words = new Map();
+  const rows = [];
+  let characters = 0;
+  let postings = 0;
+  function intern(word) {
+    if (word === undefined) return 0;
+    let id = words.get(word);
+    if (id === undefined) {
+      id = words.size + 1;
+      characters += word.length;
+      words.set(word, id);
+    }
+    return id;
+  }
+  const encode = (first, second) => intern(first) * WORD_BASE + intern(second);
+  for (const fields of documents) {
+    const masks = topicFieldMasks(fields, encode);
+    postings += masks.size;
+    if (words.size >= WORD_BASE || words.size > limits.words || characters > limits.characters
+      || postings > limits.postings) return null;
+    const row = new Float64Array(masks.size);
+    let i = 0;
+    for (const [key, flags] of masks) row[i++] = key * FIELD_BASE + (flags & FIELD_MASK);
+    rows.push(row.sort());
+  }
+
+  return function lookup(terms) {
+    const result = new Map();
+    for (const term of terms) {
+      const [first, second, extra] = term.split(" ");
+      const left = words.get(first);
+      const right = second === undefined ? 0 : words.get(second);
+      if (!left || right === undefined || extra !== undefined) continue;
+      const start = (left * WORD_BASE + right) * FIELD_BASE;
+      const matches = [];
+      for (let position = 0; position < rows.length; position++) {
+        const row = rows[position];
+        let lo = 0;
+        let hi = row.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (row[mid] < start) lo = mid + 1;
+          else hi = mid;
+        }
+        if (lo < row.length && row[lo] < start + FIELD_BASE) {
+          matches.push(position * FIELD_BASE + (row[lo] - start));
+        }
+      }
+      if (matches.length) result.set(term, matches);
+    }
+    return result;
+  };
 }
 
 module.exports = {
@@ -149,4 +225,5 @@ module.exports = {
   decodeTopicPosting,
   formatMatchedFields,
   indexTopicFields,
+  compileTopicLookup,
 };

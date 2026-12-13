@@ -19,7 +19,7 @@ function DiscoverySession({ catalog, onGoalChange }: Props): React.ReactElement 
   const [goal, setGoal] = useState('');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(6);
-  const { ids, toggle, clear } = useSkillShortlist();
+  const { ids, toggle, clear, saveError } = useSkillShortlist();
   const skills = catalog || loaded;
   const results = useMemo(() => groupOutcomeMatches(rankForOutcome(skills, query)), [skills, query]);
   const excluded = parseOutcomeGoal(query).excluded;
@@ -57,6 +57,7 @@ function DiscoverySession({ catalog, onGoalChange }: Props): React.ReactElement 
       {!catalog ? <p className="outcome-note">Discovery downloads the public catalog. Your goal and imported artifacts stay in this browser.</p> : null}
       {loading ? <p role="status">Loading public catalog…</p> : null}
       {error ? <div role="alert">{error} <button type="button" onClick={() => setRetry((value) => value + 1)}>Retry catalog download</button></div> : null}
+      {saveError && <p role="alert">{saveError}</p>}
       {skills.length ? <>
         <div className="outcome-presets" aria-label="Example outcomes">{OUTCOME_PRESETS.map((preset) => <button type="button" key={preset.label} onClick={() => { setGoal(preset.goal); search(preset.goal); }}>{preset.label}</button>)}</div>
         <form className="outcome-form" onSubmit={(event) => { event.preventDefault(); search(goal); }}>

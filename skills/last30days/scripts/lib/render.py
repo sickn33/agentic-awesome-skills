@@ -1,6 +1,7 @@
 """Output rendering for last30days skill."""
 
 import json
+import tempfile
 from pathlib import Path
 from typing import List, Optional
 
@@ -11,7 +12,7 @@ OUTPUT_DIR = Path.home() / ".local" / "share" / "last30days" / "out"
 
 def ensure_output_dir():
     """Ensure output directory exists."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
 
 
 def _assess_data_freshness(report: schema.Report) -> dict:
@@ -61,20 +62,12 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
 
     # Web-only mode banner (when no API keys)
     if report.mode == "web-only":
-        lines.append("**🌐 WEB SEARCH MODE** - Claude will search blogs, docs & news")
+        lines.append("**🌐 WEB SEARCH MODE** - Host search required for blogs, docs and news")
         lines.append("")
-        lines.append("---")
-        lines.append("**⚡ Want better results?** Add API keys to unlock Reddit & X data:")
-        lines.append("- `OPENAI_API_KEY` → Reddit threads with real upvotes & comments")
-        lines.append("- `XAI_API_KEY` → X search results (verify reported engagement)")
-        lines.append("- Edit `~/.config/last30days/.env` to add keys")
-        lines.append("---")
-        lines.append("")
-
     # Cache indicator
     if report.from_cache:
         age_str = f"{report.cache_age_hours:.1f}h old" if report.cache_age_hours else "cached"
-        lines.append(f"**⚡ CACHED RESULTS** ({age_str}) - use `--refresh` for fresh data")
+        lines.append(f"**⚡ CACHED RESULTS** ({age_str})")
         lines.append("")
 
     lines.append(f"**Date Range:** {report.range_from} to {report.range_to}")
@@ -87,10 +80,10 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
 
     # Coverage note for partial coverage
     if report.mode == "reddit-only" and missing_keys == "x":
-        lines.append("*💡 Tip: Add XAI_API_KEY for X/Twitter data and better triangulation.*")
+        lines.append("X data unavailable (XAI_API_KEY not configured).")
         lines.append("")
     elif report.mode == "x-only" and missing_keys == "reddit":
-        lines.append("*💡 Tip: Add OPENAI_API_KEY for Reddit data and better triangulation.*")
+        lines.append("Reddit data unavailable (OPENAI_API_KEY not configured).")
         lines.append("")
 
     # Reddit items
@@ -336,48 +329,15 @@ def render_full_report(report: schema.Report) -> str:
     return "\n".join(lines)
 
 
-def write_outputs(
-    report: schema.Report,
-    raw_openai: Optional[dict] = None,
-    raw_xai: Optional[dict] = None,
-    raw_reddit_enriched: Optional[list] = None,
-):
-    """Write all output files.
-
-    Args:
-        report: Report data
-        raw_openai: Raw OpenAI API response
-        raw_xai: Raw xAI API response
-        raw_reddit_enriched: Raw enriched Reddit thread data
-    """
+def write_outputs(report: schema.Report) -> str:
+    """Save only the requested report in a fresh private directory."""
     ensure_output_dir()
-
-    # report.json
-    with open(OUTPUT_DIR / "report.json", 'w') as f:
-        json.dump(report.to_dict(), f, indent=2)
-
-    # report.md
-    with open(OUTPUT_DIR / "report.md", 'w') as f:
-        f.write(render_full_report(report))
-
-    # last30days.context.md
-    with open(OUTPUT_DIR / "last30days.context.md", 'w') as f:
-        f.write(render_context_snippet(report))
-
-    # Raw responses
-    if raw_openai:
-        with open(OUTPUT_DIR / "raw_openai.json", 'w') as f:
-            json.dump(raw_openai, f, indent=2)
-
-    if raw_xai:
-        with open(OUTPUT_DIR / "raw_xai.json", 'w') as f:
-            json.dump(raw_xai, f, indent=2)
-
-    if raw_reddit_enriched:
-        with open(OUTPUT_DIR / "raw_reddit_threads_enriched.json", 'w') as f:
-            json.dump(raw_reddit_enriched, f, indent=2)
-
-
-def get_context_path() -> str:
-    """Get path to context file."""
-    return str(OUTPUT_DIR / "last30days.context.md")
+    directory = Path(tempfile.mkdtemp(prefix="run-", dir=OUTPUT_DIR))
+    with (directory / "report.json").open("x", encoding="utf-8") as stream:
+        json.dump(report.to_dict(), stream, indent=2)
+    with (directory / "report.md").open("x", encoding="utf-8") as stream:
+        stream.write(render_full_report(report))
+    context = directory / "last30days.context.md"
+    with context.open("x", encoding="utf-8") as stream:
+        stream.write(render_context_snippet(report))
+    return str(context)

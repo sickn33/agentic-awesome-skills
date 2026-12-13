@@ -101,7 +101,7 @@ export function SkillDetail(): React.ReactElement {
   const [customContext, setCustomContext] = useState('');
   const [retryToken, setRetryToken] = useState(0);
   const skill = useMemo(() => skills.find(s => s.id === id), [skills, id]);
-  const { ids: shortlistIds, toggle: toggleShortlist } = useSkillShortlist();
+  const { ids: shortlistIds, toggle: toggleShortlist, saveError } = useSkillShortlist();
 
   const canonicalPath = useMemo(() => {
     const safeId = id ? id : 'skill';
@@ -367,6 +367,7 @@ export function SkillDetail(): React.ReactElement {
           </div>
         </div>
 
+        {saveError && <p role="alert">{saveError}</p>}
         <div className="skill-detail__install-and-context">
           <div className="mb-4 border border-slate-300 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">

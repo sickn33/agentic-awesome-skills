@@ -1,7 +1,7 @@
 import './Brand.css';
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Link, Route, Routes, Navigate, useLocation } from 'react-router';
-import { redactAnalyticsUrl } from './utils/analyticsPrivacy';
+import { isLocalPreview, redactAnalyticsUrl } from './utils/analyticsPrivacy';
 import { Analytics } from '@vercel/analytics/react';
 import { Icon } from './components/ui/Icon';
 
@@ -139,7 +139,9 @@ function App(): React.ReactElement {
           </nav>
         </footer>
       </div>
-      <Analytics beforeSend={(event) => ({ ...event, url: redactAnalyticsUrl(event.url) })} />
+      {!isLocalPreview(window.location.hostname) && (
+        <Analytics beforeSend={(event) => ({ ...event, url: redactAnalyticsUrl(event.url) })} />
+      )}
     </Router>
   );
 }

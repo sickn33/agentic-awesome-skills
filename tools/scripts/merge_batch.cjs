@@ -223,6 +223,18 @@ function isSkillContentRecord(record) {
     ));
 }
 
+function canUseSkillReceipt(records, reviewedHeads, headSha, prNumber) {
+  // Evidence must cover a rename touching either side of skills/. A skill
+  // fingerprint cannot bind the other side when it lives outside skills/.
+  const crossing = records.some(record => record.status === "R"
+    && isSkillContentRecord(record)
+    && (!record.old_path?.startsWith("skills/") || !record.new_path?.startsWith("skills/")));
+  if (crossing && !reviewedHeads.has(headSha)) {
+    throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} for a cross-boundary rename.`);
+  }
+  return !crossing && records.length > 0 && records.every(isSkillContentRecord);
+}
+
 function reviewedSkillIds(records) {
   const paths = records.flatMap(record => record.status === "C"
     ? [record.new_path] : [record.old_path, record.new_path]).filter(Boolean);
@@ -1429,7 +1441,8 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
   assertSubmissionReady(approval.records, prDetails);
   const headSha = prDetails.headRefOid;
   const currentReviewedHeads = new Set(options.reviewedHeads || []);
-  if (options.stateStore && approval.records.length && approval.records.every(isSkillContentRecord)) {
+  const receiptEligible = canUseSkillReceipt(approval.records, currentReviewedHeads, headSha, prNumber);
+  if (options.stateStore && receiptEligible) {
     const skillIds = reviewedSkillIds(approval.records);
     const content = fingerprint(projectRoot, headSha, options.evaluatorOid, skillIds);
     if (currentReviewedHeads.has(headSha) && options.reviewer && options.reviewEvidence) {
@@ -1443,7 +1456,7 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
       }
     }
   }
-  if (approval.policy.requiresHumanReview && !approval.records.every(isSkillContentRecord)
+  if (approval.policy.requiresHumanReview && !receiptEligible
       && !currentReviewedHeads.has(headSha)) {
     throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} before merge.`);
   }
@@ -1724,6 +1737,7 @@ module.exports = {
   getRequiredCheckAliases,
   isSkillContentRecord,
   reviewedSkillIds,
+  canUseSkillReceipt,
   gitCheckoutMain,
   gitPullMain,
   listActionRequiredRuns,

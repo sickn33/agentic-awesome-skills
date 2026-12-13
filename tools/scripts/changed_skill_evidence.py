@@ -167,6 +167,17 @@ def skill_pairs(
         ):
             rename_pairs[(old_id, new_id)].append(record)
 
+    def belongs_to_source(record: ChangeRecord, source: str, target: str) -> bool:
+        if canonical_skill_id(record.old_path, old_roots) != source:
+            return False
+        # A move out of skills/ removes a bundled file. No destination skill
+        # can claim the rename. A copy out leaves the source unchanged.
+        if record.status == "R" and record.new_path and not record.new_path.startswith("skills/"):
+            return True
+        if record.status in {"R", "C"}:
+            return canonical_skill_id(record.new_path, new_roots) in {source, target}
+        return True
+
     result: list[tuple[str | None, str | None, list[ChangeRecord]]] = []
     consumed: set[str] = set()
     for (old_id, new_id), pair_records in sorted(rename_pairs.items()):
@@ -185,13 +196,7 @@ def skill_pairs(
                 for record in records
                 if (
                     canonical_skill_id(record.new_path, new_roots) == new_id
-                    or (
-                        canonical_skill_id(record.old_path, old_roots) == old_id
-                        and not (
-                            record.status in {"R", "C"}
-                            and canonical_skill_id(record.new_path, new_roots) not in {old_id, new_id}
-                        )
-                    )
+                    or belongs_to_source(record, old_id, new_id)
                 )
             ]
         result.append((old_id, new_id, relevant or pair_records))
@@ -205,13 +210,7 @@ def skill_pairs(
             for record in records
             if (
                 canonical_skill_id(record.new_path, new_roots) == skill_id
-                or (
-                    canonical_skill_id(record.old_path, old_roots) == skill_id
-                    and not (
-                        record.status in {"R", "C"}
-                        and canonical_skill_id(record.new_path, new_roots) != skill_id
-                    )
-                )
+                or belongs_to_source(record, skill_id, skill_id)
             )
         ]
         if relevant:

@@ -4,17 +4,19 @@ Video demonstration of Loki Mode - Multi-agent autonomous startup system.
 
 ## Quick Start
 
+These are historical examples. Inspect the scripts and paths before use, check that each dependency is installed and use an isolated demo workspace without personal data or credentials. A request to view a demo does not authorize running the system or starting a recording.
+
 ```bash
-# Full end-to-end demo with screen recording (RECOMMENDED)
-./demo/record-full-demo.sh simple-todo
+# Full end-to-end demo with screen recording
+bash demo/record-full-demo.sh simple-todo
 
 # Or run the simulated terminal demo
-./demo/run-demo-auto.sh
+bash demo/run-demo-auto.sh
 ```
 
 ## Full End-to-End Demo
 
-The `record-full-demo.sh` script creates a real demo showing:
+Historical upstream recording plan. The dashboard is disabled in this distribution. The full script expects an executable autonomy runner and an external recording environment. Do not change permissions or start services merely to view the archived demo.
 - Loki Mode running autonomously
 - Dashboard with agents and tasks
 - App being built in real-time
@@ -37,13 +39,13 @@ Arrange your screen like this before running:
 
 ```bash
 # Simple todo app (5-10 min)
-./demo/record-full-demo.sh simple-todo
+bash demo/record-full-demo.sh simple-todo
 
 # Static landing page (3-5 min)
-./demo/record-full-demo.sh static-landing
+bash demo/record-full-demo.sh static-landing
 
 # Full-stack app (15-30 min)
-./demo/record-full-demo.sh full-stack
+bash demo/record-full-demo.sh full-stack
 ```
 
 The dashboard opens at: http://127.0.0.1:57374/dashboard/index.html
@@ -63,13 +65,12 @@ The dashboard opens at: http://127.0.0.1:57374/dashboard/index.html
 
 ```bash
 # Record
-./demo/record-demo.sh
+bash demo/record-demo.sh
 
 # Play back
 asciinema play demo/recordings/loki-demo.cast
 
-# Upload to asciinema.org
-asciinema upload demo/recordings/loki-demo.cast
+# Keep the recording local unless sharing is explicitly authorized.
 ```
 
 ### Option 2: VHS (GIF/Video Generation)
@@ -121,12 +122,9 @@ Complete demonstration including:
 bash demo/run-demo.sh full-stack
 ```
 
-## Published Demos
+## Archived demo
 
-| Demo | Duration | Link |
-|------|----------|------|
-| Quick Start | 5 min | [asciinema](https://asciinema.org/a/loki-quick-start) |
-| Full Demo | 15 min | [YouTube](https://youtube.com/watch?v=loki-demo) |
+The [historical GIF](https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/loki-mode/loki-demo.gif) is optional. The VHS output path above is for newly generated recordings. Inspect recordings for secrets and obtain approval before sharing. Timings are illustrative.
 
 ## Creating Final Video
 
