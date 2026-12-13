@@ -88,60 +88,79 @@ function splitMarkdownSections(markdown) {
   return { headings, body: bodyLines.join("\n") };
 }
 
-// The hosted shard builder and local search must agree on every field and
-// occurrence. Only the key representation differs between the two consumers.
-function topicFieldMasks(fields, keyFor, wanted, wordFor = normalizeTopicTerm) {
-  const termMasks = new Map();
-  const add = (bit, first, second) => {
-    const key = keyFor(first, second);
-    if (wanted && !wanted.has(key)) return;
-    // Bits above the field mask count non-metadata occurrences up to three.
-    const previous = termMasks.get(key) || 0;
-    let mask = previous | bit;
-    if (bit !== FIELD_METADATA && !(mask & FIELD_REPEATED)) {
-      mask += 1 << FIELD_BITS;
-      if ((mask >> FIELD_BITS) >= REPEATED_THRESHOLD) mask |= FIELD_REPEATED;
+// Match TOPIC_TERMS without allocating match arrays for ASCII runs.
+function isWord(code) {
+  return (code >= 48 && code <= 57) || ((code | 32) >= 97 && (code | 32) <= 122);
+}
+
+function isSeparator(code) {
+  return code === 46 || code === 47 || code === 45 || code === 95;
+}
+
+function scanTopicFields(fields, wordFor, add) {
+  const unicodeRun = /[\p{L}\p{M}\p{N}]+/uy;
+  function wordEnd(text, start) {
+    let i = start;
+    while (i < text.length) {
+      const code = text.charCodeAt(i);
+      if (isWord(code)) i++;
+      else if (code >= 128) {
+        unicodeRun.lastIndex = i;
+        if (!unicodeRun.test(text)) break;
+        i = unicodeRun.lastIndex;
+      } else break;
     }
-    termMasks.set(key, mask);
-  };
-  const pattern = new RegExp(TOPIC_TERMS);
-  const scan = (values, bit) => {
+    return i;
+  }
+
+  function scan(values, bit) {
     for (const field of values) {
-      const text = normalizeSearchText(field).toLowerCase();
+      const raw = String(field ?? "");
+      const text = (/[^\x00-\x7f]/.test(raw) ? normalizeSearchText(raw) : raw).toLowerCase();
       let previousTerm;
-      let previousEnd = 0;
-      let match;
-      while ((match = pattern.exec(text))) {
-        const term = match[0];
-        const normalized = wordFor(term);
-        add(bit, normalized);
-        // Also index components of compounds such as foo-bar and config.conf.
-        if (/[./_-]/u.test(term)) {
+      let gap = false;
+      let i = 0;
+      while (i < text.length) {
+        const start = i;
+        const code = text.charCodeAt(i);
+        const first = code === 46 ? i + 1 : i;
+        const end = isWord(code) || code === 46 || code >= 128 ? wordEnd(text, first) : first;
+        if (end === first) {
+          if (code === 32 || code === 9 || (code >= 128 && /\p{Zs}/u.test(text[i]))) gap = true;
+          else previousTerm = undefined;
+          i++;
+          continue;
+        }
+        i = end;
+        while (i < text.length && isSeparator(text.charCodeAt(i))) {
+          const next = wordEnd(text, i + 1);
+          if (next === i + 1) break;
+          i = next;
+        }
+        const compound = first !== start || i !== end;
+        if (text.charCodeAt(i) === 35) i++;
+        else if (text.charCodeAt(i) === 43 && text.charCodeAt(i + 1) === 43) i += 2;
+        const term = wordFor(text, start, i);
+        add(bit, term);
+        if (compound) {
           let previousWord;
-          let start = 0;
-          for (let i = 0; i <= term.length; i++) {
-            const separator = term[i];
-            if (i < term.length && separator !== "." && separator !== "/" && separator !== "-" && separator !== "_") continue;
-            if (i > start) {
-              const word = wordFor(term.slice(start, i));
-              add(bit, word);
-              if (previousWord) add(bit, previousWord, word);
-              previousWord = word;
-            }
-            // Only hyphens and underscores connect adjacent components.
-            if (separator === "." || separator === "/") previousWord = undefined;
-            start = i + 1;
+          let from = first;
+          for (let j = end; j <= i; j++) {
+            const separator = text.charCodeAt(j);
+            if (j < i && !isSeparator(separator)) continue;
+            const word = wordFor(text, from, j);
+            add(bit, word);
+            if (previousWord) add(bit, previousWord, word);
+            previousWord = separator === 46 || separator === 47 ? undefined : word;
+            from = j + 1;
           }
         }
-        if (previousTerm && ((match.index === previousEnd + 1 && text.charCodeAt(previousEnd) === 32)
-          || /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index)))) {
-          add(bit, previousTerm, normalized);
-        }
-        previousTerm = normalized;
-        previousEnd = match.index + term.length;
+        if (previousTerm && gap) add(bit, previousTerm, term);
+        previousTerm = term;
+        gap = false;
       }
     }
-  };
+  }
   if (Array.isArray(fields)) {
     scan(fields, FIELD_METADATA);
   } else {
@@ -150,6 +169,26 @@ function topicFieldMasks(fields, keyFor, wanted, wordFor = normalizeTopicTerm) {
     scan(headings, FIELD_HEADING);
     scan([body], FIELD_BODY);
   }
+}
+
+function updateMask(previous, bit) {
+  // Bits above the field mask count non-metadata occurrences up to three.
+  let mask = previous | bit;
+  if (bit !== FIELD_METADATA && !(mask & FIELD_REPEATED)) {
+    mask += 1 << FIELD_BITS;
+    if ((mask >> FIELD_BITS) >= REPEATED_THRESHOLD) mask |= FIELD_REPEATED;
+  }
+  return mask;
+}
+
+function topicFieldMasks(fields, keyFor, wanted) {
+  const termMasks = new Map();
+  const add = (bit, first, second) => {
+    const key = keyFor(first, second);
+    if (wanted && !wanted.has(key)) return;
+    termMasks.set(key, updateMask(termMasks.get(key) || 0, bit));
+  };
+  scanTopicFields(fields, (text, start, end) => normalizeTopicTerm(text.slice(start, end)), add);
   return termMasks;
 }
 
@@ -173,12 +212,19 @@ function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
   const rows = [];
   let characters = 0;
   let postings = 0;
-  // Cache common short spellings only during compilation. Pairs reuse the
-  // resolved IDs, while the lookup dictionary retains only canonical words.
-  const spellings = new Map();
-  function intern(term) {
-    const cached = spellings.get(term);
-    if (cached !== undefined) return cached;
+  // Direct-mapped spelling cache. Verify the entire range on a hash hit.
+  const spellings = new Array(32768);
+  const ids = new Uint32Array(spellings.length);
+  function intern(text, start, end) {
+    const length = end - start;
+    let slot = 0;
+    if (length <= 12) {
+      for (let i = start; i < end; i++) slot = Math.imul(slot, 31) + text.charCodeAt(i);
+      slot &= ids.length - 1;
+      const cached = spellings[slot];
+      if (cached !== undefined && cached.length === length && text.startsWith(cached, start)) return ids[slot];
+    }
+    const term = text.slice(start, end);
     const word = normalizeTopicTerm(term);
     let id = words.get(word);
     if (id === undefined) {
@@ -186,18 +232,57 @@ function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
       characters += word.length;
       words.set(word, id);
     }
-    if (term.length <= 12 && spellings.size < 16384) spellings.set(term, id);
+    if (length <= 12) {
+      spellings[slot] = term;
+      ids[slot] = id;
+    }
     return id;
   }
-  const encode = (first, second = 0) => first * WORD_BASE + second;
+
+  // Reuse a sparse hash table and dense posting buffers across documents.
+  // Slot zero means empty, so dense offsets are stored one-based.
+  let slots = new Uint32Array(4096);
+  let keys = new Float64Array(slots.length / 2);
+  let flags = new Uint8Array(keys.length);
+  let size = 0;
+  function findSlot(key) {
+    const first = Math.floor(key / WORD_BASE);
+    let slot = (Math.imul(first, 2654435761) ^ Math.imul(key, 1597334677)) & (slots.length - 1);
+    while (slots[slot] && keys[slots[slot] - 1] !== key) slot = (slot + 1) & (slots.length - 1);
+    return slot;
+  }
+  function grow() {
+    slots = new Uint32Array(slots.length * 2);
+    const oldKeys = keys;
+    const oldFlags = flags;
+    keys = new Float64Array(size * 2);
+    flags = new Uint8Array(size * 2);
+    keys.set(oldKeys);
+    flags.set(oldFlags);
+    for (let i = 0; i < size; i++) slots[findSlot(keys[i])] = i + 1;
+  }
+  function add(bit, first, second = 0) {
+    const key = first * WORD_BASE + second;
+    if (size === keys.length) grow();
+    const slot = findSlot(key);
+    let index = slots[slot] - 1;
+    if (index < 0) {
+      index = size++;
+      slots[slot] = index + 1;
+      keys[index] = key;
+      flags[index] = 0;
+    }
+    flags[index] = updateMask(flags[index], bit);
+  }
   for (const fields of documents) {
-    const masks = topicFieldMasks(fields, encode, undefined, intern);
-    postings += masks.size;
+    size = 0;
+    slots.fill(0);
+    scanTopicFields(fields, intern, add);
+    postings += size;
     if (words.size >= WORD_BASE || words.size > limits.words || characters > limits.characters
       || postings > limits.postings) return null;
-    const row = new Float64Array(masks.size);
-    let i = 0;
-    for (const [key, flags] of masks) row[i++] = key * FIELD_BASE + (flags & FIELD_MASK);
+    const row = new Float64Array(size);
+    for (let i = 0; i < size; i++) row[i] = keys[i] * FIELD_BASE + (flags[i] & FIELD_MASK);
     rows.push(row.sort());
   }
 
