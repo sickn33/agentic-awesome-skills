@@ -40,7 +40,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [22.3.0] - 2026-12-13 - "Game development, animation and reliable automation"
 
-The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and revises 685 existing ones, with new workflows for building games, producing animation and checking command-line tools.
+The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
 
 ### New skills
 
