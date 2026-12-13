@@ -1,0 +1,322 @@
+{
+  "title": "Pip's new wheels",
+  "subject": "blocks",
+  "tail": 0.6,
+  "blocks": [
+    {
+      "id": "bay",
+      "type": "clinic",
+      "options": {
+        "tiles": "#326e7a",
+        "surface": "#819ca4",
+        "towels": "#85b9b7"
+      }
+    },
+    {
+      "id": "doctor",
+      "type": "vet",
+      "options": {
+        "patient": false,
+        "coat": "#cfdad8",
+        "glove": "#4d89bd",
+        "mask": "#76a4a8",
+        "scrubs": "#25667a"
+      }
+    },
+    {
+      "id": "pip",
+      "type": "turtle",
+      "options": {
+        "interior": false,
+        "mark": "#f9a52d",
+        "shell": "#452816",
+        "damage": 1,
+        "frame": "#187fba",
+        "hub": "#efbb3c"
+      }
+    },
+    {
+      "id": "inside",
+      "type": "organCutaway",
+      "options": {
+        "pulse": 1.04,
+        "highlight": "heart"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "at": 0,
+      "end": 1.75,
+      "voice": "Pip's vet spotted a crack.",
+      "groups": [
+        2,
+        1,
+        2
+      ],
+      "scene": "doctor",
+      "view": "exam",
+      "state": {
+        "action": "inspect"
+      },
+      "layers": [
+        {
+          "id": "pip",
+          "view": "fracture",
+          "state": {
+            "action": "inspect"
+          }
+        },
+        {
+          "id": "bay",
+          "view": "table"
+        }
+      ],
+      "move": {
+        "launch": {
+          "from": -0.091,
+          "to": 0.058,
+          "peak": 0.183,
+          "settle": 0.298
+        },
+        "push": [
+          -0.009,
+          0.014
+        ],
+        "track": [
+          -0.036,
+          -0.019
+        ],
+        "orbit": [
+          0.041,
+          -0.015
+        ]
+      },
+      "depthMix": 0.49,
+      "mist": 0.062
+    },
+    {
+      "id": 2,
+      "at": 1.75,
+      "end": 3.43,
+      "voice": "It zigzagged across his shell.",
+      "groups": [
+        2,
+        1,
+        2
+      ],
+      "scene": "pip",
+      "view": "fracture",
+      "state": {
+        "action": "inspect"
+      },
+      "layers": [
+        {
+          "id": "doctor",
+          "view": "hands",
+          "state": {
+            "action": "inspect"
+          }
+        },
+        {
+          "id": "bay",
+          "view": "table"
+        }
+      ],
+      "move": {
+        "push": [
+          -0.17,
+          0.04
+        ],
+        "track": [
+          -0.058,
+          0.045
+        ],
+        "crane": [
+          -0.017,
+          0.018
+        ],
+        "ease": "out"
+      },
+      "transition": {
+        "type": "whip",
+        "radius": 0.111,
+        "out": -0.134,
+        "in": 0.134
+      },
+      "depthMix": 0.33,
+      "mist": 0.047
+    },
+    {
+      "id": 3,
+      "at": 3.43,
+      "end": 5.39,
+      "voice": "Underneath, his tiny heart fluttered.",
+      "groups": [
+        1,
+        2,
+        2
+      ],
+      "scene": "inside",
+      "view": "section",
+      "state": {
+        "action": "reveal"
+      },
+      "layers": [
+        {
+          "id": "pip",
+          "view": "fracture",
+          "state": {
+            "action": "reveal"
+          }
+        },
+        {
+          "id": "doctor",
+          "view": "hands",
+          "state": {
+            "action": "reveal"
+          }
+        },
+        {
+          "id": "bay",
+          "view": "table"
+        }
+      ],
+      "move": {
+        "push": [
+          -0.041,
+          0.213
+        ],
+        "crane": [
+          0,
+          0.015
+        ],
+        "orbit": [
+          0.194,
+          -0.017
+        ],
+        "ease": "in"
+      },
+      "transition": {
+        "type": "push",
+        "radius": 0.106,
+        "push": 0.058
+      },
+      "depthMix": 0.21,
+      "mist": 0.038
+    },
+    {
+      "id": 4,
+      "at": 5.39,
+      "end": 7.39,
+      "voice": "His vet threaded silver wire.",
+      "groups": [
+        2,
+        1,
+        2
+      ],
+      "scene": "doctor",
+      "view": "wire",
+      "state": {
+        "action": "thread"
+      },
+      "layers": [
+        {
+          "id": "pip",
+          "view": "clasp",
+          "state": {
+            "action": "thread"
+          }
+        },
+        {
+          "id": "bay",
+          "view": "table"
+        }
+      ],
+      "move": {
+        "push": [
+          -0.052,
+          0.094
+        ],
+        "orbit": [
+          -0.04,
+          0.103
+        ],
+        "track": [
+          -0.039,
+          0.026
+        ],
+        "focus": [
+          0.979,
+          0.994
+        ]
+      },
+      "transition": {
+        "type": "whip",
+        "radius": 0.109,
+        "out": 0.117,
+        "in": -0.117
+      },
+      "depthMix": 0.23,
+      "mist": 0.037
+    },
+    {
+      "id": 5,
+      "at": 7.39,
+      "end": 9.6,
+      "voice": "Then Pip rolled away.",
+      "groups": [
+        2,
+        2
+      ],
+      "scene": "pip",
+      "view": "walk",
+      "state": {
+        "action": "walk",
+        "wheels": true,
+        "repair": 1,
+        "distance": 0.48
+      },
+      "layers": [
+        {
+          "id": "bay",
+          "view": "room",
+          "state": {
+            "table": false
+          }
+        }
+      ],
+      "move": {
+        "push": [
+          -0.142,
+          -0.191
+        ],
+        "orbit": [
+          0.208,
+          0.276
+        ],
+        "track": [
+          0.026,
+          0.041
+        ],
+        "crane": [
+          0.013,
+          -0.012
+        ],
+        "ease": "out"
+      },
+      "transition": {
+        "type": "whip",
+        "radius": 0.113,
+        "out": -0.136,
+        "in": 0.136
+      },
+      "depthMix": 0.42,
+      "mist": 0.067
+    }
+  ],
+  "timing": {
+    "captionHold": 0.803
+  }
+}
