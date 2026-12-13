@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import currentCatalog from '../../../../../skills_index.json';
 import { createMockSkill } from '../../factories/skill';

@@ -44,6 +44,8 @@ function toIndexableRoutePath(pathName) {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
 }
 
+export const skillIdCollator = new Intl.Collator(undefined, { sensitivity: 'base' });
+
 export function selectTopSkillEntries(skills, topCount = skills?.length) {
   const max = Math.max(Number.parseInt(topCount, 10) || 0, 0);
   if (!Array.isArray(skills) || max === 0) {
@@ -62,7 +64,7 @@ export function selectTopSkillEntries(skills, topCount = skills?.length) {
       if (a.stars !== b.stars) return b.stars - a.stars;
       if (a.date !== b.date) return b.date - a.date;
 
-      const nameCompare = String(a.id).localeCompare(String(b.id), undefined, { sensitivity: 'base' });
+      const nameCompare = skillIdCollator.compare(String(a.id), String(b.id));
       if (nameCompare !== 0) return nameCompare;
 
       return a.index - b.index;
