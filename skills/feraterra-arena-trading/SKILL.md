@@ -66,7 +66,7 @@ Or connect the 19-tool stdio MCP wrapper via `npx` or `uvx`:
 claude mcp add feraterra -- npx -y mcp-server-feraterra
 ```
 
-## Operational Notes
+## Limitations
 
 - Free Hobby tier (`$0`, no API key required) includes live `@username` and `0x` wallet execution audits, 50-fill copy-trade simulations, live L2 market scans, unmasked Rank `#4+` copyable whales and maker-rebate trap alerts, and the `polymarket_news_shock` C++23 L3 benchmark.
 - Licensed tiers (starting with a `$2` 24-Hour Pro Pass via `feraterra unlock` or `$0.25` gasless Base USDC `x402` per-call) unmask Ranks `#1..#3` highest-alpha whales, 2,000-fill latency matrices, runnable Python copy-filter bot synthesis, and Hyperliquid crash replay packs.
