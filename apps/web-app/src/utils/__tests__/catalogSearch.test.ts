@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { createMockSkill } from '../../factories/skill';
 import { categoryFacet, createCatalogSearch, matchCatalogSkill } from '../catalogSearch';
