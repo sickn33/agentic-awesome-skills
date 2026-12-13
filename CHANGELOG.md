@@ -40,7 +40,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [22.3.0] - 2026-12-13 - "Game development, animation and reliable automation"
 
-The catalog grows from 3,475 to 3,774 skills. This release adds 299 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
+The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
 
 ### New skills
 
@@ -48,9 +48,11 @@ The catalog grows from 3,475 to 3,774 skills. This release adds 299 guides and r
 - Plan narrated science explainers with `3d-science-shorts` and prepare local narration with VoxCPM2 using an authorized voice.
 - Check both ends of a Git rename, preserve PowerShell arguments and timestamps, and test that previews leave files untouched and failures reach CI.
 - Check file placement with Layer Guard, audit commission assumptions in MT5 reports, review potential YouTube sponsors and proof USPS mail before approving a send.
+- Estimate parcel costs with explicit assumptions, review English edits with ClearProse, compare Kickinpon workflows and check MCP directory entries for duplicates.
 
 ### Improvements
 
+- Align the Remotion runtime and CLI at 4.0.545 across all three rendering examples.
 - Search the catalog faster and check offline content reads. The README now includes a short introduction to AAS and AAS Core.
 - Follow worked examples for choosing between related skills, checking thesis evidence and editing prose while preserving meaning.
 - Switch from WebRouter research to browser interaction for authorized dynamic pages and distinguish LintLang input errors from findings.
@@ -72,6 +74,11 @@ The catalog grows from 3,475 to 3,774 skills. This release adds 299 guides and r
 - Thanks to @twtdata for [the X trends archive reference (#3107)](https://github.com/sickn33/agentic-awesome-skills/pull/3107).
 - Thanks to @roli-lpci for [lintlang-audit (#3109)](https://github.com/sickn33/agentic-awesome-skills/pull/3109).
 - Thanks to @roli-lpci for [hermes-blind (#3110)](https://github.com/sickn33/agentic-awesome-skills/pull/3110).
+- Thanks to @Shomiko for [Kickinpon (#3077)](https://github.com/sickn33/agentic-awesome-skills/pull/3077).
+- Thanks to @theguysaccount for [MCP distribution review (#3095)](https://github.com/sickn33/agentic-awesome-skills/pull/3095).
+- Thanks to @crazyleg for [ClearProse (#3104)](https://github.com/sickn33/agentic-awesome-skills/pull/3104).
+- Thanks to @folkkey for [parcel cost estimates (#3111)](https://github.com/sickn33/agentic-awesome-skills/pull/3111).
+- Thanks to @hboon for [the LinkBunny reference (#3134)](https://github.com/sickn33/agentic-awesome-skills/pull/3134).
 
 ## [22.2.0] - 2026-12-12 - "Real-Time Communication, SQL and Media Workflows"
 
