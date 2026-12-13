@@ -236,7 +236,7 @@ Basecamp uses page-based pagination on list endpoints:
 | Manage access | `BASECAMP_PUT_PROJECTS_PEOPLE_USERS` | `project_id`, `grant`, `revoke`, `create` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Basecamp connection in Rube MCP to coordinate project to-dos and message boards. Confirm the account and scope before making changes.
 
 ## Example
 

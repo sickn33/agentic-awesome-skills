@@ -366,7 +366,7 @@ asyncio.run(main())
 | Integrate with Copilot Studio | https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/integrate-with-mcs |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when building a Microsoft 365 agent with the Python Agents SDK.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -251,7 +251,7 @@ except HttpResponseError as e:
 8. **Use async clients** for high-throughput scenarios
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to work with secrets, keys and certificates through the Key Vault clients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

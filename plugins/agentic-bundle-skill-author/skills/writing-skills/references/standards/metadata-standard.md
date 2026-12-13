@@ -25,9 +25,9 @@ metadata:
 ---
 name: skill-name
 description: Purpose and triggers.
-metadata:
 license: MIT
 compatibility: opencode
+metadata:
   author: "your-name"
   version: "1.0.0"
   category: "reference"

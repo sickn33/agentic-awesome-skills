@@ -67,7 +67,8 @@ class TestRenderCompact(unittest.TestCase):
 
         result = render.render_compact(report)
 
-        self.assertIn("xAI key", result)
+        self.assertNotIn("XAI_API_KEY", result)
+        self.assertIn("XAI_API_KEY", render.render_compact(report, missing_keys="x"))
 
 
 class TestRenderContextSnippet(unittest.TestCase):
@@ -105,11 +106,38 @@ class TestRenderFullReport(unittest.TestCase):
         self.assertIn("gpt-5.2", result)
 
 
-class TestGetContextPath(unittest.TestCase):
-    def test_returns_path_string(self):
-        result = render.get_context_path()
-        self.assertIsInstance(result, str)
-        self.assertIn("last30days.context.md", result)
+class TestPrivateReport(unittest.TestCase):
+    def test_isolated_cli_outputs(self):
+        import json
+        import os
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as home:
+            script = Path(__file__).resolve().parents[1] / "scripts" / "last30days.py"
+            env = dict(os.environ, HOME=home, USERPROFILE=home, PYTHONDONTWRITEBYTECODE="1")
+            def run(*options):
+                return subprocess.run([sys.executable, str(script), *options, "--", "--sample"],
+                                      env=env, text=True, capture_output=True, check=True).stdout
+            web = json.loads(run("--sources=web", "--emit=json"))
+            self.assertEqual(web["mode"], "web-only")
+            json.loads(run("--mock", "--emit=json"))
+            for source, provider, other in (("x", "xai", "openai"), ("reddit", "openai", "xai")):
+                report = json.loads(run("--mock", "--sources=" + source, "--emit=json"))
+                self.assertIsNotNone(report[provider + "_model_used"])
+                self.assertIsNone(report[other + "_model_used"])
+            self.assertFalse((Path(home) / ".local/share/last30days/out").exists())
+            self.assertFalse((Path(home) / ".cache/last30days/model_selection.json").exists())
+            first = Path(run("--mock", "--emit=path").strip())
+            second = Path(run("--sources=web", "--emit=path").strip())
+            self.assertNotEqual(first.parent, second.parent)
+            for path in (first, second):
+                self.assertTrue(path.is_file())
+                self.assertIn(Path(home).resolve(), path.resolve().parents)
+                self.assertEqual({p.name for p in path.parent.iterdir()},
+                                 {"report.json", "report.md", "last30days.context.md"})
+                if os.name == "posix":
+                    self.assertEqual(path.parent.stat().st_mode & 0o077, 0)
 
 
 if __name__ == "__main__":

@@ -2,11 +2,9 @@
 
 A helper has no field list of its own, so its input is a module: the Field Reference
 that module already confirmed. Read that section - field names, types, order,
-requiredness, options and calculations - and render exactly that. The list below is
-every module that owns a field list, grouped by the layer its catalog gives it, and it
-is generated from those catalogs and the module files, so it cannot name a module that
-does not exist. `references/catalog.md` is the index to show a user; the module's own
-`SKILL.md` holds the field list.
+requiredness, options and calculations - and render exactly that. Use the list below
+as the index. Check that the selected module is installed and use its own
+`SKILL.md` for the current field list.
 
 **Layer 1: Foundation** - 6 modules
 

@@ -252,7 +252,7 @@ with producer:
 | scripts/setup_consumer.py | CLI for Event Hub info, consumer setup, and event sending/receiving |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to process partitioned Event Hubs streams and coordinate consumer checkpoints.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

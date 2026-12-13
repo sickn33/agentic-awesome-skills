@@ -86,11 +86,11 @@ launches, and Oh My Pi's flag-injection defense even without a shell).
 ## Helpers
 
 ```bash
-node <skill-dir>/scripts/discover.mjs
-node <skill-dir>/scripts/config.mjs load [--cwd <dir>]
-node <skill-dir>/scripts/config.mjs validate <file>
-node <skill-dir>/scripts/config.mjs write --scope global|project [--cwd <dir>] <file>
-node <skill-dir>/scripts/lane.mjs resolve --cwd <dir> --lane <name> --implementer <key>
+node <reviewed-runtime>/scripts/discover.mjs
+node <reviewed-runtime>/scripts/config.mjs load [--cwd <dir>]
+node <reviewed-runtime>/scripts/config.mjs validate <file>
+node <reviewed-runtime>/scripts/config.mjs write --scope global|project [--cwd <dir>] <file>
+node <reviewed-runtime>/scripts/lane.mjs resolve --cwd <dir> --lane <name> --implementer <key>
 ```
 
 `load` prints the **effective** map (each lane includes a `source` of `global` or `project`) and

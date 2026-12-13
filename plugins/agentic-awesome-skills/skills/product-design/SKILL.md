@@ -27,7 +27,7 @@ Design de produto nivel Apple — sistemas visuais, UX flows, acessibilidade, li
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para transformar uma jornada de produto em telas, estados de interação e componentes consistentes.
 
 ## Do Not Use This Skill When
 

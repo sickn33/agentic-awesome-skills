@@ -1,7 +1,6 @@
 ---
 name: hipaa-compliance
-description: Implement HIPAA security and privacy rules. Configure PHI protections
-  and BAA requirements. Use when handling healthcare data.
+description: "Organize a HIPAA safeguard review for protected health information (PHI). Map administrative, physical and technical controls to evidence, track agreements and identify gaps for review."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -36,47 +35,54 @@ This is a control-mapping aid, not a compliance determination. Establish covered
 ```yaml
 security_rule:
   administrative_safeguards:
-    164.308_a_1: "Security Management Process"
-    actions:
-      - Conduct risk analysis (required)
-      - Implement risk management program (required)
-      - Apply sanction policy for violations (required)
-      - Review information system activity (required)
+    164.308_a_1:
+      title: "Security Management Process"
+      actions:
+        - Conduct risk analysis (required)
+        - Implement risk management program (required)
+        - Apply sanction policy for violations (required)
+        - Review information system activity (required)
 
-    164.308_a_3: "Workforce Security"
-    actions:
-      - Authorization/supervision procedures (addressable)
-      - Workforce clearance procedure (addressable)
-      - Termination procedures (addressable)
+    164.308_a_3:
+      title: "Workforce Security"
+      actions:
+        - Authorization/supervision procedures (addressable)
+        - Workforce clearance procedure (addressable)
+        - Termination procedures (addressable)
 
-    164.308_a_4: "Information Access Management"
-    actions:
-      - Access authorization policies (addressable)
-      - Access establishment and modification (addressable)
-      - Isolate healthcare clearinghouse functions (required)
+    164.308_a_4:
+      title: "Information Access Management"
+      actions:
+        - Access authorization policies (addressable)
+        - Access establishment and modification (addressable)
+        - Isolate healthcare clearinghouse functions (required)
 
-    164.308_a_5: "Security Awareness and Training"
-    actions:
-      - Security reminders (addressable)
-      - Protection from malicious software (addressable)
-      - Log-in monitoring (addressable)
-      - Password management (addressable)
+    164.308_a_5:
+      title: "Security Awareness and Training"
+      actions:
+        - Security reminders (addressable)
+        - Protection from malicious software (addressable)
+        - Log-in monitoring (addressable)
+        - Password management (addressable)
 
-    164.308_a_6: "Security Incident Procedures"
-    actions:
-      - Response and reporting procedures (required)
+    164.308_a_6:
+      title: "Security Incident Procedures"
+      actions:
+        - Response and reporting procedures (required)
 
-    164.308_a_7: "Contingency Plan"
-    actions:
-      - Data backup plan (required)
-      - Disaster recovery plan (required)
-      - Emergency mode operation plan (required)
-      - Testing and revision procedures (addressable)
-      - Applications and data criticality analysis (addressable)
+    164.308_a_7:
+      title: "Contingency Plan"
+      actions:
+        - Data backup plan (required)
+        - Disaster recovery plan (required)
+        - Emergency mode operation plan (required)
+        - Testing and revision procedures (addressable)
+        - Applications and data criticality analysis (addressable)
 
-    164.308_a_8: "Evaluation"
-    actions:
-      - Periodic technical and nontechnical evaluation (required)
+    164.308_a_8:
+      title: "Evaluation"
+      actions:
+        - Periodic technical and nontechnical evaluation (required)
 
   physical_safeguards:
     164.310_a: "Facility Access Controls"
@@ -85,29 +91,34 @@ security_rule:
     164.310_d: "Device and Media Controls"
 
   technical_safeguards:
-    164.312_a: "Access Control"
-    actions:
-      - Unique user identification (required)
-      - Emergency access procedure (required)
-      - Automatic logoff (addressable)
-      - Encryption and decryption (addressable)
+    164.312_a:
+      title: "Access Control"
+      actions:
+        - Unique user identification (required)
+        - Emergency access procedure (required)
+        - Automatic logoff (addressable)
+        - Encryption and decryption (addressable)
 
-    164.312_b: "Audit Controls"
-    actions:
-      - Implement hardware/software/procedural mechanisms to record and examine access (required)
+    164.312_b:
+      title: "Audit Controls"
+      actions:
+        - Implement hardware/software/procedural mechanisms to record and examine access (required)
 
-    164.312_c: "Integrity"
-    actions:
-      - Mechanism to authenticate ePHI (addressable)
+    164.312_c:
+      title: "Integrity"
+      actions:
+        - Mechanism to authenticate ePHI (addressable)
 
-    164.312_d: "Person or Entity Authentication"
-    actions:
-      - Verify identity of person/entity seeking access (required)
+    164.312_d:
+      title: "Person or Entity Authentication"
+      actions:
+        - Verify identity of person/entity seeking access (required)
 
-    164.312_e: "Transmission Security"
-    actions:
-      - Integrity controls (addressable)
-      - Encryption (addressable)
+    164.312_e:
+      title: "Transmission Security"
+      actions:
+        - Integrity controls (addressable)
+        - Encryption (addressable)
 
 privacy_rule:
   minimum_necessary: "Limit PHI use, disclosure, and requests to minimum necessary"
@@ -127,82 +138,82 @@ encryption_requirements:
   at_rest:
     standard: AES-256
     aws_services:
-      - [ ] RDS encryption enabled (KMS managed key)
-      - [ ] S3 bucket default encryption (SSE-KMS)
-      - [ ] EBS volume encryption enabled
-      - [ ] DynamoDB table encryption (KMS)
-      - [ ] ElastiCache encryption at rest enabled
-      - [ ] Redshift cluster encryption enabled
-      - [ ] EFS encryption enabled
+      - "[ ] RDS encryption enabled (KMS managed key)"
+      - "[ ] S3 bucket default encryption (SSE-KMS)"
+      - "[ ] EBS volume encryption enabled"
+      - "[ ] DynamoDB table encryption (KMS)"
+      - "[ ] ElastiCache encryption at rest enabled"
+      - "[ ] Redshift cluster encryption enabled"
+      - "[ ] EFS encryption enabled"
     azure_services:
-      - [ ] Azure SQL TDE enabled (customer-managed key)
-      - [ ] Storage Account encryption (CMK)
-      - [ ] Managed Disk encryption (SSE with CMK)
-      - [ ] Cosmos DB encryption at rest
+      - "[ ] Azure SQL TDE enabled (customer-managed key)"
+      - "[ ] Storage Account encryption (CMK)"
+      - "[ ] Managed Disk encryption (SSE with CMK)"
+      - "[ ] Cosmos DB encryption at rest"
     gcp_services:
-      - [ ] Cloud SQL encryption (CMEK)
-      - [ ] Cloud Storage encryption (CMEK)
-      - [ ] BigQuery encryption (CMEK)
-      - [ ] Persistent Disk encryption (CMEK)
+      - "[ ] Cloud SQL encryption (CMEK)"
+      - "[ ] Cloud Storage encryption (CMEK)"
+      - "[ ] BigQuery encryption (CMEK)"
+      - "[ ] Persistent Disk encryption (CMEK)"
 
   in_transit:
     standard: TLS 1.2 or higher
     checks:
-      - [ ] TLS 1.2+ enforced on all load balancers
-      - [ ] HTTP-to-HTTPS redirect enabled
-      - [ ] Internal service-to-service mTLS configured
-      - [ ] Database connections use SSL/TLS
-      - [ ] API gateways enforce TLS minimum version
-      - [ ] Email encryption for PHI (S/MIME or TLS)
-      - [ ] VPN or private connectivity for admin access
+      - "[ ] TLS 1.2+ enforced on all load balancers"
+      - "[ ] HTTP-to-HTTPS redirect enabled"
+      - "[ ] Internal service-to-service mTLS configured"
+      - "[ ] Database connections use SSL/TLS"
+      - "[ ] API gateways enforce TLS minimum version"
+      - "[ ] Email encryption for PHI (S/MIME or TLS)"
+      - "[ ] VPN or private connectivity for admin access"
 
   key_management:
-    - [ ] Customer-managed KMS keys for PHI data stores
-    - [ ] Key rotation enabled (annual minimum)
-    - [ ] Key access restricted to authorized roles only
-    - [ ] Key usage audited via CloudTrail / audit logs
-    - [ ] Key deletion protection enabled
+    - "[ ] Customer-managed KMS keys for PHI data stores"
+    - "[ ] Key rotation enabled (annual minimum)"
+    - "[ ] Key access restricted to authorized roles only"
+    - "[ ] Key usage audited via CloudTrail / audit logs"
+    - "[ ] Key deletion protection enabled"
 
 access_control:
   unique_user_identification:
-    - [ ] Individual user accounts (no shared credentials)
-    - [ ] MFA enforced for all users accessing PHI systems
-    - [ ] Service accounts with unique identities and audited usage
-    - [ ] Federated identity with SSO (SAML/OIDC)
+    - "[ ] Individual user accounts (no shared credentials)"
+    - "[ ] MFA enforced for all users accessing PHI systems"
+    - "[ ] Service accounts with unique identities and audited usage"
+    - "[ ] Federated identity with SSO (SAML/OIDC)"
 
   role_based_access:
-    - [ ] Least privilege roles defined per job function
-    - [ ] PHI access restricted to need-to-know
-    - [ ] Separate roles for data access vs. administration
-    - [ ] Privileged access requires just-in-time approval
+    - "[ ] Least privilege roles defined per job function"
+    - "[ ] PHI access restricted to need-to-know"
+    - "[ ] Separate roles for data access vs. administration"
+    - "[ ] Privileged access requires just-in-time approval"
 
   session_management:
-    - [ ] Automatic session timeout (15 minutes idle for workstations)
-    - [ ] Re-authentication for sensitive operations
-    - [ ] Concurrent session limits
-    - [ ] Session tokens secured (HttpOnly, Secure, SameSite)
+    - "[ ] Automatic session timeout (15 minutes idle for workstations)"
+    - "[ ] Re-authentication for sensitive operations"
+    - "[ ] Concurrent session limits"
+    - "[ ] Session tokens secured (HttpOnly, Secure, SameSite)"
 
   emergency_access:
-    - [ ] Break-glass procedure documented and tested
-    - [ ] Emergency access credentials stored securely
-    - [ ] All emergency access usage audited and reviewed
-    - [ ] Emergency access automatically expires
+    - "[ ] Break-glass procedure documented and tested"
+    - "[ ] Emergency access credentials stored securely"
+    - "[ ] All emergency access usage audited and reviewed"
+    - "[ ] Emergency access automatically expires"
 
 audit_controls:
   logging_requirements:
-    - [ ] All PHI access logged (read, write, delete)
-    - [ ] User authentication events logged
-    - [ ] Administrative actions logged
-    - [ ] Failed access attempts logged
-    - [ ] Log integrity protection (hash chaining or WORM storage)
-    - [ ] Log retention set by applicable law, risk analysis and documented policy
-    - [ ] Regular log review process documented
+    - "[ ] All PHI access logged (read, write, delete)"
+    - "[ ] User authentication events logged"
+    - "[ ] Administrative actions logged"
+    - "[ ] Failed access attempts logged"
+    - "[ ] Log integrity protection (hash chaining or WORM storage)"
+    - "[ ] Log retention set by applicable law, risk analysis and documented policy"
+    - "[ ] Regular log review process documented"
 
   monitoring:
-    - [ ] Real-time alerting on unauthorized PHI access attempts
-    - [ ] Anomaly detection for unusual data access patterns
-    - [ ] Privileged action monitoring
-    - [ ] Data export/download alerting
+    - "[ ] Real-time alerting on unauthorized PHI access attempts"
+    - "[ ] Anomaly detection for unusual data access patterns"
+    - "[ ] Privileged action monitoring"
+    - "[ ] Data export/download alerting"
 ```
 
 ## AWS HIPAA-Eligible Architecture
@@ -313,11 +324,11 @@ baa_tracking:
       - Covers HIPAA-eligible GCP services
 
   review_schedule:
-    - [ ] Annual review of all active BAAs
-    - [ ] Verify vendor compliance certifications are current
-    - [ ] Confirm subcontractor BAAs are in place
-    - [ ] Update BAA registry with any vendor changes
-    - [ ] Assess vendor security posture annually
+    - "[ ] Annual review of all active BAAs"
+    - "[ ] Verify vendor compliance certifications are current"
+    - "[ ] Confirm subcontractor BAAs are in place"
+    - "[ ] Update BAA registry with any vendor changes"
+    - "[ ] Assess vendor security posture annually"
 ```
 
 ## Risk Analysis Automation
@@ -339,48 +350,48 @@ Record command exit status, account/region, timestamp, resource inventory and co
 ```yaml
 hipaa_compliance_checklist:
   administrative:
-    - [ ] Risk analysis conducted and documented
-    - [ ] Risk management plan implemented
-    - [ ] Security officer designated
-    - [ ] Privacy officer designated
-    - [ ] Workforce security awareness training completed
-    - [ ] Sanction policy documented and communicated
-    - [ ] Contingency plan (backup, DR, emergency mode) documented
-    - [ ] Business associate agreements signed for all applicable vendors
-    - [ ] Periodic evaluation/audit scheduled
+    - "[ ] Risk analysis conducted and documented"
+    - "[ ] Risk management plan implemented"
+    - "[ ] Security officer designated"
+    - "[ ] Privacy officer designated"
+    - "[ ] Workforce security awareness training completed"
+    - "[ ] Sanction policy documented and communicated"
+    - "[ ] Contingency plan (backup, DR, emergency mode) documented"
+    - "[ ] Business associate agreements signed for all applicable vendors"
+    - "[ ] Periodic evaluation/audit scheduled"
 
   technical:
-    - [ ] Unique user identification enforced
-    - [ ] MFA enabled for all PHI system access
-    - [ ] Automatic logoff configured (15-minute timeout)
-    - [ ] Encryption at rest (AES-256) for all PHI stores
-    - [ ] Encryption in transit (TLS 1.2+) for all PHI transmission
-    - [ ] Audit logging enabled for all PHI access
-    - [ ] Log retention justified and documented; required Security Rule documentation kept for six years from creation or last effective date, whichever is later
-    - [ ] Integrity controls on PHI (checksums, signatures)
-    - [ ] Emergency access (break-glass) procedure tested
+    - "[ ] Unique user identification enforced"
+    - "[ ] MFA enabled for all PHI system access"
+    - "[ ] Automatic logoff configured (15-minute timeout)"
+    - "[ ] Encryption at rest (AES-256) for all PHI stores"
+    - "[ ] Encryption in transit (TLS 1.2+) for all PHI transmission"
+    - "[ ] Audit logging enabled for all PHI access"
+    - "[ ] Log retention justified and documented; required Security Rule documentation kept for six years from creation or last effective date, whichever is later"
+    - "[ ] Integrity controls on PHI (checksums, signatures)"
+    - "[ ] Emergency access (break-glass) procedure tested"
 
   physical:
-    - [ ] Facility access controls documented
-    - [ ] Workstation use policy in place
-    - [ ] Device and media disposal procedures documented
-    - [ ] Media re-use procedures documented
+    - "[ ] Facility access controls documented"
+    - "[ ] Workstation use policy in place"
+    - "[ ] Device and media disposal procedures documented"
+    - "[ ] Media re-use procedures documented"
 
   breach_response:
-    - [ ] Breach notification procedure documented
-    - [ ] Breach risk assessment methodology defined
-    - [ ] Individual notification template prepared
-    - [ ] HHS notification process understood
-    - [ ] Breach log maintained
-    - [ ] Annual breach assessment reviewed
+    - "[ ] Breach notification procedure documented"
+    - "[ ] Breach risk assessment methodology defined"
+    - "[ ] Individual notification template prepared"
+    - "[ ] HHS notification process understood"
+    - "[ ] Breach log maintained"
+    - "[ ] Annual breach assessment reviewed"
 
   operational:
-    - [ ] PHI data inventory maintained
-    - [ ] Minimum necessary access enforced
-    - [ ] Access reviews conducted quarterly
-    - [ ] Vendor risk assessments current
-    - [ ] Incident response plan tested annually
-    - [ ] Policies reviewed and updated annually
+    - "[ ] PHI data inventory maintained"
+    - "[ ] Minimum necessary access enforced"
+    - "[ ] Access reviews conducted quarterly"
+    - "[ ] Vendor risk assessments current"
+    - "[ ] Incident response plan tested annually"
+    - "[ ] Policies reviewed and updated annually"
 ```
 
 ## Best Practices

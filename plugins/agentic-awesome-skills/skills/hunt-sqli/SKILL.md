@@ -327,10 +327,7 @@ curl -H "Referer: https://evil.com/' AND SLEEP(5)--" https://target.com/
 ```
 
 *JSON/NoSQL WAF bypass:*
-```json
-{"username": {"$\u0067t": ""}}
-{"user\u006eame": {"$gt": ""}}
-```
+Document any discrepancy between the validation layer and the application's interpretation of JSON fields. A difference in encoding alone does not establish a vulnerability.
 
 *Authentication bypass for "authenticated-only" injection (Airflow pattern):*
 - Obtain low-privilege account (an approved test account; never use leaked credentials)

@@ -308,7 +308,7 @@ private String refreshToken() {
 - "Azure Communication Services authentication"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to share Communication Services identity types and token credentials across clients.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

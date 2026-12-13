@@ -105,10 +105,10 @@ last_card_update: <YYYY-MM-DD HH:MM:SS>
 languages: [<lang>, <lang>]
 
 capability_tags:
-  <tag-slug>:
+  <first-tag-slug>:
     self_rating: <1-5>
     evidence: "<one-line justification>"
-  <tag-slug>:
+  <second-tag-slug>:
     self_rating: <1-5>
     evidence: "<one-line justification>"
 

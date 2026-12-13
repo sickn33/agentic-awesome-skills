@@ -37,8 +37,9 @@ harness.
 **When to use:** Context window approaching 50% capacity
 
 **Implementation:**
+**harness/state/context-summary.json**
+
 ```json
-// harness/state/context-summary.json
 {
   "task_id": "implement-auth-flow",
   "phase": "execution",
@@ -93,8 +94,9 @@ harness/
 ```
 
 **Decision log format:**
+**harness/state/decisions.json**
+
 ```json
-// harness/state/decisions.json
 {
   "decisions": [
     {
@@ -155,8 +157,9 @@ harness/
 **When to use:** Tasks that may be interrupted (restarts, errors, timeouts)
 
 **Checkpoint schema:**
+**harness/checkpoints/phase-2-complete.json**
+
 ```json
-// harness/checkpoints/phase-2-complete.json
 {
   "checkpoint_id": "cp-20260323-103000",
   "task_id": "implement-auth-flow",
@@ -252,8 +255,9 @@ If resuming from checkpoint:
 
 ### Semantic Memory Implementation
 
+**harness/memory/knowledge/codebase-facts.json**
+
 ```json
-// harness/memory/knowledge/codebase-facts.json
 {
   "updated": "2026-03-23T10:00:00Z",
 
@@ -279,8 +283,9 @@ If resuming from checkpoint:
 
 ### Procedural Memory Implementation
 
+**harness/memory/procedures/add-new-endpoint.json**
+
 ```json
-// harness/memory/procedures/add-new-endpoint.json
 {
   "procedure": "Add a new API endpoint",
   "last_used": "2026-03-22",
@@ -305,8 +310,9 @@ Real agents don't just respond to prompts — they pursue outcomes. A harness sh
 
 ### Goal Tracking Structure
 
+**harness/state/goals.json**
+
 ```json
-// harness/state/goals.json
 {
   "primary_goal": {
     "id": "G001",

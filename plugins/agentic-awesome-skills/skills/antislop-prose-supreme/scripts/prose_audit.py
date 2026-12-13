@@ -30,6 +30,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 from collections import Counter
 from dataclasses import asdict, dataclass
 import json
@@ -1303,7 +1304,7 @@ def extract_anchors(text: str) -> dict[str, Counter]:
     numeric_cites = re.findall(r"\[(\d+(?:[,\u2013-]\s?\d+)*)\]", text)
     cites = Counter(
         re.sub(r"\s+", " ", c.strip())
-        for c in (latex_cites + paren_cites + narrative_cites + numeric_cites)
+        for c in (latex_cites + paren_cites + narrative_cites + numeric_cites + re.findall(r"(?<![\w.])@[\w:./+-]*[\w+-]",text))
     )
     # Display / appendix / hypothesis references
     refs = Counter(
@@ -1343,11 +1344,121 @@ def _extract_number_contexts(text: str) -> list[tuple[str, str]]:
     return pairs
 
 
+# Surface cues only. Keep the sequence to catch swaps between clauses.
+CUES = {
+    "negation": r"non|mai|nessun[oa]?|senza|neither|no|never|not|without|cannot|\w+n['’]t",
+    "increase": r"aument\w*|cresce\w*|maggiore|superiore|increas\w*|higher|more|rose|greater",
+    "decrease": r"diminui\w*|riduc\w*|ridott\w*|cal[oa]|inferiore|minore|decreas\w*|lower|less|fell|reduc\w*",
+    "modal": r"potrebbe(?:ro)?|può|possono|suggerisc\w*|probabil\w*|may|might|could|suggest\w*|possibly|likely",
+    "causal": r"caus[ae]\w*|determina\w*|provoca\w*|produce\w*|leads? to|led to|results? in",
+    "association": r"associat\w*|correlat\w*|linked to",
+    "aggregation": r"collectively|separately|individually|jointly|ciascun[oa]?|congiuntamente|separatamente|collettivamente|individualmente",
+    "scope": r"solo|soltanto|tutt[ie]|alcun[ie]|only|all|some",
+}
+
+
+def semantic_cues(text):
+    found = []
+    for category, pattern in CUES.items():
+        for match in re.finditer(r"\b(?:" + pattern + r")\b", text, re.I):
+            found.append((match.start(), category + ":" + match.group().casefold()))
+    for match in re.finditer(r"(?i)(?:secondo|according to)\s+([\w’'-]+)|([\w’'-]+)\s+(?:sostiene|afferma|argues|reports)\b", text):
+        found.append((match.start(), "author:" + (match[1] or match[2]).casefold()))
+    for match in re.finditer(r"\d+(?:[.,]\d+)?\s*(?:kg|mg|g|µg|mL|L|mm|cm|km|m|ms|s|min|h|anni|mesi|giorni|years?|months?|days?|EUR|USD|punti percentuali|percentage points)\b|\d+(?:[.,]\d+)?\s*[%€$]", text):
+        found.append((match.start(), "unit:" + re.sub(r"\s+", "", match.group())))
+    return [cue for _, cue in sorted(found)]
+
+
+def relation_signals(text):
+    """Flag polarity or ordering changes without claiming semantic equivalence."""
+    tokens = []
+    for m in re.finditer(r"\b(?:entro(?: il)?|prima del(?:la)?|fino a(?:l(?:la)?)?|non oltre|consentivano|consentito|up to|no later than|prior to|by the end of|until|at least|at most|more than|less than|fewer than|no more than|almeno|al massimo|oltre|meno di|più di|prima di|dopo|before|after|unless|except|tranne|salvo|esclus[ioa]|inclus[ioa]|must|should|deve|dovrebbe|unlikely|improbabile|likely|probabile|nearly|almost|quasi|circa|approximately|roughly|always|sempre|rarely|raramente|never|mai|rather than|anziché|sufficient\w*|necessari\w*|necessary)\b",text,re.I):
+        tokens.append(m.group().casefold())
+    return tokens
+
+
+def moved_relations(old,new):
+    # A pure reordering of the same words can reverse who acted on whom.
+    def words(t):
+        return re.findall(r"[\w’'-]+",t.casefold())
+    a,b=words(old),words(new)
+    if not (len(a)>=3 and a!=b and Counter(a)==Counter(b)):
+        return False
+    # Moving an intact initial temporal adjunct to the end is often benign.
+    for front,back in ((old,new),(new,old)):
+        match=re.match(r"^(before |after |prima di |dopo )([^,]+),\s*(.+)",front,re.I)
+        if match and words(match[3]+" "+match[1]+match[2])==words(back):
+            return False
+    return True
+
+
+def contextual_changes(old,new):
+    """Review candidates for omitted restrictions and redistributed predicates."""
+    def words(t):
+        return re.findall(r"[^\W\d_]+",t.casefold())
+    def content(t):
+        return [w for w in words(t) if len(w)>=4 and w not in {
+            'della','dalla','degli','dello','delle','dalla','degli','sono','hanno',
+            'from','that','this','were','with','their','have','which','been'}]
+    a,b=content(old),content(new)
+    if a==b:
+        return []
+    flags=[]
+    if len(a)>=4 and len(b)>=4 and Counter(a)==Counter(b) and Counter(words(old))!=Counter(words(new)):
+        flags.append("content terms reordered, verify attribution")
+    def pairs(t):
+        return [set(content(s)) for s in re.split(r"(?<=[.!?])\s+",t) if content(s)]
+    def speakers(t):
+        return re.findall(r"\b([\w’'-]+)\s+(?:reports?|reported|argued|claims?|observed|found|criticized|questioned|attribuisce|afferma|ritiene|riporta|osserva|contesta|sostiene)\b",t.casefold())
+    if speakers(old) and speakers(new) and speakers(old)!=speakers(new):
+        flags.append("reporting subject changed")
+    x,y=pairs(old),pairs(new)
+    if len(x)==len(y) and len(x)>1:
+        for i,(before,after) in enumerate(zip(x,y)):
+            moved=before-after
+            if moved and any(moved & (y[j]-x[j]) for j in range(len(x)) if j!=i):
+                flags.append("term moved between sentences, check who did what")
+                break
+    # Reordering distinct names can swap actors even if the verb also changes.
+    def entities(t):
+        names = re.findall(r"\b[A-ZÀ-ÖØ-Þ][\w’'-]+\b",t)
+        return [s for s in names if s.casefold() not in {
+            'the','in','on','at','according','secondo','per','nel','nella',
+            'un','una','il','la','gli','le','lo','dei','della','from','by'}]
+    first,second=entities(old),entities(new)
+    left,right=Counter(first),Counter(second)
+    shared={s for s in left.keys() & right.keys() if left[s]==right[s]==1}
+    if len(shared)>=2 and [s for s in first if s in shared]!=[s for s in second if s in shared]:
+        flags.append("named entities reordered, verify actor and object")
+    def count_units(t):
+        return re.findall(r"\b(?:quant[ie]|how many|number of|numero di)\s+([\w’-]+)",t.casefold())
+    if count_units(old) and count_units(new) and count_units(old)!=count_units(new):
+        flags.append("counted entity changed")
+    def restrictions(t):
+        # Complement clauses after reporting verbs often introduce removable framing.
+        t=re.sub(r"\b(?:sottolineare|ricordare|osservare|notare|segnalare|evidenziare|precisare)\s+che\b","",t,flags=re.I)
+        return len(re.findall(r"\b(?:che|cui|purché|a condizione che|who|whose|provided that|unless|restricted to|limited to|limitat[aoie] a)\b",t,re.I))
+    if restrictions(old)!=restrictions(new) and abs(len(a)-len(b))>=2:
+        flags.append("possible restriction added or removed")
+    def temporal(t):
+        return [content(t[:m.start()])[-2:] for m in re.finditer(r'\b(?:prima di|dopo|before|after|until|fino a)\b',t,re.I)]
+    if temporal(old)!=temporal(new) and temporal(old) and temporal(new) and Counter(a)!=Counter(b):
+        flags.append("time qualifier attached to different wording")
+    def targets(t):
+        return re.findall(r"\b(?:from|into|among|between|verso|tra|fra|dal|dalla|dai|dalle|dagli)\s+(?:the\s+|gli\s+|le\s+|i\s+)?([^\W\d_]{4,})",t.casefold())
+    if targets(old) and targets(new) and targets(old)!=targets(new):
+        flags.append("object or population of a relation changed")
+    return flags
+
+
 def compare_preservation(
     old_text: str,
     new_text: str,
     coverage: dict[str, str] | None = None,
 ) -> dict:
+    # Ignore typographic runs while keeping line boundaries and table separators.
+    old_text = re.sub(r"[ \u00a0\u202f]+", " ", old_text)
+    new_text = re.sub(r"[ \u00a0\u202f]+", " ", new_text)
     before = extract_anchors(old_text)
     after = extract_anchors(new_text)
     report: dict[str, dict[str, list[str]]] = {}
@@ -1380,10 +1491,25 @@ def compare_preservation(
                             f"'{ctx}': {old_nums} -> {new_by_ctx[ctx]}"
                         )
 
+    old_cues, new_cues = semantic_cues(old_text), semantic_cues(new_text)
+    old_cues += relation_signals(old_text)
+    new_cues += relation_signals(new_text)
+    new_cues.extend(contextual_changes(old_text,new_text))
+    if moved_relations(old_text,new_text):
+        new_cues.append("word order changed, check roles and scope")
+    if old_cues != new_cues:
+        report["semantic_cues"] = {
+            "dropped": list((Counter(old_cues) - Counter(new_cues)).elements()),
+            "added": list((Counter(new_cues) - Counter(old_cues)).elements()),
+        }
+        if not any(report["semantic_cues"].values()):
+            report["semantic_cues"]["added"] = ["cue order changed"]
     if has_drift:
         status = "changes-detected"
     elif attribution_shifts:
         status = "attribution-shift-suspect"
+    elif old_cues != new_cues:
+        status = "semantic-review-required"
     else:
         status = "numeric-tokens-preserved"
 
@@ -1397,7 +1523,7 @@ def compare_preservation(
         "coverage": cov_report,
         "attribution_shifts": attribution_shifts,
         "note": (
-            "Mechanical token check only (signed numbers/operators, verbatim quotes, heuristic citations, display refs, placeholders). "
+            "IT/EN cue and token check only (signed numbers/operators, verbatim quotes, heuristic citations, display refs, placeholders). "
             "Passing this check is NOT semantic approval: verify attribution, units, negation, modality, scope, and causal force manually."
         ),
         "diff": report,
@@ -1410,14 +1536,18 @@ def compare_preservation(
 
 
 def main() -> int:
+    default_profile = {
+        "experimental-thesis-supreme": "quantitative",
+        "compilative-thesis-supreme": "qualitative",
+    }.get(Path(__file__).resolve().parents[1].name, "general")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("path", nargs="?", help="file (.md .tex .txt .docx) or - for stdin")
     ap.add_argument("--lang", choices=("auto", "it", "en"), default="auto", help="language mode (default: auto)")
     ap.add_argument(
         "--profile",
         choices=("quantitative", "qualitative", "technical", "general"),
-        default="quantitative",
-        help="document profile controlling statistical-significance strictness (default: quantitative)",
+        default=default_profile,
+        help=f"document profile controlling statistical-significance strictness (default: {default_profile})",
     )
     ap.add_argument("--json", action="store_true", help="emit JSON output")
     ap.add_argument("--claims", action="store_true", help="content pre-pass: flag 40+ word paragraphs with no visible evidence anchor")

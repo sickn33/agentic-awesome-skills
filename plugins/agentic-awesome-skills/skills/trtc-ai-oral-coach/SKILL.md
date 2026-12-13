@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Build an AI English speaking coach powered by Tencent Cloud TRTC Conversational AI (voice-first). Agent-driven; covers scenario roleplay, quick correction, reply suggestions, ability reports and integration into an existing app.
 
+### Working from this catalog
+
+For a TRTC speaking lesson, specify the exercise, feedback language and retry behavior. Test silence and a corrected answer with synthetic input. Do not retain learner recordings.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 > This file is the Coding Agent's execution SOP. Any intent involving "build / integrate AI oral coach" — **read this file first**.
 > All script calls must follow §8 Tool Whitelist and use `$SKILL_ROOT` absolute paths.

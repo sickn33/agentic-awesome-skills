@@ -6,8 +6,9 @@
 
 ### Lerna
 
+**lerna.json**
+
 ```json
-// lerna.json
 {
   "version": "independent",
   "npmClient": "npm",

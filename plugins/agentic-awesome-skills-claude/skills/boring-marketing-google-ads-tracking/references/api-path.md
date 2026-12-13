@@ -82,8 +82,9 @@ WHERE campaign.status = 'ENABLED' AND segments.date DURING LAST_30_DAYS
 
 Fix the goal itself with `customerConversionGoals:mutate`:
 
+`POST https://googleads.googleapis.com/<version>/customers/<id>/customerConversionGoals:mutate`
+
 ```json
-POST https://googleads.googleapis.com/<version>/customers/<id>/customerConversionGoals:mutate
 {
   "operations": [{
     "updateMask": "biddable",

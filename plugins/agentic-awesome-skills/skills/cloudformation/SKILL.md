@@ -342,38 +342,60 @@ aws cloudformation deploy \
 
 ## Intrinsic Functions Reference
 
+Independent CloudFormation property examples. Use one alternative for each field.
+
 ```yaml
 # Ref - reference a parameter or resource
 SecurityGroupId: !Ref SecurityGroup
+```
 
+```yaml
 # GetAtt - get an attribute of a resource
 SecurityGroupId: !GetAtt SecurityGroup.GroupId
+```
 
+```yaml
 # Sub - string substitution
 BucketName: !Sub '${Environment}-${AWS::AccountId}-data'
+```
 
+```yaml
 # Join - concatenate strings
 PolicyArn: !Join ['', ['arn:aws:iam::', !Ref 'AWS::AccountId', ':policy/MyPolicy']]
+```
 
+```yaml
 # Select - pick from a list
 FirstSubnet: !Select [0, !Ref SubnetIds]
+```
 
+```yaml
 # Split - split a string
 FirstPart: !Select [0, !Split ['-', !Ref 'AWS::StackName']]
+```
 
+```yaml
 # If - conditional value
 InstanceSize: !If [IsProd, t3.large, t3.micro]
+```
 
+```yaml
 # Equals - condition definition
 Conditions:
   IsProd: !Equals [!Ref Environment, prod]
+```
 
+```yaml
 # ImportValue - cross-stack reference
 VpcId: !ImportValue production-VpcId
+```
 
+```yaml
 # Cidr - generate CIDR blocks
 Subnets: !Cidr [!GetAtt VPC.CidrBlock, 6, 8]
+```
 
+```yaml
 # GetAZs - list availability zones
 AZ: !Select [0, !GetAZs '']
 ```

@@ -242,7 +242,7 @@ For detailed patterns, see:
 - Error Handling and Reliability - ServiceBusError codes, DLQ handling, lock renewal, graceful shutdown
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to handle queued messages, topic subscriptions and message settlement in Service Bus.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -278,7 +278,7 @@ with ServiceBusClient(
 | scripts/setup_servicebus.py | CLI for queue/topic/subscription management and DLQ monitoring |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to handle queued messages, topic subscriptions and message settlement in Service Bus.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

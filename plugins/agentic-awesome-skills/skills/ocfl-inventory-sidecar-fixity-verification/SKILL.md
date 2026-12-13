@@ -19,7 +19,7 @@ Verify a SHA-512 OCFL inventory sidecar against the exact staged inventory bytes
 ## When to Use
 
 - Use when inventory.json was transferred, normalized or rewritten independently of its checksum sidecar.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `ocfl-inventory-content-manifest-audit` if the inventory digest matches but a version references missing content.
 
 ## Prerequisites
 

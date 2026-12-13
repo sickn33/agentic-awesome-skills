@@ -318,13 +318,7 @@ GET /oauth2/auth?response_type=code&client_id=X&redirect_uri=Y&scope=Z
 ## NOSQL INJECTION PAYLOADS (MongoDB)
 
 ### Operator Injection (JSON body)
-```json
-{"username": {"$ne": null}, "password": {"$ne": null}}
-{"username": {"$regex": ".*"}, "password": {"$regex": ".*"}}
-{"username": "admin", "password": {"$gt": ""}}
-{"$where": "this.username == 'admin'"}
-{"username": {"$in": ["admin", "root", "administrator"]}}
-```
+The relevant contract is the type of each field. Document whether the application rejects unexpected structured values before database access, and distinguish validation errors from confirmed authorization failures.
 
 ### GET Parameter Injection
 ```bash

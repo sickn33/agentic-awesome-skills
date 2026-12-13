@@ -260,7 +260,7 @@ try {
 | Troubleshooting | https://learn.microsoft.com/azure/cosmos-db/troubleshoot-java-sdk-v4-sql |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to work directly with Cosmos DB containers, items and partition-aware queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -4,13 +4,15 @@
 
 ## Schema
 
+Example with confirmation required for every change. The optional target list can be omitted for automatic detection. Sync sets `last_sync_sha` after the first run.
+
 ```json
 {
   "schema_version": 1,
-  "auto_mirror": true | false,
-  "sync_updates_mirror": true | false,
-  "sync_trust": "high" | "medium" | "low",
-  "mirror_targets": ["CLAUDE.md"], // optional — auto-detected if absent
+  "auto_mirror": false,
+  "sync_updates_mirror": false,
+  "sync_trust": "low",
+  "mirror_targets": ["CLAUDE.md"],
   "mirror_mode": "index",
   "compress_thresholds": {
     "max_entries": 500,
@@ -20,7 +22,7 @@
     "min_lines_changed": 50,
     "min_directories_changed": 2
   },
-  "last_sync_sha": "f9ca271..."  // set automatically by sync; null on first run
+  "last_sync_sha": null
 }
 ```
 

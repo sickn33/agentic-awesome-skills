@@ -282,7 +282,7 @@ user = client.user.create_or_update(
 6. **Version your APIs** using APIM's versioning features
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to configure API Management gateways, products, APIs and policies.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

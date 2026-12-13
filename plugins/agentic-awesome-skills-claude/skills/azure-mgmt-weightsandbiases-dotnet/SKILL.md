@@ -329,7 +329,7 @@ run.finish()
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/weightsandbiases |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Weights & Biases resources through the Azure management API.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

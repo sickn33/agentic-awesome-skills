@@ -24,6 +24,9 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Manual SDK runtime troubleshooting workflow for TRTC, IM, TUI, application and crash logs. Use when the user invokes /sdk-log or supplies a local log; analyzes user-provided or workspace-local artifacts offline.
 
+For a runtime failure, start with a short redacted excerpt and a time zone. Match the first relevant error to the reproduction step, distinguish it from retries and report uncertainty. Do not request a full device archive.
+
+
 
 本 Skill 负责把“运行时排障”转成可分析的本地证据。它覆盖 TRTC/LiteAV、IM、TUI/Call/Room/Live、应用日志和 Crash 日志；服务端回调、云端录制、混流和转推链路不在本 Skill 范围内。
 

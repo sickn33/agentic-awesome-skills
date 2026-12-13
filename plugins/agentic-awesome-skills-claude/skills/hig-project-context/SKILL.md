@@ -128,7 +128,7 @@ When updating an existing context document:
 *Built by [Raintree Technology](https://raintree.technology) · [More developer tools](https://raintree.technology)*
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to capture the target platforms, audience and design constraints shared by later HIG reviews.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

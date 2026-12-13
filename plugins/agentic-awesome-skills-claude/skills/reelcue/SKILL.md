@@ -33,6 +33,8 @@ Unlike media-processing skills that transcode, cut or analyse existing audio, Re
 
 ## Prerequisites
 
+Confirm rights to use both the footage and the reference. Describe tempo, instrumentation and cue points without copying a melody or impersonating a performer. Confirm the provider, data transfer and spending limit before uploading clips or generating a score.
+
 - A target video and, optionally, a reference video whose music should guide the style. If there is no reference, ReelCue scores from the footage.
 - An assistant host that can read files, inspect video frames, write and run Python and invoke FFmpeg (for example Claude Code, Codex, Antigravity or Gemini CLI). Individual clients have not all been tested upstream.
 - Python 3.10+ and an FFmpeg build with ffprobe. The ReelCue CLI scripts and requirements.txt are not included in this bundle: they live in the upstream repository https://github.com/bmz404/ReelCue (release v1.0.1), which the user must clone separately. In an activated virtual environment, run 'python -m pip install -r requirements.txt' from that upstream clone and use the same environment for the assistant.

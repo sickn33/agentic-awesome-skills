@@ -3,14 +3,15 @@ Configuração centralizada do Context Agent.
 Todos os paths, constantes e limites usados pelos demais módulos.
 """
 
+import os
 from pathlib import Path
 
 # ── Raízes ──────────────────────────────────────────────────────────
-SKILLS_ROOT = Path(r"C:\Users\renat\skills")
-CONTEXT_AGENT_ROOT = SKILLS_ROOT / "context-agent"
+CONTEXT_AGENT_ROOT = Path(__file__).resolve().parents[1]
+SKILLS_ROOT = CONTEXT_AGENT_ROOT.parent
 
-# ── Dados do agente ─────────────────────────────────────────────────
-DATA_DIR = CONTEXT_AGENT_ROOT / "data"
+# Keep one dedicated private directory per project. Never discover host memory.
+DATA_DIR = Path(os.environ.get("CONTEXT_AGENT_DATA", CONTEXT_AGENT_ROOT / "data"))
 SESSIONS_DIR = DATA_DIR / "sessions"
 ARCHIVE_DIR = DATA_DIR / "archive"
 LOGS_DIR = DATA_DIR / "logs"
@@ -18,14 +19,33 @@ ACTIVE_CONTEXT_PATH = DATA_DIR / "ACTIVE_CONTEXT.md"
 PROJECT_REGISTRY_PATH = DATA_DIR / "PROJECT_REGISTRY.md"
 DB_PATH = DATA_DIR / "context.db"
 
-# ── Claude Code session logs ────────────────────────────────────────
-CLAUDE_PROJECTS_DIR = Path(r"C:\Users\renat\.claude\projects")
-CLAUDE_SESSION_DIR = CLAUDE_PROJECTS_DIR / "C--Users-renat-skills"
-MEMORY_DIR = CLAUDE_SESSION_DIR / "memory"
-MEMORY_MD_PATH = MEMORY_DIR / "MEMORY.md"
+
+def validate_storage(initializing):
+    if not DATA_DIR.is_absolute() or DATA_DIR == DATA_DIR.parent:
+        raise ValueError("Use um diretório absoluto e dedicado para CONTEXT_AGENT_DATA.")
+    marker = DATA_DIR / ".context-agent"
+    if DATA_DIR.is_symlink() or marker.is_symlink():
+        raise ValueError("Diretório ou marcador simbólico.")
+    if not DATA_DIR.exists() and initializing:
+        DATA_DIR.mkdir(mode=0o700, parents=True)
+    if not DATA_DIR.is_dir():
+        raise ValueError("Execute init antes de usar este diretório.")
+    if initializing and not any(DATA_DIR.iterdir()):
+        with marker.open("x", encoding="utf-8") as handle:
+            handle.write("context-agent-v1\n")
+    if not marker.is_file() or marker.read_text(encoding="utf-8") != "context-agent-v1\n":
+        raise ValueError("Use init em um diretório vazio. Preserve dados antigos separadamente.")
+    for directory in (DATA_DIR, SESSIONS_DIR, ARCHIVE_DIR, LOGS_DIR):
+        if directory.is_symlink():
+            raise ValueError(f"Link simbólico recusado: {directory}")
+        if directory.is_dir():
+            for child in directory.iterdir():
+                if child.is_symlink() or (child.is_file() and child.stat().st_nlink != 1):
+                    raise ValueError(f"Arquivo vinculado recusado: {child}")
+
 
 # ── Limites ─────────────────────────────────────────────────────────
-MAX_ACTIVE_CONTEXT_LINES = 150      # MEMORY.md é truncado em 200 linhas
+MAX_ACTIVE_CONTEXT_LINES = 150      # Limite do resumo local
 MAX_RECENT_SESSIONS = 5             # Sessões recentes carregadas no briefing
 ARCHIVE_AFTER_SESSIONS = 20         # Arquivar sessões mais antigas que N
 MAX_DECISIONS_AGE_DAYS = 30         # Decisões mais velhas são podadas

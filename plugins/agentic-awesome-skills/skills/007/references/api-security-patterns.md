@@ -11,23 +11,11 @@ Review boundary: operate only on explicitly authorized targets; start with read-
 
 ### API Keys
 
-```yaml
-# GOOD: API key in header
-Authorization: ApiKey sk-live-abc123def456
+Send credentials only in the documented authorization header over TLS. Query strings can end up in logs, browser history and referrers.
 
-# BAD: API key in URL (logged in server logs, browser history, referrer headers)
-GET /api/data?api_key=sk-live-abc123def456
-
-# Best practices:
-api_keys:
-  - Prefix keys for identification: sk-live-, sk-test-, pk-
-  - Store hashed (SHA-256), not plaintext
-  - Rotate regularly (90 days max)
-  - Scope to specific permissions/resources
-  - Rate limit per key
-  - Revoke immediately on compromise
-  - Different keys per environment (dev/staging/prod)
-```
+- Use separate keys for each environment and scope them to the required resources.
+- Identify keys by a non-secret prefix. Store a verifier instead of the raw key when only verification is required.
+- Rate-limit per key, rotate on schedule and revoke compromised keys immediately.
 
 ### OAuth 2.0
 

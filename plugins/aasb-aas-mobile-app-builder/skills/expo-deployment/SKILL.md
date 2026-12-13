@@ -14,7 +14,7 @@ metadata:
 # Deployment
 ## When to Use
 
-Use this skill when you need deploy Expo apps to production with EAS — build and submit to the iOS App Store, Google Play Store, and TestFlight, configure eas.json build and submit profiles, manage app versions and build numbers, publish App Store metadata and ASO, and deploy web bundles and API routes via EAS...
+Use when preparing an Expo release with EAS Build or Submit. Identify the target profile, store and signing setup before starting an authorized build or submission.
 
 
 This skill covers deploying Expo applications across all platforms using EAS (Expo Application Services).

@@ -73,13 +73,15 @@ Google Таблицы: Файл, Скачать, Microsoft Excel (.xlsx), все
 Одна таблица транзакций вместо `deposits` и `withdrawals`:
 
 ```json
-"transactions": {
-  "path": "payments.csv",
-  "columns": {"player_id": "Player ID", "time": "Created At", "amount": "Amount", "currency": "Currency",
-              "status": "Status", "type": "Type", "method": "Method"},
-  "type": {"deposit": ["Deposit"], "withdrawal": ["Withdrawal", "Payout"]},
-  "status": {"success": ["Approved", "Paid"], "declined": ["Declined", "Error", "Rejected"],
-             "abandoned": ["Cancelled by user"], "pending": ["Pending"]}
+{
+  "transactions": {
+    "path": "payments.csv",
+    "columns": {"player_id": "Player ID", "time": "Created At", "amount": "Amount", "currency": "Currency",
+                "status": "Status", "type": "Type", "method": "Method"},
+    "type": {"deposit": ["Deposit"], "withdrawal": ["Withdrawal", "Payout"]},
+    "status": {"success": ["Approved", "Paid"], "declined": ["Declined", "Error", "Rejected"],
+               "abandoned": ["Cancelled by user"], "pending": ["Pending"]}
+  }
 }
 ```
 

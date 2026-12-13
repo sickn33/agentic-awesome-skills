@@ -39,13 +39,14 @@ data quality.
 operations produce 1-3 rows that match the condition (e.g., stale records, delayed updates),
 recommend raising the threshold to a reasonable floor based on observed values.
 
-**Examples:**
+**Examples:** Compare these two separate YAML documents. Apply only the reviewed version.
 ```yaml
 # Before: fires on any bad row
 alert_conditions:
   - operator: GT
     threshold_value: 0
 
+---
 # After: tolerates up to 5 (based on observed noise floor of 1-3)
 alert_conditions:
   - operator: GT

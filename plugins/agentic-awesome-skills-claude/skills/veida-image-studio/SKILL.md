@@ -2,7 +2,7 @@
 name: veida-image-studio
 description: "Compose structured text-to-image and photo-edit prompts, and connect MCP-capable agents to the hosted Veida AI endpoint for image generation and photo editing."
 category: development
-risk: safe
+risk: critical
 source: https://github.com/Kirandai/veida-image-studio/tree/5fd1da916a1214c6735b8bb7338da23313ef259a/skills/veida-image-studio
 source_repo: Kirandai/veida-image-studio
 source_type: official
@@ -31,6 +31,8 @@ This skill equips coding and creative agents with a repeatable workflow for stru
 - Do not use for animation/motion rendering, audio editing, or local pixel-level image processing (use local image libraries such as Sharp or Pillow for deterministic crops and format conversions).
 
 ## Prerequisites
+
+A prompt draft needs no account. Before sending a reference image or requesting generation, verify rights, consent, provider retention and the maximum approved charge. Omit private images from discovery calls.
 
 - **Prompt & edit drafting**: Works completely offline with no accounts, API keys, or network access.
 - **MCP discovery and remote generation**: Requires outbound HTTPS access to `https://veida.ai/api/mcp`. Running remote generations sends the user's prompt text to `veida.ai`.
@@ -115,4 +117,4 @@ Confirm the response is an HTTP 200 JSON-RPC result and check `serverInfo.name` 
 
 - **Data access & network**: Offline prompt drafting reads no local files and makes no network requests. Connecting to `https://veida.ai/api/mcp` sends only the explicit JSON-RPC payload provided by the agent/user to `veida.ai`.
 - **Writes & secrets**: This skill performs no local file writes, no shell mutations, and stores no credentials. Never place API keys, cookies, or personal tokens in prompts, logs, or tracked repository files.
-- **Risk level**: `safe` — prompt composition is read-only and MCP discovery is non-destructive; obtain user confirmation before sending user-owned images or private text to remote endpoints.
+- **Risk level**: `critical` — prompt composition is read-only and MCP discovery is non-destructive; obtain user confirmation before sending user-owned images or private text to remote endpoints.

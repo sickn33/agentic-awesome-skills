@@ -243,7 +243,7 @@ async def upload_file():
 7. **Close async clients** explicitly
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to access Azure Files shares, directories and files through the storage client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

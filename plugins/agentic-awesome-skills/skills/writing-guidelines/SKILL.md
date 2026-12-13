@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Writing Guidelines; use when the workflow matches the user goal.
+description: "Check prose against Vercel writing guidelines and report actionable edits with file and line references."
 name: writing-guidelines
 metadata:
   author: vercel
@@ -12,8 +12,7 @@ date_added: '2026-09-21'
 risk: unknown
 ---
 ## When to Use
-- Use when this upstream workflow matches the user's stated goal.
-- Use when the task requires the procedures documented in this skill.
+- Use for a file-level editorial review. If the upstream rules cannot be fetched, distinguish baseline writing issues from unverified requirements.
 
 # Writing Guidelines
 
@@ -55,10 +54,9 @@ If no files specified, ask the user which files to review.
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Check the onboarding copy for unclear instructions and inconsistent button names.
+
+Compare the text with the available guidelines and actual interface labels. For each issue, cite the file and line and suggest a replacement. Flag any rules you could not verify.
 
 ## Limitations
 

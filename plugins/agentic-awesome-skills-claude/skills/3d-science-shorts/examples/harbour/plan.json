@@ -1,0 +1,301 @@
+{
+  "title": "The harbour that fought lava with the sea",
+  "style": "Bright, clean 3D animated explainer render in a stylized-real look, like a high-end game-engine educational short: soft natural light, simple smooth characters with slightly cartoon proportions, crisp detailed materials, gentle depth of field, rich but natural colours. Vertical 9:16 frame. No captions, watermark or written signs. Finish with no text, letters, numbers, logos",
+  "cutaway": "The scene is shown as a clean cutaway cross-section, its front face sliced flat like a slice of cake, so we see inside: where lava is cut, a bright glowing orange molten core under a dark grey-black rock crust; the ground below in clean layers of dark volcanic soil and grey rock.",
+  "cast": {
+    "FIREMAN": {
+      "description": "The lead firefighter, an adult Icelandic man of the 1970s with a straight nose and strong shoulders. He wears a black helmet, a long dark-grey coat with two pale reflective bands, black rubber boots and thick gloves.",
+      "hero": true
+    },
+    "CREW_A": "A second adult Icelandic firefighter in a black helmet and a matching heavy dark-grey coat with two pale bands, black rubber boots and thick tan gloves. Slender build, a narrow face and a crease in the right sleeve.",
+    "CREW_B": "A third adult Icelandic firefighter in the same period uniform with a black helmet, a dark-grey coat with two pale bands, rubber boots and grey gloves. Broad build, a short beard and a scuffed left cuff.",
+    "TOWN": "A small Icelandic fishing town on a green island, with a sheltered harbour and rows of brightly painted wooden houses with red, green and blue corrugated tin roofs. Use a tight waterfront reference without the skyline so the eruption and present-day shots can share it.",
+    "DREDGER": "a rust-red sand dredging ship with a tall pump tower and one huge water cannon on its deck, no name or markings.",
+    "BULLDOZER": "a yellow 1970s crawler bulldozer with wide steel tracks and a cab, no markings.",
+    "PIPE": "a long black plastic water pipe about half a metre wide."
+  },
+  "shots": [
+    {
+      "id": "s05",
+      "say": "To save their town, these firemen fought lava with the ocean.",
+      "clip_start": 0.3,
+      "cutaway": false,
+      "image": "Close-up of a brass fire nozzle held by a FIREMAN's gloved hands, shooting a powerful jet of seawater onto glowing orange lava; a huge burst of white steam explodes where the water lands.",
+      "cast": [
+        "FIREMAN"
+      ],
+      "motion": "The jet of water hits the lava and a big burst of white steam explodes outward. Slow push in.",
+      "avoid": [
+        [
+          0.02,
+          0.33,
+          0.45,
+          0.6
+        ]
+      ]
+    },
+    {
+      "id": "s01",
+      "say": "A volcano split open beside their fishing town,",
+      "clip_start": 2,
+      "cutaway": false,
+      "image": "Street-level shot down a sloping street of the TOWN at dusk: a glowing orange lava front crawls slowly down the street toward the camera, between the bright houses, ash on the roofs, the erupting volcano cone behind. Nobody is in the street.",
+      "cast": [
+        "TOWN"
+      ],
+      "motion": "The lava front oozes forward down the street, glowing cracks pulse, ash drifts down. Slow push in."
+    },
+    {
+      "id": "s02",
+      "say": "and its lava crawled toward the harbour.",
+      "clip_start": 1,
+      "cutaway": false,
+      "image": "High wide aerial view of the whole TOWN: the volcano cone erupting at top left, a long tongue of glowing lava running down through the edge of the town, and the harbour full of fishing boats at the right, the lava heading toward it.",
+      "cast": [
+        "TOWN"
+      ],
+      "motion": "Smoke rises from the volcano, the lava tongue creeps toward the harbour. Slow drift right."
+    },
+    {
+      "id": "s03",
+      "say": "If the harbour closed, the town was finished.",
+      "clip_start": 0,
+      "cutaway": false,
+      "image": "Medium shot along the harbour quay, looking toward the harbour mouth: small fishing boats moored in a row, nets and fish crates on the quay; behind them a huge glowing lava flow pours down the hillside right toward the narrow harbour entrance, a dark plume of ash darkens half the sky and falls on the boats, the harbour lit orange by the glow. Danger is clear. Nobody on the quay.",
+      "cast": [
+        "TOWN"
+      ],
+      "motion": "Boats bob gently at the quay, the lava glow flickers on the water, ash falls. Slow drift left."
+    },
+    {
+      "id": "s04",
+      "say": "So the firemen dragged their hoses to the lava.",
+      "clip_start": 1,
+      "cutaway": false,
+      "image": "Three firefighters haul a long canvas hose from a red 1970s fire truck toward a steaming black lava edge at the end of a street in the TOWN. FIREMAN leads at the nozzle. CREW_A grips the centre of the line and CREW_B feeds it from the truck. Keep the matching uniforms distinct against the smoke and leave space between each worker. No one else appears.",
+      "cast": [
+        "FIREMAN",
+        "CREW_A",
+        "CREW_B",
+        "TOWN"
+      ],
+      "motion": "The firemen drag the hose toward the lava edge, steam rolls. Camera pans with them.",
+      "avoid": [
+        [
+          0.3,
+          0.42,
+          0.75,
+          0.58
+        ]
+      ]
+    },
+    {
+      "id": "s06",
+      "say": "The cold seawater cooled its edge into a crust of rock.",
+      "clip_start": 1,
+      "cutaway": true,
+      "image": "Close cutaway of the edge of a lava flow, the camera low and close so the lava block fills most of the frame: a jet of seawater lands on its edge from the left; where it lands, the glowing orange lava has turned into a thick dark grey crust of rock, while the inside behind it still glows; white steam bursts up. Behind it only steam and a dark smoky sky, no town, no houses and no volcano visible.",
+      "cast": [],
+      "motion": "Water keeps landing, the crust darkens and spreads across the glowing edge, steam bursts up."
+    },
+    {
+      "id": "s07",
+      "say": "But the lava piled up twenty metres high and kept pushing.",
+      "clip_start": 1.2,
+      "cutaway": false,
+      "image": "Low worm's-eye shot looking straight up at a towering wall of black lava, as high as a six-storey building, filling the whole frame, glowing cracks running through it, bulging forward over the camera; one tiny FIREMAN at its foot spraying a thin jet of water upward looks very small. Only one fireman appears. Only smoke and a strip of dark sky above the wall, no town and no volcano visible.",
+      "cast": [
+        "FIREMAN"
+      ],
+      "motion": "The lava wall bulges forward, glowing cracks widen, the tiny fireman's jet arcs up. Slow tilt up.",
+      "avoid": [
+        [
+          0.2,
+          0.78,
+          0.46,
+          1
+        ]
+      ],
+      "overlays": [
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 20,
+          "unit": " m",
+          "label": "lava height",
+          "at": [
+            0.15,
+            0.85
+          ],
+          "word": "twenty"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "say": "So a ship built to pump sand sailed in,",
+      "clip_start": 1,
+      "cutaway": false,
+      "image": "The DREDGER sails into the harbour past the fishing boats, its huge water cannon shooting a long arc of seawater toward a steaming black lava field on the shore.",
+      "cast": [
+        "DREDGER",
+        "TOWN"
+      ],
+      "motion": "The dredger glides into the harbour, its water cannon sweeps a long arc. Camera tracks with the ship."
+    },
+    {
+      "id": "s09",
+      "say": "and a bulldozer drove onto the moving lava to lay its pipes.",
+      "clip_start": 1,
+      "cutaway": true,
+      "image": "Close cutaway beside a lava flow, the camera low next to the tracks: the BULLDOZER drives on top of the dark grey crust, pushing a long steel pipe on its blade; the cut face fills the lower half and shows the thin dark crust under its tracks and the glowing orange molten lava moving below it; steam rises around the tracks. Behind it only steam, no town, no houses and no volcano visible.",
+      "cast": [
+        "BULLDOZER"
+      ],
+      "motion": "The bulldozer crawls forward, the crust flexes under its tracks, the lava below flows. Slow push."
+    },
+    {
+      "id": "s10",
+      "say": "Then new lava poured into the town",
+      "clip_start": 1.2,
+      "cutaway": false,
+      "image": "Wide shot from above a street of the TOWN: a new river of glowing lava pours between the houses from the upper left, filling the street, sparks and smoke rising. Nobody is in the street.",
+      "cast": [
+        "TOWN"
+      ],
+      "motion": "The new lava river pours down between the houses, sparks and smoke rise. Slow crane down."
+    },
+    {
+      "id": "s11",
+      "say": "and buried a fifth of it.",
+      "clip_start": 5,
+      "cutaway": false,
+      "image": "Medium shot: two brightly painted houses of the TOWN half swallowed by black lava, their roofs tilting, windows lit orange from inside by the glow, grey ash everywhere. No people.",
+      "cast": [
+        "TOWN"
+      ],
+      "motion": "The houses sink and tilt into the lava, roofs crack, windows glow. Slow push in.",
+      "overlays": [
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 20,
+          "unit": "%",
+          "label": "of the town buried",
+          "at": [
+            0.1,
+            0.9
+          ],
+          "word": "fifth"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "say": "Dozens of pumps were flown in,",
+      "clip_start": 2,
+      "cutaway": false,
+      "image": "Wide shot of a small island airfield under ash: two big grey propeller cargo planes with their rear ramps open, rows of large orange water pumps being unloaded onto the runway by a forklift. Generic aircraft with no markings or writing.",
+      "cast": [],
+      "motion": "The forklift drives a pump off the plane's ramp, propellers slowly turn. Slow pan."
+    },
+    {
+      "id": "s13",
+      "say": "and plastic pipes were dragged across the lava.",
+      "clip_start": 1,
+      "cutaway": false,
+      "image": "The BULLDOZER tows a very long black PIPE across a steaming black lava field. FIREMAN and CREW_A walk beside the pipe, guiding it through the steam. Show only those two workers.",
+      "cast": [
+        "BULLDOZER",
+        "PIPE",
+        "FIREMAN",
+        "CREW_A"
+      ],
+      "motion": "The bulldozer drags the long pipe across the lava, the firemen walk beside it, steam rolls.",
+      "avoid": [
+        [
+          0,
+          0.15,
+          0.42,
+          0.62
+        ]
+      ]
+    },
+    {
+      "id": "s14",
+      "say": "Empty, they melted.",
+      "clip_start": 4.5,
+      "cutaway": true,
+      "image": "Science-demonstration cutaway on a plain dark grey studio floor in front of a soft grey studio background, no landscape: a clean rectangular slab of glowing orange lava with a dark crust, and an empty black PIPE lying on it is collapsing and melting, sagging into the hot rock, curling and smoking. Its cut end faces the camera and shows it is empty inside.",
+      "cast": [
+        "PIPE"
+      ],
+      "motion": "The empty pipe sags and melts into the hot lava, curling and smoking."
+    },
+    {
+      "id": "s15",
+      "say": "Full of seawater, they survived.",
+      "clip_start": 0.8,
+      "cutaway": true,
+      "image": "The same science-demonstration set on a plain dark grey studio floor in front of a soft grey studio background, no landscape: a clean rectangular slab of glowing orange lava with a dark crust, and a black PIPE lying on it; its cut end faces the camera and shows it is completely full of flowing blue seawater, and the pipe stays perfectly round and whole, only a little steam rising from its outside.",
+      "cast": [
+        "PIPE"
+      ],
+      "motion": "Seawater flows through the full pipe, it stays round, a little steam rises off it."
+    },
+    {
+      "id": "s16",
+      "say": "The lava stopped a hundred metres from the harbour mouth,",
+      "clip_start": 4.2,
+      "cutaway": false,
+      "image": "Straight top-down aerial view like a map: on the left a huge field of grey-black steaming lava; its front edge has stopped just short of the narrow harbour mouth, leaving a thin strip of open blue water between the lava and the harbour entrance; the fishing boats are safe inside the curved harbour; the colourful houses along the shore. Clear and readable from above.",
+      "cast": [
+        "TOWN"
+      ],
+      "motion": "Steam drifts over the stopped lava edge, the water in the harbour mouth stays open. Slow push.",
+      "overlays": [
+        {
+          "type": "counter",
+          "from": 100,
+          "to": 100,
+          "unit": " m",
+          "label": "from the harbour mouth",
+          "at": [
+            0.2,
+            0.95
+          ],
+          "word": "hundred"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "say": "and became a wall",
+      "clip_start": 1.4,
+      "cutaway": false,
+      "image": "Sea-level wide shot: big grey storm waves smash against a new black rock wall of cooled lava, throwing spray high; behind the wall, the harbour water is calm and flat.",
+      "cast": [],
+      "motion": "Big waves smash against the black lava wall and throw spray, the harbour water stays calm."
+    },
+    {
+      "id": "s18",
+      "say": "that shelters the harbour to this day.",
+      "clip_start": 2.5,
+      "cutaway": false,
+      "image": "Calm golden evening, today: a long, high, jagged wall of black lava rock, clearly volcanic new land with rough craggy black stone, now runs along the outside of the harbour and shelters it from the open sea; small fishing boats sail out past the end of the black lava wall into calm water; the colourful TOWN behind, the volcano cone quiet, green and grey. On top of the black lava wall in the foreground stands the FIREMAN, older now with grey hair, in a plain dark jacket, seen from behind, watching the boats. Use only his build and features from the reference. Leave out his helmet and firefighting uniform. Only this one person appears.",
+      "cast": [
+        "TOWN",
+        "FIREMAN"
+      ],
+      "motion": "The fishing boats sail out past the lava wall in calm evening light. Slow drift.",
+      "avoid": [
+        [
+          0.36,
+          0.3,
+          0.64,
+          0.64
+        ]
+      ]
+    }
+  ]
+}

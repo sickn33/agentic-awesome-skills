@@ -216,7 +216,7 @@ Verify the tenant, team/chat/channel IDs and recipients before a write; display 
 | List joined teams | MICROSOFT_TEAMS_LIST_USER_JOINED_TEAMS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Microsoft Teams connection in Rube MCP to locate a team and channel or prepare a message for that audience. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

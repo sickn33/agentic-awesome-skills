@@ -195,7 +195,7 @@ async def main():
 7. **Exclude unused credentials** to speed up authentication
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to choose credentials and authenticate an Azure SDK client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

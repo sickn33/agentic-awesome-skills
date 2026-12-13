@@ -13,7 +13,7 @@ license_source: https://github.com/jonathimer/devmarketing-skills/blob/main/LICE
 # Reducing Time-to-First-API-Call
 ## When to Use
 
-Use this skill when you need reduce time-to-first-API-call (TTFAC) by optimizing every step of the developer onboarding journey. This skill covers authentication simplification, sandbox environments, interactive documentation, and identifying and eliminating common failure points. Trigger phrases: "API...
+Use when developers have trouble reaching their first successful API call. Trace the path from credentials to a verified response.
 
 
 The time between a developer discovering your API and successfully making their first call is the most critical window in your entire developer journey. Every minute of friction here costs you potential users.

@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Use when the user has a conversational AI / voice agent integration intent but has not named a specific scenario. Web-only; covers voice agent demo, live subtitles and LLM/STT/TTS provider switching.
 
+### Working from this catalog
+
+For an unspecified TRTC voice agent, clarify whether the user needs tutoring, interpretation or service escalation before selecting a specialized workflow. For a general prototype, test start, interruption and stop with synthetic audio.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 ---
 

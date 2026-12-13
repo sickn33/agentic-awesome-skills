@@ -13,7 +13,7 @@ license_source: https://github.com/jonathimer/devmarketing-skills/blob/main/LICE
 # Developer SEO
 ## When to Use
 
-Use this skill when you need sEO strategy for technical queries and developer audiences. Covers keyword research for "how to X in language" queries, error message SEO, Stack Overflow-style content, technical long-tail keywords, and competing with official documentation sites. Use when asked about: - SEO for...
+Use when planning content around developer search queries, technical terms and intent. For React implementation work, use `frontend-seo`.
 
 
 ## Overview

@@ -271,7 +271,7 @@ consumer.subscribe({
 7. **Monitor lag** - Track `lastEnqueuedSequenceNumber` vs processed sequence
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to process partitioned Event Hubs streams and coordinate consumer checkpoints.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

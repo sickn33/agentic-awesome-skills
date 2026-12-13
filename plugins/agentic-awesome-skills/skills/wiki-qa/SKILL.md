@@ -36,7 +36,7 @@ Answer repository questions grounded entirely in source code evidence.
 - Think step by step before answering
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to answer a focused question about a repository with evidence from its code.
 
 ## Example
 

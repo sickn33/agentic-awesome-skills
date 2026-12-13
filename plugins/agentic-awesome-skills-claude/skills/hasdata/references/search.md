@@ -85,14 +85,16 @@ resp = requests.get(
 
 Params: `q` (required), `location`, `uule`, `gl`. Response:
 
+Abbreviated response. The metadata and table objects are shown without their fields.
+
 ```json
 {
-  "requestMetadata": {...},
+  "requestMetadata": {},
   "textBlocks": [
     {"type":"heading","snippet":"..."},
     {"type":"paragraph","snippet":"...","snippetHighlightedWords":["..."]},
     {"type":"list","list":[{"snippet":"..."}]},
-    {"type":"table","table":{...}},
+    {"type":"table","table":{}},
     {"type":"code","code":"..."}
   ],
   "references": [{"index":1,"link":"...","title":"...","snippet":"...","source":"..."}]

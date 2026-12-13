@@ -2,7 +2,7 @@
 name: clearstream-sec-edgar-xbrl
 description: "Fetch SEC EDGAR 10-K/10-Q/8-K filings, parsed Form 4 insider XML, XBRL ratios, red flags, and RAG chunks via ClearStream MCP or Apify REST API."
 category: data
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-12-10"
@@ -34,6 +34,8 @@ Disclosure: This skill and the `clearstream/sec-edgar-filings-rag-api` Apify Act
 - Use `xvary-stock-research` instead when the user specifically wants a local offline Python four-pillar equity scorecard combining market price quotes with EDGAR metadata.
 
 ## Prerequisites
+
+Use a public filing identifier for the initial query. Check provider quotas and charges first. Keep access keys out of logs and verify extracted numbers against the filing date, units and period before comparison.
 
 - Network access to `mcp.apify.com` (for Streamable HTTP MCP) or `api.apify.com` (for REST).
 - An Apify account and credential in the `APIFY_TOKEN` environment variable (free tier at https://console.apify.com/settings/integrations includes `$5/month` usage credit with no credit card required). Ask before the user creates an account, and never ask them to paste a token into chat.

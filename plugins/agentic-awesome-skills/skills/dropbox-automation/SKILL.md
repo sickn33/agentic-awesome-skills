@@ -232,7 +232,7 @@ Several Dropbox operations run asynchronously:
 | Check batch status | `DROPBOX_CHECK_MOVE_BATCH` | `async_job_id` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Dropbox connection in Rube MCP to find a shared folder or transfer files to an approved path. Confirm the account and scope before making changes.
 
 ## Example
 

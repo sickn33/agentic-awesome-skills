@@ -19,7 +19,7 @@ Reproduce the localized key chosen for a captured LC_MESSAGES value using Deskto
 ## When to Use
 
 - Use when an exported localized launcher unexpectedly uses a different language, country or modifier variant.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-desktop-id-precedence-testing` if the entire desktop file appears to come from the wrong directory.
 
 ## Prerequisites
 

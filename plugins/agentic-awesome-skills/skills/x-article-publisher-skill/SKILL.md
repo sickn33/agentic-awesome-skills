@@ -14,7 +14,7 @@ Publish articles to X/Twitter
 
 ## When to Use This Skill
 
-Use this skill when you need to work with publish articles to x/twitter.
+Use to prepare an article for X. Confirm the destination account and final content before publishing.
 
 ## Procedure
 

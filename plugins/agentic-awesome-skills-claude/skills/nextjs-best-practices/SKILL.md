@@ -207,7 +207,7 @@ app/
 > **Remember:** Server Components are the default for a reason. Start there, add client only when needed.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when choosing routing, data fetching and server or client boundaries in Next.js.
 
 ## Version scope
 

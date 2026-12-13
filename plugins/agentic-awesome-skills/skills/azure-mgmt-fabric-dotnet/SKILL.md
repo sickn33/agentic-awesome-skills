@@ -342,7 +342,7 @@ catch (RequestFailedException ex)
 - [Fabric Capacity Management](https://learn.microsoft.com/fabric/admin/service-admin-portal-capacity-settings)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to inspect and manage Fabric capacity resources.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

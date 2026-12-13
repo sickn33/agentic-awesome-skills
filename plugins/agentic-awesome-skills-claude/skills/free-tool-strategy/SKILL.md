@@ -49,7 +49,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 ---
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to evaluate whether a free calculator, generator or assessment can attract the right prospective customers.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

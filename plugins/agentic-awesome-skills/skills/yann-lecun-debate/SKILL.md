@@ -26,7 +26,7 @@ Sub-skill de debates e posições de Yann LeCun. Cobre críticas técnicas detal
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para comparar argumentos de Yann LeCun em debates sobre aprendizagem e inteligência artificial.
 
 ## Do Not Use This Skill When
 

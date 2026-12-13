@@ -193,7 +193,7 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 | Get carousel children | INSTAGRAM_GET_IG_MEDIA_CHILDREN | ig_media_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Instagram connection in Rube MCP to prepare an image, video or carousel for an authorized account. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

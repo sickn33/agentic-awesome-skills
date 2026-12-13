@@ -9,8 +9,9 @@ This file contains detailed patterns, checklists, and code samples referenced by
 Set up comprehensive debugging environments:
 
 **VS Code Debug Configuration**
+**.vscode/launch.json**
+
 ```json
-// .vscode/launch.json
 {
     "version": "0.2.0",
     "configurations": [
@@ -1230,8 +1231,9 @@ Create a debug dashboard for monitoring:
 Configure IDE debugging features:
 
 **IDE Debug Extensions**
+**.vscode/extensions.json**
+
 ```json
-// .vscode/extensions.json
 {
     "recommendations": [
         "ms-vscode.vscode-js-debug",
@@ -1246,8 +1248,11 @@ Configure IDE debugging features:
         "formulahendry.code-runner"
     ]
 }
+```
 
-// .vscode/tasks.json
+**.vscode/tasks.json**
+
+```json
 {
     "version": "2.0.0",
     "tasks": [

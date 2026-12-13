@@ -257,7 +257,7 @@ Before responding, confirm:
 
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to analyze how a buyer perceives choices, uncertainty and value in a marketing message.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

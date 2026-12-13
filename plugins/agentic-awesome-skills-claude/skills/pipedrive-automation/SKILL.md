@@ -226,7 +226,7 @@ Pagination depends on API/tool version; follow the discovered cursor or offset c
 | Add product to deal | `PIPEDRIVE_ADD_A_PRODUCT_TO_A_DEAL` | `id`, `product_id`, `item_price` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Pipedrive connection in Rube MCP to review deals, people and organizations in a sales pipeline. Confirm the account and scope before making changes.
 
 ## Example
 

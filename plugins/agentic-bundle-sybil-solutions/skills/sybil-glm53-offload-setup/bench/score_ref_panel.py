@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score an SGLang server against the exllamav3 reference panel (reference/qwen3.8-flash-next-exl3-ref-panel.json):
+"""Score an SGLang server against the exllamav3 reference panel (reference/glm-5.3-flash-exl3-ref-panel.json):
 teacher-force each panel sequence (`tokens` = prompt + reference greedy completion) and compare the server's
 distributions at positions prompt_len-1 .. end with the reference top-20 logprobs.
 
@@ -7,9 +7,11 @@ Metrics: top-1 agreement (server argmax == reference argmax), mean KL(ref || ser
 (both renormalised over those 20 ids; server logprobs for the ids come from `token_ids_logprob`, exact), plus the
 fraction of positions where the reference greedy token is the server argmax.
 
-  python3 tools/score_ref_panel.py --url http://127.0.0.1:30100 --panel ref_panel.json --out score.json
+  python3 bench/score_ref_panel.py --url http://127.0.0.1:30100 --panel ref_panel.json --out score.json
 """
 import argparse
+import hashlib
+from pathlib import Path
 import json
 import math
 import urllib.request
@@ -21,13 +23,42 @@ def post(url, path, payload, timeout=3600):
         return json.loads(r.read())
 
 
+def load_panel(filename):
+    """Support standalone arrays and the packaged, lossless two-part panel."""
+    path = Path(filename)
+    panel = json.loads(path.read_bytes())
+    if isinstance(panel, list):
+        return panel
+    if panel != {
+        "format": "glm53-panel-v1", "records": 8,
+        "sha256": "3445baefa35851f7f431b4f46fc2266a9d234d79526b1d4fc1216093f552f269",
+    }:
+        raise ValueError("Unknown panel format")
+    # Fixed sibling names only. Check both the array delimiters and the exact
+    # bytes of the upstream file before making a request to the model server.
+    parts = []
+    for index in (1, 2):
+        part = path.with_suffix(f".part{index}.json")
+        if part.is_symlink() or not part.is_file():
+            raise ValueError("Missing or linked panel part")
+        with part.open("rb") as stream:
+            data = stream.read(1024 * 1024 + 1)
+        if len(data) > 1024 * 1024 or not data.startswith(b"[") or not data.endswith(b"]"):
+            raise ValueError("Invalid panel part")
+        parts.append(data)
+    original = parts[0][:-1] + b", " + parts[1][1:]
+    if hashlib.sha256(original).hexdigest() != panel["sha256"]:
+        raise ValueError("Panel digest mismatch")
+    return json.loads(original)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:30100")
     ap.add_argument("--panel", required=True)
     ap.add_argument("--out")
     a = ap.parse_args()
-    panel = json.load(open(a.panel))
+    panel = load_panel(a.panel)
     tot = {"pos": 0, "top1": 0, "kl": 0.0, "greedy": 0}
     per = []
     for i, item in enumerate(panel):

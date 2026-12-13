@@ -22,18 +22,14 @@ tags for any page. Trigger phrases include: "write meta tags",
 ````json
 {
   "page_title": "string — working title of the page",
-  "page_type": "landing-page | blog-post | pillar-page | 
-                product-page | homepage | category-page",
+  "page_type": "landing-page | blog-post | pillar-page | product-page | homepage | category-page",
   "primary_keyword": "string — the main keyword this page targets",
   "secondary_keywords": ["string"],
-  "content_summary": "string — 2–4 sentences describing 
-                       what the page covers and who it is for",
+  "content_summary": "string — 2–4 sentences describing what the page covers and who it is for",
   "target_audience": "string — who is searching for this page",
   "cta_intent": "learn | buy | try | compare | download | sign-up",
-  "usp": "string — the single strongest differentiator 
-          or benefit to lead with",
-  "brand_name": "string — optional, include if brand 
-                 should appear in title tag"
+  "usp": "string — the single strongest differentiator or benefit to lead with",
+  "brand_name": "string — optional, include if brand should appear in title tag"
 }
 ````
 

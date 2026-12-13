@@ -83,50 +83,50 @@ dpia_template:
 ```yaml
 gdpr_compliance_checklist:
   governance:
-    - [ ] Data Protection Officer appointed (if required under Art. 37)
-    - [ ] Records of Processing Activities (ROPA) maintained
-    - [ ] Privacy policies published and up to date
-    - [ ] Data protection training conducted for all staff
-    - [ ] Data breach response plan documented and tested
+    - "[ ] Data Protection Officer appointed (if required under Art. 37)"
+    - "[ ] Records of Processing Activities (ROPA) maintained"
+    - "[ ] Privacy policies published and up to date"
+    - "[ ] Data protection training conducted for all staff"
+    - "[ ] Data breach response plan documented and tested"
 
   lawful_processing:
-    - [ ] Legal basis identified and documented for each processing activity
-    - [ ] Consent mechanisms comply with Art. 7 (freely given, specific, informed)
-    - [ ] Consent withdrawal is as easy as giving consent
-    - [ ] Legitimate interest assessments completed where applicable
-    - [ ] Special category data has Art. 9 legal basis documented
+    - "[ ] Legal basis identified and documented for each processing activity"
+    - "[ ] Consent mechanisms comply with Art. 7 (freely given, specific, informed)"
+    - "[ ] Consent withdrawal is as easy as giving consent"
+    - "[ ] Legitimate interest assessments completed where applicable"
+    - "[ ] Special category data has Art. 9 legal basis documented"
 
   data_subject_rights:
-    - [ ] DSAR intake process established (multiple channels)
-    - [ ] Identity verification procedure defined
-    - [ ] Response within one calendar month; justified extension up to two further months communicated with reasons within the initial month
-    - [ ] Right to access implemented and tested
-    - [ ] Right to rectification implemented
-    - [ ] Right to erasure implemented with legal retention exceptions
-    - [ ] Right to portability implemented (structured, machine-readable export)
-    - [ ] Right to object implemented (especially for direct marketing)
+    - "[ ] DSAR intake process established (multiple channels)"
+    - "[ ] Identity verification procedure defined"
+    - "[ ] Response within one calendar month; justified extension up to two further months communicated with reasons within the initial month"
+    - "[ ] Right to access implemented and tested"
+    - "[ ] Right to rectification implemented"
+    - "[ ] Right to erasure implemented with legal retention exceptions"
+    - "[ ] Right to portability implemented (structured, machine-readable export)"
+    - "[ ] Right to object implemented (especially for direct marketing)"
 
   technical_measures:
-    - [ ] Risk-appropriate technical/organizational measures, including encryption where appropriate; GDPR does not mandate one cipher everywhere
-    - [ ] Pseudonymization applied where feasible
-    - [ ] Access controls enforce least privilege
-    - [ ] Audit logging of personal data access
-    - [ ] Data retention automated with defined schedules
-    - [ ] Secure deletion procedures verified
+    - "[ ] Risk-appropriate technical/organizational measures, including encryption where appropriate; GDPR does not mandate one cipher everywhere"
+    - "[ ] Pseudonymization applied where feasible"
+    - "[ ] Access controls enforce least privilege"
+    - "[ ] Audit logging of personal data access"
+    - "[ ] Data retention automated with defined schedules"
+    - "[ ] Secure deletion procedures verified"
 
   third_parties:
-    - [ ] Data Processing Agreements signed with all processors
-    - [ ] Sub-processor notification mechanism in place
-    - [ ] International transfer safeguards implemented (SCCs, etc.)
-    - [ ] Transfer Impact Assessments completed
-    - [ ] Processor compliance verified periodically
+    - "[ ] Data Processing Agreements signed with all processors"
+    - "[ ] Sub-processor notification mechanism in place"
+    - "[ ] International transfer safeguards implemented (SCCs, etc.)"
+    - "[ ] Transfer Impact Assessments completed"
+    - "[ ] Processor compliance verified periodically"
 
   breach_management:
-    - [ ] Breach detection and assessment procedures documented
-    - [ ] Supervisory notification without undue delay and where feasible within 72 hours of awareness when required by Article33 risk criteria
-    - [ ] Individual notification procedures for high-risk breaches
-    - [ ] Breach register maintained
-    - [ ] Post-breach review and improvement process
+    - "[ ] Breach detection and assessment procedures documented"
+    - "[ ] Supervisory notification without undue delay and where feasible within 72 hours of awareness when required by Article33 risk criteria"
+    - "[ ] Individual notification procedures for high-risk breaches"
+    - "[ ] Breach register maintained"
+    - "[ ] Post-breach review and improvement process"
 ```
 
 

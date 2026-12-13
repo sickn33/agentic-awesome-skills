@@ -225,7 +225,7 @@ Feature flags support sophisticated targeting:
 | User profile | POSTHOG_RETRIEVE_CURRENT_USER_PROFILE | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the PostHog connection in Rube MCP to inspect product events or prepare a tracking request. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

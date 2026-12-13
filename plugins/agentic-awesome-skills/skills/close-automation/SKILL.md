@@ -217,7 +217,7 @@ Close data model:
 | Delete call | CLOSE_DELETE_CALL | call_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Close CRM connection in Rube MCP to manage leads, calls and customer activity. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

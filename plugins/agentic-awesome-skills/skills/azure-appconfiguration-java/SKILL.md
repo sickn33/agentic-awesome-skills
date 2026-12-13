@@ -470,7 +470,7 @@ try {
 | Troubleshooting | https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/appconfiguration/azure-data-appconfiguration/TROUBLESHOOTING.md |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to read application settings or feature flags from an App Configuration store.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

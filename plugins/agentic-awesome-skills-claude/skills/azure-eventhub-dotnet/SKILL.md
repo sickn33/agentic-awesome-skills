@@ -371,7 +371,7 @@ processor.ProcessEventAsync += async args =>
 | `Microsoft.Azure.WebJobs.Extensions.EventHubs` | Azure Functions binding | `dotnet add package Microsoft.Azure.WebJobs.Extensions.EventHubs` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to process partitioned Event Hubs streams and coordinate consumer checkpoints.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

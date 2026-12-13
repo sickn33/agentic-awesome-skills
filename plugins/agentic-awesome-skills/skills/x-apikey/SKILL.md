@@ -2,7 +2,7 @@
 name: x-apikey
 description: "Discover live models and pricing on x-apikey.com and call unified OpenAI-compatible LLMs, 4K image generation, embeddings, and XVoice Studio TTS via curl or Python SDK."
 category: ai-ml
-risk: safe
+risk: critical
 source: https://github.com/thieuhoangviet/openclaw-x-apikey/blob/c9b3cfaf83503f9a012280ba3056ee2938d61038/SKILL.md
 source_repo: thieuhoangviet/openclaw-x-apikey
 source_type: official
@@ -31,6 +31,8 @@ Billing is **self-serve Pay-As-You-Go** starting from `~$1 USD` (`1 credit = 1,0
 - Do not use when you need an offline, local-only, provider-free gateway without external API calls (prefer `unified-ai-gateway` for local Dockerized setups).
 
 ## Prerequisites
+
+Separate catalog lookup from inference. Provide an offline request example unless the user authorized sending that payload to the gateway and approved the spending limit. Never place a real key in an example.
 
 - **Network access** to `https://x-apikey.com` (public catalog/status JSON) and `https://api.x-apikey.com/v1` (authenticated inference endpoints).
 - **API key** stored in environment variable `XAPIKEY_API_KEY` from a funded self-serve Pay-As-You-Go account at [x-apikey.com](https://x-apikey.com). Public pricing and status endpoints require no key; generation endpoints consume account credits.
@@ -136,7 +138,7 @@ Expected result (illustrative): Lists active models from the live JSON (e.g., de
 
 ## Safety and side effects
 
-- **Risk level:** `safe` — live pricing/status discovery is read-only (`GET` JSON). Calling chat, image, embedding, or TTS endpoints transmits user prompts/text to `api.x-apikey.com` or `x-apikey.com` and consumes Pay-As-You-Go account credits.
+- **Risk level:** `critical` — live pricing/status discovery is read-only (`GET` JSON). Calling chat, image, embedding, or TTS endpoints transmits user prompts/text to `api.x-apikey.com` or `x-apikey.com` and consumes Pay-As-You-Go account credits.
 - **Credential hygiene:** Read `XAPIKEY_API_KEY` solely from environment variables; never hardcode, echo, or commit API keys into tracked files or outputs.
 - **Spend confirmation:** Confirm model choice and scope with the user before executing large batches or high-cost frontier/4K generation jobs.
 

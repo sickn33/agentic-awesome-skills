@@ -13,7 +13,7 @@ license_source: https://github.com/Wolfe-Jam/faf-skills/blob/main/LICENSE
 # FAF Context — Give the AI What It Needs
 ## When to Use
 
-Use this skill when you need get your project to 100% ✪ AI-readiness, fast — the AI auto-detects your stack and only asks for what it can't know (your goal and the human "why"). Least typing, maximum context. For time-conscious builders; feeds into faf-expert for depth.
+Use to check which project context is missing from a .faf file before handing work to an AI tool.
 
 
 **AI writes its best code when it has your project's context. This skill helps you hand it over — fast, and to 100%.**

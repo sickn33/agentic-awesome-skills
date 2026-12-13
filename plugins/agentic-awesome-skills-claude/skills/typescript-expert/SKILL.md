@@ -222,8 +222,9 @@ command -v typesync >/dev/null 2>&1 && npx typesync  # Install missing @types pa
 - Performance: Nx often performs better on large monorepos (>50 packages)
 
 **TypeScript Monorepo Configuration**
+**Root tsconfig.json**
+
 ```json
-// Root tsconfig.json
 {
   "references": [
     { "path": "./packages/core" },
@@ -430,7 +431,7 @@ Slow language server? → Exclude node_modules, limit files in tsconfig
 Always validate changes don't break existing functionality before considering the issue resolved.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when investigating TypeScript inference, compiler errors, module resolution or build configuration. Reproduce the issue with the project compiler and tsconfig.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

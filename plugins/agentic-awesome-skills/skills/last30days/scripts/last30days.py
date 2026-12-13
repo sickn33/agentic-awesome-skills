@@ -8,7 +8,7 @@ Usage:
 Options:
     --mock              Use fixtures instead of real API calls
     --emit=MODE         Output mode: compact|json|md|context|path (default: compact)
-    --sources=MODE      Source selection: auto|reddit|x|both (default: auto)
+    --sources=MODE      Source selection: auto|reddit|x|both|web (default: auto)
     --quick             Faster research with fewer sources (8-12 each)
     --deep              Comprehensive research with more sources (50-70 Reddit, 40-60 X)
     --debug             Enable verbose debug logging
@@ -288,7 +288,7 @@ def main():
     )
     parser.add_argument(
         "--sources",
-        choices=["auto", "reddit", "x", "both"],
+        choices=["auto", "reddit", "x", "both", "web"],
         default="auto",
         help="Source selection",
     )
@@ -339,7 +339,7 @@ def main():
         sys.exit(1)
 
     # Load config
-    config = env.get_config()
+    config = {} if args.mock or args.sources == "web" else env.get_config()
 
     # Check available sources
     available = env.get_available_sources(config)
@@ -364,32 +364,24 @@ def main():
     # Get date range
     from_date, to_date = dates.get_date_range(30)
 
-    # Check what keys are missing for promo messaging
-    missing_keys = env.get_missing_keys(config)
+    # Determine coverage only for automatic selection
+    missing_keys = env.get_missing_keys(config) if args.sources == "auto" and not args.mock else "none"
 
     # Initialize progress display
-    progress = ui.ProgressDisplay(args.topic, show_banner=True)
+    progress = ui.ProgressDisplay(args.topic, show_banner=False)
 
-    # Show promo for missing keys BEFORE research
-    if missing_keys != 'none':
-        progress.show_promo(missing_keys)
-
-    # Select models
+    # Do not discover models for providers outside the chosen scope.
     if args.mock:
-        # Use mock models
-        mock_openai_models = load_fixture("models_openai_sample.json").get("data", [])
-        mock_xai_models = load_fixture("models_xai_sample.json").get("data", [])
-        selected_models = models.get_models(
-            {
-                "OPENAI_API_KEY": "mock",
-                "XAI_API_KEY": "mock",
-                **config,
-            },
-            mock_openai_models,
-            mock_xai_models,
-        )
-    else:
-        selected_models = models.get_models(config)
+        config = {"OPENAI_API_KEY": "mock", "XAI_API_KEY": "mock"}
+    if sources not in ("both", "all", "reddit", "reddit-web"):
+        config.pop("OPENAI_API_KEY", None)
+    if sources not in ("both", "all", "x", "x-web"):
+        config.pop("XAI_API_KEY", None)
+    selected_models = models.get_models(
+        config,
+        load_fixture("models_openai_sample.json").get("data", []) if args.mock else None,
+        load_fixture("models_xai_sample.json").get("data", []) if args.mock else None,
+    )
 
     # Determine mode string
     if sources == "all":
@@ -465,9 +457,6 @@ def main():
     # Generate context snippet
     report.context_snippet_md = render.render_context_snippet(report)
 
-    # Write outputs
-    render.write_outputs(report, raw_openai, raw_xai, raw_reddit_enriched)
-
     # Show completion
     if sources == "web":
         progress.show_web_only_complete()
@@ -497,24 +486,12 @@ def output_result(
     elif emit_mode == "context":
         print(report.context_snippet_md)
     elif emit_mode == "path":
-        print(render.get_context_path())
+        print(render.write_outputs(report))
 
-    # Output WebSearch instructions if needed
+    # Preserve the JSON and single-path stdout contracts.
     if web_needed:
-        print("\n" + "="*60)
-        print("### WEBSEARCH REQUIRED ###")
-        print("="*60)
-        print(f"Topic: {topic}")
-        print(f"Date range: {from_date} to {to_date}")
-        print("")
-        print("Claude: Use your WebSearch tool to find 8-15 relevant web pages.")
-        print("EXCLUDE: reddit.com, x.com, twitter.com (already covered above)")
-        print("INCLUDE: blogs, docs, news, tutorials from the last 30 days")
-        print("")
-        print("After searching, synthesize WebSearch results WITH the Reddit/X")
-        print("results above. WebSearch items should rank LOWER than comparable")
-        print("Reddit/X items (they lack engagement metrics).")
-        print("="*60)
+        print("Web search is still required. Verify dates and primary sources before synthesis.",
+              file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 name: codebase-cleanup-tech-debt
-description: "Identify technical debt from actual code and change history, estimate its impact, and prioritize bounded improvements with explicit assumptions."
+description: "Compatibility alias of code-refactoring-tech-debt. Estimate technical debt from code and change history and prioritize improvements."
 risk: critical
 source: community
 date_added: "2026-02-27"

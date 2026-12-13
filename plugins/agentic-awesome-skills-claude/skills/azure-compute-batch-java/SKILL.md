@@ -382,7 +382,7 @@ try {
 | Samples | https://github.com/azure/azure-batch-samples |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to manage Batch pools, jobs and compute tasks.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

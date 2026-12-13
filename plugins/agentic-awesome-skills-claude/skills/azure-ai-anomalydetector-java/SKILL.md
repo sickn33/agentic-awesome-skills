@@ -264,7 +264,7 @@ AZURE_ANOMALY_DETECTOR_API_KEY=<your-api-key>
 - "Azure AI Anomaly Detector"
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to inspect time-series samples with an existing Anomaly Detector client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

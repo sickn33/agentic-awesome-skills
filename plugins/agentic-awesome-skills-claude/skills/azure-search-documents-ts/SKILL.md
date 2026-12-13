@@ -274,7 +274,7 @@ import {
 6. **Monitor query performance** - Use `includeTotalCount: true` sparingly in production
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to build Azure AI Search indexes and query indexed documents.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

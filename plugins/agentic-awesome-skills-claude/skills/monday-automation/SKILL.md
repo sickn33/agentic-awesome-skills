@@ -235,7 +235,7 @@ Different column types require different value formats:
 | Raw GraphQL mutation | `MONDAY_CREATE_OBJECT` | `query`, `variables` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Monday.com connection in Rube MCP to manage boards, groups, items and column values. Confirm the account and scope before making changes.
 
 ## Example
 

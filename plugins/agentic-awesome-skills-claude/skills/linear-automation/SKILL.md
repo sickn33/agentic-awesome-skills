@@ -183,7 +183,7 @@ Resolve the exact workspace/store and target IDs. Reading data does not authoriz
 | Run GraphQL | LINEAR_RUN_QUERY_OR_MUTATION | query, variables |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Linear connection in Rube MCP to triage team issues or organize project work. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

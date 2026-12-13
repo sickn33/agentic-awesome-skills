@@ -58,6 +58,8 @@ Simplified:
 LTV = ARPU × Average Customer Lifetime × Gross Margin%
 ```
 
+For an observed horizon, sum each period’s total cohort contribution discounted to acquisition, then divide by the original customer count. For end-of-period flows use Σ(contribution_t / (1 + r)^t) / initial customers, starting at t = 1 with a matching periodic rate. State the horizon and any terminal value. Zero churn gives no finite undiscounted perpetual LTV under constant positive margin.
+
 **LTV:CAC Ratio**
 ```
 LTV:CAC = LTV / CAC
@@ -72,6 +74,8 @@ LTV:CAC = LTV / CAC
 ```
 CAC Payback = CAC / (ARPU × Gross Margin%)
 ```
+
+This ratio measures active customer periods at constant margin. For cohort payback, find the first period when cumulative contribution per original customer covers CAC. At 30 per active month, 5% monthly churn after billing and CAC 150, five payments yield only 135.73 per original customer on average. Six yield 158.94. Report unrecovered cost if the observed window ends earlier.
 
 **Benchmarks:**
 - < 12 months = Excellent

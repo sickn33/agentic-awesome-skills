@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The turtle that needed wheels</title>
+<style>
+*{margin:0;padding:0}
+body{background:#102e47;overflow:hidden}
+main{width:min(100vw,56.25vh);aspect-ratio:9/16;position:relative;margin:auto}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<main>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="fx" width="1080" height="1920"></canvas>
+</main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script src="../examples/turtle/story.js"></script>
+<script src="start.js"></script>
+</html>

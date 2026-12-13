@@ -72,7 +72,7 @@ When a separately reviewed relay is installed, the upstream example uses it. It 
 positional instruction, captures the JSON event stream, and writes `result.json`.
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a model / provider:        add --model <id>  --provider <name>
 # read-only planning pass:          add --plan   (forces --auto-approve false)
 # deny approval-required tools:     add --auto-approve false
