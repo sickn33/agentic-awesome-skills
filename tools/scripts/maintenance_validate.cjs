@@ -2,6 +2,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const { isolatedCheckoutArgs } = require("./isolated_checkout.cjs");
 const os = require("node:os");
 const { spawn, spawnSync } = require("node:child_process");
 const { parseRawDiff } = require("../lib/git-raw-diff");
@@ -151,7 +152,7 @@ function prepareWebCopy(root, headSha) {
   const cleanup = () => fs.rmSync(directory, { recursive: true, force: true });
   try {
     git(root, ["clone", "--shared", "--no-checkout", root, directory]);
-    git(directory, ["checkout", "--detach", headSha]);
+    git(directory, isolatedCheckoutArgs(headSha));
     git(directory, ["remote", "remove", "origin"]);
     // Preview generators have already run once. Copy their actual bytes, not a
     // second generation, and retain exact Git history for prerender lastmod.
