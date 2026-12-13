@@ -11,6 +11,7 @@ from typing import TypedDict
 import yaml
 from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 from plugin_compatibility import build_report as build_plugin_compatibility_report
 from plugin_compatibility import compatibility_by_path as plugin_compatibility_by_path
 
@@ -873,7 +874,7 @@ def parse_frontmatter(content: str) -> dict[str, object]:
     sanitized_yaml = '\n'.join(sanitized_lines)
     
     try:
-        parsed = yaml.safe_load(sanitized_yaml) or {}
+        parsed = safe_load(sanitized_yaml) or {}
         parsed = normalize_yaml_value(parsed)
         if not isinstance(parsed, Mapping):
             print("⚠️ YAML frontmatter must be a mapping/object")

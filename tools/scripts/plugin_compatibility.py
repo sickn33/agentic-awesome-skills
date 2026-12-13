@@ -16,6 +16,7 @@ import yaml
 
 from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 
 PLUGIN_COMPATIBILITY_PATH = Path("data") / "plugin-compatibility.json"
@@ -77,7 +78,7 @@ def parse_frontmatter(content: str) -> dict[str, Any]:
         return {}
 
     try:
-        parsed = yaml.safe_load(match.group(1)) or {}
+        parsed = safe_load(match.group(1)) or {}
     except yaml.YAMLError:
         return {}
 
