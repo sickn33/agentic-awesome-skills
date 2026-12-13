@@ -43,6 +43,7 @@ jobs:
         with:
           name: runtime-candidate-${{ github.run_attempt }}
           path: ${{ runner.temp }}/distribution/*
+          compression-level: 0
           if-no-files-found: error
           retention-days: 1
   prepared-distribution:
