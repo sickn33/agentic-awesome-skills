@@ -6,6 +6,7 @@ Machine-readable classification is in `tools/config/maintenance-policy.json`; th
 | --- | --- |
 | editorial | Documentation consistency/references and docs security |
 | catalog | Global schema, warning budget, source credits, ephemeral indexes, references, catalog integrity, docs security |
+| script-tests | Only exact standalone tests in `scriptTestFiles`. Keep full prerequisites and the complete script suite. Omit web coverage/build. New test names, runners and production scripts remain full unless independently classified. |
 | runtime | Catalog checks plus runtime, installer and packaging tests |
 | web | Catalog checks plus web coverage/build |
 | distribution | Exact prepared snapshot, schema/references/security/plugin/bundle/catalog integrity; full product validation on immutable candidate |

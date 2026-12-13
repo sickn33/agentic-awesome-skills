@@ -5,6 +5,12 @@
   "editorialFiles": ["CHANGELOG.md", "walkthrough.md"],
   "editorialPrefixes": ["docs/users/", "docs_zh-CN/users/", "docs/vietnamese/"],
   "operationalSkills": ["antigravity-maintainer-batch-release", "antigravity-workflows"],
+  "scriptTestFiles": [
+    "tools/scripts/tests/installer_cli_args.test.js",
+    "tools/scripts/tests/installer_filters.test.js",
+    "tools/scripts/tests/test_skill_installer_copy_tree.py",
+    "tools/scripts/tests/test_yaml_loader.py"
+  ],
   "runtimePrefixes": ["tools/bin/", "tools/lib/aas-v1/"],
   "webPrefixes": ["apps/web-app/src/"],
   "snapshotPolicy": "release-only",

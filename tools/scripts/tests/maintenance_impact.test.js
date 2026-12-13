@@ -44,3 +44,40 @@ try {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /clean immutable source checkout/);
 } finally { fs.rmSync(fixture, {recursive: true, force: true}); }
+
+const { splitComponentChecks } = require("../../lib/maintenance-impact");
+const { commandsFor } = require("../maintenance_validate.cjs");
+const standalone = [
+  "tools/scripts/tests/installer_cli_args.test.js",
+  "tools/scripts/tests/installer_filters.test.js",
+  "tools/scripts/tests/test_skill_installer_copy_tree.py",
+  "tools/scripts/tests/test_yaml_loader.py",
+];
+const full = checkPlan("full");
+const scoped = standalone.map(file => change(file));
+for (const records of [...scoped.map(record => [record]), scoped]) {
+  const { profile } = classifyImpact(records);
+  assert.equal(profile, "script-tests");
+  const checks = checkPlan(profile);
+  assert.deepEqual(checks, full.filter(check => check !== "web"));
+  assert.deepEqual(splitComponentChecks(checks).dedicatedChecks, ["test"]);
+  assert.deepEqual(checks.flatMap(check => commandsFor(check)).filter(([, args]) => args[1].startsWith("app:")), []);
+}
+for (const file of [
+  "tools/scripts/tests/new.test.js", "tools/scripts/tests/test_new.py",
+  "tools/scripts/tests/run-test-suite.js", "tools/scripts/tests/pr_preflight.test.js",
+  "tools/scripts/ci_component_lanes.cjs", "tools/scripts/_yaml_loader.py",
+  "tools/config/maintenance-policy.json", "tools/lib/maintenance-impact.js",
+  "package.json", "AGENTS.md", ".github/workflows/ci.yml", "unknown",
+]) {
+  assert.equal(classifyImpact([change(file)]).profile, "full", file);
+  assert.equal(classifyImpact([scoped[0], change(file)]).profile, "full", file);
+}
+const webChange = change("apps/web-app/src/App.tsx");
+assert(checkPlan(classifyImpact([webChange]).profile).includes("web"));
+assert.equal(classifyImpact([scoped[0], webChange]).profile, "full");
+assert.deepEqual(splitComponentChecks(full).dedicatedChecks, ["test", "web"]);
+for (const extra of [
+  { new_mode: "100755" }, { new_mode: "120000" },
+  { status: "R", old_path: "tools/scripts/tests/unknown.test.js" },
+]) assert.equal(classifyImpact([change(standalone[0], extra)]).profile, "full");
