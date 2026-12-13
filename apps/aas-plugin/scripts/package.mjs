@@ -1,3 +1,4 @@
+import { lstat, mkdir, open, readFile } from 'node:fs/promises';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, lstatSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -10,6 +11,69 @@ const YAML = require('yaml');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const { loadBundledCatalog, canonicalJson, sha256 } = require('../../../tools/lib/aas-v1');
 const skillIds = ['aas-discover', 'aas-compose-stack', 'aas-review-stack'];
+
+const { validateSkillFilePath } = require('../../../tools/lib/aas-v1/skill-files');
+
+async function runBounded(items, task) {
+  const queue = items.values();
+  let failure;
+  async function worker() {
+    while (!failure) {
+      const item = queue.next();
+      if (item.done) return;
+      try { await task(item.value); } catch (error) { failure ??= error; }
+    }
+  }
+  // Drain outstanding writes before callers can remove a failed package.
+  await Promise.all(Array.from({ length: 16 }, worker));
+  if (failure) throw failure;
+}
+
+export async function copySupportFiles(sourceRoot, coreRoot, skills) {
+  const directories = new Set();
+  const jobs = [];
+  for (const skill of skills) {
+    for (const file of skill.untrustedFiles ?? []) {
+      if (file.type !== 'file') continue;
+      const content = validateSkillFilePath(skill.untrustedContentPath);
+      if (!content.startsWith('skills/') || !content.endsWith('/SKILL.md')) throw new Error('Unsafe skill path');
+      const relative = path.posix.dirname(content) + '/' + validateSkillFilePath(file.path);
+      for (let dir = path.posix.dirname(relative); dir !== '.' && !directories.has(dir); dir = path.posix.dirname(dir)) {
+        directories.add(dir);
+      }
+      jobs.push({ relative, file, index: jobs.length });
+    }
+  }
+  // Check each source ancestor, and create destination parents before their children.
+  const levels = [];
+  for (const dir of directories) {
+    const depth = dir.split('/').length;
+    (levels[depth - 1] ??= []).push(dir);
+  }
+  for (const level of levels) {
+    await runBounded(level, async (dir) => {
+      if (!(await lstat(path.join(sourceRoot, dir))).isDirectory()) throw new Error('Unsafe support directory');
+      await mkdir(path.join(coreRoot, dir));
+    });
+  }
+  const assets = [];
+  await runBounded(jobs, async ({ relative, file, index }) => {
+    const source = path.join(sourceRoot, relative);
+    const stat = await lstat(source);
+    if (!stat.isFile()) throw new Error('Unsafe catalog support file');
+    if (stat.size !== file.size) throw new Error('Catalog support file integrity mismatch');
+    const bytes = await readFile(source);
+    const digest = sha256(bytes);
+    if (bytes.length !== file.size || digest !== file.sha256) throw new Error('Catalog support file integrity mismatch');
+    const target = await open(path.join(coreRoot, relative), 'wx', stat.mode & 0o777);
+    try {
+      await target.writeFile(bytes);
+      await target.chmod(stat.mode & 0o7777);
+    } finally { await target.close(); }
+    assets[index] = { path: 'core/' + relative, size: bytes.length, sha256: digest };
+  });
+  return assets;
+}
 
 export async function writePackage(destination) {
   if (lstatSafe(destination)) throw new Error('Use a fresh package destination');
@@ -41,17 +105,6 @@ export async function writePackage(destination) {
     const target = path.join(coreRoot, file); mkdirSync(path.dirname(target), { recursive: true }); cpSync(path.join(root, file), target);
   }
   cpSync(path.join(root, 'schemas/aas-v1'), path.join(coreRoot, 'schemas/aas-v1'), { recursive: true });
-  for (const skill of catalog.skills) {
-    for (const file of skill.untrustedFiles ?? []) {
-      if (file.type !== 'file') continue; // Core already reports symlink resources as unsupported.
-      const source = path.join(root, path.dirname(skill.untrustedContentPath), file.path);
-      const stat = lstatSync(source);
-      if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Unsafe catalog support file');
-      if (stat.size !== file.size || `sha256-${createHash('sha256').update(readFileSync(source)).digest('hex')}` !== file.sha256) throw new Error('Catalog support file integrity mismatch');
-      const target = path.join(coreRoot, path.dirname(skill.untrustedContentPath), file.path);
-      mkdirSync(path.dirname(target), { recursive: true }); cpSync(source, target);
-    }
-  }
   mkdirSync(path.join(destination, 'ui'));
   cpSync(path.join(root, '.tmp/aas-plugin/workbench.html'), path.join(destination, 'ui/workbench.html'));
   mkdirSync(path.join(coreRoot, 'ui'));
@@ -95,7 +148,10 @@ export async function writePackage(destination) {
       else if (stat.isFile()) assets.push({ path: path.relative(destination, file).split(path.sep).join('/'), size: stat.size, sha256: sha256(readFileSync(file)) });
     }
   }
-  scan(coreRoot); scan(path.join(destination, 'runtime')); assets.sort((a,b) => a.path.localeCompare(b.path, 'en'));
+  scan(coreRoot); scan(path.join(destination, 'runtime'));
+  // Add support files after scanning generated assets so each verified buffer is hashed once.
+  assets.push(...await copySupportFiles(root, coreRoot, catalog.skills));
+  assets.sort((a,b) => a.path.localeCompare(b.path, 'en'));
   const identity = { package: catalog.package, version: catalog.version, integrity: `sha512-${createHash('sha512').update(canonicalJson(assets)).digest('base64')}`, closureDigest: sha256(canonicalJson({ digestVersion: 'aas-local-plugin-v1', assets })) };
   writeFileSync(path.join(destination, 'runtime-closure.json'), `${JSON.stringify({ identity, assets }, null, 2)}\n`);
   // This identity binds local plugin bytes, not a verified npm tarball. No network cache is needed.
@@ -118,7 +174,29 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync(path.join(output, '.agents/plugins'), { recursive: true });
   writeFileSync(path.join(output, '.agents/plugins/marketplace.json'), `${JSON.stringify({ name: 'aas-local', interface: { displayName: 'AAS Local' }, plugins: [{ name: 'agentic-awesome-skills', source: { source: 'local', path: './plugins/agentic-awesome-skills' }, policy: { installation: 'AVAILABLE', authentication: 'ON_USE' }, category: 'Productivity' }] }, null, 2)}\n`);
   const archive = path.join(output, 'aas-local.zip');
-  const zip = spawnSync('python3', ['-c', 'import pathlib,sys,zipfile\np=pathlib.Path(sys.argv[1])\nwith zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED) as z:\n for f in sorted(p.rglob("*")):\n  if f.is_symlink(): raise ValueError("symlink in plugin")\n  if f.is_file(): z.write(f,f.relative_to(p))', destination, archive], { encoding: 'utf8' });
-  if (zip.status !== 0) throw new Error('Archive creation failed');
+  writeArchive(destination, archive);
   process.stdout.write(`${JSON.stringify({ marketplaceRoot: output, pluginRoot: destination, archive, ...verified, execution: 'user-local-stdio-only' }, null, 2)}\n`);
+}
+
+export function writeArchive(destination, archive) {
+  const zip = spawnSync('python3', ['-c', `import os, sys, zipfile
+
+def add_tree(z, directory, prefix=''):
+    with os.scandir(directory) as entries:
+        for entry in sorted(entries, key=lambda e: e.name):
+            name = prefix + entry.name
+            if entry.is_symlink():
+                raise ValueError('symlink in plugin')
+            if entry.is_dir():
+                add_tree(z, entry.path, name + '/')
+            elif entry.is_file():
+                info = zipfile.ZipInfo(name)  # Fixed ZIP epoch, independent of copy time.
+                info.external_attr = entry.stat().st_mode << 16
+                with open(entry.path, 'rb') as source:
+                    z.writestr(info, source.read(), zipfile.ZIP_DEFLATED, compresslevel=6)
+
+with zipfile.ZipFile(sys.argv[2], 'w') as z:
+    add_tree(z, sys.argv[1])
+`, destination, archive], { encoding: 'utf8' });
+  if (zip.status !== 0) throw new Error('Archive creation failed: ' + zip.stderr);
 }
