@@ -299,7 +299,7 @@ function adapterFor(options, target, sourceRoot) {
 
 async function catalogFor(options, expectedDigest) {
   const requestedDigest = expectedDigest || options["catalog-digest"];
-  if (!requestedDigest) return core.loadBundledCatalog({ root: PACKAGE_ROOT });
+  if (!requestedDigest) return core.loadBundledCatalog({ lockSkillIds: true, root: PACKAGE_ROOT });
   const cacheRoot = options["cache-root"] === undefined ? undefined : requireAbsoluteOption(options, "cache-root");
   const resolver = core.cache.createVerifiedCatalogResolver({ cacheRoot, bundledRoot: PACKAGE_ROOT });
   const catalog = await resolver(requestedDigest);
@@ -449,7 +449,7 @@ function verifiedCatalogSource(catalog, runtime) {
     return catalog.sourceRoot;
   }
   let bundled;
-  try { bundled = core.loadBundledCatalog({ root: runtime.sourceRoot }); }
+  try { bundled = core.loadBundledCatalog({ lockSkillIds: true, root: runtime.sourceRoot }); }
   catch { throw cliError("AAS_PLAN_RUNTIME_CATALOG_MISMATCH", "integrity", {}); }
   if (runtime.identity.version !== catalog.version || bundled.digest !== catalog.digest || bundled.version !== catalog.version)
     throw cliError("AAS_PLAN_RUNTIME_CATALOG_MISMATCH", "integrity", {});
@@ -755,7 +755,7 @@ async function execute(argv, dependencies = {}) {
   if (options.help) return help();
   const [root, command] = positional;
   if (root === "catalog" && command === "status") {
-    const catalog = core.loadBundledCatalog();
+    const catalog = core.loadBundledCatalog({ lockSkillIds: true });
     const result = { ok: true, status: "complete", bundled: { package: catalog.package, version: catalog.version, digest: catalog.digest } };
     if (options["cache-root"] || options.version || options.digest) {
       result.cached = await core.cache.catalogStatus({

@@ -1,5 +1,6 @@
 "use strict";
 
+const { lockSkillIds } = require("./skill-index");
 const path = require("node:path");
 const versions = require("./versions");
 const { canonicalJson, sha256 } = require("./canonical-json");
@@ -158,6 +159,7 @@ function loadBundledCatalog(options = {}) {
     if (ref.offset < previousEnd) throw new Error("Offline catalog content references overlap");
     previousEnd = ref.offset + ref.length;
   }
+  if (options.lockSkillIds === true) lockSkillIds(skills);
   const result = {
     schemaVersion: 1,
     package: offline.manifest.package,

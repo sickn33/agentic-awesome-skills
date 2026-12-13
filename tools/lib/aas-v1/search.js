@@ -1,5 +1,6 @@
 "use strict";
 
+const { lookupSkill } = require("./skill-index");
 const { canonicalJson } = require("./canonical-json");
 const { sortedUnique, tokenize, normalizeToken, normalizeCategory, normalizeSearchText } = require("./normalize");
 const { topicTerms, topicKeys, decodeTopicPosting, formatMatchedFields } = require("./topic-index");
@@ -247,9 +248,10 @@ function getSkill(catalog, id) {
   if (!/^[a-z0-9](?:[a-z0-9_-]{0,126}[a-z0-9])?$/.test(id)) {
     throw validationError("AAS_INPUT_SKILL_ID_INVALID", "id", "pattern", undefined, idHelp);
   }
-  const skill = catalog.skills.find((entry) => entry.id === id);
+  const skill = lookupSkill(catalog.skills, id);
   if (skill) return skill;
-  if (catalog.discoveryCatalog?.skills.some((entry) => entry.id === id)) {
+  const discovery = catalog.discoveryCatalog;
+  if (discovery != null && lookupSkill(discovery.skills, id, true)) {
     const error = validationError("AAS_SKILL_UNAVAILABLE_ON_ENDPOINT", "id", "enum", undefined,
       "Skill exists in the catalog for discovery only and is not enabled on this endpoint. Retry search_skills with availableOnly: true, or use /mcp/full or the local AAS CLI.");
     error.category = "unavailable";
