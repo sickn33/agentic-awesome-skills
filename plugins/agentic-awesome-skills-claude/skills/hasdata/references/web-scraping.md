@@ -130,18 +130,20 @@ Reduces response size 60–90% on noisy pages.
 
 The wrapper is JSON **only when** the response is JSON-wrapped — i.e. multiple `outputFormat` values, or a single value that includes `"json"`. With a single non-JSON format the response body is the raw content (`text/markdown`, `text/html`, `text/plain`).
 
+`content` and `markdown` depend on the output format. Extraction fields appear only for requested rules, email or link extraction.
+
 ```json
 {
   "requestMetadata": { "id": "uuid", "status": "ok", "url": "..." },
   "headers": { "content-type": "text/html" },
   "screenshot": "https://...jpeg",
-  "content": "<!DOCTYPE html>...",     // outputFormat: html
-  "markdown": "# Title\n...",           // outputFormat: markdown
+  "content": "<!DOCTYPE html>...",
+  "markdown": "# Title\n...",
   "text":     "Title\n...",
-  "extractRules":    { ... },           // present iff sent
-  "aiExtractRules":  { ... },           // present iff sent
-  "extractedEmails": [ ... ],           // iff extractEmails: true
-  "extractedLinks":  [ ... ]            // iff extractLinks: true
+  "extractRules":    {},
+  "aiExtractRules":  {},
+  "extractedEmails": [],
+  "extractedLinks":  []
 }
 ```
 

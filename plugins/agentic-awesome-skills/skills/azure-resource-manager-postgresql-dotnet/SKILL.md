@@ -436,7 +436,7 @@ string connectionString = $"Host={server.Data.FullyQualifiedDomainName};" +
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/postgresql/Azure.ResourceManager.PostgreSql |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage PostgreSQL Flexible Server infrastructure and configuration.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

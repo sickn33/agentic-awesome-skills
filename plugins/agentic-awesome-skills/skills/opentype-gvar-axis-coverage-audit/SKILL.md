@@ -19,7 +19,7 @@ Check that gvar agrees with fvar and maxp and its scaled glyph data offsets fit 
 ## When to Use
 
 - Use when a TrueType variation export has stale axis counts or unusable glyph entries.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-loca-glyph-offset-audit` if offsets into the base glyf table are suspect.
 
 ## Prerequisites
 

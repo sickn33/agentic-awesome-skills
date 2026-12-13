@@ -150,3 +150,5 @@ a build works, or authorize submission to a store.
 - Draft-2020-12 schema checks do not replace EAS server validation, profile references or expression-context checks.
 - No unbounded fetch, arbitrary URL, redirect or secret is required to read the public references. On platforms without a no-follow cache-open flag, cached reads are skipped rather than following links.
 - Does not replace environment-specific validation, testing, or maintainer review.
+
+The helper scripts use `scripts/package.json` for ES module semantics. No npm dependencies are declared there.

@@ -24,7 +24,7 @@ my-skill/
 
 ## Example
 
-````yaml
+````markdown
 ---
 name: flatten-with-flags
 description: Use when simplifying deeply nested conditionals.

@@ -9,7 +9,7 @@ Run tasks **one at a time, in dependency order**, landing each after review and 
 dispatching the next:
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief task-01.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief task-01.txt --cd /path/to/repo
 ```
 
 - Later briefs can rely on earlier work only after it lands.

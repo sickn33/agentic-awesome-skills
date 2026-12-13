@@ -149,7 +149,7 @@ Potential retrieval considerations include relevance, source quality, freshness 
 | `scripts/geo_checker.py` | GEO audit (AI citation readiness) | `python scripts/geo_checker.py <project_path>` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when content needs to be easier for generative search engines to interpret and cite.
 
 ## Example
 

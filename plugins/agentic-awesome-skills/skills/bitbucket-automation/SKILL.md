@@ -226,7 +226,7 @@ Bitbucket Query Language is available on list endpoints:
 | List members | `BITBUCKET_LIST_WORKSPACE_MEMBERS` | `workspace` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Bitbucket connection in Rube MCP to review repository settings and pull requests in a workspace. Confirm the account and scope before making changes.
 
 ## Example
 

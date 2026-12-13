@@ -250,7 +250,7 @@ Resolve the exact account/service/incident IDs and current state before writes. 
 | Create team | PAGERDUTY_CREATE_NEW_TEAM_WITH_DETAILS | name, description |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the PagerDuty connection in Rube MCP to review an incident and its alerts or coordinate an authorized status change. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

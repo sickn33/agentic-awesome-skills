@@ -74,7 +74,7 @@ Use existing project design context when available, including `.claude/apple-des
 *Built by [Raintree Technology](https://raintree.technology) · [More developer tools](https://raintree.technology)*
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when grouping commands into menus, contextual actions or toolbars on Apple platforms.
 
 ## Example
 

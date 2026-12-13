@@ -139,8 +139,9 @@ golden-path-nodejs/
     catalog-info.yaml
 ```
 
+**cookiecutter.json**
+
 ```json
-// cookiecutter.json
 {
   "service_name": "my-service",
   "description": "A new microservice",

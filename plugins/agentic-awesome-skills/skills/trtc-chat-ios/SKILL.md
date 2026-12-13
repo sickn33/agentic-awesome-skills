@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 iOS TUIChatKit coding skill for integration and source-code modification of the UIKit kit and SwiftUI kit: locate owners and call chains, fix bugs, extend configs, change message/input/conversation/contact/group/theme/navigation code, and validate.
 
+### Working from this catalog
+
+For iOS chat, identify UIKit or SwiftUI and trace a single message from the view model to its cell. Test reuse and dynamic type with a long sample message. Do not patch dependency caches.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 ## 入口与边界
 

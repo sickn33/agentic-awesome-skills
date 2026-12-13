@@ -221,7 +221,7 @@ async def download_async():
 7. **Set appropriate content types** for web-served blobs
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to list containers or transfer objects with the Blob Storage client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

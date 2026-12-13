@@ -191,7 +191,7 @@ Automate Microsoft Outlook operations through Composio's Outlook toolkit via Rub
 | Contact folders | OUTLOOK_GET_CONTACT_FOLDERS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Outlook connection in Rube MCP to search mailbox messages or prepare an email draft. For meetings, use `outlook-calendar-automation`. Confirm the account and scope before making changes.
 
 ## Example
 

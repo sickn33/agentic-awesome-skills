@@ -1,7 +1,6 @@
 ---
 name: gdpr-compliance
-description: Implement GDPR data protection requirements. Configure consent management,
-  data subject rights, and privacy by design. Use when processing EU personal data.
+description: "Prepare a GDPR evidence review. Map personal data processing, document legal bases and consent, and plan access requests (DSARs) and processor agreement checks."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -396,11 +395,11 @@ dpa_requirements:
       - Audit and inspection rights for the controller
 
   sub_processor_management:
-    - [ ] List of current sub-processors provided by processor
-    - [ ] Notification mechanism for new sub-processors (contractually agreed notice; no universal 30-day GDPR period)
-    - [ ] Right to object to new sub-processors
-    - [ ] Sub-processors bound by same data protection obligations
-    - [ ] Processor remains liable for sub-processor compliance
+    - "[ ] List of current sub-processors provided by processor"
+    - "[ ] Notification mechanism for new sub-processors (contractually agreed notice; no universal 30-day GDPR period)"
+    - "[ ] Right to object to new sub-processors"
+    - "[ ] Sub-processors bound by same data protection obligations"
+    - "[ ] Processor remains liable for sub-processor compliance"
 
   international_transfers:
     mechanisms:
@@ -409,10 +408,10 @@ dpa_requirements:
       - Adequacy decision (countries deemed adequate by EC)
       - Derogations for specific situations (explicit consent, contract necessity)
     transfer_impact_assessment:
-      - [ ] Assess laws of the destination country
-      - [ ] Evaluate effectiveness of safeguards
-      - [ ] Document supplementary measures if needed
-      - [ ] Review periodically for legal changes
+      - "[ ] Assess laws of the destination country"
+      - "[ ] Evaluate effectiveness of safeguards"
+      - "[ ] Document supplementary measures if needed"
+      - "[ ] Review periodically for legal changes"
 
   dpa_registry:
     track_per_processor:

@@ -1,7 +1,6 @@
 ---
 name: azure-monitor-audit
-description: Configure Azure Monitor and Activity Log for auditing. Set up diagnostic
-  settings and log analytics. Use when auditing Azure activity.
+description: "Route Azure Activity Logs and resource diagnostics to Log Analytics. Use for Azure Monitor diagnostic settings, Azure Policy coverage, KQL investigations and alerts."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -296,38 +295,38 @@ az monitor activity-log alert create \
 ```yaml
 azure_monitor_checklist:
   workspace_setup:
-    - [ ] Log Analytics workspace created in appropriate region
-    - [ ] Retention period configured (minimum per compliance framework)
-    - [ ] Budgets/ingestion alerts configured; a daily cap can stop audit ingestion and is not a cost guarantee
-    - [ ] RBAC permissions set (Log Analytics Reader for auditors)
+    - "[ ] Log Analytics workspace created in appropriate region"
+    - "[ ] Retention period configured (minimum per compliance framework)"
+    - "[ ] Budgets/ingestion alerts configured; a daily cap can stop audit ingestion and is not a cost guarantee"
+    - "[ ] RBAC permissions set (Log Analytics Reader for auditors)"
 
   diagnostic_settings:
-    - [ ] Subscription activity log exported to Log Analytics
-    - [ ] Subscription activity log archived to storage account
-    - [ ] Key Vault audit events enabled
-    - [ ] Azure SQL audit logging enabled
-    - [ ] VNet flow logs configured/verified through Network Watcher
-    - [ ] App Service audit logs enabled
-    - [ ] Azure AD sign-in and audit logs connected
+    - "[ ] Subscription activity log exported to Log Analytics"
+    - "[ ] Subscription activity log archived to storage account"
+    - "[ ] Key Vault audit events enabled"
+    - "[ ] Azure SQL audit logging enabled"
+    - "[ ] VNet flow logs configured/verified through Network Watcher"
+    - "[ ] App Service audit logs enabled"
+    - "[ ] Azure AD sign-in and audit logs connected"
 
   policy_enforcement:
-    - [ ] Azure Policy assigned to enforce diagnostic settings
-    - [ ] DeployIfNotExists policies for critical resource types
-    - [ ] Compliance state monitored via Policy Insights
+    - "[ ] Azure Policy assigned to enforce diagnostic settings"
+    - "[ ] DeployIfNotExists policies for critical resource types"
+    - "[ ] Compliance state monitored via Policy Insights"
 
   alerting:
-    - [ ] Action groups configured for security and operations teams
-    - [ ] Alert on brute force sign-in attempts
-    - [ ] Alert on privileged role assignments
-    - [ ] Alert on Key Vault sensitive operations
-    - [ ] Alert on NSG rule changes
-    - [ ] Alert on resource deletions in production
+    - "[ ] Action groups configured for security and operations teams"
+    - "[ ] Alert on brute force sign-in attempts"
+    - "[ ] Alert on privileged role assignments"
+    - "[ ] Alert on Key Vault sensitive operations"
+    - "[ ] Alert on NSG rule changes"
+    - "[ ] Alert on resource deletions in production"
 
   reporting:
-    - [ ] Compliance workbook deployed
-    - [ ] Weekly automated query reports exported
-    - [ ] Quarterly access review queries prepared
-    - [ ] Evidence collection queries documented for auditors
+    - "[ ] Compliance workbook deployed"
+    - "[ ] Weekly automated query reports exported"
+    - "[ ] Quarterly access review queries prepared"
+    - "[ ] Evidence collection queries documented for auditors"
 ```
 
 ## Best Practices

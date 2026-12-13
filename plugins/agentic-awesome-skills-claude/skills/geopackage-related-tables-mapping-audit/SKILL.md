@@ -19,7 +19,7 @@ Detect mapping rows whose base or related IDs no longer exist in a captured GeoP
 ## When to Use
 
 - Use when a packaged map imports successfully while its linked photos or attributes are missing.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-extension-registration-audit` if the relationship extension itself may be unregistered.
 
 ## Prerequisites
 

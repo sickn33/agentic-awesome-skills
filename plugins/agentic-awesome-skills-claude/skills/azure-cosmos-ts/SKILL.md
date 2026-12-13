@@ -475,7 +475,7 @@ export class ProductService {
 | `@azure/identity` | Authentication | `npm install @azure/identity` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to work directly with Cosmos DB containers, items and partition-aware queries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

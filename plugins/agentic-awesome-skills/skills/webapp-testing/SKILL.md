@@ -99,7 +99,9 @@ Use locator assertions for the actual application state; networkidle can hang on
   - `console_logging.py` - Capturing console logs during automation
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a local web application needs browser interaction checks, screenshots or console diagnostics.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

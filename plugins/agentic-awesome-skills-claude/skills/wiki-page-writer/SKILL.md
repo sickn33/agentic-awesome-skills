@@ -67,7 +67,7 @@ description: "One-line description"
 - All hex colors must be 3 or 6 digits
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a specific wiki topic needs a complete page grounded in source files.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

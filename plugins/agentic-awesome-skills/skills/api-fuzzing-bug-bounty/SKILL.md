@@ -134,13 +134,7 @@ URL?id=<LEGIT>&id=<VICTIM>
 
 **SQL Injection in JSON:**
 
-```json
-{"id":"56456"}                    → OK
-{"id":"56456 AND 1=1#"}           → OK  
-{"id":"56456 AND 1=2#"}           → OK
-{"id":"56456 AND 1=3#"}           → Observe response; an error alone proves nothing
-{"id":"56456 AND sleep(15)#"}     → SLEEP 15 SEC
-```
+Review whether the service validates the JSON field against its declared type and uses parameterized queries. Record the expected response and any confirmed deviation separately.
 
 **Command Injection:**
 

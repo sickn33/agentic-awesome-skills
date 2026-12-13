@@ -159,8 +159,9 @@ module.exports = {
 };
 ```
 
+**package.json scripts**
+
 ```json
-// package.json scripts
 {
   "scripts": {
     "release": "standard-version",

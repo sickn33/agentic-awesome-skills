@@ -238,7 +238,7 @@ logs("service:web status:error").index("main").rollup("count").last("5m") > 10
 | Get trace | DATADOG_GET_TRACE_BY_ID | trace_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Datadog connection in Rube MCP to correlate a metric change with logs in a specific time window. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

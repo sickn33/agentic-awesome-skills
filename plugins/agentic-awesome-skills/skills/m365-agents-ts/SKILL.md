@@ -193,7 +193,7 @@ window.WebChat.renderWebChat({
 | GitHub samples | https://github.com/microsoft/Agents/tree/main/samples/nodejs |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when building a Microsoft 365 agent with the TypeScript Agents SDK.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

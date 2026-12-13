@@ -71,7 +71,7 @@ Do not search the whole home directory for an arbitrary relay and assume it is t
 Verify the actual CLI version and supported permission flags before dispatch.
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # read-only (review/diagnosis; best-effort — verify touchedFiles): add --read-only
 # continue the previous Grok session:       add --resume-last  (send only the delta brief)
 # hard time limit (watchdog):               add --timeout 2h  (default: off; implementation runs routinely need 1-2h)

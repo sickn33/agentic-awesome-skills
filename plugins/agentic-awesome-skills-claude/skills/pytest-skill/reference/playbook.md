@@ -329,7 +329,7 @@ jobs:
       - name: Upload results
         uses: actions/upload-artifact@v4
         if: always()
-        with: { name: test-results-${{ matrix.python-version }}, path: results.xml }
+        with: { name: 'test-results-${{ matrix.python-version }}', path: results.xml }
 ```
 
 The CI example uploads only local test results. Do not send coverage or logs to external services without the project’s authorized configuration; pin actions to reviewed full commits for production use. Choose currently supported Python/package versions and retain secret-free diagnostics. Parallel workers need unique database/file/resource names; -n auto is not safe for shared mutable external fixtures.

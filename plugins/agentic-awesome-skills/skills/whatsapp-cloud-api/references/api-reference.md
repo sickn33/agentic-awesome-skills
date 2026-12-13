@@ -351,6 +351,8 @@ POST /{phone-number-id}/whatsapp_business_profile
 
 ### Estrutura do Payload
 
+Exemplo sintético de mensagem recebida. Notificações de entrega usam `statuses` e devem ser tratadas separadamente.
+
 ```json
 {
   "object": "whatsapp_business_account",
@@ -366,10 +368,24 @@ POST /{phone-number-id}/whatsapp_business_profile
               "phone_number_id": "PHONE_NUMBER_ID"
             },
             "contacts": [
-              { "profile": { "name": "João" }, "wa_id": "5511888888888" }
+              {
+                "profile": {
+                  "name": "João"
+                },
+                "wa_id": "5511888888888"
+              }
             ],
-            "messages": [...],
-            "statuses": [...]
+            "messages": [
+              {
+                "id": "MESSAGE_ID",
+                "type": "text",
+                "timestamp": "1767225600",
+                "text": {
+                  "body": "Olá"
+                },
+                "from": "5511888888888"
+              }
+            ]
           },
           "field": "messages"
         }

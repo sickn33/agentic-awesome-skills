@@ -19,7 +19,7 @@ Compare captured session autostart selection against precedence, Hidden, desktop
 ## When to Use
 
 - Use when a per-user entry should suppress a system launcher or an app starts in the wrong desktop session.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-desktop-id-precedence-testing` if the wrong application launcher wins during ordinary desktop lookup.
 
 ## Prerequisites
 

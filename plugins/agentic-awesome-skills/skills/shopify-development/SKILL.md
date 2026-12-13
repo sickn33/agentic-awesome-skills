@@ -381,9 +381,11 @@ For detailed implementation guides, read these files:
 API Version: 2026-01 (quarterly releases, 12-month deprecation window)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when changing a Shopify application, theme or extension. Confirm the API version, development store and authorized permissions before testing.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+For local helper tests, review `scripts/requirements.txt` in an isolated Python environment. These test dependencies do not grant access to a store.

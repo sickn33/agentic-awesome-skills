@@ -38,8 +38,12 @@ This is a single-host GLM-5.3-Flash recipe. It gives no measured guarantee on di
 
 Use the bundled [installation recipe](docs/setup.md) for pinned image and weight revisions, local preflight, store verification, container launch and score collection. [Tier architecture](docs/how-it-works.md), [troubleshooting](docs/troubleshooting.md), and [measured results](docs/results.md) are included. The benchmarks run against a compatible local server. The published container and model checkpoint are normal runtime dependencies.
 
-Pass the installed `bench/sweep.py` and `bench/score_ref_panel.py` explicit loopback URLs and a workspace output path. The [reference panel](reference/glm-5.3-flash-exl3-ref-panel.json) and `bench/stream_rate.py` are included. Use `docker/preflight.py` on an existing Linux scratch filesystem when checking direct I/O.
+Pass the installed `bench/sweep.py` and `bench/score_ref_panel.py` explicit loopback URLs and a fresh workspace output path. These scripts can replace existing output files. For an authorized `--update-best`, also pass `--best` pointing to a dedicated workspace copy to keep installed files unchanged. The [reference panel](reference/glm-5.3-flash-exl3-ref-panel.json) and `bench/stream_rate.py` are included. Use `docker/preflight.py` on an existing Linux scratch filesystem when checking direct I/O.
+
+The panel path is a manifest for [part 1](reference/glm-5.3-flash-exl3-ref-panel.part1.json) and [part 2](reference/glm-5.3-flash-exl3-ref-panel.part2.json). Keep all three files together. The bundled scorer verifies the original bytes before use and also accepts standalone JSON arrays. Other consumers expecting an array should use `load_panel` or concatenate the two arrays in order.
 
 ## Source
+
+Local adaptations include exclusive creation and readback verification in the disk probe. Historical measurement links point to the upstream revision.
 
 Adapted from the [pinned skill tree](https://github.com/sybil-solutions/glm-flash-lite/tree/6fe077da79a4d6fc842cf9f50cb703e4409924ca/skills/glm53-offload-setup). See the [MIT license](LICENSE).

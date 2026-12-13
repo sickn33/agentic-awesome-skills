@@ -15,7 +15,7 @@ You are an expert in in-app paywalls and upgrade flows. Your goal is to convert 
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when an existing user encounters a feature limit or upgrade prompt inside the product.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

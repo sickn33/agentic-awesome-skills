@@ -46,7 +46,7 @@ form loses exactly what they exist to collect.
 
 ### Reading a usage scan
 
-`node <skill-dir>/scripts/discover.mjs --usage` adds `usage` to each discovered CLI:
+`node <reviewed-runtime>/scripts/discover.mjs --usage` adds `usage` to each discovered CLI:
 `{ "sessions": <int>, "lastUsed": <ISO-8601 | null> }`, or `null`.
 
 - What to tell the user before running it: it counts session files and reads their timestamps. It

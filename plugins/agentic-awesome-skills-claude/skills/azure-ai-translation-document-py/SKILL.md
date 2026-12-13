@@ -253,7 +253,7 @@ async def translate_documents():
 7. **Check supported formats** before submitting documents
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to submit document translation jobs and inspect batch results.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

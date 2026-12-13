@@ -181,7 +181,7 @@ Assign these Key Vault roles:
 | crates.io | https://crates.io/crates/azure_security_keyvault_certificates |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Rust guide to manage certificate versions and their lifecycle in Key Vault.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -181,7 +181,7 @@ Most list endpoints return all items. For boards with 1000+ cards, use `limit` a
 | Batch read | TRELLO_GET_BATCH | urls (comma-separated paths) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Trello connection in Rube MCP to find a board and list or update a card. Confirm the account and scope before making changes.
 
 ## Example
 

@@ -19,7 +19,7 @@ Identify a staged GeoPackage 1.4.0 transfer by the exact SQLite signature and re
 ## When to Use
 
 - Use when an exported .gpkg file is identified as a different SQLite application or version.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-contents-table-link-audit` if the file is recognized but a listed table is missing.
 
 ## Prerequisites
 

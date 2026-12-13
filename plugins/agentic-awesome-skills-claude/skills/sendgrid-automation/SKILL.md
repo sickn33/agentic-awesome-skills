@@ -228,7 +228,7 @@ Contact operations (`ADD_OR_UPDATE_A_CONTACT`, `IMPORT_CONTACTS`) are asynchrono
 | Duplicate template | `SENDGRID_DUPLICATE_A_TRANSACTIONAL_TEMPLATE` | `template_id`, `name` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the SendGrid connection in Rube MCP to prepare a marketing campaign or review a recipient list. Confirm the account and scope before making changes.
 
 ## Example
 

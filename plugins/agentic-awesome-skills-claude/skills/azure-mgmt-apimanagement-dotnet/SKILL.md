@@ -322,7 +322,7 @@ catch (RequestFailedException ex)
 | [SDK Reference](https://learn.microsoft.com/en-us/dotnet/api/azure.resourcemanager.apimanagement) | .NET API reference |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to configure API Management gateways, products, APIs and policies.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

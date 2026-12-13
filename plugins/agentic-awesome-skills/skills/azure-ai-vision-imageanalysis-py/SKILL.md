@@ -265,7 +265,7 @@ except HttpResponseError as e:
 7. **Cache results** when analyzing the same image multiple times
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to extract text, captions or other image analysis results from authorized images.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

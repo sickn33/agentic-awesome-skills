@@ -308,8 +308,9 @@ fi
 
 ### Using Husky
 
+**package.json**
+
 ```json
-// package.json
 {
   "husky": {
     "hooks": {

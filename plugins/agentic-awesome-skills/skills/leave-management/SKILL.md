@@ -40,7 +40,7 @@ empty templates only - it never holds or processes real employee or customer dat
 
 ## How It Works
 
-Follow the shared execution contract. The module-specific rules below define only domain fields, decisions, calculations, and safety constraints.
+The upstream shared execution contract is not bundled. For a local template, use the steps and Field Reference below. Before any external change, verify the target, available access and authorization. If a required procedure is unavailable, stop that step and provide a local draft.
 
 ### Step 1 - Identify intent
 

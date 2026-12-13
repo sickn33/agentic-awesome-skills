@@ -1890,6 +1890,8 @@ which are about a particular object will have `object` and
 Stats logs will contain a `stats` field which is the same as
 returned from the rc call [core/stats](/rc/#core-stats).
 
+Shortened log record. Additional statistics are omitted.
+
 ```json
 {
   "time": "2025-05-13T17:38:05.540912847+01:00",
@@ -1901,7 +1903,6 @@ returned from the rc call [core/stats](/rc/#core-stats).
     "deletedDirs": 0,
     "deletes": 0,
     "elapsedTime": 0.000904825,
-    ...truncated for clarity...
     "totalBytes": 6,
     "totalChecks": 0,
     "totalTransfers": 1,
@@ -3540,3 +3541,5 @@ For non backend configuration the order is as follows:
 
 The options set by environment variables can be seen with the `-vv` and
 `--log-level=DEBUG` flags, e.g. `rclone version -vv`.
+
+<!-- AAS adaptation: corrected example formatting. Original attribution and license remain in SKILL.md. -->

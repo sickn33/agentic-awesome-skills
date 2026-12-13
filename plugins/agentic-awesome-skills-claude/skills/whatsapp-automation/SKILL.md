@@ -219,7 +219,7 @@ Require explicit user authorization for the intended recipients/content, verify 
 | Check template status | WHATSAPP_GET_TEMPLATE_STATUS | template_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the WhatsApp Business connection in Rube MCP to prepare a text or template message for an approved recipient. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

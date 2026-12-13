@@ -1,6 +1,6 @@
 ---
 name: rclone-cli
-description: "Rclone command-line cloud storage manager reference and usage guide. Use this skill whenever the user mentions rclone, or any task involving terminal-based cloud file operations such as upload, download, sync, copy, move, mount, or remote management."
+description: "Use when working with rclone to compare storage backends, interpret flags or plan a transfer. Verify endpoints, direction and deletion risks before running a command."
 risk: critical
 source: https://github.com/chaunsin/agent-skills/tree/master/skills/rclone-cli
 source_repo: chaunsin/agent-skills
@@ -13,7 +13,7 @@ license_source: https://github.com/chaunsin/agent-skills/blob/master/LICENSE
 # rclone — The Swiss Army Knife of Cloud Storage
 ## When to Use
 
-Use this skill when you need rclone command-line cloud storage manager reference and usage guide. Use this skill whenever the user mentions rclone, or any task involving terminal-based cloud file operations such as upload, download, sync, copy, move, mount, or remote management. Triggers on S3-compatible storage,...
+Look up rclone commands and backend options when the user has chosen rclone. Confirm the source, destination and operation before transferring data.
 
 
 Rclone is a command-line program to manage files on cloud storage. It is a feature-rich alternative to cloud vendors' web storage interfaces. Over 70 cloud storage products support rclone including S3 object stores, business & consumer file storage services, and standard transfer protocols.
@@ -341,3 +341,5 @@ rclone sync -P /sensitive-data crypt:backup
 - Use this skill only when the task clearly matches its upstream source and local project context.
 - Verify commands, generated code, dependencies, credentials, and external service behavior before applying changes.
 - Do not treat examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+<!-- AAS adaptation: clarified the selection guidance for this skill. -->

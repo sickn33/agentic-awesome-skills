@@ -1,5 +1,5 @@
 ---
-description: Curated upstream guidance for Monte Carlo Asset Health; use when the workflow matches the user goal.
+description: "Assess a Monte Carlo data asset’s freshness, alerts, monitoring coverage and upstream health."
 name: monte-carlo-asset-health
 risk: critical
 source: https://github.com/monte-carlo-data/mc-agent-toolkit/tree/main/skills/asset-health
@@ -15,7 +15,9 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 
 ## When to Use
 
-- Use when the user goal matches this upstream workflow.
+<!-- AAS modified the selection guidance and example on 2026-12-12. -->
+
+- Use for a health report on a named asset. When an alert already identifies a symptom and you need its cause, see monte-carlo-analyze-root-cause.
 
 # Monte Carlo Asset Health Skill
 
@@ -202,10 +204,9 @@ Only include recommendations derivable from collected data:
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Is the orders table dependable enough for tomorrow's dashboard?
+
+Identify the exact asset and report last refresh, active alerts, monitoring gaps and upstream health. Mark missing observations as unknown.
 
 ## Limitations
 

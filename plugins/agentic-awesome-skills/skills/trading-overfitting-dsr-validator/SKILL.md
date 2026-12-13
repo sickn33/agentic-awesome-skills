@@ -2,7 +2,7 @@
 name: trading-overfitting-dsr-validator
 description: "Audit closed-trade CSV backtests for curve-fitting with Deflated Sharpe Ratio, t-stat, Ex-Top-5 stripping, and deterministic bootstrap."
 category: development
-risk: safe
+risk: critical
 source: "https://github.com/AIPID72/trading-overfitting-dsr-validator"
 source_repo: "AIPID72/trading-overfitting-dsr-validator"
 source_type: community
@@ -25,6 +25,8 @@ Statistical auditor for closed-trade CSV and TSV logs across MetaTrader 5, MetaT
 - Use `mt5-backtest-ecn-auditor` instead when auditing raw MetaTrader 5 Strategy Tester HTML reports for `$0.00` commission bias and ECN drag.
 
 ## Prerequisites
+
+Use a synthetic or de-identified sample for demonstrations. Remove account numbers and identifiers. Statistical checks cannot authorize trading or establish future profitability.
 
 - Use Python 3.8+ and a local closed-trade CSV or TSV. Work with a copy that omits personal identifiers.
 - Use the [published CLI](https://pypi.org/project/dsr-overfitting-check/1.0.0/) in a dedicated virtual environment. Check the installed version with `python -m pip show dsr-overfitting-check`. If missing, ask before downloading and installing `python -m pip install dsr-overfitting-check==1.0.0` in that environment. Installation contacts the package index and writes to the environment.

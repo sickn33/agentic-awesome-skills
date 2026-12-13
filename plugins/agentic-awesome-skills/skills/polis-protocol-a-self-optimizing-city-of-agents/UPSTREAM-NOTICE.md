@@ -18,3 +18,7 @@ License wording is unchanged; text-only trailing whitespace and EOF blank lines 
 | `templates/POLIS_CONSTITUTION.md` | `templates/POLIS_CONSTITUTION.md` | `7996a6b9efdccbb7bbe7032eea1102f9d30b8084` | text-only trailing whitespace and EOF blank lines normalized |
 
 Local review modifications: scope/privacy/concurrency and heuristic-policy guidance revised; offline initializer made complete for its bundled templates, exclusive and symlink-refusing; implicit router import replaced by an explicit missing-dependency notice. Original upstream hashes above describe imported sources, not the modified current files.
+
+### Local modifications
+
+Distinguished Markdown documents from YAML and disambiguated capability keys in the protocol, contract and template examples.

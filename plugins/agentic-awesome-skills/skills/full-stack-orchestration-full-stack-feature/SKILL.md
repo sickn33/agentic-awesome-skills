@@ -1,30 +1,18 @@
 ---
 name: full-stack-orchestration-full-stack-feature
-description: "Use when working with full stack orchestration full stack feature"
+description: "Deliver a feature spanning an API and its consuming UI. Agree on the contract, test client and server together and plan a compatible rollout."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-## Use this skill when
+## When to Use
 
-- Working on full stack orchestration full stack feature tasks or workflows
-- Needing guidance, best practices, or checklists for full stack orchestration full stack feature
+Choose this workflow when a user-visible interaction depends on a new or changed service contract. For service-only changes use `backend-development-feature-development`. For a styling fix against a stable API, work in the client alone.
 
-## Do not use this skill when
+For example, adding order cancellation means defining the state transition, the response for an already shipped order and what the UI displays on conflict. Test both outcomes through the client. Verify the old client still works before replacing the server.
 
-- The task is unrelated to full stack orchestration full stack feature
-- You need a different domain or tool outside this scope
-
-## Instructions
-
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-
-Orchestrate full-stack feature development across backend, frontend, and infrastructure layers with modern API-first approach:
-
-[Extended thinking: This workflow coordinates multiple specialized agents to deliver a complete full-stack feature from architecture through deployment. It follows API-first development principles, ensuring contract-driven development where the API specification drives both backend implementation and frontend consumption. Each phase builds upon previous outputs, creating a cohesive system with proper separation of concerns, comprehensive testing, and production-ready deployment. The workflow emphasizes modern practices like component-driven UI development, feature flags, observability, and progressive rollout strategies.]
+Treat roles below as responsibilities. Delegate only when explicitly requested and supported. Keep credentials out of handoffs and confirm deployment authority separately.
 
 ## Scope and evidence contract
 

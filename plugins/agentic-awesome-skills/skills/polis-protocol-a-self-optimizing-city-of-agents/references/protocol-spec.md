@@ -418,7 +418,7 @@ Retain useful lessons subject to the owner’s retention, privacy and deletion r
 
 A chavruta critique note. Written by a reviewer in response to a `requested review` event.
 
-```yaml
+```markdown
 ---
 review_id: 2026-05-14-0918-spanish-rollout
 reviewer: claude-research-pesaj
@@ -453,7 +453,7 @@ A review note is immutable once `completed_at` is set. If the owner revises and 
 
 A proposed change to the protocol itself.
 
-```yaml
+```markdown
 ---
 amendment_id: 2026-05-14-translation-stakes
 title: Mark translation contracts as medium-stakes by default

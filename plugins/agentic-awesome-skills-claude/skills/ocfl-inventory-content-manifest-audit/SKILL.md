@@ -19,7 +19,7 @@ Resolve a selected OCFL version state by digest and detect contradictory logical
 ## When to Use
 
 - Use when a version snapshot points to a digest that is absent from the object manifest or is not reconstructible as files.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `ocfl-inventory-version-lineage-audit` if the discrepancy concerns version order or the head pointer.
 
 ## Prerequisites
 

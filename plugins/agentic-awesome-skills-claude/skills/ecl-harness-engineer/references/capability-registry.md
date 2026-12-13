@@ -88,6 +88,8 @@ implementation:
 ```
 
 **Example output:**
+Abbreviated example. Populate the adapter with the project configuration before use.
+
 ```json
 {
   "project_type": "go",
@@ -102,7 +104,7 @@ implementation:
     "entry_points": ["cmd/server/main.go", "cmd/cli/main.go"],
     "config_files": ["go.mod", "Makefile"]
   },
-  "adapter": { ... }
+  "adapter": {}
 }
 ```
 

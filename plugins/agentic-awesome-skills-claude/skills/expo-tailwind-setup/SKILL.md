@@ -13,10 +13,7 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 # Tailwind CSS Setup for Expo with react-native-css
 ## When to Use
 
-Use this skill when you need set up Tailwind CSS v4 in Expo with react-native-css and NativeWind v5 for universal styling.
-
-
-This guide covers setting up Tailwind CSS v4 in Expo using react-native-css and NativeWind v5 for universal styling across iOS, Android, and Web.
+Use when configuring Tailwind CSS v4 in Expo with react-native-css and NativeWind v5 across iOS, Android and web. Check compatibility with the project’s Expo SDK first.
 
 ## Overview
 
@@ -38,8 +35,9 @@ npx expo install tailwindcss@^4 nativewind@5.0.0-preview.2 react-native-css@0.0.
 
 Add resolutions for lightningcss compatibility:
 
+**package.json**
+
 ```json
-// package.json
 {
   "resolutions": {
     "lightningcss": "1.30.1"

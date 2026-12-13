@@ -19,7 +19,7 @@ Review in this order. Fix structure before polishing sentences that may be cut. 
 - [ ] **Hypothesis tests appear in hypothesis order**, each with a verdict against its pre-specified criterion.
 - [ ] **The Discussion answers "So what?"** It relates findings to theory and practice and does not restate results. It is not thinner than its importance deserves.
 - [ ] **Limitations are explicit and specific**, in their own subsection.
-- [ ] **Claims match the evidence.** Causal language only for randomized comparisons; exploratory findings hedged; no "no effect" from a non-significant test.
+- [ ] **Claims match the evidence.** Justify causal interpretations through the identification strategy, assumptions and threats to validity, including for quasi-experiments. Describe associations when identification is insufficient. Qualify exploratory findings and avoid inferring no effect from non-significance.
 - [ ] **The conclusion gives closure**; speculation is labelled.
 - [ ] **Length is proportionate**: nothing bloated, nothing too thin.
 

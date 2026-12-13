@@ -8,22 +8,13 @@
 
 > Historical examples below reproduce upstream demonstrations, not independently verified research or current recommendations. Engagement totals, prices, model names, legal assertions and claimed outcomes must be checked against original sources before reuse. Prompt wording cannot guarantee accuracy. Media examples do not establish third-party usage rights.
 
-## Installation
+## AAS usage
 
-```bash
-# Clone the repo
-git clone https://github.com/mvanhorn/last30days-skill.git ~/.claude/skills/last30days
+The historical examples below refer to upstream behavior. For this distribution use the [local guide](SKILL.md). Its CLI supports an explicit web-only mode, writes reports only on `--emit=path` and keeps each run separate. Demo media live in the repository documentation and are unnecessary for research. Do not fetch them automatically.
 
-# Add your API keys
-umask 077
-mkdir -p ~/.config/last30days
-# Do not overwrite existing credentials.
-test ! -e ~/.config/last30days/.env && cat > ~/.config/last30days/.env << 'EOF'
-OPENAI_API_KEY=sk-...
-XAI_API_KEY=xai-...
-EOF
-chmod 600 ~/.config/last30days/.env
-```
+## Upstream version
+
+The [upstream project](https://github.com/mvanhorn/last30days-skill) may have different defaults. Check its current installation instructions separately. Do not overwrite an existing installation or copy credentials into this repository.
 
 ## Usage
 
@@ -259,7 +250,7 @@ This example shows /last30days as a **setup guide aggregator** - pulling togethe
 **The Result:**
 
 <p align="center">
-  <img src="assets/swimmom-mockup.jpeg" width="400" alt="SwimMom iOS app mockup"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/swimmom-mockup.jpeg?raw=true" width="400" alt="SwimMom iOS app mockup"/>
 </p>
 
 This example shows /last30days learning **AI image generation prompting patterns** (JSON structure, layer-based thinking, iOS design system references) and applying them to create a production-quality app mockup in one shot.
@@ -331,9 +322,9 @@ portrait photo, not a cartoon.
 **The Result:**
 
 <p align="center">
-  <img src="assets/dog-original.jpeg" width="300" alt="Original dog photo"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/dog-original.jpeg?raw=true" width="300" alt="Original dog photo"/>
   &nbsp;&nbsp;→&nbsp;&nbsp;
-  <img src="assets/dog-as-human.png" width="300" alt="Dog as human"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/dog-as-human.png?raw=true" width="300" alt="Dog as human"/>
 </p>
 
 Same golden fur → red hair. Same tongue out. Same harness. Same pink tag. ChatGPT nailed it.
@@ -457,7 +448,7 @@ This prompt was generated based on research from 10 Reddit threads (294 upvotes)
 **The Result:**
 
 <p align="center">
-  <img src="assets/aging-portrait.jpeg" width="500" alt="Aging portrait grid - same woman at 10, 20, 40, and 80"/>
+  <img src="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/aging-portrait.jpeg?raw=true" width="500" alt="Aging portrait grid - same woman at 10, 20, 40, and 80"/>
 </p>
 
 Same freckles. Same heterochromia. Same bone structure. Four life stages in one coherent image.
@@ -629,7 +620,7 @@ Or am I wide awake and in too deep
 [Outro: fade with glitchy effects]
 ```
 
-**The Result:** 🎵 [Listen to the track](assets/claude-code-rap.mp3)
+**The Result:** 🎵 [Listen to the track](https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/skill-demos/last30days/claude-code-rap.mp3)
 
 This example shows /last30days learning **music AI prompting patterns** (bracket structure, conversational style descriptions) and generating a complete song prompt that Suno turned into an actual banger.
 
@@ -707,6 +698,8 @@ This example shows /last30days discovering **emerging developer workflows** - re
 | `--debug` | Verbose logging for troubleshooting |
 | `--sources=reddit` | Reddit only |
 | `--sources=x` | X only |
+| `--sources=web` | Prepare a web brief without provider credentials |
+| `--emit=path` | Save a private report and print its context path |
 
 ## Requirements
 

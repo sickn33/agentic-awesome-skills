@@ -236,7 +236,7 @@ Automate Supabase operations including database queries, table schema inspection
 | List DB branches | `SUPABASE_LIST_ALL_DATABASE_BRANCHES` | `ref` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Supabase connection in Rube MCP to inspect a project and its tables or prepare a scoped query. Confirm the account and scope before making changes.
 
 ## Example
 

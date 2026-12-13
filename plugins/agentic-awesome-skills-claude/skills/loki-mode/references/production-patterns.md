@@ -181,7 +181,7 @@ def deterministic_validation_loop(task, max_attempts=3):
 ```yaml
 context_curation:
   principles:
-    - "Less is more" - focused context beats comprehensive context
+    - Less is more — focused context beats comprehensive context
     - Manual selection outperforms automatic RAG
     - Remove outdated information aggressively
 
@@ -466,7 +466,7 @@ benchmark_problems:
   llm_judge_issues:
     - Same architecture = same failure modes
     - Math errors accepted as correct
-    - "Do-nothing" baseline passes 38% of time
+    - Do-nothing baseline passes 38% of time
 
   contamination:
     - Published benchmarks become training targets

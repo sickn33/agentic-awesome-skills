@@ -162,7 +162,7 @@ class MetadataOptimizer:
         app_description: str = ""
     ) -> Dict[str, Any]:
         """
-        Optimize Apple's 100-character keyword field.
+        Optimize Apple's 100-byte keyword field.
 
         Rules:
         - No spaces between commas
@@ -204,7 +204,7 @@ class MetadataOptimizer:
         # Deduplicate exact terms without corrupting words such as business or iOS.
         deduplicated = self._remove_plural_duplicates(processed_keywords)
 
-        # Build keyword field within 100 character limit
+        # Build keyword field within 100-byte limit
         keyword_field = self._build_keyword_field(deduplicated, max_length)
 
         # Calculate keyword density in description
@@ -255,7 +255,9 @@ class MetadataOptimizer:
                 continue
 
             max_length = self.limits[field_name]
-            actual_length = len(value.encode("utf-8")) if self.platform == "apple" and field_name == "keywords" else len(value)
+            is_keyword_field = self.platform == "apple" and field_name == "keywords"
+            unit = "UTF-8 bytes" if is_keyword_field else "characters"
+            actual_length = len(value.encode("utf-8")) if is_keyword_field else len(value)
             remaining = max_length - actual_length
 
             field_status = {
@@ -272,11 +274,11 @@ class MetadataOptimizer:
             if actual_length > max_length:
                 validation_results['is_valid'] = False
                 validation_results['errors'].append(
-                    f"'{field_name}' exceeds limit: {actual_length}/{max_length} chars"
+                    f"'{field_name}' exceeds limit: {actual_length}/{max_length} {unit}"
                 )
             elif remaining > max_length * 0.2:  # More than 20% unused
                 validation_results['warnings'].append(
-                    f"'{field_name}' under-utilizes space: {remaining} chars remaining"
+                    f"'{field_name}' under-utilizes space: {remaining} {unit} remaining"
                 )
 
         return validation_results

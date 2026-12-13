@@ -276,7 +276,7 @@ print(f"Default: {default_ds.name}")
 7. **Tag resources** for organization and cost tracking
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to manage machine learning workspaces, compute, jobs and model assets.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

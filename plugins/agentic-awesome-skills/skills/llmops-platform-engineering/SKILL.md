@@ -201,7 +201,9 @@ gates:
     min: -0.02
     comparison: gte
     description: "Must not regress more than 2% vs current production"
+```
 
+```yaml
 # thresholds/latency.yaml
 gates:
   p50_latency:

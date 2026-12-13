@@ -276,7 +276,7 @@ try {
 6. **Browser not supported** - These SDKs are Node.js only
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to manage Key Vault keys and use remote cryptographic operations.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

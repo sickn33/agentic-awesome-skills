@@ -14,7 +14,7 @@ author: Conner K Ward
 # Design philosophy
 ## When to Use
 
-Use this skill when you need visual philosophy and art-direction for frontend. Use when creating high-concept work, campaigns, or when the user asks for a visual philosophy, manifesto, or unmistakable art-like aesthetic.
+Use when a visual brief needs an art direction that can guide individual design decisions.
 
 
 Apply with **design** for high-concept work, campaigns, or when the user asks for a visual philosophy, manifesto, or art-like aesthetic. This skill guides creating a named movement and expressing it visually.

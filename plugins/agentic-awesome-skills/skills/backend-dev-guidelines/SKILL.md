@@ -348,7 +348,7 @@ Before finalizing backend work:
 ---
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a service change crosses request handling, domain logic and persistence boundaries.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

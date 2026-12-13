@@ -73,7 +73,9 @@ The `description` field is critical for skill discovery:
 ```yaml
 # ❌ BAD: Workflow summary (agent skips reading full skill)
 description: Analyzes code, finds bugs, suggests fixes
+```
 
+```yaml
 # ✅ GOOD: Trigger conditions only
 description: Use when debugging errors or reviewing code quality.
 metadata:

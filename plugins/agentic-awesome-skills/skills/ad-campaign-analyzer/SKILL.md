@@ -251,7 +251,7 @@ Primary goal: [Conversions / Revenue / Leads]
 
 ## Executive Summary
 
-[3-5 sentences: Overall performance verdict, biggest win, biggest problem, top recommendation including any reallocation moves]
+[Summarize measured results, evidence gaps and next checks. Omit interventions and projections when data are insufficient or attribution is incompatible.]
 
 ---
 
@@ -259,7 +259,7 @@ Primary goal: [Conversions / Revenue / Leads]
 
 | Campaign | Spend | Impressions | Clicks | CTR | CPC | Conversions | CPA | ROAS | Verdict |
 |----------|-------|------------|--------|-----|-----|-------------|-----|------|---------|
-| [Name] | $[X] | [N] | [N] | [X%] | $[X] | [N] | $[X] | [X] | [Scale/Optimize/Pause] |
+| [Name] | $[X] | [N] | [N] | [X%] | $[X] | [N] | $[X] | [X] | [Scale/Optimize/Pause/Insufficient evidence/Not comparable] |
 
 ---
 
@@ -301,6 +301,8 @@ Primary goal: [Conversions / Revenue / Leads]
 ---
 
 ## Budget Reallocation
+
+Skip this section and related action items when evidence is insufficient.
 
 ### Current vs Recommended Allocation
 
@@ -369,6 +371,10 @@ Present the report inline by default. When a file is requested, create `campaign
 - User provides campaign data as CSV, paste, or screenshot
 
 ## Examples
+
+Two comparable rows spend $90 and $10 for 3 and 0 orders. Combined CPA is $100 / 3 = $33.33.
+The second CPA is undefined. With only two clicks in that row, report insufficient evidence
+for a pause. Keep view-through orders separate from click-only results.
 
 - "Analyze my ad campaign performance"
 - "Which ads should I pause?"

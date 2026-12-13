@@ -19,10 +19,10 @@ fails with `status: "failed"` (exit 1).
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-`<skill-dir>` must point to a separately obtained, reviewed upstream runtime checkout containing `scripts/relay.mjs`; this catalog copy contains documentation only. Verify the pinned runtime and its current `--help` before using these historical examples.
+`<reviewed-runtime>` must point to a separately obtained, reviewed upstream runtime checkout containing `scripts/relay.mjs`; this catalog copy contains documentation only. Verify the pinned runtime and its current `--help` before using these historical examples.
 
 | Flag | Effect |
 | --- | --- |

@@ -93,39 +93,39 @@ class CMDBSync:
 ```yaml
 asset_inventory_checklist:
   discovery:
-    - [ ] Automated discovery scripts running for all cloud accounts
-    - [ ] Discovery covers all resource types (compute, storage, network, IAM)
-    - [ ] Multi-region discovery enabled
-    - [ ] On-premise assets cataloged
-    - [ ] SaaS subscriptions inventoried
-    - [ ] Discovery runs daily (minimum weekly)
+    - "[ ] Automated discovery scripts running for all cloud accounts"
+    - "[ ] Discovery covers all resource types (compute, storage, network, IAM)"
+    - "[ ] Multi-region discovery enabled"
+    - "[ ] On-premise assets cataloged"
+    - "[ ] SaaS subscriptions inventoried"
+    - "[ ] Discovery runs daily (minimum weekly)"
 
   classification:
-    - [ ] Required tags defined (Owner, Environment, DataClassification, CostCenter)
-    - [ ] Tag enforcement via AWS Organizations tag policies
-    - [ ] Tag enforcement via Terraform default_tags
-    - [ ] Tag enforcement via CI/CD policy checks (Checkov, OPA)
-    - [ ] Untagged resource reports generated and tracked
+    - "[ ] Required tags defined (Owner, Environment, DataClassification, CostCenter)"
+    - "[ ] Tag enforcement via AWS Organizations tag policies"
+    - "[ ] Tag enforcement via Terraform default_tags"
+    - "[ ] Tag enforcement via CI/CD policy checks (Checkov, OPA)"
+    - "[ ] Untagged resource reports generated and tracked"
 
   configuration_management:
-    - [ ] AWS Config enabled in all regions
-    - [ ] Config rules enforce encryption, tagging, and security baselines
-    - [ ] Configuration compliance summary reviewed weekly
-    - [ ] Drift detection enabled for IaC-managed resources
+    - "[ ] AWS Config enabled in all regions"
+    - "[ ] Config rules enforce encryption, tagging, and security baselines"
+    - "[ ] Configuration compliance summary reviewed weekly"
+    - "[ ] Drift detection enabled for IaC-managed resources"
 
   cmdb:
-    - [ ] CMDB sync automated from cloud discovery
-    - [ ] Common schema defined across all providers
-    - [ ] Reconciliation process identifies orphaned records
-    - [ ] New resources auto-assigned default owner
-    - [ ] Asset lifecycle tracked (created, active, decommissioning, retired)
+    - "[ ] CMDB sync automated from cloud discovery"
+    - "[ ] Common schema defined across all providers"
+    - "[ ] Reconciliation process identifies orphaned records"
+    - "[ ] New resources auto-assigned default owner"
+    - "[ ] Asset lifecycle tracked (created, active, decommissioning, retired)"
 
   governance:
-    - [ ] Asset owners assigned and current
-    - [ ] Quarterly inventory reconciliation conducted
-    - [ ] Compliance scope tagging accurate (SOC2, HIPAA, PCI)
-    - [ ] Asset inventory available for auditor review
-    - [ ] Decommissioned assets tracked for data retention compliance
+    - "[ ] Asset owners assigned and current"
+    - "[ ] Quarterly inventory reconciliation conducted"
+    - "[ ] Compliance scope tagging accurate (SOC2, HIPAA, PCI)"
+    - "[ ] Asset inventory available for auditor review"
+    - "[ ] Decommissioned assets tracked for data retention compliance"
 ```
 
 

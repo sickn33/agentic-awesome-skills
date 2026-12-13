@@ -182,7 +182,7 @@ Format: {vcs_type}/{org_name}/{repo_name}
 | Get test metadata | CIRCLECI_GET_TEST_METADATA | project_slug, job_number |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the CircleCI connection in Rube MCP to trace a pipeline to a job or request an approved rerun. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -69,7 +69,7 @@ useMyStore.subscribe(
 3. Add tests in `src/frontend/src/store/*.test.ts`
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when creating a typed Zustand store with shared state, actions and selectors.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -26,7 +26,7 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para explorar conceitos de produto a partir de uma necessidade ainda sem solução definida.
 
 ## Do Not Use This Skill When
 

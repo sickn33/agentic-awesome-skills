@@ -14,7 +14,7 @@ metadata:
 # UI Design Review
 ## When to Use
 
-Use this skill when you need review UI code for design system compliance, accessibility, and best practices.
+Use this skill to review UI code for design system compliance, accessibility, and best practices.
 
 
 ## When NOT to use

@@ -81,7 +81,7 @@ Use a separately installed and reviewed upstream relay. It runs `copilot -p` wit
 captures the JSONL event stream, and writes `result.json`.
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a model:                    add --model <name>
 # set reasoning effort:              add --effort <level>
 # read-only planning pass:           add --read-only  (forces --mode plan)

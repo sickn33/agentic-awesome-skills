@@ -201,7 +201,7 @@ trap cleanup EXIT
 > **Remember:** Bash is text-based. Use `&&` for success chains and quote variables. `set -e` has conditional/pipeline exceptions; explicitly check consequential operations and never infer complete safety from shell flags.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for interactive Bash work on Linux, including pipelines, file inspection and command troubleshooting.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

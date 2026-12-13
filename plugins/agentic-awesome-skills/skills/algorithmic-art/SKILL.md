@@ -407,7 +407,9 @@ This skill includes helpful templates and documentation:
 - But DO keep the exact UI structure and template styling (adapt to the user’s brand; do not imply Anthropic affiliation) from the template
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for a generative artwork whose composition comes from code, randomness or interactive parameters.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

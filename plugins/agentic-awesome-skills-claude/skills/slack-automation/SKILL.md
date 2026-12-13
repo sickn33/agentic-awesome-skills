@@ -193,7 +193,7 @@ Most list endpoints use cursor-based pagination:
 | Workspace info | `SLACK_FETCH_TEAM_INFO` | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Slack connection in Rube MCP to search conversations or prepare a message for a verified channel. Confirm the account and scope before making changes.
 
 ## Example
 

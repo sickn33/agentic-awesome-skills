@@ -236,7 +236,7 @@ Resolve the exact authenticated account and distinguish organizational/personal 
 | List details | TWITTER_LIST_LOOKUP_BY_LIST_ID | list_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Twitter/X connection in Rube MCP to search posts or prepare a post for an authorized account. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

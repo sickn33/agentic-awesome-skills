@@ -1,6 +1,6 @@
 ---
 name: incident-response
-description: Handle security incidents with IR playbooks and procedures.
+description: "Plan response to a suspected security incident. Triage scope, preserve evidence and coordinate containment and notifications. Use incident-management for routine service outages."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

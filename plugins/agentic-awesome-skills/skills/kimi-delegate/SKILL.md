@@ -64,10 +64,10 @@ context. Include the goal, current state, what to change, what to leave untouche
 ### 2. Dispatch
 
 When a separately reviewed relay is installed, the upstream example uses it. It wraps Kimi's headless prompt mode, captures the structured event stream,
-and writes `result.json`. (`<skill-dir>` is the installed folder containing this `SKILL.md`.)
+and writes `result.json`. (`<reviewed-runtime>` is the separately reviewed upstream runtime directory. The AAS documentation does not include this helper.)
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # choose a configured model alias:       add --model <alias from your kimi config>
 # resume the most recent session:        add --resume-last  (delta brief only)
 # resume a specific session:             add --session <id> (delta brief only)

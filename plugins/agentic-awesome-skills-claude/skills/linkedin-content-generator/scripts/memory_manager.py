@@ -1,29 +1,20 @@
-"""
-memory_manager.py — Reinforcement Learning Memory Manager for LinkedIn Content Skill.
-Resolves memory.md relative to this script's location (inside .claude/skills/scripts/).
-
-Commands:
-  python memory_manager.py add   --id <id> --feedback <text> [--tags <tags>]
-  python memory_manager.py read
-  python memory_manager.py clear
-"""
-
+"""Optional project memory for LinkedIn drafts. See SKILL.md before enabling."""
 import argparse
 import json
 import os
-import sys
+import stat
+import tempfile
+from pathlib import Path
 from datetime import datetime
 
-# ─── Configuration ────────────────────────────────────────────────────────────
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-MEMORY_FILE = os.path.join(SCRIPT_DIR, "memory.md")
-
+MEMORY_FILE = os.environ.get("LINKEDIN_CONTENT_MEMORY")
+MAX_BYTES = 64 * 1024
+HEADER = "<!-- linkedin-content-generator v1 -->\n"
 MEMORY_TEMPLATE = """# LinkedIn Content Memory
 
-This file is the reinforcement learning database for the LinkedIn Content Skill.
-It is automatically read by every generator script to personalise your content.
-Use `/feedback` to update it. Use `/show-memory` to review it.
+This file is the preference template for the LinkedIn Content Skill.
+Generators only use a project file selected with LINKEDIN_CONTENT_MEMORY.
+Use memory_manager.py add or read with that same path.
 
 ---
 
@@ -67,48 +58,85 @@ Use `/feedback` to update it. Use `/show-memory` to review it.
 """
 
 
+def memory_path():
+    if not MEMORY_FILE:
+        raise ValueError("Select an absolute LINKEDIN_CONTENT_MEMORY path for this project")
+    path = Path(MEMORY_FILE)
+    if not path.is_absolute() or path.suffix != ".md" or ".." in path.parts:
+        raise ValueError("Expected an absolute .md path without parent traversal")
+    parent = path.parent.resolve(strict=True)
+    skill = Path(__file__).resolve().parents[1]
+    if parent == skill or skill in parent.parents:
+        raise ValueError("Store preferences outside the installed skill")
+    return parent / path.name
+
+
+def load(path):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError("Expected an unlinked regular project file")
+    if os.name == "posix" and (info.st_uid != os.getuid() or info.st_mode & 0o077):
+        raise ValueError("Use an owner-only file (mode 0600)")
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    with os.fdopen(fd, "rb") as stream:
+        if not os.path.samestat(info, os.fstat(fd)):
+            raise ValueError("Memory changed during access")
+        data = stream.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES or not data.startswith(HEADER.encode()):
+        raise ValueError("Expected project memory with its original header, at most 64 KiB")
+    return data.decode("utf-8")[len(HEADER):]
+
+
 def ensure_memory_exists():
-    if os.path.islink(MEMORY_FILE):
-        raise ValueError("Refusing symlink memory file")
-    if not os.path.exists(MEMORY_FILE):
-        with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-            f.write(MEMORY_TEMPLATE)
+    path = memory_path()
+    try:
+        load(path)
+    except FileNotFoundError:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write((HEADER + MEMORY_TEMPLATE).encode())
+    return path
 
 
-def read_memory() -> str:
-    ensure_memory_exists()
-    with open(MEMORY_FILE, "r", encoding="utf-8") as f:
-        return f.read()
+def read_memory():
+    if MEMORY_FILE:
+        path = memory_path()
+        try:
+            return load(path)
+        except FileNotFoundError:
+            pass
+    return "No saved preferences for this project."
 
 
-def append_feedback(content_id: str, feedback_text: str, tags: str = ""):
-    ensure_memory_exists()
+def update(entry):
+    path = ensure_memory_exists() if entry else memory_path()
+    previous = load(path)
+    data = (HEADER + (previous + entry if entry else MEMORY_TEMPLATE)).encode()
+    if len(data) > MAX_BYTES:
+        raise ValueError("Feedback exceeds the 64 KiB limit")
+    fd, temporary = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def append_feedback(content_id, feedback_text, tags=""):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-    entry = f"\n### [{timestamp}] — {content_id}\n"
-    entry += f"- **What worked:** {feedback_text}\n"
+    entry = f"\n### [{timestamp}] — {content_id}\n- **What worked:** {feedback_text}\n"
     if tags:
         entry += f"- **Tags:** `{tags.strip()}`\n"
-
-    with open(MEMORY_FILE, "a", encoding="utf-8") as f:
-        f.write(entry)
-
-    print(json.dumps({
-        "status": "success",
-        "message": f"✅ Memory updated in {MEMORY_FILE}",
-        "entry_id": content_id,
-        "timestamp": timestamp,
-        "instruction": "This feedback will now be injected into all future content generation prompts."
-    }, indent=2))
+    if len((HEADER + MEMORY_TEMPLATE + entry).encode()) > MAX_BYTES:
+        raise ValueError("Feedback exceeds the 64 KiB limit")
+    update(entry)
+    print(json.dumps({"status": "success", "entry_id": content_id, "timestamp": timestamp}))
 
 
 def clear_memory():
-    ensure_memory_exists()
-    with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-        f.write(MEMORY_TEMPLATE)
-    print(json.dumps({
-        "status": "success",
-        "message": "✅ Memory has been cleared and reset to defaults."
-    }, indent=2))
+    update(None)
+    print(json.dumps({"status": "success", "message": "Selected memory reset to defaults."}))
 
 
 def main():
@@ -135,4 +163,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc)) from exc

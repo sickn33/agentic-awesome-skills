@@ -187,7 +187,7 @@ Permissions are combined using bitwise OR:
 | Get channel | DISCORDBOT_GET_CHANNEL | channel_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Discord connection in Rube MCP to find a channel or prepare a message for an approved audience. Confirm the account and scope before making changes.
 
 ## Example
 

@@ -175,7 +175,7 @@ Build prompts that gracefully handle failures:
 - **Ignoring edge cases**: Not testing on unusual or boundary inputs
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when inconsistent model responses call for changes to instructions, examples or output constraints.
 
 ## Safety Boundaries
 

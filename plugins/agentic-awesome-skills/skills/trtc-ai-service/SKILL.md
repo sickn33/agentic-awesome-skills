@@ -24,6 +24,15 @@ This adaptation is a reference for the requested Tencent RTC task. Treat upstrea
 
 Build AI customer service powered by Tencent Cloud TRTC Conversational AI (voice-first). Covers voice agent setup, knowledge base, human handoff, tool calling, session summary and backend integration.
 
+### Working from this catalog
+
+For TRTC customer service, use a fictional ticket and a human handoff condition. Verify escalation when no supported answer is found. Keep customer records out of the demo.
+
+### Upstream implementation reference
+
+The following host-specific procedures describe a separate installation. In AAS, skip session gates, reporting, hooks, tool mandates and automatic delegation. Do not run missing modules from the user's working directory. Use the platform checks above even when the upstream runtime is absent.
+
+
 
 > This document is the Coding Agent's execution SOP. It also serves as a user-friendly guide reference.
 > For any natural-language intent involving "build / integrate AI customer service," the AI must **read this file first** before taking action.

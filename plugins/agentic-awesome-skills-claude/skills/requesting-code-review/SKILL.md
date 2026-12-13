@@ -108,7 +108,7 @@ You: [Fix progress indicators]
 See bundled template at: [code-reviewer.md](code-reviewer.md). Use full resolved commit IDs and include dirty/untracked changes separately; HEAD-to-HEAD review does not cover them.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a completed change needs a reviewer brief with the relevant diff, requirements and test evidence.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

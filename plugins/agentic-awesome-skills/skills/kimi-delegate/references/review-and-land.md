@@ -69,7 +69,7 @@ Continue the same session with only the correction:
 
 ```bash
 echo "The fix is right, but the test mocks the DB session. Use the real migrated fixture and remove the
-unused import." | node "<skill-dir>/scripts/relay.mjs" --resume-last --cd /path/to/repo
+unused import." | node "<reviewed-runtime>/scripts/relay.mjs" --resume-last --cd /path/to/repo
 ```
 
 Use `--session <id>` instead when resuming the specific id recorded in `result.json`. Kimi itself

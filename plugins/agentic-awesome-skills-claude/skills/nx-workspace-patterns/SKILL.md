@@ -143,8 +143,9 @@ These examples mix legacy and modern Nx configuration. Pin the workspace Nx/plug
 
 ### Template 2: Project Configuration
 
+**apps/web/project.json**
+
 ```json
-// apps/web/project.json
 {
   "name": "web",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
@@ -215,8 +216,9 @@ These examples mix legacy and modern Nx configuration. Pin the workspace Nx/plug
 
 ### Template 3: Module Boundary Rules
 
+**.eslintrc.json**
+
 ```json
-// .eslintrc.json
 {
   "root": true,
   "ignorePatterns": ["**/*"],

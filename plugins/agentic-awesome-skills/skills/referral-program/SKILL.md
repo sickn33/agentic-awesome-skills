@@ -101,7 +101,7 @@ The brand offers below are historical illustrations, not verified current progra
 ---
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to design who can refer others, which events earn rewards and how to measure participation.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

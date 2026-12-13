@@ -1,0 +1,323 @@
+{
+  "title": "Hose test on the apron",
+  "subject": "blocks",
+  "tail": 0.6,
+  "blocks": [
+    {
+      "id": "yard",
+      "type": "airfield",
+      "options": {
+        "siding": "#566f73",
+        "roof": "#73392c",
+        "handlers": 0,
+        "tanker": false
+      }
+    },
+    {
+      "id": "engine",
+      "type": "fireTruck",
+      "position": [
+        1.81,
+        0,
+        -6.79
+      ],
+      "yaw": 0.18,
+      "options": {
+        "paint": "#a63228",
+        "beacon": true
+      }
+    },
+    {
+      "id": "line",
+      "type": "firefighters",
+      "options": {
+        "count": 2,
+        "helmets": [
+          "#f5bf42",
+          "#f4e3ba"
+        ],
+        "hoseColor": "#bf7033",
+        "range": 2.7,
+        "source": [
+          2.394750889066676,
+          0.869,
+          -5.74378472686749
+        ]
+      }
+    },
+    {
+      "id": "joint",
+      "type": "pipeMount",
+      "position": [
+        4.5,
+        0.658,
+        -1.53
+      ],
+      "yaw": -0.22,
+      "scale": 0.82,
+      "options": {
+        "boltCount": 10,
+        "boltIndex": 2,
+        "bracket": "#376b78",
+        "turnRadians": 0.76
+      }
+    },
+    {
+      "id": "socket",
+      "type": "wrench",
+      "position": [
+        4.5,
+        0.658,
+        -1.53
+      ],
+      "yaw": -0.22,
+      "scale": 0.82,
+      "options": {
+        "boltCount": 10,
+        "boltIndex": 2,
+        "bracket": "#376b78",
+        "turnRadians": 0.76,
+        "hand": true,
+        "coupling": false
+      }
+    },
+    {
+      "id": "wheel",
+      "type": "valve",
+      "position": [
+        2.64,
+        0,
+        -1.6
+      ],
+      "yaw": 0.13,
+      "options": {
+        "wheel": "#bd2e24",
+        "flange": "#376b78",
+        "action": "open",
+        "worker": true
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "at": 0,
+      "end": 1.75,
+      "voice": "Two firefighters braced the hose.",
+      "groups": [
+        2,
+        1,
+        2
+      ],
+      "scene": "line",
+      "view": "team",
+      "state": {
+        "action": "brace"
+      },
+      "layers": [
+        {
+          "id": "yard",
+          "view": "apron"
+        },
+        {
+          "id": "engine",
+          "view": "cab"
+        }
+      ],
+      "move": {
+        "push": [
+          0.243,
+          0.531
+        ],
+        "orbit": [
+          -0.557,
+          0.184
+        ],
+        "crane": [
+          0.226,
+          0.012
+        ],
+        "track": [
+          -0.165,
+          -0.646
+        ],
+        "ease": "linear",
+        "launch": {
+          "from": -0.16,
+          "to": 0.191,
+          "peak": 0.236,
+          "settle": 0.394
+        }
+      },
+      "depthMix": 0.702,
+      "mist": 0.074
+    },
+    {
+      "id": 2,
+      "at": 1.75,
+      "end": 3.47,
+      "voice": "A wrench tightened the coupling.",
+      "groups": [
+        2,
+        1,
+        2
+      ],
+      "scene": "joint",
+      "view": "tighten",
+      "state": {
+        "tool": false
+      },
+      "layers": [
+        {
+          "id": "socket",
+          "view": "tighten"
+        },
+        {
+          "id": "yard",
+          "view": "apron"
+        },
+        {
+          "id": "engine",
+          "view": "cab"
+        }
+      ],
+      "move": {
+        "crane": [
+          -0.058,
+          -0.118
+        ],
+        "orbit": [
+          -0.257,
+          0.187
+        ],
+        "push": [
+          0.032,
+          0.294
+        ],
+        "track": [
+          -0.014,
+          0.133
+        ],
+        "ease": "linear"
+      },
+      "transition": {
+        "type": "whip",
+        "radius": 0.1,
+        "out": -0.12,
+        "in": 0.12
+      },
+      "depthMix": 0.497,
+      "mist": 0.074
+    },
+    {
+      "id": 3,
+      "at": 3.47,
+      "end": 5.48,
+      "voice": "A gloved hand turned the wheel.",
+      "groups": [
+        3,
+        1,
+        2
+      ],
+      "scene": "wheel",
+      "view": "turn",
+      "layers": [
+        {
+          "id": "yard",
+          "view": "apron"
+        },
+        {
+          "id": "engine",
+          "view": "panel"
+        },
+        {
+          "id": "joint",
+          "view": "mount",
+          "state": {
+            "tool": false
+          }
+        }
+      ],
+      "move": {
+        "crane": [
+          0.104,
+          -0.055
+        ],
+        "orbit": [
+          -0.512,
+          0.454
+        ],
+        "track": [
+          -0.131,
+          -0.036
+        ],
+        "push": [
+          -0.268,
+          0.017
+        ],
+        "ease": "linear"
+      },
+      "transition": {
+        "type": "whip",
+        "radius": 0.1,
+        "out": 0.14,
+        "in": -0.14
+      },
+      "depthMix": 0.497,
+      "mist": 0.074
+    },
+    {
+      "id": 4,
+      "at": 5.48,
+      "end": 8.13,
+      "voice": "Water arced across the dark pavement.",
+      "groups": [
+        2,
+        2,
+        2
+      ],
+      "scene": "line",
+      "view": "lead",
+      "state": {
+        "action": "spray"
+      },
+      "layers": [
+        {
+          "id": "yard",
+          "view": "apron"
+        },
+        {
+          "id": "engine",
+          "view": "cab"
+        }
+      ],
+      "move": {
+        "orbit": [
+          0.637,
+          -0.424
+        ],
+        "track": [
+          -0.177,
+          -0.49
+        ],
+        "crane": [
+          -0.217,
+          -0.424
+        ],
+        "push": [
+          -0.081,
+          -0.051
+        ],
+        "ease": "linear"
+      },
+      "transition": {
+        "type": "whip",
+        "radius": 0.113,
+        "out": -0.16,
+        "in": 0.16
+      },
+      "depthMix": 0.702,
+      "mist": 0.074
+    }
+  ]
+}

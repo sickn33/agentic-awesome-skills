@@ -616,7 +616,7 @@ result = [item.name for item in items if item.is_active]
 
 **Code Quality Dashboard Configuration**
 
-```yaml
+```properties
 # sonar-project.properties
 sonar.projectKey=my-project
 sonar.sources=src

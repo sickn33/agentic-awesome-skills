@@ -601,8 +601,9 @@ sam local invoke --debug-port 5858 GetItemFunction
 sam deploy --guided
 ```
 
+**events/get.json (test event)**
+
 ```json
-// events/get.json (test event)
 {
   "pathParameters": {
     "id": "123"
@@ -612,8 +613,9 @@ sam deploy --guided
 }
 ```
 
+**.vscode/launch.json (for debugging)**
+
 ```json
-// .vscode/launch.json (for debugging)
 {
   "version": "0.2.0",
   "configurations": [

@@ -142,6 +142,8 @@ Changing the last digit of the amount gives {"verdict": "mismatch"} and exit 3.
 
 ## Limitations
 
+Use synthetic or redacted receipts in examples. A receipt alone cannot establish entitlement, identity or permission to release goods. Keep any decision to fulfil an order separate and subject to independent review.
+
 - Single-node read: a node can be wrong or lagging. For high value, run it against two independent RPC URLs and require both to agree.
 - A block hash is public once broadcast, so anyone can present someone else's payment. This checker does not authenticate the buyer or bind a block to an order. An atomic durable one-time claim and a separate trustworthy order binding are required before fulfillment; unique amounts alone are insufficient.
 - Nano blocks carry no memo, so the check cannot tell which order a payment was for.

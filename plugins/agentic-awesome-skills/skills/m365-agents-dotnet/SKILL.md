@@ -301,7 +301,7 @@ await foreach (var activity in client.AskQuestionAsync("Hello!", null))
 | GitHub samples | https://github.com/microsoft/agents |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when building a Microsoft 365 agent with the .NET Agents SDK.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

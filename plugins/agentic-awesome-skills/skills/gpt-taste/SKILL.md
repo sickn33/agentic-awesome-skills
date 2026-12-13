@@ -27,10 +27,9 @@ tools: [claude, cursor, codex, antigravity]
 
 ## Examples
 
-```text
-User: Apply this skill to my current task.
-Assistant: Follow the workflow in this skill, cite limitations, and ask before risky steps.
-```
+> Design a product page with a pinned demo that still works without scroll animation.
+
+Draft the content and action order first. Keep the demo and call to action reachable without pinning. Check small screens, keyboard navigation and the reduced-motion version.
 
 ## Limitations
 

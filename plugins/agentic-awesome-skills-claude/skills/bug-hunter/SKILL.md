@@ -322,8 +322,9 @@ node --inspect app.js
 
 ### VS Code Debugging
 
+In `.vscode/launch.json`, add this entry to the `configurations` array.
+
 ```json
-// .vscode/launch.json
 {
   "type": "node",
   "request": "launch",

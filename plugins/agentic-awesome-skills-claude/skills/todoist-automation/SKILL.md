@@ -233,7 +233,7 @@ Always resolve human-readable names to IDs before operations:
 | List filters | `TODOIST_LIST_FILTERS` | `sync_token` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Todoist connection in Rube MCP to organize personal tasks, projects and due dates. Confirm the account and scope before making changes.
 
 ## Example
 

@@ -229,7 +229,7 @@ Resolve the exact team/project/environment and immutable source revision before 
 | Get team members | VERCEL_GET_TEAM_MEMBERS | teamId, limit |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Vercel connection in Rube MCP to inspect a deployment or prepare a new deployment for a specified project. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

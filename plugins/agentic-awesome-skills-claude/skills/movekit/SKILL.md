@@ -33,7 +33,7 @@ Local adaptation from upstream `movekit-dev/agent-skills` (`v2.9.0`, commit `196
 
 - A target web or mobile project repository (React / Next.js, React Native / Expo, Flutter, SwiftUI, or Jetpack Compose).
 - Network access to `https://movekit.com` / `https://api.movekit.com` (and npm registry if running `npx movekit import`).
-- Node.js 18+ if running `npx movekit import` (no API key is required for the free sample exercises or public catalog metadata).
+- Node.js 18+ for the importer. Public metadata and free samples use anonymous access. Stop at the sample boundary unless the user already owns the requested clips.
 - Optional: a user-supplied `MOVEKIT_API_KEY` from a MoveKit purchase if importing owned commercial exercises or enabling MoveKit Hosted. Never ask the user to purchase anything automatically or turn Hosted on yourself.
 
 ## How It Works
@@ -88,7 +88,7 @@ Illustrative web React setup (illustrative expected result, not a measured live 
 
 ```text
 User request: Add a chest and back exercise picker with looping 3D previews to my Next.js app using MoveKit samples.
-Inputs: Next.js App Router project at repo root, no API key (sample mode), self-hosted lane chosen.
+Inputs: Next.js App Router project at repo root, sample mode with credentials unset, self-hosted lane chosen.
 Commands (after user confirmation):
   MOVEKIT_ASSETS_DIR=public/movekit MOVEKIT_VIA=skill npx movekit import
 Expected result:

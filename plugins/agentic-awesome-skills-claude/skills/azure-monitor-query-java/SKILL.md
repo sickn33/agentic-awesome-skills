@@ -416,7 +416,7 @@ try {
 | Troubleshooting | https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/monitor/azure-monitor-query/TROUBLESHOOTING.md |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to retrieve existing Azure Monitor logs or metrics for a scoped time range.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

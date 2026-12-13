@@ -328,7 +328,7 @@ import DocumentIntelligence, {
 6. **Prefer neural mode** - For custom models, neural handles more variation than template
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to extract text, tables or named fields from documents with Document Intelligence.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
