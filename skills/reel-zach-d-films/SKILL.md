@@ -14,9 +14,9 @@ license_source: "https://github.com/artemnovitckii/claude-animation-skills/blob/
 
 ## When to Use
 
-Makes a 3D cartoon "what if" explainer short (9:16) in the style of Zack D. Films-type videos, entirely in code with three.js. Procedural cartoon people, props and effects, a blue studio sky, slow-motion impacts, a red force-ripple overlay, quick whip cuts and 1 to 3 word captions timed to the voiceover. Use when the user runs /zach-d-films or asks for a 3D cartoon explainer, a "could X stop Y" or "what if" short with characters and props.
+Create a 3D cartoon "what if" explainer short (9:16) in the style of Zack D. Films-type videos, entirely in code with three.js. Procedural cartoon people, props and effects, a blue studio sky, slow-motion impacts, a red force-ripple overlay, quick whip cuts and 1 to 3 word captions timed to the voiceover. Use when the user runs /zach-d-films or asks for a 3D cartoon explainer, a "could X stop Y" or "what if" short with characters and props.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/artemnovitckii/claude-animation-skills/blob/53f914f7c694b4d4db707e34ebf9af5b3fc18814/skills/zach-d-films/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/artemnovitckii/claude-animation-skills/tree/53f914f7c694b4d4db707e34ebf9af5b3fc18814/skills/zach-d-films). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Use original characters and scenes or authorized source material.
 

@@ -16,7 +16,7 @@ license_source: "https://github.com/artemnovitckii/claude-animation-skills/blob/
 
 Makes a Kurzgesagt style flat-vector space explainer shot for a reel. Deep navy-purple space with twinkling stars, flat planets lit from one side with a dark crescent and a soft glow, bright rounded label tags and a white caption low in the frame. The built-in scene stacks all seven planets, to scale, between Earth and the Moon at its farthest. Use when the user runs /kurzgesagt or asks for a Kurzgesagt-style animation, a flat vector space or science explainer shot, or a planets-to-scale visual.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/artemnovitckii/claude-animation-skills/blob/53f914f7c694b4d4db707e34ebf9af5b3fc18814/skills/kurzgesagt/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/artemnovitckii/claude-animation-skills/tree/53f914f7c694b4d4db707e34ebf9af5b3fc18814/skills/kurzgesagt). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Use original characters and scenes or authorized source material.
 

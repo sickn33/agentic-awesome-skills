@@ -16,7 +16,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 Pixel-art and texel-constrained art direction for Blender assets destined for pixel rendering, low-res textures, or HD-2D-adjacent pixel reads.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/pixel-art-style/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/pixel-art-style). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
@@ -33,3 +33,7 @@ Texel discipline. Crisp pixels. Limited palette.
 | Topic | Reference |
 |-------|-----------|
 | Texel rules | [`references/texel-rules.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/pixel-art-style/references/texel-rules.md) |
+
+## Examples
+
+Map a brick texture onto a wall with nearest sampling. Pan across the wall to detect uneven texel density.

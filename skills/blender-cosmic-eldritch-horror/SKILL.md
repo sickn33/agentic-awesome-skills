@@ -16,7 +16,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 Cosmic, eldritch, and Lovecraftian horror art direction for Blender with non-Euclidean cues, impossible scale, and incomprehensible forms.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/cosmic-eldritch-horror/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/cosmic-eldritch-horror). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
@@ -28,3 +28,11 @@ Incomprehensible scale. Wrong geometry. Void pressure.
 3. Non-Euclidean architecture cues
 4. Color: abyssal blues, sickly golds, void blacks
 5. Sound-design-friendly spaces (long falls, vast chambers)
+
+## Examples
+
+Repeat an arch at progressively impossible scales. Keep a single human-sized railing as the viewer’s scale reference.
+
+## Further reading
+
+- [Eldritch forms](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/cosmic-eldritch-horror/references/eldritch-forms.md)

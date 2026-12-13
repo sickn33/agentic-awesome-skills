@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/map-animation-skills/blob/b612231d0c
 
 # Map Animation
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/map-animation-skills/blob/b612231d0c3b084dca47cc244c6802728d68d4c1/skills/map-animation/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/map-animation-skills/tree/b612231d0c3b084dca47cc244c6802728d68d4c1/skills/map-animation). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

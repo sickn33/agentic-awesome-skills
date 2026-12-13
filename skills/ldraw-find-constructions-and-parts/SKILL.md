@@ -16,7 +16,7 @@ license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9
 
 Research before and during planning: find construction lessons with knowledge search and knowledge show, browse reviewed real-set examples (examples --family, --details), inspect a reference's evidence and adapt its principle, and answer specific part questions (search parts, part CODE, dimensions, SQL, regex, lexical and semantic ranking, categories) without reading library .dat files. Use when choosing how to build a role in the brief, looking up a part number or its studs, sockets and size, or checking whether a part exists.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/find-constructions-and-parts). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 

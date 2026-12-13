@@ -12,7 +12,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 # Unreal Packaging & Cooking
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-packaging/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unreal/unreal-packaging). Match the project’s engine version. Test the smallest playable case before integrating.
 
@@ -137,3 +137,7 @@ Last verified: 2026-11-11.
 - Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [5.8.4 hotfix announcement](https://forums.unrealengine.com/t/5-8-4-hotfix-released/2842775).
+
+## Examples
+
+Package a tiny Unreal map in Development mode. Launch the staged build outside the editor and verify the startup map.

@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef20
 
 # Motion Principles
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animation-principles/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/motion-skills/tree/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animation-principles).
 
@@ -122,3 +122,7 @@ Springs (mass / stiffness / damping) self-determine duration and feel more physi
 - [`references/easing-curves.md`](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animation-principles/references/easing-curves.md) — named cubic-bezier library with exact values, spring configs (Framer/react-spring/iOS), and per-element-type duration guidance.
 - [`references/easing-graph-editor.md`](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animation-principles/references/easing-graph-editor.md) — After Effects Graph Editor craft: speed graph vs value graph, easing handles and influence/velocity numbers, and step-by-step snappy, overshoot, anticipation, and bounce recipes.
 - [`references/twelve-principles.md`](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animation-principles/references/twelve-principles.md) — all 12 Disney principles, each with a concrete, numeric motion-graphics example.
+
+## Examples
+
+Ease a bouncing dot into a soft landing. Compare the spacing before contact and after the rebound at quarter speed.

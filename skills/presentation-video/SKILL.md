@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/data-animation-skills/blob/49b0d47ab
 
 # Presentation Video
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/data-animation-skills/blob/49b0d47ab08621292daaf61ef4074f8532b5535f/skills/presentation-video/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/data-animation-skills/tree/49b0d47ab08621292daaf61ef4074f8532b5535f/skills/presentation-video). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

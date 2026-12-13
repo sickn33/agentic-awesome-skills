@@ -16,7 +16,7 @@ license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9
 
 Builds animals and small organic subjects with SNOT details: the tropical parrot (SNOT head in seven stages, sideways eyes, jumper offsets, shaped beak) and the cat (diagonal details, compact joints, repeated legs with separately posed paws). Use when the subject is an animal, character or other organic shape.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/animals-and-objects/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/animals-and-objects). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 

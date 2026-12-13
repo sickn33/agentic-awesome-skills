@@ -16,7 +16,7 @@ license_source: "https://github.com/iart-ai/javascript-animation-skills/blob/096
 
 This skill should be used when the user asks to "add music to the animation", "make the music in code", "synthesize a soundtrack", "compose background music that fits the cuts", "sync the music to the video", "check if the audio lines up with the picture", or "the music is too sudden / startling". Covers a code-synthesized score that lives inside the animation page (Web Audio API, rendered offline to WAV), AI-generated or user-supplied music, and an automatic check that cuts land on the beat without a startling jump in loudness.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/javascript-animation-skills/blob/096fc18e7db291ea4e00f124df5da370113156b6/skills/soundtrack/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/javascript-animation-skills/tree/096fc18e7db291ea4e00f124df5da370113156b6/skills/soundtrack).
 

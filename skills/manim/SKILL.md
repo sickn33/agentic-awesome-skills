@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/manim-skills/blob/94205f2533c999da05
 
 # Manim (Programmatic Math Animation)
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/manim-skills/blob/94205f2533c999da05ea5061ca1eb14ad7e89179/skills/manim/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/manim-skills/tree/94205f2533c999da05ea5061ca1eb14ad7e89179/skills/manim). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

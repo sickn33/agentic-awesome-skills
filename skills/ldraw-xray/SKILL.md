@@ -16,7 +16,7 @@ license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9
 
 Gives agents eyes on LDraw models (.ldr/.mpd): the ldraw-xray CLI renders a model or one of its sections with LeoCAD, with highlighting, ghosting, x-ray, build steps, stud maps, poses and cutaways, and lays images out on a labelled board (mosaic.png). Covers install and settings (LeoCAD, LDRAW_DIR, LDRAW_SHADOW, LDRAW_XRAY_CACHE, doctor), the JSON output contract and exit codes, the sections → overview → specific question workflow, the selector language (all, section, line:, step:, part:, colour:, ref:, |, !), rules that trip agents and how to read the images. Use when you need to look at, inspect or render an LDraw model or submodel, check how a section is mounted or built, or before running any ldraw-xray command (doctor, sections, render, board, axes, connections, palette, mosaic).
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 

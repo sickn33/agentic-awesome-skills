@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/webgl-animation-skills/blob/e4430a85
 
 # Three.js Motion (3D / WebGL)
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/webgl-animation-skills/blob/e4430a8537dbc7427941ba717a6af4b5e9ca8d32/skills/threejs-animation/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/webgl-animation-skills/tree/e4430a8537dbc7427941ba717a6af4b5e9ca8d32/skills/threejs-animation). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

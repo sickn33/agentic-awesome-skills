@@ -16,7 +16,7 @@ license_source: "https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183
 
 Use Sculta to model, inspect and export a parametric 3D part, check watertight geometry and produce dimensioned previews.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/wrong-nebula/sculta/tree/e4962690a0464ec4183c9fb84c6055525f3aa78d). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

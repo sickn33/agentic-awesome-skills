@@ -12,7 +12,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 # Game AI architecture
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ai/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ai). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Match the project’s engine version. Test the smallest playable case before integrating.
 
@@ -136,3 +136,7 @@ Last verified: 2026-11-11.
   (https://docs.godotengine.org/en/4.7/classes/class_astargrid2d.html).
 - Godot 4.7 `NavigationAgent2D`: `avoidance_enabled`, `velocity`, `velocity_computed`
   (https://docs.godotengine.org/en/4.7/classes/class_navigationagent2d.html).
+
+## Examples
+
+For an NPC that circles a chair, draw its path and log state changes before deciding whether navigation or decision logic is at fault.

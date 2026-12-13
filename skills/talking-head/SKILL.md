@@ -16,7 +16,7 @@ license_source: "https://github.com/iart-ai/talking-head-skills/blob/eac1f6b0146
 
 Create an AI talking head from the user's own photos plus a voice sample, or from a self-recorded video by extracting face frames and speech. Use an authorized cloned or existing ElevenLabs voice and a new script to generate speaking shots with fal MiniMax H3, narration and editable motion graphics, then render an MP4. Use for AI avatars, presenter videos, personal explainers and scripted on-camera clips. For a recording that only needs graphics without generating new speech, use a recording-editing workflow instead.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/talking-head-skills/blob/eac1f6b01467f6f95d8ab7602310ba0ff67ed91b/skills/talking-head/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/talking-head-skills/tree/eac1f6b01467f6f95d8ab7602310ba0ff67ed91b/skills/talking-head). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

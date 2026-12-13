@@ -16,7 +16,7 @@ license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9
 
 Builds spaceships with a SNOT core and hull skins: identity and scale, comparing at least three construction sources (spaceship list, knowledge search --family spaceship --diversify source, discover search), surfaces in their own local grids, frame-outward build order, attractive detailing, the mandatory silhouette pass that rounds blocky hulls, pods and noses with SNOT curves, and the seven-view review, with two studies that are not templates: the original Halcyon core-and-skin interceptor (spaceship export halcyon) and the 6208 B-Wing basics (Technic fittings carrying System skins, wings on their own grid, cockpit and engines as modules). Use when the subject is a spaceship, starfighter, freighter, capital ship or other spacecraft.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/spacecraft/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/spacecraft). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 

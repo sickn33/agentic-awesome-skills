@@ -16,7 +16,7 @@ license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9
 
 Reference for ldraw-xray recipes and the Python API: recipe.json fields (source, section, title, mosaic, mode, columns, panel_width, legend, style, panels), ordered layers and their options (highlight, ghost, steps, xray, recolour, stud_map, pose, axis, closeup, cutaway, components, contacts, collisions), scope, colours and swatches, views and explicit cameras (fixed, position/target/up/fov/orthographic, zplanes), pinned style defaults, stud-map colours, renderer limits, board run, and Session.render / Session.board with Style, Camera, XrayConfig and compose_mosaic. Use when a CLI flag cannot express the composition, when editing or replaying a saved recipe.json, or when scripting renders from Python.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/recipes-and-python). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 

@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/text-message-video-skills/blob/f19d6
 
 # Text Message Animation
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/text-message-video-skills/blob/f19d6d8d0ed470e5e8a32764389f0784563fa319/skills/text-message-animation/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/text-message-video-skills/tree/f19d6d8d0ed470e5e8a32764389f0784563fa319/skills/text-message-animation). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

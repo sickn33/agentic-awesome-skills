@@ -16,7 +16,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 Minimalist and abstract-leaning art direction for Blender with reduced forms, limited palettes, and negative space.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/minimalist-style/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/minimalist-style). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
@@ -28,3 +28,11 @@ Reduce until it breaks — then add one thing back.
 3. Negative space intentional
 4. Typography-like clarity of form
 5. Abstract OK if brief asks
+
+## Examples
+
+Reduce a railway station to a roof, a bench and one clock. Check the silhouette before introducing a second color.
+
+## Further reading
+
+- [Reduction rules](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/minimalist-style/references/reduction-rules.md)

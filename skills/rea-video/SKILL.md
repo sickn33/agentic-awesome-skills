@@ -16,7 +16,7 @@ license_source: "https://github.com/JuneYaooo/rea-video/blob/79840bd201216ffa040
 
 Analyze an authorized reference video shot by shot, separating likely footage, effects, overlays, audio cues and uncertain production methods.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/JuneYaooo/rea-video/blob/79840bd201216ffa040a9ac93d4eaf1a0cda0266/skills/rea-video/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/JuneYaooo/rea-video/tree/79840bd201216ffa040a9ac93d4eaf1a0cda0266/skills/rea-video). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Work locally by default. Obtain consent before sharing footage or audio. Label inferences and use the analysis to plan original work.
 

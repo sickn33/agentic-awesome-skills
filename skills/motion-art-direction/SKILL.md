@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef20
 
 # Motion Direction
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/motion-art-direction/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/motion-skills/tree/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/motion-art-direction).
 
@@ -122,3 +122,7 @@ Any "no" is a direction defect, not a craft preference — fix it before polishi
 ## Reference files
 
 - [`references/direction-playbook.md`](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/motion-art-direction/references/direction-playbook.md) — worked examples of the motion-language spec for five tone cells, a full brief template, a shot-by-shot direction-notes template with example entries, brand→motion translation tables, an easing-vocabulary cheat sheet, and a complete pre-render direction checklist.
+
+## Examples
+
+For a botanical explainer, derive the palette from the leaf reference and compare two motion tests at phone size.

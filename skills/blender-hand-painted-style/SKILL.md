@@ -16,7 +16,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 Hand-painted texture art direction for Blender with brushwork albedo, soft value transitions, and stylized PBR restraint.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/hand-painted-style/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/hand-painted-style). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
@@ -28,3 +28,11 @@ Brushwork in albedo. Geometry supports paint, not microdetail.
 3. Soft bevels for paint catch
 4. Atlas-friendly for kits
 5. Avoid photoreal photo-bashed noise
+
+## Examples
+
+Paint a wooden chest with broad strokes. Reduce the texture to game resolution and check that the lid still separates from the base.
+
+## Further reading
+
+- [Paint workflow](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/hand-painted-style/references/paint-workflow.md)

@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875
 
 # Brand Motion Guidelines
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/brand-motion-guidelines/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/freelance-motion-skills/tree/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/brand-motion-guidelines).
 

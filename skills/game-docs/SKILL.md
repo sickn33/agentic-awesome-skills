@@ -12,7 +12,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 # Game docs
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/workflows/game-docs/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/workflows/game-docs). Match the project’s engine version. Test the smallest playable case before integrating.
 
@@ -96,3 +96,7 @@ Write more only when the user asks for it. A plan for code that doesn't exist ye
 - `$prototype-fast`: finding out whether a mechanic is fun; write its feature note once it is kept.
 - `$game-jam`: scoping under a deadline. Jam docs are the GDD page and nothing else.
 - `$level-design`: layouts, pacing and encounters for individual levels.
+
+## Examples
+
+Document a jump mechanic with takeoff speed, airtime and acceptance criteria. Link the tuning scene and reproduce a failed gap test.

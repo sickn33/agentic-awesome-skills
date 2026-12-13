@@ -16,7 +16,7 @@ license_source: "https://github.com/petergpt/cpp-3d-styles/blob/839fc738a85513fc
 
 Find a C++ 3D Styles recipe or working example. Direct, animate, render and review original C++ films, including performance, camera, lighting, sound and shot revisions.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/petergpt/cpp-3d-styles/blob/839fc738a85513fc7bd14fb36076029e3d6ac89f/skills/code-to-video-cpp/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/petergpt/cpp-3d-styles/tree/839fc738a85513fc7bd14fb36076029e3d6ac89f/skills/code-to-video-cpp). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 
@@ -34,3 +34,7 @@ Substitute the chosen ID. Carry the technique to the new subject. Preserve the u
 ## Make or revise a film
 
 Follow the [production and independent review workflow](https://github.com/petergpt/cpp-3d-styles/blob/839fc738a85513fc7bd14fb36076029e3d6ac89f/skills/code-to-video-cpp/references/filmmaking.md). Start at the requested stage. Prove the hardest beat in motion, keep approved work intact and verify the final encode. Review picture and sound independently with available tools. Report any unverified review.
+
+## Examples
+
+Find a rain reflection recipe, inspect its shader entry point, then test a three-second pan over an original tram stop.

@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/ad-video-skills/blob/b4375b43d573c0a
 
 # Ad Creative Video
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/ad-video-skills/blob/b4375b43d573c0a93257bcfbcdd907ce7d83be1d/skills/ad-creative-video/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/ad-video-skills/tree/b4375b43d573c0a93257bcfbcdd907ce7d83be1d/skills/ad-creative-video). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

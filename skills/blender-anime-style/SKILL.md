@@ -12,7 +12,7 @@ license_source: "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c977
 
 # Anime Style
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/anime-style/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/anime-style). Work on a copy of the scene. Check the Blender version and available MCP operations before making edits.
 
@@ -75,3 +75,7 @@ Hard color breaks. Clean silhouettes. Cel shading. Anime proportion language.
 |-------|-----------|----------|
 | Cel Shader Setup | [`references/cel-shader-setup.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/anime-style/references/cel-shader-setup.md) | When needed |
 | Anime Proportion | [`references/anime-proportion.md`](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/anime-style/references/anime-proportion.md) | When needed |
+
+## Examples
+
+Light a face from the side with a two-band ramp. Turn the head thirty degrees and check that the cheek shadow moves without speckling.

@@ -16,7 +16,7 @@ license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9
 
 Turn API docs (markdown, e.g. a mkdocs site, from a git repo or a local folder) into an installable tree of agent skills: a root SKILL.md with the API's core concepts and linked subskills for each task, so agents load only the part of the API a task needs. Use when the user wants to make a skill from API documentation or install a generated skill tree. Also use when working in a project that needs a library, SDK or API you have no skill for and whose docs are large or unfamiliar (the user names it, or the code starts depending on it): fetch its docs, build its skill tree and install it into that project.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/iskillz/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/iskillz). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 

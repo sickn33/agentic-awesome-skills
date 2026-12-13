@@ -12,7 +12,7 @@ license_source: "https://github.com/iart-ai/kinetic-typography-skills/blob/d87bc
 
 # Typography in Motion
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/kinetic-typography-skills/blob/d87bc83a5f143e6277738d6745b238aae408751d/skills/kinetic-typography/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/kinetic-typography-skills/tree/d87bc83a5f143e6277738d6745b238aae408751d/skills/kinetic-typography). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 

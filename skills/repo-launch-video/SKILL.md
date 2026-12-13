@@ -16,7 +16,7 @@ license_source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef20
 
 Make a short launch or release video for a software project from its own repository. Reads the README, package manifest, changelog and examples, collects only facts the repo states, then shows the real thing (its actual code, commands, output and API names) moving on one continuous stage instead of a deck of title slides, and renders a 15–30s MP4 plus a README GIF. Use when someone asks for a launch video, demo video, release video, promo or "what this project does" video for a repo, library, CLI, API or developer tool, or for a video of a new version or changelog.
 
-## Scope and limitations
+## Limitations
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/repo-launch-video/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/iart-ai/motion-skills/tree/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/repo-launch-video). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals.
 
@@ -86,3 +86,7 @@ Deliver:
 3. **Slide pass:** if any still is a centred heading over an empty ground, a bullet list, or a small code box with most of the frame empty, redesign that beat as an action that fills the stage. If most stills are just code being typed in the same box, two of the features need a different action (a request failing and retrying, output arriving, a value changing).
 4. **Readability pass:** code and the install command are legible at 50% size; nothing is clipped at the frame edge.
 5. Encode, probe the MP4, and make the GIF. Report the file paths, the duration, and any fact you left out because the repo did not state it.
+
+## Examples
+
+Show a parser converting one short input into a tree. Record the verified command and keep its output readable in the final frame.
