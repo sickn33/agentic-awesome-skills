@@ -768,13 +768,14 @@ function readCatalogGeneratedAt() {
 
 function buildCatalog() {
   const skillRelPaths = listSkillIdsRecursive(SKILLS_DIR);
-  const skills = skillRelPaths.map((relPath) => readSkill(SKILLS_DIR, relPath));
   const canonicalIndex = readCanonicalIndex();
   const catalogSkills = [];
 
-  for (const skill of skills) {
+  for (const relPath of skillRelPaths) {
+    const skill = readSkill(SKILLS_DIR, relPath);
+    const skillDir = `skills/${relPath}`;
     const tags = deriveTags(skill);
-    const canonical = canonicalIndex.get(`skills/${skillRelPaths[catalogSkills.length]}`);
+    const canonical = canonicalIndex.get(skillDir);
     const category = canonical?.category || detectCategory(skill, tags);
     const triggers = buildTriggers(skill, tags);
 
@@ -792,8 +793,7 @@ function buildCatalog() {
       license_source: canonical?.license_source || skill.licenseSource || undefined,
       tags,
       triggers,
-      // Normalize separators for deterministic cross-platform output.
-      path: path.relative(ROOT, skill.path).split(path.sep).join("/"),
+      path: `${skillDir}/SKILL.md`,
     });
   }
 
