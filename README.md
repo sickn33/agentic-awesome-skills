@@ -858,6 +858,7 @@ Hosted skills
 - **[Awesome Game Skill](https://github.com/gdfsdjj145/awesome-game-skill)** — Game development resources covering movement, combat timing and interface feedback. The list is CC0. Check each skill’s license separately. The author also offers paid asset packs. Submitted by the author.
 - **[Archcore](https://github.com/archcore-ai/archcore)** — Apache-2.0 plugin and CLI for planning, documenting and reviewing changes using project context stored in Git. Submitted by the upstream maintainer.
 - **[PostWharf](https://github.com/rarora2026-gif/postwharf-skill)** — MIT skill for scheduling and publishing social posts through PostWharf. Text and media go to the hosted service and selected accounts. Confirm the destination and final post before publishing. Submitted by the PostWharf maintainer.
+- **[x-trends-history](https://github.com/twtdata/x-trends-history-skill)** — MIT Agent Skill (one SKILL.md, no scripts) that answers what was trending on X (Twitter) in a country on a past date by reading that one dated page of twtData's free trends archive, and cites the URL. No account or API key. Submitted by the twtData maintainers.
 </details>
 
 Catalog dashboard search, filters, shortlist, and discovery were originally contributed by [@zinzied](https://github.com/zinzied) in [#1111](https://github.com/sickn33/agentic-awesome-skills/pull/1111), then repaired and integrated through [#1118](https://github.com/sickn33/agentic-awesome-skills/pull/1118) under the repository's fork-safety policy.
