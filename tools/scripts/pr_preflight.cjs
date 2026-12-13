@@ -6,6 +6,7 @@ const { buildContributorReport, formatContributorReport } = require("../lib/cont
 const { classifyImpact } = require("../lib/maintenance-impact");
 const { resolveLicenseContents } = require("../lib/skill-license");
 const path = require("path");
+const { isolatedCheckoutArgs } = require("./isolated_checkout.cjs");
 const os = require("os");
 const { spawnSync } = require("child_process");
 const sanitizeFilename = require("sanitize-filename");
@@ -383,7 +384,7 @@ function prepareTestPreview(root, head, execute = spawnSync, generate = true) {
   try {
     for (const [command, args, cwd] of [
       ["git", ["clone", "--shared", "--no-checkout", root, temporary], root],
-      ["git", ["checkout", "--detach", head], temporary],
+      ["git", isolatedCheckoutArgs(head), temporary],
       [
         "npm",
         [

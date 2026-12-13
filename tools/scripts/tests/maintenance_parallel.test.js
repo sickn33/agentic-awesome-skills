@@ -7,6 +7,17 @@ const { execFileSync } = require("node:child_process");
 const test = require("node:test");
 const { executeParallelPlan, executeCheckAsync, prepareWebCopy } = require("../maintenance_validate.cjs");
 const { verifyResults } = require("../../lib/maintenance-impact");
+const { isolatedCheckoutArgs } = require("../isolated_checkout.cjs");
+
+test("isolated checkout caps workers and keeps quiet and detached arguments", () => {
+  for (const [available, workers] of [[0, 1], [1, 1], [2, 2], [16, 4]]) {
+    for (const quiet of [true, false]) {
+      assert.deepEqual(isolatedCheckoutArgs("sha", { quiet }, available),
+        ["-c", `checkout.workers=${workers}`, "checkout", ...(quiet ? ["--quiet"] : []), "--detach", "sha"]);
+    }
+  }
+});
+
 const plan = { headSha: "a".repeat(40), checks: ["preview", "test", "web"] };
 const serial = (root, selected) => ({ ...selected, results: selected.checks.map(check => ({ check, exitCode: 0 })), passed: true });
 
@@ -96,6 +107,12 @@ test("web copy preserves previews over 32 MiB, binary changes, deletions, new fi
     fs.writeFileSync(path.join(root, "asset.bin"), Buffer.from([0, 1]));
     fs.writeFileSync(path.join(root, "removed.json"), "old");
     git("add", "."); git("commit", "-qm", "fixture"); const head = git("rev-parse", "HEAD");
+    copy = prepareWebCopy(root, head);
+    const isolatedGit = (...args) => execFileSync("git", args, { cwd: copy.root, encoding: "utf8" }).trim();
+    assert.equal(isolatedGit("rev-parse", "HEAD"), head);
+    assert.equal(isolatedGit("rev-parse", "--abbrev-ref", "HEAD"), "HEAD");
+    assert.equal(isolatedGit("status", "--porcelain"), "");
+    copy.cleanup();
     fs.writeFileSync(path.join(root, "preview.json"), "generated");
     // The uncompressed textual diff must exceed the Git helper's stdout limit.
     fs.writeFileSync(path.join(root, "large.json"), '["' + "a".repeat(33 * 1024 * 1024) + '"]');
