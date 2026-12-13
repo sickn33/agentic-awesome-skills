@@ -90,7 +90,7 @@ function splitMarkdownSections(markdown) {
 
 // The hosted shard builder and local search must agree on every field and
 // occurrence. Only the key representation differs between the two consumers.
-function topicFieldMasks(fields, keyFor, wanted) {
+function topicFieldMasks(fields, keyFor, wanted, wordFor = normalizeTopicTerm) {
   const termMasks = new Map();
   const add = (bit, first, second) => {
     const key = keyFor(first, second);
@@ -104,29 +104,37 @@ function topicFieldMasks(fields, keyFor, wanted) {
     }
     termMasks.set(key, mask);
   };
+  const pattern = new RegExp(TOPIC_TERMS);
   const scan = (values, bit) => {
     for (const field of values) {
       const text = normalizeSearchText(field).toLowerCase();
       let previousTerm;
       let previousEnd = 0;
-      for (const match of text.matchAll(TOPIC_TERMS)) {
-        const [term] = match;
-        const normalized = normalizeTopicTerm(term);
+      let match;
+      while ((match = pattern.exec(text))) {
+        const term = match[0];
+        const normalized = wordFor(term);
         add(bit, normalized);
         // Also index components of compounds such as foo-bar and config.conf.
         if (/[./_-]/u.test(term)) {
-          for (const compound of term.split(/[./]/u)) {
-            let previousWord;
-            for (const component of compound.split(/[-_]/u)) {
-              if (!component) continue;
-              const word = normalizeTopicTerm(component);
+          let previousWord;
+          let start = 0;
+          for (let i = 0; i <= term.length; i++) {
+            const separator = term[i];
+            if (i < term.length && separator !== "." && separator !== "/" && separator !== "-" && separator !== "_") continue;
+            if (i > start) {
+              const word = wordFor(term.slice(start, i));
               add(bit, word);
               if (previousWord) add(bit, previousWord, word);
               previousWord = word;
             }
+            // Only hyphens and underscores connect adjacent components.
+            if (separator === "." || separator === "/") previousWord = undefined;
+            start = i + 1;
           }
         }
-        if (previousTerm && /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index))) {
+        if (previousTerm && ((match.index === previousEnd + 1 && text.charCodeAt(previousEnd) === 32)
+          || /^[\p{Zs}\t]+$/u.test(text.slice(previousEnd, match.index)))) {
           add(bit, previousTerm, normalized);
         }
         previousTerm = normalized;
@@ -165,19 +173,25 @@ function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
   const rows = [];
   let characters = 0;
   let postings = 0;
-  function intern(word) {
-    if (word === undefined) return 0;
+  // Cache common short spellings only during compilation. Pairs reuse the
+  // resolved IDs, while the lookup dictionary retains only canonical words.
+  const spellings = new Map();
+  function intern(term) {
+    const cached = spellings.get(term);
+    if (cached !== undefined) return cached;
+    const word = normalizeTopicTerm(term);
     let id = words.get(word);
     if (id === undefined) {
       id = words.size + 1;
       characters += word.length;
       words.set(word, id);
     }
+    if (term.length <= 12 && spellings.size < 16384) spellings.set(term, id);
     return id;
   }
-  const encode = (first, second) => intern(first) * WORD_BASE + intern(second);
+  const encode = (first, second = 0) => first * WORD_BASE + second;
   for (const fields of documents) {
-    const masks = topicFieldMasks(fields, encode);
+    const masks = topicFieldMasks(fields, encode, undefined, intern);
     postings += masks.size;
     if (words.size >= WORD_BASE || words.size > limits.words || characters > limits.characters
       || postings > limits.postings) return null;
@@ -187,6 +201,10 @@ function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
     rows.push(row.sort());
   }
 
+  return createLookup(words, rows);
+}
+
+function createLookup(words, rows) {
   return function lookup(terms) {
     const result = new Map();
     for (const term of terms) {
