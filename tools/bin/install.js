@@ -573,21 +573,24 @@ function replaceManagedEntry(
 }
 
 /** Copy contents of repo's skills/ into target so each skill is target/skill-name/ (for Claude Code etc.). */
-function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills = []) {
+function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills = [], selectedMetadata) {
   if (requestedSkills.length === 0) {
     return null;
   }
 
-  const skills = skillEntries.map((skillId) => readSkill(repoSkills, skillId));
+  // Index only requested aliases. A skill can match the same alias in all three fields.
+  const matchesBySelector = new Map(requestedSkills.map((key) => [key, []]));
+  for (const skillId of skillEntries) {
+    const skill = readSkill(repoSkills, skillId);
+    const basename = path.basename(skill.id);
+    matchesBySelector.get(skill.id)?.push(skill);
+    if (skill.name !== skill.id) matchesBySelector.get(skill.name)?.push(skill);
+    if (basename !== skill.id && basename !== skill.name) matchesBySelector.get(basename)?.push(skill);
+  }
+
   const resolvedEntries = new Set();
-
   for (const requestedSkill of requestedSkills) {
-    const matches = skills.filter((skill) => (
-      skill.name === requestedSkill ||
-      skill.id === requestedSkill ||
-      path.basename(skill.id) === requestedSkill
-    ));
-
+    const matches = matchesBySelector.get(requestedSkill);
     if (matches.length === 0) {
       throw new Error(`Unknown skill requested by --skills: ${requestedSkill}`);
     }
@@ -598,6 +601,7 @@ function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills =
     }
 
     resolvedEntries.add(matches[0].id);
+    selectedMetadata?.set(matches[0].id, matches[0]);
   }
 
   return resolvedEntries;
@@ -610,13 +614,15 @@ function getInstallEntries(tempDir, selectors = buildInstallSelectors({}), reque
   }
 
   const skillEntries = listSkillIdsRecursive(repoSkills);
-  const selectedEntries = resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills);
+  const hasFilters = hasInstallSelectors(selectors);
+  const selectedMetadata = hasFilters && requestedSkills.length ? new Map() : null;
+  const selectedEntries = resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills, selectedMetadata);
   const filteredEntries = skillEntries.filter((skillId) => (
     (!selectedEntries || selectedEntries.has(skillId)) &&
-    (!hasInstallSelectors(selectors) || matchesInstallSelectors(readSkill(repoSkills, skillId), selectors))
+    (!hasFilters || matchesInstallSelectors(selectedMetadata?.get(skillId) ?? readSkill(repoSkills, skillId), selectors))
   ));
 
-  if ((selectedEntries || hasInstallSelectors(selectors)) && filteredEntries.length === 0) {
+  if ((selectedEntries || hasFilters) && filteredEntries.length === 0) {
     throw new Error("No skills matched the requested --skills/--risk/--category/--tags selection.");
   }
 
