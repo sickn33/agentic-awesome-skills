@@ -44,6 +44,17 @@
       "source_repo": "robinfaraj/postel-mcp",
       "evidence_url": "https://github.com/robinfaraj/postel-mcp/commit/fe2c6756d1989490f6c2b168c5ef27ea0a052571",
       "verified_at": "2026-11-05"
+    },
+    {
+      "skill_id": "3d-science-shorts",
+      "kind": "hosted-source",
+      "tree_oid": "ecb24460758943be64c9b100d2ef1bce226e0ac1",
+      "before_source": null,
+      "after_source": "https://theoardley.com/r/3d-science-shorts/",
+      "source_type": "community",
+      "source_repo": null,
+      "evidence_url": "https://theoardley.com/r/3d-science-shorts/",
+      "verified_at": "2026-12-13"
     }
   ]
 }
