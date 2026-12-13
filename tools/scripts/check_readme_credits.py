@@ -13,6 +13,7 @@ from typing import TypedDict
 import yaml
 
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 from git_change_records import read_change_records, read_path
 
 
@@ -37,7 +38,7 @@ def parse_frontmatter(content: str) -> dict[str, object]:
         return {}
 
     try:
-        parsed = yaml.safe_load(match.group(1)) or {}
+        parsed = safe_load(match.group(1)) or {}
     except yaml.YAMLError:
         return {}
 

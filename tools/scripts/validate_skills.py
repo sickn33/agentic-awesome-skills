@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from datetime import date, datetime
 from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 
 def configure_utf8_output() -> None:
@@ -64,7 +65,7 @@ def parse_frontmatter(content, rel_path=None):
     fm_text = fm_match.group(1)
     fm_errors = []
     try:
-        metadata = yaml.safe_load(fm_text) or {}
+        metadata = safe_load(fm_text) or {}
         metadata = normalize_yaml_value(metadata)
         if not isinstance(metadata, Mapping):
             return None, ["Frontmatter must be a YAML mapping/object."]

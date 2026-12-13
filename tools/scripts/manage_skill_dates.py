@@ -30,6 +30,7 @@ def safe_user_path(path_value, base_dir="."):
     return resolved_path
 import yaml
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 # Ensure UTF-8 output for Windows compatibility
 if sys.platform == 'win32':
@@ -49,7 +50,7 @@ def parse_frontmatter(content):
     
     fm_text = fm_match.group(1)
     try:
-        metadata = yaml.safe_load(fm_text) or {}
+        metadata = safe_load(fm_text) or {}
         return metadata, content
     except yaml.YAMLError as e:
         print(f"⚠️ YAML parsing error: {e}")

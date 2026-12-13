@@ -8,6 +8,9 @@ import sqlite3
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _yaml_loader import safe_load
+
 from fixtures.reviewed_examples import reviewed_source
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -131,8 +134,7 @@ class Examples(unittest.TestCase):
     def test_azure_hook_requires_all_resource_inputs_before_role_mutation(self):
         source = reviewed_source('skills/azd-deployment/SKILL.md')
         section = source.split('### Post-Provision RBAC Assignment', 1)[1].split('## Common Commands', 1)[0]
-        import yaml
-        hook = yaml.safe_load(re.search(r'```yaml\n(.*?)```', section, re.S).group(1))['hooks']['postprovision']['run']
+        hook = safe_load(re.search(r'```yaml\n(.*?)```', section, re.S).group(1))['hooks']['postprovision']['run']
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             calls = root / 'calls'

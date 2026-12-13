@@ -13,6 +13,7 @@ import json
 from pathlib import Path, PurePosixPath
 
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 MS_REPO = "https://github.com/microsoft/skills.git"
 REPO_ROOT = find_repo_root(__file__)
@@ -66,8 +67,6 @@ def cleanup_previous_sync():
         f"  🗑️  Removed {removed_count} previously synced skill directories.")
     return removed_count
 
-
-import yaml
 
 SAFE_FLAT_NAME_PATTERN = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -131,7 +130,7 @@ def extract_skill_name(skill_md_path: Path) -> str | None:
         return None
 
     try:
-        data = yaml.safe_load(fm_match.group(1)) or {}
+        data = safe_load(fm_match.group(1)) or {}
         return data.get('name')
     except Exception:
         return None

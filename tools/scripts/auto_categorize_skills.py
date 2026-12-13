@@ -14,6 +14,7 @@ import sys
 import argparse
 import yaml
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 # Ensure UTF-8 output for Windows compatibility
 if sys.platform == 'win32':
@@ -156,7 +157,7 @@ def auto_categorize(skills_dir, dry_run=False):
                 body = content[fm_match.end():]
                 
                 try:
-                    metadata = yaml.safe_load(fm_text) or {}
+                    metadata = safe_load(fm_text) or {}
                 except yaml.YAMLError as e:
                     print(f"⚠️ {skill_id}: YAML error - {e}")
                     continue

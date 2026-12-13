@@ -6,10 +6,12 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 import unittest
 
-import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _yaml_loader import safe_load
 
 SKILLS = Path(__file__).resolve().parents[3] / "skills"
 
@@ -93,7 +95,7 @@ class BundledExamples(unittest.TestCase):
                 self.assertIsInstance(json.loads(data), dict)
 
     def test_openapi_strings(self):
-        doc = yaml.safe_load(example("c4-container/SKILL.md", "yaml", "openapi: 3.1.0"))
+        doc = safe_load(example("c4-container/SKILL.md", "yaml", "openapi: 3.1.0"))
         operation = doc["paths"]["/api/resource"]["get"]
         for field in [doc["info"]["title"], doc["info"]["description"], operation["summary"],
                       operation["description"], operation["responses"]["200"]["description"]]:
@@ -101,13 +103,13 @@ class BundledExamples(unittest.TestCase):
 
     def test_workflow(self):
         block = example("pytest-skill/reference/playbook.md", "yaml", "test-results-")
-        jobs = yaml.safe_load(block)["jobs"]
+        jobs = safe_load(block)["jobs"]
         steps = [step for job in jobs.values() for step in job["steps"]]
         self.assertTrue(any(step.get("with", {}).get("path") == "results.xml" for step in steps))
 
     def test_evidence_pack(self):
         block = example("boring-marketing-audience-research/SKILL.md", "yaml", "segment_signal:")
-        self.assertIsInstance(yaml.safe_load(block)[0]["context"], str)
+        self.assertIsInstance(safe_load(block)[0]["context"], str)
 
     def test_event_timestamps(self):
         block = example("videodb/reference/capture-reference.md", "jsonl", '"unix_ts"')
