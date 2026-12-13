@@ -39,7 +39,7 @@ Collect the mailpiece product type (`postcard_4x6`, `postcard_6x9`, `letter_firs
 ### 2. Quote, validate, and proof before spending
 
 1. Call read-only MCP quote and catalog tools (`physical_get_pricing`, `physical_list_eddm_routes`, or `physical_check_voucher`) to confirm exact unit cost and carrier coverage.
-2. Validate postal addresses and generate a visual proof before any paid submission.
+2. Confirm permission to share the selected addresses and artwork with MCPMails before any upload, including a proof. Validate postal addresses and generate a visual proof before any paid submission.
 3. Present the exact recipient address, product type, total USD/USDC cost, payment rail, and proof preview to the user, and wait for explicit confirmation in the current conversation before invoking any paid send or voucher spend tool.
 
 ### 3. Dispatch and verify the result

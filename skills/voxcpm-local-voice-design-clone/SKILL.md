@@ -60,7 +60,7 @@ Unlike hosted per-character cloud TTS APIs or paid MCP voice wrappers, VoxCPM2 r
 
 ### 2. Synthesize narration (CLI or Python API)
 
-Choose the mode that matches the user's request and always pass an explicit `--seed` (or `seed=`) so runs are reproducible; generate 1–3 seed candidates when tuning Voice Design tone.
+Choose the mode that matches the user's request and record the software version and pass an explicit `--seed` (or `seed=`) when supported for repeat comparisons; generate 1–3 seed candidates when tuning Voice Design tone.
 
 - **Mode A — Voice Design (no reference audio required):**
   ```bash
@@ -75,7 +75,7 @@ Choose the mode that matches the user's request and always pass an explicit `--s
   voxcpm clone \
     --text "This narration matches our authorized host voice." \
     --reference-audio "work/ref_clean.wav" \
-    --output "work/clone_seed42.wav"
+    --output "work/clone.wav"
   ```
 - **Mode C — Ultimate Cloning (reference audio + exact reference transcript for maximum similarity):**
   ```bash

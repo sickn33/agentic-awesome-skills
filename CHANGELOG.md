@@ -38,6 +38,41 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [22.3.0] - 2026-12-13 - "Game development, animation and reliable automation"
+
+The catalog grows from 3,475 to 3,774 skills. This release adds 299 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
+
+### New skills
+
+- Explore 288 game and animation guides covering topics such as Bevy systems, character behavior, Blender scenes, accessible motion and frame timing.
+- Plan narrated science explainers with `3d-science-shorts` and prepare local narration with VoxCPM2 using an authorized voice.
+- Check both ends of a Git rename, preserve PowerShell arguments and timestamps, and test that previews leave files untouched and failures reach CI.
+- Check file placement with Layer Guard, audit commission assumptions in MT5 reports, review potential YouTube sponsors and proof USPS mail before approving a send.
+
+### Improvements
+
+- Search the catalog faster and check offline content reads. The README now includes a short introduction to AAS and AAS Core.
+- Follow worked examples for choosing between related skills, checking thesis evidence and editing prose while preserving meaning.
+- Switch from WebRouter research to browser interaction for authorized dynamic pages and distinguish LintLang input errors from findings.
+
+### Security and distribution
+
+- Keep recovery files private on POSIX with Hermes Blind 0.4.1 and keep private or signed URLs out of hosted extraction.
+- Isolate skill memory, narrow Core content access and require fresh review for files moved across skill boundaries.
+
+### Contributors
+
+- Thanks to @rhinorescuejason-cpu for [voxcpm-local-voice-design-clone (#3074)](https://github.com/sickn33/agentic-awesome-skills/pull/3074).
+- Thanks to @AIPID72 for [mt5-backtest-ecn-auditor (#3075)](https://github.com/sickn33/agentic-awesome-skills/pull/3075).
+- Thanks to @theguysaccount for [mcpmails-physical (#3076)](https://github.com/sickn33/agentic-awesome-skills/pull/3076).
+- Thanks to @ShianMike for [five Git and PowerShell guides (#3093)](https://github.com/sickn33/agentic-awesome-skills/pull/3093).
+- Thanks to @slurpsyrup for [youtube-sponsor-discovery (#3096)](https://github.com/sickn33/agentic-awesome-skills/pull/3096).
+- Thanks to @ztxtech for [layer-guard (#3097)](https://github.com/sickn33/agentic-awesome-skills/pull/3097).
+- Thanks to @yogev-nimble for [webrouter-research (#3103)](https://github.com/sickn33/agentic-awesome-skills/pull/3103).
+- Thanks to @twtdata for [the X trends archive reference (#3107)](https://github.com/sickn33/agentic-awesome-skills/pull/3107).
+- Thanks to @roli-lpci for [lintlang-audit (#3109)](https://github.com/sickn33/agentic-awesome-skills/pull/3109).
+- Thanks to @roli-lpci for [hermes-blind (#3110)](https://github.com/sickn33/agentic-awesome-skills/pull/3110).
+
 ## [22.2.0] - 2026-12-12 - "Real-Time Communication, SQL and Media Workflows"
 
 AAS adds 41 skills, bringing the catalog to 3,475. This release covers Tencent RTC integrations, SQL correctness, video editing and independent acceptance checks.
