@@ -1,6 +1,6 @@
 ---
 name: "video-delivery-specs"
-description: "This skill should be used when the user asks \"what are the specs for Instagram Reels / TikTok / YouTube / broadcast\", \"export settings for social\", \"what aspect ratio and bitrate\", \"how do I repurpose 16:9 to 9:16\"."
+description: "Use for video delivery specs requests such as “what are the specs for Instagram Reels / TikTok / YouTube / broadcast”, “export settings for social”."
 risk: "critical"
 source: "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/video-delivery-specs/SKILL.md"
 source_repo: "iart-ai/freelance-motion-skills"

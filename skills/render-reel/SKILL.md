@@ -1,6 +1,6 @@
 ---
 name: "render-reel"
-description: "Makes short \"3D motion in process\" product reels in three.js, where one code-built or loaded model cuts through render looks (a coral light-box hero, a mono studio with a mirror floor and HUD tags, paint."
+description: "Render a product turntable or short showcase reel with controlled lighting, floor reflections and timed callouts."
 risk: "safe"
 source: "https://github.com/Moh4696/open-3d-skills/blob/abb53d2322de84e18c644c4fb43bbddd2cb6ca7e/skills/render-reel/SKILL.md"
 source_repo: "Moh4696/open-3d-skills"

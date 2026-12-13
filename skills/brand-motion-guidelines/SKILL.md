@@ -1,6 +1,6 @@
 ---
 name: "brand-motion-guidelines"
-description: "This skill should be used when the user asks to \"write motion guidelines\", \"create a brand motion system\", \"define easing and timing tokens\", \"document our animation principles\", \"build a motion language like Slack/IBM/Klarna\"."
+description: "Use for brand motion guidelines requests such as “write motion guidelines”, “create a brand motion system”."
 risk: "safe"
 source: "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/brand-motion-guidelines/SKILL.md"
 source_repo: "iart-ai/freelance-motion-skills"

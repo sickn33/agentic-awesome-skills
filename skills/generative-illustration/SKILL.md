@@ -1,6 +1,6 @@
 ---
 name: "generative-illustration"
-description: "This skill should be used when the user asks to \"make an animated illustration\", \"animate an illustration\", \"make a generative motion piece\" / \"动态平面\", \"turn AI-generated art into something that moves\", \"make a poetic."
+description: "Animate an original illustration with procedural shapes and layered motion while keeping its composition legible."
 risk: "critical"
 source: "https://github.com/iart-ai/generative-illustration-skills/blob/0663e9c405ebb3d9f06bdfbe212ab977a096ddd5/skills/generative-illustration/SKILL.md"
 source_repo: "iart-ai/generative-illustration-skills"

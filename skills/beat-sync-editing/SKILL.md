@@ -1,6 +1,6 @@
 ---
 name: "beat-sync-editing"
-description: "This skill should be used when the user asks to \"cut to the beat\", \"fix the pacing\", \"edit this sequence\", \"sync cuts to music/BPM\", \"add a match cut / J-cut / L-cut\", \"build a speed ramp\", or \"plan a shot sequence / edit timeline\"."
+description: "Use for beat sync editing requests such as “cut to the beat”, “fix the pacing”."
 risk: "safe"
 source: "https://github.com/iart-ai/motion-design-skills/blob/1af52293e16d104cf95e2f56f8b13b73a1e5d476/skills/beat-sync-editing/SKILL.md"
 source_repo: "iart-ai/motion-design-skills"

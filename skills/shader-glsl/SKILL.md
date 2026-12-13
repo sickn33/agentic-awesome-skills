@@ -1,6 +1,6 @@
 ---
 name: "shader-glsl"
-description: "This skill should be used when the user asks to \"write a fragment shader\", \"make a GLSL gradient/noise/plasma background\", \"create an image transition (dissolve, displacement, glitch)\", \"add distortion or chromatic aberration\"."
+description: "Use for shader glsl requests such as “write a fragment shader”, “make a GLSL gradient/noise/plasma background”."
 risk: "critical"
 source: "https://github.com/iart-ai/webgl-animation-skills/blob/e4430a8537dbc7427941ba717a6af4b5e9ca8d32/skills/shader-glsl/SKILL.md"
 source_repo: "iart-ai/webgl-animation-skills"

@@ -1,6 +1,6 @@
 ---
 name: "ldraw-ports-and-contracts"
-description: "Reference for measured Technic interfaces: naming intended connections, measured ports and real lengths, checking mechanisms in the built pose, joint and restraint contracts, the automatic Technic checks."
+description: "Define mechanical interfaces for Technic modules and verify their joint contracts during assembly."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/ports-and-contracts/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

@@ -1,6 +1,6 @@
 ---
 name: "kinetic-typography"
-description: "This skill should be used when the user asks to \"animate a headline\", \"make a kinetic typography video\", \"do a split-text reveal\", \"stagger text by character/word/line\", \"make a lyric or caption video\"."
+description: "Use for kinetic typography requests such as “animate a headline”, “make a kinetic typography video”."
 risk: "critical"
 source: "https://github.com/iart-ai/kinetic-typography-skills/blob/d87bc83a5f143e6277738d6745b238aae408751d/skills/kinetic-typography/SKILL.md"
 source_repo: "iart-ai/kinetic-typography-skills"

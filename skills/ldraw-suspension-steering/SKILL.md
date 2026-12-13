@@ -1,6 +1,6 @@
 ---
 name: "ldraw-suspension-steering"
-description: "Technic suspension and steering: suspension corners, shock absorbers and fixed mounts, rack-and-pinion steering, and combining steering, suspension and drive, with worked references (steering rack carriage."
+description: "Check the motion of a brick steering rack or suspension through its range of travel."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/suspension-steering/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

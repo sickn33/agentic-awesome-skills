@@ -1,6 +1,6 @@
 ---
 name: "logo-animation"
-description: "This skill should be used when the user asks to \"animate our logo\", \"make a logo intro/stinger\", \"build a brand reveal\", \"create an app splash animation\", \"loop a loader logo\", \"draw on our SVG mark\"."
+description: "Use for logo animation requests such as “animate our logo”, “make a logo intro/stinger”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-design-skills/blob/1af52293e16d104cf95e2f56f8b13b73a1e5d476/skills/logo-animation/SKILL.md"
 source_repo: "iart-ai/motion-design-skills"

@@ -1,6 +1,6 @@
 ---
 name: "motion-pricing"
-description: "This skill should be used when the user asks to \"quote a motion project\", \"estimate this animation job\", \"how much should I charge for this video\", \"what's my day rate\", \"build a quote\", \"price a 30-second explainer\"."
+description: "Use for motion pricing requests such as “quote a motion project”, “estimate this animation job”."
 risk: "critical"
 source: "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/motion-pricing/SKILL.md"
 source_repo: "iart-ai/freelance-motion-skills"

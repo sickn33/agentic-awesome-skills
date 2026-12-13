@@ -1,6 +1,6 @@
 ---
 name: "ldraw-engines"
-description: "Technic engines and reciprocating constructions: crank-and-connecting-rod engines, cam followers and how to integrate an engine's appearance, with worked references (single-cylinder piston and crank."
+description: "Model piston and crank motion in a brick engine and check alignment through a full cycle."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/engines/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

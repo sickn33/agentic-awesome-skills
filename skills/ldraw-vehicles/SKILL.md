@@ -1,6 +1,6 @@
 ---
 name: "ldraw-vehicles"
-description: "Builds System vehicles (cars, trucks, vans, buses, boats, motorcycles) with SNOT bodywork: master layout (X across, -Z forward, Y=0 at the road), wheels first, scale and stance decisions, dedicated fittings (vehicle list."
+description: "Plan an LDraw vehicle around the wheelbase and body outline, then review the proportions and dedicated fittings."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/vehicles/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

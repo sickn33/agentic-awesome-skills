@@ -1,6 +1,6 @@
 ---
 name: "ldraw-pivots-and-connections"
-description: "Finds rotation axes and checks connections: ldraw-xray axes (candidate point/direction from coaxial pins, axles and holes), board pivot (--point, --direction, --moving, --hardware, --angles, fixed shared camera), connections."
+description: "Inspect brick connections and test candidate pivots with fixed-camera images at several angles."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/pivots-and-connections/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

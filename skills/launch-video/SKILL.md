@@ -1,6 +1,6 @@
 ---
 name: "launch-video"
-description: "This skill should be used when the user asks to \"make a launch video\", \"create a product hype/sizzle film\", \"build a teaser/trailer for a drop\", \"do a reveal montage with an end-card CTA\", \"cut a hero video to the beat\"."
+description: "Use for launch video requests such as “make a launch video”, “create a product hype/sizzle film”."
 risk: "critical"
 source: "https://github.com/iart-ai/ad-video-skills/blob/b4375b43d573c0a93257bcfbcdd907ce7d83be1d/skills/launch-video/SKILL.md"
 source_repo: "iart-ai/ad-video-skills"

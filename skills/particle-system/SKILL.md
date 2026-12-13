@@ -1,6 +1,6 @@
 ---
 name: "particle-system"
-description: "This skill should be used when the user asks to \"build a particle system\", \"make confetti/snow/smoke/sparks\", \"create a connected-dot/constellation network background\", \"add a flow-field or curl-noise particle effect\"."
+description: "Use for particle system requests such as “build a particle system”, “make confetti/snow/smoke/sparks”."
 risk: "critical"
 source: "https://github.com/iart-ai/webgl-animation-skills/blob/e4430a8537dbc7427941ba717a6af4b5e9ca8d32/skills/particle-system/SKILL.md"
 source_repo: "iart-ai/webgl-animation-skills"

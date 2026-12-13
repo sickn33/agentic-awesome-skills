@@ -1,6 +1,6 @@
 ---
 name: "60fps-animation"
-description: "This skill should be used when the user asks to \"fix janky CSS animation\", \"make animation 60fps\", \"stop layout thrashing\", \"animate width/height/top/left smoothly\", \"convert animation to transform\"."
+description: "Use for 60fps animation requests such as “fix janky CSS animation”, “make animation 60fps”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/60fps-animation/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

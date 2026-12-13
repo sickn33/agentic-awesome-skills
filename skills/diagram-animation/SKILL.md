@@ -1,6 +1,6 @@
 ---
 name: "diagram-animation"
-description: "This skill should be used when the user asks to \"animate this diagram\", \"build a flowchart that reveals step by step\", \"animate an architecture/sequence diagram\", \"make a chart animate in\"."
+description: "Use for diagram animation requests such as “animate this diagram”, “build a flowchart that reveals step by step”."
 risk: "critical"
 source: "https://github.com/iart-ai/explainer-video-skills/blob/9daaea4699611882d85b250ac75a9ae28ffc399e/skills/diagram-animation/SKILL.md"
 source_repo: "iart-ai/explainer-video-skills"

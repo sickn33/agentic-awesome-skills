@@ -1,6 +1,6 @@
 ---
 name: "micro-interaction"
-description: "This skill should be used when the user asks to \"add a hover/press effect\", \"animate a toggle or switch\", \"build an animated like button\", \"make a toast/snackbar slide in\", \"animate a drawer or modal\"."
+description: "Use for micro interaction requests such as “add a hover/press effect”, “animate a toggle or switch”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/micro-interaction/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

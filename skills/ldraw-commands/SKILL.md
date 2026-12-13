@@ -1,6 +1,6 @@
 ---
 name: "ldraw-commands"
-description: "Every ./ldraw-agent command with its options, generated from the argument parser: core commands (flex, review, examples, knowledge, technic, vehicle, doctor, search, dimensions, part, colours, finalize, build, validate."
+description: "Choose an LDraw Nova command to find parts, inspect colors, build, validate or finalize a model."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/commands/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

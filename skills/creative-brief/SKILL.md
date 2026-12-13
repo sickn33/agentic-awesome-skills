@@ -1,6 +1,6 @@
 ---
 name: "creative-brief"
-description: "This skill should be used when the user asks to \"write a creative brief\", \"build a motion brief\", \"the client doesn't know what they want\", \"turn this vague client request into a brief\"."
+description: "Use for creative brief requests such as “write a creative brief”, “build a motion brief”."
 risk: "critical"
 source: "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/creative-brief/SKILL.md"
 source_repo: "iart-ai/freelance-motion-skills"

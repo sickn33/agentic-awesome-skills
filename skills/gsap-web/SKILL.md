@@ -1,6 +1,6 @@
 ---
 name: "gsap-web"
-description: "This skill should be used when the user asks to \"build a scroll animation\", \"add ScrollTrigger\", \"pin a section while scrolling\", \"scrub an animation to scroll\", \"create a hero timeline\", \"do a horizontal scroll section\"."
+description: "Use for gsap web requests such as “build a scroll animation”, “add ScrollTrigger”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/gsap-web/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

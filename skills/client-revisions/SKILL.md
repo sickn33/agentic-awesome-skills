@@ -1,6 +1,6 @@
 ---
 name: "client-revisions"
-description: "This skill should be used when the user asks to \"stop scope creep\", \"limit revision rounds\", \"write SOW revision language\", \"the client keeps asking for changes\", \"how do I say this is out of scope\", \"translate vague feedback\"."
+description: "Use for client revisions requests such as “stop scope creep”, “limit revision rounds”."
 risk: "safe"
 source: "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/skills/client-revisions/SKILL.md"
 source_repo: "iart-ai/freelance-motion-skills"

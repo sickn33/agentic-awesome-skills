@@ -1,6 +1,6 @@
 ---
 name: "short-form-video"
-description: "This skill should be used when the user asks to \"make a Reels/TikTok/YouTube Shorts video\", \"build a short-form video template\", \"write a hook for a short\", \"edit for retention\", \"add pattern interrupts\", \"make a video loop\"."
+description: "Use for short form video requests such as “make a Reels/TikTok/YouTube Shorts video”, “build a short-form video template”."
 risk: "critical"
 source: "https://github.com/iart-ai/tiktok-video-skills/blob/51e1a78c4b9dd268fd2415e83a6db6d1892807e5/skills/short-form-video/SKILL.md"
 source_repo: "iart-ai/tiktok-video-skills"

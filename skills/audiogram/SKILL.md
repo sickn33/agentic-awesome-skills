@@ -1,6 +1,6 @@
 ---
 name: "audiogram"
-description: "This skill should be used when the user asks to \"make an audiogram\", \"turn a podcast into a video\", \"create a waveform video\", \"make a podcast clip video\", \"convert audio to video\", \"animate a waveform/audio bars\"."
+description: "Use for audiogram requests such as “make an audiogram”, “turn a podcast into a video”."
 risk: "critical"
 source: "https://github.com/iart-ai/youtube-video-skills/blob/56115b5b31972e8cd63d9682ec90d7e06d991b86/skills/audiogram/SKILL.md"
 source_repo: "iart-ai/youtube-video-skills"

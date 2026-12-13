@@ -1,6 +1,6 @@
 ---
 name: "presentation-video"
-description: "This skill should be used when the user asks to \"make an animated presentation\", \"turn a pitch deck into a video\", \"convert slides/a deck to video\", \"make a presentation video\", \"build a deck video\"."
+description: "Use for presentation video requests such as “make an animated presentation”, “turn a pitch deck into a video”."
 risk: "critical"
 source: "https://github.com/iart-ai/data-animation-skills/blob/49b0d47ab08621292daaf61ef4074f8532b5535f/skills/presentation-video/SKILL.md"
 source_repo: "iart-ai/data-animation-skills"

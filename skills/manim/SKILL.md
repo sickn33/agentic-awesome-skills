@@ -1,6 +1,6 @@
 ---
 name: "manim"
-description: "This skill should be used when the user asks to \"make a math animation\", \"animate an equation\", \"use Manim\", \"make a 3Blue1Brown-style video\", \"plot or animate a graph/function\", \"visualize a math/physics/CS concept\"."
+description: "Use for manim requests such as “make a math animation”, “animate an equation”."
 risk: "critical"
 source: "https://github.com/iart-ai/manim-skills/blob/94205f2533c999da05ea5061ca1eb14ad7e89179/skills/manim/SKILL.md"
 source_repo: "iart-ai/manim-skills"

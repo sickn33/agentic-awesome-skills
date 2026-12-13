@@ -1,6 +1,6 @@
 ---
 name: "youtube-intro-outro"
-description: "This skill should be used when the user asks to \"make a YouTube intro\", \"create a channel intro\", \"build a logo sting/bumper\", \"design an outro / end screen / end card\", \"add subscribe and next-video cards\"."
+description: "Use for youtube intro outro requests such as “make a YouTube intro”, “create a channel intro”."
 risk: "critical"
 source: "https://github.com/iart-ai/youtube-video-skills/blob/56115b5b31972e8cd63d9682ec90d7e06d991b86/skills/youtube-intro-outro/SKILL.md"
 source_repo: "iart-ai/youtube-video-skills"

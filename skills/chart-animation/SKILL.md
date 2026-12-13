@@ -1,6 +1,6 @@
 ---
 name: "chart-animation"
-description: "This skill should be used when the user asks to \"make a bar chart race\", \"turn a CSV into a video\", \"make a motion graphic from these numbers/percentages/statistics\" (any short video whose subject is a set of figures)."
+description: "Use for chart animation requests such as “make a bar chart race”, “turn a CSV into a video”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/chart-animation/SKILL.md"
 source_repo: "iart-ai/motion-skills"

@@ -1,6 +1,6 @@
 ---
 name: "text-message-animation"
-description: "This skill should be used when the user asks to \"make a fake text message video\", \"animate an iMessage conversation\", \"create a text story video\", \"do a chat reply animation\", \"WhatsApp/SMS conversation video\"."
+description: "Use for text message animation requests such as “make a fake text message video”, “animate an iMessage conversation”."
 risk: "critical"
 source: "https://github.com/iart-ai/text-message-video-skills/blob/f19d6d8d0ed470e5e8a32764389f0784563fa319/skills/text-message-animation/SKILL.md"
 source_repo: "iart-ai/text-message-video-skills"

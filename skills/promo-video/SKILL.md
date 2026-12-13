@@ -1,6 +1,6 @@
 ---
 name: "promo-video"
-description: "This skill should be used when the user asks to \"make a sale video\", \"create a promo video\", \"build a discount/percentage-off reveal\", \"animate a was→now price with a strike-through\"."
+description: "Use for promo video requests such as “make a sale video”, “create a promo video”."
 risk: "critical"
 source: "https://github.com/iart-ai/ecommerce-video-skills/blob/18bdc66e5bceb440dfeb48a933de5bce1bb33312/skills/promo-video/SKILL.md"
 source_repo: "iart-ai/ecommerce-video-skills"

@@ -1,6 +1,6 @@
 ---
 name: "webgl-animation-threejs-animation"
-description: "This skill should be used when the user asks to \"build a 3D hero section or WebGL background\", \"animate a Three.js scene\", \"play or crossfade GLTF animation clips\", \"move/lerp the camera or link it to scroll\"."
+description: "Use for webgl animation threejs animation requests such as “build a 3D hero section or WebGL background”, “animate a Three.js scene”."
 risk: "critical"
 source: "https://github.com/iart-ai/webgl-animation-skills/blob/e4430a8537dbc7427941ba717a6af4b5e9ca8d32/skills/threejs-animation/SKILL.md"
 source_repo: "iart-ai/webgl-animation-skills"

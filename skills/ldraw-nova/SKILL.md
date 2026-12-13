@@ -1,6 +1,6 @@
 ---
 name: "ldraw-nova"
-description: "Builds LEGO models as LDraw MPD files with the ldraw-nova toolkit (./ldraw-agent): write a JSON plan of named placements, build and check it, review the renders, then finalize and deliver ai-NAME.mpd (named after the model, e.g."
+description: "Build and visually check a brick model from a brief with LDraw Nova, including a parts list, assembly checks and the final MPD."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

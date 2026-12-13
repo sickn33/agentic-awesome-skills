@@ -1,6 +1,6 @@
 ---
 name: "remotion-video"
-description: "This skill should be used when the user asks to \"make a video with Remotion\", \"create a programmatic/data-driven video in React\", \"render an MP4/GIF from code\", \"animate with useCurrentFrame/interpolate/spring\"."
+description: "Use for remotion video requests such as “make a video with Remotion”, “create a programmatic/data-driven video in React”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/remotion-video/SKILL.md"
 source_repo: "iart-ai/motion-skills"

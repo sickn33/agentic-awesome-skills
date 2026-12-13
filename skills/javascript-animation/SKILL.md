@@ -1,6 +1,6 @@
 ---
 name: "javascript-animation"
-description: "This skill should be used when the user asks to \"draw every frame in JavaScript\", \"make an animation with no image assets\", \"animate this in code / on a canvas\", \"make a hand-drawn style animated video\"."
+description: "Use for javascript animation requests such as “draw every frame in JavaScript”, “make an animation with no image assets”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/javascript-animation/SKILL.md"
 source_repo: "iart-ai/motion-skills"

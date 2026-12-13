@@ -1,6 +1,6 @@
 ---
 name: "whiteboard-animation"
-description: "This skill should be used when the user asks to \"make a whiteboard animation\", \"draw-on explainer\", \"VideoScribe style\", \"hand-drawn explainer video\", \"animate a sketch being drawn\", \"do a doodle/scribe video\"."
+description: "Use for whiteboard animation requests such as “make a whiteboard animation”, “draw-on explainer”."
 risk: "critical"
 source: "https://github.com/iart-ai/explainer-video-skills/blob/9daaea4699611882d85b250ac75a9ae28ffc399e/skills/whiteboard-animation/SKILL.md"
 source_repo: "iart-ai/explainer-video-skills"

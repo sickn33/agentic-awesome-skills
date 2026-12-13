@@ -1,6 +1,6 @@
 ---
 name: "wrapped-video"
-description: "This skill should be used when the user asks to \"make a Spotify Wrapped style video\", \"build a year in review / year-in-review video\", \"create a personalized data video\", \"generate a recap video\"."
+description: "Use for wrapped video requests such as “make a Spotify Wrapped style video”, “build a year in review / year-in-review video”."
 risk: "critical"
 source: "https://github.com/iart-ai/explainer-video-skills/blob/9daaea4699611882d85b250ac75a9ae28ffc399e/skills/wrapped-video/SKILL.md"
 source_repo: "iart-ai/explainer-video-skills"

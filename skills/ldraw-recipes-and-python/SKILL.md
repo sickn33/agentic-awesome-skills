@@ -1,6 +1,6 @@
 ---
 name: "ldraw-recipes-and-python"
-description: "Reference for ldraw-xray recipes and the Python API: recipe.json fields (source, section, title, mosaic, mode, columns, panel_width, legend, style, panels), ordered layers and their options (highlight, ghost, steps, xray."
+description: "Use Python and LDraw Xray recipes to highlight parts, ghost assemblies and inspect build steps."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/recipes-and-python/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

@@ -1,6 +1,6 @@
 ---
 name: "ldraw-animals-and-objects"
-description: "Builds animals and small organic subjects with SNOT details: the tropical parrot (SNOT head in seven stages, sideways eyes, jumper offsets, shaped beak) and the cat (diagonal details, compact joints."
+description: "Design recognizable LDraw animals and objects from silhouette, joint placement and distinctive small details."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/animals-and-objects/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

@@ -1,6 +1,6 @@
 ---
 name: "map-animation"
-description: "This skill should be used when the user asks to \"make a Vox-style map animation\", \"animate a map zoom\", \"draw a route on a map\", \"highlight a country/region\", \"use Google Earth Studio\", \"drop pins on a map and animate them\"."
+description: "Use for map animation requests such as “make a Vox-style map animation”, “animate a map zoom”."
 risk: "critical"
 source: "https://github.com/iart-ai/map-animation-skills/blob/b612231d0c3b084dca47cc244c6802728d68d4c1/skills/map-animation/SKILL.md"
 source_repo: "iart-ai/map-animation-skills"

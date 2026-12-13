@@ -1,6 +1,6 @@
 ---
 name: "ldraw-transmissions"
-description: "Technic transmission patterns: parallel gear trains, bevel trains and winches, worm-driven adjustment, differentials, Cardan shafts (U-joints), selectors and driving rings, with worked references (worm-drive support module."
+description: "Design and check a Technic gear train, including shaft spacing, ratios and support for worm drives."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/transmissions/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

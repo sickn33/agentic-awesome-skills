@@ -1,6 +1,6 @@
 ---
 name: "ldraw-spacecraft"
-description: "Builds spaceships with a SNOT core and hull skins: identity and scale, comparing at least three construction sources (spaceship list, knowledge search --family spaceship --diversify source, discover search)."
+description: "Design an LDraw spacecraft around its silhouette, engine placement, cockpit and modular hull."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/design-models/spacecraft/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

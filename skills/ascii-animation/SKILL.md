@@ -1,6 +1,6 @@
 ---
 name: "ascii-animation"
-description: "This skill should be used when the user asks to \"make an ASCII animation\", \"build a terminal/CLI intro or loader\", \"convert an image or video to ASCII art\", \"add an ASCII shader/post-effect to a canvas or Three.js scene\"."
+description: "Use for ascii animation requests such as “make an ASCII animation”, “build a terminal/CLI intro or loader”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/ascii-animation/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

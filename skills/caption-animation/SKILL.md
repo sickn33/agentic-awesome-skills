@@ -1,6 +1,6 @@
 ---
 name: "caption-animation"
-description: "This skill should be used when the user asks to \"add animated captions\", \"make TikTok captions\", \"karaoke captions\", \"word-by-word subtitles\", \"auto subtitles\", \"highlight the active word\", \"burn in captions to a video\"."
+description: "Use for caption animation requests such as “add animated captions”, “make TikTok captions”."
 risk: "critical"
 source: "https://github.com/iart-ai/tiktok-video-skills/blob/51e1a78c4b9dd268fd2415e83a6db6d1892807e5/skills/caption-animation/SKILL.md"
 source_repo: "iart-ai/tiktok-video-skills"

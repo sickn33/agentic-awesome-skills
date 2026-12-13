@@ -1,6 +1,6 @@
 ---
 name: "motion-background"
-description: "This skill should be used when the user asks to \"add an animated background\", \"build a mesh/gradient background\", \"make an aurora/shader background\", \"add constellation/particle background\", \"animated hero background\"."
+description: "Use for motion background requests such as “add an animated background”, “build a mesh/gradient background”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-design-skills/blob/1af52293e16d104cf95e2f56f8b13b73a1e5d476/skills/motion-background/SKILL.md"
 source_repo: "iart-ai/motion-design-skills"

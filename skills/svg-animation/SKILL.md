@@ -1,6 +1,6 @@
 ---
 name: "svg-animation"
-description: "This skill should be used when the user asks to \"animate an SVG\", \"make a line draw itself on\", \"do a stroke draw-on / signature animation\", \"morph one shape into another\", \"move an element along a path\"."
+description: "Use for svg animation requests such as “animate an SVG”, “make a line draw itself on”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/svg-animation/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

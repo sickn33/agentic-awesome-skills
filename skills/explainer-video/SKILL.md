@@ -1,6 +1,6 @@
 ---
 name: "explainer-video"
-description: "This skill should be used when the user asks to \"make an explainer video\", \"a 30-second explainer\" (any request for an N-second explainer is a video, even without the word), \"turn this into a short explainer\"."
+description: "Use for explainer video requests such as “make an explainer video”, “a 30-second explainer”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/explainer-video/SKILL.md"
 source_repo: "iart-ai/motion-skills"

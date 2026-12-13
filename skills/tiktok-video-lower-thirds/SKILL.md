@@ -1,6 +1,6 @@
 ---
 name: "tiktok-video-lower-thirds"
-description: "(Deprecated, prefer lower-thirds from iart-ai/lower-thirds-skills, which renders transparent WebM and ProRes 4444.) This skill should be used when the user asks to \"make an animated lower third\", \"add lower thirds\"."
+description: "Use for tiktok video lower thirds requests such as “make an animated lower third”, “add lower thirds”."
 risk: "critical"
 source: "https://github.com/iart-ai/tiktok-video-skills/blob/51e1a78c4b9dd268fd2415e83a6db6d1892807e5/skills/lower-thirds/SKILL.md"
 source_repo: "iart-ai/tiktok-video-skills"

@@ -1,6 +1,6 @@
 ---
 name: "ldraw-xray"
-description: "Gives agents eyes on LDraw models (.ldr/.mpd): the ldraw-xray CLI renders a model or one of its sections with LeoCAD, with highlighting, ghosting, x-ray, build steps, stud maps, poses and cutaways."
+description: "Inspect a brick model in LeoCAD with cutaways, stud maps, exploded views and pose comparisons."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

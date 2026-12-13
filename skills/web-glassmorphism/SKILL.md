@@ -1,6 +1,6 @@
 ---
-name: "glassmorphism"
-description: "This skill should be used when the user asks to \"add a glassmorphism effect\", \"frosted glass UI\", \"Apple liquid glass style\", \"frosted blur card\", \"translucent glass panel animation\", \"make a frosted nav bar\"."
+name: "web-glassmorphism"
+description: "Use for glassmorphism requests such as “add a glassmorphism effect”, “frosted glass UI”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/glassmorphism/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

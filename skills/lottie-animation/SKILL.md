@@ -1,6 +1,6 @@
 ---
 name: "lottie-animation"
-description: "This skill should be used when the user asks to \"add a Lottie animation\", \"play a .lottie or .json animation\", \"integrate a Bodymovin/After Effects animation on web or mobile\", \"control Lottie playback / segments\"."
+description: "Use for lottie animation requests such as “add a Lottie animation”, “play a .lottie or .json animation”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/lottie-animation/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

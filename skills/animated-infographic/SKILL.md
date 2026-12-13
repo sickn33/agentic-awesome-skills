@@ -1,6 +1,6 @@
 ---
 name: "animated-infographic"
-description: "This skill should be used when the user asks to \"make an animated infographic\", \"create an infographic video\", \"build an infographic animation\", \"animate an explainer infographic\", \"do a sequenced reveal of icons and stats\"."
+description: "Use for animated infographic requests such as “make an animated infographic”, “create an infographic video”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animated-infographic/SKILL.md"
 source_repo: "iart-ai/motion-skills"

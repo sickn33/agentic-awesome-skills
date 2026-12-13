@@ -1,6 +1,6 @@
 ---
 name: "motion-art-direction"
-description: "This skill should be used when the user asks to \"direct a motion graphics video\", \"do creative/art direction for a video\", \"define a motion language\", \"set the tone and pacing\", \"make the animation feel consistent\"."
+description: "Use for motion art direction requests such as “direct a motion graphics video”, “do creative/art direction for a video”."
 risk: "safe"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/motion-art-direction/SKILL.md"
 source_repo: "iart-ai/motion-skills"

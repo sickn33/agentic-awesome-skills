@@ -1,6 +1,6 @@
 ---
 name: "accessible-animation"
-description: "This skill should be used when the user asks to \"respect prefers-reduced-motion\", \"honor reduced motion\", \"make my animations accessible\", \"fix vestibular / motion-sickness issues\", \"add a useReducedMotion hook\"."
+description: "Use for accessible animation requests such as “respect prefers-reduced-motion”, “honor reduced motion”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/accessible-animation/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

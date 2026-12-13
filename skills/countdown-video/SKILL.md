@@ -1,6 +1,6 @@
 ---
 name: "countdown-video"
-description: "This skill should be used when the user asks to \"make a countdown timer video\", \"create a countdown animation\", \"build a stream starting soon countdown\", \"do an event/launch/sale countdown\", \"animate a mm:ss."
+description: "Render an accurate countdown video with a frame-based clock, readable digits and a clear final beat."
 risk: "critical"
 source: "https://github.com/iart-ai/tiktok-video-skills/blob/51e1a78c4b9dd268fd2415e83a6db6d1892807e5/skills/countdown-video/SKILL.md"
 source_repo: "iart-ai/tiktok-video-skills"

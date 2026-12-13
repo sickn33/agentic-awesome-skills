@@ -1,6 +1,6 @@
 ---
 name: "page-transition-animation"
-description: "This skill should be used when the user asks to \"animate page or route transitions\", \"add a page transition or crossfade between views\", \"animate route changes in Next.js App Router\", \"use the View Transitions API\"."
+description: "Use for page transition animation requests such as “animate page or route transitions”, “add a page transition or crossfade between views”."
 risk: "critical"
 source: "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/skills/page-transition-animation/SKILL.md"
 source_repo: "iart-ai/web-animation-skills"

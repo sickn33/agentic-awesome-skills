@@ -1,6 +1,6 @@
 ---
 name: "animation-principles"
-description: "This skill should be used when the user asks to \"make this animation feel natural\", \"fix motion that feels stiff/floaty/cheap\", \"my animation looks robotic\", \"choose an easing curve\", \"how do I use the Graph Editor\"."
+description: "Use for animation principles requests such as “make this animation feel natural”, “fix motion that feels stiff/floaty/cheap”."
 risk: "safe"
 source: "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/skills/animation-principles/SKILL.md"
 source_repo: "iart-ai/motion-skills"

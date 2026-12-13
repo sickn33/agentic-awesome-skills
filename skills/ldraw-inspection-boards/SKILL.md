@@ -1,6 +1,6 @@
 ---
 name: "ldraw-inspection-boards"
-description: "Builds ready-made inspection boards with ldraw-xray board: overview (section in its parent and alone, optional --steps), stud-map, xray (as built vs x-rayed from three sides, --select, --colour Xray_Glass), pivot."
+description: "Lay out multiple LDraw inspection views on a consistent board to compare pivots, colors and assemblies."
 risk: "critical"
 source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-xray/inspection-boards/SKILL.md"
 source_repo: "anteloc/ldraw-nova"

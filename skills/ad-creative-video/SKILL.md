@@ -1,6 +1,6 @@
 ---
 name: "ad-creative-video"
-description: "This skill should be used when the user asks to \"make a video ad\", \"create an animated ad\", \"build a performance/UGC-style ad\", \"batch-produce ad creative variations\", \"generate ad variants for A/B testing\"."
+description: "Use for ad creative video requests such as “make a video ad”, “create an animated ad”."
 risk: "critical"
 source: "https://github.com/iart-ai/ad-video-skills/blob/b4375b43d573c0a93257bcfbcdd907ce7d83be1d/skills/ad-creative-video/SKILL.md"
 source_repo: "iart-ai/ad-video-skills"

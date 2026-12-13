@@ -1,6 +1,6 @@
 ---
 name: "color-motion"
-description: "This skill should be used when the user asks to \"build a color palette for a motion piece\", \"make a gradient background\", \"animate a color transition\", \"interpolate colors smoothly\", \"fix muddy/gray gradients\"."
+description: "Use for color motion requests such as “build a color palette for a motion piece”, “make a gradient background”."
 risk: "critical"
 source: "https://github.com/iart-ai/motion-design-skills/blob/1af52293e16d104cf95e2f56f8b13b73a1e5d476/skills/color-motion/SKILL.md"
 source_repo: "iart-ai/motion-design-skills"

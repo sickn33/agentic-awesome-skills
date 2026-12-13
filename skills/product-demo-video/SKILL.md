@@ -1,6 +1,6 @@
 ---
 name: "product-demo-video"
-description: "This skill should be used when the user asks to \"make a product demo video\", \"create an app demo video\", \"build a feature announcement video\", \"do a SaaS demo\", \"make a UI walkthrough video\"."
+description: "Use for product demo video requests such as “make a product demo video”, “create an app demo video”."
 risk: "critical"
 source: "https://github.com/iart-ai/ecommerce-video-skills/blob/18bdc66e5bceb440dfeb48a933de5bce1bb33312/skills/product-demo-video/SKILL.md"
 source_repo: "iart-ai/ecommerce-video-skills"

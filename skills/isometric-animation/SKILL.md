@@ -1,6 +1,6 @@
 ---
 name: "isometric-animation"
-description: "This skill should be used when the user asks to \"make an isometric animation\", \"build a 2.5D isometric scene\", \"create an isometric infographic\", \"animate an exploded diagram\", \"do an isometric city/stack build\"."
+description: "Use for isometric animation requests such as “make an isometric animation”, “build a 2.5D isometric scene”."
 risk: "critical"
 source: "https://github.com/iart-ai/explainer-video-skills/blob/9daaea4699611882d85b250ac75a9ae28ffc399e/skills/isometric-animation/SKILL.md"
 source_repo: "iart-ai/explainer-video-skills"

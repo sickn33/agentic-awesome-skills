@@ -1,6 +1,6 @@
 ---
 name: "photo-slideshow"
-description: "This skill should be used when the user asks to \"make a photo slideshow\", \"turn photos into a video\", \"create a photo montage video\", \"make a picture slideshow with music\", \"build a memories/recap video from photos\"."
+description: "Use for photo slideshow requests such as “make a photo slideshow”, “turn photos into a video”."
 risk: "critical"
 source: "https://github.com/iart-ai/ecommerce-video-skills/blob/18bdc66e5bceb440dfeb48a933de5bce1bb33312/skills/photo-slideshow/SKILL.md"
 source_repo: "iart-ai/ecommerce-video-skills"

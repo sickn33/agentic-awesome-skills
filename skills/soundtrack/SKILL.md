@@ -1,6 +1,6 @@
 ---
 name: "soundtrack"
-description: "This skill should be used when the user asks to \"add music to the animation\", \"make the music in code\", \"synthesize a soundtrack\", \"compose background music that fits the cuts\", \"sync the music to the video\"."
+description: "Use for soundtrack requests such as “add music to the animation”, “make the music in code”."
 risk: "safe"
 source: "https://github.com/iart-ai/javascript-animation-skills/blob/096fc18e7db291ea4e00f124df5da370113156b6/skills/soundtrack/SKILL.md"
 source_repo: "iart-ai/javascript-animation-skills"

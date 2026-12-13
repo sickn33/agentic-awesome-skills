@@ -1,6 +1,6 @@
 ---
 name: "testimonial-video"
-description: "This skill should be used when the user asks to \"make an animated testimonial\", \"create a quote video\", \"build a review video\", \"turn a customer testimonial into a graphic\", \"animate a customer review\"."
+description: "Use for testimonial video requests such as “make an animated testimonial”, “create a quote video”."
 risk: "critical"
 source: "https://github.com/iart-ai/ad-video-skills/blob/b4375b43d573c0a93257bcfbcdd907ce7d83be1d/skills/testimonial-video/SKILL.md"
 source_repo: "iart-ai/ad-video-skills"
