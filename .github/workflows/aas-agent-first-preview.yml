@@ -106,6 +106,7 @@ jobs:
         with:
           name: aas-preview-candidate
           path: ${{ runner.temp }}/aas-preview-candidate/*.tgz
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7
 
