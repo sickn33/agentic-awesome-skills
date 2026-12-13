@@ -411,6 +411,10 @@ Key source families include:
 <details>
 <summary><strong>Community Contributors & Source Repositories</strong></summary>
 
+Hosted skills
+
+- **[Theo Oardley](https://theoardley.com/r/3d-science-shorts/)** provides the MIT-licensed 3D Science Shorts kit for illustrated and procedural explainers.
+
 ### Community Contributors
 
 - **[Illyism/seo-skills](https://github.com/Illyism/seo-skills)**: Ilias Ism’s MIT collection of 30 SEO, content, copywriting and marketing workflows.
