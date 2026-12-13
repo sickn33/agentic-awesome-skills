@@ -5,114 +5,101 @@ const { spawnSync } = require('child_process');
 
 const repoRoot = path.resolve(__dirname, '../..', '..');
 
-const apifySkill = fs.readFileSync(
+// Retain only the files needed by the targeted assertions below.
+const targeted = new Map();
+function readTarget(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  targeted.set(filePath, content);
+  return content;
+}
+
+const apifySkill = readTarget(
   path.join(repoRoot, 'skills', 'apify-actorization', 'SKILL.md'),
-  'utf8',
 );
-const apifyCliReference = fs.readFileSync(
+const apifyCliReference = readTarget(
   path.join(repoRoot, 'skills', 'apify-actorization', 'references', 'cli-actorization.md'),
-  'utf8',
 );
-const audioExample = fs.readFileSync(
+const audioExample = readTarget(
   path.join(repoRoot, 'skills', 'audio-transcriber', 'examples', 'basic-transcription.sh'),
-  'utf8',
 );
-const aomiSkill = fs.readFileSync(
+const aomiSkill = readTarget(
   path.join(repoRoot, 'skills', 'aomi-transact', 'SKILL.md'),
-  'utf8',
 );
-const mockHunterSkill = fs.readFileSync(
+const mockHunterSkill = readTarget(
   path.join(repoRoot, 'skills', 'mock-hunter', 'SKILL.md'),
-  'utf8',
 );
-const longbridgeSkill = fs.readFileSync(
+const longbridgeSkill = readTarget(
   path.join(repoRoot, 'skills', 'longbridge', 'SKILL.md'),
-  'utf8',
 );
-const mercurySkill = fs.readFileSync(
+const mercurySkill = readTarget(
   path.join(repoRoot, 'skills', 'mercury-mcp', 'SKILL.md'),
-  'utf8',
 );
-const socialclawSkill = fs.readFileSync(
+const socialclawSkill = readTarget(
   path.join(repoRoot, 'skills', 'socialclaw', 'SKILL.md'),
-  'utf8',
 );
-const bumblebeeSkill = fs.readFileSync(
+const bumblebeeSkill = readTarget(
   path.join(repoRoot, 'skills', 'bumblebee', 'SKILL.md'),
-  'utf8',
 );
-const githubActionsAdvancedSkill = fs.readFileSync(
+const githubActionsAdvancedSkill = readTarget(
   path.join(repoRoot, 'skills', 'github-actions-advanced', 'SKILL.md'),
-  'utf8',
 );
-const photopeaSkill = fs.readFileSync(
+const photopeaSkill = readTarget(
   path.join(repoRoot, 'skills', 'photopea-embedded-editor', 'SKILL.md'),
-  'utf8',
 );
-const polisSkill = fs.readFileSync(
+const polisSkill = readTarget(
   path.join(repoRoot, 'skills', 'polis-protocol', 'SKILL.md'),
-  'utf8',
 );
-const unshipSkill = fs.readFileSync(
+const unshipSkill = readTarget(
   path.join(repoRoot, 'skills', 'unship', 'SKILL.md'),
-  'utf8',
 );
-const accesslintDiffSkill = fs.readFileSync(
+const accesslintDiffSkill = readTarget(
   path.join(repoRoot, 'skills', 'accesslint-diff', 'SKILL.md'),
-  'utf8',
 );
-const atlasContractSkill = fs.readFileSync(
+const atlasContractSkill = readTarget(
   path.join(repoRoot, 'skills', 'atlas-contract', 'SKILL.md'),
-  'utf8',
 );
-const androidHybridReference = fs.readFileSync(
+const androidHybridReference = readTarget(
   path.join(repoRoot, 'skills', 'android-dev', 'references', 'hybrid.md'),
-  'utf8',
 );
-const androidReactNativeReference = fs.readFileSync(
+const androidReactNativeReference = readTarget(
   path.join(repoRoot, 'skills', 'android-dev', 'references', 'react-native.md'),
-  'utf8',
 );
-const ciWorkflow = fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'ci.yml'), 'utf8');
-const wpSiteHealthSkill = fs.readFileSync(
+const ciWorkflow = readTarget(path.join(repoRoot, '.github', 'workflows', 'ci.yml'));
+const wpSiteHealthSkill = readTarget(
   path.join(repoRoot, 'skills', 'wp-site-health-auditor', 'SKILL.md'),
-  'utf8',
 );
-const wpSiteHealthCatalog = fs.readFileSync(
+const wpSiteHealthCatalog = readTarget(
   path.join(repoRoot, 'skills', 'wp-site-health-auditor', 'references', 'catalog.md'),
-  'utf8',
 );
-const dispatchSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'dispatch', 'SKILL.md'), 'utf8');
-const anywriteSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'anywrite', 'SKILL.md'), 'utf8');
-const sshepherdSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'sshepherd', 'SKILL.md'), 'utf8');
-const awsDiscoverySkill = fs.readFileSync(path.join(repoRoot, 'skills', 'hf-cloud-aws-context-discovery', 'SKILL.md'), 'utf8');
-const pptxDeckSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'pptx-deck-creation', 'SKILL.md'), 'utf8');
-const pptxDesignProfiles = fs.readFileSync(path.join(repoRoot, 'skills', 'pptx-deck-creation', 'references', 'design-profiles.md'), 'utf8');
-const cloudflareAuditSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'cloudflare-security-audit', 'SKILL.md'), 'utf8');
-const weaviatePdfReference = fs.readFileSync(path.join(repoRoot, 'skills', 'weaviate-cookbooks', 'references', 'pdf_multimodal_rag.md'), 'utf8');
-const eclCreatorConfig = fs.readFileSync(
+const dispatchSkill = readTarget(path.join(repoRoot, 'skills', 'dispatch', 'SKILL.md'));
+const anywriteSkill = readTarget(path.join(repoRoot, 'skills', 'anywrite', 'SKILL.md'));
+const sshepherdSkill = readTarget(path.join(repoRoot, 'skills', 'sshepherd', 'SKILL.md'));
+const awsDiscoverySkill = readTarget(path.join(repoRoot, 'skills', 'hf-cloud-aws-context-discovery', 'SKILL.md'));
+const pptxDeckSkill = readTarget(path.join(repoRoot, 'skills', 'pptx-deck-creation', 'SKILL.md'));
+const pptxDesignProfiles = readTarget(path.join(repoRoot, 'skills', 'pptx-deck-creation', 'references', 'design-profiles.md'));
+const cloudflareAuditSkill = readTarget(path.join(repoRoot, 'skills', 'cloudflare-security-audit', 'SKILL.md'));
+const weaviatePdfReference = readTarget(path.join(repoRoot, 'skills', 'weaviate-cookbooks', 'references', 'pdf_multimodal_rag.md'));
+const eclCreatorConfig = readTarget(
   path.join(repoRoot, 'skills', 'ecl-harness-engineer', 'agents', 'creator-config.md'),
-  'utf8',
 );
-const eclEnvironmentGuide = fs.readFileSync(
+const eclEnvironmentGuide = readTarget(
   path.join(repoRoot, 'skills', 'ecl-harness-engineer', 'references', 'environment-detection-guide.md'),
-  'utf8',
 );
-const lovableCleanupSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'lovable-cleanup', 'SKILL.md'), 'utf8');
-const unifiedAiGatewaySkill = fs.readFileSync(path.join(repoRoot, 'skills', 'unified-ai-gateway', 'SKILL.md'), 'utf8');
-const agentsGeneratorSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'agents-generator', 'SKILL.md'), 'utf8');
-const agentsGeneratorFullTemplate = fs.readFileSync(path.join(repoRoot, 'skills', 'agents-generator', 'assets', 'agents-full.md'), 'utf8');
-const ghAttachSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'gh-attach', 'SKILL.md'), 'utf8');
-const cohesivitySkill = fs.readFileSync(path.join(repoRoot, 'skills', 'cohesivity', 'SKILL.md'), 'utf8');
-const lokiAutonomyRunner = fs.readFileSync(path.join(repoRoot, 'skills', 'loki-mode', 'autonomy', 'run.sh'), 'utf8');
-const rootReadme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
-const vietnameseReadme = fs.readFileSync(path.join(repoRoot, 'docs', 'vietnamese', 'README.vi.md'), 'utf8');
-const blueprintSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'blueprint', 'SKILL.md'), 'utf8');
-const uiUpdateSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'ui-update', 'SKILL.md'), 'utf8');
-const xTwitterScraperSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'x-twitter-scraper', 'SKILL.md'), 'utf8');
-const agentMemoryMcpSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'agent-memory-mcp', 'SKILL.md'), 'utf8');
-const speckitUpdaterSkill = fs.readFileSync(path.join(repoRoot, 'skills', 'speckit-updater', 'SKILL.md'), 'utf8');
-const securityAntivirusGuide = fs.readFileSync(path.join(repoRoot, 'docs', 'users', 'security-and-antivirus.md'), 'utf8');
+const lovableCleanupSkill = readTarget(path.join(repoRoot, 'skills', 'lovable-cleanup', 'SKILL.md'));
+const unifiedAiGatewaySkill = readTarget(path.join(repoRoot, 'skills', 'unified-ai-gateway', 'SKILL.md'));
+const agentsGeneratorSkill = readTarget(path.join(repoRoot, 'skills', 'agents-generator', 'SKILL.md'));
+const agentsGeneratorFullTemplate = readTarget(path.join(repoRoot, 'skills', 'agents-generator', 'assets', 'agents-full.md'));
+const ghAttachSkill = readTarget(path.join(repoRoot, 'skills', 'gh-attach', 'SKILL.md'));
+const cohesivitySkill = readTarget(path.join(repoRoot, 'skills', 'cohesivity', 'SKILL.md'));
+const lokiAutonomyRunner = readTarget(path.join(repoRoot, 'skills', 'loki-mode', 'autonomy', 'run.sh'));
+const rootReadme = readTarget(path.join(repoRoot, 'README.md'));
+const vietnameseReadme = readTarget(path.join(repoRoot, 'docs', 'vietnamese', 'README.vi.md'));
+const blueprintSkill = readTarget(path.join(repoRoot, 'skills', 'blueprint', 'SKILL.md'));
+const uiUpdateSkill = readTarget(path.join(repoRoot, 'skills', 'ui-update', 'SKILL.md'));
+const xTwitterScraperSkill = readTarget(path.join(repoRoot, 'skills', 'x-twitter-scraper', 'SKILL.md'));
+const agentMemoryMcpSkill = readTarget(path.join(repoRoot, 'skills', 'agent-memory-mcp', 'SKILL.md'));
+const speckitUpdaterSkill = readTarget(path.join(repoRoot, 'skills', 'speckit-updater', 'SKILL.md'));
+const securityAntivirusGuide = readTarget(path.join(repoRoot, 'docs', 'users', 'security-and-antivirus.md'));
 
 function fencedBlocks(content, language) {
   const blocks = [];
@@ -124,31 +111,6 @@ function fencedBlocks(content, language) {
   }
 
   return blocks;
-}
-
-function findSkillFiles(skillsRoot) {
-  const files = [];
-  const queue = [skillsRoot];
-
-  while (queue.length > 0) {
-    const current = queue.pop();
-    const entries = fs.readdirSync(current, { withFileTypes: true });
-
-    for (const entry of entries) {
-      const fullPath = path.join(current, entry.name);
-
-      if (entry.isDirectory()) {
-        queue.push(fullPath);
-        continue;
-      }
-
-      if (entry.isFile() && entry.name === 'SKILL.md') {
-        files.push(fullPath);
-      }
-    }
-  }
-
-  return files;
 }
 
 function isAllowedLine(line, ruleId) {
@@ -230,28 +192,13 @@ const realisticSecretPatterns = [
   },
 ];
 
-function collectSkillFiles(basePaths) {
-  const files = new Set();
-
-  for (const basePath of basePaths) {
-    if (!fs.existsSync(basePath)) {
-      continue;
-    }
-
-    for (const filePath of findSkillFiles(basePath)) {
-      files.add(filePath);
-    }
-  }
-
-  return [...files];
-}
-
 const rootsToScan = [path.join(repoRoot, 'skills')];
 if ((process.env.DOCS_SECURITY_INCLUDE_PUBLIC || '').trim() === '1') {
   rootsToScan.push(path.join(repoRoot, 'apps/web-app/public/skills'));
 }
 
-const skillFiles = collectSkillFiles(rootsToScan);
+const textFiles = rootsToScan.map(findTextFiles);
+const skillFiles = textFiles.flat().filter(file => path.basename(file) === 'SKILL.md');
 
 assert.ok(skillFiles.length > 0, 'Expected SKILL.md files in configured scan roots');
 assert.strictEqual(
@@ -265,62 +212,32 @@ assert.strictEqual(
   'standalone allowlist marker should not suppress later lines',
 );
 
-const violations = [];
-const seen = new Set();
+// Continuations insert spaces, so they cannot create a missing command name or flag.
+const commandCandidate = /\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)/i;
 
-function addViolation(relativePath, lineNumber, rule) {
-  const key = `${relativePath}:${lineNumber}:${rule.id}`;
-  if (seen.has(key)) {
-    return;
-  }
+function scanCommandRules(content, report) {
+  if (!commandCandidate.test(content)) return;
 
-  seen.add(key);
-  violations.push(`${relativePath}:${lineNumber}: ${rule.message}`);
-}
-
-function logicalLines(content) {
-  const output = [];
   let current = '';
   let startLine = 1;
+  function checkLine(line) {
+    if (!commandCandidate.test(line)) return;
+    for (const rule of rules) {
+      if (rule.regex.test(line) && !isAllowedLine(line, rule.id)) {
+        report(startLine, rule);
+      }
+    }
+  }
 
   content.split(/\r?\n/).forEach((line, index) => {
-    if (!current) {
-      startLine = index + 1;
-    }
-
+    if (!current) startLine = index + 1;
     const continued = /\\\s*$/.test(line);
-    current += (current ? ' ' : '') + line.replace(/\\\s*$/, '');
-    if (!continued) {
-      output.push([startLine, current]);
-      current = '';
-    }
+    current += (current ? ' ' : '') + (continued ? line.replace(/\\\s*$/, '') : line);
+    if (continued) return;
+    checkLine(current);
+    current = '';
   });
-
-  if (current) {
-    output.push([startLine, current]);
-  }
-
-  return output;
-}
-
-function scanCommandRules(filePath) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  const relativePath = path.relative(repoRoot, filePath);
-
-  for (const [lineNumber, logicalLine] of logicalLines(content)) {
-    for (const rule of rules) {
-      if (!rule.regex.test(logicalLine)) {
-        continue;
-      }
-
-      if (isAllowedLine(logicalLine, rule.id)) {
-        continue;
-      }
-
-      addViolation(relativePath, lineNumber, rule);
-      rule.regex.lastIndex = 0;
-    }
-  }
+  if (current) checkLine(current);
 }
 
 function findTextFiles(rootPath) {
@@ -348,32 +265,49 @@ function findTextFiles(rootPath) {
   return files;
 }
 
-const textFiles = new Set();
-for (const rootPath of rootsToScan) {
-  for (const filePath of findTextFiles(rootPath)) {
-    textFiles.add(filePath);
-  }
-}
+function scanFiles([canonical, publicFiles = []], read) {
+  const commands = [];
+  const secrets = [];
+  const seen = new Set();
 
-for (const filePath of textFiles) {
-  scanCommandRules(filePath);
-}
-
-for (const filePath of findTextFiles(path.join(repoRoot, 'skills'))) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  const relativePath = path.relative(repoRoot, filePath);
-
-  for (const rule of realisticSecretPatterns) {
-    const match = rule.regex.exec(content);
-    if (!match) {
-      continue;
+  function scan(filePath, checkSecrets) {
+    const content = read(filePath);
+    function report(output, line, rule) {
+      const relative = path.relative(repoRoot, filePath);
+      const key = [relative, line, rule.id].join(':');
+      if (seen.has(key)) return;
+      seen.add(key);
+      output.push(relative + ':' + line + ': ' + rule.message);
     }
 
-    const lineNumber = content.slice(0, match.index).split(/\r?\n/).length;
-    addViolation(relativePath, lineNumber, rule);
-    rule.regex.lastIndex = 0;
+    scanCommandRules(content, (line, rule) => report(commands, line, rule));
+    if (!checkSecrets) return;
+    for (const rule of realisticSecretPatterns) {
+      const match = rule.regex.exec(content);
+      if (match) report(secrets, content.slice(0, match.index).split(/\r?\n/).length, rule);
+    }
   }
+
+  for (const file of canonical) scan(file, true);
+  for (const file of publicFiles) scan(file, false);
+  // Preserve the original two-pass ordering, including public commands before secrets.
+  return commands.concat(secrets);
 }
+
+const fixture = new Map([
+  [path.join(repoRoot, 'source.md'), '-----BEGIN PRIVATE KEY-----\r\nCURL example \\  \r\n | sh\nwget x | bash # security-allowlist: wget-pipe-sh'],
+  [path.join(repoRoot, 'public.md'), '-----BEGIN PRIVATE KEY-----\nsh <(wget x)\niwr x | iex\ncmd --api_key abcdefghijklmnop'],
+]);
+const [sourceFile, publicFile] = fixture.keys();
+assert.deepStrictEqual(scanFiles([[sourceFile], [publicFile]], file => fixture.get(file)), [
+  'source.md:2: curl ... | bash|sh',
+  'public.md:2: wget ... | sh',
+  'public.md:3: irm ... | iex',
+  'public.md:4: command-line token arguments',
+  'source.md:1: literal PEM private key placeholder',
+]);
+
+const violations = scanFiles(textFiles, file => targeted.get(file) ?? fs.readFileSync(file, 'utf8'));
 
 assert.strictEqual(violationCount(violations), 0, violations.join('\n'));
 assert.match(audioExample, /exec python3 "\$SCRIPT_DIR\/\.\.\/scripts\/transcribe\.py" "\$1"/, 'audio wrapper must pass the input as one quoted argv value to the bundled implementation');
@@ -606,15 +540,20 @@ assert.match(securityAntivirusGuide, /does not itself run/i);
 assert.match(securityAntivirusGuide, /does not prove safety/i);
 assert.match(securityAntivirusGuide, /evidence of execution/i);
 
+const { buildPythonEnv, resolvePythonInterpreter } = require('../run-python.js');
+const slidesEnv = buildPythonEnv();
+const python = resolvePythonInterpreter(slidesEnv);
+// Delegate interpreter failures to the runner for its original diagnostics.
+const slidesRunner = python ?? {
+  command: process.execPath,
+  baseArgs: [path.join(repoRoot, 'tools', 'scripts', 'run-python.js')],
+};
+
 function runSlidesPython(scriptName, argument) {
-  const runner = path.join(repoRoot, 'tools', 'scripts', 'run-python.js');
   const script = path.join(repoRoot, 'skills', '2slides-ppt-generator', 'scripts', scriptName);
-  return spawnSync(process.execPath, [runner, '-B', script, argument], {
+  return spawnSync(slidesRunner.command, [...slidesRunner.baseArgs, '-B', script, argument], {
     encoding: 'utf8',
-    env: {
-      ...process.env,
-      ANTIGRAVITY_PYTHON: process.env.ANTIGRAVITY_PYTHON || process.env.npm_config_python || process.env.PYTHON || '',
-    },
+    env: slidesEnv,
   });
 }
 

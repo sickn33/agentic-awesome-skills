@@ -512,9 +512,19 @@ async function runCommandSet(commands, metadata = {}) {
   const startedAt = process.hrtime.bigint();
   const resolvedPython = resolveSuitePython(commands);
   const workers = metadata.workers ?? 1;
-  await withCandidateTarball(commands, async (env, candidateReady) => {
+  // Run the serial prefix before allocating a suite fixture. Keep caller
+  // verification eager and let concurrent workers overlap with packing.
+  let start = 0;
+  if (workers === 1 && !process.env.AAS_TEST_CANDIDATE_TARBALL) {
+    while (start < commands.length && !CANDIDATE_TESTS.has(commands[start].at(-1))) {
+      runNodeCommand(commands[start], resolvedPython);
+      start++;
+    }
+  }
+  const pending = commands.slice(start);
+  await withCandidateTarball(pending, async (env, candidateReady) => {
     const executeAsync = (args, candidateEnv) => runNodeCommandAsync(args, emitTiming, resolvedPython, candidateEnv || env);
-    const remaining = workers > 1 ? await runIsolatedCohort(commands, workers, executeAsync, candidateReady) : commands;
+    const remaining = workers > 1 ? await runIsolatedCohort(pending, workers, executeAsync, candidateReady) : pending;
     const remainingEnv = candidateReady ? await candidateReady : env;
     for (const commandArgs of remaining) runNodeCommand(commandArgs, resolvedPython, remainingEnv);
   }, process.env, { overlap: workers > 1 });

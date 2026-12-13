@@ -171,6 +171,50 @@ test("single primary snapshot uses raw file bytes and separately hashes decoded 
   assert.deepEqual(JSON.parse(line), { id: "sample", text: "a\ufffdb\n", sha256: sha256(Buffer.from("a\ufffdb\n")) });
 });
 
+test("auxiliary inventory is canonical, deterministic and never follows links", t => {
+  const root = fixture(t);
+  const directory = path.join(root, "skills/sample");
+  const raw = Buffer.from([0, 0xff, 42]);
+  fs.writeFileSync(path.join(directory, "z.bin"), raw);
+  fs.symlinkSync("../../skills_index.json", path.join(directory, "alias"));
+  const first = buildArtifacts(root);
+  assert.deepEqual(buildArtifacts(root).generated, first.generated);
+  const bytes = first.generated.get("data/aas-v1/skill-content-index.v1.json");
+  const index = JSON.parse(bytes);
+  assert.equal(bytes.toString(), `${canonicalJson(index)}\n`);
+  const line = first.generated.get("data/aas-v1/skill-content.v1.ndjson");
+  assert.equal(line.toString(), `${canonicalJson(JSON.parse(line))}\n`);
+  assert.deepEqual(index.entries.sample.files.slice(1), [
+    { path: "alias", type: "symlink" },
+    { path: "z.bin", type: "file", size: raw.length, sha256: sha256(raw) },
+  ]);
+});
+
+test("auxiliary inventory rejects escaped ancestors and a same-size replacement before open", t => {
+  const root = fixture(t);
+  const directory = path.join(root, "skills/sample/refs");
+  fs.mkdirSync(directory);
+  const file = path.join(directory, "note");
+  fs.writeFileSync(file, "safe");
+  require("node:child_process").execFileSync("git", ["add", "skills/sample/refs/note"], { cwd: root });
+  const moved = path.join(root, "outside");
+  fs.renameSync(directory, moved);
+  fs.symlinkSync(moved, directory, "dir");
+  assert.throws(() => buildArtifacts(root), /AAS_SKILL_FILE_UNSAFE/);
+  fs.unlinkSync(directory);
+  fs.renameSync(moved, directory);
+  const open = fs.openSync;
+  const target = fs.realpathSync(file);
+  t.mock.method(fs, "openSync", (candidate, ...args) => {
+    if (candidate === target) {
+      fs.renameSync(file, moved);
+      fs.copyFileSync(moved, file);
+    }
+    return open(candidate, ...args);
+  });
+  assert.throws(() => buildArtifacts(root), /AAS_SKILL_FILE_CHANGED/);
+});
+
 test("primary skill symlinks are refused", t => {
   const root = fixture(t);
   const file = path.join(root, "skills/sample/SKILL.md");

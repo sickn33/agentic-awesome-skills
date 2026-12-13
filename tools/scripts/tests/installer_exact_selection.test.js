@@ -52,6 +52,26 @@ try {
     "name: Shared Skill\ncategory: development\nrisk: safe\ntags: [shared]",
   );
 
+  const aliasRoot = path.join(tmpRoot, "aliases");
+  writeSkill(aliasRoot, "nested/leaf", "name: leaf");
+  writeSkill(aliasRoot, "other", "name: Display Name");
+  const resolve = (keys) => installer.resolveExactSkillSelections(
+    path.join(aliasRoot, "skills"), ["nested/leaf", "other"], keys,
+  );
+  assert.strictEqual(resolve([]), null);
+  assert.deepStrictEqual(
+    [...resolve(["Display Name", "leaf", "nested/leaf", "leaf", "other"])],
+    ["other", "nested/leaf"],
+    "overlapping aliases and duplicate requests must preserve first-request order",
+  );
+  assert.throws(() => resolve(["Leaf", "missing"]), {
+    message: "Unknown skill requested by --skills: Leaf",
+  });
+  writeSkill(aliasRoot, "other", "name: leaf");
+  assert.throws(() => resolve(["leaf", "missing"]), {
+    message: "Ambiguous skill requested by --skills: leaf. Use one exact nested skill path: nested/leaf, other",
+  });
+
   const requested = installer.parseExactSkillArg("frontend-design,game-development/2d-games");
   assert.deepStrictEqual(
     installer.getInstallEntries(repoRoot, installer.buildInstallSelectors({}), requested),

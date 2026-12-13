@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -116,10 +117,8 @@ def _normalize(content: str) -> str:
         for pattern in _STRIP_PATTERNS:
             frontmatter = pattern.sub("", frontmatter)
         normalized = f"---\n{frontmatter}\n---\n{content[fm_match.end():]}"
-    # Collapse multiple blank lines and strip trailing whitespace per line
-    lines = [line.rstrip() for line in normalized.splitlines()]
-    normalized = "\n".join(line for line in lines if line or lines)
-    return normalized.strip()
+    # Interior blank lines are significant, including runs of empty lines.
+    return "\n".join(map(str.rstrip, normalized.splitlines())).strip()
 
 
 def compute_hash(content: str) -> str:
@@ -134,9 +133,13 @@ def compute_skill_hash(skill_path: Path) -> tuple[str, int] | None:
     Returns (hash, length) or None if SKILL.md is absent.
     """
     skill_file = skill_path / "SKILL.md"
-    if not skill_file.exists():
-        return None
-    content = skill_file.read_text(encoding="utf-8")
+    try:
+        content = skill_file.read_text(encoding="utf-8")
+    except OSError:
+        # Preserve Path.exists() semantics for broken links and inaccessible paths.
+        if not skill_file.exists():
+            return None
+        raise
     return compute_hash(content), len(content)
 
 
@@ -177,15 +180,31 @@ def save_baseline(
     )
 
 
+def _skill_files(skills_dir: Path):
+    pending = [os.fspath(skills_dir)]
+    while pending:
+        directory = pending.pop()
+        try:
+            with os.scandir(directory) as children:
+                for child in children:
+                    if child.name.startswith("."):
+                        continue
+                    if os.path.normcase(child.name) == os.path.normcase("SKILL.md"):
+                        yield Path(child.path)
+                    if child.is_dir(follow_symlinks=False):
+                        pending.append(child.path)
+        except OSError:
+            # Like Path.rglob, ignore errors scanning inaccessible directories.
+            continue
+
+
 def build_current_entries(skills_dir: Path) -> dict[str, DriftEntry]:
     """Compute DriftEntry for every skill currently on disk (recursively)."""
     now = datetime.now(timezone.utc).isoformat()
     entries: dict[str, DriftEntry] = {}
-    for skill_file in sorted(skills_dir.rglob("SKILL.md")):
+    for skill_file in sorted(_skill_files(skills_dir)):
         skill_path = skill_file.parent
         relative_path = skill_path.relative_to(skills_dir)
-        if any(part.startswith(".") for part in relative_path.parts):
-            continue
         result = compute_skill_hash(skill_path)
         if result is None:
             continue

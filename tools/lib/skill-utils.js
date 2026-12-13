@@ -13,8 +13,8 @@ function isSafeDirectory(dirPath) {
 
 function isSafeSkillFile(skillPath) {
   try {
-    const stats = fs.lstatSync(skillPath);
-    return stats.isFile() && !stats.isSymbolicLink();
+    const stats = fs.lstatSync(skillPath, { throwIfNoEntry: false });
+    return !!stats && stats.isFile() && !stats.isSymbolicLink();
   } catch {
     return false;
   }
@@ -54,21 +54,23 @@ function isPlainObject(value) {
 }
 
 function parseFrontmatter(content) {
-  const sanitized = content.replace(/^\uFEFF/, '');
-  const lines = sanitized.split(/\r?\n/);
-  if (!lines.length || lines[0].trim() !== '---') {
+  const firstBreak = content.indexOf('\n');
+  const firstLine = firstBreak === -1 ? content : content.slice(0, firstBreak);
+  if (firstLine.trim() !== '---') {
     return { data: {}, body: content, errors: [], hasFrontmatter: false };
   }
 
-  let endIndex = -1;
-  for (let i = 1; i < lines.length; i += 1) {
-    if (lines[i].trim() === '---') {
-      endIndex = i;
-      break;
-    }
+  // Stop scanning at the closing delimiter, leaving the Markdown body intact.
+  let start = firstBreak + 1;
+  let end = firstBreak;
+  while (end !== -1) {
+    end = content.indexOf('\n', start);
+    const line = content.slice(start, end === -1 ? content.length : end);
+    if (line.trim() === '---') break;
+    start = end === -1 ? content.length : end + 1;
   }
 
-  if (endIndex === -1) {
+  if (firstBreak === -1 || start === content.length) {
     return {
       data: {},
       body: content,
@@ -78,7 +80,7 @@ function parseFrontmatter(content) {
   }
 
   const errors = [];
-  const fmText = lines.slice(1, endIndex).join('\n');
+  const fmText = content.slice(firstBreak + 1, start).replace(/\r\n/g, '\n').slice(0, -1);
   let data = {};
 
   try {
@@ -97,7 +99,7 @@ function parseFrontmatter(content) {
     data = {};
   }
 
-  const body = lines.slice(endIndex + 1).join('\n');
+  const body = end === -1 ? '' : content.slice(end + 1).replace(/\r\n/g, '\n');
   return { data, body, errors, hasFrontmatter: true };
 }
 
@@ -210,13 +212,13 @@ function listSkillIdsRecursive(skillsDir, baseDir = skillsDir, acc = []) {
     const entries = fs.readdirSync(currentDir, { withFileTypes: true });
     for (const entry of entries) {
       if (entry.name.startsWith('.')) continue;
+      if (!entry.isDirectory() && !entry.isSymbolicLink()) continue;
       const dirPath = path.join(currentDir, entry.name);
       if (!isSafeDirectory(dirPath)) continue;
 
       const skillPath = path.join(dirPath, 'SKILL.md');
-      const relPath = path.relative(skillsDir, dirPath).split(path.sep).join('/');
       if (isSafeSkillFile(skillPath)) {
-        acc.push(relPath);
+        acc.push(path.relative(skillsDir, dirPath).split(path.sep).join('/'));
       }
       stack.push(dirPath);
     }

@@ -499,3 +499,22 @@ test("counting off-page results never constructs a snippet or reads unrelated to
   assert.equal(page.nextCursor, 15);
   assert.deepEqual(page.results.map(({ id }) => id), ["skill-10", "skill-11", "skill-12", "skill-13", "skill-14"]);
 });
+
+test("topic compilation preserves normalized compounds and exact occurrence bits across fields", () => {
+  const { compileTopicLookup, indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const document = {
+    metadata: ["CAFÉ", "foo-bar", "aliases", "aliases", "aliases"],
+    text: "## Cafe\u0301 foo-bar\nca\u200bfé foo-bar\nＣＡＦÉ foo_bar.baz/qux",
+  };
+  // Position one contributes 16. Only non-metadata occurrences count toward repetition.
+  const expected = new Map([
+    ["café", [31]], ["foo-bar", [23]], ["foo", [31]], ["bar", [31]], ["foo bar", [31]],
+    ["alias", [17]], ["café foo-bar", [22]], ["foo_bar.baz/qux", [20]],
+    ["baz", [20]], ["qux", [20]], ["café foo_bar.baz/qux", [20]],
+  ]);
+  const hosted = new Map();
+  indexTopicFields(hosted, 1, document);
+  assert.deepEqual(hosted, expected);
+  const lookup = compileTopicLookup([[], document]);
+  assert.deepEqual(lookup([...expected.keys(), "cafe", "bar baz", "baz qux"]), expected);
+});

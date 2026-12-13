@@ -2,6 +2,7 @@
 'use strict';
 const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const { isolatedCheckoutArgs } = require('./isolated_checkout.cjs');
 const os = require('node:os');
 const path = require('node:path');
 const { resolveCommandInvocation } = require('./release_workflow');
@@ -93,7 +94,7 @@ function runChecks(commands, head, git) {
       if (!preview) {
         preview = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'aas-quick-core-'));
         runCheck('git', ['clone', '--quiet', '--shared', '--no-checkout', '--', root, preview], root, env);
-        runCheck('git', ['checkout', '--quiet', '--detach', head], preview, env);
+        runCheck('git', isolatedCheckoutArgs(head, { quiet: true }), preview, env);
         // The stdio and packed-runtime tests deliberately verify a physical
         // dependency tree. An external module search path cannot prove that.
         const installed = path.join(root, 'node_modules');
