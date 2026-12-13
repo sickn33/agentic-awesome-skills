@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
+const { hash } = require("node:crypto");
 const fs = require("node:fs");
 const { isUtf8 } = require("node:buffer");
 const path = require("node:path");
@@ -8,7 +9,7 @@ const { execFileSync } = require("node:child_process");
 const packageMetadata = require("../../package.json");
 const { canonicalJson, sha256 } = require("../lib/aas-v1/canonical-json");
 const versions = require("../lib/aas-v1/versions");
-const { readSkillFileBytes, validateSkillFilePath } = require("../lib/aas-v1/skill-files");
+const { readInventoryFile, readSkillFileBytes, validateSkillFilePath } = require("../lib/aas-v1/skill-files");
 
 const ROOT = path.resolve(__dirname, "../..");
 const CONTENT_RELATIVE = "data/aas-v1/skill-content.v1.ndjson";
@@ -41,18 +42,15 @@ function buildFileInventory(root, entries) {
     validateSkillFilePath(filePath);
     const primary = filePath === "SKILL.md";
     const records = files.get(owners.get(directory));
-    if (!primary) {
-      let stat;
-      try { stat = fs.lstatSync(path.join(root, relativePath)); }
-      catch (error) { if (error.code === "ENOENT") continue; throw error; }
-      if (stat.isSymbolicLink()) {
-        records.push({ path: filePath, type: "symlink" });
-        continue;
-      }
+    const read = primary ? readSkillFileBytes : readInventoryFile;
+    const bytes = read(root, relativePath, 64 * 1024 * 1024);
+    if (bytes === undefined) continue;
+    if (bytes === null) {
+      records.push({ path: filePath, type: "symlink" });
+      continue;
     }
-    const bytes = readSkillFileBytes(root, relativePath, 64 * 1024 * 1024);
-    const digest = sha256(bytes);
-    records.push({ path: filePath, type: "file", size: bytes.length, sha256: digest });
+    const digest = `sha256-${hash("sha256", bytes)}`;
+    records.push({ path: filePath, sha256: digest, size: bytes.length, type: "file" });
     if (primary) primaryBytes.set(relativePath, { bytes, digest });
   }
   return { files, primaryBytes };
@@ -64,7 +62,9 @@ function buildArtifacts(root = ROOT) {
   const { files, primaryBytes } = buildFileInventory(root, entries);
   const seen = new Set();
   const lines = [];
-  const contentIndex = { schemaVersion: 1, entries: {} };
+  // Emit fixed fields in canonical key order. IDs are already sorted, so
+  // serializing directly avoids rebuilding the entire inventory to sort keys.
+  const contentIndex = { entries: Object.create(null), schemaVersion: 1 };
   let offset = 0;
   for (const entry of entries) {
     if (seen.has(entry.id)) throw new Error(`Duplicate canonical skill ID: ${entry.id}`);
@@ -76,18 +76,19 @@ function buildArtifacts(root = ROOT) {
     // above hashes the original bytes, including any malformed sequences.
     const text = primary.bytes.toString("utf8");
     const digest = isUtf8(primary.bytes) ? primary.digest : sha256(Buffer.from(text));
-    const line = Buffer.from(`${canonicalJson({ id: entry.id, text, sha256: digest })}\n`);
+    if (typeof entry.id !== "string") throw new TypeError("Expected a string skill ID");
+    const line = Buffer.from(`${JSON.stringify({ id: entry.id, sha256: digest, text })}\n`);
     lines.push(line);
     contentIndex.entries[entry.id] = {
-      offset,
-      length: line.length,
-      sha256: sha256(line),
       files: files.get(entry.id),
+      length: line.length,
+      offset,
+      sha256: sha256(line),
     };
     offset += line.length;
   }
-  const contentBytes = Buffer.concat(lines);
-  const indexBytes = Buffer.from(`${canonicalJson(contentIndex)}\n`);
+  const contentBytes = Buffer.concat(lines, offset);
+  const indexBytes = Buffer.from(`${JSON.stringify(contentIndex)}\n`);
   const generated = new Map([
     [CONTENT_RELATIVE, contentBytes],
     [INDEX_RELATIVE, indexBytes],
