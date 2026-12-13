@@ -38,6 +38,10 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+### Added
+
+- Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
+
 ## [22.3.0] - 2026-12-13 - "Game development, animation and reliable automation"
 
 The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
