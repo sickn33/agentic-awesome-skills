@@ -82,6 +82,10 @@ Use private external review receipts and batch journals as described in the main
 
 Follow the [maintenance cycle](docs/maintainers/maintenance-cycle.md) for private state, measured source batches, bounded continuation and exact-run recovery. Continue independent PRs after recording blockers. Stop on uncertain writes and reconcile their outcome before resuming.
 
+## Required end-of-cycle cleanup
+
+After every maintenance cycle, remove obsolete worktrees and local and origin branches following the [cleanup procedure](docs/maintainers/maintenance-cycle.md#required-end-of-cycle-cleanup). Run `npm run maintenance:cleanup` before and after removal. Preserve main, open PRs, protected refs, active users, unrelated work and unsaved changes. Verify commit reachability and report retained resources. When releasing, wait for final public verification.
+
 ## Mandatory release cycle barrier
 
 Before release preparation, verify the full recorded cycle on exact current main. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Explicitly record `--prs none` for a release-only cycle. Follow the [maintenance contract](docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier) for proof and revalidation, and [release finalization](docs/maintainers/release-finalization.md) for hosted verification. Run release steps only when authorized.
