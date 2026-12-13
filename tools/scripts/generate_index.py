@@ -845,7 +845,7 @@ def coerce_metadata_list(value: object) -> list[str]:
         return []
     return list(dict.fromkeys(item.strip() for item in values if item and item.strip()))
 
-def parse_frontmatter(content: str) -> dict[str, object]:
+def parse_frontmatter(content: str, *, inventory=None) -> dict[str, object]:
     """
     Parses YAML frontmatter, sanitizing unquoted values containing @.
     Handles single values and comma-separated lists by quoting the entire line.
@@ -874,7 +874,8 @@ def parse_frontmatter(content: str) -> dict[str, object]:
     sanitized_yaml = '\n'.join(sanitized_lines)
     
     try:
-        parsed = safe_load(sanitized_yaml) or {}
+        parsed = (inventory.load_frontmatter(sanitized_yaml, safe_load)
+                  if inventory is not None else safe_load(sanitized_yaml)) or {}
         parsed = normalize_yaml_value(parsed)
         if not isinstance(parsed, Mapping):
             print("⚠️ YAML frontmatter must be a mapping/object")
@@ -989,7 +990,7 @@ def generate_index(skills_dir, output_file, compatibility_report=None, inventory
             continue
 
         # Parse Metadata
-        metadata = parse_frontmatter(content)
+        metadata = parse_frontmatter(content, inventory=inventory)
 
         # Merge Metadata (frontmatter takes priority)
         name = coerce_metadata_text(metadata.get("name"))
