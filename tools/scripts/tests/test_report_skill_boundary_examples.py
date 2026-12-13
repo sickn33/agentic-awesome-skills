@@ -1,14 +1,75 @@
 """Exercise review boundary cases using canonical example code and inert fixtures."""
 import ast
 import json
+import os
 import re
 import shutil
 import sqlite3
+import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def swift_module_cache(directory):
+    """Reuse only a private cache beneath an existing, trusted cache root."""
+    fallback = Path(directory) / 'module-cache'
+    if os.name != 'posix' or os.environ.get('CI'):
+        return fallback
+    try:
+        override = os.environ.get('SWIFT_MODULE_CACHE_PATH') or os.environ.get('XDG_CACHE_HOME')
+        base = Path(override) if override else Path.home() / ('Library/Caches' if sys.platform == 'darwin' else '.cache')
+        if not base.is_absolute():
+            return fallback
+        base = base.resolve(strict=True)
+        if ROOT == base or ROOT in base.parents or base.stat().st_uid != os.geteuid():
+            return fallback
+        for parent in (base, *base.parents):
+            info = parent.stat()
+            # A sticky ancestor such as /tmp protects the owned child from replacement.
+            if info.st_uid not in (0, os.geteuid()):
+                return fallback
+            if info.st_mode & 0o022 and (parent == base or not info.st_mode & stat.S_ISVTX):
+                return fallback
+
+        cache = base / 'aas-boundary-swift-modules'
+        cache.mkdir(mode=0o700, exist_ok=True)
+        info = cache.lstat()
+        if (stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid()
+                and stat.S_IMODE(info.st_mode) == 0o700 and os.access(cache, os.W_OK)):
+            return cache
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return fallback
+
+
+@unittest.skipUnless(os.name == 'posix', 'Requires POSIX permissions')
+class SwiftCacheTests(unittest.TestCase):
+    def test_private_cache_reuse_and_isolation(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
+            base = Path(directory).resolve()
+            os.environ['XDG_CACHE_HOME'] = str(base)
+            fallback = base / 'fixture' / 'module-cache'
+            cache = swift_module_cache(fallback.parent)
+            self.assertEqual(cache.parent, base)
+            self.assertEqual(stat.S_IMODE(cache.stat().st_mode), 0o700)
+            self.assertEqual(swift_module_cache(base / 'second'), cache)
+            with patch.dict(os.environ, CI='true'):
+                self.assertEqual(swift_module_cache(fallback.parent), fallback)
+            cache.chmod(0o755)
+            self.assertEqual(swift_module_cache(fallback.parent), fallback)
+            self.assertEqual(stat.S_IMODE(cache.stat().st_mode), 0o755)
+            cache.rmdir()
+            cache.symlink_to(base)
+            self.assertEqual(swift_module_cache(fallback.parent), fallback)
+            os.environ['SWIFT_MODULE_CACHE_PATH'] = str(ROOT)
+            self.assertEqual(swift_module_cache(fallback.parent), fallback)
+
 
 class BoundaryExamples(unittest.TestCase):
     def test_missing_metrics_cannot_pass_and_latency_direction_is_respected(self):
@@ -113,9 +174,9 @@ enum LoadState { case idle, loading, loaded(String), failed(Error) }
 '''
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory)/'main.swift'; p.write_text(source); binary=Path(directory)/'check'
-            # A fresh private module cache compiles Foundation on Linux CI hosts.
+            # Only compiled modules may persist across runs.
             # Keep compilation bounded separately from the 10-second execution check.
-            compiled=subprocess.run(['swiftc','-module-cache-path',str(Path(directory)/'module-cache'),'-parse-as-library',str(p),'-o',str(binary)],capture_output=True,text=True,timeout=180)
+            compiled=subprocess.run(['swiftc','-module-cache-path',str(swift_module_cache(directory)),'-parse-as-library',str(p),'-o',str(binary)],capture_output=True,text=True,timeout=180)
             self.assertEqual(compiled.returncode,0,compiled.stderr)
             result=subprocess.run([str(binary)],capture_output=True,text=True,timeout=10)
             self.assertEqual(result.returncode,0,result.stderr)
