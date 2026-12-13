@@ -63,6 +63,12 @@ function parse(argv) {
     return options;
   }
   for(let i=0;i<argv.length;i+=2) {
+    if(command==='verify' && argv[i]==='--wait-seconds') {
+      const value=argv[i+1];
+      if(options.waitSeconds!==undefined || !/^(0|[1-9][0-9]*)$/.test(value) || Number(value)>3600) throw Error('Invalid --wait-seconds');
+      options.waitSeconds=Number(value);
+      continue;
+    }
     if(!['--state-dir','--prs','--reviewed-head','--reviewer','--review-evidence','--version','--config','--expected-head','--reason','--max-steps','--seconds','--allow-align'].includes(argv[i]) || !argv[i+1] || argv[i+1].startsWith('--')) throw Error('Unknown or incomplete option: '+argv[i]);
     if(argv[i]==='--reviewed-head') options.reviewedHeads.push(batch.assertFullSha(argv[i+1], 'Reviewed head'));
     else options[argv[i].slice(2)]=argv[i+1];
@@ -86,14 +92,33 @@ function nextAction(result) {
   if(/conflict/i.test(result.reason)) return 'Resolve the source branch conflict and review the resulting diff.';
   return 'Inspect the exact failure once; repair its cause before repeating this stage.';
 }
-function proofForRuns(runs, sha) {
-  return ['.github/workflows/ci.yml','.github/workflows/codeql.yml'].map(workflow=>{
+function proofForRuns(runs, sha, waiting=false) {
+  const workflows=['.github/workflows/ci.yml','.github/workflows/codeql.yml'];
+  const latestRuns = workflows.map(workflow=>{
     const candidates=runs.filter(r=>r.head_sha===sha && r.head_branch==='main' && r.event==='push' && r.path===workflow).sort((a,b)=>b.id-a.id);
-    const latest=candidates[0];
-    if(!latest || latest.status!=='completed' || latest.conclusion!=='success') throw failure(latest?.status==='completed'?'CI_FAILED':'CI_WAIT_TIMEOUT',`${workflow}: missing, pending or failed on exact main ${sha}`);
-    return latest;
+    return candidates[0];
   });
+  // During polling a pending CI must not hide a terminal CodeQL failure.
+  const failed=waiting ? latestRuns.findIndex(run=>run?.status==='completed' && run.conclusion!=='success') : -1;
+  const index=failed>=0 ? failed : latestRuns.findIndex(run=>run?.status!=='completed' || run.conclusion!=='success');
+  if(index>=0) throw failure(latestRuns[index]?.status==='completed'?'CI_FAILED':'CI_WAIT_TIMEOUT',
+    workflows[index]+': missing, pending or failed on exact main '+sha);
+  return latestRuns;
 }
+
+async function waitForRuns(read, sha, seconds=0, {now=()=>performance.now(), sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
+  const deadline=now()+seconds*1000;
+  for(;;) {
+    const runs=read();
+    try {return proofForRuns(runs,sha,seconds>0);}
+    catch(error) {
+      const remaining=deadline-now();
+      if(error.failureCode!=='CI_WAIT_TIMEOUT' || remaining<=0) throw error;
+      await sleep(Math.min(5000,remaining));
+    }
+  }
+}
+
 function parseConsolidatedHeads(body) {
   const [header, rows, trailers, ...extra] = batch.extractSummaryBlock(body).split('\n\n');
   const count = /^Consolidates ([1-9][0-9]*) reviewed pull request heads on `[a-f0-9]{40}`\.$/.exec(header);
@@ -115,11 +140,11 @@ function parseConsolidatedHeads(body) {
   return entries;
 }
 
-function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
+async function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
   const {MARKER, closureComment, parseComments} = require('./release_cycle_gate.cjs');
   const pull = n => gh(['api',`repos/${REPO}/pulls/${n}`]);
   const targetsMain = pr => pr?.base?.ref==='main' && pr.base.repo?.full_name===REPO;
-  const replacement = pull(number);
+  const replacement = await pull(number);
   if(replacement?.number!==number || replacement.state!=='closed' || replacement.merged!==true ||
      replacement.draft!==false || !targetsMain(replacement) || !Number.isFinite(Date.parse(replacement.merged_at))) {
     throw Error(`Batch PR #${number} must be merged, ready and target ${REPO}:main`);
@@ -128,7 +153,7 @@ function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
   const entries = parseConsolidatedHeads(replacement.body);
   if(entries.has(number)) throw Error('Consolidated PR provenance lists the batch PR itself');
   protection();
-  const ancestry = gh(['api',`repos/${REPO}/compare/${merge}...main?per_page=1`]);
+  const ancestry = await gh(['api',`repos/${REPO}/compare/${merge}...main?per_page=1`]);
   if(!['ahead','identical'].includes(ancestry?.status) || ancestry.merge_base_commit?.sha!==merge ||
      ancestry.base_commit?.sha!==merge) {
     throw Error(`Batch PR #${number} merge is not reachable from protected main`);
@@ -141,10 +166,10 @@ function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
   const targets = [...entries].filter(([n])=>scope.includes(n));
   if(!targets.length) throw Error('No consolidated PRs are in the recorded cycle');
   const owner = 'sickn33';
-  if(!dryRun && gh(['api','user'])?.login!==owner) throw Error('Only the repository owner may resolve a batch PR without merge');
+  if(!dryRun && (await gh(['api','user']))?.login!==owner) throw Error('Only the repository owner may resolve a batch PR without merge');
 
-  function readOriginal(n, head) {
-    const pr = pull(n);
+  async function readOriginal(n, head) {
+    const pr = await pull(n);
     if(pr?.number!==n || pr.head?.sha!==head || !targetsMain(pr) || pr.merged!==false ||
        !['open','closed'].includes(pr.state)) {
       throw failure('PR_CHANGED',`PR #${n} head or disposition changed; expected unmerged main PR at ${head}`);
@@ -152,10 +177,10 @@ function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
     return pr;
   }
 
-  function prepareOriginal(n, head) {
-    const pr = readOriginal(n,head);
+  async function prepareOriginal(n, head) {
+    const pr = await readOriginal(n,head);
     const body = `${MARKER}${head} -->\nConsolidated and merged into main via #${number} (exact head ${head}; Co-authored-by attribution preserved).`;
-    const comments = parseComments(gh(['api','--paginate','--slurp',`repos/${REPO}/issues/${n}/comments?per_page=100`]),pr);
+    const comments = parseComments(await gh(['api','--paginate','--slurp',`repos/${REPO}/issues/${n}/comments?per_page=100`]),pr);
     const proof = closureComment(pr.state==='open' ? {...pr,closed_at:new Date().toISOString()} : pr,
       comments.filter(comment=>comment.body===body && Date.parse(comment.created_at)>=Date.parse(replacement.merged_at)),owner);
     if(pr.state==='closed' && !proof) throw Error(`PR #${n} is closed without exact-head owner attribution for batch #${number} before closure`);
@@ -163,30 +188,51 @@ function closeConsolidated({number, scope, dryRun, results, gh, protection}) {
   }
 
   // Validate the full in-scope set before writing, then refresh each PR as its turn comes up.
-  const plans = targets.map(([n,head])=>prepareOriginal(n,head));
-  for(const [index,[n,head]] of targets.entries()) {
-    const {pr,body,proof} = dryRun ? plans[index] : prepareOriginal(n,head);
+  // Keep tiny batches serial. Drain in-flight operations before releasing the cycle lock.
+  const width = targets.length<=2 ? 1 : 4;
+  async function processTargets(work, output) {
+    let stopped;
+    const ordered=[];
+    let next=0;
+    async function worker() {
+      while(!stopped && next<targets.length) {
+        const index=next++;
+        try {ordered[index]=await work(...targets[index],index,()=>Boolean(stopped));}
+        catch(error) {
+          if(!stopped || error.failureCode==='WRITE_UNCERTAIN') stopped=error;
+        }
+      }
+    }
+    await Promise.all(Array.from({length:width},worker));
+    output.push(...ordered.filter(Boolean));
+    if(stopped) throw stopped;
+  }
+  const plans=[];
+  await processTargets(prepareOriginal,plans);
+  await processTargets(async (n,head,index,stopped)=>{
+    const {pr,body,proof} = dryRun ? plans[index] : await prepareOriginal(n,head);
+    if(stopped()) return;
     if(pr.state==='closed' || dryRun) {
-      results.push({number:n,head,status:pr.state==='closed'?'already-closed':'would-close'});
-      continue;
+      return {number:n,head,status:pr.state==='closed'?'already-closed':'would-close'};
     }
     let comment = proof;
     if(!comment) {
-      comment = gh(['api','--method','POST',`repos/${REPO}/issues/${n}/comments`,'-f',`body=${body}`]);
+      comment = await gh(['api','--method','POST',`repos/${REPO}/issues/${n}/comments`,'-f',`body=${body}`]);
       if(!Number.isSafeInteger(comment?.id) || comment.id<=0 || comment.body!==body ||
          comment.user?.login!==owner || comment.user?.type!=='User' ||
          !Number.isFinite(Date.parse(comment.created_at)) || !Number.isFinite(Date.parse(comment.updated_at))) {
         throw failure('WRITE_UNCERTAIN',`Comment for PR #${n} was not confirmed; inspect before resuming`);
       }
     }
-    if(readOriginal(n,head).state!=='open') throw failure('PR_CHANGED',`PR #${n} closed before the closure write; inspect before resuming`);
-    const closed = gh(['api','--method','PATCH',`repos/${REPO}/pulls/${n}`,'-f','state=closed']);
+    if((await readOriginal(n,head)).state!=='open') throw failure('PR_CHANGED',`PR #${n} closed before the closure write; inspect before resuming`);
+    if(stopped()) return;
+    const closed = await gh(['api','--method','PATCH',`repos/${REPO}/pulls/${n}`,'-f','state=closed']);
     if(closed?.number!==n || closed.state!=='closed' || closed.merged!==false || closed.head?.sha!==head ||
        !targetsMain(closed) || !closureComment(closed,[comment],owner)) {
       throw failure('WRITE_UNCERTAIN',`Exact-head closure for PR #${n} was not confirmed; inspect before resuming`);
     }
-    results.push({number:n,head,status:'closed',commentId:comment.id});
-  }
+    return {number:n,head,status:'closed',commentId:comment.id};
+  },results);
 }
 
 async function main(argv, dependencies = {}) {
@@ -222,12 +268,26 @@ async function mainUnlocked(argv, dependencies = {}) {
   if(o.prs && o.command!=='start' && batch.parsePrList(o.prs).some(n=>!state.prs.includes(n))) throw Error('PR outside the recorded cycle');
   if(state.repository!==REPO) throw Error('Repository mismatch');
   if(o.command==='status' || o.command==='start') { console.log(JSON.stringify(state,null,2)); return; }
+  const schedulingRead = dependencies.gh || dependencies.run ? gh : async args => {
+    for (let attempt = 0; ; attempt++) {
+      try {return await readGitHub(ROOT, args);}
+      catch(error) {
+        if (attempt === 2 || describeFailure(error).failureCode !== 'NETWORK_UNAVAILABLE') throw error;
+        await new Promise(resolve => setTimeout(resolve, [1000,3000][attempt]));
+      }
+    }
+  };
   const consolidation = {
-    number:o['batch-pr'],scope:state.prs,dryRun:o['dry-run'],results:[],gh,
+    number:o['batch-pr'],scope:state.prs,dryRun:o['dry-run'],results:[],
+    gh:async args=>{
+      if(!args.includes('--method')) return schedulingRead(args);
+      try {return await (dependencies.gh || dependencies.run ? rawGh(args) : readGitHub(ROOT,args));}
+      catch(error) {throw failure('WRITE_UNCERTAIN','Write response unavailable for '+args[3]+': '+error.message);}
+    },
     protection:()=>batch.assertEffectiveMainProtection(ROOT,REPO),
   };
   if(o.command==='close-consolidated' && o['dry-run']) {
-    closeConsolidated(consolidation);
+    await closeConsolidated(consolidation);
     const report={batchPr:consolidation.number,results:consolidation.results};
     console.log(JSON.stringify(report,null,2));return report;
   }
@@ -250,15 +310,6 @@ async function mainUnlocked(argv, dependencies = {}) {
     }
     return {...pr, files: filesByTuple.get(tuple)};
   }
-  const schedulingRead = dependencies.gh || dependencies.run ? gh : async args => {
-    for (let attempt = 0; ; attempt++) {
-      try {return await readGitHub(ROOT, args);}
-      catch(error) {
-        if (attempt === 2 || describeFailure(error).failureCode !== 'NETWORK_UNAVAILABLE') throw error;
-        await new Promise(resolve => setTimeout(resolve, [1000,3000][attempt]));
-      }
-    }
-  };
   const schedulingPulls = async () => (await readSchedulingPulls(state.prs, schedulingRead)).map(schedulingPull);
   if(o.command==='run') {
     if(o.prs) throw Error('run processes the complete recorded scope; do not narrow it');
@@ -322,7 +373,7 @@ async function mainUnlocked(argv, dependencies = {}) {
       attempt.success=true;
     } else if(o.command==='close-consolidated') {
       attempt.result={batchPr:consolidation.number,results:consolidation.results};
-      closeConsolidated(consolidation);
+      await closeConsolidated(consolidation);
       attempt.success=true;
     } else if(o.command==='close') {
       const prs=batch.parsePrList(o.prs);
@@ -354,8 +405,8 @@ async function mainUnlocked(argv, dependencies = {}) {
       const resolvedPulls = pulls.map(pr => {
         return require('./release_cycle_gate.cjs').resolvedPull(pr, pr.merged ? [] : gh(['api','--paginate','--slurp',`repos/${REPO}/issues/${pr.number}/comments?per_page=100`]).flat(), merge => run('git',['merge-base','--is-ancestor',merge,sha]));
       });
-      const runs=gh(['api','--paginate','--slurp',`repos/${REPO}/actions/runs?head_sha=${sha}&per_page=100`]).flatMap(p=>p.workflow_runs);
-      const proofs=proofForRuns(runs,sha);
+      const readRuns=()=>gh(['api','--paginate','--slurp',`repos/${REPO}/actions/runs?head_sha=${sha}&per_page=100`]).flatMap(p=>p.workflow_runs);
+      const proofs=await waitForRuns(readRuns,sha,o.waitSeconds,dependencies);
       const raw=proofs.map(r=>({run:r,jobs:gh(['api','--paginate','--slurp',`repos/${REPO}/actions/runs/${r.id}/attempts/${r.run_attempt || 1}/jobs?per_page=100`]).flatMap(p=>p.jobs)}));
       const ci=raw.find(proof=>proof.run.path==='.github/workflows/ci.yml');
       const source=ci.jobs.find(job=>job.name==='main-validation-and-sync');
@@ -367,7 +418,7 @@ async function mainUnlocked(argv, dependencies = {}) {
         proofForRuns([current,...proofs.filter(p=>p.id!==proof.id)],sha);
         if(current.id!==proof.id || current.run_attempt!==proof.run_attempt || current.path!==proof.path) throw failure('CI_WAIT_TIMEOUT','Workflow attempt changed during verification; collect fresh evidence');
       }
-      const latestProofs=proofForRuns(gh(['api','--paginate','--slurp',`repos/${REPO}/actions/runs?head_sha=${sha}&per_page=100`]).flatMap(p=>p.workflow_runs),sha);
+      const latestProofs=proofForRuns(readRuns(),sha);
       if(latestProofs.some((current,index)=>current.id!==proofs[index].id || current.run_attempt!==proofs[index].run_attempt)) throw failure('CI_WAIT_TIMEOUT','A newer workflow run appeared during verification; collect fresh evidence');
       if(batch.ensureTrustedMain(ROOT)!==sha) throw Error('Main changed during final verification');
       attempt.result={main:sha,pulls:resolvedPulls,workflows:raw};

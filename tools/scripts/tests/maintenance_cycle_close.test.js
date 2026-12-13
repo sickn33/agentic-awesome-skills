@@ -46,19 +46,19 @@ const batchBody=(...rows)=>[
 const rationale=(n,batch=batchNumber)=>`${MARKER}${originalHead(n)} -->\nConsolidated and merged into main via #${batch} (exact head ${originalHead(n)}; Co-authored-by attribution preserved).`;
 const commentFixture=(body,id=1)=>({id,body,user:{login:'sickn33',type:'User'},created_at:commentAt,updated_at:commentAt});
 
-function fixture() {
+function fixture(ids=[1,2,3], scope=[1,2,4]) {
  const replacement={
   number:batchNumber,state:'closed',merged:true,draft:false,base,merged_at:mergedAt,
-  merge_commit_sha:mergeSha,body:batchBody(provenance(1),provenance(2),provenance(3)),
+  merge_commit_sha:mergeSha,body:batchBody(...ids.map(provenance)),
  };
  const ancestry={
   status:'ahead',merge_base_commit:{sha:mergeSha},
   base_commit:{sha:mergeSha,commit:{message:`Integrate (#${batchNumber})\n\n${buildSquashMergeBody(replacement)}\n`}},
  };
- const pulls=new Map([1,2,3].map(n=>[n,{number:n,state:'open',merged:false,base,head:{sha:originalHead(n)}}]));
- const comments=new Map([1,2,3].map(n=>[n,[]]));
+ const pulls=new Map(ids.map(n=>[n,{number:n,state:'open',merged:false,base,head:{sha:originalHead(n)}}]));
+ const comments=new Map(ids.map(n=>[n,[]]));
  const writes=[];
- let state={repository:repo,prs:[1,2,4],attempts:[],completedAt:closedAt};
+ let state={repository:repo,prs:scope,attempts:[],completedAt:closedAt};
  const opts={owner:'sickn33'};
  const openStore=()=>({
   readBatch:()=>structuredClone(state),
@@ -94,7 +94,7 @@ function fixture() {
   console.log=()=>{};
   try {
    return await main(['close-consolidated','--state-dir','/unused','--batch-pr',String(batchNumber),...flags],{
-    openStore,gh,batch:{assertEffectiveMainProtection:()=>{
+    openStore,gh:opts.request ? args=>opts.request(args,gh) : gh,batch:{assertEffectiveMainProtection:()=>{
      if(opts.protectionError) throw Error(opts.protectionError);
     }},
    });
@@ -236,4 +236,39 @@ test('prior closures require a matching owner comment created and unchanged befo
   assert.match((await f.run()).error,/closed without exact-head owner attribution/);
   assert.deepEqual(f.writes,[]);
  }
+});
+
+test('consolidation bounds requests and journals results in provenance order',async()=>{
+ const ids=[3,2,1,4,5,6], f=fixture(ids,ids);
+ let active=0, peak=0;
+ f.opts.request=async(args,gh)=>{
+  peak=Math.max(peak,++active);
+  await new Promise(resolve=>setTimeout(resolve,args.some(a=>a.includes('/3'))?5:1));
+  active--;
+  return gh(args);
+ };
+ const attempt=await f.run();
+ assert.equal(attempt.success,true);
+ assert.equal(peak,4);
+ assert.deepEqual(f.state().attempts.at(-1).result.results.map(r=>r.number),ids);
+ for(const id of ids) assert.deepEqual(f.writes.filter(w=>w[1]===id),[['comment',id],['close',id]]);
+});
+
+test('uncertain comment drains outstanding requests without another close or queued write',async()=>{
+ const ids=[1,2,3,4,5], f=fixture(ids,ids);
+ let active=0;
+ f.opts.request=async(args,gh)=>{
+  if(args.includes('POST')) {
+   active++;
+   await new Promise(resolve=>setTimeout(resolve,args[3].includes('/1/')?1:10));
+   active--;
+  }
+  return gh(args);
+ };
+ f.opts.afterComment=(n,comment)=>{if(n===1) throw Error('lost response');return comment;};
+ const attempt=await f.run();
+ assert.equal(attempt.failureCode,'WRITE_UNCERTAIN');
+ assert.equal(active,0);
+ assert.deepEqual(f.writes.map(w=>w[1]).sort(),[1,2,3,4]);
+ assert.ok(f.writes.every(w=>w[0]==='comment'));
 });

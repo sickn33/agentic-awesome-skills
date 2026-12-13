@@ -34,6 +34,21 @@ const dependencies = {
     const start=saved.startedAt;
     await main(['verify','--state-dir','/unused'],dependencies);
     assert.ok(saved.completedAt); assert.equal(saved.attempts.at(-1).success,true);
+    const verify=['verify','--state-dir','/unused','--wait-seconds','7'];
+    let clock=0;
+    pending=true;
+    const timed={...dependencies,now:()=>clock,sleep:ms=>{clock+=ms;}};
+    assert.equal((await main(verify,timed)).failureCode,'CI_WAIT_TIMEOUT');
+    assert.equal(clock,7000);
+    const failed={...timed,gh:args=>{
+      const response=dependencies.gh(args);
+      if(args.at(-1).includes('/runs?')) Object.assign(response[0].workflow_runs[1],{status:'completed',conclusion:'failure'});
+      return response;
+    }};
+    assert.equal((await main(verify,failed)).failureCode,'CI_FAILED');
+    assert.equal(clock,7000);
+    assert.equal((await main(verify,{...timed,sleep:ms=>{clock+=ms;pending=false;}})).success,true);
+    assert.equal(clock,12000);
     rerun=true;
     await main(['verify','--state-dir','/unused'],dependencies);
     assert.equal(saved.completedAt,undefined,'a concurrently restarted workflow invalidates completion');
