@@ -170,3 +170,45 @@ test("the caller's exact candidate takes precedence and an invalid candidate sto
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("serial runs pack once at the first consumer and clean up even on failure", () => {
+  const { spawnSync } = require("child_process");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aas-serial-suite-"));
+  const tests = path.join(directory, TEST_ROOT);
+  const env = { ...process.env, AAS_TEST_COHORT_WORKERS: "1" };
+  delete env.AAS_TEST_CANDIDATE_TARBALL;
+  delete env.AAS_TEST_CANDIDATE_TARBALL_SHA256;
+  function run(expectedStatus, expectedPacks) {
+    const result = spawnSync(process.execPath, [require.resolve("./run-test-suite.js"), "--local"], {
+      cwd: directory, env, encoding: "utf8",
+    });
+    assert.strictEqual(result.status, expectedStatus, result.stderr);
+    assert.strictEqual(result.stdout.split('"fixture":"candidate_tarball"').length - 1, expectedPacks);
+  }
+  try {
+    fs.mkdirSync(tests, { recursive: true });
+    fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify({ name: "suite-test", version: "1.0.0" }));
+    const first = path.join(tests, "00.test.js");
+    fs.writeFileSync(first, "require('assert')(!process.env.AAS_TEST_CANDIDATE_TARBALL)");
+    run(0, 0);
+
+    const record = "require('fs').appendFileSync('paths', process.env.AAS_TEST_CANDIDATE_TARBALL + '\\n');";
+    fs.writeFileSync(path.join(tests, "aas_v1_runtime_config.test.js"), record);
+    const last = path.join(tests, "aas_v1_update.test.js");
+    fs.writeFileSync(first, "process.exit(17)");
+    run(17, 0);
+
+    fs.writeFileSync(first, "require('assert')(!process.env.AAS_TEST_CANDIDATE_TARBALL)");
+    for (const status of [0, 23]) {
+      fs.writeFileSync(last, record + `process.exit(${status})`);
+      const paths = path.join(directory, "paths");
+      fs.writeFileSync(paths, "");
+      run(status, 1);
+      const archives = fs.readFileSync(paths, "utf8").trim().split("\n");
+      assert.deepStrictEqual(archives, [archives[0], archives[0]]);
+      assert.ok(!fs.existsSync(path.dirname(archives[0])));
+    }
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
