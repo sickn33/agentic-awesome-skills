@@ -10,11 +10,18 @@ Can be used as a module or run standalone:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+
+try:
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import current_process
+except ImportError:  # Python builds without multiprocessing support
+    ProcessPoolExecutor = None
 
 from _project_paths import find_repo_root
 from validate_skills import configure_utf8_output, parse_frontmatter
@@ -209,7 +216,7 @@ _FRAGMENTS = {
     "SEC002": r"curl\b",
     "SEC003": r"wget\b",
     "SEC004": r"invoke-expression",
-    "SEC005": r"\biex\b",
+    "SEC005": r"iex\b",
     "SEC006": r"chmod\s+[0-7]",
     "SEC007": r"eval\s*\(",
     "SEC008": r"base64\s+-d",
@@ -232,10 +239,22 @@ def _candidate_patterns(content: str, patterns: list[SecurityPattern]) -> list[S
     # Over-approximate continuations. Only the original logical lines and
     # original compiled rules decide matches, ordering and reported text.
     folded = content.lower().replace("\\", " ")
-    return [
-        pattern for pattern in patterns
-        if (probe := _PREFILTERS.get(pattern)) is None or probe.search(folded)
-    ]
+    # Both shell download rules require a pipe or process substitution.
+    shell_operator = "|" in folded or ("<" in folded and "(" in folded)
+    candidates = []
+    for pattern in patterns:
+        probe = _PREFILTERS.get(pattern)
+        if probe is not None:
+            if pattern.code in {"SEC002", "SEC003"} and not shell_operator:
+                continue
+            if pattern.code == "SEC009" and "=" not in folded:
+                continue
+            if pattern.code == "SEC011" and "()" not in folded and "bomb" not in folded:
+                continue
+            if not probe.search(folded):
+                continue
+        candidates.append(pattern)
+    return candidates
 
 
 def _is_allowlisted(line: str) -> bool:
@@ -351,17 +370,33 @@ def scan_skill_file(skill_path: Path) -> ScanResult | None:
     return result
 
 
+_PARALLEL_THRESHOLD = 256
+
+
+def _worker_count() -> int:
+    if ProcessPoolExecutor is None or current_process().daemon:
+        return 1
+    cpu_count = getattr(os, "process_cpu_count", os.cpu_count)
+    return min(8, cpu_count() or 1)
+
+
 def scan_all_skills(skills_dir: Path) -> list[ScanResult]:
-    """Scan all skill directories under skills_dir (recursively)."""
-    results: list[ScanResult] = []
-    for skill_file in sorted(skills_dir.rglob("SKILL.md")):
-        skill_path = skill_file.parent
-        if any(part.startswith(".") for part in skill_path.relative_to(skills_dir).parts):
-            continue
-        result = scan_skill_file(skill_path)
-        if result is not None:
-            results.append(result)
-    return results
+    """Scan recursively in sorted path order, even when workers finish out of order."""
+    paths = [
+        file.parent for file in sorted(skills_dir.rglob("SKILL.md"))
+        if not any(part.startswith(".") for part in file.parent.relative_to(skills_dir).parts)
+    ]
+    workers = _worker_count()
+    if workers > 1 and len(paths) >= _PARALLEL_THRESHOLD:
+        try:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                results = pool.map(scan_skill_file, paths, chunksize=16)
+                return [result for result in results if result is not None]
+        except (OSError, RuntimeError):
+            # Restricted hosts may deny semaphore creation or process startup.
+            # Discard partial results and retry serially so file errors surface.
+            pass
+    return [result for path in paths if (result := scan_skill_file(path)) is not None]
 
 
 # ---------------------------------------------------------------------------
