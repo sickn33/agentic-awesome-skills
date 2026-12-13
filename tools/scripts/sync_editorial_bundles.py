@@ -958,6 +958,8 @@ Inventory = dict[str, MirroredFile | None]  # None represents a directory.
 class SkillInventory:
     def __init__(self, root: Path) -> None:
         self.skills_root = (root / "skills").resolve()
+        # Nested skills and in-tree symlinks can share a resolved source path.
+        self.files: dict[Path, MirroredFile] = {}
         self.trees: dict[str, Inventory] = {}
         self.portable_markdown: dict[str, MirroredFile] = {}
 
@@ -989,7 +991,9 @@ class SkillInventory:
                         tree[filename] = None
                         collect(path, filename + "/", ancestors | {path})
                     elif stat.S_ISREG(mode):
-                        tree[filename] = MirroredFile(path.read_bytes(), stat.S_IMODE(mode))
+                        if path not in self.files:
+                            self.files[path] = MirroredFile(path.read_bytes(), stat.S_IMODE(mode))
+                        tree[filename] = self.files[path]
                     else:
                         raise ValueError(f"Unsupported canonical skill file type: {path}")
 
@@ -1038,7 +1042,7 @@ def _inventory_drift(destination: Path, inventory: Inventory) -> str | None:
     seen: set[str] = set()
     drift: list[str] = []
 
-    def inspect(directory: Path, prefix: str) -> None:
+    def inspect(directory: Path | str, prefix: str) -> None:
         with os.scandir(directory) as children:
             for child in sorted(children, key=lambda entry: entry.name):
                 name = prefix + child.name
@@ -1049,18 +1053,23 @@ def _inventory_drift(destination: Path, inventory: Inventory) -> str | None:
                 if child.is_dir(follow_symlinks=False):
                     if name not in inventory or expected is not None:
                         drift.append(f"unexpected mirrored directory: {name}")
-                    inspect(Path(child.path), name + "/")
+                    inspect(child.path, name + "/")
                 elif child.is_file(follow_symlinks=False):
                     if expected is None:
                         drift.append(f"unexpected mirrored file: {name}")
                         continue
-                    actual_mode = stat.S_IMODE(child.stat(follow_symlinks=False).st_mode)
+                    info = child.stat(follow_symlinks=False)
+                    actual_mode = stat.S_IMODE(info.st_mode)
                     mode_matches = (actual_mode == expected.mode if expected.mode is not None
                                     else not (actual_mode & 0o111))
                     if not mode_matches:
                         drift.append(f"incorrect mirrored file mode: {name}")
-                    elif Path(child.path).read_bytes() != expected.content:
+                    elif info.st_size != len(expected.content):
                         drift.append(f"stale mirrored file: {name}")
+                    else:
+                        with open(child.path, "rb") as stream:
+                            if stream.read() != expected.content:
+                                drift.append(f"stale mirrored file: {name}")
                 else:
                     raise ValueError(f"Unsupported plugin destination file type: {child.path}")
 
@@ -1246,15 +1255,23 @@ def _sync_plugin_inventory(destination: Path, inventory: Inventory) -> None:
         return
 
     def populate(staging_root: Path) -> None:
+        # Inventories include empty directories and may list children first.
+        directories = sorted(
+            (name for name, entry in inventory.items() if entry is None),
+            key=lambda name: name.count("/"),
+        )
+        for name in directories:
+            os.mkdir(os.path.join(staging_root, name))
+
         for relative_path, entry in inventory.items():
-            path = staging_root / relative_path
             if entry is None:
-                path.mkdir(parents=True, exist_ok=True)
                 continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(entry.content)
-            if entry.mode is not None and stat.S_IMODE(path.stat().st_mode) != entry.mode:
-                path.chmod(entry.mode)
+            path = os.path.join(staging_root, relative_path)
+            # Write the cached snapshot directly, without reopening canonical files.
+            with open(path, "xb") as stream:
+                stream.write(entry.content)
+            if entry.mode is not None and stat.S_IMODE(os.stat(path).st_mode) != entry.mode:
+                os.chmod(path, entry.mode)
 
     _replace_directory_atomically(destination, populate)
 
