@@ -1,11 +1,10 @@
 ---
 name: 3d-science-shorts
-risk: high
+risk: critical
 source: https://theoardley.com/dl/3d-science-shorts.zip
 license: MIT
 date_added: "2026-12-13"
-description: >-
-  Plan, narrate and edit a vertical science explainer from illustrated living stills with local motion effects, optional supplied clips and word-timed English captions. Also supports a fully local procedural 3D renderer for readers without an image app.
+description: "Create vertical science explainers with living stills or local procedural 3D, timed English narration and captions."
 ---
 
 # 3D Science Shorts

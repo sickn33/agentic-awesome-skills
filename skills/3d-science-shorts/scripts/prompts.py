@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import ntpath
 from pathlib import Path, PureWindowsPath
 import re
 import sys
@@ -99,7 +100,8 @@ def cast_details(cast):
             "Use unique cast IDs even when ignoring case.")
     for key, description in cast.items():
         require(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_-]*", key) and
-                not PureWindowsPath(key + ".png").is_reserved(),
+                not (ntpath.isreserved(key + ".png") if hasattr(ntpath, "isreserved")
+                     else PureWindowsPath(key + ".png").is_reserved()),
                 f"Choose a filename-safe cast ID for {key!r}. Use letters, digits, underscores or hyphens.")
         if isinstance(description, dict):
             flag = description.get("hero", False)
