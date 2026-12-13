@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { buildSitemap, generateSitemapXml, getSeoLandingPaths, selectTopSkillEntries } from './generate-sitemap.js';
 import { getDocsMetadata } from './docs-metadata.js';

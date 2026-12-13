@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseWorkbenchArtifact, reviewWorkbenchEvidencePair, verifySelectionEvidence } from '../workbenchReview';
 import { hash, selectionFixture } from './selectionEvidenceFixture';

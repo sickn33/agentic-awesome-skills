@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { MAX_COLLECTION_FILE_BYTES, parseCollectionFile, serializeCollections, type SkillCollection } from '../skillCollections';
 const collection: SkillCollection = { id: 'collection-1', name: 'Frontend', note: 'Private <script>note</script>', version: '19.3.0', ids: ['react-patterns', 'frontend-design'] };
