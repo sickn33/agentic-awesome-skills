@@ -1,85 +1,85 @@
 ---
 name: feraterra-arena-trading
-description: "Audit Polymarket (py-clob-client) and Hyperliquid (hyperliquid-python-sdk) trading bots against a local C++23 Price-Time FIFO Shadow-CLOB (`pip install feraterra`), quantifying queue-ahead non-fills, cancel-latency snipes, and 1s/5s markout toxicity."
+description: "Rank live copyable Polymarket and Hyperliquid whales after L2 slippage and reaction lag, audit @username or 0x wallet execution quality, scan L2 dislocations, and run local C++23 L3 Price-Time FIFO Shadow-CLOB simulations (`pip install -U feraterra`)."
 category: finance
 risk: safe
 source: self
 source_type: self
 date_added: "2026-11-26"
 author: FeraTerra
-tags: [crypto, trading, orderbook, polymarket, hyperliquid, backtesting, mcp, python]
+tags: [crypto, trading, orderbook, polymarket, hyperliquid, copy-trading, backtesting, mcp, python]
 ---
 
-# Fera Terra: C++23 L3 FIFO Order-Book Backtesting & Execution Audit
+# Fera Terra: Polymarket & Hyperliquid Whale Copy-Alpha, Wallet Audit & C++23 L3 FIFO Engine
 
 ## Overview
 
-Fera Terra (`https://feraterra.app`) runs a prebuilt C++23 Price-Time FIFO matching engine (`arena-server`) locally on `127.0.0.1:8085` alongside a parallel Naive Paper Tracker (`0 ms` / `touch = fill`) to measure the exact **Backtest Illusion Gap ($)** before deploying live capital on Polymarket or Hyperliquid.
+Fera Terra (`https://feraterra.app`) combines live public Polymarket and Hyperliquid microstructure telemetry with a prebuilt local C++23 Price-Time FIFO matching engine (`arena-server` on `127.0.0.1:8085`).
 
-Unlike candle-level or mid-price backtesters that assume instant zero-latency fills at touch, Fera Terra models L3 resting queue position ahead of your limit order, cancel-in-flight adverse sweeps during asymmetric cancel latency, post-only maker-rebate rejections, and 1s/5s post-fill markout toxicity.
+It lets quantitative developers and AI agents:
+1. **Rank Copyable Whales After Follower Drag:** Evaluate public Polymarket (`0x` or `@username` handles such as `@Theo4`) and Hyperliquid wallets across live L2 order-book depth, maker-to-taker fee flip, reaction lag (`100 ms` to `60 s`), and live position mark-to-market (`feraterra whales --copy-rank`).
+2. **Stream 24/7 Live Alpha & Trap Signals:** Detect multi-whale conviction entries, L2-walked Polymarket equal-share bundle arbitrage, Hyperliquid net-of-slippage funding carry, and passive maker-rebate traps (`feraterra radar`).
+3. **Measure the Backtest Illusion Gap ($):** Compare naive `touch = fill` paper assumptions against deterministic C++23 L3 resting queue priority (`queue_ahead_lots`), cancel-latency snipes, and 1s/5s post-fill markout toxicity.
 
 ## When to Use
 
-- Use this skill when auditing a Polymarket (`py-clob-client`) or Hyperliquid (`hyperliquid-python-sdk`) market-making, arbitrage, or directional strategy before risking real capital.
-- Use this skill when comparing naive mid-price / touch-fill paper PnL against deterministic L3 Price-Time FIFO queue priority, asymmetric cancel latency, and historical L2/L3 replay (`Hyperliquid S3 l2Book` or `Tardis.dev` ticks).
-- Do not use this skill to route live production orders or manage real exchange private keys.
+- Use this skill when testing whether a public Polymarket `@username` or Hyperliquid `0x` wallet remains profitable for a `100 ms` to `60 s` follower after crossing spreads and taker fees.
+- Use this skill when scanning live Polymarket CLOB ladders and Hyperliquid perp markets for executable net-of-slippage dislocations.
+- Use this skill when stress-testing `py-clob-client` or `hyperliquid-python-sdk` strategies against local L3 Price-Time FIFO queue priority and historical Tardis/Hyperliquid S3 replays.
+- Do not use this skill to custody private keys or transmit live exchange orders; local services bind strictly to loopback (`127.0.0.1`).
 
 ## How It Works
 
 ### Option A: Hosted Read-Only Streamable HTTP MCP (`https://mcp.feraterra.app/mcp`)
 
-```json
-{
-  "mcpServers": {
-    "feraterra": {
-      "type": "streamable-http",
-      "url": "https://mcp.feraterra.app/mcp"
-    }
-  }
-}
-```
-
-### Option B — Local MCP wrapper
+Connect any MCP client with zero local installation (`14` read-only tools starting with `feraterra_live_alpha_radar`, `feraterra_rank_copyable_whales`, `feraterra_audit_wallet`, and `feraterra_simulate_copy_trade`):
 
 ```bash
-npx mcp-server-feraterra@1.0.3
-# or via Python uv:
-uvx mcp-server-feraterra==1.0.3
+claude mcp add --transport http feraterra https://mcp.feraterra.app/mcp
 ```
 
-### Option C — Local benchmark CLI
+### Option B: Local 19-Tool Stdio MCP & Prebuilt C++23 CLI (`pip install -U feraterra`)
 
-The simulation engine and MCP wrapper are separate packages. The example uses the released engine CLI and a simulation-only strategy file supplied by the user. Run it in a dedicated output directory with no exchange credentials.
+Prebuilt `manylinux_2_28` Linux (`x86_64` / `aarch64`), macOS (`arm64` / `x86_64`), and Windows (`amd64`) wheels bundle the C++23 engine with zero runtime dependencies:
 
 ```bash
-python -m pip install feraterra==1.0.2
-feraterra benchmark \
-  --pack polymarket_news_shock \
-  --bot ./simulation-only-bot.py \
-  --cancel-latency-ms 150 \
-  --json-out baseline.json \
-  --html-out baseline.html
+pip install -U feraterra
+feraterra doctor
+
+# 1. Rank live copyable Hyperliquid & Polymarket whales at $1,000 clip and 2s lag
+feraterra whales --venue all --copy-rank --clip-usd 1000 --delay-ms 2000
+
+# 2. Stream live whale conviction, L2 bundle arb & funding carry signals
+feraterra radar --venue all
+
+# 3. Audit & copy-simulate any Polymarket @username or 0x wallet
+feraterra audit @Theo4 --venue polymarket
+feraterra copy-sim @Theo4 --venue polymarket --clip-usd 1000 --delay-ms 2000
+
+# 4. Run the free Polymarket L3 FIFO vs. Naive Paper benchmark
+feraterra benchmark --pack polymarket_news_shock --cancel-latency-ms 140 --html-out report.html
 ```
 
-## Examples
+Or connect the 19-tool stdio MCP wrapper via `npx` or `uvx`:
 
-- **Prompt:** "Replay my local simulation-only Polymarket strategy with 150 ms cancel latency and compare naive paper PnL with L3 FIFO queue PnL."
-- **Expected output:** Side-by-side Naive Paper PnL vs Shadow-CLOB FIFO PnL, queue-missed fill count, toxic adverse-sweep fills during cancel flight, and 1s/5s markout bps.
+```bash
+claude mcp add feraterra -- npx -y mcp-server-feraterra
+```
 
-## Limitations
+## Operational Notes
 
-- Simulates execution mechanics locally on `127.0.0.1:8085` or via synthetic/historical replay; it does not execute live trades on Polymarket or Hyperliquid mainnet.
-- Historical replay accuracy depends on tick granularity (`Tardis.dev` L2/L3 incremental feeds provide tighter queue-position fidelity than coarse 1-minute snapshots).
-- The Polymarket starter benchmark and historical replay are distinct from the licensed Hyperliquid synthetic benchmark packs. Check the installed engine's available packs before selecting one.
+- Free Hobby tier (`$0`, no API key required) includes live `@username` and `0x` wallet execution audits, 50-fill copy-trade simulations, live L2 market scans, unmasked Rank `#4+` copyable whales and maker-rebate trap alerts, and the `polymarket_news_shock` C++23 L3 benchmark.
+- Licensed tiers (starting with a `$2` 24-Hour Pro Pass via `feraterra unlock` or `$0.25` gasless Base USDC `x402` per-call) unmask Ranks `#1..#3` highest-alpha whales, 2,000-fill latency matrices, runnable Python copy-filter bot synthesis, and Hyperliquid crash replay packs.
 
 ## Safety and side effects
 
-- **Reads / network:** Local `arena-server` binds strictly to loopback (`127.0.0.1:8085`). Hosted MCP (`https://mcp.feraterra.app/mcp`) accepts only simulation parameters over HTTPS.
-- **Writes / secrets:** Requires zero wallet private keys or live exchange API secrets. Never pass live private keys into simulation configs.
-- The local benchmark executes the supplied strategy file and writes to the selected report paths. Use a simulation-only strategy with no live exchange endpoints or production credentials.
+- **Reads / network:** Local `arena-server` (`127.0.0.1:8085`) and local `cockpit` (`127.0.0.1:8090`) bind strictly to loopback. Read-only venue queries read public Hyperliquid and Polymarket market/trade endpoints over HTTPS.
+- **Writes / secrets:** Requires zero wallet private keys and zero exchange trading API secrets. Never place live private keys in simulation or audit arguments.
 
 ## Sources
 
-- [Fera Terra engine 1.0.2 and benchmark CLI](https://pypi.org/project/feraterra/1.0.2/)
-- [MCP wrapper 1.0.3 on npm](https://www.npmjs.com/package/mcp-server-feraterra/v/1.0.3)
-- [MCP wrapper 1.0.3 on PyPI](https://pypi.org/project/mcp-server-feraterra/1.0.3/)
+- [Fera Terra PyPI package (`feraterra 2.1.4`)](https://pypi.org/project/feraterra/)
+- [MCP wrapper on npm (`mcp-server-feraterra 2.1.3`)](https://www.npmjs.com/package/mcp-server-feraterra)
+- [MCP wrapper on PyPI (`mcp-server-feraterra 2.1.3`)](https://pypi.org/project/mcp-server-feraterra/)
+- [MCP Server Repository (`FeraTerra/mcp-server-feraterra`)](https://github.com/FeraTerra/mcp-server-feraterra)
+- [1-Click Google Colab Notebook (`FeraTerra/polymarket-hyperliquid-whale-copy-alpha`)](https://github.com/FeraTerra/polymarket-hyperliquid-whale-copy-alpha)
