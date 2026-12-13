@@ -25,6 +25,8 @@ function classifyPath(file, policy) {
   }
   if (policy.editorialFiles.includes(file)
       || (file.endsWith(".md") && policy.editorialPrefixes.some(p => file.startsWith(p)))) return "editorial";
+  // Exact standalone test leaves only. Keep all prerequisites and the complete
+  // script suite. Never infer independence from a test suffix or directory.
   if (policy.scriptTestFiles?.includes(file)) return "script-tests";
   if (policy.runtimePrefixes.some(p => file.startsWith(p))) return "runtime";
   if (policy.webPrefixes.some(p => file.startsWith(p))) return "web";
