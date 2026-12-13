@@ -100,7 +100,7 @@ After the engine, read the request for task signals (three **additive** categori
 
 - **disciplines** (cross-engine concepts): `create-game-assets`, `game-ai`, `ai-behavior-trees-utility-ai`, `procedural-gen`, `dialogue-systems`,
   `save-systems`, `audio-design`, `shader-programming`, `physics-tuning`, `level-design`,
-  `input-systems`, `game-feel`, `camera-systems`, `game-ui-ux`, `performance-optimization`.
+  `input-systems`, `game-feel`, `camera-systems`, `game-ui-ux`, `gamedev-performance-optimization`.
   Triggered by concept words ("sprite sheet", "pathfinding", "behavior tree", "save slots",
   "dissolve shader", "screen shake", "camera follow", "HUD/menu", "low FPS", "stutter").
 - **genres** (whole-game templates): `platformer`, `roguelike`, `rpg`, `fps-shooter`,
@@ -165,7 +165,7 @@ File signals sharpen this: `*.yarn`/`*.ink` → `dialogue-systems`/`visual-novel
 | screen shake, hit-stop, juice, squash & stretch, "make it punchy" | `game-feel` | engine animation/tween + `camera-systems` (follow) |
 | camera follow, deadzone, look-ahead, orbit, first-person look | `camera-systems` | `godot-2d-movement` / `godot-3d-essentials` / Cinemachine |
 | HUD, menu, UI layout, scaling, safe area, focus nav | `game-ui-ux` | `godot-ui-control` / `roblox-ui` / Unity UI (load both) |
-| low FPS, stutter, first-use hitch, slows after minutes, draw calls, GC spike | `performance-optimization` | engine profiler + `physics-tuning` |
+| low FPS, stutter, first-use hitch, slows after minutes, draw calls, GC spike | `gamedev-performance-optimization` | engine profiler + `physics-tuning` |
 
 ### 3c. Ownership on shared requests
 
@@ -259,11 +259,13 @@ Some engine vendors ship their own agent skills or editor connections. When the 
 
 ## 5. Read protocol (progressive disclosure)
 
+Category paths in the tables describe the upstream layout. Resolve the individual skill ID in AAS first. Use the pinned upstream folder for supporting files.
+
 1. **Preloaded:** only each skill's `name` + `description` are in context. Decide from those plus
    the fingerprint — do **not** pre-read bodies.
-2. **On selection:** read the body of **each chosen** `skills/<category>/<name>/SKILL.md` — and
+2. **On selection:** read the body of **each chosen** `skills/<name>/SKILL.md` in AAS — and
    only those. Never bulk-load a whole category.
-3. **On demand:** read a skill's bundled `references/` files only when the subtask needs that
+3. **On demand:** read the chosen skill’s upstream `references/` files only when the subtask needs that
    depth (the skill body says when).
 4. **Re-route on pivot:** if the task changes (movement → saving), select and read the newly
    relevant skill instead of keeping everything loaded.
@@ -332,7 +334,7 @@ and offer to load it if the user confirms.
 | "how do I design save slots with migration?" | (none) | `save-systems` only |
 | "publish my game on itch with butler" | (any/none) | `itch-publish` only |
 | "I want to make a game but don't know what to use" | unknown → ask, default Godot | router asks once; then e.g. `godot-nodes-scenes` |
-| "my Unity game drops to 30 FPS, optimize it" | Unity | `performance-optimization` (profile first) → engine skill |
+| "my Unity game drops to 30 FPS, optimize it" | Unity | `gamedev-performance-optimization` (profile first) → engine skill |
 | "make a cohesive pixel-art player and enemy set" | (detected engine) | `create-game-assets` → relevant engine import/rendering skill |
 
 ## Gotchas

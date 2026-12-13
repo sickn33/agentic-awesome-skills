@@ -28,7 +28,7 @@ one production tool inside a controlled pipeline, never as proof that an asset i
 
 **Not this skill:** importing into the engine (`godot-tilemap`, `unity-tilemap-2d`,
 `pixijs-rendering`, `threejs-gltf-loading`), animating the sprites (`godot-animation`,
-`unity-animation`), atlas and texture-memory budgets at runtime (`performance-optimization`).
+`unity-animation`), atlas and texture-memory budgets at runtime (`gamedev-performance-optimization`).
 
 ## Core workflow
 

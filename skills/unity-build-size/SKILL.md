@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## When to Use
 
-Finds and shrinks what makes a Unity 6.3 LTS build too big: Build Report reading, uncompressed textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build or Steam depot is over a size limit or the download is too big. Not for frame rate (`performance-optimization`), build scripts or stripping (`unity-build-pipeline`) or store uploads (`steam-publish`).
+Finds and shrinks what makes a Unity 6.3 LTS build too big: Build Report reading, uncompressed textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build or Steam depot is over a size limit or the download is too big. Not for frame rate (`gamedev-performance-optimization`), build scripts or stripping (`unity-build-pipeline`) or store uploads (`steam-publish`).
 
 ## Limitations
 
@@ -226,6 +226,6 @@ This skill works with files and the Editor log alone. When they are installed, t
 ## Related skills
 
 - `unity-build-pipeline`: build scripts, CI, scripting backend, managed stripping, Addressables setup.
-- `performance-optimization`: runtime memory and frame time.
+- `gamedev-performance-optimization`: runtime memory and frame time.
 - `create-game-assets`: making textures at the right size before import.
 - `steam-publish` / `itch-publish`: uploading the packaged build.

@@ -20,16 +20,16 @@ Building on Godot 4 (C# or GDScript), Bevy, Babylon.js, three.js or HTML: which 
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/htdt/godogen/tree/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Treat any spending estimate as a proposal until approved.
 
-One guide per engine sits next to this file: the stack, a project sketch, build commands, headless capture, and the traps that pass a build and break at runtime. Read the chosen engine's guide before writing the project. On an existing project, the engine is already chosen. `setup.md` installs what the engine needs, at current versions.
+The upstream directory contains one guide per engine: the stack, a project sketch, build commands, headless capture, and the traps that pass a build and break at runtime. Read the chosen engine's guide before writing the project. On an existing project, the engine is already chosen. [`setup.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/setup.md) installs what the engine needs, at current versions.
 
 | Guide | Stack | Pick it for |
 |---|---|---|
-| `godot.md` | Godot 4, C# | desktop 2D or 3D; the fewest runtime surprises in long unattended runs |
-| `godot-gdscript.md` | Godot 4, GDScript | a Godot project the user will keep developing in the editor |
-| `bevy.md` | Bevy, Rust | a Rust codebase: ECS, no editor, many entities |
-| `babylon.md` | Babylon.js, TypeScript | a browser game that leans on engine systems: physics, GUI, particles, animation |
-| `threejs.md` | three.js, TypeScript | a browser piece that leans on its look: custom shaders, stylized rendering, a light page |
-| `html.md` | DOM + canvas and three.js, TypeScript | 2D that is mostly text and UI: interactive fiction, cards, grid roguelikes, puzzles, management |
+| [`godot.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/godot.md) | Godot 4, C# | desktop 2D or 3D; the fewest runtime surprises in long unattended runs |
+| [`godot-gdscript.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/godot-gdscript.md) | Godot 4, GDScript | a Godot project the user will keep developing in the editor |
+| [`bevy.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/bevy.md) | Bevy, Rust | a Rust codebase: ECS, no editor, many entities |
+| [`babylon.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/babylon.md) | Babylon.js, TypeScript | a browser game that leans on engine systems: physics, GUI, particles, animation |
+| [`threejs.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/threejs.md) | three.js, TypeScript | a browser piece that leans on its look: custom shaders, stylized rendering, a light page |
+| [`html.md`](https://github.com/htdt/godogen/blob/07eaa1d11e82dc15bfdee1fcda994ec09cb6d965/skills/engine-guide/html.md) | DOM + canvas and three.js, TypeScript | 2D that is mostly text and UI: interactive fiction, cards, grid roguelikes, puzzles, management |
 
 ## Choosing
 
@@ -51,4 +51,4 @@ Godot's movie writer, Bevy's offscreen binary and three.js's stepped capture adv
 
 ## Examples
 
-Inspect a Godot scene where an input action does nothing. Check the project input map and signal connection, then verify one press produces one action.
+For a browser demo with custom shaders and no physics, compare Three.js and Babylon.js. Prototype a fixed-step capture of the same three-second camera move and check the exported frame count.

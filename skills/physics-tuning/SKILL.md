@@ -30,7 +30,7 @@ decisions and the checks that prove them. The engine's bodies, callbacks and set
 
 **Not this skill:** engine API (`godot-physics`, `unity-physics`, `roblox-physics`), character
 controller code (`godot-2d-movement`), jump arcs and forgiveness windows (`platformer`), camera
-smoothing (`camera-systems`), CPU cost of the simulation (`performance-optimization`).
+smoothing (`camera-systems`), CPU cost of the simulation (`gamedev-performance-optimization`).
 
 ## Core workflow
 
@@ -224,7 +224,7 @@ is reading the frame `dt`.
 - `godot-physics`, `unity-physics`, `roblox-physics`: engine bodies, colliders and callbacks.
 - `platformer`: jump arcs, coyote time and jump buffering on top of this tuning.
 - `camera-systems`: following an interpolated body without jitter.
-- `performance-optimization`: when the physics step itself is too slow.
+- `gamedev-performance-optimization`: when the physics step itself is too slow.
 
 ## Version notes
 

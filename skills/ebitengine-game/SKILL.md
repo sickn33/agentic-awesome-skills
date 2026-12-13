@@ -201,7 +201,7 @@ requirements beyond Ebitengine's pure-Go desktop backend.
 
 This skill owns Ebitengine and Go APIs. For portable design, pair it with the relevant
 discipline (`game-ui-ux`, `game-feel`, `audio-design`, `create-game-assets`,
-`input-systems`, `performance-optimization`, `save-systems`), a genre skill or a shipping
+`input-systems`, `gamedev-performance-optimization`, `save-systems`), a genre skill or a shipping
 workflow, and bind their engine slots to this skill's references rather than another
 engine's code. The folder also works on its own.
 

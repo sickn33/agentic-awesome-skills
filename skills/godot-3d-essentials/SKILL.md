@@ -138,7 +138,7 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 - `godot-physics`: 3D bodies, CharacterBody3D, areas and raycasts.
 - `godot-shaders`: spatial shaders.
 - `godot-animation`: AnimationTree for 3D characters.
-- `performance-optimization`: draw calls, lights, LOD and frame budget.
+- `gamedev-performance-optimization`: draw calls, lights, LOD and frame budget.
 - `fps-shooter`: a full 3D game on top of these pieces.
 
 ## Version notes

@@ -20,7 +20,7 @@ Create a 3D cartoon "what if" explainer short (9:16) entirely in code with three
 
 Adapted 2026-12-13 from the [upstream guide](https://github.com/artemnovitckii/claude-animation-skills/blob/53f914f7c694b4d4db707e34ebf9af5b3fc18814/skills/zach-3d-films/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/artemnovitckii/claude-animation-skills/tree/53f914f7c694b4d4db707e34ebf9af5b3fc18814/skills/zach-3d-films). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. Use original characters and scenes or authorized source material.
 
-Use the AAS skill `reel-zach-d-films` for the storyboard, procedural scene, caption timing and preview checks. For example, show how a bouncing ball loses height after each impact. Verify the narration against the contact frames.
+Use the AAS skill `reel-zach-d-films` for the storyboard, procedural scene, caption timing and preview checks.
 
 ## Examples
 

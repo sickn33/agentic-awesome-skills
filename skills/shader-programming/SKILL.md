@@ -32,7 +32,7 @@ built-ins and how the material is wired.
 **Not this skill:** Godot shading language syntax and pipeline (`godot-shaders`), three.js
 `ShaderMaterial` vs TSL (`threejs-materials-lighting`), PixiJS filters (`pixijs-rendering`),
 particle systems (`unreal-niagara`), post-process stack settings (the engine's renderer docs),
-per-pixel cost in a profiler (`performance-optimization`).
+per-pixel cost in a profiler (`gamedev-performance-optimization`).
 
 ## Core workflow
 
@@ -178,7 +178,7 @@ void main() {
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
 - `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
-- `performance-optimization`: measuring what an effect costs per frame.
+- `gamedev-performance-optimization`: measuring what an effect costs per frame.
 
 ## Version notes
 
