@@ -1,7 +1,9 @@
 ---
 name: 3d-science-shorts
 risk: critical
-source: https://theoardley.com/dl/3d-science-shorts.zip
+source: https://theoardley.com/r/3d-science-shorts/
+source_type: community
+license_source: https://theoardley.com/dl/3d-science-shorts.zip
 license: MIT
 date_added: "2026-12-13"
 description: "Create vertical science explainers with living stills or local procedural 3D, timed English narration and captions."
