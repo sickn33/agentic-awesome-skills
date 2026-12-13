@@ -1,6 +1,8 @@
 import importlib.util
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -385,6 +387,55 @@ class SecurityPatternCoverageTests(unittest.TestCase):
                 re.compile(p.regex)
             except re.error as exc:
                 self.fail(f"Pattern {p.code} has invalid regex: {exc}")
+
+
+class ScanExecutionTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        for index in reversed(range(35)):
+            skill = self.root / f"skill-{index}"
+            skill.mkdir()
+            risk = "offensive" if index % 2 else "safe"
+            (skill / "SKILL.md").write_text(
+                f"---\nrisk: {risk}\n---\nbody\nsh < (curl x)\niex\n", encoding="utf-8"
+            )
+        self.expected = [security_scanner.scan_skill_file(p) for p in sorted(self.root.iterdir())]
+
+    def test_small_scan_avoids_pool(self):
+        with patch.object(security_scanner, "ProcessPoolExecutor") as pool:
+            self.assertEqual(security_scanner.scan_all_skills(self.root), self.expected)
+            pool.assert_not_called()
+
+    @unittest.skipIf(security_scanner.ProcessPoolExecutor is None, "no process pool")
+    def test_parallel_chunks_preserve_all_findings_in_path_order(self):
+        scanner = security_scanner
+        with patch.object(scanner, "_PARALLEL_THRESHOLD", 1), \
+                patch.object(scanner, "_worker_count", return_value=2), \
+                patch.object(scanner, "ProcessPoolExecutor", wraps=scanner.ProcessPoolExecutor) as pool:
+            self.assertEqual(scanner.scan_all_skills(self.root), self.expected)
+            pool.assert_called_once_with(max_workers=2)
+        self.assertEqual([f.line for f in self.expected[0].flags], [2, 3])
+
+    def test_unavailable_pool_uses_serial_scan(self):
+        with patch.object(security_scanner, "ProcessPoolExecutor", None), \
+                patch.object(security_scanner, "_PARALLEL_THRESHOLD", 1):
+            self.assertEqual(security_scanner.scan_all_skills(self.root), self.expected)
+
+    def test_failure_after_partial_results_restarts_without_duplicates(self):
+        def interrupted():
+            yield self.expected[0]
+            raise RuntimeError("worker stopped")
+
+        scanner = security_scanner
+        with patch.object(scanner, "_PARALLEL_THRESHOLD", 1), \
+                patch.object(scanner, "_worker_count", return_value=2), \
+                patch.object(scanner, "ProcessPoolExecutor") as pool:
+            worker = pool.return_value.__enter__.return_value
+            worker.map.return_value = interrupted()
+            self.assertEqual(scanner.scan_all_skills(self.root), self.expected)
+            worker.map.assert_called_once()
 
 
 if __name__ == "__main__":

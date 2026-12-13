@@ -8,6 +8,33 @@ const { loadBundledCatalog } = require("../../lib/aas-v1/catalog");
 const { McpServer } = require("../../lib/aas-v1/mcp");
 const core = require("../../lib/aas-v1");
 
+function deepFreeze(value) {
+  if (value && (typeof value === "object" || typeof value === "function")) {
+    for (const key of Reflect.ownKeys(value)) deepFreeze(value[key]);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+// The catalog privately caches its compiled lookup. Each query owns its postings.
+const bundledCatalog = deepFreeze(loadBundledCatalog({ lockSkillIds: true }));
+
+test("bundled catalog is immutable and topic postings are isolated", () => {
+  const skill = bundledCatalog.skills[0];
+  assert.ok(Object.isFrozen(bundledCatalog));
+  assert.ok(Object.isFrozen(bundledCatalog.skills));
+  assert.throws(() => { skill.name = "changed"; }, TypeError);
+  assert.throws(() => skill.tags.push("changed"), TypeError);
+
+  const result = bundledCatalog.topicIndex(["react"]);
+  const postings = result.get("react");
+  assert.ok(postings.length > 0);
+  const expected = [...postings];
+  postings.length = 0;
+  result.clear();
+  assert.deepEqual(bundledCatalog.topicIndex(["react"]).get("react"), expected);
+});
+
 const catalog = { skills: [
   { id: "a-migration", category: "frontend", searchTokens: ["migration", "react"], tags: ["migration"] },
   { id: "b-postgres", category: "databases", searchTokens: ["migration", "postgres"], tags: ["postgres", "migration"] },
@@ -52,10 +79,9 @@ test("filter inputs are bounded and do not access inherited object properties", 
 });
 
 test("real audit queries can be narrowed without losing any canonical IDs", () => {
-  const current = loadBundledCatalog();
   for (const query of ["postgres migration", "react accessibility"]) {
-    const broad = searchSkills(current, { query, limit: 50 });
-    const narrowed = searchSkills(current, { query, matchMode: "all", limit: 50 });
+    const broad = searchSkills(bundledCatalog, { query, limit: 50 });
+    const narrowed = searchSkills(bundledCatalog, { query, matchMode: "all", limit: 50 });
     assert.ok(narrowed.totalMatches > 0);
     assert.ok(narrowed.totalMatches < broad.totalMatches);
     for (const skill of narrowed.results) assert.deepEqual(skill.matchedTokens, narrowed.queryTokens);
@@ -63,19 +89,18 @@ test("real audit queries can be narrowed without losing any canonical IDs", () =
   const ids = [];
   let cursor = 0;
   do {
-    const page = searchSkills(current, { matchMode: "all", cursor, limit: 50 });
+    const page = searchSkills(bundledCatalog, { matchMode: "all", cursor, limit: 50 });
     ids.push(...page.results.map((skill) => skill.id)); cursor = page.nextCursor;
   } while (cursor !== null);
-  assert.deepEqual(ids, current.skills.map((skill) => skill.id));
+  assert.deepEqual(ids, bundledCatalog.skills.map((skill) => skill.id));
 });
 
 test("fullwidth queries preserve SQL ID-prefix matches in the bundled catalog", () => {
-  const current = loadBundledCatalog();
   const matches = [];
   let cursor = 0;
   do {
-    const sql = searchSkills(current, { query: "SQL", cursor, limit: 50 });
-    assert.deepEqual(searchSkills(current, { query: "ＳＱＬ", cursor, limit: 50 }), sql);
+    const sql = searchSkills(bundledCatalog, { query: "SQL", cursor, limit: 50 });
+    assert.deepEqual(searchSkills(bundledCatalog, { query: "ＳＱＬ", cursor, limit: 50 }), sql);
     matches.push(...sql.results);
     cursor = sql.nextCursor;
   } while (cursor !== null);
@@ -85,21 +110,20 @@ test("fullwidth queries preserve SQL ID-prefix matches in the bundled catalog", 
 });
 
 test("fullwidth technical queries match ASCII across legacy search modes", () => {
-  const current = loadBundledCatalog();
   for (const matchMode of ["any", "all"]) {
     let cursor = 0;
     do {
       const options = { matchMode, cursor, limit: 50 };
-      const ascii = searchSkills(current, { ...options, query: "Next.js" });
+      const ascii = searchSkills(bundledCatalog, { ...options, query: "Next.js" });
       assert.ok(ascii.totalMatches > 0, matchMode);
-      assert.deepEqual(searchSkills(current, { ...options, query: "Ｎｅｘｔ．ｊｓ" }), ascii);
+      assert.deepEqual(searchSkills(bundledCatalog, { ...options, query: "Ｎｅｘｔ．ｊｓ" }), ascii);
       cursor = ascii.nextCursor;
     } while (cursor !== null);
   }
 });
 
 test("MCP preserves explicit query options in server-owned evidence trace", async () => {
-  const server = new McpServer();
+  const server = new McpServer({ catalog: bundledCatalog });
   await server.handle({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } });
   await server.handle({ jsonrpc: "2.0", method: "notifications/initialized" });
   const args = { query: "react accessibility", matchMode: "topic", relatedTopics: ["accessible web"],
@@ -149,24 +173,22 @@ function retrieveTopic(catalog, input, limit) {
 }
 
 test("hyphenated and spaced topic queries return the same bundled catalog results", () => {
-  const current = loadBundledCatalog();
   for (const query of ["event-sourcing", "rate-limiting", "multi-agent", "zero-trust", "fine-tuning", "level-design"]) {
-    const spaced = retrieveTopic(current, { query: query.replaceAll("-", " ") }, 50);
+    const spaced = retrieveTopic(bundledCatalog, { query: query.replaceAll("-", " ") }, 50);
     assert.ok(spaced.length > 0, query);
-    const hyphenated = retrieveTopic(current, { query }, 50);
+    const hyphenated = retrieveTopic(bundledCatalog, { query }, 50);
     assert.equal(hyphenated.length, spaced.length, query);
     assert.deepEqual(hyphenated, spaced, query);
   }
 });
 
 test("invisible format characters do not change search terms or ID prefixes", () => {
-  const current = loadBundledCatalog();
   for (const matchMode of ["topic", "any", "all"]) {
     const options = { matchMode, limit: 50 };
-    const plain = searchSkills(current, { ...options, query: "PostgreSQL" });
+    const plain = searchSkills(bundledCatalog, { ...options, query: "PostgreSQL" });
     assert.ok(plain.totalMatches > 0, matchMode);
     for (const character of "\u200B\u200C\u200D\u200E\u200F\u2060\uFEFF") {
-      assert.deepEqual(searchSkills(current, { ...options, query: `Post${character}greSQL` }), plain);
+      assert.deepEqual(searchSkills(bundledCatalog, { ...options, query: `Post${character}greSQL` }), plain);
     }
   }
   assert.deepEqual(
@@ -178,10 +200,9 @@ test("invisible format characters do not change search terms or ID prefixes", ()
 });
 
 test("PostgreSQL topic alternatives discover body-only matches and exhaust deterministic pages", () => {
-  const current = loadBundledCatalog();
   const input = { query: "PostgreSQL", relatedTopics: ["POSTGRES", "psql"] };
-  const pages = retrieveTopic(current, input, 11);
-  const reordered = retrieveTopic(current, { query: "PSQL", relatedTopics: ["POSTGRESQL", "postgres"] }, 50);
+  const pages = retrieveTopic(bundledCatalog, input, 11);
+  const reordered = retrieveTopic(bundledCatalog, { query: "PSQL", relatedTopics: ["POSTGRESQL", "postgres"] }, 50);
   const withoutTopicPriority = ({ matchedBy, matchedTopics, ...result }) => ({
     ...result, matchedTopics: [...matchedTopics].sort(),
   });
@@ -189,13 +210,12 @@ test("PostgreSQL topic alternatives discover body-only matches and exhaust deter
   assert.ok(pages.some(({ id }) => id === "azure-resource-manager-postgresql-dotnet"));
   assert.ok(pages.some(({ id }) => id === "database-migration"));
   const legacy = new Set([input.query, ...input.relatedTopics].flatMap((query) =>
-    searchSkills(current, { query, matchMode: "all", limit: 50 }).results.map(({ id }) => id)));
+    searchSkills(bundledCatalog, { query, matchMode: "all", limit: 50 }).results.map(({ id }) => id)));
   assert.ok(!legacy.has("database-migration"));
   assert.ok(!pages.some(({ id }) => id === "css-custom-property-invalid-values"));
 });
 
 test("agent expansions for direct and indirect game-design requests retrieve distinct design capabilities", () => {
-  const current = loadBundledCatalog();
   // These are representative agent calls, with the original user phrasing retained as test context.
   const cases = [
     { prompt: "dammi le skill sul game design", query: "game design" },
@@ -205,7 +225,7 @@ test("agent expansions for direct and indirect game-design requests retrieve dis
   const relatedTopics = ["game mechanics", "level design", "tilemap design", "level building",
     "difficulty balancing", "progression design", "core loop", "difficulty curve"];
   for (const { prompt, query } of cases) {
-    const matches = retrieveTopic(current, { query, relatedTopics }, 5);
+    const matches = retrieveTopic(bundledCatalog, { query, relatedTopics }, 5);
     const results = new Map(matches.map((skill) => [skill.id, skill]));
     assert.deepEqual(results.get("2d-games")?.matchedTokens, ["design", "tilemap"], prompt);
     for (const id of ["game-design", "unity-ai-game-creator"]) assert.ok(results.has(id), prompt);

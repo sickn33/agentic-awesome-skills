@@ -85,7 +85,14 @@ for (const workflow of [ci,hygiene,candidate,pages,catalog]) {
 }
 const pkg=JSON.parse(read("package.json"));
 assert.match(pkg.scripts.prepack,/distribution_snapshot/);
-assert.match(pkg.scripts["sync:release-state"],/chain.*sync:web-assets.*audit:consistency.*check:warning-budget/);
+assert.equal(pkg.scripts.chain, "npm run validate && npm run chain:generate");
+assert.doesNotMatch(pkg.scripts["chain:generate"], /validate|check:warning-budget/);
+for (const name of ["sync:release-state", "sync:repo-state"]) {
+  const steps = pkg.scripts[name].split(" && ");
+  assert.deepEqual(steps.slice(0, 3), ["npm run validate:with-budget", "npm run chain:generate", "npm run sync:web-assets"]);
+  assert.equal(steps.at(-1), "npm run audit:consistency");
+  assert.deepEqual(steps.filter(step => /validate|check:warning-budget|run chain$/.test(step)), ["npm run validate:with-budget"]);
+}
 assert.match(read("tools/scripts/release_workflow.js"),/distribution_snapshot\.cjs.*seal/);
 console.log("Component, snapshot and immutable publication workflow contracts passed");
 
