@@ -1,151 +1,417 @@
 ---
 name: git-advanced-workflows
-description: "Review private Git history, backport fixes across releases, bisect a reproducible regression or recover a lost commit while preserving local work and protected branches."
+description: "Master advanced Git techniques to maintain clean history, collaborate effectively, and recover from any situation with confidence."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-# Git advanced workflows
+# Git Advanced Workflows
+
+Master advanced Git techniques to maintain clean history, collaborate effectively, and recover from any situation with confidence.
+
+## Do not use this skill when
+
+- The task is unrelated to git advanced workflows
+- You need a different domain or tool outside this scope
+
+## Instructions
+
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
 ## When to Use
 
-Choose a history operation for a specific goal. Use this guide for private branch cleanup, release backports, regression isolation, parallel worktrees or recovery of committed work. A clean history alone is a poor reason to rewrite shared commits.
+- Cleaning up commit history before merging
+- Applying specific commits across branches
+- Finding commits that introduced bugs
+- Working on multiple features simultaneously
+- Recovering from Git mistakes or lost commits
+- Managing complex branch workflows
+- Preparing clean PRs for review
+- Synchronizing diverged branches
 
-## Prerequisites
+## Repository and Recovery Boundary
 
-Identify the local Git checkout, exact topic and base revisions, protected-branch policy, worktree owners and the history change or recovery requested.
+Read repository instructions and branch protection first. A hotfix follows the protected PR/maintainer path when required; urgency does not authorize a direct default-branch commit or push. Preserve dirty and staged work before checkout, rebase, reset or restore. A backup branch protects committed history only, not uncommitted files. Inspect exact targets before destructive operations and obtain authorization for shared-history rewrites. Reflog availability depends on local expiry and garbage collection; it cannot guarantee recovery of every lost file.
 
-## Network and side effects
+## Core Concepts
 
-Local inspection uses existing objects. A fetch contacts the remote. Rebase, cherry-pick and bisect change checkout state. Confirm scope before moving refs or publishing.
+### 1. Interactive Rebase
 
-## Establish a recovery point
+Interactive rebase is the Swiss Army knife of Git history editing.
 
-Read repository instructions and branch protection first. Confirm the working directory, branch, expected upstream, authorization and any operation already in progress. Start with read-only checks.
+**Common Operations:**
+- `pick`: Keep commit as-is
+- `reword`: Change commit message
+- `edit`: Amend commit content
+- `squash`: Combine with previous commit
+- `fixup`: Like squash but discard message
+- `drop`: Remove commit entirely
 
-```sh
-git status --short --branch
-git worktree list --porcelain
-git rev-parse --verify HEAD
-git diff --stat
-git diff --cached --stat
-git log -8 --oneline --decorate
+**Basic Usage:**
+```bash
+# Rebase last 5 commits
+git rebase -i HEAD~5
+
+# Rebase all commits on current branch
+git rebase -i $(git merge-base HEAD main)
+
+# Rebase onto specific commit
+git rebase -i abc123
 ```
 
-- Stop on an unexpected branch, detached HEAD, missing history or another person's in-progress operation. Use plain `git status` to identify the operation. Record the original commit and the current base as full object IDs.
-- Inspect staged, unstaged, untracked, ignored and submodule work separately. A branch protects committed history only. Preserve local files and the index before changing either. An unrelated dirty checkout can stay in place while you inspect another revision with `git show`.
-- Before a permitted rewrite, preserve the original tip under a new, unused local branch name and confirm it resolves to the recorded ID. Never reuse an existing backup name. A hotfix follows the same protected PR process as any other contribution.
+### 2. Cherry-Picking
 
-## Select the operation
+Apply specific commits from one branch to another without merging entire branches.
 
-| Goal | Method | Stop condition |
-| --- | --- | --- |
-| Compare diverged branches | Inspect the merge base, then the left and right sides of the history | Incomplete ancestry or unexpected collaborators |
-| Integrate shared changes | Follow the repository's merge policy on a topic branch | An outstanding review would be invalidated |
-| Organize unpublished work | Interactive rebase on a verified private range | A merge commit, shared commit or unrelated change enters the range |
-| Backport one fix | Cherry-pick a reviewed commit onto a fresh topic per target | Missing prerequisites, ambiguous merge parent or already-applied change |
-| Locate a regression | Bisect between independently confirmed good and bad revisions | The symptom cannot be distinguished reliably |
-| Rescue a lost commit | Inspect reflogs, then create a new branch at the verified commit | The object is missing or its contents are uncertain |
+```bash
+# Cherry-pick single commit
+git cherry-pick abc123
 
-### Review a private series
+# Cherry-pick range of commits (exclusive start)
+git cherry-pick abc123..def456
 
-Use `git merge-base HEAD origin/main` only after confirming that `origin/main` is the intended, current base. Inspect the resulting range with `git log --reverse --oneline origin/main..HEAD`. Adjust the ref to the project's actual base.
+# Cherry-pick without committing (stage changes only)
+git cherry-pick -n abc123
 
-For an authorized interactive rebase, supply the verified upstream ID to `git rebase -i` on the private branch. Retain the order of dependent changes. Use `reword` for messages, `edit` to stop at a commit, `squash` to combine messages and `fixup` to fold a correction into the preceding change. Check autosquash pairings manually. A split must preserve the complete original patch across the new commits.
-
-When a conflict occurs, inspect the current patch and both inputs. Stage only resolved paths and inspect `git diff --cached` before continuing the active operation. Never skip a commit because resolving it is difficult. An abort can discard conflict-resolution work, so preserve any useful edits and check which operation you own first.
-
-Compare the original and revised series with `git range-diff`. Explain every changed or unmatched patch. A linear patch comparison cannot establish that merge resolutions survived.
-
-Prefer a fresh topic to rewriting a published branch. A separately authorized topic rewrite must follow project policy and bind the `--force-with-lease` condition to the exact destination ref and previously reviewed remote object ID. A remote change invalidates that decision. Reconcile with collaborators instead of automatically refreshing the expected ID.
-
-For a concrete review, assume `saved-tip` points at the private series before cleanup, `candidate` at the revised tip and `old-base` and `new-base` at the respective bases. Verify the four refs first.
-
-```sh
-git log --reverse --oneline old-base..saved-tip
-git log --reverse --oneline new-base..candidate
-git range-diff old-base..saved-tip new-base..candidate
-git diff --check new-base...candidate
+# Cherry-pick and edit commit message
+git cherry-pick -e abc123
 ```
 
-If the original contains a fix followed by a typo correction folded into the fix, the mapping may show one changed patch and one unmatched commit. Inspect the combined diff. On an unchanged base, `git diff --exit-code saved-tip candidate` should exit 0 for identical trees. Exit 1 means the content differs. A command error leaves the comparison unresolved.
+### 3. Git Bisect
 
-### Backport and verify
+Binary search through commit history to find the commit that introduced a bug.
 
-Check the source commit's parents and diff. Inspect the surrounding API, schema and tests on each release. Start an isolated topic from the approved release tip. For a permitted ordinary backport, pass the verified commit ID to `git cherry-pick`. Preserve provenance, for example with `-x` for a public source commit. If conflicts prevent automatic attribution, record the source explicitly.
+```bash
+# Start bisect
+git bisect start
 
-A file restored from an old commit is the whole file at that revision. Taking that snapshot can silently discard fixes already present in the release. For partial backports, review the actual changed hunks against the target, explain exclusions and check the resulting diff. On an empty result, verify whether the fix is already present or a conflict resolution lost the change.
+# Mark current commit as bad
+git bisect bad
 
-Here `source-fix` names a reviewed, single-parent fix and `release-tip` the intended target. Compare actual lines with the target before carrying over a parser change.
+# Mark known good commit
+git bisect good v1.0.0
 
-```sh
-git show --no-patch --format='%H %P %s' source-fix
-git diff --name-status source-fix^ source-fix
-git diff source-fix^ source-fix -- src/parser.c
-git show release-tip:src/parser.c
-git log --oneline release-tip -- src/parser.c
+# Git will checkout middle commit - test it
+# Then mark as good or bad
+git bisect good  # or: git bisect bad
+
+# Continue until bug found
+# When done
+git bisect reset
 ```
 
-Expect one parent ID and a patch you can explain. A missing file at the target, a different API or a prior equivalent fix changes the backport decision. Include any tests and related files from the complete change inventory.
+**Automated Bisect:**
+```bash
+# Use script to test automatically
+git bisect start HEAD v1.0.0
+git bisect run ./test.sh
 
-### Bisect one symptom
-
-Use a clean disposable checkout with a known-good ancestor and a known-bad descendant. Confirm both endpoints with the same narrowly defined observation. Historical revisions and their build hooks can execute arbitrary code. Use an approved isolated environment without production access.
-
-For an approved `git bisect start` in the disposable checkout, supply the bad commit followed by the good one. At each midpoint, distinguish a reproduced defect from an unrelated setup failure. For `git bisect run`, keep a reviewed harness outside the moving source tree. Return 0 for good, 1 for the specific failure and 125 for an untestable revision. Stop on a broken harness. A missing command can otherwise be classified as bad. Preserve `git bisect log` and finish the active session with `git bisect reset` after saving local changes.
-
-Inspect the first suspect and its parents. If skips leave several candidates, report the range and the missing test evidence.
-
-For example, a test runner returns 0 for a passing case, 1 for the specific regression and 2 when this revision lacks the required fixture. Translate that documented contract in the external harness. This fragment assumes `result` already contains the runner status.
-
-```sh
-case "$result" in
-  0) exit 0 ;;
-  1) exit 1 ;;
-  2) exit 125 ;;
-  *) exit 128 ;;
-esac
+# test.sh should exit 0 for good, 1-127 (except 125) for bad
 ```
 
-Here 2 skips one revision. Anything unexpected stops the session so an infrastructure outage cannot silently move the failure boundary. Never classify a generic test-suite exit of 1 as this symptom without looking at the failure.
+### 4. Worktrees
 
-### Worktrees and recovery
+Work on multiple branches simultaneously without stashing or switching.
 
-Reuse an existing checkout when possible. For isolated work, confirm an unused path and a reachable base. For inspection, `git worktree add --detach` needs that path and the verified revision. For edits, use a unique new topic name. Worktrees share branch refs. Do not disturb a branch another user has checked out. Remove only a task-owned worktree once its users have finished, all local work is saved and its commits remain reachable.
+```bash
+# List existing worktrees
+git worktree list
 
-For a lost tip, inspect `git reflog show HEAD` in the affected checkout and any available branch reflog. Compare candidate commits by timestamp, subject, parents and tree. Resolve the candidate to a full ID before any further ref movement. Preserve the verified commit under a new recovery branch without changing the existing checkout. Inspect the recovered diff before proposing integration.
+# Add new worktree for feature branch
+git worktree add ../project-feature feature/new-feature
 
-Suppose a local branch pointer moved this morning. Inspect the history without restoring files or switching branches.
+# Add worktree and create new branch
+git worktree add -b bugfix/urgent ../project-hotfix main
 
-```sh
-git reflog show --date=iso HEAD
-git reflog show --date=iso refs/heads/topic
+# Remove worktree
+git worktree remove ../project-feature
+
+# Prune stale worktrees
+git worktree prune
 ```
 
-If the old entry still exists, inspect its exact object. For example, after resolving it to a reviewed full ID stored in `lost_oid`, use the following read-only checks.
+### 5. Reflog
 
-```sh
-git show --stat --format=fuller "$lost_oid"
-git diff --name-status HEAD "$lost_oid"
-git branch --all --contains "$lost_oid"
+Your safety net - tracks all ref movements, even deleted commits.
+
+```bash
+# View reflog
+git reflog
+
+# View reflog for specific branch
+git reflog show feature/branch
+
+# Restore deleted commit
+git reflog
+# Find commit hash
+git checkout abc123
+git branch recovered-branch
+
+# Restore deleted branch
+git reflog
+git branch deleted-branch abc123
 ```
 
-A containing branch may already preserve the commit. If none appears, a reflog entry is only temporary evidence. Ask before creating a recovery ref if that write is outside the task.
+## Practical Workflows
 
-## Example
+### Workflow 1: Clean Up Feature Branch Before PR
 
-A fix for empty imports landed on the development branch after a parser refactor. Release A has the new parser. Release B still uses the old API.
+```bash
+# Start with feature branch
+git checkout feature/user-auth
 
-1. Reproduce the empty-input failure on each approved release fixture and record both base IDs.
-2. On A, review a direct backport and compare its diff with the original. Check empty, valid and malformed input.
-3. On B, the same patch refers to a missing function. Stop the direct backport, identify the equivalent validation point and propose a narrow adaptation with the same three cases.
-4. Return a separate source ID, target ID, changed behavior, test evidence and PR status for each release. Keep B marked unresolved until its adaptation is reviewed.
+# Interactive rebase to clean history
+git rebase -i main
 
-## Output
+# Example rebase operations:
+# - Squash "fix typo" commits
+# - Reword commit messages for clarity
+# - Reorder commits logically
+# - Drop unnecessary commits
 
-Return the original and revised IDs, operation chosen, preserved work, patch comparison, checks, unresolved conflicts and recovery reference.
+# Force push cleaned branch (safe if no one else is using it)
+git push --force-with-lease origin feature/user-auth
+```
+
+### Workflow 2: Apply Hotfix to Multiple Releases
+
+```bash
+# Create fix on an authorized topic branch from the current target
+git fetch origin main
+git switch -c hotfix/security origin/main
+git commit -m "fix: critical security patch"
+
+# Apply to release branches
+git checkout release/2.0
+git cherry-pick abc123
+
+git checkout release/1.9
+git cherry-pick abc123
+
+# Handle conflicts if they arise
+git cherry-pick --continue
+# or
+git cherry-pick --abort
+```
+
+### Workflow 3: Find Bug Introduction
+
+```bash
+# Start bisect
+git bisect start
+git bisect bad HEAD
+git bisect good v2.1.0
+
+# Git checks out middle commit - run tests
+npm test
+
+# If tests fail
+git bisect bad
+
+# If tests pass
+git bisect good
+
+# Git will automatically checkout next commit to test
+# Repeat until bug found
+
+# Automated version
+git bisect start HEAD v2.1.0
+git bisect run npm test
+```
+
+### Workflow 4: Multi-Branch Development
+
+```bash
+# Main project directory
+cd ~/projects/myapp
+
+# Create worktree for urgent bugfix
+git worktree add ../myapp-hotfix hotfix/critical-bug
+
+# Work on hotfix in separate directory
+cd ../myapp-hotfix
+# Make changes, commit
+git commit -m "fix: resolve critical bug"
+git push origin hotfix/critical-bug
+
+# Return to main work without interruption
+cd ~/projects/myapp
+git fetch origin
+git cherry-pick hotfix/critical-bug
+
+# Clean up when done
+git worktree remove ../myapp-hotfix
+```
+
+### Workflow 5: Recover from Mistakes
+
+```bash
+# Accidentally reset to wrong commit
+# Historical incident: a hard reset discarded local work; do not reproduce it.
+
+# Use reflog to find lost commits
+git reflog
+# Output shows:
+# abc123 HEAD@{0}: reset: moving to HEAD~5
+# def456 HEAD@{1}: commit: my important changes
+
+# Preserve the located commit for inspection first
+git branch recovered-commit def456
+# Reset only after saving dirty work and authorizing its loss
+# git reset --hard def456
+
+# Or create branch from lost commit
+git branch recovery def456
+```
+
+## Advanced Techniques
+
+### Rebase vs Merge Strategy
+
+**When to Rebase:**
+- Cleaning up local commits before pushing
+- Keeping feature branch up-to-date with main
+- Creating linear history for easier review
+
+**When to Merge:**
+- Integrating completed features into main
+- Preserving exact history of collaboration
+- Public branches used by others
+
+```bash
+# Update feature branch with main changes (rebase)
+git checkout feature/my-feature
+git fetch origin
+git rebase origin/main
+
+# Handle conflicts
+git status
+# Fix conflicts in files
+git add <resolved-paths>
+git rebase --continue
+
+# Or merge instead
+git merge origin/main
+```
+
+### Autosquash Workflow
+
+Automatically squash fixup commits during rebase.
+
+```bash
+# Make initial commit
+git commit -m "feat: add user authentication"
+
+# Later, fix something in that commit
+# Stage changes
+git commit --fixup HEAD  # or specify commit hash
+
+# Make more changes
+git commit --fixup abc123
+
+# Rebase with autosquash
+git rebase -i --autosquash main
+
+# Git automatically marks fixup commits
+```
+
+### Split Commit
+
+Break one commit into multiple logical commits.
+
+```bash
+# Start interactive rebase
+git rebase -i HEAD~3
+
+# Mark commit to split with 'edit'
+# Git will stop at that commit
+
+# Reset commit but keep changes
+git reset HEAD^
+
+# Stage and commit in logical chunks
+git add file1.py
+git commit -m "feat: add validation"
+
+git add file2.py
+git commit -m "feat: add error handling"
+
+# Continue rebase
+git rebase --continue
+```
+
+### Partial Cherry-Pick
+
+Cherry-pick only specific files from a commit.
+
+```bash
+# Show files in commit
+git show --name-only abc123
+
+# Checkout specific files from commit
+git checkout abc123 -- path/to/file1.py path/to/file2.py
+
+# Stage and commit
+git commit -m "cherry-pick: apply specific changes from abc123"
+```
+
+## Best Practices
+
+1. **Authorized Rewrites Only**: Use an explicit expected remote SHA with a lease for an authorized topic-branch rewrite; a lease is not permission to rewrite shared history
+2. **Rebase Only Local Commits**: Don't rebase commits that have been pushed and shared
+3. **Descriptive Commit Messages**: Future you will thank present you
+4. **Atomic Commits**: Each commit should be a single logical change
+5. **Test Before Force Push**: Ensure history rewrite didn't break anything
+6. **Keep Reflog Aware**: Remember reflog is a local recovery aid with configurable expiry; unreachable entries may expire sooner
+7. **Branch Before Risky Operations**: Create backup branch before complex rebases
+
+```bash
+# Authorized topic rewrite only; verify the expected remote head
+git push --force-with-lease origin feature/branch
+
+# Create backup before risky operation
+git branch backup-branch
+git rebase -i main
+# If something goes wrong, inspect the backup in a separate worktree first
+git worktree add --detach ../rebase-recovery backup-branch
+```
+
+## Common Pitfalls
+
+- **Rebasing Public Branches**: Causes history conflicts for collaborators
+- **Force Pushing Without Lease**: Can overwrite teammate's work
+- **Losing Work in Rebase**: Resolve conflicts carefully, test after rebase
+- **Forgetting Worktree Cleanup**: Orphaned worktrees consume disk space
+- **Not Backing Up Before Experiment**: Always create safety branch
+- **Bisect on Dirty Working Directory**: Commit or stash before bisecting
+
+## Recovery Commands
+
+```bash
+# Abort operations in progress
+git rebase --abort
+git merge --abort
+git cherry-pick --abort
+git bisect reset
+
+# Restore file to version from specific commit
+git restore --source=abc123 path/to/file
+
+# Undo last commit but keep changes
+git reset --soft HEAD^
+
+# Undo last commit and discard changes
+git reset --hard HEAD^
+
+# Recover deleted branch while the commit remains available locally
+git reflog
+git branch recovered-branch abc123
+```
 
 ## Limitations
-
-Reflogs are local and entries can expire. Uncommitted files may never have become Git objects. A backup branch, clean diff or successful cherry-pick cannot prove behavior. State which evidence is missing and which checks actually ran. Publication, destructive cleanup and shared-history changes need their own authorization.
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

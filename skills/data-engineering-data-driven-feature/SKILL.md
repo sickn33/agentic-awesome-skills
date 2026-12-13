@@ -1,85 +1,191 @@
 ---
 name: data-engineering-data-driven-feature
-description: "Design a measurable feature, define consent-aware analytics, validate experiment assignment and decide whether to roll out, revise or stop."
+description: "Build features guided by data insights, A/B testing, and continuous measurement using specialized agents for analysis, implementation, and experimentation."
 risk: critical
 source: community
 date_added: "2026-02-27"
 ---
 
-# Data-driven feature development
+# Data-Driven Feature Development
 
-## When to Use
+Build features guided by data insights, A/B testing, and continuous measurement using specialized agents for analysis, implementation, and experimentation.
 
-Use this workflow to take a feature hypothesis from product evidence to an instrumented implementation and an experiment decision. Use a descriptive analysis first if the observed problem, eligible audience or baseline remains unclear.
+[Extended thinking: This workflow orchestrates a comprehensive data-driven development process from initial data analysis and hypothesis formulation through feature implementation with integrated analytics, A/B testing infrastructure, and post-launch analysis. Each phase leverages specialized agents to ensure features are built based on data insights, properly instrumented for measurement, and validated through controlled experiments. The workflow emphasizes modern product analytics practices, statistical rigor in testing, and continuous learning from user behavior.]
 
-## Prerequisites
+## Use this skill when
 
-Establish the product decision, owner, expected benefit, harms, supported clients and current data collection permissions. Identify the existing flag system, event pipeline and analysis environment. Use the roles below as responsibilities. Delegate only when authorized and available. A single engineer can keep the same records without any agent framework.
+- Working on data-driven feature development tasks or workflows
+- Needing guidance, best practices, or checklists for data-driven feature development
 
-## Network and side effects
+## Do not use this skill when
 
-Obtain authorization before installing tracking code, sending events, changing live flags, spending money or exposing users to an experiment. Use synthetic events and a disabled default while preparing changes.
+- The task is unrelated to data-driven feature development
+- You need a different domain or tool outside this scope
 
-## 1. Write the experiment plan
+## Instructions
 
-The analyst reconciles the funnel from raw counts and notes incomplete observation windows, repeated users, changes in tracking and differences in audience mix. The product owner names the behavior the intervention should change and a competing explanation.
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
-Before examining treatment outcomes, document the following.
+The Task/agent names and configuration below are illustrative orchestration interfaces, not guaranteed installed tools. Scope analytics to necessary consented events and approved retention; do not record all user input or sensitive session content. Pre-register primary metrics, randomization unit, power/MDE, duration and stopping/multiple-testing rules. Continuous dashboard peeking at ordinary fixed-horizon significance is not a valid stopping rule; use a designed sequential method or the planned horizon. Bayesian analysis is not automatically faster and must specify priors/decision loss. Numerical sample sizes, times, rollout percentages and error targets below are examples, not universal guarantees.
 
-- Eligibility determined before assignment, the unit of randomization, allocation ratio and whether people can affect each other across groups. Use a shared account or team as the unit when individual assignments would interfere.
-- One primary metric with numerator, denominator and observation window. Define guardrails, unacceptable harm, success criteria and how to handle missing outcomes.
-- Baseline, smallest practically useful improvement, planned detectable effect, sample size calculation, traffic assumptions, enrollment duration and follow-up delay. Account for clustering, attrition and multiple comparisons where relevant.
-- Analysis population, estimator, uncertainty method and decision rule. Use a fixed end point or a preplanned sequential design. For Bayesian decisions specify priors, loss and stopping rules. Do not select the method after seeing which produces a favorable answer.
+## Phase 1: Data Analysis and Hypothesis Formation
 
-If feasible traffic cannot resolve the intended effect, narrow the question or treat the work as a feasibility pilot.
+### 1. Exploratory Data Analysis
+- Use Task tool with subagent_type="machine-learning-ops::data-scientist"
+- Prompt: "Perform exploratory data analysis for feature: $ARGUMENTS. Analyze existing user behavior data, identify patterns and opportunities, segment users by behavior, and calculate baseline metrics. Use modern analytics tools (Amplitude, Mixpanel, Segment) to understand current user journeys, conversion funnels, and engagement patterns."
+- Output: EDA report with visualizations, user segments, behavioral patterns, baseline metrics
 
-## 2. Connect assignment to the implementation
+### 2. Business Hypothesis Development
+- Use Task tool with subagent_type="business-analytics::business-analyst"
+- Context: Data scientist's EDA findings and behavioral patterns
+- Prompt: "Formulate business hypotheses for feature: $ARGUMENTS based on data analysis. Define clear success metrics, expected impact on key business KPIs, target user segments, and minimum detectable effects. Create measurable hypotheses using frameworks like ICE scoring or RICE prioritization."
+- Output: Hypothesis document, success metrics definition, expected ROI calculations
 
-Choose one authoritative assignment point. Keep the assigned variant stable across retries, devices and service calls for the chosen unit. Version allocation changes. Preserve the original experience when the flag service is unavailable and count fallbacks separately.
+### 3. Statistical Experiment Design
+- Use Task tool with subagent_type="machine-learning-ops::data-scientist"
+- Context: Business hypotheses and success metrics
+- Prompt: "Design statistical experiment for feature: $ARGUMENTS. Calculate required sample size for statistical power, define control and treatment groups, specify randomization strategy, and plan for multiple testing corrections. Consider Bayesian A/B testing approaches for faster decision making. Design for both primary and guardrail metrics."
+- Output: Experiment design document, power analysis, statistical test plan
 
-| Record | Minimum purpose | Consistency check |
-| --- | --- | --- |
-| Assignment | Bind an eligible unit to an experiment version, variant and assignment time | One assignment per unit and experiment version |
-| Exposure | Record the first delivery of the variant and client version | No exposure before assignment or to the other variant |
-| Outcome | Record a defined success with a deduplication key and event time | Count each eligible unit at most once for a binary metric |
-| Guardrail | Capture an approved failure or latency measure | Confirm collection works equally in both variants |
+## Phase 2: Feature Architecture and Analytics Design
 
-Use only necessary, consented fields with approved retention and access controls. Prefer scoped pseudonymous keys. Exclude typed content, session recordings, raw identifiers and secrets. Keep event time distinct from arrival time. Treat exposure as a diagnostic alongside the planned assignment-based comparison.
+### 4. Feature Architecture Planning
+- Use Task tool with subagent_type="data-engineering::backend-architect"
+- Context: Business requirements and experiment design
+- Prompt: "Design feature architecture for: $ARGUMENTS with A/B testing capability. Include feature flag integration (LaunchDarkly, Split.io, or Optimizely), gradual rollout strategy, circuit breakers for safety, and clean separation between control and treatment logic. Ensure architecture supports real-time configuration updates."
+- Output: Architecture diagrams, feature flag schema, rollout strategy
 
-For an ML-backed feature, capture the model and feature versions and whether inference fell back. Compare like-for-like latency and error rates. Keep the control path independent of candidate availability.
+### 5. Analytics Instrumentation Design
+- Use Task tool with subagent_type="data-engineering::data-engineer"
+- Context: Feature architecture and success metrics
+- Prompt: "Design comprehensive analytics instrumentation for: $ARGUMENTS. Define event schemas for user interactions, specify properties for segmentation and analysis, design funnel tracking and conversion events, plan cohort analysis capabilities. Implement using modern SDKs (Segment, Amplitude, Mixpanel) with proper event taxonomy."
+- Output: Event tracking plan, analytics schema, instrumentation guide
 
-## 3. Prove the measurement works
+### 6. Data Pipeline Architecture
+- Use Task tool with subagent_type="data-engineering::data-engineer"
+- Context: Analytics requirements and existing data infrastructure
+- Prompt: "Design data pipelines for feature: $ARGUMENTS. Include real-time streaming for live metrics (Kafka, Kinesis), batch processing for detailed analysis, data warehouse integration (Snowflake, BigQuery), and feature store for ML if applicable. Ensure proper data governance and GDPR compliance."
+- Output: Pipeline architecture, ETL/ELT specifications, data flow diagrams
 
-Before any rollout, trace a synthetic unit from the server decision through the client, collector, deduplication step and final aggregate. Exercise the following cases.
+## Phase 3: Implementation with Instrumentation
 
-- A retry preserves the assigned variant and a repeated event does not inflate conversion.
-- A late outcome lands in the correct observation window or is flagged under the agreed lateness rule.
-- A user outside the approved collection scope produces no unauthorized event.
-- A missing exposure stays visible in the diagnostic counts. A unit that never sees the feature stays in the assignment-based denominator.
-- A disabled flag restores control behavior. A client on an older schema cannot silently change the meaning of the event.
+### 7. Backend Implementation
+- Use Task tool with subagent_type="backend-development::backend-architect"
+- Context: Architecture design and feature requirements
+- Prompt: "Implement backend for feature: $ARGUMENTS with full instrumentation. Include feature flag checks at decision points, comprehensive event tracking for all user actions, performance metrics collection, error tracking and monitoring. Implement proper logging for experiment analysis."
+- Output: Backend code with analytics, feature flag integration, monitoring setup
 
-Check the expected allocation against observed distinct assignments using the planned sample-ratio check. Investigate unexplained mismatches, crossovers, missingness by arm or broken schemas before interpreting lift. Consider an A/A test if the assignment or measurement path is new.
+### 8. Frontend Implementation
+- Use Task tool with subagent_type="frontend-mobile-development::frontend-developer"
+- Context: Backend APIs and analytics requirements
+- Prompt: "Build frontend for feature: $ARGUMENTS with analytics tracking. Implement event tracking for all user interactions, session recording integration if applicable, performance metrics (Core Web Vitals), and proper error boundaries. Ensure consistent experience between control and treatment groups."
+- Output: Frontend code with analytics, A/B test variants, performance monitoring
 
-## 4. Separate safety monitoring from outcome analysis
+### 9. ML Model Integration (if applicable)
+- Use Task tool with subagent_type="machine-learning-ops::ml-engineer"
+- Context: Feature requirements and data pipelines
+- Prompt: "Integrate ML models for feature: $ARGUMENTS if needed. Implement online inference with low latency, A/B testing between model versions, model performance tracking, and automatic fallback mechanisms. Set up model monitoring for drift detection."
+- Output: ML pipeline, model serving infrastructure, monitoring setup
 
-For an authorized release, specify who can halt it, how to revert the flag, which alerts justify an immediate stop and which cohorts belong to the analysis. Keep debugging traffic and a nonrandom pilot separate from the randomized cohort. Review guardrails throughout. A repeated check of an ordinary fixed-horizon significance test is an invalid early success rule.
+## Phase 4: Pre-Launch Validation
 
-After outcomes mature, compare the predeclared groups, report denominators, absolute and relative change, uncertainty and guardrails. Label exploratory subgroups. Document changes to the protocol, costs, unresolved risks and any reason the result cannot support a rollout.
+### 10. Analytics Validation
+- Use Task tool with subagent_type="data-engineering::data-engineer"
+- Context: Implemented tracking and event schemas
+- Prompt: "Validate analytics implementation for: $ARGUMENTS. Test all event tracking in staging, verify data quality and completeness, validate funnel definitions, ensure proper user identification and session tracking. Run end-to-end tests for data pipeline."
+- Output: Validation report, data quality metrics, tracking coverage analysis
 
-## Example
+### 11. Experiment Setup
+- Use Task tool with subagent_type="cloud-infrastructure::deployment-engineer"
+- Context: Feature flags and experiment design
+- Prompt: "Configure experiment infrastructure for: $ARGUMENTS. Set up feature flags with proper targeting rules, configure traffic allocation (start with 5-10%), implement kill switches, set up monitoring alerts for key metrics. Test randomization and assignment logic."
+- Output: Experiment configuration, monitoring dashboards, rollout plan
 
-A fictional team randomizes 1,000 eligible accounts per arm to two onboarding flows. The metric is a first completed project within seven days of assignment. After a full week of follow-up, 200 control accounts and 220 treatment accounts finish. Only 800 treatment accounts actually saw the new page. In this example all 220 treatment completions came from those 800.
+## Phase 5: Launch and Experimentation
 
-The assignment-based result is 20% versus 22%, a 2 percentage point increase or 10% relative lift. Dividing the treatment successes by 800 would give 27.5% and change the comparison group. Investigate the 200 missed exposures and compare delivery rates in both arms. Check the planned uncertainty interval, required sample and guardrails before a decision. A positive point estimate alone does not justify expansion.
+### 12. Gradual Rollout
+- Use Task tool with subagent_type="cloud-infrastructure::deployment-engineer"
+- Context: Experiment configuration and monitoring setup
+- Prompt: "Execute gradual rollout for feature: $ARGUMENTS. Start with internal dogfooding, then beta users (1-5%), gradually increase to target traffic. Monitor error rates, performance metrics, and early indicators. Implement automated rollback on anomalies."
+- Output: Rollout execution, monitoring alerts, health metrics
 
-## Output
+### 13. Real-time Monitoring
+- Use Task tool with subagent_type="observability-monitoring::observability-engineer"
+- Context: Deployed feature and success metrics
+- Prompt: "Set up comprehensive monitoring for: $ARGUMENTS. Create real-time dashboards for experiment metrics, configure alerts for statistical significance, monitor guardrail metrics for negative impacts, track system performance and error rates. Use tools like Datadog, New Relic, or custom dashboards."
+- Output: Monitoring dashboards, alert configurations, SLO definitions
 
-Return the experiment plan or a decision record with rollout status, primary estimate, uncertainty and guardrails. Include the experiment version, event definitions, implementation changes, observed checks and assignment and exposure counts. Where results exist, choose one outcome.
+## Phase 6: Analysis and Decision Making
 
-- Expand under the approved plan when the decision criteria and delivery checks pass.
-- Revise the design for a new experiment when evidence is inconclusive.
-- Stop and document the cause when a guardrail fails or the measurement is invalid.
+### 14. Statistical Analysis
+- Use Task tool with subagent_type="machine-learning-ops::data-scientist"
+- Context: Experiment data and original hypotheses
+- Prompt: "Analyze A/B test results for: $ARGUMENTS. Calculate statistical significance with confidence intervals, check for segment-level effects, analyze secondary metrics impact, investigate any unexpected patterns. Use both frequentist and Bayesian approaches. Account for multiple testing if applicable."
+- Output: Statistical analysis report, significance tests, segment analysis
+
+### 15. Business Impact Assessment
+- Use Task tool with subagent_type="business-analytics::business-analyst"
+- Context: Statistical analysis and business metrics
+- Prompt: "Assess business impact of feature: $ARGUMENTS. Calculate actual vs expected ROI, analyze impact on key business metrics, evaluate cost-benefit including operational overhead, project long-term value. Make recommendation on full rollout, iteration, or rollback."
+- Output: Business impact report, ROI analysis, recommendation document
+
+### 16. Post-Launch Optimization
+- Use Task tool with subagent_type="machine-learning-ops::data-scientist"
+- Context: Launch results and user feedback
+- Prompt: "Identify optimization opportunities for: $ARGUMENTS based on data. Analyze user behavior patterns in treatment group, identify friction points in user journey, suggest improvements based on data, plan follow-up experiments. Use cohort analysis for long-term impact."
+- Output: Optimization recommendations, follow-up experiment plans
+
+## Configuration Options
+
+```yaml
+experiment_config:
+  min_sample_size: 10000
+  confidence_level: 0.95
+  runtime_days: 14
+  traffic_allocation: "gradual"  # gradual, fixed, or adaptive
+
+analytics_platforms:
+  - amplitude
+  - segment
+  - mixpanel
+
+feature_flags:
+  provider: "launchdarkly"  # launchdarkly, split, optimizely, unleash
+
+statistical_methods:
+  - frequentist
+  - bayesian
+
+monitoring:
+  - real_time_metrics: true
+  - anomaly_detection: true
+  - automatic_rollback: true
+```
+
+## Success Criteria
+
+- **Data Coverage**: Necessary, approved events tracked with validated schemas and privacy controls
+- **Experiment Validity**: Proper randomization, sufficient statistical power, no sample ratio mismatch
+- **Statistical Rigor**: Clear significance testing, proper confidence intervals, multiple testing corrections
+- **Business Impact**: Measurable improvement in target metrics without degrading guardrail metrics
+- **Technical Performance**: No degradation in p95 latency, error rates below 0.1%
+- **Decision Speed**: Clear go/no-go decision within planned experiment runtime
+- **Learning Outcomes**: Documented insights for future feature development
+
+## Coordination Notes
+
+- Data scientists and business analysts collaborate on hypothesis formation
+- Engineers implement with analytics as first-class requirement, not afterthought
+- Feature flags enable safe experimentation without full deployments
+- Real-time monitoring allows for quick iteration and rollback if needed
+- Statistical rigor balanced with business practicality and speed to market
+- Continuous learning loop feeds back into next feature development cycle
+
+Feature to develop with data-driven approach: $ARGUMENTS
 
 ## Limitations
-
-This guide provides no analytics credentials or live deployment mechanism. Consent, data retention and release decisions belong to the authorized team. Observational comparisons and exposure-only summaries cannot substitute for the planned randomized comparison.
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

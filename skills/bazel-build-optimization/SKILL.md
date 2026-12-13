@@ -6,129 +6,403 @@ source: community
 date_added: "2026-02-27"
 ---
 
-# Bazel build optimization
+# Bazel Build Optimization
 
-## When to Use
+Production patterns for Bazel in large-scale monorepos.
 
-Diagnose slow Bazel analysis, an expensive action, unexpected rebuilds or poor cache reuse. Use the same evidence to plan a rule change, workspace migration or remote execution trial. Start with one target that represents the reported delay.
+## Do not use this skill when
 
-## Prerequisites
+- The task is unrelated to bazel build optimization
+- You need a different domain or tool outside this scope
 
-Identify the pinned Bazel version, dependency mode, lockfiles, rules, execution and target platforms, CI flags and the exact label under investigation.
+## Instructions
 
-## Network and side effects
+- Clarify goals, constraints, and required inputs.
+- Apply relevant best practices and validate outcomes.
+- Provide actionable steps and verification.
 
-Even a query can fetch repositories. Builds execute actions and write outputs. Remote execution, caches and event backends can receive code, logs or artifacts.
+## Use this skill when
 
-## Establish a comparable workload
+- Setting up Bazel for monorepos
+- Configuring remote caching/execution
+- Optimizing build times
+- Writing custom Bazel rules
+- Debugging build issues
+- Migrating to Bazel
 
-1. Read the effective configuration, including imported rc files and CI overrides. Distinguish Bzlmod from legacy WORKSPACE declarations. Use the project's verified rule versions, compatible toolchains and real archive digests. Avoid copying external repository declarations between Bazel majors.
-2. Confirm which tools, archives and generated inputs are already available. Run commands only on a trusted workspace with approved network and execution settings. Keep profiles private because they can contain identifiers and local paths.
-3. Record the source revision, enabled features, target set, configuration, runner capacity and starting server and cache state. Keep an initial build, a no-change repeat and a one-file incremental edit separate. Use isolated output bases for comparison and preserve other users' caches.
-4. Identify the longest chain of dependent work. Compare loading, analysis, execution, queueing and transfer time. Reducing an action outside the critical path may leave wall time unchanged.
+## Core Concepts
 
-## Inspect the right graph
+### 1. Bazel Architecture
 
-Assume a trusted workspace already defines `//apps/web:web` and `//libs/utils:utils`. Substitute verified labels. A Bazel package is a directory containing a BUILD file. Its label can refer to a target or file within the package.
-
-```sh
-bazel query '//libs/utils:*'
-bazel query 'deps(//apps/web:web)' --output=label
-bazel query 'rdeps(//..., //libs/utils:utils)' --output=label
-bazel query 'tests(rdeps(//..., //libs/utils:utils))'
+```
+workspace/
+├── WORKSPACE.bazel       # External dependencies
+├── .bazelrc              # Build configurations
+├── .bazelversion         # Bazel version
+├── BUILD.bazel           # Root build file
+├── apps/
+│   └── web/
+│       └── BUILD.bazel
+├── libs/
+│   └── utils/
+│       └── BUILD.bazel
+└── tools/
+    └── bazel/
+        └── rules/
 ```
 
-The first command lists a single package. The reverse query identifies consumers within the chosen universe. Verify whether the known web consumer appears. An empty test result can indicate missing dependency edges or tests outside that universe.
+### 2. Key Concepts
 
-```sh
-bazel cquery 'deps(//apps/web:web)' --output=label
-bazel aquery 'inputs(".*schema[.]json", deps(//apps/web:web))'
-```
+| Concept | Description |
+|---------|-------------|
+| **Target** | Buildable unit (library, binary, test) |
+| **Package** | Directory with BUILD file |
+| **Label** | Target identifier `//path/to:target` |
+| **Rule** | Defines how to build a target |
+| **Aspect** | Cross-cutting build behavior |
 
-Use the same configuration flags as the failing build. The configured query helps distinguish branches of a configuration choice. The action query shows actions that declare a matching input. Check input paths, executable, arguments, execution platform and outputs. A package count from `--output=package` cannot measure how many actions ran.
+## Version and remote-execution boundaries
 
-### Map file changes to owners
+Templates are historical fragments, not a runnable workspace: verify the pinned Bazel major, Bzlmod versus legacy WORKSPACE support, all rule repositories/toolchains and real archive checksums. The snippets omit rules_ts, rules_jest and pip setup; do not invent those dependencies or accept `sha256="..."`. Remote cache/execution and build-event backends can receive source, environment and artifacts; require approved endpoints, TLS, scoped credentials and separate write trust for untrusted PRs. A build itself executes repository rules/actions. Record cold/warm cache state and equivalent targets before claiming speedup; query output counts packages, not total action nodes.
 
-For each changed file, locate the enclosing package and the actual source or rule labels. Inspect both revisions for renames and deletions. A raw filesystem path from a Git diff cannot be passed blindly into a query expression.
+## Templates
 
-For instance, if `schema.json` belongs to `//libs/utils`, first check its direct consumers in that package, then follow reverse dependencies through the workspace.
-
-```sh
-bazel query 'rdeps(//libs/utils:*, //libs/utils:schema.json, 1)'
-bazel query 'rdeps(//..., //libs/utils:schema.json)'
-```
-
-Account separately for rule implementation files, toolchains, dependency locks and generated inputs. If ownership, history or configuration is incomplete, retain the full required build and test scope.
-
-## Example
-
-A documentation change rebuilds a generated client and every application importing it. Inspect the generator's declared inputs. In this example the schema and documentation share one file group.
+### Template 1: WORKSPACE Configuration
 
 ```python
-# Existing BUILD.bazel fragment
-filegroup(
-    name = "generator_inputs",
-    srcs = glob(["schemas/*.json", "docs/*.md"]),
+# WORKSPACE.bazel
+workspace(name = "myproject")
+
+load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+# Rules for JavaScript/TypeScript
+http_archive(
+    name = "aspect_rules_js",
+    sha256 = "...",
+    strip_prefix = "rules_js-1.34.0",
+    url = "https://github.com/aspect-build/rules_js/releases/download/v1.34.0/rules_js-v1.34.0.tar.gz",
 )
+
+load("@aspect_rules_js//js:repositories.bzl", "rules_js_dependencies")
+rules_js_dependencies()
+
+load("@rules_nodejs//nodejs:repositories.bzl", "nodejs_register_toolchains")
+nodejs_register_toolchains(
+    name = "nodejs",
+    node_version = "20.9.0",
+)
+
+load("@aspect_rules_js//npm:repositories.bzl", "npm_translate_lock")
+npm_translate_lock(
+    name = "npm",
+    pnpm_lock = "//:pnpm-lock.yaml",
+    verify_node_modules_ignored = "//:.bazelignore",
+)
+
+load("@npm//:repositories.bzl", "npm_repositories")
+npm_repositories()
+
+# Rules for Python
+http_archive(
+    name = "rules_python",
+    sha256 = "...",
+    strip_prefix = "rules_python-0.27.0",
+    url = "https://github.com/bazelbuild/rules_python/releases/download/0.27.0/rules_python-0.27.0.tar.gz",
+)
+
+load("@rules_python//python:repositories.bzl", "py_repositories")
+py_repositories()
 ```
 
-Confirm the generator reads only the schemas before separating the inputs. If it embeds the documentation, keep that dependency. Otherwise preserve the public target name and give the documentation consumer a separate group.
+### Template 2: .bazelrc Configuration
+
+```bash
+# .bazelrc
+
+# Build settings
+build --enable_platform_specific_config
+build --incompatible_enable_cc_toolchain_resolution
+build --experimental_strict_conflict_checks
+
+# Performance
+build --jobs=auto
+build --local_cpu_resources=HOST_CPUS*.75
+build --local_ram_resources=HOST_RAM*.75
+
+# Caching
+build --disk_cache=~/.cache/bazel-disk
+build --repository_cache=~/.cache/bazel-repo
+
+# Remote caching (optional)
+build:remote-cache --remote_cache=grpcs://cache.example.com
+build:remote-cache --remote_upload_local_results=true
+build:remote-cache --remote_timeout=3600
+
+# Remote execution (optional)
+build:remote-exec --remote_executor=grpcs://remote.example.com
+build:remote-exec --remote_instance_name=projects/myproject/instances/default
+build:remote-exec --jobs=500
+
+# Platform configurations
+build:linux --platforms=//platforms:linux_x86_64
+build:macos --platforms=//platforms:macos_arm64
+
+# CI configuration
+build:ci --config=remote-cache
+build:ci --build_metadata=ROLE=CI
+build:ci --bes_results_url=https://results.example.com/invocation/
+build:ci --bes_backend=grpcs://bes.example.com
+
+# Test settings
+test --test_output=errors
+test --test_summary=detailed
+
+# Coverage
+coverage --combined_report=lcov
+coverage --instrumentation_filter="//..."
+
+# Convenience aliases
+build:opt --compilation_mode=opt
+build:dbg --compilation_mode=dbg
+
+# Import user settings
+try-import %workspace%/user.bazelrc
+```
+
+### Template 3: TypeScript Library BUILD
 
 ```python
-# Proposed fragment for a package containing both directories
-filegroup(
-    name = "generator_inputs",
-    srcs = glob(["schemas/*.json"]),
+# libs/utils/BUILD.bazel
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
+npm_link_all_packages(name = "node_modules")
+
+ts_project(
+    name = "utils_ts",
+    srcs = glob(["src/**/*.ts"]),
+    declaration = True,
+    source_map = True,
+    tsconfig = "//:tsconfig.json",
+    deps = [
+        ":node_modules/@types/node",
+    ],
 )
 
-filegroup(
-    name = "guide_inputs",
-    srcs = glob(["docs/*.md"]),
+js_library(
+    name = "utils",
+    srcs = [":utils_ts"],
+    visibility = ["//visibility:public"],
+)
+
+# Tests
+load("@aspect_rules_jest//jest:defs.bzl", "jest_test")
+
+jest_test(
+    name = "utils_test",
+    config = "//:jest.config.js",
+    data = [
+        ":utils",
+        "//:node_modules/jest",
+    ],
+    node_modules = "//:node_modules",
 )
 ```
 
-Review every consumer before changing a shared group. Check that the generated client still reads the complete schema set, that a documentation edit rebuilds the guide alone, and that a schema edit still invalidates the client and dependent tests. Compare output digests with a clean build. Undeclared inputs can produce false cache hits.
+### Template 4: Python Library BUILD
 
-## Capture and interpret a profile
+```python
+# libs/ml/BUILD.bazel
+load("@rules_python//python:defs.bzl", "py_library", "py_test", "py_binary")
+load("@pip//:requirements.bzl", "requirement")
 
-Choose unused, private paths outside the source tree. On a version supporting JSON trace profiles, a targeted pair of runs might use the following shape. Verify both variables and their parent directories first.
+py_library(
+    name = "ml",
+    srcs = glob(["src/**/*.py"]),
+    deps = [
+        requirement("numpy"),
+        requirement("pandas"),
+        requirement("scikit-learn"),
+        "//libs/utils:utils_py",
+    ],
+    visibility = ["//visibility:public"],
+)
 
-```sh
-bazel build //apps/web:web --profile="${BASE_PROFILE:?choose a new baseline path}"
-bazel build //apps/web:web --profile="${REPEAT_PROFILE:?choose a distinct repeat path}"
+py_test(
+    name = "ml_test",
+    srcs = glob(["tests/**/*.py"]),
+    deps = [
+        ":ml",
+        requirement("pytest"),
+    ],
+    size = "medium",
+    timeout = "moderate",
+)
+
+py_binary(
+    name = "train",
+    srcs = ["train.py"],
+    deps = [":ml"],
+    data = ["//data:training_data"],
+)
 ```
 
-Compare both traces locally. Treat the second run as a repeat, with a warmer server or cache. To compare a proposed change, repeat the same sequence under equivalent starting conditions. Review failures and variance before reporting a difference.
+### Template 5: Custom Rule for Docker
 
-| Signal | Investigation | Guardrail |
-| --- | --- | --- |
-| Long loading or analysis | Inspect large globs, shared macros and configuration fan-out | Keep required generated sources and platform variants |
-| Many reruns after a no-op | Compare declared environment, tool paths, timestamps and status stamping | Remove volatile inputs only when outputs are independent of them |
-| Slow critical action | Inspect its input set, tool, memory pressure and queue time | Avoid increasing parallelism while workers are saturated |
-| Remote hits with slower builds | Compare queue, upload, download and local execution costs | Keep output verification and trust separation intact |
+```python
+# tools/bazel/rules/docker.bzl
+def _docker_image_impl(ctx):
+    dockerfile = ctx.file.dockerfile
+    base_image = ctx.attr.base_image
+    layers = ctx.files.layers
 
-## Custom rules and remote work
+    # Build the image
+    output = ctx.actions.declare_file(ctx.attr.name + ".tar")
 
-For a custom action, declare every source, tool, runfile and output. Resolve execution tools for the worker platform. For a container builder, include the pinned base image contents or verified input artifact, build context and builder toolchain. A mutable image tag in a string attribute can change without invalidating the cached action.
+    args = ctx.actions.args()
+    args.add("--dockerfile", dockerfile)
+    args.add("--output", output)
+    args.add("--base", base_image)
+    args.add_all("--layer", layers)
 
-Before a remote trial, verify the approved endpoint, transport protection, worker image digest, execution constraints, tenant isolation, read and write policies, retention and network egress. Separate trusted writers from untrusted changes. For an approved cache where local results must remain private, a version supporting this option can disable local-result uploads.
+    ctx.actions.run(
+        inputs = [dockerfile] + layers,
+        outputs = [output],
+        executable = ctx.executable._builder,
+        arguments = [args],
+        mnemonic = "DockerBuild",
+        progress_message = "Building Docker image %s" % ctx.label,
+    )
 
-```text
-build:cache-read --remote_upload_local_results=false
+    return [DefaultInfo(files = depset([output]))]
+
+docker_image = rule(
+    implementation = _docker_image_impl,
+    attrs = {
+        "dockerfile": attr.label(
+            allow_single_file = [".dockerfile", "Dockerfile"],
+            mandatory = True,
+        ),
+        "base_image": attr.string(mandatory = True),
+        "layers": attr.label_list(allow_files = True),
+        "_builder": attr.label(
+            default = "//tools/docker:builder",
+            executable = True,
+            cfg = "exec",
+        ),
+    },
+)
 ```
 
-This named rc fragment requires explicit selection and existing configuration. It does not prevent all network activity, enforce server permissions or make an untrusted cache safe. Review inherited executor and event-backend settings separately.
+### Template 6: Query and Dependency Analysis
 
-## Output
+```bash
+# Find all dependencies of a target
+bazel query "deps(//apps/web:web)"
 
-Return the workload, baseline conditions, slow phase, supporting graph or profile evidence, proposed diff, invalidation tests, measured results and recovery plan.
+# Find reverse dependencies (what depends on this)
+bazel query "rdeps(//..., //libs/utils:utils)"
+
+# Find all targets in a package
+bazel query "//libs/..."
+
+# Find changed targets since commit
+bazel query "rdeps(//..., set($(git diff --name-only HEAD~1 | sed 's/.*/"&"/' | tr '\n' ' ')))"
+
+# Generate dependency graph
+bazel query "deps(//apps/web:web)" --output=graph | dot -Tpng > deps.png
+
+# Find all test targets
+bazel query "kind('.*_test', //...)"
+
+# Find targets with specific tag
+bazel query "attr(tags, 'integration', //...)"
+
+# Compute build graph size
+bazel query "deps(//...)" --output=package | wc -l
+```
+
+### Template 7: Remote Execution Setup
+
+```python
+# platforms/BUILD.bazel
+platform(
+    name = "linux_x86_64",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    exec_properties = {
+        "container-image": "docker://gcr.io/myproject/bazel-worker:latest",
+        "OSFamily": "Linux",
+    },
+)
+
+platform(
+    name = "remote_linux",
+    parents = [":linux_x86_64"],
+    exec_properties = {
+        "Pool": "default",
+        "dockerNetwork": "standard",
+    },
+)
+
+# toolchains/BUILD.bazel
+toolchain(
+    name = "cc_toolchain_linux",
+    exec_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    toolchain = "@remotejdk11_linux//:jdk",
+    toolchain_type = "@bazel_tools//tools/jdk:runtime_toolchain_type",
+)
+```
+
+## Performance Optimization
+
+```bash
+# Profile build
+bazel build //... --profile=profile.json
+bazel analyze-profile profile.json
+
+# Identify slow actions
+bazel build //... --execution_log_json_file=exec_log.json
+
+# Memory profiling
+bazel build //... --memory_profile=memory.json
+
+# Skip analysis cache
+bazel build //... --notrack_incremental_state
+```
+
+## Best Practices
+
+### Do's
+- **Use fine-grained targets** - Better caching
+- **Pin dependencies** - Reproducible builds
+- **Enable remote caching** - Share build artifacts
+- **Use visibility wisely** - Enforce architecture
+- **Write BUILD files per directory** - Standard convention
+
+### Don'ts
+- **Don't use glob for deps** - Explicit is better
+- **Don't commit bazel-* dirs** - Add to .gitignore
+- **Don't skip WORKSPACE setup** - Foundation of build
+- **Don't ignore build warnings** - Technical debt
+
+## Resources
+
+- [Bazel Documentation](https://bazel.build/docs)
+- [Bazel Remote Execution](https://bazel.build/docs/remote-execution)
+- [rules_js](https://github.com/aspect-build/rules_js)
 
 ## Limitations
-
-Query results are bounded by the chosen universe and configuration. Profile evidence applies to the measured workload. Report cache state, runtime, graph coverage or remote settings as unknown when unavailable. Never claim a speedup from one warm repeat.
-
-## References
-
-- [Bazel documentation](https://bazel.build/docs)
-- [Bazel remote execution](https://bazel.build/docs/remote-execution)
-- [rules_js](https://github.com/aspect-build/rules_js)
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
