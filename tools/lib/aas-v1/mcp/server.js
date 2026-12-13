@@ -686,7 +686,7 @@ function validateTraceState(state) {
 class McpServer {
   constructor(options = {}) {
     this.root = options.root || path.resolve(__dirname, "../../../..");
-    this.catalog = options.catalog || core.loadBundledCatalog({ root: this.root });
+    this.catalog = options.catalog || core.loadBundledCatalog({ lockSkillIds: true, root: this.root });
     this.topicLookup = options.topicLookup;
     this.catalogResolver = options.catalogResolver || (async (digest) => (digest === this.catalog.digest ? this.catalog : null));
     this.initializeAccepted = false;
