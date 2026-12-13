@@ -3,14 +3,14 @@ name: lintlang-audit
 description: Lint SKILL.md, AGENTS.md, CLAUDE.md, Cursor rules and Python prompts. Audit agent instructions for direct conflicts and check tool descriptions and schemas in named local files.
 category: development
 risk: safe
-source: https://github.com/hermes-labs-ai/lintlang/tree/cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9/integrations/claude-code/skills/lintlang-audit
+source: https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit
 source_repo: hermes-labs-ai/lintlang
 source_type: official
 date_added: "2026-09-26"
 author: Hermes Labs
 tags: [ai-agents, linting, prompts, static-analysis]
 license: Apache-2.0
-license_source: https://github.com/hermes-labs-ai/lintlang/blob/cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9/LICENSE
+license_source: https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE
 ---
 
 # Audit agent instructions with LintLang
@@ -22,10 +22,11 @@ supported Python prompt for ambiguous choices, conflicting requirements, schema
 gaps, and missing bounds before an agent runs. It runs LintLang 0.10.0 locally and
 reports actionable finding codes and locations without editing files or calling
 a model. This adapts the [upstream LintLang audit
-skill](https://github.com/hermes-labs-ai/lintlang/tree/cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9/integrations/claude-code/skills/lintlang-audit);
+skill](https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit);
 the Apache-2.0 notice is retained at the pinned
-[upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9/LICENSE).
-This catalog adaptation keeps the named-file scope and adds an optional
+[upstream LICENSE](https://github.com/hermes-labs-ai/lintlang/blob/c0cab00048220286858f227aaf4b13cc043f718b/LICENSE).
+The catalog adaptation pins the [0.10.0 runner](https://github.com/hermes-labs-ai/lintlang/tree/cdc8a88c1fb212a5384728ab0a2f5e4ca74107c9),
+keeps the named-file scope and adds an optional
 [cross-file check](https://github.com/hermes-labs-ai/lintlang/blob/a4ac3721149496aa3cd0fdde9e2a25b0f4083ab5/.agents/skills/lintlang/SKILL.md#check-for-conflicting-instructions-across-files).
 
 ## When to Use
@@ -34,7 +35,8 @@ Use when the user names one or more local `.yaml`, `.yml`, `.json`, `.md`,
 `.txt`, `.prompt`, `.py`, or Cursor `.cursor/rules/**/*.mdc` files and asks to
 audit, lint, scan, or gate agent instructions, tool descriptions, or embedded
 prompts. If asked to compare instructions, ask for the specific files to compare
-unless the user already named them. For any audit without a path, ask for one. Do not sweep a repository or choose candidate files on the user's behalf.
+unless the user already named them. For any audit without a path, ask for one. Do not sweep a
+repository or choose candidate files on the user's behalf.
 
 Python input uses AST extraction for embedded prompts and pipeline patterns; it
 is not general Python code review. Ordinary prose documentation and live agent
