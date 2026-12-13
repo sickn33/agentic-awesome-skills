@@ -107,3 +107,5 @@ English timing estimates need a listening pass. Treat the geometry as illustrati
 ## Provenance
 
 Adapted from the MIT-licensed TheOardley kit, archive SHA-256 `db62dae793dfbd6f3d8e226fc71198a6d257d1e9b9f000107c9652be4db60e31`. See [LICENSE](LICENSE) and [Three.js notices](renderer/vendor/LICENSE).
+
+The renderer uses local MIT builds from the three npm package. The r160 module uses the compact distribution to fit the review limit. Both r128 and r160 draw UUID words from Web Crypto. The renderer needs a current browser with `crypto.getRandomValues`. All other library code is unchanged.
