@@ -163,7 +163,7 @@ When something's wrong:
 > **Remember:** A well-managed server is boring. That's the goal.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when planning service supervision, monitoring or capacity changes on a server you administer.
 
 ## Example
 

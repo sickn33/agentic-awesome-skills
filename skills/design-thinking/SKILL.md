@@ -14,7 +14,7 @@ author: Conner K Ward
 # Design thinking
 ## When to Use
 
-Use this skill when you need direction and intent for frontend design. Use with design when defining purpose, tone, domain, color world, and review bar; includes cross-domain lens from cinema, architecture, marketing, UX, automotive, industrial design.
+Use when a frontend brief lacks a clear audience, purpose or visual direction.
 
 
 Apply with the **design** skill on every design task. Do this before coding.

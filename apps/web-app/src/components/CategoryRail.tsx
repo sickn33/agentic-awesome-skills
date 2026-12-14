@@ -22,14 +22,36 @@ export function categoryLabel(category: string): string { return category === 'a
 export function CategoryRail({ categories, stats, total, selected, onSelect }: { categories: string[]; stats: Record<string, number>; total: number; selected: string; onSelect: (category: string) => void }): React.ReactElement {
   const [query, setQuery] = useState('');
   const visible = categories.filter((category) => category !== 'all' && categoryLabel(category).toLowerCase().includes(query.trim().toLowerCase()));
-  const button = (category: string) => <button key={category} type="button" className={selected === category ? 'is-active' : ''} aria-pressed={selected === category} aria-label={`${categoryLabel(category)}, ${category === 'all' ? total : stats[category] || 0} skills`} onClick={() => onSelect(category)}><span>{categoryLabel(category)}</span><span>{category === 'all' ? total : stats[category] || 0}</span></button>;
+  const countLabel = (count: number) => `${count} ${count === 1 ? 'skill' : 'skills'}`;
+  const button = (category: string) => {
+    const count = category === 'all' ? total : stats[category] || 0;
+    return (
+      <button key={category} type="button" className={selected === category ? 'is-active' : ''}
+        aria-pressed={selected === category} aria-label={`${categoryLabel(category)}, ${countLabel(count)}`}
+        onClick={() => onSelect(category)}>
+        <span>{categoryLabel(category)}</span><span>{count}</span>
+      </button>
+    );
+  };
   return <>
     <p className="catalog-rail__label">Browse categories</p>
     <label className="category-search">Find a category<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search categories" /></label>
     <nav aria-label="Categories">
       {button('all')}
       {selected !== 'all' && <p className="category-selected">Selected: {categoryLabel(selected)}</p>}
-      {query.trim() ? <><p role="status">{visible.length} matching categories</p>{visible.map(button)}</> : categoryGroups(categories).map((group) => <details key={group.name} open={group.categories.includes(selected) || undefined}><summary>{group.name}<span>{group.categories.length}</span></summary>{group.categories.map(button)}</details>)}
+      {query.trim()
+        ? <><p role="status">{visible.length} matching categories</p>{visible.map(button)}</>
+        : categoryGroups(categories).map((group) => {
+          const count = group.categories.reduce((total, category) => total + (stats[category] || 0), 0);
+          return (
+            <details key={group.name} open={group.categories.includes(selected) || undefined}>
+              <summary aria-label={`${group.name}, ${countLabel(count)}`}>
+                {group.name}<span>{count}</span>
+              </summary>
+              {group.categories.map(button)}
+            </details>
+          );
+        })}
     </nav>
   </>;
 }

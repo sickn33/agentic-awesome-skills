@@ -1,10 +1,12 @@
 "use strict";
 
+const { lookupSkill } = require("./skill-index");
 const { canonicalJson } = require("./canonical-json");
 const { sortedUnique, tokenize, normalizeToken, normalizeCategory, normalizeSearchText } = require("./normalize");
 const { topicTerms, topicKeys, decodeTopicPosting, formatMatchedFields } = require("./topic-index");
 
 const FORBIDDEN_QUERY_SYNTAX = /[\u0000-\u001f\u007f\\^$*?()[\]{}|]/u;
+const NON_ASCII = /[^\x00-\x7f]/u;
 
 function validationError(code, field, keyword, limit, nextStep) {
   const error = new Error(nextStep);
@@ -131,7 +133,7 @@ function skillAvailability(enabled) {
 function matchSnippet(skill, matchedTerms, topicMode) {
   const name = skill.name || skill.id;
   const termsFor = topicMode ? topicTerms : tokenize;
-  const hasMatch = (text) => termsFor(text).some((term) => matchedTerms.includes(term));
+  const hasMatch = (text) => matchedTerms.length > 0 && termsFor(text).some((term) => matchedTerms.includes(term));
   const descriptions = (skill.description || "").trim().split(/(?<=[.!?])\s+/u).filter(Boolean);
   const matchingTrigger = (skill.triggers || []).find((trigger) => /\s/u.test(trigger.trim()) && hasMatch(trigger));
   const snippetText = descriptions.find(hasMatch) || matchingTrigger || descriptions[0] || "";
@@ -167,63 +169,77 @@ function searchSkills(catalog, input = {}, hostedPostings) {
     }))
     : null;
   const normalizedQuery = normalizeSearchText(query).trim().toLowerCase();
-  const catalogMatches = searchCatalog.skills.map((skill, position) => {
-    const document = topicMode ? null : new Set(skill.searchTokens || []);
-    const has = (token) => topicMode ? topicPositions.get(token).has(position) : document.has(token);
-    const matchedTopics = topicMode ? topicGroups.filter(({ keys }) => keys.every(has)) : null;
+  const unicode = !topicMode && (queryTokens.some((token) => NON_ASCII.test(token))
+    || requiredTerms.some((token) => NON_ASCII.test(token)));
+  // Count every match but only build explanations and snippets for this page.
+  // Empty-query pagination needs no token or tag lookups.
+  const results = [];
+  let catalogTotalMatches = 0;
+  let availableMatches = 0;
+  for (let position = 0; position < searchCatalog.skills.length; position++) {
+    const skill = searchCatalog.skills[position];
+    // Older v1 tokens only encode ASCII. Read additional terms from this
+    // endpoint's visible metadata, never from a hidden bundle or its content.
+    const extra = unicode ? tokenize([skill.name, skill.description, skill.category,
+      ...(skill.tags || []), ...(skill.triggers || [])].filter((value) => NON_ASCII.test(value))) : null;
+    const has = (token) => topicMode
+      ? topicPositions.get(token).has(position)
+      : skill.searchTokens?.includes(token) || extra?.includes(token);
+    const matchesTopic = ({ keys }) => keys.every(has);
+    const prefixMatch = matchMode === "any" && skill.id.startsWith(normalizedQuery);
+    if (topicMode) {
+      if (!topicGroups.some(matchesTopic)) continue;
+    } else if (normalizedQuery && !prefixMatch) {
+      if (!queryTokens.length || !(matchMode === "all" ? queryTokens.every(has) : queryTokens.some(has))) continue;
+    }
+    if (!requiredTerms.every(has)) continue;
+    if (categories.length && !categories.includes(normalizeCategory(skill.category))) continue;
+    if (tags.length) {
+      const filterTags = topicMode ? skill.topicFilterTags ?? skill.tags : skill.tags;
+      if (!tags.every((tag) => filterTags?.some((value) => normalizeToken(value) === tag))) continue;
+    }
+    catalogTotalMatches++;
+    const enabled = !enabledIds || enabledIds.has(skill.id);
+    if (enabled) availableMatches++;
+    else if (availableOnly) continue;
+    const ordinal = availableOnly ? availableMatches : catalogTotalMatches;
+    if (ordinal <= cursor || results.length === limit) continue;
+
+    const matchedTopics = topicMode ? topicGroups.filter(matchesTopic) : [];
     const matchedTokens = topicMode
       ? sortedUnique(matchedTopics.flatMap(({ terms }) => terms))
       : queryTokens.filter(has);
     let matchedFieldMask = 0;
-    if (topicMode && matchedTopics.length > 0) {
-      for (const { keys } of matchedTopics) {
-        for (const key of keys) matchedFieldMask |= topicPositions.get(key).get(position) || 0;
-      }
+    for (const { keys } of matchedTopics) {
+      for (const key of keys) matchedFieldMask |= topicPositions.get(key).get(position);
     }
-    const prefixMatch = matchMode === "any" && skill.id.startsWith(normalizedQuery);
-    const queryMatches = topicMode ? matchedTopics.length > 0
-      : !normalizedQuery || (matchMode === "all"
-      ? queryTokens.length > 0 && matchedTokens.length === queryTokens.length
-      : prefixMatch || matchedTokens.length > 0);
-    const filterTags = topicMode ? skill.topicFilterTags ?? skill.tags : skill.tags;
-    const matchesQuery = queryMatches && requiredTerms.every(has)
-      && (categories.length === 0 || categories.includes(normalizeCategory(skill.category)))
-      && tags.every((tag) => (filterTags || []).some((value) => normalizeToken(value) === tag));
-    return { skill, matchedTokens, matchedTopics, matchedFieldMask, matchesQuery, prefixMatch };
-  }).filter((entry) => entry.matchesQuery);
-  const isEnabled = ({ skill }) => !enabledIds || enabledIds.has(skill.id);
-  const available = enabledIds ? catalogMatches.filter(isEnabled) : catalogMatches;
-  const matches = availableOnly ? available : catalogMatches;
-  const results = matches.slice(cursor, cursor + limit)
-    .map((entry) => {
-      const { skill, matchedTokens, matchedTopics, matchedFieldMask, prefixMatch } = entry;
-      const topicMatch = topicMode && matchedTopics.some(({ source }) => source === "query");
-      const relatedMatch = topicMode && matchedTopics.some(({ source }) => source === "relatedTopic");
-      return {
-        id: skill.id,
-        name: skill.name,
-        category: skill.category,
-        matchedTokens,
-        ...(topicMode ? {
-          matchedFields: formatMatchedFields(matchedFieldMask),
-          matchedBy: topicMatch && relatedMatch ? "both" : topicMatch ? "query" : "relatedTopic",
-          matchedTopics: [...new Set(matchedTopics.map(({ topic }) => topic))],
-        } : {}),
-        matchSnippet: matchSnippet(skill, [...matchedTokens, ...requiredTerms], topicMode),
-        availability: skillAvailability(isEnabled(entry)),
-        matchedRequiredTerms: requiredTerms,
-        matchReason: topicMode ? "topic-tokens"
-          : normalizedQuery ? (prefixMatch ? "id-prefix" : "tokens") : "filters-or-all",
-        categoryFacet: normalizeCategory(skill.category),
-        description: skill.description,
-        tags: skill.tags,
-        triggers: skill.triggers,
-      };
+    const topicMatch = matchedTopics.some(({ source }) => source === "query");
+    const relatedMatch = matchedTopics.some(({ source }) => source === "relatedTopic");
+    results.push({
+      id: skill.id,
+      name: skill.name,
+      category: skill.category,
+      matchedTokens,
+      ...(topicMode ? {
+        matchedFields: formatMatchedFields(matchedFieldMask),
+        matchedBy: topicMatch && relatedMatch ? "both" : topicMatch ? "query" : "relatedTopic",
+        matchedTopics: [...new Set(matchedTopics.map(({ topic }) => topic))],
+      } : {}),
+      matchSnippet: matchSnippet(skill, [...matchedTokens, ...requiredTerms], topicMode),
+      availability: skillAvailability(enabled),
+      matchedRequiredTerms: requiredTerms,
+      matchReason: topicMode ? "topic-tokens"
+        : normalizedQuery ? (prefixMatch ? "id-prefix" : "tokens") : "filters-or-all",
+      categoryFacet: normalizeCategory(skill.category),
+      description: skill.description,
+      tags: skill.tags,
+      triggers: skill.triggers,
     });
-  const nextCursor = cursor + results.length < matches.length ? cursor + results.length : null;
-  return { queryTokens, matchMode, requiredTerms, filters: { categories, tags }, totalMatches: matches.length,
-    availableMatches: available.length, catalogTotalMatches: catalogMatches.length,
-    cursor, nextCursor, resultCount: results.length, results };
+  }
+  const totalMatches = availableOnly ? availableMatches : catalogTotalMatches;
+  const nextCursor = cursor + results.length < totalMatches ? cursor + results.length : null;
+  return { queryTokens, matchMode, requiredTerms, filters: { categories, tags }, totalMatches,
+    availableMatches, catalogTotalMatches, cursor, nextCursor, resultCount: results.length, results };
 }
 
 function getSkill(catalog, id) {
@@ -232,9 +248,10 @@ function getSkill(catalog, id) {
   if (!/^[a-z0-9](?:[a-z0-9_-]{0,126}[a-z0-9])?$/.test(id)) {
     throw validationError("AAS_INPUT_SKILL_ID_INVALID", "id", "pattern", undefined, idHelp);
   }
-  const skill = catalog.skills.find((entry) => entry.id === id);
+  const skill = lookupSkill(catalog.skills, id);
   if (skill) return skill;
-  if (catalog.discoveryCatalog?.skills.some((entry) => entry.id === id)) {
+  const discovery = catalog.discoveryCatalog;
+  if (discovery != null && lookupSkill(discovery.skills, id, true)) {
     const error = validationError("AAS_SKILL_UNAVAILABLE_ON_ENDPOINT", "id", "enum", undefined,
       "Skill exists in the catalog for discovery only and is not enabled on this endpoint. Retry search_skills with availableOnly: true, or use /mcp/full or the local AAS CLI.");
     error.category = "unavailable";

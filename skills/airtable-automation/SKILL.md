@@ -174,7 +174,7 @@ Reading data does not authorize record/schema writes and deletion. Resolve exact
 | List comments | AIRTABLE_LIST_COMMENTS | baseId, tableIdOrName, recordId |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Airtable connection in Rube MCP to filter base records, inspect table fields or prepare a record update. Confirm the account and scope before making changes.
 
 ## Example
 

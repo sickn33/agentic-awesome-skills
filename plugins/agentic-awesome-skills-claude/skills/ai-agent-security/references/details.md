@@ -73,35 +73,14 @@ async def check_tool_permission(agent_role: str, tool_name: str, context: dict) 
 
 Illustrative Vault policy only: verify supported identity-template fields for the installed auth method. Enforce TTL and policy constraints with a dedicated token role; the policy below is not proof that all requested token parameters are bounded. Avoid orphan token creation unless its independent revocation lifecycle is explicitly required.
 
-```yaml
+```hcl
 # vault-agent-policy.hcl — Vault policy for AI agent credentials
 path "secret/data/agent/{{identity.entity.aliases.auth_approle.metadata.tenant_id}}/*" {
   capabilities = ["read"]
 }
-
-# Agent tokens expire in 15 minutes, cannot be renewed beyond 1 hour
-path "auth/token/create" {
-  capabilities = ["update"]
-  allowed_parameters = {
-    "ttl"       = ["15m"]
-    "max_ttl"   = ["1h"]
-    "policies"  = ["agent-readonly"]
-    "no_parent" = ["true"]
-  }
-}
 ```
 
-```bash
-# Issue a short-lived agent credential
-vault token create \
-  -policy=agent-readonly \
-  -ttl=15m \
-  -explicit-max-ttl=1h \
-  -metadata="agent_session=$SESSION_ID" \
-  -metadata="tenant=$TENANT_ID" \
-  -no-parent
-```
-
+Keep issuance separate from the agent’s read policy. Have the identity administrator verify the effective lifetime, revocation behavior and tenant mapping in an isolated environment. Never place a real credential in a prompt, fixture or report.
 
 ## Output Filtering
 

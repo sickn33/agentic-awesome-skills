@@ -1,51 +1,55 @@
-import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
-// Mock localStorage
-type LocalStore = Record<string, string>;
+if (typeof window !== 'undefined') {
+  await import('@testing-library/jest-dom/vitest');
 
-const localStorageMock = (() => {
-  let store: LocalStore = {};
+  // jsdom exposes scrollTo but has no layout or scrolling implementation.
+  window.scrollTo = vi.fn();
 
-  return {
-    getItem: vi.fn((key: string) => store[key] || null),
-    setItem: vi.fn((key: string, value: string) => {
-      store[key] = value.toString();
-    }),
-    removeItem: vi.fn((key: string) => {
-      delete store[key];
-    }),
-    clear: vi.fn(() => {
-      store = {};
-    }),
-  };
-})();
+  // Preserve empty strings and keys that also exist on Object.prototype.
+  const localStorageMock = (() => {
+    const store = new Map<string, string>();
 
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-});
+    return {
+      getItem: vi.fn((key: string) => store.get(String(key)) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        store.set(String(key), String(value));
+      }),
+      removeItem: vi.fn((key: string) => {
+        store.delete(String(key));
+      }),
+      clear: vi.fn(() => {
+        store.clear();
+      }),
+    };
+  })();
 
-// Mock matchMedia
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
-});
+  Object.defineProperty(window, 'localStorage', {
+    value: localStorageMock,
+  });
 
-// Mock navigator.clipboard
-Object.defineProperty(navigator, 'clipboard', {
-  value: {
-    writeText: vi.fn().mockResolvedValue(undefined),
-  },
-});
+  // Mock matchMedia
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+
+  // Mock navigator.clipboard
+  Object.defineProperty(navigator, 'clipboard', {
+    value: {
+      writeText: vi.fn().mockResolvedValue(undefined),
+    },
+  });
+}
 
 // Mock fetch
 global.fetch = vi.fn();

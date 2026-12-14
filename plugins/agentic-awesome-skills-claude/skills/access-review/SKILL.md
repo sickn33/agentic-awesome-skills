@@ -1,7 +1,6 @@
 ---
 name: access-review
-description: Conduct periodic access reviews and certifications. Implement access
-  governance and recertification workflows. Use when managing access compliance.
+description: "Use for quarterly access audits and permission recertification in AWS IAM, GitHub and Okta. Review possible dormant accounts, record owner decisions and prepare evidence from approved exports."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -19,7 +18,7 @@ metadata:
 
 # Access Review
 
-Implement periodic access review processes for AWS IAM, GitHub, Okta, and other identity providers, including automated reporting, certification workflows, and unused permission detection.
+Implement periodic access review processes for AWS IAM, GitHub, Okta, and other identity providers, including reporting, certification workflows, and unused permission detection.
 
 ## Access Review Process
 
@@ -111,69 +110,20 @@ revoked solely because a report marks it stale.
 
 ## GitHub Access Review
 
-```bash
-#!/usr/bin/env bash
-# github-access-review.sh - Partial organization inventory
-set -euo pipefail
-umask 077
+Use approved private exports for one organization and review period. Keep each
+run in a new private location. Preserve prior reports and record missing scopes,
+permission errors, page counts and export times before joining records.
 
-ORG="your-org"
-OUTPUT_DIR="./access-review/github/$(date +%Y-%m)"
-mkdir -p "$OUTPUT_DIR"
+| Evidence | Decision to review | Limits |
+| --- | --- | --- |
+| Organization membership and owner roster | Does every owner still have a current sponsor? | Site administration alone does not establish organization ownership. |
+| Repository grants and team membership | Can the reviewer trace direct and inherited roles to an approved request? | Check expected repositories against the export inventory. |
+| Outside collaborators and pending invitations | Is there an active sponsor and an expiry date? | A pending invitation is distinct from active membership. |
+| Deploy key inventory | Does a current service owner confirm the need for each grant? | Use opaque identifiers only. Never collect key material. |
 
-echo "=== GitHub Organization Access Review ==="
-
-echo "--- Organization Members ---"
-gh api orgs/$ORG/members --paginate \
-  --jq '.[] | [.login, .site_admin] | @csv' \
-  > "$OUTPUT_DIR/org-members.csv"
-
-echo "--- Organization Owners ---"
-gh api "orgs/$ORG/members?role=admin" --paginate \
-  --jq '.[] | .login' \
-  > "$OUTPUT_DIR/org-owners.txt"
-
-echo "--- Outside Collaborators ---"
-gh api orgs/$ORG/outside_collaborators --paginate \
-  --jq '.[] | .login' \
-  > "$OUTPUT_DIR/outside-collaborators.txt"
-
-echo "--- Repository Access Per Repo ---"
-for repo in $(gh api "orgs/$ORG/repos" --paginate --jq '.[].name'); do
-  echo "Repo: $repo"
-  gh api "repos/$ORG/$repo/collaborators" --paginate \
-    --jq '.[] | [.login, .role_name] | @csv' \
-    > "$OUTPUT_DIR/repo-$repo-access.csv"
-done
-
-echo "--- Team Memberships ---"
-for team in $(gh api orgs/$ORG/teams --paginate --jq '.[].slug'); do
-  echo "Team: $team"
-  gh api "orgs/$ORG/teams/$team/members" --paginate \
-    --jq '.[] | .login' \
-    > "$OUTPUT_DIR/team-$team-members.txt"
-done
-
-echo "--- Pending Invitations ---"
-gh api orgs/$ORG/invitations --paginate \
-  --jq '.[] | [.login, .email, .role, .created_at] | @csv' \
-  > "$OUTPUT_DIR/pending-invitations.csv"
-
-echo "--- Deploy Keys ---"
-for repo in $(gh api "orgs/$ORG/repos" --paginate --jq '.[].name'); do
-  keys=$(gh api "repos/$ORG/$repo/keys" --jq '.[].title' 2>/dev/null)
-  if [ -n "$keys" ]; then
-    echo "$repo: $keys"
-  fi
-done > "$OUTPUT_DIR/deploy-keys.txt"
-
-# Branch/ruleset enforcement needs a separate authorized read of each repository's
-# actual default/protected branches, classic protection and repository/org rulesets.
-# A 403/404 is unknown or absent for that API, not proof the branch is unprotected.
-# site_admin is GitHub site administration, NOT an organization-owner indicator.
-
-echo "Report generated in $OUTPUT_DIR"
-```
+For a denied, truncated or missing export mark the relevant scope incomplete.
+Do not infer that a missing repository has no grants. Keep branch policy review
+separate from membership certification.
 
 ## Okta Access Review
 
@@ -187,107 +137,51 @@ Factor enrollment is not proof that the current sign-on policy requires MFA or
 that a user's enrollment is usable. Compare current authenticators, policy and
 assignment data before recommendations. Keep names/email inventories restricted.
 
-## Unused Permission Detection
+## Review service activity and external access separately
+
+Use an authorized export for a single scope and time window. Require the export
+owner to reconcile all pages with the expected inventory. Preserve the scope,
+report date and any collection errors with the evidence. Only mark coverage
+complete after that reconciliation. A final page alone cannot establish coverage.
+
+For activity review, compare timezone-aware timestamps to an agreed cutoff.
+Old activity prompts owner review. Missing, unsupported or malformed history
+stays unknown. The following local example takes a verified coverage flag and
+a normalized ISO timestamp. It makes no network calls or permission changes.
 
 ```python
-"""
-Detect unused IAM permissions using CloudTrail and IAM Access Analyzer.
-Generates recommendations for right-sizing access.
-"""
-import boto3
-import json
-import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
-
-def analyze_iam_usage(days_lookback=90):
-    """Analyze IAM user and role activity against granted permissions."""
-    iam = boto3.client("iam")
-
-    report = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "lookback_days": days_lookback,
-        "findings": [],
-    }
-
-    users = (user for page in iam.get_paginator("list_users").paginate() for user in page["Users"])
-    for user in users:
-        username = user["UserName"]
-
-        # Get service last accessed data
-        job_id = iam.generate_service_last_accessed_details(
-            Arn=user["Arn"]
-        )["JobId"]
-
-        for attempt in range(60):
-            result = iam.get_service_last_accessed_details(JobId=job_id)
-            if result["JobStatus"] == "COMPLETED":
-                break
-            if result["JobStatus"] == "FAILED":
-                raise RuntimeError("IAM last-access job failed")
-            time.sleep(2)
-        else:
-            raise TimeoutError("IAM last-access job exceeded polling budget")
-        services = list(result["ServicesLastAccessed"])
-        while result.get("IsTruncated"):
-            result = iam.get_service_last_accessed_details(JobId=job_id, Marker=result["Marker"])
-            services.extend(result["ServicesLastAccessed"])
-
-        threshold = datetime.now(timezone.utc) - timedelta(days=days_lookback)
-        unused_services = []
-
-        for service in services:
-            last_accessed = service.get("LastAuthenticated")
-            if last_accessed is None or last_accessed < threshold:
-                unused_services.append({
-                    "service": service["ServiceNamespace"],
-                    "last_accessed": str(last_accessed) if last_accessed else "Unknown/no recorded activity",
-                })
-
-        if unused_services:
-            report["findings"].append({
-                "type": "unused_permissions",
-                "user": username,
-                "arn": user["Arn"],
-                "unused_service_count": len(unused_services),
-                "unused_services": unused_services[:10],
-                "recommendation": "Review and remove unused service permissions",
-            })
-
-    return report
-
-
-def list_external_access_candidates():
-    """External-access findings are not a full effective-privilege/unused-access analysis."""
-    analyzer = boto3.client("accessanalyzer")
-
-    findings = analyzer.list_findings(
-        analyzerArn="arn:aws:access-analyzer:us-east-1:123456789012:analyzer/org-analyzer",
-        filter={
-            "status": {"eq": ["ACTIVE"]},
-            "resourceType": {"eq": ["AWS::IAM::Role"]},
-        },
-    )
-
-    return [
-        {
-            "resource": f["resource"],
-            "resource_type": f["resourceType"],
-            "condition": f.get("condition", {}),
-            "principal": f.get("principal", {}),
-            "action": f.get("action", []),
-            "created_at": str(f["createdAt"]),
-        }
-        for f in findings.get("findings", [])
-    ]
+def review_activity(last_seen, cutoff, *, coverage_complete):
+    if coverage_complete is not True:
+        return "incomplete_scope"
+    if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
+        raise ValueError("Provide a timezone-aware cutoff")
+    if not isinstance(last_seen, str):
+        return "unknown"
+    try:
+        observed = datetime.fromisoformat(last_seen)
+    except ValueError:
+        return "unknown"
+    if observed.utcoffset() is None:
+        return "unknown"
+    return "owner_review" if observed < cutoff else "activity_recorded"
 ```
 
+With a cutoff of `2026-01-01T00:00:00+00:00`, a complete record dated
+`2025-12-01T00:00:00+00:00` returns `owner_review`. The same record from
+an unfinished export returns `incomplete_scope`. Neither result authorizes revocation.
+
+For external access, use a separate complete report for the approved account
+and region. Review the resource, principal, action and conditions with the
+resource owner. An external grant can be legitimate. It says nothing about
+last use. Record exceptions and follow-up dates separately from activity.
 
 ## Contents
 
-- [Certification Workflow Automation](references/details.md)
-- [Access Review Checklist](references/details.md)
-- [Best Practices](references/details.md)
+- [Certification Workflow Automation](references/details.md#certification-workflow-automation)
+- [Access Review Checklist](references/details.md#access-review-checklist)
+- [Best Practices](references/details.md#best-practices)
 
 ## When to Use
 
@@ -305,7 +199,10 @@ def list_external_access_candidates():
 ### Example
 
 ```markdown
-Map this skill's control checklist to our current evidence and list gaps.
+Using the redacted team membership export and owner roster, list accounts
+with no current owner. Separate confirmed departures from missing evidence.
+Return the account alias, permission, reviewer, decision and follow-up date.
+Do not change any access.
 ```
 
 > Adapted from [BagelHole/DevOps-Security-Agent-Skills](https://github.com/BagelHole/DevOps-Security-Agent-Skills) (MIT); frontmatter, When to Use/Limitations, and safety boundaries added for upstream compliance. Docs-only import: helper scripts and templates not bundled.

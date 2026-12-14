@@ -27,8 +27,9 @@ in them land in a shipped artifact, so the confidentiality rule applies to them 
 2. Write a theme config deriving from the deck's current `:root` tokens (open the deck and
    copy the literal values; mermaid can't read CSS variables):
 
+**$STAGE/mermaid-config.json: values from the DECK'S CURRENT THEME, not hardcoded olive**
+
 ```json
-// $STAGE/mermaid-config.json: values from the DECK'S CURRENT THEME, not hardcoded olive
 {
   "theme": "base",
   "themeVariables": {

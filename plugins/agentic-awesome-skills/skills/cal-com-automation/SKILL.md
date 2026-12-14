@@ -204,7 +204,7 @@ Automate Cal.com scheduling operations through Composio's Cal toolkit via Rube M
 | Get org ID | CAL_GET_ORGANIZATION_ID | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Cal.com connection in Rube MCP to check team availability or manage a booking. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

@@ -1,7 +1,6 @@
 ---
 name: change-management
-description: Implement change management processes. Configure CAB reviews, change
-  windows, and rollback procedures. Use when managing production changes.
+description: "Review production change requests, classify risk and plan CAB approval, emergency changes and freeze exceptions. Use for change records and deployment traceability."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

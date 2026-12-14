@@ -13,7 +13,7 @@ license_source: https://github.com/hyhmrright/logic-lens/blob/main/LICENSE
 # Logic-Lens — Fault Locate
 ## When to Use
 
-Use this skill when you need locate the root cause of a CONFIRMED failure via backward-then-forward semi-formal tracing. Trigger when the user provides a stack trace, failing assertion, error message, or specific wrong-value observation — "find the bug", "this test is failing", "track down this crash", "why is...
+Use when a failure is confirmed and the goal is to trace it to its cause. Reproduce the input, locate the divergence and check the proposed explanation.
 
 
 ## Setup

@@ -40,7 +40,7 @@ Version, app names/icons and installation layout are version-specific. Verify cu
 ### Step 2: Dual-Workspace Setup
 
 1. Open both the **Antigravity IDE** and **Antigravity 2.0** applications.
-2. Load the same project directory (e.g., `C:/Users/erwinpzocikk/Dev/GroupProjects/intIntercatedraAdmin`) in both apps.
+2. Open the agreed project root in both apps. Keep concurrent edits in separate paths or isolated checkouts.
 3. In the Agent Manager (white icon), configure your Agent pool. Assign specialized roles (e.g., `frontend-agent`, `backend-agent`, `qa-validator`).
 
 ### Step 3: Coordinating Agent Execution

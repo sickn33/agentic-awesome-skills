@@ -13,7 +13,9 @@ license_source: https://github.com/huggingface/skills/blob/main/LICENSE
 # Hugging Face Dataset Viewer
 ## When to Use
 
-Use this skill when you need hugging Face Dataset Viewer.
+Use to inspect a Hugging Face dataset through the Dataset Viewer before loading it locally.
+
+<!-- AAS modified the usage guidance on 2026-12-12. -->
 
 
 Use this skill to execute read-only Dataset Viewer API calls for dataset exploration and extraction.

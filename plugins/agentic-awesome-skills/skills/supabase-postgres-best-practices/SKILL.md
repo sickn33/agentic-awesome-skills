@@ -1,6 +1,6 @@
 ---
 name: supabase-postgres-best-practices
-description: Postgres performance optimization and best practices from Supabase. Use this skill when writing, reviewing, or optimizing Postgres queries, schema designs, or database configurations.
+description: "Use the Supabase agent-skills reference files for Postgres query plans, indexes, connection pooling and row-level security reviews."
 risk: critical
 source: https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices
 source_repo: supabase/agent-skills
@@ -13,7 +13,7 @@ license_source: https://github.com/supabase/agent-skills/blob/main/LICENSE
 # Supabase Postgres Best Practices
 ## When to Use
 
-Use this skill when you need postgres performance optimization and best practices from Supabase. Use this skill when writing, reviewing, or optimizing Postgres queries, schema designs, or database configurations.
+Choose this bundle for the Supabase reference layout under `references/`. The community edition `postgres-best-practices` uses `rules/` and includes a compiled guide. The two editions overlap.
 
 
 Comprehensive performance optimization guide for Postgres, maintained by Supabase. Contains rules across 8 categories, prioritized by impact to guide automated query optimization and schema design.

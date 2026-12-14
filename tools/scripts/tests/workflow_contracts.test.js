@@ -354,6 +354,7 @@ function assertTrustedReviewCheckout(workflow) {
       ref: '${{ github.event.pull_request.head.sha }}',
       path: "pr-content",
       "fetch-depth": 0,
+      filter: "blob:none",
       "persist-credentials": false,
     },
     {
@@ -782,3 +783,26 @@ for (const guide of ["docs/users/codex-cli-skills.md", "docs/users/claude-code-s
     fs.rmSync(directory, { recursive: true, force: true });
   }
 }
+
+test("review and hygiene retain full history without fetching historical blobs", () => {
+  for (const [file, job] of [["skill-review", "review-attempt"], ["repo-hygiene", "source-health"]]) {
+    const workflow = yaml.parse(fs.readFileSync(path.resolve(__dirname, "../../../.github/workflows", file + ".yml"), "utf8"));
+    const checkout = workflow.jobs[job].steps.find(step => step.uses?.startsWith("actions/checkout@"));
+    assert.strictEqual(checkout.with["fetch-depth"], 0);
+    assert.strictEqual(checkout.with.filter, "blob:none");
+    assert.strictEqual(checkout.with["persist-credentials"], false);
+  }
+});
+
+test("only precompressed candidate uploads skip compression", () => {
+  for (const [file, candidate] of [
+    ["aas-agent-first-preview", "aas-preview-candidate"],
+    ["distribution-candidate", "runtime-candidate-${{ github.run_attempt }}"],
+  ]) {
+    const workflow = yaml.parse(fs.readFileSync(path.resolve(__dirname, "../../../.github/workflows", file + ".yml"), "utf8"));
+    const uploads = Object.values(workflow.jobs).flatMap(job => job.steps || [])
+      .filter(step => step.uses?.startsWith("actions/upload-artifact@"));
+    assert.deepStrictEqual(uploads.filter(step => step.with["compression-level"] === 0)
+      .map(step => step.with.name), [candidate]);
+  }
+});

@@ -13,7 +13,7 @@ license_source: https://github.com/ibelick/ui-skills/blob/main/LICENSE
 # fixing-motion-performance
 ## When to Use
 
-Use this skill when you need audit and fix animation performance issues including layout thrashing, compositor properties, scroll-linked motion, and blur effects. Use when animations stutter, transitions jank, or reviewing CSS/JS animation performance.
+Use this skill to audit and fix animation performance issues including layout thrashing, compositor properties, scroll-linked motion, and blur effects. Use when animations stutter, transitions jank, or reviewing CSS/JS animation performance.
 
 
 Fix animation performance issues.

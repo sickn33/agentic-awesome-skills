@@ -302,7 +302,7 @@ Environment.SetEnvironmentVariable("PLAYWRIGHT_SERVICE_URL", serviceUrl.ToString
 - [Quickstart: Run Playwright Tests at Scale](https://learn.microsoft.com/en-us/azure/playwright-testing/quickstart-run-end-to-end-tests)
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Playwright workspaces through Resource Manager.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

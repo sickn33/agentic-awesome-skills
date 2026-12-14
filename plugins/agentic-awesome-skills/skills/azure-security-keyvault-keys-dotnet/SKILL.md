@@ -409,7 +409,7 @@ catch (RequestFailedException ex)
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/keyvault/Azure.Security.KeyVault.Keys |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Key Vault keys and perform cryptographic operations without exporting private keys.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

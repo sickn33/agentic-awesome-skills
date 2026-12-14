@@ -166,8 +166,9 @@ console.log(performance.getEntriesByType('measure'));
 ```
 
 **VS Code Debugger Configuration:**
+**.vscode/launch.json**
+
 ```json
-// .vscode/launch.json
 {
     "version": "0.2.0",
     "configurations": [

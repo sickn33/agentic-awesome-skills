@@ -101,3 +101,10 @@ test("archive ancestor collisions use normalized paths in either entry order", (
     { name: "package/a/one" }, { name: "package/a/two" }, { name: "package/a", type: "5" },
   ])));
 });
+
+test("compressed package limit accepts the boundary and rejects one byte over before extraction", () => {
+  const bytes = gzipSync(smallTar([{ name: "package/example" }]));
+  const parse = (maxCompressedBytes) => parsePackageArchive(bytes, { limits: { maxCompressedBytes } });
+  assert.equal(parse(bytes.length).fileCount, 1);
+  assert.throws(() => parse(bytes.length - 1), { code: "AAS_ARCHIVE_COMPRESSED_SIZE" });
+});

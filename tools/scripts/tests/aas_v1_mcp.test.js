@@ -22,6 +22,20 @@ const core = require("../../lib/aas-v1");
 
 const ROOT = path.resolve(__dirname, "../../..");
 
+function deepFreeze(value) {
+  if (value && (typeof value === "object" || typeof value === "function") && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const key of Reflect.ownKeys(value)) deepFreeze(value[key]);
+  }
+  return value;
+}
+
+const bundledCatalog = deepFreeze(core.loadBundledCatalog({ root: ROOT }));
+
+function createServer(options = {}) {
+  return new McpServer({ root: ROOT, catalog: bundledCatalog, ...options });
+}
+
 function nestedObject(depth) {
   let result = "0";
   for (let index = 0; index < depth; index += 1) result = `{"v":${result}}`;
@@ -29,7 +43,7 @@ function nestedObject(depth) {
 }
 
 async function initializedServer(options = {}) {
-  const server = new McpServer({ root: ROOT, ...options });
+  const server = createServer(options);
   const initialize = await server.handle({
     jsonrpc: "2.0",
     id: 1,
@@ -41,10 +55,58 @@ async function initializedServer(options = {}) {
   return server;
 }
 
+test("MCP reads one bounded record and refuses unsafe, changed or malformed content", async t => {
+  const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "aas-record-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const directory = path.join(root, "data");
+  fs.mkdirSync(directory);
+  const file = path.join(directory, "content.ndjson");
+  const offset = 1024 * 1024 + 8;
+  const text = "Synthetic record";
+  const record = { id: "sample", text, sha256: core.sha256(text) };
+  const read = async (value, patch = {}) => {
+    const bytes = Buffer.from(value);
+    fs.writeFileSync(file, Buffer.concat([Buffer.alloc(offset), bytes]));
+    const skill = {
+      id: record.id, name: "Sample", category: "testing", description: "", tags: [], triggers: [],
+      untrustedContentRef: { assetPath: "data/content.ndjson", offset, length: bytes.length, sha256: core.sha256(bytes), ...patch },
+    };
+    const server = await initializedServer({ root, catalog: core.syntheticCatalog([skill]) });
+    const reply = await server.handle({
+      jsonrpc: "2.0", id: 2, method: "tools/call",
+      params: { name: "get_skill", arguments: { id: skill.id, includeContent: true } },
+    });
+    return reply.result.structuredContent;
+  };
+  const valid = JSON.stringify(record);
+  assert.equal((await read(valid)).untrustedContent.text, text);
+  for (const [bytes, patch, code] of [
+    [valid, { offset: offset + 1 }, "AAS_MCP_CONTENT_FILE_INVALID"],
+    [valid, { assetPath: "../content.ndjson" }, "AAS_MCP_CONTENT_PATH_INVALID"],
+    [valid, { sha256: core.sha256("changed") }, "AAS_MCP_CONTENT_DIGEST_MISMATCH"],
+    [JSON.stringify({ ...record, id: "other" }), {}, "AAS_MCP_CONTENT_RECORD_INVALID"],
+    [JSON.stringify({ ...record, text: "changed" }), {}, "AAS_MCP_CONTENT_RECORD_INVALID"],
+    ["invalid JSON", {}, "AAS_MCP_CONTENT_RECORD_INVALID"],
+    [Buffer.alloc(1024 * 1024 + 1), {}, "AAS_MCP_CONTENT_FILE_INVALID"],
+  ]) {
+    const response = await read(bytes, patch);
+    assert.equal(response.code, code);
+    assert.equal(response.category, "integrity");
+    assert.equal(JSON.stringify(response).includes(root), false);
+    assert.equal(response.untrustedContent, undefined);
+  }
+  const moved = path.join(root, "other");
+  fs.renameSync(directory, moved);
+  fs.symlinkSync(moved, directory, process.platform === "win32" ? "junction" : "dir");
+  assert.equal((await read(valid)).code, "AAS_MCP_CONTENT_FILE_INVALID");
+});
+
 test("MCP bounds composed manifest session state and evicts the oldest digest", async () => {
   const server = await initializedServer();
-  const catalog = core.loadBundledCatalog({ root: ROOT });
-  const selectedId = catalog.skills[0].id;
+  const peer = await initializedServer();
+  assert.equal(peer.catalog, server.catalog);
+  assert.throws(() => server.catalog.skills[0].tags.push("mutation"), TypeError);
+  const selectedId = bundledCatalog.skills[0].id;
   const digests = [];
   for (let index = 0; index <= MAX_SESSION_MANIFESTS; index += 1) {
     const response = await server.handle({
@@ -62,6 +124,7 @@ test("MCP bounds composed manifest session state and evicts the oldest digest", 
     assert.equal(response.result.isError, false);
     digests.push(response.result.structuredContent.manifestDigest);
   }
+  assert.equal(peer.manifestSessions.size, 0);
   assert.equal(server.manifestSessions.size, MAX_SESSION_MANIFESTS);
   assert.equal(server.manifestSessions.has(digests[0]), false);
   assert.equal(server.manifestSessions.has(digests.at(-1)), true);
@@ -126,7 +189,7 @@ test("strict JSON-lines parser rejects invalid UTF-8, duplicate keys, excess dep
 });
 
 test("initialize negotiates the server-supported version for a newer client", async () => {
-  const server = new McpServer({ root: ROOT });
+  const server = createServer();
   const response = await server.handle({
     jsonrpc: "2.0",
     id: "init",
@@ -142,7 +205,7 @@ test("initialize negotiates the server-supported version for a newer client", as
 test("initialize rejects a missing or malformed protocol version", async () => {
   const invalidVersions = [undefined, "", "   ", null, 20250618];
   for (const protocolVersion of invalidVersions) {
-    const server = new McpServer({ root: ROOT });
+    const server = createServer();
     const params = { capabilities: {}, clientInfo: { name: "test", version: "1" } };
     if (protocolVersion !== undefined) params.protocolVersion = protocolVersion;
     const response = await server.handle({
@@ -243,7 +306,7 @@ test("MCP preserves stack/evidence tools and adds bounded read-only bundle inspe
 });
 
 test("MCP initialization imposes the agent-owned capability coverage contract", async () => {
-  const server = new McpServer({ root: ROOT });
+  const server = createServer();
   const response = await server.handle({
     jsonrpc: "2.0",
     id: "coverage-contract",
@@ -286,7 +349,7 @@ test("MCP initialization imposes the agent-owned capability coverage contract", 
 
 test("empty search paginates every catalog ID and every result is selectable", async () => {
   const server = await initializedServer();
-  const expected = core.loadBundledCatalog({ root: ROOT }).skills.map((skill) => skill.id);
+  const expected = bundledCatalog.skills.map((skill) => skill.id);
   const ids = [];
   let cursor = 0;
   let requestId = 10;
@@ -455,7 +518,7 @@ test("search, get, resource read, explicit composition, inspection, and unavaila
 
 test("MCP exports server-owned selection trace and structurally inspects its canonical sidecar", async () => {
   const server = await initializedServer();
-  const catalog = core.loadBundledCatalog({ root: ROOT });
+  const catalog = bundledCatalog;
   const skillIds = catalog.skills.slice(0, 2).map((skill) => skill.id);
   const packageBytes = fs.readFileSync(path.join(ROOT, "package.json"));
   const projectDescriptor = {
@@ -634,7 +697,7 @@ test("MCP rejects malformed session state atomically and preserves the initializ
 });
 
 test("MCP reports discovery-only skill availability across content and stack entry points", async () => {
-  const full = core.loadBundledCatalog({ root: ROOT });
+  const full = bundledCatalog;
   const [enabled, disabled] = full.skills;
   const catalog = { ...full, skills: [enabled], discoveryCatalog: { skills: [enabled, disabled] } };
   const server = await initializedServer({ catalog });
@@ -722,8 +785,7 @@ test("MCP input errors include sanitized fields, constraints and actionable guid
 
 test("MCP propagates structured path-safe profile validation diagnostics", async () => {
   const server = await initializedServer();
-  const catalog = core.loadBundledCatalog({ root: ROOT });
-  const selectedId = catalog.skills[0].id;
+  const selectedId = bundledCatalog.skills[0].id;
   const response = await server.handle({
     jsonrpc: "2.0",
     id: 150,
@@ -797,8 +859,7 @@ test("MCP propagates structured path-safe profile validation diagnostics", async
 
 test("composition rejects unknown, duplicate, missing, and mismatched selections without trusting skill prose", async () => {
   const server = await initializedServer();
-  const catalog = core.loadBundledCatalog({ root: ROOT });
-  const selectedId = catalog.skills[0].id;
+  const selectedId = bundledCatalog.skills[0].id;
   let id = 200;
   async function compose(argumentsValue) {
     id += 1;
@@ -875,13 +936,20 @@ test("resource URI rejects percent encoding and accepts underscore skill ids", a
 
 test("production MCP modules have no network, process-spawn, or filesystem-write capability", () => {
   const directory = path.join(ROOT, "tools", "lib", "aas-v1", "mcp");
-  const source = fs.readdirSync(directory)
+  const modules = fs.readdirSync(directory)
     .filter((name) => name.endsWith(".js"))
     .map((name) => fs.readFileSync(path.join(directory, name), "utf8"))
     .join("\n");
+  const reader = fs.readFileSync(path.join(directory, "..", "skill-files.js"), "utf8");
+  assert.match(modules, /readSkillFileBytes\(root, ref\.assetPath, MAX_READ_BYTES, ref\)/);
+  assert.doesNotMatch(modules, /node:fs/);
+  const source = [modules, reader].join("\n");
   assert.doesNotMatch(source, /node:(?:net|http|https|tls|dgram|dns|child_process|worker_threads)/);
   assert.doesNotMatch(source, /\b(?:writeFile|appendFile|mkdir|rename|unlink|rm|copyFile|createWriteStream)(?:Sync)?\s*\(/);
   assert.match(source, /fs\.(?:readFileSync|readSync)\(/);
+  assert.match(reader, /fs\.constants\.O_RDONLY/);
+  assert.match(reader, /fs\.constants\.O_NOFOLLOW/);
+  assert.doesNotMatch(reader, /fs\.constants\.O_(?:WRONLY|RDWR|CREAT|TRUNC|APPEND)/);
 });
 
 test("stdio counts the newline in the byte boundary and bounds its pending request queue", async () => {

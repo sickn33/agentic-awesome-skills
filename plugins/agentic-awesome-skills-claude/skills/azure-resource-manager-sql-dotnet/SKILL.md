@@ -330,7 +330,7 @@ catch (RequestFailedException ex)
 | `Microsoft.EntityFrameworkCore.SqlServer` | ORM for SQL Server | `dotnet add package Microsoft.EntityFrameworkCore.SqlServer` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Azure SQL servers, databases and elastic pools.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

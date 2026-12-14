@@ -90,6 +90,10 @@ result count and pages bounded by the agreed scope. If a service fails, report t
 failure or use another explicitly authorized backend. Do not silently switch to
 credentialed providers, retry indefinitely, or treat an error as an empty search.
 
+If an authorized public page needs JavaScript or interaction, use the
+`webrouter-browser` skill. For private, signed, or sign-in URLs, skip hosted
+extraction and ask the user before opening a local browser session.
+
 ### 3. Verify and report
 
 Check whether each material claim is supported by a page actually read. Record source

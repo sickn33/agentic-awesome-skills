@@ -206,7 +206,7 @@ Automate Miro whiteboard operations through Composio's Miro toolkit via Rube MCP
 | Get connectors | MIRO_GET_CONNECTORS2 | board_id |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Miro connection in Rube MCP to work with boards and their items. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

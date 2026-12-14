@@ -153,8 +153,9 @@ async function incrementViews(postId: string) {
 
 ### Indexes
 
+**firestore.indexes.json**
+
 ```json
-// firestore.indexes.json
 {
   "indexes": [
     {
@@ -246,8 +247,9 @@ export const onMessageCreated = onDocumentCreated(
 
 ## Hosting
 
+**firebase.json**
+
 ```json
-// firebase.json
 {
   "hosting": {
     "public": "dist",
@@ -290,8 +292,9 @@ firebase emulators:start --import=./emulator-data
 # Emulator UI at http://localhost:4000
 ```
 
+**firebase.json — emulator config**
+
 ```json
-// firebase.json — emulator config
 {
   "emulators": {
     "auth": { "port": 9099 },

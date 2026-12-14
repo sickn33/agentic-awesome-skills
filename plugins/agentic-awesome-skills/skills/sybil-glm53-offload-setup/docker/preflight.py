@@ -54,20 +54,25 @@ def odirect(path):
     probe = os.path.join(path, f".odirect-probe-{os.getpid()}") if os.path.isdir(path) else None
     try:
         if probe:
-            fd = os.open(probe, os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_DIRECT, 0o600)
+            fd = os.open(probe, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_DIRECT, 0o600)
             try:
-                buf.write(b"\x5a" * BLOCK)
+                # Keep the new inode open but remove its directory entry before I/O.
+                os.unlink(probe)
+                buf[:] = b"\x5a" * BLOCK
                 if os.pwritev(fd, [buf], 0) != BLOCK:
                     raise OSError("short O_DIRECT write")
+                buf[:] = b"\x00" * BLOCK
                 if os.preadv(fd, [buf], 0) != BLOCK:
                     raise OSError("short O_DIRECT read")
+                if buf[:] != b"\x5a" * BLOCK:
+                    raise OSError("O_DIRECT readback mismatch")
             finally:
                 os.close(fd)
-                os.unlink(probe)
         else:
             fd = os.open(path, os.O_RDONLY | os.O_DIRECT)
             try:
-                os.preadv(fd, [buf], 0)
+                if os.preadv(fd, [buf], 0) != BLOCK:
+                    raise OSError("short O_DIRECT read")
             finally:
                 os.close(fd)
     except OSError as e:
@@ -78,6 +83,8 @@ def odirect(path):
         else:
             print(f"[glm53] ERROR: O_DIRECT {what} at {path} ({fstype(path)}) failed: {e.strerror or e}", file=sys.stderr)
         return 1
+    finally:
+        buf.close()
     return 0
 
 

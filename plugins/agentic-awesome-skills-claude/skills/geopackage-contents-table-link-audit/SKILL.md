@@ -19,7 +19,7 @@ Compare registered feature, tile and attribute tables with an independent invent
 ## When to Use
 
 - Use when a renamed table still appears in gpkg_contents and clients display a broken layer.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-feature-geometry-registration-audit` if the feature table exists but its spatial column is misregistered.
 
 ## Prerequisites
 

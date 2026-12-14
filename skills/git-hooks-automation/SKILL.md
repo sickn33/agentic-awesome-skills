@@ -1,7 +1,7 @@
 ---
 name: git-hooks-automation
 description: "Master Git hooks setup with Husky, lint-staged, pre-commit framework, and commitlint. Automate code quality gates, formatting, linting, and commit message enforcement before code reaches CI."
-risk: safe
+risk: critical
 source: community
 date_added: "2026-03-07"
 ---
@@ -9,6 +9,8 @@ date_added: "2026-03-07"
 # Git Hooks Automation
 
 Automate code quality enforcement at the Git level. Set up hooks that lint, format, test, and validate before commits and pushes ever reach your CI pipeline — catching issues in seconds instead of minutes.
+
+Installing a hook changes which code runs during Git operations. Review all commands and preserve existing hooks. Confirm the repository and scope before installing.
 
 ## When to Use This Skill
 
@@ -324,15 +326,19 @@ jobs:
 
 ### Performance Issues
 
+**Whole-tree hook (comparison only)**
+
 ```json
-// ❌ Slow: runs on ALL files every commit
 {
   "scripts": {
     "precommit": "eslint src/ && prettier --write src/"
   }
 }
+```
 
-// ✅ Fast: lint-staged runs ONLY on staged files
+**Staged-file alternative**
+
+```json
 {
   "lint-staged": {
     "*.{js,ts}": ["eslint --fix", "prettier --write"]

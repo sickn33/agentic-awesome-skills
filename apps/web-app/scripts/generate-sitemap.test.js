@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { buildSitemap, generateSitemapXml, getSeoLandingPaths, selectTopSkillEntries } from './generate-sitemap.js';
 import { getDocsMetadata } from './docs-metadata.js';
@@ -115,4 +116,11 @@ describe('sitemap generation script helpers', () => {
     const ids = [...xml.matchAll(/<loc>https:\/\/example\.com\/skill\/([^/]+)\/<\/loc>/g)].map(match => match[1]);
     expect(ids.sort()).toEqual(catalog.map(skill => skill.id).sort());
   });
+});
+
+it('preserves input order for equally ranked case and accent variants', () => {
+  const skills = ['zulu', 'Écho', 'echo', 'ECHO', 'alpha'].map((id) => ({ id }));
+  const expected = ['alpha', 'Écho', 'echo', 'ECHO', 'zulu'].map((id) => `/skill/${encodeURIComponent(id)}`);
+  expect(selectTopSkillEntries(skills)).toEqual(expected);
+  expect(selectTopSkillEntries(skills, 3)).toEqual(expected.slice(0, 3));
 });

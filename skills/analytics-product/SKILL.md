@@ -174,6 +174,8 @@ def calculate_cohort_retention(events_df):
     return retention
 ```
 
+Depois da tabela, enumere todas as semanas desde a semana 0 ate o horizonte pedido, inclusive colunas ausentes. Para cada cohort com base positiva, use o total inicial da semana 0. Preencha uma celula ausente com zero somente se a semana estiver encerrada e a coleta completa. Mantenha semanas abertas ou sem cobertura como indisponiveis. Exemplo: se nenhum dos 10 usuarios voltou na semana 1 completa, reporte 0/10. Para uma cohort que ainda esta na semana 0, deixe a semana 1 pendente.
+
 ## Faixas ilustrativas de retencao (nao sao benchmarks de mercado)
 
 Estes numeros nao possuem fonte ou validacao externa. Use apenas como exemplo de formato; substitua por baseline observado de cohorts comparaveis e maturas.

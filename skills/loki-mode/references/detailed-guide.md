@@ -10,9 +10,9 @@
 3. **CHECK** `.loki/state/orchestrator.json` - Current phase/metrics
 4. **REVIEW** `.loki/queue/pending.json` - Next tasks
 5. **FOLLOW** RARV cycle: REASON, ACT, REFLECT, **VERIFY** (test your work!)
-6. **OPTIMIZE** Opus=planning, Sonnet=development, Haiku=unit tests/monitoring - 10+ Haiku agents in parallel
+6. **CHECK SCOPE** Use only approved tools and explicitly requested delegation within the current budget.
 7. **TRACK** Efficiency metrics: tokens, time, agent count per task
-8. **CONSOLIDATE** After task: Update episodic memory, extract patterns to semantic memory
+8. **CONSOLIDATE** Save only approved project notes with sensitive details removed.
 
 ### Key Files (Priority Order)
 | File | Purpose | Update When |
@@ -598,7 +598,7 @@ confidence < 0.40   -->  Escalate immediately
 
 ```yaml
 principles:
-  - "Less is more" - focused beats comprehensive
+  - Less is more — focused beats comprehensive
   - Manual selection outperforms automatic RAG
   - Fresh conversations per major task
   - Remove outdated information aggressively
@@ -666,7 +666,7 @@ See `references/production-patterns.md` for full practitioner patterns.
     +-- reports/            # Generated reports/dashboards
 ```
 
-See `references/architecture.md` for full structure and state schemas.
+Use the layout above and check [task records](task-queue.md) and [continuity](core-workflow.md) against the actual project. The historical architecture, MCP integration, spec-driven development and Claude best-practices appendices are absent from this distribution.
 
 ---
 
@@ -694,23 +694,19 @@ Detailed documentation is split into reference files for progressive loading:
 
 | Reference | Content |
 |-----------|---------|
-| `references/core-workflow.md` | Full RARV cycle, CONTINUITY.md template, autonomy rules |
-| `references/quality-control.md` | Quality gates, anti-sycophancy, blind review, severity blocking |
-| `references/openai-patterns.md` | OpenAI Agents SDK: guardrails, tripwires, handoffs, fallbacks |
-| `references/lab-research-patterns.md` | DeepMind + Anthropic: Constitutional AI, debate, world models |
-| `references/production-patterns.md` | HN 2025: What actually works in production, context engineering |
-| `references/advanced-patterns.md` | 2025 research: MAR, Iter-VF, GoalAct, CONSENSAGENT |
-| `references/tool-orchestration.md` | ToolOrchestra patterns: efficiency, rewards, dynamic selection |
-| `references/memory-system.md` | Episodic/semantic memory, consolidation, Zettelkasten linking |
-| `references/agent-types.md` | All 37 agent types with full capabilities |
-| `references/task-queue.md` | Queue system, dead letter handling, circuit breakers |
-| `references/sdlc-phases.md` | All phases with detailed workflows and testing |
-| `references/spec-driven-dev.md` | OpenAPI-first workflow, validation, contract testing |
-| `references/architecture.md` | Directory structure, state schemas, bootstrap |
-| `references/mcp-integration.md` | MCP server capabilities and integration |
-| `references/claude-best-practices.md` | Boris Cherny patterns, thinking mode, ledgers |
-| `references/deployment.md` | Cloud deployment instructions per provider |
-| `references/business-ops.md` | Business operation workflows |
+| [core-workflow.md](core-workflow.md) | Full RARV cycle, CONTINUITY.md template, autonomy rules |
+| [quality-control.md](quality-control.md) | Quality gates, anti-sycophancy, blind review, severity blocking |
+| [openai-patterns.md](openai-patterns.md) | OpenAI Agents SDK: guardrails, tripwires, handoffs, fallbacks |
+| [lab-research-patterns.md](lab-research-patterns.md) | DeepMind + Anthropic: Constitutional AI, debate, world models |
+| [production-patterns.md](production-patterns.md) | HN 2025: What actually works in production, context engineering |
+| [advanced-patterns.md](advanced-patterns.md) | 2025 research: MAR, Iter-VF, GoalAct, CONSENSAGENT |
+| [tool-orchestration.md](tool-orchestration.md) | ToolOrchestra patterns: efficiency, rewards, dynamic selection |
+| [memory-system.md](memory-system.md) | Episodic/semantic memory, consolidation, Zettelkasten linking |
+| [agent-types.md](agent-types.md) | All 37 agent types with full capabilities |
+| [task-queue.md](task-queue.md) | Queue system, dead letter handling, circuit breakers |
+| [sdlc-phases.md](sdlc-phases.md) | All phases with detailed workflows and testing |
+| [deployment.md](deployment.md) | Cloud deployment instructions per provider |
+| [business-ops.md](business-ops.md) | Business operation workflows |
 
 ---
 

@@ -198,7 +198,7 @@ Automate Brevo (formerly Sendinblue) email marketing operations through Composio
 | List senders | BREVO_GET_ALL_SENDERS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Brevo connection in Rube MCP to prepare an email campaign or revise a reusable template. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

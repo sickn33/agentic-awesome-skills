@@ -229,7 +229,7 @@ If any criterion is unmet:
 If the design is high-impact, high-risk, or requires elevated confidence, you MUST hand off the finalized design and Decision Log to the `multi-agent-brainstorming` skill before implementation.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a feature idea needs clarification and comparison of approaches before implementation.
 
 ## Example
 

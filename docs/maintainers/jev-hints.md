@@ -57,6 +57,8 @@ Evaluate one skill without a diff range:
 npm run maintainer:jev-hints -- --skill-dir skills/my-skill
 ```
 
+Range and open-PR scans compare the common ancestor with the resolved head commit. Fetch enough history to compute it. This keeps changes made only on main out of the review budget. Open-PR scans skip a head that has moved since inventory. Refresh the inventory before retrying. Deleted guides are outside this advisory content review.
+
 When reviewing a PR without checking it out on `main`, use a worktree and point at it (skill content is read from the `--head` commit via Git):
 
 ```bash

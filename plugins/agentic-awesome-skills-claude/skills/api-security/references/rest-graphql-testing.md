@@ -55,19 +55,7 @@ GET /graphql?query=mutation+{+deleteUser(id:1)+}
 
 ### 参数注入
 
-```json
-// NoSQL 注入
-{"username": {"$gt": ""}, "password": {"$ne": ""}}
-
-// 批量赋值
-{"email": "user@example.com", "role": "admin", "isAdmin": true}
-
-// 参数污染
-GET /api/users?role=user&role=admin
-
-// JSON 数组注入
-{"ids": [1, 2, 3]} → {"ids": ["1 UNION SELECT ..."]}
-```
+核对字段类型、允许的属性和服务端校验规则。记录接口契约与实际行为的差异，避免在报告中保留敏感数据。
 
 ### SSRF via API
 

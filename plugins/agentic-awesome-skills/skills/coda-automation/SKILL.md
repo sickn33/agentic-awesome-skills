@@ -244,7 +244,7 @@ Confirm the exact doc/table/row IDs and requested change before writes. Permissi
 | List packs | CODA_LIST_PACKS | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Coda connection in Rube MCP to find a document, inspect table columns or update rows. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

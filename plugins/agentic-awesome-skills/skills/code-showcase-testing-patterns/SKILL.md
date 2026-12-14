@@ -1,6 +1,6 @@
 ---
 name: code-showcase-testing-patterns
-description: Jest testing patterns, factory functions, mocking strategies, and TDD workflow. Use when writing unit tests, creating test factories, or following TDD red-green-refactor cycle.
+description: "Use when writing Jest tests for React Native screens with theme providers, mocked GraphQL hooks or repeated setup. Build reusable factories and verify visible behavior after a press."
 risk: critical
 source: https://github.com/ChrisWiles/claude-code-showcase/tree/main/.claude/skills/testing-patterns
 source_repo: ChrisWiles/claude-code-showcase
@@ -13,7 +13,7 @@ license_source: https://github.com/ChrisWiles/claude-code-showcase/blob/main/LIC
 # Testing Patterns and Utilities
 ## When to Use
 
-Use this skill when you need jest testing patterns, factory functions, mocking strategies, and TDD workflow. Use when writing unit tests, creating test factories, or following TDD red-green-refactor cycle.
+Choose this edition for the Showcase examples. It overlaps with `testing-patterns`. Adapt imports, providers and scripts to the project. TSX examples assume project components and a compatible React Native Testing Library.
 
 
 ## Testing Philosophy
@@ -160,6 +160,8 @@ mockUseGetItemsQuery.mockReturnValue({
 
 ## Test Structure
 
+These are pending scenarios. Replace each todo with a real assertion before counting it as coverage.
+
 ```typescript
 describe('ComponentName', () => {
   beforeEach(() => {
@@ -167,16 +169,16 @@ describe('ComponentName', () => {
   });
 
   describe('Rendering', () => {
-    it('should render component with default props', () => {});
-    it('should render loading state when loading', () => {});
+    it.todo('should render component with default props');
+    it.todo('should render loading state when loading');
   });
 
   describe('User interactions', () => {
-    it('should call onPress when button is clicked', async () => {});
+    it.todo('should call onPress when button is clicked');
   });
 
   describe('Edge cases', () => {
-    it('should handle empty data gracefully', () => {});
+    it.todo('should handle empty data gracefully');
   });
 });
 ```
@@ -197,7 +199,7 @@ expect(await screen.findByText('Loaded')).toBeTruthy();
 ## User Interaction Patterns
 
 ```typescript
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 it('should submit form on button click', async () => {
   const onSubmit = jest.fn();
@@ -250,6 +252,8 @@ const user = getMockUser({ name: 'Custom Name' });
 6. **Keep tests focused** - one behavior per test
 
 ## Running Tests
+
+Review the project scripts before running these examples in an authorized test environment.
 
 ```bash
 # Run all tests

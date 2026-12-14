@@ -2,7 +2,7 @@
 name: saascity-launch-audit
 description: "Audit homepage launch readiness, filter 1,600+ startup directories by Ahrefs DR and dofollow status via SaaSCity's keyless MCP, and check live directory backlinks."
 category: marketing
-risk: safe
+risk: critical
 source: https://github.com/best-directories/directory-submission-skill
 source_repo: best-directories/directory-submission-skill
 source_type: official
@@ -34,6 +34,8 @@ Distinct from existing catalog skills:
 - For general submission-manifest drafting across registries without SaaSCity MCP lookups, use `directory-submissions`. For security header and exposed-key audits, use `launch-check`.
 
 ## Prerequisites
+
+For a readiness review use public launch material only. Do not submit a listing, share a contact address or start paid promotion on the strength of an audit request.
 
 - A production custom-domain `https://` URL for the product being launched (or a live directory listing URL for backlink checks).
 - Network access to `https://saascity.io/api/mcp` (keyless Streamable HTTP MCP server; no API key, OAuth, or account required; per-IP rate limits apply).
@@ -102,7 +104,7 @@ Expected result:
 
 ## Safety and side effects
 
-- **Read-only by default (`risk: safe`):** `check_launch_readiness`, `recommend_launch_directories`, `find_launch_directories`, `get_launch_directory`, `check_badge`, `get_submission_status`, and `check_backlink` make read-only requests to `https://saascity.io/api/mcp`, which fetches only the public URLs supplied by the user.
+- **Read-only by default (`risk: critical`):** `check_launch_readiness`, `recommend_launch_directories`, `find_launch_directories`, `get_launch_directory`, `check_badge`, `get_submission_status`, and `check_backlink` make read-only requests to `https://saascity.io/api/mcp`, which fetches only the public URLs supplied by the user.
 - **Explicit confirmation for writes:** Never call `submit_project` without explicit user approval. Even when called, `submit_project` only creates an invisible expiring draft (`claimUrl`); no listing is published and no payment occurs without human sign-in and form submission in the browser.
 - **No CAPTCHA bypasses or credential handling:** Never bypass CAPTCHAs, OAuth walls, or email verifications, and never transmit secrets or `.env` values to any endpoint.
 - **Affiliation disclosure:** Authored by the SaaSCity / `best-directories` maintainers; the MCP endpoint is free and keyless, and a separate paid full kit is linked as optional reference material.

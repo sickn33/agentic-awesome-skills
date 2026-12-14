@@ -217,7 +217,7 @@ For cohort membership updates:
 | List event categories | AMPLITUDE_GET_EVENT_CATEGORIES | (none) |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Amplitude connection in Rube MCP to inspect user activity or prepare analytics events. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

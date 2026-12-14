@@ -650,17 +650,17 @@ Include the relevant metadata in the requested format (a sidecar for CSV); do no
   ```json
   {
     "metadata": {
-      "source": "URL",
+      "source": "https://example.invalid/",
       "title": "Page Title",
-      "extractedAt": "ISO-8601",
-      "itemCount": 47,
-      "fieldCount": 6,
+      "extractedAt": "2026-01-02T03:04:05Z",
+      "itemCount": 1,
+      "fieldCount": 2,
       "confidence": "HIGH",
       "strategy": "A",
       "transforms": ["deduplication", "priceNormalization"],
       "notes": []
     },
-    "data": [ ... ]
+    "data": [{"productName":"Sample","unitPrice":12}]
   }
   ```
 - Pretty-print with 2-space indentation

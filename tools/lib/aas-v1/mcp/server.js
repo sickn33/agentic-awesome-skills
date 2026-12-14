@@ -1,11 +1,10 @@
 "use strict";
 
-const fs = require("node:fs");
 const path = require("node:path");
 const core = require("..");
 const { validateManifest } = require("../stack");
 const { sanitizeValidationDetails } = require("../schema-validator");
-const { listSkillFiles, readSkillFile } = require("../skill-files");
+const { MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
 const { normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
 
 const TOOL_NAMES = Object.freeze([
@@ -444,37 +443,21 @@ function readUntrustedContent(skill, root) {
     || !Number.isSafeInteger(ref.length) || ref.offset < 0 || ref.length < 1) {
     return { authority: "untrusted", available: false, text: null };
   }
-  const base = fs.realpathSync(path.resolve(root));
-  const candidate = path.resolve(base, ...ref.assetPath.split("/"));
-  if (candidate !== base && !candidate.startsWith(`${base}${path.sep}`)) {
-    const error = new Error("content path escaped package root");
-    error.code = "AAS_MCP_CONTENT_PATH_INVALID";
-    throw error;
+  let buffer;
+  try {
+    buffer = readSkillFileBytes(root, ref.assetPath, MAX_READ_BYTES, ref);
+  } catch (error) {
+    contentError(error.code === "AAS_SKILL_FILE_PATH_INVALID" ? "AAS_MCP_CONTENT_PATH_INVALID" : "AAS_MCP_CONTENT_FILE_INVALID");
   }
-  const stat = fs.lstatSync(candidate);
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || ref.offset + ref.length > stat.size || ref.length > 1024 * 1024) {
-    const error = new Error("content file is unsafe");
-    error.code = "AAS_MCP_CONTENT_FILE_INVALID";
-    throw error;
-  }
-  const file = fs.realpathSync(candidate);
-  if (file !== base && !file.startsWith(`${base}${path.sep}`)) {
-    const error = new Error("content resolved outside package root");
-    error.code = "AAS_MCP_CONTENT_PATH_INVALID";
-    throw error;
-  }
-  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  if (core.sha256(buffer) !== ref.sha256) contentError("AAS_MCP_CONTENT_DIGEST_MISMATCH");
   let line;
   try {
-    const buffer = Buffer.alloc(ref.length);
-    const bytesRead = fs.readSync(fd, buffer, 0, buffer.length, ref.offset);
-    if (bytesRead !== buffer.length || core.sha256(buffer) !== ref.sha256) throw inputError("AAS_MCP_CONTENT_DIGEST_MISMATCH");
-    line = JSON.parse(buffer.toString("utf8"));
-  } finally {
-    fs.closeSync(fd);
+    line = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
+  } catch {
+    contentError("AAS_MCP_CONTENT_RECORD_INVALID");
   }
-  if (!line || line.id !== skill.id || typeof line.text !== "string" || core.sha256(Buffer.from(line.text)) !== line.sha256) {
-    inputError("AAS_MCP_CONTENT_RECORD_INVALID");
+  if (!line || line.id !== skill.id || typeof line.text !== "string" || core.sha256(line.text) !== line.sha256) {
+    contentError("AAS_MCP_CONTENT_RECORD_INVALID");
   }
   return {
     authority: "untrusted",
@@ -508,8 +491,9 @@ function skillPayload(catalog, skill, root, includeContent = false) {
   };
 }
 
-function inputError(code) {
+function contentError(code) {
   const error = new Error(code);
+  error.category = "integrity";
   error.code = code;
   throw error;
 }
@@ -702,7 +686,7 @@ function validateTraceState(state) {
 class McpServer {
   constructor(options = {}) {
     this.root = options.root || path.resolve(__dirname, "../../../..");
-    this.catalog = options.catalog || core.loadBundledCatalog({ root: this.root });
+    this.catalog = options.catalog || core.loadBundledCatalog({ lockSkillIds: true, root: this.root });
     this.topicLookup = options.topicLookup;
     this.catalogResolver = options.catalogResolver || (async (digest) => (digest === this.catalog.digest ? this.catalog : null));
     this.initializeAccepted = false;

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Draw.io Diagrams"
+  short_description: "Editable draw.io diagrams with orthogonal routing and CLI export"
+  default_prompt: "Use $drawio-diagrams to create or update an editable .drawio diagram, validate it, and export PNG and SVG."
+policy:
+  allow_implicit_invocation: true

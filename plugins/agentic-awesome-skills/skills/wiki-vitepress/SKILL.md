@@ -152,7 +152,7 @@ Output goes to `wiki-site/.vitepress/dist/`.
 - `enhanceApp()` runs during SSR where `document` doesn't exist — use `setup()` only
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to turn wiki Markdown into a navigable VitePress site with a buildable configuration.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

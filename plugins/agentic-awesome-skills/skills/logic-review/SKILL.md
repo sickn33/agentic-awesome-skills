@@ -21,7 +21,7 @@ Obtain the required material from the [declared upstream source](https://github.
 # Logic-Lens — Logic Review
 ## When to Use
 
-Use this skill when you need find logic bugs in a single file or function via semi-formal execution tracing (Premises → Trace → Divergence → Trigger → Remedy). Trigger when a user shares code and suspects something is wrong without naming a concrete failure — phrases like "review this", "does this look right",...
+Review a single function or file for logic errors by tracing inputs through its branches. For a known failing case, start with `logic-locate`.
 
 
 ## Output Skeleton Contract

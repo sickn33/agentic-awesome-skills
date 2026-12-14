@@ -2,7 +2,7 @@
 name: outlier-research
 description: "Find posts that beat their creator's own median, explain what the standouts share, and map those patterns to the user's business. Use for content research or creator teardowns."
 category: marketing
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-12-07"
@@ -28,6 +28,8 @@ Nearby skills collect or write content. `apify-content-analytics` and `apify-tik
 - Use `social-content` instead when the user wants posts planned or drafted, and `apify-content-analytics` when they want paid, bulk engagement exports.
 
 ## Prerequisites
+
+Use an approved public sample and omit personal identifiers from the summary. Keep results in the response unless the user requested a saved report.
 
 - **A brief.** What the user sells, who buys it, and where they post. Read it from `content-notes/brief.md` or the conversation. The `business-brief` skill in the source repository writes that file, but it is optional and not part of this bundle: with no brief, ask the user for buyer, offer, and platforms in one message and carry on.
 - **Creators or a topic.** Either accounts to study, or a topic so the agent can propose some.
@@ -116,7 +118,7 @@ any channel with too few posts or too low a median to score.
 
 - **Reads:** public Bluesky API feeds, public YouTube RSS feeds and search pages, and public profile pages. In a browser the agent already controls, it reads what the page shows a logged-out visitor, or a signed-in view only when the user offers their own browser.
 - **Never:** signs in, posts, likes, follows, comments, or messages. Does not retry blocked pages or use endpoints other than those named in the reference file.
-- **Writes:** one local markdown notes file under `content-notes/research/`, only when the agent can write files.
+- **Writes:** one local markdown notes file under `content-notes/research/`, only when the user requested a saved report and approved the path.
 - **Data sent:** search words and account handles or channel IDs in fetch URLs. No credentials or private data.
 - Other creators' posts are their work. Never present their wording or their results as the user's.
 

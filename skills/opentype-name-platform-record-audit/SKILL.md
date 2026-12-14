@@ -19,7 +19,7 @@ Verify exported UTF-16BE name records for a declared Windows language and naming
 ## When to Use
 
 - Use when the shipped font name differs by locale or a record contains malformed UTF-16BE.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-stat-axis-label-coverage` if the strings decode but an axis label points to an absent name ID.
 
 ## Prerequisites
 

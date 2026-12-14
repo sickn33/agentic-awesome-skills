@@ -5,7 +5,7 @@ Experimental multi-agent project workflow for Claude Code. Generated work requir
 ## Quick Start
 
 ```bash
-# Launch Claude Code with autonomous permissions
+# Launch Claude Code with normal permission prompts
 claude
 
 # Then invoke:
@@ -27,13 +27,10 @@ references/                 # Detailed documentation (loaded progressively)
   agent-types.md            # 37 specialized agent definitions
   sdlc-phases.md            # Full SDLC workflow
   task-queue.md             # Queue system, circuit breakers
-  spec-driven-dev.md        # OpenAPI-first development
-  architecture.md           # Directory structure, state schemas
+  detailed-guide.md         # Historical workflow and state layout
   core-workflow.md          # RARV cycle, autonomy rules
-  claude-best-practices.md  # Boris Cherny patterns
   deployment.md             # Cloud deployment instructions
   business-ops.md           # Business operation workflows
-  mcp-integration.md        # MCP server capabilities
 autonomy/                   # Runtime state and constitution
 benchmarks/                 # SWE-bench and HumanEval benchmarks
 ```
@@ -43,7 +40,10 @@ benchmarks/                 # SWE-bench and HumanEval benchmarks
 ### RARV Cycle
 Every iteration follows: **R**eason -> **A**ct -> **R**eflect -> **V**erify
 
-### Model Selection
+### Historical model examples
+
+Use only explicitly authorized delegation. Host capabilities, cost limits and current project instructions govern the choice of tools and reviewers.
+
 - **Opus**: Planning and architecture ONLY (system design, high-level decisions)
 - **Sonnet**: Development and functional testing (implementation, integration tests)
 - **Haiku**: Unit tests, monitoring, and simple tasks - use extensively for parallelization

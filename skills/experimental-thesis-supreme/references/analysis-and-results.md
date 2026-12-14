@@ -196,3 +196,13 @@ At the Phase 4 checkpoint show, in this order: the participant flow, what the ch
 - [ ] Exploratory analyses in a labelled section
 - [ ] Every value in the number log has an identifiable analysis procedure and an exact output locator
 - [ ] The whole pipeline reruns from raw data with one command
+
+## Comparing manuscript passages to analysis output
+
+Run python3 scripts/result_audit.py results.txt output.json manifest.json --strict on a text export of the results only. Omit --strict for whole chapters with dates and page numbers, then inspect unmapped numbers in the JSON report. Check the final PDF text too. Use an analysis-generated named JSON object, for example {"visit":{"gap":2.675}}. Prepare the separate manifest from the intended comparisons before checking the prose.
+
+    [{"id":"gap","template":"La differenza tra A e B è di {{visit.gap|2}} punti percentuali.","comma":true}]
+
+Each template must match once, whitespace normalized. Fields use dotted paths or zero-based array indices, with decimal places 0–9 after the vertical bar. The example renders 2,68 by half-up rounding. Preserve signs and scale in the source field. Never round the inputs first or silently convert a proportion to percent. Map every estimate, denominator, interval and test to the same verified row and name the comparison and unit. Keep fixed design constants separate. Resolve every alert against the original output and independently check the meaning of the template and data provenance. Unmapped prose can still contradict a matched statement.
+
+When a question asks how two estimates differ on the same observations, calculate uncertainty for the paired difference if possible. Report its interval separately from the interval of either estimate. For sparse cells identify degenerate empirical draws and quantify sensitivity. Disclose late additions to exploratory breakdowns.

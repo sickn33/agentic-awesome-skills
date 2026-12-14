@@ -234,7 +234,7 @@ subscriber_hash = hashlib.md5(email.lower().encode()).hexdigest()
 | Campaign content | `MAILCHIMP_GET_CAMPAIGN_CONTENT` | `campaign_id` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Mailchimp connection in Rube MCP to review an audience or prepare an email campaign. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

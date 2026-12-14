@@ -13,7 +13,7 @@ license_source: https://github.com/jonathimer/devmarketing-skills/blob/main/LICE
 # Alternatives Pages
 ## When to Use
 
-Use this skill when you need create "[Competitor] alternative" and comparison pages for developer tools. Build honest, high-converting comparison content that ranks for competitive search terms. Trigger phrases: "alternatives page", "comparison page", "vs page", "[competitor] alternative", "competitor comparison",...
+Use when drafting an alternatives or comparison page. Verify product differences with dated sources and label evaluation criteria.
 
 
 Create effective "[Competitor] alternative" and comparison pages that rank for competitive keywords, convert developers honestly, and support your competitive positioning.

@@ -195,7 +195,7 @@ SELECT Id, Name FROM Opportunity WHERE CloseDate = NEXT_MONTH
 | Transfer ownership | SALESFORCE_MASS_TRANSFER_OWNERSHIP | records, new_owner |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Salesforce connection in Rube MCP to match leads, contacts and accounts or update a CRM record. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

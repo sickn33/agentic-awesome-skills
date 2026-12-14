@@ -46,8 +46,8 @@ Logic Lens uses Claude Code's reasoning capabilities to:
 # Install via Claude Code plugin marketplace
 # Search: "logic-lens" in Claude Code > Extensions
 
-# Or install via NPX (Antigravity)
-npx agentic-awesome-skills --claude
+# Or install this skill from the GitHub release
+gh skill install sickn33/agentic-awesome-skills logic-lens --agent claude-code --scope user --pin v22.0.0
 # Then invoke: @logic-lens
 ```
 

@@ -13,7 +13,7 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 # Expo UI (`@expo/ui`)
 ## When to Use
 
-Use this skill when you need build native UI with the @expo/ui package: real SwiftUI on iOS and Jetpack Compose on Android rendered from React in an Expo or React Native app. Covers universal cross-platform components (Host, Column, Row, Button, Text, List, and more imported from @expo/ui), drop-in replacements...
+Use for native SwiftUI or Jetpack Compose components exposed through `@expo/ui`. Confirm the Expo SDK and target platforms first.
 
 
 `@expo/ui` renders real native UI from React: SwiftUI on iOS, Jetpack Compose on Android. Start with its universal components (one tree for iOS, Android, and web) and drop to platform-specific SwiftUI/Jetpack Compose only when the universal layer falls short. It also ships drop-in replacements for migrating off RN community UI libraries.

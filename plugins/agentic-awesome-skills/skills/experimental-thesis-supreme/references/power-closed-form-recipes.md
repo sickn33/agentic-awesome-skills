@@ -189,7 +189,7 @@ f² benchmarks: 0.02 (small), 0.15 (medium), 0.35 (large).
 | Regression (ΔR²) | `linear_regression` | Cohen's f² | 0.02 / 0.15 / 0.35 |
 
 Benchmarks are last-resort conventions — prefer a smallest-effect-of-interest.
-See `effect_sizes.md`.
+See `power-effect-sizes.md`.
 
 
 ## Current primary API/source references

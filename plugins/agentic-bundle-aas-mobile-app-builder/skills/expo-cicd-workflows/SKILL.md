@@ -14,7 +14,7 @@ metadata:
 # EAS Workflows Skill
 ## When to Use
 
-Use this skill when you need helps understand and write EAS workflow YAML files for Expo projects. Use this skill when the user asks about CI/CD or workflows in an Expo or EAS context, mentions .eas/workflows/, or wants help with EAS build pipelines or deployment automation.
+Use when writing or troubleshooting an Expo EAS workflow in YAML.
 
 
 Help developers write and edit EAS CI/CD workflow YAML files.

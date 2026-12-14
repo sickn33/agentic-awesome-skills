@@ -13,7 +13,7 @@ license_source: https://github.com/expo/skills/blob/main/LICENSE
 # Expo UI Guidelines
 ## When to Use
 
-Use this skill when you need complete guide for building beautiful apps with Expo Router. Covers fundamentals, styling, components, navigation, animations, patterns, and native tabs.
+Use to implement native navigation and screen layouts in an Expo Router project.
 
 
 ## References

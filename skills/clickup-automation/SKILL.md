@@ -236,7 +236,7 @@ Always resolve names to IDs through the hierarchy:
 | Custom roles | `CLICKUP_GET_CUSTOM_ROLES` | `team_id` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the ClickUp connection in Rube MCP to locate a space, list or task and update the agreed work item. Confirm the account and scope before making changes.
 
 ## Example
 

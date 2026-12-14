@@ -13,7 +13,7 @@ license_source: https://github.com/neondatabase/agent-skills/blob/main/LICENSE
 # Claimable Postgres
 ## When to Use
 
-Use this skill when you need provision instant temporary Postgres databases via Claimable Postgres by Neon (neon.new) with no login, signup, or credit card. Supports REST API, CLI, and SDK. Use when users ask for a quick Postgres environment, a throwaway DATABASE_URL for prototyping/tests, or "just give me a DB...
+Use when the user wants a temporary Claimable Postgres database for a prototype. Confirm external provisioning and keep connection details private.
 
 
 Instant Postgres databases for local development, demos, prototyping, and test environments. No account required. Databases expire after 72 hours unless claimed to a Neon account.
@@ -259,3 +259,5 @@ A missing DATABASE_URL does not automatically authorize choosing a new cloud pro
 - Use this skill only when the task clearly matches its upstream product or API scope.
 - Verify commands, API behavior, pricing, quotas, credentials, and deployment effects against current official documentation before making changes.
 - Do not treat generated examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.
+
+<!-- AAS adaptation: clarified the selection guidance for this skill. -->

@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Unified entry point for mac-maintenance."""
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+WITH_SUBCOMMAND = {"startup", "residues", "worktrees", "temporaries"}
+READ = {"search": "search", "duplicates": "duplicates", "survey": "survey",
+        "catalog": "catalog", "health": "health", "startup": "app_audit", "residues": "app_audit",
+        "worktrees": "cleanup_audit", "temporaries": "cleanup_audit"}
+
+
+def restore_args(path):
+    directory = Path.home() / "Library/Application Support/mac-disk-search/Receipts"
+    path = Path(path).absolute()
+    if path.parent != directory or path.parent.resolve() != directory or path.suffix != ".json":
+        raise ValueError("Expected a receipt in the private receipt directory")
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as f:
+        info = os.fstat(f.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077 or info.st_size > 65536:
+            raise ValueError("Invalid receipt permissions, type or size")
+        receipt = json.load(f)
+    if receipt.get("state") != "trashed" or receipt["receipt"] != str(path):
+        raise ValueError("Expected a completed receipt for this path")
+    return ["restore",receipt["trashed"],receipt["token"],receipt["original"]]
+
+
+def main(args):
+    if not args or args[0] in ["-h","--help"]:
+        print("mds search|duplicates|survey|catalog|health|startup|residues [--help]\n"
+              "mds worktrees|temporaries ROOT [--help]\n"
+              "mds preview PATH | trash PATH TOKEN | trash-duplicate PATH TOKEN KEEPER\n"
+              "mds restore-receipt RECEIPT.json")
+        return 0
+    cmd = args[0]
+    if cmd in READ:
+        tail = args if cmd in WITH_SUBCOMMAND else args[1:]
+        os.execv(sys.executable,[sys.executable,"-B",str(ROOT/(READ[cmd]+".py")),*tail])
+    if cmd == "restore-receipt" and len(args) == 2:
+        args = restore_args(args[1])
+    elif cmd not in ("preview","trash","trash-duplicate"):
+        raise ValueError("Unknown action. Run mds --help")
+    with tempfile.TemporaryDirectory(prefix="mac-maintenance-") as temp:
+        binary = Path(temp)/"trash"
+        subprocess.run(["/usr/bin/xcrun","swiftc",str(ROOT/"trash.swift"),"-o",binary],check=True)
+        return subprocess.run([binary,*args]).returncode
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
+        sys.exit(str(exc))

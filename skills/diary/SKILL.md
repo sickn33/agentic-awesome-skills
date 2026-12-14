@@ -1,6 +1,6 @@
 ---
 name: diary
-description: "Unified Diary System: A context-preserving automated logger for multi-project development."
+description: "Append a private daily project log. Use optional cross-project summaries, Notion sync or Obsidian backup only when requested. A local entry needs no cloud account."
 risk: critical
 source: self
 date_added: "2026-03-09"
@@ -9,7 +9,7 @@ date_added: "2026-03-09"
 # 📔 Unified Diary System
 
 ## When to Use This Skill
-Use this skill when you want to summarize progress, write a daily dev log, or perform a daily review while keeping project contexts isolated and synced to Notion/Obsidian.
+Use this skill when you want to summarize progress, write a daily dev log, or perform a daily review while keeping projects separate. For a local-only request, finish after Step 1.
 
 ## Scope and privacy contract
 
@@ -19,63 +19,63 @@ Follow the user's requested stages. A local diary request authorizes only the lo
 ---
 
 ## Step 1: Local Project Archiving (AI Generation)
-- **Action 0 (Identify)**: Call the terminal `pwd` (Linux/Mac) or `(Get-Item .).Name` (Windows) to confirm the current folder name.
+- **Action 0 (Identify)**: Call the terminal `pwd` (Linux/Mac) or `(Get-Location).Path` (Windows) to confirm the current folder name.
 - **Action 1 (Write)**: Summarize the achievements from the current conversation (Git Commits, file changes, task progress), and write them into the **current project folder** at `diary/YYYY/MM/YYYY-MM-DD-ProjectName.md`.
 - **Isolation and Naming Rules (Ironclad Rules)**:
   - 📄 **Mandatory Filename Suffix**: The local diary **MUST** include the project name detected just now. It is **absolutely forbidden** to use a global-level filename (like `2026-02-23.md`) locally.
   - ✅ **Pure Content**: Only record content exclusive to the current project. Do not mix in other projects.
   - 📝 **Append Mode**: If the project diary already exists, update it using "append", never overwrite the original content.
   - 📁 **Auto-Creation**: Create subfolders `diary/YYYY/MM/` based on the year and month.
-  - ⚡ **Force Continue**: Once writing is complete, **do not interrupt the conversation; immediately call the terminal tool and proceed to Step 2.**
+  - Report the saved path. Continue only with explicitly requested stages.
 
-## Step 1.5: Refresh Project Context (Automation Script)
-- **Prerequisite**: You have confirmed the current project directory path (from Action 0's `pwd` result).
-- **Action**: Call the terminal to execute the following command to automatically scan the project state and generate/update `AGENT_CONTEXT.generated.md`:
-  ```powershell
-  python {diary_system_path}/scripts/prepare_context.py "<Project_Root_Path>"
-  ```
-- Generate context only when requested; the helper creates a new AGENT_CONTEXT.generated.md and refuses overwrite.
-- **Result**: `AGENT_CONTEXT.generated.md` in the project directory is refreshed to the latest state.
-- **After Completion**: Force continue to Step 2; do not wait for user confirmation.
+## Step 1.5: Optional project context
 
-## Step 2: Extract Global & Project Material (Script Execution)
-- **Action**: Call the extraction script, **passing in the absolute path of the project diary just written in Step 1**. The script will precisely print "Today's Global Progress" and "Current Project Progress".
-- **Execution Command**:
-  ```powershell
-  python {diary_system_path}/scripts/fetch_diaries.py "<Absolute_Path_to_Step1_Project_Diary>"
-  ```
-- **Result**: The terminal will print two sets of material side-by-side. The AI must read the terminal output directly and prepare for mental fusion.
+Only when requested, run from the authorized project directory. Here and below, replace `{diary_system_path}` with the reviewed skill directory. Keep it separate from the private data directory.
 
-## Step 3: AI Smart Fusion & Global Archiving (AI Execution) 🧠
-- **Action**: Based on the two materials printed by the terminal in Step 2, complete a **seamless fusion** mentally, then write it to the global diary: `{diary_system_path}/diary/YYYY/MM/YYYY-MM-DD.md`.
+```powershell
+python "{diary_system_path}/scripts/prepare_context.py" "."
+```
+
+The helper creates `AGENT_CONTEXT.generated.md` exclusively. If it already exists, preserve it and report that generation was skipped. Check for partial output after errors.
+
+## Step 2: Optional global and project material
+
+For an authorized global summary, explicitly set `GLOBAL_DIARY_ROOT` to an existing absolute private directory outside the skill. Run from the project root. The local diary must resolve inside the project root. Use a trusted directory tree without links or concurrent path changes. The helper prints project and global material to the terminal, so use only a private session authorized for both. If either read fails, stop before merging. Distinguish an absent daily file from an unreadable one.
+
+```powershell
+python "{diary_system_path}/scripts/fetch_diaries.py" "<Absolute_Path_to_Step1_Project_Diary>"
+```
+
+The separate `python "{diary_system_path}/scripts/master_diary_sync.py" --inject-only` mode scans every project under the explicitly configured absolute `DESKTOP_PATH`. Do not use it for a single project. It needs permission for the entire collection. It creates a new global note only when matching diaries exist and the filesystem supports hard links. It refuses to replace an existing note. Review imported material before any further use.
+
+## Step 3: Global archiving
+- **Action**: Based on the two materials printed by the terminal in Step 2, complete a **seamless fusion** mentally, then write it to the global diary: `{GLOBAL_DIARY_ROOT}/YYYY/MM/YYYY-MM-DD.md`.
 - **Context Firewall (Core Mechanism)**:
   1. **No Tag Drift**: When reading "Global Progress Material", there may be progress from other projects. **It is strictly forbidden to categorize today's conversation achievements under existing project headings belonging to other projects.**
-  2. **Priority Definition**: The content marked as `📁 [Current Project Latest Progress]` in Step 2 is the protagonist of today's diary.
+  2. **Priority Definition**: The content marked as `📁 [當前專案最新進度]` in Step 2 is the protagonist of today's diary.
 - **Rewrite Rules**:
   1. **Safety First**: If the global diary "already exists," preserve the original content and append/fuse the new project progress. **Do not overwrite.**
   2. **Precise Zoning**: Ensure there is a dedicated `### 📁 ProjectName` zone for this project. Do not mix content into other project zones.
   3. **Lessons Learned**: Merge and deduplicate; attach action items to every entry.
   4. **Cleanup**: After writing or fusing globally, remove only exact temporary files created and owned by this run, if no longer needed; never force-delete unrelated files to avoid encoding issues (e.g., `temp_diary.txt`, `fetched_diary.txt`) to keep the workspace clean.
 
-## Step 4: Cloud Sync & Experience Extraction (Script + Human) 🛑
-- **Action 1 (Sync)**: Call the master script to push the global diary to Notion and Obsidian.
-- **Execution Command**:
-  ```powershell
-  python {diary_system_path}/scripts/master_diary_sync.py --sync-only
-  ```
-- **Action 2 (Extraction & Forced Pause)**:
-  1. The AI extracts "Improvements & Learning" from the global diary.
-  2. Confirm if it contains entirely new key points lacking in the past (📌 New Rules), or better approaches (🔄 Evolved Rules).
-  3. List the results and **WAIT FOR USER CONFIRMATION** (user says "execute" or "agree").
-  4. After user confirmation, update the `.md` file in `{Knowledge_Base_Path}/` and execute `qmd embed` (if applicable).
+## Step 4: Optional synchronization and knowledge updates
 
----
-**🎯 Task Acceptance Criteria**:
-1. ✅ Project local diary generated (no pollution).
-2. ✅ `fetch_diaries.py` called with absolute path and successfully printed materials.
-3. ✅ AI executed high-quality rewrite and precisely wrote to global diary (appended successfully if file existed).
-4. Report only the destinations explicitly authorized and actually synchronized.
-5. ✅ Experience extraction presented to the user and authorized.
+The bundled `--sync-only` mode always attempts Notion and also tries Obsidian when configured. Never use it for an Obsidian-only request. For that case, copy only the approved note to the approved vault with exclusive creation. For Notion alone, leave `OBSIDIAN_DAILY_NOTES` unset in the child process. Do not inherit `DIARY_EMBED_AUTHORIZED=1` unless indexing is separately authorized.
+
+Use exactly one mode. If configured, the Obsidian directory must already exist and be absolute. Before Notion sync, review `requirements.txt` in an isolated Python environment and configure the approved Notion database and credentials. Verify the local date and inspect today's global note for private content before sending it.
+
+```powershell
+python "{diary_system_path}/scripts/master_diary_sync.py" --sync-only
+```
+
+Check each destination individually. Obsidian backup refuses an existing file. A partial failure may follow a successful Notion append. Inspect both destinations before any retry.
+
+If lessons were requested, present them for review. Write only approved changes to the agreed knowledge base. Run indexing only when authorized and avoid repeating it after sync.
+
+## Acceptance criteria
+
+Report the project diary path and the outcome of each requested stage. Identify skipped or failed destinations and preserve existing content. A local entry is complete without global access, sync or indexing.
 
 ---
 
@@ -86,7 +86,7 @@ Strictly apply the following Markdown templates to ensure clarity during Step 1 
 ### 💡 Writing Guidelines (For AI)
 1. **Dynamic Replacement**: The `{Project Name}` in the template MUST strictly use the folder name grabbed by `pwd` in Step 1.
 2. **Concise Deduplication**: When writing the global diary in Step 3, the AI must condense the "🛠️ Execution Details" from the local diary. The global diary focuses only on "General Direction and Output Results."
-3. **Mandatory Checkboxes**: All "Next Steps" and "Action Items" must use the Markdown `* [ ]` format so they can be checked off in Obsidian/Notion later.
+3. **Mandatory Checkboxes**: All "Next Steps" and "Action Items" use Markdown task lists (`- [ ]` or `* [ ]`) so they can be checked off in Obsidian/Notion later.
 
 ### 📝 Template 1: Project Local Diary (Step 1 Exclusive)
 

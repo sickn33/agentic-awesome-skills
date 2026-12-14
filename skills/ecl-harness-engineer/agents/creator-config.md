@@ -138,17 +138,21 @@ teardown-env:
 
 Basic CI that runs build, lint, and test:
 
+Go example for a repository with a reviewed Go runner and these Make targets. Adapt the runner and toolchain to the actual project.
+
 ```yaml
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-{lang}@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
-          {lang}-version: '{version}'
+          persist-credentials: false
+      - run: go version
       - run: make build
       - run: make lint-arch
       - run: make test

@@ -19,7 +19,7 @@ Check tile row and column ranges and coordinate uniqueness for a staged offline 
 ## When to Use
 
 - Use when a raster tile exporter mixes zoom dimensions or uses one-based tile addresses.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-tile-matrix-set-extent-audit` if the coordinates are in range but the zoom levels cover different areas.
 
 ## Prerequisites
 

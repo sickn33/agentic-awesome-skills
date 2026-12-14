@@ -168,7 +168,7 @@ Namespace topics support CloudEvents; construct the namespace client with `names
 6. **Set appropriate event types** for routing and filtering
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to publish or consume discrete events routed through Event Grid topics.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

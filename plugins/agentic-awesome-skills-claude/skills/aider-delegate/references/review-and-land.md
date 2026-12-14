@@ -75,7 +75,7 @@ When the gates fail or the diff misses the brief, do not hand-patch the result a
 you lose the record of what the implementer actually produced. Re-dispatch:
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief delta.txt --cd /path/to/repo --resume-last
+node "<reviewed-runtime>/scripts/relay.mjs" --brief delta.txt --cd /path/to/repo --resume-last
 ```
 
 `--resume-last` restores Aider's chat history for the repository, so the delta brief should say only

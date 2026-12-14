@@ -97,12 +97,16 @@ For tools that list resources:
 Example pagination response:
 ```json
 {
-  "total": 150,
-  "count": 20,
+  "total": 3,
+  "count": 1,
   "offset": 0,
-  "items": [...],
+  "items": [
+    {
+      "id": "first"
+    }
+  ],
   "has_more": true,
-  "next_offset": 20
+  "next_offset": 1
 }
 ```
 

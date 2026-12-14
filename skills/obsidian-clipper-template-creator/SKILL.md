@@ -49,11 +49,12 @@ This skill helps you create importable JSON templates for the Obsidian Web Clipp
 The Clipper template editor validates template syntax.
 If you use template logic (conditionals, loops, variable assignment), ensure it follows the syntax in [references/logic.md](references/logic.md) and the official [Logic](https://help.obsidian.md/web-clipper/logic) docs so the template passes validation.
 
+Partial template header. Keep the remaining required fields when editing a template.
+
 ```json
 {
   "schemaVersion": "0.1.0",
-  "name": "My Template",
-  ...
+  "name": "My Template"
 }
 ```
 

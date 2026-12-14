@@ -604,8 +604,9 @@ ipcMain.handle('update:install', () => autoUpdater.quitAndInstall());
 
 #### Development Setup with Hot Reload
 
+**package.json scripts**
+
 ```json
-// package.json scripts
 {
   "scripts": {
     "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:main\"",
@@ -624,8 +625,9 @@ ipcMain.handle('update:install', () => autoUpdater.quitAndInstall());
 
 #### Debugging the Main Process
 
+**.vscode/launch.json**
+
 ```json
-// .vscode/launch.json
 {
   "version": "0.2.0",
   "configurations": [

@@ -229,10 +229,10 @@ class PluginCompatibilityTests(unittest.TestCase):
         report = plugin_compatibility.build_report(REPO_ROOT / "skills")
         entries = plugin_compatibility.compatibility_by_skill_id(report)
 
-        for skill_id in ("molykit",):
-            self.assertEqual(entries[skill_id]["targets"]["codex"], "blocked")
-            self.assertEqual(entries[skill_id]["targets"]["claude"], "blocked")
-            self.assertIn("absolute_host_path", entries[skill_id]["reasons"])
+        for skill_id in ("molykit", "antigravity-agent-manager", "using-git-worktrees"):
+            self.assertEqual(entries[skill_id]["targets"]["codex"], "supported")
+            self.assertEqual(entries[skill_id]["targets"]["claude"], "supported")
+            self.assertNotIn("absolute_host_path", entries[skill_id]["reasons"])
 
         # The reviewed guide now has only Claude home paths, not another host's absolute paths.
         self.assertEqual(entries["claude-code-expert"]["targets"]["codex"], "blocked")

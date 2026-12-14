@@ -213,7 +213,7 @@ Most Calendly list endpoints use token-based pagination:
 | Remove from org | `CALENDLY_REMOVE_USER_FROM_ORGANIZATION` | membership UUID |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Calendly connection in Rube MCP to review scheduled events and manage invitees. Confirm the account and scope before making changes.
 
 ## Example
 

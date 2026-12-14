@@ -1,7 +1,6 @@
 ---
 name: gcp-audit-logs
-description: Configure GCP Cloud Audit Logs for compliance. Set up log routing and
-  BigQuery analysis. Use when auditing GCP activity.
+description: "Review Google Cloud Audit Logs, Data Access settings and export sinks. Use for Cloud Logging queries, BigQuery analysis and audit alerts in GCP."
 category: security
 risk: critical
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills

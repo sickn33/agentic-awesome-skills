@@ -1,7 +1,7 @@
+import { isCatalogSkillId } from './skillsIndex';
+
 export const MAX_SHARED_SKILLS = 50;
 const MAX_FRAGMENT_LENGTH = 12000;
-// Match the canonical public catalog skill ID contract (skillsIndex.ts).
-const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,199}$/;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/;
 
 export interface SharedShortlist {
@@ -16,7 +16,7 @@ function isSharedShortlist(value: unknown): value is SharedShortlist {
   return data.format === 1 && typeof data.version === 'string' && data.version.length <= 64
     && VERSION_PATTERN.test(data.version) && Array.isArray(data.ids)
     && data.ids.length > 0 && data.ids.length <= MAX_SHARED_SKILLS
-    && data.ids.every((id) => typeof id === 'string' && ID_PATTERN.test(id))
+    && data.ids.every(isCatalogSkillId)
     && new Set(data.ids).size === data.ids.length
     && Object.keys(data).every((key) => ['format', 'version', 'ids'].includes(key));
 }

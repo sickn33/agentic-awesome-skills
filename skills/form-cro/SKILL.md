@@ -434,7 +434,7 @@ Do **not** test:
 ---
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to identify friction in a lead, contact or checkout form. For account creation, see signup-flow-cro.
 
 ## Example
 

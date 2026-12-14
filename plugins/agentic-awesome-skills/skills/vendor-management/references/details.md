@@ -67,30 +67,30 @@ vendor_lifecycle:
 ```yaml
 vendor_management_checklist:
   program_setup:
-    - [ ] Vendor risk tiering criteria defined
-    - [ ] Security questionnaire template created
-    - [ ] Risk scoring model documented
-    - [ ] Vendor registry established
-    - [ ] Onboarding and offboarding procedures documented
-    - [ ] Contract security requirements defined per tier
+    - "[ ] Vendor risk tiering criteria defined"
+    - "[ ] Security questionnaire template created"
+    - "[ ] Risk scoring model documented"
+    - "[ ] Vendor registry established"
+    - "[ ] Onboarding and offboarding procedures documented"
+    - "[ ] Contract security requirements defined per tier"
 
   ongoing_operations:
-    - [ ] All active vendors cataloged in registry
-    - [ ] Risk tier assigned to each vendor
-    - [ ] Security assessments current (per tier schedule)
-    - [ ] Compliance certifications on file and not expired
-    - [ ] Applicable DPA/BAA requirements determined by legal role/data scope and signed where required
-    - [ ] SLA monitoring active for critical and high-tier vendors
-    - [ ] Sub-processor lists reviewed and tracked
-    - [ ] Vendor security incidents tracked and assessed
+    - "[ ] All active vendors cataloged in registry"
+    - "[ ] Risk tier assigned to each vendor"
+    - "[ ] Security assessments current (per tier schedule)"
+    - "[ ] Compliance certifications on file and not expired"
+    - "[ ] Applicable DPA/BAA requirements determined by legal role/data scope and signed where required"
+    - "[ ] SLA monitoring active for critical and high-tier vendors"
+    - "[ ] Sub-processor lists reviewed and tracked"
+    - "[ ] Vendor security incidents tracked and assessed"
 
   governance:
-    - [ ] Vendor management policy approved and published
-    - [ ] Roles and responsibilities assigned (owner per vendor)
-    - [ ] Assessment findings tracked to remediation
-    - [ ] Vendor risk reported to management quarterly
-    - [ ] Offboarding includes data destruction verification
-    - [ ] Evidence retained under documented applicable legal/contractual retention and deletion policy
+    - "[ ] Vendor management policy approved and published"
+    - "[ ] Roles and responsibilities assigned (owner per vendor)"
+    - "[ ] Assessment findings tracked to remediation"
+    - "[ ] Vendor risk reported to management quarterly"
+    - "[ ] Offboarding includes data destruction verification"
+    - "[ ] Evidence retained under documented applicable legal/contractual retention and deletion policy"
 ```
 
 

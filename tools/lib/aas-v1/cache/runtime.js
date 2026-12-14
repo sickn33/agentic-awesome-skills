@@ -463,19 +463,22 @@ async function writeExclusive(filePath, bytes, { sync = true } = {}) {
   } finally { await handle.close(); }
 }
 
-async function writeRuntimeAssets(stagePath, records, write = writeExclusive) {
-  // Directories already exist in the private unpublished staging tree. Keep
-  // exclusive creation, permissions and fsync for every byte; drain writers
-  // before promotion or cleanup, including on error.
+// Stop scheduling after the first failure, but drain all active handles before
+// promoteRuntime can remove the unpublished staging tree.
+async function runBounded(items, limit, operation) {
   let next = 0, failed = false, firstError;
-  await Promise.all(Array.from({ length: Math.min(4, records.length) }, async () => {
-    while (!failed && next < records.length) {
-      const record = records[next++];
-      try { await write(path.join(stagePath, ...record.path.split("/")), record.bytes); }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (!failed && next < items.length) {
+      try { await operation(items[next++]); }
       catch (error) { if (!failed) { failed = true; firstError = error; } }
     }
   }));
-  if (failed) throw firstError || new Error("Runtime asset write failed");
+  if (failed) throw firstError || new Error("Runtime staging operation failed");
+}
+
+async function writeRuntimeAssets(stagePath, records, write = writeExclusive) {
+  await runBounded(records, 4, (record) =>
+    write(path.join(stagePath, ...record.path.split("/")), record.bytes));
 }
 
 async function readRuntimeAsset(targetPath, record) {
@@ -586,12 +589,16 @@ async function promoteRuntime({ cacheRoot, release, parsed }) {
     stagePath = path.join(versionDirectory, `.stage-${process.pid}-${crypto.randomBytes(12).toString("hex")}`);
     await fsp.mkdir(stagePath, { mode: 0o700 });
     const directories = new Set([stagePath]);
+    const levels = [[stagePath]];
     for (const record of scanned.records) {
       const segments = record.path.split("/");
       let cursor = stagePath;
-      for (const segment of segments.slice(0, -1)) {
-        cursor = path.join(cursor, segment);
-        if (!directories.has(cursor)) { await fsp.mkdir(cursor, { mode: 0o700 }); directories.add(cursor); }
+      for (let depth = 1; depth < segments.length; depth++) {
+        cursor = path.join(cursor, segments[depth - 1]);
+        if (directories.has(cursor)) continue;
+        await fsp.mkdir(cursor, { mode: 0o700 });
+        directories.add(cursor);
+        (levels[depth] ??= []).push(cursor);
       }
     }
     await writeRuntimeAssets(stagePath, scanned.records);
@@ -614,8 +621,8 @@ async function promoteRuntime({ cacheRoot, release, parsed }) {
     await writeExclusive(path.join(stagePath, RUNTIME_IDENTITY_FILE), Buffer.from(`${canonicalJson(identity)}\n`));
     // Persist every file and nested directory before making the immutable
     // content-addressed object visible through the final rename.
-    for (const directory of [...directories].sort((left, right) => right.split(path.sep).length - left.split(path.sep).length)) {
-      await fsyncDirectory(directory);
+    for (const level of levels.reverse()) {
+      await runBounded(level, 4, fsyncDirectory);
     }
     try { await fsp.rename(stagePath, targetPath); promoted = true; } catch (error) {
       if (error.code !== "EEXIST" && error.code !== "ENOTEMPTY") throw error;
@@ -639,7 +646,7 @@ async function installRuntimeFromRegistry({ cacheRoot, version, expectedIntegrit
   if (expectedIntegrity !== undefined && release.integrity !== parseNpmIntegrity(expectedIntegrity).integrity) {
     throw cacheError("AAS_RUNTIME_RELEASE_CHANGED", "runtime release integrity differs from the approved preview");
   }
-  const archive = await fetcher(release.tarballUrl, 64 * 1024 * 1024);
+  const archive = await fetcher(release.tarballUrl, RUNTIME_ARCHIVE_LIMITS.maxCompressedBytes);
   verifySri(archive, release.integrity);
   const parsed = parsePackageArchive(archive, { limits: RUNTIME_ARCHIVE_LIMITS });
   const promoted = await promoteRuntime({ cacheRoot, release, parsed });

@@ -120,3 +120,5 @@ Point the tool at an isolated root containing synthetic or user-selected transcr
 ## Limitations
 
 The parser targets Claude Code JSONL. Screenshots are never automatically redacted. Export requires Chrome and ffmpeg on macOS or Linux.
+
+The local utilities use `package.json` for ES module semantics. It declares no npm dependencies. Keep session material private.

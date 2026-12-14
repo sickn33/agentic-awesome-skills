@@ -40,7 +40,7 @@ The loop needs only a shell command and file access, so any comparable orchestra
 
 ## Runtime availability
 
-This docs-only bundle does not include `scripts/relay.mjs`. The commands below cannot run from this installed directory. Obtain and review an explicitly authorized upstream runtime separately, including its license and permission behavior; do not invent a replacement or automatically install it. In examples, `<skill-dir>` means that reviewed runtime directory.
+This docs-only bundle does not include `scripts/relay.mjs`. The commands below cannot run from this installed directory. Obtain and review an explicitly authorized upstream runtime separately, including its license and permission behavior; do not invent a replacement or automatically install it. In examples, `<reviewed-runtime>` means that reviewed runtime directory.
 
 ## Prerequisites (check once)
 
@@ -75,10 +75,10 @@ brief. See [references/writing-the-brief.md](references/writing-the-brief.md).
 Confirm that the user authorized the selected approval mode, external provider/data sharing and writable scope. Default `--force` is broad automatic command approval; prefer `--no-force` unless that scope is authorized. Treat approval refusals as boundaries, not reasons to disable hooks or sandboxing. Logs and briefs may contain source code or secrets; restrict their permissions and retention.
 
 Use a separately obtained and reviewed upstream helper; no executable helper is bundled here. It wraps `cursor-agent -p`, feeds the brief on stdin, captures the
-structured event stream, and writes `result.json`. (`<skill-dir>` must be the reviewed upstream runtime folder, not this docs-only catalog directory.)
+structured event stream, and writes `result.json`. (`<reviewed-runtime>` must be the reviewed upstream runtime folder, not this docs-only catalog directory.)
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 # read-only (plan mode — review/diagnosis, no edits):  add --read-only
 # write-capable without automatic command approval:   add --no-force
 # explicitly override Cursor's sandbox for this run:  add --sandbox enabled|disabled

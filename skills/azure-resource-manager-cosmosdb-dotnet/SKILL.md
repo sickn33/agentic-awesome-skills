@@ -256,7 +256,7 @@ catch (RequestFailedException ex)
 | `Azure.ResourceManager.CosmosDB` | Management plane (this SDK) | `dotnet add package Azure.ResourceManager.CosmosDB` |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to manage Cosmos DB accounts and their infrastructure through Resource Manager.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

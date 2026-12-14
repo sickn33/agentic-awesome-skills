@@ -26,7 +26,7 @@ Orquestrador unificado de canais sociais — coordena Instagram, Telegram e What
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para coordenar conteúdos de Instagram, Telegram e WhatsApp. Confirme os destinos antes de enviar.
 
 ## Do Not Use This Skill When
 

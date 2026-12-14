@@ -219,10 +219,7 @@ Maintain three pieces of state:
 
 ### 2. `engagement_log/journal.jsonl` — append-only test log
 
-Every test logs:
-```jsonl
-{"ts":"...","ip":"...","tool":"...","target":"...","payload":"...","resp_code":...,"resp_size":...,"resp_ms":...,"verdict":"...","notes":"..."}
-```
+Keep timestamps, redacted event references, response status, size, duration, verdict and review notes. Omit raw payloads and personal identifiers from shared records.
 
 ### 3. `engagement_log/state_changes.jsonl` — observed deltas
 

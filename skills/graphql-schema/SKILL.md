@@ -13,7 +13,7 @@ license_source: https://github.com/ChrisWiles/claude-code-showcase/blob/main/LIC
 # GraphQL Schema Patterns
 ## When to Use
 
-Use this skill when you need graphQL queries, mutations, and code generation patterns. Use when creating GraphQL operations, working with Apollo Client, or generating types.
+Use for GraphQL operations and generated client types that must agree with a schema.
 
 
 ## Project prerequisites

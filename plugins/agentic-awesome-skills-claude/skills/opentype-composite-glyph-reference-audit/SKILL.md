@@ -19,7 +19,7 @@ Verify exported composite glyph references are acyclic and compare measured nest
 ## When to Use
 
 - Use when a composite render yields missing contours or a tool hits nested component limits after subsetting.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `opentype-loca-glyph-offset-audit` if the problem is locating glyph bytes in the glyf table.
 
 ## Prerequisites
 

@@ -18,6 +18,7 @@ const DEFAULT_ARCHIVE_LIMITS = Object.freeze({
 // runtime dependencies. Both registry paths validate the entire archive.
 const NPM_PACKAGE_ARCHIVE_LIMITS = Object.freeze({
   ...DEFAULT_ARCHIVE_LIMITS,
+  maxCompressedBytes: 80 * 1024 * 1024,
   maxExpandedTotalBytes: 192 * 1024 * 1024,
 });
 
@@ -185,6 +186,9 @@ function parsePackageArchive(archiveBytes, options = {}) {
   const gzip = archiveBytes[0] === 0x1f && archiveBytes[1] === 0x8b;
   let tarBytes = archiveBytes;
   if (gzip) {
+    if (limits.maxCompressedBytes != null && archiveBytes.length > limits.maxCompressedBytes) {
+      throw cacheError("AAS_ARCHIVE_COMPRESSED_SIZE", "archive exceeds the compressed size limit");
+    }
     // Each counted tar entry has a header block and up to one block of padding.
     // The separate allowance covers path metadata and end markers.
     const maxTarBytes = limits.maxExpandedTotalBytes

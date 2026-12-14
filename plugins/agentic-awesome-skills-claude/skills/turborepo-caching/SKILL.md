@@ -123,8 +123,9 @@ The JSON below is Turbo 1.x-style (`pipeline`, matching the illustrative `^1.10.
 
 ### Template 2: Package-Specific Pipeline
 
+**apps/web/turbo.json**
+
 ```json
-// apps/web/turbo.json
 {
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],

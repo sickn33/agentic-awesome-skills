@@ -223,7 +223,6 @@ aws rds restore-db-instance-from-db-snapshot \
 If unresolved after 15 minutes:
 - **Primary:** @dba-lead — +1-555-0101
 - **Secondary:** @platform-oncall — +1-555-0102
-````
 
 The shell fragments assume Linux/GNU date, curl, jq/openssl and authorized cluster/cloud access. Use bounded timeouts for network probes and protect collected logs/queries; a fresh temporary directory does not make raw incident data safe to publish.
 
@@ -359,7 +358,7 @@ df -h /
 
 Use this checklist every time a runbook is created or updated.
 
-```yaml
+```markdown
 content_review:
   - [ ] Title clearly identifies the service and operation
   - [ ] Overview explains WHEN and WHY to use this runbook

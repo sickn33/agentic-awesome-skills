@@ -10,10 +10,18 @@ Can be used as a module or run standalone:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+
+try:
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import current_process
+except ImportError:  # Python builds without multiprocessing support
+    ProcessPoolExecutor = None
 
 from _project_paths import find_repo_root
 from validate_skills import configure_utf8_output, parse_frontmatter
@@ -198,28 +206,77 @@ class ScanResult:
 # Scanner
 # ---------------------------------------------------------------------------
 
+_ALLOWLIST = re.compile("|".join(map(re.escape, _ALLOWLIST_MARKERS)))
+
+# Necessary fragments only. Each can cross a continuation at whitespace,
+# never inside a literal. Key by the original pattern so a custom regex with
+# the same code (including dataclasses.replace) always gets a full scan.
+_FRAGMENTS = {
+    "SEC001": r"rm\s+-[rf]",
+    "SEC002": r"curl\b",
+    "SEC003": r"wget\b",
+    "SEC004": r"invoke-expression",
+    "SEC005": r"iex\b",
+    "SEC006": r"chmod\s+[0-7]",
+    "SEC007": r"eval\s*\(",
+    "SEC008": r"base64\s+-d",
+    "SEC009": r"(?:password|passwd|secret|api[_-]?key)\s*=",
+    "SEC010": r"sudo\s+rm",
+    "SEC011": r":\s*\(\)\s*\{|fork\s+bomb",
+    "SEC012": r"if=/dev/",
+}
+_PREFILTERS = {
+    pattern: re.compile(_FRAGMENTS[pattern.code])
+    for pattern in SECURITY_PATTERNS if pattern.code in _FRAGMENTS
+}
+
+
+def _candidate_patterns(content: str, patterns: list[SecurityPattern]) -> list[SecurityPattern]:
+    # Python IGNORECASE also matches dotted/dotless I, long s and Kelvin K.
+    # Normalize dotted I before lower() expands it. Kelvin K lowers to k.
+    if not content.isascii():
+        content = content.replace("İ", "i").replace("ı", "i").replace("ſ", "s")
+    # Over-approximate continuations. Only the original logical lines and
+    # original compiled rules decide matches, ordering and reported text.
+    folded = content.lower().replace("\\", " ")
+    # Both shell download rules require a pipe or process substitution.
+    shell_operator = "|" in folded or ("<" in folded and "(" in folded)
+    candidates = []
+    for pattern in patterns:
+        probe = _PREFILTERS.get(pattern)
+        if probe is not None:
+            if pattern.code in {"SEC002", "SEC003"} and not shell_operator:
+                continue
+            if pattern.code == "SEC009" and "=" not in folded:
+                continue
+            if pattern.code == "SEC011" and "()" not in folded and "bomb" not in folded:
+                continue
+            if not probe.search(folded):
+                continue
+        candidates.append(pattern)
+    return candidates
+
+
 def _is_allowlisted(line: str) -> bool:
-    return any(marker in line for marker in _ALLOWLIST_MARKERS)
+    return "security-allowlist" in line and _ALLOWLIST.search(line) is not None
 
 
-def _logical_lines(content: str) -> list[tuple[int, str]]:
-    lines: list[tuple[int, str]] = []
+def _logical_lines(content: str) -> Iterator[tuple[int, str]]:
     current = ""
-    start_line = 1
-
     for line_no, line in enumerate(content.splitlines(), start=1):
         if not current:
             start_line = line_no
-        continued = line.rstrip().endswith("\\")
-        current = f"{current} {line.rstrip()[:-1] if continued else line}".strip()
+        trimmed = line.rstrip()
+        continued = trimmed.endswith("\\")
+        if continued:
+            line = trimmed[:-1]
+        current = (f"{current} {line}" if current else line).strip()
         if not continued:
-            lines.append((start_line, current))
+            yield start_line, current
             current = ""
 
     if current:
-        lines.append((start_line, current))
-
-    return lines
+        yield start_line, current
 
 
 def scan_content(
@@ -243,6 +300,10 @@ def scan_content(
     """
     active_patterns = patterns if patterns is not None else SECURITY_PATTERNS
     result = ScanResult(skill_id=skill_id, is_offensive=is_offensive)
+    active_patterns = _candidate_patterns(content, active_patterns)
+    if not active_patterns:
+        return result
+
     for line_no, line in _logical_lines(content):
         if _is_allowlisted(line):
             continue
@@ -291,7 +352,7 @@ def scan_skill_file(skill_path: Path) -> ScanResult | None:
     for file_path in sorted(skill_path.rglob("*")):
         if not file_path.is_file() or file_path.suffix.lower() not in TEXT_EXTENSIONS:
             continue
-        body = file_path.read_text(encoding="utf-8", errors="replace")
+        body = content if file_path == skill_file else file_path.read_text(encoding="utf-8", errors="replace")
         patterns = SECURITY_PATTERNS
         if file_path.name == "SKILL.md":
             body = _FRONTMATTER.sub("", body, count=1)
@@ -309,17 +370,33 @@ def scan_skill_file(skill_path: Path) -> ScanResult | None:
     return result
 
 
+_PARALLEL_THRESHOLD = 256
+
+
+def _worker_count() -> int:
+    if ProcessPoolExecutor is None or current_process().daemon:
+        return 1
+    cpu_count = getattr(os, "process_cpu_count", os.cpu_count)
+    return min(8, cpu_count() or 1)
+
+
 def scan_all_skills(skills_dir: Path) -> list[ScanResult]:
-    """Scan all skill directories under skills_dir (recursively)."""
-    results: list[ScanResult] = []
-    for skill_file in sorted(skills_dir.rglob("SKILL.md")):
-        skill_path = skill_file.parent
-        if any(part.startswith(".") for part in skill_path.relative_to(skills_dir).parts):
-            continue
-        result = scan_skill_file(skill_path)
-        if result is not None:
-            results.append(result)
-    return results
+    """Scan recursively in sorted path order, even when workers finish out of order."""
+    paths = [
+        file.parent for file in sorted(skills_dir.rglob("SKILL.md"))
+        if not any(part.startswith(".") for part in file.parent.relative_to(skills_dir).parts)
+    ]
+    workers = _worker_count()
+    if workers > 1 and len(paths) >= _PARALLEL_THRESHOLD:
+        try:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                results = pool.map(scan_skill_file, paths, chunksize=16)
+                return [result for result in results if result is not None]
+        except (OSError, RuntimeError):
+            # Restricted hosts may deny semaphore creation or process startup.
+            # Discard partial results and retry serially so file errors surface.
+            pass
+    return [result for path in paths if (result := scan_skill_file(path)) is not None]
 
 
 # ---------------------------------------------------------------------------

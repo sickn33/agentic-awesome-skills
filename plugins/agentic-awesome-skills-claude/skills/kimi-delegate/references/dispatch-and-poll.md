@@ -18,10 +18,10 @@ device-code flow without opening the TUI; `/login` is also available inside the 
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-`<skill-dir>` is the installed folder containing this skill's `SKILL.md`.
+`<reviewed-runtime>` is the separately reviewed upstream runtime directory. The AAS documentation does not include this helper.
 
 | Flag | Effect |
 | --- | --- |

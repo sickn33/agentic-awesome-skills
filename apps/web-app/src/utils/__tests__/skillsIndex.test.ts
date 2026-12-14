@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import currentCatalog from '../../../../../skills_index.json';
 import { createMockSkill } from '../../factories/skill';
@@ -40,6 +41,11 @@ describe('skills index validation', () => {
     expect(isSkillsIndex([{ ...valid, source: {} }])).toBe(false);
     expect(isSkillsIndex([{ ...valid, source_type: 'untrusted' }])).toBe(false);
     expect(isSkillsIndex([{ ...valid, risk: 'high' }])).toBe(false);
+    expect(isSkillsIndex([{ ...valid, risk: ['safe'] }])).toBe(false);
+    expect(isSkillsIndex([{ ...valid, source_type: ['official'] }])).toBe(false);
+    expect(isSkillsIndex([{ ...valid, plugin: {
+      ...valid.plugin, targets: { codex: ['supported'], claude: 'blocked' },
+    } }])).toBe(false);
     expect(isSkillsIndex([{ ...valid, tags: [{}] }])).toBe(false);
     expect(isSkillsIndex([{ ...valid, plugin: { targets: {}, setup: {}, reasons: [] } }])).toBe(false);
   });

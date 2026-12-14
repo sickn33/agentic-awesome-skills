@@ -2,6 +2,7 @@ import os
 import re
 import yaml
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 def fix_skills(skills_dir):
     for root, dirs, files in os.walk(skills_dir):
@@ -23,7 +24,7 @@ def fix_skills(skills_dir):
             folder_name = os.path.basename(root)
             
             try:
-                metadata = yaml.safe_load(fm_text) or {}
+                metadata = safe_load(fm_text) or {}
             except yaml.YAMLError as e:
                 print(f"⚠️ {skill_path}: YAML error - {e}")
                 continue

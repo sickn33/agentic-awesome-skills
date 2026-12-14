@@ -13,7 +13,7 @@ license_source: https://github.com/hyhmrright/brooks-lint/blob/main/LICENSE
 # Brooks-Lint — Tech Debt Assessment
 ## When to Use
 
-Use this skill when you need tech debt assessment that identifies, classifies, and prioritizes maintainability problems — helping teams build a refactoring roadmap — drawing on twelve classic engineering books. Triggers when: user asks about tech debt, refactoring priorities, what to clean up first, or asks "why...
+Use when prioritizing technical debt across a codebase. Tie each proposed improvement to maintenance cost, risk and evidence.
 
 
 ## Setup

@@ -19,7 +19,7 @@ Compare saved RTree rows with independently captured feature IDs and outward-com
 ## When to Use
 
 - Use when map panning misses known features after rebuilding an offline package's spatial index.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-geometry-envelope-audit` if the source geometry bounds themselves are in doubt.
 
 ## Prerequisites
 

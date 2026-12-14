@@ -24,6 +24,10 @@ Follow the [maintenance cycle](../docs/maintainers/maintenance-cycle.md) for mea
 
 Canonical skill-tree PRs require evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops the attempt. Follow [contribution intake](../docs/maintainers/contribution-intake.md) for author corrections and evidence.
 
+## Required end-of-cycle cleanup
+
+After every maintenance cycle, remove obsolete worktrees and local and origin branches following the [cleanup procedure](../docs/maintainers/maintenance-cycle.md#required-end-of-cycle-cleanup). Run `npm run maintenance:cleanup` before and after removal. Preserve main, open PRs, protected refs, active users, unrelated work and unsaved changes. Verify commit reachability and report retained resources. When releasing, wait for final public verification.
+
 ## Mandatory release cycle barrier
 
 Verify the full recorded cycle on exact current main before preparation. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Record `--prs none` explicitly for a release-only cycle and follow the [barrier proof requirements](../docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier).

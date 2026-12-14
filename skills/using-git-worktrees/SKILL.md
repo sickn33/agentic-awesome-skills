@@ -188,7 +188,7 @@ You: I'm using the using-git-worktrees skill to set up an isolated workspace.
 [Run npm install]
 [Run npm test - 47 passing]
 
-Worktree ready at /Users/jesse/myproject/.worktrees/auth
+Worktree ready at <project-root>/.worktrees/auth
 Tests passing (47 tests, 0 failures)
 Ready to implement auth feature
 ```
@@ -219,7 +219,7 @@ Ready to implement auth feature
 - **executing-plans** or **subagent-driven-development** - Work happens in this worktree
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when separate Git checkouts are needed for parallel edits or isolated validation. Check for an existing usable checkout and preserve local changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

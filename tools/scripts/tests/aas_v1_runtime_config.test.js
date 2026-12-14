@@ -42,7 +42,7 @@ function tar(entries) {
   return zlib.gzipSync(Buffer.concat(blocks));
 }
 
-function releaseFixture() {
+function releaseFixture(extraEntries = []) {
   const packageJson = JSON.stringify({
     name: "agentic-awesome-skills",
     version: "14.6.0",
@@ -50,6 +50,7 @@ function releaseFixture() {
     bundledDependencies: ["ajv", "sanitize-filename", "yaml"],
   });
   const archive = tar([
+    ...extraEntries,
     ["package/package.json", packageJson],
     ["package/tools/bin/aas-mcp.js", "#!/usr/bin/env node\nrequire('../lib/aas-v1/mcp');\n"],
     ["package/tools/lib/aas-v1/index.js", "module.exports = {};\n"],
@@ -65,9 +66,12 @@ function releaseFixture() {
   const tarballUrl = "https://registry.npmjs.org/agentic-awesome-skills/-/agentic-awesome-skills-14.6.0.tgz";
   const metadataUrl = "https://registry.npmjs.org/agentic-awesome-skills/14.6.0";
   const metadata = Buffer.from(JSON.stringify({ name: "agentic-awesome-skills", version: "14.6.0", dist: { integrity, tarball: tarballUrl } }));
-  const fetcher = async (url) => {
+  const fetcher = async (url, maximumBytes) => {
     if (url === metadataUrl) return metadata;
-    if (url === tarballUrl) return archive;
+    if (url === tarballUrl) {
+      assert.equal(maximumBytes, 80 * 1024 * 1024);
+      return archive;
+    }
     throw new Error(`unexpected URL: ${url}`);
   };
   return { archive, fetcher, integrity };
@@ -165,6 +169,62 @@ test("local checkout rejects invalid metadata, incomplete dependencies, oversize
     await fsp.symlink(path.join(root, "yaml"), yaml);
     await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_RUNTIME_CHECKOUT_ASSET_UNSAFE" });
   }
+});
+
+function observeDirectorySyncs(t, sync) {
+  const open = fsp.open;
+  t.mock.method(fsp, "open", async (file, flags, ...args) => {
+    if (flags !== "r") return open(file, flags, ...args);
+    return { sync: () => sync(file), close: async () => {} };
+  });
+}
+
+async function promoteNestedFixture(cacheRoot) {
+  const fixture = releaseFixture(Array.from({ length: 10 }, (_, i) =>
+    [`package/skills/example-${i}/references/file.md`, "example"]));
+  return core.cache.installRuntimeFromRegistry({
+    cacheRoot, version: "14.6.0", expectedIntegrity: fixture.integrity, fetcher: fixture.fetcher,
+  });
+}
+
+test("promotion drains each directory depth before its parents and syncs the version last", async (t) => {
+  const root = await temp(t);
+  const finished = [];
+  let active = 0, peak = 0, activeDepth;
+  observeDirectorySyncs(t, async (file) => {
+    const depth = file.split(path.sep).length;
+    if (active) assert.equal(depth, activeDepth);
+    activeDepth = depth;
+    peak = Math.max(peak, ++active);
+    await new Promise((resolve) => setImmediate(resolve));
+    active--;
+    finished.push(file);
+  });
+  const { targetPath } = await promoteNestedFixture(path.join(root, "cache"));
+  assert.equal(peak, 4);
+  assert.equal(finished.at(-1), path.dirname(targetPath));
+  assert.match(path.basename(finished.at(-2)), /^\.stage-/);
+  assert.equal(finished.filter((file) => path.basename(file) === "references").length, 10);
+  assert.equal(new Set(finished).size, finished.length);
+  for (const [index, file] of finished.slice(0, -1).entries()) {
+    assert.ok(finished.indexOf(path.dirname(file)) > index);
+  }
+});
+
+test("directory sync failure drains siblings before removing staging and skips promotion", async (t) => {
+  const root = await temp(t);
+  const cacheRoot = path.join(root, "cache");
+  let started = 0, drained = 0;
+  observeDirectorySyncs(t, async (file) => {
+    if (++started === 1) throw new Error("directory sync failed");
+    await new Promise((resolve) => setImmediate(resolve));
+    await fsp.access(file);
+    drained++;
+  });
+  await assert.rejects(promoteNestedFixture(cacheRoot), /directory sync failed/);
+  assert.equal(started, 4);
+  assert.equal(drained, 3);
+  assert.deepEqual(await fsp.readdir(root), []);
 });
 
 test("runtime promotion is content addressed, verifies every cached byte, and is idempotent", async (t) => {

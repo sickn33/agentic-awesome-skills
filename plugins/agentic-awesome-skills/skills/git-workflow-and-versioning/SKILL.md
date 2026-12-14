@@ -239,8 +239,9 @@ npx tsc --noEmit
 
 Automate this with git hooks:
 
+**package.json (using lint-staged + husky)**
+
 ```json
-// package.json (using lint-staged + husky)
 {
   "lint-staged": {
     "*.{ts,tsx}": ["eslint --fix", "prettier --write"],

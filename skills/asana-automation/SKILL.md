@@ -176,7 +176,7 @@ Confirm exact workspace/project IDs and user-authorized changes before mutation.
 | Parallel requests | ASANA_SUBMIT_PARALLEL_REQUESTS | actions |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Asana connection in Rube MCP to organize tasks, sections and projects. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

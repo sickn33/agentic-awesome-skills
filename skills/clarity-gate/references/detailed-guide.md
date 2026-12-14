@@ -314,7 +314,7 @@ Claim Extracted --> Does Source of Truth Exist?
 
 When producing a Clarity-Gated Document, use this format per CLARITY_GATE_FORMAT_SPEC.md v2.1:
 
-```yaml
+```markdown
 ---
 clarity-gate-version: 2.1
 processed-date: 2026-01-12
@@ -651,3 +651,5 @@ Reply "confirmed" or flag any I misread.
 **Spec Version:** 2.1
 **Author:** Francesco Marinoni Moretto
 **License:** CC-BY-4.0
+
+<!-- AAS adaptation: corrected example formatting. Original attribution and license remain in SKILL.md. -->

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { releasePresentation } from '../releasePresentation';
 describe('releasePresentation', () => {

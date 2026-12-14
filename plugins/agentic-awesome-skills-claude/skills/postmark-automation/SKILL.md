@@ -188,7 +188,7 @@ Automate Postmark transactional email operations through Composio's Postmark too
 | Edit server config | POSTMARK_EDIT_SERVER | Name, TrackOpens, TrackLinks |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Postmark connection in Rube MCP to review transactional templates or prepare an approved batch send. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

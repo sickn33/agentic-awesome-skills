@@ -36,7 +36,7 @@ In an experiment the causal reading holds when three conditions hold. State them
 
 - **Falsifiable.** State which pattern of results would count as evidence *against* the hypothesis.
 - **An explicit comparison.** Every causal hypothesis compares two states of the world: define the control condition. An *active* control (different content on the same topic) and a *passive* control (nothing) answer different questions.
-- **Directional.** Replace "there is an effect" with "higher than" or "lower than" and, where possible, the expected shape of the relationship.
+- **Direction.** Specify the predicted direction when theory supports it. Otherwise define a falsifiable non-directional alternative and its planned test.
 - **Against a credible rival.** A hypothesis is stronger when it says which alternative explanation the predicted result would undermine. Where possible, design the study to pit two explanations against each other rather than one against "no effect".
 - **One change per hypothesis.** If several things change at once without a factorial design, the effect cannot be attributed.
 
@@ -84,7 +84,7 @@ Typical exploratory candidates: individual-level moderators, three-way interacti
 
 ### 8. Further points
 
-- **Effect or mechanism?** "X causes Y" and "X causes Y through M" are different hypotheses. Many designs identify the effect but not the mechanism: do not promise a mediation the design cannot demonstrate.
+- **Effect of assignment vs isolated mechanism / component.** "Message A causes higher Y than Message B" (an intent-to-treat effect of the full stimulus) is a weaker, directly identifiable claim; "Message A causes higher Y *because of tone alone* (rather than length or framing)" or "through mediator M" requires isolating that specific feature or mechanism. Match the causal claim to what the manipulation actually isolates.
 - **Scope conditions.** Expectations about context that lack a precise directional prediction are described as scope conditions, not as confirmatory hypotheses.
 - **Demand effects.** Participants may guess the study's purpose and adjust. Plan countermeasures: neutral wording, distance between treatment and outcome, manipulation checks placed after the primary outcome.
 - **Multiple studies.** Number hypotheses sequentially across studies and state how later ones depend on earlier results.
@@ -95,7 +95,7 @@ Typical exploratory candidates: individual-level moderators, three-way interacti
 - [ ] The result that would falsify the hypothesis is stated
 - [ ] The comparison condition is defined
 - [ ] The three conditions for a causal reading are stated and discussed
-- [ ] The hypothesis is directional
+- [ ] Direction is justified or the non-directional alternative is specified
 - [ ] At least one rival explanation is named
 - [ ] Each hypothesis is written at all three levels
 - [ ] The estimand and the population it describes are named

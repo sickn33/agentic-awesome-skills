@@ -14,7 +14,7 @@ author: Conner K Ward
 # Design system
 ## When to Use
 
-Use this skill when you need mechanical implementation invariants for frontend design: token architecture, typography hierarchy, loading order, FOUT prevention, chrome stability, motion timing, color semantics. Use with design when building components, pages, or design systems. Aesthetic direction is separate from these implementation guidelines.
+Use when translating visual conventions into consistent implementation rules for components.
 
 
 Apply with **design** when implementing UI: components, pages, or design systems. Every color, type, and motion choice should trace back to these rules.

@@ -7,6 +7,17 @@ const { execFileSync } = require("node:child_process");
 const test = require("node:test");
 const { executeParallelPlan, executeCheckAsync, prepareWebCopy } = require("../maintenance_validate.cjs");
 const { verifyResults } = require("../../lib/maintenance-impact");
+const { isolatedCheckoutArgs } = require("../isolated_checkout.cjs");
+
+test("isolated checkout caps workers and keeps quiet and detached arguments", () => {
+  for (const [available, workers] of [[0, 1], [1, 1], [2, 2], [16, 4]]) {
+    for (const quiet of [true, false]) {
+      assert.deepEqual(isolatedCheckoutArgs("sha", { quiet }, available),
+        ["-c", `checkout.workers=${workers}`, "checkout", ...(quiet ? ["--quiet"] : []), "--detach", "sha"]);
+    }
+  }
+});
+
 const plan = { headSha: "a".repeat(40), checks: ["preview", "test", "web"] };
 const serial = (root, selected) => ({ ...selected, results: selected.checks.map(check => ({ check, exitCode: 0 })), passed: true });
 
@@ -82,7 +93,7 @@ test("narrow plans keep existing execution; full suite is never sharded", async 
   assert.deepEqual(commandsFor("test", "."), [["npm", ["run", "test"]]]);
 });
 
-test("web copy contains exact preview bytes, deletions, new files, ignored public files and isolated dependencies", () => {
+test("web copy preserves previews over 32 MiB, binary changes, deletions, new files, ignored public files and isolated dependencies", () => {
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aas-parallel-fixture-"));
   let copy;
   const git = (...args) => execFileSync("git", args, { cwd: root, stdio: "pipe" }).toString().trim();
@@ -92,9 +103,20 @@ test("web copy contains exact preview bytes, deletions, new files, ignored publi
     fs.writeFileSync(path.join(root, "package-lock.json"), JSON.stringify({ name: "parallel-fixture", version: "1.0.0", lockfileVersion: 3, packages: { "": { name: "parallel-fixture", version: "1.0.0" } } }));
     fs.writeFileSync(path.join(root, ".gitignore"), "node_modules/\napps/web-app/public/ignored.json\n");
     fs.writeFileSync(path.join(root, "preview.json"), "old");
+    fs.writeFileSync(path.join(root, "large.json"), "[]");
+    fs.writeFileSync(path.join(root, "asset.bin"), Buffer.from([0, 1]));
     fs.writeFileSync(path.join(root, "removed.json"), "old");
     git("add", "."); git("commit", "-qm", "fixture"); const head = git("rev-parse", "HEAD");
+    copy = prepareWebCopy(root, head);
+    const isolatedGit = (...args) => execFileSync("git", args, { cwd: copy.root, encoding: "utf8" }).trim();
+    assert.equal(isolatedGit("rev-parse", "HEAD"), head);
+    assert.equal(isolatedGit("rev-parse", "--abbrev-ref", "HEAD"), "HEAD");
+    assert.equal(isolatedGit("status", "--porcelain"), "");
+    copy.cleanup();
     fs.writeFileSync(path.join(root, "preview.json"), "generated");
+    // The uncompressed textual diff must exceed the Git helper's stdout limit.
+    fs.writeFileSync(path.join(root, "large.json"), '["' + "a".repeat(33 * 1024 * 1024) + '"]');
+    fs.writeFileSync(path.join(root, "asset.bin"), Buffer.from([0, 255, 17]));
     fs.rmSync(path.join(root, "removed.json"));
     fs.writeFileSync(path.join(root, "new.json"), "new generated output");
     fs.mkdirSync(path.join(root, "apps/web-app/public"), { recursive: true });
@@ -105,6 +127,8 @@ test("web copy contains exact preview bytes, deletions, new files, ignored publi
     assert.equal(execFileSync("git", ["remote"], { cwd: copy.root }).toString().trim(), "");
     for (const file of ["preview.json", "new.json", "apps/web-app/public/ignored.json"])
       assert.equal(fs.readFileSync(path.join(copy.root, file), "utf8"), fs.readFileSync(path.join(root, file), "utf8"));
+    for (const file of ["large.json", "asset.bin"])
+      assert.ok(fs.readFileSync(path.join(copy.root, file)).equals(fs.readFileSync(path.join(root, file))), file);
     assert(!fs.existsSync(path.join(copy.root, "removed.json")));
     assert(!fs.existsSync(path.join(copy.root, "node_modules/private-marker")));
     fs.writeFileSync(path.join(copy.root, "preview.json"), "web writes");

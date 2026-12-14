@@ -19,7 +19,7 @@ Check icon choice across captured theme inheritance, size candidates and hicolor
 ## When to Use
 
 - Use when a staged app picks an inherited icon even though the active theme supplies a different-sized copy.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-desktop-entry-localized-key-resolution-testing` if the unexpected icon name comes from a localized entry key.
 
 ## Prerequisites
 

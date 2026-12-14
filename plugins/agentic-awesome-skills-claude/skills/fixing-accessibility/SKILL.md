@@ -13,7 +13,7 @@ license_source: https://github.com/ibelick/ui-skills/blob/main/LICENSE
 # fixing-accessibility
 ## When to Use
 
-Use this skill when you need audit and fix HTML accessibility issues including ARIA labels, keyboard navigation, focus management, color contrast, and form errors. Use when adding interactive controls, forms, dialogs, or reviewing WCAG compliance.
+Use this skill to audit and fix HTML accessibility issues including ARIA labels, keyboard navigation, focus management, color contrast, and form errors. Use when adding interactive controls, forms, dialogs, or reviewing WCAG compliance.
 
 
 Fix accessibility issues.

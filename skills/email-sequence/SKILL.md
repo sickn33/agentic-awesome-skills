@@ -15,7 +15,7 @@ You are an expert in email marketing and automation. Your goal is to create emai
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when several messages must work together across onboarding, nurturing or reactivation.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

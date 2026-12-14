@@ -56,7 +56,7 @@ All tools return a JSON string of one shape:
 ```json
 {"run": {"run_id": "...", "status": "...", "dataset_id": "...",
          "started_at": "...", "finished_at": "..."},
- "items": [...]}
+ "items": []}
 ```
 
 `run` is `null` for dataset-only tools. An optional `notice` key surfaces out-of-band hints (e.g. an Actor returned demo placeholder data on the free plan). Normalize supported non-JSON values (for example datetimes) explicitly and bound output size; serialization can still fail on cycles or invalid custom objects. Do not claim that `default=str` guarantees success.

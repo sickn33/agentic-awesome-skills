@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
   WORKBENCH_MAX_IMPORT_BYTES,

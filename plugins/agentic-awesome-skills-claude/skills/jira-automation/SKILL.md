@@ -189,7 +189,7 @@ Resolve exact site/project/issue and authorized payload before edits, role chang
 | Project versions | JIRA_GET_PROJECT_VERSIONS | projectIdOrKey |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Jira connection in Rube MCP to find issues in a project and manage fields or transitions. Confirm the account and scope before making changes.
 
 ## Example
 

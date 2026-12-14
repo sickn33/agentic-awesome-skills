@@ -3,9 +3,10 @@ Busca full-text via SQLite FTS5 no histórico de sessões.
 """
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
-from config import DB_PATH, MAX_SEARCH_RESULTS
+from config import ARCHIVE_DIR, DB_PATH, MAX_SEARCH_RESULTS
 from models import SearchResult
 
 
@@ -38,8 +39,11 @@ def index_session(session_number: int, date: str, sections: dict[str, str]):
     Indexa conteúdo de uma sessão.
     sections: {"topics": "texto", "decisions": "texto", ...}
     """
-    conn = _get_connection()
-    # Remove entradas antigas da mesma sessão
+    with closing(_get_connection()) as conn, conn:
+        _replace_session(conn, session_number, date, sections)
+
+
+def _replace_session(conn, session_number, date, sections):
     conn.execute(
         "DELETE FROM session_search WHERE session_number = ?",
         (str(session_number),),
@@ -50,8 +54,6 @@ def index_session(session_number: int, date: str, sections: dict[str, str]):
                 "INSERT INTO session_search (session_number, date, section, content) VALUES (?, ?, ?, ?)",
                 (str(session_number), date, section_name, content),
             )
-    conn.commit()
-    conn.close()
 
 
 def search(query: str, limit: int = MAX_SEARCH_RESULTS) -> list[SearchResult]:
@@ -87,29 +89,31 @@ def search(query: str, limit: int = MAX_SEARCH_RESULTS) -> list[SearchResult]:
 
 def reindex_all(sessions_dir: Path):
     """Reconstrói índice a partir dos arquivos de sessão."""
-    conn = _get_connection()
-    conn.execute("DELETE FROM session_search")
-    conn.commit()
-    conn.close()
+    files = sorted([*ARCHIVE_DIR.glob("session-*.md"), *sessions_dir.glob("session-*.md")])
+    with closing(_get_connection()) as conn, conn:
+        conn.execute("DELETE FROM session_search")
+        for session_file in files:
+            _index_file(conn, session_file)
 
-    for session_file in sorted(sessions_dir.glob("session-*.md")):
-        try:
-            num = int(session_file.stem.split("-")[1])
-        except (IndexError, ValueError):
-            continue
 
-        text = session_file.read_text(encoding="utf-8")
-        date = ""
-        sections = {}
-        current_section = "general"
+def _index_file(conn, session_file):
+    try:
+        num = int(session_file.stem.split("-")[1])
+    except (IndexError, ValueError):
+        return
 
-        for line in text.splitlines():
-            if line.startswith("# Sessão") and "—" in line:
-                date = line.split("—")[-1].strip()
-            elif line.startswith("## "):
-                current_section = line[3:].strip().lower()
-            else:
-                sections.setdefault(current_section, "")
-                sections[current_section] += line + "\n"
+    text = session_file.read_text(encoding="utf-8")
+    date = ""
+    sections = {}
+    current_section = "general"
 
-        index_session(num, date, sections)
+    for line in text.splitlines():
+        if line.startswith("# Sessão") and "—" in line:
+            date = line.split("—")[-1].strip()
+        elif line.startswith("## "):
+            current_section = line[3:].strip().lower()
+        else:
+            sections.setdefault(current_section, "")
+            sections[current_section] += line + "\n"
+
+    _replace_session(conn, num, date, sections)

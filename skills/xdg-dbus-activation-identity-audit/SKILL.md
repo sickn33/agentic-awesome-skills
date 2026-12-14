@@ -19,7 +19,7 @@ Compare a captured D-Bus activatable desktop application's expected bus name, ob
 ## When to Use
 
 - Use when a desktop release displays a launcher but its D-Bus activation routes to the wrong object.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `xdg-desktop-entry-exec-contract-audit` if the fallback command mishandles a file or URL argument.
 
 ## Prerequisites
 

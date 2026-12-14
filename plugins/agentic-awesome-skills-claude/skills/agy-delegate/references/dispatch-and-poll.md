@@ -19,10 +19,10 @@ write will be approved.
 ## Dispatching
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief brief.txt --cd /path/to/repo
 ```
 
-(`<skill-dir>` means a separately reviewed upstream runtime checkout; this catalog directory has no relay.)
+(`<reviewed-runtime>` means a separately reviewed upstream runtime checkout; this catalog directory has no relay.)
 
 Options:
 

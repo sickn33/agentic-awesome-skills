@@ -1,0 +1,40 @@
+---
+name: "ldraw-reference"
+description: "Reference for the ldraw-nova command line and file formats: every ./ldraw-agent command and option, CLI output and artifact contracts, LDraw line records, transforms, colours and MPD structure, and connector evidence and snapping."
+risk: "critical"
+source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/SKILL.md"
+source_repo: "anteloc/ldraw-nova"
+source_type: "community"
+date_added: "2026-12-13"
+license: "AGPL-3.0"
+license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/LICENSE"
+---
+
+# Reference
+
+## When to Use
+
+Reference for the ldraw-nova command line and file formats: every ./ldraw-agent command and option, CLI output and artifact contracts, LDraw line records, transforms, colours and MPD structure, and connector evidence and snapping. Use when looking up an exact command, flag, exit code, output file or LDraw format detail.
+
+## Limitations
+
+Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
+
+Look up exact details of the ldraw-nova command line and the LDraw format. Task skills tell you what to do; these pages tell you the precise flag, artifact, exit code or format rule when you need it.
+
+| Need | Subskill |
+|---|---|
+| A command's flags, defaults and global options (`--library`, `--shadow`) | [commands](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/commands/SKILL.md) |
+| What `build`/`review` write, exit codes, scripting, manuals, discovery and the Jev availability check | [cli-contracts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/cli-contracts/SKILL.md) |
+| Line types, matrices, colours 16/24, MPD blocks, BFC, headers, spec page numbers | [ldraw-format](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/ldraw-format/SKILL.md) |
+| Connector IDs, `connectors` and `snap`, collision result meanings, wheel packs | [connectors-and-snapping](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/reference/connectors-and-snapping/SKILL.md) |
+
+Exit codes everywhere: **0** selected checks passed, **1** a check failed, **2** input/dependency/execution failure. Read `diagnostics`, `coverage` and `physical_validity` (always `not_proven`), not only the exit code.
+
+Other references live with their tasks: plan fields in [write-plans](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/write-plans/SKILL.md), SNOT stud tables in [snot-construction](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/snot-construction/SKILL.md), Technic ports and contracts in [ports-and-contracts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/ports-and-contracts/SKILL.md), flex fields in [flexible-parts](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/flexible-parts/SKILL.md), diagnostic codes in [fix-build-errors](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/fix-build-errors/SKILL.md).
+
+## Continue the workflow
+
+Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
+
+Subskills · Examples

@@ -384,7 +384,7 @@ Use the Speech SDK or Batch Transcription API instead when you need:
 | references/pronunciation-assessment.md | Pronunciation assessment parameters and scoring |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to transcribe authorized audio through the Speech REST API.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

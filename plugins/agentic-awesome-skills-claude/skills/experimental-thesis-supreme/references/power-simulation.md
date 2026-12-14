@@ -35,15 +35,15 @@ from simulate_power import (simulate_power, find_sample_size,
 alpha = 0.05
 # n is per group; use this as a runnable template and replace the generator/test.
 gen_and_test = example_two_group_difference(effect=0.5, sd=1.0, alpha=alpha)
-est = simulate_power(gen_and_test, n=64, n_sims=2000, alpha=alpha, seed=0)
+est = simulate_power(gen_and_test, n=64, n_sims=2000, seed=0)
 print(est)
 
 # A candidate, not a guarantee of globally minimal n under Monte Carlo noise.
 n, est = find_sample_size(gen_and_test, target_power=0.80, n_sims=1000,
-                          alpha=alpha, lo=40, hi=100, seed=0, verbose=False)
+                          lo=40, hi=100, seed=0, verbose=False)
 # Check neighboring sizes with more replicates and an independent seed.
 checks = [simulate_power(gen_and_test, n=j, n_sims=5000,
-                         alpha=alpha, seed=2026) for j in (n - 1, n, n + 1)]
+                         seed=2026) for j in (n - 1, n, n + 1)]
 ```
 
 The file ships four adaptable examples: two-group difference (a sanity check
@@ -77,8 +77,10 @@ edit the data-generating block.
   Frequent failures require revising the planned analysis/design, not silently
   dropping replicates. Warnings are summarized in `n_warned` and `warning_counts`;
   inspect their categories even when a fit reports convergence.
-- **Watch Type I error too.** As a check, simulate under the *null* (effect = 0)
-  and confirm the rejection rate ≈ α. If it's inflated (common with small-cluster
+- **Watch Type I error too.** Simulate at the null boundary for the chosen
+  inferential goal: zero for a zero-effect test, the SESOI for a minimum-effect
+  test, and each equivalence margin for TOST. Check the rejection rate against
+  α with Monte Carlo uncertainty. A conservative result can fall below α. If it's inflated (common with small-cluster
   mixed models or naive cluster SEs), your planned analysis is anticonservative and
   the power number is meaningless until you fix the analysis.
 - **Separate search from confirmation.** A fixed seed makes results reproducible,
@@ -87,9 +89,10 @@ edit the data-generating block.
   feasible allocations with larger runs and fresh seeds. The ordinary Wilson CI
   at an adaptively selected n is not selection-adjusted. If discrete tests,
   allocation rounding, or failures cause nonmonotonicity, inspect a grid instead.
-- **Keep alpha in the callback.** The harness validates its `alpha` argument but
-  does not forward it or threshold p-values. The callback must return bool, and
-  must use the same planned threshold/procedure; raw p-values raise `TypeError`.
+- **Set alpha once.** Define it in the callback factory as above, or supply it to
+  the harness for a callback with a named `alpha` parameter. The estimate reports
+  the declared threshold. A conflicting value raises `ValueError`. The callback
+  returns a boolean decision using the planned procedure.
 - **Distinguish conditional assumptions.** Logistic `beta` is per raw predictor
   unit; `base_rate` is risk at x=0. `n` is total observations for that example,
   clusters per arm for the cluster example, and subjects for repeated measures.
@@ -142,3 +145,11 @@ software mechanics only, not study-specific Type I error or sample-size adequacy
 - [NumPy Generator](https://numpy.org/doc/stable/reference/random/generator.html): RNG methods and version compatibility.
 - [lifelines statistics](https://lifelines.readthedocs.io/en/latest/lifelines.statistics.html): logrank tests and `sample_size_necessary_under_cph` / `power_under_cph` offer specific proportional-hazards approximations. [CoxPHFitter](https://lifelines.readthedocs.io/en/latest/fitters/regression/CoxPHFitter.html) supports right-censored time/event fitting. These survival extensions are guidance, not a bundled calibrated survival generator; informative censoring and nonproportional hazards require additional modeling.
 - [Arnold et al. (2011)](https://doi.org/10.1186/1471-2288-11-94): simulation design and reporting.
+
+For failed fits inspect PowerEstimate.failure_bounds. It reports the rejection fractions obtained if every failed run is counted first as a non-rejection, then as a rejection. These are sensitivity bounds, separate from the Monte Carlo interval. Report both failure and warning counts. If the result depends materially on fit assumptions, review the estimator and design before selecting a sample size. Do not select an optimizer by which gives the preferred result.
+
+### Balanced clusters and estimation choices
+
+Choose the analysis before simulation. In example_cluster_randomized, n means independent clusters per arm, not individuals. The default analysis="mixed" uses the REML random-intercept model and a fixed Powell optimizer. The repeated-measures illustration also uses Powell. Both test slopes with asymptotic Wald statistics. Preserve the original settings when reproducing a prior analysis. Convergence alone cannot validate inference with few groups. Inspect warnings, boundary estimates and null rejection rates separately.
+
+For an explicitly planned pooled two-sample t test of independent cluster means, use analysis="means_t". The illustration assumes Gaussian random intercepts and residuals with common variance, identical cluster sizes, equal arm sizes, no matching, weighting or covariate adjustment. It uses 2n−2 degrees of freedom. If the residual variance is s², ICC is r and each cluster has m subjects, the variance of a cluster mean is s² × (r/(1−r) + 1/m). Compare simulated rejection rates to the two-sided noncentral t reference. Retain the planned estimator when a fit fails. Do not use the means test as an automatic fallback for another model. Adapt the design for unequal sizes or dependence. See [Rutterford et al., 2015](https://academic.oup.com/ije/article/44/3/1051/632956).

@@ -9,7 +9,7 @@ Dispatch one task at a time in dependency order. Review, run gates, and land it 
 next:
 
 ```bash
-node "<skill-dir>/scripts/relay.mjs" --brief task-01.txt --cd /path/to/repo
+node "<reviewed-runtime>/scripts/relay.mjs" --brief task-01.txt --cd /path/to/repo
 ```
 
 - Later tasks can rely on earlier behavior only after it lands.

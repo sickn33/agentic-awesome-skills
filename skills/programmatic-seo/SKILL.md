@@ -359,7 +359,7 @@ If triggered, **halt indexing or roll back**:
 - **analytics-tracking** – Measure performance and validate value
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to design a family of search pages from structured data with distinct value for each query.
 
 ## Example
 

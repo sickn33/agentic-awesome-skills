@@ -220,7 +220,7 @@ services:
           memory: 256M
 ```
 
-The replicas fragment below cannot scale a service whose merged config binds every replica to one fixed host port. Use an explicitly configured reverse proxy/load balancer and remove conflicting published ports; verify the resolved config and effective resource limits for the installed Compose implementation. `depends_on` without a health condition controls start order, not application readiness or runtime recovery.
+Only the development override publishes the fixed host port. Use an explicitly configured reverse proxy/load balancer and remove conflicting published ports; verify the resolved config and effective resource limits for the installed Compose implementation. `depends_on` without a health condition controls start order, not application readiness or runtime recovery.
 
 ## Multiple Compose Files
 
@@ -231,18 +231,22 @@ The replicas fragment below cannot scale a service whose merged config binds eve
 services:
   web:
     image: myapp:latest
-    ports:
-      - "127.0.0.1:3000:3000"
+```
 
+```yaml
 # docker-compose.override.yml (development - auto-loaded)
 services:
   web:
     build: .
+    ports:
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./src:/app/src
     environment:
       - DEBUG=true
+```
 
+```yaml
 # docker-compose.prod.yml (production)
 services:
   web:
@@ -258,10 +262,7 @@ services:
 # Development (uses override automatically)
 docker compose up
 
-# Production
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up
-
-# Merge and view final config
+# Check the resolved production configuration before any authorized deployment
 docker compose -f docker-compose.yml -f docker-compose.prod.yml config
 ```
 

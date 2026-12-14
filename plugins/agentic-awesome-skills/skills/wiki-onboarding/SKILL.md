@@ -79,7 +79,7 @@ Scan the repository for build files to determine the primary language for code e
 - Ground all claims in actual code — cite `(file_path:line_number)`
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a new contributor needs a guided path through setup, entry points and the first code change.
 
 ## Example
 

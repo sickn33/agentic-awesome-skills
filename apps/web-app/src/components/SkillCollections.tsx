@@ -3,7 +3,7 @@ import { useSkillCollections } from '../hooks/useSkillCollections';
 import { MAX_COLLECTION_FILE_BYTES, MAX_COLLECTION_SKILLS, parseCollectionFile, serializeCollections, type SkillCollection } from '../utils/skillCollections';
 import { catalogVersion } from '../utils/catalogRelease';
 
-function CollectionEditor({ collection, available, onEdit, onRemove, onAdd }: { collection: SkillCollection; available: Set<string>; onEdit: (id: string, name: string, note: string) => boolean; onRemove: (id: string) => boolean; onAdd: (ids: string[]) => void }) {
+function CollectionEditor({ collection, available, onEdit, onRemove, onAdd }: { collection: SkillCollection; available: Set<string>; onEdit: (id: string, name: string, note: string) => boolean; onRemove: (id: string) => boolean; onAdd: (ids: string[]) => boolean }) {
   const [name, setName] = useState(collection.name);
   const [note, setNote] = useState(collection.note);
   const [message, setMessage] = useState('');
@@ -17,7 +17,9 @@ function CollectionEditor({ collection, available, onEdit, onRemove, onAdd }: { 
     <label>Private notes<textarea maxLength={2000} rows={3} value={note} onChange={(event) => { setNote(event.target.value); setMessage(''); }} /></label>
     <div className="platform-actions">
       <button type="button" onClick={() => setMessage(onEdit(collection.id, name, note) ? 'Collection details saved.' : 'Collection details were not saved.')}>Save details</button>
-      <button type="button" disabled={!found.length} onClick={() => { onAdd(found); setMessage('Available IDs sent to your shortlist. Check its selected count; your previous selection is preserved.'); }}>Add {found.length} available {found.length === 1 ? 'skill' : 'skills'} to shortlist</button>
+      <button type="button" disabled={!found.length} onClick={() => setMessage(onAdd(found)
+        ? 'Available IDs added to your shortlist. Your previous selection is preserved.'
+        : 'Unable to save these IDs to your shortlist. Check browser storage and try again.')}>Add {found.length} available {found.length === 1 ? 'skill' : 'skills'} to shortlist</button>
       <button type="button" onClick={() => onRemove(collection.id)}>Delete collection</button>
     </div>
     <details><summary>Inspect exact IDs</summary><p className="collection-ids">{collection.ids.join(', ')}</p></details>
@@ -25,7 +27,7 @@ function CollectionEditor({ collection, available, onEdit, onRemove, onAdd }: { 
   </div>;
 }
 
-export function SkillCollections({ shortlistIds, availableIds, onAdd, standalone = false }: { shortlistIds: string[]; availableIds: string[]; onAdd: (ids: string[]) => void; standalone?: boolean }): React.ReactElement {
+export function SkillCollections({ shortlistIds, availableIds, onAdd, standalone = false }: { shortlistIds: string[]; availableIds: string[]; onAdd: (ids: string[]) => boolean; standalone?: boolean }): React.ReactElement {
   const store = useSkillCollections();
   const importAttempt = useRef(0);
   useEffect(() => () => { importAttempt.current += 1; }, []);

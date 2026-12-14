@@ -487,7 +487,7 @@ catch (RequestFailedException ex) when (ex.Status >= 500 || ex.Status == 408)
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/eventgrid/Azure.Messaging.EventGrid |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the .NET guide to publish or consume discrete events routed through Event Grid topics.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

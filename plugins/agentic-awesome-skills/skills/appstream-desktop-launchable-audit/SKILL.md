@@ -19,7 +19,7 @@ Compare declared AppStream desktop-id launchables with the desktop files staged 
 ## When to Use
 
 - Use when a software center lists the package but its declared launch target is missing.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `flatpak-exported-desktop-artifact-audit` if the issue is whether exported Flatpak filenames agree with the application ID.
 
 ## Prerequisites
 

@@ -185,8 +185,9 @@ trivy image node:20-slim --severity HIGH,CRITICAL
 ```
 
 ### Automate with Renovate (Recommended)
+**.renovaterc.json**
+
 ```json
-// .renovaterc.json
 {
   "extends": ["config:base"],
   "dockerfile": {

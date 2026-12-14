@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { catalogVersion, releaseFileUrl, skillBundleUrl } from '../catalogRelease';
 import { skillMarkdownUrl } from '../skillMarkdown';

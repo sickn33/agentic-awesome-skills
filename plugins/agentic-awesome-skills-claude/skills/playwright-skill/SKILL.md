@@ -469,7 +469,7 @@ User: "Use 3001"
 - Progressive disclosure - API_REFERENCE.md loaded only when advanced features needed
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a browser task needs a repeatable Playwright script, such as testing navigation, forms or responsive layouts on an authorized site.
 
 ## Limitations
 - The API reference mixes standalone `playwright` scripts with separate `@playwright/test` and `axe-playwright` projects; setup installs only the standalone library. Install test-runner dependencies in the intended test project before using runner examples.
@@ -478,3 +478,5 @@ This skill is applicable to execute the workflow or actions described in the ove
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+The standalone runtime and browser setup scripts are declared in `package.json`. Review the selected browser download and installation location before running setup.

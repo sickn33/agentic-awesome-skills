@@ -28,7 +28,7 @@ DevOps e deploy de aplicacoes — Docker, CI/CD com GitHub Actions, AWS Lambda, 
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use ao preparar contêineres, infraestrutura como código ou um pipeline de entrega. Confirme o ambiente antes de publicar.
 
 ## Do Not Use This Skill When
 

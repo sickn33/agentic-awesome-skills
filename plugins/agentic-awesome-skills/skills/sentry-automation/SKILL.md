@@ -237,7 +237,7 @@ Resolve current schemas and exact organization/project before reads or writes. E
 | Update monitor | SENTRY_UPDATE_A_MONITOR | organization_id_or_slug, monitor_id_or_slug |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Sentry connection in Rube MCP to investigate an application error or manage an issue within a project. Confirm the account and scope before making changes.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

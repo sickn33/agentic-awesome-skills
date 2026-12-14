@@ -12,7 +12,7 @@ Choose the simplest valid design. Complexity costs participants.
 | Within-subjects (repeated measures) | Small sample, quick measure, no contamination risk | Order and learning effects: counterbalance condition order |
 | Mixed | One factor between, one within | More complex analysis: the student must be able to explain it |
 | Vignettes or scenarios | Manipulating information inside a questionnaire | Realism; the manipulation must change one thing only |
-| Quasi-experiment | Pre-existing groups, no random assignment | No strong causal conclusion; check baseline differences |
+| Quasi-experiment | Nonrandom allocation via a threshold, timing or other assignment mechanism | Justify identification and examine competing explanations. Limit causal conclusions to contrasts supported by the design and assumptions. |
 | Correlational | No manipulation possible | Associations only; no causal language |
 
 If the study is not a true experiment, state it in the Methods chapter and adjust the language throughout the thesis.
@@ -49,7 +49,7 @@ Random assignment gives internal validity; a representative sample gives general
 - **Scale points.** Five or seven points is the convention for attitudes. Clear labels on every point matter more than the count.
 - **Polarity.** Bipolar (oppose–support) for constructs with a natural midpoint; unipolar (not at all–extremely) for constructs with a natural zero such as frequency or intensity.
 - **Balance.** Equal numbers of positive and negative options.
-- **Multiple items for the primary outcome.** Use items that measure the same defined construct and specify the scoring rule in advance. For a purchase-intention index, keep willingness to recommend separate. A draft item set is provisional until the scale and its suitability for this population have been checked.
+- **Multiple items for latent primary outcomes (conditional on measure type).** When the primary outcome is a latent or self-reported construct (e.g., trust, attitude, purchase intention), use a validated multi-item scale measuring that single construct and specify the scoring rule in advance (keep distinct constructs such as willingness to recommend separate). When the primary outcome is an observed behavioral or operational metric (e.g., conversion, click, completion time, error count, revenue), a single well-defined metric is appropriate—focus instead on logging fidelity, denominator definition, and measurement error. A draft item set is provisional until the scale and its suitability for this population have been checked.
 - **Reliability.** Report internal consistency (Cronbach's alpha, or McDonald's omega, preferable for multidimensional scales) with the threshold adopted and its rationale. The 0.70 threshold is a starting convention, not an absolute standard.
 - **Rules fixed beforehand.** How the index is built (mean or sum, reverse-scored items, what happens if reliability is low) goes in the protocol, not decided after seeing the data.
 
@@ -74,7 +74,10 @@ Randomize item order within blocks and, where sensible, block order. If an order
 | **Comprehension** | Verify the treatment content was understood | Right after the treatment if used as a gate; otherwise after the outcomes |
 | **Manipulation** | Verify the independent variable moved | **After** the primary outcome, so as not to reveal the purpose |
 
-A null result with a successful manipulation check is interpretable; with a failed check it is not.
+Distinguish two different questions when interpreting a manipulation check:
+
+1. **Effect of assignment (intent-to-treat):** *What happened when participants were assigned to message/intervention A versus B?* This comparison remains informative even if the manipulation check fails (e.g., a marketing message failed to raise perceived trust, and the null comparison between the two messages is still a real finding about that intervention).
+2. **Mechanism activation:** *Did the intervention activate the intended psychological state or theoretical construct?* A failed manipulation check compromises this theoretical interpretation—a null outcome cannot then be read as evidence against the underlying mechanism.
 
 Fix exclusion rules in advance for failed attention checks and for speeding (a common convention is below one-third of the median completion time, but the cutoff and its rationale belong in the protocol). Report results **with and without** the excluded participants. Do not exclude people who "fail" the manipulation check without a rule fixed beforehand: the primary analysis remains the one on everyone assigned (intention to treat).
 
@@ -117,7 +120,7 @@ Pilot data are not merged with main-study data unless that was decided and state
 - [ ] Conditions differ only in the manipulated element
 - [ ] Each item measures one construct
 - [ ] Validated scales used and cited where they exist
-- [ ] Multi-item primary outcome, with index construction rules fixed
+- [ ] Primary outcome properly operationalized (multi-item scale with fixed index rules for latent constructs; exact logging and denominator definition for behavioral/operational metrics)
 - [ ] Attention, comprehension, and manipulation checks distinguished and correctly placed
 - [ ] Exclusion rules fixed in advance
 - [ ] Content pilot and soft launch run and documented

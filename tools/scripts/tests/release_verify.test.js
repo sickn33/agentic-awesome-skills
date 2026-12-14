@@ -126,7 +126,7 @@ const deps = {
     if (url.endsWith("/sitemap.xml")) return "https://aaskills.tech/plugins";
     if (url.endsWith("/robots.txt"))
       return "User-agent: GPTBot User-agent: OAI-SearchBot User-agent: ClaudeBot User-agent: PerplexityBot";
-    return '<meta name="description" content="Explore 1+ reusable skills">Agentic Awesome Skills | AI Skills &amp; AAS Core SoftwareSourceCode<html><body><main><h1>AAS</h1><a href="/core/">Catalog</a></main></body></html>';
+    return '<meta name="description" content="Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of 1+ reusable skills.">Agentic Awesome Skills | AI Skills &amp; AAS Core SoftwareSourceCode<html><body><main><h1>AAS</h1><a href="/core/">Catalog</a></main></body></html>';
   },
 };
 assert.throws(

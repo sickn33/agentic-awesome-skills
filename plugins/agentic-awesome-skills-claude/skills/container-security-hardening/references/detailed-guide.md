@@ -156,8 +156,9 @@ docker inspect node:20-slim --format='{{index .RepoDigests 0}}'
 ```
 
 **Automate digest pinning** with Renovate or Dependabot:
+**.renovaterc.json**
+
 ```json
-// .renovaterc.json
 {
   "extends": ["config:base"],
   "dockerfile": { "enabled": true },

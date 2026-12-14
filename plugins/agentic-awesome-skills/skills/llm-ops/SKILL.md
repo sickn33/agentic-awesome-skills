@@ -27,7 +27,7 @@ LLM Operations -- RAG, embeddings, vector databases, fine-tuning, prompt enginee
 
 ## When to Use This Skill
 
-- When you need specialized assistance with this domain
+- Use para avaliar recuperação de documentos, custo e qualidade de respostas em uma aplicação com LLM.
 
 ## Do Not Use This Skill When
 

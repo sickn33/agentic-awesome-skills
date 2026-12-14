@@ -21,7 +21,7 @@ Obtain the required material from the [declared upstream source](https://github.
 # Open Dynamic Workflows (Antigravity)
 ## When to Use
 
-Use this skill when you need dynamic multi-agent workflows — plan first, then orchestrate parallel agents with adversarial verification via the local odw daemon. Use when the user asks for a "workflow", says "ultracode", or hands you a task spanning many files/items that benefits from parallel agents.
+Use when a task explicitly calls for coordinated agents with distinct assignments and a combined result.
 
 
 Same canonical skill as the Codex adapter — only the install path differs

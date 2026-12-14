@@ -1,0 +1,572 @@
+{
+  "title": "Town Sprays Ocean On Volcano",
+  "subject": "blocks",
+  "tail": 0.6,
+  "shots": [
+    {
+      "id": 1,
+      "at": 0,
+      "end": 1.2,
+      "scene": "coast",
+      "voice": "A volcano split open",
+      "groups": [
+        2,
+        2
+      ],
+      "view": "approach",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "cut"
+      },
+      "move": {
+        "launch": true
+      }
+    },
+    {
+      "id": 2,
+      "at": 1.2,
+      "end": 3,
+      "scene": "coast",
+      "voice": "beside a fishing town, and its lava crawled toward the harbour.",
+      "groups": [
+        2,
+        2,
+        3,
+        1,
+        3
+      ],
+      "view": "aerial",
+      "depthMix": 0.71,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 3,
+      "at": 3,
+      "end": 5,
+      "scene": "coast",
+      "voice": "If the harbour closed, the town was finished.",
+      "groups": [
+        3,
+        1,
+        2,
+        2
+      ],
+      "view": "quay",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 4,
+      "at": 5,
+      "end": 6.6,
+      "scene": "crew",
+      "voice": "So firemen did something strange.",
+      "groups": [
+        2,
+        2,
+        1
+      ],
+      "view": "haul",
+      "depthMix": 0.45,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "pan",
+        "radius": 0.12,
+        "turn": 0.166,
+        "push": 0
+      }
+    },
+    {
+      "id": 5,
+      "at": 6.6,
+      "end": 8.2,
+      "scene": "crew",
+      "voice": "They sprayed the lava with the ocean.",
+      "groups": [
+        2,
+        2,
+        3
+      ],
+      "view": "nozzle",
+      "depthMix": 0.08,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "push",
+        "radius": 0.123,
+        "turn": 0,
+        "push": 0.165
+      }
+    },
+    {
+      "id": 6,
+      "at": 8.2,
+      "end": 10.5,
+      "scene": "machines",
+      "voice": "The cold seawater cooled its edge into a crust of rock.",
+      "groups": [
+        3,
+        3,
+        3,
+        2
+      ],
+      "view": "cooling",
+      "depthMix": 0.08,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "swap",
+        "radius": 0.13,
+        "turn": 0,
+        "push": 0
+      }
+    },
+    {
+      "id": 7,
+      "at": 10.5,
+      "end": 13,
+      "scene": "crew",
+      "voice": "But the lava piled up twenty metres high and kept pushing.",
+      "groups": [
+        3,
+        2,
+        3,
+        3
+      ],
+      "view": "wall",
+      "depthMix": 0.78,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "pan",
+        "radius": 0.116,
+        "turn": -0.153,
+        "push": 0
+      }
+    },
+    {
+      "id": 8,
+      "at": 13,
+      "end": 14.6,
+      "scene": "crew",
+      "voice": "So a ship built to pump sand sailed in,",
+      "groups": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "view": "dredge",
+      "depthMix": 0.45,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "pan",
+        "radius": 0.117,
+        "turn": 0.138,
+        "push": 0
+      }
+    },
+    {
+      "id": 9,
+      "at": 14.6,
+      "end": 16.4,
+      "scene": "machines",
+      "voice": "and a bulldozer drove onto the moving lava",
+      "groups": [
+        3,
+        2,
+        3
+      ],
+      "view": "carry",
+      "depthMix": 0.5,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "pan",
+        "radius": 0.119,
+        "turn": 0.174,
+        "push": 0
+      }
+    },
+    {
+      "id": 10,
+      "at": 16.4,
+      "end": 18.5,
+      "scene": "machines",
+      "voice": "to lay its pipes.",
+      "groups": [
+        2,
+        2
+      ],
+      "view": "tighten",
+      "depthMix": 0.08,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "push",
+        "radius": 0.115,
+        "turn": 0,
+        "push": 0.225
+      }
+    },
+    {
+      "id": 11,
+      "at": 18.5,
+      "end": 20,
+      "scene": "coast",
+      "voice": "Then new lava poured into the town",
+      "groups": [
+        3,
+        1,
+        3
+      ],
+      "view": "surge",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "whip",
+        "out": -0.168,
+        "in": 0.171,
+        "radius": 0.108,
+        "push": 0.026
+      }
+    },
+    {
+      "id": 12,
+      "at": 20,
+      "end": 21.5,
+      "scene": "coast",
+      "voice": "and buried a fifth of it.",
+      "groups": [
+        2,
+        2,
+        2
+      ],
+      "view": "burial",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 13,
+      "at": 21.5,
+      "end": 23,
+      "scene": "crew",
+      "voice": "Dozens of pumps were flown in,",
+      "groups": [
+        3,
+        3
+      ],
+      "view": "unload",
+      "depthMix": 0.5,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "pan",
+        "radius": 0.14,
+        "turn": -0.157,
+        "push": 0
+      }
+    },
+    {
+      "id": 14,
+      "at": 23,
+      "end": 25.5,
+      "scene": "machines",
+      "voice": "and plastic pipes were dragged across the lava.",
+      "groups": [
+        3,
+        2,
+        3
+      ],
+      "view": "tow",
+      "depthMix": 0.5,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "pan",
+        "radius": 0.106,
+        "turn": 0.151,
+        "push": 0
+      }
+    },
+    {
+      "id": 15,
+      "at": 25.5,
+      "end": 27.2,
+      "scene": "machines",
+      "voice": "Empty, they melted.",
+      "groups": [
+        1,
+        2
+      ],
+      "view": "compare",
+      "depthMix": 0.08,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "push",
+        "radius": 0.126,
+        "turn": 0,
+        "push": 0.171
+      }
+    },
+    {
+      "id": 16,
+      "at": 27.2,
+      "end": 29,
+      "scene": "machines",
+      "voice": "Full of seawater, they survived.",
+      "groups": [
+        3,
+        2
+      ],
+      "view": "flow",
+      "depthMix": 0.08,
+      "mist": 0.16,
+      "timing": {
+        "clock": "editorial"
+      },
+      "transition": {
+        "type": "push",
+        "radius": 0.126,
+        "turn": 0,
+        "push": 0.164
+      }
+    },
+    {
+      "id": 17,
+      "at": 29,
+      "end": 31,
+      "scene": "coast",
+      "voice": "The lava stopped",
+      "groups": [
+        3
+      ],
+      "view": "cooling",
+      "depthMix": 0.71,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "whip",
+        "out": -0.132,
+        "in": 0.195,
+        "radius": 0.108,
+        "push": 0.026
+      }
+    },
+    {
+      "id": 18,
+      "at": 31,
+      "end": 33.2,
+      "scene": "coast",
+      "voice": "a hundred metres",
+      "groups": [
+        3
+      ],
+      "view": "entrance",
+      "depthMix": 0.71,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 19,
+      "at": 33.2,
+      "end": 35.5,
+      "scene": "coast",
+      "voice": "from the harbour mouth,",
+      "groups": [
+        2,
+        2
+      ],
+      "view": "basalt",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 20,
+      "at": 35.5,
+      "end": 38,
+      "scene": "coast",
+      "voice": "and became a wall",
+      "groups": [
+        2,
+        2
+      ],
+      "view": "breakers",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 21,
+      "at": 38,
+      "end": 40.5,
+      "scene": "coast",
+      "voice": "that shelters",
+      "groups": [
+        2
+      ],
+      "view": "sail",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds"
+      },
+      "transition": {
+        "type": "match"
+      }
+    },
+    {
+      "id": 22,
+      "at": 40.5,
+      "end": 43,
+      "scene": "coast",
+      "voice": "the harbour",
+      "groups": [
+        2
+      ],
+      "view": "return",
+      "depthMix": 0.71,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds",
+        "path": "harbour pullback"
+      },
+      "transition": {
+        "type": "whip",
+        "out": -0.156,
+        "in": 0.161,
+        "radius": 0.108,
+        "push": 0.026
+      }
+    },
+    {
+      "id": 23,
+      "at": 43,
+      "end": 45,
+      "scene": "coast",
+      "voice": "to this day.",
+      "groups": [
+        3
+      ],
+      "view": "aftermath",
+      "depthMix": 0.56,
+      "mist": 0.112,
+      "timing": {
+        "clock": "seconds",
+        "path": "harbour pullback"
+      },
+      "transition": {
+        "type": "cut"
+      }
+    }
+  ],
+  "stills": [
+    {
+      "id": 1,
+      "group": 0
+    },
+    {
+      "id": 6,
+      "group": 2
+    },
+    {
+      "id": 7,
+      "group": 2
+    },
+    {
+      "id": 11,
+      "group": 0
+    },
+    {
+      "id": 15,
+      "group": 1
+    },
+    {
+      "id": 23,
+      "group": 0
+    }
+  ],
+  "blocks": [
+    {
+      "id": "coast",
+      "type": "coast"
+    },
+    {
+      "id": "crew",
+      "type": "crew"
+    },
+    {
+      "id": "machines",
+      "type": "machines"
+    }
+  ],
+  "timing": {
+    "captionHold": null
+  }
+}

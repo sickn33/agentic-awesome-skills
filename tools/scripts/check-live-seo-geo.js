@@ -79,7 +79,11 @@ function assertLiveSeoDocuments({ home, plugins, sitemap, llms, robots }, expect
   if (!description) {
     throw new Error('home description meta tag is missing');
   }
-  assertIncludes(description, `Explore ${expected.countLabel} reusable skills`, 'home description');
+  // Assert copy that carries no apostrophe so source TS and prerendered HTML
+  // cannot flake on curly/straight quote or entity encoding; wrong copy and
+  // wrong catalog counts still fail.
+  assertIncludes(description, 'Set up AAS Core from a GitHub release checkout.', 'home description');
+  assertIncludes(description, `in a catalog of ${expected.countLabel} reusable skills.`, 'home description');
   if (description.length > 160) {
     throw new Error(`home description is ${description.length} characters; expected no more than 160`);
   }

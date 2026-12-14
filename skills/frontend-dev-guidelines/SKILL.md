@@ -361,7 +361,7 @@ Before finalizing code:
 
 
 ### When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when implementing React and TypeScript features in a project that follows these component, routing and data-fetching conventions. Check the installed stack first.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

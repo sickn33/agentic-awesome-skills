@@ -4,14 +4,15 @@ import { buildFaqItems } from '../src/utils/catalogFaq.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { selectTopSkillEntries } from './generate-sitemap.js';
+import { selectTopSkillEntries, skillIdCollator } from './generate-sitemap.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
 import { getDocsMetadata } from './docs-metadata.js';
 import { remarkHeadings } from '../src/utils/markdownHeadings.js';
 import remarkGfm from 'remark-gfm';
-import { renderSkillBody, setRootFallback } from './render-skill-body.js';
+import { renderSkillRoutes } from './skill-body-pool.js';
+import { setRootFallback } from './render-skill-body.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GITHUB_RELEASES_URL = 'https://github.com/sickn33/agentic-awesome-skills/releases';
@@ -39,10 +40,6 @@ function getSiteBaseUrl() {
   }
 
   return HOSTED_CATALOG_URL.replace(/\/+$/, '');
-}
-
-function ensureDirectory(targetPath) {
-  fs.mkdirSync(targetPath, { recursive: true });
 }
 
 function normalizeRoute(routePath) {
@@ -186,7 +183,13 @@ function getLandingPageMatchTerms(page) {
   ];
 }
 
+// The same immutable pairs are ranked in both directions during one build.
+const topicScores = new WeakMap();
 function scoreLandingPageForSkill(page, skill) {
+  if (!topicScores.has(page)) topicScores.set(page, new WeakMap());
+  const scores = topicScores.get(page);
+  if (scores.has(skill)) return scores.get(skill);
+
   const haystack = normalizeMatchText([
     skill.id,
     skill.name,
@@ -220,6 +223,7 @@ function scoreLandingPageForSkill(page, skill) {
     score += Math.min(6, matchedTokens.length);
   }
 
+  scores.set(skill, score);
   return score;
 }
 
@@ -258,11 +262,10 @@ function getRelatedLandingPagesForSkill(landingPages, skill, limit = 3) {
   return selected.slice(0, maxItems);
 }
 
-function getCuratedSkillsForLandingPage(page, skills, limit = 12) {
+function getCuratedSkillsForLandingPage(page, skills, byId, limit = 12) {
   const maxItems = Math.max(0, limit);
   if (maxItems === 0 || !Array.isArray(skills)) return [];
 
-  const byId = new Map(skills.map((skill) => [skill.id, skill]));
   const editorial = (Array.isArray(page.featuredSkillIds) ? page.featuredSkillIds : [])
     .map((id) => byId.get(id))
     .filter(Boolean);
@@ -272,7 +275,7 @@ function getCuratedSkillsForLandingPage(page, skills, limit = 12) {
     .filter(({ skill, score }) => score > 0 && !selectedIds.has(skill.id))
     .sort((a, b) => {
       if (a.score !== b.score) return b.score - a.score;
-      const idCompare = safeText(a.skill.id).localeCompare(safeText(b.skill.id), undefined, { sensitivity: 'base' });
+      const idCompare = skillIdCollator.compare(safeText(a.skill.id), safeText(b.skill.id));
       return idCompare || a.index - b.index;
     })
     .map(({ skill }) => skill);
@@ -351,8 +354,7 @@ export function buildWorkbenchFallback({ siteBaseUrl }) {
   return `<main data-prerender-fallback="true"><h1>Review what your agent selected.</h1><p>Review the exact skills, project profile and proposed changes saved by your agent. Import <code>aas-stack.json</code>, an immutable CLI plan, and optional selection evidence.</p><p>Imports stay in memory. Enable JavaScript to import and review artifacts in this browser.</p><section><h2>Need a stack to review?</h2><ol><li><a href="${escapeHtml(routeToUrl('/core', siteBaseUrl))}">Compare skills in the catalog</a> and copy an agent brief with your goal and target.</li><li>Give the brief to your coding agent with AAS MCP configured. Let it inspect your project and select exact IDs; review its choices before saving <code>aas-stack.json</code>.</li><li>Validate the manifest and generate a preview plan with the CLI, then import both files and optional <code>aas-selection-evidence.json</code>.</li></ol><a href="${escapeHtml(routeToUrl('/docs/aas-core', siteBaseUrl))}">Configuration and preview commands</a></section><section><h2>Review surface, not an installer</h2><p>This page cannot install, apply, share, or persist an imported artifact. Files are read only after you select them. Digests check artifact consistency, not author identity or skill suitability; catalog bytes are not downloaded.</p></section></main>`;
 }
 
-function buildTopicFallback({ page, landingPages, skills, siteBaseUrl }) {
-  const curatedSkills = getCuratedSkillsForLandingPage(page, skills);
+function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) {
   const skillLinks = curatedSkills.map((skill) => ({
     href: routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl),
     label: `@${safeText(skill.name) || safeText(skill.id)}`,
@@ -380,7 +382,7 @@ function buildTopicFallback({ page, landingPages, skills, siteBaseUrl }) {
   ].join('');
 }
 
-function buildSkillFallback({ skill, landingPages, siteBaseUrl }) {
+async function buildSkillFallback({ skill, landingPages, siteBaseUrl }, renderSkillBody) {
   const relatedLinks = getRelatedLandingPagesForSkill(landingPages, skill).map((page) => ({
     href: routeToUrl(`/topics/${encodeURIComponent(page.slug)}`, siteBaseUrl),
     label: page.h1,
@@ -389,7 +391,7 @@ function buildSkillFallback({ skill, landingPages, siteBaseUrl }) {
   const sourcePath = path.resolve(ROOT_DIR, '../..', skill.path, 'SKILL.md');
   const skillsRoot = path.resolve(ROOT_DIR, '../../skills') + path.sep;
   if (!fs.realpathSync(sourcePath).startsWith(skillsRoot)) throw new Error(`Skill source outside catalog: ${skill.id}`);
-  const body = renderSkillBody(fs.readFileSync(sourcePath, 'utf8'), skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl));
+  const body = await renderSkillBody(await fs.promises.readFile(sourcePath, 'utf8'), skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl));
   return buildPrerenderFallback({
     heading: `@${safeText(skill.name) || safeText(skill.id) || 'Skill'}`,
     description: safeText(skill.description) || 'Installable skill from Agentic Awesome Skills.',
@@ -873,7 +875,7 @@ function buildTopicLandingMeta({ page, featuredSkills = [], imageUrl, canonicalU
   };
 }
 
-function applySeoMeta(templateHtml, meta) {
+export function applySeoMeta(templateHtml, meta) {
   let output = templateHtml;
   const title = safeText(meta.title);
   const description = safeText(meta.description);
@@ -900,12 +902,34 @@ function applySeoMeta(templateHtml, meta) {
   return output;
 }
 
-function writePrerenderedRoute(routePath, templateHtml, meta, fallbackHtml = '') {
+// Apply the tag matching and insertion rules once for the repeated skill template.
+export function compileSkillTemplate(template) {
+  const keys = ['title', 'description', 'canonicalUrl', 'ogTitle', 'ogDescription', 'ogImage', 'twitterCard'];
+  const slots = Object.fromEntries(keys.map((key) => [key, `__SEO_${key}__`]));
+  const shell = applySeoMeta(template, { ...slots, jsonLd: '__SEO_jsonLd__' });
+  const parts = shell.replace('"__SEO_jsonLd__"', '__SEO_jsonLd__').split(/__SEO_([a-zA-Z]+)__/g);
+  return (meta) => {
+    const json = escapeScriptJson(JSON.stringify(meta.jsonLd));
+    // String.replace interprets dollar substitutions in the original tag setters.
+    if (template.includes('__SEO_') || json.includes('$') || keys.some((key) => !meta[key] || meta[key].includes('$'))) {
+      return applySeoMeta(template, meta);
+    }
+    const values = Object.fromEntries(keys.map((key) => [key, escapeHtml(safeText(meta[key]))]));
+    values.jsonLd = json;
+    let html = parts[0];
+    for (let i = 1; i < parts.length; i += 2) {
+      html += values[parts[i]] + parts[i + 1];
+    }
+    return html;
+  };
+}
+
+async function writePrerenderedRoute(routePath, template, meta, fallbackHtml = '') {
   const filePath = routeToFilePath(routePath);
-  const rendered = setRootFallback(applySeoMeta(templateHtml, meta), fallbackHtml);
-  const directory = path.dirname(filePath);
-  ensureDirectory(directory);
-  fs.writeFileSync(filePath, rendered, 'utf-8');
+  const html = typeof template === 'function' ? template(meta) : applySeoMeta(template, meta);
+  const rendered = setRootFallback(html, fallbackHtml);
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.promises.writeFile(filePath, rendered, 'utf-8');
 }
 
 function readCatalog() {
@@ -938,7 +962,7 @@ function readSeoLandingPages() {
   return parsed;
 }
 
-function main() {
+async function main() {
   if (!fs.existsSync(TEMPLATE_PATH)) {
     throw new Error(`Built index file not found at ${TEMPLATE_PATH}. Run npm run build before prerender.`);
   }
@@ -975,7 +999,7 @@ function main() {
         return key === 'src' ? resolved.href.replace(`${REPOSITORY_URL}/blob/`, 'https://raw.githubusercontent.com/sickn33/agentic-awesome-skills/') : resolved.href;
       },
     }, content)) : `<h1>Documentation</h1><p>Start with AAS Core, explore integrations, and put your skills to work.</p>${docsNavigation}`;
-    writePrerenderedRoute(routePath, template, {
+    await writePrerenderedRoute(routePath, template, {
       title,
       description: doc ? doc.description : 'Find Agentic Awesome Skills setup guides, agent integrations, security guidance, and practical workflows. Learn how to discover, select, and use reusable skills.',
       canonicalUrl: routeToUrl(routePath, siteBaseUrl),
@@ -1007,7 +1031,7 @@ function main() {
     imageUrl: socialImage,
     canonicalUrl: landingCanonical,
   });
-  writePrerenderedRoute('/', template, landingMeta, buildLandingFallback({ siteBaseUrl, catalogCount: skills.length }));
+  await writePrerenderedRoute('/', template, landingMeta, buildLandingFallback({ siteBaseUrl, catalogCount: skills.length }));
 
 
   const homeCanonical = routeToUrl('/core', siteBaseUrl);
@@ -1016,16 +1040,16 @@ function main() {
     imageUrl: socialImage,
     canonicalUrl: homeCanonical,
   });
-  writePrerenderedRoute('/core', template, homeMeta, buildHomeFallback({ landingPages, siteBaseUrl, skills }));
+  await writePrerenderedRoute('/core', template, homeMeta, buildHomeFallback({ landingPages, siteBaseUrl, skills }));
 
   const directoryLinks = [...skills].sort((a, b) => a.id.localeCompare(b.id, 'en')).map((skill) => ({ href: routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl), label: skill.id }));
-  writePrerenderedRoute('/directory', template, {
+  await writePrerenderedRoute('/directory', template, {
     title: 'All skills A–Z | Agentic Awesome Skills',
     description: 'Browse the complete alphabetical directory of reusable AI agent skills.',
     canonicalUrl: routeToUrl('/directory', siteBaseUrl), ogImage: socialImage, jsonLd: [],
   }, `<main><h1>All skills A–Z</h1><p>Browse the complete alphabetical directory of reusable AI agent skills.</p><a href="${escapeHtml(homeCanonical)}">Search and filter the catalog</a><ul>${buildStaticLinkList(directoryLinks)}</ul></main>`);
   // Shared selections are client state, but their entry route must remain reachable.
-  writePrerenderedRoute('/share', setMetaTag(template, 'name', 'robots', 'noindex, follow'), { ...homeMeta, title: 'Shared skill selection | Agentic Awesome Skills', description: 'Inspect a shared skill selection and prepare a brief for your coding agent.', canonicalUrl: routeToUrl('/share', siteBaseUrl), jsonLd: [] }, '<main><h1>Shared skill selection</h1><p>Open the selection in the catalog.</p></main>');
+  await writePrerenderedRoute('/share', setMetaTag(template, 'name', 'robots', 'noindex, follow'), { ...homeMeta, title: 'Shared skill selection | Agentic Awesome Skills', description: 'Inspect a shared skill selection and prepare a brief for your coding agent.', canonicalUrl: routeToUrl('/share', siteBaseUrl), jsonLd: [] }, '<main><h1>Shared skill selection</h1><p>Open the selection in the catalog.</p></main>');
   const notFound = setRootFallback(applySeoMeta(template, {
     title: 'Page not found | Agentic Awesome Skills', description: 'The requested catalog page does not exist.',
     canonicalUrl: routeToUrl('/404', siteBaseUrl), ogImage: socialImage, jsonLd: [],
@@ -1035,7 +1059,7 @@ function main() {
   const informationPages = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/informationPages.json'), 'utf8'));
   for (const page of informationPages) {
     const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${page.sections.map((section, index) => `<section id="section-${index}"><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? routeToUrl(link.href, siteBaseUrl) : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
-    writePrerenderedRoute(page.path, template, {
+    await writePrerenderedRoute(page.path, template, {
       title: `${page.title} | ${SITE_NAME}`,
       description: page.description,
       canonicalUrl: routeToUrl(page.path, siteBaseUrl),
@@ -1064,14 +1088,14 @@ function main() {
     imageUrl: socialImage,
     canonicalUrl: pluginsCanonical,
   });
-  writePrerenderedRoute('/plugins', template, pluginsMeta, buildPluginsFallback({ bundles: editorialBundles, siteBaseUrl }));
+  await writePrerenderedRoute('/plugins', template, pluginsMeta, buildPluginsFallback({ bundles: editorialBundles, siteBaseUrl }));
 
   const workbenchCanonical = routeToUrl('/workbench', siteBaseUrl);
   const workbenchMeta = buildWorkbenchMeta({
     imageUrl: socialImage,
     canonicalUrl: workbenchCanonical,
   });
-  writePrerenderedRoute('/workbench', template, workbenchMeta, buildWorkbenchFallback({ siteBaseUrl }));
+  await writePrerenderedRoute('/workbench', template, workbenchMeta, buildWorkbenchFallback({ siteBaseUrl }));
 
   for (const page of landingPages) {
     if (!page?.slug) {
@@ -1080,17 +1104,18 @@ function main() {
 
     const routePath = `/topics/${encodeURIComponent(page.slug)}`;
     const canonicalUrl = routeToUrl(routePath, siteBaseUrl);
+    const curatedSkills = getCuratedSkillsForLandingPage(page, skills, skillMap);
     const landingMeta = buildTopicLandingMeta({
       page,
-      featuredSkills: getCuratedSkillsForLandingPage(page, skills),
+      featuredSkills: curatedSkills,
       imageUrl: socialImage,
       canonicalUrl,
     });
-    writePrerenderedRoute(
+    await writePrerenderedRoute(
       routePath,
       template,
       landingMeta,
-      buildTopicFallback({ page, landingPages, skills, siteBaseUrl }),
+      buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }),
     );
   }
 
@@ -1099,12 +1124,11 @@ function main() {
     .map((skill) => `/skill/${encodeURIComponent(skill.id)}`)
     .sort();
 
-  for (const skillRoute of allSkillPaths) {
+  const skillTemplate = compileSkillTemplate(template);
+  await renderSkillRoutes(allSkillPaths, async (skillRoute, render) => {
     const decodedId = decodeURIComponent(skillRoute.replace(/^\/skill\//, ''));
     const skill = skillMap.get(decodedId);
-    if (!skill) {
-      continue;
-    }
+    if (!skill) return;
 
     const canonicalUrl = routeToUrl(skillRoute, siteBaseUrl);
     const skillMeta = buildSkillMeta({
@@ -1113,13 +1137,13 @@ function main() {
       imageUrl: socialImage,
       canonicalUrl,
     });
-    writePrerenderedRoute(
+    await writePrerenderedRoute(
       skillRoute,
-      template,
+      skillTemplate,
       skillMeta,
-      buildSkillFallback({ skill, landingPages, siteBaseUrl }),
+      await buildSkillFallback({ skill, landingPages, siteBaseUrl }, render),
     );
-  }
+  });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

@@ -362,7 +362,7 @@ If you need more context:
 - **ab-test-setup**: For testing signup flow changes
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when prospective users abandon account creation, registration or trial enrollment.
 
 ## Example
 

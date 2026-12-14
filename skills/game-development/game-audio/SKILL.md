@@ -192,7 +192,7 @@ Game State → Music Response
 Provide independent music/SFX/voice controls, captions for dialogue and essential audio cues, and visual/haptic alternatives. Test muted gameplay and avoid loudness/clipping; priority/mix levels above are starting points, not guaranteed safe listening levels.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use to plan sound effects, music transitions and their relationship to gameplay events.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

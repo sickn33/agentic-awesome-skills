@@ -1,0 +1,35 @@
+# Anti-tamper check: fails when a PR touches a rule file, so only the owner merges it.
+# 防篡改检查：PR 改到规则文件时失败，提示只能由负责人合并。
+# Agents must not edit, bypass or disable this check (AGENTS.md §4).
+# agent 不得修改、绕过或关闭本检查（AGENTS.md 第 4 节）。
+name: rule-files
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rule-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check protected rule files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Edit this list if your rule files live elsewhere. / 规则文件不在这些位置时改这里。
+          protected='^(AGENTS\.md|CLAUDE\.md|docs/(ProductBacklog|DefinitionOfDone|Incrementslist)\.md|\.github/workflows/rule-files\.yml)$'
+          files=$(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA") || exit 1
+          changed=$(printf '%s\n' "$files" | grep -E "$protected" || test "$?" -eq 1)
+          if [ -n "$changed" ]; then
+            echo "::error::This PR changes rule files; only the owner may merge it. / 本 PR 改动了规则文件，需负责人合并:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "No rule files changed. / 未改动规则文件。"

@@ -142,6 +142,11 @@ agent:
     - http: UNRESTRICTED
     - shell: ENABLED
 
+```
+
+Restrict each capability to the reporting task.
+
+```yaml
 # GOOD - least-privilege agent
 agent:
   tools:

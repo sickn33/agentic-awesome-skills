@@ -145,7 +145,7 @@ Inspect this bundled helper as code before use and run only against an authorize
 > **Remember:** The fastest code is code that doesn't run. Remove before optimizing.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when a slowdown needs a measured baseline and a reproducible bottleneck before optimization.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

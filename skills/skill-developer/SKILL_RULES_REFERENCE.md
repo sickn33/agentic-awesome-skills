@@ -50,7 +50,7 @@ interface SkillRule {
 
     skipConditions?: {
         sessionSkillUsed?: boolean;      // Skip if used in session
-        fileMarkers?: string[];          // e.g., ["@skip-validation"]
+        fileMarkers?: string[];
         envOverride?: string;            // e.g., "SKIP_DB_VERIFICATION"
     };
 }
@@ -115,68 +115,60 @@ Complete example of a blocking guardrail skill with all features:
 
 ```json
 {
-  "database-verification": {
-    "type": "guardrail",
-    "enforcement": "block",
-    "priority": "critical",
-
-    "promptTriggers": {
-      "keywords": [
-        "prisma",
-        "database",
-        "table",
-        "column",
-        "schema",
-        "query",
-        "migration"
-      ],
-      "intentPatterns": [
-        "(add|create|implement).*?(user|login|auth|tracking|feature)",
-        "(modify|update|change).*?(table|column|schema|field)",
-        "database.*?(change|update|modify|migration)"
-      ]
-    },
-
-    "fileTriggers": {
-      "pathPatterns": [
-        "**/schema.prisma",
-        "**/migrations/**/*.sql",
-        "database/src/**/*.ts",
-        "form/src/**/*.ts",
-        "email/src/**/*.ts",
-        "users/src/**/*.ts",
-        "projects/src/**/*.ts",
-        "utilities/src/**/*.ts"
-      ],
-      "pathExclusions": [
-        "**/*.test.ts",
-        "**/*.spec.ts"
-      ],
-      "contentPatterns": [
-        "import.*[Pp]risma",
-        "PrismaService",
-        "prisma\\.",
-        "\\.findMany\\(",
-        "\\.findUnique\\(",
-        "\\.findFirst\\(",
-        "\\.create\\(",
-        "\\.createMany\\(",
-        "\\.update\\(",
-        "\\.updateMany\\(",
-        "\\.upsert\\(",
-        "\\.delete\\(",
-        "\\.deleteMany\\("
-      ]
-    },
-
-    "blockMessage": "⚠️ BLOCKED - Database Operation Detected\n\n📋 REQUIRED ACTION:\n1. Use Skill tool: 'database-verification'\n2. Verify ALL table and column names against schema\n3. Check database structure with DESCRIBE commands\n4. Then retry this edit\n\nReason: Prevent column name errors in Prisma queries\nFile: {file_path}\n\n💡 TIP: Add '// @skip-validation' comment to skip future checks",
-
-    "skipConditions": {
-      "sessionSkillUsed": true,
-      "fileMarkers": [
-        "@skip-validation"
-      ],
-      "envOverride": "SKIP_DB_VERIFICATION"
+  "version": "1.0",
+  "skills": {
+    "database-verification": {
+      "type": "guardrail",
+      "enforcement": "block",
+      "priority": "critical",
+      "promptTriggers": {
+        "keywords": [
+          "prisma",
+          "database",
+          "table",
+          "column",
+          "schema",
+          "query",
+          "migration"
+        ],
+        "intentPatterns": [
+          "(add|create|implement).*?(user|login|auth|tracking|feature)",
+          "(modify|update|change).*?(table|column|schema|field)",
+          "database.*?(change|update|modify|migration)"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "**/schema.prisma",
+          "**/migrations/**/*.sql",
+          "database/src/**/*.ts",
+          "form/src/**/*.ts",
+          "email/src/**/*.ts",
+          "users/src/**/*.ts",
+          "projects/src/**/*.ts",
+          "utilities/src/**/*.ts"
+        ],
+        "pathExclusions": [
+          "**/*.test.ts",
+          "**/*.spec.ts"
+        ],
+        "contentPatterns": [
+          "import.*[Pp]risma",
+          "PrismaService",
+          "prisma\\.",
+          "\\.findMany\\(",
+          "\\.findUnique\\(",
+          "\\.findFirst\\(",
+          "\\.create\\(",
+          "\\.createMany\\(",
+          "\\.update\\(",
+          "\\.updateMany\\(",
+          "\\.upsert\\(",
+          "\\.delete\\(",
+          "\\.deleteMany\\("
+        ]
+      },
+      "blockMessage": "Check table and column names against the approved local schema before retrying the edit to {file_path}."
     }
   }
 }
@@ -188,7 +180,7 @@ Complete example of a blocking guardrail skill with all features:
 2. **enforcement**: Must be "block"
 3. **priority**: Usually "critical" or "high"
 4. **blockMessage**: Required, clear actionable steps
-5. **skipConditions**: Session tracking prevents repeated nagging
+5. **skipConditions**: Omit for required checks
 6. **fileTriggers**: Usually has both path and content patterns
 7. **contentPatterns**: Catch actual usage of technology
 
@@ -200,51 +192,52 @@ Complete example of a suggestion-based domain skill:
 
 ```json
 {
-  "project-catalog-developer": {
-    "type": "domain",
-    "enforcement": "suggest",
-    "priority": "high",
-
-    "promptTriggers": {
-      "keywords": [
-        "layout",
-        "layout system",
-        "grid",
-        "grid layout",
-        "toolbar",
-        "column",
-        "cell editor",
-        "cell renderer",
-        "submission",
-        "submissions",
-        "blog dashboard",
-        "datagrid",
-        "data grid",
-        "CustomToolbar",
-        "GridLayoutDialog",
-        "useGridLayout",
-        "auto-save",
-        "column order",
-        "column width",
-        "filter",
-        "sort"
-      ],
-      "intentPatterns": [
-        "(how does|how do|explain|what is|describe).*?(layout|grid|toolbar|column|submission|catalog)",
-        "(add|create|modify|change).*?(toolbar|column|cell|editor|renderer)",
-        "blog dashboard.*?"
-      ]
-    },
-
-    "fileTriggers": {
-      "pathPatterns": [
-        "frontend/src/features/submissions/**/*.tsx",
-        "frontend/src/features/submissions/**/*.ts"
-      ],
-      "pathExclusions": [
-        "**/*.test.tsx",
-        "**/*.test.ts"
-      ]
+  "version": "1.0",
+  "skills": {
+    "project-catalog-developer": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "high",
+      "promptTriggers": {
+        "keywords": [
+          "layout",
+          "layout system",
+          "grid",
+          "grid layout",
+          "toolbar",
+          "column",
+          "cell editor",
+          "cell renderer",
+          "submission",
+          "submissions",
+          "blog dashboard",
+          "datagrid",
+          "data grid",
+          "CustomToolbar",
+          "GridLayoutDialog",
+          "useGridLayout",
+          "auto-save",
+          "column order",
+          "column width",
+          "filter",
+          "sort"
+        ],
+        "intentPatterns": [
+          "(how does|how do|explain|what is|describe).*?(layout|grid|toolbar|column|submission|catalog)",
+          "(add|create|modify|change).*?(toolbar|column|cell|editor|renderer)",
+          "blog dashboard.*?"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "frontend/src/features/submissions/**/*.tsx",
+          "frontend/src/features/submissions/**/*.ts"
+        ],
+        "pathExclusions": [
+          "**/*.test.tsx",
+          "**/*.test.ts"
+        ]
+      }
     }
   }
 }
@@ -274,25 +267,16 @@ If valid, jq will pretty-print the JSON. If invalid, it will show the error.
 
 ### Common JSON Errors
 
-**Trailing comma:**
+Invalid fragments include `{"keywords":["one","two",]}`, `{type:"guardrail"}` and `{'type':'guardrail'}`. Remove trailing commas and double-quote both keys and string values.
+
+Corrected field examples
+
 ```json
-{
-  "keywords": ["one", "two",]  // ❌ Trailing comma
-}
+{"keywords":["one","two"]}
 ```
 
-**Missing quotes:**
 ```json
-{
-  type: "guardrail"  // ❌ Missing quotes on key
-}
-```
-
-**Single quotes (invalid JSON):**
-```json
-{
-  'type': 'guardrail'  // ❌ Must use double quotes
-}
+{"type":"guardrail"}
 ```
 
 ### Validation Checklist
@@ -301,7 +285,7 @@ If valid, jq will pretty-print the JSON. If invalid, it will show the error.
 - [ ] All skill names match SKILL.md filenames
 - [ ] Guardrails have `blockMessage`
 - [ ] Block messages use `{file_path}` placeholder
-- [ ] Intent patterns are valid regex (test on regex101.com)
+- [ ] Intent patterns are valid regex (test locally on synthetic strings)
 - [ ] File path patterns use correct glob syntax
 - [ ] Content patterns escape special characters
 - [ ] Priority matches enforcement level

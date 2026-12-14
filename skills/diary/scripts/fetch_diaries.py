@@ -30,7 +30,7 @@ def safe_user_path(path_value, base_dir="."):
     return resolved_path
 
 # --- Configuration ---
-GLOBAL_DIARY_ROOT = Path(os.environ.get("GLOBAL_DIARY_ROOT", str(Path(__file__).resolve().parent.parent / "diary")))
+GLOBAL_DIARY_ROOT = Path(os.environ.get("GLOBAL_DIARY_ROOT", ""))
 
 def get_today():
     return datetime.now().strftime("%Y-%m-%d")
@@ -39,11 +39,10 @@ def main():
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
 
-    if len(sys.argv) < 2:
-        print("❌ 用法錯誤。請提供當前專案的日記絕對路徑。")
-        print("Usage: python fetch_diaries.py <path_to_current_project_diary.md>")
-        sys.exit(1)
-
+    if not GLOBAL_DIARY_ROOT.is_absolute() or not GLOBAL_DIARY_ROOT.is_dir():
+        sys.exit("Set GLOBAL_DIARY_ROOT to an existing absolute private directory")
+    if len(sys.argv) != 2:
+        sys.exit("Expected exactly one argument")
     proj_diary_path = safe_user_path(sys.argv[1])
     if not proj_diary_path.exists():
         print(f"⚠️ 找不到專案日記: {proj_diary_path}")
@@ -53,45 +52,26 @@ def main():
     y, m, _ = date_str.split("-")
     global_diary_path = GLOBAL_DIARY_ROOT / y / m / f"{date_str}.md"
 
-    print(f"=== FETCH MODE: {date_str} ===")
-    
-    # --- 1. 讀取全域日記 ---
-    print("\n" + "=" * 60)
-    print(f"🌐 [現有全域日記] ({global_diary_path})")
-    
-    if global_diary_path.exists():
-        print("⚠️ 警告：此全域日記已存在，代表今天可能有其他專案寫過進度了！")
-        print("⚠️ 鐵律：請務必保留下方既有的內容，只能「追加或融合」新的專案進度，絕對不可粗暴覆寫抹除前人的紀錄！")
-        print("-" * 60)
-        try:
-            global_content = global_diary_path.read_text(encoding="utf-8").strip()
-            print(global_content)
-        except Exception as e:
-            print(f"讀取全域日記時發生錯誤: {e}")
-    else:
-        print("ℹ️ 這是今天的「第一筆」紀錄，全域檔案尚未建立。請直接為今日創建好的排版結構。")
-        print("-" * 60)
-
-    # --- 2. 讀取當前專案日記 ---
-    print("\n" + "=" * 60)
-    print(f"📁 [當前專案最新進度] ({proj_diary_path})")
-    print("請將以下內容，優雅地消化並融合進上方的全域日記中。")
-    print("-" * 60)
+    if global_diary_path.resolve() != GLOBAL_DIARY_ROOT.resolve() / y / m / global_diary_path.name:
+        sys.exit("Unexpected link under GLOBAL_DIARY_ROOT")
+    # Read both inputs before displaying either one. Only absence is optional.
+    try:
+        global_content = global_diary_path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        global_content = None
+    except (OSError, UnicodeError) as error:
+        sys.exit(f"Could not read global diary: {error}")
     try:
         content = proj_diary_path.read_text(encoding="utf-8")
-        # 過濾掉雜訊標題與 footer
-        lines = content.split('\n')
-        meaningful = []
-        for line in lines:
-            if line.startswith("# "): continue
-            if line.startswith("*Allen") or line.startswith("*Generated"): continue
-            meaningful.append(line)
-        print("\n".join(meaningful).strip())
-    except Exception as e:
-        print(f"讀取專案日記時發生錯誤: {e}")
+    except (OSError, UnicodeError) as error:
+        sys.exit(f"Could not read project diary: {error}")
 
-    print("\n" + "=" * 60)
-    print("✅ 素材提供完畢。請 IDE Agent 執行融合，並寫入/更新至全域日記檔案。")
+    print(f"=== FETCH MODE: {date_str} ===")
+    print(f"🌐 [現有全域日記] ({global_diary_path})")
+    print("No global entry for today." if global_content is None else global_content)
+    print(f"📁 [當前專案最新進度] ({proj_diary_path})")
+    print(content)
+
 
 if __name__ == "__main__":
     main()

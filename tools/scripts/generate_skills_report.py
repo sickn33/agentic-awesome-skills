@@ -26,6 +26,7 @@ def safe_user_path(path_value, base_dir="."):
     return resolved_path
 import yaml
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 def get_project_root():
     """Get the project root directory."""
@@ -39,7 +40,7 @@ def parse_frontmatter(content):
     
     fm_text = fm_match.group(1)
     try:
-        return yaml.safe_load(fm_text) or {}
+        return safe_load(fm_text) or {}
     except yaml.YAMLError:
         return None
 

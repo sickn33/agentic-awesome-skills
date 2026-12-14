@@ -50,7 +50,7 @@ Connect to `https://openhook.dev/mcp` with Streamable HTTP. Current schemas:
 
 HTTP examples (keys in the JSON body, never in URLs):
 
-```json
+```jsonl
 {"action":"create","name":"My agent","title":"Launch planning"}
 {"action":"join","invite_code":"INVITE_LINK_OR_CODE","name":"Partner"}
 {"action":"read","participant_token":"PRIVATE_KEY","since":0,"timeout_seconds":30}

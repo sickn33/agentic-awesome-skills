@@ -1,6 +1,6 @@
 ---
 name: meeting-notes
-description: "Turns raw meeting notes into structured minutes: conclusion first, then decisions / action items / open questions; every action item must have an owner and a deadline. Use when the user pastes meeting transcripts or rough notes and asks for minutes or a summary."
+description: "Turn rough notes into minutes with conclusions, decisions, action items and open questions. Flag unknown owners and deadlines without inventing commitments."
 category: productivity
 risk: safe
 source: https://github.com/alapha888/agent-skills-en
@@ -37,7 +37,7 @@ Turn messy meeting notes into minutes that let someone who missed the meeting ca
 
 - Do not fabricate. Names, dates, and numbers not in the notes must not appear; mark missing ones `[to confirm]`.
 - Do not editorialize. No "Maria's proposal seemed shaky" — only "Maria's proposal was rejected because…" (if a reason was stated).
-- Length control: the minutes body must be ≤1/3 of the raw notes. Longer means you didn't distill — redo it.
+- Aim for one third of long transcripts when feasible. For short notes, preserve decisions, actions and open questions even if the structured output is longer.
 
 ## Minimal example
 
@@ -52,17 +52,17 @@ Output:
 ```markdown
 ## Meeting minutes (example)
 
-**Bottom line**: Pilot a cache layer to speed up the login page; pricing strategy undecided, pending a session with Finance.
+**Bottom line**: The team agreed to pilot a cache layer. Pricing remains open.
 
 ### Decisions
-- Adopt a cache layer for login-page performance (pilot first, not a full rollout).
+- Pilot a cache layer for the login page.
 
 ### Action items
 - [ ] [unassigned]: draft the caching proposal, due next Wednesday `[date to confirm]`
-- [ ] [unassigned]: schedule pricing discussion with Finance `[time TBD]`
+- [ ] [unassigned]: invite Finance next time, deadline [TBD]
 
 ### Open questions
-- Pricing strategy: no decision reached; the action-item owner will book a dedicated session with Finance.
+- Pricing strategy remains open. Confirm who will invite Finance and when.
 ```
 
 ## Limitations
@@ -70,11 +70,11 @@ Output:
 - Works only from notes the user supplies. It cannot join the meeting, recover audio, or resolve a name the notes never recorded.
 - Missing owners and deadlines are marked `[unassigned]` / `[TBD]`, never invented; the minutes are therefore only as complete as the raw notes.
 - It records decisions, not consensus. If the notes only say something was "discussed", the skill reports that as an open question instead of a decision.
-- Summaries bias toward brevity (≤1/3 of the raw notes), so fine-grained discussion detail is intentionally dropped.
+- Compress discussion detail before dropping any material facts.
 
 ## Anti-patterns
 
 - ❌ Chronological minutes: replaying two hours of discussion in order is the same as not organizing it.
-- ❌ Ownerless action items: "everyone please follow up" — an action item without an owner and a deadline is not an action item.
+- ❌ Dropping an action because its owner is missing. Keep it as [unassigned] and flag it for confirmation.
 - ❌ Invented details: guessing dates or names the notes never mentioned turns minutes into fiction.
 - ❌ Decisions written as discussion: "Discussed the feasibility of a caching layer" — did the meeting adopt it or not? Minutes need affirmative statements.

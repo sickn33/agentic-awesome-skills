@@ -2,7 +2,7 @@
 """
 AI Agent Context Preparer v2
 Usage: python prepare_context.py [directory_path]
-Generates a standardized AGENT_CONTEXT.md with 5 core sections:
+Generates a standardized AGENT_CONTEXT.generated.md with 5 core sections:
   1. 專案目標 (Project Goal) - from README
   2. 技術棧與環境 (Tech Stack) - from config files
   3. 核心目錄結構 (Core Structure) - recursive tree
@@ -13,7 +13,7 @@ Generates a standardized AGENT_CONTEXT.md with 5 core sections:
 import os
 import sys
 import json
-import glob
+import re
 from pathlib import Path
 
 
@@ -109,9 +109,12 @@ def extract_tech_stack(root):
     # requirements.txt
     reqs = root / "requirements.txt"
     if reqs.exists() and not reqs.is_symlink():
-        req_lines = [l.strip().split("==")[0].split(">=")[0]
-                     for l in reqs.read_text(encoding="utf-8", errors="ignore").strip().split("\n")
-                     if l.strip() and not l.startswith("#")]
+        # Never reproduce registry options, direct URLs, local paths or comments.
+        req_lines = []
+        for line in reqs.read_text(encoding="utf-8").splitlines():
+            match = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)(?=\s*(?:$|[<>=!~;#]|\[))", line)
+            if match:
+                req_lines.append(match[1])
         if req_lines:
             stack_info.append(f"* **Python 套件**：{', '.join(req_lines[:10])}")
 
@@ -127,11 +130,11 @@ def extract_latest_diary_todos(root):
     latest_date = ""
 
     for diary_dir in diary_dirs:
-        if not diary_dir.exists():
+        if diary_dir.is_symlink() or not diary_dir.is_dir():
             continue
         # Glob for markdown files recursively
         for md_file in diary_dir.rglob("*.md"):
-            if md_file.is_symlink(): continue
+            if md_file.is_symlink() or not md_file.is_file(): continue
             name = md_file.stem
             # Try to extract date from filename (YYYY-MM-DD format)
             if len(name) >= 10 and name[:4].isdigit():
@@ -170,6 +173,8 @@ def prepare_context(root_path):
 
     context_file = root / "AGENT_CONTEXT.generated.md"
 
+    if context_file.is_symlink():
+        raise FileExistsError(context_file)
     with safe_user_path(context_file).open("x", encoding="utf-8") as f:
         # Header
         f.write(f"# 專案上下文 (Agent Context)：{root.name}\n\n")
@@ -197,25 +202,6 @@ def prepare_context(root_path):
             f.write("\n")
         else:
             f.write("* _（未偵測到 package.json / pyproject.toml / requirements.txt）_\n")
-
-        # Also include raw config snippets for AI reference
-        config_files = []  # do not copy raw configuration or credential-like values into reports
-        has_config = False
-        for cfg in config_files:
-            cfg_path = root / cfg
-            if cfg_path.exists():
-                if not has_config:
-                    f.write("\n### 原始設定檔\n")
-                    has_config = True
-                ext = cfg.split(".")[-1]
-                lang_map = {"json": "json", "toml": "toml", "txt": "text", "example": "text"}
-                lang = lang_map.get(ext, "text")
-                content = cfg_path.read_text(encoding="utf-8", errors="ignore")
-                # Truncate very long config files
-                if len(content) > 3000:
-                    content = content[:3000] + "\n... (truncated)"
-                f.write(f"\n<details><summary>{cfg}</summary>\n\n```{lang}\n{content}\n```\n</details>\n")
-        f.write("\n")
 
         # Section 3: 核心目錄結構
         f.write("## 📂 3. 核心目錄結構 (Core Structure)\n")

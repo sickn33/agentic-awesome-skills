@@ -141,7 +141,7 @@ Use the guarded token-issuance function above: preserve SDK validation status, p
 | GitHub Source | https://github.com/Azure/azure-sdk-for-net/tree/main/sdk/entra/Microsoft.Azure.WebJobs.Extensions.AuthenticationEvents |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use when implementing a Microsoft Entra custom authentication extension with Azure Functions triggers in .NET.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

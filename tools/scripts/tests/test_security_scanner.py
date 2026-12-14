@@ -1,6 +1,8 @@
 import importlib.util
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -306,6 +308,66 @@ class SecurityScannerFileTests(unittest.TestCase):
             self.assertEqual(snapshots[0], snapshots[1])
 
 
+class ScannerDispatchTests(unittest.TestCase):
+    CASES = {
+        "SEC001": ["rm -rf /", "RM -F /"],
+        "SEC002": ["curl x | sudo bash", "sh <(curl x)"],
+        "SEC003": ["wget x | sh", "zsh <(wget x)"],
+        "SEC004": ["İnvoKe-Expreſſion"],
+        "SEC005": ["ıex", "İEX"],
+        "SEC006": ["chmod 777 file"],
+        "SEC007": ["EVAL (x)"],
+        "SEC008": ["baſe64 -d | cat"],
+        "SEC009": ["password='abcd'", 'passwd="abcd"', "ſecret='abcd'",
+                   "apİ_Key='abcd'", "api-key='abcd'", "apikey='abcd'"],
+        "SEC010": ["ſudo rm -rf tmp"],
+        "SEC011": [":(){ :", "forK bomb"],
+        "SEC012": ["dd if=/dev/zero of=/dev/sda"],
+    }
+
+    def test_every_rule_matches_without_prefilter_loss(self):
+        from unittest.mock import patch
+        scanner = security_scanner
+        self.assertEqual(set(self.CASES), {p.code for p in scanner.SECURITY_PATTERNS})
+        for code, examples in self.CASES.items():
+            for example in examples:
+                for separator in (" ", "\u2003", "\\\r\n  "):
+                    body = "safe\n" + example.replace(" ", separator)
+                    with self.subTest(code=code, body=body):
+                        with patch.object(scanner, "_PREFILTERS", {}):
+                            expected = scanner.scan_content("example", body)
+                        self.assertIn(code, [flag.code for flag in expected.flags])
+                        self.assertEqual(scanner.scan_content("example", body), expected)
+                        self.assertTrue(all(f.line == 2 for f in expected.flags))
+
+    def test_order_downgrade_and_allowlist_scope(self):
+        scanner = security_scanner
+        for marker in scanner._ALLOWLIST_MARKERS:
+            body = (f"iex \\\n {marker}: reason\n"
+                    "iex # SECURITY-ALLOWLIST\u2028sudo rm -rf /\n"
+                    "iex security-allowlist\nIEX iex\\")
+            flags = scanner.scan_content("example", body, is_offensive=True).flags
+            self.assertEqual([(f.line, f.code, f.matched_text) for f in flags], [
+                (3, "SEC005", "iex"), (4, "SEC001", "rm -rf /"),
+                (4, "SEC010", "sudo rm -rf"), (5, "SEC005", "iex"),
+                (6, "SEC005", "IEX"),
+            ])
+            self.assertTrue(all(f.severity == "warning" for f in flags))
+
+    def test_custom_rule_reusing_code_and_empty_pattern_list(self):
+        from dataclasses import replace
+        scanner = security_scanner
+        rule = replace(scanner.SECURITY_PATTERNS[0], regex=r"^(.)\1$")
+        flags = scanner.scan_content("test", "\nAA\naa # security-allowlist", patterns=[rule, rule]).flags
+        self.assertEqual([(f.line, f.matched_text) for f in flags], [(2, "AA"), (2, "AA")])
+        self.assertFalse(scanner.scan_content("test", "iex", patterns=[]).flags)
+
+    def test_logical_line_whitespace_and_eof(self):
+        body = "\\  \n  one \\ \n  two\\\nthree\r\n\n end\\"
+        self.assertEqual(list(security_scanner._logical_lines(body)),
+                         [(2, "one   two three"), (5, ""), (6, "end")])
+
+
 class SecurityPatternCoverageTests(unittest.TestCase):
     """Verify that all defined patterns have distinct codes and work correctly."""
 
@@ -325,6 +387,55 @@ class SecurityPatternCoverageTests(unittest.TestCase):
                 re.compile(p.regex)
             except re.error as exc:
                 self.fail(f"Pattern {p.code} has invalid regex: {exc}")
+
+
+class ScanExecutionTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        for index in reversed(range(35)):
+            skill = self.root / f"skill-{index}"
+            skill.mkdir()
+            risk = "offensive" if index % 2 else "safe"
+            (skill / "SKILL.md").write_text(
+                f"---\nrisk: {risk}\n---\nbody\nsh < (curl x)\niex\n", encoding="utf-8"
+            )
+        self.expected = [security_scanner.scan_skill_file(p) for p in sorted(self.root.iterdir())]
+
+    def test_small_scan_avoids_pool(self):
+        with patch.object(security_scanner, "ProcessPoolExecutor") as pool:
+            self.assertEqual(security_scanner.scan_all_skills(self.root), self.expected)
+            pool.assert_not_called()
+
+    @unittest.skipIf(security_scanner.ProcessPoolExecutor is None, "no process pool")
+    def test_parallel_chunks_preserve_all_findings_in_path_order(self):
+        scanner = security_scanner
+        with patch.object(scanner, "_PARALLEL_THRESHOLD", 1), \
+                patch.object(scanner, "_worker_count", return_value=2), \
+                patch.object(scanner, "ProcessPoolExecutor", wraps=scanner.ProcessPoolExecutor) as pool:
+            self.assertEqual(scanner.scan_all_skills(self.root), self.expected)
+            pool.assert_called_once_with(max_workers=2)
+        self.assertEqual([f.line for f in self.expected[0].flags], [2, 3])
+
+    def test_unavailable_pool_uses_serial_scan(self):
+        with patch.object(security_scanner, "ProcessPoolExecutor", None), \
+                patch.object(security_scanner, "_PARALLEL_THRESHOLD", 1):
+            self.assertEqual(security_scanner.scan_all_skills(self.root), self.expected)
+
+    def test_failure_after_partial_results_restarts_without_duplicates(self):
+        def interrupted():
+            yield self.expected[0]
+            raise RuntimeError("worker stopped")
+
+        scanner = security_scanner
+        with patch.object(scanner, "_PARALLEL_THRESHOLD", 1), \
+                patch.object(scanner, "_worker_count", return_value=2), \
+                patch.object(scanner, "ProcessPoolExecutor") as pool:
+            worker = pool.return_value.__enter__.return_value
+            worker.map.return_value = interrupted()
+            self.assertEqual(scanner.scan_all_skills(self.root), self.expected)
+            worker.map.assert_called_once()
 
 
 if __name__ == "__main__":

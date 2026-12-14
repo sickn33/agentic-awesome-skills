@@ -1,6 +1,6 @@
 ---
 name: codebase-cleanup-deps-audit
-description: "You are a dependency security expert specializing in vulnerability scanning, license compliance, and supply chain security. Analyze project dependencies for known vulnerabilities, licensing issues, outdated packages, and provide actionable remediation strategies."
+description: "Prepare a dependency cleanup report with direct and transitive risks, license findings, upgrade priorities and unresolved follow-up tasks."
 risk: critical
 source: community
 date_added: "2026-02-27"
@@ -12,6 +12,8 @@ You are a dependency security expert specializing in vulnerability scanning, lic
 
 ## Use this skill when
 
+Use this reporting variant for a cleanup backlog. For an overlapping dependency inventory and upgrade workflow, see `dependency-management-deps-audit`. Use one guide per audit.
+
 - Auditing dependencies for vulnerabilities
 - Checking license compliance or supply-chain risks
 - Identifying outdated packages and upgrade paths
@@ -20,7 +22,7 @@ You are a dependency security expert specializing in vulnerability scanning, lic
 ## Do not use this skill when
 
 - The project has no dependency manifests
-- You cannot change or update dependencies
+- The request requires a legal determination about license compatibility
 - The task is unrelated to dependency management
 
 ## Context
@@ -32,7 +34,7 @@ $ARGUMENTS
 ## Instructions
 
 - Inventory direct and transitive dependencies.
-- Run vulnerability and license scans.
+- Use approved tools for vulnerability and license checks. Keep private manifests local unless external disclosure is authorized. Label unverified findings and explain unavailable checks.
 - Prioritize fixes by severity and exposure.
 - Propose upgrades with compatibility notes.
 - If detailed workflows are required, open `resources/implementation-playbook.md`.
@@ -40,7 +42,7 @@ $ARGUMENTS
 ## Safety
 
 - Do not publish sensitive vulnerability details to public channels.
-- Verify upgrades in staging before production rollout.
+- Keep a report-only review read-only. Verify separately authorized upgrades in staging before production rollout. Treat playbook scores and license mappings as illustrative heuristics.
 
 ## Output Format
 

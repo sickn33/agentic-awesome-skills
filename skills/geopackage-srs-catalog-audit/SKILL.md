@@ -19,7 +19,7 @@ Check required spatial reference rows, authority IDs and all SRS references in t
 ## When to Use
 
 - Use when a staged layer references an absent CRS or a WGS 84 row was lost during conversion.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-feature-geometry-registration-audit` if the CRS exists but geometry column type or dimension flags disagree.
 
 ## Prerequisites
 

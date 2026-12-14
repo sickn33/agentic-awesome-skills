@@ -49,10 +49,7 @@ Para manter o limite de 150 linhas:
 4. **Bloqueadores resolvidos**: removidos quando não mais mencionados
 5. **Convenções**: mantidas permanentemente (raramente mudam)
 
-## Detecção de Drift
-
-O sistema verifica se `ACTIVE_CONTEXT.md` e `MEMORY.md` estão sincronizados.
-Se divergirem (edição manual, corrupção), `maintain` corrige automaticamente.
+O resumo local e a memória do cliente são independentes.
 
 ## Fluxo de Auto-Manutenção
 
@@ -60,6 +57,5 @@ Se divergirem (edição manual, corrupção), `maintain` corrige automaticamente
 maintain
   ├── Verificar sessões antigas → arquivar
   ├── Consolidar arquivo se necessário
-  ├── Verificar drift ACTIVE_CONTEXT ↔ MEMORY.md → sincronizar
   └── Reindexar busca FTS5
 ```

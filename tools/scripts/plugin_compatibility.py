@@ -16,6 +16,7 @@ import yaml
 
 from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 
 PLUGIN_COMPATIBILITY_PATH = Path("data") / "plugin-compatibility.json"
@@ -71,13 +72,14 @@ def _normalize_yaml_value(value: Any) -> Any:
     return value
 
 
-def parse_frontmatter(content: str) -> dict[str, Any]:
+def parse_frontmatter(content: str, *, inventory=None) -> dict[str, Any]:
     match = re.search(r"^---\s*\n(.*?)\n---", content, re.DOTALL)
     if not match:
         return {}
 
     try:
-        parsed = yaml.safe_load(match.group(1)) or {}
+        parsed = (inventory.load_frontmatter(match.group(1), safe_load)
+                  if inventory is not None else safe_load(match.group(1))) or {}
     except yaml.YAMLError:
         return {}
 
@@ -217,12 +219,12 @@ def _initial_target_reasons() -> dict[str, set[str]]:
     return {target: set() for target in SUPPORTED_TARGETS}
 
 
-def analyze_skill(skill_dir: Path, skills_root: Path, *, content: str | None = None) -> dict[str, Any]:
+def analyze_skill(skill_dir: Path, skills_root: Path, *, content: str | None = None, inventory=None) -> dict[str, Any]:
     if content is None:
         content = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
     documents = _markdown_bundle_documents(skill_dir, content)
     bundle_content = "\n".join(document_content for _, document_content in documents)
-    metadata = parse_frontmatter(content)
+    metadata = parse_frontmatter(content, inventory=inventory)
     setup = _setup_from_metadata(metadata)
     restrictions = _explicit_target_restrictions(metadata)
     target_reasons = _initial_target_reasons()
@@ -285,11 +287,11 @@ def analyze_skill(skill_dir: Path, skills_root: Path, *, content: str | None = N
 
 def build_report(skills_root: Path, inventory=None) -> dict[str, Any]:
     skills_root = Path(skills_root)
-    if inventory is None:
-        inventory = CorpusInventory(skills_root)
-    skill_files = sorted(inventory.skill_files(skills_root), key=lambda skill_file: Path(skill_file.directory))
+    # Standalone checks have no second consumer to reuse parsed YAML.
+    files = inventory if inventory is not None else CorpusInventory(skills_root)
+    skill_files = sorted(files.skill_files(skills_root), key=lambda skill_file: Path(skill_file.directory))
     skills = [
-        analyze_skill(Path(skill_file.directory), skills_root, content=skill_file.read_text())
+        analyze_skill(Path(skill_file.directory), skills_root, content=skill_file.read_text(), inventory=inventory)
         for skill_file in skill_files
     ]
 

@@ -15,7 +15,7 @@ Modern frontend patterns for React, Next.js, and performant user interfaces.
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use for React component composition, client state and rendering performance in an existing frontend.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

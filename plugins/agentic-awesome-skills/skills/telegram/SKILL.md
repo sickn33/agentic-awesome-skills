@@ -24,6 +24,8 @@ tools:
 
 Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
+Para os modelos locais, confira as dependências em [package.json](assets/boilerplate/nodejs/package.json) para Node.js ou [requirements.txt](assets/boilerplate/python/requirements.txt) para Python. Revise os arquivos antes de instalar dependências.
+
 ## When to Use This Skill
 
 - When the user mentions "telegram" or related topics

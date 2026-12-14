@@ -19,7 +19,7 @@ Recompute GeoPackage tile matrix extents from matrix dimensions, tile dimensions
 ## When to Use
 
 - Use when one zoom level covers a different map area than its declared matrix set.
-- Use the linked related guides for upstream creation or deployment workflows.
+- Choose `geopackage-tile-coordinate-range-audit` if you need to detect duplicate tiles or out-of-range row and column values.
 
 ## Prerequisites
 

@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 import math
 import os
+import stat
 from pathlib import Path
 
 RATE_LIMIT_WINDOW = 60
@@ -17,13 +18,42 @@ def _log_path():
     configured = os.environ.get("LEILOEIRO_LOG_DIR")
     if not configured:
         return None
-    directory = Path(configured).expanduser().absolute()
+    directory = Path(configured).expanduser()
+    if not directory.is_absolute() or ".." in directory.parts:
+        raise ValueError("Choose an absolute private directory")
     if any(p.is_symlink() for p in (directory, *directory.parents)):
         raise ValueError("Log directory must not contain symlinks")
     path = directory / "action_log.jsonl"
     if path.is_symlink():
         raise ValueError("Refusing symlink log")
+    if directory.exists() and os.name == "posix":
+        info = directory.stat()
+        if info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError("Choose a private directory")
+    if path.exists():
+        _check_file(path.lstat())
     return path
+
+
+def _check_file(info):
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError("Expected a single regular log file")
+    if os.name == "posix" and (info.st_uid != os.getuid() or info.st_mode & 0o077):
+        raise ValueError("Use a private log file")
+    if info.st_size > MAX_LOG_BYTES:
+        raise ValueError("Log size limit exceeded")
+
+
+def _open_log(path, mode):
+    flags = os.O_RDONLY if mode == "rb" else os.O_WRONLY | os.O_APPEND | os.O_CREAT
+    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        _check_file(os.fstat(fd))
+        return os.fdopen(fd, mode)
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 def log_action(action: str, details: dict | None = None) -> dict:
@@ -34,31 +64,34 @@ def log_action(action: str, details: dict | None = None) -> dict:
     if path is None:
         return entry
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if path.exists() and path.stat().st_size >= MAX_LOG_BYTES:
-        raise ValueError("Log size limit reached; apply approved retention")
-    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
-    with os.fdopen(fd, "a", encoding="utf-8") as stream:
-        stream.write(json.dumps(entry) + "\n")
+    record = (json.dumps(entry) + "\n").encode()
+    with _open_log(path, "ab") as stream:
+        if os.fstat(stream.fileno()).st_size + len(record) > MAX_LOG_BYTES:
+            raise ValueError("Log size limit reached; apply approved retention")
+        stream.write(record)
     return entry
 
 
 def get_recent_actions(limit: int = 20) -> list:
     if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
-        raise ValueError("Limit must be1..1000")
+        raise ValueError("Limit must be 1..1000")
     path = _log_path()
     if path is None or not path.exists():
         return []
-    if path.stat().st_size > MAX_LOG_BYTES:
-        raise ValueError("Log size limit exceeded")
     entries = deque(maxlen=limit)
-    with path.open(encoding="utf-8") as stream:
-        for line in stream:
-            try:
-                item = json.loads(line)
-                if isinstance(item, dict) and isinstance(item.get("timestamp"), str):
-                    entries.append({"timestamp": item["timestamp"], "action": "recorded", "details": {}})
-            except (ValueError, TypeError):
+    with _open_log(path, "rb") as stream:
+        data = stream.read(MAX_LOG_BYTES + 1)
+    if len(data) > MAX_LOG_BYTES:
+        raise ValueError("Log size limit exceeded")
+    for line in data.splitlines():
+        try:
+            item = json.loads(line.decode("utf-8"))
+            if not isinstance(item, dict):
                 continue
+            stamp = datetime.fromisoformat(item["timestamp"])
+        except (KeyError, ValueError, TypeError, RecursionError):
+            continue
+        entries.append({"timestamp": stamp.isoformat(), "action": "recorded", "details": {}})
     return list(entries)
 
 

@@ -307,7 +307,7 @@ AzureLogger.log = (...args) => {
 6. **Use ChainedTokenCredential** - For custom fallback scenarios
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the TypeScript guide to choose credentials and authenticate an Azure SDK client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

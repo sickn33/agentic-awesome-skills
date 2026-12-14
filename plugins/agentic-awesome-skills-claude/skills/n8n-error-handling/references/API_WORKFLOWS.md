@@ -210,8 +210,9 @@ Instead: log only necessary redacted error detail in approved private storage, r
 { type: "addConnection", source: "Log Full Error", target: "Respond Error",  sourceIndex: 0 }
 ```
 
+**Respond Error keeps the body clean**
+
 ```json
-// Respond Error keeps the body clean:
 { "responseCode": 502,
   "responseBody": "={{ JSON.stringify({ error: 'upstream_error', message: 'External service failed' }) }}" }
 ```

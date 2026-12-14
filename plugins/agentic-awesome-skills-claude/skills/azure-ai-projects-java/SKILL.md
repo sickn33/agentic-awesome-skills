@@ -149,7 +149,7 @@ try {
 | Samples | https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/ai/azure-ai-projects/src/samples |
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Java guide to access agents, connections and other resources through an Azure AI project client.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

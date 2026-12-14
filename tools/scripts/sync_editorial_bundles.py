@@ -12,6 +12,7 @@ import tempfile
 import time
 import uuid
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, NamedTuple, cast
 
@@ -958,6 +959,8 @@ Inventory = dict[str, MirroredFile | None]  # None represents a directory.
 class SkillInventory:
     def __init__(self, root: Path) -> None:
         self.skills_root = (root / "skills").resolve()
+        # Nested skills and in-tree symlinks can share a resolved source path.
+        self.files: dict[Path, MirroredFile] = {}
         self.trees: dict[str, Inventory] = {}
         self.portable_markdown: dict[str, MirroredFile] = {}
 
@@ -989,7 +992,9 @@ class SkillInventory:
                         tree[filename] = None
                         collect(path, filename + "/", ancestors | {path})
                     elif stat.S_ISREG(mode):
-                        tree[filename] = MirroredFile(path.read_bytes(), stat.S_IMODE(mode))
+                        if path not in self.files:
+                            self.files[path] = MirroredFile(path.read_bytes(), stat.S_IMODE(mode))
+                        tree[filename] = self.files[path]
                     else:
                         raise ValueError(f"Unsupported canonical skill file type: {path}")
 
@@ -1038,7 +1043,7 @@ def _inventory_drift(destination: Path, inventory: Inventory) -> str | None:
     seen: set[str] = set()
     drift: list[str] = []
 
-    def inspect(directory: Path, prefix: str) -> None:
+    def inspect(directory: Path | str, prefix: str) -> None:
         with os.scandir(directory) as children:
             for child in sorted(children, key=lambda entry: entry.name):
                 name = prefix + child.name
@@ -1049,18 +1054,23 @@ def _inventory_drift(destination: Path, inventory: Inventory) -> str | None:
                 if child.is_dir(follow_symlinks=False):
                     if name not in inventory or expected is not None:
                         drift.append(f"unexpected mirrored directory: {name}")
-                    inspect(Path(child.path), name + "/")
+                    inspect(child.path, name + "/")
                 elif child.is_file(follow_symlinks=False):
                     if expected is None:
                         drift.append(f"unexpected mirrored file: {name}")
                         continue
-                    actual_mode = stat.S_IMODE(child.stat(follow_symlinks=False).st_mode)
+                    info = child.stat(follow_symlinks=False)
+                    actual_mode = stat.S_IMODE(info.st_mode)
                     mode_matches = (actual_mode == expected.mode if expected.mode is not None
                                     else not (actual_mode & 0o111))
                     if not mode_matches:
                         drift.append(f"incorrect mirrored file mode: {name}")
-                    elif Path(child.path).read_bytes() != expected.content:
+                    elif info.st_size != len(expected.content):
                         drift.append(f"stale mirrored file: {name}")
+                    else:
+                        with open(child.path, "rb") as stream:
+                            if stream.read() != expected.content:
+                                drift.append(f"stale mirrored file: {name}")
                 else:
                     raise ValueError(f"Unsupported plugin destination file type: {child.path}")
 
@@ -1175,15 +1185,39 @@ def check_editorial_bundle_plugins(
         raise ValueError(f"Generated bundle plugin directories are out of sync: {detail}")
 
     sources = SkillInventory(root)
-    for name, inventory in _root_plugin_inventories(metadata, compatibility, sources):
-        drift = _inventory_drift(plugins_root / name, inventory)
+
+    def inventories() -> Iterator[tuple[str, Inventory]]:
+        yield from _root_plugin_inventories(metadata, compatibility, sources)
+        for name, bundle, targets, portable in packages:
+            yield name, _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
+
+    _process_plugins(plugins_root, inventories(), check=True)
+
+
+def _process_plugins(
+    plugins_root: Path, inventories: Iterator[tuple[str, Inventory]], *, check: bool = False,
+) -> None:
+    # Build snapshots on the caller thread. Workers only read completed inventories
+    # and own disjoint sibling directories, including their staging and backup paths.
+    jobs = list(inventories)
+    if len({name.casefold() for name, _ in jobs}) != len(jobs):
+        raise ValueError("Duplicate plugin destination")
+
+    def process(job: tuple[str, Inventory]) -> None:
+        name, inventory = job
+        destination = plugins_root / name
+        if not check:
+            _sync_plugin_inventory(destination, inventory)
+            return
+        drift = _inventory_drift(destination, inventory)
         if drift:
-            raise ValueError(f"Root plugin {name}: {drift}")
-    for name, bundle, targets, portable in packages:
-        inventory = _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
-        drift = _inventory_drift(plugins_root / name, inventory)
-        if drift:
-            raise ValueError(f"Bundle plugin {name}: {drift}")
+            kind = "Root" if name in (ROOT_CODEX_PLUGIN_NAME, ROOT_CLAUDE_PLUGIN_DIRNAME) else "Bundle"
+            raise ValueError(f"{kind} plugin {name}: {drift}")
+
+    # map reports errors in manifest order. Join running swaps before pruning or raising.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for _ in pool.map(process, jobs):
+            pass
 
 
 def _remove_path(path: Path) -> None:
@@ -1246,15 +1280,23 @@ def _sync_plugin_inventory(destination: Path, inventory: Inventory) -> None:
         return
 
     def populate(staging_root: Path) -> None:
+        # Inventories include empty directories and may list children first.
+        directories = sorted(
+            (name for name, entry in inventory.items() if entry is None),
+            key=lambda name: name.count("/"),
+        )
+        for name in directories:
+            os.mkdir(os.path.join(staging_root, name))
+
         for relative_path, entry in inventory.items():
-            path = staging_root / relative_path
             if entry is None:
-                path.mkdir(parents=True, exist_ok=True)
                 continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(entry.content)
-            if entry.mode is not None and stat.S_IMODE(path.stat().st_mode) != entry.mode:
-                path.chmod(entry.mode)
+            path = os.path.join(staging_root, relative_path)
+            # Write the cached snapshot directly, without reopening canonical files.
+            with open(path, "xb") as stream:
+                stream.write(entry.content)
+            if entry.mode is not None and stat.S_IMODE(os.stat(path).st_mode) != entry.mode:
+                os.chmod(path, entry.mode)
 
     _replace_directory_atomically(destination, populate)
 
@@ -1273,9 +1315,11 @@ def sync_editorial_bundle_plugins(
         sources = SkillInventory(root)
     packages = list(_bundle_plugin_packages(bundles, bundle_support))
     expected_plugin_names = {name for name, *_ in packages}
-    for name, bundle, targets, portable in packages:
-        inventory = _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources)
-        _sync_plugin_inventory(plugins_root / name, inventory)
+    inventories = (
+        (name, _bundle_plugin_inventory(root, metadata, bundle, targets, portable, sources))
+        for name, bundle, targets, portable in packages
+    )
+    _process_plugins(plugins_root, inventories)
 
     stale_plugin_roots = [
         plugins_root / "antigravity-awesome-skills",
@@ -1314,8 +1358,7 @@ def sync_editorial_bundles(root: Path, *, compatibility_report=None) -> None:
     plugins_root = root / "plugins"
     _safe_output_path(root, plugins_root)
     sources = SkillInventory(root)
-    for name, inventory in _root_plugin_inventories(metadata, compatibility, sources):
-        _sync_plugin_inventory(plugins_root / name, inventory)
+    _process_plugins(plugins_root, _root_plugin_inventories(metadata, compatibility, sources))
 
     _write_output(
         root, root / "docs" / "users" / "bundles.md",

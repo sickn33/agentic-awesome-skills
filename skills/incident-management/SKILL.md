@@ -1,7 +1,6 @@
 ---
 name: incident-management
-description: Implement incident management processes and escalation procedures. Configure
-  on-call schedules and post-incident reviews. Use when managing production incidents.
+description: "Coordinate service outages and on-call response. Assign severity, escalate to owners, run an incident room and write a postmortem. Use incident-response for suspected security breaches."
 category: security
 risk: safe
 source: https://github.com/BagelHole/DevOps-Security-Agent-Skills
@@ -432,33 +431,33 @@ incident_metrics:
 ```yaml
 incident_management_checklist:
   process_setup:
-    - [ ] Severity levels defined with clear criteria
-    - [ ] Escalation matrix documented
-    - [ ] On-call schedule established and staffed
-    - [ ] War room procedures documented
-    - [ ] Post-mortem template created
-    - [ ] Communication templates prepared (status page, email)
-    - [ ] Incident management tool configured (PagerDuty, OpsGenie)
+    - "[ ] Severity levels defined with clear criteria"
+    - "[ ] Escalation matrix documented"
+    - "[ ] On-call schedule established and staffed"
+    - "[ ] War room procedures documented"
+    - "[ ] Post-mortem template created"
+    - "[ ] Communication templates prepared (status page, email)"
+    - "[ ] Incident management tool configured (PagerDuty, OpsGenie)"
 
   per_incident:
-    - [ ] Incident declared with severity level
-    - [ ] War room established (SEV1/2)
-    - [ ] Roles assigned (IC, comms, technical lead, scribe)
-    - [ ] Timeline maintained in real-time
-    - [ ] Status page updated (customer-facing impact)
-    - [ ] Stakeholders notified per communication plan
-    - [ ] Resolution verified with monitoring
-    - [ ] Post-mortem scheduled
-    - [ ] Post-mortem conducted and published
-    - [ ] Action items tracked to completion
+    - "[ ] Incident declared with severity level"
+    - "[ ] War room established (SEV1/2)"
+    - "[ ] Roles assigned (IC, comms, technical lead, scribe)"
+    - "[ ] Timeline maintained in real-time"
+    - "[ ] Status page updated (customer-facing impact)"
+    - "[ ] Stakeholders notified per communication plan"
+    - "[ ] Resolution verified with monitoring"
+    - "[ ] Post-mortem scheduled"
+    - "[ ] Post-mortem conducted and published"
+    - "[ ] Action items tracked to completion"
 
   compliance:
-    - [ ] All SEV1/2 incidents have post-mortems
-    - [ ] Incident log maintained for audit evidence
-    - [ ] Metrics reported monthly
-    - [ ] On-call health monitored (pages per person)
-    - [ ] Annual incident response training conducted
-    - [ ] Annual incident response plan test completed
+    - "[ ] All SEV1/2 incidents have post-mortems"
+    - "[ ] Incident log maintained for audit evidence"
+    - "[ ] Metrics reported monthly"
+    - "[ ] On-call health monitored (pages per person)"
+    - "[ ] Annual incident response training conducted"
+    - "[ ] Annual incident response plan test completed"
 ```
 
 ## Best Practices

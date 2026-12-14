@@ -90,47 +90,47 @@ project: "project-name"
 feature: "feature-being-tested"
 date: "2026-06-26"
 tier: "Engine"            # Brake | Engine | Aero | Tyre | Pit
-result: "PASS"            # PASS | FAIL | BLOCKED
+result: "FAIL"            # PASS | FAIL | BLOCKED
 environment: "OS, runtime version, key deps"
 
 ## Summary
 objective: What was tested
-totals: { total: 25, passed: 23, failed: 2, blocked: 0, pass_rate: "92%" }
+totals: { total: 25, passed: 24, failed: 1, blocked: 0, pass_rate: "96%" }
 
-## Failures
-- name: "Long-string handling"
-  tier: "Engine ⚡"
-  status: "FAIL"
-  steps: ["...", "..."]
-  expected: "Handle gracefully"
-  actual: "Crash"
-  error: "RangeError: ..."
-  root_cause: "Unbounded buffer"
-  fix: "Cap input length / stream"
+failures:
+  - name: "Long-string handling"
+    tier: "Engine ⚡"
+    status: "FAIL"
+    steps: ["...", "..."]
+    expected: "Handle gracefully"
+    actual: "Crash"
+    error: "RangeError: ..."
+    root_cause: "Unbounded buffer"
+    fix: "Cap input length / stream"
 
-## Edge cases
-- { case: "Empty string", input: "''", expected: "error", actual: "error", status: "PASS" }
-- { case: "Unicode", input: "🏎️", expected: "stored", actual: "stored", status: "PASS" }
+edge_cases:
+  - { case: "Empty string", input: "''", expected: "error", actual: "error", status: "PASS" }
+  - { case: "Unicode", input: "🏎️", expected: "stored", actual: "stored", status: "PASS" }
 
-## Performance
-- { op: "file read",  target: "<50ms", actual: "18ms", status: "PASS" }
-- { op: "parse YAML", target: "<50ms", actual: "12ms", status: "PASS" }
+performance:
+  - { op: "file read",  target: "<50ms", actual: "18ms", status: "PASS" }
+  - { op: "parse YAML", target: "<50ms", actual: "12ms", status: "PASS" }
 
-## Bugs found
-- id: 1
-  title: "..."
-  severity: "Brake"      # tier doubles as severity
-  reproducibility: "Always"
-  impact: "Who is affected, how serious"
-  fix: "..."
+bugs_found:
+  - id: 1
+    title: "..."
+    severity: "Brake"      # tier doubles as severity
+    reproducibility: "Always"
+    impact: "Who is affected, how serious"
+    fix: "..."
 
 ## Coverage
 tested:     ["happy path", "edges", "error handling", "perf"]
 not_tested: ["concurrent access", "files >100MB"]
 
 ## Verdict
-tier: "◆ Silver"          # from the tier table below
-to_next: ["Fix 2 failing Engine tests", "Add Tyre concurrency tests"]
+rating: "◆ Silver"          # from the tier table below
+to_next: ["Fix the failing Engine test", "Add Tyre concurrency tests"]
 ```
 
 ## Tier verdict

@@ -234,8 +234,6 @@ When analyzing code, provide:
 - Mermaid diagrams for complex code relationships when needed
 - Consistent naming and formatting across all code documentation
 
-```
-
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.

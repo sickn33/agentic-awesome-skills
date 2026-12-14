@@ -21,6 +21,59 @@ def load_module(name, relative_path):
 
 
 class Secur0RemediationTests(unittest.TestCase):
+    def test_context_agent_uses_explicit_inputs_and_keeps_archived_searchable(self):
+        cli = ROOT / "skills/context-agent/scripts/context_manager.py"
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            data = home / "my data"
+            memory = home / "MEMORY.md"
+            memory.write_text("manual", encoding="utf-8")
+
+            def command(*args, success=True, directory=data):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(cli), *args], cwd=home, capture_output=True,
+                    encoding="utf-8", timeout=20,
+                    env={**os.environ, "HOME": str(home), "CONTEXT_AGENT_DATA": str(directory)},
+                )
+                self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+                return result.stdout
+
+            command("init", directory=home, success=False)
+            command("init", directory="relative", success=False)
+            command("init")
+            command("save", success=False)
+            log = home / "sample.jsonl"
+            log.write_text("invalid", encoding="utf-8")
+            command("save", "--session", str(log), success=False)
+            self.assertEqual(list((data / "sessions").iterdir()), [])
+            entry = {"type": "user", "sessionId": "example", "timestamp": "2026-01-02T03:04:05Z",
+                     "message": {"role": "user", "content": "Please review the BlueOrchid project today"}}
+            log.write_text(json.dumps(entry), encoding="utf-8")
+            command("save", "--session", str(log))
+            command("load")
+            self.assertIn("BlueOrchid", command("search", "BlueOrchid"))
+            first = data / "sessions/session-001.md"
+            prior = first.read_bytes()
+            (data / "sessions/session-025.md").write_text("# Test", encoding="utf-8")
+            archive = data / "archive/session-001.md"
+            archive.write_text("existing", encoding="utf-8")
+            command("maintain", success=False)
+            self.assertEqual(archive.read_text(encoding="utf-8"), "existing")
+            self.assertEqual(first.read_bytes(), prior)
+            archive.unlink()
+            command("maintain")
+            self.assertEqual(archive.read_bytes(), prior)
+            self.assertFalse(first.exists())
+            self.assertIn("BlueOrchid", command("search", "BlueOrchid"))
+            self.assertEqual(memory.read_text(encoding="utf-8"), "manual")
+            self.assertEqual(list(home.rglob("MEMORY.md")), [memory])
+            try:
+                (data / "sessions/session-026.md").symlink_to(memory)
+            except OSError:
+                return
+            command("save", "--session", str(log), success=False)
+            self.assertEqual(memory.read_text(encoding="utf-8"), "manual")
+
     def test_context_snapshots_reject_traversal_and_links(self):
         module = load_module("context_snapshot_security", "skills/context-guardian/scripts/context_snapshot.py")
         with tempfile.TemporaryDirectory() as temporary:
