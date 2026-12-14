@@ -2,7 +2,7 @@
 name: datacircle
 description: "Compare GTM API plans from a dated Datacircle export, normalizing price, units, coverage and missing fields for a specified workload."
 category: data
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-10-10"

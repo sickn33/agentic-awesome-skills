@@ -56,7 +56,7 @@ The catalog grows from 3,778 to 3,810 skills with 32 additions. New guides cover
 ### Improvements
 
 - LintLang checks conflicts across named files. YIR Media accepts successful jobs with a null error. Infracircle covers current hosting offers. Datacircle now reads local historical snapshots only.
-- Align Remotion packages at 4.0.546 in the Cinetic kit, motion template and three conversion fixtures. Improve validation and clean up temporary previews after preflight ([#3166](https://github.com/sickn33/agentic-awesome-skills/pull/3166), [#3171](https://github.com/sickn33/agentic-awesome-skills/pull/3171)).
+- Align Remotion packages at 4.0.546 in the Cinetic kit, motion template and three conversion fixtures. Keep StageShow’s optional Portless dependency pinned at 0.18.1. Improve validation and clean up temporary previews after preflight ([#3166](https://github.com/sickn33/agentic-awesome-skills/pull/3166), [#3171](https://github.com/sickn33/agentic-awesome-skills/pull/3171)).
 
 ### Contributors
 
