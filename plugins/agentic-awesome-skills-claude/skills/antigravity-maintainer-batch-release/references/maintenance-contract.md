@@ -10,6 +10,14 @@ Main is PR-only, with strict up-to-date protection and administrator enforcement
 
 Triage all PRs/issues in the requested scope; inspect live Actions, security alerts and advisories. Repair mergeable source PRs on their branches and retain unrelated changes. Use the default PR template and Quality Bar Checklist. Do not close unrelated issues or publish releases just because a sweep is requested. Jev and SkillSpector are advisory, never required protection or substitutes for review. Jev defaults to five skills; keep keys only in ignored `.env.local` and never print them.
 
+## Required end-of-cycle cleanup
+
+Every cycle ends with the [cleanup procedure](maintenance-cycle.md#required-end-of-cycle-cleanup).
+Run `npm run maintenance:cleanup` before and after removing obsolete worktrees,
+local branches and origin branches. Preserve main, open PRs, protected refs,
+active users, unrelated work and recoverability. Report any retained items.
+Finish release verification before removing release resources.
+
 ## Component validation
 
 `pr:preflight` computes the immutable base/head diff and runs `maintenance:validate` in an isolated checkout. Never validate a dirty tree as an immutable head. Every expected command has a result in the completion receipt; missing, skipped or failed checks fail closed. Unknown, mixed, executable/link/mode, workflow, policy, generator and shared-dependency changes receive full checks.

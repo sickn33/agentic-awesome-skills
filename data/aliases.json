@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T13:14:56.000Z",
+  "generatedAt": "2026-12-14T22:44:38.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -337,6 +337,7 @@
     "ocfl-object-audit": "ocfl-object-root-declaration-audit",
     "onnx-opset-audit": "onnx-opset-compatibility-audit",
     "openclaw-github-commander": "openclaw-github-repo-commander",
+    "openshorts-local-pipeline": "openshorts-local-clip-pipeline",
     "opentimelineio-edit-audit": "opentimelineio-edit-range-audit",
     "opentype-avar-validation": "opentype-avar-segment-map-validation",
     "opentype-composite-audit": "opentype-composite-glyph-reference-audit",
@@ -348,6 +349,7 @@
     "opentype-sfnt-audit": "opentype-sfnt-table-checksum-audit",
     "opentype-stat-coverage": "opentype-stat-axis-label-coverage",
     "organic-growth-tool": "organic-growth-forecast-tool",
+    "otc-fund-check": "otc-fund-holding-period-check",
     "outreach-email-generator": "outreach-email-template-generator",
     "pangolinfo-amazon-research": "pangolinfo-amazon-data-research",
     "src-hunter": "pentest-tools/src-hunter",

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T13:14:56.000Z",
-  "total": 3778,
+  "generatedAt": "2026-12-14T22:44:38.000Z",
+  "total": 3810,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -1485,6 +1485,35 @@
       "path": "skills/aegisops-ai/SKILL.md"
     },
     {
+      "id": "affectui",
+      "canonical_id": "affectui",
+      "name": "affectui",
+      "description": "Choose AffectUI registry components for a React agent interface and map runtime events to accessible view states.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "affectui",
+        "frontend"
+      ],
+      "triggers": [
+        "affectui",
+        "frontend",
+        "choose",
+        "registry",
+        "components",
+        "react",
+        "agent",
+        "interface",
+        "map",
+        "runtime",
+        "events",
+        "accessible"
+      ],
+      "path": "skills/affectui/SKILL.md"
+    },
+    {
       "id": "after-effects",
       "canonical_id": "after-effects",
       "name": "after-effects",
@@ -1663,6 +1692,39 @@
         "sdk"
       ],
       "path": "skills/agent-framework-azure-ai-py/SKILL.md"
+    },
+    {
+      "id": "agent-handoff-report",
+      "canonical_id": "agent-handoff-report",
+      "name": "agent-handoff-report",
+      "description": "Use when a subagent returns delegated work: a short report that separates verified from inferred claims, ticks the brief's acceptance boxes without editing them, and flags embedded instructions.",
+      "category": "agent-orchestration",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "subagents",
+        "delegation",
+        "handoff",
+        "verification",
+        "acceptance-criteria",
+        "prompt-injection"
+      ],
+      "triggers": [
+        "subagents",
+        "delegation",
+        "handoff",
+        "verification",
+        "acceptance-criteria",
+        "prompt-injection",
+        "agent",
+        "report",
+        "subagent",
+        "returns",
+        "delegated",
+        "work"
+      ],
+      "path": "skills/agent-handoff-report/SKILL.md"
     },
     {
       "id": "agent-harness-fault-injection",
@@ -14578,6 +14640,42 @@
       "path": "skills/backlink-tracking-template-generator/SKILL.md"
     },
     {
+      "id": "backlinks",
+      "canonical_id": "backlinks",
+      "name": "backlinks",
+      "description": "Get a website its first backlinks: pick sites that fit, write each listing, keep a tracker in the repository and check that the links are live and dofollow.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "https://github.com/romainsimon/backlinks-skill",
+      "source_type": "official",
+      "source_repo": "romainsimon/backlinks-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/romainsimon/backlinks-skill/blob/871edeb186f006e1caf9abe27412fdc9fb9b175f/LICENSE",
+      "tags": [
+        "marketing",
+        "seo",
+        "backlinks",
+        "directories",
+        "link-building",
+        "mcp"
+      ],
+      "triggers": [
+        "marketing",
+        "seo",
+        "backlinks",
+        "directories",
+        "link-building",
+        "mcp",
+        "get",
+        "website",
+        "first",
+        "pick",
+        "sites",
+        "fit"
+      ],
+      "path": "skills/backlinks/SKILL.md"
+    },
+    {
       "id": "backtesting-frameworks",
       "canonical_id": "backtesting-frameworks",
       "name": "backtesting-frameworks",
@@ -15189,6 +15287,38 @@
         "domain"
       ],
       "path": "skills/bdistill-knowledge-extraction/SKILL.md"
+    },
+    {
+      "id": "be-delusional",
+      "canonical_id": "be-delusional",
+      "name": "be-delusional",
+      "description": "Rewrite a prompt around a measurable stretch goal, a hard constraint and a verification plan when the user asks to push a target 10x or 100x.",
+      "category": "productivity",
+      "risk": "safe",
+      "source": "https://github.com/DannyMac180/skills/tree/d31bdc9679ff2e51677981c2d6781cf53669a4f0/be-delusional",
+      "source_type": "community",
+      "source_repo": "DannyMac180/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/DannyMac180/skills/blob/d31bdc9679ff2e51677981c2d6781cf53669a4f0/LICENSE",
+      "tags": [
+        "prompt-engineering",
+        "benchmarking"
+      ],
+      "triggers": [
+        "prompt-engineering",
+        "benchmarking",
+        "delusional",
+        "rewrite",
+        "prompt",
+        "around",
+        "measurable",
+        "stretch",
+        "goal",
+        "hard",
+        "constraint",
+        "verification"
+      ],
+      "path": "skills/be-delusional/SKILL.md"
     },
     {
       "id": "beachhead-segment",
@@ -21842,6 +21972,38 @@
         "inspecting"
       ],
       "path": "skills/browser-testing-with-devtools/SKILL.md"
+    },
+    {
+      "id": "btai",
+      "canonical_id": "btai",
+      "name": "btai",
+      "description": "Install and run tested one-shot CLI tools for document and data chores through the btai command. Use when the agent must create or convert files and you want a tool that was tested before it shipped.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "cli",
+        "documents",
+        "file-conversion",
+        "workflows",
+        "verification"
+      ],
+      "triggers": [
+        "cli",
+        "documents",
+        "file-conversion",
+        "workflows",
+        "verification",
+        "btai",
+        "install",
+        "run",
+        "tested",
+        "one",
+        "shot",
+        "document"
+      ],
+      "path": "skills/btai/SKILL.md"
     },
     {
       "id": "buddy-program-manager",
@@ -29463,6 +29625,37 @@
         "gcp"
       ],
       "path": "skills/cost-optimization/SKILL.md"
+    },
+    {
+      "id": "council",
+      "canonical_id": "council",
+      "name": "council",
+      "description": "Use for Council of High Intelligence deliberations, structured decision triads, opposing viewpoints and confidence-weighted votes on complex tradeoffs.",
+      "category": "uncategorized",
+      "risk": "safe",
+      "source": "https://github.com/0xNyk/council-of-high-intelligence",
+      "source_type": "community",
+      "source_repo": "0xNyk/council-of-high-intelligence",
+      "license": "MIT",
+      "license_source": "https://github.com/0xNyk/council-of-high-intelligence/blob/92d5ab2716c92a5a5a63c7e8606835c1c0a53cdc/LICENSE",
+      "tags": [
+        "council"
+      ],
+      "triggers": [
+        "council",
+        "high",
+        "intelligence",
+        "deliberations",
+        "structured",
+        "decision",
+        "triads",
+        "opposing",
+        "viewpoints",
+        "confidence",
+        "weighted",
+        "votes"
+      ],
+      "path": "skills/council/SKILL.md"
     },
     {
       "id": "countdown-video",
@@ -48709,6 +48902,35 @@
       "path": "skills/ghost-record/SKILL.md"
     },
     {
+      "id": "gifenc",
+      "canonical_id": "gifenc",
+      "name": "gifenc",
+      "description": "Plan RGBA to GIF encoding with gifenc and diagnose palette flicker, timing drift or transparency artifacts.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "gifenc",
+        "frontend"
+      ],
+      "triggers": [
+        "gifenc",
+        "frontend",
+        "plan",
+        "rgba",
+        "gif",
+        "encoding",
+        "diagnose",
+        "palette",
+        "flicker",
+        "timing",
+        "drift",
+        "transparency"
+      ],
+      "path": "skills/gifenc/SKILL.md"
+    },
+    {
       "id": "git-advanced-workflows",
       "canonical_id": "git-advanced-workflows",
       "name": "git-advanced-workflows",
@@ -57648,6 +57870,38 @@
       "path": "skills/infinity/SKILL.md"
     },
     {
+      "id": "infracircle",
+      "canonical_id": "infracircle",
+      "name": "infracircle",
+      "description": "Find the best bare metal server for a need: dedicated servers of thousands of providers, with price, specs, location and provider rating, from infracircle's open API or MCP server.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "bare-metal",
+        "dedicated-servers",
+        "hosting",
+        "server-pricing",
+        "mcp"
+      ],
+      "triggers": [
+        "bare-metal",
+        "dedicated-servers",
+        "hosting",
+        "server-pricing",
+        "mcp",
+        "infracircle",
+        "find",
+        "bare",
+        "metal",
+        "server",
+        "dedicated",
+        "servers"
+      ],
+      "path": "skills/infracircle/SKILL.md"
+    },
+    {
       "id": "ingest-youtube",
       "canonical_id": "ingest-youtube",
       "name": "ingest-youtube",
@@ -60382,6 +60636,35 @@
         "article"
       ],
       "path": "skills/knowledge-base/SKILL.md"
+    },
+    {
+      "id": "konva",
+      "canonical_id": "konva",
+      "name": "konva",
+      "description": "Diagnose Konva canvas editor drift during zoom, dragging and nested group transforms.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "konva",
+        "frontend"
+      ],
+      "triggers": [
+        "konva",
+        "frontend",
+        "diagnose",
+        "canvas",
+        "editor",
+        "drift",
+        "during",
+        "zoom",
+        "dragging",
+        "nested",
+        "group",
+        "transforms"
+      ],
+      "path": "skills/konva/SKILL.md"
     },
     {
       "id": "korean-text-qa",
@@ -63759,7 +64042,7 @@
       "id": "lintlang-audit",
       "canonical_id": "lintlang-audit",
       "name": "lintlang-audit",
-      "description": "Audit named agent instructions, tool definitions, and supported Python prompts with local LintLang checks; return finding codes and locations without changing files.",
+      "description": "Lint SKILL.md, AGENTS.md, CLAUDE.md, Cursor rules and Python prompts. Audit agent instructions for direct conflicts and check tool descriptions and schemas in named local files.",
       "category": "development",
       "risk": "safe",
       "source": "https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit",
@@ -63780,12 +64063,12 @@
         "static-analysis",
         "lintlang",
         "audit",
-        "named",
-        "agent",
-        "instructions",
-        "definitions",
-        "supported",
-        "python"
+        "lint",
+        "skill",
+        "md",
+        "agents",
+        "claude",
+        "cursor"
       ],
       "path": "skills/lintlang-audit/SKILL.md"
     },
@@ -65884,6 +66167,35 @@
       "path": "skills/luci/SKILL.md"
     },
     {
+      "id": "lume",
+      "canonical_id": "lume",
+      "name": "lume",
+      "description": "Diagnose invisible LUME custom elements, camera placement and sizing in a web component scene.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "lume",
+        "frontend"
+      ],
+      "triggers": [
+        "lume",
+        "frontend",
+        "diagnose",
+        "invisible",
+        "custom",
+        "elements",
+        "camera",
+        "placement",
+        "sizing",
+        "web",
+        "component",
+        "scene"
+      ],
+      "path": "skills/lume/SKILL.md"
+    },
+    {
       "id": "lumify-odds",
       "canonical_id": "lumify-odds",
       "name": "lumify-odds",
@@ -67337,6 +67649,38 @@
         "zoom"
       ],
       "path": "skills/map-animation/SKILL.md"
+    },
+    {
+      "id": "marches-du-maroc",
+      "canonical_id": "marches-du-maroc",
+      "name": "marches-du-maroc",
+      "description": "Search Moroccan public procurement over MCP: open tenders, purchase orders, buyers, winning companies and price benchmarks. Use when asked about tenders, public buyers or public bid pricing in Morocco.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "mcp",
+        "morocco",
+        "public-procurement",
+        "tenders",
+        "government-data"
+      ],
+      "triggers": [
+        "mcp",
+        "morocco",
+        "public-procurement",
+        "tenders",
+        "government-data",
+        "marches",
+        "du",
+        "maroc",
+        "search",
+        "moroccan",
+        "public",
+        "procurement"
+      ],
+      "path": "skills/marches-du-maroc/SKILL.md"
     },
     {
       "id": "markdown-rendering",
@@ -71107,6 +71451,35 @@
       "path": "skills/moodle-external-api-development/SKILL.md"
     },
     {
+      "id": "motion-animation",
+      "canonical_id": "motion-animation",
+      "name": "motion-animation",
+      "description": "Design interruptible React enter and exit transitions with Motion and diagnose missing exits.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "motion-animation",
+        "frontend"
+      ],
+      "triggers": [
+        "motion-animation",
+        "frontend",
+        "motion",
+        "animation",
+        "interruptible",
+        "react",
+        "enter",
+        "exit",
+        "transitions",
+        "diagnose",
+        "missing",
+        "exits"
+      ],
+      "path": "skills/motion-animation/SKILL.md"
+    },
+    {
       "id": "motion-art-direction",
       "canonical_id": "motion-art-direction",
       "name": "motion-art-direction",
@@ -71196,6 +71569,34 @@
         "gradient"
       ],
       "path": "skills/motion-background/SKILL.md"
+    },
+    {
+      "id": "motion-canvas",
+      "canonical_id": "motion-canvas",
+      "name": "motion-canvas",
+      "description": "Plan generator-based Motion Canvas scenes and diagnose unexpected overlap or pauses.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "motion-canvas",
+        "frontend"
+      ],
+      "triggers": [
+        "motion-canvas",
+        "frontend",
+        "motion",
+        "canvas",
+        "plan",
+        "generator",
+        "scenes",
+        "diagnose",
+        "unexpected",
+        "overlap",
+        "pauses"
+      ],
+      "path": "skills/motion-canvas/SKILL.md"
     },
     {
       "id": "motion-pricing",
@@ -75612,6 +76013,35 @@
       "path": "skills/okta-attack/SKILL.md"
     },
     {
+      "id": "ola-animation",
+      "canonical_id": "ola-animation",
+      "name": "ola-animation",
+      "description": "Smooth rapidly changing numeric targets with Ola while preserving the authoritative input state.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ola-animation",
+        "frontend"
+      ],
+      "triggers": [
+        "ola-animation",
+        "frontend",
+        "ola",
+        "animation",
+        "smooth",
+        "rapidly",
+        "changing",
+        "numeric",
+        "targets",
+        "while",
+        "preserving",
+        "authoritative"
+      ],
+      "path": "skills/ola-animation/SKILL.md"
+    },
+    {
       "id": "ollama-stack",
       "canonical_id": "ollama-stack",
       "name": "ollama-stack",
@@ -76412,6 +76842,44 @@
         "deployments"
       ],
       "path": "skills/openshift/SKILL.md"
+    },
+    {
+      "id": "openshorts-local-clip-pipeline",
+      "canonical_id": "openshorts-local-clip-pipeline",
+      "name": "openshorts-local-clip-pipeline",
+      "description": "Deploy and operate mutonby/openshorts (MIT) locally via Docker Compose for watermark-free long-to-short 9:16 video clipping, active face-tracking or split-screen podcast framing, and FFmpeg safe-zone/loudness QA.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/e28e30500f322e6c51a38f9f13b82f1f34b97699/LICENSE",
+      "tags": [
+        "openshorts",
+        "docker",
+        "ffmpeg",
+        "video",
+        "youtube-shorts",
+        "podcast",
+        "clipping",
+        "subtitles"
+      ],
+      "triggers": [
+        "openshorts",
+        "docker",
+        "ffmpeg",
+        "video",
+        "youtube-shorts",
+        "podcast",
+        "clipping",
+        "subtitles",
+        "local",
+        "clip",
+        "pipeline",
+        "deploy"
+      ],
+      "path": "skills/openshorts-local-clip-pipeline/SKILL.md"
     },
     {
       "id": "opentelemetry",
@@ -77267,6 +77735,41 @@
       "path": "skills/ot-ics/SKILL.md"
     },
     {
+      "id": "otc-fund-holding-period-check",
+      "canonical_id": "otc-fund-holding-period-check",
+      "name": "otc-fund-holding-period-check",
+      "description": "Read-only holding-period and prospectus-based redemption-fee audit for China OTC mutual fund exports (no order execution or wallet access).",
+      "category": "data-science",
+      "risk": "safe",
+      "source": "https://github.com/Hithink-Tech-Org/ThsFund-Skill/tree/1492d0c6405b0d9f2ff5a0137e6eef9fc9ea507b",
+      "source_type": "official",
+      "source_repo": "Hithink-Tech-Org/ThsFund-Skill",
+      "license": "MIT",
+      "license_source": "https://github.com/Hithink-Tech-Org/ThsFund-Skill/blob/1492d0c6405b0d9f2ff5a0137e6eef9fc9ea507b/LICENSE",
+      "tags": [
+        "finance",
+        "mutual-funds",
+        "china-otc",
+        "redemption-fee",
+        "read-only"
+      ],
+      "triggers": [
+        "finance",
+        "mutual-funds",
+        "china-otc",
+        "redemption-fee",
+        "read-only",
+        "otc",
+        "fund",
+        "holding",
+        "period",
+        "check",
+        "read",
+        "prospectus"
+      ],
+      "path": "skills/otc-fund-holding-period-check/SKILL.md"
+    },
+    {
       "id": "oursmeme-bnb-perp-mcp",
       "canonical_id": "oursmeme-bnb-perp-mcp",
       "name": "oursmeme-bnb-perp-mcp",
@@ -77881,6 +78384,37 @@
         "user"
       ],
       "path": "skills/parallel-search-mcp/SKILL.md"
+    },
+    {
+      "id": "parallel-workstream-delegation",
+      "canonical_id": "parallel-workstream-delegation",
+      "name": "parallel-workstream-delegation",
+      "description": "Split one goal into dependency-aware workstreams, run independent lines concurrently, verify each claimed artifact, resume interrupted work and merge one evidence-backed report.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "orchestration",
+        "multi-agent",
+        "task-planning",
+        "verification"
+      ],
+      "triggers": [
+        "orchestration",
+        "multi-agent",
+        "task-planning",
+        "verification",
+        "parallel",
+        "workstream",
+        "delegation",
+        "split",
+        "one",
+        "goal",
+        "dependency",
+        "aware"
+      ],
+      "path": "skills/parallel-workstream-delegation/SKILL.md"
     },
     {
       "id": "parasite-and-pr",
@@ -85650,6 +86184,38 @@
       "path": "skills/readability-score-calculator/SKILL.md"
     },
     {
+      "id": "readanydoc-document-parsing",
+      "canonical_id": "readanydoc-document-parsing",
+      "name": "readanydoc-document-parsing",
+      "description": "Use when the user needs a PDF, scan, photo or Office file read into Markdown, or exact fields extracted as JSON with the page each value came from, via the open-source ReadAnyDoc MCP server.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "pdf",
+        "ocr",
+        "document-parsing",
+        "data-extraction",
+        "mcp"
+      ],
+      "triggers": [
+        "pdf",
+        "ocr",
+        "document-parsing",
+        "data-extraction",
+        "mcp",
+        "readanydoc",
+        "document",
+        "parsing",
+        "user",
+        "scan",
+        "photo",
+        "office"
+      ],
+      "path": "skills/readanydoc-document-parsing/SKILL.md"
+    },
+    {
       "id": "readme",
       "canonical_id": "readme",
       "name": "readme",
@@ -86991,6 +87557,35 @@
       "path": "skills/remotion-docs/SKILL.md"
     },
     {
+      "id": "remotion-elements",
+      "canonical_id": "remotion-elements",
+      "name": "remotion-elements",
+      "description": "Plan the integration of a reusable Remotion Element without replacing local components or breaking timing.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-elements",
+        "video"
+      ],
+      "triggers": [
+        "remotion-elements",
+        "video",
+        "remotion",
+        "elements",
+        "plan",
+        "integration",
+        "reusable",
+        "element",
+        "without",
+        "replacing",
+        "local",
+        "components"
+      ],
+      "path": "skills/remotion-elements/SKILL.md"
+    },
+    {
       "id": "remotion-interactivity",
       "canonical_id": "remotion-interactivity",
       "name": "remotion-interactivity",
@@ -87013,6 +87608,122 @@
       "path": "skills/remotion-interactivity/SKILL.md"
     },
     {
+      "id": "remotion-license",
+      "canonical_id": "remotion-license",
+      "name": "remotion-license",
+      "description": "Prepare a Remotion licensing question with project facts, official references and unresolved terms.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-license",
+        "video"
+      ],
+      "triggers": [
+        "remotion-license",
+        "video",
+        "remotion",
+        "license",
+        "prepare",
+        "licensing",
+        "question",
+        "facts",
+        "official",
+        "references",
+        "unresolved",
+        "terms"
+      ],
+      "path": "skills/remotion-license/SKILL.md"
+    },
+    {
+      "id": "remotion-maps",
+      "canonical_id": "remotion-maps",
+      "name": "remotion-maps",
+      "description": "Plan a reproducible map animation in Remotion and keep route overlays aligned with the camera.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-maps",
+        "video"
+      ],
+      "triggers": [
+        "remotion-maps",
+        "video",
+        "remotion",
+        "maps",
+        "plan",
+        "reproducible",
+        "map",
+        "animation",
+        "keep",
+        "route",
+        "overlays",
+        "aligned"
+      ],
+      "path": "skills/remotion-maps/SKILL.md"
+    },
+    {
+      "id": "remotion-markup",
+      "canonical_id": "remotion-markup",
+      "name": "remotion-markup",
+      "description": "Review frame-driven React composition markup for deterministic timing, layering and clipping in Remotion.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-markup",
+        "video"
+      ],
+      "triggers": [
+        "remotion-markup",
+        "video",
+        "remotion",
+        "markup",
+        "review",
+        "frame",
+        "driven",
+        "react",
+        "composition",
+        "deterministic",
+        "timing",
+        "layering"
+      ],
+      "path": "skills/remotion-markup/SKILL.md"
+    },
+    {
+      "id": "remotion-multimedia",
+      "canonical_id": "remotion-multimedia",
+      "name": "remotion-multimedia",
+      "description": "Plan a Mediabunny metadata probe for Remotion and diagnose missing tracks or incorrect frame estimates.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-multimedia",
+        "video"
+      ],
+      "triggers": [
+        "remotion-multimedia",
+        "video",
+        "remotion",
+        "multimedia",
+        "plan",
+        "mediabunny",
+        "metadata",
+        "probe",
+        "diagnose",
+        "missing",
+        "tracks",
+        "incorrect"
+      ],
+      "path": "skills/remotion-multimedia/SKILL.md"
+    },
+    {
       "id": "remotion-render",
       "canonical_id": "remotion-render",
       "name": "remotion-render",
@@ -87033,6 +87744,63 @@
         "video"
       ],
       "path": "skills/remotion-render/SKILL.md"
+    },
+    {
+      "id": "remotion-saas",
+      "canonical_id": "remotion-saas",
+      "name": "remotion-saas",
+      "description": "Design tenant-isolated render jobs for a Remotion application with retries and bounded costs.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-saas",
+        "video"
+      ],
+      "triggers": [
+        "remotion-saas",
+        "video",
+        "remotion",
+        "saas",
+        "tenant",
+        "isolated",
+        "render",
+        "jobs",
+        "application",
+        "retries",
+        "bounded",
+        "costs"
+      ],
+      "path": "skills/remotion-saas/SKILL.md"
+    },
+    {
+      "id": "remotion-studio",
+      "canonical_id": "remotion-studio",
+      "name": "remotion-studio",
+      "description": "Diagnose a missing or incorrect composition preview in Remotion Studio using local project evidence.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-studio",
+        "video"
+      ],
+      "triggers": [
+        "remotion-studio",
+        "video",
+        "remotion",
+        "studio",
+        "diagnose",
+        "missing",
+        "incorrect",
+        "composition",
+        "preview",
+        "local",
+        "evidence"
+      ],
+      "path": "skills/remotion-studio/SKILL.md"
     },
     {
       "id": "remotion-to-hyperframes",
@@ -87066,6 +87834,35 @@
         "comparison"
       ],
       "path": "skills/remotion-to-hyperframes/SKILL.md"
+    },
+    {
+      "id": "remotion-upgrade",
+      "canonical_id": "remotion-upgrade",
+      "name": "remotion-upgrade",
+      "description": "Plan a version-aligned Remotion upgrade across workspaces and identify rollback and render checks.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "remotion-upgrade",
+        "video"
+      ],
+      "triggers": [
+        "remotion-upgrade",
+        "video",
+        "remotion",
+        "upgrade",
+        "plan",
+        "version",
+        "aligned",
+        "workspaces",
+        "identify",
+        "rollback",
+        "render",
+        "checks"
+      ],
+      "path": "skills/remotion-upgrade/SKILL.md"
     },
     {
       "id": "remotion-video",
@@ -95198,6 +95995,33 @@
       "path": "skills/shellcheck-configuration/SKILL.md"
     },
     {
+      "id": "shifty",
+      "canonical_id": "shifty",
+      "name": "shifty",
+      "description": "Design Shifty object tweens that remain continuous when an interaction changes target midway.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "shifty",
+        "frontend"
+      ],
+      "triggers": [
+        "shifty",
+        "frontend",
+        "object",
+        "tweens",
+        "remain",
+        "continuous",
+        "interaction",
+        "changes",
+        "target",
+        "midway"
+      ],
+      "path": "skills/shifty/SKILL.md"
+    },
+    {
       "id": "ship-check",
       "canonical_id": "ship-check",
       "name": "ship-check",
@@ -96720,6 +97544,37 @@
         "analyzer"
       ],
       "path": "skills/sleep-analyzer/SKILL.md"
+    },
+    {
+      "id": "slidemuse",
+      "canonical_id": "slidemuse",
+      "name": "slidemuse",
+      "description": "Turn PDFs, papers, or reports into visually unified image-based PPT decks, with optional editable PPTX restoration. Use for presentation generation from source documents.",
+      "category": "presentation-processing",
+      "risk": "critical",
+      "source": "https://github.com/helloo1568/slidemuse/tree/2820c2f1b072b40a8095a35c3085461f68e6a20e",
+      "source_type": "community",
+      "source_repo": "helloo1568/slidemuse",
+      "license": "MIT",
+      "license_source": "https://github.com/helloo1568/slidemuse/blob/2820c2f1b072b40a8095a35c3085461f68e6a20e/LICENSE",
+      "tags": [
+        "slidemuse"
+      ],
+      "triggers": [
+        "slidemuse",
+        "turn",
+        "pdfs",
+        "papers",
+        "reports",
+        "visually",
+        "unified",
+        "image",
+        "ppt",
+        "decks",
+        "optional",
+        "editable"
+      ],
+      "path": "skills/slidemuse/SKILL.md"
     },
     {
       "id": "slideops",
@@ -104219,6 +105074,39 @@
       "path": "skills/time-tracking/SKILL.md"
     },
     {
+      "id": "tinyfish-web-agent",
+      "canonical_id": "tinyfish-web-agent",
+      "name": "tinyfish-web-agent",
+      "description": "Run a TinyFish Web Agent (TinyAgent) task on a real website and get JSON back, or open a hosted TinyFish browser session for your own Playwright code.",
+      "category": "browser-automation",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "browser-automation",
+        "web-agent",
+        "hosted-browser",
+        "cdp",
+        "playwright",
+        "api"
+      ],
+      "triggers": [
+        "browser-automation",
+        "web-agent",
+        "hosted-browser",
+        "cdp",
+        "playwright",
+        "api",
+        "tinyfish",
+        "web",
+        "agent",
+        "run",
+        "tinyagent",
+        "task"
+      ],
+      "path": "skills/tinyfish-web-agent/SKILL.md"
+    },
+    {
       "id": "title-meta-length-counter",
       "canonical_id": "title-meta-length-counter",
       "name": "title-meta-length-counter",
@@ -106112,6 +107000,34 @@
       "path": "skills/tutorial-engineer/SKILL.md"
     },
     {
+      "id": "tweenjs",
+      "canonical_id": "tweenjs",
+      "name": "tweenjs",
+      "description": "Trace CreateJS TweenJS timelines and resolve conflicting target updates or duplicate ticks.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "tweenjs",
+        "frontend"
+      ],
+      "triggers": [
+        "tweenjs",
+        "frontend",
+        "trace",
+        "createjs",
+        "timelines",
+        "resolve",
+        "conflicting",
+        "target",
+        "updates",
+        "duplicate",
+        "ticks"
+      ],
+      "path": "skills/tweenjs/SKILL.md"
+    },
+    {
       "id": "tweetapi",
       "canonical_id": "tweetapi",
       "name": "tweetapi",
@@ -106200,6 +107116,35 @@
         "bookmarks"
       ],
       "path": "skills/twitter-automation/SKILL.md"
+    },
+    {
+      "id": "two-js",
+      "canonical_id": "two-js",
+      "name": "two-js",
+      "description": "Design a Two.js vector scene with predictable group pivots and frame-rate-independent playback.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "two-js",
+        "frontend"
+      ],
+      "triggers": [
+        "two-js",
+        "frontend",
+        "two",
+        "js",
+        "vector",
+        "scene",
+        "predictable",
+        "group",
+        "pivots",
+        "frame",
+        "rate",
+        "independent"
+      ],
+      "path": "skills/two-js/SKILL.md"
     },
     {
       "id": "typescript-advanced-types",
@@ -113044,6 +113989,41 @@
         "correctly"
       ],
       "path": "skills/wiki-yylo/SKILL.md"
+    },
+    {
+      "id": "wikivectors",
+      "canonical_id": "wikivectors",
+      "name": "wikivectors",
+      "description": "Search current English Wikipedia, get cited answers, pages, infobox facts, tables, and edits via WikiVectors REST API or MCP. Use when you need fresh, cited Wikipedia facts.",
+      "category": "research",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "wikipedia",
+        "search",
+        "fact-checking",
+        "citations",
+        "knowledge",
+        "mcp",
+        "api",
+        "research"
+      ],
+      "triggers": [
+        "wikipedia",
+        "search",
+        "fact-checking",
+        "citations",
+        "knowledge",
+        "mcp",
+        "api",
+        "research",
+        "wikivectors",
+        "current",
+        "english",
+        "get"
+      ],
+      "path": "skills/wikivectors/SKILL.md"
     },
     {
       "id": "windows-ad",
