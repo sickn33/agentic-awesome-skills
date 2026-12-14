@@ -16,12 +16,12 @@
     "theme": "node scripts/theme-from-site.mjs"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.545",
-    "@remotion/cli": "4.0.545",
-    "@remotion/renderer": "4.0.545",
+    "@remotion/bundler": "4.0.546",
+    "@remotion/cli": "4.0.546",
+    "@remotion/renderer": "4.0.546",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.545"
+    "remotion": "4.0.546"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
