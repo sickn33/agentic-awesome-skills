@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from itertools import permutations
 from pathlib import Path
 from unittest.mock import patch
 
@@ -202,6 +203,31 @@ class ChangedSkillEvidenceTests(unittest.TestCase):
         [change] = changed_skill_evidence.build_report(root, base, "HEAD")["changes"]
         self.assertEqual(change["change_type"], "renamed")
         self.assertEqual(change["records"], [r.to_dict() for r in raw])
+
+    def test_split_deleted_skill_preserves_all_records_in_any_order(self):
+        def move(name, destination):
+            return changed_skill_evidence.ChangeRecord(
+                status="R", old_path=f"skills/source/{name}", new_path=destination,
+                old_mode="100644", new_mode="100644", old_oid="a" * 40,
+                new_oid="a" * 40, similarity=100,
+            )
+
+        left = move("SKILL.md", "skills/left/SKILL.md")
+        right = move("guide.md", "skills/right/SKILL.md")
+        asset = move("demo.gif", "docs/demo.gif")
+        records = [left, right, asset]
+        baseline = None
+        for order in permutations(records):
+            with self.subTest(order=[r.old_path for r in order]):
+                pairs = changed_skill_evidence.skill_pairs(list(order), {"source"}, {"left", "right"})
+                self.assertCountEqual([r for _, _, group in pairs for r in group], records)
+                for target, record in (("left", left), ("right", right)):
+                    self.assertTrue(any(new == target and record in group for _, new, group in pairs))
+                self.assertTrue(any(old == "source" and asset in group for old, _, group in pairs))
+                normalized = sorted((old, new, sorted(r.new_path for r in group)) for old, new, group in pairs)
+                if baseline is None:
+                    baseline = normalized
+                self.assertEqual(normalized, baseline)
 
     def test_copy_into_existing_skill_is_a_modification(self):
         record = changed_skill_evidence.ChangeRecord(

@@ -232,3 +232,26 @@ test("run-test-suite runs each Python test in its own process, resolves interpre
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("probePython distinguishes missing YAML from invalid interpreters and preserves the first fallback", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-probe-"));
+  try {
+    const shim = path.join(root, "probe.cjs");
+    fs.writeFileSync(shim, "process.exit(Number(process.argv[2]));\n");
+    const probe = (code, checkYaml) =>
+      runPython.probePython([process.execPath, shim, String(code)], {}, checkYaml);
+    for (const checkYaml of [true, false]) {
+      assert.deepEqual(probe(0, checkYaml), { hasYaml: checkYaml });
+      assert.equal(probe(1, checkYaml), null);
+      assert.deepEqual(probe(2, checkYaml), checkYaml ? { hasYaml: false } : null);
+      assert.equal(probe(3, checkYaml), null);
+    }
+    const selected = runPython.resolvePythonInterpreter({}, ([command], env, checkYaml) => {
+      const code = command === "python3" ? 1 : ["python3.14", "python"].includes(command) ? 2 : 3;
+      return probe(code, checkYaml);
+    });
+    assert.deepEqual(selected, { command: "python3.14", baseArgs: [] });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
