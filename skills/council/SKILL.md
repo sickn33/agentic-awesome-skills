@@ -1,7 +1,7 @@
 ---
 name: council
 description: "Use for Council of High Intelligence deliberations, structured decision triads, opposing viewpoints and confidence-weighted votes on complex tradeoffs."
-risk: low
+risk: safe
 source: "https://github.com/0xNyk/council-of-high-intelligence"
 date_added: "2026-12-14"
 ---
