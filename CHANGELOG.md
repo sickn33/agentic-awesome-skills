@@ -42,6 +42,27 @@ Summarize the most important change for users in one short paragraph.
 
 - Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
 
+## [22.4.0] - 2026-12-14 - "Animation, video and research workflows"
+
+The catalog grows from 3,778 to 3,809 skills with 32 additions and one retirement. New guides cover animation timing, local video clipping, cited Wikipedia searches and document extraction.
+
+### New skills
+
+- Review interactive React interfaces, canvas transforms and video exports with AffectUI, Motion, Konva, gifenc and eight focused Remotion guides. The animation collection includes 18 new skills ([#3204](https://github.com/sickn33/agentic-awesome-skills/pull/3204)).
+- Extract documents with ReadAnyDoc, plan clips in OpenShorts, track backlinks, query WikiVectors, run authorized TinyFish sessions and verify agent handoffs ([#3205](https://github.com/sickn33/agentic-awesome-skills/pull/3205)).
+- Search Moroccan procurement notices, compare bare-metal offers with Infracircle, check fund holding periods against supplied terms, plan parallel workstreams, build SlideMuse decks and review btai workflows.
+- Explore decisions with Council's 18 profiles and turn stretch goals into measurable prompts with Dan McAteer's be-delusional ([#3167](https://github.com/sickn33/agentic-awesome-skills/pull/3167), [#3157](https://github.com/sickn33/agentic-awesome-skills/pull/3157)).
+
+### Improvements
+
+- LintLang checks conflicts across named files. YIR Media accepts successful jobs with a null error. Infracircle replaces the retired Datacircle export workflow.
+- Align Remotion packages at 4.0.546 in the Cinetic kit, motion template and three conversion fixtures. Improve validation and clean up temporary previews after preflight ([#3166](https://github.com/sickn33/agentic-awesome-skills/pull/3166), [#3171](https://github.com/sickn33/agentic-awesome-skills/pull/3171)).
+
+### Contributors
+
+- Thanks to @mwbidwell ([#3195](https://github.com/sickn33/agentic-awesome-skills/pull/3195)), @romainsimon ([#3194](https://github.com/sickn33/agentic-awesome-skills/pull/3194)), @armanberkcan ([#3187](https://github.com/sickn33/agentic-awesome-skills/pull/3187)), @KeithZhai ([#3182](https://github.com/sickn33/agentic-awesome-skills/pull/3182)), @rhinorescuejason-cpu ([#3161](https://github.com/sickn33/agentic-awesome-skills/pull/3161)), @arpitpatel25 ([#3160](https://github.com/sickn33/agentic-awesome-skills/pull/3160)), @roli-lpci ([#3159](https://github.com/sickn33/agentic-awesome-skills/pull/3159)) for the contributions merged in [#3205](https://github.com/sickn33/agentic-awesome-skills/pull/3205).
+- Thanks to @helloo1568 ([#3172](https://github.com/sickn33/agentic-awesome-skills/pull/3172)), @pluginmd ([#3169](https://github.com/sickn33/agentic-awesome-skills/pull/3169)), @LittleChenLiya ([#3168](https://github.com/sickn33/agentic-awesome-skills/pull/3168)), @waynehamadi ([#3165](https://github.com/sickn33/agentic-awesome-skills/pull/3165)), @Bernardtai ([#3164](https://github.com/sickn33/agentic-awesome-skills/pull/3164)), @GargantuaX ([#3163](https://github.com/sickn33/agentic-awesome-skills/pull/3163)), @KayaanT ([#3158](https://github.com/sickn33/agentic-awesome-skills/pull/3158)), @Undertone0809 ([#3156](https://github.com/sickn33/agentic-awesome-skills/pull/3156)), @cp3hxc ([#3154](https://github.com/sickn33/agentic-awesome-skills/pull/3154)), @walidboulanouar ([#3151](https://github.com/sickn33/agentic-awesome-skills/pull/3151)) for the source updates and references adapted in this release.
+
 ## [22.3.0] - 2026-12-13 - "Game development, animation and reliable automation"
 
 The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
