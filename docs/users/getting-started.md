@@ -93,7 +93,7 @@ Use the exact path to the skill's `SKILL.md` on GitHub. Review its instructions 
 
 A skill can exist at the selected tag even when an exact path reports a missing directory. The [repository contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) lists at most 1,000 entries per directory. Searching by name can also fail with “repository tree … is too large for full discovery”.
 
-[Download the source for that same release](#download-the-repository-or-update-a-git-clone) and open its extracted root. Review the entire `skills/little-canary` folder, including `SKILL.md` and the license. With a GitHub CLI that supports `--from-local`, stage a copy in a new directory outside your agent’s skill folders:
+Open the exact selected tag under [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases), download **Source code (zip)**, and open its extracted root. Review the entire `skills/little-canary` folder, including `SKILL.md` and the license. With a GitHub CLI that supports `--from-local`, stage a copy in a new directory outside your agent’s skill folders:
 
 ```sh
 gh skill install ./skills/little-canary little-canary --from-local --dir ../aas-review
