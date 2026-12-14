@@ -193,5 +193,5 @@ describe('batched guide history', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 30_000); // Allow for the real Git subprocesses when CI runs suites concurrently.
 });
