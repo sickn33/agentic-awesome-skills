@@ -1,6 +1,6 @@
 # AAS introduction v3
 
-The [README introduction](../../README.md#watch-the-introduction) uses a 50-second film with English narration and open captions. The [GitHub attachment](https://github.com/user-attachments/assets/9aff61fb-681e-4277-9e3e-bc5101e0db69) is a 1920 × 1080 MP4. Its SHA-256 digest is `0b42660e0cccec6dfcf9749c9bdad95513153d274cde2e0769de34769f85d3ab`.
+The [README introduction](../../README.md#watch-the-introduction) uses a 50-second Blender film with English narration and open captions. The [GitHub attachment](https://github.com/user-attachments/assets/270cb721-ed1e-40a4-9c53-5d41d50b1a90) is a 1920 × 1080 MP4. Its SHA-256 digest is `d48bf24af2a42e12dad3bd87f6bfd3ad7d710b073bbb5347ee613bcdf8c7567e`.
 
 The homepage retains the 40-second v3 presentation with music and no narration.
 
