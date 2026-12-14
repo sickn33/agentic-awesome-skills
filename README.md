@@ -1,9 +1,9 @@
-<!-- registry-sync: version=22.3.0; skills=3778; stars=51431; updated_at=2026-12-13T13:14:56+00:00 -->
+<!-- registry-sync: version=22.4.0; skills=3810; stars=51507; updated_at=2026-12-14T22:44:38+00:00 -->
 # Agentic Awesome Skills — AI Skills & AAS Core
 
 > **Find reusable instructions for your project, inspect their complete files, and keep an exact skill set you can review and reuse.**
 
-Agentic Awesome Skills is a library of 3,778+ installable `SKILL.md` playbooks for Claude Code, Codex, Cursor, Gemini CLI and other AI coding agents. AAS Core helps Codex or Claude search the complete local catalog, record the skills the agent chooses, and preview a plan you can inspect before changing a target. Core does not rank or recommend skills.
+Agentic Awesome Skills is a library of 3,810+ installable `SKILL.md` playbooks for Claude Code, Codex, Cursor, Gemini CLI and other AI coding agents. AAS Core helps Codex or Claude search the complete local catalog, record the skills the agent chooses, and preview a plan you can inspect before changing a target. Core does not rank or recommend skills.
 
 **Start here:** [Codex setup](https://aaskills.tech/docs/codex-cli-skills/) · [Claude Code setup](https://aaskills.tech/docs/claude-code-skills/) · [Explore the skill catalog](https://aaskills.tech/core/) · [Install selected skills directly](#install-selected-skills-directly)
 
@@ -12,13 +12,13 @@ Agentic Awesome Skills is a library of 3,778+ installable `SKILL.md` playbooks f
 
 **Project identity:** Agentic Awesome Skills (AAS) was previously named **Antigravity Awesome Skills**. The official repository is [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), and the official website is [aaskills.tech](https://aaskills.tech/). Original code and tooling use MIT; original written content uses CC BY 4.0. Imported skills retain their own license and attribution requirements; see [License](#license).
 
-**Current release: V22.3.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
+**Current release: V22.4.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
 
 This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
 
 This is an independent community project, not affiliated with or endorsed by Google. Google, Antigravity, Gemini, and related names describe compatibility and install targets. The GitHub repository is canonical; the [hosted catalog](https://aaskills.tech/) and browser-local Workbench are companion discovery and review surfaces.
 
-[![GitHub stars](https://img.shields.io/badge/⭐%2051%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
+[![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
 [![Follow @AASkills_ on X](https://img.shields.io/badge/Follow-%40AASkills__-black?style=for-the-badge&logo=x)](https://x.com/AASkills_)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-Anthropic-purple)](https://claude.ai)
@@ -42,7 +42,7 @@ This is an independent community project, not affiliated with or endorsed by Goo
 - [Choose Your Tool](#choose-your-tool)
 - [Recommended Specialized Plugins](#recommended-specialized-plugins)
 - [Bundles & Workflows](#bundles--workflows)
-- [Browse 3,778+ Skills](#browse-3778-skills)
+- [Browse 3,810+ Skills](#browse-3810-skills)
 - [Troubleshooting](#troubleshooting)
 - [Stable Skills Manifest v1](#stable-skills-manifest-v1)
 - [Contributing](#contributing)
@@ -106,8 +106,8 @@ Start with the [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/use
 With [GitHub CLI](https://cli.github.com/) and `gh skill` available, preview and install one skill from the current release. This example uses Codex at user scope:
 
 ```sh
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.3.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.3.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.4.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.4.0
 ```
 
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the [installation and update guide](docs/users/getting-started.md#install-and-update-without-npm) for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
@@ -159,7 +159,7 @@ Bundles suggest related skills; workflows describe the order to use them. They a
 - [Workflows](docs/users/workflows.md) give ordered playbooks for planning, shipping, testing, and auditing; [workflow metadata](data/workflows.json) is available for integrations.
 - If too many installed skills overload Antigravity, follow the [selective activation guide](docs/users/agent-overload-recovery.md). For other hosts, preview a smaller exact install or use the installer's `--risk`, `--category`, and `--tags` filters.
 
-## Browse 3,778+ Skills
+## Browse 3,810+ Skills
 
 Explore the complete library in the [hosted catalog](https://aaskills.tech/) or [`CATALOG.md`](CATALOG.md). The canonical playbooks live in [`skills/`](skills/); [`skills_index.json`](skills_index.json) provides machine-readable discovery. Use [Getting Started](docs/users/getting-started.md) and [Usage](docs/users/usage.md) for first steps, or the [Workbench](https://aaskills.tech/workbench) to inspect a saved Core stack and plan in your browser.
 
@@ -367,6 +367,7 @@ Key source families include:
 - **[faberlang/faber](https://github.com/faberlang/faber)**: Source for `faber-language`.
 - **[gridpin/gridpin](https://github.com/gridpin/gridpin)**: Source for `gridpin-offline-geocoding`.
 - **[hermes-labs-ai/hermes-blind](https://github.com/hermes-labs-ai/hermes-blind)**: Source for `hermes-blind`.
+- **[hithink-tech-org/thsfund-skill](https://github.com/hithink-tech-org/thsfund-skill)**: Source for `otc-fund-holding-period-check`.
 - **[hyper-elements/hyper-elements](https://github.com/hyper-elements/hyper-elements)**: Source for `brand-templates`, `email-testing`.
 - **[kasovy/neverapply-mcp](https://github.com/kasovy/neverapply-mcp)**: Source for `neverapply`.
 - **[kirandai/veida-image-studio](https://github.com/kirandai/veida-image-studio)**: Source for `veida-image-studio`.
@@ -387,6 +388,7 @@ Key source families include:
 - **[quinnod345/ponder](https://github.com/quinnod345/ponder)**: Source for `ponder`.
 - **[robinfaraj/postel-mcp](https://github.com/robinfaraj/postel-mcp)**: Source for `postel-writing`.
 - **[robocular/cutline-mcp](https://github.com/robocular/cutline-mcp)**: Source for `cutline-drops`.
+- **[romainsimon/backlinks-skill](https://github.com/romainsimon/backlinks-skill)**: Source for `backlinks`.
 - **[sendblue-api/sendblue-cli](https://github.com/sendblue-api/sendblue-cli)**: Source for `sendblue/sendblue-cli`.
 - **[sfxmint/sfxmint-mcp](https://github.com/sfxmint/sfxmint-mcp)**: Source for `sfxmint`.
 - **[sightradar-hq/sightradar-skills](https://github.com/sightradar-hq/sightradar-skills)**: Source for `face-search`.
@@ -710,6 +712,7 @@ Hosted skills
 - **[caldoai/skills](https://github.com/caldoai/skills)**: MIT source for `untangle-codebase`, a decision-log-driven structural refactoring workflow.
 - **[jakubkrehel/skills](https://github.com/jakubkrehel/skills)**: MIT source for 14 interface design, review, component exploration and technical illustration skills; full supporting files and copyright retained.
 
+- **[0xnyk/council-of-high-intelligence](https://github.com/0xnyk/council-of-high-intelligence)**: Source for `council`.
 - **[aipid72/mt5-backtest-ecn-auditor](https://github.com/aipid72/mt5-backtest-ecn-auditor)**: Source for `mt5-backtest-ecn-auditor`.
 - **[aipid72/trading-overfitting-dsr-validator](https://github.com/aipid72/trading-overfitting-dsr-validator)**: Source for `trading-overfitting-dsr-validator`.
 - **[amflimited/threadfox-lite](https://github.com/amflimited/threadfox-lite)**: Source for `reddit-rules-first`.
@@ -730,6 +733,7 @@ Hosted skills
 - **[cis2042/ux3-product-design-harness](https://github.com/cis2042/ux3-product-design-harness)**: Source for `product-design-harness`.
 - **[clagoss/claude-code-para-disenadores](https://github.com/clagoss/claude-code-para-disenadores)**: Source for `design-token-contrast`.
 - **[craftcamp1/mcp-config-guard](https://github.com/craftcamp1/mcp-config-guard)**: Source for `mcp-config-guard`.
+- **[dannymac180/skills](https://github.com/dannymac180/skills)**: Source for `be-delusional`.
 - **[dealport-hq/dealport](https://github.com/dealport-hq/dealport)**: Source for `dealport-us-company-filings`.
 - **[elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills)**: Source for `figma-designer`, `landing-page-design`.
 - **[eli-alvarado/us-watchlist-alerts](https://github.com/eli-alvarado/us-watchlist-alerts)**: Source for `us-watchlist-alerts`.
@@ -747,6 +751,7 @@ Hosted skills
 - **[harshmaur/apify-linkedin-jobs-scraper](https://github.com/harshmaur/apify-linkedin-jobs-scraper)**: Source for `apify-linkedin-jobs-scraper`.
 - **[harshmaur/apify-tiktok-scraper](https://github.com/harshmaur/apify-tiktok-scraper)**: Source for `apify-tiktok-scraper`.
 - **[harshmaur/apify-youtube-transcript-scraper](https://github.com/harshmaur/apify-youtube-transcript-scraper)**: Source for `apify-youtube-transcript-scraper`.
+- **[helloo1568/slidemuse](https://github.com/helloo1568/slidemuse)**: Source for `slidemuse`.
 - **[hermes-labs-ai/hermes-rubric](https://github.com/hermes-labs-ai/hermes-rubric)**: Source for `hermes-rubric-assessment-gate`.
 - **[hermes-labs-ai/little-canary](https://github.com/hermes-labs-ai/little-canary)**: Source for `little-canary`.
 - **[heydamir/unslop](https://github.com/heydamir/unslop)**: Source for `unslop-ui`.
@@ -795,7 +800,7 @@ Hosted skills
 - **[noamshorts22-prog/usage-engineer](https://github.com/noamshorts22-prog/usage-engineer)**: Source for `usage-engineer`.
 - **[paperandbeyond23-gif/restosignals-mcp](https://github.com/paperandbeyond23-gif/restosignals-mcp)**: Source for `restosignals`.
 - **[petergpt/cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles)**: Source for `code-to-video-cpp`.
-- **[rhinorescuejason-cpu/ai-video-agent-skills](https://github.com/rhinorescuejason-cpu/ai-video-agent-skills)**: Source for `faster-whisper-karaoke-silence-cutter`, `ffmpeg-lufs-voiceover-mastering`, `voxcpm-local-voice-design-clone`, `whisperx-diarized-captions`.
+- **[rhinorescuejason-cpu/ai-video-agent-skills](https://github.com/rhinorescuejason-cpu/ai-video-agent-skills)**: Source for `faster-whisper-karaoke-silence-cutter`, `ffmpeg-lufs-voiceover-mastering`, `openshorts-local-clip-pipeline`, `voxcpm-local-voice-design-clone`, `whisperx-diarized-captions`.
 - **[seankwon816/foragent-skills](https://github.com/seankwon816/foragent-skills)**: Source for `foragent-call`.
 - **[seankwon816/givagent-mcp](https://github.com/seankwon816/givagent-mcp)**: Source for `givagent`.
 - **[sequenzy/skills](https://github.com/sequenzy/skills)**: Source for `sequenzy-email-marketing`.

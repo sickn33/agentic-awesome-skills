@@ -74,8 +74,10 @@ Base URL `https://gateway.yir.ai`. `{kind}` is `images`, `videos`, `audio` or
 
 Run the blocks in order in one `bash` session. Every request goes through
 `yir_call`, which keeps the key out of command arguments (the header is passed
-on stdin) and succeeds only for an HTTP 2xx response whose body is a JSON object
-without `error`. `yir_need` then checks the fields each step relies on. When
+on stdin) and succeeds only for an HTTP 2xx response whose body is a JSON
+object. A Job in that body may carry `"error": null`, or an `error` object when
+the Job itself failed; request errors come back as non-2xx responses.
+`yir_need` then checks the fields each step relies on. When
 either prints `yir: ...`, stop and show the user that message; the later blocks
 also refuse to run on a missing or invalid earlier result.
 
@@ -85,7 +87,8 @@ test -n "${YIR_API_KEY:-}" || echo "yir: set YIR_API_KEY first" >&2
 
 # yir_call METHOD PATH OUT [BODY_FILE [IDEMPOTENCY_KEY]]
 # Sets yir_http (HTTP status, 000 when no response arrived) and yir_retryable
-# (1 for no response, HTTP 429 or 5xx: the same request may be sent again).
+# (1 for no response, HTTP 429 or 5xx, or a 2xx body that cannot be read: the
+# outcome is unknown and the same request may be sent again).
 yir_call() {
   local method=$1 path=$2 out=$3 body=${4:-} key=${5:-}
   set -- --silent --show-error --max-time 60 --request "$method" \
@@ -98,14 +101,12 @@ yir_call() {
 Authorization: Bearer ${YIR_API_KEY}
 EOF
   ) || { yir_http=000; echo "yir: no response for $method $path (network error or timeout)" >&2; return 1; }
-  case "$yir_http" in 429|5??) yir_retryable=1 ;; *) yir_retryable=0 ;; esac
+  case "$yir_http" in 2??|429|5??) yir_retryable=1 ;; *) yir_retryable=0 ;; esac
   if ! jq -s -e 'length == 1 and (.[0] | type == "object")' "$out" >/dev/null 2>&1; then
     echo "yir: HTTP $yir_http with an empty or non-JSON-object body for $method $path" >&2; return 1
   fi
-  case "$yir_http" in
-    2??) jq -e 'has("error") | not' "$out" >/dev/null && return 0 ;;
-  esac
-  # API errors come back as {"error": {"code", "message", "action"}}.
+  case "$yir_http" in 2??) yir_retryable=0; return 0 ;; esac
+  # Request errors come back as {"error": {"code", "message", "action"}}.
   echo "yir: HTTP $yir_http for $method $path" >&2; jq '.error // .' "$out" >&2; return 1
 }
 
@@ -120,8 +121,8 @@ yir_call GET "/v1/models?include=parameters" "$workdir/models.json" &&
   yir_need "$workdir/models.json" '.models | type == "array"' "the models list" &&
   jq -r '.models[] | [.id, ([.operations[]?.operation] | join(","))] | @tsv' "$workdir/models.json" &&
 yir_call GET "/v1/models/${YIR_MODEL}?view=contract" "$workdir/contract.json" &&
-  yir_need "$workdir/contract.json" '.operations | type == "array" and length > 0' "the model's operations" &&
-  jq '.operations[] | {operation, input_modes, parameters: [.parameters[]? | {name, required, values, default}]}' \
+  yir_need "$workdir/contract.json" '.model.operations | type == "array" and length > 0' "the model's operations" &&
+  jq '.model.operations[] | {operation, input_modes, parameters: [.parameters[]? | {name, required, values, default}]}' \
     "$workdir/contract.json"
 ```
 
@@ -133,7 +134,7 @@ than dropping references or lowering quality silently.
 
 ```bash
 rm -f "$workdir/quote.json"
-yir_need "$workdir/contract.json" '.operations | type == "array" and length > 0' "a valid contract (run step 1)" &&
+yir_need "$workdir/contract.json" '.model.operations | type == "array" and length > 0' "a valid contract (run step 1)" &&
 jq -n --arg model "$YIR_MODEL" --arg prompt "A quiet observatory above a sea of clouds" '{
   model: $model,
   input: { type: "text", prompt: $prompt },
@@ -180,19 +181,29 @@ Then send it:
 ```bash
 job_id=
 if test -s "$workdir/submit.json" && test -s "$workdir/idem"; then
-  yir_call POST /v1/images/generations "$workdir/job.json" "$workdir/submit.json" "$(cat "$workdir/idem")" &&
-    yir_need "$workdir/job.json" '(.id | type) == "string" or (.id | type) == "number"' "the Job id" &&
-    job_id=$(jq -r '.id | tostring' "$workdir/job.json") && echo "Submitted Job $job_id"
+  if yir_call POST /v1/images/generations "$workdir/job.json" "$workdir/submit.json" "$(cat "$workdir/idem")"; then
+    if yir_need "$workdir/job.json" '(.id | type) == "string" or (.id | type) == "number"' "the Job id"; then
+      job_id=$(jq -r '.id | tostring' "$workdir/job.json") && echo "Submitted Job $job_id"
+    else
+      yir_retryable=1   # accepted, but the Job id cannot be read: the outcome is unknown
+    fi
+  fi
+  if [ -z "$job_id" ] && [ "$yir_retryable" = 1 ]; then
+    echo "yir: submission outcome unknown; rerun this send block unchanged (same body and Idempotency-Key)" >&2
+  fi
 else
   echo "yir: no prepared submission; quote and get approval first" >&2
 fi
 ```
 
-If the send fails with `yir_retryable=1` (no response, HTTP 429 or 5xx), the
-outcome is unknown: rerun only the send block. It reuses the saved body and key,
-and Yir returns the original Job instead of creating a second one. Do not rerun
-the preparation block for a retry; a new key creates a new, separately charged
-Job. Any other error created no Job: fix the request, quote again and ask again.
+When the send block reports an unknown outcome (no response, HTTP 429 or 5xx,
+or an accepted response without a readable Job id), rerun only the send block,
+unchanged. It resends the saved body with the saved key, and Yir returns the
+original Job instead of creating a second one. Never rerun the preparation
+block to retry: a new key can create a second, separately charged Job. Only a
+documented rejection, a 4xx response other than 429 with an `error` object such
+as `400 YIR_INVALID_REQUEST`, means the request itself must change: fix it,
+quote again and ask the user again.
 
 `422 YIR_BUDGET_EXCEEDED` means no channel fits the cap: quote again and ask the
 user before raising it. Never raise `max_cost` automatically.
@@ -205,12 +216,14 @@ and can be read later by its ID.
 ```bash
 status=
 if [ -n "${job_id:-}" ]; then
+  fails=0
   for _ in $(seq 1 60); do
     if yir_call GET "/v1/jobs/$job_id/status?wait=20" "$workdir/status.json" &&
       yir_need "$workdir/status.json" '.status | type == "string"' "the Job status"; then
+      fails=0
       status=$(jq -r '.status' "$workdir/status.json")
       case "$status" in succeeded|failed|cancelled) break ;; esac
-    elif [ "$yir_retryable" = 1 ]; then
+    elif [ "$yir_retryable" = 1 ] && [ $((fails += 1)) -lt 5 ]; then
       sleep 5
     else
       break
@@ -224,7 +237,7 @@ case "$status" in
   succeeded|failed|cancelled)
     yir_call GET "/v1/jobs/$job_id" "$workdir/final.json" &&
       yir_need "$workdir/final.json" '.status | type == "string"' "the Job status" &&
-      jq '{status, error, charged: .billing.total_charged_by_yir, files: [.result.files[]?.url]}' "$workdir/final.json" ;;
+      jq '{id, status, error, charged: .billing.total_charged_by_yir, files: [.result.files[]?.url]}' "$workdir/final.json" ;;
   *) [ -z "${job_id:-}" ] || echo "yir: Job $job_id is not finished (last status: ${status:-unknown}); read it later with GET /v1/jobs/$job_id, do not resubmit" >&2 ;;
 esac
 

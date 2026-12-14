@@ -1353,6 +1353,33 @@
     }
   },
   {
+    "id": "affectui",
+    "path": "skills/affectui",
+    "category": "development",
+    "name": "affectui",
+    "description": "Choose AffectUI registry components for a React agent interface and map runtime events to accessible view states.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "affectui",
+      "frontend"
+    ]
+  },
+  {
     "id": "after-effects",
     "path": "skills/after-effects",
     "category": "uncategorized",
@@ -1501,6 +1528,37 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "agent-handoff-report",
+    "path": "skills/agent-handoff-report",
+    "category": "agent-orchestration",
+    "name": "agent-handoff-report",
+    "description": "Use when a subagent returns delegated work: a short report that separates verified from inferred claims, ticks the brief's acceptance boxes without editing them, and flags embedded instructions.",
+    "risk": "none",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "subagents",
+      "delegation",
+      "handoff",
+      "verification",
+      "acceptance-criteria",
+      "prompt-injection"
+    ]
   },
   {
     "id": "agent-harness-fault-injection",
@@ -12362,6 +12420,40 @@
     ]
   },
   {
+    "id": "backlinks",
+    "path": "skills/backlinks",
+    "category": "marketing",
+    "name": "backlinks",
+    "description": "Get a website its first backlinks: pick sites that fit, write each listing, keep a tracker in the repository and check that the links are live and dofollow.",
+    "risk": "critical",
+    "source": "https://github.com/romainsimon/backlinks-skill",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "romainsimon/backlinks-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/romainsimon/backlinks-skill/blob/871edeb186f006e1caf9abe27412fdc9fb9b175f/LICENSE",
+    "tags": [
+      "marketing",
+      "seo",
+      "backlinks",
+      "directories",
+      "link-building",
+      "mcp"
+    ]
+  },
+  {
     "id": "backtesting-frameworks",
     "path": "skills/backtesting-frameworks",
     "category": "business",
@@ -12930,6 +13022,36 @@
       "data-moat",
       "mcp",
       "reference-data"
+    ]
+  },
+  {
+    "id": "be-delusional",
+    "path": "skills/be-delusional",
+    "category": "productivity",
+    "name": "be-delusional",
+    "description": "Rewrite a prompt around a measurable stretch goal, a hard constraint and a verification plan when the user asks to push a target 10x or 100x.",
+    "risk": "safe",
+    "source": "https://github.com/DannyMac180/skills/tree/d31bdc9679ff2e51677981c2d6781cf53669a4f0/be-delusional",
+    "date_added": "2026-12-13",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "DannyMac180/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/DannyMac180/skills/blob/d31bdc9679ff2e51677981c2d6781cf53669a4f0/LICENSE",
+    "tags": [
+      "prompt-engineering",
+      "benchmarking"
     ]
   },
   {
@@ -18422,6 +18544,36 @@
       "reasons": []
     },
     "source_type": "self"
+  },
+  {
+    "id": "btai",
+    "path": "skills/btai",
+    "category": "development",
+    "name": "btai",
+    "description": "Install and run tested one-shot CLI tools for document and data chores through the btai command. Use when the agent must create or convert files and you want a tool that was tested before it shipped.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "cli",
+      "documents",
+      "file-conversion",
+      "workflows",
+      "verification"
+    ]
   },
   {
     "id": "buddy-program-manager",
@@ -25127,6 +25279,32 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "council",
+    "path": "skills/council",
+    "category": "uncategorized",
+    "name": "council",
+    "description": "Use for Council of High Intelligence deliberations, structured decision triads, opposing viewpoints and confidence-weighted votes on complex tradeoffs.",
+    "risk": "safe",
+    "source": "https://github.com/0xNyk/council-of-high-intelligence",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "0xNyk/council-of-high-intelligence",
+    "license": "MIT",
+    "license_source": "https://github.com/0xNyk/council-of-high-intelligence/blob/92d5ab2716c92a5a5a63c7e8606835c1c0a53cdc/LICENSE"
   },
   {
     "id": "countdown-video",
@@ -41024,6 +41202,33 @@
     "license_source": "https://github.com/imuratalpay/ghost-cursor/blob/9b20099d1cbad4872920502374c28ac5a7023a2f/LICENSE"
   },
   {
+    "id": "gifenc",
+    "path": "skills/gifenc",
+    "category": "development",
+    "name": "gifenc",
+    "description": "Plan RGBA to GIF encoding with gifenc and diagnose palette flicker, timing drift or transparency artifacts.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "gifenc",
+      "frontend"
+    ]
+  },
+  {
     "id": "git-advanced-workflows",
     "path": "skills/git-advanced-workflows",
     "category": "workflow",
@@ -49117,6 +49322,36 @@
     }
   },
   {
+    "id": "infracircle",
+    "path": "skills/infracircle",
+    "category": "data",
+    "name": "infracircle",
+    "description": "Find the best bare metal server for a need: dedicated servers of thousands of providers, with price, specs, location and provider rating, from infracircle's open API or MCP server.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "bare-metal",
+      "dedicated-servers",
+      "hosting",
+      "server-pricing",
+      "mcp"
+    ]
+  },
+  {
     "id": "ingest-youtube",
     "path": "skills/ingest-youtube",
     "category": "media",
@@ -51607,6 +51842,33 @@
       "notion",
       "sql",
       "develop"
+    ]
+  },
+  {
+    "id": "konva",
+    "path": "skills/konva",
+    "category": "development",
+    "name": "konva",
+    "description": "Diagnose Konva canvas editor drift during zoom, dragging and nested group transforms.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "konva",
+      "frontend"
     ]
   },
   {
@@ -54474,7 +54736,7 @@
     "path": "skills/lintlang-audit",
     "category": "development",
     "name": "lintlang-audit",
-    "description": "Audit named agent instructions, tool definitions, and supported Python prompts with local LintLang checks; return finding codes and locations without changing files.",
+    "description": "Lint SKILL.md, AGENTS.md, CLAUDE.md, Cursor rules and Python prompts. Audit agent instructions for direct conflicts and check tool descriptions and schemas in named local files.",
     "risk": "safe",
     "source": "https://github.com/hermes-labs-ai/lintlang/tree/c0cab00048220286858f227aaf4b13cc043f718b/integrations/claude-code/skills/lintlang-audit",
     "date_added": "2026-09-26",
@@ -56326,6 +56588,33 @@
     ]
   },
   {
+    "id": "lume",
+    "path": "skills/lume",
+    "category": "development",
+    "name": "lume",
+    "description": "Diagnose invisible LUME custom elements, camera placement and sizing in a web component scene.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "lume",
+      "frontend"
+    ]
+  },
+  {
     "id": "lumify-odds",
     "path": "skills/lumify-odds",
     "category": "data",
@@ -57544,6 +57833,36 @@
     "source_repo": "iart-ai/map-animation-skills",
     "license": "MIT",
     "license_source": "https://github.com/iart-ai/map-animation-skills/blob/b612231d0c3b084dca47cc244c6802728d68d4c1/LICENSE"
+  },
+  {
+    "id": "marches-du-maroc",
+    "path": "skills/marches-du-maroc",
+    "category": "data",
+    "name": "marches-du-maroc",
+    "description": "Search Moroccan public procurement over MCP: open tenders, purchase orders, buyers, winning companies and price benchmarks. Use when asked about tenders, public buyers or public bid pricing in Morocco.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-13",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "mcp",
+      "morocco",
+      "public-procurement",
+      "tenders",
+      "government-data"
+    ]
   },
   {
     "id": "markdown-rendering",
@@ -60944,6 +61263,33 @@
     }
   },
   {
+    "id": "motion-animation",
+    "path": "skills/motion-animation",
+    "category": "development",
+    "name": "motion-animation",
+    "description": "Design interruptible React enter and exit transitions with Motion and diagnose missing exits.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "motion-animation",
+      "frontend"
+    ]
+  },
+  {
     "id": "motion-art-direction",
     "path": "skills/motion-art-direction",
     "category": "uncategorized",
@@ -61020,6 +61366,33 @@
     "source_repo": "iart-ai/motion-design-skills",
     "license": "MIT",
     "license_source": "https://github.com/iart-ai/motion-design-skills/blob/1af52293e16d104cf95e2f56f8b13b73a1e5d476/LICENSE"
+  },
+  {
+    "id": "motion-canvas",
+    "path": "skills/motion-canvas",
+    "category": "development",
+    "name": "motion-canvas",
+    "description": "Plan generator-based Motion Canvas scenes and diagnose unexpected overlap or pauses.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "motion-canvas",
+      "frontend"
+    ]
   },
   {
     "id": "motion-pricing",
@@ -64881,6 +65254,33 @@
     "license_source": "https://github.com/elementalsouls/Claude-BugHunter/blob/main/LICENSE"
   },
   {
+    "id": "ola-animation",
+    "path": "skills/ola-animation",
+    "category": "development",
+    "name": "ola-animation",
+    "description": "Smooth rapidly changing numeric targets with Ola while preserving the authoritative input state.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "ola-animation",
+      "frontend"
+    ]
+  },
+  {
     "id": "ollama-stack",
     "path": "skills/ollama-stack",
     "category": "devops",
@@ -65573,6 +65973,42 @@
     "source_repo": "BagelHole/DevOps-Security-Agent-Skills",
     "license": "MIT",
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
+  },
+  {
+    "id": "openshorts-local-clip-pipeline",
+    "path": "skills/openshorts-local-clip-pipeline",
+    "category": "media",
+    "name": "openshorts-local-clip-pipeline",
+    "description": "Deploy and operate mutonby/openshorts (MIT) locally via Docker Compose for watermark-free long-to-short 9:16 video clipping, active face-tracking or split-screen podcast framing, and FFmpeg safe-zone/loudness QA.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/e28e30500f322e6c51a38f9f13b82f1f34b97699/LICENSE",
+    "tags": [
+      "openshorts",
+      "docker",
+      "ffmpeg",
+      "video",
+      "youtube-shorts",
+      "podcast",
+      "clipping",
+      "subtitles"
+    ]
   },
   {
     "id": "opentelemetry",
@@ -66356,6 +66792,39 @@
     "license_source": "https://github.com/zhaoxuya520/reverse-skill/blob/main/LICENSE"
   },
   {
+    "id": "otc-fund-holding-period-check",
+    "path": "skills/otc-fund-holding-period-check",
+    "category": "data-science",
+    "name": "otc-fund-holding-period-check",
+    "description": "Read-only holding-period and prospectus-based redemption-fee audit for China OTC mutual fund exports (no order execution or wallet access).",
+    "risk": "safe",
+    "source": "https://github.com/Hithink-Tech-Org/ThsFund-Skill/tree/1492d0c6405b0d9f2ff5a0137e6eef9fc9ea507b",
+    "date_added": "2026-12-13",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "Hithink-Tech-Org/ThsFund-Skill",
+    "license": "MIT",
+    "license_source": "https://github.com/Hithink-Tech-Org/ThsFund-Skill/blob/1492d0c6405b0d9f2ff5a0137e6eef9fc9ea507b/LICENSE",
+    "tags": [
+      "finance",
+      "mutual-funds",
+      "china-otc",
+      "redemption-fee",
+      "read-only"
+    ]
+  },
+  {
     "id": "oursmeme-bnb-perp-mcp",
     "path": "skills/oursmeme-bnb-perp-mcp",
     "category": "finance",
@@ -66908,6 +67377,35 @@
       "web-search",
       "research",
       "citations"
+    ]
+  },
+  {
+    "id": "parallel-workstream-delegation",
+    "path": "skills/parallel-workstream-delegation",
+    "category": "development",
+    "name": "parallel-workstream-delegation",
+    "description": "Split one goal into dependency-aware workstreams, run independent lines concurrently, verify each claimed artifact, resume interrupted work and merge one evidence-backed report.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "orchestration",
+      "multi-agent",
+      "task-planning",
+      "verification"
     ]
   },
   {
@@ -73794,6 +74292,38 @@
     ]
   },
   {
+    "id": "readanydoc-document-parsing",
+    "path": "skills/readanydoc-document-parsing",
+    "category": "data",
+    "name": "readanydoc-document-parsing",
+    "description": "Use when the user needs a PDF, scan, photo or Office file read into Markdown, or exact fields extracted as JSON with the page each value came from, via the open-source ReadAnyDoc MCP server.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "absolute_host_path"
+      ]
+    },
+    "source_type": "self",
+    "tags": [
+      "pdf",
+      "ocr",
+      "document-parsing",
+      "data-extraction",
+      "mcp"
+    ]
+  },
+  {
     "id": "readme",
     "path": "skills/readme",
     "category": "content",
@@ -75005,6 +75535,33 @@
     "source_repo": "remotion-dev/skills"
   },
   {
+    "id": "remotion-elements",
+    "path": "skills/remotion-elements",
+    "category": "development",
+    "name": "remotion-elements",
+    "description": "Plan the integration of a reusable Remotion Element without replacing local components or breaking timing.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-elements",
+      "video"
+    ]
+  },
+  {
     "id": "remotion-interactivity",
     "path": "skills/remotion-interactivity",
     "category": "media",
@@ -75027,6 +75584,114 @@
     },
     "source_type": "official",
     "source_repo": "remotion-dev/skills"
+  },
+  {
+    "id": "remotion-license",
+    "path": "skills/remotion-license",
+    "category": "development",
+    "name": "remotion-license",
+    "description": "Prepare a Remotion licensing question with project facts, official references and unresolved terms.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-license",
+      "video"
+    ]
+  },
+  {
+    "id": "remotion-maps",
+    "path": "skills/remotion-maps",
+    "category": "development",
+    "name": "remotion-maps",
+    "description": "Plan a reproducible map animation in Remotion and keep route overlays aligned with the camera.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-maps",
+      "video"
+    ]
+  },
+  {
+    "id": "remotion-markup",
+    "path": "skills/remotion-markup",
+    "category": "development",
+    "name": "remotion-markup",
+    "description": "Review frame-driven React composition markup for deterministic timing, layering and clipping in Remotion.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-markup",
+      "video"
+    ]
+  },
+  {
+    "id": "remotion-multimedia",
+    "path": "skills/remotion-multimedia",
+    "category": "development",
+    "name": "remotion-multimedia",
+    "description": "Plan a Mediabunny metadata probe for Remotion and diagnose missing tracks or incorrect frame estimates.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-multimedia",
+      "video"
+    ]
   },
   {
     "id": "remotion-render",
@@ -75053,6 +75718,60 @@
     "source_repo": "remotion-dev/skills"
   },
   {
+    "id": "remotion-saas",
+    "path": "skills/remotion-saas",
+    "category": "development",
+    "name": "remotion-saas",
+    "description": "Design tenant-isolated render jobs for a Remotion application with retries and bounded costs.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-saas",
+      "video"
+    ]
+  },
+  {
+    "id": "remotion-studio",
+    "path": "skills/remotion-studio",
+    "category": "development",
+    "name": "remotion-studio",
+    "description": "Diagnose a missing or incorrect composition preview in Remotion Studio using local project evidence.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-studio",
+      "video"
+    ]
+  },
+  {
     "id": "remotion-to-hyperframes",
     "path": "skills/remotion-to-hyperframes",
     "category": "content",
@@ -75077,6 +75796,33 @@
     "source_repo": "heygen-com/hyperframes",
     "license": "Apache-2.0",
     "license_source": "https://github.com/heygen-com/hyperframes/blob/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/LICENSE"
+  },
+  {
+    "id": "remotion-upgrade",
+    "path": "skills/remotion-upgrade",
+    "category": "development",
+    "name": "remotion-upgrade",
+    "description": "Plan a version-aligned Remotion upgrade across workspaces and identify rollback and render checks.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "remotion-upgrade",
+      "video"
+    ]
   },
   {
     "id": "remotion-video",
@@ -82167,6 +82913,33 @@
     }
   },
   {
+    "id": "shifty",
+    "path": "skills/shifty",
+    "category": "development",
+    "name": "shifty",
+    "description": "Design Shifty object tweens that remain continuous when an interaction changes target midway.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "shifty",
+      "frontend"
+    ]
+  },
+  {
     "id": "ship-check",
     "path": "skills/ship-check",
     "category": "development",
@@ -83530,6 +84303,32 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "slidemuse",
+    "path": "skills/slidemuse",
+    "category": "presentation-processing",
+    "name": "slidemuse",
+    "description": "Turn PDFs, papers, or reports into visually unified image-based PPT decks, with optional editable PPTX restoration. Use for presentation generation from source documents.",
+    "risk": "critical",
+    "source": "https://github.com/helloo1568/slidemuse/tree/2820c2f1b072b40a8095a35c3085461f68e6a20e",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "helloo1568/slidemuse",
+    "license": "MIT",
+    "license_source": "https://github.com/helloo1568/slidemuse/blob/2820c2f1b072b40a8095a35c3085461f68e6a20e/LICENSE"
   },
   {
     "id": "slideops",
@@ -90043,6 +90842,37 @@
     ]
   },
   {
+    "id": "tinyfish-web-agent",
+    "path": "skills/tinyfish-web-agent",
+    "category": "browser-automation",
+    "name": "tinyfish-web-agent",
+    "description": "Run a TinyFish Web Agent (TinyAgent) task on a real website and get JSON back, or open a hosted TinyFish browser session for your own Playwright code.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "browser-automation",
+      "web-agent",
+      "hosted-browser",
+      "cdp",
+      "playwright",
+      "api"
+    ]
+  },
+  {
     "id": "title-meta-length-counter",
     "path": "skills/title-meta-length-counter",
     "category": "on-page optimization",
@@ -91776,6 +92606,33 @@
     }
   },
   {
+    "id": "tweenjs",
+    "path": "skills/tweenjs",
+    "category": "development",
+    "name": "tweenjs",
+    "description": "Trace CreateJS TweenJS timelines and resolve conflicting target updates or duplicate ticks.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "tweenjs",
+      "frontend"
+    ]
+  },
+  {
     "id": "tweetapi",
     "path": "skills/tweetapi",
     "category": "data",
@@ -91851,6 +92708,33 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "two-js",
+    "path": "skills/two-js",
+    "category": "development",
+    "name": "two-js",
+    "description": "Design a Two.js vector scene with predictable group pivots and frame-rate-independent playback.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "two-js",
+      "frontend"
+    ]
   },
   {
     "id": "typescript",
@@ -98023,6 +98907,39 @@
     "source_repo": "yylo-dev/yylo-skills",
     "license": "MIT",
     "license_source": "https://github.com/yylo-dev/yylo-skills/blob/main/LICENSE"
+  },
+  {
+    "id": "wikivectors",
+    "path": "skills/wikivectors",
+    "category": "research",
+    "name": "wikivectors",
+    "description": "Search current English Wikipedia, get cited answers, pages, infobox facts, tables, and edits via WikiVectors REST API or MCP. Use when you need fresh, cited Wikipedia facts.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "wikipedia",
+      "search",
+      "fact-checking",
+      "citations",
+      "knowledge",
+      "mcp",
+      "api",
+      "research"
+    ]
   },
   {
     "id": "windows-ad",

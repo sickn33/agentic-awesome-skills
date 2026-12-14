@@ -4,6 +4,44 @@ Use the current protected main tools. Do not reconstruct ordinary commands from
 history. The guided runner schedules existing gates; it never replaces semantic
 review or `merge:batch`, and never creates a release, tag or deployment.
 
+## Required end-of-cycle cleanup
+
+Finish every maintenance cycle by removing obsolete worktrees and local and
+origin branches. Run this after source verification for a no-release cycle,
+or after final public verification when releasing. On interruption, retain
+everything needed to resume. Never turn verification itself into a destructive
+operation.
+
+1. Record the paths, branch names and full tips used by the cycle, including
+   temporary review, integration and release branches. Run
+   `npm run maintenance:cleanup` from each participating checkout's repository,
+   including the original workspace. This read-only inventory lists local
+   worktrees, local branches, live origin branches and open PR reservations.
+   A review label alone does not establish ownership or permission to delete.
+2. Keep the primary checkout, main, protected branches, every open PR head and
+   base, fork refs, active or locked worktrees, unrelated work and anything
+   with uncertain ownership. Confirm all users have finished. Check status,
+   untracked and ignored files and pending Git operations. Preserve unsaved
+   work and any commit that would become unreachable. Keep release tags,
+   private journals, receipts and recovery material.
+3. For each finished cycle resource verify the exact tip and its disposition.
+   Check ancestry on current protected main. For squash or consolidation,
+   verify the merged PR, original head and replacement evidence, and retain
+   the original tip under a private local recovery ref if needed. A closed
+   PR alone is insufficient. Leave unresolved or unmerged work intact.
+4. Return to main where safe. Remove each unused clean linked checkout with
+   `git worktree remove` from outside it. Check detached worktrees too.
+   Recheck live open PRs and tips immediately before deletion. Delete only
+   the confirmed obsolete local branches and matching origin branches.
+   Use an explicit expected-SHA lease on each origin deletion. Never delete
+   a fork branch, force-remove a checkout, reset user work or bulk-delete
+   by prefix. Stop on drift or an uncertain write and reconcile live state.
+5. Run `npm run maintenance:cleanup` again, verify the targeted paths and
+   branches are gone, and report removals and any retained resources with
+   reasons. Do not report the cycle finished while disposable resources
+   remain. Remove a disposable clone last, after checking its own worktrees,
+   saved work and commit reachability from the surviving repository.
+
 ## One source batch
 
 First inventory the authorized PR numbers, then use a clean isolated `main` equal
