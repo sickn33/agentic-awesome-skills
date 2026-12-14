@@ -378,7 +378,22 @@ function prepareTestPreview(root, head, execute = spawnSync, generate = true) {
   if (!/^[0-9a-f]{40}$/.test(head))
     throw new Error("Preview requires an immutable head SHA");
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aas-preflight-"));
-  const cleanup = () => fs.rmSync(temporary, { recursive: true, force: true });
+  // The normal finally block does not run on process.exit or termination.
+  const signals = ["SIGHUP", "SIGINT", "SIGTERM"];
+  function cleanup() {
+    process.off("exit", cleanup);
+    for (const signal of signals) process.off(signal, terminate);
+    fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 3 });
+  }
+  function terminate(signal) {
+    try {
+      cleanup();
+    } finally {
+      process.kill(process.pid, signal);
+    }
+  }
+  process.once("exit", cleanup);
+  for (const signal of signals) process.once(signal, terminate);
   const output = [];
   const started = Date.now();
   try {

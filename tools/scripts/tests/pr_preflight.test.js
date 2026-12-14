@@ -183,3 +183,29 @@ const safeForkPolicy = evaluateForkSafety(
   },
 );
 assert.strictEqual(safeForkPolicy.approvalSafe, true);
+
+// Exercise actual process termination without cloning or installing dependencies.
+const previewParent = fs.mkdtempSync(path.join(os.tmpdir(), "preview-lifecycle-"));
+try {
+  const cases = process.platform === "win32" ? ["exit"] : ["exit", "SIGTERM", "SIGINT", "SIGHUP"];
+  for (const action of cases) {
+    const child = spawnSync(process.execPath, ["-e", `
+      const { prepareTestPreview } = require(process.argv[1]);
+      const preview = prepareTestPreview(".", "a".repeat(40), () => ({ status: 0 }));
+      if (!preview.root) throw new Error("Missing test preview");
+      if (process.argv[2] === "exit") process.exit(17);
+      setInterval(() => {}, 1000);
+      process.kill(process.pid, process.argv[2]);
+    `, scriptPath, action], {
+      env: { ...process.env, TMPDIR: previewParent, TEMP: previewParent, TMP: previewParent },
+      timeout: 10000,
+      encoding: "utf8",
+    });
+    assert.ifError(child.error);
+    if (action === "exit") assert.strictEqual(child.status, 17, child.stderr);
+    else assert.strictEqual(child.signal, action, child.stderr);
+    assert.deepStrictEqual(fs.readdirSync(previewParent).filter(name => name.startsWith("aas-preflight-")), []);
+  }
+} finally {
+  fs.rmSync(previewParent, { recursive: true, force: true });
+}
