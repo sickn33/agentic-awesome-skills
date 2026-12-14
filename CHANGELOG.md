@@ -44,7 +44,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [22.4.0] - 2026-12-14 - "Animation, video and research workflows"
 
-The catalog grows from 3,778 to 3,809 skills with 32 additions and one retirement. New guides cover animation timing, local video clipping, cited Wikipedia searches and document extraction.
+The catalog grows from 3,778 to 3,810 skills with 32 additions. New guides cover animation timing, local video clipping, cited Wikipedia searches and document extraction.
 
 ### New skills
 
@@ -55,7 +55,7 @@ The catalog grows from 3,778 to 3,809 skills with 32 additions and one retiremen
 
 ### Improvements
 
-- LintLang checks conflicts across named files. YIR Media accepts successful jobs with a null error. Infracircle replaces the retired Datacircle export workflow.
+- LintLang checks conflicts across named files. YIR Media accepts successful jobs with a null error. Infracircle covers current hosting offers. Datacircle now reads local historical snapshots only.
 - Align Remotion packages at 4.0.546 in the Cinetic kit, motion template and three conversion fixtures. Improve validation and clean up temporary previews after preflight ([#3166](https://github.com/sickn33/agentic-awesome-skills/pull/3166), [#3171](https://github.com/sickn33/agentic-awesome-skills/pull/3171)).
 
 ### Contributors
