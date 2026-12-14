@@ -12,18 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TypedDict, cast
 
-
-def safe_user_path(path_value, base_dir="."):
-    """Resolve a path under an explicit trusted base directory."""
-    base_path = Path(base_dir).expanduser().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
-    try:
-        resolved_path.relative_to(base_path)
-    except ValueError as exc:
-        raise ValueError(f"Path escapes allowed directory: {path_value}") from exc
-    return resolved_path
-
-from _project_paths import find_repo_root
+from _project_paths import find_repo_root, safe_user_path
 from validate_skills import configure_utf8_output, has_when_to_use_section, parse_frontmatter
 
 

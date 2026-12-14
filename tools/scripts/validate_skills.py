@@ -5,10 +5,9 @@ import sys
 import io
 import yaml
 from collections.abc import Mapping
-from datetime import date, datetime
-from _corpus_inventory import CorpusInventory
+from _corpus_inventory import CorpusInventory, SkillFile
 from _project_paths import find_repo_root
-from _yaml_loader import safe_load
+from _yaml_loader import normalize_yaml_value, safe_load
 
 
 def configure_utf8_output() -> None:
@@ -44,14 +43,6 @@ VALID_SOURCE_TYPES = {"official", "community", "self"}
 def has_when_to_use_section(content):
     return any(pattern.search(content) for pattern in WHEN_TO_USE_PATTERNS)
 
-def normalize_yaml_value(value):
-    if isinstance(value, Mapping):
-        return {key: normalize_yaml_value(val) for key, val in value.items()}
-    if isinstance(value, list):
-        return [normalize_yaml_value(item) for item in value]
-    if isinstance(value, (date, datetime)):
-        return value.isoformat()
-    return value
 
 def parse_frontmatter(content, rel_path=None):
     """
@@ -83,6 +74,49 @@ def parse_frontmatter(content, rel_path=None):
         return None, [f"YAML Syntax Error: {e}"]
 
 def collect_validation_results(skills_dir, strict_mode=False, inventory=None):
+    if inventory is None:
+        inventory = CorpusInventory(skills_dir)
+    return _validate_files(skills_dir, strict_mode, inventory.skill_files(skills_dir))
+
+
+def _validate_subtrees(args):
+    skills_dir, strict_mode, roots = args
+    files = (
+        entry
+        for root in roots
+        if not os.path.islink(root)  # Match os.walk with followlinks=False.
+        for entry in CorpusInventory(root).skill_files(root)
+    )
+    return _validate_files(skills_dir, strict_mode, files)
+
+
+def _collect_cli_results(skills_dir, strict_mode):
+    # Split only at the first level. Each subtree retains the canonical walk,
+    # and ordered map keeps diagnostics in depth-first discovery order.
+    root, children, names = next(os.walk(skills_dir), (skills_dir, [], []))
+    roots = [os.path.join(root, child) for child in children if not child.startswith(".")]
+    workers = min(8, (getattr(os, "process_cpu_count", os.cpu_count)() or 1))
+    if workers < 2 or len(roots) < 256:
+        return collect_validation_results(skills_dir, strict_mode)
+
+    from multiprocessing import Pool
+
+    files = [SkillFile(root)] if "SKILL.md" in names else []
+    results = _validate_files(skills_dir, strict_mode, files)
+    batches = [(skills_dir, strict_mode, roots[i:i + 64]) for i in range(0, len(roots), 64)]
+    try:
+        pool = Pool(workers)
+    except (OSError, ImportError):
+        return collect_validation_results(skills_dir, strict_mode)
+    with pool:
+        for batch in pool.imap(_validate_subtrees, batches):
+            results["skill_count"] += batch["skill_count"]
+            for key in ("errors", "warnings", "advisories"):
+                results[key].extend(batch[key])
+    return results
+
+
+def _validate_files(skills_dir, strict_mode, files):
     errors = []
     warnings = []
     advisories = []
@@ -105,9 +139,7 @@ def collect_validation_results(skills_dir, strict_mode=False, inventory=None):
     valid_risk_levels = ["none", "safe", "critical", "offensive", "unknown"]
     date_pattern = re.compile(r'^\d{4}-\d{2}-\d{2}$')  # YYYY-MM-DD format
 
-    if inventory is None:
-        inventory = CorpusInventory(skills_dir)
-    for skill_file in inventory.skill_files(skills_dir):
+    for skill_file in files:
         root = skill_file.directory
         skill_count += 1
         skill_path = os.path.join(root, "SKILL.md")
@@ -237,7 +269,8 @@ def validate_skills(skills_dir, strict_mode=False, check_warning_budget=False, b
     print(f"🔍 Validating skills in: {skills_dir}")
     print(f"⚙️  Mode: {'STRICT (CI)' if strict_mode else 'Standard (Dev)'}")
 
-    results = collect_validation_results(skills_dir, strict_mode=strict_mode)
+    collect = _collect_cli_results if __name__ == "__main__" else collect_validation_results
+    results = collect(skills_dir, strict_mode=strict_mode)
     warnings = results["warnings"]
     advisories = results["advisories"]
     errors = results["errors"]

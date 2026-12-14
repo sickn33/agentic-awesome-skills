@@ -6,30 +6,19 @@ import json
 import re
 import sys
 from collections.abc import Mapping
-from datetime import date, datetime
 from pathlib import Path
 from typing import TypedDict
 
 import yaml
 
 from _project_paths import find_repo_root
-from _yaml_loader import safe_load
+from _yaml_loader import normalize_yaml_value, safe_load
 from git_change_records import read_change_records, read_path
 
 
 GITHUB_REPO_PATTERN = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
 SOURCE_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 VALID_SOURCE_TYPES = {"official", "community", "self"}
-
-
-def normalize_yaml_value(value):
-    if isinstance(value, Mapping):
-        return {key: normalize_yaml_value(val) for key, val in value.items()}
-    if isinstance(value, list):
-        return [normalize_yaml_value(item) for item in value]
-    if isinstance(value, (date, datetime)):
-        return value.isoformat()
-    return value
 
 
 def parse_frontmatter(content: str) -> dict[str, object]:

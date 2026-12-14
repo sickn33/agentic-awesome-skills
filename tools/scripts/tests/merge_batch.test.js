@@ -1047,3 +1047,55 @@ test("a cross-boundary rename needs fresh full-head review and cannot use a skil
     {...out, new_path:"skills/another/sample.gif"}
   ], new Set(), HEAD_SHA, 123), true);
 });
+
+test("mixed crossing rename bypasses authenticated stale review even with an internal copy and edit", async (t) => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const { openStore } = require("../../lib/maintenance-state");
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "aas-crossing-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const repo = path.join(root, "repo");
+  fs.mkdirSync(repo);
+  const stateStore = openStore(fs.mkdtempSync(path.join(root, "state-")), repo);
+  const fingerprint = { digest: "a".repeat(64), skills: [{ id: "example", tree: BLOB_SHA }], context: [] };
+  stateStore.saveReview({ fingerprint, reviewedHead: BASE_SHA, reviewer: "owner", evidence: "old bundle", outcome: "approved" });
+  assert.equal(stateStore.reuseReview(fingerprint, HEAD_SHA).reusedFrom, BASE_SHA);
+  const reuse = t.mock.method(stateStore, "reuseReview");
+  const save = t.mock.method(stateStore, "saveReview");
+
+  // The initial PR lookup captures spawnSync at module load. Isolate that binding.
+  const filename = require.resolve("../merge_batch.cjs");
+  const cached = require.cache[filename];
+  const spawn = t.mock.method(require("node:child_process"), "spawnSync", (command, args) => {
+    assert.equal(command, "gh");
+    assert.deepEqual(args.slice(0, 3), ["pr", "view", "450"]);
+    return { status: 0, stdout: JSON.stringify(continuationDetails), stderr: "" };
+  });
+  let isolated;
+  try {
+    delete require.cache[filename];
+    isolated = require(filename);
+  } finally {
+    require.cache[filename] = cached;
+    spawn.mock.restore();
+  }
+
+  const records = [
+    { status: "M", old_path: "skills/example/SKILL.md", new_path: "skills/example/SKILL.md" },
+    { status: "R", old_path: "skills/example/demo.gif", new_path: "docs/demo.gif" },
+    { status: "C", old_path: "skills/example/a.md", new_path: "skills/example/b.md" },
+  ];
+  const run = (head) => isolated.mergePullRequest(repo, "owner/repo", 450, {
+    dryRun: true, stateStore, reviewedHeads: [head], reviewer: "owner", reviewEvidence: "full diff",
+    approvalDependencies: approvalDependencies({
+      readRawChangeRecords: () => records,
+      classifyChangeRecords: () => ({ approvalSafe: true, requiresHumanReview: true }),
+      loadPullRequestDetails: () => continuationDetails,
+      listActionRequiredRuns: () => [],
+    }),
+  });
+  await assert.rejects(run(BASE_SHA), new RegExp(`requires --reviewed-head ${HEAD_SHA} for a cross-boundary rename`));
+  assert.equal((await run(HEAD_SHA)).merged, false);
+  assert.equal(reuse.mock.callCount(), 0);
+  assert.equal(save.mock.callCount(), 0);
+});

@@ -14,23 +14,11 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 
-
-def safe_user_path(path_value, base_dir="."):
-    """Resolve a path under an explicit trusted base directory."""
-    base_path = Path(base_dir).expanduser().resolve()
-    resolved_path = Path(path_value).expanduser().resolve()
-    try:
-        resolved_path.relative_to(base_path)
-    except ValueError as exc:
-        raise ValueError(f"Path escapes allowed directory: {path_value}") from exc
-    return resolved_path
 import yaml
-from _project_paths import find_repo_root
-from _yaml_loader import safe_load
 
-def get_project_root():
-    """Get the project root directory."""
-    return str(find_repo_root(__file__))
+from _project_paths import find_repo_root, safe_user_path
+from _yaml_loader import normalize_yaml_value, safe_load
+
 
 def parse_frontmatter(content):
     """Parse frontmatter from SKILL.md content using PyYAML."""
@@ -46,7 +34,7 @@ def parse_frontmatter(content):
 
 def generate_skills_report(output_file=None, sort_by='date', project_root=None):
     """Generate a report of all skills with their metadata."""
-    project_root_path = Path(project_root or get_project_root()).resolve()
+    project_root_path = Path(project_root or find_repo_root(__file__)).resolve()
     skills_dir = project_root_path / 'skills'
     skills_data = []
     
