@@ -57,7 +57,7 @@ This is an independent community project, not affiliated with or endorsed by Goo
 
 In 50 seconds, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
 
-https://github.com/user-attachments/assets/9aff61fb-681e-4277-9e3e-bc5101e0db69
+https://github.com/user-attachments/assets/270cb721-ed1e-40a4-9c53-5d41d50b1a90
 
 [Explore the AAS library](https://aaskills.tech/).
 
