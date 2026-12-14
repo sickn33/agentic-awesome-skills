@@ -3,6 +3,10 @@ name: council
 description: "Use for Council of High Intelligence deliberations, structured decision triads, opposing viewpoints and confidence-weighted votes on complex tradeoffs."
 risk: safe
 source: "https://github.com/0xNyk/council-of-high-intelligence"
+source_repo: "0xNyk/council-of-high-intelligence"
+source_type: community
+license: MIT
+license_source: "https://github.com/0xNyk/council-of-high-intelligence/blob/92d5ab2716c92a5a5a63c7e8606835c1c0a53cdc/LICENSE"
 date_added: "2026-12-14"
 ---
 
