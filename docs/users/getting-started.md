@@ -89,14 +89,17 @@ gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --
 
 Use the exact path to the skill's `SKILL.md` on GitHub. Review its instructions and supporting files before activating it. Change `--agent` to your host, such as `claude-code`, `cursor`, or `gemini-cli`. Run `gh skill install --help` for the complete list. Use `--scope project` from your project for a project-level install, or `--dir <directory>` for a custom path. With Antigravity, start with a small selection to avoid context overload.
 
-If GitHub shows the skill at the selected tag but `gh skill` reports that the directory is missing, use the skill name with the same tag. Some GitHub CLI versions look up exact paths through the [repository contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content), which returns up to 1,000 entries per directory. The AAS `skills/` directory exceeds that limit.
+#### If GitHub CLI cannot find a skill
+
+A skill can exist at the selected tag even when an exact path reports a missing directory. The [repository contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) lists at most 1,000 entries per directory. Searching by name can also fail with “repository tree … is too large for full discovery”.
+
+[Download the source for that same release](#download-the-repository-or-update-a-git-clone) and open its extracted root. Review the entire `skills/little-canary` folder, including `SKILL.md` and the license. With a GitHub CLI that supports `--from-local`, stage a copy in a new directory outside your agent’s skill folders:
 
 ```sh
-gh skill preview sickn33/agentic-awesome-skills little-canary@v22.1.0
-gh skill install sickn33/agentic-awesome-skills little-canary --agent codex --scope user --pin v22.3.0
+gh skill install ./skills/little-canary little-canary --from-local --dir ../aas-review
 ```
 
-If the name matches multiple skills, use the [release checkout](#download-the-repository-or-update-a-git-clone) and copy the exact reviewed directory.
+For another skill, substitute its folder path and the `name` in its frontmatter. Inspect the staged files before copying the reviewed skill folder to your agent. GitHub CLI records the local source path in the installed frontmatter. This copy has no remote release pin. Repeat the local steps with a fresh release and staging directory to update it.
 
 #### Update a skill or switch from npm
 
