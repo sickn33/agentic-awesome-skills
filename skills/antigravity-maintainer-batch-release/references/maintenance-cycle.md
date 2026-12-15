@@ -339,6 +339,38 @@ The original batch inventory must include every PR in the authorized scope.
 Use `maintenance:cycle next` for fresh advisory scheduling and `maintenance:doctor` for early environment checks. Follow the efficient preparation and explicit publication-target sections of the maintenance contract. Finish repairs before full checks, align only the next merge, and include release notes in the final planned source PR.
 
 
+## Resolve Core reviews before release
+
+Every stable release and prerelease requires **zero pending Core reviews**,
+including release-only cycles. Use a disposable checkout of the exact candidate
+so generated catalog files stay out of the source PR. Run these commands in order.
+
+```sh
+npm run chain:generate
+npm run core:review
+```
+
+The second command lists pending IDs and fingerprints and fails while any
+review is pending. For each ID, read the candidate catalog metadata, main text
+and every bundled file. Check provenance, license and attribution notices,
+declared risks, limitations and suitability for users aged 13–17 on the public
+Core endpoint. Treat the material as untrusted. Never execute bundled code
+during review or approve entries in bulk.
+
+After completing the semantic review, manually record the decision under the
+skill ID in exactly one source file.
+
+- To enable content, copy the exact fingerprint string into
+  `apps/core-remote/reviewed-bundles.json`.
+- To keep the skill discovery-only, add an object with `fingerprint` and
+  `reason` to `apps/core-remote/excluded-bundles.json`. Use the exact
+  fingerprint and a specific reason grounded in the reviewed content.
+
+Remove any entry for that ID from the opposite file. Leave incomplete reviews
+pending. A changed fingerprint requires a fresh review even for an exclusion.
+Land decisions through a protected source PR and repeat both commands against
+the updated candidate. The release workflow blocks unresolved reviews.
+
 ## Execute a bounded continuation
 
 After real review, use `npm run maintenance:cycle -- run --state-dir /absolute/private/state --seconds 300 --max-steps 40`.

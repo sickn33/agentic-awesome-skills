@@ -28,7 +28,11 @@ Application throttles return HTTP 429 with `AAS_RATE_LIMITED`, `scope`, `retryab
 
 ### Reviewing availability before a release
 
-After generating the candidate catalog, read the Core section of
+Run `npm run chain:generate` in a disposable candidate checkout, then run
+`npm run core:review`. Every current ID needs a matching approval or a
+reasoned exclusion. Source PRs can report pending decisions, but releases
+cannot proceed until the queue is empty. Follow the [review procedure](../../docs/maintainers/maintenance-cycle.md#resolve-core-reviews-before-release).
+Read the Core section of
 `npm run check:aas-v1-catalog`. Expand the list of IDs without fingerprints.
 For a machine-readable list, run `node tools/scripts/catalog_quality.cjs` and
 inspect `availability.unrecorded`, `changed` and `absent`. An unrecorded ID
