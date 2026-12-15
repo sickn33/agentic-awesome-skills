@@ -34,9 +34,42 @@ function inventory({local, remote, worktrees, pulls}) {
   return {checkouts, branches};
 }
 
-function collect() {
+function verifiedHeads(state) {
+  const last = state.attempts?.at(-1);
+  const rows = last?.result?.pulls;
+  if (state.repository !== repo || last?.stage !== "verify" || last.success !== true ||
+      !Array.isArray(state.prs) || !state.prs.length || !Array.isArray(rows) ||
+      rows.length !== state.prs.length || new Set(state.prs).size !== rows.length ||
+      new Set(rows.map(r => r.number)).size !== rows.length ||
+      rows.some(r => !Number.isSafeInteger(r.number) || r.number <= 0 ||
+        !state.prs.includes(r.number) || !/^[a-f0-9]{40}$/.test(r.head))) {
+    throw Error("Expected complete verified source cycle");
+  }
+  return rows;
+}
+
+// Include closed replacements and bot PRs even if there was never a local branch.
+function reconcile(rows, lookup, branches) {
+  const remaining = [];
+  for (const {number, head} of rows) {
+    const pr = lookup(number);
+    if (pr.number !== number || pr.state !== "closed" || pr.base?.repo?.full_name !== repo ||
+        pr.base.ref !== "main" || pr.head?.sha !== head || !pr.head.ref ||
+        !pr.head.repo?.full_name) {
+      throw Error("Incomplete or changed PR #" + number);
+    }
+    if (pr.head.repo.full_name !== repo) continue;
+    const branch = branches.find(b => b.scope === "origin" && b.name === pr.head.ref);
+    if (!branch) continue;
+    remaining.push({number, name: branch.name, expected: head, actual: branch.sha,
+      reason: branch.sha === head ? branch.reason : "tip changed"});
+  }
+  return remaining;
+}
+
+function collect(args = []) {
   const run = (cmd, ...args) => execFileSync(cmd, args, {
-    cwd: path.resolve(__dirname, "../.."), encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+    cwd: path.resolve(__dirname, "../.."), stdio: "pipe", encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
     timeout: 120000,
   });
   const git = (...args) => run("git", ...args);
@@ -58,9 +91,22 @@ function collect() {
       const [name, sha] = row.split(" ");
       return {scope: "local", name, sha};
     });
-  return inventory({local, remote, worktrees: git("worktree", "list", "--porcelain", "-z"),
+  const report = inventory({local, remote, worktrees: git("worktree", "list", "--porcelain", "-z"),
     pulls: pages("pulls?state=open&per_page=100")});
+  if (args.length) {
+    if (args[0] !== "--verify-origin" || args.length < 2) throw Error("Expected --verify-origin STATE_DIR ...");
+    const rows = args.slice(1).flatMap(dir => verifiedHeads(JSON.parse(
+      require("node:fs").readFileSync(path.join(dir, "batch.cycle.json"), "utf8"))));
+    const lookup = number => JSON.parse(run("gh", "api", "--hostname", "github.com",
+      "repos/" + repo + "/pulls/" + number));
+    report.remainingOrigin = reconcile(rows, lookup, report.branches);
+  }
+  return report;
 }
 
-if (require.main === module) console.log(JSON.stringify(collect(), null, 2));
-module.exports = {inventory};
+if (require.main === module) {
+  const report = collect(process.argv.slice(2));
+  console.log(JSON.stringify(report, null, 2));
+  if (report.remainingOrigin?.length) process.exitCode = 1;
+}
+module.exports = {inventory, verifiedHeads, reconcile};
