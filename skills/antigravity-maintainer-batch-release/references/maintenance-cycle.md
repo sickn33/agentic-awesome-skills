@@ -42,6 +42,40 @@ operation.
    remain. Remove a disposable clone last, after checking its own worktrees,
    saved work and commit reachability from the surviving repository.
 
+### Reconcile remote heads before signing off
+
+For every verified source cycle, run `npm run maintenance:cleanup -- --verify-origin STATE_DIR` before and after cleanup. Include bot PRs and closed replacements even without a local branch. Remove obsolete origin heads individually with exact leases. Report every retained head and reason. Never declare a clean inventory while cycle heads remain.
+
+Pass every applicable private state directory after the flag, including supplemental
+batches. The read-only check joins the complete verified PR list to live GitHub
+heads by repository, name and full SHA. It returns nonzero for unresolved heads
+or incomplete evidence. Inspect the JSON and errors. A failure is never permission
+to delete. Also check integration, repair, release and standalone branches outside
+the original PR list using the normal inventory.
+
+For each remaining `review` entry, inspect the merged result or the owner's
+exact-head closure and the landed replacement diff, including generated mirrors.
+Confirm that no unique work would be lost and no user is active. Preserve the
+original tip in the surviving repository if it is outside main ancestry. Fetch
+the exact PR head if missing and verify its SHA before recording it. Never rely
+on a temporary clone for recovery.
+
+After those checks, set `branch` and `sha` from that single reviewed entry.
+Immediately refresh the inventory and PR state. Stop on any drift, reservation,
+protection, ambiguous ownership or uncertain response. From the verified origin
+checkout, remove only that ref and confirm its absence:
+
+```sh
+git check-ref-format "refs/heads/$branch" &&
+git push --force-with-lease="refs/heads/$branch:$sha" origin ":refs/heads/$branch" &&
+git ls-remote --heads origin "refs/heads/$branch"
+```
+
+The final lookup must succeed with empty output. Repeat the full verification
+after all removals. Report the PR, name, SHA and reason for each exception.
+Keep the cycle open for any disposable head. Never turn prefix matching, a
+closed PR or a `review` label into a bulk deletion rule.
+
 ## One source batch
 
 First inventory the authorized PR numbers, then use a clean isolated `main` equal

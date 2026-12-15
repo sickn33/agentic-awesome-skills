@@ -22,6 +22,8 @@ Use for AAS maintainer sweeps, PR repairs and merge batches, runtime/catalog rel
 6. Verify source cycles on exact protected main CI/CodeQL. Source merges use ephemeral snapshots. Tracked distributions, mirrors and generated credits refresh in the release PR, subject to the contract's narrow owner-only lockfile replica and Codex marketplace exceptions. Adopt installed skill changes from the merged canonical source.
 7. End every cycle with [cleanup](references/maintenance-cycle.md#required-end-of-cycle-cleanup) after source verification or, for releases, final public verification. Run `npm run maintenance:cleanup` before and after removing obsolete worktrees and local and origin branches. Protect main, open PRs, unrelated work and active users. Verify recovery and report exceptions.
 
+For every verified source cycle, run `npm run maintenance:cleanup -- --verify-origin STATE_DIR` before and after cleanup. Include bot PRs and closed replacements even without a local branch. Remove obsolete origin heads individually with exact leases. Report every retained head and reason. Never declare a clean inventory while cycle heads remain.
+
 Use `maintenance:doctor` before triage. Follow the [cycle guide](references/maintenance-cycle.md) for private signed receipts, guarded branch alignment and bounded read retries. Re-fetch PR state and protection on resume. Never steal an active state lock or reuse stale CI evidence. The coordinator uses the existing protected merge gate when a fork workflow awaits approval.
 
 ## Mandatory release cycle barrier
