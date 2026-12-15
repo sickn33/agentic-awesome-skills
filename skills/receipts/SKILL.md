@@ -172,7 +172,13 @@ contribution to the estimate.
 
 Scale the audit to the stakes: a trivial change earns a three-line
 receipt; run the full internet pass only when the verdict materially
-depends on it, and not again for an unchanged scope.
+depends on it. Reuse prior internet/CI/release evidence only when it
+still matches the audited commit/version and is fresh enough for the
+claim being made. Unchanged scope does not mean unchanged evidence - a
+new commit, a failed CI rerun, or a deployment change requires a targeted
+refresh even when the definition of done is identical. Evidence that
+cannot be rechecked keeps its original date and is labelled
+accordingly; never present dated evidence as if it were current.
 
 ### 3. Verify the result
 
