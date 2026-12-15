@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@remotion/bundler": "4.0.546",
-    "@remotion/cli": "4.0.546",
+    "@remotion/cli": "4.0.547",
     "@remotion/renderer": "4.0.546",
     "react": "19.3.1",
     "react-dom": "19.3.1",
