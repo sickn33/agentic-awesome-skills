@@ -19,7 +19,7 @@ tags: [inspect-ai, evaluation, regression-testing, missing-scores, model-compari
 
 Two runs can have identical accuracy even when every case changes. Use this
 paired regression check to compare evaluation logs against the same plan.
-Report regressions and improvements separately.
+Compare runs by case, then report regressions and improvements separately.
 
 ## When to Use
 
@@ -66,6 +66,11 @@ eval-coverage-check pair --fail-on-regression -- before.json after.json planned.
 | 1 | Incomplete or held. Report missing and withheld counts and any observed regressions. Resolve the gaps before a release decision. |
 | 2 | Invalid input or read failure. No usable comparison. Check the export, scorer and plan locally. |
 | 3 | Complete comparison with at least one C → I change. An I → C change cannot cancel it. |
+
+Report evaluation coverage as comparable cases divided by planned cases.
+For example, 2 comparable cases in a 4-case plan give 50% coverage even if
+both answers were correct. A score regression is a C → I change on the same
+case and epoch. Report it even when the total number correct stayed flat.
 
 Missing means a record is absent on at least one side. Withheld means both
 records exist but the pair cannot be counted. Check both sides for execution
