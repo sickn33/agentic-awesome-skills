@@ -1,6 +1,6 @@
 ---
 name: receipts
-description: "Evidence-based completion receipts: verified how-done, remaining agent-hours, hell zone, and next steps for coding projects."
+description: "Review, rate, or honestly assess a coding project: verified how-done, remaining agent-hours, hell zone, and next steps."
 category: development
 risk: safe
 source: community
@@ -35,8 +35,12 @@ truth of "done" itself, which none of them do.
 
 ## When to Use
 
-- The user asks how done something is, how much agent-time is left, what
-  the next steps are, or whether a project is finished.
+- The user asks to review, rate, score, or honestly assess a project/repo
+  (e.g. "review this honestly", "rate this app", "how ready/ship-ready is
+  this", "what percentage done", "how far along are we"), or asks how done
+  something is, how much agent-time is left, what the next steps are, or
+  whether a project is finished. A diff/code review is a different job -
+  do not hijack it unless tied to overall project completion/readiness.
 - Before accepting or reporting an agent's claim that work is done.
 - When a demo/happy path exists and the user needs the honest gap to a
   release-quality bar (the vibecoding 80% vs last-20% problem).
