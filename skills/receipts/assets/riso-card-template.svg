@@ -1,57 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Receipts visual card template — riso style example">
-  <title>Receipts visual card — basic riso style template (example only, adapt freely)</title>
-  <desc>Optional starting point. Graphs carry the facts; text is only labels and numbers. Replace every {{PLACEHOLDER}} (bar widths are px out of the 760px track, stacked segments must sum to 760, time segment x/width sit on the 0-12h axis starting at x=80). Colours/type/layout are yours to change for the project and surface; ignore this style entirely if it does not fit. Every number must trace to the receipt evidence table.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-label="Receipts visual card template — riso style example">
+  <title>Receipts visual card — riso print template (optional reference, adapt freely)</title>
+  <desc>Optional reference when user requests a visual card. Bar tracks span 760px inside x=80..840. Formulas: BUILT/PROOF width = round(760 × count ÷ y); segment i width = round(760 × n_i ÷ total), segment x = 80 + sum of previous widths, then adjust the largest segment by the rounding remainder so widths sum to exactly 760 (set 0 for unused; SEG2_X_FROM_0 = SEG1_RUN_WIDTH, SEG3_X_FROM_0 = SEG2_X_FROM_0 + SEG2_DATED_WIDTH, SEG4_X_FROM_0 = SEG3_X_FROM_0 + SEG3_CODE_WIDTH, SEG5_X_FROM_0 = SEG4_X_FROM_0 + SEG4_DOCS_WIDTH, SEG5_UNCHECKED_WIDTH = 760 − SEG5_X_FROM_0). Blocked outcomes: fold into the code-only segment and say so in the legend. Time axis spans 0 to {{TIME_AXIS_MAX}} on x=80..840: TIME_SEGMENT_X = 80 + round(760 × low ÷ max), TIME_SEGMENT_WIDTH = round(760 × (high − low) ÷ max), LIKELY_X = 80 + round(760 × likely ÷ max), LIKELY_X_±7 = LIKELY_X ∓/± 7, clamped to 87..833 (a true 0 likely has no marker — omit the polygon). Escape &amp; &lt; &gt; in all inserted text. Replace every {{PLACEHOLDER}} before use. Safe char caps to prevent clipping at x=1120: PROJECT &lt;= 22, AGREED_BAR + DATE + AUDIT_MODE_SHORT &lt;= 78 total, bar labels &lt;= 52, COUNT &lt;= 15, TIME_RANGE_AND_LIKELY &lt;= 24, EXTERNAL_WAITING_NOTE &lt;= 84, RISK &lt;= 28 each, NEXT_STEP &lt;= 66.</desc>
   <defs>
-    <filter id="grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0"/>
-      <feComposite operator="over" in2="SourceGraphic"/>
-    </filter>
+    <clipPath id="mixClip">
+      <rect x="0" y="0" width="760" height="38" rx="4"/>
+    </clipPath>
   </defs>
 
-  <!-- paper + keyline -->
-  <rect width="1200" height="800" fill="#f4efe4"/>
-  <rect x="28" y="28" width="1144" height="744" fill="none" stroke="#173f35" stroke-width="5"/>
+  <!-- cream paper + outer keyline -->
+  <rect width="1200" height="820" fill="#f4efe4"/>
+  <rect x="28" y="28" width="1144" height="764" fill="none" stroke="#173f35" stroke-width="5"/>
 
   <!-- misregistered spot-colour title -->
-  <text x="84" y="114" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" fill="#ff5d8f" opacity="0.8">{{PROJECT}}</text>
-  <text x="80" y="110" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" fill="#173f35">{{PROJECT}}</text>
-  <text x="80" y="148" font-family="Courier New, monospace" font-size="21" fill="#5b5344">{{AGREED_BAR}} · checked {{DATE}} · {{AUDIT_MODE_IN_PLAIN_WORDS}}</text>
+  <text x="84" y="106" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="48" font-weight="900" fill="#ff5d8f" opacity="0.78">{{PROJECT}}</text>
+  <text x="80" y="102" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="48" font-weight="900" fill="#173f35">{{PROJECT}}</text>
+  <text x="80" y="140" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="19" fill="#5b5344">{{AGREED_BAR}} · {{DATE}} · {{AUDIT_MODE_SHORT}}</text>
 
   <!-- BUILT bar -->
-  <text x="80" y="212" font-family="Courier New, monospace" font-size="24" fill="#173f35">{{BUILT_LABEL}}</text>
-  <rect x="80" y="226" width="760" height="44" fill="#ddd5c2"/>
-  <rect x="80" y="226" width="{{BUILT_BAR_WIDTH_PX_OF_760}}" height="44" fill="#173f35"/>
-  <text x="864" y="260" font-family="Arial Black, Arial, sans-serif" font-size="30" fill="#173f35">{{BUILT_COUNT}}</text>
+  <text x="80" y="198" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" fill="#173f35">{{BUILT_LABEL}}</text>
+  <rect x="80" y="212" width="760" height="42" rx="4" fill="#ddd5c2"/>
+  <rect x="80" y="212" width="{{BUILT_BAR_WIDTH_PX_OF_760}}" height="42" rx="4" fill="#173f35"/>
+  <text x="858" y="243" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="900" fill="#173f35">{{BUILT_COUNT}}</text>
 
   <!-- PROOF bar -->
-  <text x="80" y="316" font-family="Courier New, monospace" font-size="24" fill="#173f35">{{PROOF_LABEL}}</text>
-  <rect x="80" y="330" width="760" height="44" fill="#ddd5c2"/>
-  <rect x="80" y="330" width="{{PROOF_BAR_WIDTH_PX_OF_760}}" height="44" fill="#2a9d8f"/>
-  <text x="864" y="364" font-family="Arial Black, Arial, sans-serif" font-size="30" fill="#173f35">{{PROOF_COUNT}}</text>
+  <text x="80" y="298" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" fill="#173f35">{{PROOF_LABEL}}</text>
+  <rect x="80" y="312" width="760" height="42" rx="4" fill="#ddd5c2"/>
+  <rect x="80" y="312" width="{{PROOF_BAR_WIDTH_PX_OF_760}}" height="42" rx="4" fill="#2a9d8f"/>
+  <text x="858" y="343" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="26" font-weight="900" fill="#173f35">{{PROOF_COUNT}}</text>
 
-  <!-- EVIDENCE MIX stacked bar (segment widths sum to 760) -->
-  <text x="80" y="420" font-family="Courier New, monospace" font-size="24" fill="#173f35">{{EVIDENCE_MIX_LABEL}}</text>
-  <rect x="80" y="434" width="{{SEG1_WIDTH}}" height="40" fill="#173f35"/>
-  <rect x="{{SEG2_X}}" y="434" width="{{SEG2_WIDTH}}" height="40" fill="#e9c46a"/>
-  <rect x="{{SEG3_X}}" y="434" width="{{SEG3_WIDTH}}" height="40" fill="#e76f51"/>
-  <rect x="{{SEG4_X}}" y="434" width="{{SEG4_WIDTH}}" height="40" fill="#2a9d8f"/>
-  <text x="80" y="502" font-family="Courier New, monospace" font-size="19" fill="#5b5344">{{SEGMENT_LEGEND_WITH_COUNTS}}</text>
+  <!-- EVIDENCE MIX stacked bar (5 grades summing to 760px inside clipped rounded track) -->
+  <text x="80" y="398" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" fill="#173f35">{{EVIDENCE_MIX_LABEL}}</text>
+  <g transform="translate(80, 412)" clip-path="url(#mixClip)">
+    <rect width="760" height="38" fill="#ddd5c2"/>
+    <rect x="0" width="{{SEG1_RUN_WIDTH}}" height="38" fill="#173f35"/>
+    <rect x="{{SEG2_X_FROM_0}}" width="{{SEG2_DATED_WIDTH}}" height="38" fill="#2a9d8f"/>
+    <rect x="{{SEG3_X_FROM_0}}" width="{{SEG3_CODE_WIDTH}}" height="38" fill="#e9c46a"/>
+    <rect x="{{SEG4_X_FROM_0}}" width="{{SEG4_DOCS_WIDTH}}" height="38" fill="#f4a261"/>
+    <rect x="{{SEG5_X_FROM_0}}" width="{{SEG5_UNCHECKED_WIDTH}}" height="38" fill="#d95d39"/>
+  </g>
+  <!-- color-swatch legend mapped 1:1 to 5 canonical grades -->
+  <g transform="translate(80, 464)" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="16" fill="#5b5344">
+    <rect x="0" y="0" width="14" height="14" rx="2" fill="#173f35"/><text x="20" y="13">running {{N_RUN}}</text>
+    <rect x="155" y="0" width="14" height="14" rx="2" fill="#2a9d8f"/><text x="175" y="13">dated {{N_DATED}}</text>
+    <rect x="305" y="0" width="14" height="14" rx="2" fill="#e9c46a"/><text x="325" y="13">code {{N_CODE}}</text>
+    <rect x="445" y="0" width="14" height="14" rx="2" fill="#f4a261"/><text x="465" y="13">docs {{N_DOCS}}</text>
+    <rect x="575" y="0" width="14" height="14" rx="2" fill="#d95d39"/><text x="595" y="13">not checked {{N_UNCHK}}</text>
+  </g>
 
-  <!-- TIME LEFT range bar (axis 0-12h from x=80 width 760; segment x = 80 + low/12*760) -->
-  <text x="80" y="556" font-family="Courier New, monospace" font-size="24" fill="#173f35">{{TIME_LABEL}}</text>
-  <text x="80" y="596" font-family="Arial Black, Arial, sans-serif" font-size="32" fill="#c21807">{{TIME_RANGE_AND_LIKELY}}</text>
-  <rect x="80" y="612" width="760" height="18" fill="#ddd5c2"/>
-  <rect x="{{TIME_SEGMENT_X}}" y="612" width="{{TIME_SEGMENT_WIDTH}}" height="18" fill="#c21807"/>
-  <polygon points="{{LIKELY_X}},600 {{LIKELY_X_MINUS_9}},614 {{LIKELY_X_PLUS_9}},614" fill="#173f35"/>
-  <text x="80" y="654" font-family="Courier New, monospace" font-size="18" fill="#5b5344">0</text>
-  <text x="828" y="654" font-family="Courier New, monospace" font-size="18" fill="#5b5344">12h</text>
-  <text x="80" y="682" font-family="Courier New, monospace" font-size="19" fill="#5b5344">{{EXTERNAL_WAITING_NOTE_OR_DELETE}}</text>
+  <!-- TIME LEFT range bar (0 to {{TIME_AXIS_MAX}} on x=80..840) -->
+  <text x="80" y="530" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" fill="#173f35">{{TIME_LABEL}}</text>
+  <text x="80" y="568" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="28" font-weight="900" fill="#c21807">{{TIME_RANGE_AND_LIKELY}}</text>
+  <rect x="80" y="592" width="760" height="18" rx="4" fill="#ddd5c2"/>
+  <rect x="{{TIME_SEGMENT_X}}" y="592" width="{{TIME_SEGMENT_WIDTH}}" height="18" rx="4" fill="#c21807"/>
+  <!-- up-pointing marker below bar; keep LIKELY_X within 87..833 -->
+  <polygon points="{{LIKELY_X}},614 {{LIKELY_X_MINUS_7}},628 {{LIKELY_X_PLUS_7}},628" fill="#173f35"/>
+  <text x="80" y="652" text-anchor="start" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="18" fill="#5b5344">0</text>
+  <text x="840" y="652" text-anchor="end" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="18" fill="#5b5344">{{TIME_AXIS_MAX}}</text>
+  <text x="80" y="678" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="18" fill="#5b5344">{{EXTERNAL_WAITING_NOTE}}</text>
 
-  <!-- risks + next step: one short footer strip -->
-  <line x1="80" y1="706" x2="1120" y2="706" stroke="#173f35" stroke-width="4" stroke-dasharray="14 8"/>
-  <text x="80" y="738" font-family="Courier New, monospace" font-size="21" fill="#173f35">{{RISK_1}} · {{RISK_2}} · {{RISK_3}}</text>
-  <text x="80" y="766" font-family="Courier New, monospace" font-size="22" fill="#173f35">Do next: <tspan fill="#c21807">{{NEXT_STEP}}</tspan></text>
-
-  <rect width="1200" height="800" filter="url(#grain)" opacity="0.5"/>
+  <!-- risks + next step footer cleanly inside y=792 keyline -->
+  <line x1="80" y1="698" x2="1120" y2="698" stroke="#173f35" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="80" y="730" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="18" fill="#173f35">{{RISK_1}} · {{RISK_2}} · {{RISK_3}}</text>
+  <text x="80" y="762" font-family="DejaVu Sans Mono, Liberation Mono, Courier New, monospace" font-size="20" font-weight="700" fill="#173f35">Do next: <tspan fill="#c21807">{{NEXT_STEP}}</tspan></text>
 </svg>
