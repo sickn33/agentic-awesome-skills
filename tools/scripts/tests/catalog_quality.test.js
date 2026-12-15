@@ -16,7 +16,10 @@ test("reviewed availability separates metadata drift, dropped IDs and intentiona
     { ...skill, untrustedContentRef: { ...skill.untrustedContentRef, offset: 2 } },
     { ...changed, description: "new" }, { id: "new" },
   ], ledger);
-  assert.deepEqual(result, { enabled: 1, changed: ["changed"], absent: ["retired"], discoveryOnly: 1 });
+  assert.deepEqual(result, { enabled: 1, changed: ["changed"], absent: ["retired"], discoveryOnly: 1, unrecorded: ["new"] });
+  const summary = summarize({ counts: {}, availability: result, duplicates: [], findings: [] });
+  assert.match(summary, /- `new`/);
+  assert.doesNotMatch(summary, /- `(kept|changed|retired)`/);
   assert.equal(ledger.changed, fingerprint(changed));
 });
 

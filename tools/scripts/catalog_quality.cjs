@@ -14,12 +14,14 @@ const { reviewedView } = require("../../apps/core-remote/reviewed.cjs");
 function availability(skills, ledger) {
   const available = new Set(reviewedView(skills, ledger).ids);
   const known = new Set(skills.map(s => s.id));
+  const unrecorded = skills.filter(s => !Object.hasOwn(ledger, s.id)).map(s => s.id).sort();
   const stale = Object.keys(ledger).filter(id => !available.has(id)).sort();
   return {
     enabled: available.size,
     changed: stale.filter(id => known.has(id)),
     absent: stale.filter(id => !known.has(id)),
-    discoveryOnly: skills.filter(s => !Object.hasOwn(ledger, s.id)).length,
+    discoveryOnly: unrecorded.length,
+    unrecorded,
   };
 }
 
@@ -273,6 +275,11 @@ function summarize(report) {
     `${counts.skills} guides, ${counts.files} files, ${counts.markdown} Markdown documents. ${view.enabled} readable on reviewed Core.`,
     `Review needed for ${ids.length} recorded fingerprints (changed or absent): ${ids.slice(0, 40).join(", ") || "none"}.`,
     `${view.discoveryOnly} IDs without a review record. Check provenance and bundled files before granting access.`,
+    ...(view.unrecorded.length ? [
+      "<details><summary>Core IDs without fingerprints (discovery only)</summary>", "",
+      ...view.unrecorded.map(id => "- `" + id.replace(/[^a-zA-Z0-9_.-]/g, "?") + "`"),
+      "", "</details>",
+    ] : []),
     `${findings.length} static review leads and ${duplicates.length} identical description/body groups. Run node tools/scripts/catalog_quality.cjs for paths. No automatic approval.`,
   ].join("\n");
 }
