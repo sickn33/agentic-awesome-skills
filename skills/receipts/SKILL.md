@@ -131,15 +131,20 @@ story. Do not let an average hide a blocker - say "capped by X" when a
 missing signing identity, migration path, or legal requirement caps the
 verdict regardless of any percentage.
 
-Lead the receipt with a plain scorecard when the surface allows it: three
-rows - **Built** (x of y promised parts), **Proof we could see** (x of y
-with a dated artifact), **Time left** (range, likely value) - plus main
-risks and the single next step. Counts before percentages, simple words
-("we did not run the app" beats jargon), no decoration, gauges, donuts, or
-rainbow heatmaps, and always a text twin. In a TUI use compact text bars;
-in a saved/GUI context the same facts may be rendered as a simple
-image/HTML with whatever the agent has available - no prescribed tool or
-format, and the visual never introduces claims the evidence table lacks.
+Lead with a graph-first visual card when the surface allows it, generated
+by the agent in its own style fitted to the project and user taste - no
+prescribed tool, format, or look. Graphs carry the facts; text is only
+labels and counts: big built/proof bars against their denominators, a
+stacked evidence-mix bar, and a time range bar (low - likely - high),
+plus risks and the single next step as a short footer. A bundled example
+template, `assets/riso-card-template.svg` (flat spot colours,
+misregistration, grain, bold type on paper), may be copied, adapted, or
+ignored. Counts before percentages, plain words ("we did not run the
+app" beats jargon), no fake precision (no lone points, truncated axes,
+gauges or donuts), and always a text twin. In a TUI use compact text
+bars; in a saved/GUI context render the same facts as a simple
+image/HTML/SVG - the visual never introduces claims the evidence table
+lacks.
 
 Estimate remaining agent-time by decomposing the remaining gaps into
 concrete tasks an agent would do, including verification and integration,
