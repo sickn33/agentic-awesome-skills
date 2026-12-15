@@ -127,6 +127,16 @@ story. Do not let an average hide a blocker - say "capped by X" when a
 missing signing identity, migration path, or legal requirement caps the
 verdict regardless of any percentage.
 
+Lead the receipt with a plain scorecard when the surface allows it: three
+rows - **Built** (x of y promised parts), **Proof we could see** (x of y
+with a dated artifact), **Time left** (range, likely value) - plus main
+risks and the single next step. Counts before percentages, simple words
+("we did not run the app" beats jargon), no decoration, gauges, donuts, or
+rainbow heatmaps, and always a text twin. In a TUI use compact text bars;
+in a saved/GUI context the same facts may be rendered as a simple
+image/HTML with whatever the agent has available - no prescribed tool or
+format, and the visual never introduces claims the evidence table lacks.
+
 Estimate remaining agent-time by decomposing the remaining gaps into
 concrete tasks an agent would do, including verification and integration,
 with cheap spikes to resolve the biggest unknowns first. Calibrate from
@@ -135,7 +145,11 @@ receipts and actuals); if there is no calibration, say the estimate is
 uncalibrated. Report a range with a likely value, its assumptions, and
 what discoveries would blow it up. Separate to-demo, to-the-agreed-bar,
 and **external elapsed time** (certificate procurement, store review,
-vendor replies) - never price waiting as agent-hours.
+vendor replies) - never price waiting as agent-hours. Record each estimate
+as a dated snapshot in the ledger (date, commit, range) and, when tasks
+finish, log actual agent-time beside the earlier estimate; future ranges
+must cite that calibration basis, and first estimates with no history are
+labelled uncalibrated.
 
 Name the hell zone specifically: use the code, docs, and current internet
 knowledge about its stack/platform to identify concrete failure scenarios
@@ -164,9 +178,16 @@ what could not be checked and why, and state what evidence would settle
 it. Never shrink or quietly re-scope the definition of done to inflate
 the verdict; scope changes are user-visible decisions.
 
-Deliver in chat, and save a durable copy only following the repo's docs
-conventions (or `RECEIPTS.md` at the root by default), never overwriting
-a handwritten file without checking.
+Deliver in chat, and keep the durable copy as a living ledger in the repo:
+follow the repo's docs conventions first (or `RECEIPTS.md` at the root by
+default), never overwriting a handwritten file without checking. Any
+agent may update the same ledger across sessions: append dated snapshots
+rather than rewriting history, preserve other agents' entries, and make
+scope changes dated, visible edits. Before saying work is done, finished,
+ready, or complete, update the ledger first (trivial changes may use a
+three-line chat receipt instead) and downgrade the claim to what the
+evidence supports - "demo-ready" is not "finished". If checking was out
+of bounds, the claim carries that label.
 
 ## Examples
 
