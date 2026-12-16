@@ -18,6 +18,8 @@ local branches and origin branches. Preserve main, open PRs, protected refs,
 active users, unrelated work and recoverability. Report any retained items.
 Finish release verification before removing release resources.
 
+For every verified source cycle, run `npm run maintenance:cleanup -- --verify-origin STATE_DIR` before and after cleanup. Include bot PRs and closed replacements even without a local branch. Remove obsolete origin heads individually with exact leases. Report every retained head and reason. Never declare a clean inventory while cycle heads remain.
+
 ## Component validation
 
 `pr:preflight` computes the immutable base/head diff and runs `maintenance:validate` in an isolated checkout. Never validate a dirty tree as an immutable head. Every expected command has a result in the completion receipt; missing, skipped or failed checks fail closed. Unknown, mixed, executable/link/mode, workflow, policy, generator and shared-dependency changes receive full checks.

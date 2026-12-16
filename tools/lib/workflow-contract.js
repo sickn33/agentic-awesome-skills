@@ -42,6 +42,15 @@ const REVIEWED_DEPENDENCY_LOCKFILES = new Set([
   "apps/aas-plugin/package-lock.json",
   "skills/loki-mode/examples/todo-app-generated/backend/package-lock.json",
 ]);
+const CORE_BUNDLE_LEDGERS = new Set([
+  "apps/core-remote/reviewed-bundles.json",
+  "apps/core-remote/excluded-bundles.json",
+]);
+
+function isCoreBundleLedger(filePath) {
+  return CORE_BUNDLE_LEDGERS.has(filePath);
+}
+
 const LOW_RISK_EXTENSIONS = new Set([
   ".csv",
   ".gif",
@@ -129,7 +138,9 @@ function classifyPathPolicy(filePath) {
   }
 
   let kind = "unknown";
-  if (CANONICAL_SKILL_PATH.test(filePath)) {
+  if (isCoreBundleLedger(filePath)) {
+    kind = "core_bundle_ledger";
+  } else if (CANONICAL_SKILL_PATH.test(filePath)) {
     kind = "canonical_skill";
   } else if (SKILL_SUPPORT_PATH.test(filePath) || LICENSE_PATH.test(filePath)) {
     kind = "skill_support";
@@ -145,7 +156,9 @@ function classifyPathPolicy(filePath) {
   const recognizedExtension = LICENSE_PATH.test(filePath) || LOW_RISK_EXTENSIONS.has(extension)
     || (kind === "web_app_source" && WEB_APP_SOURCE_EXTENSIONS.has(extension));
   const reasons = [];
-  if (kind === "unknown") {
+  if (kind === "core_bundle_ledger") {
+    reasons.push("core_bundle_ledger_owner_only");
+  } else if (kind === "unknown") {
     reasons.push("unapproved_path");
   }
   if (!recognizedExtension) {
@@ -265,7 +278,8 @@ function classifyChangeRecords(records, options = {}) {
       let pathPolicy = classifyPathPolicy(filePath);
       const reviewedRoots = options.reviewedSkillRoots || [];
       const reviewedExtraPaths = options.reviewedSupportPaths || [];
-      const reviewedSupport = isReviewedSupportPath(filePath, reviewedRoots, reviewedExtraPaths);
+      const reviewedSupport = !isCoreBundleLedger(filePath)
+        && isReviewedSupportPath(filePath, reviewedRoots, reviewedExtraPaths);
       // A Git copy reads its origin; only its destination changes. Git pairs a
       // copy by similarity against any path that already exists in the base
       // tree, so the origin's own path class is not author-controlled and the
@@ -594,6 +608,7 @@ module.exports = {
   getManagedFiles,
   hasIssueLink,
   hasQualityChecklist,
+  isCoreBundleLedger,
   isDerivedFile,
   isMixedFile,
   loadWorkflowContract,
