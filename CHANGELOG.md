@@ -44,22 +44,25 @@ Summarize the most important change for users in one short paragraph.
 
 ## [22.5.0] - 2026-12-16 - "Video editing, data checks and browser testing"
 
-Nine new skills bring the catalog from 3,810 to 3,819. Turn a two-person podcast into a vertical clip, find regressions hidden by evaluation averages or test a booking calendar when clocks turn back.
+Thirteen new skills bring the catalog from 3,810 to 3,823. Turn a two-person podcast into a vertical clip, find regressions hidden by evaluation averages or test a booking calendar when clocks turn back.
 
 ### New skills
 
 - Prepare long recordings with astra-video-rough-cut-budget-guard, reframe interviews with podcast-splitscreen-916-reframe and check estimated costs before generating media with runware-media.
 - Edit local documents with nidooffice, infer rules from paired spreadsheets with difftorule and check Arabic citations with takhrij.
 - Audit social previews with og-social-card-audit, distinguish repeated hours with browser-dst-fold-check and compare saved evaluation runs with inspect-ai-regression-check.
+- Assess project progress with receipts, keep acceptance criteria across review sessions with light-rsi, query public data with agentapigate-web-data-mcp and check historical data coverage with parlayapi-archive-coverage.
 
 ### Improvements
 
 - Explain LintLang retry findings without sharing the original input. Stage a local copy from the selected release when GitHub CLI discovery fails.
 - Core guides first reads and retries and makes 279 additional reviewed bundles available ([#3261](https://github.com/sickn33/agentic-awesome-skills/pull/3261)).
+- The Ejentum guide pins the MCP package, asks users to review it before execution and treats remote suggestions as untrusted data ([#3271](https://github.com/sickn33/agentic-awesome-skills/issues/3271)).
 
 ### Security and distribution
 
 - Release validation checks that every catalog skill has a current Core decision ([#3267](https://github.com/sickn33/agentic-awesome-skills/pull/3267)).
+- Patch semver in Core, the catalog app and four bundled projects. Keep the Remotion dependencies in the rendering kits and migration fixtures on the same patch version.
 
 ### Contributors
 
@@ -75,6 +78,11 @@ Nine new skills bring the catalog from 3,810 to 3,819. Turn a two-person podcast
 - @stevedat ([#3223](https://github.com/sickn33/agentic-awesome-skills/pull/3223))
 - @rhinorescuejason-cpu ([#3222](https://github.com/sickn33/agentic-awesome-skills/pull/3222))
 - @roli-lpci ([#3220](https://github.com/sickn33/agentic-awesome-skills/pull/3220))
+- Thanks to the contributors above for the [integrated catalog changes](https://github.com/sickn33/agentic-awesome-skills/pull/3272).
+- @JacobiusMakes ([#3221](https://github.com/sickn33/agentic-awesome-skills/pull/3221))
+- @ztxtech ([#3230](https://github.com/sickn33/agentic-awesome-skills/pull/3230))
+- @agentapigate-dev ([#3232](https://github.com/sickn33/agentic-awesome-skills/pull/3232))
+- @ARYAN007H ([#3234](https://github.com/sickn33/agentic-awesome-skills/pull/3234))
 
 ## [22.4.0] - 2026-12-14 - "Animation, video and research workflows"
 
