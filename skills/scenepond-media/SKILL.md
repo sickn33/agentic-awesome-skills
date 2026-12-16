@@ -106,7 +106,11 @@ Construct the request payload with `jq -n` against the fields confirmed in `para
 
 ```bash
 test -n "${SCENEPOND_API_KEY:-}" || { printf '%s\n' "SCENEPOND_API_KEY is unset" >&2; exit 1; }
-idem_key="sp_$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+uuid_hex=$(uuidgen 2>/dev/null | tr -d '-\n' | tr '[:upper:]' '[:lower:]' || python3 -c 'import uuid; print(uuid.uuid4().hex)') || exit 1
+case "$uuid_hex" in
+  *[!0-9a-f]*|"") printf '%s\n' "Failed to generate valid UUID for Idempotency-Key" >&2; exit 1 ;;
+esac
+idem_key="sp_${uuid_hex}"
 
 jq -n \
   --arg model "scenepond-js/seedance-2.5/text-to-video" \
@@ -128,12 +132,12 @@ curl --fail --silent --show-error --connect-timeout 10 --max-time 60 \
   --header "Content-Type: application/json" \
   --header "Idempotency-Key: ${idem_key}" \
   --data @"$scenepond_tmp_dir/request.json" \
-  --output "$scenepond_tmp_dir/submit.json" <<EOF
+  --output "$scenepond_tmp_dir/submit.json" <<EOF || exit 1
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 
-task_id=$(jq -er '(.task_id // .data.task_id) | select(type == "string" and length > 0)' \
-  "$scenepond_tmp_dir/submit.json")
+task_id=$(jq -er '(.task_id // .data.task_id) | select(type == "string" and test("^[A-Za-z0-9_-]{1,128}$"))' \
+  "$scenepond_tmp_dir/submit.json") || exit 1
 printf 'Submitted task_id=%s idempotency_key=%s\n' "$task_id" "$idem_key"
 ```
 
@@ -185,15 +189,19 @@ done
 Fetch `/v1/tasks/{task_id}/artifacts`, resolve relative `/v1/...` paths against `https://open.scenepond.ai`, and download over HTTPS only (`--proto =https --proto-redir =https`). Attach `Authorization` **only** when the first hop is an unsigned `https://open.scenepond.ai/` endpoint (`curl --location` strips `Authorization` automatically across cross-origin 307 CDN redirects when `--location-trusted` is omitted). Verify non-zero size and media magic bytes before linking atomically into `SCENEPOND_OUTPUT_DIR`:
 
 ```bash
-curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
+case "${task_id:-}" in
+  ""|*[!A-Za-z0-9_-]*) printf 'Invalid task_id: %s\n' "${task_id:-}" >&2; exit 1 ;;
+esac
+
+curl --fail --silent --show-error --remove-on-error --connect-timeout 10 --max-time 30 \
   "https://open.scenepond.ai/v1/tasks/${task_id}/artifacts" \
   --header @- \
-  --output "${scenepond_tmp_dir:?run workspace setup first}/artifacts.json" <<EOF
+  --output "${scenepond_tmp_dir:?run workspace setup first}/artifacts.json" <<EOF || exit 1
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 
 raw_url=$(jq -er '((.artifacts // .data.artifacts)[0].content_url // .legacy_content_url) | select(type == "string" and length > 0)' \
-  "$scenepond_tmp_dir/artifacts.json")
+  "$scenepond_tmp_dir/artifacts.json") || exit 1
 
 case "$raw_url" in
   /*) artifact_url="https://open.scenepond.ai${raw_url}" ;;
@@ -201,22 +209,23 @@ case "$raw_url" in
   *) printf 'Refusing non-HTTPS artifact URL: %s\n' "$raw_url" >&2; exit 1 ;;
 esac
 
+rm -f -- "$scenepond_tmp_dir/artifact.bin"
 if [[ "$artifact_url" == https://open.scenepond.ai/* && "$artifact_url" != *"access="* ]]; then
-  curl --fail --silent --show-error --connect-timeout 10 --max-time 180 \
+  curl --fail --silent --show-error --remove-on-error --connect-timeout 10 --max-time 180 \
     --location --max-redirs 3 --proto =https --proto-redir =https \
     --header @- \
     "$artifact_url" \
-    --output "$scenepond_tmp_dir/artifact.bin" <<EOF
+    --output "$scenepond_tmp_dir/artifact.bin" <<EOF || exit 1
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 else
-  curl --fail --silent --show-error --connect-timeout 10 --max-time 180 \
+  curl --fail --silent --show-error --remove-on-error --connect-timeout 10 --max-time 180 \
     --location --max-redirs 3 --proto =https --proto-redir =https \
     "$artifact_url" \
-    --output "$scenepond_tmp_dir/artifact.bin"
+    --output "$scenepond_tmp_dir/artifact.bin" || exit 1
 fi
 
-test -s "$scenepond_tmp_dir/artifact.bin"
+test -s "$scenepond_tmp_dir/artifact.bin" || exit 1
 mime_detected=$(file --brief --mime-type "$scenepond_tmp_dir/artifact.bin")
 case "$mime_detected" in
   video/mp4) ext="mp4" ;;
