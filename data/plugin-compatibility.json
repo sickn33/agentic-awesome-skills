@@ -1586,6 +1586,25 @@
       "runtime_files": []
     },
     {
+      "id": "agentapigate-web-data-mcp",
+      "path": "skills/agentapigate-web-data-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "agentflow",
       "path": "skills/agentflow",
       "targets": {
@@ -5496,6 +5515,25 @@
     {
       "id": "ast-grep-codemods",
       "path": "skills/ast-grep-codemods",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "astra-video-rough-cut-budget-guard",
+      "path": "skills/astra-video-rough-cut-budget-guard",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -13474,6 +13512,25 @@
     {
       "id": "browser-bridge",
       "path": "skills/browser-bridge",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "browser-dst-fold-check",
+      "path": "skills/browser-dst-fold-check",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -23060,6 +23117,25 @@
       "runtime_files": []
     },
     {
+      "id": "difftorule",
+      "path": "skills/difftorule",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "digital-forensics",
       "path": "skills/digital-forensics",
       "targets": {
@@ -24817,7 +24893,7 @@
       },
       "setup": {
         "type": "manual",
-        "summary": "Install the ejentum-mcp MCP server (`npx -y ejentum-mcp`) and provide an EJENTUM_API_KEY env var (free tier: 100 calls, no card, at https://ejentum.com/pricing). Add the server to your client's mcpServers config (Claude Code, Cursor, Cline, Windsurf, Codex CLI, Gemini CLI, Antigravity, or VS Code Copilot Chat).",
+        "summary": "Review the package and dependencies before approving ejentum-mcp@0.2.2 and provide an EJENTUM_API_KEY env var (free tier: 100 calls, no card, at https://ejentum.com/pricing). Add the server to your client's mcpServers config (Claude Code, Cursor, Cline, Windsurf, Codex CLI, Gemini CLI, Antigravity, or VS Code Copilot Chat).",
         "docs": "https://github.com/ejentum/ejentum-mcp#installation"
       },
       "reasons": [
@@ -36327,6 +36403,25 @@
       "runtime_files": []
     },
     {
+      "id": "inspect-ai-regression-check",
+      "path": "skills/inspect-ai-regression-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "instagram",
       "path": "skills/instagram",
       "targets": {
@@ -39677,6 +39772,25 @@
     {
       "id": "libreoffice/writer",
       "path": "skills/libreoffice/writer",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "light-rsi",
+      "path": "skills/light-rsi",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -46075,6 +46189,25 @@
       "runtime_files": []
     },
     {
+      "id": "nidooffice",
+      "path": "skills/nidooffice",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "nika",
       "path": "skills/nika",
       "targets": {
@@ -47459,6 +47592,25 @@
     {
       "id": "office-productivity",
       "path": "skills/office-productivity",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "og-social-card-audit",
+      "path": "skills/og-social-card-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -49034,6 +49186,25 @@
       "runtime_files": []
     },
     {
+      "id": "parlayapi-archive-coverage",
+      "path": "skills/parlayapi-archive-coverage",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "particle-system",
       "path": "skills/particle-system",
       "targets": {
@@ -50368,6 +50539,25 @@
     {
       "id": "podcast-generation",
       "path": "skills/podcast-generation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "podcast-splitscreen-916-reframe",
+      "path": "skills/podcast-splitscreen-916-reframe",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -53890,6 +54080,25 @@
       "runtime_files": []
     },
     {
+      "id": "receipts",
+      "path": "skills/receipts",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "receiving-code-review",
       "path": "skills/receiving-code-review",
       "targets": {
@@ -56081,6 +56290,25 @@
     {
       "id": "runbook-creation",
       "path": "skills/runbook-creation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "runware-media",
+      "path": "skills/runware-media",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -63924,6 +64152,25 @@
     {
       "id": "takeout-coupon",
       "path": "skills/takeout-coupon",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "takhrij",
+      "path": "skills/takhrij",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -72937,10 +73184,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3810,
+    "total_skills": 3823,
     "supported": {
-      "codex": 3716,
-      "claude": 3741
+      "codex": 3729,
+      "claude": 3754
     },
     "blocked": {
       "codex": 94,
