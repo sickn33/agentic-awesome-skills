@@ -1,21 +1,18 @@
 <!-- registry-sync: version=22.5.0; skills=3823; stars=51577; updated_at=2026-12-16T07:54:53+00:00 -->
-# Agentic Awesome Skills — AI Skills & AAS Core
+# Agentic Awesome Skills | AI Skills & AAS Core
 
 [![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge&labelColor=24292f&color=0969da)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
 [![Code license: MIT](https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&labelColor=24292f)](#license)
-[![Follow @AASkills_ on X](https://img.shields.io/badge/Follow-%40AASkills__-24292f?style=for-the-badge&logo=x&logoColor=white&labelColor=24292f)](https://x.com/AASkills_)
+[![Follow @AASkills_ on X](https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&logo=x&logoColor=white)](https://x.com/AASkills_)
+[![GitHub CLI](https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&logo=github&logoColor=white)](#install-selected-skills-directly)
 
 Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
 **AAS Core** lets your agent search the catalog, compare skills and explain which ones fit your project. Inspect the files and preview your selection before installing anything.
 
 > [!TIP]
-> **AAS Core for Codex** · [Install our official plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3)
->
-> Find and compare skills in Codex or ChatGPT without any local setup.
->
-> *“Use AAS Core to compare two code review skills for my next pull request.”*
+> [**Install AAS Core**](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3), our official plugin for **Codex and ChatGPT**.
 
 ### Start here
 
@@ -25,24 +22,35 @@ Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding a
 
 ### Compatible tools
 
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-303d50?style=for-the-badge)](docs/users/claude-code-skills.md)
-[![Codex CLI](https://img.shields.io/badge/Codex%20CLI-303d50?style=for-the-badge)](docs/users/codex-cli-skills.md)
-[![Cursor](https://img.shields.io/badge/Cursor-303d50?style=for-the-badge)](docs/users/cursor-skills.md)
-[![Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-303d50?style=for-the-badge)](docs/users/gemini-cli-skills.md)
-[![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-303d50?style=for-the-badge)](https://github.com/features/copilot)
-<br>
-[![Antigravity](https://img.shields.io/badge/Antigravity-303d50?style=for-the-badge)](#choose-your-tool)
-[![Autohand Code](https://img.shields.io/badge/Autohand%20Code-303d50?style=for-the-badge)](https://github.com/autohandai/code-cli)
-[![Kiro](https://img.shields.io/badge/Kiro-303d50?style=for-the-badge)](docs/users/kiro-integration.md)
-[![OpenCode](https://img.shields.io/badge/OpenCode-303d50?style=for-the-badge)](https://github.com/opencode-ai/opencode)
-[![Install skills with GitHub CLI](https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&logo=github&logoColor=white)](#install-selected-skills-directly)
+<table>
+  <tr>
+    <td align="center" width="230"><a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" width="24" height="24" align="middle" alt=""> <strong>Codex</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/claude-code-skills.md"><img src="https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.348/1797365892532/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>Claude Code</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/cursor-skills.md"><img src="https://cursor.com/marketing-static/icon-192x192-light.png" width="24" height="24" align="middle" alt=""> <strong>Cursor</strong></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><a href="docs/users/gemini-cli-skills.md"><img src="https://geminicli.com/icon.png" width="24" height="24" align="middle" alt=""> <strong>Gemini CLI</strong></a></td>
+    <td align="center" width="230"><a href="https://github.com/features/copilot"><img src="https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>GitHub Copilot</strong></a></td>
+    <td align="center" width="230"><a href="#choose-your-tool"><img src="https://antigravity.google/assets/image/antigravity-logo.png" width="24" height="24" align="middle" alt=""> <strong>Antigravity</strong></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><a href="docs/users/kiro-integration.md"><img src="https://kiro.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Kiro</strong></a></td>
+    <td align="center" width="230"><a href="https://github.com/opencode-ai/opencode"><img src="https://opencode.ai/apple-touch-icon-v3.png" width="24" height="24" align="middle" alt=""> <strong>OpenCode</strong></a></td>
+    <td align="center" width="230"><a href="https://github.com/autohandai/code-cli"><img src="https://avatars.githubusercontent.com/u/139030601?v=4&amp;s=64" width="24" height="24" align="middle" alt=""> <strong>Autohand Code</strong></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><a href="https://orca.dev/docs/agents/supported"><img src="https://orca.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Orca</strong></a></td>
+    <td align="center" width="230"><a href="https://docs.capy.ai/faq"><img src="https://docs.capy.ai/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>Capy</strong></a></td>
+    <td align="center" width="230"><a href="https://t3.codes/docs/tools"><img src="https://t3.codes/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>T3 Code</strong></a></td>
+  </tr>
+</table>
 
 ### About the project
 
 - **Name** · Agentic Awesome Skills (AAS), formerly **Antigravity Awesome Skills**.
 - **Official links** · [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) · [aaskills.tech](https://aaskills.tech/) · [Workbench](https://aaskills.tech/workbench)
 - **Licenses** · [MIT](LICENSE) for original code, [CC BY 4.0](LICENSE-CONTENT) for original writing. [Third-party terms](#license) apply to imported skills.
-- **Independence** · AAS is community-run and has no affiliation with or endorsement from Google.
+- **Independence** · AAS is community-run and unaffiliated with any company or organization.
 
 <details>
 <summary><strong>Release and distribution details</strong></summary>
