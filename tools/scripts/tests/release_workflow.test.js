@@ -152,6 +152,12 @@ for (const override of [
 }
 
 assert.throws(()=>release.prepareRelease('/fixture','1.2.3','/state',{localOnly:true,candidateDir:'/candidate'}),/Local-only/);
+// The retained-candidate path returns early. Both branches must cross the
+// same gate exercised by the publication failure tests below.
+const preparation = release.prepareRelease.toString();
+const promotion = preparation.slice(preparation.indexOf("if (options.candidateDir)"), preparation.indexOf("return pushPreparedRelease"));
+assert.match(promotion, /releaseBranch,receipt.commit[\s\S]*verifyReleaseSnapshot\(projectRoot\)/);
+assert.match(preparation, /distribution_snapshot\.cjs.*seal\(projectRoot\)[\s\S]*verifyReleaseSnapshot\(projectRoot\)[\s\S]*runPreparedReleaseTestSuite\(projectRoot\)/);
 let preparedSuite = null;
 release.runPreparedReleaseTestSuite("/fixture", {
   pack(root, destination) {
@@ -194,6 +200,7 @@ function publicationFixture({
     localTagTarget: () => tagged ? commit : null,
     verifyCycle: (...args) => assert.deepStrictEqual(args, [publicationRoot, version]),
     verifySnapshot: (dir) => assert.strictEqual(dir, publicationRoot),
+    assertReviewed: (dir) => assert.strictEqual(dir, publicationRoot),
     runCommand(command, args) {
       calls.push([command, ...args]);
       if (command === "git") {
@@ -252,6 +259,21 @@ for (const [options, error] of [
 ]) {
   const { calls, dependencies } = publicationFixture(options);
   assert.throws(() => release.publishRelease(publicationRoot, version, release.parseArgs(["publish", version]), dependencies), error);
+  assert(!calls.some(createdRelease));
+}
+// Even a successful candidate for an existing tag cannot skip Core review.
+for (const tagged of [false, true]) {
+  const { calls, dependencies } = publicationFixture({ tagged });
+  const gates = [];
+  dependencies.verifySnapshot = () => gates.push("snapshot");
+  dependencies.assertReviewed = (dir) => {
+    assert.strictEqual(dir, publicationRoot);
+    gates.push("review");
+    throw Error("Pending Core reviews");
+  };
+  assert.throws(() => release.publishRelease(publicationRoot, version, {}, dependencies), /Pending Core reviews/);
+  assert.deepStrictEqual(gates, ["snapshot", "review"]);
+  assert(!calls.some(([cmd, verb]) => cmd === "git" && ["tag", "push"].includes(verb)));
   assert(!calls.some(createdRelease));
 }
 const existingRelease = publicationFixture({
@@ -458,7 +480,19 @@ console.log("Release workflow tests passed.");
  let cleaned=false;
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'release-preflight-preview-'));
  const deps={prepare:()=>({root:scratch,preparation:{exitCode:0},cleanup:()=>{cleaned=true;fs.rmSync(scratch,{recursive:true,force:true});}}),suite:dir=>fs.writeFileSync(path.join(dir,'snapshot.txt'),'new')};
+ deps.assertReviewed = dir => {
+   assert.equal(dir, scratch);
+   assert.equal(fs.readFileSync(path.join(dir, 'snapshot.txt'), 'utf8'), 'new');
+ };
  release.runReleasePreflight(root,deps);
+ fs.mkdirSync(scratch);
+ cleaned = false;
+ assert.throws(() => release.runReleasePreflight(root, {
+   ...deps, assertReviewed(dir) {
+     deps.assertReviewed(dir);
+     throw Error('Pending Core reviews');
+   },
+ }), /Pending Core reviews/);
  assert.equal(cleaned,true);assert.equal(fs.readFileSync(path.join(root,'snapshot.txt'),'utf8'),'old');assert.equal(git(root,'status','--porcelain'),'');
  assert.throws(()=>release.runReleasePreflight(root,{...deps,suite:()=>{throw Error('validation failed');}}),/validation failed/);
  fs.rmSync(root,{recursive:true,force:true});
