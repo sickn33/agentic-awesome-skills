@@ -10,11 +10,17 @@ Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding a
 
 **AAS Core** lets your agent search the catalog, compare skills and explain which ones fit your project. Inspect the files and preview your selection before installing anything.
 
+> [!TIP]
+> **AAS Core for Codex** · [Install our official plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3)
+>
+> Find and compare skills in Codex or ChatGPT without any local setup.
+>
+> *“Use AAS Core to compare two code review skills for my next pull request.”*
+
 ### Start here
 
 - [**Browse the catalog**](https://aaskills.tech/core/) by topic or explore the [full index on GitHub](CATALOG.md).
 - [**Install individual skills**](#install-selected-skills-directly) with GitHub CLI and pin them to a release.
-- [**Install the official AAS Core plugin**](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) for **Codex and ChatGPT**. No local setup needed.
 - **Run AAS Core locally** with [Codex](https://aaskills.tech/docs/codex-cli-skills/) or [Claude Code](https://aaskills.tech/docs/claude-code-skills/).
 
 ### Compatible tools
