@@ -29,7 +29,7 @@ This is a **source-only operational skill**: it contains no executable scripts, 
 
 1. **User authorization and cost confirmation:** Confirm the user approves sending the prompt and any reference image to `https://open.scenepond.ai` and accepts that `POST /v1/tasks` is a paid, billable operation.
 2. **Environment credential:** Require `SCENEPOND_API_KEY` in the shell environment. Never ask the user to paste a secret key into chat, tracked files, command arguments, or logs.
-3. **Local tools and output path:** Require `curl`, `jq`, `uuidgen` (or `python3` UUID generation), `file`, and an existing user-approved destination directory in `SCENEPOND_OUTPUT_DIR`.
+3. **Local tools and output path:** Require `curl` **7.55+** (needed for `--header @-` `stdin` header reading), `jq`, `uuidgen` (or `python3` UUID generation), `file`, and an existing user-approved destination directory in `SCENEPOND_OUTPUT_DIR`.
 4. **Network and state boundaries:** Step 1 (`GET /api/pricing`) is a public read-only HTTPS request; Step 2 uploads reference media; Step 3 creates a billable remote task; Steps 4–5 read task status and write the verified media file into `SCENEPOND_OUTPUT_DIR`.
 
 ## API Contract
@@ -62,7 +62,7 @@ Never guess model IDs or parameter names (`image_url`, `last_frame_image_url`, `
 ```bash
 curl --fail --silent --show-error --connect-timeout 10 --max-time 60 \
   "https://open.scenepond.ai/api/pricing" \
-  --output "${scenepond_tmp_dir:?run workspace setup first}/pricing.json"
+  --output "${scenepond_tmp_dir:?run workspace setup first}/pricing.json" || exit 1
 
 # Inspect matching video or image models
 jq -r '.data[]
@@ -92,12 +92,12 @@ curl --fail --silent --show-error --connect-timeout 10 --max-time 90 \
   "https://open.scenepond.ai/v1/media/images" \
   --header @- \
   --form "file=@${ref_file}" \
-  --output "${scenepond_tmp_dir:?run workspace setup first}/upload.json" <<EOF
+  --output "${scenepond_tmp_dir:?run workspace setup first}/upload.json" <<EOF || exit 1
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 
 input_ref=$(jq -er '.data.reference | select(type == "string" and startswith("scenepond-input://"))' \
-  "$scenepond_tmp_dir/upload.json")
+  "$scenepond_tmp_dir/upload.json") || exit 1
 ```
 
 ### 3. Perform the Task: Submit One Idempotent Generation Request
@@ -106,7 +106,12 @@ Construct the request payload with `jq -n` against the fields confirmed in `para
 
 ```bash
 test -n "${SCENEPOND_API_KEY:-}" || { printf '%s\n' "SCENEPOND_API_KEY is unset" >&2; exit 1; }
-uuid_hex=$(uuidgen 2>/dev/null | tr -d '-\n' | tr '[:upper:]' '[:lower:]' || python3 -c 'import uuid; print(uuid.uuid4().hex)') || exit 1
+if command -v uuidgen >/dev/null 2>&1; then
+  raw_uuid=$(uuidgen) || exit 1
+  uuid_hex=$(printf '%s' "$raw_uuid" | tr -d '-\r\n' | tr '[:upper:]' '[:lower:]')
+else
+  uuid_hex=$(python3 -c 'import uuid; print(uuid.uuid4().hex)') || exit 1
+fi
 case "$uuid_hex" in
   *[!0-9a-f]*|"") printf '%s\n' "Failed to generate valid UUID for Idempotency-Key" >&2; exit 1 ;;
 esac
@@ -161,7 +166,7 @@ while :; do
   curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
     "https://open.scenepond.ai/v1/tasks/${task_id}" \
     --header @- \
-    --output "${scenepond_tmp_dir:?run workspace setup first}/task.json" <<EOF
+    --output "${scenepond_tmp_dir:?run workspace setup first}/task.json" <<EOF || exit 1
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 
