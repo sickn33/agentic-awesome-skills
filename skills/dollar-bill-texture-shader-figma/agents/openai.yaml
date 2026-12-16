@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dollar Bill Texture Shader · Figma"
+  short_description: "Engrave photos with fine ink lines and selective color"
+  default_prompt: "Use $dollar-bill-texture-shader-figma to engrave this photo in navy on ivory paper while preserving the terracotta rooftops."
