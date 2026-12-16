@@ -136,6 +136,17 @@ for (const name of ["source-validation", "artifact-preview"]) {
   assert.match(metadata.jobs[name].if, /needs\.technical-plan\.outputs\.needed == 'true'/);
 }
 
+test("Core review gates only protected release PRs and precedes both kinds of distribution", () => {
+  for (const workflow of [ci, metadata]) {
+    const gates = workflow.jobs["pr-policy"].steps.filter(step => step.run?.includes("core_review.cjs"));
+    assert.equal(gates.length, 1);
+    assert.match(gates[0].if, /startsWith\(github.head_ref, 'release\/v'\)/);
+    assert.match(gates[0].run, /assertReviewed\(process.cwd\(\)\).*"\$RUNNER_TEMP\/pr-policy-main\/tools\/scripts\/core_review.cjs"/);
+  }
+  assert.match(commands(candidate.jobs.runtime), /npm run distribution:verify\s+npm run core:review[\s\S]*distribution_pack\.cjs/);
+  assert.match(commands(catalog.jobs.candidate), /npm run check:aas-v1-catalog\s+npm run core:review[\s\S]*catalog_distribution\.cjs/);
+});
+
 test("dedicated PR jobs use the generated exact-head preview and preserve the fast path", () => {
   const prerequisites = ci.jobs["source-prerequisites"];
   const { checkPlan, splitComponentChecks } = require("../../lib/maintenance-impact.js");

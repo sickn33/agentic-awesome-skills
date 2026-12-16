@@ -9,18 +9,15 @@ const { parseAllDocuments } = require("yaml");
 const { sha256 } = require("../lib/aas-v1/canonical-json");
 const { MAX_READ_BYTES, readSkillFileBytes } = require("../lib/aas-v1/skill-files");
 const { loadBundledCatalog } = require("../lib/aas-v1/catalog");
-const { reviewedView } = require("../../apps/core-remote/reviewed.cjs");
+const { classify, readLedger } = require("./core_review.cjs");
 
-function availability(skills, ledger) {
-  const available = new Set(reviewedView(skills, ledger).ids);
+function availability(skills, ledger, exclusions = {}) {
+  const { enabled, excluded, pending } = classify(skills, ledger, exclusions);
   const known = new Set(skills.map(s => s.id));
-  const stale = Object.keys(ledger).filter(id => !available.has(id)).sort();
-  return {
-    enabled: available.size,
-    changed: stale.filter(id => known.has(id)),
-    absent: stale.filter(id => !known.has(id)),
-    discoveryOnly: skills.filter(s => !Object.hasOwn(ledger, s.id)).length,
-  };
+  const unrecorded = pending.filter(row => row.issue === "unreviewed").map(row => row.id).sort();
+  const changed = pending.filter(row => row.issue !== "unreviewed").map(row => row.id).sort();
+  const absent = [...new Set([...Object.keys(ledger), ...Object.keys(exclusions)])].filter(id => !known.has(id)).sort();
+  return { enabled, excluded, changed, absent, discoveryOnly: unrecorded.length, unrecorded };
 }
 
 function portable(file) {
@@ -153,7 +150,7 @@ function similarDescriptions(skills) {
   return pairs;
 }
 
-function audit(root, catalog, ledger) {
+function audit(root, catalog, ledger, exclusions = {}) {
   const footprints = [];
   const findings = [];
   const aliases = new Map();
@@ -259,7 +256,7 @@ function audit(root, catalog, ledger) {
     if (targets.size === 1) group.sharedTarget = [...targets][0];
   }
   return {
-    digest: catalog.digest, counts, availability: availability(catalog.skills, ledger),
+    digest: catalog.digest, counts, availability: availability(catalog.skills, ledger, exclusions),
     duplicates, similar: similarDescriptions(catalog.skills), findings,
     footprints: footprints.sort((a, b) => b.bytes - a.bytes),
   };
@@ -271,9 +268,15 @@ function summarize(report) {
   return [
     "### Catalog review",
     `${counts.skills} guides, ${counts.files} files, ${counts.markdown} Markdown documents. ${view.enabled} readable on reviewed Core.`,
-    `Review needed for ${ids.length} recorded fingerprints (changed or absent): ${ids.slice(0, 40).join(", ") || "none"}.`,
+    `Changed, conflicting or retired decisions (${ids.length}): ${ids.slice(0, 40).join(", ") || "none"}.`,
+    `${view.excluded} reviewed exclusions. ${view.changed.length + view.unrecorded.length} pending Core reviews.`,
     `${view.discoveryOnly} IDs without a review record. Check provenance and bundled files before granting access.`,
-    `${findings.length} static review leads and ${duplicates.length} identical description/body groups. Run node tools/scripts/catalog_quality.cjs for paths. No automatic approval.`,
+    ...(view.unrecorded.length ? [
+      "<details><summary>Core IDs without fingerprints (discovery only)</summary>", "",
+      ...view.unrecorded.map(id => "- `" + id.replace(/[^a-zA-Z0-9_.-]/g, "?") + "`"),
+      "", "</details>",
+    ] : []),
+    `${findings.length} static review leads and ${duplicates.length} identical description/body groups. Run node tools/scripts/catalog_quality.cjs for paths. Run npm run core:review before release. No automatic approval.`,
   ].join("\n");
 }
 
@@ -324,7 +327,7 @@ function checkMirrors(root, catalog, compatibility) {
 function run(root, mirrors = false) {
   const catalog = loadBundledCatalog({ root });
   const ledger = JSON.parse(fs.readFileSync(path.join(root, "apps/core-remote/reviewed-bundles.json"), "utf8"));
-  const report = audit(root, catalog, ledger);
+  const report = audit(root, catalog, ledger, readLedger(root, "excluded"));
   if (mirrors) {
     const compatibility = JSON.parse(readSkillFileBytes(root, "data/plugin-compatibility.json", 32 * 1024 * 1024));
     report.mirrors = checkMirrors(root, catalog, compatibility);
