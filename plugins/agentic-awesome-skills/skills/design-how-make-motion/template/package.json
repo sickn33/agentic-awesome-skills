@@ -16,12 +16,12 @@
     "theme": "node scripts/theme-from-site.mjs"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.546",
-    "@remotion/cli": "4.0.546",
-    "@remotion/renderer": "4.0.546",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/renderer": "4.0.547",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.546"
+    "remotion": "4.0.547"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
@@ -31,6 +31,7 @@
     "node": ">=22.6"
   },
   "overrides": {
-    "ws": "^8.23.1"
+    "ws": "^8.23.1",
+    "semver@7.5.3": "7.8.6"
   }
 }

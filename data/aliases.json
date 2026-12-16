@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T22:44:38.000Z",
+  "generatedAt": "2026-12-16T07:54:53.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -35,6 +35,7 @@
     "application-performance-optimization": "application-performance-performance-optimization",
     "appstream-desktop-audit": "appstream-desktop-launchable-audit",
     "ask-questions-underspecified": "ask-questions-if-underspecified",
+    "astra-video-guard": "astra-video-rough-cut-budget-guard",
     "asyncapi-v3-testing": "asyncapi-v3-operation-contract-testing",
     "azure-ai-dotnet": "azure-ai-agents-persistent-dotnet",
     "azure-ai-java": "azure-ai-agents-persistent-java",
@@ -356,6 +357,7 @@
     "performance-testing-ai": "performance-testing-review-ai-review",
     "performance-testing-agent": "performance-testing-review-multi-agent-review",
     "pkg-config-testing": "pkg-config-static-link-closure-testing",
+    "podcast-splitscreen-reframe": "podcast-splitscreen-916-reframe",
     "polis-protocol-agents": "polis-protocol-a-self-optimizing-city-of-agents",
     "post-quantum-research": "post-quantum-crypto-research",
     "powershell-json-roundtrip": "powershell-json-timestamp-roundtrip",

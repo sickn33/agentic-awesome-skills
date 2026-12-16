@@ -2074,6 +2074,40 @@
     }
   },
   {
+    "id": "agentapigate-web-data-mcp",
+    "path": "skills/agentapigate-web-data-mcp",
+    "category": "development",
+    "name": "agentapigate-web-data-mcp",
+    "description": "Query live Google SERP, news, B2B company firmographics, ATS jobs, and e-commerce prices in normalized JSON via AgentAPIGate's read-only MCP server.",
+    "risk": "critical",
+    "source": "https://github.com/agentapigate-dev/web-search-mcp-skill",
+    "date_added": "2026-12-09",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "agentapigate-dev/web-search-mcp-skill",
+    "license": "MIT",
+    "license_source": "https://raw.githubusercontent.com/agentapigate-dev/web-search-mcp-skill/main/LICENSE",
+    "tags": [
+      "mcp",
+      "web-search",
+      "serp",
+      "b2b-enrichment",
+      "ecommerce",
+      "x402"
+    ]
+  },
+  {
     "id": "agentflow",
     "path": "skills/agentflow",
     "category": "agent-orchestration",
@@ -7630,6 +7664,43 @@
       "codemod",
       "refactoring",
       "static-analysis"
+    ]
+  },
+  {
+    "id": "astra-video-rough-cut-budget-guard",
+    "path": "skills/astra-video-rough-cut-budget-guard",
+    "category": "media",
+    "name": "astra-video-rough-cut-budget-guard",
+    "description": "Pre-chunk long raw videos locally with FFmpeg/FFprobe (or the zero-dependency MIT astra-video-guard CLI) to stay under GPT-6.3 Astra's 272K input-token pricing cliff, produce bounded rough-cut EDLs, cut directly from the high-res master non-destructively, and verify -14 LUFS & 9:16 safe zones.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-15",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/d182c02dd52649fb65e296b079d21f61c2ed7b82/LICENSE",
+    "tags": [
+      "ffmpeg",
+      "ffprobe",
+      "video",
+      "gpt-6-3-astra",
+      "codex",
+      "editing",
+      "proxy",
+      "youtube-shorts",
+      "podcast"
     ]
   },
   {
@@ -18351,6 +18422,34 @@
       "antigravity",
       "gemini",
       "i18n"
+    ]
+  },
+  {
+    "id": "browser-dst-fold-check",
+    "path": "skills/browser-dst-fold-check",
+    "category": "development",
+    "name": "browser-dst-fold-check",
+    "description": "Check whether a browser agenda distinguishes two bookings in the repeated hour when daylight saving time ends. Use when the same local time appears twice or a slot seems missing.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "browser-testing",
+      "datetime",
+      "localization"
     ]
   },
   {
@@ -30752,6 +30851,36 @@
     }
   },
   {
+    "id": "difftorule",
+    "path": "skills/difftorule",
+    "category": "data",
+    "name": "difftorule",
+    "description": "Infer deterministic business rules and restricted SQL from before/after CSV/XLSX diffs, resolve ambiguity with Q(x), and gate 3-lane updates.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "data-engineering",
+      "spreadsheet-diff",
+      "rule-synthesis",
+      "sql-export",
+      "cli"
+    ]
+  },
+  {
     "id": "digital-forensics",
     "path": "skills/digital-forensics",
     "category": "security",
@@ -33291,9 +33420,9 @@
   {
     "id": "ejentum-reasoning-harness",
     "path": "skills/ejentum-reasoning-harness",
-    "category": "ai-ml",
+    "category": "uncategorized",
     "name": "ejentum-reasoning-harness",
-    "description": "MCP server exposing four cognitive harness modes (reasoning, code, anti-deception, memory). Each call returns an engineered scaffold (failure pattern, procedure, suppression vectors, falsification test) the agent ingests before generating.",
+    "description": "MCP server exposing four cognitive harness modes (reasoning, code, anti-deception, memory). Each call returns an engineered scaffold (failure pattern, procedure, suppression vectors, falsification test) for optional review.",
     "risk": "critical",
     "source": "community",
     "date_added": "2026-05-10",
@@ -33304,7 +33433,7 @@
       },
       "setup": {
         "type": "manual",
-        "summary": "Install the ejentum-mcp MCP server (`npx -y ejentum-mcp`) and provide an EJENTUM_API_KEY env var (free tier: 100 calls, no card, at https://ejentum.com/pricing). Add the server to your client's mcpServers config (Claude Code, Cursor, Cline, Windsurf, Codex CLI, Gemini CLI, Antigravity, or VS Code Copilot Chat).",
+        "summary": "Review the package and dependencies before approving ejentum-mcp@0.2.2 and provide an EJENTUM_API_KEY env var (free tier: 100 calls, no card, at https://ejentum.com/pricing). Add the server to your client's mcpServers config (Claude Code, Cursor, Cline, Windsurf, Codex CLI, Gemini CLI, Antigravity, or VS Code Copilot Chat).",
         "docs": "https://github.com/ejentum/ejentum-mcp#installation"
       },
       "reasons": [
@@ -49455,6 +49584,39 @@
     "license_source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
   },
   {
+    "id": "inspect-ai-regression-check",
+    "path": "skills/inspect-ai-regression-check",
+    "category": "development",
+    "name": "inspect-ai-regression-check",
+    "description": "Compare two saved Inspect AI evaluation logs against a planned roster. Find regressions hidden by unchanged accuracy, account for missing scores and optionally make a replay for review.",
+    "risk": "safe",
+    "source": "https://github.com/hermes-labs-ai/eval-coverage-check",
+    "date_added": "2026-12-15",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "hermes-labs-ai/eval-coverage-check",
+    "license": "MIT",
+    "license_source": "https://github.com/hermes-labs-ai/eval-coverage-check/blob/87d13e40a43172bef7fdd0d0f0c1fabad12dd151/LICENSE",
+    "tags": [
+      "inspect-ai",
+      "evaluation",
+      "regression-testing",
+      "missing-scores",
+      "model-comparison"
+    ]
+  },
+  {
     "id": "instagram",
     "path": "skills/instagram",
     "category": "marketing",
@@ -54206,6 +54368,36 @@
       "cross-jurisdictional",
       "compliance",
       "scaffolding"
+    ]
+  },
+  {
+    "id": "light-rsi",
+    "path": "skills/light-rsi",
+    "category": "development",
+    "name": "light-rsi",
+    "description": "Keep acceptance criteria and review prompts with a project, then have fresh sessions check raw results across repeated rounds.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-15",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "tags": [
+      "review",
+      "verification",
+      "workflow",
+      "project-files"
     ]
   },
   {
@@ -63295,6 +63487,40 @@
     ]
   },
   {
+    "id": "nidooffice",
+    "path": "skills/nidooffice",
+    "category": "productivity",
+    "name": "nidooffice",
+    "description": "Create, read, audit, convert and edit local DOCX, XLSX, PPTX and PDF files via NidoOffice CLI and MCP without cloud uploads.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-15",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "office",
+      "docx",
+      "xlsx",
+      "pptx",
+      "pdf",
+      "mcp",
+      "local-first",
+      "spreadsheets",
+      "presentations"
+    ]
+  },
+  {
     "id": "nika",
     "path": "skills/nika",
     "category": "workflow",
@@ -65164,6 +65390,41 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "og-social-card-audit",
+    "path": "skills/og-social-card-audit",
+    "category": "development",
+    "name": "og-social-card-audit",
+    "description": "Audit a web repository's OpenGraph/Twitter social preview cards, favicon/PWA icon matrix (180x180, 192x192, 512x512), relative og:image bugs, and oversized (>500 KB) LCP images offline before launch.",
+    "risk": "safe",
+    "source": "https://github.com/RaphaelAI-OpenLab/raphael-agent-skills",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "RaphaelAI-OpenLab/raphael-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/RaphaelAI-OpenLab/raphael-agent-skills/blob/118591825da62546d8f594c4aa488b6ce98355e7/LICENSE",
+    "tags": [
+      "opengraph",
+      "social-cards",
+      "favicon",
+      "lcp",
+      "web-performance",
+      "visual-assets",
+      "qa"
+    ]
   },
   {
     "id": "og-tag-generator",
@@ -67466,6 +67727,36 @@
     ]
   },
   {
+    "id": "parlayapi-archive-coverage",
+    "path": "skills/parlayapi-archive-coverage",
+    "category": "data",
+    "name": "parlayapi-archive-coverage",
+    "description": "Check historical sports odds coverage for an exact sport and source in ParlayAPI. Use before a backtest to catch empty source filters, date gaps and rows without verified prices.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "sports-data",
+      "historical-odds",
+      "data-quality",
+      "backtesting",
+      "parlayapi"
+    ]
+  },
+  {
     "id": "particle-system",
     "path": "skills/particle-system",
     "category": "uncategorized",
@@ -69394,6 +69685,44 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "podcast-splitscreen-916-reframe",
+    "path": "skills/podcast-splitscreen-916-reframe",
+    "category": "media",
+    "name": "podcast-splitscreen-916-reframe",
+    "description": "Convert 16:9 two-speaker podcasts into 1080x1920 (9:16) stacked split-screen Shorts locally via FFmpeg with distortion-free 1080x960 halves, 1-frame alignment proof, -14 LUFS loudness, and non-destructive (-n) writes.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-15",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/6f9bbee064bc6b1f147cf86f99bd43a8e7a07cad/LICENSE",
+    "tags": [
+      "ffmpeg",
+      "ffprobe",
+      "podcast",
+      "video",
+      "youtube-shorts",
+      "tiktok",
+      "reels",
+      "split-screen",
+      "reframe",
+      "lufs"
+    ]
   },
   {
     "id": "podman",
@@ -74413,6 +74742,37 @@
     ]
   },
   {
+    "id": "receipts",
+    "path": "skills/receipts",
+    "category": "development",
+    "name": "receipts",
+    "description": "Review, rate, or honestly assess a coding project: verified how-done, remaining agent-hours, hell zone, and next steps.",
+    "risk": "safe",
+    "source": "community",
+    "date_added": "2026-12-15",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ARYAN007H/agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ARYAN007H/agent-skills/blob/main/LICENSE",
+    "tags": [
+      "agent-workflows",
+      "project-assessment",
+      "estimates"
+    ]
+  },
+  {
     "id": "receiving-code-review",
     "path": "skills/receiving-code-review",
     "category": "workflow",
@@ -77591,6 +77951,36 @@
     "source_repo": "BagelHole/DevOps-Security-Agent-Skills",
     "license": "MIT",
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
+  },
+  {
+    "id": "runware-media",
+    "path": "skills/runware-media",
+    "category": "media",
+    "name": "runware-media",
+    "description": "Generate images, videos, audio and 3D through the Runware API: read the model's public schema and price, estimate the price, get approval, submit once as an async task, poll and download.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-14",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "runware",
+      "image-generation",
+      "video-generation",
+      "audio-generation",
+      "media-api"
+    ]
   },
   {
     "id": "rust",
@@ -88285,6 +88675,36 @@
       "food-delivery",
       "meituan",
       "eleme"
+    ]
+  },
+  {
+    "id": "takhrij",
+    "path": "skills/takhrij",
+    "category": "data",
+    "name": "takhrij",
+    "description": "Verify Quranic verses, classical Arabic hadith citations, and known fabrications offline before emitting or merging text using the takhrij CLI or MCP.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "citation-verification",
+      "guardrail",
+      "rust",
+      "mcp",
+      "sarif"
     ]
   },
   {

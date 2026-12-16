@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14T22:44:38.000Z",
-  "total": 3810,
+  "generatedAt": "2026-12-16T07:54:53.000Z",
+  "total": 3823,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -2521,6 +2521,42 @@
         "works"
       ],
       "path": "skills/agent-tool-builder/SKILL.md"
+    },
+    {
+      "id": "agentapigate-web-data-mcp",
+      "canonical_id": "agentapigate-web-data-mcp",
+      "name": "agentapigate-web-data-mcp",
+      "description": "Query live Google SERP, news, B2B company firmographics, ATS jobs, and e-commerce prices in normalized JSON via AgentAPIGate's read-only MCP server.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/agentapigate-dev/web-search-mcp-skill",
+      "source_type": "community",
+      "source_repo": "agentapigate-dev/web-search-mcp-skill",
+      "license": "MIT",
+      "license_source": "https://raw.githubusercontent.com/agentapigate-dev/web-search-mcp-skill/main/LICENSE",
+      "tags": [
+        "mcp",
+        "web-search",
+        "serp",
+        "b2b-enrichment",
+        "ecommerce",
+        "x402"
+      ],
+      "triggers": [
+        "mcp",
+        "web-search",
+        "serp",
+        "b2b-enrichment",
+        "ecommerce",
+        "x402",
+        "agentapigate",
+        "web",
+        "data",
+        "query",
+        "live",
+        "google"
+      ],
+      "path": "skills/agentapigate-web-data-mcp/SKILL.md"
     },
     {
       "id": "agentflow",
@@ -8800,6 +8836,45 @@
         "structurally"
       ],
       "path": "skills/ast-grep-codemods/SKILL.md"
+    },
+    {
+      "id": "astra-video-rough-cut-budget-guard",
+      "canonical_id": "astra-video-rough-cut-budget-guard",
+      "name": "astra-video-rough-cut-budget-guard",
+      "description": "Pre-chunk long raw videos locally with FFmpeg/FFprobe (or the zero-dependency MIT astra-video-guard CLI) to stay under GPT-6.3 Astra's 272K input-token pricing cliff, produce bounded rough-cut EDLs, cut directly from the high-res master non-destructively, and verify -14 LUFS & 9:16 safe zones.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/d182c02dd52649fb65e296b079d21f61c2ed7b82/LICENSE",
+      "tags": [
+        "ffmpeg",
+        "ffprobe",
+        "video",
+        "gpt-6-3-astra",
+        "codex",
+        "editing",
+        "proxy",
+        "youtube-shorts",
+        "podcast"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "ffprobe",
+        "video",
+        "gpt-6-3-astra",
+        "codex",
+        "editing",
+        "proxy",
+        "youtube-shorts",
+        "podcast",
+        "astra",
+        "rough",
+        "cut"
+      ],
+      "path": "skills/astra-video-rough-cut-budget-guard/SKILL.md"
     },
     {
       "id": "astro",
@@ -21806,6 +21881,36 @@
         "automate"
       ],
       "path": "skills/browser-bridge/SKILL.md"
+    },
+    {
+      "id": "browser-dst-fold-check",
+      "canonical_id": "browser-dst-fold-check",
+      "name": "browser-dst-fold-check",
+      "description": "Check whether a browser agenda distinguishes two bookings in the repeated hour when daylight saving time ends. Use when the same local time appears twice or a slot seems missing.",
+      "category": "development",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "browser-testing",
+        "datetime",
+        "localization"
+      ],
+      "triggers": [
+        "browser-testing",
+        "datetime",
+        "localization",
+        "browser",
+        "dst",
+        "fold",
+        "check",
+        "whether",
+        "agenda",
+        "distinguishes",
+        "two",
+        "bookings"
+      ],
+      "path": "skills/browser-dst-fold-check/SKILL.md"
     },
     {
       "id": "browser-extension-builder",
@@ -36988,6 +37093,38 @@
       "path": "skills/differential-review/SKILL.md"
     },
     {
+      "id": "difftorule",
+      "canonical_id": "difftorule",
+      "name": "difftorule",
+      "description": "Infer deterministic business rules and restricted SQL from before/after CSV/XLSX diffs, resolve ambiguity with Q(x), and gate 3-lane updates.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "data-engineering",
+        "spreadsheet-diff",
+        "rule-synthesis",
+        "sql-export",
+        "cli"
+      ],
+      "triggers": [
+        "data-engineering",
+        "spreadsheet-diff",
+        "rule-synthesis",
+        "sql-export",
+        "cli",
+        "difftorule",
+        "infer",
+        "deterministic",
+        "business",
+        "rules",
+        "restricted",
+        "sql"
+      ],
+      "path": "skills/difftorule/SKILL.md"
+    },
+    {
       "id": "digital-forensics",
       "canonical_id": "digital-forensics",
       "name": "digital-forensics",
@@ -39831,8 +39968,8 @@
       "id": "ejentum-reasoning-harness",
       "canonical_id": "ejentum-reasoning-harness",
       "name": "ejentum-reasoning-harness",
-      "description": "MCP server exposing four cognitive harness modes (reasoning, code, anti-deception, memory). Each call returns an engineered scaffold (failure pattern, procedure, suppression vectors, falsification test) the agent ingests before generating.",
-      "category": "ai-ml",
+      "description": "MCP server exposing four cognitive harness modes (reasoning, code, anti-deception, memory). Each call returns an engineered scaffold (failure pattern, procedure, suppression vectors, falsification test) for optional review.",
+      "category": "uncategorized",
       "risk": "critical",
       "source": "community",
       "source_type": "community",
@@ -58023,6 +58160,41 @@
       "path": "skills/input-systems/SKILL.md"
     },
     {
+      "id": "inspect-ai-regression-check",
+      "canonical_id": "inspect-ai-regression-check",
+      "name": "inspect-ai-regression-check",
+      "description": "Compare two saved Inspect AI evaluation logs against a planned roster. Find regressions hidden by unchanged accuracy, account for missing scores and optionally make a replay for review.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/hermes-labs-ai/eval-coverage-check",
+      "source_type": "community",
+      "source_repo": "hermes-labs-ai/eval-coverage-check",
+      "license": "MIT",
+      "license_source": "https://github.com/hermes-labs-ai/eval-coverage-check/blob/87d13e40a43172bef7fdd0d0f0c1fabad12dd151/LICENSE",
+      "tags": [
+        "inspect-ai",
+        "evaluation",
+        "regression-testing",
+        "missing-scores",
+        "model-comparison"
+      ],
+      "triggers": [
+        "inspect-ai",
+        "evaluation",
+        "regression-testing",
+        "missing-scores",
+        "model-comparison",
+        "inspect",
+        "ai",
+        "regression",
+        "check",
+        "compare",
+        "two",
+        "saved"
+      ],
+      "path": "skills/inspect-ai-regression-check/SKILL.md"
+    },
+    {
       "id": "instagram",
       "canonical_id": "instagram",
       "name": "instagram",
@@ -63457,6 +63629,38 @@
         "automation"
       ],
       "path": "skills/libreoffice/writer/SKILL.md"
+    },
+    {
+      "id": "light-rsi",
+      "canonical_id": "light-rsi",
+      "name": "light-rsi",
+      "description": "Keep acceptance criteria and review prompts with a project, then have fresh sessions check raw results across repeated rounds.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "tags": [
+        "review",
+        "verification",
+        "workflow",
+        "project-files"
+      ],
+      "triggers": [
+        "review",
+        "verification",
+        "workflow",
+        "project-files",
+        "light",
+        "rsi",
+        "keep",
+        "acceptance",
+        "criteria",
+        "prompts",
+        "then",
+        "fresh"
+      ],
+      "path": "skills/light-rsi/SKILL.md"
     },
     {
       "id": "lightning-architecture-review",
@@ -73718,6 +73922,42 @@
       "path": "skills/nia-teams-agent-bridge/SKILL.md"
     },
     {
+      "id": "nidooffice",
+      "canonical_id": "nidooffice",
+      "name": "nidooffice",
+      "description": "Create, read, audit, convert and edit local DOCX, XLSX, PPTX and PDF files via NidoOffice CLI and MCP without cloud uploads.",
+      "category": "productivity",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "office",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf",
+        "mcp",
+        "local-first",
+        "spreadsheets",
+        "presentations"
+      ],
+      "triggers": [
+        "office",
+        "docx",
+        "xlsx",
+        "pptx",
+        "pdf",
+        "mcp",
+        "local-first",
+        "spreadsheets",
+        "presentations",
+        "nidooffice",
+        "read",
+        "audit"
+      ],
+      "path": "skills/nidooffice/SKILL.md"
+    },
+    {
       "id": "nika",
       "canonical_id": "nika",
       "name": "nika",
@@ -75919,6 +76159,43 @@
         "microsoft"
       ],
       "path": "skills/office-productivity/SKILL.md"
+    },
+    {
+      "id": "og-social-card-audit",
+      "canonical_id": "og-social-card-audit",
+      "name": "og-social-card-audit",
+      "description": "Audit a web repository's OpenGraph/Twitter social preview cards, favicon/PWA icon matrix (180x180, 192x192, 512x512), relative og:image bugs, and oversized (>500 KB) LCP images offline before launch.",
+      "category": "development",
+      "risk": "safe",
+      "source": "https://github.com/RaphaelAI-OpenLab/raphael-agent-skills",
+      "source_type": "official",
+      "source_repo": "RaphaelAI-OpenLab/raphael-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/RaphaelAI-OpenLab/raphael-agent-skills/blob/118591825da62546d8f594c4aa488b6ce98355e7/LICENSE",
+      "tags": [
+        "opengraph",
+        "social-cards",
+        "favicon",
+        "lcp",
+        "web-performance",
+        "visual-assets",
+        "qa"
+      ],
+      "triggers": [
+        "opengraph",
+        "social-cards",
+        "favicon",
+        "lcp",
+        "web-performance",
+        "visual-assets",
+        "qa",
+        "og",
+        "social",
+        "card",
+        "audit",
+        "web"
+      ],
+      "path": "skills/og-social-card-audit/SKILL.md"
     },
     {
       "id": "og-tag-generator",
@@ -78483,6 +78760,38 @@
       "path": "skills/parcel-coupon/SKILL.md"
     },
     {
+      "id": "parlayapi-archive-coverage",
+      "canonical_id": "parlayapi-archive-coverage",
+      "name": "parlayapi-archive-coverage",
+      "description": "Check historical sports odds coverage for an exact sport and source in ParlayAPI. Use before a backtest to catch empty source filters, date gaps and rows without verified prices.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sports-data",
+        "historical-odds",
+        "data-quality",
+        "backtesting",
+        "parlayapi"
+      ],
+      "triggers": [
+        "sports-data",
+        "historical-odds",
+        "data-quality",
+        "backtesting",
+        "parlayapi",
+        "archive",
+        "coverage",
+        "check",
+        "historical",
+        "sports",
+        "odds",
+        "exact"
+      ],
+      "path": "skills/parlayapi-archive-coverage/SKILL.md"
+    },
+    {
       "id": "particle-system",
       "canonical_id": "particle-system",
       "name": "particle-system",
@@ -80693,6 +81002,46 @@
         "api"
       ],
       "path": "skills/podcast-generation/SKILL.md"
+    },
+    {
+      "id": "podcast-splitscreen-916-reframe",
+      "canonical_id": "podcast-splitscreen-916-reframe",
+      "name": "podcast-splitscreen-916-reframe",
+      "description": "Convert 16:9 two-speaker podcasts into 1080x1920 (9:16) stacked split-screen Shorts locally via FFmpeg with distortion-free 1080x960 halves, 1-frame alignment proof, -14 LUFS loudness, and non-destructive (-n) writes.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/6f9bbee064bc6b1f147cf86f99bd43a8e7a07cad/LICENSE",
+      "tags": [
+        "ffmpeg",
+        "ffprobe",
+        "podcast",
+        "video",
+        "youtube-shorts",
+        "tiktok",
+        "reels",
+        "split-screen",
+        "reframe",
+        "lufs"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "ffprobe",
+        "podcast",
+        "video",
+        "youtube-shorts",
+        "tiktok",
+        "reels",
+        "split-screen",
+        "reframe",
+        "lufs",
+        "splitscreen",
+        "916"
+      ],
+      "path": "skills/podcast-splitscreen-916-reframe/SKILL.md"
     },
     {
       "id": "podman",
@@ -86314,6 +86663,39 @@
       "path": "skills/receipt-accounting/SKILL.md"
     },
     {
+      "id": "receipts",
+      "canonical_id": "receipts",
+      "name": "receipts",
+      "description": "Review, rate, or honestly assess a coding project: verified how-done, remaining agent-hours, hell zone, and next steps.",
+      "category": "development",
+      "risk": "safe",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "ARYAN007H/agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ARYAN007H/agent-skills/blob/main/LICENSE",
+      "tags": [
+        "agent-workflows",
+        "project-assessment",
+        "estimates"
+      ],
+      "triggers": [
+        "agent-workflows",
+        "project-assessment",
+        "estimates",
+        "receipts",
+        "review",
+        "rate",
+        "honestly",
+        "assess",
+        "coding",
+        "verified",
+        "how",
+        "done"
+      ],
+      "path": "skills/receipts/SKILL.md"
+    },
+    {
       "id": "receiving-code-review",
       "canonical_id": "receiving-code-review",
       "name": "receiving-code-review",
@@ -89840,6 +90222,38 @@
         "documenting"
       ],
       "path": "skills/runbook-creation/SKILL.md"
+    },
+    {
+      "id": "runware-media",
+      "canonical_id": "runware-media",
+      "name": "runware-media",
+      "description": "Generate images, videos, audio and 3D through the Runware API: read the model's public schema and price, estimate the price, get approval, submit once as an async task, poll and download.",
+      "category": "media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "runware",
+        "image-generation",
+        "video-generation",
+        "audio-generation",
+        "media-api"
+      ],
+      "triggers": [
+        "runware",
+        "image-generation",
+        "video-generation",
+        "audio-generation",
+        "media-api",
+        "media",
+        "generate",
+        "images",
+        "videos",
+        "audio",
+        "3d",
+        "through"
+      ],
+      "path": "skills/runware-media/SKILL.md"
     },
     {
       "id": "rust-arc-swap-snapshot-reads",
@@ -102254,6 +102668,38 @@
         "red"
       ],
       "path": "skills/takeout-coupon/SKILL.md"
+    },
+    {
+      "id": "takhrij",
+      "canonical_id": "takhrij",
+      "name": "takhrij",
+      "description": "Verify Quranic verses, classical Arabic hadith citations, and known fabrications offline before emitting or merging text using the takhrij CLI or MCP.",
+      "category": "data",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "citation-verification",
+        "guardrail",
+        "rust",
+        "mcp",
+        "sarif"
+      ],
+      "triggers": [
+        "citation-verification",
+        "guardrail",
+        "rust",
+        "mcp",
+        "sarif",
+        "takhrij",
+        "verify",
+        "quranic",
+        "verses",
+        "classical",
+        "arabic",
+        "hadith"
+      ],
+      "path": "skills/takhrij/SKILL.md"
     },
     {
       "id": "talivia-agent-kit",
