@@ -42,6 +42,40 @@ Summarize the most important change for users in one short paragraph.
 
 - Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
 
+## [22.5.0] - 2026-12-16 - "Video editing, data checks and browser testing"
+
+Nine new skills bring the catalog from 3,810 to 3,819. Turn a two-person podcast into a vertical clip, find regressions hidden by evaluation averages or test a booking calendar when clocks turn back.
+
+### New skills
+
+- Prepare long recordings with astra-video-rough-cut-budget-guard, reframe interviews with podcast-splitscreen-916-reframe and check estimated costs before generating media with runware-media.
+- Edit local documents with nidooffice, infer rules from paired spreadsheets with difftorule and check Arabic citations with takhrij.
+- Audit social previews with og-social-card-audit, distinguish repeated hours with browser-dst-fold-check and compare saved evaluation runs with inspect-ai-regression-check.
+
+### Improvements
+
+- Explain LintLang retry findings without sharing the original input. Stage a local copy from the selected release when GitHub CLI discovery fails.
+- Core guides first reads and retries and makes 279 additional reviewed bundles available ([#3261](https://github.com/sickn33/agentic-awesome-skills/pull/3261)).
+
+### Security and distribution
+
+- Release validation checks that every catalog skill has a current Core decision ([#3267](https://github.com/sickn33/agentic-awesome-skills/pull/3267)).
+
+### Contributors
+
+- @liuxiaopai-ai ([#3270](https://github.com/sickn33/agentic-awesome-skills/pull/3270))
+- @codercor ([#3269](https://github.com/sickn33/agentic-awesome-skills/pull/3269))
+- @codercor ([#3268](https://github.com/sickn33/agentic-awesome-skills/pull/3268))
+- @yushui2022 ([#3264](https://github.com/sickn33/agentic-awesome-skills/pull/3264))
+- @roli-lpci ([#3231](https://github.com/sickn33/agentic-awesome-skills/pull/3231))
+- @roli-lpci ([#3229](https://github.com/sickn33/agentic-awesome-skills/pull/3229))
+- @rhinorescuejason-cpu ([#3227](https://github.com/sickn33/agentic-awesome-skills/pull/3227))
+- @Undertone0809 ([#3225](https://github.com/sickn33/agentic-awesome-skills/pull/3225))
+- @vadim-runware ([#3224](https://github.com/sickn33/agentic-awesome-skills/pull/3224))
+- @stevedat ([#3223](https://github.com/sickn33/agentic-awesome-skills/pull/3223))
+- @rhinorescuejason-cpu ([#3222](https://github.com/sickn33/agentic-awesome-skills/pull/3222))
+- @roli-lpci ([#3220](https://github.com/sickn33/agentic-awesome-skills/pull/3220))
+
 ## [22.4.0] - 2026-12-14 - "Animation, video and research workflows"
 
 The catalog grows from 3,778 to 3,810 skills with 32 additions. New guides cover animation timing, local video clipping, cited Wikipedia searches and document extraction.
