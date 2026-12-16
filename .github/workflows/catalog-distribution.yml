@@ -53,6 +53,7 @@ jobs:
           npm run security:docs
           npm run check:warning-budget
           npm run check:aas-v1-catalog
+          npm run core:review
       - name: Build independent catalog and verify installed bytes
         env:
           REVISION: ${{ inputs.revision }}

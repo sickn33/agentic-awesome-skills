@@ -124,6 +124,7 @@ jobs:
             --base origin/main \
             --head HEAD \
             --include-release-managed
+          node -e 'require(process.argv[1]).assertReviewed(process.cwd())' "$RUNNER_TEMP/pr-policy-main/tools/scripts/core_review.cjs"
 
       - name: Set up Python for canonical reproduction
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true'
