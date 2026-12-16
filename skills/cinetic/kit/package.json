@@ -17,18 +17,18 @@
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/newsreader": "5.3.0",
     "@react-three/fiber": "9.8.2",
-    "@remotion/cli": "4.0.546",
-    "@remotion/layout-utils": "4.0.546",
-    "@remotion/motion-blur": "4.0.546",
-    "@remotion/noise": "4.0.546",
-    "@remotion/paths": "4.0.546",
-    "@remotion/shapes": "4.0.546",
-    "@remotion/three": "4.0.546",
-    "lucide-react": "1.77.0",
+    "@remotion/cli": "4.0.547",
+    "@remotion/layout-utils": "4.0.547",
+    "@remotion/motion-blur": "4.0.547",
+    "@remotion/noise": "4.0.547",
+    "@remotion/paths": "4.0.547",
+    "@remotion/shapes": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "lucide-react": "1.79.0",
     "parse5": "8.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.546",
+    "remotion": "4.0.547",
     "saxes": "6.0.0",
     "simple-icons": "16.38.0",
     "three": "0.187.0"
@@ -39,6 +39,7 @@
     "typescript": "5.9.3"
   },
   "overrides": {
-    "ws": "^8.23.1"
+    "ws": "^8.23.1",
+    "semver@7.5.3": "7.8.6"
   }
 }
