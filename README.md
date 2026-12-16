@@ -844,6 +844,7 @@ Hosted skills
 ### Additional Sources
 
 - **[Mova UI](https://github.com/Undertone0809/mova-ui/tree/main/skills/mova-ui)** provides React components and guidance for animated view transitions.
+- **[Cublet](https://github.com/Undertone0809/Cublet/tree/main/skills/cublet)** provides safe macOS disk space diagnosis and rebuildable cache cleanup workflows for coding agents.
 - **[Revyl](https://github.com/RevylAI/revyl-cli)** offers CLI workflows for testing apps on hosted mobile devices.
 - **[Health Vietnam](https://github.com/healthvietnam/healthvietnam.com)** publishes multilingual educational health resources. Keep personal health information out of public services.
 
