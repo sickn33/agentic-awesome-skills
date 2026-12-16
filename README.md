@@ -102,28 +102,33 @@ https://github.com/user-attachments/assets/270cb721-ed1e-40a4-9c53-5d41d50b1a90
 
 ## Support the Project
 
-Help keep the catalog open, maintained, and available to the builders who use it.
+If a skill saved you time, you can help us review new submissions, test the tools, and publish releases.
 
-<a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" /></a>
-
-| Support AAS | What it helps fund |
-| --- | --- |
-| [♥ Sponsor AAS](https://github.com/sponsors/sickn33) | Ongoing maintenance, reviews, and release work |
-| [Buy Me a Coffee](https://buymeacoffee.com/sickn33) | Small, direct contributions from the community |
-
-Every contribution helps us keep the skills curated, the tooling tested, and the catalog useful for the next project.
+**[Sponsor AAS on GitHub](https://github.com/sponsors/sickn33)**
 
 <a href="https://buymeacoffee.com/sickn33">
-  <img src="assets/buy-me-a-coffee-banner.png" alt="Support Agentic Awesome Skills on Buy Me a Coffee" width="420" />
+  <img src="assets/buy-me-a-coffee-banner.png" alt="Support Agentic Awesome Skills on Buy Me a Coffee" width="380" />
 </a>
+
+### Project supporters
+
+<table>
+  <tr>
+    <td colspan="3" width="450" height="46" align="center"><a href="https://learn.chatgpt.com/community/codex-for-oss"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" height="24" align="middle" alt="">&nbsp;<strong>Codex&nbsp;for&nbsp;OSS</strong></a></td>
+    <td colspan="3" width="450" height="46" align="center"><a href="https://vercel.com/open-source-program"><img src="https://vercel.com/oss/program-badge-2026.svg" height="22" align="middle" alt="Vercel OSS Program"></a></td>
+  </tr>
+  <tr>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://www.atlascloud.ai?ref=M9PEA3"><img src="https://www.atlascloud.ai/oss-program/powered-by-atlas-cloud.svg" height="22" align="middle" alt="Powered by Atlas Cloud"></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://snyk.io/"><img src="https://snyk.io/icon.png" height="24" align="middle" alt="">&nbsp;<strong>Snyk</strong></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
+  </tr>
+</table>
 
 *Security tooling support: [Snyk](https://snyk.io/).*
 
 *AI compute & model credits: [Atlas Cloud](https://atlascloud.ai/) (supporting media generation workflows via [`atlas-cloud-media`](skills/atlas-cloud-media/SKILL.md)).*
 
 *This project is tested with BrowserStack.*
-
-[![Powered by Atlas Cloud](https://www.atlascloud.ai/oss-program/powered-by-atlas-cloud.svg)](https://www.atlascloud.ai?ref=M9PEA3)
 
 ## AAS Core: Agent-First Preview
 
