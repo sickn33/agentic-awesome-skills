@@ -339,6 +339,13 @@ function runReleaseSuite(projectRoot) {
     runCommand("npm", ["run", script], projectRoot);
 }
 
+// Source main can carry an older catalog. Check the regenerated preview or
+// the exact sealed candidate, including retained candidates and tag retries.
+function verifyReleaseSnapshot(projectRoot, dependencies = {}) {
+  (dependencies.verifySnapshot || require("./distribution_snapshot.cjs").verify)(projectRoot);
+  (dependencies.assertReviewed || require("./core_review.cjs").assertReviewed)(projectRoot);
+}
+
 function runPreparedReleaseTestSuite(projectRoot, options = {}) {
   const temporary = fs.mkdtempSync(path.join(require("os").tmpdir(), "aas-release-tests-"));
   try {
@@ -365,6 +372,7 @@ function runReleasePreflight(projectRoot, dependencies = {}) {
   try {
     if (preview.preparation.exitCode || !preview.root) throw new Error(preview.preparation.output);
     (dependencies.suite || runReleaseSuite)(preview.root);
+    (dependencies.assertReviewed || require("./core_review.cjs").assertReviewed)(preview.root);
   } finally { preview.cleanup(); }
   ensureCleanWorkingTree(projectRoot, "Preflight unexpectedly changed the source checkout.");
   console.log(`[release] Isolated preflight passed for ${version}; generated preview discarded. No publication authorized.`);
@@ -450,7 +458,7 @@ function prepareRelease(projectRoot, version, stateDir, options = {}) {
     const recorded=JSON.parse(runCommand('git',['show',`${receipt.commit}:${cycleGate.FILE}`],projectRoot,{capture:true}));
     if(JSON.stringify(recorded)!==JSON.stringify(cycleProof)) throw Error('Candidate cycle proof changed; rehearse again');
     runCommand('git',['switch','-c',releaseBranch,receipt.commit],projectRoot);
-    require('./distribution_snapshot.cjs').verify(projectRoot);
+    verifyReleaseSnapshot(projectRoot);
     ensureCleanWorkingTree(projectRoot,'Promoted candidate is not clean');
     return pushPreparedRelease(projectRoot,version,releaseBranch);
   }
@@ -509,7 +517,7 @@ function prepareRelease(projectRoot, version, stateDir, options = {}) {
   runCommand("git", ["commit", "--amend", "--no-edit"], projectRoot, {
     env: { ...process.env, GIT_COMMITTER_DATE: sealedDate },
   });
-  require("./distribution_snapshot.cjs").verify(projectRoot);
+  verifyReleaseSnapshot(projectRoot);
   // Test the final sealed commit, not a predecessor amended after testing.
   runPreparedReleaseTestSuite(projectRoot);
   ensureCleanWorkingTree(projectRoot, "Release tests changed the sealed candidate; refusing to push.");
@@ -613,7 +621,7 @@ function publishRelease(projectRoot, version, options = {}, dependencies = {}) {
   if (candidate.mergeCommit.oid !== headCommit) {
     throw new Error(`Check out immutable merged release commit ${candidate.mergeCommit.oid} before publishing; main may have advanced.`);
   }
-  (dependencies.verifySnapshot || require("./distribution_snapshot.cjs").verify)(projectRoot);
+  verifyReleaseSnapshot(projectRoot, dependencies);
   requireReleaseSourceChecks(projectRoot, headCommit, execute);
 
   const section = ensureChangelogSection(projectRoot, version);

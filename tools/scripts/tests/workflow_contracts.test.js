@@ -499,6 +499,13 @@ for (const [filePath, reason] of [
   assert.ok(policy.reasons.includes(reason), `${filePath}: ${policy.reasons.join(",")}`);
 }
 
+for (const name of ["reviewed", "excluded"]) {
+  const file = `apps/core-remote/${name}-bundles.json`;
+  const policy = classifyChangeRecords([addedRecord(file)], { reviewedSupportPaths: [file] });
+  assert.strictEqual(policy.approvalSafe, false);
+  assert.ok(policy.reasons.includes("record_0:new_core_bundle_ledger_owner_only"));
+}
+
 {
   const policy = classifyChangeRecords([addedRecord("skills/example/SKILL.md")]);
   assert.strictEqual(policy.approvalSafe, true);
