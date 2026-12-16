@@ -19,6 +19,10 @@
     "fingerprint": "sha256-a90e0bda2d9108eb0c3e5bb9c3a576c15f9935ce7c4ed82ef1a1c2e81cfa2748",
     "reason": "Troubleshooting recommends preference resets, plugin removal and rollback without recovery precautions."
   },
+  "agentapigate-web-data-mcp": {
+    "fingerprint": "sha256-82402dcf0fb68e26941628735c1bd2305381b951967de68742cbd14c1098354d",
+    "reason": "Metered data queries expose search terms and include a cryptocurrency payment option unsuitable for the public teen endpoint."
+  },
   "agentschat-bots": {
     "fingerprint": "sha256-95180a4cffb5c51964d3595866dcfc9168502943fc1d998163ea1d8fd1d2f5e6",
     "reason": "Persistent bot identities, private claim links and automatic macOS startup need further review."
@@ -66,6 +70,10 @@
   "apk-redteam-pipeline": {
     "fingerprint": "sha256-a3176c88839b9f42d0a77c6070c7cabde5a0170e2689598ec02a65f2bbfce6ca",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "astra-video-rough-cut-budget-guard": {
+    "fingerprint": "sha256-279449ed081f702c1d82ef4706a8209c651d05f1c899100ea8f73792a165d48b",
+    "reason": "The workflow can transfer identifiable voices and footage to an external model and consume paid inference credits."
   },
   "attack-chain": {
     "fingerprint": "sha256-dbf076ed8cb4747e8e9e9d26a28881d8f363954bacac25ac45a1b0cc1d1f7f9d",
@@ -128,8 +136,8 @@
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
   "cinetic": {
-    "fingerprint": "sha256-74580d1da6095b9b4c260414523510974dfa5318f285e9f31370e336575ca435",
-    "reason": "Review of executable Remotion kit components and individual logo rights is incomplete."
+    "fingerprint": "sha256-9975f1511e2739cce9f6d3d21ab14de44a2148c5cd9b59ac5ff485e31ad6e6e4",
+    "reason": "The executable kit retrieves third-party assets and includes logos with separate usage rights."
   },
   "clearstream-sec-edgar-xbrl": {
     "fingerprint": "sha256-7152d6e236dc811c51466adcf5e1d9b61bd8f4b5bda9d81ac5854242f54006d1",
@@ -208,8 +216,8 @@
     "reason": "Defold verification requires an external check_defold_project.py script before building with Bob."
   },
   "design-how-make-motion": {
-    "fingerprint": "sha256-a37a791f5eaf73e340c56f6034d5cc6f79b9d00f8e59270e2bf4ea6a16e0d2bc",
-    "reason": "The template fetches remote fonts and launches external processes. Code review is incomplete."
+    "fingerprint": "sha256-87f678dc0d79a32908da5ab18fb13423bf7baecd13064da1d7f747efd2a1e60e",
+    "reason": "The rendering template launches local tools and downloads fonts from remote sources."
   },
   "diagram-animation": {
     "fingerprint": "sha256-6366a4576447ddd64f5861794a21575ff98bf1b3e8669a1e75a512f3d0fb7caf",
@@ -218,6 +226,10 @@
   "dialogue-systems": {
     "fingerprint": "sha256-6c0ca99c45f4891924170fb745d33a5fb7fa470f75d1c8f9c4b985aba6c1c28e",
     "reason": "Custom graphs require validate_graph from an external runner.md despite the tool review guidance."
+  },
+  "difftorule": {
+    "fingerprint": "sha256-061672efe252f1e236d83bd120f429bd15f7f3f93590cc9bf221e252ffda85a9",
+    "reason": "Optional remote extraction sends business ledger notes to a configurable model endpoint and rule application writes production output."
   },
   "dotnet-reverse": {
     "fingerprint": "sha256-477555d26e3ec8ec59d0d8c1c6cc02c25c723886bf722360f764a61a63a97ff3",
@@ -651,6 +663,10 @@
     "fingerprint": "sha256-64121716d31dc23909f816ee0981ce66f07c23f5e7c93e70f17b2b13b431299b",
     "reason": "The workflow downloads a mutable archive and installs an external wheel without integrity checks."
   },
+  "light-rsi": {
+    "fingerprint": "sha256-995d0eb655ceaad65b278bbc9bc4109380c32172b0aca41a185232ee6dc9526c",
+    "reason": "Delegated test runs can change project databases and services and persist reviewer memory across sessions."
+  },
   "linux-privilege-escalation": {
     "fingerprint": "sha256-73aec20f95bade1b627301b355d0e8b4516c4fbc8101be585adeada1f5f110a2",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
@@ -660,8 +676,8 @@
     "reason": "The guide actively tests gateway validation by submitting a modified signature."
   },
   "loki-mode": {
-    "fingerprint": "sha256-b2159b7b8e02e55136903e38aec0abbd8968ffba1b0cdfb3ad584627c4c623ca",
-    "reason": "More than a thousand files include experimental automation and executable workflows pending full review."
+    "fingerprint": "sha256-470c6ab9b0aa0d11fe74244e7f8848722ede96158479aa65771878228c011082",
+    "reason": "Autonomous multi-agent execution includes shell cleanup and persistent configuration changes across a large executable bundle."
   },
   "luci": {
     "fingerprint": "sha256-89b40d1422a0eab7792f9615c58fc2c9ec560abe5ef3f1b5af04ce9de1b57dbe",
@@ -739,6 +755,10 @@
     "fingerprint": "sha256-9152af781a025e470c9ea479c815fa9ec60c4dc500f35f9888dc30ecb7352375",
     "reason": "The commercial service workflow integrates cryptocurrency payment verification."
   },
+  "nidooffice": {
+    "fingerprint": "sha256-92d9b90dfda9f3c1eeaeac52d7b65906de9610201e6f6263cdd17b3a713a5d99",
+    "reason": "MCP registration changes client configuration and document operations can modify existing local Office files."
+  },
   "notebooklm": {
     "fingerprint": "sha256-ae1906226aa82697bf8b4ede4f6ce468d86af655eff3cc237fdaf10f9574bba7",
     "reason": "The authenticated extraction workflow conceals browser automation and simulates human interactions."
@@ -782,6 +802,10 @@
   "outlier-research": {
     "fingerprint": "sha256-dd8ff91586ecb5d4dfd2aa8c66da2a91e0db208f99425b36858c5334fc386ff4",
     "reason": "Step 7 directs saving creator reports whenever possible despite requiring consent for the destination."
+  },
+  "parlayapi-archive-coverage": {
+    "fingerprint": "sha256-ae547ebc85fe729def02dc37bfd22b1ea2a78ebbf6126f1fcbd7ac5963d6797f",
+    "reason": "Historical sportsbook odds and provider coverage are gambling-related data unsuitable for a teen-facing endpoint."
   },
   "patch-diff-exploit": {
     "fingerprint": "sha256-1faf103232f3b8daa15633c1a2b359495cc84f8ff36d9d65da7b0484407471be",
@@ -864,8 +888,8 @@
     "reason": "The main scene emphasizes slow-motion weapon impacts on protective equipment."
   },
   "remotion-to-hyperframes": {
-    "fingerprint": "sha256-15c2df7ffc9addeddb55baf8cfe5f59c8d925c065642582cdcb1740a6bd49938",
-    "reason": "The 77-file migration includes a corpus and test scripts pending full review."
+    "fingerprint": "sha256-c86ce456ecd40a4f9811bdde254d297b761aeb91f02f24ebde27951afeeadd1b",
+    "reason": "The migration corpus runs package-backed render tests and recursively removes the temporary results directory."
   },
   "report-writing": {
     "fingerprint": "sha256-1cf503fc0a6b1dba75b94b82615ccd907e53ed5c6fce04caca9a45333e5763cc",
@@ -882,6 +906,10 @@
   "roblox-simulator-economy": {
     "fingerprint": "sha256-a8d489b09249ef4bb689c06cef54e6e992156024d1dd5fe32b8d107f0919ee58",
     "reason": "The guide sets up randomized Robux purchases and odds modifiers despite discussing restrictions and disclosure."
+  },
+  "runware-media": {
+    "fingerprint": "sha256-ad61913b77e3e3bd98a9a24612353a6f705114abfaaa9b2b66ff73dfc72fe09b",
+    "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
   },
   "scanning-tools": {
     "fingerprint": "sha256-c93c558fc4f389177b7def9ece5d61a859dff35fc9f23478a79347a8e7af2d32",
@@ -956,8 +984,8 @@
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
   "stageshow": {
-    "fingerprint": "sha256-c0f19142c74b808b65fc0249ed5815687810445c221de6ffc8c2d07d10d5bc58",
-    "reason": "The React kit launches browsers and may overwrite files. Review of the 359-file distribution is incomplete."
+    "fingerprint": "sha256-0361f780597bc1ef966d3aacaca9a0ff27fb23c7f0c6f713929b7a6a9817b4e0",
+    "reason": "The browser recording kit spawns local processes and can overwrite screenshots during filming."
   },
   "steam-publish": {
     "fingerprint": "sha256-8d57cafb1ab06c5e680739084930607cc7bc3d4f437560d7e28395074272bed2",
