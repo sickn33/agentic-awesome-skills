@@ -1,6 +1,17 @@
 <!-- registry-sync: version=22.5.0; skills=3823; stars=51577; updated_at=2026-12-16T07:54:53+00:00 -->
 # Agentic Awesome Skills | AI Skills & AAS Core
 
+<a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
+    <img alt="Agentic Awesome Skills global rank on Star History" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
+  </picture></a>
+<a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
+    <img alt="Agentic Awesome Skills on GitHub Trending" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
+  </picture></a>
+
 [![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge&labelColor=24292f&color=0969da)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
 [![Code license: MIT](https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&labelColor=24292f)](#license)
@@ -62,17 +73,6 @@ Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding a
 This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
 
 </details>
-
-<a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank&amp;theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
-    <img alt="Agentic Awesome Skills global rank on Star History" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
-  </picture></a>
-<a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending&amp;theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
-    <img alt="Agentic Awesome Skills on GitHub Trending" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
-  </picture></a>
 
 ## Table of Contents
 
