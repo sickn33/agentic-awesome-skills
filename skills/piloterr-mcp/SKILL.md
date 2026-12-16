@@ -105,9 +105,9 @@ against the endpoint schema and rejects unknown or missing parameters before any
 request is sent. Fix the parameters from the error message and `get_endpoint`;
 do not guess field names.
 
-Each endpoint description states its cost: most cost 1, 2 or 3 credits per call.
+Each endpoint description states its cost: most cost 100, 200 or 300 credits per call.
 Tell the user the total cost before you run a batch, for example 40 product
-pages at 1 credit each. `usage` shows the credits used and the balance.
+pages at 100 credits each. `usage` shows the credits used and the balance.
 
 JSON results are returned as text, cut after 200,000 characters. Images are
 returned inline and other files as embedded resources, up to 4 MB.
