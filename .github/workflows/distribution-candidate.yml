@@ -35,6 +35,7 @@ jobs:
       - name: Verify the sealed snapshot and pack the runtime candidate once
         run: |
           npm run distribution:verify
+          npm run core:review
           mkdir -p "$RUNNER_TEMP/distribution"
           node tools/scripts/distribution_pack.cjs "$RUNNER_TEMP/distribution"
       - name: Seal runtime-only handoff

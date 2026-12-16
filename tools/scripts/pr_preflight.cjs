@@ -24,6 +24,7 @@ const {
   getDirectDerivedChanges,
   hasIssueLink,
   hasQualityChecklist,
+  isCoreBundleLedger,
   loadWorkflowContract,
   normalizeRepoPath,
   requiresReferencesValidation,
@@ -244,6 +245,13 @@ function evaluateForkSafety(projectRoot, changeRecords, pullRequest) {
     };
   }
   if (headRepository === baseRepository) {
+    // Match merge:batch's owner identity check even for same-repository collaborators.
+    const author = String(pullRequest.user?.login || "").toLowerCase();
+    if (author !== baseRepository.split("/")[0] && changeRecords.some(record =>
+      isCoreBundleLedger(record.new_path) || (record.status !== "C" && isCoreBundleLedger(record.old_path))
+    )) {
+      return evaluateContributorSafety(projectRoot, changeRecords);
+    }
     return {
       applicable: false,
       approvalSafe: true,
