@@ -4,15 +4,15 @@ const path = require('node:path');
 const { assertLiveSeoDocuments, assertLiveDiscoveryPages, readExpectedState, fetchDocument } = require('../check-live-seo-geo');
 
 const expected = { countLabel: '1,987+', releaseLabel: 'V15.3.0', pluginCount: 21 };
-const description = 'Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of 1,987+ reusable skills.';
+const description = 'Browse the catalog of 1,987+ reusable skills for Codex, Claude Code, Cursor and Gemini CLI. AAS Core previews a plan from a GitHub release checkout.';
 const page = (content) => `<html><body><main><h1>Page</h1>${content}</main></body></html>`;
 const packBody = (count) => page(`Install related skills as one pack. Included skills. Using your pack.
-  <a href="/docs/plugins/">Install</a><a href="/core/">Catalog</a><a href="/skill/example/">Example</a>
+  <a href="/docs/plugins/">Install</a><a href="/core/">Catalog</a><a href="/plugins/aas-core/">Core plugin</a><a href="/skill/example/">Example</a>
   ${Array.from({length: count}, (_, i) => `<section data-plugin-pack="pack-${i}">Pack ${i}</section>`).join('')}`);
 const documents = {
-  home: `Agentic Awesome Skills | AI Skills &amp; AAS Core <meta name="description" content="${description}"> SoftwareSourceCode FAQ specialized plugin${page('<a href="/core/">Catalog</a>')}`,
+  home: `Agentic Awesome Skills | AI Skills &amp; AAS Core <meta name="description" content="${description}"> SoftwareSourceCode FAQ specialized plugin${page('<a href="/core/">Catalog</a><a href="/plugins/aas-core/">Core plugin</a>')}`,
   plugins: 'AAS Specialized Plugins | 21 AI coding workflow packs specialized plugin packs numberOfItems' + packBody(21),
-  sitemap: 'https://aaskills.tech/plugins',
+  sitemap: '<loc>https://aaskills.tech/plugins/aas-core/</loc>',
   llms: 'https://aaskills.tech/plugins Current release: V15.3.0. 1,987+',
   robots: 'User-agent: GPTBot User-agent: OAI-SearchBot User-agent: ClaudeBot User-agent: PerplexityBot',
 };
@@ -50,13 +50,9 @@ assert.doesNotThrow(
   () => assertLiveSeoDocuments({ ...documents, home: homeWith(landingDescription) }, expected),
   'the current seo.ts landing description must satisfy the live homepage check',
 );
-// Apostrophes are never asserted, so prerendered entity encoding cannot flake.
-assert.doesNotThrow(
-  () => assertLiveSeoDocuments({ ...documents, home: homeWith(landingDescription.replace(/’/g, '&#8217;')) }, expected),
-  'entity-encoded apostrophes must still satisfy the live homepage check',
-);
 // Stale pre-AAS-Core copy must fail at any catalog size.
 for (const stale of [
+  landingDescription.replace('1,987+', '1,986+'),
   'Explore 1,987+ reusable skills for Claude Code, Codex and Cursor. AAS Core records your agent’s catalog selection and previews a plan locally.',
   'Explore 3,434+ reusable skills',
 ]) {
@@ -87,9 +83,24 @@ const discovery = {
   core: good(page('<a href="/directory/">Directory</a>')),
   directory: good(page('<a href="/skill/example/">Example</a>')),
   skill: good(page('<article class="markdown-body">Actual skill instructions</article>')),
+  codex: good(page('<a href="/plugins/aas-core/">AAS Core plugin</a>')),
+  corePlugin: good('<title>AAS Core for Codex and ChatGPT | Agentic Awesome Skills</title>' +
+    '<link rel="canonical" href="https://aaskills.tech/plugins/aas-core/">' +
+    page('AAS Core plugin. Some entries are available for discovery only. <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3">Install</a>')),
   docs: good(page('Configuration guide')), topic: good(page('Plugin selection guide')), missing, missingSkill: missing,
 };
 assert.doesNotThrow(() => assertLiveDiscoveryPages(discovery, { countLabel: '1+' }));
+for (const [key, before, after, reason] of [
+  ['codex', '<a ', '<a hidden ', /must link to/],
+  ['corePlugin', '/plugins/aas-core/', '/plugins/', /canonical/],
+  ['corePlugin', '<title>', '<meta name="robots" content="noindex"><title>', /allow indexing/],
+  ['corePlugin', 'plugin_asdk_app_', 'wrong_', /official listing/],
+  ['corePlugin', 'Codex and ChatGPT', 'Codex', /both clients/],
+]) {
+  const body = discovery[key].body.replace(before, after);
+  assert.throws(() => assertLiveDiscoveryPages({ ...discovery, [key]: good(body) }, { countLabel: '1+' }), reason);
+}
+assert.throws(() => assertLiveSeoDocuments({ ...documents, sitemap: '<loc>https://aaskills.tech/plugins/</loc>' }, expected), /sitemap/);
 assert.throws(() => assertLiveDiscoveryPages({ ...discovery, missing: { ...missing, status: 200 } }, { countLabel: '1+' }), /expected 404/);
 assert.throws(() => assertLiveDiscoveryPages({ ...discovery, missing: { ...missing, body: page('Page not found') } }, { countLabel: '1+' }), /noindex/);
 assert.throws(() => assertLiveDiscoveryPages(discovery, { countLabel: '2+' }), /Directory links/);

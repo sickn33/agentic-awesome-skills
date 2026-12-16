@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import pages from '../data/informationPages.json';
+import { getCanonicalUrl } from '../utils/seo';
 import { usePageMeta } from '../hooks/usePageMeta';
 import './InformationPage.css';
 
@@ -27,12 +28,17 @@ export default function InformationPage(): React.ReactElement {
       isPartOf: {
         '@type': 'WebSite',
         name: 'Agentic Awesome Skills',
-        url: canonicalUrl.replace(/[^/]+\/?$/u, ''),
+        url: getCanonicalUrl('/'),
       },
     }],
   });
   return <div className="information-page">
-    <header><p className="information-page__eyebrow">{page.title}</p><h1>{page.intro}</h1><p className="information-page__lede">{page.lede}</p></header>
+    <header>
+      <p className="information-page__eyebrow">{page.title}</p>
+      <h1>{page.intro}</h1>
+      <p className="information-page__lede">{page.lede}</p>
+      {page.action && <a className="information-page__action" href={page.action.href}>{page.action.label} ↗</a>}
+    </header>
     <nav className="information-page__outline" aria-label="On this page">{page.sections.map((section, index) => <a key={section.title} href={`${page.path}#section-${index}`}>{section.title}</a>)}</nav>
     <div className="information-page__sections">{page.sections.map((section, index) => <section key={section.title} id={`section-${index}`} aria-labelledby={`heading-${index}`}>
       <h2 id={`heading-${index}`}>{section.title}</h2><p>{section.body}</p>
