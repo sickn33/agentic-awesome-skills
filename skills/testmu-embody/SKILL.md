@@ -7,7 +7,7 @@ source: community
 source_repo: LambdaTest/embody
 source_type: community
 date_added: "2026-12-16"
-author: TestMu AI
+author: SparshKesari
 tags: [mcp, mobile-testing, ios-simulator, android-emulator, real-devices, macos, linux, computer-use]
 tools: [claude, cursor, codex, copilot, gemini]
 license: "Apache-2.0"
@@ -22,7 +22,7 @@ TestMu Embody is a hosted MCP server from TestMu AI that leases an agent a machi
 
 This skill is a short index of the upstream `embody` skill in [LambdaTest/embody](https://github.com/LambdaTest/embody/tree/main/.agents/skills/embody) (revision `73d4896f52a6ebf3ed372d5614a0ed439e9419e2`). The upstream skill and its `references/` folder hold the full instructions; read them before detailed work. What the server reports at run time (tool list, `lease_get`, each lease's `capabilities`, `guide {topic}`) wins over this file.
 
-It differs from browser-only skills: it gives phones and desktops, not just a browser. For web-only work in a cloud Chrome over CDP, the upstream `embody-browser` skill is the better fit.
+Related skills cover parts of this: `eas-simulator` (iOS simulator or Android emulator on EAS), `mobilebox-cloud-phones` (cloud Android phones and iOS simulators) and `appium-skill` (Appium scripts). This one adds real iPhones and real Android phones alongside macOS and Linux desktops behind one MCP server. For web-only work in a cloud Chrome over CDP, the upstream `embody-browser` skill is the better fit.
 
 ## When to Use This Skill
 
@@ -97,4 +97,4 @@ Expected result (illustrative): lease_create on the Android emulator with device
 - Upstream skill: https://github.com/LambdaTest/embody/tree/main/.agents/skills/embody (Apache-2.0)
 - Full agent instructions: https://github.com/LambdaTest/embody/blob/main/AGENTS.md
 - Product page: https://www.testmuai.com/embody/
-- Related: `lambdatest-agent-skills` (test automation frameworks on TestMu AI).
+- Related: `eas-simulator`, `mobilebox-cloud-phones`, `appium-skill`, `lambdatest-agent-skills`.
