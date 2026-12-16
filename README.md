@@ -1,37 +1,76 @@
 <!-- registry-sync: version=22.5.0; skills=3823; stars=51577; updated_at=2026-12-16T07:54:53+00:00 -->
-# Agentic Awesome Skills — AI Skills & AAS Core
+# Agentic Awesome Skills | AI Skills & AAS Core
 
-> **Find reusable instructions for your project, inspect their complete files, and keep an exact skill set you can review and reuse.**
+<a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
+    <img alt="Agentic Awesome Skills global rank on Star History" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
+  </picture></a>
+<a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
+    <img alt="Agentic Awesome Skills on GitHub Trending" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
+  </picture></a>
 
-Agentic Awesome Skills is a library of 3,823+ installable `SKILL.md` playbooks for Claude Code, Codex, Cursor, Gemini CLI and other AI coding agents. AAS Core helps Codex or Claude search the complete local catalog, record the skills the agent chooses, and preview a plan you can inspect before changing a target. Core does not rank or recommend skills.
+[![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge&labelColor=24292f&color=0969da)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
+[![Code license: MIT](https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&labelColor=24292f)](#license)
+[![Follow @AASkills_ on X](https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&logo=x&logoColor=white)](https://x.com/AASkills_)
+[![GitHub CLI](https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&logo=github&logoColor=white)](#install-selected-skills-directly)
 
-**Start here:** [Codex setup](https://aaskills.tech/docs/codex-cli-skills/) · [Claude Code setup](https://aaskills.tech/docs/claude-code-skills/) · [Explore the skill catalog](https://aaskills.tech/core/) · [Install selected skills directly](#install-selected-skills-directly)
+Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
-> [!IMPORTANT]
-> **AAS distribution.** AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. [Prepare the GitHub release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout).
+**AAS Core** lets your agent search the catalog, compare skills and explain which ones fit your project. Inspect the files and preview your selection before installing anything.
 
-**Project identity:** Agentic Awesome Skills (AAS) was previously named **Antigravity Awesome Skills**. The official repository is [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), and the official website is [aaskills.tech](https://aaskills.tech/). Original code and tooling use MIT; original written content uses CC BY 4.0. Imported skills retain their own license and attribution requirements; see [License](#license).
+> [!TIP]
+> [**Install AAS Core**](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3), our official plugin for **Codex and ChatGPT**.
+
+### Start here
+
+- [**Browse the catalog**](https://aaskills.tech/core/) by topic or explore the [full index on GitHub](CATALOG.md).
+- [**Install individual skills**](#install-selected-skills-directly) with GitHub CLI and pin them to a release.
+- **Run AAS Core locally** with [Codex](https://aaskills.tech/docs/codex-cli-skills/) or [Claude Code](https://aaskills.tech/docs/claude-code-skills/).
+
+### Compatible tools
+
+<table>
+  <tr>
+    <td align="center" width="230"><a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" width="24" height="24" align="middle" alt=""> <strong>Codex</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/claude-code-skills.md"><img src="https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.348/1797365892532/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>Claude Code</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/cursor-skills.md"><img src="https://cursor.com/marketing-static/icon-192x192-light.png" width="24" height="24" align="middle" alt=""> <strong>Cursor</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/gemini-cli-skills.md"><img src="https://geminicli.com/icon.png" width="24" height="24" align="middle" alt=""> <strong>Gemini CLI</strong></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><a href="https://github.com/features/copilot"><img src="https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>GitHub Copilot</strong></a></td>
+    <td align="center" width="230"><a href="#choose-your-tool"><img src="https://antigravity.google/assets/image/antigravity-logo.png" width="24" height="24" align="middle" alt=""> <strong>Antigravity</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/kiro-integration.md"><img src="https://kiro.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Kiro</strong></a></td>
+    <td align="center" width="230"><a href="https://github.com/opencode-ai/opencode"><img src="https://opencode.ai/apple-touch-icon-v3.png" width="24" height="24" align="middle" alt=""> <strong>OpenCode</strong></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="230"><a href="https://github.com/autohandai/code-cli"><img src="https://avatars.githubusercontent.com/u/139030601?v=4&amp;s=64" width="24" height="24" align="middle" alt=""> <strong>Autohand Code</strong></a></td>
+    <td align="center" width="230"><a href="https://orca.dev/docs/agents/supported"><img src="https://orca.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Orca</strong></a></td>
+    <td align="center" width="230"><a href="https://docs.capy.ai/faq"><img src="https://docs.capy.ai/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>Capy</strong></a></td>
+    <td align="center" width="230"><a href="https://t3.codes/docs/tools"><img src="https://t3.codes/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>T3 Code</strong></a></td>
+  </tr>
+</table>
+
+### About the project
+
+- **Name** · Agentic Awesome Skills (AAS), formerly **Antigravity Awesome Skills**.
+- **Official links** · [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) · [aaskills.tech](https://aaskills.tech/) · [Workbench](https://aaskills.tech/workbench)
+- **Licenses** · [MIT](LICENSE) for original code, [CC BY 4.0](LICENSE-CONTENT) for original writing. [Third-party terms](#license) apply to imported skills.
+- **Independence** · AAS is community-run and unaffiliated with any company or organization.
+
+<details>
+<summary><strong>Release and distribution details</strong></summary>
 
 **Current release: V22.5.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
 
+[GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases/latest) include AAS Core and its catalog. [Prepare a release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) to run Core locally. npm publication of `aas_core` is permanently disabled.
+
 This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
 
-This is an independent community project, not affiliated with or endorsed by Google. Google, Antigravity, Gemini, and related names describe compatibility and install targets. The GitHub repository is canonical; the [hosted catalog](https://aaskills.tech/) and browser-local Workbench are companion discovery and review surfaces.
-
-[![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
-[![Follow @AASkills_ on X](https://img.shields.io/badge/Follow-%40AASkills__-black?style=for-the-badge&logo=x)](https://x.com/AASkills_)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-Anthropic-purple)](https://claude.ai)
-[![Cursor](https://img.shields.io/badge/Cursor-AI%20IDE-orange)](https://cursor.sh)
-[![Codex CLI](https://img.shields.io/badge/Codex%20CLI-OpenAI-green)](https://github.com/openai/codex)
-[![Autohand Code](https://img.shields.io/badge/Autohand%20Code-CLI-blue)](https://github.com/autohandai/code-cli)
-[![Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-Google-blue)](https://github.com/google-gemini/gemini-cli)
-[![Latest Release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
-[![Direct skill distribution](https://img.shields.io/badge/Direct%20skills-GitHub-black?style=for-the-badge&logo=github)](#installation)
-[![Kiro](https://img.shields.io/badge/Kiro-AWS-orange?style=for-the-badge)](https://kiro.dev)
-[![Copilot](https://img.shields.io/badge/Copilot-GitHub-lightblue?style=for-the-badge)](https://github.com/features/copilot)
-[![OpenCode](https://img.shields.io/badge/OpenCode-CLI-gray?style=for-the-badge)](https://github.com/opencode-ai/opencode)
-[![Antigravity](https://img.shields.io/badge/Antigravity-AI%20IDE-red?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills)
+</details>
 
 ## Table of Contents
 
@@ -909,8 +948,6 @@ Hosted skills
 - **[LinkBunny Agent Skill](https://github.com/hboon/linkbunny-agent-skill)** — MIT-0 guide to reviewing reciprocal nofollow placements on sites you control. The hosted service receives site URLs and placement details and requires an account. Check subscription costs and approve each placement before publication. Submitted by the maintainer.
 </details>
 
-Catalog dashboard search, filters, shortlist, and discovery were originally contributed by [@zinzied](https://github.com/zinzied) in [#1111](https://github.com/sickn33/agentic-awesome-skills/pull/1111), then repaired and integrated through [#1118](https://github.com/sickn33/agentic-awesome-skills/pull/1118) under the repository's fork-safety policy.
-
 ## Top Contributors
 
 Thanks to everyone who has helped build this project—especially the contributors below.
@@ -971,19 +1008,6 @@ Made with [contrib.rocks](https://contrib.rocks). *(Image may be cached; [view l
 We officially thank the following contributors for their help in making this repository awesome!
 
 ## Star History
-
-<a href="https://www.star-history.com/sickn33/agentic-awesome-skills">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank&amp;theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
-    <img alt="Agentic Awesome Skills global rank on Star History" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending&amp;theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
-    <img alt="Agentic Awesome Skills on GitHub Trending" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
-  </picture>
-</a>
 
 <a href="https://www.star-history.com/?repos=sickn33%2Fagentic-awesome-skills&amp;type=date&amp;legend=top-left">
   <picture>
