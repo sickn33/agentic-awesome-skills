@@ -12,7 +12,7 @@
     <img alt="Agentic Awesome Skills on GitHub Trending" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=trending" />
   </picture></a>
 
-[![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
+[![GitHub stars](https://img.shields.io/badge/⭐%2051%2C000%2B%20Stars-gold?style=for-the-badge)](#star-history)
 [![Latest release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge&labelColor=24292f&color=0969da)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
 [![Code license: MIT](https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&labelColor=24292f)](#license)
 [![Follow @AASkills_ on X](https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&logo=x&logoColor=white)](https://x.com/AASkills_)
@@ -44,7 +44,7 @@ Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding a
     <td align="center" width="230"><a href="https://github.com/features/copilot"><img src="https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>GitHub Copilot</strong></a></td>
     <td align="center" width="230"><a href="#choose-your-tool"><img src="https://antigravity.google/assets/image/antigravity-logo.png" width="24" height="24" align="middle" alt=""> <strong>Antigravity</strong></a></td>
     <td align="center" width="230"><a href="docs/users/kiro-integration.md"><img src="https://kiro.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Kiro</strong></a></td>
-    <td align="center" width="230"><a href="https://github.com/opencode-ai/opencode"><img src="https://opencode.ai/apple-touch-icon-v3.png" width="24" height="24" align="middle" alt=""> <strong>OpenCode</strong></a></td>
+    <td align="center" width="230"><a href="https://opencode.ai/docs/skills/"><img src="https://opencode.ai/apple-touch-icon-v3.png" width="24" height="24" align="middle" alt=""> <strong>OpenCode</strong></a></td>
   </tr>
   <tr>
     <td align="center" width="230"><a href="https://github.com/autohandai/code-cli"><img src="https://avatars.githubusercontent.com/u/139030601?v=4&amp;s=64" width="24" height="24" align="middle" alt=""> <strong>Autohand Code</strong></a></td>
@@ -57,7 +57,7 @@ Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding a
 ### About the project
 
 - **Name** · Agentic Awesome Skills (AAS), formerly **Antigravity Awesome Skills**.
-- **Official links** · [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) · [aaskills.tech](https://aaskills.tech/) · [Workbench](https://aaskills.tech/workbench)
+- **Official links** · [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) · [aaskills.tech](https://aaskills.tech/) · [Workbench](https://aaskills.tech/workbench/)
 - **Licenses** · [MIT](LICENSE) for original code, [CC BY 4.0](LICENSE-CONTENT) for original writing. [Third-party terms](#license) apply to imported skills.
 - **Independence** · AAS is community-run and unaffiliated with any company or organization.
 
@@ -132,18 +132,23 @@ If a skill saved you time, you can help us review new submissions, test the tool
 
 ## AAS Core: Agent-First Preview
 
-Codex or Claude inspects your project and chooses exact skills. Every current catalog skill is individually searchable, readable, and available for agent selection. The read-only `compose_stack` tool validates the chosen IDs and structure in memory; a client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. `aas stack validate` checks the manifest, while `aas stack plan` writes an immutable preview for your review. Manifests have a technical maximum of 128 skills; Core does not rank or recommend candidates or install skills in this supported preview path.
+Your agent compares skills and explains its choices. Core does not rank or recommend skills.
+
+- **Hosted plugin.** [Install AAS Core for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) to search the catalog and compare skills without a local setup. Some entries are available for discovery only. The [remote service](https://aaskills.tech/plugins/aas-core/) cannot read your local files or install skills.
+- **Local setup.** With [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md), every current catalog skill is individually searchable, readable, and available for agent selection. Your agent can inspect the project and choose exact skill IDs.
+
+In a local setup, the read-only `compose_stack` tool validates the selected IDs and structure in memory. A client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run `aas stack validate` to check the manifest and `aas stack plan` to preview changes before installation.
 
 > [!IMPORTANT]
 > Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply. Apply and recovery require experimental opt-in and remain outside the supported preview.
 
-The [Workbench](https://aaskills.tech/workbench) reviews stack and plan artifacts in browser memory without accessing your filesystem. See the [Core guide](docs/users/aas-core.md) for tool contracts, capability coverage, and limits.
+Open a stack and its plan in the [Workbench](https://aaskills.tech/workbench/) to review the files you select in browser memory. See the [Core guide](docs/users/aas-core.md) for tool contracts, capability coverage, and limits.
 
 ## Installation
 
 ### From selection to use
 
-Start with the [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md) guide to configure AAS Core from a GitHub release checkout. Let your agent inspect the full catalog, review the exact skill IDs it selects, then validate the manifest and preview the plan. Use `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview` with that manifest to prepare a separate dry run for the reviewed skill IDs.
+If you already know which skill you want, [install it directly](#install-selected-skills-directly). To review a set selected by your agent, [prepare a release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) and follow the [Core guide](docs/users/aas-core.md). Review the IDs in `aas-stack.json`, validate the manifest and preview the plan. Use `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview` with that manifest to see what the installer would change.
 
 ### Install selected skills directly
 
@@ -158,12 +163,14 @@ To update a pinned skill, preview it at the newer release tag and repeat the ins
 
 ## Choose Your Tool
 
+Some [compatible tools](#compatible-tools) use the skills of an underlying agent. For direct installation, these are common `gh skill install` destinations. Run `gh skill install --help` for the full list in your version of GitHub CLI.
+
 | Tool | GitHub CLI `--agent` value |
 | --- | --- |
+| Codex | `codex` |
 | Claude Code | `claude-code` |
 | Cursor | `cursor` |
 | Gemini CLI | `gemini-cli` |
-| Codex | `codex` |
 | Antigravity 2.0 | `antigravity2.0` |
 | Antigravity CLI | `antigravity-cli` |
 | GitHub Copilot | `github-copilot` |
@@ -171,41 +178,60 @@ To update a pinned skill, preview it at the newer release tag and repeat the ins
 | OpenCode | `opencode` |
 | AdaL | `adal` |
 
-For a custom skill directory, use `--dir <directory>` in place of `--agent` and `--scope`. For Claude Code and Codex plugin installation, see the [plugin guide](docs/users/plugins.md).
+For a host without a dedicated flag, check which agent or skill directory it uses. You can pass `--dir <directory>` instead of `--agent` and `--scope`.
 
 ## Recommended Specialized Plugins
 
-Choose a focused plugin for the domain you are working in. These packages are available for Claude Code and Codex; compatible bundles also have a standard Agent Plugins manifest. See the [plugin guide](docs/users/plugins.md) for installation and host support.
+Install a focused pack when you want a ready-made set of skills for a specific job. These packs deliver skill files to Claude Code or Codex. The [AAS Core plugin](#aas-core-agent-first-preview) helps you find and compare skills across the catalog.
+
+[Browse all packs](https://aaskills.tech/plugins/) · [Installation guide](docs/users/plugins.md) · [Plugin files](plugins/)
+
+<details>
+<summary><strong>Compare specialized packs by task and skill count</strong></summary>
+
+<!-- specialized-plugins:start -->
 
 | Plugin | Skills | Best for |
 | --- | ---: | --- |
-| AAS Web App Builder | 10 | Frontend and full-stack developers shipping modern web apps. |
-| AAS Product Design Studio | 10 | Product UI, brand, portfolio, accessibility, and richer visual work. |
-| AAS Security Engineer | 10 | Authorized security testing, audit, and hardening. |
-| AAS Secure App Builder | 9 | Developers who want security embedded while building features. |
-| AAS Documents & Presentations | 9 | Office files, document conversion, decks, and slide workflows. |
-| AAS Data Analytics | 10 | Product analytics, SQL, dashboards, and experiments. |
-| AAS Agent & MCP Builder | 10 | Agentic apps, MCP tools, RAG systems, and evaluation loops. |
-| AAS QA & Test Automation | 10 | Test suites, browser automation, and QA stabilization. |
-| AAS DevOps & Cloud | 10 | Infrastructure, deployments, and operational workflows. |
-| AAS Accessibility & Inclusive UX | 8 | WCAG audits, automated scans, screen-reader checks, and accessible QA. |
-| AAS API Platform Builder | 10 | API design, OpenAPI contracts, auth, security, load tests, and observability. |
-| AAS SaaS Launch & Revenue | 10 | SaaS MVPs, pricing, payments, analytics, lifecycle, referrals, and SEO. |
-| AAS AI Product & Evaluation Ops | 10 | AI product metrics, evals, tracing, experiments, and model-quality loops. |
+| AAS Web App Builder | 19 | Frontend and full-stack developers shipping modern web apps. |
+| AAS Product Design Studio | 17 | Builders who want richer UI, brand, portfolio, and visual product work. |
+| AAS Security Engineer | 12 | Authorized security testing, audit, and hardening teams. |
+| AAS Secure App Builder | 12 | Application developers who want security embedded while building features. |
+| AAS Documents & Presentations | 7 | Users creating, editing, converting, and automating office documents. |
+| AAS Data Analytics & Business Intelligence | 16 | Operators, analysts, and builders working with product analytics, SQL, dashboards, and experiments. |
+| AAS Agent & MCP Builder | 17 | Developers building agentic apps, MCP tools, RAG systems, and evaluation loops. |
+| AAS QA & Test Automation | 14 | Engineers and QA teams writing, debugging, and stabilizing test suites. |
+| AAS DevOps & Cloud | 18 | Teams shipping infrastructure, deployments, and operational workflows. |
+| AAS Marketing, SEO & Growth | 17 | Founders and growth teams creating content, SEO systems, experiments, and email campaigns. |
+| AAS Automation Builder | 20 | Teams designing reliable automations across tools, data stores, and communication platforms. |
+| AAS Observability & Incident Response | 12 | Engineering teams monitoring systems, debugging production issues, and writing postmortems. |
+| AAS Python Development | 13 | Python developers building APIs, services, and tests. |
+| AAS Mobile App Builder | 19 | Mobile teams shipping Expo, React Native, Flutter, and iOS apps. |
+| AAS Accessibility & Inclusive UX | 10 | Design, frontend, QA, and product teams improving accessible user experiences. |
+| AAS Backend & API Platform | 19 | Backend and platform teams designing APIs, contracts, auth, security, load tests, and observability. |
+| AAS SaaS Launch & Revenue | 17 | Founders and product teams launching, pricing, monetizing, measuring, and improving SaaS products. |
+| AAS AI Product & Evaluation Ops | 13 | PMs, founders, and AI product teams defining, measuring, and improving AI features. |
+| AAS Data Engineering Platform | 11 | Data and AI platform teams building pipelines, warehouses, transforms, embeddings, and RAG-ready data foundations. |
+| AAS Privacy & Compliance Engineering | 6 | Teams building privacy-aware and compliance-sensitive SaaS, AI, finance, and cloud systems. |
+| AAS Localization & International Growth | 12 | Growth, content, and product teams expanding sites and products across languages and markets. |
 
-Browse the [plugin roadmap](docs/users/specialized-plugin-roadmap.md), [live plugin catalog](https://aaskills.tech/plugins), or generated [`plugins/`](plugins/) tree for the full set.
+<!-- specialized-plugins:end -->
+
+</details>
+
+**Upgrading an older pack?** Use the [migration guide](docs/users/plugin-migration.md) to find its replacement. Check the destination before switching manually. Aliases do not migrate existing installations.
 
 ## Bundles & Workflows
 
 Bundles suggest related skills; workflows describe the order to use them. They are guidance for selecting and running skills, not additional packages to install.
 
-- [Bundles](docs/users/bundles.md) group skills by role or goal, such as `Web Wizard`, `Security Engineer`, and `OSS Maintainer`.
+- [Bundles](docs/users/bundles.md) group skills by role or goal, such as `AAS Web App Builder`, `AAS Security Engineer`, and `OSS Maintainer`.
 - [Workflows](docs/users/workflows.md) give ordered playbooks for planning, shipping, testing, and auditing; [workflow metadata](data/workflows.json) is available for integrations.
-- If too many installed skills overload Antigravity, follow the [selective activation guide](docs/users/agent-overload-recovery.md). For other hosts, preview a smaller exact install or use the installer's `--risk`, `--category`, and `--tags` filters.
+- If too many installed skills overload Antigravity, follow the [selective activation guide](docs/users/agent-overload-recovery.md). For other hosts, start with a few skills or use the [installer from a GitHub checkout](docs/users/getting-started.md#use-the-installer-from-a-github-checkout) for `--risk`, `--category`, and `--tags` filters.
 
 ## Browse 3,823+ Skills
 
-Explore the complete library in the [hosted catalog](https://aaskills.tech/) or [`CATALOG.md`](CATALOG.md). The canonical playbooks live in [`skills/`](skills/); [`skills_index.json`](skills_index.json) provides machine-readable discovery. Use [Getting Started](docs/users/getting-started.md) and [Usage](docs/users/usage.md) for first steps, or the [Workbench](https://aaskills.tech/workbench) to inspect a saved Core stack and plan in your browser.
+Explore the complete library in the [hosted catalog](https://aaskills.tech/core/) or [`CATALOG.md`](CATALOG.md). The canonical playbooks live in [`skills/`](skills/); [`skills_index.json`](skills_index.json) provides machine-readable discovery. Use [Getting Started](docs/users/getting-started.md) and [Usage](docs/users/usage.md) for first steps, or the [Workbench](https://aaskills.tech/workbench/) to inspect a saved Core stack and plan in your browser.
 
 For narrower comparisons, see [Claude Code skills](docs/users/best-claude-code-skills-github.md), [Cursor skills](docs/users/best-cursor-skills-github.md), and the [library comparison](docs/users/agentic-awesome-skills-vs-awesome-claude-skills.md).
 
@@ -1026,16 +1052,8 @@ We officially thank the following contributors for their help in making this rep
 
 If Agentic Awesome Skills has been useful, consider ⭐ starring the repo!
 
-<!-- GitHub Topics (for maintainers): claude-code, gemini-cli, codex-cli, antigravity, cursor, github-copilot, opencode, agentic-skills, ai-coding, llm-tools, ai-agents, autonomous-coding, mcp, ai-developer-tools, ai-pair-programming, vibe-coding, skill, skills, SKILL.md, rules.md, CLAUDE.md, GEMINI.md, CURSOR.md -->
-
 ## License
 
 Original code and tooling are licensed under the MIT License. See [LICENSE](LICENSE).
 
 Original documentation and other non-code written content are licensed under [CC BY 4.0](LICENSE-CONTENT), unless a more specific upstream notice says otherwise. See [docs/sources/sources.md](docs/sources/sources.md) for attributions and third-party license details.
-
----
-
-### Consolidated plugin packs
-
-The focused offer unifies overlapping historical bundles with the AAS packs. Use the [plugin migration guide](docs/users/plugin-migration.md) to find replacements. Existing installations require a manual switch after verifying the destination; activation aliases do not create duplicate marketplace plugins. Changes on main become available through the next published release.

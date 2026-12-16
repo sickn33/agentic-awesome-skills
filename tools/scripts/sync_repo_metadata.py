@@ -13,7 +13,8 @@ from update_readme import (
     VERSION_TOKEN_PATTERN,
     configure_utf8_output,
     core_release_boundary,
-    core_release_status,
+    sync_github_skill_release_pins,
+    sync_readme_fields,
     find_repo_root,
     load_metadata,
     update_readme,
@@ -48,27 +49,12 @@ README_TAGLINE_RE = re.compile(
     r"^> \*\*(?:Local, agent-owned skill stacks for coding agents—from complete catalog access to a reproducible, reviewable plan\.|A complete local skill catalog for coding agents—from project inspection and agent-owned selection to a reproducible, reviewable plan\.|Local, deterministic skill-stack composition for coding agents—from an explicit project profile to a reviewable plan before any target change\.|AAS Core is the local, agent-first control plane for composing explainable, reproducible skill stacks from a catalog of \d[\d,]*\+ agentic skills\.|Installable GitHub library of \d[\d,]*\+ agentic skills for Claude Code, Cursor, Codex CLI, (?:Autohand Code, )?Gemini CLI, Antigravity, and other AI coding assistants\.)\*\*$",
     re.MULTILINE,
 )
-README_TITLE_RE = re.compile(
-    r"^# (?:🌌 Agentic Awesome Skills: .*|AAS Core — Agentic Awesome Skills|Agentic Awesome Skills — AI Skills & AAS Core)$",
-    re.MULTILINE,
-)
-README_RELEASE_RE = re.compile(
-    rf"^\*\*Current release: V{VERSION_TOKEN_PATTERN}\.\*\* .*?$",
-    re.MULTILINE,
-)
 README_BROAD_COVERAGE_RE = re.compile(
     r"^- \*\*Broad coverage with real utility\*\*: \d[\d,]*\+ skills across development, testing, security, infrastructure, product, and marketing\.$",
     re.MULTILINE,
 )
 README_NEW_HERE_RE = re.compile(
     r"^\*\*Agentic Awesome Skills\*\* \(Release [\d.]+\) is a large, installable skill library.*$",
-    re.MULTILINE,
-)
-README_INLINE_BROWSE_RE = re.compile(
-    r"\[📚 Browse \d[\d,]*\+ Skills\]\(#browse-\d+-skills\)"
-)
-README_TOC_BROWSE_RE = re.compile(
-    r"^- \[Browse \d[\d,]*\+ Skills\]\(#browse-\d+-skills\)$",
     re.MULTILINE,
 )
 README_AGENT_SELECTION_PARAGRAPH_RE = re.compile(
@@ -157,41 +143,13 @@ def count_documented_bundles(content: str) -> int:
     return len(re.findall(r'^### .*".*" Pack$', content, flags=re.MULTILINE))
 
 
-def sync_github_skill_release_pins(content: str, version: str) -> str:
-    return re.sub(
-        r"(--pin v|/SKILL\.md@v)" + VERSION_TOKEN_PATTERN,
-        rf"\g<1>{version}",
-        content,
-    )
-
-
 def sync_readme_copy(content: str, metadata: dict) -> str:
-    version = metadata["version"]
-    release_status = core_release_status(metadata)
     replacements = [
-        (
-            README_TITLE_RE,
-            "# Agentic Awesome Skills — AI Skills & AAS Core",
-        ),
         (
             README_TAGLINE_RE,
             (
                 "> **Local, agent-owned skill stacks for coding agents—from complete catalog access to a "
                 "reproducible, reviewable plan.**"
-            ),
-        ),
-        (
-            README_RELEASE_RE,
-            (
-                f"**Current release: V{version}.** AAS Core supports local catalog inspection, "
-                "agent-owned selection, stack validation, and plan preview. Apply and recovery remain "
-                "experimental. [Read the AAS Core preview guide]"
-                "(docs/users/aas-core.md) for local MCP setup and exact trust boundaries."
-                if re.search(r"^Agentic Awesome Skills is a library of \d[\d,]*\+", content, re.MULTILINE)
-                else (
-                    f"**Current release: V{version}.** {release_status}Apply and recovery remain experimental "
-                    "and outside the supported preview path."
-                )
             ),
         ),
         (
@@ -239,20 +197,12 @@ def sync_readme_copy(content: str, metadata: dict) -> str:
                 "reuse proven operating instructions instead of one-off prompts."
             ),
         ),
-        (
-            README_INLINE_BROWSE_RE,
-            f"[📚 Browse {metadata['total_skills_label']} Skills](#browse-{metadata['total_skills']}-skills)",
-        ),
-        (
-            README_TOC_BROWSE_RE,
-            f"- [Browse {metadata['total_skills_label']} Skills](#browse-{metadata['total_skills']}-skills)",
-        ),
     ]
 
     for pattern, replacement in replacements:
         content, _ = replace_if_present(content, pattern, replacement)
 
-    return sync_github_skill_release_pins(content, version)
+    return sync_readme_fields(content, metadata)
 
 
 def sync_getting_started(content: str, metadata: dict) -> str:

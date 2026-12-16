@@ -45,7 +45,7 @@ For a complete setup through your first skill selection and installation preview
 
 In release 22.5.0, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
 
-AAS Core is the primary product path. Codex or Claude inspects your project, searches and reads the complete catalog through the local read-only AAS MCP, chooses the exact skill IDs, and uses `compose_stack` to propose an `aas-stack.json`. You review those IDs before using the `aas` CLI to validate the manifest and preview a plan.
+For a local AAS Core setup, Codex or Claude inspects your project, searches and reads the complete catalog through the local read-only AAS MCP, chooses the exact skill IDs, and uses `compose_stack` to propose an `aas-stack.json`. You review those IDs before using the `aas` CLI to validate the manifest and preview a plan.
 
 ```text
 project -> agent -> full local catalog -> agent selection -> compose_stack -> aas-stack.json
@@ -159,12 +159,12 @@ If `skills.aas-update-lock` remains, first confirm no installer is running. Copy
 
 Find the bundle that matches your role (see [bundles.md](bundles.md)):
 
-| Persona               | Bundle Name    | What's Inside?                                    |
-| :-------------------- | :------------- | :------------------------------------------------ |
-| **Web Developer**     | `Web Wizard`   | React Patterns, Tailwind mastery, Frontend Design |
-| **Security Engineer** | `Hacker Pack`  | OWASP, Metasploit, Pentest Methodology            |
-| **Manager / PM**      | `Product Pack` | Brainstorming, Planning, SEO, Strategy            |
-| **Everything**        | `Essentials`   | Clean Code, Planning, Validation (The Basics)     |
+| Role | Bundle | Example tasks |
+| --- | --- | --- |
+| Web developer | `AAS Web App Builder` | Design a frontend, improve accessibility and review React patterns |
+| Application developer | `AAS Secure App Builder` | Review API security and authentication |
+| Product manager | `AAS AI Product & Evaluation Ops` | Plan experiments and measure product outcomes |
+| General development | `Essentials` | Plan work, debug issues and run checks |
 
 ---
 
@@ -189,17 +189,17 @@ Once installed, just talk to your AI naturally.
 
 ### Example 1: Planning a Feature (**Essentials**)
 
-> "Use **@brainstorming** to help me design a new login flow."
+> "Use **@concise-planning** to plan a new login flow."
 
-**What happens:** The AI loads the brainstorming skill, asks you structured questions, and produces a professional spec.
+**What happens:** The agent turns the request into a short, actionable plan.
 
-### Example 2: Checking Your Code (**Web Wizard**)
+### Example 2: Checking Your Code (**Essentials**)
 
 > "Run **@lint-and-validate** on this file and fix errors."
 
 **What happens:** The AI follows strict linting rules defined in the skill to clean your code.
 
-### Example 3: Security Audit (**Hacker Pack**)
+### Example 3: Security Audit (**AAS Secure App Builder**)
 
 > "Use **@api-security-best-practices** to review my API endpoints."
 
@@ -213,7 +213,7 @@ Once installed, just talk to your AI naturally.
 | :-------------- | :-------------- | :-------------------------------------------------------------------- |
 | **Claude Code** | ✅ Full Support | `.claude/skills/` or install via `/plugin marketplace add sickn33/agentic-awesome-skills` |
 | **Gemini CLI**  | ✅ Full Support | `.gemini/skills/`                                                     |
-| **Codex CLI**   | ✅ Full Support | `.codex/skills/` or use the repo-local plugin metadata described in [plugins.md](plugins.md) |
+| **Codex** | ✅ Full Support | `gh skill install ... --agent codex` or see the [plugin options](plugins.md#codex-plugin-surface) |
 | **Kiro CLI**    | ✅ Full Support | Global: `~/.kiro/skills/` · Workspace: `.kiro/skills/`                |
 | **Kiro IDE**    | ✅ Full Support | Global: `~/.kiro/skills/` · Workspace: `.kiro/skills/`                |
 | **Antigravity** | ✅ Native       | Global: `~/.agents/skills/` · Workspace: `.agent/skills/` |
@@ -252,7 +252,7 @@ For Claude Code, use:
 /plugin install agentic-awesome-skills
 ```
 
-For Codex, this repository also ships a root plugin plus bundle plugins through the repo-local metadata described in [plugins.md](plugins.md).
+For Codex, [compare the hosted AAS Core plugin with the repository packs](plugins.md#codex-plugin-surface).
 
 For clients implementing Agent Plugins 1.0, use a specialized bundle whose generated status says `Agent Plugins 1.0 portable`. Its directory contains the standard root `plugin.json` and directly discoverable `skills/`; installation itself follows the client's instructions.
 

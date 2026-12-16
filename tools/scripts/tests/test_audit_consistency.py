@@ -69,7 +69,7 @@ class AuditConsistencyTests(unittest.TestCase):
         (root / "apps" / "web-app" / "public" / "skills.json").write_text(manifest, encoding="utf-8")
         (root / "README.md").write_text(
             f"""<!-- registry-sync: version=8.4.0; skills={total_skills}; stars=26132; updated_at=2026-03-21T00:00:00+00:00 -->
-# Agentic Awesome Skills — AI Skills & AAS Core
+# Agentic Awesome Skills | AI Skills & AAS Core
 
 > **Local, agent-owned skill stacks for coding agents—from complete catalog access to a reproducible, reviewable plan.**
 
@@ -136,6 +136,22 @@ class AuditConsistencyTests(unittest.TestCase):
             issues = audit_consistency.find_local_consistency_issues(root)
 
             self.assertEqual(issues, [])
+
+    def test_audit_catches_stale_plugin_counts_from_the_audited_checkout(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.write_repo_state(root)
+            (root / "data/specialized-plugin-candidates.json").write_text('{"candidates":[{"id":"sample"}]}')
+            (root / "data/editorial-bundles.json").write_text(json.dumps({
+                "bundles": [{"id": "sample", "name": "Sample", "audience": "Test", "skills": [{"id": "a"}]}]
+            }))
+            readme = root / "README.md"
+            with readme.open("a") as out:
+                out.write("\n<!-- specialized-plugins:start -->\n\n| Plugin | Skills | Best for |\n"
+                          "| --- | ---: | --- |\n| Sample | 2 | Test |\n\n<!-- specialized-plugins:end -->\n")
+            self.assertTrue(any("README.md" in issue for issue in audit_consistency.find_local_consistency_issues(root)))
+            readme.write_text(readme.read_text().replace("| Sample | 2 |", "| Sample | 1 |"))
+            self.assertEqual(audit_consistency.find_local_consistency_issues(root), [])
 
     def test_local_consistency_flags_stale_claims(self):
         with tempfile.TemporaryDirectory() as temp_dir:
