@@ -168,7 +168,7 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
 
             self.assertGreaterEqual(updated_files, 12)
             readme = (root / "README.md").read_text(encoding="utf-8")
-            self.assertIn("# Agentic Awesome Skills — AI Skills & AAS Core", readme)
+            self.assertIn("# Agentic Awesome Skills | AI Skills & AAS Core", readme)
             self.assertIn("1,304+ skills across development", readme)
             self.assertIn("[📚 Browse 1,304+ Skills](#browse-1304-skills)", readme)
             self.assertIn("[Browse 1,304+ Skills](#browse-1304-skills)", readme)
@@ -342,7 +342,15 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             "stars": 46975,
             "updated_at": "2026-09-27T09:49:22+00:00",
         }
-        once = sync_repo_metadata.sync_readme_copy(update_readme.apply_metadata(current, metadata), metadata)
+        standalone = update_readme.apply_metadata(current, metadata)
+        once = sync_repo_metadata.sync_readme_copy(standalone, metadata)
+        self.assertEqual(standalone, once)
+        self.assertIn("# Agentic Awesome Skills | AI Skills & AAS Core", once)
+        self.assertIn("[Read the AAS Core preview guide](docs/users/aas-core.md)", once)
+        for heading in ("### Compatible tools", "## Support the Project"):
+            boundary = "\n### " if heading.startswith("### ") else "\n## "
+            original = current.split(heading, 1)[1].split(boundary, 1)[0]
+            self.assertEqual(once.split(heading, 1)[1].split(boundary, 1)[0], original)
         twice = sync_repo_metadata.sync_readme_copy(update_readme.apply_metadata(once, metadata), metadata)
         self.assertEqual(once, twice)
         self.assertIn("## Watch the Introduction", once)
@@ -358,6 +366,39 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
         self.assertIn("## Repo Contributors", once)
         self.assertNotIn("## Quick FAQ", once)
         self.assertNotIn("## Why This Repo", once)
+
+    def test_star_milestones_never_round_up(self):
+        for count, expected in ((999, "999+"), (1501, "1,000+"), (51999, "51,000+"), (52000, "52,000+")):
+            with self.subTest(count=count):
+                self.assertEqual(update_readme.format_star_milestone(count), expected)
+                encoded = expected.replace(",", "%2C").replace("+", "%2B")
+                self.assertEqual(update_readme.format_star_badge_count(count), encoded)
+
+    def test_plugin_rows_use_shortlist_order_and_editorial_data(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            data = root / "data"
+            data.mkdir()
+            (data / "specialized-plugin-candidates.json").write_text(json.dumps({
+                "candidates": [{"id": "second"}, {"id": "first"}]
+            }))
+            (data / "editorial-bundles.json").write_text(json.dumps({"bundles": [
+                {"id": "first", "name": "First", "audience": "Design", "skills": [{"id": "a"}]},
+                {"id": "unused"},
+                {"id": "second", "name": "Second", "audience": "UX | QA\nteams", "skills": [{"id": "a"}, {"id": "b"}]},
+            ]}))
+            start = "<!-- specialized-plugins:start -->"
+            end = "<!-- specialized-plugins:end -->"
+            source = f"Before\n{start}\nstale\n{end}\nAfter"
+            synced = update_readme.sync_specialized_plugins(source, root)
+            self.assertIn("| Second | 2 | UX \\| QA teams |\n| First | 1 | Design |", synced)
+            self.assertNotIn("stale", synced)
+            self.assertTrue(synced.startswith("Before\n" + start))
+            self.assertTrue(synced.endswith(end + "\nAfter"))
+            self.assertEqual(update_readme.sync_specialized_plugins(synced, root), synced)
+            for broken in (start, end, end + start, start + source, "## Recommended Specialized Plugins"):
+                with self.assertRaises(ValueError):
+                    update_readme.sync_specialized_plugins(broken, root)
 
     def test_build_about_description_uses_live_skill_count(self):
         description = sync_repo_metadata.build_about_description(

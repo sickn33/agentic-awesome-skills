@@ -2,6 +2,8 @@
 
 Connect Codex to the local AAS catalog, ask it to inspect your project and choose skills, then review a validated selection before installing anything. You do not need to copy the whole library into your project first.
 
+For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). Some skills are listed for discovery only. The steps below configure the complete local catalog.
+
 > [!IMPORTANT]
 > AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.5.0`. Keep that version throughout setup, selection and planning.
 
@@ -145,7 +147,7 @@ Preview and install selected skills using the [GitHub installation guide](gettin
 
 For plugin-style packaging, this repository also ships repo-local metadata in `.agents/plugins/marketplace.json` and `plugins/agentic-awesome-skills/.codex-plugin/plugin.json`.
 
-It also generates bundle-specific Codex plugins so you can install a curated pack such as `Essentials` or `Web Wizard` as a marketplace plugin instead of loading the full library.
+It also generates bundle-specific Codex plugins so you can install a curated pack such as `Essentials` or `AAS Web App Builder` as a marketplace plugin instead of loading the full library.
 
 Those Codex plugins are plugin-safe filtered distributions. Skills that still depend on host-specific paths or undeclared setup stay in the repository, but are not published into the Codex plugin until they are hardened.
 
