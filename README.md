@@ -1,40 +1,27 @@
 <!-- registry-sync: version=22.5.0; skills=3823; stars=51577; updated_at=2026-12-16T07:54:53+00:00 -->
 # Agentic Awesome Skills — AI Skills & AAS Core
 
-> **Find reusable instructions for your project, inspect their complete files, and keep an exact skill set you can review and reuse.**
+Agentic Awesome Skills is a library of 3,823+ installable `SKILL.md` playbooks for Codex, Claude Code, Cursor, Gemini CLI and other AI coding agents. Each skill gives your agent instructions for a specific task, from reviewing a pull request to testing keyboard navigation.
 
-Agentic Awesome Skills is a library of 3,823+ installable `SKILL.md` playbooks for Claude Code, Codex, Cursor, Gemini CLI and other AI coding agents. AAS Core helps Codex or Claude search the complete local catalog, record the skills the agent chooses, and preview a plan you can inspect before changing a target. Core does not rank or recommend skills.
+## Try AAS Core in Codex
 
-**Start here:** [Codex setup](https://aaskills.tech/docs/codex-cli-skills/) · [Claude Code setup](https://aaskills.tech/docs/claude-code-skills/) · [Explore the skill catalog](https://aaskills.tech/core/) · [Install selected skills directly](#install-selected-skills-directly)
+**[Install AAS Core](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3)**, our official plugin for Codex and ChatGPT. Search the catalog and compare skills in chat without cloning this repository or configuring a local MCP server.
 
-> [!IMPORTANT]
-> **AAS distribution.** AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. [Prepare the GitHub release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout).
+**Example prompt**
 
-**Project identity:** Agentic Awesome Skills (AAS) was previously named **Antigravity Awesome Skills**. The official repository is [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), and the official website is [aaskills.tech](https://aaskills.tech/). Original code and tooling use MIT; original written content uses CC BY 4.0. Imported skills retain their own license and attribution requirements; see [License](#license).
+> Use AAS Core to find two available skills for testing a login form with just the keyboard. Show me their IDs and compare how they check focus after a failed sign-in.
 
-**Current release: V22.5.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
-
-This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
-
-This is an independent community project, not affiliated with or endorsed by Google. Google, Antigravity, Gemini, and related names describe compatibility and install targets. The GitHub repository is canonical; the [hosted catalog](https://aaskills.tech/) and browser-local Workbench are companion discovery and review surfaces.
+[Browse the catalog](https://aaskills.tech/core/) · [Install individual skills](#install-selected-skills-directly) · [Local setup for Codex](https://aaskills.tech/docs/codex-cli-skills/) · [Local setup for Claude Code](https://aaskills.tech/docs/claude-code-skills/)
 
 [![GitHub stars](https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/stargazers)
 [![Follow @AASkills_ on X](https://img.shields.io/badge/Follow-%40AASkills__-black?style=for-the-badge&logo=x)](https://x.com/AASkills_)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-Anthropic-purple)](https://claude.ai)
-[![Cursor](https://img.shields.io/badge/Cursor-AI%20IDE-orange)](https://cursor.sh)
-[![Codex CLI](https://img.shields.io/badge/Codex%20CLI-OpenAI-green)](https://github.com/openai/codex)
-[![Autohand Code](https://img.shields.io/badge/Autohand%20Code-CLI-blue)](https://github.com/autohandai/code-cli)
-[![Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-Google-blue)](https://github.com/google-gemini/gemini-cli)
 [![Latest Release](https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills/releases/latest)
 [![Direct skill distribution](https://img.shields.io/badge/Direct%20skills-GitHub-black?style=for-the-badge&logo=github)](#installation)
-[![Kiro](https://img.shields.io/badge/Kiro-AWS-orange?style=for-the-badge)](https://kiro.dev)
-[![Copilot](https://img.shields.io/badge/Copilot-GitHub-lightblue?style=for-the-badge)](https://github.com/features/copilot)
-[![OpenCode](https://img.shields.io/badge/OpenCode-CLI-gray?style=for-the-badge)](https://github.com/opencode-ai/opencode)
-[![Antigravity](https://img.shields.io/badge/Antigravity-AI%20IDE-red?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills)
 
 ## Table of Contents
 
+- [Try AAS Core in Codex](#try-aas-core-in-codex)
 - [Watch the Introduction](#watch-the-introduction)
 - [Support the Project](#support-the-project)
 - [AAS Core: Agent-First Preview](#aas-core-agent-first-preview)
@@ -88,7 +75,11 @@ Every contribution helps us keep the skills curated, the tooling tested, and the
 
 ## AAS Core: Agent-First Preview
 
-Codex or Claude inspects your project and chooses exact skills. Every current catalog skill is individually searchable, readable, and available for agent selection. The read-only `compose_stack` tool validates the chosen IDs and structure in memory; a client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. `aas stack validate` checks the manifest, while `aas stack plan` writes an immutable preview for your review. Manifests have a technical maximum of 128 skills; Core does not rank or recommend candidates or install skills in this supported preview path.
+The [hosted plugin](#try-aas-core-in-codex) searches the full catalog. You can read and compare reviewed skills in chat. Ask for available skills only to skip entries that appear in search results but cannot be opened in the plugin.
+
+With local AAS Core, every catalog skill is individually searchable, readable, and available for agent selection. Codex or Claude inspects your project and chooses the skills.
+
+The read-only `compose_stack` tool validates the chosen IDs and structure in memory; a client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. `aas stack validate` checks the manifest, while `aas stack plan` writes an immutable preview for your review. Manifests have a technical maximum of 128 skills; Core does not rank or recommend candidates or install skills in this supported preview path.
 
 > [!IMPORTANT]
 > Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply. Apply and recovery require experimental opt-in and remain outside the supported preview.
@@ -99,7 +90,13 @@ The [Workbench](https://aaskills.tech/workbench) reviews stack and plan artifact
 
 ### From selection to use
 
-Start with the [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md) guide to configure AAS Core from a GitHub release checkout. Let your agent inspect the full catalog, review the exact skill IDs it selects, then validate the manifest and preview the plan. Use `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview` with that manifest to prepare a separate dry run for the reviewed skill IDs.
+**Current release: V22.5.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
+
+This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
+
+[Prepare a GitHub release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) to run AAS Core locally. GitHub Releases include the catalog. npm publication of `aas_core` is permanently disabled.
+
+Follow the [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md) guide to connect your agent. Let your agent inspect the full catalog, review the exact skill IDs it selects, then validate the manifest and preview the plan. Use `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview` with that manifest to prepare a separate dry run for the reviewed skill IDs.
 
 ### Install selected skills directly
 
@@ -113,6 +110,16 @@ gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the [installation and update guide](docs/users/getting-started.md#install-and-update-without-npm) for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
 
 ## Choose Your Tool
+
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-Anthropic-purple)](https://claude.ai)
+[![Cursor](https://img.shields.io/badge/Cursor-AI%20IDE-orange)](https://cursor.sh)
+[![Codex CLI](https://img.shields.io/badge/Codex%20CLI-OpenAI-green)](https://github.com/openai/codex)
+[![Autohand Code](https://img.shields.io/badge/Autohand%20Code-CLI-blue)](https://github.com/autohandai/code-cli)
+[![Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-Google-blue)](https://github.com/google-gemini/gemini-cli)
+[![Kiro](https://img.shields.io/badge/Kiro-AWS-orange?style=for-the-badge)](https://kiro.dev)
+[![Copilot](https://img.shields.io/badge/Copilot-GitHub-lightblue?style=for-the-badge)](https://github.com/features/copilot)
+[![OpenCode](https://img.shields.io/badge/OpenCode-CLI-gray?style=for-the-badge)](https://github.com/opencode-ai/opencode)
+[![Antigravity](https://img.shields.io/badge/Antigravity-AI%20IDE-red?style=for-the-badge)](https://github.com/sickn33/agentic-awesome-skills)
 
 | Tool | GitHub CLI `--agent` value |
 | --- | --- |
@@ -185,6 +192,10 @@ Host integrations that load individual `SKILL.md` files can use [`skills_index.j
 - Keep source PRs free of generated registry artifacts. Skill content and risky guidance require manual logic and safety review alongside automated checks.
 
 ## Community
+
+Agentic Awesome Skills (AAS) was previously named **Antigravity Awesome Skills**. The [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) is the source of truth for the catalog at [aaskills.tech](https://aaskills.tech/). Imported skills retain their own [licenses and attribution requirements](#license).
+
+AAS is an independent community project. References to Google, Antigravity and Gemini describe compatibility and imply no affiliation with or endorsement by Google.
 
 - [Discussions](https://github.com/sickn33/agentic-awesome-skills/discussions) for questions, ideas, and examples.
 - [Issues](https://github.com/sickn33/agentic-awesome-skills/issues) for reproducible bugs and actionable improvements.
