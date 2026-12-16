@@ -111,6 +111,8 @@ case "$uuid_hex" in
   *[!0-9a-f]*|"") printf '%s\n' "Failed to generate valid UUID for Idempotency-Key" >&2; exit 1 ;;
 esac
 idem_key="sp_${uuid_hex}"
+printf '%s\n' "$idem_key" > "${scenepond_tmp_dir:?run workspace setup first}/idempotency_key.txt"
+printf 'Prepared idempotency_key=%s\n' "$idem_key"
 
 jq -n \
   --arg model "scenepond-js/seedance-2.5/text-to-video" \
@@ -193,10 +195,10 @@ case "${task_id:-}" in
   ""|*[!A-Za-z0-9_-]*) printf 'Invalid task_id: %s\n' "${task_id:-}" >&2; exit 1 ;;
 esac
 
-curl --fail --silent --show-error --remove-on-error --connect-timeout 10 --max-time 30 \
+curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
   "https://open.scenepond.ai/v1/tasks/${task_id}/artifacts" \
   --header @- \
-  --output "${scenepond_tmp_dir:?run workspace setup first}/artifacts.json" <<EOF || exit 1
+  --output "${scenepond_tmp_dir:?run workspace setup first}/artifacts.json" <<EOF || { rm -f -- "$scenepond_tmp_dir/artifacts.json"; exit 1; }
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 
@@ -211,18 +213,18 @@ esac
 
 rm -f -- "$scenepond_tmp_dir/artifact.bin"
 if [[ "$artifact_url" == https://open.scenepond.ai/* && "$artifact_url" != *"access="* ]]; then
-  curl --fail --silent --show-error --remove-on-error --connect-timeout 10 --max-time 180 \
+  curl --fail --silent --show-error --connect-timeout 10 --max-time 180 \
     --location --max-redirs 3 --proto =https --proto-redir =https \
     --header @- \
     "$artifact_url" \
-    --output "$scenepond_tmp_dir/artifact.bin" <<EOF || exit 1
+    --output "$scenepond_tmp_dir/artifact.bin" <<EOF || { rm -f -- "$scenepond_tmp_dir/artifact.bin"; exit 1; }
 Authorization: Bearer ${SCENEPOND_API_KEY}
 EOF
 else
-  curl --fail --silent --show-error --remove-on-error --connect-timeout 10 --max-time 180 \
+  curl --fail --silent --show-error --connect-timeout 10 --max-time 180 \
     --location --max-redirs 3 --proto =https --proto-redir =https \
     "$artifact_url" \
-    --output "$scenepond_tmp_dir/artifact.bin" || exit 1
+    --output "$scenepond_tmp_dir/artifact.bin" || { rm -f -- "$scenepond_tmp_dir/artifact.bin"; exit 1; }
 fi
 
 test -s "$scenepond_tmp_dir/artifact.bin" || exit 1
@@ -243,7 +245,6 @@ if ! (
   publish_tmp=$(mktemp "${output_dir}/.scenepond-out.XXXXXXXX")
   trap 'rm -f -- "$publish_tmp"' EXIT
   cp -- "$scenepond_tmp_dir/artifact.bin" "$publish_tmp"
-  chmod 644 -- "$publish_tmp"
   ln -- "$publish_tmp" "$final_path"
 ); then
   printf 'Refusing to overwrite existing destination: %s\n' "$final_path" >&2
