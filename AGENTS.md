@@ -86,7 +86,11 @@ Follow the [maintenance cycle](docs/maintainers/maintenance-cycle.md) for privat
 
 After every maintenance cycle, remove obsolete worktrees and local and origin branches following the [cleanup procedure](docs/maintainers/maintenance-cycle.md#required-end-of-cycle-cleanup). Run `npm run maintenance:cleanup` before and after removal. Preserve main, open PRs, protected refs, active users, unrelated work and unsaved changes. Verify commit reachability and report retained resources. When releasing, wait for final public verification.
 
+For every verified source cycle, run `npm run maintenance:cleanup -- --verify-origin STATE_DIR` before and after cleanup. Include bot PRs and closed replacements even without a local branch. Remove obsolete origin heads individually with exact leases. Report every retained head and reason. Never declare a clean inventory while cycle heads remain.
+
 ## Mandatory release cycle barrier
+
+Every stable release and prerelease requires **zero pending Core reviews**. In a disposable checkout of the candidate, run `npm run chain:generate` then `npm run core:review`. Follow the [Core review procedure](docs/maintainers/maintenance-cycle.md#resolve-core-reviews-before-release) for each pending fingerprint. Never approve in bulk. The release workflow blocks unresolved reviews.
 
 Before release preparation, verify the full recorded cycle on exact current main. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Explicitly record `--prs none` for a release-only cycle. Follow the [maintenance contract](docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier) for proof and revalidation, and [release finalization](docs/maintainers/release-finalization.md) for hosted verification. Run release steps only when authorized.
 

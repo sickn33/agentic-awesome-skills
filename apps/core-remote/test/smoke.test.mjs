@@ -510,6 +510,7 @@ function recoveries() {
 test("audited selection survives eviction between every operation, with usage guidance and operational cards", { skip: !durableSessions }, async () => {
   const client = await connectProduct("192.0.2.141");
   assert.match(client.instructions, /availableOnly: true/);
+  assert.match(client.instructions, /includeContent: true/);
   assert.match(client.instructions, /requiredTerms/);
   assert.match(client.instructions, /expiresAt/);
   const started = Date.now();
@@ -707,9 +708,23 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     availabilityReason: "not-enabled-on-endpoint",
   });
   assert.equal(result.availableMatches, 0);
+  assert.match(result.nextStep, /availableOnly: true/);
+  for (const [tool, args, expected] of [
+    ["search_skills", { query: "python", limit: 51 }, /1 to 50/],
+    ["list_skill_files", { id: "python-pro", limit: 0 }, /1 to 50/],
+    ["read_skill_file", { id: "python-pro", path: "../SKILL.md" }, /list_skill_files/],
+    ["get_skill", { id: "missing-test-id-151226" }, /exact result ID/],
+    ["list_skill_files", { id: "missing-test-id-151226" }, /exact result ID/],
+  ]) {
+    const { data } = await client.tool(tool, args);
+    assert.equal(data.result.isError, true);
+    assert.match(data.result.structuredContent.nextStep, expected);
+    assert.deepEqual(JSON.parse(data.result.content[0].text), data.result.structuredContent);
+  }
   const filtered = successfulPayload(await client.tool("search_skills", { ...query, availableOnly: true }));
   assert.deepEqual(filtered.results, []);
   assert.equal(filtered.availableMatches, 0);
+  assert.match(filtered.nextStep, /Only discovery entries/);
   const readable = successfulPayload(await client.tool("search_skills", { query: "python", availableOnly: true }));
   assert.ok(readable.availableMatches > 0);
   assert.ok(readable.results.every((row) => row.availability.selectableOnEndpoint));
@@ -717,6 +732,7 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     const { data } = await client.tool(name, args);
     assert.equal(data.result.isError, true);
     assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
+    assert.match(data.result.structuredContent.nextStep, /availableOnly: true/);
     assert.deepEqual(data.result.structuredContent.availability, discovery.availability);
   }
 });

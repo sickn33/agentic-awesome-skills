@@ -150,6 +150,26 @@ assert.ok(
   `PR #974-style root walkthrough.md must fail before merge: ${walkthroughPolicy.reasons.join(", ")}`,
 );
 
+for (const ledger of ["reviewed", "excluded"]) {
+  const file = `apps/core-remote/${ledger}-bundles.json`;
+  const base = { repo: { full_name: "sickn33/agentic-awesome-skills" } };
+  const fork = { repo: { full_name: "community/example-fork" } };
+  const change = {
+    status: "M", old_path: file, new_path: file, old_mode: "100644", new_mode: "100644",
+    old_oid: WALKTHROUGH_OID, new_oid: "2".repeat(40),
+  };
+  for (const [head, login] of [[fork, "sickn33"], [base, "collaborator"], [base, undefined]]) {
+    for (const record of [change, { ...change, status: "R", similarity: 100, new_path: "docs/archive.md" }]) {
+      const policy = evaluateForkSafety(repoRoot, [record], { base, head, user: { login } });
+      assert.strictEqual(policy.applicable, true);
+      assert.strictEqual(policy.approvalSafe, false);
+      assert.ok(policy.reasons.includes("record_0:old_core_bundle_ledger_owner_only"));
+    }
+  }
+  const owner = evaluateForkSafety(repoRoot, [change], { base, head: base, user: { login: "sickn33" } });
+  assert.strictEqual(owner.applicable, false);
+}
+
 const emptyForkPolicy = evaluateForkSafety(repoRoot, [], {
   base: { repo: { full_name: "sickn33/agentic-awesome-skills" } },
   head: { repo: { full_name: "community/example-fork" } },
