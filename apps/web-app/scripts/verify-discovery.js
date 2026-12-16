@@ -37,6 +37,8 @@ const bundles = JSON.parse(fs.readFileSync(path.resolve(root, '../../data/editor
 const plugins = read('plugins/index.html');
 const canonicalRoot = new URL('..', plugins.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)[1]).href;
 seoContent.assertLandingContent(read('index.html'), { baseUrl: canonicalRoot });
+seoContent.assertPageContent(read('docs/codex-cli-skills/index.html'), 'Codex guide', { baseUrl: canonicalRoot, linkPaths: ['/plugins/aas-core/'] });
+seoContent.assertCorePluginContent(read('plugins/aas-core/index.html'), { baseUrl: canonicalRoot });
 seoContent.assertPluginsContent(plugins, { pluginCount: bundles.length, baseUrl: canonicalRoot });
 seoContent.assertWorkbenchContent(read('workbench/index.html'), { baseUrl: canonicalRoot });
 const pluginSkillIds = [...plugins.matchAll(/href="[^"]*\/skill\/([^/"?#]+)\/"/g)].map((match) => decodeURIComponent(match[1]));

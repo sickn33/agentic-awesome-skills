@@ -2,7 +2,7 @@
 
 const https = require('node:https');
 const http = require('node:http');
-const { assertPageContent, assertPluginsContent, assertWorkbenchContent } = require('./seo-content');
+const { assertCorePluginContent, assertPageContent, assertPluginsContent, assertWorkbenchContent } = require('./seo-content');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -82,8 +82,8 @@ function assertLiveSeoDocuments({ home, plugins, sitemap, llms, robots }, expect
   // Assert copy that carries no apostrophe so source TS and prerendered HTML
   // cannot flake on curly/straight quote or entity encoding; wrong copy and
   // wrong catalog counts still fail.
-  assertIncludes(description, 'Set up AAS Core from a GitHub release checkout.', 'home description');
-  assertIncludes(description, `in a catalog of ${expected.countLabel} reusable skills.`, 'home description');
+  assertIncludes(description, `Browse the catalog of ${expected.countLabel} reusable skills for Codex, Claude Code, Cursor and Gemini CLI.`, 'home description');
+  assertIncludes(description, 'AAS Core previews a plan from a GitHub release checkout.', 'home description');
   if (description.length > 160) {
     throw new Error(`home description is ${description.length} characters; expected no more than 160`);
   }
@@ -95,10 +95,10 @@ function assertLiveSeoDocuments({ home, plugins, sitemap, llms, robots }, expect
   assertIncludes(plugins, 'specialized plugin packs', 'plugins');
   assertIncludes(plugins, 'numberOfItems', 'plugins JSON-LD');
 
-  assertPageContent(home, 'Home', { baseUrl, linkPaths: ['/core/'] });
+  assertPageContent(home, 'Home', { baseUrl, linkPaths: ['/core/', '/plugins/aas-core/'] });
   assertPluginsContent(plugins, { pluginCount: expected.pluginCount, baseUrl });
 
-  assertIncludes(sitemap, `${baseUrl}/plugins`, 'sitemap');
+  assertIncludes(sitemap, `<loc>${baseUrl}/plugins/aas-core/</loc>`, 'sitemap');
   assertIncludes(llms, `${baseUrl}/plugins`, 'llms.txt');
   assertIncludes(llms, `Current release: ${expected.releaseLabel}.`, 'llms.txt');
   assertIncludes(llms, expected.countLabel, 'llms.txt');
@@ -112,6 +112,7 @@ const DISCOVERY_ROUTES = {
   workbench: '/workbench/', core: '/core/', directory: '/directory/',
   skill: '/skill/backend-architect/', docs: '/docs/aas-core/',
   topic: '/topics/antigravity-plugins/',
+  codex: '/docs/codex-cli-skills/', corePlugin: '/plugins/aas-core/',
   missing: '/__aas_seo_missing_page__/', missingSkill: '/skill/__aas_seo_missing_skill__/',
 };
 
@@ -127,6 +128,8 @@ function assertLiveDiscoveryPages(pages, expected) {
   }
   // Missing samples must fail too, rather than reducing coverage silently.
   for (const label of Object.keys(DISCOVERY_ROUTES)) if (!pages[label]) throw new Error(`Missing discovery response: ${label}`);
+  assertPageContent(pages.codex.body, 'Codex guide', { baseUrl, linkPaths: ['/plugins/aas-core/'] });
+  assertCorePluginContent(pages.corePlugin.body, { baseUrl });
   assertWorkbenchContent(pages.workbench.body, { baseUrl });
   assertPageContent(pages.core.body, 'Core', { baseUrl, linkPaths: ['/directory/'] });
   const directory = assertPageContent(pages.directory.body, 'Directory', { baseUrl });

@@ -46,7 +46,7 @@ export function Landing() {
       <div className="faq-answers">
         <article><h3>What does AAS add to my agent?</h3><p>Reusable instructions for specific tasks, with examples and resources. Your agent reads them and applies them to your project.</p></article>
         <article><h3>Which agents can I use?</h3><p>Codex, Claude Code, Cursor and other agents that support skill files. The setup guides cover each supported app.</p></article>
-        <article><h3>Do I need the whole library?</h3><p>No. Install a few skills or a pack. Core can help your agent find the relevant ones.</p></article>
+        <article><h3>Do I need the whole library?</h3><p>No. Install a few skills or a pack. To compare skills first, try the <Link to="/plugins/aas-core/">AAS Core plugin for Codex and ChatGPT</Link>.</p></article>
         <article><h3>Can I change the instructions?</h3><p>Yes. Skills are readable files. Adapt them to your project while respecting their licenses and attribution.</p></article>
       </div>
     </section>

@@ -2,7 +2,7 @@
 
 Connect Codex to the local AAS catalog, ask it to inspect your project and choose skills, then review a validated selection before installing anything. You do not need to copy the whole library into your project first.
 
-For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). Some skills are listed for discovery only. The steps below configure the complete local catalog.
+For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). The [AAS Core plugin guide](https://aaskills.tech/plugins/aas-core/) includes a sample prompt and explains why some skills are available for discovery only. The steps below configure the complete local catalog.
 
 > [!IMPORTANT]
 > AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.5.0`. Keep that version throughout setup, selection and planning.

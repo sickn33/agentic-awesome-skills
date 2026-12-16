@@ -10,6 +10,7 @@ describe('Packs', () => {
   it('opens the migrated web pack from its older URL', () => {
     renderWithRouter(<Plugins />, { route: '/plugins?pack=aas-web-app-builder', path: '/plugins', useProvider: false });
     expect(screen.getByRole('heading', { name: 'Build a web app' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AAS Core plugin for Codex and ChatGPT' })).toHaveAttribute('href', '/plugins/aas-core/');
     expect(screen.getByRole('link', { name: 'frontend-developer' })).toHaveAttribute('href', '/skill/frontend-developer/');
     expect(document.title).toContain('AAS Specialized Plugins');
   });
