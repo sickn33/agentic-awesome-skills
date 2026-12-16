@@ -38,18 +38,16 @@ Agentic Awesome Skills is a library of 3,823+ installable skills for AI coding a
     <td align="center" width="230"><a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" width="24" height="24" align="middle" alt=""> <strong>Codex</strong></a></td>
     <td align="center" width="230"><a href="docs/users/claude-code-skills.md"><img src="https://anthropic.gallerycdn.vsassets.io/extensions/anthropic/claude-code/2.1.348/1797365892532/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>Claude Code</strong></a></td>
     <td align="center" width="230"><a href="docs/users/cursor-skills.md"><img src="https://cursor.com/marketing-static/icon-192x192-light.png" width="24" height="24" align="middle" alt=""> <strong>Cursor</strong></a></td>
+    <td align="center" width="230"><a href="docs/users/gemini-cli-skills.md"><img src="https://geminicli.com/icon.png" width="24" height="24" align="middle" alt=""> <strong>Gemini CLI</strong></a></td>
   </tr>
   <tr>
-    <td align="center" width="230"><a href="docs/users/gemini-cli-skills.md"><img src="https://geminicli.com/icon.png" width="24" height="24" align="middle" alt=""> <strong>Gemini CLI</strong></a></td>
     <td align="center" width="230"><a href="https://github.com/features/copilot"><img src="https://GitHub.gallerycdn.vsassets.io/extensions/github/copilot/1.388.0/1761326434179/Microsoft.VisualStudio.Services.Icons.Default" width="24" height="24" align="middle" alt=""> <strong>GitHub Copilot</strong></a></td>
     <td align="center" width="230"><a href="#choose-your-tool"><img src="https://antigravity.google/assets/image/antigravity-logo.png" width="24" height="24" align="middle" alt=""> <strong>Antigravity</strong></a></td>
-  </tr>
-  <tr>
     <td align="center" width="230"><a href="docs/users/kiro-integration.md"><img src="https://kiro.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Kiro</strong></a></td>
     <td align="center" width="230"><a href="https://github.com/opencode-ai/opencode"><img src="https://opencode.ai/apple-touch-icon-v3.png" width="24" height="24" align="middle" alt=""> <strong>OpenCode</strong></a></td>
-    <td align="center" width="230"><a href="https://github.com/autohandai/code-cli"><img src="https://avatars.githubusercontent.com/u/139030601?v=4&amp;s=64" width="24" height="24" align="middle" alt=""> <strong>Autohand Code</strong></a></td>
   </tr>
   <tr>
+    <td align="center" width="230"><a href="https://github.com/autohandai/code-cli"><img src="https://avatars.githubusercontent.com/u/139030601?v=4&amp;s=64" width="24" height="24" align="middle" alt=""> <strong>Autohand Code</strong></a></td>
     <td align="center" width="230"><a href="https://orca.dev/docs/agents/supported"><img src="https://orca.dev/apple-icon.png" width="24" height="24" align="middle" alt=""> <strong>Orca</strong></a></td>
     <td align="center" width="230"><a href="https://docs.capy.ai/faq"><img src="https://docs.capy.ai/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>Capy</strong></a></td>
     <td align="center" width="230"><a href="https://t3.codes/docs/tools"><img src="https://t3.codes/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>T3 Code</strong></a></td>
