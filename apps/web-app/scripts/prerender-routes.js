@@ -303,7 +303,8 @@ function buildPrerenderFallback({ heading, description, links }) {
 
 export function buildLandingFallback({ siteBaseUrl, catalogCount }) {
   const links = [
-    { href: routeToUrl('/docs/codex-cli-skills', siteBaseUrl), label: 'Codex setup' },
+    { href: routeToUrl('/docs/codex-cli-skills', siteBaseUrl), label: 'Codex skills' },
+    { href: routeToUrl('/docs/plugins', siteBaseUrl), label: 'Codex plugins' },
     { href: routeToUrl('/plugins/aas-core', siteBaseUrl), label: 'AAS Core plugin for Codex and ChatGPT' },
     { href: routeToUrl('/docs/claude-code-skills', siteBaseUrl), label: 'Claude Code setup' },
     { href: routeToUrl('/core', siteBaseUrl), label: 'Explore the skill catalog' },
