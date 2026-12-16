@@ -26,6 +26,21 @@ For an audited selection, begin the first search with `startSelection: true`. Pa
 
 Application throttles return HTTP 429 with `AAS_RATE_LIMITED`, `scope`, `retryable`, `retryAt`, `action` and `nextStep`. For `minute` and `init-minute`, retry after the next minute begins. For `ip-day` and `global-day`, wait for the next UTC day. Both use the `Retry-After` delay in seconds. A `session` response directs the client to open a new session immediately and omits `Retry-After`.
 
+### Reviewing availability before a release
+
+Run `npm run chain:generate` in a disposable candidate checkout, then run
+`npm run core:review`. Every current ID needs a matching approval or a
+reasoned exclusion. Source PRs can report pending decisions, but releases
+cannot proceed until the queue is empty. Follow the [review procedure](../../docs/maintainers/maintenance-cycle.md#resolve-core-reviews-before-release).
+Read the Core section of
+`npm run check:aas-v1-catalog`. Expand the list of IDs without fingerprints.
+For a machine-readable list, run `node tools/scripts/catalog_quality.cjs` and
+inspect `availability.unrecorded`, `changed` and `absent`. An unrecorded ID
+may be intentionally restricted. Review the complete catalog entry and all
+bundled files as described above before recording a fingerprint. Never approve
+the queue in bulk. Recheck the candidate and test search and exact reads on
+`/mcp`, including a discovery-only case.
+
 ### Reading aggregate usage
 
 In the existing Free account, open Durable Objects Data Studio for the QuotaGuard namespace and the named object `quota`. Run:

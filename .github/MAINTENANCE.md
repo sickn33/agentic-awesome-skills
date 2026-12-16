@@ -32,6 +32,8 @@ For every verified source cycle, run `npm run maintenance:cleanup -- --verify-or
 
 ## Mandatory release cycle barrier
 
+Every stable release and prerelease requires **zero pending Core reviews**. In a disposable checkout of the candidate, run `npm run chain:generate` then `npm run core:review`. Follow the [Core review procedure](../docs/maintainers/maintenance-cycle.md#resolve-core-reviews-before-release) for each pending fingerprint. Never approve in bulk. The release workflow blocks unresolved reviews.
+
 Verify the full recorded cycle on exact current main before preparation. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Record `--prs none` explicitly for a release-only cycle and follow the [barrier proof requirements](../docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier).
 
 GitHub Release and Pages are the public release target. npm publication is permanently disabled. Follow [release finalization](../docs/maintainers/release-finalization.md) for Pages, both legacy passes and immutable public verification. Follow the maintenance contract for isolated rehearsal and candidate promotion.
