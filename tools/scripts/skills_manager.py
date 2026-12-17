@@ -82,15 +82,14 @@ def enable_skill(skill_name):
 def disable_skill(skill_name):
     """Disable an active skill"""
     source = resolve_skill_path(SKILLS_DIR, skill_name)
-    target = resolve_skill_path(DISABLED_DIR, skill_name)
 
-    if source is None or target is None:
+    if source is None:
         return False
-    
+
     if not source.exists():
         print(f"❌ Skill '{skill_name}' not found")
         return False
-    
+
     if source.name.startswith('.'):
         print(f"⚠️  Cannot disable system directory: {skill_name}")
         return False
@@ -99,7 +98,24 @@ def disable_skill(skill_name):
         print(f"⚠️  Cannot disable symlink: {skill_name}")
         print(f"   (Remove the symlink manually if needed)")
         return False
-    
+
+    disabled_path = DISABLED_DIR / skill_name
+    normalized_disabled = Path(os.path.normpath(disabled_path))
+    normalized_base = Path(os.path.normpath(DISABLED_DIR))
+    if normalized_disabled.is_relative_to(normalized_base) and (
+        disabled_path.exists() or disabled_path.is_symlink()
+    ):
+        print(f"⚠️  Skill '{skill_name}' is already disabled")
+        return False
+
+    target = resolve_skill_path(DISABLED_DIR, skill_name)
+    if target is None:
+        return False
+
+    if target.exists() or target.is_symlink():
+        print(f"⚠️  Skill '{skill_name}' is already disabled")
+        return False
+
     DISABLED_DIR.mkdir(exist_ok=True)
     source.rename(target)
     print(f"✅ Disabled: {skill_name}")

@@ -28,6 +28,51 @@ class SkillsManagerSecurityTests(unittest.TestCase):
             self.assertFalse(skills_manager.enable_skill("../escaped-skill"))
             self.assertTrue(escaped.exists())
 
+    def test_disable_rejects_existing_disabled_copy(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            skills_manager.SKILLS_DIR = root / "skills"
+            skills_manager.DISABLED_DIR = skills_manager.SKILLS_DIR / ".disabled"
+            active = skills_manager.SKILLS_DIR / "foo"
+            disabled = skills_manager.DISABLED_DIR / "foo"
+            active.mkdir(parents=True)
+            disabled.mkdir(parents=True)
+            (active / "SKILL.md").write_text("active")
+            (disabled / "SKILL.md").write_text("existing disabled")
+
+            self.assertFalse(skills_manager.disable_skill("foo"))
+            self.assertTrue(active.exists())
+            self.assertEqual((disabled / "SKILL.md").read_text(), "existing disabled")
+
+    def test_disable_rejects_broken_symlink_placeholder(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            skills_manager.SKILLS_DIR = root / "skills"
+            skills_manager.DISABLED_DIR = skills_manager.SKILLS_DIR / ".disabled"
+            (skills_manager.SKILLS_DIR / "foo").mkdir(parents=True)
+            skills_manager.DISABLED_DIR.mkdir(parents=True)
+            (skills_manager.DISABLED_DIR / "foo").symlink_to(root / "missing")
+
+            self.assertFalse(skills_manager.disable_skill("foo"))
+            self.assertTrue((skills_manager.SKILLS_DIR / "foo").exists())
+            self.assertTrue((skills_manager.DISABLED_DIR / "foo").is_symlink())
+
+
+    def test_disable_moves_active_skill(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            skills_manager.SKILLS_DIR = root / "skills"
+            skills_manager.DISABLED_DIR = skills_manager.SKILLS_DIR / ".disabled"
+            active = skills_manager.SKILLS_DIR / "foo"
+            active.mkdir(parents=True)
+            (active / "SKILL.md").write_text("active")
+
+            self.assertTrue(skills_manager.disable_skill("foo"))
+            self.assertFalse(active.exists())
+            self.assertEqual(
+                (skills_manager.DISABLED_DIR / "foo" / "SKILL.md").read_text(), "active"
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
