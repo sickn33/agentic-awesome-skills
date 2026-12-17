@@ -3,11 +3,11 @@ name: yolf
 description: "Set up, verify, and use YOLF for training-free adaptive small-object detection on high-resolution, aerial, satellite, and surveillance imagery."
 category: development
 risk: safe
-source: external
+source: https://github.com/auraflaa/yolf/tree/51845de4e2fb6db3e7b150405853e7fe9761f719
 source_repo: auraflaa/yolf
-source_type: external
+source_type: community
 license: Apache-2.0
-license_source: https://github.com/auraflaa/yolf/blob/main/LICENSE
+license_source: https://github.com/auraflaa/yolf/blob/51845de4e2fb6db3e7b150405853e7fe9761f719/LICENSE
 date_added: "2026-12-16"
 author: auraflaa
 tags: [computer-vision, object-detection, yolo, adaptive-inference, tiling]
@@ -16,6 +16,12 @@ tags: [computer-vision, object-detection, yolo, adaptive-inference, tiling]
 # YOLF
 
 YOLF (You Only Look Focused) is a training-free adaptive inference layer for high-resolution object detection. It wraps an existing frozen detector checkpoint and changes **where** and **at what resolution** the detector runs: global discovery, a coverage grid, targeted zoom crops, and global fusion. Instructions only (no helper scripts).
+
+## When to Use
+
+- Use for high-resolution / small-object object detection on aerial, satellite, surveillance, or similarly dense imagery; if a single detector pass already sees the objects (e.g., long side ~2x detector input), plain inference is cheaper.
+- Use when wrapping an existing frozen checkpoint with training-free adaptive inference through the `yolf` CLI, Python API, or REST server, including supported edge runtimes.
+- Do not use for YOLO training, generic non-YOLF inference, YOLF repo development, or reproducing paper benchmarks without the benchmark protocol.
 
 ## Operating rules
 
@@ -173,6 +179,15 @@ YOLF run
 - Artifact: <output path, if any>
 - Caveats: <GPU fallback, CPU-only, preview runtime, no labeled evaluation, etc.>
 ```
+
+## Limitations
+
+- Instructions only: no helper scripts, bundled checkpoints, or persistent service are included. `--model` is required, and named checkpoints may download on first use.
+- Training-free inference only: YOLF wraps an existing detector checkpoint and does not train or fine-tune models.
+- Accelerator and edge backends (ROCm, MPS, DirectML, Core ML, QNN, RKNN, TFLite/EdgeTPU, NCNN, and header-only C micro-YOLF) are preview; retry `--device cpu` when an accelerator fails.
+- The REST server defaults to `127.0.0.1`, disables local paths and remote URLs by default, and requires `--api-key` with TLS/reverse proxy for remote deployments.
+- No benchmark numbers are fabricated or reproduced; report the exact checkpoint, variant, device, image, command, and measured output, and keep `paper_campaign`, `campaign_v3`, `campaign`, `benchmark`, and `reproduce_v3` out of normal inference.
+- Flags, extras, and telemetry fields depend on the installed YOLF version; treat `yolf --help` and the upstream docs as the source of truth.
 
 ## Boundaries & official links
 
