@@ -9,6 +9,8 @@ const path = require("node:path");
 const test = require("node:test");
 const {
   CATALOG_IDENTITY_FILE,
+  OFFLINE_CORPUS_MAX_BYTES,
+  OFFLINE_CORPUS_PATH,
   catalogCachePath,
   catalogStatus,
   filesystemSafeIntegrityKey,
@@ -237,4 +239,22 @@ test("a digest mismatch is rejected before creating a cache root", async (t) => 
   t.after(() => Promise.all([fsp.rm(parent, { recursive: true, force: true }), fsp.rm(sourceDir, { recursive: true, force: true })]));
   await assertHostileLeavesCacheUnchanged({ cacheRoot, sourceDir, allowlist: ALLOWLIST, code: "AAS_CACHE_CATALOG_DIGEST_MISMATCH" });
   assert.equal(fs.existsSync(cacheRoot), false);
+});
+
+test("catalog scan corpus headroom applies only to the exact offline path", async (t) => {
+  const parent = await makeDirectory("aas-cache-corpus-limit-");
+  const sourceDir = path.join(parent, "source");
+  t.after(() => fsp.rm(parent, { recursive: true, force: true }));
+  await writeAsset(sourceDir, OFFLINE_CORPUS_PATH);
+  const corpus = path.join(sourceDir, ...OFFLINE_CORPUS_PATH.split("/"));
+  await fsp.truncate(corpus, 32 * 1024 * 1024 + 1);
+  const scanned = await scanDataDirectory({ sourceDir, allowlist: [OFFLINE_CORPUS_PATH] });
+  assert.equal(scanned.totalBytes, 32 * 1024 * 1024 + 1);
+  await fsp.truncate(corpus, OFFLINE_CORPUS_MAX_BYTES + 1);
+  await assert.rejects(scanDataDirectory({ sourceDir, allowlist: [OFFLINE_CORPUS_PATH] }), { code: "AAS_CACHE_FILE_LIMIT" });
+  await fsp.truncate(corpus, 1);
+  const nearMiss = "data/aas-v1/skill-content.v1.ndjson.bak";
+  await writeAsset(sourceDir, nearMiss);
+  await fsp.truncate(path.join(sourceDir, ...nearMiss.split("/")), 32 * 1024 * 1024 + 1);
+  await assert.rejects(scanDataDirectory({ sourceDir, allowlist: [OFFLINE_CORPUS_PATH, nearMiss] }), { code: "AAS_CACHE_FILE_LIMIT" });
 });

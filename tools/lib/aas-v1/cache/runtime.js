@@ -8,6 +8,7 @@ const { fsyncDirectoryAsync } = require("../durability");
 const { canonicalJson, sha256 } = require("../canonical-json");
 const { NPM_PACKAGE_ARCHIVE_LIMITS: RUNTIME_ARCHIVE_LIMITS, parsePackageArchive } = require("./archive");
 const { npmPackageForVersion } = require("../npm-package");
+const { maxFileBytesForPath } = require("./limits");
 const { collisionKey, validateRelativeAssetPath } = require("./scan");
 const {
   DIGEST_VERSION,
@@ -261,7 +262,7 @@ async function inspectLocalRuntimeCheckout({ sourceRoot, version }) {
   async function readAsset(relative, stat) {
     register(relative);
     if (!stat.isFile() || stat.nlink !== 1) throw unsafeAsset(relative);
-    if (stat.size > RUNTIME_ARCHIVE_LIMITS.maxSingleFileBytes) {
+    if (stat.size > maxFileBytesForPath(relative, RUNTIME_ARCHIVE_LIMITS.maxSingleFileBytes)) {
       throw cacheError("AAS_ARCHIVE_FILE_LIMIT", "checkout file exceeds the runtime size limit");
     }
     totalBytes += stat.size;

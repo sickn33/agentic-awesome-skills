@@ -2,6 +2,7 @@
 
 const zlib = require("node:zlib");
 const { cacheError } = require("./identity");
+const { maxFileBytesForPath } = require("./limits");
 const { collisionKey, validateRelativeAssetPath } = require("./scan");
 
 const TAR_BLOCK_BYTES = 512;
@@ -149,7 +150,7 @@ function parseTar(tarBytes, options = {}) {
     if (directory && size !== 0) throw cacheError("AAS_ARCHIVE_HEADER_INVALID", "directory entry has data");
     fileCount += regular ? 1 : 0;
     expandedBytes += regular ? size : 0;
-    if (regular && size > limits.maxSingleFileBytes) throw cacheError("AAS_ARCHIVE_FILE_LIMIT", "archive file exceeds the size limit");
+    if (regular && size > maxFileBytesForPath(archivePath, limits.maxSingleFileBytes)) throw cacheError("AAS_ARCHIVE_FILE_LIMIT", "archive file exceeds the size limit");
     if (expandedBytes > limits.maxExpandedTotalBytes) throw cacheError("AAS_ARCHIVE_TOTAL_LIMIT", "archive exceeds the expanded-byte limit");
     const kind = directory ? "directory" : "file";
     if (seen.has(archivePath)) throw cacheError("AAS_ARCHIVE_DUPLICATE_PATH", "archive contains a duplicate path");

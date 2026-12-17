@@ -5,6 +5,7 @@ const fsp = require("node:fs/promises");
 const path = require("node:path");
 const { canonicalJson, sha256 } = require("../canonical-json");
 const { DIGEST_VERSION, cacheError } = require("./identity");
+const { maxFileBytesForPath } = require("./limits");
 
 const DEFAULT_LIMITS = Object.freeze({
   maxFiles: 128,
@@ -74,7 +75,7 @@ async function readRegularFileNoFollow(absolutePath, relativePath, priorStat, li
       || before.size !== priorStat.size || before.mtimeMs !== priorStat.mtimeMs || before.ctimeMs !== priorStat.ctimeMs) {
       throw cacheError("AAS_CACHE_INPUT_CHANGED", `catalog input changed during validation: ${relativePath}`);
     }
-    if (before.size > limits.maxFileBytes) throw cacheError("AAS_CACHE_FILE_LIMIT", `catalog asset exceeds the file-size limit: ${relativePath}`);
+    if (before.size > maxFileBytesForPath(relativePath, limits.maxFileBytes)) throw cacheError("AAS_CACHE_FILE_LIMIT", `catalog asset exceeds the file-size limit: ${relativePath}`);
     // readFile can follow a growing file beyond the validated size. Read only the
     // declared bytes, handling short reads, then reject concurrent changes.
     const bytes = Buffer.alloc(before.size);
