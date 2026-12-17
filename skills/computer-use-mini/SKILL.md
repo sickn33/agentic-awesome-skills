@@ -3,11 +3,11 @@ name: computer-use-mini
 description: "Drive a real signed-in Chrome browser, background desktop GUI, persistent PTY shells, and local files via the computer-use-mini (mini-mcpd) Streamable HTTP MCP server."
 category: development
 risk: critical
-source: https://github.com/joenayer/computer-use-mini
+source: https://github.com/joenayer/computer-use-mini/tree/c7673ba12a5f5db692b744a889d8ef167e654c6f
 source_repo: joenayer/computer-use-mini
-source_type: external
+source_type: community
 license: MIT
-license_source: https://github.com/joenayer/computer-use-mini/blob/main/LICENSE
+license_source: https://github.com/joenayer/computer-use-mini/blob/c7673ba12a5f5db692b744a889d8ef167e654c6f/LICENSE
 date_added: "2026-12-16"
 author: joenayer
 tags: [computer-use, mcp, browser-automation, chrome-extension, desktop-automation, rust]
@@ -32,8 +32,8 @@ Unlike headless Playwright or isolated browser containers that start logged out 
 
 - Local `mini-mcpd` binary installed on Linux, macOS, or Windows (via Homebrew `brew install joenayer/tap/computer-use-mini`, Scoop `scoop install computer-use-mini`, or GitHub Releases).
 - Companion Chrome MV3 extension loaded in Chrome (or Chrome launched with CDP fallback).
-- An operator-minted capability URL from the local Control Center (`/ui`) configured in the MCP client (Claude Code, Codex, Cursor, Gemini CLI, or OpenCode).
-- Actions modify real browser tabs, local files, and shell processes according to the capability URL's policy matrix; destructive shell commands require explicit confirmation (`confirm_destructive=true`).
+- An operator-minted capability URL from the local Control Center (`/ui`) configured in the MCP client (Claude Code, Codex, Cursor, Gemini CLI, or OpenCode). By default `mini-mcpd` binds to `127.0.0.1`; treat every capability URL as a bearer secret (never commit, print, or share it in logs/chat). If you enable the optional Cloudflare Quick Tunnel, revoke or rotate that URL in `/ui` when finished.
+- Actions modify real browser tabs, local files, and shell processes according to the capability URL's policy matrix (`Off` / `RO` / `Scoped` / `Full`). Start with `RO`/`Scoped`, never enable `confirm_destructive=true` on shell/file operations without explicit user confirmation, and pause with `browser_act(action="ask_user")` before irreversible browser actions, 2FA, passkeys, or payments.
 
 ## How It Works
 
