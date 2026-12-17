@@ -167,6 +167,7 @@ function findTextFiles(rootPath) {
 }
 
 function scanFiles([canonical, publicFiles = []], read) {
+  const nulBytes = [];
   const commands = [];
   const secrets = [];
   const seen = new Set();
@@ -181,6 +182,14 @@ function scanFiles([canonical, publicFiles = []], read) {
       output.push(relative + ':' + line + ': ' + rule.message);
     }
 
+    // A literal NUL can make downstream scanners skip the entire file as binary.
+    const nul = content.indexOf('\0');
+    if (nul !== -1) {
+      report(nulBytes, content.slice(0, nul).split(/\r\n?|\n/).length, {
+        id: 'literal-nul',
+        message: 'literal NUL byte; use the text \\x00 instead',
+      });
+    }
     scanCommandRules(content, (line, rule) => report(commands, line, rule));
     if (!checkSecrets) return;
     for (const rule of realisticSecretPatterns) {
@@ -193,14 +202,14 @@ function scanFiles([canonical, publicFiles = []], read) {
   for (const file of canonical) scan(file, true);
   for (const file of publicFiles) scan(file, false);
   // Preserve the original two-pass ordering, including public commands before secrets.
-  return commands.concat(secrets);
+  return nulBytes.concat(commands, secrets);
 }
 
 function violationCount(list) {
   return list.length;
 }
 
-const rgPattern = String.raw`(?i)\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)|(?-i:AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY|-----BEGIN PRIVATE KEY-----)`;
+const rgPattern = String.raw`(?i)\x00|\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)|(?-i:AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY|-----BEGIN PRIVATE KEY-----)`;
 
 function hasAnySkillFile(roots) {
   const pending = roots.slice().reverse();
@@ -265,7 +274,7 @@ function scanBatch(batch) {
     for (const file of files ?? findTextFiles(directory)) {
       if (path.basename(file) === 'SKILL.md') skillCount++;
       const buf = fs.readFileSync(file);
-      if (canonical && realisticSecretPatterns.some(rule => buf.includes(rule.literal))
+      if (buf.includes(0) || (canonical && realisticSecretPatterns.some(rule => buf.includes(rule.literal)))
           || commandCandidate.test(buf.toString('latin1'))) {
         inspect(file, buf.toString('utf8'), canonical, failures);
       }

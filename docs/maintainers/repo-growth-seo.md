@@ -2,59 +2,26 @@
 
 This document keeps the repository's GitHub-facing discovery copy aligned with the SEO-focused user docs.
 
-## Current position
+## What readers should find
 
-Preferred positioning:
+Lead with **Agentic Awesome Skills**, the library of reusable `SKILL.md` instructions for AI coding agents. Explain how readers can try one skill, install a pack or compare skills with AAS Core. Use the former name **Antigravity Awesome Skills** once in the project history so returning users can identify the repository.
 
-> AAS Core is the local, deterministic boundary that exposes the complete catalog, validates exact skill IDs selected by the coding agent from an explicit project profile, and produces an immutable preview plan, backed by the current catalog.
+| Reader goal | Main destination | Next step |
+| --- | --- | --- |
+| Find reusable AI skills | [Homepage](https://aaskills.tech/) | Browse the [catalog](https://aaskills.tech/core/) or inspect an individual skill |
+| Use AAS Core in Codex or ChatGPT | [Hosted plugin](https://aaskills.tech/plugins/aas-core/) | Review access limits and [open the official listing](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) |
+| Set up the full local catalog | [Core guide](https://aaskills.tech/docs/aas-core/) | Follow the Codex or Claude Code setup and preview a plan |
+| Install a pack for a specific task | [Packs](https://aaskills.tech/plugins/) | Compare the included skills and follow the installation guide |
 
-Key framing:
-
-- AAS Core as the primary product;
-- local MCP and CLI as the agent-facing and operator-facing interfaces;
-- `aas-stack.json` and the immutable plan as durable artifacts;
-- GitHub as the canonical source, with the hosted catalog and Workbench as discovery and review surfaces;
-- catalog, plugins, bundles, workflows, and direct installers as supporting content and distribution.
+Make the hosted plugin page reachable through ordinary HTML links from the pack directory, Codex guide and Core overview. Give the plugin page a descriptive title mentioning Codex and ChatGPT and a direct installation link. Verify the links in the initial HTML and after hydration. Keep each page's existing canonical URL. Explain that some hosted entries are available for discovery only and that the agent chooses the skills.
 
 ## GitHub About settings
 
-Preferred description:
+Use `npm run sync:metadata -- --dry-run` to preview the description, homepage and topics for the release snapshot. Check the public values with `npm run audit:consistency:github`. The catalog count comes from `skills_index.json`. Keep the topic list in `tools/scripts/sync_repo_metadata.py` so it has a single owner.
 
-> Local, deterministic AAS Core for explainable coding-agent skill stacks, backed by the current catalog. Includes a read-only MCP, stack CLI, Workbench review, plugins, bundles, workflows, and direct distribution.
+The homepage field should point to `https://aaskills.tech/`. GitHub remains the canonical source for files, licenses and releases.
 
-Preferred homepage:
-
-> `https://github.com/sickn33/agentic-awesome-skills`
-
-Preferred social preview:
-
-- lead with `AAS Core` and the profile → stack → plan flow;
-- present `3,823+ Agentic Skills` as supporting catalog evidence, not a second product;
-- mention Codex and Claude as the current Core agent path, with broader host compatibility as distribution support;
-- avoid dense text and tiny logos that disappear in social cards.
-
-Preferred topics:
-
-- `antigravity`
-- `antigravity-skills`
-- `claude-code`
-- `claude-code-skills`
-- `cursor`
-- `cursor-skills`
-- `codex-cli`
-- `codex-skills`
-- `gemini-cli`
-- `gemini-skills`
-- `kiro`
-- `ai-agents`
-- `ai-agent-skills`
-- `agent-skills`
-- `agentic-skills`
-- `developer-tools`
-- `skill-library`
-- `ai-workflows`
-- `ai-coding`
-- `mcp`
+For the social preview, lead with the library name and a concrete task. Keep text legible at thumbnail size and use the current skill count only if it can be refreshed with the release.
 
 ## Release notes checklist
 
@@ -76,7 +43,7 @@ Suggested release template:
 ```md
 ## [VERSION] - YYYY-MM-DD - "User-facing title"
 
-> AAS Core and supporting catalog update for local, explainable coding-agent skill stacks.
+> Describe the new skills or workflows a reader can use in this release.
 
 Start here:
 
@@ -103,7 +70,7 @@ Start here:
 
 - Claude Code users
 - Cursor users
-- Codex CLI users
+- Codex users
 - Gemini CLI users
 
 ## Credits
@@ -115,9 +82,9 @@ Start here:
 
 Suggested pinned discussion topics:
 
-- `Start here: compose a project stack with AAS Core`
-- `Choose between an agent-selected Core stack and direct distribution`
-- `How the catalog, plugins, bundles, and workflows support Core`
+- `Start here — find and install your first skill`
+- `Compare the hosted AAS Core plugin and local setup`
+- `Choose a skill, pack or workflow for your project`
 
 Discussion posts should:
 
@@ -148,7 +115,10 @@ requires actual HTTP 404 responses with `noindex` for missing routes. Passing
 these checks establishes technical evidence, not rankings or AI citations.
 
 For a visibility review, export dated daily data from Google Search Console and
-Bing Webmaster Tools for the exact `https://aaskills.tech/` property. Record the
+Bing Webmaster Tools. Record the exact property and filters. Google’s
+`sc-domain:aaskills.tech` includes other protocols and subdomains. Keep it
+separate from the URL-prefix property `https://aaskills.tech/` and the old
+GitHub Pages site. Record the
 last complete date in each export and compare equal complete periods, normally
 28 days. Keep site-wide and page-level results separate, and distinguish Google
 Web, available AI reports, Bing Web/Chat and AI citations. A citation is not a
@@ -157,6 +127,12 @@ date as zero, an invalid chart date as a valid measurement, or a stale indexing
 report as proof of post-deployment recovery. Use `traffic:normalize` for existing
 snapshot formats rather than inventing another metric pipeline. Record access
 failures and unavailable field performance data as unknown.
+
+Inspect `/plugins/aas-core/` in each engine separately. Check the live HTTP
+status, canonical, sitemap entry and referring pages before requesting a crawl.
+A successful sitemap read does not guarantee that any individual URL was indexed.
+Measure search clicks, visits to the plugin listing, installations and distinct
+plugin users separately. Worker requests can include several calls for a single task.
 
 Google's [AI features guidance](https://developers.google.com/search/docs/appearance/ai-features)
 keeps ordinary SEO fundamentals relevant and requires no special AI markup.

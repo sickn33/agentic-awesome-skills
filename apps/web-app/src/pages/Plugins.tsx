@@ -73,7 +73,7 @@ export function Plugins() {
         </article> : <div className="packs-no-selection"><FolderOpen size={48} aria-hidden="true"/><h2>Try another search</h2><p>Search by task, pack name or an included skill.</p><button className="packs-primary" onClick={() => { chooseCategory('all'); }}>See all packs</button></div>}
       </div>
     </section>
-    <section className="packs-next"><div><h2>Need a different mix?</h2><p>Let your agent explore the full catalog with AAS Core and choose skills for your project.</p><Link className="packs-primary" to="/aas-core/">Explore AAS Core</Link></div><div><h3>Using your pack</h3><p>Install it in a compatible agent, then give the agent a task. External tools and services need their own setup.</p><Link className="packs-guide-link" to="/docs/plugins/">Read the installation guide</Link></div></section>
+    <section className="packs-next"><div><h2>Need a different mix?</h2><p>Compare individual skills with the <Link to="/plugins/aas-core/">AAS Core plugin for Codex and ChatGPT</Link> or explore the full catalog locally.</p><Link className="packs-primary" to="/aas-core/">Explore AAS Core</Link></div><div><h3>Using your pack</h3><p>Install it in a compatible agent, then give the agent a task. External tools and services need their own setup.</p><Link className="packs-guide-link" to="/docs/plugins/">Read the installation guide</Link></div></section>
   </div>;
 }
 export default Plugins;

@@ -303,11 +303,14 @@ function buildPrerenderFallback({ heading, description, links }) {
 
 export function buildLandingFallback({ siteBaseUrl, catalogCount }) {
   const links = [
-    { href: routeToUrl('/docs/codex-cli-skills', siteBaseUrl), label: 'Codex setup' },
+    { href: routeToUrl('/docs/codex-cli-skills', siteBaseUrl), label: 'Codex skills' },
+    { href: routeToUrl('/docs/plugins', siteBaseUrl), label: 'Codex plugins' },
+    { href: routeToUrl('/plugins/aas-core', siteBaseUrl), label: 'AAS Core plugin for Codex and ChatGPT' },
     { href: routeToUrl('/docs/claude-code-skills', siteBaseUrl), label: 'Claude Code setup' },
     { href: routeToUrl('/core', siteBaseUrl), label: 'Explore the skill catalog' },
     { href: routeToUrl('/docs/aas-core', siteBaseUrl), label: 'Core, CLI and MCP reference' },
     { href: routeToUrl('/contribute', siteBaseUrl), label: 'Support and contribute' },
+    { href: 'https://bf16.ai', label: 'Inference supported by bf16.ai' },
     { href: routeToUrl('/changelog', siteBaseUrl), label: 'Changelog' },
   ];
   const identityLinks = projectIdentity.links.map((link) => ({
@@ -347,7 +350,7 @@ export function buildPluginsFallback({ bundles, siteBaseUrl }) {
     }));
     return `<section data-plugin-pack="${escapeHtml(bundle.id)}"><h2>${escapeHtml(bundle.name)}</h2><p>${escapeHtml(bundle.description)}</p><p>Pack ID: <code>${escapeHtml(bundle.id)}</code></p><h3>Included skills</h3><ul>${buildStaticLinkList(skills)}</ul></section>`;
   });
-  return `<main data-prerender-fallback="true"><h1>AAS Packs</h1><p>Install related skills as one pack.</p><p>${bundles.length.toLocaleString('en-US')} packs. Browse packs and their included skills.</p><a href="${escapeHtml(routeToUrl('/docs/plugins', siteBaseUrl))}">Installation guide</a>${packs.join('')}<section><h2>Using your pack</h2><p>Install it in a compatible agent, then give the agent a task. External tools and services need their own setup.</p><a href="${escapeHtml(routeToUrl('/aas-core', siteBaseUrl))}">Explore AAS Core</a><a href="${escapeHtml(routeToUrl('/core', siteBaseUrl))}">Browse all skills</a></section></main>`;
+  return `<main data-prerender-fallback="true"><h1>AAS Packs</h1><p>Install related skills as one pack.</p><p>${bundles.length.toLocaleString('en-US')} packs. Browse packs and their included skills.</p><a href="${escapeHtml(routeToUrl('/docs/plugins', siteBaseUrl))}">Installation guide</a><p>Compare individual skills with the <a href="${escapeHtml(routeToUrl('/plugins/aas-core', siteBaseUrl))}">AAS Core plugin for Codex and ChatGPT</a>.</p>${packs.join('')}<section><h2>Using your pack</h2><p>Install it in a compatible agent, then give the agent a task. External tools and services need their own setup.</p><a href="${escapeHtml(routeToUrl('/aas-core', siteBaseUrl))}">Explore AAS Core</a><a href="${escapeHtml(routeToUrl('/core', siteBaseUrl))}">Browse all skills</a></section></main>`;
 }
 
 export function buildWorkbenchFallback({ siteBaseUrl }) {
@@ -406,7 +409,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
     : HOME_CATALOG_COUNT_FALLBACK.toLocaleString('en-US');
   const countLabel = `${formattedCount}+`;
   const title = 'Agentic Awesome Skills | AI Skills & AAS Core';
-  const description = `Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of ${countLabel} reusable skills.`;
+  const description = `Browse the catalog of ${countLabel} reusable skills for Codex, Claude Code, Cursor and Gemini CLI. AAS Core previews a plan from a GitHub release checkout.`;
   const catalogBaseUrl = canonicalUrl.replace(/\/$/, '');
 
   return {
@@ -1058,7 +1061,10 @@ async function main() {
 
   const informationPages = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/informationPages.json'), 'utf8'));
   for (const page of informationPages) {
-    const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${page.sections.map((section, index) => `<section id="section-${index}"><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? routeToUrl(link.href, siteBaseUrl) : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
+    const action = page.action
+      ? `<a href="${escapeHtml(page.action.href)}">${escapeHtml(page.action.label)}</a>`
+      : '';
+    const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${action}${page.sections.map((section, index) => `<section id="section-${index}"><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? routeToUrl(link.href, siteBaseUrl) : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
     await writePrerenderedRoute(page.path, template, {
       title: `${page.title} | ${SITE_NAME}`,
       description: page.description,

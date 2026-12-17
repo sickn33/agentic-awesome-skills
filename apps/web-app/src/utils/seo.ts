@@ -353,7 +353,7 @@ export function buildLandingMeta(skillCount = 0): SeoMeta {
   const visibleCount = Math.max(skillCount, 0);
   const countLabel = getCatalogCountLabel(visibleCount);
   const title = 'Agentic Awesome Skills | AI Skills & AAS Core';
-  const description = `Set up AAS Core from a GitHub release checkout. It previews a plan from your agent’s selection in a catalog of ${countLabel} reusable skills.`;
+  const description = `Browse the catalog of ${countLabel} reusable skills for Codex, Claude Code, Cursor and Gemini CLI. AAS Core previews a plan from a GitHub release checkout.`;
   return {
     title,
     description,
