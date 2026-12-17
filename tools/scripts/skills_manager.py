@@ -22,6 +22,26 @@ def is_occupied(path: Path) -> bool:
     return path.exists() or path.is_symlink()
 
 
+def is_valid_skill_name(skill_name: str) -> bool:
+    """Accept only a single ordinary directory name."""
+    if not isinstance(skill_name, str) or not skill_name or skill_name in {".", ".."}:
+        return False
+    if "\x00" in skill_name or "/" in skill_name or "\\" in skill_name:
+        return False
+    if os.sep in skill_name or (os.altsep and os.altsep in skill_name):
+        return False
+    return Path(skill_name).name == skill_name and not os.path.isabs(skill_name)
+
+
+def roots_are_real_directories() -> bool:
+    """Reject symlinked skills or .disabled roots before resolving paths."""
+    for root in (SKILLS_DIR, DISABLED_DIR):
+        if root.is_symlink():
+            print(f"⚠️  Cannot use symlinked directory: {root}")
+            return False
+    return True
+
+
 def resolve_skill_path(base_dir: Path, skill_name: str) -> Path | None:
     candidate = (base_dir / skill_name).resolve()
     try:
@@ -66,17 +86,24 @@ def list_disabled():
 
 def enable_skill(skill_name):
     """Enable a disabled skill"""
+    if not is_valid_skill_name(skill_name):
+        print(f"❌ Invalid skill name: {skill_name}")
+        return False
+
+    if not roots_are_real_directories():
+        return False
+
     raw_source = DISABLED_DIR / skill_name
     if raw_source.is_symlink():
         print(f"⚠️  Cannot enable symlink: {skill_name}")
         return False
 
-    source = resolve_skill_path(DISABLED_DIR, skill_name)
-    if source is None:
+    if not raw_source.is_dir():
+        print(f"❌ Skill '{skill_name}' not found in .disabled/")
         return False
 
-    if not source.exists():
-        print(f"❌ Skill '{skill_name}' not found in .disabled/")
+    source = resolve_skill_path(DISABLED_DIR, skill_name)
+    if source is None:
         return False
 
     raw_target = SKILLS_DIR / skill_name
@@ -94,18 +121,25 @@ def enable_skill(skill_name):
 
 def disable_skill(skill_name):
     """Disable an active skill"""
+    if not is_valid_skill_name(skill_name):
+        print(f"❌ Invalid skill name: {skill_name}")
+        return False
+
+    if not roots_are_real_directories():
+        return False
+
     raw_source = SKILLS_DIR / skill_name
     if raw_source.is_symlink():
         print(f"⚠️  Cannot disable symlink: {skill_name}")
         print("   (Remove the symlink manually if needed)")
         return False
 
-    source = resolve_skill_path(SKILLS_DIR, skill_name)
-    if source is None:
+    if not raw_source.is_dir():
+        print(f"❌ Skill '{skill_name}' not found")
         return False
 
-    if not source.exists():
-        print(f"❌ Skill '{skill_name}' not found")
+    source = resolve_skill_path(SKILLS_DIR, skill_name)
+    if source is None:
         return False
 
     if source.name.startswith('.'):
