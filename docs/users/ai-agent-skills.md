@@ -1,8 +1,16 @@
-# AI Agent Skills
+# AI skills for coding agents
 
-**An AI agent skill is a reusable set of task instructions in a `SKILL.md` file**, often accompanied by examples, scripts or reference material. A coding agent reads the skill to follow a procedure, such as investigating a failing test or reviewing an API. You still review the instructions, any bundled files and the result.
+**AI skills are reusable instructions for tasks you give a coding agent.** A prompt describes the job at hand. A skill records the steps you want the agent to follow each time. The instructions live in a `SKILL.md` file, sometimes alongside scripts, examples and reference files.
 
-[Agentic Awesome Skills](https://aaskills.tech/) (AAS), formerly **Antigravity Awesome Skills**, is an open-source library of these instructions for Codex, Claude Code, Cursor and other coding agents. Its canonical source is [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills). Original code uses MIT; original written content uses CC BY 4.0, with imported skills retaining their own notices. See [sources and licenses](https://aaskills.tech/trust/).
+Suppose a CSV import splits `"Rome, Italy"` into two columns. The right skill depends on the stage of your work.
+
+| Task | Skill to inspect | What to check in the result |
+| --- | --- | --- |
+| Find where the extra column appears | [Systematic debugging](https://aaskills.tech/skill/systematic-debugging/) | A failing input and evidence of the first incorrect parsing step |
+| Prevent the bug from returning | [Test-driven development](https://aaskills.tech/skill/test-driven-development/) | A regression test that fails before the fix and passes afterwards |
+| Plan support for another CSV dialect | [Concise planning](https://aaskills.tech/skill/concise-planning/) | A checklist covering the parser, existing files and compatibility tests |
+
+[Browse the skill catalog](https://aaskills.tech/core/) or [choose your coding agent](#start-with-a-tool-specific-guide).
 
 ## A practical first example
 
@@ -14,6 +22,24 @@ failure, identify its cause, propose a minimal fix, and rerun the relevant tests
 ```
 
 The observable result is a reproduced failure, an explained change and test output. Installing a skill alone does not establish that the task succeeded.
+
+## Write a small SKILL.md file
+
+Create a folder named `check-csv-import` in your agent's skills directory and save this example as `SKILL.md` inside it. For a Codex project the path is `.agents/skills/check-csv-import/SKILL.md`.
+
+```markdown
+---
+name: check-csv-import
+description: Use when reviewing a CSV importer for incorrect field splitting.
+---
+
+Read the parser and the tests before suggesting changes.
+Compare a plain row with a row containing a quoted comma.
+Report the expected and observed field counts for each row.
+If you cannot run the parser, label the observations as unverified.
+```
+
+Ask your agent to use `check-csv-import` on the rows `1,Rome` and `2,"Rome, Italy"`. Each row should yield two fields. If the second produces three, ask for the failing test and the parser location before approving a fix.
 
 ## How AAS Core helps
 
@@ -32,6 +58,8 @@ The agent uses `compose_stack` to record exact IDs in `aas-stack.json`; the CLI 
 
 ## When Agentic Awesome Skills is a good fit
 
+[Agentic Awesome Skills](https://aaskills.tech/) (AAS), formerly **Antigravity Awesome Skills**, is an open-source library of these instructions for Codex, Claude Code, Cursor and other coding agents. Its canonical source is [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills). Original code uses MIT. Original written content uses CC BY 4.0, with imported skills retaining their own notices. See [sources and licenses](https://aaskills.tech/trust/).
+
 - You use Codex or Claude and want the agent to choose a focused stack for a real project.
 - You want complete local search and inspection without repository scanning or remote-model calls by AAS.
 - You need a reviewable `aas-stack.json` and CLI validation and planning before target changes.
@@ -45,10 +73,11 @@ The agent uses `compose_stack` to record exact IDs in `aas-stack.json`; the CLI 
 
 ## Start with a tool-specific guide
 
-- [`claude-code-skills.md`](claude-code-skills.md)
-- [`cursor-skills.md`](cursor-skills.md)
-- [`codex-cli-skills.md`](codex-cli-skills.md)
-- [`gemini-cli-skills.md`](gemini-cli-skills.md)
+- [Claude Code skills](claude-code-skills.md)
+- [Cursor skills](cursor-skills.md)
+- [Codex skills](codex-cli-skills.md)
+- [Gemini CLI skills](gemini-cli-skills.md)
+- [Codex plugins and Claude Code packs](plugins.md)
 
 ## Compare catalogs and distribution models
 
