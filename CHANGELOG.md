@@ -64,7 +64,7 @@ Thirteen new skills bring the catalog from 3,823 to 3,836. Produce Blender scene
 
 - Resolve the repository skills path correctly and reject symlinked skill roots, non-directory toggle sources and duplicate or broken disabled copies in the skills manager.
 - Escape NUL bytes in skill examples and reject them in skill text scans ([#3308](https://github.com/sickn33/agentic-awesome-skills/pull/3308)).
-- Record individual Core review decisions for eight skills.
+- Record individual Core review decisions for sixteen skills (eight on main plus eight for this batch).
 - Pin lucide-react 1.80.0 and simple-icons 16.38.1 in the Cinetic kit ([#3299](https://github.com/sickn33/agentic-awesome-skills/pull/3299), [#3300](https://github.com/sickn33/agentic-awesome-skills/pull/3300)).
 
 ### Contributors
@@ -72,8 +72,7 @@ Thirteen new skills bring the catalog from 3,823 to 3,836. Produce Blender scene
 - @Zoybzo ([#3282](https://github.com/sickn33/agentic-awesome-skills/pull/3282))
 - @SparshKesari ([#3283](https://github.com/sickn33/agentic-awesome-skills/pull/3283))
 - @Agrafador ([#3284](https://github.com/sickn33/agentic-awesome-skills/pull/3284))
-- @stephanet88 ([#3286](https://github.com/sickn33/agentic-awesome-skills/pull/3286))
-- @stephanet88 ([#3287](https://github.com/sickn33/agentic-awesome-skills/pull/3287))
+- @stephanet88 ([#3286](https://github.com/sickn33/agentic-awesome-skills/pull/3286), [#3287](https://github.com/sickn33/agentic-awesome-skills/pull/3287))
 - @lingozhi ([#3275](https://github.com/sickn33/agentic-awesome-skills/pull/3275))
 - @auraflaa ([#3285](https://github.com/sickn33/agentic-awesome-skills/pull/3285))
 - @sickn33 ([#3276](https://github.com/sickn33/agentic-awesome-skills/pull/3276), [#3288](https://github.com/sickn33/agentic-awesome-skills/pull/3288), [#3290](https://github.com/sickn33/agentic-awesome-skills/pull/3290), [#3292](https://github.com/sickn33/agentic-awesome-skills/pull/3292))
