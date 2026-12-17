@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Supreme"
+  short_description: "Build Blender scenes, check renders and export 3D assets"
+  default_prompt: "Use $blender-supreme to model the product from dimensioned views and verify the GLB for web use."

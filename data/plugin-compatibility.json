@@ -5772,6 +5772,25 @@
       "runtime_files": []
     },
     {
+      "id": "au-privacy-adm-compliance",
+      "path": "skills/au-privacy-adm-compliance",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "audio-design",
       "path": "skills/audio-design",
       "targets": {
@@ -11376,6 +11395,25 @@
       "runtime_files": []
     },
     {
+      "id": "blender-medical-animation",
+      "path": "skills/blender-medical-animation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "blender-meshy-3d",
       "path": "skills/blender-meshy-3d",
       "targets": {
@@ -11815,6 +11853,25 @@
     {
       "id": "blender-stylized-style",
       "path": "skills/blender-stylized-style",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "blender-supreme",
+      "path": "skills/blender-supreme",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -17523,6 +17580,25 @@
     {
       "id": "computer-use-agents",
       "path": "skills/computer-use-agents",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "computer-use-mini",
+      "path": "skills/computer-use-mini",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -23773,6 +23849,25 @@
       "runtime_files": []
     },
     {
+      "id": "dollar-bill-texture-shader-figma",
+      "path": "skills/dollar-bill-texture-shader-figma",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "domain-authority-simulator",
       "path": "skills/domain-authority-simulator",
       "targets": {
@@ -23908,6 +24003,25 @@
     {
       "id": "dopamine-talk",
       "path": "skills/dopamine-talk",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "dora-metrics",
+      "path": "skills/dora-metrics",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -29599,6 +29713,25 @@
       "runtime_files": []
     },
     {
+      "id": "gemini-api-cli",
+      "path": "skills/gemini-api-cli",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "gemini-api-dev",
       "path": "skills/gemini-api-dev",
       "targets": {
@@ -29740,6 +29873,25 @@
       "runtime_files": []
     },
     {
+      "id": "gemlatch-delegate",
+      "path": "skills/gemlatch-delegate",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "generate-nanobanana",
       "path": "skills/generate-nanobanana",
       "targets": {
@@ -29761,6 +29913,25 @@
     {
       "id": "generative-illustration",
       "path": "skills/generative-illustration",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "genie-4-live-world",
+      "path": "skills/genie-4-live-world",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -37049,6 +37220,25 @@
       "runtime_files": []
     },
     {
+      "id": "isometric-technical-svg",
+      "path": "skills/isometric-technical-svg",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "issue-grievance-tracker",
       "path": "skills/issue-grievance-tracker",
       "targets": {
@@ -41808,6 +41998,25 @@
       "runtime_files": []
     },
     {
+      "id": "magic-hour-image-to-video",
+      "path": "skills/magic-hour-image-to-video",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "magic-ui-generator",
       "path": "skills/magic-ui-generator",
       "targets": {
@@ -44184,6 +44393,25 @@
         "claude": [
           "explicit_target_restriction"
         ]
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "model-handoff",
+      "path": "skills/model-handoff",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
       },
       "runtime_files": []
     },
@@ -46938,6 +47166,31 @@
       "runtime_files": []
     },
     {
+      "id": "oceandive",
+      "path": "skills/oceandive",
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ],
+      "blocked_reasons": {
+        "codex": [
+          "target_specific_home_path"
+        ],
+        "claude": [
+          "target_specific_home_path"
+        ]
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ocfl-inventory-content-manifest-audit",
       "path": "skills/ocfl-inventory-content-manifest-audit",
       "targets": {
@@ -49205,6 +49458,25 @@
       "runtime_files": []
     },
     {
+      "id": "parrotrank",
+      "path": "skills/parrotrank",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "particle-system",
       "path": "skills/particle-system",
       "targets": {
@@ -50539,6 +50811,25 @@
     {
       "id": "podcast-generation",
       "path": "skills/podcast-generation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "podcast-local-notes",
+      "path": "skills/podcast-local-notes",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -53656,6 +53947,25 @@
       "runtime_files": []
     },
     {
+      "id": "rds-pg14-audit",
+      "path": "skills/rds-pg14-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "re-create",
       "path": "skills/re-create",
       "targets": {
@@ -55851,6 +56161,25 @@
       "runtime_files": []
     },
     {
+      "id": "rizamo-social-publishing",
+      "path": "skills/rizamo-social-publishing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "robius-app-architecture",
       "path": "skills/robius-app-architecture",
       "targets": {
@@ -57753,6 +58082,25 @@
     {
       "id": "scarf-single-cell",
       "path": "skills/scarf-single-cell",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "scenepond-media",
+      "path": "skills/scenepond-media",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -60370,6 +60718,25 @@
     {
       "id": "shopify-firebase-app",
       "path": "skills/shopify-firebase-app",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "shopify-jan1-audit",
+      "path": "skills/shopify-jan1-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -65357,6 +65724,25 @@
       "runtime_files": []
     },
     {
+      "id": "testmu-embody",
+      "path": "skills/testmu-embody",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "testng-skill",
       "path": "skills/testng-skill",
       "targets": {
@@ -69947,6 +70333,25 @@
       "runtime_files": []
     },
     {
+      "id": "visual-diff-gate-lite",
+      "path": "skills/visual-diff-gate-lite",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "visual-emotion-engineer",
       "path": "skills/visual-emotion-engineer",
       "targets": {
@@ -72708,6 +73113,25 @@
       "runtime_files": []
     },
     {
+      "id": "yolf",
+      "path": "skills/yolf",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "youtube-automation",
       "path": "skills/youtube-automation",
       "targets": {
@@ -73184,14 +73608,14 @@
     }
   ],
   "summary": {
-    "total_skills": 3823,
+    "total_skills": 3845,
     "supported": {
-      "codex": 3729,
-      "claude": 3754
+      "codex": 3750,
+      "claude": 3775
     },
     "blocked": {
-      "codex": 94,
-      "claude": 69
+      "codex": 95,
+      "claude": 70
     },
     "manual_setup": 22
   }

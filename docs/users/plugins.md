@@ -28,7 +28,7 @@ AAS Core can search and compare skills. Some entries expose only their descripti
 The **Essentials** pack includes both skills from the example. Review the [pack files](../../plugins/aasb-essentials/) and the source you plan to add. In a terminal with marketplace support, register this release of the AAS marketplace.
 
 ```bash
-codex plugin marketplace add sickn33/agentic-awesome-skills --ref v22.5.0
+codex plugin marketplace add sickn33/agentic-awesome-skills --ref v22.6.0
 ```
 
 1. Open `/plugins` in Codex CLI and find **Agentic Awesome Skills**.
