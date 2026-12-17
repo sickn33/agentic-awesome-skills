@@ -3,9 +3,7 @@ name: genmagic-media
 description: "Generate AI videos, images, music, speech, and vector assets via GenMagic OpenAI-compatible REST API, MCP server, or keyless MPP/x402 endpoints."
 category: development
 risk: safe
-source: https://genmagic.co/.well-known/skills/index.json
-source_repo: yumaheymans/genmagic-mcp
-source_type: community
+source: self
 license: MIT
 date_added: "2026-12-17"
 author: genmagic
