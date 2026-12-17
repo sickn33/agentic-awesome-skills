@@ -37,6 +37,19 @@ test("metadata never increments repetition and masks reset between documents", (
   new Map([["alpha", [15, 33, 50]], ["beta", [15, 33, 52]], ["alpha beta", [15, 33]]]));
 });
 
+test("heading parsing ignores short nested fences and mismatched fence characters", () => {
+  const cases = [
+    ["````\n```\n# Misplaced\n```\n````\n# Actual", "misplaced", 4, "actual", 2],
+    ["```\n~~~\n# Hidden\n```\n# Visible", "hidden", 4, "visible", 2],
+  ];
+  for (const [text, bodyTerm, bodyPosting, headingTerm, headingPosting] of cases) {
+    check([{ text }], new Map([
+      [bodyTerm, [bodyPosting]],
+      [headingTerm, [headingPosting]],
+    ]));
+  }
+});
+
 test("scratch buffer growth preserves colliding keys and inclusive limits", () => {
   const terms = Array.from({ length: 5000 }, (_, i) => "word" + i);
   const documents = [terms, [terms[0]]];
