@@ -29,7 +29,7 @@ Use this skill when the user asks to:
 - Audit a local static build (`./dist`, `./build`, `./out`, `./public`) for `robots.txt` AI crawler directives, `llms.txt`, JSON-LD structured data, and answer-first formatting without ParrotRank API calls or credits.
 - Query live Google SERP positions, Core Web Vitals (Google PageSpeed Insights v5), technical AEO audits, Ahrefs domain metrics, keyword data, or 4-engine AI citations (ChatGPT, Perplexity, Google AI Mode, Gemini) through an authorized ParrotRank MCP connection or pinned CLI.
 
-**Adjacent workflow:** This skill is distinct from the repository's docs-only `geo-audit` skill ([`skills/geo-audit/SKILL.md`](../geo-audit/SKILL.md)), which orchestrates a broader manual GEO/SEO site audit (crawling, heuristic scoring, and `GEO-AUDIT-REPORT.md`). Use `geo-audit` for that wider heuristic site review; use ParrotRank for local `aeo-lint` build checks and metered live SERP, PageSpeed, and AI-citation queries. ParrotRank's local linter does not replace a full GEO audit report.
+**Adjacent workflow:** This skill is distinct from the repository's docs-only `geo-audit` skill, which orchestrates a broader manual GEO/SEO site audit (crawling, heuristic scoring, and `GEO-AUDIT-REPORT.md`). Use `geo-audit` for that wider heuristic site review; use ParrotRank for local `aeo-lint` build checks and metered live SERP, PageSpeed, and AI-citation queries. ParrotRank's local linter does not replace a full GEO audit report.
 
 ## Examples
 
@@ -93,4 +93,4 @@ npx -y parrotrank@0.2.0 aeo "best seo mcp server" --domain example.com --brand E
 - Offline `aeo-lint@0.1.0 --dir` cannot measure live Google SERP rankings, Core Web Vitals field data, Ahrefs DR, or live LLM citation presence; those require an authorized ParrotRank Cloud account. Its `$0` claim means no ParrotRank credits/account, not zero network on the first `npx -y` fetch of the pinned package from npm.
 - Free accounts include 20 starter credits, limit free audits per root domain, and disable bulk operations costing `>= 8` credits (`keyword_intel` metrics, `competitor_gap` keywords/AI pages, `domain_profile` `full_aeo`) until credits are added.
 - Live AI search engine responses are non-deterministic across regions and timestamps; verify current pricing and tool schemas at `https://parrotrank.com/docs` before running large batches.
-- This skill is not the broader `geo-audit` workflow (`skills/geo-audit/SKILL.md`); `aeo-lint` checks local build files and live ParrotRank calls are metered, while `geo-audit` produces its own heuristic GEO/SEO report.
+- This skill is not the broader `geo-audit` workflow; `aeo-lint` checks local build files and live ParrotRank calls are metered, while `geo-audit` produces its own heuristic GEO/SEO report.
