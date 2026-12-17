@@ -3,8 +3,10 @@ name: au-privacy-adm-compliance
 description: "Audit Australian software, AI workflows, and public privacy policies against Privacy Act 1988 (Cth) APP 1.7-1.9 ADM rules (commenced 10 December 2026), APP 8 cross-border controls, ATO Modulus-89 ABN and 10% GST invoice rules, and state call-recording statutes."
 category: security
 risk: safe
+license: MIT
 source: community
 source_type: community
+source_repo: "https://github.com/jeremy665/au-compliance-mcp"
 date_added: "2026-12-17"
 author: jeremy665
 tags: [australia, privacy-act, app-1-7, adm, gst, abn, compliance, mcp]
@@ -41,4 +43,10 @@ Produce a concise Markdown engineering audit covering:
 1. Confirmed vs unverified Privacy Act s 6D scope
 2. Workflow register mapping APP 1.8(a)/(b)/(c) and named human review gates
 3. Cross-border residency & ZDR findings (storage vs inference)
-4. Deterministic finance/voice guardrail checks and items requiring Australian legal counsel review (operational engineering audit only, not legal advice).
+4. Deterministic finance/voice guardrail checks and items requiring Australian legal counsel review.
+
+## Limitations
+
+- **Not legal, tax, or financial advice:** This skill provides deterministic engineering audit checkpoints only and does not certify legal compliance under the Privacy Act 1988 (Cth), GST Act 1999, Fair Work Act 2009, or state surveillance legislation. Qualified Australian legal and tax counsel must sign off on final public disclosures and entity coverage determinations.
+- **Jurisdiction scope:** Statutory thresholds, commencement dates (including 10 December 2026 for APP 1.7-1.9), and call-recording statutes are specific to Australia as at December 2026 and do not cover GDPR, CCPA, or non-Australian tax regimes.
+- **Public vs private controls:** Auditing public web pages or privacy policies cannot verify private vendor contracts, subprocessor DPAs, or internal human-review enforcement; confirm internal controls directly against system logs and signed vendor agreements.
