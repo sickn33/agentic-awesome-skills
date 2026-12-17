@@ -2432,6 +2432,7 @@
   "plc-program-design": "sha256-d04d99e342be7cbec1af7666a27378d6c4fcf5d1102beccf211df8d47dee5c11",
   "plotly": "sha256-e728c2c6930b90432378269ac01a6c130027eb9ab29fa44eac2a0dbbedbd0afb",
   "podcast-generation": "sha256-5f64fd960071083ff1842ce5f29b4ae2f522980dd60f92474ba4fb8fd0a6584f",
+  "podcast-local-notes": "sha256-ca97dff6856275b621a5e6ce19e831aead7d0d3aa0bf43da9a214281ae51efeb",
   "podcast-splitscreen-916-reframe": "sha256-5f9ab2d297fa6de0b4253b80a82ee98d667293db9a03dac310ee4719d786b973",
   "podman": "sha256-2f3429e25da4fdac1e4ea59a6f3c4d883efaf6f2180fe07c39257bfa12599c33",
   "poka-yoke": "sha256-2b1c8fa0370d408871056baaab87724dd881ebba9977354b9af032da0d4eb959",

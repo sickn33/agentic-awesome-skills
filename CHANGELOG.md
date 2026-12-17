@@ -44,7 +44,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [22.6.0] - 2026-12-17 - "3D, media generation and automation checks"
 
-Fourteen new skills bring the catalog from 3,823 to 3,837. Produce Blender scenes and medical animations, generate video and 4K images, drive a real signed-in Chrome browser, audit cloud and Shopify deadlines, and harden the skills manager against symlinks and duplicate disabled copies.
+Eighteen new skills bring the catalog from 3,823 to 3,841. Produce Blender scenes and medical animations, generate video and 4K images, drive a real signed-in Chrome browser, transcribe podcasts into local bilingual notes, audit cloud and Shopify deadlines, and harden the skills manager against symlinks and duplicate disabled copies.
 
 ### New skills
 
@@ -54,6 +54,8 @@ Fourteen new skills bring the catalog from 3,823 to 3,837. Produce Blender scene
 - Delegate read-only recon and review to Gemini Web with `gemlatch-delegate`, lease phones, simulators and desktops over MCP with `testmu-embody`, and publish social posts with approval using `rizamo-social-publishing` ([#3282](https://github.com/sickn33/agentic-awesome-skills/pull/3282), [#3283](https://github.com/sickn33/agentic-awesome-skills/pull/3283), [#3284](https://github.com/sickn33/agentic-awesome-skills/pull/3284)).
 - Estimate AWS RDS PostgreSQL Extended Support costs with `rds-pg14-audit`, audit Shopify January 2027 app deadlines with `shopify-jan1-audit`, generate voiced AI videos and 4K images with `scenepond-media`, and run adaptive small-object detection with `yolf` ([#3286](https://github.com/sickn33/agentic-awesome-skills/pull/3286), [#3287](https://github.com/sickn33/agentic-awesome-skills/pull/3287), [#3275](https://github.com/sickn33/agentic-awesome-skills/pull/3275), [#3285](https://github.com/sickn33/agentic-awesome-skills/pull/3285)).
 - Drive a real signed-in Chrome browser, desktop shells and local files over MCP with `computer-use-mini` ([#3297](https://github.com/sickn33/agentic-awesome-skills/pull/3297)); its Core review keeps it discovery-only.
+- Animate a still frame into video with `magic-hour-image-to-video`, audit Australian privacy and ATO rules with `au-privacy-adm-compliance`, and run offline and live SEO checks with `parrotrank` ([#3291](https://github.com/sickn33/agentic-awesome-skills/pull/3291), [#3298](https://github.com/sickn33/agentic-awesome-skills/pull/3298), [#3306](https://github.com/sickn33/agentic-awesome-skills/pull/3306)).
+- Transcribe podcasts locally with `podcast-local-notes` and synthesize structured notes with translations into `en`, `zh`, `ja`, `ko`, `es`, `fr`, `de` or `pt`, or `none` for untranslated monolingual output ([#3302](https://github.com/sickn33/agentic-awesome-skills/pull/3302)).
 
 ### Improvements
 
@@ -65,7 +67,7 @@ Fourteen new skills bring the catalog from 3,823 to 3,837. Produce Blender scene
 
 - Resolve the repository skills path correctly and reject symlinked skill roots, non-directory toggle sources and duplicate or broken disabled copies in the skills manager.
 - Escape NUL bytes in skill examples and reject them in skill text scans ([#3308](https://github.com/sickn33/agentic-awesome-skills/pull/3308)).
-- Record individual Core review decisions for seventeen skills (eight on main plus nine for this batch).
+- Record individual Core review decisions for twenty-one skills (eight on main plus thirteen for this batch).
 - Pin lucide-react 1.80.0 and simple-icons 16.38.1 in the Cinetic kit ([#3299](https://github.com/sickn33/agentic-awesome-skills/pull/3299), [#3300](https://github.com/sickn33/agentic-awesome-skills/pull/3300)).
 
 ### Contributors
@@ -78,6 +80,10 @@ Fourteen new skills bring the catalog from 3,823 to 3,837. Produce Blender scene
 - @auraflaa ([#3285](https://github.com/sickn33/agentic-awesome-skills/pull/3285))
 - @sickn33 ([#3276](https://github.com/sickn33/agentic-awesome-skills/pull/3276), [#3288](https://github.com/sickn33/agentic-awesome-skills/pull/3288), [#3290](https://github.com/sickn33/agentic-awesome-skills/pull/3290), [#3292](https://github.com/sickn33/agentic-awesome-skills/pull/3292))
 - @joenayer ([#3297](https://github.com/sickn33/agentic-awesome-skills/pull/3297))
+- @runshouse ([#3291](https://github.com/sickn33/agentic-awesome-skills/pull/3291))
+- @jeremy665 ([#3298](https://github.com/sickn33/agentic-awesome-skills/pull/3298))
+- @coduy96 ([#3306](https://github.com/sickn33/agentic-awesome-skills/pull/3306))
+- @JinghaoZhao ([#3302](https://github.com/sickn33/agentic-awesome-skills/pull/3302))
 
 ## [22.5.0] - 2026-12-16 - "Video editing, data checks and browser testing"
 
