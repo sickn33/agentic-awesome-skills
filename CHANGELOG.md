@@ -42,6 +42,41 @@ Summarize the most important change for users in one short paragraph.
 
 - Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
 
+## [22.6.0] - 2026-12-17 - "3D, media generation and automation checks"
+
+Thirteen new skills bring the catalog from 3,823 to 3,836. Produce Blender scenes and medical animations, generate video and 4K images, audit cloud and Shopify deadlines, and harden the skills manager against symlinks and duplicate disabled copies.
+
+### New skills
+
+- Coordinate Blender modeling, rigging, rendering and export with `blender-supreme`, and create educational anatomy animations with `blender-medical-animation` ([#3276](https://github.com/sickn33/agentic-awesome-skills/pull/3276), [#3292](https://github.com/sickn33/agentic-awesome-skills/pull/3292)).
+- Apply banknote-style engraving to photos with `dollar-bill-texture-shader-figma` and draw dimension-driven isometric assemblies with `isometric-technical-svg` ([#3276](https://github.com/sickn33/agentic-awesome-skills/pull/3276), [#3288](https://github.com/sickn33/agentic-awesome-skills/pull/3288)).
+- Preview Gemini requests, analyze files and inspect agent runs with `gemini-api-cli`, and build interactive worlds with `genie-4-live-world` ([#3290](https://github.com/sickn33/agentic-awesome-skills/pull/3290)).
+- Delegate read-only recon and review to Gemini Web with `gemlatch-delegate`, lease phones, simulators and desktops over MCP with `testmu-embody`, and publish social posts with approval using `rizamo-social-publishing` ([#3282](https://github.com/sickn33/agentic-awesome-skills/pull/3282), [#3283](https://github.com/sickn33/agentic-awesome-skills/pull/3283), [#3284](https://github.com/sickn33/agentic-awesome-skills/pull/3284)).
+- Estimate AWS RDS PostgreSQL Extended Support costs with `rds-pg14-audit`, audit Shopify January 2027 app deadlines with `shopify-jan1-audit`, generate voiced AI videos and 4K images with `scenepond-media`, and run adaptive small-object detection with `yolf` ([#3286](https://github.com/sickn33/agentic-awesome-skills/pull/3286), [#3287](https://github.com/sickn33/agentic-awesome-skills/pull/3287), [#3275](https://github.com/sickn33/agentic-awesome-skills/pull/3275), [#3285](https://github.com/sickn33/agentic-awesome-skills/pull/3285)).
+
+### Improvements
+
+- Refresh the README introduction, pack counts, compatible tools, setup guides and Codex discovery guidance, and improve discovery of the AAS Core plugin for Codex and ChatGPT ([#3278](https://github.com/sickn33/agentic-awesome-skills/pull/3278), [#3280](https://github.com/sickn33/agentic-awesome-skills/pull/3280), [#3281](https://github.com/sickn33/agentic-awesome-skills/pull/3281), [#3289](https://github.com/sickn33/agentic-awesome-skills/pull/3289)).
+- Group project supporters and add the Neon sponsorship with links to Neon skills, and acknowledge bf16.ai inference support in the README and website ([#3279](https://github.com/sickn33/agentic-awesome-skills/pull/3279), [#3305](https://github.com/sickn33/agentic-awesome-skills/pull/3305), [#3312](https://github.com/sickn33/agentic-awesome-skills/pull/3312)).
+- Parse Markdown topic headings correctly across nested and mismatched code fences.
+
+### Security and distribution
+
+- Resolve the repository skills path correctly and reject symlinked skill roots, non-directory toggle sources and duplicate or broken disabled copies in the skills manager.
+- Escape NUL bytes in skill examples and reject them in skill text scans ([#3308](https://github.com/sickn33/agentic-awesome-skills/pull/3308)).
+- Record individual Core review decisions for sixteen skills (eight on main plus eight for this batch).
+- Pin lucide-react 1.80.0 and simple-icons 16.38.1 in the Cinetic kit ([#3299](https://github.com/sickn33/agentic-awesome-skills/pull/3299), [#3300](https://github.com/sickn33/agentic-awesome-skills/pull/3300)).
+
+### Contributors
+
+- @Zoybzo ([#3282](https://github.com/sickn33/agentic-awesome-skills/pull/3282))
+- @SparshKesari ([#3283](https://github.com/sickn33/agentic-awesome-skills/pull/3283))
+- @Agrafador ([#3284](https://github.com/sickn33/agentic-awesome-skills/pull/3284))
+- @stephanet88 ([#3286](https://github.com/sickn33/agentic-awesome-skills/pull/3286), [#3287](https://github.com/sickn33/agentic-awesome-skills/pull/3287))
+- @lingozhi ([#3275](https://github.com/sickn33/agentic-awesome-skills/pull/3275))
+- @auraflaa ([#3285](https://github.com/sickn33/agentic-awesome-skills/pull/3285))
+- @sickn33 ([#3276](https://github.com/sickn33/agentic-awesome-skills/pull/3276), [#3288](https://github.com/sickn33/agentic-awesome-skills/pull/3288), [#3290](https://github.com/sickn33/agentic-awesome-skills/pull/3290), [#3292](https://github.com/sickn33/agentic-awesome-skills/pull/3292))
+
 ## [22.5.0] - 2026-12-16 - "Video editing, data checks and browser testing"
 
 Thirteen new skills bring the catalog from 3,810 to 3,823. Turn a two-person podcast into a vertical clip, find regressions hidden by evaluation averages or test a booking calendar when clocks turn back.
