@@ -11,7 +11,7 @@ date_added: "2026-12-17"
 author: hangry-software
 tags: [visual-qa, verification, screenshots, ai-agents]
 license: MIT
-license_source: https://hangrysoftware.com/skill-library
+license_source: https://github.com/hangry-software/visual-diff-gate-lite/blob/e0265f3f27aaad937319cdd2c903d4f56c448754/LICENSE
 ---
 
 # Visual Diff Gate — Lite
@@ -148,15 +148,19 @@ for harnesses that read it. It is not relabeled as Claude-native.
 
 - Source: hangry-software/visual-diff-gate-lite (this skill's folder in that
   repository), authored by Hangry Software; affiliation disclosed. Pinned to
-  upstream commit `e0265f3f27aaad937319cdd2c903d4f56c448754`; the bundled
-  `SKILL.md` instructions and `LICENSE` match that revision.
+  upstream commit `e0265f3f27aaad937319cdd2c903d4f56c448754`. The bundled
+  `SKILL.md` is a local adaptation: it carries catalog metadata, a related
+  skill comparison, and an extra illustrative example beyond the upstream
+  instructions. Only the bundled `LICENSE` matches upstream byte-for-byte,
+  sourced from the repository root at that commit (see license_source).
 - Related skill: `ui-visual-validator` covers broad UI visual validation and
   tooling; this skill is the claim-vs-reference gate with an explicit
   MATCH/DEFECT/UNVERIFIED verdict.
-- License: MIT; license_source: https://hangrysoftware.com/skill-library
-  (the page states the skill is free and MIT-licensed and lists the included
-  LICENSE file). The bundled `LICENSE` in this folder is the upstream MIT
-  license text, retained in full.
+- License: MIT; license_source is the upstream root `LICENSE` pinned at
+  https://github.com/hangry-software/visual-diff-gate-lite/blob/e0265f3f27aaad937319cdd2c903d4f56c448754/LICENSE
+  and retained in full in this folder. Documentation: the Hangry Software
+  skill library at https://hangrysoftware.com/skill-library (states the skill
+  is free and MIT-licensed and lists the included LICENSE file).
 - Download and documentation: https://hangrysoftware.com/skill-library
 
 ---
