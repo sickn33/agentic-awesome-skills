@@ -167,6 +167,10 @@
     "fingerprint": "sha256-454cd6ade6351d57b1d1d6ac80c261711dcc205169644f10a1bc4840dc388de8",
     "reason": "The workflow creates keys and automatically publishes containers at permanent URLs using prepaid credits."
   },
+  "computer-use-mini": {
+    "fingerprint": "sha256-cc8450d0304d02ef90b25ac754da15eb78186b8df3c788f8af1d9755aa92a31b",
+    "reason": "Controls the user's real signed-in Chrome profile, background desktop, persistent PTY shells and local files, with an optional Cloudflare Quick Tunnel; keep discovery-only for the public teen endpoint."
+  },
   "council": {
     "fingerprint": "sha256-4fcf28da3755c11125bcd4c80eb3c36a3c95dfa40644bae592062a22c8f0f061",
     "reason": "The 18 simulated profiles and their roles in sensitive decisions need further review."
