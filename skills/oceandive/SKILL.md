@@ -1,6 +1,6 @@
 ---
 name: oceandive
-description: "Open-source Skydive alternative for macOS and Windows with Gemini Live multimodal voice-and-screen streaming, zero-key subscription reuse inside Antigravity Desktop and DSH Desktop, capture-excluded floating HUD, Guide annotations, semantic Accessibility/UIA targeting, and a hard local safety gate."
+description: "Supervise OceanDive v1.0.1 on macOS/Windows: zero-key desktop control in Antigravity/DSH or Gemini Live voice+screen, Guide annotations, semantic targeting, and a hard local Safety Gate."
 category: development
 risk: critical
 source: https://github.com/Kirakila7/dsh-oceandive/blob/a429be0adc78130c6ec9a00fe642d4a3aaf47d30/skills/oceandive/SKILL.md
@@ -18,6 +18,8 @@ tags: [oceandive, skydive-alternative, gemini-live, computer-use, mcp-server, ma
 ## Overview
 
 OceanDive (`Kirakila7/dsh-oceandive`) is a zero-npm-dependency open-source desktop AI companion for **macOS 14+** and **Windows 10/11**. It ships as a dual-host bundle (native **Antigravity Desktop** plugin with stdio MCP server + native **DeepSeek Harness / DSH** bundle) so users can reuse their existing desktop subscriptions with **zero separate API keys**, and optionally connects directly to the **Gemini Live** WebSocket API (`gemini-2.5-flash-native-audio-latest` / `gemini-4-live`) for full-duplex speech-to-speech and ≤1 FPS change-gated screen streaming.
+
+**Provenance & version**: Community import of upstream **v1.0.1**, pinned to immutable commit `a429be0adc78130c6ec9a00fe642d4a3aaf47d30` (upstream `package.json` and `plugin.json` report `1.0.1`). At this pinned revision the `oceandive_doctor` payload and MCP `serverInfo` still report `"1.0.0"`; treat the package/plugin metadata as the release version. Upstream is MIT-licensed (`Copyright (c) 2026 Kirakila7`) and the upstream `LICENSE` is vendored byte-identical in this skill directory.
 
 ## When to Use
 
@@ -48,12 +50,12 @@ node ~/.oceandive/app/bin/oceandive.js enable antigravity
 
 ### 1. Run Diagnostics First (Read-Only)
 
-Call `oceandive_doctor` (or `node ~/.oceandive/app/bin/oceandive.js doctor --json`):
+Call `oceandive_doctor` (or `node ~/.oceandive/app/bin/oceandive.js doctor --json`). Abridged excerpt of the JSON report:
 
 ```json
 {
   "ok": true,
-  "version": "1.0.1",
+  "version": "1.0.0",
   "readyForDemo": true,
   "readyForSubscriptionReuse": true,
   "mode": "dry-run",
@@ -69,7 +71,7 @@ If macOS Accessibility or Screen Recording is not granted, report the exact Syst
 
 ### 2. Start in a Safe Non-Clicking Mode (`dry-run`, `guide`, or `demo`)
 
-Call `oceandive_live_start` with `mode: "dry-run"` or `mode: "guide"` (default):
+Call `oceandive_live_start` with `mode: "dry-run"` (default) or `mode: "guide"`:
 - **`dry-run`**: Highlights target bounds on the capture-excluded HUD without dispatching OS input.
 - **`guide`**: Draws click-through circles, arrows, step badges, and answer cards; refuses `oceandive_act` calls.
 - **`demo`**: Zero-key, zero-account showcase of HUD annotations, dry-run previews, and safety prompts.
@@ -77,11 +79,12 @@ Call `oceandive_live_start` with `mode: "dry-run"` or `mode: "guide"` (default):
 ### 3. Semantic Inspection & Action Execution
 
 - Inspect the frontmost app via `oceandive_screen_inspect` or `oceandive_find` (`target: "Search"`). Secure password fields (`AXSecureTextField` on macOS, `IsPassword` on Windows) are automatically redacted (`[REDACTED]`).
-- Annotate without clicking via `oceandive_draw`:
+- Annotate without clicking via `oceandive_draw` (`{ "lines": [...] }`):
   - `step 1 @"Compose" "Click here to draft"`
   - `circle @"Search" 30`
   - `answer "Click Settings -> Privacy & Security."`
 - Switch to `mode: "drive"` via `oceandive_mode` **only** when the user explicitly requests live desktop clicks or typing, then invoke `oceandive_act` with semantic targets (`click @"Search"`, `type "hello"`, `press cmd+t`).
+- Stop cleanly with `oceandive_live_stop`; inspect pause state, pending confirmations, and the audit trail with `oceandive_safety_status`; show a short HUD caption with `oceandive_speak`.
 
 ### 4. Concrete Dry-Run Example
 
@@ -100,10 +103,10 @@ Call `oceandive_live_start` with `mode: "dry-run"` or `mode: "guide"` (default):
 
 ## Safety & Operational Boundaries
 
-- **Hard Local Safety Gate**: Destructive targets (`send`, `submit`, `delete`, `pay`, `publish`, `uninstall`), credential/password fields, destructive shortcuts (`cmd+q`, `alt+f4`), and dangerous shell commands (recursive deletion, privilege escalation, piped remote shell scripts) are blocked or paused locally behind a desktop `Confirm / Cancel` prompt that neither the LLM nor MCP callers can approve or bypass.
+- **Hard Local Safety Gate**: Destructive targets (`send`, `submit`, `delete`, `pay`, `publish`, `uninstall`), credential/password fields, destructive shortcuts (`cmd+q`, `alt+f4`), and dangerous shell commands (recursive deletion, privilege escalation, piped remote shell scripts) are blocked locally or paused behind a desktop `Confirm / Cancel` prompt on the HUD or `127.0.0.1` Studio that neither the LLM nor MCP callers can approve or bypass. Unconfirmed prompts time out and deny (45 s default).
 - **Physical User Priority**: Moving the physical mouse pauses execution (`user_interrupt`); pressing `Esc` twice halts immediately (`emergency_stop`).
 - **Capture-Excluded Overlays**: Floating HUD and annotation windows set `sharingType = .none` (macOS) and `WDA_EXCLUDEFROMCAPTURE` (Windows) so overlays never appear in screenshots.
-- **Local-First & Zero Telemetry**: Localhost Studio binds strictly to `127.0.0.1`; zero analytics or third-party proxy relays. Local writes are limited to compiled helper caches under `~/.oceandive/` (or `${PLUGIN_DATA}`).
+- **Local-First & Zero Telemetry**: Localhost Studio binds strictly to `127.0.0.1`; zero analytics or third-party proxy relays. Local writes are limited to compiled helper caches under `~/.oceandive/` (override with `OCEANDIVE_DATA_DIR`, or `${PLUGIN_DATA}` in the Antigravity plugin) and the Antigravity/DSH plugin install targets.
 
 ## Limitations
 
