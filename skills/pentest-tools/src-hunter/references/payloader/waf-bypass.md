@@ -4479,7 +4479,7 @@ shell.asp;.jpg
 shell.php%20
 shell.php.
 shell.php....
-shell.php .jpg
+shell.php\x00.jpg
 ```
 **语法解析：**
 - `# 双扩展名:` — 主要命令 _command_
