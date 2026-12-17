@@ -1,11 +1,11 @@
 ---
 name: au-privacy-adm-compliance
-description: "Audit Australian software, AI workflows, and public privacy policies against Privacy Act 1988 (Cth) APP 1.7-1.9 ADM rules (commenced 10 December 2026), APP 8 cross-border controls, ATO Modulus-89 ABN and 10% GST invoice rules, and state call-recording statutes."
+description: "Audit Australian software, AI workflows, and privacy policies against Privacy Act APP 1.7-1.9 ADM, APP 8 cross-border, ATO ABN/GST, and call-recording rules."
 category: security
 risk: safe
 license: MIT
-license_source: "https://github.com/jeremy665/au-compliance-mcp/blob/main/LICENSE"
-source: community
+license_source: "https://github.com/jeremy665/au-compliance-mcp/blob/08db5cadf27fcb89bb0e199c4bfb9278863f48e8/LICENSE"
+source: "https://github.com/jeremy665/au-compliance-mcp/tree/08db5cadf27fcb89bb0e199c4bfb9278863f48e8/skills/au-privacy-adm-compliance"
 source_type: community
 source_repo: "jeremy665/au-compliance-mcp"
 date_added: "2026-12-17"
@@ -32,7 +32,10 @@ Use this skill when building, reviewing, or auditing Australian business softwar
 
 ## Deterministic Reference Tools & Open Datasets (MIT / CC BY 4.0)
 
-- **Hosted Streamable HTTP MCP Server (zero auth, read-only):** `https://theaiconsultancy.com.au/api/mcp` (`npx -y au-compliance-mcp` for offline stdio; source: https://github.com/jeremy665/au-compliance-mcp)
+The audit workflow above is a local, offline checklist: it needs no account, network request, or package installation. The tools below are optional aids, not required to use this skill.
+
+- **Optional hosted Streamable HTTP MCP server (zero auth, read-only/stateless):** `https://theaiconsultancy.com.au/api/mcp`. Requests send inputs to a third-party hosted service (`theaiconsultancy.com.au`); do not submit confidential personal, health, client, or legal data without authorization, and review the operator's privacy terms first.
+- **Optional local stdio MCP server:** `npx -y au-compliance-mcp` downloads the package from npm and executes its code locally over stdio using your user permissions (source: https://github.com/jeremy665/au-compliance-mcp). The first run needs network access unless the package is cached; review or pin the package/version before use. After the package is available locally, stdio operation does not require the hosted endpoint.
 - **MCP & JSON API Docs:** https://theaiconsultancy.com.au/mcp-server/
 - **Interactive APP 1.7-1.9 ADM Checker:** https://theaiconsultancy.com.au/app-1-7-adm-compliance-checker-australia/
 - **Browser-Local Workplace AI Policy & Decision Register Generator:** https://theaiconsultancy.com.au/workplace-ai-policy-template-australia/
@@ -45,6 +48,12 @@ Produce a concise Markdown engineering audit covering:
 2. Workflow register mapping APP 1.8(a)/(b)/(c) and named human review gates
 3. Cross-border residency & ZDR findings (storage vs inference)
 4. Deterministic finance/voice guardrail checks and items requiring Australian legal counsel review.
+
+## Worked Example
+
+Prompt: "Review our Australian AI recruitment screening workflow and invoice generator."
+
+Local-checklist result: confirms whether the Privacy Act s 6D threshold applies; maps APP 1.8(a)/(b)/(c) public-disclosure duties and human review gates; records storage-vs-inference residency and zero-data-retention questions; specifies deterministic Modulus-89 ABN and 10% GST checks; and flags unresolved items for Australian legal/tax counsel. No network call or MCP request is needed.
 
 ## Limitations
 
