@@ -24,13 +24,13 @@
     "@remotion/paths": "4.0.547",
     "@remotion/shapes": "4.0.547",
     "@remotion/three": "4.0.547",
-    "lucide-react": "1.79.0",
+    "lucide-react": "1.80.0",
     "parse5": "8.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.547",
     "saxes": "6.0.0",
-    "simple-icons": "16.38.0",
+    "simple-icons": "16.38.1",
     "three": "0.187.0"
   },
   "devDependencies": {
