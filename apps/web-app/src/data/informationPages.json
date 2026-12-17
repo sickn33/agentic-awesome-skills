@@ -380,7 +380,7 @@
   {
     "path": "/sponsors/",
     "title": "Sponsors & Supporters",
-    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, Atlas Cloud, and BrowserStack.",
+    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, Atlas Cloud, BrowserStack, and bf16.ai.",
     "intro": "Sponsors & Supporters",
     "lede": "The organizations helping keep Agentic Awesome Skills free, open, and independently maintained.",
     "sections": [
@@ -450,6 +450,16 @@
           {
             "label": "Explore BrowserStack for OSS",
             "href": "https://www.browserstack.com/open-source"
+          }
+        ]
+      },
+      {
+        "title": "bf16.ai Open-Source Inference Grant",
+        "body": "API credits help us test whether agents select the right skills and identify missing dependencies or conflicts in long prompts.",
+        "links": [
+          {
+            "label": "Inference supported by bf16.ai",
+            "href": "https://bf16.ai"
           }
         ]
       }

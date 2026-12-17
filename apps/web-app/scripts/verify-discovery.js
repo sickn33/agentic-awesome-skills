@@ -37,7 +37,18 @@ const bundles = JSON.parse(fs.readFileSync(path.resolve(root, '../../data/editor
 const plugins = read('plugins/index.html');
 const canonicalRoot = new URL('..', plugins.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)[1]).href;
 seoContent.assertLandingContent(read('index.html'), { baseUrl: canonicalRoot });
-seoContent.assertPageContent(read('docs/codex-cli-skills/index.html'), 'Codex guide', { baseUrl: canonicalRoot, linkPaths: ['/plugins/aas-core/'] });
+seoContent.assertPageContent(read('index.html'), 'Homepage guides', {
+  baseUrl: canonicalRoot, linkPaths: ['/docs/codex-cli-skills/', '/docs/plugins/', '/docs/ai-agent-skills/'],
+});
+for (const [slug, example, links] of [
+  ['codex-cli-skills', '.agents/skills/concise-planning/SKILL.md', ['/plugins/aas-core/', '/docs/plugins/']],
+  ['plugins', 'aasb-essentials', ['/plugins/aas-core/', '/docs/codex-cli-skills/']],
+  ['ai-agent-skills', 'check-csv-import', ['/docs/codex-cli-skills/', '/docs/plugins/']],
+]) {
+  seoContent.assertPageContent(read(`docs/${slug}/index.html`), slug, {
+    baseUrl: canonicalRoot, requiredText: [example], linkPaths: links,
+  });
+}
 seoContent.assertCorePluginContent(read('plugins/aas-core/index.html'), { baseUrl: canonicalRoot });
 seoContent.assertPluginsContent(plugins, { pluginCount: bundles.length, baseUrl: canonicalRoot });
 seoContent.assertWorkbenchContent(read('workbench/index.html'), { baseUrl: canonicalRoot });
