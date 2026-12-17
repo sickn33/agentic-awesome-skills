@@ -247,6 +247,11 @@ test("catalog scan corpus headroom applies only to the exact offline path", asyn
   t.after(() => fsp.rm(parent, { recursive: true, force: true }));
   await writeAsset(sourceDir, OFFLINE_CORPUS_PATH);
   const corpus = path.join(sourceDir, ...OFFLINE_CORPUS_PATH.split("/"));
+  await fsp.truncate(corpus, 9);
+  await assert.rejects(
+    scanDataDirectory({ sourceDir, allowlist: [OFFLINE_CORPUS_PATH], limits: { maxFileBytes: 8 } }),
+    { code: "AAS_CACHE_FILE_LIMIT" },
+  );
   await fsp.truncate(corpus, 32 * 1024 * 1024 + 1);
   const scanned = await scanDataDirectory({ sourceDir, allowlist: [OFFLINE_CORPUS_PATH] });
   assert.equal(scanned.totalBytes, 32 * 1024 * 1024 + 1);

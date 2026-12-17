@@ -9,6 +9,7 @@ const {
   OFFLINE_CORPUS_MAX_BYTES,
   OFFLINE_CORPUS_PATH,
   PACKAGED_OFFLINE_CORPUS_PATH,
+  maxFileBytesForPath,
   parsePackageArchive,
   safeArchivePath,
 } = require("../../lib/aas-v1/cache");
@@ -143,4 +144,15 @@ test("archive corpus headroom applies only to the exact packaged and local offli
     assert.throws(() => parsePackageArchive(sizedTar(name, 32 * 1024 * 1024 + 1)),
       { code: "AAS_ARCHIVE_FILE_LIMIT" });
   }
+});
+
+test("archive corpus headroom preserves stricter custom caps and caps larger ones at 64 MiB", () => {
+  assert.throws(
+    () => parsePackageArchive(sizedTar(PACKAGED_OFFLINE_CORPUS_PATH, 9), { limits: { maxSingleFileBytes: 8 }, selectPaths: [] }),
+    { code: "AAS_ARCHIVE_FILE_LIMIT" },
+  );
+  assert.equal(maxFileBytesForPath(OFFLINE_CORPUS_PATH, 8), 8);
+  assert.equal(maxFileBytesForPath(OFFLINE_CORPUS_PATH, 32 * 1024 * 1024), OFFLINE_CORPUS_MAX_BYTES);
+  assert.equal(maxFileBytesForPath(OFFLINE_CORPUS_PATH, OFFLINE_CORPUS_MAX_BYTES + 1), OFFLINE_CORPUS_MAX_BYTES);
+  assert.equal(maxFileBytesForPath("package/skills/other", 8), 8);
 });
