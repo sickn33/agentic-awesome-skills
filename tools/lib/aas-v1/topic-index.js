@@ -74,14 +74,21 @@ function splitMarkdownSections(markdown) {
   const withoutFrontmatter = String(markdown ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
   const headings = [];
   const bodyLines = [];
-  let inFence = false;
+  let fence = null;
   for (const line of withoutFrontmatter.split(/\r?\n/u)) {
-    if (/^\s*(?:```|~~~)/.test(line)) {
-      inFence = !inFence;
+    if (fence) {
+      const close = /^\s*(`{3,}|~{3,})\s*$/.exec(line);
+      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null;
       bodyLines.push(line);
       continue;
     }
-    const heading = !inFence && /^\s*#{1,6}\s+(.+)$/.exec(line);
+    const open = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (open) {
+      fence = { char: open[1][0], length: open[1].length };
+      bodyLines.push(line);
+      continue;
+    }
+    const heading = /^\s*#{1,6}\s+(.+)$/.exec(line);
     if (heading) headings.push(heading[1]);
     else bodyLines.push(line);
   }
