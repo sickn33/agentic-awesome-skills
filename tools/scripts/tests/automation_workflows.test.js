@@ -305,6 +305,11 @@ test("candidate starts its independent lanes early and retains the exact read-on
 });
 
 test("release checkouts retain required history and preserve functional sparse checkout", () => {
+  assert.equal(
+    load("release-final-verification").jobs.verify.env.AAS_LEGACY_CONCURRENCY,
+    "4",
+    "hosted full live audit must avoid GitHub Pages CDN 503 burst concurrency",
+  );
   for (const workflow of [candidate, pages, load("pages-site"), load("release-final-verification")]) {
     for (const job of Object.values(workflow.jobs)) {
       for (const step of job.steps.filter(step => step.uses?.startsWith("actions/checkout@"))) {

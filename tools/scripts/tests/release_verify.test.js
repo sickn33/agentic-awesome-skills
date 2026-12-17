@@ -3,6 +3,7 @@ const crypto = require("node:crypto");
 const {
   verifyRelease,
   verifyTagExecutionProvenance,
+  createLegacyTransport,
 } = require("../release_inspect.cjs");
 const sha = "1".repeat(40),
   version = "1.2.3",
@@ -347,6 +348,102 @@ assert.equal(verifyTagExecutionProvenance("owner/repo", version, sha, endpoint =
   assert.equal(bridgeRetry.result.complete, true);
   assert.deepEqual(bridgeRetry.visited, [urls, urls]);
   assert.deepEqual(bridgeRetry.waits, [3000]);
+
+  const legacyUrl = 'https://sickn33.github.io/antigravity-awesome-skills/skill/example/';
+  function legacyTransportRun(responses) {
+    const calls = [], sleeps = [], diagnostics = [];
+    const transport = createLegacyTransport(async (url) => {
+      calls.push(url);
+      const next = responses.shift();
+      if (next instanceof Error) throw next;
+      return new Response(next.status === 200 ? 'ok' : '', {
+        status: next.status,
+        headers: next.headers,
+      });
+    }, {
+      sleep: async (ms) => { sleeps.push(ms); },
+      onRetry: (retry) => { diagnostics.push(retry); },
+    });
+    return { transport, calls, sleeps, diagnostics };
+  }
+
+  {
+    const fixture = legacyTransportRun([
+      { status: 503 },
+      { status: 503, headers: { 'Retry-After': '3' } },
+      { status: 200 },
+    ]);
+    const response = await fixture.transport.fetch(legacyUrl, { redirect: 'error' });
+    assert.equal(response.status, 200, 'transient per-URL failures retry without dropping the URL');
+    assert.equal(fixture.calls.length, 3);
+    assert.deepEqual(fixture.sleeps, [1000, 3000], 'bounded backoff respects Retry-After');
+    assert.deepEqual(
+      fixture.transport.retries.map(({ attempt, delayMs, httpStatus, retryAfterMs }) => [attempt, delayMs, httpStatus, retryAfterMs]),
+      [[1, 1000, 503, null], [2, 3000, 503, 3000]],
+    );
+    assert.equal(fixture.diagnostics.length, 2);
+  }
+
+  {
+    const fixture = legacyTransportRun([{ status: 404 }, { status: 200 }]);
+    const response = await fixture.transport.fetch(legacyUrl, { redirect: 'error' });
+    assert.equal(response.status, 404);
+    assert.equal(fixture.calls.length, 1, 'permanent HTTP errors fail immediately');
+    assert.deepEqual(fixture.sleeps, []);
+    const thrownFixture = legacyTransportRun([new Error('permanent validation mismatch')]);
+    await assert.rejects(
+      () => thrownFixture.transport.fetch(legacyUrl, {}),
+      /permanent validation mismatch/,
+      'permanent transport errors fail immediately',
+    );
+    assert.equal(thrownFixture.calls.length, 1);
+    assert.deepEqual(thrownFixture.sleeps, []);
+  }
+
+  {
+    const fixture = legacyTransportRun([
+      { status: 503 },
+      { status: 503 },
+      { status: 503 },
+      { status: 200 },
+    ]);
+    let failure;
+    try {
+      await fixture.transport.fetch(legacyUrl, {});
+    } catch (error) {
+      failure = error;
+    }
+    assert.equal(fixture.calls.length, 3, 'per-URL retries are bounded');
+    assert.deepEqual(fixture.sleeps, [1000, 2000]);
+    assert.equal(fixture.transport.retries.length, 2);
+    assert.equal(fixture.transport.resolveError(failure).httpStatus, 503);
+    assert.match(fixture.transport.resolveError(failure).message, /HTTP 503/);
+    await assert.rejects(
+      () => fixture.transport.fetch('https://sickn33.github.io/antigravity-awesome-skills/skill/other/', {}),
+      /fetch failed/,
+      'an exhausted URL pauses remaining legacy requests for the full-audit retry',
+    );
+    assert.equal(fixture.calls.length, 3, 'paused transport makes no new network requests');
+  }
+
+  {
+    const fixture = legacyTransportRun([
+      { status: 503, headers: { 'Retry-After': '990' } },
+      { status: 200 },
+    ]);
+    let failure;
+    try {
+      await fixture.transport.fetch(legacyUrl, {});
+    } catch (error) {
+      failure = error;
+    }
+    assert.equal(fixture.transport.resolveError(failure).httpStatus, 503,
+      'Retry-After beyond the per-URL bound is delegated to the full-audit retry budget');
+    assert.match(fixture.transport.resolveError(failure).message, /HTTP 503/);
+    assert.equal(fixture.calls.length, 1);
+    assert.deepEqual(fixture.sleeps, []);
+    assert.deepEqual(fixture.transport.retries, []);
+  }
 
   console.log("release verification regressions passed");
 })().catch((error) => {

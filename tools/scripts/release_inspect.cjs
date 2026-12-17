@@ -141,6 +141,8 @@ function comparePlan(plan, current) {
 const TRANSIENT_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
 const MAX_TRANSIENT_AUDIT_MS = 60_000;
 const MAX_TRANSIENT_RETRIES = 2;
+const MAX_LEGACY_URL_RETRIES = 2;
+const MAX_LEGACY_URL_RETRY_DELAY_MS = 10_000;
 
 function isTransientHttp(error) {
   return TRANSIENT_HTTP_STATUSES.has(error.httpStatus);
@@ -172,6 +174,44 @@ async function fetchAuditResponse(url, options, fetchImpl = globalThis.fetch) {
 function selectAuditFailure(errors) {
   return errors.find((error) => !isTransientHttp(error))
     || errors.reduce((latest, error) => !latest || (error.retryAfterMs ?? 0) > (latest.retryAfterMs ?? 0) ? error : latest, null);
+}
+
+function createLegacyTransport(fetchImpl, { sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), onRetry } = {}) {
+  const transientFailures = [];
+  const retries = [];
+  let paused;
+  const fetch = async (url, options) => {
+    for (let attempt = 1; ; attempt += 1) {
+      if (paused) throw paused;
+      try {
+        return await fetchAuditResponse(url, options, fetchImpl);
+      } catch (error) {
+        if (!isTransientHttp(error)) throw error;
+        if (paused) {
+          transientFailures.push(error);
+          throw paused;
+        }
+        const delay = Math.max(1000 * 2 ** (attempt - 1), error.retryAfterMs ?? 0);
+        if (attempt > MAX_LEGACY_URL_RETRIES || delay > MAX_LEGACY_URL_RETRY_DELAY_MS) {
+          transientFailures.push(error);
+          paused = new Error("fetch failed", { cause: error });
+          throw paused;
+        }
+        const retry = {
+          url,
+          attempt,
+          delayMs: delay,
+          httpStatus: error.httpStatus,
+          retryAfterMs: error.retryAfterMs ?? null,
+        };
+        retries.push(retry);
+        onRetry?.(retry);
+        await sleep(delay);
+      }
+    }
+  };
+  const resolveError = (error) => error === paused ? selectAuditFailure(transientFailures) : error;
+  return { fetch, retries, resolveError };
 }
 
 async function fetchBounded(url, fetchImpl) {
@@ -327,39 +367,29 @@ async function legacyProof(sha, activeCatalog = null, fetchImpl) {
       skillsIndexPath: paths[1],
       googleVerificationPath: paths[2],
     });
-    const transientFailures = [];
-    let paused, live;
+    const transport = createLegacyTransport(fetchImpl, {
+      onRetry: (retry) => console.error(JSON.stringify({ legacyTransientRetry: retry })),
+    });
+    let live;
     try {
       live = await verifyLiveDeployment({
         deploymentRoot,
         liveRoot: "https://sickn33.github.io/",
         liveMode: "all",
-        concurrency: Number(process.env.AAS_LEGACY_CONCURRENCY || 8),
+        concurrency: Number(process.env.AAS_LEGACY_CONCURRENCY || 4),
         timeoutMs: 30000,
         attempts: 1,
-        fetchImpl: async (url, options) => {
-          if (paused) throw paused;
-          try { return await fetchAuditResponse(url, options, fetchImpl); }
-          catch (error) {
-            if (!isTransientHttp(error)) throw error;
-            transientFailures.push(error);
-            // The bridge worker pool recognizes fetch failures and gives an
-            // independently observed permanent validation failure precedence.
-            paused ??= new Error("fetch failed", { cause: error });
-            throw paused;
-          }
-        },
+        fetchImpl: transport.fetch,
       });
     } catch (error) {
-      // The legacy verifier drains its workers before returning. Honor the
-      // longest Retry-After from the requests that were already in flight.
-      throw error === paused ? selectAuditFailure(transientFailures) : error;
+      throw transport.resolveError(error);
     }
     return {
       ...live,
       source: manifest.source_repository,
       sha,
       webmasterVerification: "exact-google-and-bing",
+      transientRetries: transport.retries,
     };
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
@@ -944,4 +974,5 @@ module.exports = {
   handshake,
   resolve,
   canonicalProof,
+  createLegacyTransport,
 };
