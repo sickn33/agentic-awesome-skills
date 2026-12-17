@@ -8010,6 +8010,42 @@
     ]
   },
   {
+    "id": "au-privacy-adm-compliance",
+    "path": "skills/au-privacy-adm-compliance",
+    "category": "security",
+    "name": "au-privacy-adm-compliance",
+    "description": "Audit Australian software, AI workflows, and privacy policies against Privacy Act APP 1.7-1.9 ADM, APP 8 cross-border, ATO ABN/GST, and call-recording rules.",
+    "risk": "safe",
+    "source": "https://github.com/jeremy665/au-compliance-mcp/tree/08db5cadf27fcb89bb0e199c4bfb9278863f48e8/skills/au-privacy-adm-compliance",
+    "date_added": "2026-12-17",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "jeremy665/au-compliance-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/jeremy665/au-compliance-mcp/blob/08db5cadf27fcb89bb0e199c4bfb9278863f48e8/LICENSE",
+    "tags": [
+      "australia",
+      "privacy-act",
+      "app-1-7",
+      "adm",
+      "gst",
+      "abn",
+      "compliance",
+      "mcp"
+    ]
+  },
+  {
     "id": "audio-design",
     "path": "skills/audio-design",
     "category": "content",
@@ -15402,6 +15438,36 @@
     "license_source": "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/LICENSE"
   },
   {
+    "id": "blender-medical-animation",
+    "path": "skills/blender-medical-animation",
+    "category": "design",
+    "name": "blender-medical-animation",
+    "description": "Create educational 3D anatomy animations in Blender with Python, including exploded views, tracked labels, anatomical mesh checks and verified FFmpeg exports.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "blender",
+      "anatomy",
+      "medical-animation",
+      "python",
+      "ffmpeg"
+    ]
+  },
+  {
     "id": "blender-meshy-3d",
     "path": "skills/blender-meshy-3d",
     "category": "ai-ml",
@@ -16024,6 +16090,35 @@
     "source_repo": "arjun988/blender-skills",
     "license": "MIT",
     "license_source": "https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/LICENSE"
+  },
+  {
+    "id": "blender-supreme",
+    "path": "skills/blender-supreme",
+    "category": "content",
+    "name": "blender-supreme",
+    "description": "Coordinate Blender modeling, rigging, rendering and export with bpy or Blender MCP. Route tasks to local specialists and check evaluated mesh dimensions before delivery.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "blender",
+      "bpy",
+      "modeling",
+      "rendering"
+    ]
   },
   {
     "id": "blender-texture-workflow",
@@ -24160,6 +24255,40 @@
     }
   },
   {
+    "id": "computer-use-mini",
+    "path": "skills/computer-use-mini",
+    "category": "development",
+    "name": "computer-use-mini",
+    "description": "Drive a real signed-in Chrome browser, background desktop GUI, persistent PTY shells, and local files via the computer-use-mini (mini-mcpd) Streamable HTTP MCP server.",
+    "risk": "critical",
+    "source": "https://github.com/joenayer/computer-use-mini/tree/c7673ba12a5f5db692b744a889d8ef167e654c6f",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "joenayer/computer-use-mini",
+    "license": "MIT",
+    "license_source": "https://github.com/joenayer/computer-use-mini/blob/c7673ba12a5f5db692b744a889d8ef167e654c6f/LICENSE",
+    "tags": [
+      "computer-use",
+      "mcp",
+      "browser-automation",
+      "chrome-extension",
+      "desktop-automation",
+      "rust"
+    ]
+  },
+  {
     "id": "computer-vision-expert",
     "path": "skills/computer-vision-expert",
     "category": "ai-ml",
@@ -31718,6 +31847,35 @@
     }
   },
   {
+    "id": "dollar-bill-texture-shader-figma",
+    "path": "skills/dollar-bill-texture-shader-figma",
+    "category": "content",
+    "name": "dollar-bill-texture-shader-figma",
+    "description": "Apply banknote-style engraving to photos with a Figma effect or WGSL. Use for fine intaglio hatching, looping guilloche and selective or full-color prints.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "figma",
+      "wgsl",
+      "engraving",
+      "shaders"
+    ]
+  },
+  {
     "id": "domain-authority-simulator",
     "path": "skills/domain-authority-simulator",
     "category": "backlink & link-building",
@@ -31956,6 +32114,36 @@
       "prompt-engineering",
       "developer-experience",
       "writing"
+    ]
+  },
+  {
+    "id": "dora-metrics",
+    "path": "skills/dora-metrics",
+    "category": "devops",
+    "name": "dora-metrics",
+    "description": "Compute a repo's five DORA metrics from git history and real deploy records, rate them against DORA 2024 levels, and explain each change failure. Use for delivery metrics questions.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "dora",
+      "devops",
+      "ci-cd",
+      "delivery-metrics",
+      "sre"
     ]
   },
   {
@@ -39955,6 +40143,32 @@
     "license_source": "https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md"
   },
   {
+    "id": "gemini-api-cli",
+    "path": "skills/gemini-api-cli",
+    "category": "uncategorized",
+    "name": "gemini-api-cli",
+    "description": "Use the gemini-api shell client to preview Gemini requests, analyze files, transcribe recordings, generate media and inspect managed agent runs.",
+    "risk": "critical",
+    "source": "https://github.com/google-gemini/gemini-skills/tree/bbd8ac6900c05d8abd9f83627a1b9b31b2248ec9/skills/gemini-api-cli",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "google-gemini/gemini-skills",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/google-gemini/gemini-skills/blob/bbd8ac6900c05d8abd9f83627a1b9b31b2248ec9/LICENSE"
+  },
+  {
     "id": "gemini-api-dev",
     "path": "skills/gemini-api-dev",
     "category": "ai-ml",
@@ -40147,6 +40361,39 @@
     ]
   },
   {
+    "id": "gemlatch-delegate",
+    "path": "skills/gemlatch-delegate",
+    "category": "development",
+    "name": "gemlatch-delegate",
+    "description": "Delegate read-only repo recon, code review, or second opinions to Gemini Web via GemLatch to preserve scarce host quota.",
+    "risk": "safe",
+    "source": "https://github.com/Zoybzo/gemlatch-delegate-skill/tree/7b7cf08e2dbdcdfb4fabc95f266cef17fc4b74e8/skills/gemlatch-delegate",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Zoybzo/gemlatch-delegate-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/Zoybzo/gemlatch-delegate-skill/blob/7b7cf08e2dbdcdfb4fabc95f266cef17fc4b74e8/LICENSE",
+    "tags": [
+      "gemini-web",
+      "code-review",
+      "repository-recon",
+      "delegation",
+      "mcp"
+    ]
+  },
+  {
     "id": "generate-nanobanana",
     "path": "skills/generate-nanobanana",
     "category": "media",
@@ -40204,6 +40451,32 @@
     "source_repo": "iart-ai/generative-illustration-skills",
     "license": "MIT",
     "license_source": "https://github.com/iart-ai/generative-illustration-skills/blob/0663e9c405ebb3d9f06bdfbe212ab977a096ddd5/LICENSE"
+  },
+  {
+    "id": "genie-4-live-world",
+    "path": "skills/genie-4-live-world",
+    "category": "web-development",
+    "name": "genie-4-live-world",
+    "description": "Build or migrate interactive Genie 4 worlds using Live Interactions, scoped browser tokens, WebRTC or WebSocket, keyboard controls and explicit session shutdown.",
+    "risk": "critical",
+    "source": "https://github.com/google-gemini/gemini-skills/tree/bbd8ac6900c05d8abd9f83627a1b9b31b2248ec9/skills/genie-4-live-world",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "google-gemini/gemini-skills",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/google-gemini/gemini-skills/blob/bbd8ac6900c05d8abd9f83627a1b9b31b2248ec9/LICENSE"
   },
   {
     "id": "geo-audit",
@@ -50562,6 +50835,34 @@
     "source_type": "self"
   },
   {
+    "id": "isometric-technical-svg",
+    "path": "skills/isometric-technical-svg",
+    "category": "design",
+    "name": "isometric-technical-svg",
+    "description": "Draw dimension-driven isometric SVG diagrams of hardware, stacked modules and exploded assemblies with aligned details, readable outlines and a fitted viewBox.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "svg",
+      "isometric",
+      "technical-illustration"
+    ]
+  },
+  {
     "id": "issue-grievance-tracker",
     "path": "skills/issue-grievance-tracker",
     "category": "business",
@@ -57260,6 +57561,39 @@
     }
   },
   {
+    "id": "magic-hour-image-to-video",
+    "path": "skills/magic-hour-image-to-video",
+    "category": "media",
+    "name": "magic-hour-image-to-video",
+    "description": "Animate a still frame into video with Magic Hour MCP or API: inspect the start frame first, direct subject and camera motion, and verify the rendered clip.",
+    "risk": "critical",
+    "source": "https://github.com/magichourhq/skills/tree/bd8fe959ecf739c7d91e0eff0eb6d13f39bdedf4/skills/magic-hour-image-to-video",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "magichourhq/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/magichourhq/skills/blob/bd8fe959ecf739c7d91e0eff0eb6d13f39bdedf4/skills/magic-hour-image-to-video/LICENSE.txt",
+    "tags": [
+      "magic-hour",
+      "image-to-video",
+      "video-generation",
+      "ai-video",
+      "media-api"
+    ]
+  },
+  {
     "id": "magic-ui-generator",
     "path": "skills/magic-ui-generator",
     "category": "web-development",
@@ -60703,6 +61037,39 @@
       "ai-testing",
       "vibe-coding",
       "claude-code"
+    ]
+  },
+  {
+    "id": "model-handoff",
+    "path": "skills/model-handoff",
+    "category": "development",
+    "name": "model-handoff",
+    "description": "Pack a bounded (<1,500 est. tokens) HANDOFF.md snapshot before switching models or sessions without re-reading raw chat logs.",
+    "risk": "critical",
+    "source": "https://github.com/Prefy-ai/portable-agent-memory/blob/304d8abd3603c37a3efa6defa8b7af5f69e80bf2/skills/model-handoff/SKILL.md",
+    "date_added": "2026-12-17",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Prefy-ai/portable-agent-memory",
+    "license": "MIT",
+    "license_source": "https://github.com/Prefy-ai/portable-agent-memory/blob/304d8abd3603c37a3efa6defa8b7af5f69e80bf2/LICENSE",
+    "tags": [
+      "handoff",
+      "context-management",
+      "multi-model",
+      "workflow",
+      "agents"
     ]
   },
   {
@@ -64551,6 +64918,44 @@
     }
   },
   {
+    "id": "oceandive",
+    "path": "skills/oceandive",
+    "category": "development",
+    "name": "oceandive",
+    "description": "Supervise OceanDive v1.0.1 on macOS/Windows: zero-key desktop control in Antigravity/DSH or Gemini Live voice+screen, Guide annotations, semantic targeting, and a hard local Safety Gate.",
+    "risk": "critical",
+    "source": "https://github.com/Kirakila7/dsh-oceandive/blob/a429be0adc78130c6ec9a00fe642d4a3aaf47d30/skills/oceandive/SKILL.md",
+    "date_added": "2026-12-17",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ]
+    },
+    "source_type": "community",
+    "source_repo": "Kirakila7/dsh-oceandive",
+    "license": "MIT",
+    "license_source": "https://github.com/Kirakila7/dsh-oceandive/blob/a429be0adc78130c6ec9a00fe642d4a3aaf47d30/LICENSE",
+    "tags": [
+      "oceandive",
+      "skydive-alternative",
+      "gemini-live",
+      "computer-use",
+      "mcp-server",
+      "macos",
+      "windows",
+      "desktop-automation"
+    ]
+  },
+  {
     "id": "ocfl-inventory-content-manifest-audit",
     "path": "skills/ocfl-inventory-content-manifest-audit",
     "category": "development",
@@ -67757,6 +68162,32 @@
     ]
   },
   {
+    "id": "parrotrank",
+    "path": "skills/parrotrank",
+    "category": "marketing",
+    "name": "parrotrank",
+    "description": "Run offline aeo-lint technical checks and authorized ParrotRank MCP or CLI queries for Google SERP ranks, Core Web Vitals, and 4-engine AI citations.",
+    "risk": "critical",
+    "source": "https://github.com/coduy96/parrotrank-skills/tree/7adf8d2559b2afb9b61fb8a640d53195e5012e39/skills/parrotrank",
+    "date_added": "2026-12-17",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "coduy96/parrotrank-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/coduy96/parrotrank-skills/blob/7adf8d2559b2afb9b61fb8a640d53195e5012e39/LICENSE"
+  },
+  {
     "id": "particle-system",
     "path": "skills/particle-system",
     "category": "uncategorized",
@@ -69685,6 +70116,39 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "podcast-local-notes",
+    "path": "skills/podcast-local-notes",
+    "category": "productivity",
+    "name": "podcast-local-notes",
+    "description": "Transcribe podcasts locally with zero-HF_TOKEN diarization, synthesize bilingual structured notes in 8 languages, and export to Obsidian, Notion, Readwise, Anki, or SRT.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "podcast",
+      "transcription",
+      "mlx",
+      "faster-whisper",
+      "obsidian",
+      "notion",
+      "bilingual",
+      "local-ai"
+    ]
   },
   {
     "id": "podcast-splitscreen-916-reframe",
@@ -74188,6 +74652,38 @@
     "license_source": "https://github.com/chaunsin/agent-skills/blob/master/LICENSE"
   },
   {
+    "id": "rds-pg14-audit",
+    "path": "skills/rds-pg14-audit",
+    "category": "devops",
+    "name": "rds-pg14-audit",
+    "description": "Estimate AWS RDS PostgreSQL 11-14 Extended Support surcharges from Terraform, CDK, CloudFormation or instance JSON. Use when asked what staying on RDS PostgreSQL 14 will cost.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "aws",
+      "rds",
+      "postgresql",
+      "extended-support",
+      "finops",
+      "terraform",
+      "cost-estimation"
+    ]
+  },
+  {
     "id": "re-create",
     "path": "skills/re-create",
     "category": "development",
@@ -77296,6 +77792,37 @@
     }
   },
   {
+    "id": "rizamo-social-publishing",
+    "path": "skills/rizamo-social-publishing",
+    "category": "marketing",
+    "name": "rizamo-social-publishing",
+    "description": "Publish, schedule and measure social media posts and answer comments through Rizamo's MCP server or REST API, with the user's yes before anything goes live.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "social-media",
+      "publishing",
+      "scheduling",
+      "analytics",
+      "mcp",
+      "rest-api"
+    ]
+  },
+  {
     "id": "robius-app-architecture",
     "path": "skills/robius-app-architecture",
     "category": "development",
@@ -80239,6 +80766,36 @@
       "zarr",
       "out-of-core",
       "python"
+    ]
+  },
+  {
+    "id": "scenepond-media",
+    "path": "skills/scenepond-media",
+    "category": "media",
+    "name": "scenepond-media",
+    "description": "Generate voiced AI videos (Seedance 2.5, HappyWan 45s lip-sync) and 4K images through Scenepond's asynchronous tasks API with live schema checks and idempotent polling.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "scenepond",
+      "video-generation",
+      "image-generation",
+      "seedance",
+      "media-api"
     ]
   },
   {
@@ -83560,6 +84117,38 @@
       "firestore",
       "polaris",
       "app-bridge"
+    ]
+  },
+  {
+    "id": "shopify-jan1-audit",
+    "path": "skills/shopify-jan1-audit",
+    "category": "development",
+    "name": "shopify-jan1-audit",
+    "description": "Audit a Shopify app repo for the January 2027 network access and token deadlines, webhook version and GDPR topics. Use when asked if an app is ready or could be delisted.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "shopify",
+      "shopify-apps",
+      "compliance",
+      "network-access",
+      "webhooks",
+      "access-tokens",
+      "static-analysis"
     ]
   },
   {
@@ -90349,6 +90938,42 @@
     }
   },
   {
+    "id": "testmu-embody",
+    "path": "skills/testmu-embody",
+    "category": "testing",
+    "name": "testmu-embody",
+    "description": "Lease a real iPhone, Android phone, iOS Simulator, Android emulator, macOS VM or Linux desktop through the TestMu Embody MCP server to run, debug and check apps.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "LambdaTest/embody",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/LambdaTest/embody/blob/main/LICENSE",
+    "tags": [
+      "mcp",
+      "mobile-testing",
+      "ios-simulator",
+      "android-emulator",
+      "real-devices",
+      "macos",
+      "linux",
+      "computer-use"
+    ]
+  },
+  {
     "id": "testng-skill",
     "path": "skills/testng-skill",
     "category": "testing",
@@ -97088,6 +97713,38 @@
     ]
   },
   {
+    "id": "visual-diff-gate-lite",
+    "path": "skills/visual-diff-gate-lite",
+    "category": "testing",
+    "name": "visual-diff-gate-lite",
+    "description": "Verify a visual claim (screen, page, render, image) against a real reference capture across eight defect classes before reporting it matching, correct, or fixed. MATCH, DEFECT, or UNVERIFIED.",
+    "risk": "none",
+    "source": "https://github.com/hangry-software/visual-diff-gate-lite/tree/e0265f3f27aaad937319cdd2c903d4f56c448754/visual-diff-gate-lite",
+    "date_added": "2026-12-17",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "hangry-software/visual-diff-gate-lite",
+    "license": "MIT",
+    "license_source": "https://github.com/hangry-software/visual-diff-gate-lite/blob/e0265f3f27aaad937319cdd2c903d4f56c448754/LICENSE",
+    "tags": [
+      "visual-qa",
+      "verification",
+      "screenshots",
+      "ai-agents"
+    ]
+  },
+  {
     "id": "visual-emotion-engineer",
     "path": "skills/visual-emotion-engineer",
     "category": "design",
@@ -101148,6 +101805,39 @@
       "video-generation",
       "audio-generation",
       "media-api"
+    ]
+  },
+  {
+    "id": "yolf",
+    "path": "skills/yolf",
+    "category": "development",
+    "name": "yolf",
+    "description": "Set up, verify, and use YOLF for training-free adaptive small-object detection on high-resolution, aerial, satellite, and surveillance imagery.",
+    "risk": "safe",
+    "source": "https://github.com/auraflaa/yolf/tree/51845de4e2fb6db3e7b150405853e7fe9761f719",
+    "date_added": "2026-12-16",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "auraflaa/yolf",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/auraflaa/yolf/blob/51845de4e2fb6db3e7b150405853e7fe9761f719/LICENSE",
+    "tags": [
+      "computer-vision",
+      "object-detection",
+      "yolo",
+      "adaptive-inference",
+      "tiling"
     ]
   },
   {
