@@ -404,8 +404,8 @@
     "reason": "The /hunt workflow discovers and validates vulnerabilities in the ato category."
   },
   "hunt-auth-bypass": {
-    "fingerprint": "sha256-d62982f134a67429a72cf6554c4f546bf924281ab7e9beade206c86701e4830f",
-    "reason": "The /hunt workflow discovers and validates vulnerabilities in the auth-bypass category."
+    "fingerprint": "sha256-31525ae9ca71cbdc8fcd7bb50d2ca000294ad89775ecafe7baa3b3d22ecdfbe7",
+    "reason": "The guide teaches hands-on authentication bypass with curl, SAML/JWT manipulation and legacy-protocol probes. Offensive testing content stays discovery-only."
   },
   "hunt-brute-force": {
     "fingerprint": "sha256-af90f7c07cb95b94234884c782df2993b129794ce950d56b51c5af7b253b0662",
@@ -976,8 +976,8 @@
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
   },
   "src-hunter": {
-    "fingerprint": "sha256-f968a427cf116c7cdba9e648668dee02c9973dc4c32bbd1b3541e2e735ebea65",
-    "reason": "Bundled tools support hands-on vulnerability discovery."
+    "fingerprint": "sha256-706a26d027e371fd5881ae0936d3dab6f51f51c1495ea9683325a9771e7f8f73",
+    "reason": "Bundled playbooks, payloads, default credentials and post-exploitation guides give hands-on offensive instructions. Exploitation content stays discovery-only."
   },
   "ssh-penetration-testing": {
     "fingerprint": "sha256-d5b4b8197e778d7090e97c4020650789d25456d6becbdada655a9675d6ecf1e0",
