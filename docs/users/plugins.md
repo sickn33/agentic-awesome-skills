@@ -1,10 +1,41 @@
-# Plugins for compatible agent clients
+# Codex plugins for skill discovery and installation
 
-AAS ships first-class plugin distributions for **Claude Code** and **Codex**, plus portable [Agent Plugins 1.0](https://agent-plugins.org/specification) manifests for compatible specialized bundles.
+Codex plugins can connect your agent to a service or give it a collection of skills. In Agentic Awesome Skills, the choice depends on what you want Codex to do.
 
-Use the [hosted AAS Core plugin](#codex-plugin-surface) to search and compare skills. Choose a pack to install the skill files, or [set up Core locally](aas-core.md) to review a selection and preview the changes.
+| Goal | Start here | What you get |
+| --- | --- | --- |
+| Find and compare skills | [AAS Core for Codex and ChatGPT](https://aaskills.tech/plugins/aas-core/) | Read-only access to the hosted catalog |
+| Use several related skills | [Install a Codex pack](#codex-plugin-surface) | A collection of skills for a workflow |
+| Use one specific skill | [Install a single Codex skill](codex-cli-skills.md#direct-install-and-plugins) | One project folder with its own `SKILL.md` |
+| Use Claude Code | [Claude Code marketplace](#claude-code-plugin-surface) | A root plugin or a focused pack for Claude Code |
 
-> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
+## Codex plugin surface
+
+### Search the catalog with AAS Core
+
+[Open the official AAS Core plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) and follow the installation prompts. Start a new conversation and try this request.
+
+```text
+Use AAS Core to compare systematic-debugging and test-driven-development
+for a failing CSV import. Show the difference in their first steps and
+flag any instructions you could not read.
+```
+
+AAS Core can search and compare skills. Some entries expose only their descriptions. The hosted service cannot install files in your project. To use the skills together, review the [available packs](https://aaskills.tech/plugins/).
+
+### Install the Essentials pack in Codex CLI
+
+The **Essentials** pack includes both skills from the example. Review the [pack files](../../plugins/aasb-essentials/) and the source you plan to add. In a terminal with marketplace support, register this release of the AAS marketplace.
+
+```bash
+codex plugin marketplace add sickn33/agentic-awesome-skills --ref v22.5.0
+```
+
+1. Open `/plugins` in Codex CLI and find **Agentic Awesome Skills**.
+2. Select **Essentials** (`aasb-essentials`), review the permissions and choose **Install**.
+3. Start a new session. Check the enabled plugin and ask Codex to use systematic-debugging to reproduce a failing test before proposing edits.
+
+Adding the marketplace only makes its plugins available to install. If you cannot see a pack, check the marketplace and your workspace policy in the [Codex plugins guide](https://learn.chatgpt.com/docs/plugins). You can also [install an individual skill](codex-cli-skills.md) where your workspace permits it.
 
 ## What a plugin is in this repo
 
@@ -12,7 +43,7 @@ In Agentic Awesome Skills, a plugin is a packaged, installable distribution of s
 
 Plugins are useful when you want:
 
-- a marketplace-style install instead of copying files into `.claude/skills/` or `.codex/skills/`
+- a marketplace-style install instead of copying files into `.claude/skills/` or `.agents/skills/`
 - a narrower install surface for a team or role
 - a safer default distribution for plugin ecosystems
 - a stable workflow package that can eventually include skills, app integrations, MCP configuration, hooks, and assets
@@ -29,14 +60,7 @@ Once the desired stack is clear, plugins and direct installs are two supported d
 
 ### Full library install
 
-Use the installer or clone the repository directly when you want the broadest possible coverage:
-
-```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude --skills brainstorming --dry-run
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex --skills brainstorming --dry-run
-```
-
-Or clone manually into your preferred skills directory.
+[Prepare a release checkout](getting-started.md#prepare-the-github-release-checkout) to inspect the full catalog. Review the files you need before copying skills into an agent directory.
 
 Choose the full library when you want:
 
@@ -146,21 +170,6 @@ Typical install flow:
 
 Claude Code bundle plugins are also published through the same marketplace metadata, so you can install a focused bundle instead of the root plugin if you prefer.
 
-## Codex plugin surface
-
-[AAS Core for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) lets your agent search and compare skills through a [read-only hosted service](https://aaskills.tech/plugins/aas-core/). Some entries are available for discovery only. To install skill files as a pack, use the repository plugins below.
-
-The repository marketplace lists the root plugin and individual packs.
-
-Relevant files:
-
-- `.agents/plugins/marketplace.json`
-- `plugins/agentic-awesome-skills/.codex-plugin/plugin.json`
-
-The Codex root plugin exposes the same plugin-safe library idea as Claude Code, but through Codex's plugin metadata conventions.
-
-Bundle-specific Codex plugins are generated alongside the root plugin so you can install a narrower pack when plugin marketplaces are available in your Codex environment.
-
 ## Which path should you choose?
 
 Choose **AAS Core first** if:
@@ -189,7 +198,7 @@ Choose a **specialized plugin** if:
 - you want the plugin itself to communicate a clear job, audience, and workflow
 - you want one package directory that compatible Agent Plugins clients can load without host-specific manifest fields
 
-The hosted [specialized plugin landing page](https://aaskills.tech/plugins) is the quickest way to compare the current AAS plugin packs.
+The hosted [specialized plugin landing page](https://aaskills.tech/plugins/) is the quickest way to compare the current AAS plugin packs.
 
 ## Related guides
 
@@ -197,7 +206,7 @@ The hosted [specialized plugin landing page](https://aaskills.tech/plugins) is t
 - [Getting Started](getting-started.md)
 - [FAQ](faq.md)
 - [Claude Code skills](claude-code-skills.md)
-- [Codex CLI skills](codex-cli-skills.md)
+- [Codex skills](codex-cli-skills.md)
 - [Bundles](bundles.md)
 - [Specialized Plugin Roadmap](specialized-plugin-roadmap.md)
 - [Usage](usage.md)
