@@ -6,7 +6,7 @@ risk: safe
 license: MIT
 source: community
 source_type: community
-source_repo: "https://github.com/jeremy665/au-compliance-mcp"
+source_repo: "jeremy665/au-compliance-mcp"
 date_added: "2026-12-17"
 author: jeremy665
 tags: [australia, privacy-act, app-1-7, adm, gst, abn, compliance, mcp]
