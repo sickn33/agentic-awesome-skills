@@ -57,6 +57,37 @@ class SkillsManagerSecurityTests(unittest.TestCase):
             self.assertTrue((skills_manager.SKILLS_DIR / "foo").exists())
             self.assertTrue((skills_manager.DISABLED_DIR / "foo").is_symlink())
 
+    def test_disable_rejects_symlink_before_resolution(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            skills_manager.SKILLS_DIR = root / "skills"
+            skills_manager.DISABLED_DIR = skills_manager.SKILLS_DIR / ".disabled"
+            skills_manager.SKILLS_DIR.mkdir(parents=True)
+            skills_manager.DISABLED_DIR.mkdir(parents=True)
+            real = root / "real-skill"
+            real.mkdir()
+            (real / "SKILL.md").write_text("real")
+            (skills_manager.SKILLS_DIR / "foo").symlink_to(real)
+
+            self.assertFalse(skills_manager.disable_skill("foo"))
+            self.assertTrue((skills_manager.SKILLS_DIR / "foo").is_symlink())
+            self.assertTrue((real / "SKILL.md").exists())
+            self.assertFalse((skills_manager.DISABLED_DIR / "foo").exists())
+
+    def test_enable_preserves_broken_active_symlink_placeholder(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            skills_manager.SKILLS_DIR = root / "skills"
+            skills_manager.DISABLED_DIR = skills_manager.SKILLS_DIR / ".disabled"
+            disabled = skills_manager.DISABLED_DIR / "foo"
+            disabled.mkdir(parents=True)
+            (disabled / "SKILL.md").write_text("disabled")
+            (skills_manager.SKILLS_DIR / "foo").symlink_to(root / "missing")
+
+            self.assertFalse(skills_manager.enable_skill("foo"))
+            self.assertTrue((skills_manager.SKILLS_DIR / "foo").is_symlink())
+            self.assertEqual((disabled / "SKILL.md").read_text(), "disabled")
+
 
     def test_disable_moves_active_skill(self):
         with tempfile.TemporaryDirectory() as temp_dir:

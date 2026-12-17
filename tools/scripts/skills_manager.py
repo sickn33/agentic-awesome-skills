@@ -3,18 +3,23 @@
 Skills Manager - Easily enable/disable skills locally
 
 Usage:
-  python3 scripts/skills_manager.py list          # List active skills
-  python3 scripts/skills_manager.py disabled      # List disabled skills
-  python3 scripts/skills_manager.py enable SKILL  # Enable a skill
-  python3 scripts/skills_manager.py disable SKILL # Disable a skill
+  python3 tools/scripts/skills_manager.py list          # List active skills
+  python3 tools/scripts/skills_manager.py disabled      # List disabled skills
+  python3 tools/scripts/skills_manager.py enable SKILL  # Enable a skill
+  python3 tools/scripts/skills_manager.py disable SKILL # Disable a skill
 """
 
 import sys
 import os
 from pathlib import Path
 
-SKILLS_DIR = Path(__file__).parent.parent / "skills"
+SKILLS_DIR = Path(__file__).resolve().parents[2] / "skills"
 DISABLED_DIR = SKILLS_DIR / ".disabled"
+
+
+def is_occupied(path: Path) -> bool:
+    """Return True for existing paths, including broken symlinks."""
+    return path.exists() or path.is_symlink()
 
 
 def resolve_skill_path(base_dir: Path, skill_name: str) -> Path | None:
@@ -61,28 +66,41 @@ def list_disabled():
 
 def enable_skill(skill_name):
     """Enable a disabled skill"""
-    source = resolve_skill_path(DISABLED_DIR, skill_name)
-    target = resolve_skill_path(SKILLS_DIR, skill_name)
-
-    if source is None or target is None:
+    raw_source = DISABLED_DIR / skill_name
+    if raw_source.is_symlink():
+        print(f"⚠️  Cannot enable symlink: {skill_name}")
         return False
-    
+
+    source = resolve_skill_path(DISABLED_DIR, skill_name)
+    if source is None:
+        return False
+
     if not source.exists():
         print(f"❌ Skill '{skill_name}' not found in .disabled/")
         return False
-    
-    if target.exists():
+
+    raw_target = SKILLS_DIR / skill_name
+    if is_occupied(raw_target):
         print(f"⚠️  Skill '{skill_name}' is already active")
         return False
-    
+
+    target = resolve_skill_path(SKILLS_DIR, skill_name)
+    if target is None:
+        return False
+
     source.rename(target)
     print(f"✅ Enabled: {skill_name}")
     return True
 
 def disable_skill(skill_name):
     """Disable an active skill"""
-    source = resolve_skill_path(SKILLS_DIR, skill_name)
+    raw_source = SKILLS_DIR / skill_name
+    if raw_source.is_symlink():
+        print(f"⚠️  Cannot disable symlink: {skill_name}")
+        print("   (Remove the symlink manually if needed)")
+        return False
 
+    source = resolve_skill_path(SKILLS_DIR, skill_name)
     if source is None:
         return False
 
@@ -93,26 +111,9 @@ def disable_skill(skill_name):
     if source.name.startswith('.'):
         print(f"⚠️  Cannot disable system directory: {skill_name}")
         return False
-    
-    if source.is_symlink():
-        print(f"⚠️  Cannot disable symlink: {skill_name}")
-        print(f"   (Remove the symlink manually if needed)")
-        return False
 
-    disabled_path = DISABLED_DIR / skill_name
-    normalized_disabled = Path(os.path.normpath(disabled_path))
-    normalized_base = Path(os.path.normpath(DISABLED_DIR))
-    if normalized_disabled.is_relative_to(normalized_base) and (
-        disabled_path.exists() or disabled_path.is_symlink()
-    ):
-        print(f"⚠️  Skill '{skill_name}' is already disabled")
-        return False
-
-    target = resolve_skill_path(DISABLED_DIR, skill_name)
-    if target is None:
-        return False
-
-    if target.exists() or target.is_symlink():
+    target = DISABLED_DIR / skill_name
+    if is_occupied(target):
         print(f"⚠️  Skill '{skill_name}' is already disabled")
         return False
 
@@ -134,12 +135,12 @@ def main():
         list_disabled()
     elif command == "enable":
         if len(sys.argv) < 3:
-            print("❌ Usage: skills_manager.py enable SKILL_NAME")
+            print("❌ Usage: tools/scripts/skills_manager.py enable SKILL_NAME")
             sys.exit(1)
         enable_skill(sys.argv[2])
     elif command == "disable":
         if len(sys.argv) < 3:
-            print("❌ Usage: skills_manager.py disable SKILL_NAME")
+            print("❌ Usage: tools/scripts/skills_manager.py disable SKILL_NAME")
             sys.exit(1)
         disable_skill(sys.argv[2])
     else:
