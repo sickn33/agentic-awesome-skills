@@ -29,6 +29,7 @@ Adapted from the official [Magic Hour Skills](https://github.com/magichourhq/ski
 - Note that `https://docs.magichour.ai/mcp` searches documentation only and cannot generate media.
 - Live image and video creation requests send prompts and uploaded reference assets to Magic Hour servers, spend Magic Hour credits, and return downloadable media files. Confirm user budget and scope before submitting billable jobs.
 - Before selecting a model, resolution, or duration, inspect the live tool schema or the [current Magic Hour OpenAPI spec](https://docs.magichour.ai/api-reference/openapi.json).
+- **Confirm the live tool names and schema before spending:** MCP tool names can vary by client or change over time. The names used below match the pinned upstream guide, but treat them as illustrative until you inspect the connected server's actual tool list and schema. Use the server's real tool names and arguments; if a tool is missing, use the matching REST route or ask the user before spending credits.
 
 ## Workflow
 
@@ -45,9 +46,9 @@ Keep each short clip to one coherent beat. For multi-shot stories, derive each s
 
 ### 2. Build and inspect the start frame first
 
-- If the user references a saved character or asset, look it up via `saved_items_list` (or `GET /v1/saved-items`) and use its durable `IMAGE` `file_path` directly without re-uploading.
-- If a source image exists and needs composition, wardrobe, background, lighting, or cleanup edits, call `ai_image_editor_create_image` stating both the desired change and everything that must remain unchanged.
-- If no source image exists, generate one at the target video aspect ratio with `ai_image_generator_create_image`.
+- If the user references a saved character or asset, look it up via `list_saved_items` (or `GET /v1/saved-items`) and use its durable `IMAGE` `file_path` directly without re-uploading.
+- If a source image exists and needs composition, wardrobe, background, lighting, or cleanup edits, call `edit_image` stating both the desired change and everything that must remain unchanged.
+- If no source image exists, generate one at the target video aspect ratio with `generate_image`.
 - If the supplied image already satisfies the shot, animate it directly.
 
 Wait for completion with `wait_for_image_project` and inspect the still before animating. Do not rely on image-to-video to repair a flawed start frame; fix appearance issues with the smallest targeted edit within the user's authorized budget.
@@ -56,13 +57,13 @@ Wait for completion with `wait_for_image_project` and inspect the still before a
 
 If animating a local file outside a hosted `file_path`:
 
-1. Request a presigned upload URL with `video_assets_generate_presigned_url` for the real file type and extension.
+1. Request a presigned upload URL with `get_upload_urls` for the real file type and extension.
 2. Upload raw bytes to `upload_url` via HTTPS `PUT` without attaching the Magic Hour bearer token to the storage request.
 3. Pass the returned `file_path` to the video creation call.
 
 ### 4. Animate the approved frame
 
-Call `image_to_video_create_video` (or `POST /v1/image-to-video`) with the approved `file_path` and a motion prompt written around change over time:
+Call `create_video_from_image` (or `POST /v1/image-to-video`) with the approved `file_path` and a motion prompt written around change over time:
 
 - Subject motion with explicit speed and direction.
 - Camera motion, or an explicit locked camera.
@@ -83,7 +84,7 @@ Illustrative offline workflow preview (no live API call or credits spent):
 User request: Animate an approved 9:16 portrait still of a studio speaker into a 5-second intro clip with a slow push-in and no camera cuts.
 Inputs: Approved start-frame file_path from Magic Hour storage, target duration 5s, locked wardrobe and background constraints.
 Motion prompt: "The speaker smiles subtly and nods once toward the lens while ambient studio rim light shifts softly across the background. Slow, steady camera push-in. Preserve face identity, clothing, framing, and background. No cuts; hold the final frame."
-Expected result (illustrative): One video project ID returned by image_to_video_create_video, polled to complete via wait_for_video_project, then verified at first frame, midpoint, and final frame for identity stability and absence of flicker before delivery.
+Expected result (illustrative): One video project ID returned by create_video_from_image, polled to complete via wait_for_video_project, then verified at first frame, midpoint, and final frame for identity stability and absence of flicker before delivery.
 ```
 
 ## Limitations
