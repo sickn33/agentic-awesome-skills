@@ -25,8 +25,16 @@ async function main() {
     ].join('\r\n'));
     fs.writeFileSync(secret, 'example\n-----BEGIN PRIVATE KEY-----\r\n');
     fs.writeFileSync(published, '-----BEGIN PRIVATE KEY-----\nsh <(wget x)\n');
+    const reference = path.join(source, 'references', 'example.md');
+    fs.mkdirSync(path.dirname(reference));
+    fs.writeFileSync(reference, 'Visible \\x00\r\nLiteral \0\n');
+    fs.writeFileSync(path.join(source, 'escaped.md'), 'Only \\x00 here');
+    fs.writeFileSync(path.join(source, 'asset.png'), Buffer.from([0]));
+    fs.appendFileSync(skill, '\r\n\0 # security-allowlist');
     const relative = file => path.relative(path.resolve(__dirname, '../../..'), file);
     const expected = [
+      `${relative(skill)}:5: literal NUL byte; use the text \\x00 instead`,
+      `${relative(reference)}:2: literal NUL byte; use the text \\x00 instead`,
       `${relative(skill)}:2: curl ... | bash|sh`,
       `${relative(skill)}:4: irm ... | iex`,
       `${relative(published)}:2: wget ... | sh`,

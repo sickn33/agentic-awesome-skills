@@ -10,6 +10,7 @@ const identities = [
   { id: 'snyk', name: 'Snyk', image: 'snyk.svg', category: 'Security tooling' },
   { id: 'atlas-cloud', name: 'Atlas Cloud', image: 'atlas-cloud.svg', category: 'AI compute & model credits' },
   { id: 'browserstack', name: 'BrowserStack', image: 'browserstack.svg', category: 'Browser & device testing' },
+  { id: 'bf16', name: 'bf16.ai', image: 'bf16.svg', category: 'Inference credits' },
 ];
 
 export default function Sponsors(): React.ReactElement {

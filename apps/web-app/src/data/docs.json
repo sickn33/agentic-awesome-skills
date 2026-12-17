@@ -37,9 +37,9 @@
   },
   {
     "slug": "ai-agent-skills",
-    "title": "AI agent skills",
+    "title": "AI skills for coding agents",
     "group": "Concepts",
-    "description": "Learn what AI agent skills provide, how to evaluate a skill library, and when to choose a broad catalog or a smaller curated collection for your coding agent."
+    "description": "Learn how AI skills work in Codex, Claude Code and Cursor. Write a SKILL.md file and try examples for debugging, regression tests and planning."
   },
   {
     "slug": "skills-vs-mcp-tools",
@@ -61,9 +61,9 @@
   },
   {
     "slug": "plugins",
-    "title": "Plugins",
+    "title": "Codex plugins and Claude Code packs",
     "group": "Workflows and plugins",
-    "description": "Compare full-library installation with specialized AAS plugins for compatible agents. Learn about delivery formats, plugin-safe labels, and client-specific setup."
+    "description": "Use the official AAS Core plugin to compare skills, install the Essentials pack in Codex CLI or choose a Claude Code plugin for your workflow."
   },
   {
     "slug": "bundles",
@@ -85,9 +85,9 @@
   },
   {
     "slug": "codex-cli-skills",
-    "title": "Codex CLI",
+    "title": "Codex skills setup and examples",
     "group": "Integrations",
-    "description": "Connect Codex CLI to the local AAS MCP, verify the connection, request a project-specific skill selection, then validate and preview the plan before installation."
+    "description": "Install a Codex skill for one project, run it in the app or CLI and check the result. Use local AAS Core to review a larger selection before installing."
   },
   {
     "slug": "claude-code-skills",

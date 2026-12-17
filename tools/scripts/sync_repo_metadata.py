@@ -244,7 +244,17 @@ def sync_getting_started(content: str, metadata: dict) -> str:
     return content
 
 
+def sync_codex_marketplace_version(content: str, metadata: dict) -> str:
+    return re.sub(
+        r"(^codex plugin marketplace add sickn33/agentic-awesome-skills --ref v)" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{metadata['version']}",
+        content,
+        flags=re.MULTILINE,
+    )
+
+
 def sync_agent_setup_version(content: str, metadata: dict) -> str:
+    content = sync_github_skill_release_pins(content, metadata["version"])
     content = re.sub(
         r"(--host [a-z-]+ --scope user --version )" + VERSION_TOKEN_PATTERN,
         rf"\g<1>{metadata['version']}",
@@ -423,6 +433,7 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
     updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "getting-started.md", sync_getting_started, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "aas-core.md", sync_aas_core_guide, metadata, dry_run))
+    updated_files += int(update_text_file(root / "docs" / "users" / "plugins.md", sync_codex_marketplace_version, metadata, dry_run))
     for agent_guide in ("codex-cli-skills.md", "claude-code-skills.md"):
         updated_files += int(
             update_text_file(root / "docs" / "users" / agent_guide, sync_agent_setup_version, metadata, dry_run)

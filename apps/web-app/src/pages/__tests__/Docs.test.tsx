@@ -13,13 +13,28 @@ function open(path = '/docs/') {
 }
 
 describe('Documentation', () => {
+  it.each([
+    ['codex-cli-skills', 'Codex skills', '/docs/plugins/'],
+    ['plugins', 'Codex plugins', 'https://aaskills.tech/plugins/aas-core/'],
+    ['ai-agent-skills', 'AI skills', '/docs/codex-cli-skills/'],
+  ])('keeps %s discoverable after loading the article', async (slug, phrase, link) => {
+    const path = `/docs/${slug}/`;
+    open(path);
+    const article = screen.getByRole('article');
+    const heading = await within(article).findByRole('heading', { level: 1 });
+    expect(heading.textContent).toMatch(new RegExp(`^${phrase}\\b`));
+    expect(document.title).toMatch(new RegExp(`^${phrase}\\b`));
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain(path);
+    expect(article.querySelector(`a[href="${link}"]`)).toBeInTheDocument();
+  });
+
   it('lists and filters guides, then opens the original Markdown', async () => {
     open();
     const nav = within(screen.getByRole('navigation', { name: 'Documentation' }));
     expect(nav.getAllByRole('link')).toHaveLength(docs.length);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Codex' } });
     const results = within(await screen.findByRole('region', { name: 'Search results' }));
-    expect(results.getByRole('link', { name: /Codex CLI/ })).toBeInTheDocument();
+    expect(results.getByRole('link', { name: /Codex skills setup/ })).toHaveAttribute('href', '/docs/codex-cli-skills/');
     expect(results.getAllByRole('link').length).toBeGreaterThan(1);
     fireEvent.click(screen.getAllByRole('link', { name: /^Getting started$/i })[0]);
     expect(await screen.findByRole('heading', { name: 'Getting Started with AAS Core' })).toBeInTheDocument();
