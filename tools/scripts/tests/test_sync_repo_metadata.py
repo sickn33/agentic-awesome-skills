@@ -52,6 +52,7 @@ def normalize_agent_setup_versions(content: str) -> str:
         r"--host \1 --scope user --version <version>",
         content,
     )
+    normalized = re.sub(r"(/SKILL\.md@v|--scope project --pin v)\d+\.\d+\.\d+", r"\1<version>", normalized)
     return AGENT_SETUP_EXAMPLE_RELEASE_RE.sub(r"\1<version>\2", normalized)
 
 
@@ -319,6 +320,19 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
                     (root / "docs" / "users" / guide_name).read_text(encoding="utf-8"),
                     originals[guide_name],
                 )
+
+    def test_codex_examples_track_the_same_release(self):
+        docs = REPO_ROOT / "docs" / "users"
+        metadata = {"version": AGENT_SETUP_TARGET_VERSION}
+        guide = (docs / "codex-cli-skills.md").read_text(encoding="utf-8")
+        updated = sync_repo_metadata.sync_agent_setup_version(guide, metadata)
+        self.assertIn(f"skills/concise-planning/SKILL.md@v{AGENT_SETUP_TARGET_VERSION}", updated)
+        self.assertIn(f"--scope project --pin v{AGENT_SETUP_TARGET_VERSION}", updated)
+        plugins = (docs / "plugins.md").read_text(encoding="utf-8")
+        unrelated = "codex plugin marketplace add owner/repo --ref v1.0.0"
+        updated = sync_repo_metadata.sync_codex_marketplace_version(plugins + "\n" + unrelated, metadata)
+        self.assertIn(f"sickn33/agentic-awesome-skills --ref v{AGENT_SETUP_TARGET_VERSION}", updated)
+        self.assertIn(unrelated, updated)
 
     def test_agent_setup_version_sync_leaves_unrelated_commands_untouched(self):
         content = (REPO_ROOT / "docs" / "users" / "catalog-revisions.md").read_text(encoding="utf-8")
