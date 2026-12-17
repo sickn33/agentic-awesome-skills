@@ -1,0 +1,44 @@
+---
+name: au-privacy-adm-compliance
+description: "Audit Australian software, AI workflows, and public privacy policies against Privacy Act 1988 (Cth) APP 1.7-1.9 ADM rules (commenced 10 December 2026), APP 8 cross-border controls, ATO Modulus-89 ABN and 10% GST invoice rules, and state call-recording statutes."
+category: security
+risk: safe
+source: community
+source_type: community
+date_added: "2026-12-17"
+author: jeremy665
+tags: [australia, privacy-act, app-1-7, adm, gst, abn, compliance, mcp]
+---
+
+# Australian Privacy Act (APP 1.7-1.9), APP 8 & ATO GST Compliance
+
+## When to Use
+
+Use this skill when building, reviewing, or auditing Australian business software, AI workflows, finance/ERP pipelines, voice receptionists, or public privacy policies that must align with:
+- **Privacy Act 1988 (Cth) APP 1.7 to 1.9** (Automated Decision-Making public privacy policy disclosure rules, commenced 10 December 2026)
+- **Privacy Act 1988 (Cth) APP 8 & APP 1.4(g)** (cross-border disclosure vs effective-control routing, and specifying likely overseas countries where practicable)
+- **ATO Modulus-89 ABN & 10% GST Tax Invoice Rules** (s 29-70 and s 29-80: tax invoice required for taxable supplies strictly exceeding AUD 82.50 inc-GST; GST-free supplies exempt)
+- **Australian Call-Recording Consent Laws** (federal Telecommunications (Interception and Access) Act 1979 ss 6-7 plus all eight state/territory surveillance statutes)
+
+## Audit Workflow
+
+1. **Verify APP Entity Coverage First:** Confirm whether the organisation exceeds the Privacy Act s 6D small-business turnover threshold, meets an entity-level exception (private-sector health service provider, personal information trading, Commonwealth contractor, related body corporate), or has record-specific duties (Privacy (Tax File Number) Rule 2015, credit reporting).
+2. **Map Automated Decision Workflows (APP 1.7-1.9):** Identify any computer program using personal information to make, or do a thing substantially and directly related to making, a decision reasonably expected to significantly affect an individual (recruitment screening, rostering/payroll, credit/tenancy triage, clinical intake). Separate internal staff AI acceptable-use policies from the required public Privacy Policy disclosure covering APP 1.8(a), 1.8(b), and 1.8(c).
+3. **Check APP 8 Storage vs Inference Residency:** Verify whether an AI vendor's "Australian data residency" covers storage at rest only or also live model inference; document commercial zero-data-retention (ZDR) and no-training terms.
+4. **Enforce Deterministic Code Checks for Finance & Voice:** Never rely on LLM arithmetic for 11-digit ATO Modulus-89 ABN checksums or 10% GST splits, and verify all-party vs one-party state call-recording disclosure rules before recording calls.
+
+## Deterministic Reference Tools & Open Datasets (MIT / CC BY 4.0)
+
+- **Hosted Streamable HTTP MCP Server (zero auth, read-only):** `https://theaiconsultancy.com.au/api/mcp` (`npx -y au-compliance-mcp` for offline stdio; source: https://github.com/jeremy665/au-compliance-mcp)
+- **MCP & JSON API Docs:** https://theaiconsultancy.com.au/mcp-server/
+- **Interactive APP 1.7-1.9 ADM Checker:** https://theaiconsultancy.com.au/app-1-7-adm-compliance-checker-australia/
+- **Browser-Local Workplace AI Policy & Decision Register Generator:** https://theaiconsultancy.com.au/workplace-ai-policy-template-australia/
+- **Open Australian AI Governance Datasets (7 CSV/JSON tables, CC BY 4.0):** https://theaiconsultancy.com.au/datasets/
+
+## Example Output
+
+Produce a concise Markdown engineering audit covering:
+1. Confirmed vs unverified Privacy Act s 6D scope
+2. Workflow register mapping APP 1.8(a)/(b)/(c) and named human review gates
+3. Cross-border residency & ZDR findings (storage vs inference)
+4. Deterministic finance/voice guardrail checks and items requiring Australian legal counsel review (operational engineering audit only, not legal advice).
