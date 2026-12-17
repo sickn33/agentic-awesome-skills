@@ -3,11 +3,11 @@ name: oceandive
 description: "Open-source Skydive alternative for macOS and Windows with Gemini Live multimodal voice-and-screen streaming, zero-key subscription reuse inside Antigravity Desktop and DSH Desktop, capture-excluded floating HUD, Guide annotations, semantic Accessibility/UIA targeting, and a hard local safety gate."
 category: development
 risk: critical
-source: https://github.com/Kirakila7/dsh-oceandive/blob/40c19ce74a1dd73803b7d2ee1e3c5188d1ec06da/skills/oceandive/SKILL.md
+source: https://github.com/Kirakila7/dsh-oceandive/blob/a429be0adc78130c6ec9a00fe642d4a3aaf47d30/skills/oceandive/SKILL.md
 source_repo: Kirakila7/dsh-oceandive
 source_type: community
 license: MIT
-license_source: https://github.com/Kirakila7/dsh-oceandive/blob/40c19ce74a1dd73803b7d2ee1e3c5188d1ec06da/LICENSE
+license_source: https://github.com/Kirakila7/dsh-oceandive/blob/a429be0adc78130c6ec9a00fe642d4a3aaf47d30/LICENSE
 date_added: "2026-12-17"
 author: Kirakila7
 tags: [oceandive, skydive-alternative, gemini-live, computer-use, mcp-server, macos, windows, desktop-automation]
@@ -32,11 +32,11 @@ OceanDive (`Kirakila7/dsh-oceandive`) is a zero-npm-dependency open-source deskt
 - **Runtime**: Node.js >= 22 (uses built-in `WebSocket` and zero external npm dependencies).
   - **macOS 14+**: Apple Command Line Tools (`swiftc`) compiles the single-file native Swift HUD & `AXUIElement` helper locally on first run.
   - **Windows 10/11**: Built-in Windows PowerShell + .NET UI Automation (`UIAutomationClient`) + Win32 `WDA_EXCLUDEFROMCAPTURE` HUD (zero compilation).
-- **Approved pinned revision**: Ask the user for explicit approval before installing from the immutable 40-character commit SHA `40c19ce74a1dd73803b7d2ee1e3c5188d1ec06da` (`https://github.com/Kirakila7/dsh-oceandive/tree/40c19ce74a1dd73803b7d2ee1e3c5188d1ec06da`):
+- **Approved pinned revision**: Ask the user for explicit approval before installing from the immutable 40-character commit SHA `a429be0adc78130c6ec9a00fe642d4a3aaf47d30` (`https://github.com/Kirakila7/dsh-oceandive/tree/a429be0adc78130c6ec9a00fe642d4a3aaf47d30`):
 
 ```bash
 git clone https://github.com/Kirakila7/dsh-oceandive.git ~/.oceandive/app
-git -C ~/.oceandive/app checkout 40c19ce74a1dd73803b7d2ee1e3c5188d1ec06da
+git -C ~/.oceandive/app checkout a429be0adc78130c6ec9a00fe642d4a3aaf47d30
 node ~/.oceandive/app/bin/oceandive.js enable antigravity
 ```
 
@@ -53,14 +53,14 @@ Call `oceandive_doctor` (or `node ~/.oceandive/app/bin/oceandive.js doctor --jso
 ```json
 {
   "ok": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "readyForDemo": true,
   "readyForSubscriptionReuse": true,
   "mode": "dry-run",
   "host": {
     "platform": "darwin",
-    "accessibility": false,
-    "screenRecording": false
+    "accessibility": true,
+    "screenRecording": true
   }
 }
 ```
@@ -100,7 +100,14 @@ Call `oceandive_live_start` with `mode: "dry-run"` or `mode: "guide"` (default):
 
 ## Safety & Operational Boundaries
 
-- **Hard Local Safety Gate**: Destructive targets (`send`, `submit`, `delete`, `pay`, `publish`, `uninstall`), credential/password fields, destructive shortcuts (`cmd+q`, `alt+f4`), and dangerous shell strings (`rm -rf`, `sudo`, piped `curl | sh`) are blocked or paused locally behind a desktop `Confirm / Cancel` prompt that neither the LLM nor MCP callers can approve or bypass.
+- **Hard Local Safety Gate**: Destructive targets (`send`, `submit`, `delete`, `pay`, `publish`, `uninstall`), credential/password fields, destructive shortcuts (`cmd+q`, `alt+f4`), and dangerous shell commands (recursive deletion, privilege escalation, piped remote shell scripts) are blocked or paused locally behind a desktop `Confirm / Cancel` prompt that neither the LLM nor MCP callers can approve or bypass.
 - **Physical User Priority**: Moving the physical mouse pauses execution (`user_interrupt`); pressing `Esc` twice halts immediately (`emergency_stop`).
 - **Capture-Excluded Overlays**: Floating HUD and annotation windows set `sharingType = .none` (macOS) and `WDA_EXCLUDEFROMCAPTURE` (Windows) so overlays never appear in screenshots.
 - **Local-First & Zero Telemetry**: Localhost Studio binds strictly to `127.0.0.1`; zero analytics or third-party proxy relays. Local writes are limited to compiled helper caches under `~/.oceandive/` (or `${PLUGIN_DATA}`).
+
+## Limitations
+
+- **OS Permissions Required**: Live desktop inspection and clicking on macOS require granting Accessibility and Screen Recording permissions in System Settings; elevated Windows Administrator windows require matching privileges, and DSH built-in Computer Use skips UWP apps for simulated input.
+- **Linux Support**: Native floating HUD and Accessibility/UIA helpers target macOS 14+ and Windows 10/11; Linux currently runs in Studio and Dry-run modes only.
+- **Turn-Based vs. Full-Duplex Scope**: Inside DSH's composer dock (`index.js` + `client.js`), OceanDive operates as a supervised turn-based Computer Use workflow (`^0.3.0-rc.2`). Full-duplex continuous audio + 1 FPS video streaming requires standalone Gemini Live mode with a `GEMINI_API_KEY`.
+- **Accessibility Tree Coverage**: Canvas-only apps or games that expose sparse Accessibility/UIA metadata may not resolve by semantic label and fall back to manual coordinates or Guide mode.
