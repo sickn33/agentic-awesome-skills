@@ -4,6 +4,7 @@ description: "Audit Australian software, AI workflows, and public privacy polici
 category: security
 risk: safe
 license: MIT
+license_source: "https://github.com/jeremy665/au-compliance-mcp/blob/main/LICENSE"
 source: community
 source_type: community
 source_repo: "jeremy665/au-compliance-mcp"
