@@ -114,8 +114,9 @@ If a skill saved you time, you can help us review new submissions, test the tool
 
 <table>
   <tr>
-    <td colspan="3" width="450" height="46" align="center"><a href="https://learn.chatgpt.com/community/codex-for-oss"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" height="24" align="middle" alt="">&nbsp;<strong>Codex&nbsp;for&nbsp;OSS</strong></a></td>
-    <td colspan="3" width="450" height="46" align="center"><a href="https://vercel.com/open-source-program"><img src="https://vercel.com/oss/program-badge-2026.svg" height="22" align="middle" alt="Vercel OSS Program"></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://learn.chatgpt.com/community/codex-for-oss"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" height="24" align="middle" alt="">&nbsp;<strong>Codex&nbsp;for&nbsp;OSS</strong></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://vercel.com/open-source-program"><img src="https://vercel.com/oss/program-badge-2026.svg" height="22" align="middle" alt="Vercel OSS Program"></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://neon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/neon-logo-dark.svg"><img src="assets/neon-logo-light.svg" height="24" align="middle" alt="Sponsored by Neon"></picture></a></td>
   </tr>
   <tr>
     <td colspan="2" width="300" height="46" align="center"><a href="https://www.atlascloud.ai?ref=M9PEA3"><img src="https://www.atlascloud.ai/oss-program/powered-by-atlas-cloud.svg" height="22" align="middle" alt="Powered by Atlas Cloud"></a></td>
@@ -127,6 +128,8 @@ If a skill saved you time, you can help us review new submissions, test the tool
 *Security tooling support: [Snyk](https://snyk.io/).*
 
 *AI compute & model credits: [Atlas Cloud](https://atlascloud.ai/) (supporting media generation workflows via [`atlas-cloud-media`](skills/atlas-cloud-media/SKILL.md)).*
+
+*Sponsored by [Neon](https://neon.com). Explore our skills for [Neon Postgres](skills/neon-postgres/SKILL.md) (formerly [using-neon](skills/using-neon/SKILL.md)), [branching](skills/neon-postgres-branches/SKILL.md), [egress optimization](skills/neon-postgres-egress-optimizer/SKILL.md), [Functions](skills/neon-functions/SKILL.md), [Object Storage](skills/neon-object-storage/SKILL.md), and [AI Gateway](skills/neon-ai-gateway/SKILL.md).*
 
 *This project is tested with BrowserStack.*
 
