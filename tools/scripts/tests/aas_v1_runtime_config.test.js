@@ -171,6 +171,26 @@ test("local checkout rejects invalid metadata, incomplete dependencies, oversize
   }
 });
 
+test("local checkout corpus headroom applies only to the exact offline path", async (t) => {
+  const root = await temp(t);
+  const { sourceRoot, write } = await localCheckoutFixture(root);
+  const corpus = core.cache.OFFLINE_CORPUS_PATH;
+  const corpusPath = path.join(sourceRoot, ...corpus.split("/"));
+  await write(corpus, "");
+  const oversized = 32 * 1024 * 1024 + 1;
+  await fsp.truncate(corpusPath, oversized);
+  const inspected = await core.cache.inspectLocalRuntimeCheckout({ sourceRoot });
+  const entry = inspected.parsed.entries.find((candidate) => candidate.path === `package/${corpus}`);
+  assert.equal(entry.bytes.length, oversized);
+  const nearMiss = "data/aas-v1/skill-content.v1.ndjson.bak";
+  await write(nearMiss, "");
+  await fsp.truncate(path.join(sourceRoot, ...nearMiss.split("/")), oversized);
+  await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_ARCHIVE_FILE_LIMIT" });
+  await fsp.unlink(path.join(sourceRoot, ...nearMiss.split("/")));
+  await fsp.truncate(corpusPath, core.cache.OFFLINE_CORPUS_MAX_BYTES + 1);
+  await assert.rejects(core.cache.inspectLocalRuntimeCheckout({ sourceRoot }), { code: "AAS_ARCHIVE_FILE_LIMIT" });
+});
+
 function observeDirectorySyncs(t, sync) {
   const open = fsp.open;
   t.mock.method(fsp, "open", async (file, flags, ...args) => {

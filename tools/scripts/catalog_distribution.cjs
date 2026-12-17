@@ -9,6 +9,7 @@ const { canonicalJson, sha256 } = require("../lib/aas-v1/canonical-json");
 const { validatePackageVersion } = require("../lib/aas-v1/cache/identity");
 const { CATALOG_ASSET_PATHS, CATALOG_MANIFEST_PATH } = require("../lib/aas-v1/cache/update");
 const { validateRelativeAssetPath } = require("../lib/aas-v1/cache/scan");
+const { maxFileBytesForPath } = require("../lib/aas-v1/cache/limits");
 const { loadBundledCatalog } = require("../lib/aas-v1/catalog");
 function build(root, revision, output) {
   validatePackageVersion(revision);
@@ -31,7 +32,7 @@ function build(root, revision, output) {
       if (ancestry.has(real)) throw new Error("Cyclic skill directory link");
       for (const name of fs.readdirSync(real).sort()) copy(path.join(real, name), `${relative}/${name}`, new Set([...ancestry, real]));
     } else {
-      if (!stat.isFile() || stat.size > 32 * 1024 * 1024) throw new Error("Unsupported catalog file");
+      if (!stat.isFile() || stat.size > maxFileBytesForPath(relative, 32 * 1024 * 1024)) throw new Error("Unsupported catalog file");
       const bytes = fs.readFileSync(real);
       const target = path.join(stage, relative);
       fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o755 });

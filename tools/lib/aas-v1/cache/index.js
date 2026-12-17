@@ -3,6 +3,7 @@
 module.exports = {
   ...require("./archive"),
   ...require("./identity"),
+  ...require("./limits"),
   ...require("./promote"),
   ...require("./resolver"),
   ...require("./runtime"),
