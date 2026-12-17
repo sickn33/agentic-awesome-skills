@@ -136,8 +136,8 @@
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
   "cinetic": {
-    "fingerprint": "sha256-9975f1511e2739cce9f6d3d21ab14de44a2148c5cd9b59ac5ff485e31ad6e6e4",
-    "reason": "The executable kit retrieves third-party assets and includes logos with separate usage rights."
+    "fingerprint": "sha256-01bde7c9309741c000b65975e660685e59340cc836705639c9f8a92214a2cdea",
+    "reason": "The executable Remotion kit fetches third-party sounds, footage and logos whose licenses and trademarks have separate terms."
   },
   "clearstream-sec-edgar-xbrl": {
     "fingerprint": "sha256-7152d6e236dc811c51466adcf5e1d9b61bd8f4b5bda9d81ac5854242f54006d1",
