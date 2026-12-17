@@ -58,7 +58,7 @@ Twenty-two new skills bring the catalog from 3,823 to 3,845. Produce Blender sce
 - Transcribe podcasts locally with `podcast-local-notes` and synthesize structured notes with translations into `en`, `zh`, `ja`, `ko`, `es`, `fr`, `de` or `pt`, or `none` for untranslated monolingual output ([#3302](https://github.com/sickn33/agentic-awesome-skills/pull/3302)).
 - Supervise macOS and Windows desktops with `oceandive`, offering zero-key Antigravity/DSH or Gemini Live voice and screen control, Guide annotations and a local Safety Gate ([#3301](https://github.com/sickn33/agentic-awesome-skills/pull/3301)).
 - Carry a bounded, secret-free `HANDOFF.md` across model or session switches with `model-handoff` ([#3304](https://github.com/sickn33/agentic-awesome-skills/pull/3304)).
-- Compute five DORA delivery metrics from git history and real deploy records with `dora-metrics`, rating them against DORA 2024 levels and explaining change failures ([#3277](https://github.com/sickn33/agentic-awesome-skills/pull/3277)).
+- Compute five DORA delivery metrics from git history and real deploy records with `dora-metrics`, rating four metrics using bands derived from DORA 2024 levels, leaving rework rate unrated, and explaining change failures ([#3277](https://github.com/sickn33/agentic-awesome-skills/pull/3277)).
 - Verify visual claims against real reference captures across eight defect classes with `visual-diff-gate-lite`, returning MATCH, DEFECT or UNVERIFIED ([#3303](https://github.com/sickn33/agentic-awesome-skills/pull/3303)).
 
 ### Improvements
@@ -72,7 +72,7 @@ Twenty-two new skills bring the catalog from 3,823 to 3,845. Produce Blender sce
 - Resolve the repository skills path correctly and reject symlinked skill roots, non-directory toggle sources and duplicate or broken disabled copies in the skills manager.
 - Escape NUL bytes in skill examples and reject them in skill text scans ([#3308](https://github.com/sickn33/agentic-awesome-skills/pull/3308)).
 - Record individual Core review decisions for twenty-five skills (eight on main plus seventeen for this batch).
-- Plan an offline catalog fix allowing the generated `skill-content.v1.ndjson` corpus to exceed 32 MiB while retaining archive limits for ordinary files.
+- Allow the generated `skill-content.v1.ndjson` offline corpus up to 64 MiB by default while ordinary files retain the 32 MiB limit.
 - Pin lucide-react 1.80.0 and simple-icons 16.38.1 in the Cinetic kit ([#3299](https://github.com/sickn33/agentic-awesome-skills/pull/3299), [#3300](https://github.com/sickn33/agentic-awesome-skills/pull/3300)).
 
 ### Contributors
