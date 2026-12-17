@@ -1,6 +1,39 @@
-# AAS Core with Codex
+# Codex skills you can install and use in a project
 
-Connect Codex to the local AAS catalog, ask it to inspect your project and choose skills, then review a validated selection before installing anything. You do not need to copy the whole library into your project first.
+Codex skills give your agent a repeatable procedure for tasks such as planning a change or debugging a test. Each skill lives in a folder with a `SKILL.md` file and can include scripts and examples.
+
+- **Know which skill you need?** [Install one skill](#direct-install-and-plugins) and try it on a small task.
+- **Want a set of related skills?** [Compare Codex plugins](plugins.md) and pick a pack.
+- **Want Codex to choose skills for your codebase?** [Set up local AAS Core](#aas-core-with-codex) to review its selection before installing anything.
+
+## Direct install and plugins
+
+Start in a Git repository with [GitHub CLI](https://cli.github.com/) installed and signed in. Preview the instructions for [concise-planning](https://aaskills.tech/skill/concise-planning/), a skill that turns a feature request into a checklist.
+
+```bash
+gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v22.5.0
+```
+
+Review the files and any scripts first. If you approve, install the same release for this project.
+
+```bash
+gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v22.5.0
+```
+
+### Verify the install
+
+Check for `.agents/skills/concise-planning/SKILL.md` in the repository. Open a new Codex session in that project. In Codex CLI, run `/skills` and select the skill or type its name with `$`.
+
+```text
+$concise-planning Plan a CSV export for the orders table. Include a test
+for commas inside a field. Give me the checklist before editing files.
+```
+
+In the Codex app, ask Codex to use the concise-planning skill with the same request. Check that the plan covers quoting, a test with a value like `Rome, Italy`, and how to verify the export. If the skill is missing, check the project root and restart Codex. See the [Codex skills documentation](https://learn.chatgpt.com/docs/build-skills) for discovery and scope.
+
+## AAS Core with Codex
+
+For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). The [AAS Core plugin guide](https://aaskills.tech/plugins/aas-core/) includes a sample prompt and explains why some skills are available for discovery only. The steps below configure the complete local catalog.
 
 > [!IMPORTANT]
 > AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.5.0`. Keep that version throughout setup, selection and planning.
@@ -137,25 +170,7 @@ This command returns an installation command; it does not execute it. Run the re
 
 Reopen the client if needed and ask it to use a selected skill on your original task. Check the resulting test, review or artifact. That is your first useful use, beyond merely producing a valid manifest.
 
-The [Core reference](aas-core.md) explains evidence exports, advanced configuration and trust boundaries. The direct library and plugin options below remain available when you already know which content you want.
-
-## Direct install and plugins
-
-Preview and install selected skills using the [GitHub installation guide](getting-started.md#install-one-skill-from-github).
-
-For plugin-style packaging, this repository also ships repo-local metadata in `.agents/plugins/marketplace.json` and `plugins/agentic-awesome-skills/.codex-plugin/plugin.json`.
-
-It also generates bundle-specific Codex plugins so you can install a curated pack such as `Essentials` or `Web Wizard` as a marketplace plugin instead of loading the full library.
-
-Those Codex plugins are plugin-safe filtered distributions. Skills that still depend on host-specific paths or undeclared setup stay in the repository, but are not published into the Codex plugin until they are hardened.
-
-For the canonical explanation of how Core, Codex plugins, and direct installs relate, read [plugins.md](plugins.md).
-
-### Verify the install
-
-```bash
-test -d .codex/skills || test -d ~/.codex/skills
-```
+The [Core reference](aas-core.md) explains evidence exports, advanced configuration and trust boundaries.
 
 ## Best starter skills for Codex CLI
 
@@ -176,21 +191,21 @@ Inspect this parser project, search and read the complete AAS catalog, and choos
 After installing or activating a chosen skill, direct invocation still works:
 
 ```text
-Use @concise-planning to break this feature request into an implementation checklist.
+Use $concise-planning to break this feature request into an implementation checklist.
 ```
 
 ```text
-Use @test-driven-development to add tests before changing this parser.
+Use $test-driven-development to add tests before changing this parser.
 ```
 
 ```text
-Use @create-pr once everything is passing and summarize the user-facing changes.
+Use $create-pr once everything is passing and summarize the user-facing changes.
 ```
 
 ## What to do next
 
 - Start with [`aas-core.md`](aas-core.md) for setup, trust boundaries, and the stack lifecycle.
-- Read [`ai-agent-skills.md`](ai-agent-skills.md) if you want a framework for choosing between broad and curated skill libraries.
-- Read [`plugins.md`](plugins.md) if you want the plugin-specific install story for Codex and Claude Code.
+- Read [AI skills for coding agents](ai-agent-skills.md) if you want a framework for choosing between broad and curated skill libraries.
+- Read [Codex plugins and Claude Code packs](plugins.md) to compare installation options.
 - Use [`workflows.md`](workflows.md) when you want step-by-step execution patterns for common engineering goals.
 - Return to [`README.md`](../../README.md) for the full compatibility matrix.

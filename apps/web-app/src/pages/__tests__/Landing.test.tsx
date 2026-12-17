@@ -12,6 +12,10 @@ describe('Core product homepage', () => {
   it('introduces the skill library with catalog and Core setup entry points', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: /Your agent.*The right skills/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AAS Core plugin for Codex and ChatGPT' })).toHaveAttribute('href', '/plugins/aas-core/');
+    expect(screen.getByRole('link', { name: 'Codex skills' })).toHaveAttribute('href', '/docs/codex-cli-skills/');
+    expect(screen.getByRole('link', { name: 'Codex plugins' })).toHaveAttribute('href', '/docs/plugins/');
+    expect(screen.getByRole('link', { name: 'AI skills for coding agents' })).toHaveAttribute('href', '/docs/ai-agent-skills/');
     expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/docs/');
     expect(screen.getByRole('link', { name: 'Browse packs' })).toHaveAttribute('href', '/plugins/');
     expect(screen.getByRole('link', { name: 'Contribute to AAS' })).toHaveAttribute('href', '/contribute/');

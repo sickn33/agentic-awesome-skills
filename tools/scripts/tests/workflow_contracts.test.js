@@ -739,10 +739,10 @@ for (const [label, record, reason] of [
   assert.ok(tooLarge.reasons.includes("oversized_total_diff"));
 }
 
-// Both generated setup guides must participate in canonical sync and scripted release staging.
+// Guides with generated release pins must participate in canonical sync and scripted release staging.
 const actualContract = require("../../lib/workflow-contract").loadWorkflowContract(__dirname);
 const releaseManaged = require("../../lib/workflow-contract").getManagedFiles(actualContract, { includeMixed: true, includeReleaseManaged: true });
-for (const guide of ["docs/users/codex-cli-skills.md", "docs/users/claude-code-skills.md"]) {
+for (const guide of ["docs/users/codex-cli-skills.md", "docs/users/claude-code-skills.md", "docs/users/plugins.md"]) {
   assert.ok(actualContract.mixedFiles.includes(guide), `${guide} must be classified as mixed`);
   assert.ok(releaseManaged.includes(guide), `${guide} must be included in release staging`);
 }

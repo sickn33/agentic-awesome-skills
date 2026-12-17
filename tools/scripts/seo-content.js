@@ -44,7 +44,7 @@ function assertPageContent(html, label, { requiredText = [], linkPaths = [], bas
 function assertPluginsContent(html, { pluginCount, baseUrl } = {}) {
   const content = assertPageContent(html, 'Plugins', {
     baseUrl, requiredText: ['Install related skills as one pack.', 'Included skills', 'Using your pack'],
-    linkPaths: ['/docs/plugins/', '/core/'],
+    linkPaths: ['/docs/plugins/', '/core/', '/plugins/aas-core/'],
   });
   const packIds = elements(content.main).map((node) => attribute(node, 'data-plugin-pack')).filter((id) => id !== undefined);
   assert(packIds.length > 0 && new Set(packIds).size === packIds.length, 'Plugins must expose distinct pack sections');
@@ -56,9 +56,27 @@ function assertLandingContent(html, { baseUrl } = {}) {
   const content = assertPageContent(html, 'Homepage', {
     baseUrl,
     requiredText: ['Agentic Awesome Skills', 'formerly Antigravity Awesome Skills', 'open-source library', 'SKILL.md', 'MIT', 'CC BY 4.0', 'imported skills retain their own licenses'],
-    linkPaths: ['/docs/getting-started/', '/trust/', '/docs/ai-agent-skills/'],
+    linkPaths: ['/docs/getting-started/', '/trust/', '/docs/ai-agent-skills/', '/plugins/aas-core/'],
   });
   assert(content.links.some((link) => link.origin === 'https://github.com' && link.pathname === '/sickn33/agentic-awesome-skills'), 'Homepage initial content must link to the official repository');
+}
+
+function assertCorePluginContent(html, { baseUrl }) {
+  const title = 'AAS Core for Codex and ChatGPT';
+  const canonical = new URL('plugins/aas-core/', `${baseUrl.replace(/\/+$/, '')}/`).href;
+  const head = parse(html).childNodes.find((node) => node.tagName === 'html')
+    .childNodes.find((node) => node.tagName === 'head').childNodes;
+  const canonicals = head.filter((node) => node.tagName === 'link' && attribute(node, 'rel') === 'canonical');
+  assert.deepEqual(canonicals.map((node) => attribute(node, 'href')), [canonical], 'Plugin needs one self-referencing canonical');
+  assert(head.some((node) => node.tagName === 'title' && textContent(node).includes(title)), 'Plugin title must identify both clients');
+  for (const meta of head.filter((node) => node.tagName === 'meta' && /^(robots|googlebot)$/i.test(attribute(node, 'name')))) {
+    assert.doesNotMatch(attribute(meta, 'content') || '', /\b(noindex|none)\b/i, 'Plugin must allow indexing');
+  }
+  const { links } = assertPageContent(html, 'AAS Core plugin', {
+    baseUrl, requiredText: ['AAS Core plugin', 'discovery only'],
+  });
+  assert(links.some((link) => link.href === 'https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3'),
+    'Plugin needs a direct link to the official listing');
 }
 
 function assertWorkbenchContent(html, { baseUrl } = {}) {
@@ -68,4 +86,4 @@ function assertWorkbenchContent(html, { baseUrl } = {}) {
   });
 }
 
-module.exports = { assertPageContent, assertLandingContent, assertPluginsContent, assertWorkbenchContent };
+module.exports = { assertCorePluginContent, assertPageContent, assertLandingContent, assertPluginsContent, assertWorkbenchContent };

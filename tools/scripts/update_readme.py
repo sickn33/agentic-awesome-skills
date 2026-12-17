@@ -8,6 +8,7 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 
 GITHUB_REPO = "sickn33/agentic-awesome-skills"
 SYNC_COMMENT_RE = re.compile(r"<!-- registry-sync: .*? -->")
@@ -47,7 +48,7 @@ def core_release_status(metadata: dict) -> str:
             f"The published {version} package predates AAS Core. Core is available from `main` as an "
             "**Agent-First Preview** for complete local catalog search, agent-owned selection, manifest validation, "
             "planning, and diagnosis. Wait for a release that explicitly includes Core before using the "
-            "npm bootstrap. "
+            "GitHub release checkout. "
         )
     return (
         "This release includes AAS Core for complete local catalog search, agent-owned selection, "
@@ -109,22 +110,22 @@ def format_skill_count(total_skills: int) -> str:
 
 def format_star_badge_count(stars: int) -> str:
     if stars >= 1000:
-        rounded = int(round(stars / 1000.0))
-        return f"{rounded}%2C000%2B"
+        thousands = stars // 1000
+        return f"{thousands}%2C000%2B"
     return f"{stars}%2B"
 
 
 def format_star_milestone(stars: int) -> str:
     if stars >= 1000:
-        rounded = int(round(stars / 1000.0))
-        return f"{rounded},000+"
+        thousands = stars // 1000
+        return f"{thousands},000+"
     return f"{stars}+"
 
 
 def format_star_celebration(stars: int) -> str:
     if stars >= 1000:
-        rounded = int(round(stars / 1000.0))
-        return f"{rounded}k"
+        thousands = stars // 1000
+        return f"{thousands}k"
     return str(stars)
 
 
@@ -227,26 +228,100 @@ def load_metadata(
     }
 
 
-def apply_metadata(content: str, metadata: dict) -> str:
+def sync_github_skill_release_pins(content: str, version: str) -> str:
+    return re.sub(
+        r"(--pin v|/SKILL\.md@v)" + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{version}",
+        content,
+    )
+
+
+def sync_readme_fields(content: str, metadata: dict) -> str:
+    """Use one format for both README-only updates and repository-wide sync."""
+    version = metadata["version"]
+    label = metadata["total_skills_label"]
+    count = metadata["total_skills"]
+    content = re.sub(
+        r"^# (?:🌌 Agentic Awesome Skills: .*|AAS Core — Agentic Awesome Skills|"
+        r"Agentic Awesome Skills [—|] AI Skills & AAS Core)$",
+        "# Agentic Awesome Skills | AI Skills & AAS Core",
+        content, count=1, flags=re.MULTILINE,
+    )
+    content, library_intro = re.subn(
+        r"^(Agentic Awesome Skills is a library of )\d[\d,]*\+",
+        rf"\g<1>{label}", content, count=1, flags=re.MULTILINE,
+    )
+    if library_intro and metadata["core_included"]:
+        release = (
+            f"**Current release: V{version}.** AAS Core supports local catalog inspection, "
+            "agent-owned selection, stack validation, and plan preview. Apply and recovery remain "
+            "experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) "
+            "for local MCP setup and exact trust boundaries."
+        )
+    else:
+        release = (
+            f"**Current release: V{version}.** {core_release_status(metadata)}"
+            "Apply and recovery remain experimental and outside the supported preview path."
+        )
+    content = CURRENT_RELEASE_LINE_RE.sub(release, content, count=1)
+    content = re.sub(
+        r"\[(📚 )?Browse \d[\d,]*\+ Skills\]\(#browse-\d+-skills\)",
+        rf"[\g<1>Browse {label} Skills](#browse-{count}-skills)", content,
+    )
+    content = re.sub(
+        r"^## Browse \d[\d,]*\+ Skills$", f"## Browse {label} Skills",
+        content, count=1, flags=re.MULTILINE,
+    )
+    return sync_github_skill_release_pins(content, version)
+
+
+def sync_specialized_plugins(content: str, root: Path) -> str:
+    start, end = "<!-- specialized-plugins:start -->", "<!-- specialized-plugins:end -->"
+    if start not in content and end not in content and "## Recommended Specialized Plugins" not in content:
+        return content
+    if content.count(start) != 1 or content.count(end) != 1 or content.index(end) < content.index(start):
+        raise ValueError("Expected a single ordered pair of specialized plugin markers")
+
+    # The shortlist sets membership and order. The editorial bundles own the actual contents.
+    data = root / "data"
+    candidates = json.loads((data / "specialized-plugin-candidates.json").read_text(encoding="utf-8"))["candidates"]
+    bundles = json.loads((data / "editorial-bundles.json").read_text(encoding="utf-8"))["bundles"]
+    by_id = {bundle["id"]: bundle for bundle in bundles}
+    ids = [candidate["id"] for candidate in candidates]
+    if not ids or len(ids) != len(set(ids)) or len(by_id) != len(bundles):
+        raise ValueError("Expected unique plugin and bundle IDs and a nonempty shortlist")
+
+    def cell(text: str) -> str:
+        value = " ".join(text.splitlines()).replace("<", "&lt;").replace(">", "&gt;")
+        return re.sub(r"([\\|`*_[\]])", r"\\\1", value)
+
+    rows = ["| Plugin | Skills | Best for |", "| --- | ---: | --- |"]
+    for plugin_id in ids:
+        if plugin_id not in by_id:
+            raise ValueError(f"Missing editorial bundle for {plugin_id}")
+        bundle = by_id[plugin_id]
+        rows.append(f"| {cell(bundle['name'])} | {len(bundle['skills'])} | {cell(bundle['audience'])} |")
+    table = "\n".join(rows)
+    before, _, rest = content.partition(start)
+    _, _, after = rest.partition(end)
+    return f"{before}{start}\n\n{table}\n\n{end}{after}"
+
+
+def apply_metadata(content: str, metadata: dict, base_dir: str | Path | None = None) -> str:
     total_skills = metadata["total_skills"]
     total_skills_label = metadata["total_skills_label"]
     version = metadata["version"]
     star_badge_count = metadata["star_badge_count"]
     star_milestone = metadata["star_milestone"]
     star_celebration = metadata["star_celebration"]
-    release_status = core_release_status(metadata)
     sync_comment = (
         f"<!-- registry-sync: version={version}; skills={total_skills}; "
         f"stars={metadata['stars']}; updated_at={metadata['updated_at']} -->"
     )
 
-    content = re.sub(
-        r"^# (?:🌌 Agentic Awesome Skills: .*|AAS Core — Agentic Awesome Skills)$",
-        "# AAS Core — Agentic Awesome Skills",
-        content,
-        count=1,
-        flags=re.MULTILINE,
-    )
+    content = sync_readme_fields(content, metadata)
+    root = Path(base_dir) if base_dir is not None else Path(__file__).resolve().parents[2]
+    content = sync_specialized_plugins(content, root)
     content = re.sub(
         r"^> \*\*The Ultimate Collection of .*?\*\*$",
         (
@@ -264,26 +339,6 @@ def apply_metadata(content: str, metadata: dict) -> str:
         content,
         count=1,
     )
-    release_line = (
-        f"**Current release: V{version}.** {release_status}Apply and recovery remain experimental "
-        "and outside the supported preview path."
-    )
-    if re.search(r"^Agentic Awesome Skills is a library of \d[\d,]*\+", content, re.MULTILINE):
-        release_line = (
-            f"**Current release: V{version}.** AAS Core supports local catalog inspection, "
-            "agent-owned selection, stack validation, and plan preview. Apply and recovery remain "
-            "experimental. [Read the AAS Core preview guide]"
-            f"(https://github.com/sickn33/agentic-awesome-skills/blob/v{version}/docs/users/aas-core.md) "
-            "for setup and exact trust boundaries."
-        )
-    content = re.sub(CURRENT_RELEASE_LINE_RE, release_line, content, count=1)
-    content = re.sub(
-        r"^(Agentic Awesome Skills is a library of )\d[\d,]*\+",
-        rf"\g<1>{total_skills_label}",
-        content,
-        count=1,
-        flags=re.MULTILINE,
-    )
     content = re.sub(
         r"^\*\*Agentic Awesome Skills\*\* is a curated, battle-tested library of \*\*.*?\*\* designed",
         (
@@ -293,12 +348,6 @@ def apply_metadata(content: str, metadata: dict) -> str:
         content,
         count=1,
         flags=re.MULTILINE,
-    )
-    content = re.sub(
-        r"\[📚 Browse \d[\d,]*\+ Skills\]\(#browse-[^)]+\)",
-        f"[📚 Browse {total_skills_label} Skills](#browse-{total_skills}-skills)",
-        content,
-        count=1,
     )
     content = re.sub(
         r"\*\*Welcome to the V[\d.]+ .*? Stars Celebration Release!\*\*",
@@ -318,12 +367,6 @@ def apply_metadata(content: str, metadata: dict) -> str:
             f"**Agentic Awesome Skills** (Release {version}) is a massive upgrade "
             f"to your AI's capabilities, now featuring **{total_skills_label} skills**"
         ),
-        content,
-        count=1,
-    )
-    content = re.sub(
-        r"## Browse \d[\d,]*\+ Skills",
-        f"## Browse {total_skills_label} Skills",
         content,
         count=1,
     )
@@ -352,7 +395,7 @@ def update_readme(dry_run: bool = False, refresh_volatile: bool = False) -> dict
     with open(readme_path, "r", encoding="utf-8") as file:
         content = file.read()
 
-    updated_content = apply_metadata(content, metadata)
+    updated_content = apply_metadata(content, metadata, base_dir)
     if dry_run:
         print("🧪 Dry run enabled; README.md not written.")
         return metadata

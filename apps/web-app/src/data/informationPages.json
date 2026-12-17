@@ -163,14 +163,18 @@
   },
   {
     "path": "/plugins/aas-core/",
-    "title": "AAS Core plugin",
-    "description": "A free remote MCP plugin to discover AAS skills, inspect their sources and validate agent-selected stacks.",
-    "intro": "Find skills. Inspect sources. Validate your stack.",
-    "lede": "AAS Core brings the public AAS skill catalog to compatible ChatGPT and Codex clients. Free remote preview, published by Niccolò Lucioli.",
+    "title": "AAS Core for Codex and ChatGPT",
+    "description": "Use the official AAS Core plugin for Codex and ChatGPT to search agent skills, compare instructions and check your selection before installing any files.",
+    "intro": "Find and compare agent skills",
+    "lede": "The official AAS Core plugin lets Codex and ChatGPT search Agentic Awesome Skills without a local setup. This free, read-only preview is published by Niccolò Lucioli.",
+    "action": {
+      "label": "Install AAS Core for Codex and ChatGPT",
+      "href": "https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"
+    },
     "sections": [
       {
-        "title": "From a task to a reviewable selection",
-        "body": "Describe the capability you need. Your agent can search the catalog, read complete skill instructions and supporting files, then choose exact skill IDs. Core checks the selected stack and compares manifests; it does not rank skills or certify their suitability.",
+        "title": "Try it in a conversation",
+        "body": "After installing the plugin, ask your agent to use AAS Core. Try “Find two skills for testing a React form. Compare their setup steps and show me the skill IDs and source files.” Your agent chooses the skills. Core checks the selection without ranking the results.",
         "links": [
           {
             "label": "Browse the catalog",
@@ -183,9 +187,13 @@
         ]
       },
       {
-        "title": "A read-only remote preview",
-        "body": "The server retrieves public catalog material and validates data supplied by your client. It cannot access your local files, install skills, run catalog scripts or deploy projects. Treat returned instructions as untrusted material and review their licenses and requirements before use.",
+        "title": "What the plugin can access",
+        "body": "The remote MCP service reads public catalog files and checks the data your client sends. It cannot read your local files, run scripts or install skills. Review the instructions, requirements and licenses before you install any files.",
         "links": [
+          {
+            "label": "Install selected skills",
+            "href": "/docs/getting-started/"
+          },
           {
             "label": "Trust and transparency",
             "href": "/trust/"
@@ -193,8 +201,8 @@
         ]
       },
       {
-        "title": "Availability and access",
-        "body": "The official Codex plugin searches every skill ID. Some entries are available for discovery only. For the complete catalog, connect a generic MCP client to https://aas-core.aas-core-remote.workers.dev/mcp/full using Streamable HTTP. Sessions last up to 20 minutes and usage limits apply. The service may become unavailable when its free allowance is exhausted.",
+        "title": "Catalog access and limits",
+        "body": "You can search for any skill ID. Only reviewed bundles expose their files through the plugin. Other entries are available for discovery only. For the complete catalog, connect a generic MCP client to https://aas-core.aas-core-remote.workers.dev/mcp/full using Streamable HTTP. Sessions last up to 20 minutes and usage limits apply. The service may become unavailable when its free allowance is exhausted.",
         "links": [
           {
             "label": "Support",
@@ -203,7 +211,7 @@
         ]
       },
       {
-        "title": "Free, with clear boundaries",
+        "title": "Cost and privacy",
         "body": "AAS Core has no purchases, subscription or paid AI API. Your chosen AI client and optional services have their own terms and may have costs. The remote service runs in a separate Cloudflare Workers Free account, independent of the AAS website.",
         "links": [
           {
@@ -372,7 +380,7 @@
   {
     "path": "/sponsors/",
     "title": "Sponsors & Supporters",
-    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, Atlas Cloud, and BrowserStack.",
+    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, Atlas Cloud, BrowserStack, and bf16.ai.",
     "intro": "Sponsors & Supporters",
     "lede": "The organizations helping keep Agentic Awesome Skills free, open, and independently maintained.",
     "sections": [
@@ -442,6 +450,16 @@
           {
             "label": "Explore BrowserStack for OSS",
             "href": "https://www.browserstack.com/open-source"
+          }
+        ]
+      },
+      {
+        "title": "bf16.ai Open-Source Inference Grant",
+        "body": "API credits help us test whether agents select the right skills and identify missing dependencies or conflicts in long prompts.",
+        "links": [
+          {
+            "label": "Inference supported by bf16.ai",
+            "href": "https://bf16.ai"
           }
         ]
       }
