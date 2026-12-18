@@ -17,6 +17,11 @@ tags: [social-media, calendar, scheduling, shuffle, mcp, read-only]
 
 Help an owner decide where their next post would be most useful. Review posts already scheduled in Shuffle. Leave the calendar unchanged.
 
+## When to Use
+
+- An owner asks what is scheduled in Shuffle, which days are empty, or which channels need attention next week.
+- Not for creating, editing or publishing posts; this skill is read-only.
+
 ## Before reading
 
 Use a private chat and an existing authorized Shuffle MCP connection to `https://app.addshuffle.com/api/v1/mcp` with `accounts:read`. Confirm the user wants this lookup, the brand and profiles in scope, the dates, and the time zone. For “next week” use the next Monday through Sunday in the owner's time zone unless they specify otherwise. Show those dates in the report.
