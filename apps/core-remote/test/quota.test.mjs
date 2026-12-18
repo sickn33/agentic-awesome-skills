@@ -176,3 +176,36 @@ test("the HTTP ledger sees daily tags and operation classes only, with one read-
   assert.equal(requests.at(-1).params[3], "false");
   for (code of [5, 6, 8]) await assert.rejects(hit(), /Unavailable counter window/);
 });
+
+test("lost bodies reuse the same admission while rejections and the deadline stop retries", async t => {
+  let now = config.enableAt + dayMs;
+  t.mock.method(Date, "now", () => now);
+  const sent = [], timeouts = [];
+  t.mock.method(AbortSignal, "timeout", ms => {
+    timeouts.push(ms);
+    return new AbortController().signal;
+  });
+  const remaining = 9600;
+  const responses = [
+    () => new Response(new ReadableStream({ start(c) { c.error(new TypeError("disconnected")); } })),
+    () => new Response("{"),
+    () => new Response(null, { status: 503 }),
+    () => Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [["0"]] }),
+    ...[307, 400, 403, 429].map(status => () => new Response("private database error", { status })),
+    () => { now += remaining; throw Error("offline"); },
+  ];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    sent.push(JSON.parse(init.body));
+    return responses.shift()();
+  });
+  const hit = () => admitNeon(config, null, "d".repeat(64), 1);
+  assert.deepEqual(await hit(), { ticket: null });
+  assert.equal(sent.length, 4);
+  for (const body of sent) assert.deepEqual(body, sent[0]);
+  assert.deepEqual(timeouts, [1600, 2000, 2600, 3400]);
+  for (let count = 5; count <= 9; count++) {
+    await assert.rejects(hit(), error => !error.message.includes("private database error"));
+    assert.equal(sent.length, count);
+  }
+  assert.equal(responses.length, 0);
+});

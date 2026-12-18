@@ -143,7 +143,7 @@ at most 186 CU-hours. Measure network transfer separately.
    challenge. The old guard freezes at the cutover. Its daily and current
    minute counts carry over from both SQLite layouts. After that day there
    is no handover read. A transport failure can retry the same admission
-   up to twice with its original ID. A daily receipt binds it to the tag and class
+   up to three times within 9.6 seconds with its original ID. A daily receipt binds it to the tag and class
    so that a committed operation cannot be counted twice. The retry never
    repeats a tool or opens a second quota window.
 5. Before activation, a failed candidate can roll back to the previous

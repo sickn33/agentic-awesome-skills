@@ -1132,7 +1132,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   const options = { ip, env: local, ctx: { waitUntil(task) { tasks.push(task); } } };
   const requests = [];
   const observations = [];
-  const codes = [5, 0, "timeout", 0, 7, "timeout", "timeout", "timeout", "redirect", 6, 0];
+  const codes = [5, 0, "timeout", 0, 7, "timeout", "timeout", "timeout", "timeout", "redirect", 6, 0];
   t.mock.method(globalThis, "fetch", async (url, init) => {
     if (JSON.parse(init.body).query.includes("record_tool")) {
       observations.push(JSON.parse(init.body));
@@ -1177,9 +1177,10 @@ test("the optional ledger carries both quota layouts once and fails closed on am
     assert.equal(result.response.headers.get("retry-after"), "60");
     assert.doesNotMatch(JSON.stringify(result.data), /fixture/);
   }
-  assert.equal(requests.length, 10);
+  assert.equal(requests.length, 11);
   assert.deepEqual(requests[5], requests[6]);
   assert.deepEqual(requests[6], requests[7]);
+  assert.deepEqual(requests[7], requests[8]);
   assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute, 0, 0]);
   await assert.rejects(guard.fetch(new Request("https://guard.internal/", {
     method: "POST", body: JSON.stringify({ ip: hash }),
@@ -1196,7 +1197,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   for (const value of [ip, hash, transport, "private-search", "search_skills", config.key]) assert.ok(!wire.includes(value));
   local.AAS_QUOTA = "invalid";
   assert.equal((await call()).response.status, 503);
-  assert.equal(requests.length, 11);
+  assert.equal(requests.length, 12);
   for (const value of [ip, hash, transport, "private-search", config.key, requests[2].params[1], requests[2].params[4]])
     assert.ok(!JSON.stringify(observations).includes(value));
   now = storage.alarmAt;
