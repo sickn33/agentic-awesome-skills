@@ -44,6 +44,12 @@ Show a compact table with one row per selected profile, its public handle, the d
 
 Describe the limits of the result. It covers the schedule visible to Shuffle. Drafts, recurring ideas, and posts queued elsewhere may exist. Suggest one next step in chat based on the largest confirmed gap. End by confirming that no posts were created, changed or sent.
 
+## Limitations
+
+- Requires an existing authorized Shuffle MCP connection with `accounts:read`; without it, only user-supplied dates and platform names can be reviewed.
+- Covers only the schedule visible to Shuffle. Drafts, recurring ideas and posts queued elsewhere are not seen.
+- A missing, failed, truncated or unparseable response means coverage is unknown, never an open slot.
+
 ## Example
 
 A cafe asks which channels need attention next week. Its Instagram has posts scheduled for Monday and Friday, TikTok returns an empty schedule and YouTube fails to load. Lead with TikTok. Suggest a short clip of the first pastry coming out of the oven. Mark YouTube unknown and leave it out of gap totals.
