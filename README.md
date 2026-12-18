@@ -1012,6 +1012,7 @@ Hosted skills
 - **[PostWharf](https://github.com/rarora2026-gif/postwharf-skill)** — MIT skill for scheduling and publishing social posts through PostWharf. Text and media go to the hosted service and selected accounts. Confirm the destination and final post before publishing. Submitted by the PostWharf maintainer.
 - **[x-trends-history](https://github.com/twtdata/x-trends-history-skill)** — MIT Agent Skill (Markdown, no scripts) that answers what was trending on X (Twitter) in a country on a past date by reading that one dated page of twtData's free trends archive, and cites the URL. No account or API key. Submitted by the twtData maintainers.
 - **[LinkBunny Agent Skill](https://github.com/hboon/linkbunny-agent-skill)** — MIT-0 guide to reviewing reciprocal nofollow placements on sites you control. The hosted service receives site URLs and placement details and requires an account. Check subscription costs and approve each placement before publication. Submitted by the maintainer.
+- **[Spanne](https://github.com/kingsleyonoh/spanne-mcp)** — MIT skills and hosted read-only MCP server for idealo competitor pricing, shipping-trap audits, 6-country EU spread matrices, and monitor undercut triage across `de`, `at`, `fr`, `it`, `es`, and `uk`. Read-only; reports data without suggesting or changing prices. B2B account required (20 free trial results, 200 on first shop connect; paid credits or monthly monitoring plans beyond free allowance). Submitted by the maintainer.
 </details>
 
 ## Top Contributors
