@@ -26,6 +26,7 @@ function ctx() {
     alarmAt: null,
     storage: {
       setAlarm: async (time) => { context.alarmAt = time; },
+      getAlarm: async () => context.alarmAt,
       async deleteAll() {
         db.exec("DROP TABLE IF EXISTS session_state_chunks; DROP TABLE IF EXISTS session_state");
         context.alarmAt = null;
@@ -1130,8 +1131,13 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   const tasks = [];
   const options = { ip, env: local, ctx: { waitUntil(task) { tasks.push(task); } } };
   const requests = [];
-  const codes = [5, 0, "timeout", 0, 7, "timeout", "timeout", "redirect", 6, 0];
+  const observations = [];
+  const codes = [5, 0, "timeout", 0, 7, "timeout", "timeout", "timeout", "redirect", 6, 0];
   t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (JSON.parse(init.body).query.includes("record_tool")) {
+      observations.push(JSON.parse(init.body));
+      return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [["1"]] });
+    }
     requests.push(JSON.parse(init.body));
     const code = codes.shift();
     if (code === "timeout") throw Error("simulated failure, fixture");
@@ -1158,8 +1164,12 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   assert.equal(denied.response.headers.get("retry-after"), "42300");
   assert.equal(tasks.length, 2);
   await Promise.all(tasks);
-  assert.equal(sql.exec("SELECT sum(calls) AS calls FROM daily_tools").toArray()[0].calls, 1);
-  assert.equal(guard.throttled.get(day + "/search_skills"), 1);
+  assert.equal(sql.exec("SELECT count(*) AS n FROM daily_tools").toArray()[0].n, 0);
+  assert.equal(observations.length, 1);
+  assert.equal(observations[0].params[2], "search_skills");
+  assert.match(observations[0].params[1], /^[a-f0-9]{64}$/);
+  assert.equal(storage.alarmAt, (day + 1) * 86400000 + 1);
+  assert.equal(guard.deferred.get(day + "/search_skills/throttled/429"), 1);
   for (let i = 0; i < 3; i++) {
     const result = await call();
     assert.equal(result.response.status, 503);
@@ -1167,8 +1177,9 @@ test("the optional ledger carries both quota layouts once and fails closed on am
     assert.equal(result.response.headers.get("retry-after"), "60");
     assert.doesNotMatch(JSON.stringify(result.data), /fixture/);
   }
-  assert.equal(requests.length, 9);
+  assert.equal(requests.length, 10);
   assert.deepEqual(requests[5], requests[6]);
+  assert.deepEqual(requests[6], requests[7]);
   assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute, 0, 0]);
   await assert.rejects(guard.fetch(new Request("https://guard.internal/", {
     method: "POST", body: JSON.stringify({ ip: hash }),
@@ -1185,7 +1196,37 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   for (const value of [ip, hash, transport, "private-search", "search_skills", config.key]) assert.ok(!wire.includes(value));
   local.AAS_QUOTA = "invalid";
   assert.equal((await call()).response.status, 503);
-  assert.equal(requests.length, 10);
+  assert.equal(requests.length, 11);
+  for (const value of [ip, hash, transport, "private-search", config.key, requests[2].params[1], requests[2].params[4]])
+    assert.ok(!JSON.stringify(observations).includes(value));
+  now = storage.alarmAt;
+  await guard.alarm();
+  for (const table of ["quota_windows", "quota"])
+    assert.deepEqual(sql.exec("SELECT * FROM " + table).toArray(), []);
+});
+
+test("recovery bursts share a write and keep their original UTC day", t => {
+  let now = Date.UTC(2026, 11, 19, 23, 59, 15);
+  t.mock.method(Date, "now", () => now);
+  const day = Math.floor(now / 86400000);
+  const guard = new QuotaGuard(ctx(), { AAS_QUOTA: "bound" });
+  const restore = day => guard.recordTool({
+    day, tool: "__session__", outcome: "recovered", code: "eviction", elapsedMs: 0,
+  });
+  const counts = () => guard.sql.exec(
+    "SELECT day, outcome, calls FROM daily_tools ORDER BY day, outcome",
+  ).toArray().map(row => ({ ...row }));
+  for (let i = 0; i < 100; i++) restore(day);
+  guard.recordThrottled(day, "get_skill");
+  assert.deepEqual(counts(), [{ day, outcome: "recovered", calls: 1 }]);
+  now += 60000;
+  restore(day + 1);
+  assert.deepEqual(counts(), [
+    { day, outcome: "recovered", calls: 100 },
+    { day, outcome: "throttled", calls: 1 },
+    { day: day + 1, outcome: "recovered", calls: 1 },
+  ]);
+  assert.equal(guard.deferred.size, 0);
 });
 
 test("the staged Worker checks the database only for a short-lived deploy signature", async t => {

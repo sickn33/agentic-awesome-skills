@@ -1,10 +1,10 @@
 -- Dedicated, empty Neon Free Extended project. Run once as the database owner.
 -- aas_admission is a separate login with no table privileges or role memberships.
--- Only this procedure may change a counter. Never connect the Worker as the owner.
+-- Only the two fixed functions below may change counters. Never use the owner in a Worker.
 BEGIN;
-CREATE SCHEMA aas_quota_v1;
-REVOKE ALL ON SCHEMA aas_quota_v1 FROM PUBLIC;
-CREATE TABLE aas_quota_v1.daily (
+CREATE SCHEMA aas_quota_v2;
+REVOKE ALL ON SCHEMA aas_quota_v2 FROM PUBLIC;
+CREATE TABLE aas_quota_v2.daily (
   day integer PRIMARY KEY,
   prior integer NOT NULL DEFAULT 0,
   admitted integer NOT NULL DEFAULT 0,
@@ -16,7 +16,7 @@ CREATE TABLE aas_quota_v1.daily (
   audit_starts integer NOT NULL DEFAULT 0,
   units integer NOT NULL DEFAULT 0
 );
-CREATE TABLE aas_quota_v1.windows (
+CREATE TABLE aas_quota_v2.windows (
   day integer NOT NULL,
   tag bytea NOT NULL,
   hits integer NOT NULL,
@@ -28,24 +28,34 @@ CREATE TABLE aas_quota_v1.windows (
 -- The random attempt ID comes from the Worker, never from an MCP client.
 -- Bind it to the tag and class, storing only the combined digest. This
 -- protects an in-flight retry even across minute changes and concurrent calls.
-CREATE TABLE aas_quota_v1.receipts (
+CREATE TABLE aas_quota_v2.receipts (
   day integer NOT NULL,
   digest bytea NOT NULL,
+  awaiting_metric boolean NOT NULL,
   PRIMARY KEY (day, digest)
 );
+CREATE TABLE aas_quota_v2.daily_tools (
+  day integer NOT NULL,
+  tool text NOT NULL,
+  outcome text NOT NULL,
+  code text NOT NULL,
+  calls integer NOT NULL,
+  elapsed_ms bigint NOT NULL,
+  PRIMARY KEY (day, tool, outcome, code)
+);
 
--- Flags convey operation classes only. No raw address, path, tool name,
--- arguments, credentials, response or selection state enter these tables.
+-- Flags convey operation classes only. The admission query has no raw
+-- address, path, tool name, arguments, credentials, response or selection state.
 -- The caller derives a fresh HMAC tag each UTC day. The database clock is
 -- authoritative. A missing seed on the migration day is a read-only challenge.
-CREATE FUNCTION aas_quota_v1.admit(
+CREATE FUNCTION aas_quota_v2.admit(
   requested_day integer, day_tag text, flags integer, transition boolean, attempt uuid,
   seed_total integer DEFAULT NULL, seed_hits integer DEFAULT NULL,
   seed_minute integer DEFAULT NULL, seed_minute_hits integer DEFAULT NULL,
   seed_starts integer DEFAULT NULL
 ) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = pg_catalog, aas_quota_v1, pg_temp
+SET search_path = pg_catalog, aas_quota_v2, pg_temp
 AS $$
 DECLARE
   bucket integer;
@@ -63,7 +73,7 @@ DECLARE
   starting integer := handshake + discovery + audit_start;
   -- Each stored session or audit touches one object. Include two alarm
   -- schedules and both expiry updates. Leave headroom for chunks/recovery.
-  charge integer := 1 - modern_call + audit + tool_call + 4 * (handshake + audit_start);
+  charge integer := 1 - modern_call + audit + 4 * (handshake + audit_start);
 BEGIN
   IF requested_day IS NULL OR attempt IS NULL OR day_tag IS NULL OR day_tag !~ '^[a-f0-9]{64}$'
     OR flags IS NULL OR flags NOT BETWEEN 0 AND 63 OR transition IS NULL
@@ -100,9 +110,10 @@ BEGIN
     DELETE FROM receipts WHERE day < bucket;
     DELETE FROM windows WHERE day < bucket;
     DELETE FROM daily WHERE day < bucket - 29;
+    DELETE FROM daily_tools WHERE day < bucket - 29;
     -- Reserve the largest ordinary per-request charge for any carried traffic.
     INSERT INTO daily(day, prior, units) VALUES (bucket, CASE WHEN transition THEN seed_total ELSE 0 END,
-      CASE WHEN transition THEN seed_total * 7 ELSE 0 END)
+      CASE WHEN transition THEN seed_total * 8 ELSE 0 END)
       RETURNING * INTO daily_row;
   END IF;
   IF daily_row.prior + daily_row.admitted >= 90000 THEN RETURN 1; END IF;
@@ -114,7 +125,7 @@ BEGIN
   IF ip_row.minute_hits >= 80 THEN RETURN 3; END IF;
   IF starting = 1 AND ip_row.starts >= 5 THEN RETURN 4; END IF;
   IF charge > 0 AND daily_row.units + charge > 90000 THEN RETURN 7; END IF;
-  INSERT INTO receipts VALUES (bucket, receipt);
+  INSERT INTO receipts VALUES (bucket, receipt, tool_call = 1);
   INSERT INTO windows VALUES (bucket, digest, coalesce(ip_row.hits, 0) + 1,
     tick, ip_row.minute_hits + 1, ip_row.starts + starting)
     ON CONFLICT (day, tag) DO UPDATE SET hits = excluded.hits, minute = excluded.minute,
@@ -127,7 +138,39 @@ BEGIN
   RETURN 0;
 END
 $$;
-REVOKE ALL ON FUNCTION aas_quota_v1.admit(integer, text, integer, boolean, uuid, integer, integer, integer, integer, integer) FROM PUBLIC;
-GRANT USAGE ON SCHEMA aas_quota_v1 TO aas_admission;
-GRANT EXECUTE ON FUNCTION aas_quota_v1.admit(integer, text, integer, boolean, uuid, integer, integer, integer, integer, integer) TO aas_admission;
+REVOKE ALL ON FUNCTION aas_quota_v2.admit(integer, text, integer, boolean, uuid, integer, integer, integer, integer, integer) FROM PUBLIC;
+
+-- A completed tool can contribute at most one observation. The receipt is
+-- random per operation. Only this aggregate survives the next UTC boundary.
+CREATE FUNCTION aas_quota_v2.record_tool(
+  requested_day integer, ticket text, tool_name text, result text,
+  result_code text, elapsed integer
+) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, aas_quota_v2, pg_temp
+AS $$
+BEGIN
+  IF ticket IS NULL OR ticket !~ '^[a-f0-9]{64}$' OR requested_day IS NULL
+    OR tool_name IS NULL OR tool_name NOT IN ('search_skills', 'get_skill',
+       'list_skill_files', 'read_skill_file', 'compose_stack', 'inspect_stack',
+       'diff_stack', 'export_selection_evidence', 'inspect_selection_evidence',
+       'compare_skills', 'unknown')
+    OR result IS NULL OR result NOT IN ('success', 'empty', 'error', 'http-error')
+    OR result_code IS NULL OR result_code !~ '^(ok|unknown|[1-5][0-9]{2}|-[0-9]{5}|AAS_[A-Z0-9_]{1,76})$'
+    OR elapsed IS NULL OR elapsed NOT BETWEEN 0 AND 86400000
+  THEN RAISE EXCEPTION 'Invalid aggregate'; END IF;
+  UPDATE receipts SET awaiting_metric = false
+    WHERE day = requested_day AND digest = decode(ticket, 'hex') AND awaiting_metric;
+  IF NOT FOUND THEN RETURN 0; END IF;
+  INSERT INTO daily_tools VALUES (requested_day, tool_name, result, result_code, 1, elapsed)
+    ON CONFLICT (day, tool, outcome, code) DO UPDATE SET
+      calls = daily_tools.calls + 1,
+      elapsed_ms = daily_tools.elapsed_ms + excluded.elapsed_ms;
+  RETURN 1;
+END
+$$;
+REVOKE ALL ON FUNCTION aas_quota_v2.record_tool(integer, text, text, text, text, integer) FROM PUBLIC;
+GRANT USAGE ON SCHEMA aas_quota_v2 TO aas_admission;
+GRANT EXECUTE ON FUNCTION aas_quota_v2.admit(integer, text, integer, boolean, uuid, integer, integer, integer, integer, integer) TO aas_admission;
+GRANT EXECUTE ON FUNCTION aas_quota_v2.record_tool(integer, text, text, text, text, integer) TO aas_admission;
 COMMIT;

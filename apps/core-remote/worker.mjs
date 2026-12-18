@@ -10,7 +10,7 @@ import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
 import versions from "../../tools/lib/aas-v1/versions.js";
 import { isStateless, statelessRequest, validateStateless } from "./stateless.mjs";
-import { admitNeon, checkLedger, permittedProbe, quotaClass, quotaConfig } from "./quota.mjs";
+import { admitNeon, checkLedger, permittedProbe, quotaClass, quotaConfig, recordNeonTool } from "./quota.mjs";
 import fileLimits from "../../tools/lib/aas-v1/skill-files.js";
 import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
@@ -131,7 +131,8 @@ export class QuotaGuard extends DurableObject {
       "CREATE TABLE IF NOT EXISTS daily_tools (day INTEGER, tool TEXT, outcome TEXT, code TEXT, calls INTEGER, elapsed_ms INTEGER, PRIMARY KEY(day, tool, outcome, code))",
     );
     this.lastPrunedDay = null;
-    this.throttled = new Map();
+    this.deferred = new Map();
+    this.lastRecoveryMinute = null;
     this.lastFlushMinute = null;
     this.sql.exec(
       "CREATE TABLE IF NOT EXISTS quota (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)",
@@ -166,6 +167,12 @@ export class QuotaGuard extends DurableObject {
     const now = Date.now(), minute = Math.floor(now / MINUTE_MS);
     if (day !== Math.floor(now / DAY_MS)) throw Error("Window changed");
     if (this.activeDay !== day) this.loadDay(day, now);
+    // The local guard may have no further traffic after this transition.
+    // Retire its old address counters even when all clients are stateless.
+    if (!this.pruning) {
+      this.pruning = true;
+      this.ctx.waitUntil(this.schedulePruning(day).catch(() => { this.pruning = false; }));
+    }
     const row = this.sql.exec(
       "SELECT hits, minute, minute_hits, starts FROM quota_windows WHERE day = ? AND ip = ?", day, ip,
     ).toArray()[0];
@@ -178,32 +185,55 @@ export class QuotaGuard extends DurableObject {
     ];
   }
 
-  flushThrottled(minute) {
-    // Coalesce rejections before writing so a throttled client cannot force one SQL write per retry.
+  async schedulePruning(day) {
+    if (await this.ctx.storage.getAlarm() === null)
+      await this.ctx.storage.setAlarm((day + 1) * DAY_MS + 1);
+  }
+
+  async alarm() {
+    const now = Date.now(), day = Math.floor(now / DAY_MS);
+    this.loadDay(day, now);
+    this.flushDeferred(Math.floor(now / MINUTE_MS));
+    this.sql.exec("DELETE FROM daily_tools WHERE day < ?", day - 29);
+    if (this.sql.exec("SELECT 1 FROM daily_tools LIMIT 1").toArray().length > 0) {
+      await this.ctx.storage.setAlarm((day + 1) * DAY_MS + 1);
+    } else {
+      this.pruning = false;
+    }
+  }
+
+  flushDeferred(minute) {
+    // Keep repeated rejections and bursts of recoveries from exhausting SQL writes.
     if (minute !== this.lastFlushMinute) {
       this.lastFlushMinute = minute;
       try {
-        for (const [key, count] of this.throttled) {
-          const [bucket, name] = key.split("/");
+        for (const [key, count] of this.deferred) {
+          const [bucket, name, outcome, code] = key.split("/");
           this.sql.exec(
-            "INSERT INTO daily_tools VALUES (?, ?, 'throttled', '429', ?, 0) ON CONFLICT(day, tool, outcome, code) DO UPDATE SET calls=calls+excluded.calls",
+            "INSERT INTO daily_tools VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT(day, tool, outcome, code) DO UPDATE SET calls=calls+excluded.calls",
             Number(bucket),
             name,
+            outcome,
+            code,
             count,
           );
         }
       } catch {
         /* Telemetry may be dropped at the free storage limit. */
       } finally {
-        this.throttled.clear();
+        this.deferred.clear();
       }
     }
   }
 
+  deferCount(day, tool, outcome, code) {
+    const key = [day, tool, outcome, code].join("/");
+    this.deferred.set(key, (this.deferred.get(key) || 0) + 1);
+  }
+
   recordThrottled(day, tool) {
-    this.flushThrottled(Math.floor(Date.now() / MINUTE_MS));
-    const key = day + "/" + tool;
-    this.throttled.set(key, (this.throttled.get(key) || 0) + 1);
+    this.flushDeferred(Math.floor(Date.now() / MINUTE_MS));
+    this.deferCount(day, tool, "throttled", "429");
   }
 
   async fetch(req) {
@@ -215,7 +245,7 @@ export class QuotaGuard extends DurableObject {
     // its counters after the new gate has begun reading them.
     const config = quotaConfig(this.env);
     if (config && now >= config.enableAt) throw Error("Quota handover");
-    this.flushThrottled(minute);
+    this.flushDeferred(minute);
     // Keep the entire check and update synchronous after parsing the request.
     if (this.activeDay !== day) this.loadDay(day, now);
     const row = this.sql.exec(
@@ -254,8 +284,15 @@ export class QuotaGuard extends DurableObject {
   }
 
   recordTool({ day, tool, outcome, code, elapsedMs }) {
-    const now = Date.now();
-    this.flushThrottled(Math.floor(now / MINUTE_MS));
+    const now = Date.now(), minute = Math.floor(now / MINUTE_MS);
+    this.flushDeferred(minute);
+    // Count isolated restores immediately. With the optional ledger, batch
+    // additional restores of the same minute in this singleton. The metric
+    // is best-effort. The durable session and admission paths are unaffected.
+    if (this.env.AAS_QUOTA !== undefined && tool === "__session__" && outcome === "recovered") {
+      if (this.lastRecoveryMinute === minute) return this.deferCount(day, tool, outcome, code);
+      this.lastRecoveryMinute = minute;
+    }
     if (this.activeDay !== Math.floor(now / DAY_MS)) this.loadDay(Math.floor(now / DAY_MS), now);
     if (day !== this.lastPrunedDay) {
       this.sql.exec("DELETE FROM daily_tools WHERE day < ?", day - 29);
@@ -720,21 +757,22 @@ export default {
         ? productTools.find((t) => t.name === body.params?.name)?.name ||
           "unknown"
         : null;
-    let guard, started, result;
+    let guard, started, result, config, ticket;
     try {
       guard = env.GUARD.get(env.GUARD.idFromName("quota"));
       const discovery = modern && body.method === "server/discover";
       const args = product && tool ? body.params?.arguments : null;
       const startSelection = args?.startSelection === true;
-      const config = quotaConfig(env);
+      config = quotaConfig(env);
       if (config && Date.now() >= config.enableAt) {
         const audit = startSelection || Object.hasOwn(args ?? {}, "selectionHandle");
         const flags = quotaClass({ modern, initialize, discovery, tool, audit, startSelection });
-        const denial = await admitNeon(config, guard, hash, flags);
-        if (denial) {
+        const admission = await admitNeon(config, guard, hash, flags);
+        if (admission.denial) {
           if (tool) await metric(ctx, () => guard.recordThrottled(Math.floor(Date.now() / DAY_MS), tool));
-          return rateLimited(denial);
+          return rateLimited(admission.denial);
         }
+        ticket = admission.ticket;
       } else {
         const admission = await guard.fetch(new Request("https://guard.internal/", {
           method: "POST",
@@ -760,13 +798,16 @@ export default {
         503, { "retry-after": "60" });
     }
     if (tool && result.headers.get("x-smoke") !== "1") {
-      await metric(ctx, () => guard.recordTool({
+      const observation = {
         day: Math.floor(started / DAY_MS),
         tool,
         outcome: result.headers.get("x-outcome") || "http-error",
         code: result.headers.get("x-code") || String(result.status),
         elapsedMs: Date.now() - started,
-      }));
+      };
+      await metric(ctx, () => ticket
+        ? recordNeonTool(config, ticket, observation)
+        : guard.recordTool(observation));
     }
     const headers = new Headers(result.headers);
     for (const key of ["x-outcome", "x-code", "x-smoke", "x-expires-at"]) headers.delete(key);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
-import { admitNeon, quotaClass, quotaConfig } from "../quota.mjs";
+import { admitNeon, quotaClass, quotaConfig, recordNeonTool } from "../quota.mjs";
 
 const connection = "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require";
 const config = { connection, key: "9".repeat(64), enableAt: Date.UTC(2026, 11, 19, 12, 10) };
@@ -40,17 +40,18 @@ test("the SQL function preserves all windows, isolates the login and expires tag
   const admit = async (tag, flags = 1, seed = [], d = day, attempt = randomUUID()) => {
     const args = [d, tag.repeat(64), flags, d === day, attempt, ...seed];
     const placeholders = args.map((_, i) => "$" + (i + 1)).join(",");
-    return (await rows("SELECT aas_quota_v1.admit(" + placeholders + ") AS n", args))[0].n;
+    return (await rows("SELECT aas_quota_v2.admit(" + placeholders + ") AS n", args))[0].n;
   };
   await setTime(0);
   await db.exec("SET ROLE aas_admission");
-  await assert.rejects(rows("SELECT * FROM aas_quota_v1.windows"), /permission denied/);
-  await assert.rejects(rows("SELECT * FROM aas_quota_v1.receipts"), /permission denied/);
-  await assert.rejects(rows("UPDATE aas_quota_v1.daily SET prior=0"), /permission denied/);
-  await assert.rejects(db.exec("CREATE TABLE aas_quota_v1.fake (n int)"), /permission denied/);
+  await assert.rejects(rows("SELECT * FROM aas_quota_v2.windows"), /permission denied/);
+  await assert.rejects(rows("SELECT * FROM aas_quota_v2.receipts"), /permission denied/);
+  await assert.rejects(rows("SELECT * FROM aas_quota_v2.daily_tools"), /permission denied/);
+  await assert.rejects(rows("UPDATE aas_quota_v2.daily SET prior=0"), /permission denied/);
+  await assert.rejects(db.exec("CREATE TABLE aas_quota_v2.fake (n int)"), /permission denied/);
   assert.equal(await admit("a"), 5);
   await db.exec("RESET ROLE");
-  assert.deepEqual(await rows("SELECT * FROM aas_quota_v1.daily"), []);
+  assert.deepEqual(await rows("SELECT * FROM aas_quota_v2.daily"), []);
   await db.exec("SET ROLE aas_admission");
   const nonce = randomUUID();
   assert.equal(await admit("a", 5, [2000, 1998, minute, 17, 4], day, nonce), 0);
@@ -71,28 +72,59 @@ test("the SQL function preserves all windows, isolates the login and expires tag
   await assert.rejects(admit("g"), /Invalid admission class/);
   await assert.rejects(admit("d", 2, [0, 100, minute + 1, 0, 1]), /Invalid prior window/);
   await db.exec("RESET ROLE");
-  assert.deepEqual(await rows("SELECT * FROM aas_quota_v1.daily"), [{
+  assert.deepEqual(await rows("SELECT * FROM aas_quota_v2.daily"), [{
     day, prior: 2000, admitted: 3, modern: 2, handshakes: 1, discoveries: 1,
-    tools: 1, audit_calls: 0, audit_starts: 0, units: 14006,
+    tools: 1, audit_calls: 0, audit_starts: 0, units: 16005,
   }]);
-  await db.exec("UPDATE aas_quota_v1.daily SET units=89995");
+  await db.exec("UPDATE aas_quota_v2.daily SET units=89995");
   assert.equal(await admit("c", 56, [2000, 0, minute, 0, 0]), 7);
   assert.equal(await admit("c", 1, [2000, 0, minute, 0, 0]), 0);
-  await db.exec("UPDATE aas_quota_v1.daily SET admitted=87999");
+  await db.exec("UPDATE aas_quota_v2.daily SET admitted=87999");
   assert.equal(await admit("c"), 0);
   assert.equal(await admit("c"), 1);
   assert.equal(await admit("a", 5, [], day, nonce), 0);
-  assert.deepEqual(await rows("SELECT count(*)::int AS n FROM aas_quota_v1.receipts"), [{ n: 5 }]);
+  assert.deepEqual(await rows("SELECT count(*)::int AS n FROM aas_quota_v2.receipts"), [{ n: 5 }]);
   await setTime(dayMs);
   assert.equal(await admit("d", 57, [], day + 1), 0);
   assert.equal(await admit("a", 5, [], day, nonce), 6);
-  assert.deepEqual(await rows("SELECT day FROM aas_quota_v1.receipts"), [{ day: day + 1 }]);
-  assert.deepEqual(await rows("SELECT day, hits FROM aas_quota_v1.windows"), [{ day: day + 1, hits: 1 }]);
-  assert.deepEqual(await rows("SELECT units, audit_calls, audit_starts FROM aas_quota_v1.daily WHERE day=$1", [day + 1]),
-    [{ units: 6, audit_calls: 1, audit_starts: 1 }]);
+  assert.deepEqual(await rows("SELECT day FROM aas_quota_v2.receipts"), [{ day: day + 1 }]);
+  assert.deepEqual(await rows("SELECT day, hits FROM aas_quota_v2.windows"), [{ day: day + 1, hits: 1 }]);
+  assert.deepEqual(await rows("SELECT units, audit_calls, audit_starts FROM aas_quota_v2.daily WHERE day=$1", [day + 1]),
+    [{ units: 5, audit_calls: 1, audit_starts: 1 }]);
+  // Use the real driver serialization against PostgreSQL. Lose one reply
+  // after committing and verify that a second delivery has no effect.
+  t.mock.method(Date, "now", () => config.enableAt + dayMs);
+  let lost = false;
+  const wire = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const request = JSON.parse(init.body);
+    wire.push(request);
+    const [{ n }] = await rows(request.query, request.params);
+    if (request.query.includes("record_tool") && !lost) {
+      lost = true;
+      throw new TypeError("response lost after commit");
+    }
+    return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [[String(n)]] });
+  });
+  await db.exec("SET ROLE aas_admission");
+  const { ticket } = await admitNeon(config, null, "f".repeat(64), 9);
+  const entry = { tool: "search_skills", outcome: "success", code: "ok", elapsedMs: 7 };
+  assert.equal(await recordNeonTool(config, ticket, entry), 0);
+  assert.equal(lost, true);
+  assert.deepEqual(wire[1], wire[2]);
+  assert.deepEqual(wire[1].params, [String(day + 1), ticket.digest, "search_skills", "success", "ok", "7"]);
+  for (const value of [wire[0].params[1], wire[0].params[4]]) assert.ok(!JSON.stringify(wire[1]).includes(value));
+  assert.equal(await recordNeonTool(config, { ...ticket, digest: "0".repeat(64) }, entry), 0);
+  await assert.rejects(rows("SELECT aas_quota_v2.record_tool($1,$2,'unexpected','success','ok',0)",
+    [day + 1, ticket.digest]), /Invalid aggregate/);
+  await db.exec("RESET ROLE");
+  assert.deepEqual(await rows("SELECT calls, elapsed_ms::int AS ms FROM aas_quota_v2.daily_tools"), [{ calls: 1, ms: 7 }]);
   await setTime(30 * dayMs);
   assert.equal(await admit("e", 1, [], day + 30), 0);
-  assert.deepEqual((await rows("SELECT day FROM aas_quota_v1.daily ORDER BY 1")).map(r => r.day), [day + 1, day + 30]);
+  assert.deepEqual((await rows("SELECT day FROM aas_quota_v2.daily ORDER BY 1")).map(r => r.day), [day + 1, day + 30]);
+  await setTime(31 * dayMs);
+  assert.equal(await admit("e", 1, [], day + 31), 0);
+  assert.deepEqual(await rows("SELECT * FROM aas_quota_v2.daily_tools"), []);
 });
 
 test("the HTTP ledger sees daily tags and operation classes only, with one read-only seed challenge", async t => {
@@ -120,7 +152,7 @@ test("the HTTP ledger sees daily tags and operation classes only, with one read-
   const flags = quotaClass({ modern: true, initialize: false, discovery: false, tool: "search_skills", audit: true, startSelection: true });
   assert.equal(flags, 57);
   const hit = () => admitNeon(config, guard, hash, flags);
-  assert.equal(await hit(), null);
+  assert.equal((await hit()).denial, undefined);
   assert.equal(requests.length, 2);
   const tag = requests[0].params[1];
   assert.match(tag, /^[0-9a-f]{64}$/);
@@ -133,13 +165,13 @@ test("the HTTP ledger sees daily tags and operation classes only, with one read-
   for (const [result, scope, retry] of [[1, "global-day", 42588], [2, "ip-day", 42588], [3, "minute", 48],
     [4, "init-minute", 48], [7, "storage-day", 42588]]) {
     code = result;
-    const denial = await hit();
+    const { denial } = await hit();
     assert.equal(denial.scope, scope);
     assert.equal(denial.retryAfterSeconds, retry);
   }
   now += dayMs;
   code = 0;
-  assert.equal(await hit(), null);
+  assert.equal((await hit()).denial, undefined);
   assert.notEqual(requests.at(-1).params[1], tag);
   assert.equal(requests.at(-1).params[3], "false");
   for (code of [5, 6, 8]) await assert.rejects(hit(), /Unavailable counter window/);
