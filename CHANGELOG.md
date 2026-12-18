@@ -42,6 +42,36 @@ Summarize the most important change for users in one short paragraph.
 
 - Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
 
+## [22.7.0] - 2026-12-18 - "Media, SQL safety, logistics and supplier checks"
+
+Thirteen new skills bring the catalog from 3,845 to 3,858. Audit YouTube Shorts openings locally, coordinate video ad and multimodal media workflows, schedule social posts with Postcapy, run Docker Compose migration preflights, check agent-written SQL for fan-out risk, hand off mobile coding sessions, estimate 3D cartonization and EU PPWR empty space, query public web sources and scraping APIs, run Romanian supplier due diligence, and set up remote desktop access with explicit consent safeguards.
+
+### New skills
+
+- Discover the best public source before running a web search with `mare-liberum` ([#3316](https://github.com/sickn33/agentic-awesome-skills/pull/3316)).
+- Generate video ads locally or over hosted services with `openclips-video-ads`, and audit YouTube Shorts first frames and opening quality locally with FFmpeg using `youtube-shorts-originality-firstframe-audit` ([#3319](https://github.com/sickn33/agentic-awesome-skills/pull/3319), [#3327](https://github.com/sickn33/agentic-awesome-skills/pull/3327)).
+- Plan social calendars and publish posts with explicit approval using `postcapy` ([#3320](https://github.com/sickn33/agentic-awesome-skills/pull/3320)).
+- Check Docker Compose migrations offline before cutover with `compose-migration-preflight`, and hand off coding sessions to mobile with `redock-mobile-workflow` ([#3326](https://github.com/sickn33/agentic-awesome-skills/pull/3326), [#3331](https://github.com/sickn33/agentic-awesome-skills/pull/3331)).
+- Estimate 3D cartonization, DIM weight and preliminary EU PPWR Article 24(1) empty-space ratios with `packopt` ([#3324](https://github.com/sickn33/agentic-awesome-skills/pull/3324)).
+- Generate multimodal media via GenMagic (`genmagic-media`), check agent-written SQL before execution (`joinguard`), prepare demo-first local business outreach (`local-business-demo-pitch`), set up macOS/Windows remote control (`aglit`), call the ScrapingRabbit public web data API (`scrapingrabbit`), and screen Romanian suppliers by CUI (`romania-supplier-due-diligence`) ([#3318](https://github.com/sickn33/agentic-awesome-skills/pull/3318), [#3322](https://github.com/sickn33/agentic-awesome-skills/pull/3322), [#3321](https://github.com/sickn33/agentic-awesome-skills/pull/3321), [#3325](https://github.com/sickn33/agentic-awesome-skills/pull/3325), [#3329](https://github.com/sickn33/agentic-awesome-skills/pull/3329), [#3337](https://github.com/sickn33/agentic-awesome-skills/pull/3337)); their Core reviews keep them discovery-only.
+
+### Improvements
+
+- Clarify precedence for `draft` issue gates, missing acceptance criteria and full-round counting in `acceptance-orchestrator` ([#3338](https://github.com/sickn33/agentic-awesome-skills/issues/3338)).
+- Add Egbe [Marketing skills for founders](https://github.com/egbe-ai/marketing-skills) and [Spanne](https://github.com/kingsleyonoh/spanne-mcp) to Additional Sources in `README.md` ([#3330](https://github.com/sickn33/agentic-awesome-skills/pull/3330), [#3340](https://github.com/sickn33/agentic-awesome-skills/pull/3340)).
+- Add the AAS research guide, citation details and paper submission form ([#3332](https://github.com/sickn33/agentic-awesome-skills/pull/3332)), and acknowledge Leaflow support for cross-model skill evaluations ([#3333](https://github.com/sickn33/agentic-awesome-skills/pull/3333), [#3334](https://github.com/sickn33/agentic-awesome-skills/pull/3334), [#3336](https://github.com/sickn33/agentic-awesome-skills/pull/3336)).
+- Align maintainer reference docs with `maintenance:cycle close-consolidated` and `npm run release:finalize` ([#3339](https://github.com/sickn33/agentic-awesome-skills/issues/3339)).
+
+### Security and distribution
+
+- Record Core review decisions for all 13 new skills and 2 updated skills (`acceptance-orchestrator`, `antigravity-maintainer-batch-release`), resolving all pending Core reviews ahead of `v22.7.0`.
+- Apply maintainer safety, consent, URL-boundary and pinned upstream MIT license repairs across the consolidated skill batch, and confirm zero known vulnerabilities across all 11 canonical npm lockfiles.
+- Retry transient GitHub Pages errors during full release verification ([#3317](https://github.com/sickn33/agentic-awesome-skills/pull/3317)).
+
+### Contributors
+
+- Thanks to @daoudandiaye98-alt ([#3316](https://github.com/sickn33/agentic-awesome-skills/pull/3316)), @founden-bot ([#3318](https://github.com/sickn33/agentic-awesome-skills/pull/3318)), @danpetkovic ([#3319](https://github.com/sickn33/agentic-awesome-skills/pull/3319)), @esyx0 ([#3320](https://github.com/sickn33/agentic-awesome-skills/pull/3320)), @yahyaghourab ([#3321](https://github.com/sickn33/agentic-awesome-skills/pull/3321)), @alphaleapjasper ([#3322](https://github.com/sickn33/agentic-awesome-skills/pull/3322)), @bittee ([#3324](https://github.com/sickn33/agentic-awesome-skills/pull/3324)), @allenywang ([#3325](https://github.com/sickn33/agentic-awesome-skills/pull/3325)), @motsell ([#3326](https://github.com/sickn33/agentic-awesome-skills/pull/3326)), @rhinorescuejason-cpu ([#3327](https://github.com/sickn33/agentic-awesome-skills/pull/3327)), @pushkarsingh32 ([#3329](https://github.com/sickn33/agentic-awesome-skills/pull/3329)), @ipospelov ([#3330](https://github.com/sickn33/agentic-awesome-skills/pull/3330)), @ZhangShangyu ([#3331](https://github.com/sickn33/agentic-awesome-skills/pull/3331)), @nocturntools ([#3337](https://github.com/sickn33/agentic-awesome-skills/pull/3337)), @kingsleyonoh ([#3340](https://github.com/sickn33/agentic-awesome-skills/pull/3340)), and @aryatafvizi for reporting [#3338](https://github.com/sickn33/agentic-awesome-skills/issues/3338) and [#3339](https://github.com/sickn33/agentic-awesome-skills/issues/3339).
+
 ## [22.6.0] - 2026-12-17 - "3D, media generation and automation checks"
 
 Twenty-two new skills bring the catalog from 3,823 to 3,845. Produce Blender scenes and medical animations, generate video and 4K images, drive a real signed-in Chrome browser, transcribe podcasts into local bilingual notes, audit cloud and Shopify deadlines, measure delivery with DORA metrics, and harden the skills manager against symlinks and duplicate disabled copies.
