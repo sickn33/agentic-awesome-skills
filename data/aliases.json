@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T14:06:55.000Z",
+  "generatedAt": "2026-12-18T13:35:27.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -383,6 +383,7 @@
     "dsl-vm-reverse": "reverse-engineering/dsl-vm-reverse",
     "reverse-engineering/dsl-vm": "reverse-engineering/dsl-vm-reverse",
     "review-multi-orchestration": "review-multi-agent-orchestration",
+    "romania-supplier-diligence": "romania-supplier-due-diligence",
     "rust-arc-reads": "rust-arc-swap-snapshot-reads",
     "rust-binary-order": "rust-binary-record-byte-order",
     "rust-bufread-records": "rust-bufread-bounded-records",
@@ -492,6 +493,7 @@
     "xdg-icon-testing": "xdg-icon-theme-fallback-testing",
     "xdg-mime-testing": "xdg-mime-default-handler-resolution-testing",
     "xlsx-formula-verification": "xlsx-formula-cache-verification",
+    "youtube-shorts-audit": "youtube-shorts-originality-firstframe-audit",
     "zk-proof-pipeline": "zk-proof-verification-pipeline",
     "shopify—development": "shopify-development"
   }

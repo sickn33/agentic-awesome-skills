@@ -1856,6 +1856,25 @@
       "runtime_files": []
     },
     {
+      "id": "aglit",
+      "path": "skills/aglit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "agy-auto",
       "path": "skills/agy-auto",
       "targets": {
@@ -17521,6 +17540,25 @@
       "runtime_files": []
     },
     {
+      "id": "compose-migration-preflight",
+      "path": "skills/compose-migration-preflight",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "composition-patterns",
       "path": "skills/composition-patterns",
       "targets": {
@@ -29949,6 +29987,25 @@
       "runtime_files": []
     },
     {
+      "id": "genmagic-media",
+      "path": "skills/genmagic-media",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "geo-audit",
       "path": "skills/geo-audit",
       "targets": {
@@ -37680,6 +37737,25 @@
       "runtime_files": []
     },
     {
+      "id": "joinguard",
+      "path": "skills/joinguard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "jq",
       "path": "skills/jq",
       "targets": {
@@ -40880,6 +40956,25 @@
       "runtime_files": []
     },
     {
+      "id": "local-business-demo-pitch",
+      "path": "skills/local-business-demo-pitch",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "local-citation-finder",
       "path": "skills/local-citation-finder",
       "targets": {
@@ -42652,6 +42747,25 @@
     {
       "id": "marches-du-maroc",
       "path": "skills/marches-du-maroc",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mare-liberum",
+      "path": "skills/mare-liberum",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -48375,6 +48489,25 @@
       "runtime_files": []
     },
     {
+      "id": "openclips-video-ads",
+      "path": "skills/openclips-video-ads",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "opencode-delegate",
       "path": "skills/opencode-delegate",
       "targets": {
@@ -49137,6 +49270,25 @@
     {
       "id": "overleaf-collaboration",
       "path": "skills/overleaf-collaboration",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "packopt",
+      "path": "skills/packopt",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -51121,6 +51273,25 @@
     {
       "id": "post-quantum-crypto-research",
       "path": "skills/post-quantum-crypto-research",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "postcapy",
+      "path": "skills/postcapy",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -54732,6 +54903,25 @@
       "runtime_files": []
     },
     {
+      "id": "redock-mobile-workflow",
+      "path": "skills/redock-mobile-workflow",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "redteam-mindset",
       "path": "skills/redteam-mindset",
       "targets": {
@@ -56503,6 +56693,25 @@
       "runtime_files": []
     },
     {
+      "id": "romania-supplier-due-diligence",
+      "path": "skills/romania-supplier-due-diligence",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "routerbase-model-gateway",
       "path": "skills/routerbase-model-gateway",
       "targets": {
@@ -58234,6 +58443,25 @@
     {
       "id": "scrapingbee-cli",
       "path": "skills/scrapingbee-cli",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "scrapingrabbit",
+      "path": "skills/scrapingrabbit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -73246,6 +73474,25 @@
       "runtime_files": []
     },
     {
+      "id": "youtube-shorts-originality-firstframe-audit",
+      "path": "skills/youtube-shorts-originality-firstframe-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "youtube-sponsor-discovery",
       "path": "skills/youtube-sponsor-discovery",
       "targets": {
@@ -73608,10 +73855,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3845,
+    "total_skills": 3858,
     "supported": {
-      "codex": 3750,
-      "claude": 3775
+      "codex": 3763,
+      "claude": 3788
     },
     "blocked": {
       "codex": 95,
