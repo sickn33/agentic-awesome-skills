@@ -566,6 +566,7 @@ export default {
       return json({
         service: "AAS Core",
         version: "0.1.11",
+        runtimeDigest: "__AAS_RUNTIME_SHA256__",
         catalogVersion: fullCatalog.version,
         catalogDigest: fullCatalog.digest,
         skills: fullCatalog.skills.length,

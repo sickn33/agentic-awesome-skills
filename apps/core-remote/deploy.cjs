@@ -41,10 +41,20 @@ function compareVersions(left, right) {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }
 
+assert.match(receipt.runtimeDigest, /^[0-9a-f]{64}$/);
+function matchesCandidate(result) {
+  return result.version === "0.1.11" &&
+    result.runtimeDigest === receipt.runtimeDigest &&
+    result.catalogVersion === receipt.version &&
+    result.catalogDigest === receipt.catalogDigest &&
+    result.reviewedDigest === receipt.reviewedDigest &&
+    result.searchableSkills === receipt.skillCount;
+}
+
 async function verifyCandidate() {
   for (let attempt = 1; attempt <= 6; attempt++) {
     const result = await health();
-    if (result.version === "0.1.11" && result.catalogVersion === receipt.version && result.catalogDigest === receipt.catalogDigest && result.reviewedDigest === receipt.reviewedDigest && result.searchableSkills === receipt.skillCount) {
+    if (matchesCandidate(result)) {
       assert.equal(result.reviewedSkills, receipt.reviewedSkills);
       assert.equal(result.skills, receipt.skillCount);
       const environment = { ...process.env, AAS_MCP_URL: endpoint + "/mcp/v1" };
@@ -68,7 +78,7 @@ async function main() {
   const previousVersion = activeVersion();
   const previous = await health();
   assert.ok(compareVersions(receipt.version, previous.catalogVersion) >= 0, "Refusing a catalog downgrade");
-  if (previous.version === "0.1.11" && previous.catalogVersion === receipt.version && previous.catalogDigest === receipt.catalogDigest && previous.reviewedDigest === receipt.reviewedDigest && previous.searchableSkills === receipt.skillCount) {
+  if (matchesCandidate(previous)) {
     await verifyCandidate();
     return;
   }
@@ -89,7 +99,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+module.exports = { matchesCandidate };
+
+if (require.main === module) main().catch((error) => {
   console.error(error.message);
   process.exitCode = 1;
 });

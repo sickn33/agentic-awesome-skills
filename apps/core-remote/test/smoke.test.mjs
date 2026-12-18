@@ -108,7 +108,11 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
 test("health reports the hosted Worker version", async () => {
   const response = await worker.fetch(new Request("https://test/health"), env);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).version, "0.1.11");
+  const health = await response.json();
+  assert.equal(health.version, "0.1.11");
+  const receipt = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url)));
+  assert.match(health.runtimeDigest, /^[0-9a-f]{64}$/);
+  assert.equal(health.runtimeDigest, receipt.runtimeDigest);
 });
 
 test("hosted topic pages match the verified local catalog on each endpoint", { skip: !topicSearch }, async () => {
@@ -844,4 +848,13 @@ test("one quota row per admission survives eviction, legacy usage and UTC rollov
   assert.equal((await hit("a")).status, 204);
   assert.deepEqual(sql.exec("SELECT hits FROM quota_windows").toArray().map(r => r.hits), [1]);
   assert.equal(sql.exec("SELECT * FROM quota").toArray().length, 0);
+});
+
+test("same catalog cannot mask a changed Worker deployment", async () => {
+  const { matchesCandidate } = (await import("../deploy.cjs")).default;
+  const health = await (await worker.fetch(new Request("https://test/health"), env)).json();
+  assert.equal(matchesCandidate(health), true);
+  assert.equal(matchesCandidate({ ...health, runtimeDigest: undefined }), false);
+  assert.equal(matchesCandidate({ ...health, runtimeDigest: "0".repeat(64) }), false);
+  assert.equal(matchesCandidate({ ...health, catalogVersion: "0.0.0" }), false);
 });
