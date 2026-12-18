@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T14:06:55.000Z",
-  "total": 3845,
+  "generatedAt": "2026-12-18T13:35:27.000Z",
+  "total": 3858,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -2959,6 +2959,42 @@
         "sessions"
       ],
       "path": "skills/agenttrace-session-audit/SKILL.md"
+    },
+    {
+      "id": "aglit",
+      "canonical_id": "aglit",
+      "name": "aglit",
+      "description": "Set up remote control of Mac and Windows computers with the Aglit CLI, then control one or many of them from a web Console or phone app.",
+      "category": "devops",
+      "risk": "critical",
+      "source": "https://github.com/Aglit-AI/aglit-skill/tree/285ca6ae91195b11159e99caea34cab6f73b5ee7/skills/aglit",
+      "source_type": "official",
+      "source_repo": "Aglit-AI/aglit-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/Aglit-AI/aglit-skill/blob/285ca6ae91195b11159e99caea34cab6f73b5ee7/LICENSE",
+      "tags": [
+        "remote-control",
+        "remote-desktop",
+        "multi-computer",
+        "cli",
+        "mac",
+        "windows"
+      ],
+      "triggers": [
+        "remote-control",
+        "remote-desktop",
+        "multi-computer",
+        "cli",
+        "mac",
+        "windows",
+        "aglit",
+        "set",
+        "up",
+        "remote",
+        "control",
+        "computers"
+      ],
+      "path": "skills/aglit/SKILL.md"
     },
     {
       "id": "agy-auto",
@@ -28315,6 +28351,41 @@
       "path": "skills/component-canvas/SKILL.md"
     },
     {
+      "id": "compose-migration-preflight",
+      "canonical_id": "compose-migration-preflight",
+      "name": "compose-migration-preflight",
+      "description": "Compare two secret-stripped normalized Docker Compose JSON snapshots before moving a service, renaming a project, or splitting a stack.",
+      "category": "devops",
+      "risk": "safe",
+      "source": "https://github.com/motsell/compose-check/tree/1105c094a9c107dcfdcc55bf6dd0729330001221/skills/compose-migration-preflight",
+      "source_type": "community",
+      "source_repo": "motsell/compose-check",
+      "license": "MIT",
+      "license_source": "https://github.com/motsell/compose-check/blob/1105c094a9c107dcfdcc55bf6dd0729330001221/LICENSE",
+      "tags": [
+        "docker",
+        "docker-compose",
+        "migration",
+        "postgresql",
+        "preflight"
+      ],
+      "triggers": [
+        "docker",
+        "docker-compose",
+        "migration",
+        "postgresql",
+        "preflight",
+        "compose",
+        "compare",
+        "two",
+        "secret",
+        "stripped",
+        "normalized",
+        "json"
+      ],
+      "path": "skills/compose-migration-preflight/SKILL.md"
+    },
+    {
       "id": "composition-patterns",
       "canonical_id": "composition-patterns",
       "name": "composition-patterns",
@@ -48135,6 +48206,41 @@
       "path": "skills/genie-4-live-world/SKILL.md"
     },
     {
+      "id": "genmagic-media",
+      "canonical_id": "genmagic-media",
+      "name": "genmagic-media",
+      "description": "Generate AI videos, images, music, speech, and vector assets via GenMagic OpenAI-compatible REST API, MCP server, or keyless MPP/x402 endpoints.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "license": "MIT",
+      "license_source": "https://raw.githubusercontent.com/yumaheymans/genmagic-mcp/a7c6f3545d0e2ea1e7fadf8b142d96ddd469bca3/LICENSE",
+      "tags": [
+        "mcp",
+        "video-generation",
+        "image-generation",
+        "music-generation",
+        "openai-compatible",
+        "multimodal",
+        "x402"
+      ],
+      "triggers": [
+        "mcp",
+        "video-generation",
+        "image-generation",
+        "music-generation",
+        "openai-compatible",
+        "multimodal",
+        "x402",
+        "genmagic",
+        "media",
+        "generate",
+        "ai",
+        "videos"
+      ],
+      "path": "skills/genmagic-media/SKILL.md"
+    },
+    {
       "id": "geo-audit",
       "canonical_id": "geo-audit",
       "name": "geo-audit",
@@ -60228,6 +60334,40 @@
       "path": "skills/jobs-to-be-done-analyst/SKILL.md"
     },
     {
+      "id": "joinguard",
+      "canonical_id": "joinguard",
+      "name": "joinguard",
+      "description": "Answer data questions from a SQL database with checked SQL. Use for how much, how many, top or trend questions, or to check an analytics query before trusting it.",
+      "category": "data",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "sql",
+        "analytics",
+        "text-to-sql",
+        "data-quality",
+        "sqlite",
+        "duckdb",
+        "postgres"
+      ],
+      "triggers": [
+        "sql",
+        "analytics",
+        "text-to-sql",
+        "data-quality",
+        "sqlite",
+        "duckdb",
+        "postgres",
+        "joinguard",
+        "answer",
+        "data",
+        "questions",
+        "database"
+      ],
+      "path": "skills/joinguard/SKILL.md"
+    },
+    {
       "id": "jq",
       "canonical_id": "jq",
       "name": "jq",
@@ -65398,6 +65538,41 @@
       "path": "skills/load-balancing/SKILL.md"
     },
     {
+      "id": "local-business-demo-pitch",
+      "canonical_id": "local-business-demo-pitch",
+      "name": "local-business-demo-pitch",
+      "description": "Run demo-first local business outreach: verify a shop's facts, build a demo site, draft a pitch for human approval, and track follow-ups. Use to find first website clients.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "https://github.com/yahyaghourab/local-business-demo-toolkit/tree/02595fbccd4e8dafb50a43581b4084528e0bd5e1/skills/local-business-demo-pitch",
+      "source_type": "community",
+      "source_repo": "yahyaghourab/local-business-demo-toolkit",
+      "license": "MIT",
+      "license_source": "https://github.com/yahyaghourab/local-business-demo-toolkit/blob/02595fbccd4e8dafb50a43581b4084528e0bd5e1/LICENSE",
+      "tags": [
+        "local-business",
+        "outreach",
+        "web-design",
+        "demo-first",
+        "small-business"
+      ],
+      "triggers": [
+        "local-business",
+        "outreach",
+        "web-design",
+        "demo-first",
+        "small-business",
+        "local",
+        "business",
+        "demo",
+        "pitch",
+        "run",
+        "first",
+        "verify"
+      ],
+      "path": "skills/local-business-demo-pitch/SKILL.md"
+    },
+    {
       "id": "local-citation-finder",
       "canonical_id": "local-citation-finder",
       "name": "local-citation-finder",
@@ -68252,6 +68427,38 @@
         "procurement"
       ],
       "path": "skills/marches-du-maroc/SKILL.md"
+    },
+    {
+      "id": "mare-liberum",
+      "canonical_id": "mare-liberum",
+      "name": "mare-liberum",
+      "description": "Ask a public, shared index which source fits a lookup before searching the web. Use for package versions, API docs, law texts, repositories or public data when the user accepts an outside service.",
+      "category": "research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "research",
+        "web-search",
+        "sources",
+        "shared-knowledge",
+        "markdown"
+      ],
+      "triggers": [
+        "research",
+        "web-search",
+        "sources",
+        "shared-knowledge",
+        "markdown",
+        "mare",
+        "liberum",
+        "ask",
+        "public",
+        "shared",
+        "index",
+        "which"
+      ],
+      "path": "skills/mare-liberum/SKILL.md"
     },
     {
       "id": "markdown-rendering",
@@ -77472,6 +77679,42 @@
       "path": "skills/openclaw-security-hardening/SKILL.md"
     },
     {
+      "id": "openclips-video-ads",
+      "canonical_id": "openclips-video-ads",
+      "name": "openclips-video-ads",
+      "description": "Produce brand-consistent AI video ads, short-form reels, thumbnails, and carousels with OpenClips via hosted OAuth MCP or local MIT 9-tool engine with exact upfront Credit quotes.",
+      "category": "media",
+      "risk": "critical",
+      "source": "https://github.com/openclips/skills/tree/22e95c254d68a6f1705e5a21285405be0f42bc59/plugins/openclips/skills/openclips",
+      "source_type": "official",
+      "source_repo": "openclips/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/openclips/skills/blob/22e95c254d68a6f1705e5a21285405be0f42bc59/LICENSE",
+      "tags": [
+        "openclips",
+        "ai-video",
+        "video-generation",
+        "ad-creative",
+        "mcp",
+        "reels"
+      ],
+      "triggers": [
+        "openclips",
+        "ai-video",
+        "video-generation",
+        "ad-creative",
+        "mcp",
+        "reels",
+        "video",
+        "ads",
+        "produce",
+        "brand",
+        "consistent",
+        "ai"
+      ],
+      "path": "skills/openclips-video-ads/SKILL.md"
+    },
+    {
       "id": "opencode-delegate",
       "canonical_id": "opencode-delegate",
       "name": "opencode-delegate",
@@ -78741,6 +78984,44 @@
         "handle"
       ],
       "path": "skills/overleaf-collaboration/SKILL.md"
+    },
+    {
+      "id": "packopt",
+      "canonical_id": "packopt",
+      "name": "packopt",
+      "description": "Optimize parcel cartonization, estimate carrier DIM weight and pallet Ti-Hi loads, and screen packaging geometry against the EU PPWR Article 24(1) benchmark.",
+      "category": "backend",
+      "risk": "safe",
+      "source": "https://github.com/bittee/packopt-mcp/tree/ef9688b2132d0cb249b6b46d173d24d6c0afbe33/skills/packopt",
+      "source_type": "community",
+      "source_repo": "bittee/packopt-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/bittee/packopt-mcp/blob/ef9688b2132d0cb249b6b46d173d24d6c0afbe33/LICENSE",
+      "tags": [
+        "cartonization",
+        "bin-packing",
+        "dim-weight",
+        "eu-ppwr",
+        "logistics",
+        "shipping",
+        "pallet",
+        "mcp"
+      ],
+      "triggers": [
+        "cartonization",
+        "bin-packing",
+        "dim-weight",
+        "eu-ppwr",
+        "logistics",
+        "shipping",
+        "pallet",
+        "mcp",
+        "packopt",
+        "optimize",
+        "parcel",
+        "estimate"
+      ],
+      "path": "skills/packopt/SKILL.md"
     },
     {
       "id": "page-cro",
@@ -82002,6 +82283,41 @@
         "current"
       ],
       "path": "skills/post-quantum-crypto-research/SKILL.md"
+    },
+    {
+      "id": "postcapy",
+      "canonical_id": "postcapy",
+      "name": "postcapy",
+      "description": "Use Postcapy to draft social posts from release notes, check channel constraints, find open calendar slots, schedule approved posts and review performance.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "AmberCodeApps/postcapy-agent",
+      "license": "MIT",
+      "license_source": "https://github.com/AmberCodeApps/postcapy-agent/blob/831efdf3e909cb50f8d82f7cff218faaf3216596/LICENSE",
+      "tags": [
+        "social-media",
+        "scheduling",
+        "marketing",
+        "analytics",
+        "mcp"
+      ],
+      "triggers": [
+        "social-media",
+        "scheduling",
+        "marketing",
+        "analytics",
+        "mcp",
+        "postcapy",
+        "draft",
+        "social",
+        "posts",
+        "release",
+        "notes",
+        "check"
+      ],
+      "path": "skills/postcapy/SKILL.md"
     },
     {
       "id": "postel-writing",
@@ -87764,6 +88080,41 @@
       "path": "skills/redis-cli/SKILL.md"
     },
     {
+      "id": "redock-mobile-workflow",
+      "canonical_id": "redock-mobile-workflow",
+      "name": "redock-mobile-workflow",
+      "description": "Hand off a live coding task to a phone over SSH or Mosh. Verify session continuity, catch wrong-project previews and give a short reconnect plan.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/ZhangShangyu/redock-skill/tree/b6b8f4f99ff69b1a929f1883b762826d66ca56f3/skills/redock-mobile-workflow",
+      "source_type": "community",
+      "source_repo": "ZhangShangyu/redock-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/ZhangShangyu/redock-skill/blob/b6b8f4f99ff69b1a929f1883b762826d66ca56f3/LICENSE",
+      "tags": [
+        "ssh",
+        "tmux",
+        "mobile",
+        "coding-agents",
+        "preview"
+      ],
+      "triggers": [
+        "ssh",
+        "tmux",
+        "mobile",
+        "coding-agents",
+        "preview",
+        "redock",
+        "hand",
+        "off",
+        "live",
+        "coding",
+        "task",
+        "phone"
+      ],
+      "path": "skills/redock-mobile-workflow/SKILL.md"
+    },
+    {
       "id": "redteam-mindset",
       "canonical_id": "redteam-mindset",
       "name": "redteam-mindset",
@@ -90562,6 +90913,43 @@
         "seeded"
       ],
       "path": "skills/roguelike/SKILL.md"
+    },
+    {
+      "id": "romania-supplier-due-diligence",
+      "canonical_id": "romania-supplier-due-diligence",
+      "name": "romania-supplier-due-diligence",
+      "description": "Check Romanian companies by CUI against ANAF status, balance sheets, portal.just.ro court cases and e-Factura invoices via four Apify Actors; one risk verdict per company.",
+      "category": "business",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/nocturntools/romania-supplier-checks/blob/509478e4bd5e87321ebe74981ec77d132b776bb9/LICENSE",
+      "tags": [
+        "romania",
+        "anaf",
+        "cui",
+        "supplier-due-diligence",
+        "kyb",
+        "e-factura",
+        "insolvency",
+        "apify"
+      ],
+      "triggers": [
+        "romania",
+        "anaf",
+        "cui",
+        "supplier-due-diligence",
+        "kyb",
+        "e-factura",
+        "insolvency",
+        "apify",
+        "supplier",
+        "due",
+        "diligence",
+        "check"
+      ],
+      "path": "skills/romania-supplier-due-diligence/SKILL.md"
     },
     {
       "id": "routerbase-model-gateway",
@@ -93474,6 +93862,42 @@
         "get"
       ],
       "path": "skills/scrapingbee-cli/SKILL.md"
+    },
+    {
+      "id": "scrapingrabbit",
+      "canonical_id": "scrapingrabbit",
+      "name": "scrapingrabbit",
+      "description": "Fetch public web data as JSON (YouTube transcripts, social profiles, Amazon and Walmart products, Google Maps, News and Trends, SEO checks) through the paid ScrapingRabbit API.",
+      "category": "data",
+      "risk": "critical",
+      "source": "https://github.com/scrapingrabbit/scrapingrabbit-skills/tree/9b123f9a3de7211418b9e3e63222594b8bcc89ce",
+      "source_type": "community",
+      "source_repo": "scrapingrabbit/scrapingrabbit-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/scrapingrabbit/scrapingrabbit-skills/blob/9b123f9a3de7211418b9e3e63222594b8bcc89ce/LICENSE",
+      "tags": [
+        "web-data",
+        "youtube",
+        "google-maps",
+        "ecommerce",
+        "seo",
+        "api"
+      ],
+      "triggers": [
+        "web-data",
+        "youtube",
+        "google-maps",
+        "ecommerce",
+        "seo",
+        "api",
+        "scrapingrabbit",
+        "fetch",
+        "public",
+        "web",
+        "data",
+        "json"
+      ],
+      "path": "skills/scrapingrabbit/SKILL.md"
     },
     {
       "id": "screen-adverse-media",
@@ -117377,6 +117801,44 @@
         "descriptions"
       ],
       "path": "skills/youtube-seo-optimizer/SKILL.md"
+    },
+    {
+      "id": "youtube-shorts-originality-firstframe-audit",
+      "canonical_id": "youtube-shorts-originality-firstframe-audit",
+      "name": "youtube-shorts-originality-firstframe-audit",
+      "description": "Audit a YouTube Short before upload with local FFmpeg: scan the first 3.2s for black frames and silence, render a 4-frame 0-3s hook strip PNG, then export a 1080x1920 master with source global metadata removed.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/14619c7dd95345dc8d88f8372c11cc6f90607635/LICENSE",
+      "tags": [
+        "ffmpeg",
+        "ffprobe",
+        "youtube-shorts",
+        "video-qc",
+        "hook",
+        "blackdetect",
+        "silencedetect",
+        "lufs"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "ffprobe",
+        "youtube-shorts",
+        "video-qc",
+        "hook",
+        "blackdetect",
+        "silencedetect",
+        "lufs",
+        "youtube",
+        "shorts",
+        "originality",
+        "firstframe"
+      ],
+      "path": "skills/youtube-shorts-originality-firstframe-audit/SKILL.md"
     },
     {
       "id": "youtube-sponsor-discovery",

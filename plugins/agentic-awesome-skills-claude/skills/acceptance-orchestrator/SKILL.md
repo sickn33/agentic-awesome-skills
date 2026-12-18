@@ -29,6 +29,12 @@ Deployment and PR monitoring are project-specific capabilities, not bundled sub-
 Use the repository's actual deployment and review procedures; the legacy names
 `deploy-dev`, `pr-watch`, `pr-review-autopilot`, and `git-ship` are not available in AAS.
 
+During an orchestrated run, the issue gate, stop conditions, and human gates in this
+file take precedence over the sub-skills' own stop and continue rules:
+- a `draft` issue stops the run, including independent work that `create-issue-gate` would continue
+- missing user-provided acceptance criteria require human confirmation, even where `closed-loop-delivery` would propose a default and proceed
+- each pass through the `closed-loop-delivery` workflow that ends with the DoD still failing counts as one full round toward the limit of `2`
+
 ## Inputs
 
 Require these inputs:
