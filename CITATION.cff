@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the project and specify the tag, commit and skills used. Credit individual authors separately."
+type: software
+title: Agentic Awesome Skills
+authors:
+  - name: Agentic Awesome Skills contributors
+repository-code: "https://github.com/sickn33/agentic-awesome-skills"
+url: "https://github.com/sickn33/agentic-awesome-skills"

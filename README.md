@@ -59,6 +59,7 @@ Agentic Awesome Skills is a library of 3,845+ installable skills for AI coding a
 - **Name** · Agentic Awesome Skills (AAS), formerly **Antigravity Awesome Skills**.
 - **Official links** · [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) · [aaskills.tech](https://aaskills.tech/) · [Workbench](https://aaskills.tech/workbench/)
 - **Licenses** · [MIT](LICENSE) for original code, [CC BY 4.0](LICENSE-CONTENT) for original writing. [Third-party terms](#license) apply to imported skills.
+- **Research** · [Explore studies using AAS and cite the corpus](#aas-for-researchers).
 - **Independence** · AAS is community-run and unaffiliated with any company or organization.
 
 <details>
@@ -84,6 +85,7 @@ This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unrel
 - [Browse 3,845+ Skills](#browse-3845-skills)
 - [Troubleshooting](#troubleshooting)
 - [Stable Skills Manifest v1](#stable-skills-manifest-v1)
+- [AAS for Researchers](#aas-for-researchers)
 - [Contributing](#contributing)
 - [Community](#community)
 - [Credits & Sources](#credits--sources)
@@ -255,6 +257,18 @@ For narrower comparisons, see [Claude Code skills](docs/users/best-claude-code-s
 ## Stable Skills Manifest v1
 
 Host integrations that load individual `SKILL.md` files can use [`skills_index.json`](skills_index.json), the [v1 schema](schemas/skills-index.v1.schema.json), and the [compatibility mirror](data/skills_index.json). This direct-host discovery manifest is separate from `aas-stack.json` and the AAS Core catalog. Read the [discovery contract](docs/users/discovery-manifest.md) before integrating.
+
+## AAS for Researchers
+
+- [SkillLens](https://arxiv.org/pdf/2605.08386v2#page=10) initialized its experimental skill library with AAS.
+- [SkillMarker](https://arxiv.org/pdf/2610.15725v2#page=5) used AAS as one of four datasets for evaluating skill watermarking.
+- [SkillFusion](https://arxiv.org/pdf/2610.15481v1#page=28) included `clean-code` in its SWE-bench Verified skill pool.
+- [CrossEnv](https://arxiv.org/pdf/2611.22777v1#page=13) drew on AAS and other skill sources to design synthetic environments.
+- [Understanding the (In)Security of Vibe-Coded Applications](https://arxiv.org/pdf/2606.23130v4#page=4) used `security-audit` with Claude Code and GitHub Copilot.
+
+Browse [skill sources](skills/) or query the [JSON index](skills_index.json). Record the tag, commit SHA and skill IDs, and credit the original authors.
+
+[Research Guide](docs/research/README.md) · [All Academic References](docs/research/README.md#academic-references) · [How to Cite](docs/research/README.md#how-to-cite) · [Submit Your Paper](https://github.com/sickn33/agentic-awesome-skills/issues/new?template=research.yml)
 
 ## Contributing
 
