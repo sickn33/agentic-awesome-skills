@@ -684,7 +684,9 @@ test("rate limit scopes and exact reset delays distinguish quota windows from a 
     ["ip-day", `ip:limit-fixture:${day}`, 2000], ["global-day", `day:${day}`, 50000],
   ]) {
     guard.sql.exec("INSERT OR REPLACE INTO quota VALUES (?, ?, ?)", key, max, Date.parse(dayReset));
-    const result = await hit();
+    const result = await new QuotaGuard(guard.ctx, env).fetch(new Request("https://guard.internal/", {
+      method: "POST", body: JSON.stringify({ ip: "limit-fixture" }),
+    }));
     assertLimit({ response: result, data: await result.json() }, scope, true, dayReset, "wait-until-reset", "43191");
     guard.sql.exec("DELETE FROM quota WHERE key = ?", key);
   }
@@ -809,4 +811,37 @@ test("limitations end at clean boundaries and cards expose only compact author d
   assert.ok(card.limitations.excerpt.length <= 380);
   assert.ok(card.setup.length <= 180);
   assert.deepEqual(card.runtimes, entries[id].op.runtimes);
+});
+
+test("one quota row per admission survives eviction, legacy usage and UTC rollover", async (t) => {
+  let now = Date.UTC(2026, 11, 18, 12);
+  t.mock.method(Date, "now", () => now);
+  const day = Math.floor(now / 86400000);
+  const minute = Math.floor(now / 60000);
+  const context = ctx();
+  const sql = context.storage.sql;
+  let guard = new QuotaGuard(context, env);
+  for (const [key, count] of [[`day:${day}`, 49997], [`ip:a:${day}`, 1998], [`init:a:${minute}`, 4]]) {
+    sql.exec("INSERT INTO quota VALUES (?, ?, ?)", key, count, (day + 1) * 86400000);
+  }
+  guard = new QuotaGuard(context, env);
+  const hit = (ip, args = {}) => guard.fetch(new Request("https://guard.internal/", {
+    method: "POST", body: JSON.stringify({ ip, ...args }),
+  }));
+  const changes = () => sql.exec("SELECT total_changes() AS n").toArray()[0].n;
+  const before = changes();
+  assert.equal((await hit("a", { startSelection: true })).status, 204);
+  guard = new QuotaGuard(context, env);
+  assert.equal((await (await hit("a", { initialize: true })).json()).scope, "init-minute");
+  now += 60000;
+  assert.equal((await hit("a", { initialize: true })).status, 204);
+  assert.equal((await (await hit("a")).json()).scope, "ip-day");
+  assert.equal((await hit("b")).status, 204);
+  guard = new QuotaGuard(context, env);
+  assert.equal((await (await hit("c")).json()).scope, "global-day");
+  assert.equal(changes() - before, 3);
+  now += 86400000;
+  assert.equal((await hit("a")).status, 204);
+  assert.deepEqual(sql.exec("SELECT hits FROM quota_windows").toArray().map(r => r.hits), [1]);
+  assert.equal(sql.exec("SELECT * FROM quota").toArray().length, 0);
 });

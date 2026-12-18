@@ -53,3 +53,28 @@ ORDER BY day DESC, tool, outcome;
 ```
 
 The table spans 30 UTC days. Rows older than that are deleted on the next measured request. Filter to search calls to calculate the empty-result share. Count successful inspections and exports separately. Throttling counts are best-effort and can be lost on eviction before the next flush. Session restores are counted under `__session__` with outcome `recovered` and code `eviction`. Known deployment smoke sessions are excluded from completed tool and recovery metrics; rejections before session identification may include tests. Counters cover all public MCP endpoints and count operations. They cannot identify people, installs or the calling host. This uses the existing SQLite-backed Free binding with no log pipeline, external analytics, model calls or billing-plan change.
+
+### Free-tier write budget
+
+QuotaGuard updates one SQLite row per admitted request. The row contains the
+UTC day and minute counters for one hashed IP, including session and selection
+starts. On the first request after eviction or UTC rollover the guard sums
+the current day's rows to recover the global count. Pruning deletes old rows
+on the next active day. Tool metrics, alarms and session snapshots still
+consume separate writes. The 50,000-request application ceiling is not a
+guarantee of available platform capacity.
+
+For an aggregate check in the same Data Studio object, use:
+
+```sql
+SELECT date(day * 86400, 'unixepoch') AS utc_day,
+       count(*) AS ip_buckets, sum(hits) AS admissions
+FROM quota_windows GROUP BY day;
+```
+
+On the transition day this query covers only new admissions. The guard adds
+the previous version's unexpired counters from the quota table when enforcing
+limits. Prefer a UTC day boundary for planned rollback to an older Worker,
+which cannot see admissions recorded in quota_windows. Compare Cloudflare
+rows written by namespace against admissions and tool volume after rollout.
+SQLite total_changes() in local tests excludes platform and index overhead.
