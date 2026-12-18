@@ -134,7 +134,7 @@ Hosted Apify MCP server with only these four tools:
 
     https://mcp.apify.com?tools=nocturntools/ro-supplier-monitor,nocturntools/ro-supplier-financial-health,nocturntools/ro-supplier-litigation,nocturntools/ro-efactura-supplier-check
 
-Documented at <https://docs.apify.com/platform/integrations/mcp>.
+Route the same way as with the CLI: ANAF status comes from `ro-supplier-monitor` (use `checkDate` for a past date); `ro-efactura-supplier-check` is only for invoices. The server needs Apify sign-in (OAuth) or an `Authorization: Bearer` header. Documented at <https://docs.apify.com/platform/integrations/mcp>.
 
 #### Monitoring (only changes)
 
@@ -160,6 +160,8 @@ One dataset row per company (per invoice for e-Factura). Every row has `cui` (`s
 - **LOW:** all checks `OK` (or `NO_CASES` for court cases) and none of the above.
 - **Natural-person entities (PFA / II / IF):** balance-sheet and court checks return `SKIPPED_NATURAL_PERSON`; give the verdict from ANAF status alone and say so.
 - **INCOMPLETE:** any check returned `SOURCE_ERROR` / `ERROR` or timed out. Never report LOW for a company whose check did not complete; say which source failed and offer a re-run.
+
+Court flags (`ACTIVE_AS_DEFENDANT` aside) count every case in the search window, closed ones included, and `CRIMINAL_CASE_AS_DEFENDANT` also covers a party with civil liability (*parte responsabilă civilmente*). Before quoting one, check `cases[].active` and `roleOfCompany` and say whether the case is still open. For a large company the case list can be hundreds of rows: read counts and flags first, then only the cases behind a flag.
 
 Lead with the HIGH companies, then MEDIUM, and quote the flag and its date (e.g. "inactive since 2025-03-01"). This is a screening aid from public registers, not legal or tax advice.
 
