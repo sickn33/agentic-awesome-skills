@@ -52,6 +52,9 @@ Agentic Awesome Skills is a library of 3,845+ installable skills for AI coding a
     <td align="center" width="230"><a href="https://docs.capy.ai/faq"><img src="https://docs.capy.ai/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>Capy</strong></a></td>
     <td align="center" width="230"><a href="https://t3.codes/docs/tools"><img src="https://t3.codes/apple-touch-icon.png" width="24" height="24" align="middle" alt=""> <strong>T3 Code</strong></a></td>
   </tr>
+  <tr>
+    <td align="center" width="230"><a href="https://goldvmmanager.com/"><img src="https://goldvmmanager.com/assets/og-cover-20261216.jpg" width="24" height="24" align="middle" alt=""> <strong>Gold VM Manager</strong></a></td>
+  </tr>
 </table>
 
 ### About the project
