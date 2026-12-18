@@ -21,18 +21,32 @@ const {
 } = await import("../dist/test-worker.mjs");
 function ctx() {
   const db = new DatabaseSync(":memory:");
+  let kv = new Map();
   const context = {
     waitUntil() {},
     alarmAt: null,
     storage: {
+      kv: {
+        get: key => structuredClone(kv.get(key)),
+        put: (key, value) => { kv.set(key, structuredClone(value)); },
+        delete: key => kv.delete(key),
+      },
       setAlarm: async (time) => { context.alarmAt = time; },
+      getAlarm: async () => context.alarmAt,
+      async deleteAll() {
+        kv.clear();
+        db.exec("DROP TABLE IF EXISTS session_state_chunks; DROP TABLE IF EXISTS session_state");
+        context.alarmAt = null;
+      },
       transactionSync(run) {
+        const before = new Map(kv);
         db.exec("BEGIN");
         try {
           const result = run();
           db.exec("COMMIT");
           return result;
         } catch (error) {
+          kv = before;
           db.exec("ROLLBACK");
           throw error;
         }
@@ -597,6 +611,7 @@ test("large SQLite snapshots retain all manifest sessions across eviction", { sk
   const name = "reviewed:" + client.session;
   const instance = env.SESSIONS.get(name);
   assert.ok(instance.sql.exec("SELECT position FROM session_state_chunks").toArray().length > 1);
+  assert.equal(instance.ctx.storage.kv.get("session"), undefined);
   env.SESSIONS.evict(name);
   const inspected = successfulPayload(await client.tool("inspect_stack", { manifest: first.manifest }));
   assert.equal(inspected.manifestDigest, first.manifestDigest);
@@ -606,7 +621,90 @@ test("large SQLite snapshots retain all manifest sessions across eviction", { sk
   const deleted = await client.invoke("ping");
   assert.equal(deleted.response.status, 404);
   assert.equal(deleted.data.code, "AAS_SESSION_NOT_FOUND");
-  assert.deepEqual(env.SESSIONS.get(name).sql.exec("SELECT position FROM session_state_chunks").toArray(), []);
+  assert.deepEqual(env.SESSIONS.get(name).sql.exec("SELECT name FROM sqlite_master WHERE type='table'").toArray(), []);
+});
+
+test("unknown handles never create tables and final expiry frees only the named object's storage", async t => {
+  let now = Date.UTC(2026, 11, 19, 9);
+  t.mock.method(Date, "now", () => now);
+  const context = ctx();
+  const tables = () => context.storage.sql.exec("SELECT name FROM sqlite_master WHERE type='table'").toArray();
+  const session = new CoreSession(context, env);
+  const send = (target, method) => target.fetch(new Request("https://session.internal/", {
+    method: "POST", headers: { "x-profile": "reviewed", "x-product": "2" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: { protocolVersion: "2025-06-18" } }),
+  }));
+  assert.equal((await send(session, "ping")).status, 404);
+  assert.deepEqual(tables(), []);
+  assert.equal(context.storage.kv.get("session"), undefined);
+  assert.equal((await send(session, "initialize")).status, 200);
+  assert.deepEqual(tables(), []);
+  assert.equal(context.storage.kv.get("session").count, 1);
+  assert.equal(context.alarmAt, now + 1200001);
+  now = context.alarmAt;
+  await new CoreSession(context, env).alarm();
+  assert.deepEqual(context.storage.kv.get("session"), {
+    profile: "reviewed", product: 1, expires_at: now - 1, state_json: "",
+  });
+  now = context.alarmAt;
+  const final = new CoreSession(context, env);
+  await final.alarm();
+  assert.equal(context.storage.kv.get("session"), undefined);
+  assert.deepEqual(tables(), []);
+  assert.equal(context.alarmAt, null);
+  assert.equal((await send(final, "ping")).status, 404);
+  await new CoreSession(context, env).alarm();
+  assert.deepEqual(tables(), []);
+});
+
+test("existing SQL sessions remain readable and expire in the original layout", { skip: !durableSessions }, async t => {
+  let now = Date.UTC(2026, 11, 19, 9);
+  t.mock.method(Date, "now", () => now);
+  const context = ctx();
+  const actor = () => new CoreSession(context, env);
+  const send = (method, profile = "reviewed") => actor().fetch(new Request("https://session.internal/", {
+    method: "POST", headers: { "x-profile": profile, "x-product": "2" },
+    body: JSON.stringify({ jsonrpc: "2.0", method,
+      ...(method === "notifications/initialized" ? {} : { id: 1 }), params: { protocolVersion: "2025-06-18" } }),
+  }));
+  assert.equal((await send("initialize")).status, 200);
+  const row = context.storage.kv.get("session");
+  actor().createTables();
+  const sql = context.storage.sql;
+  sql.exec("INSERT INTO session_state VALUES (1, ?, ?, ?, ?, ?, ?)",
+    row.created, row.expires_at, row.count, row.profile, row.product, row.state_json);
+  context.storage.kv.delete("session");
+  assert.equal((await send("notifications/initialized")).status, 202);
+  assert.equal((await send("tools/list", "full")).status, 404);
+  assert.equal((await (await send("tools/list")).json()).result.tools.length, 10);
+  assert.equal(actor().readSnapshot().count, 3);
+  assert.equal(context.storage.kv.get("session"), undefined);
+  now = context.alarmAt;
+  await actor().alarm();
+  assert.equal(actor().readSnapshot().state_json, "");
+  now = context.alarmAt;
+  await actor().alarm();
+  assert.deepEqual(sql.exec("SELECT name FROM sqlite_master WHERE type='table'").toArray(), []);
+});
+
+test("failed promotion to a large snapshot rolls back both stores", { skip: !durableSessions }, async t => {
+  const context = ctx();
+  const session = new CoreSession(context, env);
+  Object.assign(session, { created: 1, expiresAt: 1200001, count: 1, server: { exportState: () => ({}) } });
+  session.saveSnapshot("reviewed", true);
+  const original = session.readSnapshot();
+  assert.equal(original.state_json, "{}");
+  const { sql } = context.storage;
+  const exec = sql.exec.bind(sql);
+  t.mock.method(sql, "exec", (query, ...values) => {
+    if (query.startsWith("INSERT INTO session_state_chunks")) throw Error("interrupted");
+    return exec(query, ...values);
+  });
+  session.server.exportState = () => ({ text: "x".repeat(500001) });
+  assert.throws(() => session.saveSnapshot("reviewed", true), /interrupted/);
+  assert.deepEqual(session.readSnapshot(), original);
+  assert.deepEqual(new CoreSession(context, env).readSnapshot(), original);
+  assert.deepEqual(sql.exec("SELECT name FROM sqlite_master WHERE type='table'").toArray(), []);
 });
 
 test("selection distinguishes TTL expiry, including after the alarm, from unknown and deleted handles", { skip: !durableSessions }, async (t) => {
@@ -854,6 +952,10 @@ test("same catalog cannot mask a changed Worker deployment", async () => {
   const { matchesCandidate } = (await import("../deploy.cjs")).default;
   const health = await (await worker.fetch(new Request("https://test/health"), env)).json();
   assert.equal(matchesCandidate(health), true);
+  const enableAt = Date.UTC(2026, 11, 19, 12, 45);
+  assert.equal(matchesCandidate(health, enableAt), false);
+  assert.equal(matchesCandidate({ ...health, quotaEnabledAt: enableAt }), false);
+  assert.equal(matchesCandidate({ ...health, quotaEnabledAt: enableAt }, enableAt), true);
   assert.equal(matchesCandidate({ ...health, runtimeDigest: undefined }), false);
   assert.equal(matchesCandidate({ ...health, runtimeDigest: "0".repeat(64) }), false);
   assert.equal(matchesCandidate({ ...health, catalogVersion: "0.0.0" }), false);
@@ -879,7 +981,7 @@ async function modern(method, params = {}, options = {}) {
   options.edit?.(headers, body);
   const response = await worker.fetch(new Request("https://test" + (options.path ?? "/mcp"), {
     method: "POST", headers, body: JSON.stringify(body),
-  }), options.env ?? env);
+  }), options.env ?? env, options.ctx);
   for (const key of ["mcp-session-id", "x-profile", "x-outcome", "x-smoke", "x-expires-at", "x-code"])
     assert.equal(response.headers.has(key), false, key);
   return { response, data: await response.json() };
@@ -1068,4 +1170,167 @@ test("both protocol eras share the same admission and start limits", async t => 
   assert.equal(burst.filter(r => r.response.status === 200).length, 74);
   assert.equal(burst.filter(r => r.response.status === 429 && r.data.scope === "minute").length, 4);
   assert.equal((await old.invoke("ping")).response.status, 429);
+});
+
+test("the optional ledger carries both quota layouts once and fails closed on ambiguous results", async t => {
+  const enableAt = Date.UTC(2026, 11, 19, 12, 15);
+  const day = Math.floor(enableAt / 86400000);
+  const minute = enableAt / 60000;
+  let now = enableAt - 1000;
+  t.mock.method(Date, "now", () => now);
+  const config = {
+    connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",
+    key: "9".repeat(64), enableAt,
+  };
+  const local = { ...env, AAS_QUOTA: JSON.stringify(config) };
+  const storage = ctx();
+  const sql = storage.storage.sql;
+  const guard = new QuotaGuard(storage, local);
+  const ip = "192.0.2.174";
+  const { createHash } = await import("node:crypto");
+  const hash = createHash("sha256").update(ip).digest("hex");
+  for (const [key, count] of [[`day:${day}`, 17], [`ip:${hash}:${day}`, 13]]) {
+    sql.exec("INSERT INTO quota VALUES (?, ?, ?)", key, count, (day + 1) * 86400000);
+  }
+  local.GUARD = { idFromName: n => n, get: () => guard };
+  const tasks = [];
+  const options = { ip, env: local, ctx: { waitUntil(task) { tasks.push(task); } } };
+  const requests = [];
+  const observations = [];
+  const codes = [5, 0, "timeout", 0, 7, "timeout", "timeout", "timeout", "timeout", "redirect", 6, 0];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (JSON.parse(init.body).query.includes("record_tool")) {
+      observations.push(JSON.parse(init.body));
+      return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [["1"]] });
+    }
+    requests.push(JSON.parse(init.body));
+    const code = codes.shift();
+    if (code === "timeout") throw Error("simulated failure, fixture");
+    if (code === "redirect") return Response.redirect("https://example.org/", 307);
+    return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [[String(code)]] });
+  });
+  assert.equal((await (await worker.fetch(new Request("https://test/health"), local)).json()).quotaEnabledAt, enableAt);
+  assert.equal((await modern("server/discover", {}, options)).response.status, 200);
+  assert.equal(requests.length, 0);
+  assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute - 1, 1, 1]);
+  now += 1000;
+  assert.equal((await modern("server/discover", {}, options)).response.status, 200);
+  assert.deepEqual(requests[1].params.slice(5), [18, 14, minute, 0, 0].map(String));
+  assert.equal(requests[0].params[2], "5");
+  assert.equal(requests[1].params[1], requests[0].params[1]);
+  const call = () => modern("tools/call", { name: "search_skills", arguments: { query: "private-search" } }, options);
+  assert.equal((await call()).response.status, 200);
+  assert.equal(requests[2].params[2], "9");
+  assert.deepEqual(requests[2], requests[3]);
+  assert.notEqual(requests[1].params[4], requests[2].params[4]);
+  const denied = await call();
+  assert.equal(denied.response.status, 429);
+  assert.equal(denied.data.scope, "storage-day");
+  assert.equal(denied.response.headers.get("retry-after"), "42300");
+  assert.equal(tasks.length, 2);
+  await Promise.all(tasks);
+  assert.equal(sql.exec("SELECT count(*) AS n FROM daily_tools").toArray()[0].n, 0);
+  assert.equal(observations.length, 1);
+  assert.equal(observations[0].params[2], "search_skills");
+  assert.match(observations[0].params[1], /^[a-f0-9]{64}$/);
+  assert.equal(storage.alarmAt, (day + 1) * 86400000 + 1);
+  assert.equal(guard.deferred.get(day + "/search_skills/throttled/429"), 1);
+  for (let i = 0; i < 3; i++) {
+    const result = await call();
+    assert.equal(result.response.status, 503);
+    assert.equal(result.data.code, "AAS_TEMPORARILY_UNAVAILABLE");
+    assert.equal(result.response.headers.get("retry-after"), "60");
+    assert.doesNotMatch(JSON.stringify(result.data), /fixture/);
+  }
+  assert.equal(requests.length, 11);
+  assert.deepEqual(requests[5], requests[6]);
+  assert.deepEqual(requests[6], requests[7]);
+  assert.deepEqual(requests[7], requests[8]);
+  assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute, 0, 0]);
+  await assert.rejects(guard.fetch(new Request("https://guard.internal/", {
+    method: "POST", body: JSON.stringify({ ip: hash }),
+  })), /Quota handover/);
+  const old = await worker.fetch(new Request("https://test/mcp/v1", {
+    method: "POST", headers: { "cf-connecting-ip": ip, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }),
+  }), local);
+  assert.equal(old.status, 200);
+  assert.equal(requests.at(-1).params[2], "2");
+  const transport = old.headers.get("mcp-session-id");
+  assert.ok(transport);
+  const wire = JSON.stringify(requests);
+  for (const value of [ip, hash, transport, "private-search", "search_skills", config.key]) assert.ok(!wire.includes(value));
+  local.AAS_QUOTA = "invalid";
+  assert.equal((await call()).response.status, 503);
+  assert.equal(requests.length, 12);
+  for (const value of [ip, hash, transport, "private-search", config.key, requests[2].params[1], requests[2].params[4]])
+    assert.ok(!JSON.stringify(observations).includes(value));
+  now = storage.alarmAt;
+  await guard.alarm();
+  for (const table of ["quota_windows", "quota"])
+    assert.deepEqual(sql.exec("SELECT * FROM " + table).toArray(), []);
+});
+
+test("recovery bursts share a write and keep their original UTC day", t => {
+  let now = Date.UTC(2026, 11, 19, 23, 59, 15);
+  t.mock.method(Date, "now", () => now);
+  const day = Math.floor(now / 86400000);
+  const guard = new QuotaGuard(ctx(), { AAS_QUOTA: "bound" });
+  const restore = day => guard.recordTool({
+    day, tool: "__session__", outcome: "recovered", code: "eviction", elapsedMs: 0,
+  });
+  const counts = () => guard.sql.exec(
+    "SELECT day, outcome, calls FROM daily_tools ORDER BY day, outcome",
+  ).toArray().map(row => ({ ...row }));
+  for (let i = 0; i < 100; i++) restore(day);
+  guard.recordThrottled(day, "get_skill");
+  assert.deepEqual(counts(), [{ day, outcome: "recovered", calls: 1 }]);
+  now += 60000;
+  restore(day + 1);
+  assert.deepEqual(counts(), [
+    { day, outcome: "recovered", calls: 100 },
+    { day, outcome: "throttled", calls: 1 },
+    { day: day + 1, outcome: "recovered", calls: 1 },
+  ]);
+  assert.equal(guard.deferred.size, 0);
+});
+
+test("the staged Worker checks the database only for a short-lived deploy signature", async t => {
+  const { probeSignature } = await import("../quota.mjs");
+  let now = Date.UTC(2026, 11, 19, 12, 0, 40);
+  t.mock.method(Date, "now", () => now);
+  const config = {
+    connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",
+    key: "9".repeat(64), enableAt: Date.UTC(2026, 11, 19, 12, 45),
+  };
+  const signed = probeSignature(config);
+  const local = { ...env, AAS_QUOTA: JSON.stringify(config) };
+  const read = signature => worker.fetch(new Request("https://test/health", {
+    headers: signature ? { "x-aas-quota-probe": signature } : {},
+  }), local);
+  let reachable = true;
+  const fetcher = t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (!reachable) throw Error("fixture");
+    assert.match(JSON.parse(init.body).query, /admit\(-1,/);
+    return Response.json({
+      fields: [19, 16, 16, 16, 23].map((dataTypeID, index) => ({ name: String(index), dataTypeID })),
+      rows: [["aas_admission", "f", "f", "f", "6"]],
+    });
+  });
+  assert.equal((await (await read()).json()).quotaReachable, undefined);
+  assert.equal((await read("0".repeat(64))).status, 403);
+  assert.equal((await read(signed.slice(1))).status, 403);
+  assert.equal(fetcher.mock.callCount(), 0);
+  assert.equal((await (await read(signed)).json()).quotaReachable, true);
+  now += 30000;
+  assert.equal((await read(signed)).status, 200);
+  now += 60000;
+  assert.equal((await read(signed)).status, 403);
+  reachable = false;
+  const offline = await read(probeSignature(config));
+  assert.equal(offline.status, 503);
+  assert.equal(await offline.text(), "");
+  now = config.enableAt;
+  assert.equal((await read(probeSignature(config))).status, 403);
+  assert.equal(fetcher.mock.callCount(), 3);
 });

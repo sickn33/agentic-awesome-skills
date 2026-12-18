@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "esbuild": "0.25.12",
     "wrangler": "4.155.0"
   },
@@ -15,5 +16,8 @@
     "miniflare": {
       "ws": "8.23.1"
     }
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
   }
 }
