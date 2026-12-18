@@ -126,11 +126,14 @@ If a skill saved you time, you can help us review new submissions, test the tool
     <td colspan="2" width="300" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
   </tr>
   <tr>
-    <td colspan="6" height="46" align="center"><a href="https://bf16.ai"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
+    <td colspan="3" height="46" align="center"><a href="https://bf16.ai"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
+    <td colspan="3" height="46" align="center"><a href="https://leaflow.net"><picture><source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/sponsored-en-dark.svg"><img src="https://leaflow.net/badges/sponsored-en-light.svg" height="24" align="middle" alt="Sponsored by Leaflow"></picture></a></td>
   </tr>
 </table>
 
 *Inference supported by [bf16.ai](https://bf16.ai) (1M-context uncensored LLM API · Zero Data Retention)*
+
+*[Leaflow](https://leaflow.net) provides Model API credits for cross-model evaluations of AAS skills.*
 
 *Security tooling support: [Snyk](https://snyk.io/).*
 
