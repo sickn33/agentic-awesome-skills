@@ -64,14 +64,16 @@ Out of scope (the boundary):
 
 | User need | Actor ID | Tier | Best for | Price (pay per event) |
 |-----------|----------|------|----------|------|
-| Is the company active, VAT-registered, inactive at ANAF, deregistered? Also "as of date X" | `nocturntools/ro-supplier-monitor` | community | First and cheapest check; run it for every CUI | $0.002 per company |
-| Is the company financially healthy? | `nocturntools/ro-supplier-financial-health` | community | Negative equity, losses, revenue drop, missing filings, from ANAF balance sheets | $0.005 per company |
-| Is the company in court or insolvency? | `nocturntools/ro-supplier-litigation` | community | portal.just.ro cases by company name: insolvency as debtor, active as defendant, fiscal, labour, criminal | $0.01 per company |
-| Was each invoice's supplier OK on the invoice date? | `nocturntools/ro-efactura-supplier-check` | community | SPV e-Factura ZIP / XML files, or a list of (CUI, date) pairs | $0.002 per invoice |
+| Is the company active, VAT-registered, inactive at ANAF, deregistered? Also "as of date X" | `nocturntools/ro-supplier-monitor` | community | First and cheapest check; run it for every CUI | $0.005 per company |
+| Is the company financially healthy? | `nocturntools/ro-supplier-financial-health` | community | Negative equity, losses, revenue drop, missing filings, from ANAF balance sheets | $0.02 per company |
+| Is the company in court or insolvency? | `nocturntools/ro-supplier-litigation` | community | portal.just.ro cases by company name: insolvency as debtor, active as defendant, fiscal, labour, criminal | $0.05 per company |
+| Was each invoice's supplier OK on the invoice date? | `nocturntools/ro-efactura-supplier-check` | community | SPV e-Factura ZIP / XML files, or a list of (CUI, date) pairs | $0.005 per invoice |
+
+Prices are the Apify Free-plan prices; paid Apify plans pay less (down to $0.0035 / $0.014 / $0.035 / $0.0035 on Business).
 
 Each run also has a small Actor start event. Prices are in USD; check the live price before a large run (see Troubleshooting).
 
-1. **Confirm cost when the list is large.** Full check ≈ $0.017 per company (0.002 + 0.005 + 0.01). 1,000 companies ≈ $17. Tell the user the estimate before runs above ~$5.
+1. **Confirm cost when the list is large.** Full check ≈ $0.075 per company (0.005 + 0.02 + 0.05). 1,000 companies ≈ $75. Tell the user the estimate before runs above ~$5.
 2. **Run the Actors** (the three company checks are independent; run them in parallel).
 3. **Merge by `cui` and give one verdict per company** using the verdict rules below, with the flags that caused it.
 
@@ -167,7 +169,7 @@ Illustrative, not a measured test; real values come from the dataset rows.
 
 ```text
 User request: Check CUI 14399840 before we sign: is it active at ANAF, how do its last balance sheets look, is it in court?
-Inputs: one CUI; full due diligence = ro-supplier-monitor + ro-supplier-financial-health + ro-supplier-litigation (≈ $0.017)
+Inputs: one CUI; full due diligence = ro-supplier-monitor + ro-supplier-financial-health + ro-supplier-litigation (≈ $0.075)
 Expected result: one line, e.g. "14399840 <name>: LOW (ANAF active, VAT-registered; no balance-sheet flags; NO_CASES since 2020)",
   or "HIGH: INACTIVE since <date>" quoting the flag and its date; INCOMPLETE naming the failed source if any check returned SOURCE_ERROR / ERROR.
 ```
