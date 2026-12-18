@@ -190,7 +190,17 @@ esbuild
     ],
   })
   .then(() => {
-    const bytes = fs.readFileSync(path.join(out, "worker.mjs"));
+    // Hash the bundle before stamping its own identity into the health response.
+    const file = path.join(out, "worker.mjs");
+    const source = fs.readFileSync(file, "utf8");
+    const marker = '"__AAS_RUNTIME_SHA256__"';
+    if (source.split(marker).length !== 2) throw Error("Expected one runtime marker");
+    const runtimeDigest = crypto.createHash("sha256").update(source).digest("hex");
+    const bytes = Buffer.from(source.replace(marker, JSON.stringify(runtimeDigest)));
+    fs.writeFileSync(file, bytes);
+    const receipt = path.join(out, "build-receipt.json");
+    const metadata = JSON.parse(fs.readFileSync(receipt, "utf8"));
+    fs.writeFileSync(receipt, JSON.stringify({ ...metadata, runtimeDigest }) + "\n");
     if (gzipSync(bytes).length > 3 * 1024 * 1024) {
       throw Error("Workers Free compressed Worker size exceeded");
     }
