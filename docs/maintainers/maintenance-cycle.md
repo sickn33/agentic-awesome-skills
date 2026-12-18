@@ -289,9 +289,11 @@ Do not create a second correction PR for a known error in an unmerged first PR.
 unless diagnosing a specific failure: it is now an isolated diagnostic preview
 and discards expected generated drift without modifying source main.
 
-After publication, dispatch legacy synchronization in **sickn33/sickn33.github.io**:
-`gh workflow run legacy-redirect-sync.yml --repo sickn33/sickn33.github.io -f live_mode=all`.
-Do not search for that workflow in the catalog repository.
+After publication, run `npm run release:finalize -- X.Y.Z /absolute/private/finalization`
+using a pre-created, privately owned directory with mode `0700` outside any Git checkout.
+It dispatches both `legacy-redirect-sync.yml` passes in **sickn33/sickn33.github.io**,
+so do not dispatch that workflow separately. Do not search for it in the catalog
+repository. See [release finalization](release-finalization.md).
 
 For a read-only fresh-process host check, use the existing verified implementation:
 

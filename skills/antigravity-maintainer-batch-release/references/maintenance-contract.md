@@ -91,10 +91,11 @@ it, with strict protection and administrator enforcement. One consolidated PR
 can replace serial PR check sequences when main stays at the validated base.
 Measure actual elapsed time with the cycle and Actions journals.
 
-Keep all original PRs in the recorded cycle. Verify the replacement merge on
-protected main before the owner closes each original using
-`maintenance:cycle close`, its exact reviewed head and a rationale naming the
-merged replacement. Unresolved originals continue to block cycle verification
+Keep all original PRs in the recorded cycle. After the replacement merges into
+protected main, the owner closes the originals using
+`maintenance:cycle close-consolidated --batch-pr <N>`, which checks the merge,
+its provenance and each exact reviewed head, and posts a rationale naming the
+merged replacement before each closure. Unresolved originals continue to block cycle verification
 and release preparation. Keep the normal protected release PR and publication
 verification after the source cycle.
 
