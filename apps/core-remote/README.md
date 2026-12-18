@@ -2,13 +2,21 @@
 
 The dedicated AAS Core Free account hosts the public `aas-core` Worker. OpenAI calls its existing Streamable HTTP endpoint. Stable AAS catalog releases can refresh this server without changing the plugin ZIP.
 
-The release workflow uses the immutable published GitHub tag and verifies its catalog digest, file payloads, and published MCP tool definitions. It rejects incompatible tool changes, downgrades, and builds above the Workers Free size and asset limits. The deployment verifies live catalog identity and exercises all nine tools. If a known candidate fails the live checks, the deployment restores the previous Worker version. An unknown deployment result requires inspection.
+The release workflow uses the immutable published GitHub tag and verifies its catalog digest, file payloads, and published MCP tool definitions. It rejects incompatible tool changes, downgrades, and builds above the Workers Free size and asset limits. Deployment checks the live catalog and runtime identities, the nine legacy tools, the ten product tools, stateless discovery and reads, and direct access denial for an internal asset. If a known candidate fails the live checks, the deployment restores the previous Worker version. An unknown deployment result requires inspection.
 
 For the initial catch-up, run **AAS Core catalog deploy** from protected main with the published tag and `deploy: false`. Set `AAS_CORE_CLOUDFLARE_API_TOKEN` in GitHub Actions to a token with Workers Scripts write access restricted to the dedicated account. Run the same tag with `deploy: true` and verify the live result. Then set the repository variable `AAS_CORE_AUTO_DEPLOY` to `true` to enable production deploys for future stable releases. Turn it off to pause automated deploys.
 
 Use only the existing dedicated Workers Free account. The workflow uses a standard runner in the public repository and needs no paid service, billing credentials, or deployment access to other sites. Application throttles and the account's platform quota both apply. Rejected requests can still count against the platform allowance.
 
 The OpenAI domain verification response and the reviewed demo are intentionally public and remain available at their existing URLs.
+
+### Transport and storage
+
+The product endpoints `/mcp` and `/mcp/full` support [MCP 2026-07-28 over Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). Send the protocol version and client capabilities in each request's `params._meta` together with the corresponding HTTP headers. The optional `server/discover` call and ordinary tools and resources run without a transport session, snapshot or cleanup alarm. Clients can cache discovery and lists for five minutes per endpoint. Use a private `selectionHandle` for operations that need a shared audit trail.
+
+Clients using `initialize` and `notifications/initialized` keep their existing sessions on all three endpoints. The nine-tool `/mcp/v1` endpoint only supports that handshake. Both transports share the same admission limits. Discovery, initialization and audited selection starts share the start limit.
+
+The build checks the release inventory before sharing one verified content record between `get_skill`, `resources/read` and `read_skill_file` for `SKILL.md`. Only the public demo and exact, unsupported OAuth discovery paths bypass the Worker. Keep all other asset paths behind the Worker so catalog reads obey endpoint policy. The runtime digest covers the built code, asset names, demo bytes and Wrangler configuration.
 
 ### Codex plugin update
 

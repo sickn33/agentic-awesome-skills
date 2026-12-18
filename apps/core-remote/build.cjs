@@ -53,12 +53,11 @@ for (const skill of catalog.skills) {
   const sections = markdownSections(markdown);
   const limitations = extractLimitations(markdown, 380, sections);
   const op = extractOperationalMetadata(markdown, doc, sections);
+  asset(bytes);
   payloads[skill.id] = {
-    content: asset(bytes),
     ...(typeof source === "string" && source.trim() && { source: source.trim().slice(0, 400) }),
     ...(limitations && { limitations }),
     ...(Object.keys(op).length && { op }),
-    files: {},
   };
   for (const f of skill.untrustedFiles || []) {
     if (f.type !== "file" || f.size > MAX_READ_BYTES) continue;
@@ -68,7 +67,13 @@ for (const skill of catalog.skills) {
     if (bytes.length !== f.size || digest !== f.sha256) {
       throw Error("Support payload differs from the release inventory: " + relativePath);
     }
-    payloads[skill.id].files[f.path] = asset(bytes);
+    // The verified content record already contains exactly these bytes.
+    // Avoid a second upload and a second asset index in the Worker.
+    if (f.path === "SKILL.md") {
+      if (!bytes.equals(Buffer.from(prose))) throw Error("SKILL.md differs from the verified content record");
+    } else {
+      asset(bytes);
+    }
   }
 }
 const view = require("./reviewed.cjs").reviewedView(catalog.skills, require("./reviewed-bundles.json"));
@@ -91,7 +96,8 @@ if (topicSearch) {
   ]));
 }
 fs.writeFileSync(path.join(out, "topic-shards.json"), JSON.stringify(shardAssets));
-const assetCount = fs.readdirSync(path.join(out, "assets")).length;
+const assetNames = fs.readdirSync(path.join(out, "assets")).sort();
+const assetCount = assetNames.length;
 if (assetCount > 20000) throw Error("Workers Free asset count exceeded");
 fs.writeFileSync(path.join(out, "catalog.json"), JSON.stringify(catalog));
 fs.writeFileSync(path.join(out, "bootstrap.json"), JSON.stringify(bootstrap));
@@ -190,12 +196,18 @@ esbuild
     ],
   })
   .then(() => {
-    // Hash the bundle before stamping its own identity into the health response.
+    // Include routing and bindings as well as code. Catalog asset names are
+    // content hashes. The public demo is served at a stable URL.
     const file = path.join(out, "worker.mjs");
     const source = fs.readFileSync(file, "utf8");
     const marker = '"__AAS_RUNTIME_SHA256__"';
     if (source.split(marker).length !== 2) throw Error("Expected one runtime marker");
-    const runtimeDigest = crypto.createHash("sha256").update(source).digest("hex");
+    const identity = crypto.createHash("sha256")
+      .update(source).update("\0")
+      .update(fs.readFileSync(path.join(__dirname, "wrangler.jsonc"))).update("\0")
+      .update(JSON.stringify(assetNames)).update("\0");
+    if (assetNames.includes("demo")) identity.update(fs.readFileSync(demo));
+    const runtimeDigest = identity.digest("hex");
     const bytes = Buffer.from(source.replace(marker, JSON.stringify(runtimeDigest)));
     fs.writeFileSync(file, bytes);
     const receipt = path.join(out, "build-receipt.json");

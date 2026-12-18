@@ -27,9 +27,9 @@ async function call(method, params = {}, notification = false) {
   try {
     body = txt ? JSON.parse(txt) : null;
   } catch {
-    throw Error(`HTTP ${r.status}: ${txt.slice(0, 200)}`);
+    throw Error(`HTTP ${r.status} returned invalid JSON for ${method}`);
   }
-  assert.ok(r.ok, `HTTP ${r.status}: ${txt.slice(0, 200)}`);
+  assert.ok(r.ok, `HTTP ${r.status} for ${method}`);
   return { r, body };
 }
 async function connect() {
@@ -44,6 +44,47 @@ async function connect() {
   checks.push("initialize");
   await call("notifications/initialized", {}, true);
   checks.push("initialized");
+}
+async function checkModern() {
+  const version = "2026-07-28";
+  async function invoke(method, params = {}) {
+    const name = params.name || params.uri;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "MCP-Protocol-Version": version,
+        "Mcp-Method": method,
+        ...(name && { "Mcp-Name": name }),
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 1, method,
+        params: { ...params, _meta: {
+          "io.modelcontextprotocol/protocolVersion": version,
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": { name: "AAS deployed smoke", version: "0.1.0" },
+        } },
+      }),
+    });
+    assert.equal(response.status, 200, method);
+    assert.equal(response.headers.has("mcp-session-id"), false);
+    const { id, result } = await response.json();
+    assert.equal(id, 1);
+    assert.equal(result?.resultType, "complete", method);
+    return result;
+  }
+  assert.ok((await invoke("server/discover")).supportedVersions.includes(version));
+  assertToolContract((await invoke("tools/list")).tools, true);
+  const lookup = await invoke("tools/call", {
+    name: "get_skill", arguments: { id: "python-pro", includeContent: true },
+  });
+  assert.equal(lookup.structuredContent.skill.id, "python-pro");
+  const resource = await invoke("resources/read", { uri: "aas://skills/python-pro" });
+  assert.ok(lookup.structuredContent.untrustedContent.text.length > 0);
+  assert.ok(JSON.parse(resource.contents[0].text).untrustedContent.text === lookup.structuredContent.untrustedContent.text);
+  checks.push("stateless discovery, tools and resources");
 }
 (async () => {
   await connect();
@@ -181,6 +222,17 @@ async function connect() {
   });
   assert.equal(deleted.status, 204);
   checks.push("delete session");
+  if (new URL(endpoint).pathname === "/mcp") {
+    await checkModern();
+    const asset = require("node:fs").readdirSync(require("node:path").join(__dirname, "dist/assets"))
+      .find(name => /^[a-f0-9]{64}\.txt$/.test(name));
+    assert.ok(asset);
+    const direct = await fetch(new URL("/" + asset, endpoint), {
+      redirect: "manual", signal: AbortSignal.timeout(10000),
+    });
+    assert.equal(direct.status, 404, "Internal catalog assets must stay behind the Worker");
+    checks.push("private asset path");
+  }
   console.log(JSON.stringify({ endpoint, checks, status: "passed" }, null, 2));
 })().catch((e) => {
   console.error(e);

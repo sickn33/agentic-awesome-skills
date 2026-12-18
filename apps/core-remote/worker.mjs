@@ -8,6 +8,9 @@ import topicShards from "./dist/topic-shards.json";
 import topicShard from "./topic-shard.cjs";
 import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
+import versions from "../../tools/lib/aas-v1/versions.js";
+import { isStateless, statelessRequest, validateStateless } from "./stateless.mjs";
+import fileLimits from "../../tools/lib/aas-v1/skill-files.js";
 import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
 import view from "./dist/reviewed.json";
@@ -316,10 +319,7 @@ export class CoreSession extends DurableObject {
     const catalog = profile === "full" || profile === "legacy" ? fullCatalog : reviewedCatalog;
     const newAudit = req.headers.get("x-new-audit") === "1";
     const initialize = newAudit || body.method === "initialize";
-    const makeServer = () => new McpServer({
-      root: "/aas", catalog,
-      ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(this.env.ASSETS, terms) }),
-    });
+    const makeServer = () => makeRuntime(this.env, catalog);
     try {
       if (!this.server) {
         const row = this.sql.exec("SELECT * FROM session_state WHERE id = 1").toArray()[0];
@@ -375,7 +375,9 @@ export class CoreSession extends DurableObject {
         });
       }
       this.count++;
-      const response = await this.dispatch(body, profile, product, catalog, newAudit, this.isSmoke(req));
+      const response = await dispatch(this.env, this.server, body, profile, catalog, {
+        smoke: this.isSmoke(req), auditExpiry: newAudit ? this.expiresAt : undefined,
+      });
       if (durableSessions) this.saveSnapshot(profile, product);
       return response;
     } catch {
@@ -402,144 +404,164 @@ export class CoreSession extends DurableObject {
       /* Recovery telemetry is best-effort. */
     }
   }
-
-  async dispatch(body, profile, product, catalog, newAudit, smoke) {
-    const args = body.params?.arguments;
-    if (
-      product &&
-      body.method === "tools/call" &&
-      this.server.initialized &&
-      Object.hasOwn(body, "id") &&
-      args &&
-      (Object.hasOwn(args, "selectionHandle") ||
-        Object.hasOwn(args, "startSelection"))
-    ) {
-      const start = args.startSelection === true;
-      const handle = start
-        ? crypto.randomUUID().replaceAll("-", "") +
-          crypto.randomUUID().replaceAll("-", "")
-        : args.selectionHandle;
-      const schema = productTools.find((t) => t.name === body.params.name)
-        ?.inputSchema.properties;
-      if (
-        !schema?.selectionHandle ||
-        !/^[a-f0-9]{64}$/.test(handle || "") ||
-        typeof handle !== "string" ||
-        (Object.hasOwn(args, "startSelection") &&
-          (!start ||
-            !schema.startSelection ||
-            Object.hasOwn(args, "selectionHandle")))
-      )
-        return json(
-          this.server.rpcError(
-            body.id,
-            -32602,
-            "Invalid selection handle or startSelection",
-          ),
-        );
-      delete args.startSelection;
-      delete args.selectionHandle;
-      const audit = this.env.SESSIONS.get(
-        this.env.SESSIONS.idFromName(profile + ":selection:" + handle),
-      );
-      const response = await audit.fetch(
-        new Request("https://session.internal/", {
-          method: "POST",
-          headers: { "x-profile": profile, "x-product": "2", "x-new-audit": start ? "1" : "0", "x-smoke": smoke ? "1" : "0" },
-          body: JSON.stringify(body),
-        }),
-      );
-      if (response.status === 404) {
-        const { code, reason, expiresAt } = await response.json();
-        const expired = code === "AAS_SESSION_EXPIRED" && reason === "ttl-expired";
-        const selectionCode = expired ? "AAS_SELECTION_EXPIRED" : "AAS_SELECTION_NOT_FOUND";
-        const nextStep = "Start a new audited search with startSelection: true and repeat the selection.";
-        return json(this.server.rpcError(body.id, -32602,
-          expired ? "Selection expired." : "Selection handle not found for this endpoint.", {
-            code: selectionCode,
-            reason: expired ? "ttl-expired" : "not-found",
-            ...(expired && { expiresAt }),
-            nextStep,
-          }), 200, { "x-outcome": "error", "x-code": selectionCode, "x-smoke": smoke ? "1" : "0" });
-      }
-      if (!response.ok) return response;
-      const rpc = await response.json();
-      const headers = new Headers(response.headers);
-      if (start && rpc.result && !rpc.result.isError) {
-        rpc.result = withPayload(rpc.result, {
-          selectionHandle: handle,
-          expiresAt: headers.get("x-expires-at"),
-        });
-      }
-      headers.delete("x-expires-at");
-      if (smoke) headers.set("x-smoke", "1");
-      return json(rpc, 200, Object.fromEntries(headers));
-    }
-    let id = args?.id;
-    if (body.method === "resources/read")
-      id = /^aas:\/\/skills\/([a-z0-9._-]+)$/.exec(body.params?.uri || "")?.[1];
-    const skill = catalog.skills.find((s) => s.id === id),
-      entry = payloads[id];
-    if (skill && entry) {
-      let file,
-        asset,
-        offset = 0,
-        total;
-      if (
-        (body.params?.name === "get_skill" && args.includeContent === true) ||
-        body.method === "resources/read"
-      ) {
-        asset = entry.content;
-        file = "/aas/data/aas-v1/skill-content.v1.ndjson";
-        offset = skill.untrustedContentRef.offset;
-        total = offset + skill.untrustedContentRef.length;
-      } else if (
-        body.params?.name === "read_skill_file" &&
-        Object.hasOwn(entry.files, args.path)
-      ) {
-        asset = entry.files[args.path];
-        file = posix.join(
-          "/aas",
-          posix.dirname(skill.untrustedContentPath),
-          args.path,
-        );
-      }
-      if (asset) {
-        const r = await this.env.ASSETS.fetch(
-          "https://assets.internal/" + asset,
-        );
-        if (!r.ok) return json({ error: "Catalog content unavailable" }, 503);
-        const b = Buffer.from(await r.arrayBuffer());
-        virtualFs.put(file, b, offset, total ?? b.length);
-      }
-    }
-    const result = product
-      ? await productRequest(this.server, body, catalog, payloads)
-      : await this.server.handle(body);
-    if (body.method === "initialize" && result?.result)
-      result.result.instructions = result.result.instructions.replace(
-        "Local read-only",
-        "Remote read-only",
-      );
-    if (result?.result && body.method === "initialize" && profile === "reviewed")
-      result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
-    return result === null
-      ? new Response(null, { status: 202 })
-      : json(result, 200, {
-          "x-outcome":
-            result.error || result.result?.isError
-              ? "error"
-              : result.result?.structuredContent?.totalMatches === 0
-                ? "empty"
-                : "success",
-          "x-code":
-            result.result?.structuredContent?.code ||
-            String(result.error?.code || "ok"),
-          "x-smoke": smoke ? "1" : "0",
-          ...(newAudit && { "x-expires-at": new Date(this.expiresAt).toISOString() }),
-        });
-  }
 }
+
+function makeRuntime(env, catalog) {
+  return new McpServer({
+    root: "/aas", catalog,
+    ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(env.ASSETS, terms) }),
+  });
+}
+
+async function serveStateless(env, body, profile) {
+  const catalog = profile === "reviewed" ? reviewedCatalog : fullCatalog;
+  const runtime = makeRuntime(env, catalog);
+  return statelessRequest(runtime, body, profile === "reviewed", (request, complete) =>
+    dispatch(env, runtime, request, profile, catalog, {
+      smoke: runtime.clientInfo?.name === SMOKE_CLIENT, complete,
+    }));
+}
+
+async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpiry, complete }) {
+  const product = profile !== "legacy";
+  const args = body.params?.arguments;
+  if (
+    product &&
+    body.method === "tools/call" &&
+    runtime.initialized &&
+    Object.hasOwn(body, "id") &&
+    args &&
+    (Object.hasOwn(args, "selectionHandle") ||
+      Object.hasOwn(args, "startSelection"))
+  ) {
+    const start = args.startSelection === true;
+    const handle = start
+      ? crypto.randomUUID().replaceAll("-", "") +
+        crypto.randomUUID().replaceAll("-", "")
+      : args.selectionHandle;
+    const schema = productTools.find((t) => t.name === body.params.name)
+      ?.inputSchema.properties;
+    if (
+      !schema?.selectionHandle ||
+      typeof handle !== "string" ||
+      !/^[a-f0-9]{64}$/.test(handle) ||
+      (Object.hasOwn(args, "startSelection") &&
+        (!start ||
+          !schema.startSelection ||
+          Object.hasOwn(args, "selectionHandle")))
+    )
+      return json(
+        runtime.rpcError(
+          body.id,
+          -32602,
+          "Invalid selection handle or startSelection",
+        ),
+      );
+    delete args.startSelection;
+    delete args.selectionHandle;
+    const audit = env.SESSIONS.get(
+      env.SESSIONS.idFromName(profile + ":selection:" + handle),
+    );
+    const response = await audit.fetch(
+      new Request("https://session.internal/", {
+        method: "POST",
+        headers: { "x-profile": profile, "x-product": "2", "x-new-audit": start ? "1" : "0", "x-smoke": smoke ? "1" : "0" },
+        body: JSON.stringify(body),
+      }),
+    );
+    if (response.status === 404) {
+      const { code, reason, expiresAt } = await response.json();
+      const expired = code === "AAS_SESSION_EXPIRED" && reason === "ttl-expired";
+      const selectionCode = expired ? "AAS_SELECTION_EXPIRED" : "AAS_SELECTION_NOT_FOUND";
+      const nextStep = "Start a new audited search with startSelection: true and repeat the selection.";
+      return json(runtime.rpcError(body.id, -32602,
+        expired ? "Selection expired." : "Selection handle not found for this endpoint.", {
+          code: selectionCode,
+          reason: expired ? "ttl-expired" : "not-found",
+          ...(expired && { expiresAt }),
+          nextStep,
+        }), 200, { "x-outcome": "error", "x-code": selectionCode, "x-smoke": smoke ? "1" : "0" });
+    }
+    if (!response.ok) return response;
+    const rpc = await response.json();
+    const headers = new Headers(response.headers);
+    if (start && rpc.result && !rpc.result.isError) {
+      rpc.result = withPayload(rpc.result, {
+        selectionHandle: handle,
+        expiresAt: headers.get("x-expires-at"),
+      });
+    }
+    headers.delete("x-expires-at");
+    if (smoke) headers.set("x-smoke", "1");
+    if (complete && rpc.result) rpc.result = complete(rpc.result);
+    return json(rpc, 200, Object.fromEntries(headers));
+  }
+  let id = args?.id;
+  if (body.method === "resources/read")
+    id = typeof body.params?.uri === "string" ? /^aas:\/\/skills\/([a-z0-9._-]+)$/.exec(body.params.uri)?.[1] : undefined;
+  const skill = id && catalog.skills.find((s) => s.id === id);
+  if (skill) {
+    const inventory = body.method === "tools/call" && body.params?.name === "read_skill_file"
+      ? skill.untrustedFiles?.find(f => f.path === args.path && f.type === "file" && f.size <= fileLimits.MAX_READ_BYTES)
+      : undefined;
+    let file,
+      asset,
+      offset = 0,
+      total;
+    if (
+      (body.params?.name === "get_skill" && args.includeContent === true) ||
+      body.method === "resources/read"
+    ) {
+      asset = skill.untrustedContentRef.sha256;
+      file = "/aas/data/aas-v1/skill-content.v1.ndjson";
+      offset = skill.untrustedContentRef.offset;
+      total = offset + skill.untrustedContentRef.length;
+    } else if (inventory) {
+      asset = inventory.path === "SKILL.md" ? skill.untrustedContentRef.sha256 : inventory.sha256;
+      file = posix.join(
+        "/aas",
+        posix.dirname(skill.untrustedContentPath),
+        args.path,
+      );
+    }
+    if (asset) {
+      const r = await env.ASSETS.fetch(
+        "https://assets.internal/" + asset.slice("sha256-".length) + ".txt",
+      );
+      if (!r.ok) return json({ error: "Catalog content unavailable" }, 503);
+      const b = inventory?.path === "SKILL.md"
+        ? Buffer.from((await r.json()).text)
+        : Buffer.from(await r.arrayBuffer());
+      virtualFs.put(file, b, offset, total ?? b.length);
+    }
+  }
+  const result = product
+    ? await productRequest(runtime, body, catalog, payloads)
+    : await runtime.handle(body);
+  if (body.method === "initialize" && result?.result)
+    result.result.instructions = result.result.instructions.replace(
+      "Local read-only",
+      "Remote read-only",
+    );
+  if (result?.result && body.method === "initialize" && profile === "reviewed")
+    result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
+  if (result === null) return new Response(null, { status: 202 });
+  if (complete && result.result) result.result = complete(result.result);
+  return json(result, complete && result.error?.code === -32601 ? 404 : 200, {
+    "x-outcome":
+      result.error || result.result?.isError
+        ? "error"
+        : result.result?.structuredContent?.totalMatches === 0
+          ? "empty"
+          : "success",
+    "x-code":
+      result.result?.structuredContent?.code ||
+      String(result.error?.code || "ok"),
+    "x-smoke": smoke ? "1" : "0",
+    ...(auditExpiry && { "x-expires-at": new Date(auditExpiry).toISOString() }),
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -577,23 +599,18 @@ export default {
     const product = url.pathname === "/mcp" || url.pathname === "/mcp/full";
     if (!product && url.pathname !== "/mcp/v1")
       return new Response("Not found", { status: 404 });
+    const origin = request.headers.get("origin");
+    if (origin !== null && origin !== url.origin)
+      return json({ error: "Origin not allowed" }, 403);
     if (!["POST", "DELETE"].includes(request.method))
       return new Response("Method not allowed", {
         status: 405,
         headers: { Allow: "POST, DELETE" },
       });
-    const origin = request.headers.get("origin");
-    if (origin && origin !== url.origin)
-      return json({ error: "Origin not allowed" }, 403);
     const ip = request.headers.get("cf-connecting-ip");
     if (!ip) return json({ error: "Missing client identity" }, 403);
-    if (
-      request.method === "POST" &&
-      !request.headers
-        .get("content-type")
-        ?.toLowerCase()
-        .startsWith("application/json")
-    )
+    if (request.method === "POST" &&
+        request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json")
       return json({ error: "JSON required" }, 415);
     let body;
     try {
@@ -610,9 +627,15 @@ export default {
         typeof body.method !== "string")
     )
       return json({ error: "Invalid JSON-RPC envelope" }, 400);
-    const initialize = body?.method === "initialize";
+    // Only the product endpoints support explicit audit handles across requests.
+    const modern = product && body !== null && isStateless(request.headers, body);
+    if (modern) {
+      const error = validateStateless(request.headers, body, versions.protocolVersion);
+      if (error) return json(error, 400);
+    }
+    const initialize = !modern && body?.method === "initialize";
     let sid = request.headers.get("mcp-session-id");
-    if (!initialize && !/^[a-f0-9]{64}$/.test(sid || ""))
+    if (!modern && !initialize && !/^[a-f0-9]{64}$/.test(sid || ""))
       return json({ error: "Initialize a session first" }, 400);
     if (initialize && sid)
       return json({ error: "Initialize without a session ID" }, 400);
@@ -626,31 +649,38 @@ export default {
         ? productTools.find((t) => t.name === body.params?.name)?.name ||
           "unknown"
         : null;
-    const guard = env.GUARD.get(env.GUARD.idFromName("quota"));
-    const admission = await guard.fetch(
-      new Request("https://guard.internal/", {
-        method: "POST",
-        body: JSON.stringify({
-          ip: hash,
-          initialize,
-          tool,
-          startSelection: product && body?.params?.arguments?.startSelection === true,
+    let guard, started, result;
+    try {
+      guard = env.GUARD.get(env.GUARD.idFromName("quota"));
+      const admission = await guard.fetch(
+        new Request("https://guard.internal/", {
+          method: "POST",
+          body: JSON.stringify({
+            ip: hash,
+            initialize: initialize || (modern && body.method === "server/discover"),
+            tool,
+            startSelection: product && body?.params?.arguments?.startSelection === true,
+          }),
         }),
-      }),
-    );
-    if (admission.status !== 204) return admission;
+      );
+      if (admission.status !== 204) return admission;
 
-    const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
-    const started = Date.now();
-    const result = await env.SESSIONS.get(
-      env.SESSIONS.idFromName(profile + ":" + sid),
-    ).fetch(
-      new Request("https://session.internal/", {
-        method: request.method,
-        headers: { "x-profile": profile, "x-product": product ? "2" : "1" },
-        body: body ? JSON.stringify(body) : undefined,
-      }),
-    );
+      const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
+      started = Date.now();
+      result = modern ? await serveStateless(env, body, profile) : await env.SESSIONS.get(
+        env.SESSIONS.idFromName(profile + ":" + sid),
+      ).fetch(
+        new Request("https://session.internal/", {
+          method: request.method,
+          headers: { "x-profile": profile, "x-product": product ? "2" : "1" },
+          body: body ? JSON.stringify(body) : undefined,
+        }),
+      );
+    } catch {
+      // Fail closed on storage exhaustion. Never repeat an ambiguous admission.
+      return json({ error: "Service temporarily unavailable", code: "AAS_TEMPORARILY_UNAVAILABLE" },
+        503, { "retry-after": "60" });
+    }
     if (tool && result.headers.get("x-smoke") !== "1") {
       try {
         await guard.recordTool({
