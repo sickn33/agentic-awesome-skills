@@ -128,6 +128,27 @@ export class QuotaGuard extends DurableObject {
       "CREATE TABLE IF NOT EXISTS quota (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)",
     );
     this.sql.exec("CREATE INDEX IF NOT EXISTS quota_expiry ON quota(expires)");
+    // The day prefix supports pruning and recovery without a secondary index.
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS quota_windows (day INTEGER NOT NULL, ip TEXT NOT NULL, hits INTEGER NOT NULL, minute INTEGER NOT NULL, minute_hits INTEGER NOT NULL, starts INTEGER NOT NULL, PRIMARY KEY(day, ip)) WITHOUT ROWID",
+    );
+  }
+
+  loadDay(day, now) {
+    this.sql.exec("DELETE FROM quota_windows WHERE day < ?", day);
+    this.sql.exec("DELETE FROM quota WHERE expires <= ?", now);
+    // Each admitted request increments exactly one IP row. Rebuild the
+    // global count on cold start instead of writing a second row on every hit.
+    this.total = this.sql.exec(
+      "SELECT COALESCE(SUM(hits), 0) AS total FROM quota_windows WHERE day = ?", day,
+    ).toArray()[0].total;
+    this.hasLegacy = this.sql.exec("SELECT 1 FROM quota LIMIT 1").toArray().length > 0;
+    this.activeDay = day;
+  }
+
+  legacyCount(key) {
+    if (!this.hasLegacy) return 0;
+    return this.sql.exec("SELECT count FROM quota WHERE key = ?", key).toArray()[0]?.count ?? 0;
   }
   async fetch(req) {
     const { ip, initialize, tool, startSelection } = await req.json();
@@ -153,18 +174,24 @@ export class QuotaGuard extends DurableObject {
         this.throttled.clear();
       }
     }
-    const keys = [
-      [`day:${day}`, 50000, "global-day", (day + 1) * DAY_MS],
-      [`ip:${ip}:${day}`, 2000, "ip-day", (day + 1) * DAY_MS],
-      [`minute:${ip}:${minute}`, 80, "minute", (minute + 1) * MINUTE_MS],
-      ...(initialize || startSelection ? [[`init:${ip}:${minute}`, 5, "init-minute", (minute + 1) * MINUTE_MS]] : []),
+    // Keep the entire check and update synchronous after parsing the request.
+    if (this.activeDay !== day) this.loadDay(day, now);
+    const row = this.sql.exec(
+      "SELECT hits, minute, minute_hits, starts FROM quota_windows WHERE day = ? AND ip = ?", day, ip,
+    ).toArray()[0];
+    const hits = row?.hits ?? 0;
+    const minuteHits = row?.minute === minute ? row.minute_hits : 0;
+    const starts = row?.minute === minute ? row.starts : 0;
+    const starting = initialize || startSelection;
+    // Include pre-deployment usage until the corresponding UTC window ends.
+    const windows = [
+      [this.total + this.legacyCount(`day:${day}`), 50000, "global-day", (day + 1) * DAY_MS],
+      [hits + this.legacyCount(`ip:${ip}:${day}`), 2000, "ip-day", (day + 1) * DAY_MS],
+      [minuteHits + this.legacyCount(`minute:${ip}:${minute}`), 80, "minute", (minute + 1) * MINUTE_MS],
+      ...(starting ? [[starts + this.legacyCount(`init:${ip}:${minute}`), 5, "init-minute", (minute + 1) * MINUTE_MS]] : []),
     ];
-    this.sql.exec("DELETE FROM quota WHERE expires < ?", now);
-    for (const [key, max, scope, reset] of keys) {
-      const row = this.sql
-        .exec("SELECT count FROM quota WHERE key=?", key)
-        .toArray()[0];
-      if ((row?.count || 0) >= max) {
+    for (const [count, max, scope, reset] of windows) {
+      if (count >= max) {
         if (tool) {
           const key = day + "/" + tool;
           this.throttled.set(key, (this.throttled.get(key) || 0) + 1);
@@ -179,12 +206,11 @@ export class QuotaGuard extends DurableObject {
         });
       }
     }
-    for (const [key, , , reset] of keys)
-      this.sql.exec(
-        "INSERT INTO quota VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1",
-        key,
-        reset,
-      );
+    this.sql.exec(
+      "INSERT INTO quota_windows VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(day, ip) DO UPDATE SET hits=excluded.hits, minute=excluded.minute, minute_hits=excluded.minute_hits, starts=excluded.starts",
+      day, ip, hits + 1, minute, minuteHits + 1, starts + (starting ? 1 : 0),
+    );
+    this.total++;
     return new Response(null, { status: 204 });
   }
 
