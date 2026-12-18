@@ -1,0 +1,133 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { admitNeon, quotaClass, quotaConfig } from "../quota.mjs";
+
+const connection = "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require";
+const config = { connection, key: "9".repeat(64), enableAt: Date.UTC(2026, 11, 19, 12, 10) };
+const dayMs = 86400000;
+const day = Math.floor(config.enableAt / dayMs);
+const minute = config.enableAt / 60000;
+
+test("the optional ledger accepts only a restricted, TLS-only pooled connection", () => {
+  const parse = override => quotaConfig({ AAS_QUOTA: JSON.stringify({ ...config, ...override }) });
+  assert.equal(quotaConfig({}), null);
+  assert.deepEqual(parse({}), config);
+  for (const change of [
+    { extra: null }, { enableAt: 0 }, { enableAt: config.enableAt + 1 },
+    { key: [config.key] }, { key: "invalid" }, { connection: "invalid:fixture" },
+    { connection: [connection] }, { connection: connection.replace("aas_admission", "owner") },
+    { connection: connection.replace("ep-test", "example.org/ep-test") },
+    { connection: connection.replace("neon.tech", "neon.tech.example.org") },
+    { connection: connection.replace("sslmode=require", "sslmode=disable") },
+    { connection: connection.replace("channel_binding", "host") },
+    { connection: connection + "&host=example.org" }, { connection: connection + "#fragment" },
+  ]) assert.throws(() => parse(change), { message: "Invalid quota configuration" });
+  assert.throws(() => quotaConfig({ AAS_QUOTA: "fixture" }), { message: "Invalid quota configuration" });
+});
+
+test("the SQL function preserves all windows, isolates the login and expires tags", async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  const source = fs.readFileSync(new URL("../quota.sql", import.meta.url), "utf8");
+  await db.exec("CREATE ROLE aas_admission NOLOGIN");
+  // Only the clock source changes. The test login cannot write the ledger directly.
+  await db.exec(source.replace("clock_timestamp()", "current_setting('test.clock')::timestamptz"));
+  const setTime = offset => db.exec("SET test.clock = '" + new Date(config.enableAt + offset).toISOString() + "'");
+  const rows = async (q, args = []) => (await db.query(q, args)).rows;
+  const admit = async (tag, flags = 1, seed = [], d = day) => {
+    const args = [d, tag.repeat(64), flags, d === day, ...seed];
+    const placeholders = args.map((_, i) => "$" + (i + 1)).join(",");
+    return (await rows("SELECT aas_quota.admit(" + placeholders + ") AS n", args))[0].n;
+  };
+  await setTime(0);
+  await db.exec("SET ROLE aas_admission");
+  await assert.rejects(rows("SELECT * FROM aas_quota.windows"), /permission denied/);
+  await assert.rejects(rows("UPDATE aas_quota.daily SET prior=0"), /permission denied/);
+  await assert.rejects(db.exec("CREATE TABLE aas_quota.fake (n int)"), /permission denied/);
+  assert.equal(await admit("a"), 5);
+  await db.exec("RESET ROLE");
+  assert.deepEqual(await rows("SELECT * FROM aas_quota.daily"), []);
+  await db.exec("SET ROLE aas_admission");
+  assert.equal(await admit("a", 5, [2000, 1998, minute, 17, 4]), 0);
+  // A concurrent challenge response must never reset a previously admitted tag.
+  assert.equal(await admit("a", 2, [2000, 0, minute, 0, 0]), 4);
+  await setTime(60000);
+  assert.equal(await admit("a", 2), 0);
+  assert.equal(await admit("a"), 2);
+  assert.equal(await admit("b", 9, [2000, 80, minute + 1, 79, 0]), 0);
+  assert.equal(await admit("b"), 3);
+  assert.equal(await admit("c", 1, [], day + 1), 6);
+  for (const flags of [-1, 3, 4, 10, 13, 16, 32, 63, 64])
+    await assert.rejects(admit("a", flags), /Invalid admission class/);
+  await assert.rejects(admit("g"), /Invalid admission class/);
+  await assert.rejects(admit("d", 2, [0, 100, minute + 1, 0, 1]), /Invalid prior window/);
+  await db.exec("RESET ROLE");
+  assert.deepEqual(await rows("SELECT * FROM aas_quota.daily"), [{
+    day, prior: 2000, admitted: 3, modern: 2, handshakes: 1, discoveries: 1,
+    tools: 1, audit_calls: 0, audit_starts: 0, units: 14006,
+  }]);
+  await db.exec("UPDATE aas_quota.daily SET units=89995");
+  assert.equal(await admit("c", 56, [2000, 0, minute, 0, 0]), 7);
+  assert.equal(await admit("c", 1, [2000, 0, minute, 0, 0]), 0);
+  await db.exec("UPDATE aas_quota.daily SET admitted=87999");
+  assert.equal(await admit("c"), 0);
+  assert.equal(await admit("c"), 1);
+  await setTime(dayMs);
+  assert.equal(await admit("d", 57, [], day + 1), 0);
+  assert.deepEqual(await rows("SELECT day, hits FROM aas_quota.windows"), [{ day: day + 1, hits: 1 }]);
+  assert.deepEqual(await rows("SELECT units, audit_calls, audit_starts FROM aas_quota.daily WHERE day=$1", [day + 1]),
+    [{ units: 6, audit_calls: 1, audit_starts: 1 }]);
+  await setTime(30 * dayMs);
+  assert.equal(await admit("e", 1, [], day + 30), 0);
+  assert.deepEqual((await rows("SELECT day FROM aas_quota.daily ORDER BY 1")).map(r => r.day), [day + 1, day + 30]);
+});
+
+test("the HTTP ledger sees daily tags and operation classes only, with one read-only seed challenge", async t => {
+  let now = config.enableAt + 12000;
+  t.mock.method(Date, "now", () => now);
+  const requests = [];
+  let code = 5;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(String(url), "https://api.c-2.eu-central-1.aws.neon.tech/sql");
+    assert.equal(init.redirect, "manual");
+    assert.equal(init.headers.get("cf-connecting-ip"), "0.0.0.0");
+    assert.equal(init.headers.get("x-forwarded-for"), "0.0.0.0");
+    assert.ok(init.signal instanceof AbortSignal);
+    requests.push(JSON.parse(init.body));
+    return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [[String(code)]] });
+  });
+  const hash = "c".repeat(64);
+  const seed = [123, 80, minute, 12, 1];
+  const guard = { priorUsage(d, ip) {
+    assert.equal(d, day);
+    assert.equal(ip, hash);
+    code = 0;
+    return seed;
+  } };
+  const flags = quotaClass({ modern: true, initialize: false, discovery: false, tool: "search_skills", audit: true, startSelection: true });
+  assert.equal(flags, 57);
+  const hit = () => admitNeon(config, guard, hash, flags);
+  assert.equal(await hit(), null);
+  assert.equal(requests.length, 2);
+  const tag = requests[0].params[1];
+  assert.match(tag, /^[0-9a-f]{64}$/);
+  assert.notEqual(tag, hash);
+  assert.deepEqual(requests[0].params, [String(day), tag, "57", "true"]);
+  assert.deepEqual(requests[1].params, [...requests[0].params, ...seed.map(String)]);
+  assert.doesNotMatch(JSON.stringify(requests), new RegExp(hash + "|search_skills|" + config.key));
+  for (const [result, scope, retry] of [[1, "global-day", 42588], [2, "ip-day", 42588], [3, "minute", 48],
+    [4, "init-minute", 48], [7, "storage-day", 42588]]) {
+    code = result;
+    const denial = await hit();
+    assert.equal(denial.scope, scope);
+    assert.equal(denial.retryAfterSeconds, retry);
+  }
+  now += dayMs;
+  code = 0;
+  assert.equal(await hit(), null);
+  assert.notEqual(requests.at(-1).params[1], tag);
+  assert.equal(requests.at(-1).params[3], "false");
+  for (code of [5, 6, 8]) await assert.rejects(hit(), /Unavailable counter window/);
+});

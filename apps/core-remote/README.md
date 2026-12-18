@@ -34,7 +34,7 @@ For an audited selection, begin the first search with `startSelection: true`. Pa
 
 `get_skill` and `compare_skills` return an `operationalCard` with author-declared prerequisites, provenance and limitations alongside catalog-verified availability and file inventory. Unknown declarations are null. Successful `compose_stack` and `inspect_stack` return `usageGuidance` with the exact catalog digest, GitHub release tag, selected IDs, targets and aggregate declared prerequisites. Use it to validate the manifest and install the pinned skills for the chosen targets.
 
-Application throttles return HTTP 429 with `AAS_RATE_LIMITED`, `scope`, `retryable`, `retryAt`, `action` and `nextStep`. For `minute` and `init-minute`, retry after the next minute begins. For `ip-day` and `global-day`, wait for the next UTC day. Both use the `Retry-After` delay in seconds. A `session` response directs the client to open a new session immediately and omits `Retry-After`.
+Application throttles return HTTP 429 with `AAS_RATE_LIMITED`, `scope`, `retryable`, `retryAt`, `action` and `nextStep`. For `minute` and `init-minute`, retry after the next minute begins. For `ip-day`, `global-day` and `storage-day`, wait for the next UTC day. Both use the `Retry-After` delay in seconds. A `session` response directs the client to open a new session immediately and omits `Retry-After`. A temporary storage failure returns HTTP 503 with a retry delay. Do not retry in a tight loop.
 
 ### Reviewing availability before a release
 
@@ -66,7 +66,7 @@ The table spans 30 UTC days. Rows older than that are deleted on the next measur
 
 ### Free-tier write budget
 
-QuotaGuard updates one SQLite row per admitted request. The row contains the
+By default QuotaGuard updates one SQLite row per admitted request. The row contains the
 UTC day and minute counters for one hashed IP, including session and selection
 starts. On the first request after eviction or UTC rollover the guard sums
 the current day's rows to recover the global count. Pruning deletes old rows
@@ -88,3 +88,74 @@ limits. Prefer a UTC day boundary for planned rollback to an older Worker,
 which cannot see admissions recorded in quota_windows. Compare Cloudflare
 rows written by namespace against admissions and tool volume after rollout.
 SQLite total_changes() in local tests excludes platform and index overhead.
+
+Each CoreSession has its own private database. The first expiry alarm removes
+the trace and temporarily retains the expiry time. Deletion or final expiry
+uses [deleteAll](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#deleteall)
+to remove the database contents, metadata and pending alarm. Looking up an
+unknown handle does not create tables. Keep the compatibility date on or after
+2026-02-24 for atomic alarm removal.
+
+### Optional external admission counters
+
+The Worker can use a separate Neon **Free Extended** project in Frankfurt for
+admission counters only. The Worker endpoint, catalog, tool metrics, transport
+sessions, selection evidence and expiry alarms remain on Cloudflare. The
+database receives an HMAC of the IP hash and UTC day, operation flags and
+integer counters. Read the [privacy notice](https://aas-core.aas-core-remote.workers.dev/privacy)
+and verify the actual plan, compute ceiling, transfer and storage allowances
+before activation. Do not enable a paid project, automatic upgrade or a
+credit-dependent fallback. A 0.25 CU fixed compute running for 31 days uses
+at most 186 CU-hours. Measure network transfer separately.
+
+1. In a dedicated empty Free Extended database `neondb`, create a login named
+   `aas_admission` with no elevated roles, table access or schema creation
+   privileges. Run [quota.sql](quota.sql) once as the database owner. The
+   login needs only schema usage and execution of the single fixed function.
+   Verify the grants and benchmark the intended workload in a separate
+   synthetic project. Keep the owner connection out of the Worker.
+2. Use the same stable tag and successful dry run as for a normal deployment.
+   For the first binding only, supply the Actions secret
+   `AAS_CORE_NEON_ADMISSION` as a JSON object with `connection` (the restricted
+   pooled Neon URL with TLS and channel binding required), `key` (32 fresh
+   random bytes encoded in lowercase hex) and `enableAt` (a UTC minute boundary
+   in Unix milliseconds). Pass the secret through a protected input stream.
+   Keep it out of shell arguments, files in the checkout, logs and artifacts.
+   Schedule the switch early in a fresh UTC day and at least 15 minutes after
+   deployment begins. Allow additional time for validation and monitoring.
+3. Dispatch the protected main workflow with `deploy` and `bind_admission`
+   enabled. The deploy step checks the restricted login with a non-mutating
+   query and stages the secret with the candidate version. Check
+   `/health.quotaEnabledAt` against the intended schedule and verify both MCP
+   transports before and after the switch. Ordinary deploys leave the
+   existing secret and schedule intact. No binding is required for local mode.
+4. On the activation day only, a new daily tag can trigger a read-only
+   challenge. The old guard freezes at the cutover. Its daily and current
+   minute counts carry over from both SQLite layouts. After that day there
+   is no handover read. A timeout or ambiguous result never opens a second
+   quota window. Investigate availability and limits before retrying.
+5. Before activation, a failed candidate can roll back to the previous
+   version. After activation use a known version with the **same ledger and
+   key**. A move back to local-only counters needs a coordinated UTC reset or
+   an explicit transfer of current usage. Do not reset counters mid-day.
+
+The external limiter keeps the per-IP limits of 2,000 admissions per day,
+80 per minute and five starts per minute. It allows up to 90,000 admissions
+per UTC day. A separate 90,000-unit estimate budgets one unit per legacy
+request, audit operation and tool metric, plus four per new stored session or
+audit for alarms and cleanup. Prior admissions reserve seven units each on
+the switch day. A request needing no units can continue after that estimate
+is full. Track actual platform counters as well. Rejected traffic, recovery,
+large snapshots, midnight carryover and platform overhead can consume quota
+outside this estimate. The Worker request ceiling is independent of both.
+
+Read aggregate UTC days as the owner, without selecting per-address tags.
+
+```sql
+SELECT date '1970-01-01' + day AS utc_day, prior, admitted, modern,
+       handshakes, discoveries, tools, audit_calls, audit_starts, units
+FROM aas_quota.daily ORDER BY day DESC;
+```
+
+These are admission counts, including smoke requests. They cannot identify
+a particular client, person, installation or traffic source.

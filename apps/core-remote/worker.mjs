@@ -10,6 +10,7 @@ import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
 import versions from "../../tools/lib/aas-v1/versions.js";
 import { isStateless, statelessRequest, validateStateless } from "./stateless.mjs";
+import { admitNeon, quotaClass, quotaConfig } from "./quota.mjs";
 import fileLimits from "../../tools/lib/aas-v1/skill-files.js";
 import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
@@ -158,11 +159,26 @@ export class QuotaGuard extends DurableObject {
     if (!this.hasLegacy) return 0;
     return this.sql.exec("SELECT count FROM quota WHERE key = ?", key).toArray()[0]?.count ?? 0;
   }
-  async fetch(req) {
-    const { ip, initialize, tool, startSelection } = await req.json();
-    const now = Date.now(),
-      day = Math.floor(now / DAY_MS),
-      minute = Math.floor(now / MINUTE_MS);
+
+  // Only used on the UTC day of handover, once per previously unseen tag.
+  // Read the frozen counters for both local layouts without admitting a hit.
+  priorUsage(day, ip) {
+    const now = Date.now(), minute = Math.floor(now / MINUTE_MS);
+    if (day !== Math.floor(now / DAY_MS)) throw Error("Window changed");
+    if (this.activeDay !== day) this.loadDay(day, now);
+    const row = this.sql.exec(
+      "SELECT hits, minute, minute_hits, starts FROM quota_windows WHERE day = ? AND ip = ?", day, ip,
+    ).toArray()[0];
+    return [
+      this.total + this.legacyCount(`day:${day}`),
+      (row?.hits ?? 0) + this.legacyCount(`ip:${ip}:${day}`),
+      minute,
+      (row?.minute === minute ? row.minute_hits : 0) + this.legacyCount(`minute:${ip}:${minute}`),
+      (row?.minute === minute ? row.starts : 0) + this.legacyCount(`init:${ip}:${minute}`),
+    ];
+  }
+
+  flushThrottled(minute) {
     // Coalesce rejections before writing so a throttled client cannot force one SQL write per retry.
     if (minute !== this.lastFlushMinute) {
       this.lastFlushMinute = minute;
@@ -182,6 +198,24 @@ export class QuotaGuard extends DurableObject {
         this.throttled.clear();
       }
     }
+  }
+
+  recordThrottled(day, tool) {
+    this.flushThrottled(Math.floor(Date.now() / MINUTE_MS));
+    const key = day + "/" + tool;
+    this.throttled.set(key, (this.throttled.get(key) || 0) + 1);
+  }
+
+  async fetch(req) {
+    const { ip, initialize, tool, startSelection } = await req.json();
+    const now = Date.now(),
+      day = Math.floor(now / DAY_MS),
+      minute = Math.floor(now / MINUTE_MS);
+    // A request sent to the old gate just before the switch cannot mutate
+    // its counters after the new gate has begun reading them.
+    const config = quotaConfig(this.env);
+    if (config && now >= config.enableAt) throw Error("Quota handover");
+    this.flushThrottled(minute);
     // Keep the entire check and update synchronous after parsing the request.
     if (this.activeDay !== day) this.loadDay(day, now);
     const row = this.sql.exec(
@@ -200,10 +234,7 @@ export class QuotaGuard extends DurableObject {
     ];
     for (const [count, max, scope, reset] of windows) {
       if (count >= max) {
-        if (tool) {
-          const key = day + "/" + tool;
-          this.throttled.set(key, (this.throttled.get(key) || 0) + 1);
-        }
+        if (tool) this.recordThrottled(day, tool);
         return rateLimited({
           scope,
           retryable: true,
@@ -223,6 +254,9 @@ export class QuotaGuard extends DurableObject {
   }
 
   recordTool({ day, tool, outcome, code, elapsedMs }) {
+    const now = Date.now();
+    this.flushThrottled(Math.floor(now / MINUTE_MS));
+    if (this.activeDay !== Math.floor(now / DAY_MS)) this.loadDay(Math.floor(now / DAY_MS), now);
     if (day !== this.lastPrunedDay) {
       this.sql.exec("DELETE FROM daily_tools WHERE day < ?", day - 29);
       this.lastPrunedDay = day;
@@ -241,12 +275,20 @@ export class CoreSession extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.server = null;
+    this.pending = Promise.resolve();
+    // Unknown handles and requests after deletion must not allocate tables.
+    this.stored = this.sql.exec(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'session_state'",
+    ).toArray().length > 0;
+  }
+
+  createTables() {
     this.sql.exec(
       "CREATE TABLE IF NOT EXISTS session_state (id INTEGER PRIMARY KEY CHECK (id = 1), created INTEGER NOT NULL, expires_at INTEGER NOT NULL, count INTEGER NOT NULL, profile TEXT NOT NULL, product INTEGER NOT NULL, state_json TEXT NOT NULL)",
     );
     this.sql.exec("CREATE TABLE IF NOT EXISTS session_state_chunks (position INTEGER PRIMARY KEY, content TEXT NOT NULL)");
-    this.server = null;
-    this.pending = Promise.resolve();
+    this.stored = true;
   }
 
   // Keep mutations ordered across asset fetches and calls to the audit object.
@@ -256,12 +298,18 @@ export class CoreSession extends DurableObject {
     return next;
   }
 
-  clearSnapshot(retainExpiry = false) {
+  async eraseSession() {
+    // Each CoreSession owns just one transport or one audited selection.
+    // Empty SQL tables and metadata otherwise accumulate for every handle.
+    this.server = null;
+    await this.ctx.storage.deleteAll();
+    this.stored = false;
+  }
+
+  retainExpiry() {
     this.ctx.storage.transactionSync(() => {
       this.sql.exec("DELETE FROM session_state_chunks");
-      this.sql.exec(retainExpiry
-        ? "UPDATE session_state SET state_json = '' WHERE id = 1"
-        : "DELETE FROM session_state");
+      this.sql.exec("UPDATE session_state SET state_json = '' WHERE id = 1");
     });
   }
 
@@ -289,20 +337,18 @@ export class CoreSession extends DurableObject {
 
   alarm() {
     return this.enqueue(async () => {
+      if (!this.stored) return;
       const row = this.sql.exec("SELECT expires_at, state_json = '' AS expired FROM session_state WHERE id = 1").toArray()[0];
-      if (!row) {
-        this.server = null;
-        return;
-      }
+      if (!row) return this.eraseSession();
       const now = Date.now();
       if (now <= row.expires_at) {
         await this.ctx.storage.setAlarm(row.expires_at + 1);
       } else if (row.expired || now >= row.expires_at + SESSION_TTL_MS) {
-        this.clearSnapshot();
+        await this.eraseSession();
       } else {
         this.server = null;
         // Drop the trace at expiry and briefly retain the timestamp for an actionable 404.
-        this.clearSnapshot(true);
+        this.retainExpiry();
         await this.ctx.storage.setAlarm(row.expires_at + SESSION_TTL_MS);
       }
     });
@@ -314,8 +360,7 @@ export class CoreSession extends DurableObject {
 
   async handleRequest(req) {
     if (req.method === "DELETE") {
-      this.server = null;
-      this.clearSnapshot();
+      if (this.stored || this.server) await this.eraseSession();
       return new Response(null, { status: 204 });
     }
     const body = await req.json();
@@ -326,12 +371,12 @@ export class CoreSession extends DurableObject {
     const initialize = newAudit || body.method === "initialize";
     const makeServer = () => makeRuntime(this.env, catalog);
     try {
-      if (!this.server) {
+      if (!this.server && this.stored) {
         const row = this.sql.exec("SELECT * FROM session_state WHERE id = 1").toArray()[0];
         if (row) {
           if (row.profile !== profile || row.product !== Number(product)) return sessionMissing();
           if (Date.now() > row.expires_at || row.state_json === "") {
-            this.clearSnapshot();
+            await this.eraseSession();
             return sessionMissing(row.expires_at);
           }
           if (initialize) return json({ error: "Already initialized" }, 409);
@@ -348,15 +393,15 @@ export class CoreSession extends DurableObject {
         }
       }
       if (this.server && Date.now() > this.expiresAt) {
-        this.server = null;
-        this.clearSnapshot();
+        await this.eraseSession();
         return sessionMissing(this.expiresAt);
       }
       if (initialize) {
         if (this.server) return json({ error: "Already initialized" }, 409);
         this.created = Date.now();
         this.expiresAt = this.created + SESSION_TTL_MS;
-        await this.ctx.storage.setAlarm(this.expiresAt);
+        await this.ctx.storage.setAlarm(this.expiresAt + 1);
+        this.createTables();
         this.server = makeServer();
         this.count = 0;
         if (newAudit) {
@@ -567,8 +612,16 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
   });
 }
 
+async function metric(ctx, write) {
+  const task = Promise.resolve().then(write).catch(() => {
+    /* A metrics failure must not discard a completed response. */
+  });
+  if (ctx?.waitUntil) ctx.waitUntil(task);
+  else await task;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (
       url.pathname === "/.well-known/openai-apps-challenge" &&
@@ -593,6 +646,7 @@ export default {
       return json({
         service: "AAS Core",
         version: "0.1.11",
+        quotaEnabledAt: quotaConfig(env)?.enableAt ?? null,
         runtimeDigest: "__AAS_RUNTIME_SHA256__",
         catalogVersion: fullCatalog.version,
         catalogDigest: fullCatalog.digest,
@@ -657,18 +711,25 @@ export default {
     let guard, started, result;
     try {
       guard = env.GUARD.get(env.GUARD.idFromName("quota"));
-      const admission = await guard.fetch(
-        new Request("https://guard.internal/", {
+      const discovery = modern && body.method === "server/discover";
+      const args = product && tool ? body.params?.arguments : null;
+      const startSelection = args?.startSelection === true;
+      const config = quotaConfig(env);
+      if (config && Date.now() >= config.enableAt) {
+        const audit = startSelection || Object.hasOwn(args ?? {}, "selectionHandle");
+        const flags = quotaClass({ modern, initialize, discovery, tool, audit, startSelection });
+        const denial = await admitNeon(config, guard, hash, flags);
+        if (denial) {
+          if (tool) await metric(ctx, () => guard.recordThrottled(Math.floor(Date.now() / DAY_MS), tool));
+          return rateLimited(denial);
+        }
+      } else {
+        const admission = await guard.fetch(new Request("https://guard.internal/", {
           method: "POST",
-          body: JSON.stringify({
-            ip: hash,
-            initialize: initialize || (modern && body.method === "server/discover"),
-            tool,
-            startSelection: product && body?.params?.arguments?.startSelection === true,
-          }),
-        }),
-      );
-      if (admission.status !== 204) return admission;
+          body: JSON.stringify({ ip: hash, initialize: initialize || discovery, tool, startSelection }),
+        }));
+        if (admission.status !== 204) return admission;
+      }
 
       const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
       started = Date.now();
@@ -687,17 +748,13 @@ export default {
         503, { "retry-after": "60" });
     }
     if (tool && result.headers.get("x-smoke") !== "1") {
-      try {
-        await guard.recordTool({
-          day: Math.floor(started / DAY_MS),
-          tool,
-          outcome: result.headers.get("x-outcome") || "http-error",
-          code: result.headers.get("x-code") || String(result.status),
-          elapsedMs: Date.now() - started,
-        });
-      } catch {
-        /* Best-effort telemetry must not discard a completed tool result. */
-      }
+      await metric(ctx, () => guard.recordTool({
+        day: Math.floor(started / DAY_MS),
+        tool,
+        outcome: result.headers.get("x-outcome") || "http-error",
+        code: result.headers.get("x-code") || String(result.status),
+        elapsedMs: Date.now() - started,
+      }));
     }
     const headers = new Headers(result.headers);
     for (const key of ["x-outcome", "x-code", "x-smoke", "x-expires-at"]) headers.delete(key);

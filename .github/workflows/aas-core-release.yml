@@ -13,6 +13,10 @@ on:
         description: Deploy after validation
         default: false
         type: boolean
+      bind_admission:
+        description: Stage the first verified Free Extended admission ledger on this deployment
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -64,22 +68,35 @@ jobs:
           npm test
           ./node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/aas-core-dry-run"
           cat dist/build-receipt.json
-      - name: Deploy only the current stable release to AAS Core Free
+      - name: Confirm the stable tag and dispatch revision
+        id: stable
         if: >-
           (github.event_name == 'release' && vars.AAS_CORE_AUTO_DEPLOY == 'true') ||
           (github.event_name == 'workflow_dispatch' && inputs.deploy)
         env:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
           GH_TOKEN: ${{ github.token }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.AAS_CORE_CLOUDFLARE_API_TOKEN }}
-          WRANGLER_SEND_METRICS: 'false'
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN"
           latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
           if [[ "$TAG" != "$latest" ]]; then
             echo "::notice::AAS Core deploy skipped: $TAG is no longer the latest stable release."
             exit 0
           fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy only the current stable release to AAS Core Free
+        if: steps.stable.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.AAS_CORE_CLOUDFLARE_API_TOKEN }}
+          BIND_ADMISSION: ${{ github.event_name == 'workflow_dispatch' && inputs.bind_admission }}
+          AAS_QUOTA: ${{ github.event_name == 'workflow_dispatch' && inputs.bind_admission && secrets.AAS_CORE_NEON_ADMISSION || '' }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          if [[ "$BIND_ADMISSION" == true ]]; then test -n "$AAS_QUOTA"; fi
           cd "$RUNNER_TEMP/aas-core-candidate/apps/core-remote"
           node deploy.cjs
