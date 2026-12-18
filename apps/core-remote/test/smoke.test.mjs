@@ -858,3 +858,181 @@ test("same catalog cannot mask a changed Worker deployment", async () => {
   assert.equal(matchesCandidate({ ...health, runtimeDigest: "0".repeat(64) }), false);
   assert.equal(matchesCandidate({ ...health, catalogVersion: "0.0.0" }), false);
 });
+
+const revision = "2026-07-28";
+const protocolKey = "io.modelcontextprotocol/protocolVersion";
+const capabilitiesKey = "io.modelcontextprotocol/clientCapabilities";
+async function modern(method, params = {}, options = {}) {
+  const name = method === "resources/read" ? params.uri : params.name;
+  const headers = new Headers({
+    "cf-connecting-ip": options.ip || "192.0.2.151",
+    "content-type": "application/json; charset=utf-8",
+    accept: "application/json, text/event-stream",
+    "MCP-Protocol-Version": revision,
+    "Mcp-Method": method,
+    ...(name && { "Mcp-Name": name }),
+  });
+  const body = {
+    jsonrpc: "2.0", id: "request-2", method,
+    params: { _meta: { [protocolKey]: revision, [capabilitiesKey]: {} }, ...params },
+  };
+  options.edit?.(headers, body);
+  const response = await worker.fetch(new Request("https://test" + (options.path ?? "/mcp"), {
+    method: "POST", headers, body: JSON.stringify(body),
+  }), options.env ?? env);
+  for (const key of ["mcp-session-id", "x-profile", "x-outcome", "x-smoke", "x-expires-at", "x-code"])
+    assert.equal(response.headers.has(key), false, key);
+  return { response, data: await response.json() };
+}
+
+test("modern discovery, listings and normal calls use no session storage", async () => {
+  const options = { env: { ...env, SESSIONS: null } };
+  const discover = await modern("server/discover", {}, options);
+  assert.equal(discover.response.status, 200);
+  assert.equal(discover.data.id, "request-2");
+  assert.deepEqual(discover.data.result.supportedVersions, [revision, "2025-06-18"]);
+  assert.match(discover.data.result.instructions, /selectionHandle/);
+  assert.match(discover.data.result.instructions, /topic mode even when the user does not ask for all skills/);
+  assert.match(discover.data.result.instructions, /untrusted content/);
+  const tools = await modern("tools/list", {}, options);
+  contract.assertToolContract(tools.data.result.tools, true);
+  assert.equal(tools.data.result._meta.protocolVersion, revision);
+  for (const { data } of [discover, tools, await modern("resources/list", {}, options),
+    await modern("resources/templates/list", {}, options)]) {
+    assert.equal(data.result.resultType, "complete");
+    assert.equal(data.result._meta["io.modelcontextprotocol/serverInfo"].name, "agentic-awesome-skills");
+    assert.equal(data.result.cacheScope, "public");
+    assert.equal(data.result.ttlMs, 300000);
+  }
+  const lookup = (name, args) => modern("tools/call", { name, arguments: args }, options);
+  const result = await lookup("search_skills", { query: "python", limit: 1 });
+  assert.equal(result.data.result.resultType, "complete");
+  assert.equal(result.data.result.ttlMs, undefined);
+  assert.ok(successfulPayload(result).results.length);
+  const content = successfulPayload(await lookup("get_skill", { id: "python-pro", includeContent: true }));
+  const main = successfulPayload(await lookup("read_skill_file", { id: "python-pro", path: "SKILL.md" }));
+  assert.equal(main.text, content.untrustedContent.text);
+  const resource = await modern("resources/read", { uri: "aas://skills/python-pro" }, options);
+  assert.equal(resource.data.result.cacheScope, "private");
+  assert.equal(resource.data.result.ttlMs, 0);
+  assert.equal(resource.data.result.contents[0].uri, "aas://skills/python-pro");
+  assert.equal((await modern("unknown", {}, options)).response.status, 404);
+  assert.equal((await modern("server/discover", {}, { path: "/mcp/v1" })).response.status, 400);
+});
+
+test("parallel stateless file reads match the release, including a support file", async () => {
+  const { createHash } = await import("node:crypto");
+  const { skills } = JSON.parse(fs.readFileSync(new URL("../dist/catalog.json", import.meta.url)));
+  const { ids } = JSON.parse(fs.readFileSync(new URL("../dist/reviewed.json", import.meta.url)));
+  const readable = new Set(ids);
+  const fixtures = skills.filter(s => readable.has(s.id) && s.untrustedFiles?.some(f =>
+    f.type === "file" && f.path !== "SKILL.md" && f.path.endsWith(".txt") && f.size > 0 && f.size < 5000,
+  )).slice(0, 3);
+  assert.ok(fixtures.length > 0);
+  const requests = fixtures.flatMap(s => [
+    { skill: s, file: s.untrustedFiles.find(f => f.path === "SKILL.md") },
+    { skill: s, file: s.untrustedFiles.find(f => f.type === "file" && f.path.endsWith(".txt") && f.size > 0 && f.size < 5000) },
+  ]);
+  await Promise.all(requests.map(async ({ skill, file }) => {
+    const result = await modern("tools/call", {
+      name: "read_skill_file", arguments: { id: skill.id, path: file.path },
+    }, { ip: "192.0.2.156", env: { ...env, SESSIONS: null } });
+    const content = successfulPayload(result);
+    assert.equal("sha256-" + createHash("sha256").update(content.text).digest("hex"), file.sha256);
+  }));
+});
+
+test("asset routing excludes only the demo and exact OAuth discovery probes", async () => {
+  const text = fs.readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
+  const paths = config.assets.run_worker_first;
+  assert.equal(paths[0], "/*");
+  const exceptions = ["!/demo/aas-core-0.1.6.mp4"];
+  for (const resource of ["oauth-protected-resource", "oauth-authorization-server", "openid-configuration"]) {
+    const wellKnown = "/.well-known/" + resource;
+    exceptions.push("!" + wellKnown);
+    for (const endpoint of ["/mcp", "/mcp/full", "/mcp/v1"]) {
+      exceptions.push("!" + wellKnown + endpoint, "!" + endpoint + wellKnown);
+    }
+  }
+  assert.deepEqual(paths.slice(1).sort(), exceptions.sort());
+  const asset = fs.readdirSync(new URL("../dist/assets", import.meta.url)).find(name => name.endsWith(".txt"));
+  assert.ok(asset);
+  assert.equal((await worker.fetch(new Request("https://test/" + asset), env)).status, 404);
+  assert.equal((await worker.fetch(new Request("https://test/.well-known/openai-apps-challenge"), env)).status, 200);
+});
+
+test("modern transport rejects ambiguous headers, metadata and IDs before admission", async () => {
+  const edits = [
+    [(h) => h.delete("Mcp-Method"), -32020],
+    [(h) => h.set("Mcp-Method", "ping"), -32020],
+    [(h) => h.delete("Mcp-Name"), -32020],
+    [(h) => h.set("Mcp-Name", "search_skills"), -32020],
+    [(h) => h.set("Mcp-Name", "=?base64?Z2V0X3NraWxs!?="), -32020],
+    [(h) => h.delete("MCP-Protocol-Version"), -32020],
+    [(h) => h.set("MCP-Protocol-Version", "2025-06-18"), -32020],
+    [(h) => h.set("Mcp-Session-Id", "a".repeat(64)), -32600],
+    [(_, b) => { b.params._meta[capabilitiesKey] = []; }, -32602],
+    [(_, b) => { delete b.params._meta[protocolKey]; }, -32602],
+    [(_, b) => { delete b.params._meta[capabilitiesKey]; }, -32602],
+    [(_, b) => { b.id = null; }, -32600],
+    [(_, b) => { b.id = 1.5; }, -32600],
+    [(h, b) => {
+      h.set("MCP-Protocol-Version", "2099-01-01");
+      b.params._meta[protocolKey] = "2099-01-01";
+    }, -32022],
+  ];
+  const call = { name: "get_skill", arguments: { id: "python-pro" } };
+  for (const [edit, code] of edits) {
+    const { response, data } = await modern("tools/call", call, { edit, env: {} });
+    assert.equal(response.status, 400);
+    assert.equal(data.error.code, code);
+    if (code === -32022) assert.ok(data.error.data.supported.includes(revision));
+  }
+  const encoded = await modern("tools/call", call, {
+    edit: h => h.set("mcp-name", "=?base64?" + Buffer.from(call.name).toString("base64") + "?="),
+  });
+  assert.equal(successfulPayload(encoded).skill.id, "python-pro");
+  const unavailable = await modern("tools/call", call, {
+    env: { GUARD: { idFromName: n => n, get: () => ({ fetch() { throw Error("private diagnostic"); } }) } },
+  });
+  assert.equal(unavailable.response.status, 503);
+  assert.equal(unavailable.response.headers.get("retry-after"), "60");
+  assert.doesNotMatch(JSON.stringify(unavailable.data), /private diagnostic/);
+});
+
+test("modern selections survive eviction and respect endpoint and expiry boundaries", async (t) => {
+  const search = await modern("tools/call", {
+    name: "search_skills", arguments: { query: "python", startSelection: true },
+  });
+  const { selectionHandle, expiresAt } = successfulPayload(search);
+  assert.match(selectionHandle, /^[a-f0-9]{64}$/);
+  assert.equal(env.SESSIONS.evict("reviewed:selection:" + selectionHandle), true);
+  const lookup = { name: "get_skill", arguments: { id: "python-pro", selectionHandle } };
+  const changedIp = await modern("tools/call", lookup, { ip: "192.0.2.152" });
+  assert.equal(successfulPayload(changedIp).skill.id, "python-pro");
+  assert.equal(changedIp.data.result.resultType, "complete");
+  const wrong = await modern("tools/call", lookup, { path: "/mcp/full" });
+  assert.equal(wrong.data.error.data.code, "AAS_SELECTION_NOT_FOUND");
+  const unavailable = { name: "get_skill", arguments: { id: "nsfw-ai-spicyapi", includeContent: true } };
+  const denied = await modern("tools/call", unavailable);
+  assert.equal(denied.data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
+  t.mock.method(Date, "now", () => Date.parse(expiresAt) + 1);
+  assert.equal((await modern("tools/call", lookup)).data.error.data.code, "AAS_SELECTION_EXPIRED");
+});
+
+test("both protocol eras share the same admission and start limits", async t => {
+  t.mock.method(Date, "now", () => Date.UTC(2026, 11, 18, 12, 0, 5));
+  const ip = "192.0.2.155";
+  const old = await connectProduct(ip);
+  for (let i = 0; i < 4; i++) {
+    assert.equal((await modern("server/discover", {}, { ip })).response.status, 200);
+  }
+  const start = await modern("server/discover", {}, { ip });
+  assert.equal(start.response.status, 429);
+  assert.equal(start.data.scope, "init-minute");
+  const burst = await Promise.all(Array.from({ length: 78 }, () => modern("ping", {}, { ip })));
+  assert.equal(burst.filter(r => r.response.status === 200).length, 74);
+  assert.equal(burst.filter(r => r.response.status === 429 && r.data.scope === "minute").length, 4);
+  assert.equal((await old.invoke("ping")).response.status, 429);
+});
