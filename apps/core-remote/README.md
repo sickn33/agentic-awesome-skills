@@ -18,6 +18,8 @@ Clients using `initialize` and `notifications/initialized` keep their existing s
 
 The build checks the release inventory before sharing one verified content record between `get_skill`, `resources/read` and `read_skill_file` for `SKILL.md`. Only the public demo and exact, unsupported OAuth discovery paths bypass the Worker. Keep all other asset paths behind the Worker so catalog reads obey endpoint policy. The runtime digest covers the built code, asset names, demo bytes and Wrangler configuration.
 
+The hosted build indexes literal search tokens by catalog position after checking the original bundle fingerprints. Unicode supplements come from the metadata visible on each endpoint. The embedded catalog omits the per-skill token arrays to avoid duplicating the index. The published catalog and local search retain their original format. Topic search divides its postings into up to 2,048 static files within the asset budget. It opens at most four shard reads at a time and fails the query if a required shard is missing.
+
 ### Codex plugin update
 
 Codex uses the registered `/mcp` URL. Search indexes every ID in the tagged catalog. Entries outside the content-enabled set return a neutral listing. Use `availableOnly: true` to search the content-enabled set. Search rows include `availability` and the response reports `availableMatches`. Exact tool lookups of discovery-only IDs return `AAS_SKILL_UNAVAILABLE_ON_ENDPOINT`. Resources and stack composition also respect endpoint availability. Generic clients can use `/mcp/full` for the complete ten-tool service or `/mcp/v1` for the complete nine-tool service. A manually configured client using `/mcp` must change its URL to keep the complete catalog.

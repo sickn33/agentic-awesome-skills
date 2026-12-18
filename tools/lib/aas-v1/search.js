@@ -145,9 +145,18 @@ function matchSnippet(skill, matchedTerms, topicMode) {
   return `${(boundary > 0 && characters[159] !== " " ? prefix.slice(0, boundary) : prefix).trimEnd()}…`;
 }
 
-function searchSkills(catalog, input = {}, hostedPostings) {
+// Older v1 tokens only encode ASCII. Derive the rest from the metadata
+// visible to this endpoint. Never fall through to a hidden bundle's text.
+function additionalSearchTokens(skill) {
+  return tokenize([skill.name, skill.description, skill.category,
+    ...(skill.tags || []), ...(skill.triggers || [])].filter((value) => NON_ASCII.test(value)));
+}
+
+function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const searchCatalog = catalog.discoveryCatalog || catalog;
-  const enabledIds = catalog.discoveryCatalog ? new Set(catalog.skills.map((skill) => skill.id)) : null;
+  const enabledIds = catalog.discoveryCatalog
+    ? prepared?.enabledIds ?? new Set(catalog.skills.map((skill) => skill.id))
+    : null;
   const { query, matchMode, availableOnly, queryTokens, topicGroups, lookupTerms, requiredTerms, categories, tags, limit } = normalizeSearchInput(input);
   const cursor = validateSearchCursor(catalog, input.cursor);
   const topicMode = matchMode === "topic";
@@ -171,6 +180,9 @@ function searchSkills(catalog, input = {}, hostedPostings) {
   const normalizedQuery = normalizeSearchText(query).trim().toLowerCase();
   const unicode = !topicMode && (queryTokens.some((token) => NON_ASCII.test(token))
     || requiredTerms.some((token) => NON_ASCII.test(token)));
+  // Only the hosted adapter supplies an index. Keep ordinary local and
+  // caller-provided catalogs on the original metadata scan.
+  const literal = !topicMode && prepared?.prepare(searchCatalog.skills.length, queryTokens, requiredTerms, unicode);
   // Count every match but only build explanations and snippets for this page.
   // Empty-query pagination needs no token or tag lookups.
   const results = [];
@@ -178,21 +190,23 @@ function searchSkills(catalog, input = {}, hostedPostings) {
   let availableMatches = 0;
   for (let position = 0; position < searchCatalog.skills.length; position++) {
     const skill = searchCatalog.skills[position];
-    // Older v1 tokens only encode ASCII. Read additional terms from this
-    // endpoint's visible metadata, never from a hidden bundle or its content.
-    const extra = unicode ? tokenize([skill.name, skill.description, skill.category,
-      ...(skill.tags || []), ...(skill.triggers || [])].filter((value) => NON_ASCII.test(value))) : null;
-    const has = (token) => topicMode
-      ? topicPositions.get(token).has(position)
-      : skill.searchTokens?.includes(token) || extra?.includes(token);
+    const extra = unicode && !literal ? additionalSearchTokens(skill) : null;
+    const has = (token) => {
+      if (topicMode) return topicPositions.get(token).has(position);
+      if (literal) return literal.tokens.get(token).includes(position);
+      return skill.searchTokens?.includes(token) || extra?.includes(token);
+    };
     const matchesTopic = ({ keys }) => keys.every(has);
     const prefixMatch = matchMode === "any" && skill.id.startsWith(normalizedQuery);
     if (topicMode) {
       if (!topicGroups.some(matchesTopic)) continue;
     } else if (normalizedQuery && !prefixMatch) {
-      if (!queryTokens.length || !(matchMode === "all" ? queryTokens.every(has) : queryTokens.some(has))) continue;
+      if (!queryTokens.length) continue;
+      if (literal) {
+        if (matchMode === "all" ? literal.query[position] !== queryTokens.length : !literal.query[position]) continue;
+      } else if (!(matchMode === "all" ? queryTokens.every(has) : queryTokens.some(has))) continue;
     }
-    if (!requiredTerms.every(has)) continue;
+    if (requiredTerms.length && (literal ? literal.required[position] !== requiredTerms.length : !requiredTerms.every(has))) continue;
     if (categories.length && !categories.includes(normalizeCategory(skill.category))) continue;
     if (tags.length) {
       const filterTags = topicMode ? skill.topicFilterTags ?? skill.tags : skill.tags;
@@ -283,4 +297,4 @@ function diffCatalogs(left, right) {
   };
 }
 
-module.exports = { FORBIDDEN_QUERY_SYNTAX, validationError, validateLimit, validateCursor, validateSearchCursor, normalizeSearchInput, searchSkills, getSkill, skillAvailability, diffCatalogs };
+module.exports = { FORBIDDEN_QUERY_SYNTAX, validationError, validateLimit, validateCursor, validateSearchCursor, normalizeSearchInput, additionalSearchTokens, searchSkills, getSkill, skillAvailability, diffCatalogs };
