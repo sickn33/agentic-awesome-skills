@@ -1,0 +1,24 @@
+name: Submit an academic reference
+description: Suggest a paper, preprint or thesis for the AAS research guide.
+title: "[Research] "
+body:
+  - type: input
+    id: citation
+    attributes:
+      label: Title, authors, year and version
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public URL or DOI
+      description: Prefer a stable link to the specific version you read.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Where and how does the work refer to AAS?
+      description: Give a page, table or section and summarize the use. Include any skill ID or revision. Flag uncertain matches. Share only public information.
+    validations:
+      required: true
