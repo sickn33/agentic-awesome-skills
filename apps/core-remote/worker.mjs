@@ -10,7 +10,7 @@ import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
 import versions from "../../tools/lib/aas-v1/versions.js";
 import { isStateless, statelessRequest, validateStateless } from "./stateless.mjs";
-import { admitNeon, quotaClass, quotaConfig } from "./quota.mjs";
+import { admitNeon, checkLedger, permittedProbe, quotaClass, quotaConfig } from "./quota.mjs";
 import fileLimits from "../../tools/lib/aas-v1/skill-files.js";
 import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
@@ -642,11 +642,22 @@ export default {
           "cache-control": "public, max-age=3600",
         },
       });
-    if (url.pathname === "/health" && request.method === "GET")
+    if (url.pathname === "/health" && request.method === "GET") {
+      const config = quotaConfig(env);
+      const probe = request.headers.get("x-aas-quota-probe");
+      if (probe !== null) {
+        if (!permittedProbe(config, probe)) return new Response(null, { status: 403 });
+        try {
+          await checkLedger(config);
+        } catch {
+          return new Response(null, { status: 503 });
+        }
+      }
       return json({
         service: "AAS Core",
         version: "0.1.11",
-        quotaEnabledAt: quotaConfig(env)?.enableAt ?? null,
+        quotaEnabledAt: config?.enableAt ?? null,
+        ...(probe !== null && { quotaReachable: true }),
         runtimeDigest: "__AAS_RUNTIME_SHA256__",
         catalogVersion: fullCatalog.version,
         catalogDigest: fullCatalog.digest,
@@ -655,6 +666,7 @@ export default {
         reviewedSkills: reviewedIds.size,
         searchableSkills: discoverySkills.length,
       });
+    }
     const product = url.pathname === "/mcp" || url.pathname === "/mcp/full";
     if (!product && url.pathname !== "/mcp/v1")
       return new Response("Not found", { status: 404 });
@@ -743,7 +755,7 @@ export default {
         }),
       );
     } catch {
-      // Fail closed on storage exhaustion. Never repeat an ambiguous admission.
+      // Never switch ledgers or re-execute a tool after an ambiguous failure.
       return json({ error: "Service temporarily unavailable", code: "AAS_TEMPORARILY_UNAVAILABLE" },
         503, { "retry-after": "60" });
     }

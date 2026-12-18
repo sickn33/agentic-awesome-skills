@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { bindLedger, childEnvironment, deploymentPlan, checkLedger } from "../deploy.cjs";
-import { quotaConfig } from "../quota.mjs";
+import { bindLedger, childEnvironment, deploymentPlan } from "../deploy.cjs";
+import { quotaConfig, checkLedger } from "../quota.mjs";
 
 const config = quotaConfig({ AAS_QUOTA: JSON.stringify({
   connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",

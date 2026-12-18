@@ -32,8 +32,11 @@ function activeVersion() {
   return versions[0].version_id;
 }
 
-async function health() {
-  const response = await fetch(endpoint + "/health", { signal: AbortSignal.timeout(10000) });
+async function health(probe) {
+  const response = await fetch(endpoint + "/health", {
+    signal: AbortSignal.timeout(12000), redirect: "error",
+    headers: probe ? { "x-aas-quota-probe": probe } : {},
+  });
   assert.ok(response.ok, "Worker health check failed: " + response.status);
   const result = await response.json();
   assert.equal(result.service, "AAS Core");
@@ -59,12 +62,19 @@ function matchesCandidate(result, enableAt = null) {
     result.searchableSkills === receipt.skillCount;
 }
 
-async function verifyCandidate(enableAt) {
+async function verifyCandidate(enableAt, config) {
   for (let attempt = 1; attempt <= 6; attempt++) {
     const result = await health();
     if (matchesCandidate(result, enableAt)) {
       assert.equal(result.reviewedSkills, receipt.reviewedSkills);
       assert.equal(result.skills, receipt.skillCount);
+      if (config && Date.now() < enableAt) {
+        const { probeSignature } = await import("./quota.mjs");
+        const checked = await health(probeSignature(config));
+        assert.ok(matchesCandidate(checked, enableAt) && checked.quotaReachable === true,
+          "The staged Worker cannot reach the restricted ledger");
+        console.log("Verified restricted ledger from the staged Worker");
+      }
       const environment = { ...childEnvironment(process.env), AAS_MCP_URL: endpoint + "/mcp/v1" };
       delete environment.CLOUDFLARE_API_TOKEN;
       execFileSync(process.execPath, [path.join(__dirname, "live-smoke.cjs")], {
@@ -109,35 +119,16 @@ function deploymentPlan(previous, config, now) {
   return { enableAt: config.enableAt, bind: true };
 }
 
-async function checkLedger(config) {
-  try {
-    const { neon } = await import("@neondatabase/serverless");
-    const sql = neon(config.connection, {
-      arrayMode: true, fetchOptions: { redirect: "manual", signal: AbortSignal.timeout(10000) },
-    });
-    // A deliberately wrong day returns 6 without changing any counters.
-    const [[login, elevated, canRead, canWrite, status]] = await sql`
-      SELECT current_user, pg_has_role(current_user, 'neon_superuser', 'member'),
-        has_table_privilege('aas_quota.windows', 'select'),
-        has_table_privilege('aas_quota.daily', 'update'),
-        aas_quota.admit(-1,repeat('0',64),1,false)`;
-    if (login !== "aas_admission" || elevated !== false || canRead !== false || canWrite !== false || status !== 6)
-      throw Error();
-  } catch {
-    throw Error("Failed the restricted ledger connectivity and permission check");
-  }
-}
-
 async function main() {
   assert.ok(receipt.assets <= 20000);
-  const { quotaConfig } = await import("./quota.mjs");
+  const { quotaConfig, checkLedger } = await import("./quota.mjs");
   const config = process.env.AAS_QUOTA ? quotaConfig(process.env) : null;
   const previousVersion = activeVersion();
   const previous = await health();
   assert.ok(compareVersions(receipt.version, previous.catalogVersion) >= 0, "Refusing a catalog downgrade");
   const { enableAt, bind } = deploymentPlan(previous, config, Date.now());
   if (matchesCandidate(previous, enableAt)) {
-    await verifyCandidate(enableAt);
+    await verifyCandidate(enableAt, config);
     return;
   }
 
@@ -149,7 +140,7 @@ async function main() {
   console.log("Current Version ID: " + candidate);
   try {
     assert.equal(activeVersion(), candidate, "Candidate is not the active Worker version");
-    await verifyCandidate(enableAt);
+    await verifyCandidate(enableAt, config);
   } catch (error) {
     if (activeVersion() !== candidate) throw error;
     process.stdout.write(wrangle(["rollback", previousVersion, "--message", "Restore previous AAS Core after smoke-test failure"]));
@@ -158,7 +149,7 @@ async function main() {
   }
 }
 
-module.exports = { matchesCandidate, bindLedger, childEnvironment, deploymentPlan, checkLedger };
+module.exports = { matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
 
 if (require.main === module) main().catch((error) => {
   console.error(error.message);

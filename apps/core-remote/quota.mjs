@@ -1,6 +1,6 @@
 // An optional, dedicated admission ledger. Sessions, tool arguments, audit
 // evidence, raw addresses and bearer handles never enter the database.
-import { createHmac } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { neon, neonConfig } from "@neondatabase/serverless";
 
@@ -10,13 +10,18 @@ const MINUTE = 60000;
 // This Worker uses the HTTP driver only for the admission function. Make a
 // fresh subrequest and suppress visitor address headers on unproxied origins.
 // Cloudflare also substitutes its own address on cross-zone subrequests.
-neonConfig.fetchFunction = (url, init) => {
+neonConfig.fetchFunction = async (url, init) => {
   if (!/^https:\/\/api\.c-\d+\.eu-central-1\.aws\.neon\.tech\/sql$/.test(url))
     throw Error("Unexpected ledger destination");
   const headers = new Headers(init.headers);
   headers.set("cf-connecting-ip", "0.0.0.0");
   headers.set("x-forwarded-for", "0.0.0.0");
-  return fetch(url, { ...init, headers });
+  const response = await fetch(url, { ...init, headers });
+  if ([408, 502, 503, 504].includes(response.status)) {
+    await response.body?.cancel();
+    throw Error("Temporary ledger transport failure");
+  }
+  return response;
 };
 
 export function quotaConfig(env) {
@@ -51,26 +56,71 @@ export function quotaClass({ modern, initialize, discovery, tool, audit, startSe
     8 * Number(Boolean(tool)) + 16 * Number(audit) + 32 * Number(startSelection);
 }
 
+// Only the first deployment needs a read-only check from inside the Worker.
+// Ordinary public health requests must never wake the database.
+export function probeSignature(config, minute = Math.floor(Date.now() / MINUTE)) {
+  return createHmac("sha256", Buffer.from(config.key, "hex"))
+    .update("aas-quota-probe-v1/" + config.enableAt + "/" + minute).digest("hex");
+}
+
+export function permittedProbe(config, signature) {
+  if (!config || Date.now() >= config.enableAt || !/^[0-9a-f]{64}$/.test(signature)) return false;
+  const minute = Math.floor(Date.now() / MINUTE);
+  return [minute, minute - 1].some(tick =>
+    timingSafeEqual(Buffer.from(probeSignature(config, tick)), Buffer.from(signature)));
+}
+
+export async function checkLedger(config) {
+  try {
+    const sql = neon(config.connection, {
+      arrayMode: true, fetchOptions: { redirect: "manual", signal: AbortSignal.timeout(8000) },
+    });
+    // A deliberately wrong day returns 6 without changing any counters.
+    const [[login, elevated, canRead, canWrite, status]] = await sql`
+      SELECT current_user, pg_has_role(current_user, 'neon_superuser', 'member'),
+        has_table_privilege('aas_quota_v1.windows', 'select'),
+        has_table_privilege('aas_quota_v1.daily', 'update'),
+        aas_quota_v1.admit(-1,repeat('0',64),1,false,gen_random_uuid())`;
+    if (login !== "aas_admission" || elevated !== false || canRead !== false || canWrite !== false || status !== 6)
+      throw Error();
+  } catch {
+    throw Error("Failed the restricted ledger connectivity and permission check");
+  }
+}
+
 export async function admitNeon(config, guard, ipHash, flags) {
   const started = Date.now();
   const day = Math.floor(started / DAY);
   const transition = day === Math.floor(config.enableAt / DAY);
   const tag = createHmac("sha256", Buffer.from(config.key, "hex"))
     .update("aas-quota-v1/" + day + "/" + ipHash).digest("hex");
-  const sql = neon(config.connection, {
-    arrayMode: true,
-    // Workerd supports manual redirects. The driver rejects non-2xx
-    // responses without forwarding the connection header to another URL.
-    fetchOptions: { redirect: "manual", signal: AbortSignal.timeout(3500) },
-  });
+  // An admission can commit even when the response never reaches us. Retry
+  // only the ledger call, with the same server-issued ID, never the MCP tool.
+  const attempt = randomUUID();
+  let retried = false;
   const admit = async (seed = []) => {
-    const args = [day, tag, flags, transition, ...seed];
+    const args = [day, tag, flags, transition, attempt, ...seed];
     const query = seed.length
-      ? "SELECT aas_quota.admit($1,$2,$3,$4,$5,$6,$7,$8,$9) AS n"
-      : "SELECT aas_quota.admit($1,$2,$3,$4) AS n";
-    const [[code]] = await sql.query(query, args);
-    if (!Number.isInteger(code)) throw Error("Unavailable admission result");
-    return code;
+      ? "SELECT aas_quota_v1.admit($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) AS n"
+      : "SELECT aas_quota_v1.admit($1,$2,$3,$4,$5) AS n";
+    for (;;) {
+      const remaining = started + 8000 - Date.now();
+      if (remaining <= 0) throw Error("Ledger deadline reached");
+      const signal = AbortSignal.timeout(Math.min(3500, remaining));
+      const sql = neon(config.connection, {
+        arrayMode: true,
+        // Never forward the connection header through a redirect.
+        fetchOptions: { redirect: "manual", signal },
+      });
+      try {
+        const [[code]] = await sql.query(query, args);
+        if (!Number.isInteger(code)) throw Error("Unavailable admission result");
+        return code;
+      } catch (error) {
+        if (retried || !(signal.aborted || error.sourceError)) throw error;
+        retried = true;
+      }
+    }
   };
   let code = await admit();
   if (code === 5 && transition) {

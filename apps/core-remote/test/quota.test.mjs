@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { admitNeon, quotaClass, quotaConfig } from "../quota.mjs";
 
@@ -36,25 +37,31 @@ test("the SQL function preserves all windows, isolates the login and expires tag
   await db.exec(source.replace("clock_timestamp()", "current_setting('test.clock')::timestamptz"));
   const setTime = offset => db.exec("SET test.clock = '" + new Date(config.enableAt + offset).toISOString() + "'");
   const rows = async (q, args = []) => (await db.query(q, args)).rows;
-  const admit = async (tag, flags = 1, seed = [], d = day) => {
-    const args = [d, tag.repeat(64), flags, d === day, ...seed];
+  const admit = async (tag, flags = 1, seed = [], d = day, attempt = randomUUID()) => {
+    const args = [d, tag.repeat(64), flags, d === day, attempt, ...seed];
     const placeholders = args.map((_, i) => "$" + (i + 1)).join(",");
-    return (await rows("SELECT aas_quota.admit(" + placeholders + ") AS n", args))[0].n;
+    return (await rows("SELECT aas_quota_v1.admit(" + placeholders + ") AS n", args))[0].n;
   };
   await setTime(0);
   await db.exec("SET ROLE aas_admission");
-  await assert.rejects(rows("SELECT * FROM aas_quota.windows"), /permission denied/);
-  await assert.rejects(rows("UPDATE aas_quota.daily SET prior=0"), /permission denied/);
-  await assert.rejects(db.exec("CREATE TABLE aas_quota.fake (n int)"), /permission denied/);
+  await assert.rejects(rows("SELECT * FROM aas_quota_v1.windows"), /permission denied/);
+  await assert.rejects(rows("SELECT * FROM aas_quota_v1.receipts"), /permission denied/);
+  await assert.rejects(rows("UPDATE aas_quota_v1.daily SET prior=0"), /permission denied/);
+  await assert.rejects(db.exec("CREATE TABLE aas_quota_v1.fake (n int)"), /permission denied/);
   assert.equal(await admit("a"), 5);
   await db.exec("RESET ROLE");
-  assert.deepEqual(await rows("SELECT * FROM aas_quota.daily"), []);
+  assert.deepEqual(await rows("SELECT * FROM aas_quota_v1.daily"), []);
   await db.exec("SET ROLE aas_admission");
-  assert.equal(await admit("a", 5, [2000, 1998, minute, 17, 4]), 0);
+  const nonce = randomUUID();
+  assert.equal(await admit("a", 5, [2000, 1998, minute, 17, 4], day, nonce), 0);
+  assert.equal(await admit("a", 5, [], day, nonce), 0);
+  assert.equal(await admit("a", 2, [], day, nonce), 4);
+  assert.equal(await admit("b", 5, [], day, nonce), 5);
   // A concurrent challenge response must never reset a previously admitted tag.
   assert.equal(await admit("a", 2, [2000, 0, minute, 0, 0]), 4);
   await setTime(60000);
   assert.equal(await admit("a", 2), 0);
+  assert.equal(await admit("a", 5, [], day, nonce), 0);
   assert.equal(await admit("a"), 2);
   assert.equal(await admit("b", 9, [2000, 80, minute + 1, 79, 0]), 0);
   assert.equal(await admit("b"), 3);
@@ -64,24 +71,28 @@ test("the SQL function preserves all windows, isolates the login and expires tag
   await assert.rejects(admit("g"), /Invalid admission class/);
   await assert.rejects(admit("d", 2, [0, 100, minute + 1, 0, 1]), /Invalid prior window/);
   await db.exec("RESET ROLE");
-  assert.deepEqual(await rows("SELECT * FROM aas_quota.daily"), [{
+  assert.deepEqual(await rows("SELECT * FROM aas_quota_v1.daily"), [{
     day, prior: 2000, admitted: 3, modern: 2, handshakes: 1, discoveries: 1,
     tools: 1, audit_calls: 0, audit_starts: 0, units: 14006,
   }]);
-  await db.exec("UPDATE aas_quota.daily SET units=89995");
+  await db.exec("UPDATE aas_quota_v1.daily SET units=89995");
   assert.equal(await admit("c", 56, [2000, 0, minute, 0, 0]), 7);
   assert.equal(await admit("c", 1, [2000, 0, minute, 0, 0]), 0);
-  await db.exec("UPDATE aas_quota.daily SET admitted=87999");
+  await db.exec("UPDATE aas_quota_v1.daily SET admitted=87999");
   assert.equal(await admit("c"), 0);
   assert.equal(await admit("c"), 1);
+  assert.equal(await admit("a", 5, [], day, nonce), 0);
+  assert.deepEqual(await rows("SELECT count(*)::int AS n FROM aas_quota_v1.receipts"), [{ n: 5 }]);
   await setTime(dayMs);
   assert.equal(await admit("d", 57, [], day + 1), 0);
-  assert.deepEqual(await rows("SELECT day, hits FROM aas_quota.windows"), [{ day: day + 1, hits: 1 }]);
-  assert.deepEqual(await rows("SELECT units, audit_calls, audit_starts FROM aas_quota.daily WHERE day=$1", [day + 1]),
+  assert.equal(await admit("a", 5, [], day, nonce), 6);
+  assert.deepEqual(await rows("SELECT day FROM aas_quota_v1.receipts"), [{ day: day + 1 }]);
+  assert.deepEqual(await rows("SELECT day, hits FROM aas_quota_v1.windows"), [{ day: day + 1, hits: 1 }]);
+  assert.deepEqual(await rows("SELECT units, audit_calls, audit_starts FROM aas_quota_v1.daily WHERE day=$1", [day + 1]),
     [{ units: 6, audit_calls: 1, audit_starts: 1 }]);
   await setTime(30 * dayMs);
   assert.equal(await admit("e", 1, [], day + 30), 0);
-  assert.deepEqual((await rows("SELECT day FROM aas_quota.daily ORDER BY 1")).map(r => r.day), [day + 1, day + 30]);
+  assert.deepEqual((await rows("SELECT day FROM aas_quota_v1.daily ORDER BY 1")).map(r => r.day), [day + 1, day + 30]);
 });
 
 test("the HTTP ledger sees daily tags and operation classes only, with one read-only seed challenge", async t => {
@@ -114,7 +125,9 @@ test("the HTTP ledger sees daily tags and operation classes only, with one read-
   const tag = requests[0].params[1];
   assert.match(tag, /^[0-9a-f]{64}$/);
   assert.notEqual(tag, hash);
-  assert.deepEqual(requests[0].params, [String(day), tag, "57", "true"]);
+  const attempt = requests[0].params[4];
+  assert.match(attempt, /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/);
+  assert.deepEqual(requests[0].params, [String(day), tag, "57", "true", attempt]);
   assert.deepEqual(requests[1].params, [...requests[0].params, ...seed.map(String)]);
   assert.doesNotMatch(JSON.stringify(requests), new RegExp(hash + "|search_skills|" + config.key));
   for (const [result, scope, retry] of [[1, "global-day", 42588], [2, "ip-day", 42588], [3, "minute", 48],

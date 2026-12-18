@@ -1130,7 +1130,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   const tasks = [];
   const options = { ip, env: local, ctx: { waitUntil(task) { tasks.push(task); } } };
   const requests = [];
-  const codes = [5, 0, 0, 7, "timeout", "redirect", 6, 0];
+  const codes = [5, 0, "timeout", 0, 7, "timeout", "timeout", "redirect", 6, 0];
   t.mock.method(globalThis, "fetch", async (url, init) => {
     requests.push(JSON.parse(init.body));
     const code = codes.shift();
@@ -1144,12 +1144,14 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute - 1, 1, 1]);
   now += 1000;
   assert.equal((await modern("server/discover", {}, options)).response.status, 200);
-  assert.deepEqual(requests[1].params.slice(4), [18, 14, minute, 0, 0].map(String));
+  assert.deepEqual(requests[1].params.slice(5), [18, 14, minute, 0, 0].map(String));
   assert.equal(requests[0].params[2], "5");
   assert.equal(requests[1].params[1], requests[0].params[1]);
   const call = () => modern("tools/call", { name: "search_skills", arguments: { query: "private-search" } }, options);
   assert.equal((await call()).response.status, 200);
   assert.equal(requests[2].params[2], "9");
+  assert.deepEqual(requests[2], requests[3]);
+  assert.notEqual(requests[1].params[4], requests[2].params[4]);
   const denied = await call();
   assert.equal(denied.response.status, 429);
   assert.equal(denied.data.scope, "storage-day");
@@ -1165,7 +1167,8 @@ test("the optional ledger carries both quota layouts once and fails closed on am
     assert.equal(result.response.headers.get("retry-after"), "60");
     assert.doesNotMatch(JSON.stringify(result.data), /fixture/);
   }
-  assert.equal(requests.length, 7);
+  assert.equal(requests.length, 9);
+  assert.deepEqual(requests[5], requests[6]);
   assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute, 0, 0]);
   await assert.rejects(guard.fetch(new Request("https://guard.internal/", {
     method: "POST", body: JSON.stringify({ ip: hash }),
@@ -1182,5 +1185,45 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   for (const value of [ip, hash, transport, "private-search", "search_skills", config.key]) assert.ok(!wire.includes(value));
   local.AAS_QUOTA = "invalid";
   assert.equal((await call()).response.status, 503);
-  assert.equal(requests.length, 8);
+  assert.equal(requests.length, 10);
+});
+
+test("the staged Worker checks the database only for a short-lived deploy signature", async t => {
+  const { probeSignature } = await import("../quota.mjs");
+  let now = Date.UTC(2026, 11, 19, 12, 0, 40);
+  t.mock.method(Date, "now", () => now);
+  const config = {
+    connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",
+    key: "9".repeat(64), enableAt: Date.UTC(2026, 11, 19, 12, 45),
+  };
+  const signed = probeSignature(config);
+  const local = { ...env, AAS_QUOTA: JSON.stringify(config) };
+  const read = signature => worker.fetch(new Request("https://test/health", {
+    headers: signature ? { "x-aas-quota-probe": signature } : {},
+  }), local);
+  let reachable = true;
+  const fetcher = t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (!reachable) throw Error("fixture");
+    assert.match(JSON.parse(init.body).query, /admit\(-1,/);
+    return Response.json({
+      fields: [19, 16, 16, 16, 23].map((dataTypeID, index) => ({ name: String(index), dataTypeID })),
+      rows: [["aas_admission", "f", "f", "f", "6"]],
+    });
+  });
+  assert.equal((await (await read()).json()).quotaReachable, undefined);
+  assert.equal((await read("0".repeat(64))).status, 403);
+  assert.equal((await read(signed.slice(1))).status, 403);
+  assert.equal(fetcher.mock.callCount(), 0);
+  assert.equal((await (await read(signed)).json()).quotaReachable, true);
+  now += 30000;
+  assert.equal((await read(signed)).status, 200);
+  now += 60000;
+  assert.equal((await read(signed)).status, 403);
+  reachable = false;
+  const offline = await read(probeSignature(config));
+  assert.equal(offline.status, 503);
+  assert.equal(await offline.text(), "");
+  now = config.enableAt;
+  assert.equal((await read(probeSignature(config))).status, 403);
+  assert.equal(fetcher.mock.callCount(), 3);
 });
