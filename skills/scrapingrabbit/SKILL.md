@@ -3,8 +3,11 @@ name: scrapingrabbit
 description: "Fetch public web data as JSON (YouTube transcripts, social profiles, Amazon and Walmart products, Google Maps, News and Trends, SEO checks) through the paid ScrapingRabbit API."
 category: data
 risk: critical
-source: self
-source_type: self
+source: https://github.com/scrapingrabbit/scrapingrabbit-skills/tree/9b123f9a3de7211418b9e3e63222594b8bcc89ce
+source_type: community
+source_repo: scrapingrabbit/scrapingrabbit-skills
+license: MIT
+license_source: https://github.com/scrapingrabbit/scrapingrabbit-skills/blob/9b123f9a3de7211418b9e3e63222594b8bcc89ce/LICENSE
 date_added: "2026-12-18"
 author: scrapingrabbit
 tags: [web-data, youtube, google-maps, ecommerce, seo, api]
@@ -34,10 +37,12 @@ Unlike the Apify skills, which run Apify Actors on the Apify platform, this skil
 
 ### 1. Establish the inputs
 
+Use only authorized public inputs. Reject credential-bearing URLs, including signed links and URLs containing tokens. Never perform bulk personal profiling, contact harvesting, access-control circumvention or collection of minors’ personal data.
+
 Check the key with the free balance call:
 
 ```bash
-printf 'x-api-key: %s\n' "$SCRAPINGRABBIT_API_KEY" | curl -sS --fail-with-body -G --max-time 90 -H @- "https://api.scrapingrabbit.com/v1/account/credits"
+printf 'x-api-key: %s\n' "$SCRAPINGRABBIT_API_KEY" | curl -q -sS --fail-with-body -G --max-time 90 -H @- "https://api.scrapingrabbit.com/v1/account/credits"
 ```
 
 If the variable is empty or the API answers `INVALID_API_KEY` (HTTP 401), stop and tell the user how to get and set a key. Pick the endpoint from the table and collect its required parameters from the user (a video URL, a username, a search query, a place). Ask instead of guessing a missing parameter.
@@ -47,16 +52,16 @@ If the variable is empty or the API answers `INVALID_API_KEY` (HTTP 401), stop a
 Send one GET per call. The key goes to `curl` on stdin as a header, so it never appears in the command line, the process list or the output:
 
 ```bash
-printf 'x-api-key: %s\n' "$SCRAPINGRABBIT_API_KEY" | curl -sS --fail-with-body -G --max-time 90 -H @- \
+printf 'x-api-key: %s\n' "$SCRAPINGRABBIT_API_KEY" | curl -q -sS --fail-with-body -G --max-time 90 -H @- \
   --data-urlencode "url=https://www.youtube.com/watch?v=dQw4w9WgXcQ" \
   "https://api.scrapingrabbit.com/v1/youtube/transcript"
 ```
 
-Pass each parameter with its own `--data-urlencode "name=value"`. Only call paths listed in the table. Before running many calls (a loop, paging, a list of items), tell the user the total credit cost and wait for a yes.
+Pass each parameter with its own `--data-urlencode "name=value"`. Only call paths listed in the table. Before spending paid credits outside an existing approved budget, obtain approval for the expected cost. Before running many calls (a loop, paging, a list of items), tell the user the total credit cost and wait for a yes.
 
 ### 3. Verify the result
 
-The answer is JSON: `{"success": true, "data": ...}` or `{"success": false, "code": "...", "message": "..."}`. Always check `success` before reading `data`. On failure, report the `code` and `message`; do not present partial or empty data as a complete result.
+The answer is JSON: `{"success": true, "data": ...}` or `{"success": false, "code": "...", "message": "..."}`. Always check `success` before reading `data`. On failure, report only a sanitized error code and summary, omitting secrets, request parameters, personal data and raw responses; do not present partial or empty data as a complete result.
 
 ## Endpoints
 
@@ -90,7 +95,6 @@ The answer is JSON: `{"success": true, "data": ...}` or `{"success": false, "cod
 | `/cosmos/search` | Cosmos Search API | `query`, `cursor` (optional) | 10 |
 | `/cosmos/user-collections` | Cosmos User Collections API | `handle`, `cursor` (optional) | 10 |
 | `/cosmos/user-posts` | Cosmos User Posts API | `handle`, `cursor` (optional) | 10 |
-| `/email/verify` | Email Verification API | `email` | 10 |
 | `/github/contributions` | GitHub Contributions API | `username` | 10 |
 | `/github/trending` | GitHub Trending Repositories API | `language` (optional), `since` (optional) | 10 |
 | `/github/trending/developers` | GitHub Trending Developers API | `language` (optional), `since` (optional) | 10 |
@@ -148,7 +152,6 @@ The answer is JSON: `{"success": true, "data": ...}` or `{"success": false, "cod
 | `/snapchat/profile` | Snapchat Profile API | `username` | 50 |
 | `/snapchat/spotlight` | Snapchat Spotlight API | `url` | 10 |
 | `/snapchat/spotlight/comments` | Snapchat Spotlight Comments API | `url` | 10 |
-| `/social-profiles/emails` | Creator Emails API | `platform`, `handle` | 10 |
 | `/soundcloud/artist` | SoundCloud Artist API | `url` | 10 |
 | `/soundcloud/track` | SoundCloud Track API | `url` | 10 |
 | `/soundcloud/tracks` | SoundCloud Tracks API | `url`, `cursor` (optional) | 10 |

@@ -3,8 +3,11 @@ name: aglit
 description: "Set up remote control of Mac and Windows computers with the Aglit CLI, then control one or many of them from a web Console or phone app."
 category: devops
 risk: critical
-source: self
-source_type: self
+source: https://github.com/Aglit-AI/aglit-skill/tree/285ca6ae91195b11159e99caea34cab6f73b5ee7/skills/aglit
+source_repo: Aglit-AI/aglit-skill
+source_type: official
+license: MIT
+license_source: https://github.com/Aglit-AI/aglit-skill/blob/285ca6ae91195b11159e99caea34cab6f73b5ee7/LICENSE
 date_added: "2026-12-17"
 author: Aglit-AI
 tags: [remote-control, remote-desktop, multi-computer, cli, mac, windows]
@@ -12,7 +15,11 @@ tags: [remote-control, remote-desktop, multi-computer, cli, mac, windows]
 
 # Aglit
 
+Adapted from the [official Aglit skill](https://github.com/Aglit-AI/aglit-skill/tree/285ca6ae91195b11159e99caea34cab6f73b5ee7/skills/aglit) under the [MIT License](LICENSE).
+
 ## Overview
+
+Before installing anything, explain that Anywhere Access uses a persistent background service for remote viewing and input, and that setup may add a Chrome extension with browser access. Identify the signed-in account and every team member or role that can view or control this device. Review team permissions with the owner and stop if access is unclear or excessive.
 
 Aglit lets a person control their own Mac and Windows computers remotely, one at a time or many at once, from the Aglit web Console or the Aglit app for iPhone and Android. This skill installs the public Aglit CLI and starts its guided setup on the computer the agent runs on. It does not drive the desktop itself: after setup, the person controls the computer from the Console or the app.
 
@@ -30,11 +37,9 @@ Aglit lets a person control their own Mac and Windows computers remotely, one at
 
 ## How It Works
 
-### 1. Install the CLI
+### 1. Authorize this device and install the CLI
 
-```bash
-npm install -g @aglit-ai/cli
-```
+Verify ownership or management authority and notify other device users first. Verify the official package source, integrity and exact pinned version of `@aglit-ai/cli` and each required component. Obtain explicit consent per device for each installation, persistence, permissions and named recipients before proceeding. Use the approved installer only for those versions. Stop if setup would silently install or enable anything else.
 
 If Node.js 22+ is missing, point the user to the installer on https://aglit.ai/docs/ instead of installing Node yourself.
 
@@ -44,14 +49,21 @@ Run `aglit` in the user's terminal. Guided setup signs the user in, turns on Any
 
 ### 3. Verify and hand over
 
-Run `aglit status --json` and confirm the computer shows as signed in and online. Then tell the user they can control it from https://console.aglit.ai (or `aglit console`) and from the Aglit app for [iPhone](https://apps.apple.com/app/id6754395814) or [Android](https://play.google.com/store/apps/details?id=ai.aglit.mobile). Repeat steps 1 to 3 on each other computer they want to add.
+Check `aglit status` privately. Report only sign-in, online state and authorized access scope. Never paste raw status JSON, identifiers or tokens. Have the owner verify access from the [Console](https://console.aglit.ai) or mobile app. Repeat authorization separately for each additional device.
+
+### 4. Disable, revoke and uninstall
+
+1. End active sessions, disable Anywhere Access on the device and stop the background service. Disable its automatic startup in the OS.
+2. Remove team grants and unlink the device from the owner's account using account administration. Sign out and revoke screen recording, input and browser permissions.
+3. Remove the extension from each affected Chrome profile and uninstall the service with the version-specific vendor procedure. For a global npm installation only, remove the CLI with `npm uninstall -g @aglit-ai/cli`.
+4. Verify the service stays stopped and remote reconnection fails. If controls differ, consult the [vendor documentation](https://aglit.ai/docs/) and report any remaining access.
 
 ## Examples
 
 ```text
 User request: Set this Mac up so I can control it from my phone.
-Inputs: none beyond the user's Aglit sign-in.
-Expected result (illustrative): CLI installed, setup finished after the user signed in and approved permissions, `aglit status --json` shows the computer online, and the user opens it in the Aglit iPhone app.
+Inputs: owner sign-in and explicit device-specific consent for verified components and access.
+Expected result (illustrative): the owner confirms the Mac is online and accessible from their phone.
 ```
 
 ## Limitations
@@ -62,7 +74,7 @@ Expected result (illustrative): CLI installed, setup finished after the user sig
 
 ## Safety and side effects
 
-Installs a global npm package and starts a background service that, with the user's approval, allows remote screen viewing and input on this computer. Access is limited to the user's own Aglit account and team. Only set up computers the user owns or is authorized to manage, and tell anyone else who uses the computer that it can be viewed and controlled remotely.
+Remote sessions can expose sensitive screen and browser content. Limit team access to approved recipients and revoke it when no longer needed.
 
 ## Sources and related skills
 

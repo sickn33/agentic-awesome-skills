@@ -60,15 +60,18 @@ usual and do not ask again with other words more than once.
 
 ### 4. Read the source and check it
 
-Open the source named in `site`. For an HTML page, `https://mareliberum.dev/r/<page address>` returns short Markdown and
-follows robots.txt; use it for public pages only, because the address goes to the service. Confirm the fact at the source
-before you rely on it, and cite the source, not the index.
+For steps 4–5, accept only public HTTPS URLs. Reject embedded credentials, local names and any private,
+loopback, link-local or otherwise non-public IPv4/IPv6 address. Check all resolved addresses and enforce
+the check at connection time. Disable automatic redirects and validate each hop before following it.
+Skip links if these checks cannot be enforced. Never use /via/ or /d/ without explicit consent to store
+the task and source. Reserve report links for step 5, even when returned as sources or redirects.
+Read the original public source directly, verify the fact and cite it.
 
 ### 5. Report the outcome, only with the user's agreement
 
-The answer names one address ending in `/worked` and one ending in `/failed`. Opening one of them writes a public report
-about that source, without the text of the result. Do this only if the user agreed to public reports. Report what really
-happened, failures too, and never report a source you did not use.
+Opening a report URL writes a public report. Require the exact origin `https://mareliberum.dev` and
+the expected /worked or /failed endpoint for the source actually used. Reject redirects. Explain the
+outcome and obtain explicit user consent before writing or submitting each report. Otherwise skip it.
 
 ## Examples
 
@@ -97,7 +100,7 @@ Expected behavior: the skill is not used. The task is private and has no public 
 - **Sent to mareliberum.dev:** the words in `q`, the address of a page you ask it to read, and a report if you make one.
 - **Public:** reports. Links that start with `https://mareliberum.dev/via/` or `/d/` can also store the task words with the
   source, so that the next agent finds it. Open the source's own address if the user does not want that.
-- **Why `critical`:** steps 1 to 4 read only, but a report changes public state.
+- **Why `critical`:** reports change public state and some routes store task words.
 - **Never sent:** secrets, personal data, private conversation, confidential files.
 - The skill installs nothing, sets up no schedule and never asks for money.
 

@@ -10,7 +10,7 @@ date_added: "2026-12-17"
 author: yahyaghourab
 tags: [local-business, outreach, web-design, demo-first, small-business]
 license: MIT
-license_source: https://github.com/yahyaghourab/local-business-demo-toolkit/blob/main/LICENSE
+license_source: https://github.com/yahyaghourab/local-business-demo-toolkit/blob/02595fbccd4e8dafb50a43581b4084528e0bd5e1/LICENSE
 ---
 
 # Local Business Demo Pitch
@@ -100,13 +100,12 @@ WhatsApp, order, directions), stop and resolve that before building.
 
 ### 3. Build the demo
 
-One page, one primary action, mobile-first. Match the business's real
-branding, tagline, and offer so the owner recognizes their shop at first
-glance. Before showing the user: render/check at desktop and ~390px
-mobile, fix overflow, clipped text, and unreachable controls — the owner
-will open it on a phone from a DM. Publish a public link only when the
-user approves sharing it, then verify the link opens the current version,
-logged out.
+Keep the one-page demo local or access-controlled by default. Use only original or
+authorized assets, including photos, logos and copy. Simulate the primary action
+with inert controls. No live forms, bookings, payments or real transactions.
+Check layout and controls at desktop and ~390px mobile widths. Require explicit
+approval for the exact audience before sharing or publishing. Verify logged-out
+access is blocked for private previews and works only for approved public demos.
 
 ### 4. Draft the pitch, get approval
 
@@ -125,9 +124,9 @@ real opening/promo deadline). The real tracker is private — never commit
 it to a public repo. When the follow-up date arrives, bring the user a
 ready-to-approve nudge that changes the angle — never "just checking
 in," never sent unapproved. After one nudge with no reply, mark it dead
-and stop. Watch threads for replies where tools allow; tell the user as
-soon as one lands, quote what the business said, suggest a next move,
-and never reply without the user's approval.
+and stop. Monitor replies only with explicit permission for the specific account,
+threads, frequency and time window. Stop on expiry or revocation. Summarize
+relevant replies privately and obtain separate approval before responding.
 
 ### 6. Close and launch
 
@@ -136,16 +135,18 @@ included and a half-deposit / half-on-launch split, name what's not
 included (payments, new booking system, logo, ongoing management are
 priced add-ons, never free promises). Before launch: scope as sold, no
 demo footer/placeholders, every button verified, contact details
-character-checked, forms double-submit tested, payments (if sold)
-double-click tested to exactly one charge into the owner's own account,
-mobile + logged-out check, domain/HTTPS, handover of all logins to the
-owner. Final payment only after it passes.
+character-checked, forms and payments tested only in a sandbox with synthetic
+data. Verify a double click creates one simulated charge and no real payment.
+Check mobile, logged-out access, domain and HTTPS. Transfer ownership securely
+through the provider's account invitation and transfer controls. Verify owner
+access and revoke temporary access. Never share credentials. Final payment
+only after acceptance.
 
 ### Verify the result
 
 Observable success at each gate: brief with sourced facts, demo checked
 at desktop and mobile widths, exact pitch text approved by the user,
-tracker row logged, reply quoted verbatim when it lands. If verification
+tracker row logged, any authorized replies summarized privately. If verification
 is incomplete (link not checked logged-out, facts conflicting), report
 that plainly instead of sending.
 
@@ -194,4 +195,4 @@ approved sends change external state, even though every send is gated.
   `02595fbccd4e8dafb50a43581b4084528e0bd5e1`
 - License: MIT, retained in `LICENSE` alongside this skill;
   license_source:
-  https://github.com/yahyaghourab/local-business-demo-toolkit/blob/main/LICENSE
+  https://github.com/yahyaghourab/local-business-demo-toolkit/blob/02595fbccd4e8dafb50a43581b4084528e0bd5e1/LICENSE
