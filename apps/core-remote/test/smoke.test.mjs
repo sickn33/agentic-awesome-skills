@@ -920,6 +920,39 @@ test("modern discovery, listings and normal calls use no session storage", async
   assert.equal((await modern("server/discover", {}, { path: "/mcp/v1" })).response.status, 400);
 });
 
+test("topic reads group keys, stay bounded and fail on an unavailable shard", { skip: !topicSearch }, async () => {
+  const { normalizeSearchInput } = await import("../../../tools/lib/aas-v1/search.js");
+  const { default: topicShard } = await import("../topic-shard.cjs");
+  const shards = JSON.parse(fs.readFileSync(new URL("../dist/topic-shards.json", import.meta.url)));
+  const args = {
+    query: "api design", matchMode: "topic",
+    relatedTopics: ["python", "javascript", "react", "database", "testing", "user interface", "postgresql", "design"],
+    limit: 3,
+  };
+  const { lookupTerms } = normalizeSearchInput(args);
+  const files = new Set(lookupTerms.map(term => shards[topicShard(term, shards.length)]));
+  const seen = [];
+  let active = 0, peak = 0;
+  const options = { ip: "192.0.2.173", env: { ...env, ASSETS: {
+    async fetch(url) {
+      seen.push(new URL(url).pathname.slice(1));
+      peak = Math.max(peak, ++active);
+      await Promise.resolve();
+      active--;
+      return env.ASSETS.fetch(url);
+    },
+  } } };
+  const run = () => modern("tools/call", { name: "search_skills", arguments: args }, options);
+  successfulPayload(await run());
+  assert.deepEqual(new Set(seen), files);
+  assert.equal(seen.length, files.size);
+  assert.equal(peak, Math.min(4, files.size));
+  options.env.ASSETS = { fetch: async () => new Response(null, { status: 404 }) };
+  const { data } = await run();
+  assert.equal(data.result.isError, true);
+  assert.equal(data.result.structuredContent.code, "AAS_TOPIC_INDEX_UNAVAILABLE");
+});
+
 test("parallel stateless file reads match the release, including a support file", async () => {
   const { createHash } = await import("node:crypto");
   const { skills } = JSON.parse(fs.readFileSync(new URL("../dist/catalog.json", import.meta.url)));

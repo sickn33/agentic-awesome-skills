@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { posix } from "node:path";
-import fullCatalog from "./dist/catalog.json";
+import catalogData from "./dist/worker-catalog.json";
 import payloads from "./dist/payloads.json";
 import topicShards from "./dist/topic-shards.json";
 import topicShard from "./topic-shard.cjs";
@@ -14,33 +14,35 @@ import fileLimits from "../../tools/lib/aas-v1/skill-files.js";
 import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
 import view from "./dist/reviewed.json";
+import tokens from "./dist/literal-index.json";
+import literal from "./literal-index.cjs";
+import reviewed from "./reviewed.cjs";
 const reviewedIds = new Set(view.ids);
-const discoverySkills = fullCatalog.skills.map(skill => {
-  if (reviewedIds.has(skill.id)) return skill;
-  return {
-    id: skill.id, name: skill.id, category: skill.category,
-    description: "Catalog entry. Bundle content is unavailable on this endpoint.",
-    searchTokens: skill.searchTokens, topicFilterTags: skill.tags, tags: [], triggers: [],
-  };
-});
+const discoverySkills = catalogData.skills.map(skill => reviewed.discoverySkill(skill, reviewedIds));
+const fullCatalog = {
+  ...catalogData,
+  prepared: literal.literalIndex(tokens.base, tokens.full),
+};
 const reviewedCatalog = {
-  ...fullCatalog,
-  skills: fullCatalog.skills.filter(skill => reviewedIds.has(skill.id)),
-  discoveryCatalog: { ...fullCatalog, skills: discoverySkills },
+  ...catalogData,
+  prepared: literal.literalIndex(tokens.base, tokens.reviewed, reviewedIds),
+  skills: catalogData.skills.filter(skill => reviewedIds.has(skill.id)),
+  discoveryCatalog: { ...catalogData, skills: discoverySkills },
 };
 const { McpServer } = server;
 async function lookupTopicPostings(assets, terms) {
   const shards = new Map();
   for (const term of terms) {
-    const shard = topicShard(term);
+    const shard = topicShard(term, topicShards.length);
     if (!shards.has(shard)) shards.set(shard, []);
     shards.get(shard).push(term);
   }
   const postings = new Map();
-  for (const [shard, shardTerms] of shards) {
+  const entries = [...shards];
+  async function load([shard, shardTerms]) {
     const asset = topicShards[shard];
-    if (!asset) continue;
     try {
+      if (!asset) throw new Error("Missing topic shard");
       const response = await assets.fetch("https://assets.internal/" + asset);
       if (!response.ok) throw new Error("Missing topic shard");
       const index = await response.json();
@@ -54,6 +56,9 @@ async function lookupTopicPostings(assets, terms) {
       throw error;
     }
   }
+  // Keep the number of open asset connections bounded even for 32 keys.
+  for (let i = 0; i < entries.length; i += 4)
+    await Promise.all(entries.slice(i, i + 4).map(load));
   return postings;
 }
 const MAX_BODY = 262144;

@@ -78,6 +78,26 @@ for (const skill of catalog.skills) {
 }
 const view = require("./reviewed.cjs").reviewedView(catalog.skills, require("./reviewed-bundles.json"));
 fs.writeFileSync(path.join(out, "reviewed.json"), JSON.stringify(view));
+const { discoverySkill } = require("./reviewed.cjs");
+const { additionalSearchTokens } = require("../../tools/lib/aas-v1/search");
+// Use the original release records for every digest and approval check above.
+// Only the embedded catalog can omit per-skill tokens after indexing them.
+const enabled = new Set(view.ids);
+const base = {}, full = {}, reviewed = {};
+function indexTokens(map, tokens, i) {
+  for (const token of tokens) (map["/" + token] ??= []).push(i);
+}
+catalog.skills.forEach((skill, i) => {
+  const extra = visible => [...new Set(additionalSearchTokens(visible))].filter(token => !skill.searchTokens.includes(token));
+  indexTokens(base, new Set(skill.searchTokens), i);
+  const more = extra(skill);
+  indexTokens(full, more, i);
+  indexTokens(reviewed, enabled.has(skill.id) ? more : extra(discoverySkill(skill, enabled)), i);
+});
+fs.writeFileSync(path.join(out, "literal-index.json"), JSON.stringify({ base, full, reviewed }));
+fs.writeFileSync(path.join(out, "worker-catalog.json"), JSON.stringify({
+  ...catalog, skills: catalog.skills.map(({ searchTokens, ...metadata }) => metadata),
+}));
 // Manual deployments can overlay this app on an older published Core runtime.
 const topicSearch = typeof catalog.topicIndex === "function";
 const { McpServer } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
@@ -85,15 +105,15 @@ const durableSessions = typeof McpServer.prototype.exportState === "function"
   && typeof McpServer.prototype.restoreState === "function";
 let shardAssets = null;
 if (topicSearch) {
-  const topics = new Map();
+  // Use smaller shards when the static asset inventory has room.
+  const remaining = 20000 - fs.readdirSync(path.join(out, "assets")).length;
+  const count = Math.min(2048, remaining);
+  if (count < 256) throw Error("Insufficient room for the topic index");
+  const topics = Array.from({ length: count }, () => Object.create(null));
   for (const [term, positions] of catalog.topicIndex()) {
-    const shard = topicShard(term);
-    if (!topics.has(shard)) topics.set(shard, Object.create(null));
-    topics.get(shard)[term] = positions;
+    topics[topicShard(term, count)][term] = positions;
   }
-  shardAssets = Object.fromEntries([...topics].map(([shard, postings]) => [
-    shard, asset(Buffer.from(JSON.stringify(postings))),
-  ]));
+  shardAssets = topics.map(postings => asset(Buffer.from(JSON.stringify(postings))));
 }
 fs.writeFileSync(path.join(out, "topic-shards.json"), JSON.stringify(shardAssets));
 const assetNames = fs.readdirSync(path.join(out, "assets")).sort();
