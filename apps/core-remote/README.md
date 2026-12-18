@@ -89,7 +89,15 @@ which cannot see admissions recorded in quota_windows. Compare Cloudflare
 rows written by namespace against admissions and tool volume after rollout.
 SQLite total_changes() in local tests excludes platform and index overhead.
 
-Each CoreSession has its own private database. The first expiry alarm removes
+Each CoreSession has its own private SQLite database. Ordinary new sessions
+use a single key through the [synchronous SQLite KV API](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#synchronous-kv-api).
+This avoids creating two application tables per handle. It uses the existing
+Durable Object binding. There is no Workers KV namespace. Older SQL sessions
+keep their layout. A large snapshot moves to chunked SQL in one transaction
+and stays there until deletion. Rollbacks to a build without the single-key
+reader can interrupt sessions created in the preceding 20 minutes.
+
+The first expiry alarm removes
 the trace and temporarily retains the expiry time. Deletion or final expiry
 uses [deleteAll](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#deleteall)
 to remove the database contents, metadata and pending alarm. Looking up an

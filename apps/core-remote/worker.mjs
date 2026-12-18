@@ -314,8 +314,10 @@ export class CoreSession extends DurableObject {
     this.sql = ctx.storage.sql;
     this.server = null;
     this.pending = Promise.resolve();
-    // Unknown handles and requests after deletion must not allocate tables.
-    this.stored = this.sql.exec(
+    // Keep serving existing SQL snapshots until they expire. Small new
+    // snapshots use one key in the same object's SQLite-backed KV API.
+    // Avoid creating two application tables for every short-lived handle.
+    this.hasTables = this.sql.exec(
       "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'session_state'",
     ).toArray().length > 0;
   }
@@ -325,7 +327,12 @@ export class CoreSession extends DurableObject {
       "CREATE TABLE IF NOT EXISTS session_state (id INTEGER PRIMARY KEY CHECK (id = 1), created INTEGER NOT NULL, expires_at INTEGER NOT NULL, count INTEGER NOT NULL, profile TEXT NOT NULL, product INTEGER NOT NULL, state_json TEXT NOT NULL)",
     );
     this.sql.exec("CREATE TABLE IF NOT EXISTS session_state_chunks (position INTEGER PRIMARY KEY, content TEXT NOT NULL)");
-    this.stored = true;
+  }
+
+  readSnapshot() {
+    return this.hasTables
+      ? this.sql.exec("SELECT * FROM session_state WHERE id = 1").toArray()[0]
+      : this.ctx.storage.kv.get("session");
   }
 
   // Keep mutations ordered across asset fetches and calls to the audit object.
@@ -340,10 +347,15 @@ export class CoreSession extends DurableObject {
     // Empty SQL tables and metadata otherwise accumulate for every handle.
     this.server = null;
     await this.ctx.storage.deleteAll();
-    this.stored = false;
+    this.hasTables = false;
   }
 
-  retainExpiry() {
+  retainExpiry(row) {
+    if (!this.hasTables) {
+      const { expires_at, profile, product } = row;
+      this.ctx.storage.kv.put("session", { expires_at, profile, product, state_json: "" });
+      return;
+    }
     this.ctx.storage.transactionSync(() => {
       this.sql.exec("DELETE FROM session_state_chunks");
       this.sql.exec("UPDATE session_state SET state_json = '' WHERE id = 1");
@@ -354,7 +366,20 @@ export class CoreSession extends DurableObject {
     const snapshot = JSON.stringify(this.server.exportState());
     // Chunk large traces to stay below the SQLite row size limit.
     const chunked = snapshot.length > SNAPSHOT_CHARS_PER_CHUNK;
+    if (!chunked && !this.hasTables) {
+      this.ctx.storage.kv.put("session", {
+        created: this.created, expires_at: this.expiresAt, count: this.count,
+        profile, product: Number(product), state_json: snapshot,
+      });
+      return;
+    }
+    // A trace can outgrow a single key. Promote it once, atomically, and
+    // keep the SQL layout even if later snapshots become small again.
     this.ctx.storage.transactionSync(() => {
+      if (!this.hasTables) {
+        this.createTables();
+        this.ctx.storage.kv.delete("session");
+      }
       this.sql.exec("DELETE FROM session_state_chunks");
       if (chunked) {
         for (let start = 0; start < snapshot.length;) {
@@ -370,22 +395,22 @@ export class CoreSession extends DurableObject {
         this.created, this.expiresAt, this.count, profile, Number(product), chunked ? CHUNKED_SNAPSHOT : snapshot,
       );
     });
+    this.hasTables = true;
   }
 
   alarm() {
     return this.enqueue(async () => {
-      if (!this.stored) return;
-      const row = this.sql.exec("SELECT expires_at, state_json = '' AS expired FROM session_state WHERE id = 1").toArray()[0];
+      const row = this.readSnapshot();
       if (!row) return this.eraseSession();
       const now = Date.now();
       if (now <= row.expires_at) {
         await this.ctx.storage.setAlarm(row.expires_at + 1);
-      } else if (row.expired || now >= row.expires_at + SESSION_TTL_MS) {
+      } else if (row.state_json === "" || now >= row.expires_at + SESSION_TTL_MS) {
         await this.eraseSession();
       } else {
         this.server = null;
         // Drop the trace at expiry and briefly retain the timestamp for an actionable 404.
-        this.retainExpiry();
+        this.retainExpiry(row);
         await this.ctx.storage.setAlarm(row.expires_at + SESSION_TTL_MS);
       }
     });
@@ -397,7 +422,7 @@ export class CoreSession extends DurableObject {
 
   async handleRequest(req) {
     if (req.method === "DELETE") {
-      if (this.stored || this.server) await this.eraseSession();
+      if (this.server || this.hasTables || this.readSnapshot()) await this.eraseSession();
       return new Response(null, { status: 204 });
     }
     const body = await req.json();
@@ -408,8 +433,8 @@ export class CoreSession extends DurableObject {
     const initialize = newAudit || body.method === "initialize";
     const makeServer = () => makeRuntime(this.env, catalog);
     try {
-      if (!this.server && this.stored) {
-        const row = this.sql.exec("SELECT * FROM session_state WHERE id = 1").toArray()[0];
+      if (!this.server) {
+        const row = this.readSnapshot();
         if (row) {
           if (row.profile !== profile || row.product !== Number(product)) return sessionMissing();
           if (Date.now() > row.expires_at || row.state_json === "") {
@@ -438,7 +463,6 @@ export class CoreSession extends DurableObject {
         this.created = Date.now();
         this.expiresAt = this.created + SESSION_TTL_MS;
         await this.ctx.storage.setAlarm(this.expiresAt + 1);
-        this.createTables();
         this.server = makeServer();
         this.count = 0;
         if (newAudit) {

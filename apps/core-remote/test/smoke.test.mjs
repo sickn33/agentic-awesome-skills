@@ -21,23 +21,32 @@ const {
 } = await import("../dist/test-worker.mjs");
 function ctx() {
   const db = new DatabaseSync(":memory:");
+  let kv = new Map();
   const context = {
     waitUntil() {},
     alarmAt: null,
     storage: {
+      kv: {
+        get: key => structuredClone(kv.get(key)),
+        put: (key, value) => { kv.set(key, structuredClone(value)); },
+        delete: key => kv.delete(key),
+      },
       setAlarm: async (time) => { context.alarmAt = time; },
       getAlarm: async () => context.alarmAt,
       async deleteAll() {
+        kv.clear();
         db.exec("DROP TABLE IF EXISTS session_state_chunks; DROP TABLE IF EXISTS session_state");
         context.alarmAt = null;
       },
       transactionSync(run) {
+        const before = new Map(kv);
         db.exec("BEGIN");
         try {
           const result = run();
           db.exec("COMMIT");
           return result;
         } catch (error) {
+          kv = before;
           db.exec("ROLLBACK");
           throw error;
         }
@@ -602,6 +611,7 @@ test("large SQLite snapshots retain all manifest sessions across eviction", { sk
   const name = "reviewed:" + client.session;
   const instance = env.SESSIONS.get(name);
   assert.ok(instance.sql.exec("SELECT position FROM session_state_chunks").toArray().length > 1);
+  assert.equal(instance.ctx.storage.kv.get("session"), undefined);
   env.SESSIONS.evict(name);
   const inspected = successfulPayload(await client.tool("inspect_stack", { manifest: first.manifest }));
   assert.equal(inspected.manifestDigest, first.manifestDigest);
@@ -626,20 +636,75 @@ test("unknown handles never create tables and final expiry frees only the named 
   }));
   assert.equal((await send(session, "ping")).status, 404);
   assert.deepEqual(tables(), []);
+  assert.equal(context.storage.kv.get("session"), undefined);
   assert.equal((await send(session, "initialize")).status, 200);
-  assert.equal(tables().length, 2);
+  assert.deepEqual(tables(), []);
+  assert.equal(context.storage.kv.get("session").count, 1);
   assert.equal(context.alarmAt, now + 1200001);
   now = context.alarmAt;
   await new CoreSession(context, env).alarm();
-  assert.equal(context.storage.sql.exec("SELECT state_json FROM session_state").toArray()[0].state_json, "");
+  assert.deepEqual(context.storage.kv.get("session"), {
+    profile: "reviewed", product: 1, expires_at: now - 1, state_json: "",
+  });
   now = context.alarmAt;
   const final = new CoreSession(context, env);
   await final.alarm();
+  assert.equal(context.storage.kv.get("session"), undefined);
   assert.deepEqual(tables(), []);
   assert.equal(context.alarmAt, null);
   assert.equal((await send(final, "ping")).status, 404);
   await new CoreSession(context, env).alarm();
   assert.deepEqual(tables(), []);
+});
+
+test("existing SQL sessions remain readable and expire in the original layout", { skip: !durableSessions }, async t => {
+  let now = Date.UTC(2026, 11, 19, 9);
+  t.mock.method(Date, "now", () => now);
+  const context = ctx();
+  const actor = () => new CoreSession(context, env);
+  const send = (method, profile = "reviewed") => actor().fetch(new Request("https://session.internal/", {
+    method: "POST", headers: { "x-profile": profile, "x-product": "2" },
+    body: JSON.stringify({ jsonrpc: "2.0", method,
+      ...(method === "notifications/initialized" ? {} : { id: 1 }), params: { protocolVersion: "2025-06-18" } }),
+  }));
+  assert.equal((await send("initialize")).status, 200);
+  const row = context.storage.kv.get("session");
+  actor().createTables();
+  const sql = context.storage.sql;
+  sql.exec("INSERT INTO session_state VALUES (1, ?, ?, ?, ?, ?, ?)",
+    row.created, row.expires_at, row.count, row.profile, row.product, row.state_json);
+  context.storage.kv.delete("session");
+  assert.equal((await send("notifications/initialized")).status, 202);
+  assert.equal((await send("tools/list", "full")).status, 404);
+  assert.equal((await (await send("tools/list")).json()).result.tools.length, 10);
+  assert.equal(actor().readSnapshot().count, 3);
+  assert.equal(context.storage.kv.get("session"), undefined);
+  now = context.alarmAt;
+  await actor().alarm();
+  assert.equal(actor().readSnapshot().state_json, "");
+  now = context.alarmAt;
+  await actor().alarm();
+  assert.deepEqual(sql.exec("SELECT name FROM sqlite_master WHERE type='table'").toArray(), []);
+});
+
+test("failed promotion to a large snapshot rolls back both stores", { skip: !durableSessions }, async t => {
+  const context = ctx();
+  const session = new CoreSession(context, env);
+  Object.assign(session, { created: 1, expiresAt: 1200001, count: 1, server: { exportState: () => ({}) } });
+  session.saveSnapshot("reviewed", true);
+  const original = session.readSnapshot();
+  assert.equal(original.state_json, "{}");
+  const { sql } = context.storage;
+  const exec = sql.exec.bind(sql);
+  t.mock.method(sql, "exec", (query, ...values) => {
+    if (query.startsWith("INSERT INTO session_state_chunks")) throw Error("interrupted");
+    return exec(query, ...values);
+  });
+  session.server.exportState = () => ({ text: "x".repeat(500001) });
+  assert.throws(() => session.saveSnapshot("reviewed", true), /interrupted/);
+  assert.deepEqual(session.readSnapshot(), original);
+  assert.deepEqual(new CoreSession(context, env).readSnapshot(), original);
+  assert.deepEqual(sql.exec("SELECT name FROM sqlite_master WHERE type='table'").toArray(), []);
 });
 
 test("selection distinguishes TTL expiry, including after the alarm, from unknown and deleted handles", { skip: !durableSessions }, async (t) => {
