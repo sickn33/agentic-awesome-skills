@@ -1012,6 +1012,7 @@ Hosted skills
 - **[PostWharf](https://github.com/rarora2026-gif/postwharf-skill)** — MIT skill for scheduling and publishing social posts through PostWharf. Text and media go to the hosted service and selected accounts. Confirm the destination and final post before publishing. Submitted by the PostWharf maintainer.
 - **[x-trends-history](https://github.com/twtdata/x-trends-history-skill)** — MIT Agent Skill (Markdown, no scripts) that answers what was trending on X (Twitter) in a country on a past date by reading that one dated page of twtData's free trends archive, and cites the URL. No account or API key. Submitted by the twtData maintainers.
 - **[LinkBunny Agent Skill](https://github.com/hboon/linkbunny-agent-skill)** — MIT-0 guide to reviewing reciprocal nofollow placements on sites you control. The hosted service receives site URLs and placement details and requires an account. Check subscription costs and approve each placement before publication. Submitted by the maintainer.
+- **[Marketing skills for founders](https://github.com/egbe-ai/marketing-skills)**: Apache-2.0 Agent Skills (Markdown only, no scripts) and Claude Code plugin for choosing and running an acquisition test, checking a landing page against ad-network rules, SaaS unit economics and Meta ads planning. No account or API key; an optional Egbe connection launches campaigns, paid from an Egbe wallet after approval. Submitted by one of the authors.
 </details>
 
 ## Top Contributors
