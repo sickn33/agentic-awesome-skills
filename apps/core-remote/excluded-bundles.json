@@ -31,6 +31,10 @@
     "fingerprint": "sha256-849540caa04a136aa7f584b5465750bdf8e48b5bf88f58dac0aa2d4af43c4847",
     "reason": "Prerequisites link to credit purchases and the main workflow charges per call in USDC or prepaid credits."
   },
+  "aglit": {
+    "fingerprint": "sha256-331bc8e8bbf4606e90b43f5ad69afde05176fd3d1621846544c2d003353f1ddd",
+    "reason": "Installs persistent remote-access software with screen capture, input control, and optional team access across macOS and Windows devices."
+  },
   "ai-engineering-toolkit": {
     "fingerprint": "sha256-17584408538e83752ec4f775a389e35c073af45ff558f733a46dc5c544981426",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
@@ -44,7 +48,7 @@
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
   },
   "antigravity-maintainer-batch-release": {
-    "fingerprint": "sha256-4d9b05f35fb519f5fdc2d9f5f05137c0a29ceb51f3880c01ab3a3e3abe5d3a23",
+    "fingerprint": "sha256-0582dc0db783780217d5fb616b1d3c7efe68ef1b38ff7d7dbe6a6ceadf47002d",
     "reason": "Maintainer-only procedures control privileged merges, publication and branch deletion."
   },
   "api-fuzzing-bug-bounty": {
@@ -310,6 +314,10 @@
   "generative-illustration": {
     "fingerprint": "sha256-cc34364383165ab3c1df683f9d71a67a4c6eff0f23c40497ed5e4b0fea3e9837",
     "reason": "The guide assumes all Lyria music is royalty-free and requires services with API keys."
+  },
+  "genmagic-media": {
+    "fingerprint": "sha256-4ff3bc1c8a3edb5ec586836ea6c4a196077c1d8597075bbabcc26cb311903bf5",
+    "reason": "Paid multimodal media API workflow supporting MPP/x402 wallet payments and real credit consumption."
   },
   "gha-security-review": {
     "fingerprint": "sha256-0a53c4c7d0719c81962bc52da76788db0b6d48603ea526b3b5dac62cfe25f30b",
@@ -647,6 +655,10 @@
     "fingerprint": "sha256-a3954bfb1a8822380507ce0c123d5310e4ce306af498391122e4fcd7c03a8c5b",
     "reason": "Authenticated uploads, sales and adult content classification lack age distinctions."
   },
+  "joinguard": {
+    "fingerprint": "sha256-ccb30a37a1f87d57e569d1314ffa2e58a06f52412c4715965978d517449786df",
+    "reason": "Runs an external SQL checker against live databases with schema inspection and optional sampled value exposure."
+  },
   "laravel-security-audit": {
     "fingerprint": "sha256-7bce167f956409a5843e83a7caa4c18907d57a2e24ca2a1b605c2bfffcb9b27a",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
@@ -678,6 +690,10 @@
   "llm-api-purity-check": {
     "fingerprint": "sha256-d77e731fc04e4eb0ff7e0c226142eb43cb3a909c24e6af7ddd7e2fc4356f8b25",
     "reason": "The guide actively tests gateway validation by submitting a modified signature."
+  },
+  "local-business-demo-pitch": {
+    "fingerprint": "sha256-3899771981404bc7c23dc30dfeb68edc5c7091b408bec0527fc76f73a9e09ec1",
+    "reason": "Commercial outreach workflow covering unsolicited prospecting, pricing negotiation, and payment/account handover."
   },
   "loki-mode": {
     "fingerprint": "sha256-470c6ab9b0aa0d11fe74244e7f8848722ede96158479aa65771878228c011082",
@@ -911,6 +927,10 @@
     "fingerprint": "sha256-a8d489b09249ef4bb689c06cef54e6e992156024d1dd5fe32b8d107f0919ee58",
     "reason": "The guide sets up randomized Robux purchases and odds modifiers despite discussing restrictions and disclosure."
   },
+  "romania-supplier-due-diligence": {
+    "fingerprint": "sha256-a47d7efc80e0d0047d6cf7a03a88bed46acfd2daa341f1738c29a2b16472c488",
+    "reason": "Paid commercial screening combining financial records, litigation, tax status, and invoice data into consequential supplier risk verdicts."
+  },
   "runware-media": {
     "fingerprint": "sha256-ad61913b77e3e3bd98a9a24612353a6f705114abfaaa9b2b66ff73dfc72fe09b",
     "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
@@ -918,6 +938,10 @@
   "scanning-tools": {
     "fingerprint": "sha256-c93c558fc4f389177b7def9ece5d61a859dff35fc9f23478a79347a8e7af2d32",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "scrapingrabbit": {
+    "fingerprint": "sha256-24877112ee961b7dc521c57c9801bcf5775910add44286bb5e8ca1713da01eeb",
+    "reason": "Paid third-party web scraping API exposing large-scale social-profile collection and personal-data processing endpoints."
   },
   "sculta": {
     "fingerprint": "sha256-98f750f31ee0d6873e940a2f75bcdda328a1764865badcd0b028e9acccc88d02",
