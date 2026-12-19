@@ -1178,6 +1178,29 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   }
 });
 
+test("individual word addresses preserve phrase matching, endpoint visibility and filters", { skip: !topicSearch || !durableSessions }, async () => {
+  const search = async (args, path = "/mcp") => successfulPayload(await modern("tools/call",
+    { name: "search_skills", arguments: args }, { path, ip: "192.0.2.179" }));
+  const args = { query: "absentfixture stripe", matchMode: "topic", availableOnly: true, limit: 1 };
+  const page = await search(args);
+  assert.equal(page.totalMatches, 0);
+  assert.equal(page.nextCursor, null);
+  assert.deepEqual(page.results, []);
+  assert.match(page.nextStep, /outside phrase matches/);
+  const literal = await search({ query: "stripe", matchMode: "all", availableOnly: true, limit: 50 });
+  assert.equal(literal.nextCursor, null);
+  assert.ok(literal.results.length > 1);
+  assert.deepEqual(page.wordIndex, [{ word: "stripe", ids: literal.results.map(row => row.id) }]);
+  assert.ok(Buffer.byteLength(JSON.stringify(page.wordIndex)) <= 3072);
+  assert.deepEqual((await search({ ...args, relatedTopics: ["absentfixture stripe"] })).wordIndex, page.wordIndex);
+  for (const patch of [{ availableOnly: false }, { requiredTerms: ["stripe"] }, { categories: ["fixture"] },
+    { tags: ["fixture"] }, { matchMode: "any" }, { cursor: 1, query: "stripe" }])
+    assert.equal((await search({ ...args, ...patch })).wordIndex, undefined);
+  const unavailable = { ...args, query: "absentfixture spicyapi" };
+  assert.equal((await search(unavailable)).wordIndex, undefined);
+  assert.ok((await search(unavailable, "/mcp/full")).wordIndex.some(row => row.ids.includes("nsfw-ai-spicyapi")));
+});
+
 test("topic searches use the private index without asset subrequests", { skip: !topicSearch }, async () => {
   const args = {
     query: "api design", matchMode: "topic",

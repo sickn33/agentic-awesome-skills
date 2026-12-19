@@ -47,6 +47,15 @@ fetching assets. The agent can choose smaller groups or read a guide individuall
 A missing or unavailable ID preserves the error and returns the readable entries
 in `partialResults`. An integrity failure never returns partial content.
 
+On the first unfiltered topic page with `availableOnly: true`, product endpoints
+can also return a `wordIndex` for individual metadata tokens from the agent's
+query and alternatives. These addresses can fall outside phrase matches.
+They never affect result counts, ordering or pagination. The optional directory
+uses the existing in-memory index, skips requests above 32 distinct tokens,
+and includes only complete groups with at least one ID outside this page.
+The group limit starts at 24 readable IDs and decreases uniformly to fit 3 KiB.
+An omitted group says nothing about whether a skill exists.
+
 Each entry in `reviewed-bundles.json` binds catalog metadata, the main text and the complete file inventory. Before adding or updating a fingerprint, review all of those materials for suitability for teenage users and verify provenance and license notices. A new or changed bundle is excluded until reviewed. The catalog digest in stack manifests identifies the parent release for local validation. The health response separately gives the reviewed subset's digest and count.
 
 The product tools accept existing arguments, add optional selection handles and expose the comparison tool. The automated smoke checks both the legacy and product tool lists against the selected runtime. Package the contents of that directory, including mcp.json and the logo. Upload the ZIP as a new version of the existing AAS Core plugin after the registered endpoint passes the deployed smoke test.
