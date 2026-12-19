@@ -72,7 +72,7 @@ Canonical skill-tree PRs require evidence admission in protected-base `pr-policy
 
 When checking PR evidence, parse template comments without concatenating visible fragments; an unfinished comment is not author evidence. Keep this parser separate from escaping untrusted report output.
 
-Report all known author-actionable repairs before semantic review. Accept brief scoped evidence and explained unrun tests, and distinguish actual task tests from structural, source or protocol checks. New external imports require license provenance and a root LICENSE. Contributor preflight and Actions summaries guide corrections, while the protected merge gate makes the decision.
+Report all known author-actionable repairs before semantic review. Accept brief scoped evidence and explained unrun tests, and distinguish actual task tests from structural, source or protocol checks. New external imports require license provenance and a root LICENSE. For maintainer imports and repins, follow the [import register procedure](references/contribution-intake.md#import-register) to refresh the shared ledger and record reviewed changes. Contributor preflight and Actions summaries guide corrections, while the protected merge gate makes the decision.
 
 ## Limitations
 

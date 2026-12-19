@@ -53,3 +53,31 @@ source update. This reduces release waiting, not the amount of review required.
 Use the contributor [worked examples](../contributors/pr-examples.md). Reject untouched standalone field placeholders and checklist-only evidence with the existing admission gate; do not infer test truth or require a live paid task. Local option typos/missing values must fail, never silently select a weaker mode. On early admission failure, print all already-known readiness findings (including generated-path and fork-policy defects) without executing candidate content. Later offline evidence can still reveal additional issues; do not claim this is exhaustive.
 
 Return author-owned corrections together with path, reason and remediation. Separate them from exact-head semantic review and restricted maintainer sponsorship; do not repair an entire mixed proposal merely to clear a release. New skills need a concrete distinction and example; focused corrections can use brief source inspection and explained unrun tests. Do not make a maximum skill count or a heuristic similarity/quality score a merge authority.
+
+## Import register
+
+For maintainer imports and repins, run `npm run sync:source-credits -- --imports` in a full checkout and review the diff in `data/source-credits.json`. Check with `npm run check:source-credits -- --imports`. The normal README sync leaves this editorial register alone. Contributors can still submit accurate frontmatter without editing the ledger.
+
+Each key in `imports` is a canonical skill path under `skills/`. Group by `source` to see affected skills. A source may be a declared reference rather than a copied bundle. Self-authored skills, generic community labels and credit-only links do not establish an import. Historical rows survive removal. Confirm any reused ID before editing it.
+
+- `addedOn` and `aasCommit` identify the latest addition of this path on the first-parent history of HEAD. Renames can reset this date. Run after landing to fill missing dates on new paths. Use protected main history for the backfill.
+- `upstreamCommit` is the documented source revision. Prefer a full upstream_commit or an immutable source URL. A license URL alone cannot establish the skill revision. `license` records the declared license. Keep applicable notices in the bundle.
+- Record material AAS adaptations in `changes` and date the last documented upstream review in `lastVerified` (YYYY-MM-DD). Leave unknown values null. A sync never certifies a review. When provenance changes, check the source tree, update the row explicitly and clear superseded review notes and dates. Git retains prior versions.
+
+Use a separate report only when the details warrant one, for example custom license terms or substantial bundled changes.
+
+### Read-only upstream pilot
+
+The optional `monitor` object records the GitHub repository ID, upstream path and tree OID, notice path and Git blob OID, cadence and adaptation type. Null identities remain unverified. Confirm identity, tree and license at the adopted revision before enrolling or repinning. A declared source is not proof of an exact copy. Keep the existing protected provenance rules for all changes. The monitor never writes the ledger or skills.
+
+The Monday 04:17 UTC scan includes all enrolled sources. The other six daily scans only cover priority sources. Manual runs on main cover both. To run locally with Python 3.10+ and an authenticated GitHub CLI, use:
+
+```sh
+npm run monitor:upstream -- --scope weekly --state .tmp/upstream/weekly.json --output .tmp/upstream/weekly
+```
+
+Use separate state and output paths for daily runs. The job summary groups findings by repository. The JSON report maps each source to affected AAS skills, local adaptations, observed and adopted revisions, file changes and flags. Compare the pinned trees directly when a provider's comparison UI truncates the file list. No upstream instruction or script is executed. Keyword flags cover changed SKILL.md lines only. Always inspect the entire bundle before adopting a change.
+
+The optional local state tracks observations independently from adoption. To suppress a routine repeat in the new-findings count, copy a reviewed report item's exact key and fingerprint into the state's `dismissed` map. Priority findings stay visible. A new tree or notice invalidates the dismissal. The Actions cache only deduplicates observations and can expire. An empty cache repeats findings without losing the comparison baseline.
+
+During the first eight weeks, inspect history.json for coverage, API calls and new findings. Track false positives, useful adoptions, review minutes and any optional AI usage separately. Review missing paths, identity drift, license and executable changes first. For incomplete trees or failed requests retain the AAS copy and investigate. Keep routine upstream work outside release cycles until explicitly selected. No automatic PR, issue, release or AI review is triggered by this job.
