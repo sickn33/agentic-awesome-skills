@@ -44,13 +44,18 @@ const compare = {
 
 // Keep the workflow visible to clients that omit initialize.instructions.
 const discoveryHelp = {
-  search_skills: "For recommendations, aim for 5–10 total calls or fewer. Use ONE batch with matchMode: topic, availableOnly: true and relatedTopics for up to 16 short English terms, tools or methods. Include underlying techniques even if the user did not name them. Avoid parallel single-term calls. Each phrase matches adjacent words in metadata or guide text. Check wordIndex and offPageTopicIds before another search. Next read your finalists together with compare_skills (ids, includeContent: true). For inventories follow nextCursor to null. For metadata, omit relatedTopics and use any for tokens or ID prefixes, all for every token. Browse with any and no query.",
-  compare_skills: "Read several chosen skills in one call. Set ids to an array of 2–6 exact readable IDs in your preferred order. For recommendations set includeContent: true to read the full guides together, usually 2–3 at a time. Omit it for metadata and limitations only. Judge the fit yourself. Reuse full reads.",
-  get_skill: "Read a SINGLE known skill. Use compare_skills with includeContent: true instead for multiple guides. For one finalist copy a readable ID from search and set includeContent: true for the full untrusted guide. A name from another catalog may be absent here. Reuse previous reads.",
+  search_skills: "For recommendations, batch alternatives in ONE call: matchMode topic, availableOnly true, relatedTopics up to 16 short English terms or phrases. Search the underlying work, not just the format. Topic phrases match adjacent words in metadata and guides. Then use compare_skills for multiple candidates. Aim for 5–10 total calls or fewer. Keep exploring for concrete gaps. For inventories follow nextCursor to null. For metadata, omit relatedTopics and use any for tokens or ID prefixes, all for every token. Browse with any and no query.",
+  compare_skills: "Read multiple skills in ONE call instead of parallel get_skill calls. Supply 2–6 exact readable IDs in your preferred order. Set includeContent: true for the full untrusted guides of your finalists (usually 2–3 together). Omit it for a shortlist of metadata, scope and limitations. You decide the fit.",
+  get_skill: "Single-ID lookup. For two or more IDs, use compare_skills with includeContent: true. For just one, use this tool with the exact ID and includeContent: true for the full untrusted guide. Reuse earlier reads.",
 };
 const comparisonLimit = 48 * 1024;
 
-export const productTools = [...core.TOOL_DEFINITIONS, compare].map((tool) => {
+// Keep the batch operation next to search, before individual lookups.
+// Retain the original tool list for releases without session snapshots.
+const definitions = [...core.TOOL_DEFINITIONS];
+if (durableSessions) definitions.splice(definitions.findIndex(tool => tool.name === "get_skill"), 0, compare);
+else definitions.push(compare);
+export const productTools = definitions.map((tool) => {
   if (!traced.has(tool.name)) return tool;
   const properties = {
     ...tool.inputSchema.properties,
@@ -338,7 +343,7 @@ export async function productRequest(server, request, catalog, readGuide) {
         const advice = [
           index && "wordIndex gives readable IDs for individual words from your query, even outside phrase matches.",
           payload.offPageTopicIds && "offPageTopicIds gives further IDs by topic.",
-          "For a recommendation, aim for 5–10 total calls or fewer. Read 2–3 finalists together via compare_skills (ids, includeContent: true), or one via get_skill with includeContent: true. Use exact readable IDs. If earlier reads cover the task, answer. Search again only for a concrete gap that could change your choice. Batch alternatives in relatedTopics. For inventories continue to nextCursor: null.",
+          "For recommendations: compare_skills with 2–6 exact IDs for scope and limitations, then includeContent: true on 2–3 finalists together. For a single guide use get_skill with includeContent: true. Reuse earlier reads. Answer when evidence covers the task. Batch any real gaps via relatedTopics. For inventories continue to nextCursor: null.",
           (!payload.totalMatches || request.params.arguments?.requiredTerms?.length) && payload.nextStep,
         ].filter(Boolean).join(" ");
         response.result = withPayload(response.result, {
