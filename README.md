@@ -24,8 +24,8 @@ Agentic Awesome Skills is a library of 3,858+ installable skills for AI coding a
 
 <table>
   <tr>
-    <td align="center"><a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"><img src="apps/core-remote/plugin/assets/aas-logo.png" width="56" height="56" alt="AAS Core"></a></td>
-    <td>
+    <td align="center" width="230" height="128"><a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3"><img src="apps/core-remote/plugin/assets/aas-logo.png" width="96" height="96" align="middle" alt="AAS Core"></a></td>
+    <td width="690">
       <strong><a href="https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3">Install AAS Core for Codex and ChatGPT ↗</a></strong><br>
       Find and compare skills without leaving your chat.<br>
       <em>Try “Which skill should I use for an accessibility audit of my website?”</em>
