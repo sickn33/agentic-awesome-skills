@@ -9,6 +9,7 @@ import localCore from "../../../tools/lib/aas-v1/index.js";
 const { topicSearch, durableSessions } = JSON.parse(fs.readFileSync(new URL("../dist/build-receipt.json", import.meta.url), "utf8"));
 let source = fs
   .readFileSync(new URL("../dist/worker.mjs", import.meta.url), "utf8")
+  .replace('"./catalog.bin"', JSON.stringify(new URL("./runtime.mjs", import.meta.url).href))
   .replaceAll(
     '"cloudflare:workers"',
     JSON.stringify(new URL("./runtime.mjs", import.meta.url).href),
@@ -987,6 +988,22 @@ async function modern(method, params = {}, options = {}) {
   return { response, data: await response.json() };
 }
 
+test("hosted stack diffs require both catalogs to resolve before the identity shortcut", async () => {
+  const options = { ip: "192.0.2.198" };
+  const call = (name, args) => modern("tools/call", { name, arguments: args }, options);
+  const { manifest: stack } = successfulPayload(await call("compose_stack", {
+    profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"],
+  }));
+  const toCatalogDigest = stack.catalog.integrity;
+  const { diff, selectedSkills } = successfulPayload(await call("diff_stack", { stack, toCatalogDigest }));
+  assert.equal(diff.left.digest, toCatalogDigest);
+  assert.deepEqual(diff, { left: diff.left, right: diff.left, added: [], removed: [], changed: [] });
+  assert.deepEqual(selectedSkills, { removed: [], changed: [] });
+  const { data } = await call("diff_stack", { stack, toCatalogDigest: "sha256-" + "0".repeat(64) });
+  assert.equal(data.result.isError, true);
+  assert.equal(data.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+});
+
 test("modern discovery, listings and normal calls use no session storage", async () => {
   const options = { env: { ...env, SESSIONS: null } };
   const discover = await modern("server/discover", {}, options);
@@ -1098,6 +1115,7 @@ test("asset routing excludes only the demo and exact OAuth discovery probes", as
   const asset = fs.readdirSync(new URL("../dist/assets", import.meta.url)).find(name => name.endsWith(".txt"));
   assert.ok(asset);
   assert.equal((await worker.fetch(new Request("https://test/" + asset), env)).status, 404);
+  assert.equal((await worker.fetch(new Request("https://test/catalog.bin"), env)).status, 404);
   assert.equal((await worker.fetch(new Request("https://test/.well-known/openai-apps-challenge"), env)).status, 200);
 });
 

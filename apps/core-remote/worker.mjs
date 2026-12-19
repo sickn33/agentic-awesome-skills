@@ -2,8 +2,9 @@ import { DurableObject } from "cloudflare:workers";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { posix } from "node:path";
-import catalogData from "./dist/worker-catalog.json";
-import payloads from "./dist/payloads.json";
+import catalogBytes from "./dist/catalog.bin";
+import catalogModule from "./catalog-data.cjs";
+import skillIndex from "../../tools/lib/aas-v1/skill-index.js";
 import topicShards from "./dist/topic-shards.json";
 import topicIndex from "./topic-shard.cjs";
 import virtualFs from "./virtual-fs.cjs";
@@ -18,18 +19,24 @@ import view from "./dist/reviewed.json";
 import tokens from "./dist/literal-index.json";
 import literal from "./literal-index.cjs";
 import reviewed from "./reviewed.cjs";
+const catalogData = catalogModule.openCatalog(catalogBytes);
+const readBase = literal.literalReader(tokens.blocks);
 const reviewedIds = new Set(view.ids);
 const discoverySkills = catalogData.skills.map(skill => reviewed.discoverySkill(skill, reviewedIds));
 const fullCatalog = {
   ...catalogData,
-  prepared: literal.literalIndex(tokens.base, tokens.full),
+  prepared: literal.literalIndex(readBase, tokens.full),
 };
 const reviewedCatalog = {
   ...catalogData,
-  prepared: literal.literalIndex(tokens.base, tokens.reviewed, reviewedIds),
+  prepared: literal.literalIndex(readBase, tokens.reviewed, reviewedIds),
   skills: catalogData.skills.filter(skill => reviewedIds.has(skill.id)),
   discoveryCatalog: { ...catalogData, skills: discoverySkills },
 };
+// Register separate immutable ID sets so private lookups cannot fall back
+// to unreviewed content. Core builds each profile's map on repeated use.
+skillIndex.lockSkillIds(fullCatalog.skills);
+skillIndex.lockSkillIds(reviewedCatalog.skills);
 const { McpServer } = server;
 const { topicShard, readTopicShard } = topicIndex;
 async function lookupTopicPostings(assets, terms) {
@@ -608,7 +615,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
   let id = args?.id;
   if (body.method === "resources/read")
     id = typeof body.params?.uri === "string" ? /^aas:\/\/skills\/([a-z0-9._-]+)$/.exec(body.params.uri)?.[1] : undefined;
-  const skill = id && catalog.skills.find((s) => s.id === id);
+  const skill = id && skillIndex.lookupSkill(catalog.skills, id);
   if (skill) {
     const inventory = body.method === "tools/call" && body.params?.name === "read_skill_file"
       ? skill.untrustedFiles?.find(f => f.path === args.path && f.type === "file" && f.size <= fileLimits.MAX_READ_BYTES)
@@ -645,7 +652,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
     }
   }
   const result = product
-    ? await productRequest(runtime, body, catalog, payloads)
+    ? await productRequest(runtime, body, catalog)
     : await runtime.handle(body);
   if (body.method === "initialize" && result?.result)
     result.result.instructions = result.result.instructions.replace(

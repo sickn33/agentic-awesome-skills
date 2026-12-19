@@ -1,4 +1,5 @@
 import core from "../../tools/lib/aas-v1/mcp/server.js";
+import skillIndex from "../../tools/lib/aas-v1/skill-index.js";
 
 // Manual deployment can overlay this app on a catalog tag from before snapshots existed.
 export const durableSessions = typeof core.McpServer.prototype.exportState === "function"
@@ -108,9 +109,9 @@ export function buildOperationalCard(item, payload, availability) {
   };
 }
 
-function buildUsageGuidance(catalog, payloads, manifest) {
+function buildUsageGuidance(catalog, manifest) {
   const selectedSkillIds = manifest.skills.map(({ id }) => id);
-  const declarations = selectedSkillIds.map((id) => payloads[id]?.op ?? {});
+  const declarations = selectedSkillIds.map((id) => skillIndex.lookupSkill(catalog.skills, id)?.card.op ?? {});
   const collect = (field) => [...new Set(declarations.flatMap((op) => op[field] ?? []))];
   const releaseTag = "v" + catalog.version;
   return {
@@ -146,7 +147,7 @@ function guideRetry(response) {
   return response;
 }
 
-export async function productRequest(server, request, catalog, payloads) {
+export async function productRequest(server, request, catalog) {
   if (
     request.method === "tools/call" &&
     request.params?.name === "compare_skills" &&
@@ -178,8 +179,8 @@ export async function productRequest(server, request, catalog, payloads) {
       });
       if (!lookup.result || lookup.result.isError) return guideRetry(lookup);
       const { skill, availability } = lookup.result.structuredContent;
-      const item = catalog.skills.find((s) => s.id === id);
-      const operationalCard = buildOperationalCard(item, payloads[id], availability);
+      const item = skillIndex.lookupSkill(catalog.skills, id);
+      const operationalCard = buildOperationalCard(item, item.card, availability);
       rows.push({
         ...skill,
         fileCount: item.untrustedFiles?.length ?? 0,
@@ -214,14 +215,14 @@ export async function productRequest(server, request, catalog, payloads) {
   if (payload?.ok && request.method === "tools/call") {
     const name = request.params.name;
     if (name === "get_skill") {
-      const item = catalog.skills.find((skill) => skill.id === payload.skill.id);
+      const item = skillIndex.lookupSkill(catalog.skills, payload.skill.id);
       response.result = withPayload(response.result, {
-        operationalCard: buildOperationalCard(item, payloads[item.id], payload.availability),
+        operationalCard: buildOperationalCard(item, item.card, payload.availability),
       });
     }
     if (name === "compose_stack" || name === "inspect_stack") {
       response.result = withPayload(response.result, {
-        usageGuidance: buildUsageGuidance(catalog, payloads, payload.manifest),
+        usageGuidance: buildUsageGuidance(catalog, payload.manifest),
       });
     }
   }
