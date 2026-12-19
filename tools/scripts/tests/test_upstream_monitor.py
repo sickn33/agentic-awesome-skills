@@ -15,7 +15,7 @@ SAMPLE = dict(source="org/project", upstreamCommit=PIN, changes=None,
                            trackingMode="weekly", adaptationType="adapted"))
 
 
-class Fake:
+class Fake(mon.Github):
     def __init__(self):
         self.info = {"id": 12, "full_name": "org/project", "private": False}
         self.base = {"skills/a": ("040000", TREE), "LICENSE": ("100644", LICENSE),
@@ -24,16 +24,27 @@ class Fake:
         self.head = HEAD
         self.requests = []
 
-    def get(self, endpoint):
-        self.requests.append(endpoint)
-        return self.info if endpoint == "org/project" else {"sha": self.head}
+    def query(self, fields):
+        self.requests.append(fields)
+        if "databaseId" in fields[0]:
+            return {"r0": dict(databaseId=self.info["id"], nameWithOwner=self.info["full_name"],
+                               isPrivate=self.info["private"], defaultBranchRef={"target": {"oid": self.head}})}
+        import re
+        result = {}
+        for key, head, path in re.findall(r'(p\d+):object\(expression:"(\w+):([^"]*)"', fields[0]):
+            assert head == self.head
+            node = self.now.get(path or ".")
+            result[key] = ({"oid": node[1], "__typename": "Tree" if node[0] == "040000" else "Blob"}
+                           if node else None)
+        return {"r0": result}
 
-    def tree(self, repo, commit):
+    def tree(self, repo, commit, *, root=False):
         self.requests.append(commit)
         return self.base if commit == PIN else self.now
 
-    def text(self, repo, oid):
-        return "ask for consent" if oid == "1" * 40 else "install paid tool https://external.test"
+    def documents(self, keys):
+        return {key: ("ask for consent" if key[1] == "1" * 40 else "install paid tool https://external.test")
+                for key in keys}
 
 
 class MonitorTest(unittest.TestCase):
@@ -91,6 +102,7 @@ class MonitorTest(unittest.TestCase):
         self.assertNotIn("<img>", mon.markdown(mon.make_report([item], {}, "weekly", 1, "now")))
 
     def test_missing_and_identity(self):
+        self.api.now["skills/a"] = ("040000", "f" * 40)
         self.api.now.pop("skills/a/SKILL.md")
         self.assertEqual(self.item()["status"], "missing")
         for change in ({"id": 18}, {"full_name": "other/project"}, {"private": True}):
@@ -126,6 +138,162 @@ class MonitorTest(unittest.TestCase):
         daily["monitor"]["trackingMode"] = "daily"
         self.rows["priority"] = daily
         self.assertEqual(list(next(mon.scan(self.rows, self.api, True))["skills"]), ["priority"])
+
+    def test_observation_is_never_an_adoption(self):
+        row = self.rows["example"]
+        row["upstreamCommit"] = None
+        with self.assertRaises(ValueError):
+            self.item()
+        row["monitor"].update(observedFrom=PIN, licenseHash=None)
+        self.api.now.pop("LICENSE")
+        item = self.item()
+        self.assertEqual(item["status"], "unchanged")
+        self.assertEqual(item["flags"], [])
+        self.assertIsNone(item["skills"]["example"]["adopted"])
+        self.assertEqual(mon.make_report([item], {}, "weekly", 2, "now")["metrics"]["coverage"], {"observed": 1})
+        self.api.now["LICENSE"] = ("100644", LICENSE)
+        self.assertIn("license changed", self.item()["flags"])
+
+    def test_root_yaml_and_indirect_activity(self):
+        row = self.rows["example"]
+        row["monitor"].update(upstreamPath=".", entry="skill.yaml")
+        self.api.base.update({".": ("040000", TREE), "skill.yaml": ("100644", "1" * 40)})
+        self.api.now.update({".": ("040000", "e" * 40), "skill.yaml": ("100644", "2" * 40)})
+        self.assertEqual(self.item()["status"], "document")
+        row["monitor"]["watch"] = "repository"
+        self.assertEqual(self.item()["status"], "project")
+
+    def test_missing_repository_does_not_hide_others(self):
+        other = dict(SAMPLE, source="org/unavailable")
+        data = {"r0": dict(databaseId=12, nameWithOwner="Org/Project", isPrivate=False,
+                           defaultBranchRef={"target": {"oid": HEAD}}), "r1": None}
+        with patch.object(self.api, "query", side_effect=[data, {"r0": {
+                "p0": {"oid": LICENSE, "__typename": "Blob"}, "p1": {"oid": TREE, "__typename": "Tree"}}}]):
+            items = list(mon.scan(dict(self.rows, other=other), self.api))
+        self.assertEqual([x["status"] for x in items], ["unchanged", "unknown"])
+
+    def test_fixed_hosted_source_no_credential_forwarding(self):
+        row = dict(source=mon.HOSTED["taasky"], upstreamCommit=None, changes=None,
+                   monitor=dict(watch="hosted", sha256="a"*64, trackingMode="weekly"))
+        with patch("subprocess.run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = b"---\nname: taasky\n---\n200"
+            item = next(mon.scan({"taasky": row}, mon.Github()))
+            self.assertEqual(item["status"], "document")
+            self.assertEqual(set(run.call_args.kwargs["env"]), {"PATH"})
+            run.return_value.stdout = b"redirect302"
+            self.assertEqual(next(mon.scan({"taasky": row}, mon.Github()))["status"], "unknown")
+            row["source"] = "https://example.org"
+            with self.assertRaises(ValueError):
+                list(mon.scan({"taasky": row}, mon.Github()))
+            self.assertEqual(run.call_count, 2)
+
+    def test_batched_unchanged_trees_need_no_rest_reads(self):
+        rows = {}
+        for i in range(2500):
+            row = copy.deepcopy(SAMPLE)
+            path = f"skills/task-{i}"
+            row["monitor"]["upstreamPath"] = path
+            self.api.now[path] = ("040000", TREE)
+            rows[f"task-{i}"] = row
+        items = list(mon.scan(rows, self.api))
+        self.assertEqual(len(items), 2500)
+        self.assertTrue(all(i["status"] == "unchanged" for i in items))
+        self.assertEqual(len(self.api.requests), 41)
+
+    def test_historical_metadata_drift(self):
+        from sync_source_credits import refresh_imports, provenance_hash
+        meta = {"source": "community"}
+        row = self.rows["example"]
+        row.update(license=None, addedOn=None, aasCommit=None, lastVerified=None)
+        row["monitor"].update(metadataHash=provenance_hash(meta), evidence="attribution")
+        self.assertEqual(refresh_imports(self.rows, [("example", meta)], {}), self.rows)
+        for source in ("self", "https://github.com/other/project"):
+            with self.assertRaises(ValueError):
+                refresh_imports(self.rows, [("example", {"source": source})], {})
+
+    def test_root_comparison_uses_tree_oid_even_if_rest_echoes_commit(self):
+        with patch.object(mon.Github, "get", side_effect=[
+                {"tree": {"sha": TREE}}, {"truncated": False, "sha": PIN, "tree": []}]) as get:
+            tree = mon.Github().tree("org/project", PIN, root=True)
+            self.assertEqual(tree["."], ("040000", TREE))
+            self.assertIn(TREE, get.call_args.args[0])
+
+    def test_batched_text_only_uses_verified_blobs(self):
+        import hashlib
+        oid = hashlib.sha1(b"blob 3\0abc").hexdigest()
+        keys = [("org/project", oid), ("org/project", PIN)]
+        blob = {"object": {"byteSize": 3, "isTruncated": False, "text": "abc"}}
+        with patch.object(mon.Github, "query", return_value={"r0": blob, "r1": blob}) as query:
+            self.assertEqual(mon.Github().documents(keys), {keys[0]: "abc"})
+            self.assertEqual(query.call_count, 1)
+
+    def test_follow_reviewed_move_without_changing_pin(self):
+        row = self.rows["example"]
+        row["monitor"].update(followPath="new/a", licensePath="skills/a/LICENSE")
+        self.api.base["skills/a/LICENSE"] = self.api.base.pop("LICENSE")
+        self.api.now = {k.replace("skills/a", "new/a"): v for k, v in self.api.base.items()}
+        self.api.now["new/a"] = ("040000", "e" * 40)
+        self.api.now["new/a/SKILL.md"] = ("100644", "2" * 40)
+        item = self.item()
+        self.assertEqual(item["status"], "document")
+        self.assertEqual(item["pin"], PIN)
+        self.assertEqual([x["path"] for x in item["files"]], ["new/a/SKILL.md"])
+        self.assertNotIn("license missing", item["flags"])
+        body = mon.markdown(mon.make_report([item], {}, "weekly", 1, "now"))
+        self.assertIn(f"{PIN}/skills/a", body)
+        self.assertIn(f"{HEAD}/new/a", body)
+
+    def test_returning_historical_path_needs_review(self):
+        row = self.rows["example"]
+        row["monitor"].update(watch="repository", upstreamPath=".", formerCommit=PIN,
+                              formerPath="skills/a/SKILL.md")
+        self.api.now["."] = ("040000", TREE)
+        item = self.item()
+        self.assertEqual(item["restored"], ["example"])
+        self.assertEqual(mon.priority(item), 0)
+        row["monitor"]["formerPath"] = "../a"
+        with self.assertRaises(ValueError):
+            self.item()
+
+    def test_catalog_gaps_are_separate_from_retired_rows(self):
+        paths = b"skills/task/SKILL.md\0skills/task/inner/SKILL.md\0skills/task/LICENSE\0"
+        with patch("subprocess.check_output", return_value=paths):
+            result = mon.inventory({"task": SAMPLE, "old": SAMPLE}, Path("."))
+        self.assertEqual(result, {"catalog": 2, "enrolled": 1,
+                                  "untracked": ["task/inner"], "retired": ["old"]})
+
+    def test_optional_details_failure_does_not_hide_tree_change(self):
+        self.api.now["skills/a"] = ("040000", "f" * 40)
+        with patch.object(self.api, "tree", side_effect=mon.Unavailable("incomplete tree")):
+            item = self.item()
+        self.assertEqual(item["status"], "changed")
+        self.assertEqual(item["observedTree"], "f" * 40)
+        self.assertEqual(mon.priority(item), 0)
+
+    def test_partial_github_response_and_rate_limit(self):
+        api = mon.Github()
+        with patch("subprocess.run") as run:
+            run.return_value.returncode = 1
+            run.return_value.stdout = b'{"data":{"r0":null},"errors":[{"type":"NOT_FOUND"}]}'
+            self.assertEqual(api.query(["viewer{login}"]), {"r0": None})
+            run.return_value.stdout = b'{"errors":[{"type":"RATE_LIMITED"}]}'
+            with self.assertRaises(mon.Unavailable):
+                api.query(["viewer{login}"])
+            self.assertEqual(api.budget, 0)
+            with self.assertRaises(mon.Unavailable):
+                api.get("org/project")
+            self.assertEqual(run.call_count, 2)
+
+    def test_immutable_file_url_and_explicit_repin(self):
+        from sync_source_credits import refresh_imports
+        row = self.rows["example"]
+        row.update(license=None, addedOn=None, aasCommit=None, lastVerified=None)
+        url = f"https://github.com/org/project/blob/{PIN}/skills/a/SKILL.md"
+        self.assertEqual(refresh_imports(self.rows, [("example", {"source": url})], {}), self.rows)
+        for changed in (url.replace("skills/a", "skills/b"), url.replace(PIN, HEAD)):
+            with self.assertRaises(ValueError):
+                refresh_imports(self.rows, [("example", {"source": changed})], {})
 
     def test_live_ledger_shape_offline(self):
         root = Path(__file__).resolve().parents[3]

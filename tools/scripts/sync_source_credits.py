@@ -2,6 +2,7 @@
 """Generate README source attribution without dropping the reviewed legacy credits."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -138,22 +139,32 @@ def additions(root):
             result.setdefault(line[7:-9], (day, commit))
     return result
 
+def provenance_hash(meta):
+    fields = ("source", "source_repo", "source_type", "upstream", "upstream_commit", "license")
+    return hashlib.sha256(json.dumps([meta.get(k) for k in fields], sort_keys=True).encode()).hexdigest()
+
+
 def refresh_imports(records, skills, history):
     # Keep retired IDs and human review notes. Never transfer an attestation to a new pin.
     result = dict(records)
     for sid, meta in skills:
         fields = import_metadata(meta)
         if fields is None:
-            if records.get(sid, {}).get("monitor"):
+            tracking = records.get(sid, {}).get("monitor", {})
+            # Explicit historical attribution or a self-published source repository.
+            if tracking.get("metadataHash") == provenance_hash(meta):
+                continue
+            if tracking:
                 raise ValueError(f"{sid}: remove tracking explicitly after provenance review")
             continue
         day, commit = history.get(sid, (None, None))
         previous = records.get(sid, {})
-        if previous.get("monitor"):
+        if previous.get("monitor", {}).get("upstreamPath"):
             path = previous["monitor"]["upstreamPath"]
             source = str(meta.get("source", ""))
             ref = GITHUB.match(source)
-            if ref and ref[2] and source[ref.end():].strip("/") != path:
+            suffix = source[ref.end():].strip("/") if ref and ref[2] else ""
+            if suffix and suffix not in (path, "SKILL.md" if path == "." else path + "/SKILL.md"):
                 raise ValueError(f"{sid}: changed upstream path requires review")
         # Historical reports may pin a revision absent from frontmatter.
         if previous:
