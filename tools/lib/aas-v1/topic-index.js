@@ -6,20 +6,31 @@ const { normalizeSearchText } = require("./normalize");
 // A generic -ses rule would also strip the e from words like databases and responses.
 const pluralExceptions = new Map([
   ["aliases", "alias"],
+  ["canvases", "canvas"],
   ["statuses", "status"],
+  // Allow only explicit short plurals. Stripping every four-letter word
+  // would also change protocol and platform names.
+  ...["api", "pdf", "url", "sdk", "llm", "cli", "gpu", "cpu"].map(word => [word + "s", word]),
 ]);
-const uninflectedTerms = new Set([...Object.values(ontology.aliases), ...pluralExceptions.values(), "postgres"]);
+const uninflectedTerms = new Set([
+  ...Object.values(ontology.aliases), ...pluralExceptions.values(),
+  // Keep product and protocol names distinct, e.g. Canvas vs Canva.
+  "ahrefs", "atlas", "canvas", "cosmos", "emacs", "ethers", "https", "jenkins", "keras",
+  "macos", "mongodbatlas", "pandas", "polars", "postgres", "rails", "windows",
+  "aiops", "chatops", "dataops", "devsecops", "finops", "gitops", "llmops", "mlops", "revops", "secops", "sysops",
+]);
 
 // Keep technical identifiers such as .NET, C++, CI/CD and pg_dump intact.
 const TOPIC_TERMS = /\.?[\p{L}\p{M}\p{N}]+(?:[./_-][\p{L}\p{M}\p{N}]+)*(?:\+\+|#)?/gu;
 
 function normalizeTopicTerm(term) {
   if (Object.hasOwn(ontology.aliases, term)) return ontology.aliases[term];
+  if (pluralExceptions.has(term)) return pluralExceptions.get(term);
   if (!term.endsWith("s") || uninflectedTerms.has(term) || !/^[a-z]{5,}$/u.test(term)
-    || /(?:ss|us|is)$/u.test(term)) return term;
+    || /(?:ss|us|is|js)$/u.test(term)) return term;
 
   // Apply regular suffix rules only when they leave a word of at least four letters.
-  let singular = pluralExceptions.get(term) ?? term.slice(0, -1);
+  let singular = term.slice(0, -1);
   if (/[b-df-hj-np-tv-z]ies$/u.test(term)) {
     singular = term.slice(0, -3) + "y";
   } else if (/(?:[b-df-hj-np-tv-z]ches|shes|sses|xes)$/u.test(term)) {
@@ -104,7 +115,35 @@ function isSeparator(code) {
   return code === 46 || code === 47 || code === 45 || code === 95;
 }
 
+// Unspaced Han text can contain a short term inside a much longer token.
+// Index contiguous spans only, never pairs across punctuation or word breaks.
+const HAN = /\p{Script=Han}/u;
+const SHORT_HAN = /^(\p{Script=Han}{2})(\p{Script=Han}{1,2})$/u;
+
 function scanTopicFields(fields, wordFor, add) {
+  function addHanWord(bit, text, start, end, term) {
+    const word = text.slice(start, end);
+    if (!HAN.test(word)) return add(bit, term);
+    if (!SHORT_HAN.test(word)) add(bit, term);
+    // Keep the original mixed token and its Latin components (e.g. HTML格式).
+    for (const [part] of word.matchAll(/[\p{Script=Latin}\p{N}][\p{Script=Latin}\p{N}\p{M}]*(?:\+\+|#)?/gu)) {
+      add(bit, wordFor(part, 0, part.length));
+    }
+    for (const [run] of word.matchAll(/\p{Script=Han}{2,}/gu)) {
+      const chars = [...run];
+      if (run === word && chars.length === 2) continue;
+      for (let i = 0; i + 1 < chars.length; i++) {
+        const pair = chars[i] + chars[i + 1];
+        const left = wordFor(pair, 0, pair.length);
+        add(bit, left);
+        for (let n = 3; n <= 4 && i + n <= chars.length; n++) {
+          const rest = chars.slice(i + 2, i + n).join("");
+          add(bit, left, wordFor(rest, 0, rest.length), true);
+        }
+      }
+    }
+  }
+
   const unicodeRun = /[\p{L}\p{M}\p{N}]+/uy;
   function wordEnd(text, start) {
     let i = start;
@@ -124,6 +163,7 @@ function scanTopicFields(fields, wordFor, add) {
     for (const field of values) {
       const raw = String(field ?? "");
       const text = (/[^\x00-\x7f]/.test(raw) ? normalizeSearchText(raw) : raw).toLowerCase();
+      const hasHan = HAN.test(text);
       let previousTerm;
       let gap = false;
       let i = 0;
@@ -148,7 +188,8 @@ function scanTopicFields(fields, wordFor, add) {
         if (text.charCodeAt(i) === 35) i++;
         else if (text.charCodeAt(i) === 43 && text.charCodeAt(i + 1) === 43) i += 2;
         const term = wordFor(text, start, i);
-        add(bit, term);
+        if (hasHan && !compound) addHanWord(bit, text, start, i, term);
+        else add(bit, term);
         if (compound) {
           let previousWord;
           let from = first;
@@ -156,7 +197,8 @@ function scanTopicFields(fields, wordFor, add) {
             const separator = text.charCodeAt(j);
             if (j < i && !isSeparator(separator)) continue;
             const word = wordFor(text, from, j);
-            add(bit, word);
+            if (hasHan) addHanWord(bit, text, from, j, word);
+            else add(bit, word);
             if (previousWord) add(bit, previousWord, word);
             previousWord = separator === 46 || separator === 47 ? undefined : word;
             from = j + 1;
@@ -190,8 +232,8 @@ function updateMask(previous, bit) {
 
 function topicFieldMasks(fields, keyFor, wanted) {
   const termMasks = new Map();
-  const add = (bit, first, second) => {
-    const key = keyFor(first, second);
+  const add = (bit, first, second, joined) => {
+    const key = joined ? first + second : keyFor(first, second);
     if (wanted && !wanted.has(key)) return;
     termMasks.set(key, updateMask(termMasks.get(key) || 0, bit));
   };
@@ -209,10 +251,17 @@ function indexTopicFields(index, position, fields, wanted) {
 
 // Keep a bounded, exact in-memory index per verified local catalog. Intern only
 // single words. A pair uses two word IDs (zero denotes a missing second word),
-// followed by the four field bits. All 44 bits fit exactly in a JS number.
+// followed by the four field bits. For a three- or four-character Han span,
+// reuse two short word IDs and a separate bit to distinguish it from a
+// space-separated pair. All 45 bits still fit exactly in a JS number.
 const WORD_BASE = 2 ** 20;
+const JOINED = WORD_BASE ** 2;
 const FIELD_BASE = 1 << FIELD_BITS;
 const TOPIC_LIMITS = { words: 300_000, characters: 6_000_000, postings: 6_000_000 };
+
+function compactKey(first, second, joined) {
+  return first * WORD_BASE + second + (joined ? JOINED : 0);
+}
 
 function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
   const words = new Map();
@@ -268,8 +317,8 @@ function compileTopicLookup(documents, limits = TOPIC_LIMITS) {
     flags.set(oldFlags);
     for (let i = 0; i < size; i++) slots[findSlot(keys[i])] = i + 1;
   }
-  function add(bit, first, second = 0) {
-    const key = first * WORD_BASE + second;
+  function add(bit, first, second = 0, joined = false) {
+    const key = compactKey(first, second, joined);
     if (size === keys.length) grow();
     const slot = findSlot(key);
     let index = slots[slot] - 1;
@@ -300,11 +349,12 @@ function createLookup(words, rows) {
   return function lookup(terms) {
     const result = new Map();
     for (const term of terms) {
-      const [first, second, extra] = term.split(" ");
+      const joined = SHORT_HAN.exec(term);
+      const [first, second, extra] = joined ? joined.slice(1) : term.split(" ");
       const left = words.get(first);
       const right = second === undefined ? 0 : words.get(second);
       if (!left || right === undefined || extra !== undefined) continue;
-      const start = (left * WORD_BASE + right) * FIELD_BASE;
+      const start = compactKey(left, right, joined) * FIELD_BASE;
       const matches = [];
       for (let position = 0; position < rows.length; position++) {
         const row = rows[position];

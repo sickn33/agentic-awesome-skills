@@ -556,6 +556,10 @@ test("audited selection survives eviction between every operation, with usage gu
 
   const compared = await audited("compare_skills", { ids: ["python-pro", "better-accessibility"] });
   assert.deepEqual(compared.results.map(({ id }) => id), ["python-pro", "better-accessibility"]);
+  const companion = compared.results[1].operationalCard;
+  assert.equal(companion.provenance.declaredRisk, "critical");
+  assert.equal(companion.bundle.hasReferences, false);
+  assert.ok(companion.bundle.companionMarkdownCount > 0);
   const row = compared.results[0];
   assert.deepEqual(row.operationalCard, skill.operationalCard);
   assert.equal(row.limitationsExcerpt, row.operationalCard.limitations.excerpt);
@@ -815,6 +819,11 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
   });
   assert.equal(result.availableMatches, 0);
   assert.match(result.nextStep, /availableOnly: true/);
+  assert.deepEqual(result.exactIdMatch, { id, cursor: 0, contentAvailable: false });
+  const filteredDiscovery = successfulPayload(await client.tool("search_skills", { ...query, availableOnly: true }));
+  assert.equal(filteredDiscovery.exactIdMatch, undefined);
+  assert.equal(filteredDiscovery.totalMatches, 0);
+  assert.match(filteredDiscovery.nextStep, /discovery/);
   for (const [tool, args, expected] of [
     ["search_skills", { query: "python", limit: 51 }, /1 to 50/],
     ["list_skill_files", { id: "python-pro", limit: 0 }, /1 to 50/],
@@ -840,6 +849,15 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
     assert.match(data.result.structuredContent.nextStep, /availableOnly: true/);
     assert.deepEqual(data.result.structuredContent.availability, discovery.availability);
+  }
+});
+
+test("comparison exposes only recognized, author-declared risk labels", () => {
+  for (const risk of ["none", "safe", "critical", "offensive", "unknown"]) {
+    assert.equal(metadata.extractOperationalMetadata("", parseDocument("risk: " + risk)).risk, risk);
+  }
+  for (const invalid of ["other: value", "risk: [critical]", "risk: unrecognized", "risk: 1"]) {
+    assert.equal(metadata.extractOperationalMetadata("", parseDocument(invalid)).risk, undefined);
   }
 });
 
@@ -1038,6 +1056,58 @@ test("modern discovery, listings and normal calls use no session storage", async
   assert.equal(resource.data.result.contents[0].uri, "aas://skills/python-pro");
   assert.equal((await modern("unknown", {}, options)).response.status, 404);
   assert.equal((await modern("server/discover", {}, { path: "/mcp/v1" })).response.status, 400);
+});
+
+test("agent-directed search can jump and refine the same catalog across MCP transports", { skip: !topicSearch || !durableSessions }, async () => {
+  const client = await connectProduct("192.0.2.177");
+  const discover = (await modern("server/discover")).data.result;
+  for (const instructions of [discover.instructions, client.instructions]) {
+    assert.match(instructions, /relatedTopics adds alternatives/);
+    assert.match(instructions, /untrustedContent\.text/);
+    assert.match(instructions, /firstCursor/);
+    assert.doesNotMatch(instructions, /Local read-only/);
+  }
+  const stateless = async (args, path = "/mcp") => successfulPayload(await modern("tools/call",
+    { name: "search_skills", arguments: args }, { path, ip: "192.0.2.178" }));
+  const query = { query: "react-best-practices", availableOnly: true, limit: 1 };
+  const page = await stateless(query);
+  assert.deepEqual(page, successfulPayload(await client.tool("search_skills", query)));
+  assert.ok(Object.keys(page).indexOf("idInitialCursors") < Object.keys(page).indexOf("results"));
+  const atR = await stateless({ ...query, cursor: page.idInitialCursors.r });
+  assert.match(atR.results[0].id, /^r/);
+  assert.equal(page.exactIdMatch.id, query.query);
+  assert.equal(page.exactIdMatch.contentAvailable, true);
+  assert.ok(page.exactIdMatch.cursor > 0);
+  assert.equal(page.nextCursor, 1);
+  assert.notEqual(page.results[0].id, query.query);
+  const target = await stateless({ ...query, cursor: page.exactIdMatch.cursor });
+  assert.equal(target.results[0].id, query.query);
+  assert.equal(target.exactIdMatch, undefined);
+  const guide = successfulPayload(await client.tool("get_skill", { id: query.query, includeContent: true }));
+  assert.ok(guide.operationalCard.bundle.companionMarkdownCount > 0);
+  assert.equal(guide.operationalCard.bundle.guideBytes, Buffer.byteLength(guide.untrustedContent.text));
+  assert.ok(guide.operationalCard.bundle.totalBytes > guide.operationalCard.bundle.guideBytes);
+  assert.match(guide.nextStep, /list_skill_files.*read_skill_file/);
+  const empty = await stateless({ ...query, matchMode: "topic", query: "absentfixture keyboard" });
+  assert.equal(empty.totalMatches, 0);
+  assert.match(empty.nextStep, /"all"/);
+  const invalid = await modern("tools/call", {
+    name: "search_skills", arguments: { query: "invalidfixture?" },
+  });
+  assert.equal(invalid.data.result.structuredContent.code, "AAS_INPUT_QUERY_INVALID");
+  assert.doesNotMatch(JSON.stringify(invalid.data.result), /invalidfixture/);
+  const union = { query: "python", matchMode: "topic", relatedTopics: ["a11y", "accessibility"], limit: 1 };
+  for (const path of ["/mcp", "/mcp/full"]) {
+    const result = await stateless(union, path);
+    const alias = result.topicCounts.find(({ topic }) => topic === "accessibility");
+    assert.deepEqual(alias.relatedTopicIndexes, [0, 1]);
+    const jump = await stateless({ ...union, cursor: alias.firstCursor }, path);
+    assert.ok(jump.results[0].matchedTopics.includes(alias.topic));
+    const field = result.fieldCounts.find(({ field }) => field === "metadata");
+    const direct = await stateless({ ...union, cursor: field.firstCursor }, path);
+    assert.ok(direct.results[0].matchedFields.includes("metadata"));
+    assert.equal(Object.values(result.categoryCounts).reduce((sum, n) => sum + n, 0), result.totalMatches);
+  }
 });
 
 test("topic searches use the private index without asset subrequests", { skip: !topicSearch }, async () => {
