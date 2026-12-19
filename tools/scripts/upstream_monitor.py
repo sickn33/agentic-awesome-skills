@@ -280,7 +280,8 @@ def markdown(report):
             tag = 'dismissed' if i["dismissed"] else ('new' if i["new"] else 'seen')
             names = ", ".join(f'`{sid}`' for sid in i["skills"])
             labels = ', '.join([i["status"], *i["flags"]])
-            lines.append(f'- **{tag}** {names} — {labels} · {len(i["files"])} file changes · {links}')
+            count = "file comparison unavailable" if i["status"] in ("missing", "unknown") else f'{len(i["files"])} file changes'
+            lines.append(f'- **{tag}** {names} — {labels} · {count} · {links}')
         lines.append('')
     return "\n".join(lines) + "\n"
 
