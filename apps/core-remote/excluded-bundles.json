@@ -43,12 +43,16 @@
     "fingerprint": "sha256-99fa8684f8ff3490aaaf30bff5222cec5c1f7ae3b87109035a337e851468b4c5",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
+  "aiboom-ai-studio": {
+    "fingerprint": "sha256-618decdda4fc065af6f71d062d094771751e791aac21fb46e4ed1a4226c0e2b7",
+    "reason": "Paid multimodal media generation that spends real account credits through a remote MCP server."
+  },
   "anti-reversing-techniques": {
     "fingerprint": "sha256-15c6d7b4cd2bae0ff26dd03f53010beb402407a197cbf88fa78182a475d9be72",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
   },
   "antigravity-maintainer-batch-release": {
-    "fingerprint": "sha256-0582dc0db783780217d5fb616b1d3c7efe68ef1b38ff7d7dbe6a6ceadf47002d",
+    "fingerprint": "sha256-0f9c5c14b919bfb46cd7dfd712cb10e3843a6b0ec2cfc2afa5fd58e2f1c036fd",
     "reason": "Maintainer-only procedures control privileged merges, publication and branch deletion."
   },
   "api-fuzzing-bug-bounty": {
@@ -91,6 +95,10 @@
     "fingerprint": "sha256-a4f881266b0fbc4c8f78f76da05f4a502082e031c725e8ad459444cd7866b3e1",
     "reason": "Step 8 calls for penetration tests without explicitly limiting targets. Provenance is listed only as community."
   },
+  "battle-training-compete": {
+    "fingerprint": "sha256-9c50171cd1706539f7deb3e4ce3637292f4f0b2f19b522f7ae70675a170cdbab",
+    "reason": "Creates real arena accounts, uploads controllers and touches payout wallets on a competitive betting-style platform."
+  },
   "bb-methodology": {
     "fingerprint": "sha256-e2efedf12422515d635630d73121a5fc06110a81ad5c495b664965069b9f64d1",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
@@ -114,6 +122,10 @@
   "blender-meshy-3d": {
     "fingerprint": "sha256-99ef3791934c76891d4b374c5615dfea8ad2abf8c9cb3dd423a61852cb1f84e5",
     "reason": "Even with confirmation, the workflow uploads photos or models to Meshy, spends credits and runs Python through MCP."
+  },
+  "blenderapi-cycles-render": {
+    "fingerprint": "sha256-8068d83142a248f0981633ba108cdefa54072f423501a20dabeadc574d7b689a",
+    "reason": "Uploads scene files to a third-party render farm and charges a prepaid account per render."
   },
   "broken-authentication": {
     "fingerprint": "sha256-975a6eaf21901bb182bfb7de8be5057784f37d6132e040d8befd11916f3b1e9c",
@@ -679,6 +691,10 @@
     "fingerprint": "sha256-64121716d31dc23909f816ee0981ce66f07c23f5e7c93e70f17b2b13b431299b",
     "reason": "The workflow downloads a mutable archive and installs an external wheel without integrity checks."
   },
+  "leaflow": {
+    "fingerprint": "sha256-4fd68b3e22db811938e461bb6c676e805eb66f06228e7c8b2a02bb5d36f9ae71",
+    "reason": "Billable cloud infrastructure provisioning with payment flags and long-lived account tokens."
+  },
   "light-rsi": {
     "fingerprint": "sha256-995d0eb655ceaad65b278bbc9bc4109380c32172b0aca41a185232ee6dc9526c",
     "reason": "Delegated test runs can change project databases and services and persist reviewer memory across sessions."
@@ -847,6 +863,10 @@
     "fingerprint": "sha256-acd7ece9284e406564d236eb6fc154c0e54be6d060ec561695c694cfb31351de",
     "reason": "The guide invokes operational penetration testing tools."
   },
+  "peoplesearch-b2b-enrichment": {
+    "fingerprint": "sha256-6c80d1611e44700b50647955ce5b0e57b595ea9d4301eca24b8af174469341e6",
+    "reason": "Paid people search that returns personal work emails and profile data for automated outreach."
+  },
   "pinnfeed-pinnacle-odds": {
     "fingerprint": "sha256-d735c49b9c6fe9a0573d99cbbfd33ba4fe05cdbf54a59105f4a63d60ee1fec58",
     "reason": "Live odds, margin-adjusted prices and closing lines support betting."
@@ -928,7 +948,7 @@
     "reason": "The guide sets up randomized Robux purchases and odds modifiers despite discussing restrictions and disclosure."
   },
   "romania-supplier-due-diligence": {
-    "fingerprint": "sha256-a47d7efc80e0d0047d6cf7a03a88bed46acfd2daa341f1738c29a2b16472c488",
+    "fingerprint": "sha256-5cb3d0c4c4187e3399fc49fa4660934c711de64bc4da1c577efeb19390476095",
     "reason": "Paid commercial screening combining financial records, litigation, tax status, and invoice data into consequential supplier risk verdicts."
   },
   "runware-media": {
