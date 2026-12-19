@@ -4,13 +4,14 @@ import fs from "node:fs";
 import search from "../../../tools/lib/aas-v1/search.js";
 import { tokenize } from "../../../tools/lib/aas-v1/normalize.js";
 import { discoverySkill } from "../reviewed.cjs";
-import { literalIndex } from "../literal-index.cjs";
+import { literalBlocks, literalReader, literalIndex } from "../literal-index.cjs";
 
 const read = file => JSON.parse(fs.readFileSync(new URL("../dist/" + file, import.meta.url), "utf8"));
 const original = read("catalog.json");
 const embedded = read("worker-catalog.json");
 const enabled = new Set(read("reviewed.json").ids);
-const { base, full, reviewed } = read("literal-index.json");
+const { blocks, full, reviewed } = read("literal-index.json");
+const readBase = literalReader(blocks);
 
 function reconstruct(index) {
   const rows = original.skills.map(() => []);
@@ -26,10 +27,25 @@ function reconstruct(index) {
   return rows.map(row => row.sort());
 }
 
+test("literal blocks distinguish exact tokens, gaps, boundaries and Unicode", () => {
+  const keys = ["/", "/a", "/a\tb", "/a\nb", "/a/b", "/é", "/中文", "/😀", "/__proto__",
+    ...Array.from({ length: 155 }, (_, i) => "/term-" + i)];
+  const table = Object.fromEntries(keys.map((key, i) => [key, [i]]));
+  const read = literalReader(literalBlocks(table));
+  for (const key of keys.reverse()) assert.deepEqual(read(key), table[key]);
+  for (const key of ["", " ", "/A", "/term", "/term-99a", "/term-699", "constructor"]) {
+    assert.deepEqual(read(key), []);
+  }
+  assert.deepEqual(literalReader([])("/a"), []);
+});
+
 test("the hosted index reconstructs all literal terms and only visible Unicode supplements", () => {
   assert.deepEqual(embedded, {
     ...original, skills: original.skills.map(({ searchTokens, ...metadata }) => metadata),
   });
+  const keys = blocks.flatMap(([, encoded]) => Object.keys(JSON.parse(encoded)));
+  assert.deepEqual(keys, [...new Set(keys)].sort());
+  const base = Object.fromEntries(keys.map(key => [key, readBase(key)]));
   assert.deepEqual(reconstruct(base), original.skills.map(skill => skill.searchTokens));
   const supplements = skill => {
     const metadata = [skill.name, skill.description, skill.category, ...skill.tags, ...skill.triggers];
@@ -66,8 +82,8 @@ test("available counts, page boundaries and literal explanations match the unind
       !search.FORBIDDEN_QUERY_SYNTAX.test(key)).slice(0, 3).map(key => ({ query: key.slice(1) })),
   ];
   for (const [before, after, prepared] of [
-    [original, embedded, literalIndex(base, full)],
-    [limited(original), limited(embedded), literalIndex(base, reviewed, enabled)],
+    [original, embedded, literalIndex(readBase, full)],
+    [limited(original), limited(embedded), literalIndex(readBase, reviewed, enabled)],
   ]) {
     for (const input of inputs) {
       assert.deepEqual(search.searchSkills(after, input, undefined, prepared), search.searchSkills(before, input));

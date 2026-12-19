@@ -9,6 +9,8 @@ const { loadBundledCatalog } = require(
 );
 const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/lib/aas-v1/skill-files"));
 const { topicShard, encodeTopicShard } = require("./topic-shard.cjs");
+const { packCatalog } = require("./catalog-data.cjs");
+const { literalBlocks } = require("./literal-index.cjs");
 const { extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
 const catalog = loadBundledCatalog({ root });
 const out = path.join(__dirname, "dist");
@@ -94,10 +96,13 @@ catalog.skills.forEach((skill, i) => {
   indexTokens(full, more, i);
   indexTokens(reviewed, enabled.has(skill.id) ? more : extra(discoverySkill(skill, enabled)), i);
 });
-fs.writeFileSync(path.join(out, "literal-index.json"), JSON.stringify({ base, full, reviewed }));
-fs.writeFileSync(path.join(out, "worker-catalog.json"), JSON.stringify({
+fs.writeFileSync(path.join(out, "literal-index.json"), JSON.stringify({ blocks: literalBlocks(base), full, reviewed }));
+const embedded = {
   ...catalog, skills: catalog.skills.map(({ searchTokens, ...metadata }) => metadata),
-}));
+};
+const packed = packCatalog(embedded, payloads);
+fs.writeFileSync(path.join(out, "catalog.bin"), packed);
+fs.writeFileSync(path.join(out, "worker-catalog.json"), JSON.stringify(embedded));
 // Manual deployments can overlay this app on an older published Core runtime.
 const topicSearch = typeof catalog.topicIndex === "function";
 const { McpServer } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
@@ -191,7 +196,7 @@ esbuild
     format: "esm",
     platform: "node",
     target: "es2022",
-    external: ["node:*", "cloudflare:workers"],
+    external: ["node:*", "cloudflare:workers", path.join(out, "catalog.bin")],
     define: { __dirname: JSON.stringify("/aas/tools/lib/aas-v1") },
     plugins: [
       {
@@ -224,6 +229,7 @@ esbuild
     if (source.split(marker).length !== 2) throw Error("Expected one runtime marker");
     const identity = crypto.createHash("sha256")
       .update(source).update("\0")
+      .update(packed).update("\0")
       .update(fs.readFileSync(path.join(__dirname, "wrangler.jsonc"))).update("\0")
       .update(JSON.stringify(assetNames)).update("\0");
     if (assetNames.includes("demo")) identity.update(fs.readFileSync(demo));
@@ -233,7 +239,7 @@ esbuild
     const receipt = path.join(out, "build-receipt.json");
     const metadata = JSON.parse(fs.readFileSync(receipt, "utf8"));
     fs.writeFileSync(receipt, JSON.stringify({ ...metadata, runtimeDigest }) + "\n");
-    if (gzipSync(bytes).length > 3 * 1024 * 1024) {
+    if (gzipSync(bytes).length + gzipSync(packed).length > 3 * 1024 * 1024) {
       throw Error("Workers Free compressed Worker size exceeded");
     }
   })
