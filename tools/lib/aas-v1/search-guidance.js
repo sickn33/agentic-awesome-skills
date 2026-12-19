@@ -18,6 +18,12 @@ function nextStep(input, page, topics) {
   const empty = !page.totalMatches;
   const filtered = requiredTerms.length || tags.length || categories.length;
   const parts = [];
+  if (empty && queryTokens.length) {
+    parts.push("Batch short alternatives for the underlying work in topic mode with relatedTopics. Omit optional format terms. For categories, use browseCategories if present, then browse with no query.");
+  }
+  if (!empty && (matchMode === "topic" || page.resultCount > 1)) {
+    parts.push("Compare plausible candidates. Verify action and outcome with get_skill and includeContent: true. For gaps, batch alternatives in topic mode via relatedTopics.");
+  }
   if (empty && filtered) parts.push("Check filters and requiredTerms. Keep the constraints your task needs.");
   if (empty && matchMode === "topic" && queryTokens.some(term => /\p{Script=Han}{5}/u.test(term))) {
     parts.push("Inside unspaced Han text, try a contiguous sequence of 2 to 4 characters.");
@@ -27,29 +33,35 @@ function nextStep(input, page, topics) {
   if (matchMode === "topic") {
     const alternatives = topics.length > 1;
     const phrase = topicGroups.some(group => group.terms.length > 1);
-    if (alternatives && topics.some(({ topic }) => requiredTerms.includes(topic))) {
+    if (!empty && alternatives && topicGroups[0].source === "query" && topics[0].count === 0) {
+      parts.push("Only alternatives matched. Check the intended operation separately from the format or tool.");
+    }
+    const redundant = alternatives && topics.some(({ topic }) => requiredTerms.includes(topic));
+    if (redundant) {
       parts.push("One topic is also in requiredTerms after normalization. The union includes every row satisfying the required terms and filters.");
     }
     if (phrase && (empty || (!alternatives && !page.nextCursor))) {
-      parts.push('Topic phrases require adjacent pairs. For separate metadata words try matchMode: "all" without relatedTopics. For full text try one topic with the other words in requiredTerms.');
+      parts.push('Topic phrases require adjacent pairs. For separate metadata words try matchMode: "all" without relatedTopics. In full text, use requiredTerms only for words essential to this capability.');
     } else if (empty) {
       parts.push("Try a shorter capability or add spelling variants as alternatives in relatedTopics.");
-    } else if (page.nextCursor !== null && !parts.length) {
-      if (!requiredTerms.length) parts.push("Use requiredTerms for mandatory words.");
-      if (alternatives) parts.push("relatedTopics adds alternatives.");
+    } else if (page.nextCursor !== null && !redundant) {
+      if (!requiredTerms.length) parts.push("Use requiredTerms only for words every candidate must contain.");
+      if (alternatives) parts.push("Use firstCursor or cursors in topicCounts, when present, to inspect alternatives beyond this page.");
       parts.push('For metadata only, try one topic with matchMode: "all" and omit relatedTopics.');
     }
+  } else if (matchMode === "all" && queryTokens.length > 1 && page.nextCursor === null && !filtered) {
+    parts.push('If none fit a known label, try the distinctive tool or format alone in "any" for ID prefixes. In "topic", keep mandatory words in requiredTerms. An alternative in relatedTopics can match without the main topic.');
   } else if (empty) {
     parts.push('Try matchMode: "topic" with one short capability to include headings and body text.');
   } else if (page.nextCursor !== null && queryTokens.length) {
     if (matchMode === "any" && queryTokens.length > 1) {
-      parts.push('Any token or ID prefix can match. Use matchMode: "all" for all metadata words.');
+      parts.push('Any token or ID prefix can match. For tasks, search one underlying capability in "topic" and verify guides. Use matchMode: "all" for all metadata words.');
     } else if (!filtered) {
-      parts.push("Use requiredTerms or categories to narrow the search.");
+      parts.push('Search the intended action in "topic". Use requiredTerms or categories only where essential.');
     }
   }
   if (page.nextCursor !== null && queryTokens.length) {
-    parts.push("Follow nextCursor for complete coverage. To jump by ID initial, use idInitialCursors when present.");
+    parts.push("For an inventory, follow nextCursor. Jumps by ID initial via idInitialCursors can skip matches.");
   }
   return parts.join(" ") || undefined;
 }
@@ -72,22 +84,29 @@ function addCounts(page, fields) {
   }));
   for (const [key, rows] of Object.entries(fields)) {
     if (!rows) continue;
-    const bytes = Buffer.byteLength(JSON.stringify({ [key]: rows }));
+    let values = rows;
+    let bytes = Buffer.byteLength(JSON.stringify({ [key]: values }));
+    // Preserve the complete topic counts when optional offsets do not fit.
+    if (key === "topicCounts" && bytes > remaining && values.some(row => row.cursors)) {
+      values = values.map(({ cursors, ...row }) => row);
+      bytes = Buffer.byteLength(JSON.stringify({ [key]: values }));
+    }
     if (bytes <= remaining) {
-      page[key] = rows;
+      page[key] = values;
       remaining -= bytes;
     }
   }
 }
 
-const MAX_FIELD_CURSORS = 32;
+const MAX_GROUP_CURSORS = 32;
+const MAX_METADATA_IDS = 96;
 
 function countMatches(rows, mask, cursor) {
   for (const { bit, row, cursors } of rows) {
     if (mask & bit) {
       row.count++;
       row.firstCursor ??= cursor;
-      if (cursors && row.count <= MAX_FIELD_CURSORS) cursors.push(cursor);
+      if (row.count <= MAX_GROUP_CURSORS) cursors.push(cursor);
     }
   }
 }
@@ -105,10 +124,13 @@ function searchGuidance(input, topicPositions, literal) {
   // The main query may also occur among the normalized alternatives.
   // Count that topic once even though matchedBy still reports "both".
   const groups = relatedTopics.length
-    ? topics.map(row => ({ row, bit: 1 << topicGroups.findIndex(group => group.topic === row.topic) })) : [];
+    ? topics.map(row => ({ row, cursors: [], bit: 1 << topicGroups.findIndex(group => group.topic === row.topic) })) : [];
   const fields = topicPositions ? [FIELD_METADATA, FIELD_HEADING, FIELD_BODY, FIELD_REPEATED].map(bit => ({
     bit, cursors: [], row: { field: formatMatchedFields(bit)[0], count: 0, firstCursor: null },
   })) : [];
+  // Give the agent addresses for later metadata hits in catalog order.
+  // Never publish a prefix if the complete set exceeds either budget.
+  let offPageMetadataIds = input.availableOnly && topicPositions ? [] : null;
   const categories = new Map();
   const initials = new Map();
   // Reuse the local token checks for filtering and page explanations. Keep
@@ -127,26 +149,43 @@ function searchGuidance(input, topicPositions, literal) {
     record(skill, cursor, matches, position) {
       const initial = skill.id[0];
       if (!initials.has(initial)) initials.set(initial, cursor);
-      if (keys.length || input.tags.length || input.categories.length) categories.set(skill.category, (categories.get(skill.category) || 0) + 1);
+      // Unfiltered pages also expose the active category vocabulary.
+      categories.set(skill.category, (categories.get(skill.category) || 0) + 1);
       if (matches) {
         countMatches(groups, matches.membership[position], cursor);
-        countMatches(fields, matches.fields[position], cursor);
+        const mask = matches.fields[position];
+        countMatches(fields, mask, cursor);
+        if (offPageMetadataIds && cursor >= input.limit && (mask & FIELD_METADATA)) {
+          if (offPageMetadataIds.length === MAX_METADATA_IDS) offPageMetadataIds = null;
+          else offPageMetadataIds.push(skill.id);
+        }
       }
     },
-    finish(page) {
+    finish(page, readableSkills) {
+      const browsing = !keys.length && !input.tags.length && !input.categories.length;
       const advice = nextStep(input, page, topics);
       if (advice) page.nextStep = advice;
-      for (const { row, cursors } of fields) {
+      for (const { row, cursors } of [...groups, ...fields]) {
         // Only include a complete list if it can reach another page.
         if (row.count > 1 && row.count < page.totalMatches && row.count === cursors.length
           && cursors.at(-1) >= page.resultCount) row.cursors = cursors;
+      }
+      // On a miss, save the separate directory lookup. Deduplicate raw names
+      // before normalization and never include discovery-only categories.
+      let browseCategories;
+      if (!page.totalMatches && queryTokens.length && readableSkills.length) {
+        const labels = new Set();
+        for (const skill of readableSkills) labels.add(skill.category);
+        browseCategories = sortedUnique([...labels].map(normalizeCategory));
       }
       addCounts(page, {
         idInitialCursors: page.nextCursor !== null && initials.size > 1 ? Object.fromEntries(initials) : null,
         topicCounts: relatedTopics.length ? topics : null,
         fieldCounts: fields.length && page.nextCursor !== null ? fields.map(field => field.row) : null,
         catalogTermCounts: terms.length > 1 || (terms.length && topicPositions && !page.totalMatches) ? terms : null,
-        categoryCounts: page.nextCursor !== null && categories.size ? categoryCounts(categories) : null,
+        browseCategories,
+        categoryCounts: (browsing || page.nextCursor !== null) && categories.size ? categoryCounts(categories) : null,
+        offPageMetadataIds: offPageMetadataIds?.length ? offPageMetadataIds : null,
       });
     },
   };

@@ -323,6 +323,18 @@ test("MCP initialization imposes the agent-owned capability coverage contract", 
   assert.match(response.result.instructions, /how they will recognize success/i);
   assert.match(response.result.instructions, /additional focused questions only when/i);
   assert.match(response.result.instructions, /not as automatic skill selections/i);
+  assert.match(response.result.instructions, /Batch alternative terms.*relatedTopics/);
+  assert.match(response.result.instructions, /Reuse earlier results.*same catalog and selection/);
+  assert.match(response.result.instructions, /For project stack composition only:\nWhen the user requests stack composition/);
+  assert.match(response.result.instructions, /underlying disciplines.*share no words/);
+  assert.match(response.result.instructions, /categoryCounts.*categories and no query/);
+  assert.match(response.result.instructions, /intended change.*starting material.*desired outcome.*constraints/);
+  assert.match(response.result.instructions, /different method or a missing capability/);
+  assert.match(response.result.instructions, /specific passage you read.*assumptions about the underlying tool/);
+  assert.match(response.result.instructions, /direct support, transferable techniques and gaps/);
+  assert.match(response.result.instructions, /copy IDs only from returned rows/i);
+  assert.match(response.result.instructions, /multiword label.*"all".*distinctive tool.*"any"/i);
+  assert.match(response.result.instructions, /Jumps can skip matches.*nextCursor/i);
   assert.match(response.result.instructions, /enumerate its primary capability areas/i);
   for (const dimension of [
     "architecture and runtime",

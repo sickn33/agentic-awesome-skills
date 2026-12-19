@@ -329,7 +329,7 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const page = { queryTokens, matchMode, requiredTerms, filters: { categories, tags }, totalMatches,
     availableMatches, catalogTotalMatches, cursor, nextCursor, resultCount: results.length };
   if (exactIdMatch) page.exactIdMatch = exactIdMatch;
-  if (guidance) guidance.finish(page);
+  if (guidance) guidance.finish(page, catalog.skills);
   else if (!results.length) page.nextStep = nextStep(normalized, page);
   // Keep the navigation visible even when a client clips the result text.
   page.results = results;

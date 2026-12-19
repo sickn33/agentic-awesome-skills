@@ -10,7 +10,7 @@ const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/li
 const { packTopics } = require("./topic-shard.cjs");
 const { packCatalog } = require("./catalog-data.cjs");
 const { literalBlocks } = require("./literal-index.cjs");
-const { extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
+const { extractScope, extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
 const catalog = loadBundledCatalog({ root });
 const out = path.join(__dirname, "dist");
 if (process.env.AAS_EXPECTED_VERSION && catalog.version !== process.env.AAS_EXPECTED_VERSION) {
@@ -53,10 +53,12 @@ for (const skill of catalog.skills) {
   const markdown = prose.slice(frontmatter?.[0].length ?? 0);
   const sections = markdownSections(markdown);
   const limitations = extractLimitations(markdown, 380, sections);
+  const scope = extractScope(sections);
   const op = extractOperationalMetadata(markdown, doc, sections);
   asset(bytes);
   payloads[skill.id] = {
     ...(typeof source === "string" && source.trim() && { source: source.trim().slice(0, 400) }),
+    ...(scope && { scope }),
     ...(limitations && { limitations }),
     ...(Object.keys(op).length && { op }),
   };

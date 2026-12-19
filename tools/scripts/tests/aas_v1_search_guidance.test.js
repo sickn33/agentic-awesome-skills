@@ -101,6 +101,8 @@ test("bounded diagnostics reject syntax with no input reflection and never trunc
   const skills = Array.from({ length: 140 }, (_, i) =>
     ({ ...catalog.skills[0], id: "sample-" + i, category: "x".repeat(60) + i }));
   const page = searchSkills({ skills }, { query: "react", limit: 1 });
+  assert.equal(searchSkills({ skills }, { limit: 1 }).categoryCounts, undefined);
+  assert.equal(searchSkills({ skills }, { query: "missing" }).browseCategories, undefined);
   assert.equal(page.totalMatches, 140);
   assert.equal(page.categoryCounts, undefined);
   assert.equal(page.results.length, 1);
@@ -218,6 +220,10 @@ test("navigation records only actual agent requests and IDs on the returned page
   const separate = await search({ ...phrase, matchMode: "all" });
   assert.ok(separate.results.some(row => ["fixing-accessibility", "accessible-list-reordering"].includes(row.id)));
   assert.deepEqual(server.selectionTrace.slice(2).map(call => call.input.matchMode), ["topic", "all"]);
+  const directory = await search({ query: "stripe", matchMode: "topic", availableOnly: true, limit: 1 });
+  assert.ok(directory.offPageMetadataIds.length);
+  assert.equal(server.selectionTrace.length, 5);
+  assert.deepEqual(server.selectionTrace.at(-1).output.returnedSkillIds, [directory.results[0].id]);
   assert.ok(server.selectionTrace.every(call => call.tool === "search_skills"));
 });
 
@@ -247,4 +253,186 @@ test("broad search guidance respects existing constraints and single-term querie
   const scoped = searchSkills(catalog, { query: "react", matchMode: "topic", requiredTerms: ["performance"], limit: 1 });
   assert.doesNotMatch(scoped.nextStep, /requiredTerms/);
   assert.match(scoped.nextStep, /nextCursor/);
+});
+
+test("jumping to a query initial can skip a matching label with a different ID initial", () => {
+  const catalog = fixture();
+  const input = { query: "react UI", limit: 1 };
+  const broad = searchSkills(catalog, input);
+  assert.match(broad.nextStep, /idInitialCursors.*skip/);
+  assert.match(broad.nextStep, /nextCursor/);
+  assert.ok(broad.idInitialCursors.r > broad.nextCursor);
+  const jumped = searchSkills(catalog, { ...input, cursor: broad.idInitialCursors.r });
+  const next = searchSkills(catalog, { ...input, cursor: broad.nextCursor });
+  assert.equal(jumped.results[0].id, "react");
+  assert.equal(next.results[0].id, "b");
+  assert.equal(next.nextStep, undefined);
+  const label = searchSkills(catalog, { ...input, matchMode: "all" });
+  assert.deepEqual(label.results.map(row => row.id), ["b"]);
+  assert.match(label.nextStep, /If none fit.*"any".*ID prefixes.*"topic".*requiredTerms.*relatedTopics.*without the main topic/);
+  assert.equal(label.nextCursor, null);
+});
+
+test("metadata refinement is optional and keeps filters and discovery boundaries explicit", () => {
+  const catalog = fixture();
+  const label = { query: "rea performance", matchMode: "all", availableOnly: true };
+  const empty = searchSkills(catalog, label);
+  assert.equal(empty.totalMatches, 0);
+  assert.match(empty.nextStep, /"any".*ID prefixes/);
+  const prefix = searchSkills(catalog, { ...label, query: "rea", matchMode: "any" });
+  assert.deepEqual(prefix.results.map(row => row.id), ["react"]);
+  assert.equal(prefix.nextStep, undefined);
+  const constrained = searchSkills(catalog, { ...label, requiredTerms: ["keyboard"] });
+  assert.match(constrained.nextStep, /Keep the constraints/);
+  assert.doesNotMatch(constrained.nextStep, /ID prefixes/);
+  const limited = { ...catalog, skills: catalog.skills.filter(row => row.id !== "react") };
+  const hidden = searchSkills(limited, { ...label, query: "react performance" });
+  assert.equal(hidden.catalogTotalMatches, 2);
+  assert.equal(hidden.totalMatches, 0);
+  assert.match(hidden.nextStep, /Only discovery entries/);
+  assert.doesNotMatch(hidden.nextStep, /If none fit/);
+});
+
+test("the agent can discover and browse a discipline with no shared words or inferred filters", () => {
+  const catalog = fixture();
+  const miss = searchSkills(catalog, { query: "sluggish dashboard", matchMode: "topic" });
+  assert.equal(miss.totalMatches, 0);
+  assert.match(miss.nextStep, /underlying work.*categories.*no query/);
+  assert.deepEqual(miss.browseCategories, ["database", "frontend"]);
+  assert.equal(miss.categoryCounts, undefined);
+  const input = { availableOnly: true, limit: 1 };
+  const page = searchSkills(catalog, input);
+  assert.deepEqual(page.categoryCounts, { database: 2, frontend: 2 });
+  assert.equal(page.results.length, 1);
+  assert.equal(searchSkills(catalog, { ...input, cursor: page.nextCursor }).categoryCounts, undefined);
+  const area = { ...input, categories: ["frontend"] };
+  const first = searchSkills(catalog, area);
+  const second = searchSkills(catalog, { ...area, cursor: first.nextCursor });
+  assert.equal(first.totalMatches, page.categoryCounts.frontend);
+  assert.deepEqual([...first.results, ...second.results].map(row => row.id), ["b", "react"]);
+  assert.equal(second.nextCursor, null);
+  assert.deepEqual(searchSkills(catalog, {}).categoryCounts, { database: 2, frontend: 3 });
+  assert.equal(miss.categoryCounts, undefined);
+});
+
+test("alternative methods remain addressable after the first page with no change in order", () => {
+  const catalog = fixture();
+  const args = { query: "keyboard", relatedTopics: ["performance", "react"],
+    matchMode: "topic", availableOnly: true, limit: 1 };
+  const page = searchSkills(catalog, args);
+  assert.match(page.nextStep, /action and outcome/);
+  assert.deepEqual(page.results.map(r => r.id), ["b"]);
+  assert.deepEqual(page.topicCounts.map(t => [t.topic, t.firstCursor, t.cursors]), [
+    ["keyboard", 1, undefined], ["performance", 2, [2, 3]], ["react", 0, [0, 2]],
+  ]);
+  for (const t of page.topicCounts) {
+    for (const cursor of t.cursors ?? [t.firstCursor]) {
+      const row = searchSkills(catalog, { ...args, cursor }).results[0];
+      assert.ok(row.matchedTopics.includes(t.topic));
+    }
+  }
+  const filtered = searchSkills(catalog, { ...args, categories: ["frontend"] });
+  assert.equal(filtered.totalMatches, 2);
+  assert.equal(filtered.topicCounts[0].firstCursor, null);
+  assert.ok(filtered.topicCounts.every(t => !t.cursors));
+});
+
+test("topic navigation omits oversized groups rather than sampling them", () => {
+  const index = new Map();
+  const skills = Array.from({ length: 34 }, (_, position) => {
+    const id = "row-" + position;
+    const description = position === 0 ? "initial" : "alternative";
+    indexTopicFields(index, position, [description]);
+    return { id, name: id, category: "example", description };
+  });
+  const page = searchSkills({ skills }, { query: "initial", matchMode: "topic",
+    relatedTopics: ["alternative"], limit: 1 }, index);
+  assert.equal(page.topicCounts[1].count, 33);
+  assert.equal(page.topicCounts[1].firstCursor, 1);
+  assert.equal(page.topicCounts[1].cursors, undefined);
+});
+
+test("topic counts survive when a full collection of offsets exceeds the guidance budget", () => {
+  const index = new Map();
+  const labels = Array.from({ length: 17 }, (_, i) => "method" + i);
+  const skills = Array.from({ length: 544 }, (_, i) => {
+    const id = "row-" + i;
+    const description = labels[i % labels.length];
+    indexTopicFields(index, i, [description]);
+    return { id, name: id, category: "example", description };
+  });
+  const page = searchSkills({ skills }, { query: labels[0], relatedTopics: labels.slice(1),
+    matchMode: "topic", limit: 1 }, index);
+  assert.equal(page.topicCounts.length, labels.length);
+  assert.ok(page.topicCounts.every(t => t.count === 32 && !t.cursors));
+});
+
+test("the agent can distinguish a related subject from the requested action", () => {
+  const page = searchSkills(fixture(), {
+    query: "unseen", relatedTopics: ["react"], availableOnly: true, matchMode: "topic",
+  });
+  assert.equal(page.totalMatches, 2);
+  assert.match(page.nextStep, /Only alternatives matched/);
+  assert.match(page.nextStep, /Compare plausible candidates.*includeContent: true/);
+  assert.ok(page.results.every(row => row.matchedBy === "relatedTopic"));
+  const relatedOnly = searchSkills(fixture(), { relatedTopics: ["react", "missing"], matchMode: "topic" });
+  assert.doesNotMatch(relatedOnly.nextStep, /Only alternatives matched/);
+  const primary = searchSkills(fixture(), { query: "react", relatedTopics: ["missing"], matchMode: "topic" });
+  assert.doesNotMatch(primary.nextStep, /Only alternatives matched/);
+});
+
+test("an empty first page exposes only readable browse areas, without changing filters or matching", () => {
+  const catalog = fixture();
+  catalog.discoveryCatalog.skills[0].category = "discovery only";
+  catalog.skills[0].category = "Front End";
+  const directory = searchSkills(catalog, { availableOnly: true, limit: 1 });
+  assert.equal(directory.browseCategories, undefined);
+  for (const matchMode of ["any", "all", "topic"]) {
+    const input = { query: "react", matchMode, categories: ["missing"] };
+    const miss = searchSkills(catalog, input);
+    assert.deepEqual(miss.browseCategories, Object.keys(directory.categoryCounts));
+    assert.deepEqual(miss.filters.categories, ["missing"]);
+    assert.deepEqual(miss.results, []);
+    assert.equal(miss.nextCursor, null);
+    assert.equal(searchSkills(catalog, { ...input, cursor: 1 }).browseCategories, undefined);
+    const hit = searchSkills(catalog, { query: "react", matchMode });
+    assert.equal(hit.browseCategories, undefined);
+    assert.match(hit.nextStep, /includeContent: true.*batch.*relatedTopics/);
+  }
+});
+
+test("later metadata addresses respect the active search, omit body-only hits and preserve pages", () => {
+  const index = new Map();
+  const skills = ["a", "b", "c", "d", "e", "f", "g"].map((id, i) => {
+    indexTopicFields(index, i, { metadata: [id === "b" ? "other" : "react"], text: "keyboard" });
+    return { id, name: id, description: "", category: id === "e" ? "other" : "code", tags: id === "f" ? [] : ["app"] };
+  });
+  const catalog = { skills: skills.filter(s => s.id !== "d"), discoveryCatalog: { skills } };
+  const input = { query: "keyboard", relatedTopics: ["react"], availableOnly: true, matchMode: "topic",
+    tags: ["app"], categories: ["code"], limit: 1 };
+  const page = searchSkills(catalog, input, index);
+  assert.deepEqual(page.results.map(r => r.id), ["a"]);
+  assert.deepEqual(page.offPageMetadataIds, ["c", "g"]);
+  const tail = searchSkills(catalog, { ...input, cursor: page.nextCursor, limit: 50 }, index);
+  assert.deepEqual(tail.results.map(r => r.id), ["b", "c", "g"]);
+  assert.deepEqual(tail.results.filter(r => r.matchedFields.includes("metadata")).map(r => r.id), page.offPageMetadataIds);
+  assert.equal(tail.offPageMetadataIds, undefined);
+  for (const change of [{ availableOnly: false }, { limit: 4 }, { requiredTerms: ["missing"] }, { relatedTopics: [] }]) {
+    assert.equal(searchSkills(catalog, { ...input, ...change }, index).offPageMetadataIds, undefined);
+  }
+});
+
+test("later metadata addresses are all or nothing under both count and byte limits", () => {
+  for (const [size, prefix, fits] of [[97, "s", true], [98, "s", false], [40, "s".repeat(90), false]]) {
+    const index = new Map();
+    const skills = Array.from({ length: size }, (_, i) => {
+      indexTopicFields(index, i, ["react"]);
+      const id = prefix + i;
+      return { id, name: id, description: "", category: "code" };
+    });
+    const page = searchSkills({ skills }, { query: "react", matchMode: "topic", availableOnly: true, limit: 1 }, index);
+    assert.deepEqual(page.offPageMetadataIds, fits ? skills.slice(1).map(s => s.id) : undefined);
+    assert.equal(page.nextCursor, 1);
+    assert.equal(page.totalMatches, size);
+  }
 });
