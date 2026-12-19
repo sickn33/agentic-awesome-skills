@@ -143,6 +143,7 @@ function extractOperationalMetadata(prose, doc, sections = markdownSections(pros
     ...sections.filter(({ heading }) => /^outputs?\b/i.test(heading)).flatMap(({ lines }) => lines),
   ].join("\n");
   const license = doc?.get("license");
+  const risk = doc?.get("risk");
   const op = {
     runtimes: [...runtimes].slice(0, 12),
     setup: excerptAtBoundary(setupText, 180).excerpt,
@@ -150,6 +151,7 @@ function extractOperationalMetadata(prose, doc, sections = markdownSections(pros
     credentials: [...credentials].slice(0, 12),
     networkAndSideEffects: excerptAtBoundary(sideEffectsText, 180).excerpt,
     outputs: excerptAtBoundary(outputsText, 180).excerpt,
+    risk: ["none", "safe", "critical", "offensive", "unknown"].includes(risk) ? risk : "",
     license: typeof license === "string" ? license.trim().slice(0, 128) : "",
   };
   return Object.fromEntries(Object.entries(op).filter(([, value]) => value.length));
