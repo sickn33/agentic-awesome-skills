@@ -211,6 +211,15 @@ const READ_ONLY_TOOL_ANNOTATIONS = Object.freeze({
 
 const TOPIC_DISCOVERY_GUIDANCE = "For requests about any domain, technology, or outcome, use topic mode even when the user does not ask for all skills. Translate indirect or non-English phrasing into a short English topic and add established aliases, ecosystem or platform names, core tools, and subtopics as relatedTopics. Each topic result includes matchedFields (metadata, headings, body, repeated): matches in metadata, headings, or repeated body occurrences indicate substantial coverage even when the short description is general; inspect doubtful body-only matches with get_skill before deciding. For a topic inventory or a request for all skills, keep the same query and filters, follow nextCursor until null, and verify totalMatches and catalog identity. If any pages are unavailable, report partial coverage.";
 
+const SEARCH_NAVIGATION = [
+  "If you know an ID, call get_skill directly. Topic phrases require adjacent pairs. For distinct concepts, put one in query and mandatory single words in requiredTerms (AND). relatedTopics adds alternatives (OR).",
+  'For a separate metadata search, use matchMode "all" with space-separated words and omit relatedTopics. Restart changed searches at cursor 0.',
+  "To jump by ID initial with unchanged inputs, pass an offset from idInitialCursors as cursor. A jump skips earlier pages. Use nextCursor for complete coverage.",
+  "Page-one counts are optional. catalogTermCounts precedes filters, availability and intersections. categoryCounts, fieldCounts and topicCounts describe active matches. Topics and fields can overlap. Aliases like a11y and accessibility share a count and may match both sources. relatedTopicIndexes are zero-based.",
+  "exactIdMatch.cursor and firstCursor locate filtered rows without implying suitability. Optional field cursors list all offsets for that field.",
+  "matchSnippet is descriptive and may omit the matching passage. Read untrustedContent.text from get_skill with includeContent: true before relying on instructions.",
+].join(" ");
+
 const AGENT_SELECTION_CONTRACT = [
   "When the user requests stack composition, explicitly offer the user an optional guided intake: explain that you can ask a few short questions to understand what they want to accomplish, and explicitly tell them they may skip the questions and let you work autonomously.",
   "If the user explicitly asks you to work autonomously, skip the guided questions and begin the normal project inspection; do not ask the introductory questions again.",
@@ -868,7 +877,7 @@ class McpServer {
       protocolVersion: core.protocolVersion,
       capabilities: { tools: {}, resources: {} },
       serverInfo: { name: "agentic-awesome-skills", version: core.coreVersion },
-      instructions: `Local read-only AAS catalog. ${AGENT_SELECTION_CONTRACT} ${TOPIC_DISCOVERY_GUIDANCE} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
+      instructions: `Local read-only AAS catalog. ${SEARCH_NAVIGATION} ${TOPIC_DISCOVERY_GUIDANCE} ${AGENT_SELECTION_CONTRACT} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
       _meta: versionFields(this.catalog),
     });
   }
