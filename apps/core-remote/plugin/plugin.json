@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aas-core",
   "version": "0.1.11",
-  "description": "Search and read reviewed AAS skills and validate agent-selected skill stacks.",
+  "description": "Find, compare, and inspect skills from the Agentic Awesome Skills catalog and check how they fit together.",
   "author": {
     "name": "Niccolò Lucioli"
   },
@@ -10,14 +10,14 @@
     "com.openai": {
       "interface": {
         "displayName": "AAS Core",
-        "shortDescription": "Find and compare agent skills",
-        "longDescription": "Search AAS skills in your language with match snippets and an available-only filter. Compare operational cards with readable limitations, inspect bundles, and follow stack usage guidance for the same catalog release. SQLite-backed audit selections survive Worker evictions until expiry. Rate-limit errors explain when you can retry.",
+        "shortDescription": "Find the right skills for your coding agent",
+        "longDescription": "Describe a task, like auditing a website for accessibility or testing a web app. AAS Core searches the Agentic Awesome Skills catalog and helps you choose a skill for the job. Compare what each skill does, what it needs, and where it falls short. Preview its instructions and scripts, or put together a reusable set of skills for your project. AAS Core never installs skills or runs scripts.",
         "developerName": "Niccolò Lucioli",
         "category": "Developer Tools",
         "defaultPrompt": [
-          "Find skills to audit keyboard accessibility in my app.",
-          "Compare better-accessibility and fixing-accessibility, including their bundles.",
-          "Prepare an aas-stack.json for this repository and explain each choice."
+          "Find a skill for an accessibility audit of my website.",
+          "Compare two skills for API design. Which should I try first?",
+          "Find a skill for testing web apps and show me its files."
         ],
         "logo": "./assets/aas-logo.png",
         "composerIcon": "./assets/aas-logo.png",
@@ -101,7 +101,7 @@
         }
       },
       "publication": {
-        "release_notes": "SQLite-backed audits survive Worker evictions. Search adds structured availability, availableOnly, and match snippets. Operational cards present consistent limitation excerpts, rate-limit errors explain recovery, and stack guidance follows the catalog release.",
+        "release_notes": "Try the new starter prompts to find a skill, compare two options, or preview files before installing. You can also filter search results to available skills and see why they matched.",
         "countries": []
       }
     }
