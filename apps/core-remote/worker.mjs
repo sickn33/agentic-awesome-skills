@@ -5,7 +5,7 @@ import { posix } from "node:path";
 import catalogData from "./dist/worker-catalog.json";
 import payloads from "./dist/payloads.json";
 import topicShards from "./dist/topic-shards.json";
-import topicShard from "./topic-shard.cjs";
+import topicIndex from "./topic-shard.cjs";
 import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
 import versions from "../../tools/lib/aas-v1/versions.js";
@@ -31,6 +31,7 @@ const reviewedCatalog = {
   discoveryCatalog: { ...catalogData, skills: discoverySkills },
 };
 const { McpServer } = server;
+const { topicShard, readTopicShard } = topicIndex;
 async function lookupTopicPostings(assets, terms) {
   const shards = new Map();
   for (const term of terms) {
@@ -46,10 +47,7 @@ async function lookupTopicPostings(assets, terms) {
       if (!asset) throw new Error("Missing topic shard");
       const response = await assets.fetch("https://assets.internal/" + asset);
       if (!response.ok) throw new Error("Missing topic shard");
-      const index = await response.json();
-      for (const term of shardTerms) {
-        if (Object.hasOwn(index, term)) postings.set(term, index[term]);
-      }
+      readTopicShard(Buffer.from(await response.arrayBuffer()), asset, shardTerms, postings);
     } catch {
       const error = new Error("Topic index unavailable");
       error.code = "AAS_TOPIC_INDEX_UNAVAILABLE";

@@ -1024,7 +1024,7 @@ test("modern discovery, listings and normal calls use no session storage", async
 
 test("topic reads group keys, stay bounded and fail on an unavailable shard", { skip: !topicSearch }, async () => {
   const { normalizeSearchInput } = await import("../../../tools/lib/aas-v1/search.js");
-  const { default: topicShard } = await import("../topic-shard.cjs");
+  const { topicShard } = await import("../topic-shard.cjs");
   const shards = JSON.parse(fs.readFileSync(new URL("../dist/topic-shards.json", import.meta.url)));
   const args = {
     query: "api design", matchMode: "topic",
@@ -1053,6 +1053,10 @@ test("topic reads group keys, stay bounded and fail on an unavailable shard", { 
   const { data } = await run();
   assert.equal(data.result.isError, true);
   assert.equal(data.result.structuredContent.code, "AAS_TOPIC_INDEX_UNAVAILABLE");
+  options.env.ASSETS = { fetch: async () => new Response("aas-topic-v1\n") };
+  const corrupted = await run();
+  assert.equal(corrupted.data.result.isError, true);
+  assert.equal(corrupted.data.result.structuredContent.code, "AAS_TOPIC_INDEX_UNAVAILABLE");
 });
 
 test("parallel stateless file reads match the release, including a support file", async () => {

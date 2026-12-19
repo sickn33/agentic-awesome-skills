@@ -152,6 +152,18 @@ function additionalSearchTokens(skill) {
     ...(skill.tags || []), ...(skill.triggers || [])].filter((value) => NON_ASCII.test(value)));
 }
 
+// The prepared hosted catalog has dense, bounded positions. Its topic field
+// masks use four bits. Reserve zero for absence so even a zero mask can be
+// distinguished from a missing position, just as in the local Map.
+function hostedTopicPositions(size) {
+  const masks = new Uint8Array(size);
+  return {
+    has(position) { return masks[position] > 0; },
+    get(position) { return masks[position] ? masks[position] - 1 : undefined; },
+    set(position, fields) { masks[position] = fields + 1; },
+  };
+}
+
 function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const searchCatalog = catalog.discoveryCatalog || catalog;
   const enabledIds = catalog.discoveryCatalog
@@ -169,7 +181,7 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   }
   const topicPositions = topicMode
     ? new Map(lookupTerms.map((term) => {
-      const byPosition = new Map();
+      const byPosition = prepared ? hostedTopicPositions(searchCatalog.skills.length) : new Map();
       for (const entry of postings.get(term) || []) {
         const { position, mask } = decodeTopicPosting(entry);
         byPosition.set(position, (byPosition.get(position) || 0) | mask);
