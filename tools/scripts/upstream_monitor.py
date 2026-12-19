@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import base64
 import collections
 import difflib
 import hashlib
@@ -43,7 +42,7 @@ def validate_tracking(sid, row):
             raise ValueError(f"{sid}: invalid hosted document")
         return
     optional = {"observedFrom", "canonicalRepo", "entry", "watch", "evidence", "metadataHash",
-                "formerPath", "formerCommit"}
+                "formerPath", "formerCommit", "followPath"}
     if not isinstance(t, dict) or not FIELDS <= set(t) <= FIELDS | optional:
         raise ValueError(f"{sid}: invalid monitor fields")
     if not re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)*", sid):
@@ -64,6 +63,10 @@ def validate_tracking(sid, row):
     if t.get("entry", "SKILL.md") not in ("SKILL.md", "skill.yaml"):
         raise ValueError(f"{sid}: invalid entry")
     paths = ["upstreamPath", "licensePath"]
+    if "followPath" in t:
+        if watch != "skill" or t["upstreamPath"] == ".":
+            raise ValueError(f"{sid}: invalid path move")
+        paths.append("followPath")
     if "formerPath" in t or "formerCommit" in t:
         if (watch != "repository" or not isinstance(t.get("formerCommit"), str)
                 or not SHA.fullmatch(t["formerCommit"]) or "formerPath" not in t):
@@ -105,7 +108,6 @@ class Github:
     def __init__(self, budget=850):
         self.budget = budget
         self.calls = 0
-        self.text_calls = 0
 
     def request(self, *args):
         if self.calls >= self.budget:
@@ -224,26 +226,37 @@ class Github:
                     errors[r] = str(exc) if isinstance(exc, Unavailable) else "invalid response"
         return heads, errors, objects
 
-    def tree(self, repo, commit):
-        data = self.get(f"{repo}/git/trees/{commit}?recursive=1")
+    def tree(self, repo, commit, *, root=False):
+        # The trees endpoint can echo a commit ID when queried by commit.
+        # Resolve the actual root tree before comparing a root-level bundle.
+        oid = commit
+        if root:
+            oid = self.get(f"{repo}/git/commits/{commit}")["tree"]["sha"]
+            if not SHA.fullmatch(oid):
+                raise Unavailable("invalid root tree")
+        data = self.get(f"{repo}/git/trees/{oid}?recursive=1")
         if not isinstance(data, dict) or data.get("truncated") is not False:
             raise Unavailable("incomplete tree")
-        return {".": ("040000", data["sha"]),
+        return {".": ("040000", oid),
                 **{entry["path"]: (entry["mode"], entry["sha"]) for entry in data["tree"]}}
 
-    def text(self, repo, oid):
-        if self.text_calls >= 160:
-            raise Unavailable("text budget exhausted")
-        self.text_calls += 1
-        if not SHA.fullmatch(oid):
-            raise Unavailable("invalid blob")
-        obj = self.get(f"{repo}/git/blobs/{oid}")
-        if obj["size"] > 160000 or obj["encoding"] != "base64":
-            raise Unavailable("text unavailable")
-        raw = base64.b64decode(obj["content"])
-        if hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != oid:
-            raise Unavailable("blob mismatch")
-        return raw.decode("utf-8")
+    def documents(self, keys):
+        fields = []
+        for i, (repo, oid) in enumerate(keys):
+            if not SHA.fullmatch(oid):
+                raise Unavailable("invalid blob")
+            fields.append('r%d:repository(owner:"%s",name:"%s"){object(oid:"%s"){'
+                          '... on Blob{byteSize isTruncated text}}}' % (i, *repo.split("/"), oid))
+        data = self.query(fields)
+        verified = {}
+        for i, key in enumerate(keys):
+            obj = (data.get(f"r{i}") or {}).get("object")
+            if not obj or obj["isTruncated"] or obj["byteSize"] > 160000 or not isinstance(obj["text"], str):
+                continue
+            raw = obj["text"].encode()
+            if hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() == key[1]:
+                verified[key] = obj["text"]
+        return verified
 
 
 def signals(before, after):
@@ -279,11 +292,17 @@ def inspect_path(api, repo, item, current, previous):
         return "unchanged"
     pin = item["pin"]
     if pin not in previous:
-        previous[pin] = api.tree(repo, pin)
+        previous[pin] = api.tree(repo, pin, root=item["root"])
     old = previous[pin]
-    if (old.get(path) != ("040000", item["baseTree"]) or entry not in old
-            or old.get(lic, (None, None))[1] != item["licenseHash"]):
+    base = item["basePath"]
+    if (old.get(base) != ("040000", item["baseTree"])
+            or old.get(item["baseLicensePath"], (None, None))[1] != item["licenseHash"]):
         raise Unavailable("baseline mismatch")
+    if base != path:
+        old = {path + name[len(base):]: value for name, value in old.items()
+               if name.startswith(base + "/")}
+    if entry not in old:
+        raise Unavailable("missing baseline document")
     files = []
     for name in sorted(old.keys() | current.keys()):
         if name == "." or not name.startswith(prefix) or old.get(name) == current.get(name):
@@ -304,14 +323,11 @@ def inspect_path(api, repo, item, current, previous):
         return "support"
     if current[entry][0] not in REGULAR or old[entry][0] not in REGULAR:
         raise Unavailable("non-regular skill")
-    try:
-        flags.extend(signals(api.text(repo, old[entry][1]), api.text(repo, current[entry][1])))
-    except (Unavailable, ValueError, KeyError):
-        flags.append("text not inspected")
+    item["documents"] = [(repo, old[entry][1]), (repo, current[entry][1])]
     return "document"
 
 
-def scan(records, api, daily=False):
+def compare_trees(records, api, daily):
     hosted = {}
     groups = collections.defaultdict(dict)
     for sid, row in sorted(records.items()):
@@ -322,14 +338,20 @@ def scan(records, api, daily=False):
         if t.get("watch") == "hosted":
             hosted[sid] = row
             continue
-        key = (t["upstreamPath"], t.get("observedFrom", row["upstreamCommit"]), t["licensePath"],
-               t.get("watch", "skill") if t["repositoryId"] else "availability", t.get("entry", "SKILL.md"))
+        path = t.get("followPath", t["upstreamPath"])
+        notice = t["licensePath"]
+        if "followPath" in t and notice.startswith(t["upstreamPath"] + "/"):
+            notice = path + notice[len(t["upstreamPath"]):]
+        key = (path, t.get("observedFrom", row["upstreamCommit"]), notice,
+               t.get("watch", "skill") if t["repositoryId"] else "availability", t.get("entry", "SKILL.md"),
+               t["upstreamPath"], t["licensePath"])
         group = groups[t.get("canonicalRepo", row["source"])]
         identity = (t["repositoryId"], t["upstreamTree"], t["licenseHash"])
         if key in group and group[key]["identity"] != identity:
             raise ValueError("Inconsistent source mapping")
         item = group.setdefault(key, dict(path=key[0], pin=key[1], licensePath=key[2],
                                           watch=key[3], entry=key[4], identity=identity,
+                                          basePath=key[5], baseLicensePath=key[6],
                                           baseTree=identity[1], licenseHash=identity[2],
                                           skills={}, flags=[], files=[], status="unknown"))
         item["skills"][sid] = {"adaptation": t["adaptationType"], "changes": row["changes"],
@@ -354,10 +376,11 @@ def scan(records, api, daily=False):
     heads, errors, objects = api.snapshots(groups)
     for repo, group in sorted(groups.items()):
         previous = {}
+        root = any(i["path"] == "." and i["watch"] == "skill" for i in group.values())
         head = heads.get(repo)
         current = None
         for item in group.values():
-            item.update(repo=repo, head=head)
+            item.update(repo=repo, head=head, root=root)
             try:
                 if repo in errors:
                     raise Unavailable(errors[repo])
@@ -382,20 +405,45 @@ def scan(records, api, daily=False):
                 else:
                     item["status"] = "changed"
                     if current is None:
-                        current = api.tree(repo, head)
+                        current = api.tree(repo, head, root=root)
                     item["status"] = inspect_path(api, repo, item, current, previous)
             except Unavailable as exc:
                 item["flags"].append(str(exc))
             except (ValueError, TypeError, KeyError):
                 item["flags"].append("invalid response")
-            item["flags"] = sorted(set(item["flags"]))
+            del item["root"]
             item["key"] = f'{repo}/{item["path"]}@{item["pin"]}:{item["licensePath"]}'
+            if item["basePath"] != item["path"]:
+                item["key"] += ":" + item["basePath"]
             if item["watch"] != "skill":
                 item["key"] += ":" + item["watch"]
+            yield item
+
+
+def scan(records, api, daily=False):
+    items = list(compare_trees(records, api, daily))
+    # Finish all tree comparisons before spending requests on optional text signals.
+    changed = [item for item in items if "documents" in item]
+    for start in range(0, len(changed), 8):
+        batch = changed[start:start + 8]
+        keys = sorted({key for item in batch for key in item["documents"]})
+        try:
+            texts = api.documents(keys)
+        except (Unavailable, ValueError, TypeError, KeyError, AttributeError):
+            texts = {}
+        for item in batch:
+            before, after = item.pop("documents")
+            if before in texts and after in texts:
+                item["flags"].extend(signals(texts[before], texts[after]))
+            else:
+                item["flags"].append("text not inspected")
+    for item in items:
+        item["flags"] = sorted(set(item["flags"]))
+        if item["watch"] != "hosted":
             item["fingerprint"] = fingerprint(
                 item["key"], item["identity"], item.get("observedTree"), item.get("observedLicense"),
                 item["status"], item["flags"], *([item["restored"]] if item.get("restored") else []))
-            yield item
+        yield item
 
 
 def priority(item):
@@ -463,7 +511,8 @@ def markdown(report):
         for i in items:
             url = f'https://github.com/{repo}'
             path = "" if i["path"] == "." else quote(i["path"])
-            links = f'[base]({url}/tree/{i["pin"]}/{path})' if i["pin"] else f'[repository]({url})'
+            base_path = quote(i.get("basePath", path)) if path else ""
+            links = f'[base]({url}/tree/{i["pin"]}/{base_path})' if i["pin"] else f'[repository]({url})'
             if i["watch"] == "hosted":
                 links = f'[document]({i["path"]})'
             if i["head"]:

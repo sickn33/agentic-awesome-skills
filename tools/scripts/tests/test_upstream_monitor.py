@@ -38,12 +38,13 @@ class Fake(mon.Github):
                            if node else None)
         return {"r0": result}
 
-    def tree(self, repo, commit):
+    def tree(self, repo, commit, *, root=False):
         self.requests.append(commit)
         return self.base if commit == PIN else self.now
 
-    def text(self, repo, oid):
-        return "ask for consent" if oid == "1" * 40 else "install paid tool https://external.test"
+    def documents(self, keys):
+        return {key: ("ask for consent" if key[1] == "1" * 40 else "install paid tool https://external.test")
+                for key in keys}
 
 
 class MonitorTest(unittest.TestCase):
@@ -210,6 +211,38 @@ class MonitorTest(unittest.TestCase):
         for source in ("self", "https://github.com/other/project"):
             with self.assertRaises(ValueError):
                 refresh_imports(self.rows, [("example", {"source": source})], {})
+
+    def test_root_comparison_uses_tree_oid_even_if_rest_echoes_commit(self):
+        with patch.object(mon.Github, "get", side_effect=[
+                {"tree": {"sha": TREE}}, {"truncated": False, "sha": PIN, "tree": []}]) as get:
+            tree = mon.Github().tree("org/project", PIN, root=True)
+            self.assertEqual(tree["."], ("040000", TREE))
+            self.assertIn(TREE, get.call_args.args[0])
+
+    def test_batched_text_only_uses_verified_blobs(self):
+        import hashlib
+        oid = hashlib.sha1(b"blob 3\0abc").hexdigest()
+        keys = [("org/project", oid), ("org/project", PIN)]
+        blob = {"object": {"byteSize": 3, "isTruncated": False, "text": "abc"}}
+        with patch.object(mon.Github, "query", return_value={"r0": blob, "r1": blob}) as query:
+            self.assertEqual(mon.Github().documents(keys), {keys[0]: "abc"})
+            self.assertEqual(query.call_count, 1)
+
+    def test_follow_reviewed_move_without_changing_pin(self):
+        row = self.rows["example"]
+        row["monitor"].update(followPath="new/a", licensePath="skills/a/LICENSE")
+        self.api.base["skills/a/LICENSE"] = self.api.base.pop("LICENSE")
+        self.api.now = {k.replace("skills/a", "new/a"): v for k, v in self.api.base.items()}
+        self.api.now["new/a"] = ("040000", "e" * 40)
+        self.api.now["new/a/SKILL.md"] = ("100644", "2" * 40)
+        item = self.item()
+        self.assertEqual(item["status"], "document")
+        self.assertEqual(item["pin"], PIN)
+        self.assertEqual([x["path"] for x in item["files"]], ["new/a/SKILL.md"])
+        self.assertNotIn("license missing", item["flags"])
+        body = mon.markdown(mon.make_report([item], {}, "weekly", 1, "now"))
+        self.assertIn(f"{PIN}/skills/a", body)
+        self.assertIn(f"{HEAD}/new/a", body)
 
     def test_returning_historical_path_needs_review(self):
         row = self.rows["example"]
