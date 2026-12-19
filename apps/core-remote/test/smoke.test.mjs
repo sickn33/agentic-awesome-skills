@@ -1186,7 +1186,7 @@ test("individual word addresses preserve phrase matching, endpoint visibility an
   assert.equal(page.totalMatches, 0);
   assert.equal(page.nextCursor, null);
   assert.deepEqual(page.results, []);
-  assert.match(page.nextStep, /outside phrase matches/);
+  assert.match(page.nextStep, /outside the phrase matches/);
   const literal = await search({ query: "stripe", matchMode: "all", availableOnly: true, limit: 50 });
   assert.equal(literal.nextCursor, null);
   assert.ok(literal.results.length > 1);
