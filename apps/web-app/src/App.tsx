@@ -1,7 +1,8 @@
 import './Brand.css';
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Link, Route, Routes, Navigate, useLocation } from 'react-router';
-import { isLocalPreview, redactAnalyticsUrl } from './utils/analyticsPrivacy';
+import { SpeedInsights } from '@vercel/speed-insights/react';
+import { isLocalPreview, redactAnalyticsUrl, measureProductionSpeed } from './utils/analyticsPrivacy';
 import { Analytics } from '@vercel/analytics/react';
 import { Icon } from './components/ui/Icon';
 
@@ -141,6 +142,12 @@ function App(): React.ReactElement {
       </div>
       {!isLocalPreview(window.location.hostname) && (
         <Analytics beforeSend={(event) => ({ ...event, url: redactAnalyticsUrl(event.url) })} />
+      )}
+      {measureProductionSpeed(window.location.hostname) && (
+        <SpeedInsights
+          sampleRate={0.05}
+          beforeSend={(event) => ({ ...event, url: redactAnalyticsUrl(event.url) })}
+        />
       )}
     </Router>
   );

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { isLocalPreview, redactAnalyticsUrl } from '../analyticsPrivacy';
+import { isLocalPreview, redactAnalyticsUrl, measureProductionSpeed } from '../analyticsPrivacy';
 
 describe('analytics URL privacy', () => {
   it('skips local previews while retaining public host names', () => {
@@ -9,6 +9,15 @@ describe('analytics URL privacy', () => {
     }
     for (const host of ['aaskills.tech', 'preview.vercel.app', 'localhost.example', '127.0.0.1.example']) {
       expect(isLocalPreview(host)).toBe(false);
+    }
+  });
+
+  it('only collects performance on production catalog domains', () => {
+    for (const host of ['aaskills.tech', 'WWW.AASKILLS.TECH.']) {
+      expect(measureProductionSpeed(host)).toBe(true);
+    }
+    for (const host of ['127.0.0.1', 'localhost', 'preview.vercel.app', 'aaskills.tech.invalid', 'staging.aaskills.tech']) {
+      expect(measureProductionSpeed(host)).toBe(false);
     }
   });
 
