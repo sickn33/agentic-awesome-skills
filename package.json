@@ -95,6 +95,7 @@
     "plugin:build": "npm --prefix apps/web-app run build:plugin-ui",
     "plugin:package": "node apps/aas-plugin/scripts/package.mjs",
     "sync:source-credits": "node tools/scripts/run-python.js tools/scripts/sync_source_credits.py",
+    "monitor:upstream": "python3 -I tools/scripts/upstream_monitor.py",
     "check:source-credits": "npm run sync:source-credits -- --check",
     "release:plan": "node tools/scripts/release_inspect.cjs plan",
     "release:verify": "node tools/scripts/release_inspect.cjs verify",

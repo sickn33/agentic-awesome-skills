@@ -3,7 +3,8 @@ from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from sync_source_credits import load_ledger, render_sections, update_readme
+from sync_source_credits import (load_ledger, render_sections, update_readme,
+                                 import_metadata, refresh_imports, import_text, validate_imports)
 from check_readme_credits import extract_credit_repos
 class SourceCreditTest(unittest.TestCase):
     def setUp(self):
@@ -35,4 +36,44 @@ class SourceCreditTest(unittest.TestCase):
         text="\n".join("### "+("Official Sources" if k=="official" else "Community Contributors")+"\n"+v for k,v in ledger["sections"].items())
         sets=extract_credit_repos(text)
         self.assertGreater(len(sets["official"]),50);self.assertGreater(len(sets["community"]),150)
+    def test_import_sources_and_unknowns(self):
+        for meta in ({"source": "community"}, {"source_type": "self", "source_repo": "me/mine"}):
+            self.assertIsNone(import_metadata(meta))
+        meta = {"source": "https://github.com/Org/Repo/tree/main/skills/task",
+                "license_source": "https://github.com/Org/Repo/blob/" + "a"*40 + "/LICENSE"}
+        row = import_metadata(meta)
+        self.assertEqual(row["source"], "org/repo")
+        self.assertIsNone(row["upstreamCommit"])
+        self.assertIsNone(row["license"])
+        meta["source"] = meta["source"].replace("main", "b"*40)
+        self.assertEqual(import_metadata(meta)["upstreamCommit"], "b"*40)
+        with self.assertRaises(ValueError):
+            import_metadata(dict(meta, upstream_commit="a"*40))
+
+    def test_import_history_and_review_survive_sync(self):
+        skills = [("nested/task", {"source_repo": "org/repo"})]
+        records = refresh_imports({}, skills, {})
+        row = records["nested/task"]
+        self.assertIsNone(row["lastVerified"])
+        row.update(changes="Local rename", lastVerified="2026-01-02", upstreamCommit="b"*40)
+        history = {"nested/task": ("2026-01-01", "a"*40)}
+        result = refresh_imports(records, skills, history)
+        self.assertEqual(result["nested/task"]["aasCommit"], "a"*40)
+        self.assertEqual(result["nested/task"]["upstreamCommit"], "b"*40)
+        self.assertEqual(result["nested/task"]["changes"], "Local rename")
+        self.assertEqual(refresh_imports(result, [], {}), result)
+        output = import_text(self.ledger, result)
+        self.assertEqual(import_text(json.loads(output), refresh_imports(result, skills, history)), output)
+        self.assertEqual(load_ledger(output)["sections"], self.ledger["sections"])
+        for drift in ({"source_repo":"other/repo"}, {"license":"MIT"}, {"upstream_commit":"c"*40}):
+            with self.assertRaises(ValueError):
+                refresh_imports(result, [("nested/task", dict(skills[0][1], **drift))], history)
+
+    def test_invalid_import_fields(self):
+        record = refresh_imports({}, [("task", {"source_repo":"org/repo"})], {})["task"]
+        for invalid in ({"lastVerified":"2026-02-30"}, {"upstreamCommit":"main"},
+                        {"source":""}, {"changes":42}, {"unexpected":None}):
+            with self.assertRaises(ValueError):
+                validate_imports({"task": dict(record, **invalid)})
+
 if __name__=="__main__":unittest.main()
