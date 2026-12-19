@@ -1178,18 +1178,25 @@ test("modern selections survive eviction and respect endpoint and expiry boundar
   assert.equal((await modern("tools/call", lookup)).data.error.data.code, "AAS_SELECTION_EXPIRED");
 });
 
-test("both protocol eras share the same admission and start limits", async t => {
+test("discovery shares the request budget and preserves starts for sessions and selections", async t => {
   t.mock.method(Date, "now", () => Date.UTC(2026, 11, 18, 12, 0, 5));
   const ip = "192.0.2.155";
   const old = await connectProduct(ip);
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 10; i++) {
     assert.equal((await modern("server/discover", {}, { ip })).response.status, 200);
   }
-  const start = await modern("server/discover", {}, { ip });
+  const select = () => modern("tools/call", {
+    name: "search_skills", arguments: { query: "python", startSelection: true },
+  }, { ip });
+  for (let i = 0; i < 4; i++)
+    assert.ok(successfulPayload(await select()).selectionHandle);
+  const start = await select();
   assert.equal(start.response.status, 429);
   assert.equal(start.data.scope, "init-minute");
-  const burst = await Promise.all(Array.from({ length: 78 }, () => modern("ping", {}, { ip })));
-  assert.equal(burst.filter(r => r.response.status === 200).length, 74);
+  assert.equal(start.response.headers.get("retry-after"), "55");
+  // Two legacy messages, ten discoveries and four selections consumed 16 of 80.
+  const burst = await Promise.all(Array.from({ length: 68 }, () => modern("server/discover", {}, { ip })));
+  assert.equal(burst.filter(r => r.response.status === 200).length, 64);
   assert.equal(burst.filter(r => r.response.status === 429 && r.data.scope === "minute").length, 4);
   assert.equal((await old.invoke("ping")).response.status, 429);
 });
@@ -1234,7 +1241,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   assert.equal((await (await worker.fetch(new Request("https://test/health"), local)).json()).quotaEnabledAt, enableAt);
   assert.equal((await modern("server/discover", {}, options)).response.status, 200);
   assert.equal(requests.length, 0);
-  assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute - 1, 1, 1]);
+  assert.deepEqual(guard.priorUsage(day, hash), [18, 14, minute - 1, 1, 0]);
   now += 1000;
   assert.equal((await modern("server/discover", {}, options)).response.status, 200);
   assert.deepEqual(requests[1].params.slice(5), [18, 14, minute, 0, 0].map(String));

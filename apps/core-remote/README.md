@@ -14,7 +14,7 @@ The OpenAI domain verification response and the reviewed demo are intentionally 
 
 The product endpoints `/mcp` and `/mcp/full` support [MCP 2026-07-28 over Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). Send the protocol version and client capabilities in each request's `params._meta` together with the corresponding HTTP headers. The optional `server/discover` call and ordinary tools and resources run without a transport session, snapshot or cleanup alarm. Clients can cache discovery and lists for five minutes per endpoint. Use a private `selectionHandle` for operations that need a shared audit trail.
 
-Clients using `initialize` and `notifications/initialized` keep their existing sessions on all three endpoints. The nine-tool `/mcp/v1` endpoint only supports that handshake. Both transports share the same admission limits. Discovery, initialization and audited selection starts share the start limit.
+Clients using `initialize` and `notifications/initialized` keep their existing sessions on all three endpoints. The nine-tool `/mcp/v1` endpoint only supports that handshake. Both transports share the same admission limits. Session initialization and audited selection starts share a separate limit of five per IP per minute. Like `tools/list`, `server/discover` counts toward the ordinary minute and daily limits and leaves those five slots available.
 
 The build checks the release inventory before sharing one verified content record between `get_skill`, `resources/read` and `read_skill_file` for `SKILL.md`. Only the public demo and exact, unsupported OAuth discovery paths bypass the Worker. Keep all other asset paths behind the Worker so catalog reads obey endpoint policy. The runtime digest covers the built code, the private catalog data module, asset names, demo bytes and Wrangler configuration.
 
@@ -164,7 +164,7 @@ at most 186 CU-hours. Measure network transfer separately.
    an explicit transfer of current usage. Do not reset counters mid-day.
 
 The external limiter keeps the per-IP limits of 2,000 admissions per day,
-80 per minute and five starts per minute. It allows up to 90,000 admissions
+80 per minute and five stored session or selection starts per minute. It allows up to 90,000 admissions
 per UTC day. A separate 90,000-unit estimate budgets one unit per legacy
 request and audit operation, plus four per new stored session or
 audit for alarms and cleanup. Prior admissions reserve eight units each on
@@ -172,6 +172,18 @@ the switch day. A request needing no units can continue after that estimate
 is full. Track actual platform counters as well. Rejected traffic, recovery,
 large snapshots, midnight carryover and platform overhead can consume quota
 outside this estimate. The Worker request ceiling is independent of both.
+
+For an existing v2 ledger, deploying the Worker alone leaves the previous
+database limit in place. Compare the installed `admit` function, its owner,
+signature, search path and grants with the previous reviewed version.
+Test the update on synthetic traffic first. As the same owner, apply only
+the `aas_quota_v2.admit` definition from [quota.sql](quota.sql) with
+`CREATE OR REPLACE FUNCTION` in a short transaction with a lock timeout.
+Check the installed definition and grants before committing. Keep the
+tables, current counts, receipts and Worker binding intact. Existing starts
+age out at the next minute. To restore the previous policy, replace the same
+function from the previous reviewed revision. Keep both versions on the
+same ledger throughout.
 
 Read aggregate UTC days as the owner, without selecting per-address tags.
 

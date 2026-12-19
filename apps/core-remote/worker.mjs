@@ -805,7 +805,7 @@ export default {
       } else {
         const admission = await guard.fetch(new Request("https://guard.internal/", {
           method: "POST",
-          body: JSON.stringify({ ip: hash, initialize: initialize || discovery, tool, startSelection }),
+          body: JSON.stringify({ ip: hash, initialize, tool, startSelection }),
         }));
         if (admission.status !== 204) return admission;
       }
