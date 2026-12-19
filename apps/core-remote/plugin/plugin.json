@@ -10,7 +10,7 @@
     "com.openai": {
       "interface": {
         "displayName": "AAS Core",
-        "shortDescription": "Find the right skills for your coding agent",
+        "shortDescription": "Find and compare agent skills",
         "longDescription": "Describe a task, like auditing a website for accessibility or testing a web app. AAS Core searches the Agentic Awesome Skills catalog and helps you choose a skill for the job. Compare what each skill does, what it needs, and where it falls short. Preview its instructions and scripts, or put together a reusable set of skills for your project. AAS Core never installs skills or runs scripts.",
         "developerName": "Niccolò Lucioli",
         "category": "Developer Tools",
