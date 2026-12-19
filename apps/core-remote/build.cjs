@@ -8,7 +8,7 @@ const { loadBundledCatalog } = require(
   path.join(root, "tools/lib/aas-v1/catalog"),
 );
 const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/lib/aas-v1/skill-files"));
-const topicShard = require("./topic-shard.cjs");
+const { topicShard, encodeTopicShard } = require("./topic-shard.cjs");
 const { extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
 const catalog = loadBundledCatalog({ root });
 const out = path.join(__dirname, "dist");
@@ -113,7 +113,7 @@ if (topicSearch) {
   for (const [term, positions] of catalog.topicIndex()) {
     topics[topicShard(term, count)][term] = positions;
   }
-  shardAssets = topics.map(postings => asset(Buffer.from(JSON.stringify(postings))));
+  shardAssets = topics.map(postings => asset(encodeTopicShard(postings)));
 }
 fs.writeFileSync(path.join(out, "topic-shards.json"), JSON.stringify(shardAssets));
 const assetNames = fs.readdirSync(path.join(out, "assets")).sort();
