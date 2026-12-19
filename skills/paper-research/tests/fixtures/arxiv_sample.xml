@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title>ArXiv Query: all:retrieval augmented generation</title>
+  <entry>
+    <id>http://arxiv.org/abs/2401.12345v2</id>
+    <published>2024-01-22T18:00:00Z</published>
+    <title>
+      Retrieval-Augmented Verification: Stopping 100% of Citation Hallucinations &amp; Drift
+    </title>
+    <summary>
+      We propose an end-to-end citation_verification pipeline for scientific RAG systems.
+      Our method evaluates recall_at_10 and reduces fabricated citations by 95% across benchmarks.
+    </summary>
+    <author><name>José García</name></author>
+    <author><name>Alice Smith</name></author>
+    <arxiv:primary_category term="cs.CL"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2105.09876v1</id>
+    <published>2021-05-19T12:00:00Z</published>
+    <title>Legacy Preprint Without DOI</title>
+    <summary>An older study on bibliographic parsing.</summary>
+    <author><name>Bob Nguyen</name></author>
+    <arxiv:primary_category term="cs.DL"/>
+  </entry>
+</feed>
