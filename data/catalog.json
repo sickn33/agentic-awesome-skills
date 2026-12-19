@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T13:35:27.000Z",
-  "total": 3858,
+  "generatedAt": "2026-12-19T17:23:04.000Z",
+  "total": 3873,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -2233,6 +2233,42 @@
       "path": "skills/agent-self-scheduling/SKILL.md"
     },
     {
+      "id": "agent-skill-guard",
+      "canonical_id": "agent-skill-guard",
+      "name": "agent-skill-guard",
+      "description": "Deterministic pre-install security audit for SKILL.md, CLAUDE.md, .cursorrules, and mcp.json: catches hidden Unicode smuggling, exfiltration, and wallet poisoning.",
+      "category": "security",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "bgdnkor/agent-skill-guard",
+      "license": "MIT",
+      "license_source": "https://github.com/bgdnkor/agent-skill-guard/blob/463012ccd177040d06039c3f7d684e16fda11b29/LICENSE",
+      "tags": [
+        "security",
+        "skill-audit",
+        "prompt-injection",
+        "mcp",
+        "sarif",
+        "unicode"
+      ],
+      "triggers": [
+        "security",
+        "skill-audit",
+        "prompt-injection",
+        "mcp",
+        "sarif",
+        "unicode",
+        "agent",
+        "skill",
+        "guard",
+        "deterministic",
+        "pre",
+        "install"
+      ],
+      "path": "skills/agent-skill-guard/SKILL.md"
+    },
+    {
       "id": "agent-squad",
       "canonical_id": "agent-squad",
       "name": "agent-squad",
@@ -4376,6 +4412,40 @@
       "path": "skills/ai-schema-markup-generator/SKILL.md"
     },
     {
+      "id": "ai-search-visibility-check",
+      "canonical_id": "ai-search-visibility-check",
+      "name": "ai-search-visibility-check",
+      "description": "Free MIT GEO audit & AI search visibility checker for ChatGPT & Google AI Overviews. Tracks brand mentions, #1 picks & citations with no API key, audits sites/GitHub repos, and verifies fixes.",
+      "category": "seo",
+      "risk": "safe",
+      "source": "https://github.com/cooleryu/opengeo/tree/4510302178747b471e314a4ce6d61908f248f16b/plugin/skills/ai-search-visibility-check",
+      "source_type": "community",
+      "source_repo": "cooleryu/opengeo",
+      "license": "MIT",
+      "license_source": "https://github.com/cooleryu/opengeo/blob/4510302178747b471e314a4ce6d61908f248f16b/LICENSE",
+      "tags": [
+        "ai",
+        "search",
+        "visibility",
+        "check"
+      ],
+      "triggers": [
+        "ai",
+        "search",
+        "visibility",
+        "check",
+        "free",
+        "mit",
+        "geo",
+        "audit",
+        "checker",
+        "chatgpt",
+        "google",
+        "overviews"
+      ],
+      "path": "skills/ai-search-visibility-check/SKILL.md"
+    },
+    {
       "id": "ai-security-hardening",
       "canonical_id": "ai-security-hardening",
       "name": "ai-security-hardening",
@@ -4691,6 +4761,42 @@
         "pay"
       ],
       "path": "skills/ai-wrapper-product/SKILL.md"
+    },
+    {
+      "id": "aiboom-ai-studio",
+      "canonical_id": "aiboom-ai-studio",
+      "name": "aiboom-ai-studio",
+      "description": "Generate AI videos, 2K/4K images, 4K upscales, and stereo music via the aiboom.ai remote MCP server with live catalog discovery and upfront credit quotes.",
+      "category": "media",
+      "risk": "critical",
+      "source": "https://github.com/tenlyra-ai/aiboom-agent-skills/tree/066ebe23e00c8361b8af626940e37ebb19112c0c/skills/aiboom-ai-studio",
+      "source_type": "official",
+      "source_repo": "tenlyra-ai/aiboom-agent-skills",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/tenlyra-ai/aiboom-agent-skills/blob/066ebe23e00c8361b8af626940e37ebb19112c0c/LICENSE",
+      "tags": [
+        "aiboom",
+        "ai-video",
+        "image-generation",
+        "music-generation",
+        "mcp",
+        "media"
+      ],
+      "triggers": [
+        "aiboom",
+        "ai-video",
+        "image-generation",
+        "music-generation",
+        "mcp",
+        "media",
+        "ai",
+        "studio",
+        "generate",
+        "videos",
+        "2k",
+        "4k"
+      ],
+      "path": "skills/aiboom-ai-studio/SKILL.md"
     },
     {
       "id": "aident-loadout",
@@ -15283,6 +15389,38 @@
       "path": "skills/bats-testing-patterns/SKILL.md"
     },
     {
+      "id": "battle-training-compete",
+      "canonical_id": "battle-training-compete",
+      "name": "battle-training-compete",
+      "description": "Enter a bot in the battle.training arena: write a JavaScript controller, test it locally, upload it via REST or MCP, and iterate from ladder results and replays.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "battle-training",
+        "coding-agents",
+        "bot-programming",
+        "mcp",
+        "games"
+      ],
+      "triggers": [
+        "battle-training",
+        "coding-agents",
+        "bot-programming",
+        "mcp",
+        "games",
+        "battle",
+        "training",
+        "compete",
+        "enter",
+        "bot",
+        "arena",
+        "write"
+      ],
+      "path": "skills/battle-training-compete/SKILL.md"
+    },
+    {
       "id": "bazel-build-optimization",
       "canonical_id": "bazel-build-optimization",
       "name": "bazel-build-optimization",
@@ -19457,6 +19595,38 @@
         "palettes"
       ],
       "path": "skills/blender-voxel-style/SKILL.md"
+    },
+    {
+      "id": "blenderapi-cycles-render",
+      "canonical_id": "blenderapi-cycles-render",
+      "name": "blenderapi-cycles-render",
+      "description": "Render a Blender .blend scene with Cycles on a remote GPU through the BlenderAPI MCP server, with a quote and hard spend cap approved before any charge.",
+      "category": "media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "blender",
+        "cycles",
+        "rendering",
+        "gpu",
+        "mcp"
+      ],
+      "triggers": [
+        "blender",
+        "cycles",
+        "rendering",
+        "gpu",
+        "mcp",
+        "blenderapi",
+        "render",
+        "blend",
+        "scene",
+        "remote",
+        "through",
+        "server"
+      ],
+      "path": "skills/blenderapi-cycles-render/SKILL.md"
     },
     {
       "id": "blitz-copy",
@@ -39742,6 +39912,41 @@
       "path": "skills/edgrapi/SKILL.md"
     },
     {
+      "id": "editorial-academic-slides",
+      "canonical_id": "editorial-academic-slides",
+      "name": "editorial-academic-slides",
+      "description": "Design editorial-style academic decks: gradient-scrim photo covers, serif/sans hierarchy, and 10 reusable layouts for papers, lab meetings, and course talks.",
+      "category": "design",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "presentations",
+        "slides",
+        "academic",
+        "editorial-design",
+        "typography",
+        "layout",
+        "powerpoint",
+        "pptx"
+      ],
+      "triggers": [
+        "presentations",
+        "slides",
+        "academic",
+        "editorial-design",
+        "typography",
+        "layout",
+        "powerpoint",
+        "pptx",
+        "editorial",
+        "style",
+        "decks",
+        "gradient"
+      ],
+      "path": "skills/editorial-academic-slides/SKILL.md"
+    },
+    {
       "id": "edr-bypass-re",
       "canonical_id": "edr-bypass-re",
       "name": "edr-bypass-re",
@@ -58660,6 +58865,44 @@
       "path": "skills/instagram-automation/SKILL.md"
     },
     {
+      "id": "instagram-reels-45-loop-packaging",
+      "canonical_id": "instagram-reels-45-loop-packaging",
+      "name": "instagram-reels-45-loop-packaging",
+      "description": "Package a vertical clip for Instagram Reels locally with FFmpeg: cap at 15s, apply 0.25s start/end micro-fades, normalize to -14 LUFS, strip metadata, and export a 4:5 cover check PNG.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/14619c7dd95345dc8d88f8372c11cc6f90607635/LICENSE",
+      "tags": [
+        "ffmpeg",
+        "ffprobe",
+        "instagram-reels",
+        "vertical-video",
+        "micro-fade",
+        "cover-crop",
+        "lufs",
+        "metadata"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "ffprobe",
+        "instagram-reels",
+        "vertical-video",
+        "micro-fade",
+        "cover-crop",
+        "lufs",
+        "metadata",
+        "instagram",
+        "reels",
+        "45",
+        "loop"
+      ],
+      "path": "skills/instagram-reels-45-loop-packaging/SKILL.md"
+    },
+    {
       "id": "instructree",
       "canonical_id": "instructree",
       "name": "instructree",
@@ -63399,6 +63642,43 @@
       "path": "skills/lead-signals/SKILL.md"
     },
     {
+      "id": "leaflow",
+      "canonical_id": "leaflow",
+      "name": "leaflow",
+      "description": "Deploy and operate workloads on Leaflow with the Leaflow CLI: containers, managed databases, cloud servers, Fleet, Kubernetes, sandboxes, and models.",
+      "category": "cloud",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "leaflow",
+        "cloud",
+        "deployment",
+        "containers",
+        "databases",
+        "fleet",
+        "kubernetes",
+        "llm-gateway",
+        "sandbox",
+        "mcp"
+      ],
+      "triggers": [
+        "leaflow",
+        "cloud",
+        "deployment",
+        "containers",
+        "databases",
+        "fleet",
+        "kubernetes",
+        "llm-gateway",
+        "sandbox",
+        "mcp",
+        "deploy",
+        "operate"
+      ],
+      "path": "skills/leaflow/SKILL.md"
+    },
+    {
       "id": "learn",
       "canonical_id": "learn",
       "name": "learn",
@@ -67440,6 +67720,40 @@
       "path": "skills/magic-hour-image-to-video/SKILL.md"
     },
     {
+      "id": "magic-ui",
+      "canonical_id": "magic-ui",
+      "name": "magic-ui",
+      "description": "Use when adding, customizing or troubleshooting Magic UI components in React or Next.js with the shadcn registry.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/magicuidesign/magicui/tree/e5cde3180ee339fccdebdd572cf0aaed60d0304f/skills/magic-ui",
+      "source_type": "community",
+      "source_repo": "magicuidesign/magicui",
+      "license": "MIT",
+      "license_source": "https://github.com/magicuidesign/magicui/blob/e5cde3180ee339fccdebdd572cf0aaed60d0304f/LICENSE.md",
+      "tags": [
+        "react",
+        "nextjs",
+        "tailwindcss",
+        "shadcn"
+      ],
+      "triggers": [
+        "react",
+        "nextjs",
+        "tailwindcss",
+        "shadcn",
+        "magic",
+        "ui",
+        "adding",
+        "customizing",
+        "troubleshooting",
+        "components",
+        "next",
+        "js"
+      ],
+      "path": "skills/magic-ui/SKILL.md"
+    },
+    {
       "id": "magic-ui-generator",
       "canonical_id": "magic-ui-generator",
       "name": "magic-ui-generator",
@@ -69576,6 +69890,37 @@
         "publication"
       ],
       "path": "skills/mcp-registry-lint/SKILL.md"
+    },
+    {
+      "id": "mcp-security-evidence-audit",
+      "canonical_id": "mcp-security-evidence-audit",
+      "name": "mcp-security-evidence-audit",
+      "description": "Audit an MCP server or agent skill before trusting it: inventory tools, map capabilities, check pins and egress, verify signed evidence.",
+      "category": "security",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "security",
+        "mcp",
+        "audit",
+        "evidence"
+      ],
+      "triggers": [
+        "security",
+        "mcp",
+        "audit",
+        "evidence",
+        "server",
+        "agent",
+        "skill",
+        "before",
+        "trusting",
+        "inventory",
+        "map",
+        "capabilities"
+      ],
+      "path": "skills/mcp-security-evidence-audit/SKILL.md"
     },
     {
       "id": "mcp-server",
@@ -80202,6 +80547,43 @@
       "path": "skills/people-directory/SKILL.md"
     },
     {
+      "id": "peoplesearch-b2b-enrichment",
+      "canonical_id": "peoplesearch-b2b-enrichment",
+      "name": "peoplesearch-b2b-enrichment",
+      "description": "Search B2B professionals in plain English, batch-find live SMTP-verified work emails, and fetch live company domain intelligence via PeopleSearch.im MCP.",
+      "category": "automation",
+      "risk": "safe",
+      "source": "https://github.com/founden-bot/peoplesearch-mcp/tree/158d9edcf94a921c6a929dc7bd8b541fd30b445d/skills/work-email-finder",
+      "source_type": "community",
+      "source_repo": "founden-bot/peoplesearch-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/founden-bot/peoplesearch-mcp/blob/158d9edcf94a921c6a929dc7bd8b541fd30b445d/LICENSE",
+      "tags": [
+        "people-search",
+        "email-finder",
+        "b2b-leads",
+        "linkedin",
+        "mcp",
+        "recruiting",
+        "sales"
+      ],
+      "triggers": [
+        "people-search",
+        "email-finder",
+        "b2b-leads",
+        "linkedin",
+        "mcp",
+        "recruiting",
+        "sales",
+        "peoplesearch",
+        "b2b",
+        "enrichment",
+        "search",
+        "professionals"
+      ],
+      "path": "skills/peoplesearch-b2b-enrichment/SKILL.md"
+    },
+    {
       "id": "performance-audit-static",
       "canonical_id": "performance-audit-static",
       "name": "performance-audit-static",
@@ -81200,6 +81582,40 @@
         "clear"
       ],
       "path": "skills/pitch-psychologist/SKILL.md"
+    },
+    {
+      "id": "pitstop-queue-review",
+      "canonical_id": "pitstop-queue-review",
+      "name": "pitstop-queue-review",
+      "description": "Check progress on a local Pitstop task queue, distinguish failed work from a waiting handoff, and report what needs attention without advancing the queue.",
+      "category": "productivity",
+      "risk": "safe",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "jackpas23/pitstop",
+      "license": "MIT",
+      "license_source": "https://github.com/jackpas23/pitstop/blob/c17085e46c0c09e6a458ec298e585ec43fadb20a/LICENSE",
+      "tags": [
+        "pitstop",
+        "task-queue",
+        "context-management",
+        "progress"
+      ],
+      "triggers": [
+        "pitstop",
+        "task-queue",
+        "context-management",
+        "progress",
+        "queue",
+        "review",
+        "check",
+        "local",
+        "task",
+        "distinguish",
+        "failed",
+        "work"
+      ],
+      "path": "skills/pitstop-queue-review/SKILL.md"
     },
     {
       "id": "pixeltable",
@@ -97936,6 +98352,42 @@
       "path": "skills/show-the-change/SKILL.md"
     },
     {
+      "id": "shuffle-social-calendar",
+      "canonical_id": "shuffle-social-calendar",
+      "name": "shuffle-social-calendar",
+      "description": "Find gaps in a business's Shuffle posting calendar across connected social profiles. Use when an owner asks what is scheduled, which days are empty, or which channels need attention next week. Read-only.",
+      "category": "marketing",
+      "risk": "safe",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "cherry-nft/shuffle-social-calendar",
+      "license": "MIT-0",
+      "license_source": "https://github.com/cherry-nft/shuffle-social-calendar/blob/2ae61e6ce60f8e50717c902cab41d8dea73d66f2/LICENSE",
+      "tags": [
+        "social-media",
+        "calendar",
+        "scheduling",
+        "shuffle",
+        "mcp",
+        "read-only"
+      ],
+      "triggers": [
+        "social-media",
+        "calendar",
+        "scheduling",
+        "shuffle",
+        "mcp",
+        "read-only",
+        "social",
+        "find",
+        "gaps",
+        "business",
+        "posting",
+        "connected"
+      ],
+      "path": "skills/shuffle-social-calendar/SKILL.md"
+    },
+    {
       "id": "signup-flow-cro",
       "canonical_id": "signup-flow-cro",
       "name": "signup-flow-cro",
@@ -98883,6 +99335,36 @@
         "analysis"
       ],
       "path": "skills/skin-health-analyzer/SKILL.md"
+    },
+    {
+      "id": "sku-claim-review",
+      "canonical_id": "sku-claim-review",
+      "name": "sku-claim-review",
+      "description": "Check product listing claims against the exact SKU, offer and market. Use before publishing variant copy, bundle counts or captions that suggest what ships in the box.",
+      "category": "ecommerce",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "tags": [
+        "ecommerce",
+        "sku",
+        "copy-editing"
+      ],
+      "triggers": [
+        "ecommerce",
+        "sku",
+        "copy-editing",
+        "claim",
+        "review",
+        "check",
+        "product",
+        "listing",
+        "claims",
+        "against",
+        "exact",
+        "offer"
+      ],
+      "path": "skills/sku-claim-review/SKILL.md"
     },
     {
       "id": "skyvern-browser-automation",
@@ -106422,6 +106904,38 @@
         "working"
       ],
       "path": "skills/threejs-textures/SKILL.md"
+    },
+    {
+      "id": "tianji-ziwei",
+      "canonical_id": "tianji-ziwei",
+      "name": "tianji-ziwei",
+      "description": "Compute Ziwei Doushu (紫微斗数) natal, decadal and yearly charts, or Tianji Yangzhai 64-hexagram layout lookups, with a pinned local CLI instead of guessing lunar dates and star brightness.",
+      "category": "research",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "xuejinwei97/tianji-ziwei-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/xuejinwei97/tianji-ziwei-skill/blob/4c5e774ba83ede1232d6d22ab702caf1b831a7c2/LICENSE",
+      "tags": [
+        "tianji",
+        "ziwei"
+      ],
+      "triggers": [
+        "tianji",
+        "ziwei",
+        "compute",
+        "doushu",
+        "natal",
+        "decadal",
+        "yearly",
+        "charts",
+        "yangzhai",
+        "64",
+        "hexagram",
+        "layout"
+      ],
+      "path": "skills/tianji-ziwei/SKILL.md"
     },
     {
       "id": "tiktok-automation",

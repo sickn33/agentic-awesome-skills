@@ -44,7 +44,7 @@ Out of scope (the boundary):
   - `apify login` (Apify CLI)
   - `APIFY_TOKEN` environment variable (sent as an `Authorization: Bearer` header, never in a URL)
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
-- Network access. Every run sends the CUIs (and, for e-Factura, authorized CUI / date pairs) to Apify and costs money per company (see the routing table).
+- Network access. Every run sends the CUIs (and, for e-Factura, the four minimized per-invoice fields) to Apify and costs money per company (see the routing table).
 
 ## How It Works
 
@@ -67,7 +67,7 @@ Out of scope (the boundary):
 | Is the company active, VAT-registered, inactive at ANAF, deregistered? Also "as of date X" | `nocturntools/ro-supplier-monitor` | community | First and cheapest check; run it for every CUI | $0.005 per company |
 | Is the company financially healthy? | `nocturntools/ro-supplier-financial-health` | community | Negative equity, losses, revenue drop, missing filings, from ANAF balance sheets | $0.02 per company |
 | Is the company in court or insolvency? | `nocturntools/ro-supplier-litigation` | community | portal.just.ro cases by company name: insolvency as debtor, active as defendant, fiscal, labour, criminal | $0.05 per company |
-| Was each invoice's supplier OK on the invoice date? | `nocturntools/ro-efactura-supplier-check` | community | A list of (CUI, date) pairs | $0.005 per invoice |
+| Was each invoice's supplier OK on the invoice date? | `nocturntools/ro-efactura-supplier-check` | community | Per invoice: supplier CUI, date, number and VAT flag, extracted locally from SPV XML | $0.005 per invoice |
 
 Prices are the Apify Free-plan prices; paid Apify plans pay less (down to $0.0035 / $0.014 / $0.035 / $0.0035 on Business).
 
@@ -75,7 +75,7 @@ Each run also has a small Actor start event. Prices are in USD; check the live p
 
 1. **Confirm cost.** Full check ≈ $0.075 per company (0.005 + 0.02 + 0.05). 1,000 companies ≈ $75. Include start fees and obtain approval for the expected charge before any billable run or retry unless already authorized.
 2. **Run the Actors** (the three company checks are independent; run them in parallel).
-3. **Merge by `cui` and give one verdict per company** using the verdict rules below, with the flags that caused it.
+3. **Merge by company and give one verdict per company** using the verdict rules below, with the flags that caused it. The company key is `cui` on the three company Actors and `supplierCui` on e-Factura rows (normalize both: drop `RO`, spaces and dashes). Group all invoice rows of one supplier under that company, so its verdict covers the flags of every invoice.
 
 #### Run it with the Apify CLI
 
@@ -106,16 +106,18 @@ apify actors call "nocturntools/ro-supplier-litigation" \
   --user-agent apify-awesome-skills/apify-romania-supplier-due-diligence
 ```
 
-Invoices, using only (CUI, date) pairs by default after explicit authorization for external invoice-data transfer:
+Invoices, using only the four fields extracted locally (see below), after explicit authorization for external invoice-data transfer:
 
 ```bash
 apify actors call "nocturntools/ro-efactura-supplier-check" \
-  -i '{"invoices":[{"supplierCui":"RO14399840","invoiceDate":"2026-10-03"}]}' \
+  -i '{"invoices":[{"supplierCui":"RO14399840","invoiceDate":"2026-10-03","invoiceNumber":"F-1021","hasVat":true}]}' \
   --json \
   --user-agent apify-awesome-skills/apify-romania-supplier-due-diligence
 ```
 
-Extract pairs locally from SPV files. Never publish ZIP or XML files. If checking VAT charged on an invoice, include `hasVat` only when known and authorized. Do not infer it from the date or CUI.
+SPV invoices can contain confidential data: buyer details, line items, prices and payment details. By default, read the SPV ZIP / XML files locally and pass only `supplierCui`, `invoiceDate`, `invoiceNumber` and `hasVat` per invoice in `invoices`. In the UBL XML these are the supplier's `cbc:CompanyID` (under `cac:AccountingSupplierParty`, in `cac:PartyTaxScheme` first, else `cac:PartyLegalEntity`), `cbc:IssueDate`, `cbc:ID`, and whether any `cac:TaxSubtotal/cbc:TaxAmount` is non-zero. Take `hasVat` from the XML; do not infer it from the date or CUI.
+
+Never publish ZIP or XML files. Use `invoiceFiles` only if the user explicitly agrees to send the full files to Apify, and then only with short-lived signed `https` URLs (never `http`).
 
 Fetch results:
 
@@ -153,9 +155,11 @@ One dataset row per company (per invoice for e-Factura). Every row has `cui` (`s
 
 - **HIGH:** `NOT_FOUND` at ANAF (no matching registry result returned for this CUI), `INACTIVE`, deregistered, `VAT_CANCELLED` for a supplier that invoices with VAT, `INSOLVENCY_AS_DEBTOR`, `NEGATIVE_EQUITY`, `SUPPLIER_INACTIVE_AT_INVOICE_DATE`, `SUPPLIER_DEREGISTERED_AT_INVOICE_DATE`, or `VAT_ON_INVOICE_BUT_SUPPLIER_NOT_VAT_REGISTERED`. `SUPPLIER_CASH_ACCOUNTING_VAT` alone does not trigger HIGH.
 - **MEDIUM:** `NO_STATEMENTS` (no balance sheets returned by the registry for the requested period), `VAT_CANCELLED` for a supplier that does not charge VAT, `LOSS_STREAK`, `REVENUE_DROP`, `EQUITY_BELOW_HALF_CAPITAL`, `NO_RECENT_STATEMENT`, `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `CRIMINAL_CASE_AS_DEFENDANT`.
+- **`VAT_CANCELLED`, VAT use unknown:** if you don't know whether the supplier charges VAT (no invoice data, the user didn't say), give MEDIUM, never LOW, say why, and ask the user whether the supplier's invoices include VAT; if they say yes, raise it to HIGH. When the supplier's e-Factura rows are available, use their `hasVat` instead of asking.
 - **LOW:** all checks `OK` (or `NO_CASES` for court cases) and none of the above.
-- **Natural-person entities (PFA / II / IF):** balance-sheet and court checks return `SKIPPED_NATURAL_PERSON`; give the verdict from ANAF status alone and say so.
-- **INCOMPLETE:** Use this verdict for `INVALID_CUI`, `INVALID_INPUT`, missing expected rows, ambiguous company-name matches or any failed check (including `SOURCE_ERROR`, `ERROR` or timeout). Name the gap and retain independently confirmed adverse flags and their severity alongside INCOMPLETE. Never report LOW with incomplete coverage.
+- **Natural-person entities (PFA / II / IF):** balance-sheet and court checks return `SKIPPED_NATURAL_PERSON`; give the verdict from ANAF status plus any e-Factura invoice flags for that supplier (the HIGH / MEDIUM rules above still apply to those flags), and say that balance sheets and court cases were not checked.
+- **INCOMPLETE:** Use this verdict for `INVALID_CUI`, `INVALID_INPUT`, missing expected rows, ambiguous company-name matches or any failed check (including `SOURCE_ERROR`, `ERROR` or timeout). Name the gap and retain independently confirmed adverse flags and their severity alongside INCOMPLETE. Never report LOW with incomplete coverage. For invalid input, name the bad CUI or date and ask the user to correct it.
+- **Information, not a risk:** `SUPPLIER_CASH_ACCOUNTING_VAT` on e-Factura (and `cashAccountingVat: true` on ro-supplier-monitor) means the supplier applies cash-basis VAT: the buyer can deduct the VAT only once the invoice is paid. Report it separately; it does not raise the verdict.
 
 Court flags (`ACTIVE_AS_DEFENDANT` aside) count every case in the search window, closed ones included, and `CRIMINAL_CASE_AS_DEFENDANT` also covers a party with civil liability (*parte responsabilă civilmente*). Before quoting one, check `cases[].active` and `roleOfCompany` and say whether the case is still open. For a large company the case list can be hundreds of rows: read counts and flags first, then only the cases behind a flag.
 
@@ -175,14 +179,14 @@ Expected result: one line, e.g. "14399840 <name>: LOW (ANAF active, VAT-register
 ## Limitations
 
 - Looks up companies by CUI only; it does not search by name, sector or location.
-- Romanian legal entities only. Natural persons (PFA / II / IF) are redacted and get an ANAF-only verdict.
+- Romanian legal entities only. Natural persons (PFA / II / IF) are redacted; their verdict comes from ANAF status plus any e-Factura invoice flags, and balance-sheet and court checks are skipped.
 - Court search runs by company name on portal.just.ro, so a recent rename can hide older cases.
 - Balance sheets lag: the previous year's statements are published around June.
 - A `SOURCE_ERROR` / `ERROR` row means the check did not complete; never read it as "no problems".
 
 ## Troubleshooting
 
-- **`SOURCE_ERROR` on many rows:** ANAF or portal.just.ro was down or slow. Mark affected CUIs INCOMPLETE and retry only those within the approved budget.
+- **`SOURCE_ERROR` on many rows:** ANAF or portal.just.ro was down or slow. Keep the verdicts of the companies whose checks completed; mark only the CUIs whose source failed INCOMPLETE and retry only those within the approved budget.
 - **`NO_CASES` for a company you know is in court:** court search runs by company name; a recent rename can hide older cases. Check `searchedName` and tell the user.
 - **Financial check says `NO_RECENT_STATEMENT` in spring:** balance sheets for the previous year are published around June; treat this as MEDIUM only after the filing deadline.
 - **Live price before a billable run:**
@@ -196,7 +200,7 @@ Expected result: one line, e.g. "14399840 <name>: LOW (ANAF active, VAT-register
 
 ## Safety and side effects
 
-- **Data sent:** Company CUIs go to Apify for registry checks. Require explicit authorization before sending any invoice data to Apify, including minimized CUI/date pairs.
+- **Data sent:** Company CUIs go to Apify for registry checks. Require explicit authorization before sending any invoice data to Apify, including the minimized per-invoice fields. Full invoice files only with the user's explicit consent, as short-lived signed `https` URLs.
 - **Costs:** every run is billed to the user's Apify account per company / invoice checked. Require approval for the expected charge unless already authorized. Recurring monitoring requires separate approval.
 - **Writes:** runs create datasets in the user's Apify account; monitor mode keeps state per `monitorId` and a schedule must be created by the user in Apify Console. Nothing is written outside the user's Apify account.
 - **Secrets:** keep `APIFY_TOKEN` in the environment or the CLI login; never put it in a URL, a command argument or the output.
