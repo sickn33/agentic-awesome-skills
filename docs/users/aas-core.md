@@ -231,6 +231,9 @@ Check `topicCounts` for alternatives beyond the first page. When one
 guide clearly fits, read it directly with `includeContent: true`. On the
 hosted endpoint, `compare_skills` can screen two to six candidates in one
 call before you open full guides. A missing excerpt leaves the question open.
+If a comparison includes unknown or unavailable IDs, the hosted tool still
+reports an error. Reuse the readable cards in `partialResults` when present.
+`skippedIndexes` identifies the omitted positions in the input, starting at zero.
 
 Read every proposed guide in full. Reuse earlier reads from the same
 catalog and selection. Check companion files when they could affect the
@@ -344,6 +347,7 @@ On the first page, optional details help the agent plan its next call.
 |---|---|
 | `idInitialCursors` | Jump by the first character of an ID. The first query word can have a different initial. If this map contains `"r": 111`, pass `cursor: 111` with the same inputs to start at the first matching ID beginning with `r`. |
 | `offPageMetadataIds` | With `availableOnly: true` in topic mode, all IDs on subsequent pages flagged `metadata`, in catalog order. Use these addresses with `get_skill` or hosted `compare_skills`. The list is omitted above 96 IDs or if it exceeds the remaining budget. It excludes matches found only in headings or body text. A direct lookup does not count as reading a search page. |
+| `offPageTopicIds` | With `availableOnly: true` and `relatedTopics` in topic mode, check later IDs for topics with at most 32 matches each. Each entry lists all subsequent IDs for that topic in catalog order, including heading and body matches. IDs may belong to multiple topics. If the directory does not fit, use `topicCounts` or follow `nextCursor`. |
 | `exactIdMatch` | If the normalized query is a matching ID, `cursor` addresses it within the filtered results. Check `contentAvailable` before reading. |
 | `catalogTermCounts` | Counts for up to 32 indexed tokens or adjacent pairs before filters, availability and intersections. These counts exclude ID prefix matching. |
 | `categoryCounts` | A map from normalized category to the number of active matches across all pages. |

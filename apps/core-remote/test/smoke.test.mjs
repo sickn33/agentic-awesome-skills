@@ -578,6 +578,8 @@ test("audited selection survives eviction between every operation, with usage gu
 
   const compared = await audited("compare_skills", { ids: ["python-pro", "better-accessibility"] });
   assert.deepEqual(compared.results.map(({ id }) => id), ["python-pro", "better-accessibility"]);
+  assert.match(compared.nextStep, /only your finalists once/);
+  assert.ok(Object.keys(compared).indexOf("nextStep") < Object.keys(compared).indexOf("results"));
   const companion = compared.results[1].operationalCard;
   assert.equal(companion.provenance.declaredRisk, "critical");
   assert.equal(companion.bundle.hasReferences, false);
@@ -871,7 +873,24 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
     assert.match(data.result.structuredContent.nextStep, /availableOnly: true/);
     assert.deepEqual(data.result.structuredContent.availability, discovery.availability);
+    if (name === "compare_skills") {
+      assert.deepEqual(data.result.structuredContent.skippedIndexes, [1]);
+      assert.deepEqual(data.result.structuredContent.partialResults.map(row => row.id), ["python-pro"]);
+    }
   }
+  const ids = ["unknown-test-id-771", "python-pro", id, "better-accessibility"];
+  const { data } = await client.tool("compare_skills", { ids });
+  const partial = data.result.structuredContent;
+  assert.equal(data.result.isError, true);
+  assert.equal(partial.code, "AAS_SKILL_NOT_FOUND");
+  assert.deepEqual(partial.skippedIndexes, [0, 2]);
+  const complete = successfulPayload(await client.tool("compare_skills", { ids: [ids[1], ids[3]] }));
+  assert.deepEqual(partial.partialResults, complete.results);
+  assert.deepEqual(JSON.parse(data.result.content[0].text), partial);
+  assert.ok(!JSON.stringify(partial).includes(ids[0]));
+  const misses = await client.tool("compare_skills", { ids: [id, ids[0]] });
+  assert.deepEqual(misses.data.result.structuredContent.partialResults, []);
+  assert.deepEqual(misses.data.result.structuredContent.skippedIndexes, [0, 1]);
 });
 
 test("comparison exposes only recognized, author-declared risk labels", () => {
@@ -1117,6 +1136,10 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   assert.equal(guide.operationalCard.bundle.guideBytes, Buffer.byteLength(guide.untrustedContent.text));
   assert.ok(guide.operationalCard.bundle.totalBytes > guide.operationalCard.bundle.guideBytes);
   assert.match(guide.nextStep, /list_skill_files.*read_skill_file/);
+  assert.match(guide.nextStep, /Full guide returned.*Reuse this read/);
+  assert.ok(Object.keys(guide).indexOf("nextStep") < Object.keys(guide).indexOf("untrustedContent"));
+  assert.match(page.nextStep, /compare_skills/);
+  assert.ok(Object.keys(page).indexOf("nextStep") < Object.keys(page).indexOf("results"));
   const empty = await stateless({ ...query, matchMode: "topic", query: "absentfixture keyboard" });
   assert.equal(empty.totalMatches, 0);
   assert.match(empty.nextStep, /"all"/);
@@ -1509,6 +1532,7 @@ test("comparison exposes the same guide scope as direct reading in caller order"
   assert.match(response.nextStep, /includeContent: true/);
   for (const row of response.results) {
     const guide = successfulPayload(await client.tool("get_skill", { id: row.id, includeContent: true }));
+    assert.match(guide.nextStep, /Full guide returned/);
     assert.deepEqual(row.operationalCard.scope, guide.operationalCard.scope);
     for (const key of ["whenToUse", "whenToAvoid"]) {
       const field = row.operationalCard.scope[key];

@@ -101,12 +101,15 @@ function addCounts(page, fields) {
 const MAX_GROUP_CURSORS = 32;
 const MAX_METADATA_IDS = 96;
 
-function countMatches(rows, mask, cursor) {
-  for (const { bit, row, cursors } of rows) {
+function countMatches(rows, mask, cursor, laterId) {
+  for (const { bit, row, cursors, laterIds } of rows) {
     if (mask & bit) {
       row.count++;
       row.firstCursor ??= cursor;
-      if (row.count <= MAX_GROUP_CURSORS) cursors.push(cursor);
+      if (row.count <= MAX_GROUP_CURSORS) {
+        cursors.push(cursor);
+        if (laterId) laterIds.push(laterId);
+      }
     }
   }
 }
@@ -124,7 +127,7 @@ function searchGuidance(input, topicPositions, literal) {
   // The main query may also occur among the normalized alternatives.
   // Count that topic once even though matchedBy still reports "both".
   const groups = relatedTopics.length
-    ? topics.map(row => ({ row, cursors: [], bit: 1 << topicGroups.findIndex(group => group.topic === row.topic) })) : [];
+    ? topics.map(row => ({ row, cursors: [], laterIds: [], bit: 1 << topicGroups.findIndex(group => group.topic === row.topic) })) : [];
   const fields = topicPositions ? [FIELD_METADATA, FIELD_HEADING, FIELD_BODY, FIELD_REPEATED].map(bit => ({
     bit, cursors: [], row: { field: formatMatchedFields(bit)[0], count: 0, firstCursor: null },
   })) : [];
@@ -152,7 +155,8 @@ function searchGuidance(input, topicPositions, literal) {
       // Unfiltered pages also expose the active category vocabulary.
       categories.set(skill.category, (categories.get(skill.category) || 0) + 1);
       if (matches) {
-        countMatches(groups, matches.membership[position], cursor);
+        countMatches(groups, matches.membership[position], cursor,
+          input.availableOnly && cursor >= input.limit ? skill.id : undefined);
         const mask = matches.fields[position];
         countMatches(fields, mask, cursor);
         if (offPageMetadataIds && cursor >= input.limit && (mask & FIELD_METADATA)) {
@@ -178,6 +182,12 @@ function searchGuidance(input, topicPositions, literal) {
         for (const skill of readableSkills) labels.add(skill.category);
         browseCategories = sortedUnique([...labels].map(normalizeCategory));
       }
+      // A broad alternative can push every hit for another topic off page one.
+      // Give each small topic's remaining IDs together or none. Preserve all
+      // earlier navigation fields and spend only the unused diagnostic budget.
+      const offPageTopicIds = groups
+        .filter(({ row, laterIds }) => laterIds.length && row.count <= MAX_GROUP_CURSORS)
+        .map(({ row, laterIds }) => ({ topic: row.topic, ids: laterIds }));
       addCounts(page, {
         idInitialCursors: page.nextCursor !== null && initials.size > 1 ? Object.fromEntries(initials) : null,
         topicCounts: relatedTopics.length ? topics : null,
@@ -186,6 +196,7 @@ function searchGuidance(input, topicPositions, literal) {
         browseCategories,
         categoryCounts: (browsing || page.nextCursor !== null) && categories.size ? categoryCounts(categories) : null,
         offPageMetadataIds: offPageMetadataIds?.length ? offPageMetadataIds : null,
+        offPageTopicIds: offPageTopicIds.length ? offPageTopicIds : null,
       });
     },
   };
