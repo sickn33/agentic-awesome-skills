@@ -159,8 +159,8 @@ test("the seventeenth topic survives a full union and diagnostics fit in three K
     assert.equal(page.topicCounts.find(row => row.topic === "topic16").firstCursor, 16);
     assert.deepEqual(results.map(r => r.id), ["topic0"]);
     const broad = searchSkills({ skills }, { ...args, relatedTopics: args.relatedTopics.map((t, i) => "字".repeat(60) + i) }, index, prepared);
-    for (const { nextStep, exactIdMatch, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors } of [page, broad]) {
-      const diagnostic = { nextStep, exactIdMatch, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors };
+    for (const { nextStep, exactIdMatch, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors, offPageMetadataIds, offPageTopicIds } of [page, broad]) {
+      const diagnostic = { nextStep, exactIdMatch, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors, offPageMetadataIds, offPageTopicIds };
       assert.ok(Buffer.byteLength(JSON.stringify(diagnostic)) <= 3072);
       if (topicCounts) assert.equal(topicCounts.length, 17);
       if (catalogTermCounts) assert.equal(catalogTermCounts.length, 17);
@@ -325,6 +325,14 @@ test("alternative methods remain addressable after the first page with no change
   assert.deepEqual(page.topicCounts.map(t => [t.topic, t.firstCursor, t.cursors]), [
     ["keyboard", 1, undefined], ["performance", 2, [2, 3]], ["react", 0, [0, 2]],
   ]);
+  assert.deepEqual(page.offPageTopicIds, [
+    { topic: "keyboard", ids: ["c"] },
+    { topic: "performance", ids: ["react", "z"] },
+    { topic: "react", ids: ["react"] },
+  ]);
+  assert.equal(searchSkills(catalog, { ...args, availableOnly: false }).offPageTopicIds, undefined);
+  assert.equal(searchSkills(catalog, { ...args, cursor: 1 }).offPageTopicIds, undefined);
+  assert.equal(searchSkills(catalog, { ...args, limit: 4 }).offPageTopicIds, undefined);
   for (const t of page.topicCounts) {
     for (const cursor of t.cursors ?? [t.firstCursor]) {
       const row = searchSkills(catalog, { ...args, cursor }).results[0];
@@ -334,6 +342,9 @@ test("alternative methods remain addressable after the first page with no change
   const filtered = searchSkills(catalog, { ...args, categories: ["frontend"] });
   assert.equal(filtered.totalMatches, 2);
   assert.equal(filtered.topicCounts[0].firstCursor, null);
+  assert.deepEqual(filtered.offPageTopicIds, [
+    { topic: "performance", ids: ["react"] }, { topic: "react", ids: ["react"] },
+  ]);
   assert.ok(filtered.topicCounts.every(t => !t.cursors));
 });
 
@@ -346,7 +357,8 @@ test("topic navigation omits oversized groups rather than sampling them", () => 
     return { id, name: id, category: "example", description };
   });
   const page = searchSkills({ skills }, { query: "initial", matchMode: "topic",
-    relatedTopics: ["alternative"], limit: 1 }, index);
+    relatedTopics: ["alternative"], availableOnly: true, limit: 1 }, index);
+  assert.equal(page.offPageTopicIds, undefined);
   assert.equal(page.topicCounts[1].count, 33);
   assert.equal(page.topicCounts[1].firstCursor, 1);
   assert.equal(page.topicCounts[1].cursors, undefined);
@@ -362,7 +374,8 @@ test("topic counts survive when a full collection of offsets exceeds the guidanc
     return { id, name: id, category: "example", description };
   });
   const page = searchSkills({ skills }, { query: labels[0], relatedTopics: labels.slice(1),
-    matchMode: "topic", limit: 1 }, index);
+    matchMode: "topic", availableOnly: true, limit: 1 }, index);
+  assert.equal(page.offPageTopicIds, undefined);
   assert.equal(page.topicCounts.length, labels.length);
   assert.ok(page.topicCounts.every(t => t.count === 32 && !t.cursors));
 });
@@ -435,4 +448,29 @@ test("later metadata addresses are all or nothing under both count and byte limi
     assert.equal(page.nextCursor, 1);
     assert.equal(page.totalMatches, size);
   }
+});
+
+test("later IDs keep complete small topics together when a larger group cannot fit", () => {
+  const index = new Map();
+  const skills = Array.from({ length: 33 }, (_, position) => {
+    const id = "long-identifier-".repeat(7) + position;
+    const description = position === 0 ? "initial" : position < 30 ? "broad" : position < 32 ? "specific" : "another";
+    indexTopicFields(index, position, [description]);
+    return { id, name: id, category: "example", description };
+  });
+  const input = {
+    query: "initial", matchMode: "topic", availableOnly: true,
+    relatedTopics: ["broad", "specific", "another"], limit: 1,
+  };
+  const page = searchSkills({ skills }, input, index);
+  assert.deepEqual(page.offPageTopicIds, [
+    { topic: "another", ids: [skills[32].id] },
+    { topic: "specific", ids: [skills[30].id, skills[31].id] },
+  ]);
+  assert.equal(page.topicCounts.find(row => row.topic === "broad").count, 29);
+  assert.equal(page.totalMatches, 33);
+  assert.equal(page.nextCursor, 1);
+  assert.deepEqual(searchSkills({ skills }, {
+    ...input, relatedTopics: input.relatedTopics.slice().reverse(),
+  }, index).offPageTopicIds, page.offPageTopicIds);
 });

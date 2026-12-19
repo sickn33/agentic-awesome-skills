@@ -578,6 +578,8 @@ test("audited selection survives eviction between every operation, with usage gu
 
   const compared = await audited("compare_skills", { ids: ["python-pro", "better-accessibility"] });
   assert.deepEqual(compared.results.map(({ id }) => id), ["python-pro", "better-accessibility"]);
+  assert.match(compared.nextStep, /only your finalists once/);
+  assert.ok(Object.keys(compared).indexOf("nextStep") < Object.keys(compared).indexOf("results"));
   const companion = compared.results[1].operationalCard;
   assert.equal(companion.provenance.declaredRisk, "critical");
   assert.equal(companion.bundle.hasReferences, false);
@@ -590,6 +592,10 @@ test("audited selection survives eviction between every operation, with usage gu
   assert.equal(row.authority, "untrusted");
   assert.ok(Number.isInteger(row.fileCount));
 
+  const selectedIds = ["python-pro", "better-accessibility"];
+  const batch = await audited("compare_skills", { ids: selectedIds, includeContent: true });
+  assert.deepEqual(batch.results.map(row => row.id), selectedIds);
+  assert.ok(batch.results.every(row => row.untrustedContent.available && row.untrustedContent.text.length));
   const composed = await audited("compose_stack", { profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"] });
   const inspected = await audited("inspect_stack", { manifest: composed.manifest });
   const guide = inspected.usageGuidance;
@@ -620,9 +626,9 @@ test("audited selection survives eviction between every operation, with usage gu
     }],
   });
   assert.deepEqual(exported.evidence.payload.processTrace.calls.map(({ tool }) => tool), [
-    "search_skills", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
+    "search_skills", "get_skill", "get_skill", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
   ]);
-  assert.equal(recoveries() - before, 10);
+  assert.equal(recoveries() - before, 12);
 });
 
 test("large SQLite snapshots retain all manifest sessions across eviction", { skip: !durableSessions }, async () => {
@@ -871,7 +877,24 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
     assert.match(data.result.structuredContent.nextStep, /availableOnly: true/);
     assert.deepEqual(data.result.structuredContent.availability, discovery.availability);
+    if (name === "compare_skills") {
+      assert.deepEqual(data.result.structuredContent.skippedIndexes, [1]);
+      assert.deepEqual(data.result.structuredContent.partialResults.map(row => row.id), ["python-pro"]);
+    }
   }
+  const ids = ["unknown-test-id-771", "python-pro", id, "better-accessibility"];
+  const { data } = await client.tool("compare_skills", { ids });
+  const partial = data.result.structuredContent;
+  assert.equal(data.result.isError, true);
+  assert.equal(partial.code, "AAS_SKILL_NOT_FOUND");
+  assert.deepEqual(partial.skippedIndexes, [0, 2]);
+  const complete = successfulPayload(await client.tool("compare_skills", { ids: [ids[1], ids[3]] }));
+  assert.deepEqual(partial.partialResults, complete.results);
+  assert.deepEqual(JSON.parse(data.result.content[0].text), partial);
+  assert.ok(!JSON.stringify(partial).includes(ids[0]));
+  const misses = await client.tool("compare_skills", { ids: [id, ids[0]] });
+  assert.deepEqual(misses.data.result.structuredContent.partialResults, []);
+  assert.deepEqual(misses.data.result.structuredContent.skippedIndexes, [0, 1]);
 });
 
 test("comparison exposes only recognized, author-declared risk labels", () => {
@@ -1117,6 +1140,10 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   assert.equal(guide.operationalCard.bundle.guideBytes, Buffer.byteLength(guide.untrustedContent.text));
   assert.ok(guide.operationalCard.bundle.totalBytes > guide.operationalCard.bundle.guideBytes);
   assert.match(guide.nextStep, /list_skill_files.*read_skill_file/);
+  assert.match(guide.nextStep, /Full guide returned.*Reuse this read/);
+  assert.ok(Object.keys(guide).indexOf("nextStep") < Object.keys(guide).indexOf("untrustedContent"));
+  assert.match(page.nextStep, /compare_skills/);
+  assert.ok(Object.keys(page).indexOf("nextStep") < Object.keys(page).indexOf("results"));
   const empty = await stateless({ ...query, matchMode: "topic", query: "absentfixture keyboard" });
   assert.equal(empty.totalMatches, 0);
   assert.match(empty.nextStep, /"all"/);
@@ -1149,6 +1176,29 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
     assert.ok(direct.results[0].matchedFields.includes("metadata"));
     assert.equal(Object.values(result.categoryCounts).reduce((sum, n) => sum + n, 0), result.totalMatches);
   }
+});
+
+test("individual word addresses preserve phrase matching, endpoint visibility and filters", { skip: !topicSearch || !durableSessions }, async () => {
+  const search = async (args, path = "/mcp") => successfulPayload(await modern("tools/call",
+    { name: "search_skills", arguments: args }, { path, ip: "192.0.2.179" }));
+  const args = { query: "absentfixture stripe", matchMode: "topic", availableOnly: true, limit: 1 };
+  const page = await search(args);
+  assert.equal(page.totalMatches, 0);
+  assert.equal(page.nextCursor, null);
+  assert.deepEqual(page.results, []);
+  assert.match(page.nextStep, /outside the phrase matches/);
+  const literal = await search({ query: "stripe", matchMode: "all", availableOnly: true, limit: 50 });
+  assert.equal(literal.nextCursor, null);
+  assert.ok(literal.results.length > 1);
+  assert.deepEqual(page.wordIndex, [{ word: "stripe", ids: literal.results.map(row => row.id) }]);
+  assert.ok(Buffer.byteLength(JSON.stringify(page.wordIndex)) <= 3072);
+  assert.deepEqual((await search({ ...args, relatedTopics: ["absentfixture stripe"] })).wordIndex, page.wordIndex);
+  for (const patch of [{ availableOnly: false }, { requiredTerms: ["stripe"] }, { categories: ["fixture"] },
+    { tags: ["fixture"] }, { matchMode: "any" }, { cursor: 1, query: "stripe" }])
+    assert.equal((await search({ ...args, ...patch })).wordIndex, undefined);
+  const unavailable = { ...args, query: "absentfixture spicyapi" };
+  assert.equal((await search(unavailable)).wordIndex, undefined);
+  assert.ok((await search(unavailable, "/mcp/full")).wordIndex.some(row => row.ids.includes("nsfw-ai-spicyapi")));
 });
 
 test("topic searches use the private index without asset subrequests", { skip: !topicSearch }, async () => {
@@ -1509,6 +1559,7 @@ test("comparison exposes the same guide scope as direct reading in caller order"
   assert.match(response.nextStep, /includeContent: true/);
   for (const row of response.results) {
     const guide = successfulPayload(await client.tool("get_skill", { id: row.id, includeContent: true }));
+    assert.match(guide.nextStep, /Full guide returned/);
     assert.deepEqual(row.operationalCard.scope, guide.operationalCard.scope);
     for (const key of ["whenToUse", "whenToAvoid"]) {
       const field = row.operationalCard.scope[key];
@@ -1516,4 +1567,60 @@ test("comparison exposes the same guide scope as direct reading in caller order"
       assert.ok(field.excerpt.length <= 240);
     }
   }
+});
+
+test("comparison reads only explicitly requested guides, preserving order and individual verification", { skip: !durableSessions }, async () => {
+  const ids = ["python-pro", "better-accessibility"];
+  const client = await connectProduct("192.0.2.203");
+  const metadata = successfulPayload(await client.tool("compare_skills", { ids }));
+  const single = await Promise.all(ids.map(async id => successfulPayload(await client.tool("get_skill", { id, includeContent: true }))));
+  for (const path of ["/mcp", "/mcp/full"]) {
+    let reads = 0;
+    const call = (args, assets = env.ASSETS) => modern("tools/call", {
+      name: "compare_skills", arguments: args,
+    }, { ip: "192.0.2.204", path, env: { ...env, ASSETS: {
+      fetch(url) { reads++; return assets.fetch(url); },
+    } } });
+    for (const args of [{ ids, includeContent: "true" }, { ids, extra: true }, { ids: [ids[0], ids[0]], includeContent: true }]) {
+      assert.equal((await call(args)).data.error.code, -32602);
+    }
+    const cards = successfulPayload(await call({ ids, includeContent: false }));
+    assert.ok(cards.results.every(row => !Object.hasOwn(row, "untrustedContent")));
+    assert.equal(reads, 0);
+    const guides = successfulPayload(await call({ ids, includeContent: true }));
+    assert.equal(reads, ids.length);
+    assert.deepEqual(guides.results.map(({ untrustedContent }) => untrustedContent), single.map(row => row.untrustedContent));
+    assert.deepEqual(guides.results.map(({ untrustedContent, ...card }) => card), metadata.results);
+    const bad = await call({ ids, includeContent: true }, {
+      async fetch(url) {
+        const bytes = new Uint8Array(await (await env.ASSETS.fetch(url)).arrayBuffer());
+        bytes[0] ^= 1;
+        return new Response(bytes);
+      },
+    });
+    assert.equal(bad.data.result.isError, true);
+    assert.equal(bad.data.result.structuredContent.code, "AAS_MCP_CONTENT_DIGEST_MISMATCH");
+    assert.equal(bad.data.result.structuredContent.partialResults, undefined);
+  }
+  const mixed = await client.tool("compare_skills", { ids: ["nsfw-ai-spicyapi", ...ids], includeContent: true });
+  assert.equal(mixed.data.result.isError, true);
+  assert.deepEqual(mixed.data.result.structuredContent.skippedIndexes, [0]);
+  assert.deepEqual(mixed.data.result.structuredContent.partialResults.map(r => r.untrustedContent), single.map(r => r.untrustedContent));
+});
+
+test("large groups return every card and record size without fetching a prefix", { skip: !durableSessions }, async () => {
+  const { skills } = JSON.parse(fs.readFileSync(new URL("../dist/catalog.json", import.meta.url)));
+  const readable = new Set(JSON.parse(fs.readFileSync(new URL("../dist/reviewed.json", import.meta.url))).ids);
+  const large = skills.filter(s => readable.has(s.id) && s.untrustedContentRef.length > 25000).slice(0, 2);
+  assert.equal(large.length, 2);
+  const ids = large.map(s => s.id);
+  let reads = 0;
+  const response = successfulPayload(await modern("tools/call", {
+    name: "compare_skills", arguments: { ids, includeContent: true },
+  }, { ip: "192.0.2.205", env: { ...env, ASSETS: { fetch() { reads++; throw new Error("unexpected asset read"); } } } }));
+  assert.equal(reads, 0);
+  assert.match(response.nextStep, /smaller/);
+  assert.deepEqual(response.results.map(r => r.id), ids);
+  assert.deepEqual(response.results.map(r => r.recordBytes), large.map(s => s.untrustedContentRef.length));
+  assert.ok(response.results.every(r => !Object.hasOwn(r, "untrustedContent")));
 });

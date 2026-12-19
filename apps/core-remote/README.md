@@ -36,6 +36,26 @@ Codex uses the registered `/mcp` URL. Search indexes every ID in the tagged cata
 
 For a task, the calling agent infers the goal and searches for the work involved. It can compare two to six IDs in its own order. The `operationalCard.scope` field in comparison and lookup responses contains untrusted excerpts from explicit usage and exclusion sections when present. Each excerpt carries its heading and a truncation flag. Missing declarations are null. The build extracts these alongside limitations from the same verified guide. Search never reads or scores these excerpts. The agent checks the full instructions, prerequisites and constraints before recommending a skill.
 
+For a metadata comparison, pass only `ids`. To read several finalists together,
+use `compare_skills` with `includeContent: true`. The hosted product endpoints
+return each verified guide as `untrustedContent.text` in the supplied order.
+The Worker fetches one static asset per readable ID, sequentially, and applies
+the same checks as individual reads. The selection trace records the individual
+lookups. A comparison uses one incoming tool call. For combined records above
+48 KiB the Worker returns all readable cards and their `recordBytes` without
+fetching assets. The agent can choose smaller groups or read a guide individually.
+A missing or unavailable ID preserves the error and returns the readable entries
+in `partialResults`. An integrity failure never returns partial content.
+
+On the first unfiltered topic page with `availableOnly: true`, product endpoints
+can also return a `wordIndex` for individual metadata tokens from the agent's
+query and alternatives. These addresses can fall outside phrase matches.
+They never affect result counts, ordering or pagination. The optional directory
+uses the existing in-memory index, skips requests above 32 distinct tokens,
+and includes only complete groups with at least one ID outside this page.
+The group limit starts at 24 readable IDs and decreases uniformly to fit 3 KiB.
+An omitted group says nothing about whether a skill exists.
+
 Each entry in `reviewed-bundles.json` binds catalog metadata, the main text and the complete file inventory. Before adding or updating a fingerprint, review all of those materials for suitability for teenage users and verify provenance and license notices. A new or changed bundle is excluded until reviewed. The catalog digest in stack manifests identifies the parent release for local validation. The health response separately gives the reviewed subset's digest and count.
 
 The product tools accept existing arguments, add optional selection handles and expose the comparison tool. The automated smoke checks both the legacy and product tool lists against the selected runtime. Package the contents of that directory, including mcp.json and the logo. Upload the ZIP as a new version of the existing AAS Core plugin after the registered endpoint passes the deployed smoke test.
