@@ -592,6 +592,10 @@ test("audited selection survives eviction between every operation, with usage gu
   assert.equal(row.authority, "untrusted");
   assert.ok(Number.isInteger(row.fileCount));
 
+  const selectedIds = ["python-pro", "better-accessibility"];
+  const batch = await audited("compare_skills", { ids: selectedIds, includeContent: true });
+  assert.deepEqual(batch.results.map(row => row.id), selectedIds);
+  assert.ok(batch.results.every(row => row.untrustedContent.available && row.untrustedContent.text.length));
   const composed = await audited("compose_stack", { profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"] });
   const inspected = await audited("inspect_stack", { manifest: composed.manifest });
   const guide = inspected.usageGuidance;
@@ -622,9 +626,9 @@ test("audited selection survives eviction between every operation, with usage gu
     }],
   });
   assert.deepEqual(exported.evidence.payload.processTrace.calls.map(({ tool }) => tool), [
-    "search_skills", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
+    "search_skills", "get_skill", "get_skill", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
   ]);
-  assert.equal(recoveries() - before, 10);
+  assert.equal(recoveries() - before, 12);
 });
 
 test("large SQLite snapshots retain all manifest sessions across eviction", { skip: !durableSessions }, async () => {
@@ -1540,4 +1544,60 @@ test("comparison exposes the same guide scope as direct reading in caller order"
       assert.ok(field.excerpt.length <= 240);
     }
   }
+});
+
+test("comparison reads only explicitly requested guides, preserving order and individual verification", { skip: !durableSessions }, async () => {
+  const ids = ["python-pro", "better-accessibility"];
+  const client = await connectProduct("192.0.2.203");
+  const metadata = successfulPayload(await client.tool("compare_skills", { ids }));
+  const single = await Promise.all(ids.map(async id => successfulPayload(await client.tool("get_skill", { id, includeContent: true }))));
+  for (const path of ["/mcp", "/mcp/full"]) {
+    let reads = 0;
+    const call = (args, assets = env.ASSETS) => modern("tools/call", {
+      name: "compare_skills", arguments: args,
+    }, { ip: "192.0.2.204", path, env: { ...env, ASSETS: {
+      fetch(url) { reads++; return assets.fetch(url); },
+    } } });
+    for (const args of [{ ids, includeContent: "true" }, { ids, extra: true }, { ids: [ids[0], ids[0]], includeContent: true }]) {
+      assert.equal((await call(args)).data.error.code, -32602);
+    }
+    const cards = successfulPayload(await call({ ids, includeContent: false }));
+    assert.ok(cards.results.every(row => !Object.hasOwn(row, "untrustedContent")));
+    assert.equal(reads, 0);
+    const guides = successfulPayload(await call({ ids, includeContent: true }));
+    assert.equal(reads, ids.length);
+    assert.deepEqual(guides.results.map(({ untrustedContent }) => untrustedContent), single.map(row => row.untrustedContent));
+    assert.deepEqual(guides.results.map(({ untrustedContent, ...card }) => card), metadata.results);
+    const bad = await call({ ids, includeContent: true }, {
+      async fetch(url) {
+        const bytes = new Uint8Array(await (await env.ASSETS.fetch(url)).arrayBuffer());
+        bytes[0] ^= 1;
+        return new Response(bytes);
+      },
+    });
+    assert.equal(bad.data.result.isError, true);
+    assert.equal(bad.data.result.structuredContent.code, "AAS_MCP_CONTENT_DIGEST_MISMATCH");
+    assert.equal(bad.data.result.structuredContent.partialResults, undefined);
+  }
+  const mixed = await client.tool("compare_skills", { ids: ["nsfw-ai-spicyapi", ...ids], includeContent: true });
+  assert.equal(mixed.data.result.isError, true);
+  assert.deepEqual(mixed.data.result.structuredContent.skippedIndexes, [0]);
+  assert.deepEqual(mixed.data.result.structuredContent.partialResults.map(r => r.untrustedContent), single.map(r => r.untrustedContent));
+});
+
+test("large groups return every card and record size without fetching a prefix", { skip: !durableSessions }, async () => {
+  const { skills } = JSON.parse(fs.readFileSync(new URL("../dist/catalog.json", import.meta.url)));
+  const readable = new Set(JSON.parse(fs.readFileSync(new URL("../dist/reviewed.json", import.meta.url))).ids);
+  const large = skills.filter(s => readable.has(s.id) && s.untrustedContentRef.length > 25000).slice(0, 2);
+  assert.equal(large.length, 2);
+  const ids = large.map(s => s.id);
+  let reads = 0;
+  const response = successfulPayload(await modern("tools/call", {
+    name: "compare_skills", arguments: { ids, includeContent: true },
+  }, { ip: "192.0.2.205", env: { ...env, ASSETS: { fetch() { reads++; throw new Error("unexpected asset read"); } } } }));
+  assert.equal(reads, 0);
+  assert.match(response.nextStep, /smaller/);
+  assert.deepEqual(response.results.map(r => r.id), ids);
+  assert.deepEqual(response.results.map(r => r.recordBytes), large.map(s => s.untrustedContentRef.length));
+  assert.ok(response.results.every(r => !Object.hasOwn(r, "untrustedContent")));
 });

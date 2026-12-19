@@ -91,6 +91,16 @@ function addCounts(page, fields) {
       values = values.map(({ cursors, ...row }) => row);
       bytes = Buffer.byteLength(JSON.stringify({ [key]: values }));
     }
+    // When many alternatives compete for space, reduce the maximum group
+    // size uniformly. Never cut a topic's list or break ties by input order.
+    if (key === "offPageTopicIds" && bytes > remaining) {
+      for (let limit = MAX_GROUP_CURSORS / 2; limit >= 1; limit /= 2) {
+        values = values.filter(row => row.ids.length <= limit);
+        if (!values.length) break;
+        bytes = Buffer.byteLength(JSON.stringify({ [key]: values }));
+        if (bytes <= remaining) break;
+      }
+    }
     if (bytes <= remaining) {
       page[key] = values;
       remaining -= bytes;
@@ -183,8 +193,8 @@ function searchGuidance(input, topicPositions, literal) {
         browseCategories = sortedUnique([...labels].map(normalizeCategory));
       }
       // A broad alternative can push every hit for another topic off page one.
-      // Give each small topic's remaining IDs together or none. Preserve all
-      // earlier navigation fields and spend only the unused diagnostic budget.
+      // Keep each topic's remaining IDs together. Favor filtered addresses
+      // over global token counts when a multi-topic page runs out of space.
       const offPageTopicIds = groups
         .filter(({ row, laterIds }) => laterIds.length && row.count <= MAX_GROUP_CURSORS)
         .map(({ row, laterIds }) => ({ topic: row.topic, ids: laterIds }));
@@ -192,11 +202,11 @@ function searchGuidance(input, topicPositions, literal) {
         idInitialCursors: page.nextCursor !== null && initials.size > 1 ? Object.fromEntries(initials) : null,
         topicCounts: relatedTopics.length ? topics : null,
         fieldCounts: fields.length && page.nextCursor !== null ? fields.map(field => field.row) : null,
+        offPageTopicIds: offPageTopicIds.length ? offPageTopicIds : null,
         catalogTermCounts: terms.length > 1 || (terms.length && topicPositions && !page.totalMatches) ? terms : null,
         browseCategories,
         categoryCounts: (browsing || page.nextCursor !== null) && categories.size ? categoryCounts(categories) : null,
         offPageMetadataIds: offPageMetadataIds?.length ? offPageMetadataIds : null,
-        offPageTopicIds: offPageTopicIds.length ? offPageTopicIds : null,
       });
     },
   };

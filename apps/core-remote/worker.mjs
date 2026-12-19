@@ -511,6 +511,17 @@ async function serveStateless(env, body, profile) {
     }));
 }
 
+// Mount exactly one verified catalog range at a time. Start the synchronous
+// Core read before yielding, since the virtual filesystem is isolate-wide.
+async function readComparisonGuide(env, item, get) {
+  const ref = item.untrustedContentRef;
+  const response = await env.ASSETS.fetch("https://assets.internal/" + ref.sha256.slice("sha256-".length) + ".txt");
+  if (!response.ok) throw new Error("Catalog content unavailable");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  virtualFs.put("/aas/data/aas-v1/skill-content.v1.ndjson", bytes, ref.offset, ref.offset + ref.length);
+  return get();
+}
+
 async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpiry, complete }) {
   const product = profile !== "legacy";
   const args = body.params?.arguments;
@@ -625,7 +636,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
     }
   }
   const result = product
-    ? await productRequest(runtime, body, catalog)
+    ? await productRequest(runtime, body, catalog, (item, get) => readComparisonGuide(env, item, get))
     : await runtime.handle(body);
   if (body.method === "initialize" && result?.result)
     result.result.instructions = result.result.instructions.replace(

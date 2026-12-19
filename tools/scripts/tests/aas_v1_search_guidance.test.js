@@ -449,3 +449,28 @@ test("later metadata addresses are all or nothing under both count and byte limi
     assert.equal(page.totalMatches, size);
   }
 });
+
+test("later IDs keep complete small topics together when a larger group cannot fit", () => {
+  const index = new Map();
+  const skills = Array.from({ length: 33 }, (_, position) => {
+    const id = "long-identifier-".repeat(7) + position;
+    const description = position === 0 ? "initial" : position < 30 ? "broad" : position < 32 ? "specific" : "another";
+    indexTopicFields(index, position, [description]);
+    return { id, name: id, category: "example", description };
+  });
+  const input = {
+    query: "initial", matchMode: "topic", availableOnly: true,
+    relatedTopics: ["broad", "specific", "another"], limit: 1,
+  };
+  const page = searchSkills({ skills }, input, index);
+  assert.deepEqual(page.offPageTopicIds, [
+    { topic: "another", ids: [skills[32].id] },
+    { topic: "specific", ids: [skills[30].id, skills[31].id] },
+  ]);
+  assert.equal(page.topicCounts.find(row => row.topic === "broad").count, 29);
+  assert.equal(page.totalMatches, 33);
+  assert.equal(page.nextCursor, 1);
+  assert.deepEqual(searchSkills({ skills }, {
+    ...input, relatedTopics: input.relatedTopics.slice().reverse(),
+  }, index).offPageTopicIds, page.offPageTopicIds);
+});
