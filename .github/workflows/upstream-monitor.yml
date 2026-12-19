@@ -1,8 +1,8 @@
 name: Upstream monitor
 on:
   schedule:
-    - cron: '17 4 * * 1'
-    - cron: '17 4 * * 0,2-6'
+    - cron: '17 8 * * 0'
+      timezone: 'Europe/Rome'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SCOPE: ${{ github.event.schedule == '17 4 * * 0,2-6' && 'daily' || 'weekly' }}
+      SCOPE: weekly
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:

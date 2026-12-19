@@ -133,11 +133,26 @@ class MonitorTest(unittest.TestCase):
                 mon.Github().tree("org/project", PIN)
         self.assertEqual(next(mon.scan(self.rows, mon.Github(0)))["status"], "unknown")
 
-    def test_daily_scope(self):
-        daily = copy.deepcopy(SAMPLE)
-        daily["monitor"]["trackingMode"] = "daily"
-        self.rows["priority"] = daily
-        self.assertEqual(list(next(mon.scan(self.rows, self.api, True))["skills"]), ["priority"])
+    def test_no_daily_priority_tier(self):
+        self.rows["another"] = copy.deepcopy(SAMPLE)
+        self.assertEqual(set(next(mon.scan(self.rows, self.api))["skills"]), set(self.rows))
+        self.rows["another"]["monitor"]["trackingMode"] = "daily"
+        with self.assertRaisesRegex(ValueError, "invalid cadence"):
+            mon.validate_tracking("another", self.rows["another"])
+
+    def test_one_sunday_schedule_for_all_sources(self):
+        import yaml
+        root = Path(__file__).resolve().parents[3]
+        workflow = (root / ".github/workflows/upstream-monitor.yml").read_text()
+        config = yaml.load(workflow, Loader=yaml.BaseLoader)
+        self.assertEqual(set(config["on"]), {"schedule", "workflow_dispatch"})
+        self.assertEqual(config["on"]["schedule"], [
+            {"cron": "17 8 * * 0", "timezone": "Europe/Rome"}
+        ])
+        self.assertEqual(config["permissions"], {"contents": "read"})
+        job = config["jobs"]["observe"]
+        self.assertEqual(job["env"]["SCOPE"], "weekly")
+        self.assertNotIn("github.event.schedule", workflow)
 
     def test_observation_is_never_an_adoption(self):
         row = self.rows["example"]
