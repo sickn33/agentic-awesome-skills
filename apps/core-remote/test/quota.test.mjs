@@ -54,7 +54,8 @@ test("the SQL function preserves all windows, isolates the login and expires tag
   assert.deepEqual(await rows("SELECT * FROM aas_quota_v2.daily"), []);
   await db.exec("SET ROLE aas_admission");
   const nonce = randomUUID();
-  assert.equal(await admit("a", 5, [2000, 1998, minute, 17, 4], day, nonce), 0);
+  // A full start window carried from the previous guard still permits discovery.
+  assert.equal(await admit("a", 5, [2000, 1998, minute, 17, 5], day, nonce), 0);
   assert.equal(await admit("a", 5, [], day, nonce), 0);
   assert.equal(await admit("a", 2, [], day, nonce), 4);
   assert.equal(await admit("b", 5, [], day, nonce), 5);
@@ -125,6 +126,38 @@ test("the SQL function preserves all windows, isolates the login and expires tag
   await setTime(31 * dayMs);
   assert.equal(await admit("e", 1, [], day + 31), 0);
   assert.deepEqual(await rows("SELECT * FROM aas_quota_v2.daily_tools"), []);
+});
+
+test("discovery uses ordinary admission slots while stored sessions and audits share five starts", async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  const source = fs.readFileSync(new URL("../quota.sql", import.meta.url), "utf8");
+  await db.exec("CREATE ROLE aas_admission NOLOGIN");
+  await db.exec(source.replace("clock_timestamp()", "current_setting('test.clock')::timestamptz"));
+  await db.exec("SET test.clock = '" + new Date(config.enableAt).toISOString() + "'");
+  await db.exec("SET ROLE aas_admission");
+  const admit = async flags => (await db.query(
+    "SELECT aas_quota_v2.admit($1,$2,$3,false,$4) AS n",
+    [day, "b".repeat(64), flags, randomUUID()],
+  )).rows[0].n;
+  for (let i = 0; i < 10; i++) assert.equal(await admit(5), 0);
+  for (const flags of [2, 57, 2, 57, 56]) assert.equal(await admit(flags), 0);
+  for (const flags of [2, 57, 56]) assert.equal(await admit(flags), 4);
+  for (let i = 0; i < 65; i++) assert.equal(await admit(5), 0);
+  for (const flags of [1, 2, 5, 57]) assert.equal(await admit(flags), 3);
+  await db.exec("RESET ROLE");
+  assert.deepEqual((await db.query("SELECT hits, minute_hits, starts FROM aas_quota_v2.windows")).rows,
+    [{ hits: 80, minute_hits: 80, starts: 5 }]);
+  assert.deepEqual((await db.query(
+    "SELECT admitted, discoveries, handshakes, audit_starts, units FROM aas_quota_v2.daily",
+  )).rows, [{ admitted: 80, discoveries: 75, handshakes: 2, audit_starts: 3, units: 26 }]);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM aas_quota_v2.receipts")).rows[0].n, 80);
+  await db.exec("SET test.clock = '" + new Date(config.enableAt + 60000).toISOString() + "'");
+  assert.equal(await admit(2), 0);
+  await db.exec("UPDATE aas_quota_v2.windows SET hits=2000");
+  assert.equal(await admit(5), 2);
+  await db.exec("UPDATE aas_quota_v2.daily SET admitted=90000");
+  assert.equal(await admit(5), 1);
 });
 
 test("the HTTP ledger sees daily tags and operation classes only, with one read-only seed challenge", async t => {

@@ -70,14 +70,16 @@ DECLARE
   tool_call integer := (flags >> 3) & 1;
   audit integer := (flags >> 4) & 1;
   audit_start integer := (flags >> 5) & 1;
-  starting integer := handshake + discovery + audit_start;
+  -- Discovery is a stateless read. Only session and selection starts
+  -- allocate durable state. Every class still consumes an admission.
+  starting integer := handshake + audit_start;
   -- Each stored session or audit touches one object. Include two alarm
   -- schedules and both expiry updates. Leave headroom for chunks/recovery.
   charge integer := 1 - modern_call + audit + 4 * (handshake + audit_start);
 BEGIN
   IF requested_day IS NULL OR attempt IS NULL OR day_tag IS NULL OR day_tag !~ '^[a-f0-9]{64}$'
     OR flags IS NULL OR flags NOT BETWEEN 0 AND 63 OR transition IS NULL
-    OR starting > 1 OR handshake + modern_call > 1 OR discovery > modern_call
+    OR starting + discovery > 1 OR handshake + modern_call > 1 OR discovery > modern_call
     OR audit_start > audit OR audit > tool_call OR tool_call + handshake + discovery > 1
   THEN RAISE EXCEPTION 'Invalid admission class'; END IF;
   digest := decode(day_tag, 'hex');
