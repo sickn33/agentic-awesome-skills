@@ -17,6 +17,7 @@
 [![Code license: MIT](https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&labelColor=24292f)](#license)
 [![Follow @AASkills_ on X](https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&logo=x&logoColor=white)](https://x.com/AASkills_)
 [![GitHub CLI](https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&logo=github&logoColor=white)](#install-selected-skills-directly)
+<a href="https://skills.sh/sickn33/agentic-awesome-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fskills.sh%2Fb%2Fsickn33%2Fagentic-awesome-skills&amp;query=substring-after%28%2F%2A%2F%40aria-label%2C%27Skills%3A%20%27%29&amp;label=Skills&amp;logo=vercel&amp;logoColor=000000&amp;style=for-the-badge&amp;labelColor=ffffff&amp;color=f5f5f5" /><img alt="Skills.sh installs" src="https://skills.sh/b/sickn33/agentic-awesome-skills?style=for-the-badge" /></picture></a>
 
 Agentic Awesome Skills is a library of 3,858+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
