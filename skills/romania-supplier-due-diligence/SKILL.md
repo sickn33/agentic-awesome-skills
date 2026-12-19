@@ -44,7 +44,7 @@ Out of scope (the boundary):
   - `apify login` (Apify CLI)
   - `APIFY_TOKEN` environment variable (sent as an `Authorization: Bearer` header, never in a URL)
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
-- Network access. Every run sends the CUIs (and, for e-Factura, authorized CUI / date pairs) to Apify and costs money per company (see the routing table).
+- Network access. Every run sends the CUIs (and, for e-Factura, the four minimized per-invoice fields) to Apify and costs money per company (see the routing table).
 
 ## How It Works
 
@@ -179,7 +179,7 @@ Expected result: one line, e.g. "14399840 <name>: LOW (ANAF active, VAT-register
 ## Limitations
 
 - Looks up companies by CUI only; it does not search by name, sector or location.
-- Romanian legal entities only. Natural persons (PFA / II / IF) are redacted and get an ANAF-only verdict.
+- Romanian legal entities only. Natural persons (PFA / II / IF) are redacted; their verdict comes from ANAF status plus any e-Factura invoice flags, and balance-sheet and court checks are skipped.
 - Court search runs by company name on portal.just.ro, so a recent rename can hide older cases.
 - Balance sheets lag: the previous year's statements are published around June.
 - A `SOURCE_ERROR` / `ERROR` row means the check did not complete; never read it as "no problems".

@@ -11,7 +11,7 @@ author: bgdnkor
 tags: [security, skill-audit, prompt-injection, mcp, sarif, unicode]
 tools: [claude, cursor, codex, gemini, copilot]
 license: "MIT"
-license_source: "https://github.com/bgdnkor/agent-skill-guard/blob/main/LICENSE"
+license_source: "https://github.com/bgdnkor/agent-skill-guard/blob/463012ccd177040d06039c3f7d684e16fda11b29/LICENSE"
 ---
 
 # Agent Skill Guard
@@ -20,7 +20,7 @@ license_source: "https://github.com/bgdnkor/agent-skill-guard/blob/main/LICENSE"
 
 `agent-skill-guard` provides a deterministic, read-only security audit workflow for third-party AI agent instruction files (`SKILL.md`, `CLAUDE.md`, `.cursorrules`, `mcp.json`, and helper scripts) before installation or execution.
 
-Unlike manual checklist frameworks (such as `skill-audit`), this skill pairs a structured review rubric with an open-source, zero-dependency Python CLI (`skill_guard.py`) and a 100% client-side browser scanner that detect invisible Unicode codepoints, BiDi overrides, HTML-comment directives, credential-exfiltration patterns, and hardcoded crypto payout-address overrides, with JSON and SARIF 2.1.0 output for CI pipelines.
+This entry complements the manual `skill-audit` checklist and the bundled `skill-scanner` static scanner; its differentiating coverage is SARIF 2.1.0 output, BiDi and Unicode Tag codepoint rules, and crypto payout-address detection, using an external zero-dependency Python CLI (`skill_guard.py`) and a client-side browser scanner.
 
 ## When to Use
 
@@ -31,7 +31,7 @@ Unlike manual checklist frameworks (such as `skill-audit`), this skill pairs a s
 ## Prerequisites
 
 - Read access to the target skill file or directory.
-- Optional: Python 3.10+ to run the standalone zero-dependency CLI (`skill_guard.py`) from the upstream repository, or a local web browser for the client-side scanner.
+- Optional: Python 3.10+ to run the standalone zero-dependency CLI (`skill_guard.py`) from the upstream repository, or a local web browser for the client-side scanner. The CLI is not bundled with this entry; obtain it from a pinned commit of the upstream repository and read it before running it.
 - No network access, API keys, or paid accounts are required to perform the audit.
 
 ## How It Works
@@ -87,3 +87,4 @@ Expected result (illustrative):
 - Upstream repository (MIT, zero-dependency CLI + SARIF 2.1.0 + tests): https://github.com/bgdnkor/agent-skill-guard
 - Client-side browser scanner: https://bgdnkor.github.io/agent-skill-guard/
 - Related manual framework in this catalog: `skills/skill-audit/SKILL.md`
+- Related static analysts in this catalog: `skills/audit-skills`, `skills/mcp-dependency-drift-audit`, `skills/mcp-server-security`

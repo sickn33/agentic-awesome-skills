@@ -128,7 +128,8 @@ shell:
 
 ```bash
 # Option A: Go install pinned to a reviewed release tag
-go install "github.com/LeaflowNET/leaflow/cmd/leaflow@v<reviewed-version>"
+VERSION=v0.83.0  # reviewed release tag
+go install "github.com/LeaflowNET/leaflow/cmd/leaflow@${VERSION}"
 
 # Option B: Verified release binary in an isolated temp directory
 # Replace <reviewed-version> and <os_arch> from GitHub Releases
@@ -137,7 +138,8 @@ base="https://github.com/LeaflowNET/leaflow/releases/download/v<reviewed-version
 asset="leaflow_<reviewed-version>_<os_arch>.tar.gz"
 curl --fail --location --silent --show-error --output "$tmp/$asset" "$base/$asset"
 curl --fail --location --silent --show-error --output "$tmp/checksums.txt" "$base/checksums.txt"
-(cd "$tmp" && grep " $asset\$" checksums.txt | sha256sum -c - && tar -xzf "$asset" leaflow)
+if command -v sha256sum >/dev/null 2>&1; then SUM="sha256sum -c -"; else SUM="shasum -a 256 -c -"; fi
+(cd "$tmp" && grep " $asset\$" checksums.txt | $SUM && tar -xzf "$asset" leaflow)
 # After user confirmation, install "$tmp/leaflow" to a chosen directory on PATH
 # and remove the temporary directory.
 ```

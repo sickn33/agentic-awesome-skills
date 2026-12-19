@@ -45,7 +45,8 @@ Ask for the `.blend` path if it is missing. Call `blenderapi_describe` for suppo
 Hash the exact bytes you will upload, then call `blenderapi_upload_url` with the filename and hex digest and `PUT` the file to the returned URL:
 
 ```bash
-shasum -a 256 scene.blend
+shasum -a 256 scene.blend   # macOS
+sha256sum scene.blend       # Linux
 ```
 
 Build the spec (`input_manifest_hash` is `sha256:<hex>`; `mode` is `fast` or `batch`, which is 40% cheaper with a 24 h turnaround) and call `blenderapi_preflight`. Fix every reported problem before continuing.
@@ -59,7 +60,8 @@ Call `blenderapi_estimate`, show the user the quote and the cap in dollars, and 
 Poll `blenderapi_render_status` until the run settles, call `blenderapi_render_result`, download the file and compare its digest with `output_sha256`:
 
 ```bash
-shasum -a 256 output.png
+shasum -a 256 output.png   # macOS
+sha256sum output.png       # Linux
 ```
 
 Report the run ID, the settled charge and the output path. If the digests differ or the run failed, report that and do not present the file as verified.

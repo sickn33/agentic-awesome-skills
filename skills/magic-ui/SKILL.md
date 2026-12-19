@@ -56,12 +56,6 @@ npx shadcn@4.24.1 add @magicui/<component-slug> --dry-run
 ```bash
 npx shadcn@4.24.1 add @magicui/<component-slug>
 ```
-## Examples
-
-For a request to add a hover effect to a pricing card, preview `@magicui/magic-card` and check the dry run for file conflicts. After approval, run:
-```bash
-npx shadcn@4.24.1 add @magicui/magic-card
-```
   - Review fetched component files and diffs (for example via `git status` and `git diff`) to verify generated code, dependency changes, and CSS updates before integrating.
 
 ## Integration and verification
@@ -76,6 +70,13 @@ npx shadcn@4.24.1 add @magicui/magic-card
   - Responsiveness: check mobile layout and overflow behavior.
   - Performance: avoid unnecessary client-only wrappers and heavy animation stacking.
   - Maintainability: keep new code modular and consistent with existing project conventions.
+
+## Examples
+
+For a request to add a hover effect to a pricing card, preview `@magicui/magic-card` and check the dry run for file conflicts. After approval, run:
+```bash
+npx shadcn@4.24.1 add @magicui/magic-card
+```
 
 ## References To Load On Demand
 

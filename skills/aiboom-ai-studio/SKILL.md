@@ -41,8 +41,9 @@ Connect the remote server once in your host client (requires user approval befor
 claude mcp add --transport http aiboom https://aiboom.ai/mcp
 ```
 
+Cursor (`.cursor/mcp.json`):
+
 ```json
-// Cursor (.cursor/mcp.json)
 {
   "mcpServers": {
     "aiboom": {

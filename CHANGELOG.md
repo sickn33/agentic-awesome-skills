@@ -38,9 +38,33 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
-### Added
+## [22.8.0] - 2026-12-19 - "Security audits, media pipelines and editorial workflows"
 
-- Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
+Fifteen new skills bring the catalog from 3,858 to 3,873. Audit agent skills and MCP servers before adoption, generate and render media through hosted MCP services, design editorial academic decks, and review supplier, SKU, calendar and queue evidence without changing anything. The batch also hardens the Romanian supplier due-diligence correction and removes unverified vendor pricing from a visibility-check skill.
+
+### New skills
+
+- Audit a third-party skill or `mcp.json` before adoption with `agent-skill-guard`, and vet a discovered MCP server's tools, pins, egress and evidence with `mcp-security-evidence-audit` ([#3362](https://github.com/sickn33/agentic-awesome-skills/pull/3362), [#3383](https://github.com/sickn33/agentic-awesome-skills/pull/3383)).
+- Build React interfaces from the Magic UI registry with `magic-ui`, and design editorial academic decks with `editorial-academic-slides` ([#3364](https://github.com/sickn33/agentic-awesome-skills/pull/3364), [#3386](https://github.com/sickn33/agentic-awesome-skills/pull/3386)).
+- Generate videos, 2K/4K images and music through the aiboom.ai remote MCP server with `aiboom-ai-studio`, render Blender Cycles scenes on a remote GPU with `blenderapi-cycles-render`, and package vertical clips for Instagram Reels with `instagram-reels-45-loop-packaging` ([#3357](https://github.com/sickn33/agentic-awesome-skills/pull/3357), [#3358](https://github.com/sickn33/agentic-awesome-skills/pull/3358), [#3384](https://github.com/sickn33/agentic-awesome-skills/pull/3384)).
+- Operate Leaflow cloud workloads with `leaflow`, covering containers, managed databases, Fleet, Kubernetes and sandboxes ([#3382](https://github.com/sickn33/agentic-awesome-skills/pull/3382)).
+- Review a Shuffle posting calendar read-only with `shuffle-social-calendar`, and inspect a live Pitstop queue without advancing a session with `pitstop-queue-review` ([#3343](https://github.com/sickn33/agentic-awesome-skills/pull/3343), [#3359](https://github.com/sickn33/agentic-awesome-skills/pull/3359)).
+- Enrich professional B2B contacts with verified work emails using `peoplesearch-b2b-enrichment`, and audit AI search visibility for ChatGPT and Google AI Overviews with `ai-search-visibility-check` ([#3378](https://github.com/sickn33/agentic-awesome-skills/pull/3378), [#3381](https://github.com/sickn33/agentic-awesome-skills/pull/3381)).
+- Check product listing claims against the exact SKU, offer and packing list with `sku-claim-review`, enter bots in the battle.training arena with `battle-training-compete`, and look up deterministic Ziwei Doushu charts and Yangzhai hexagrams with `tianji-ziwei` ([#3377](https://github.com/sickn33/agentic-awesome-skills/pull/3377), [#3346](https://github.com/sickn33/agentic-awesome-skills/pull/3346), [#3344](https://github.com/sickn33/agentic-awesome-skills/pull/3344)).
+
+### Improvements
+
+- Fix unreachable HIGH verdicts and minimize invoice fields sent to Apify in `romania-supplier-due-diligence` ([#3375](https://github.com/sickn33/agentic-awesome-skills/pull/3375)).
+- Add a source-library link to the `visual-diff-gate-lite` footer and list Firmkit among the README Additional Sources ([#3345](https://github.com/sickn33/agentic-awesome-skills/pull/3345), [#3351](https://github.com/sickn33/agentic-awesome-skills/pull/3351)).
+
+### Security and distribution
+
+- Apply maintainer repairs while consolidating the batch: pin upstream license references, make install and checksum steps portable, remove unverified vendor pricing and a paid-connector advertorial, correct PeopleSearch credit costs, and restore the Magic UI workflow structure ([#3344](https://github.com/sickn33/agentic-awesome-skills/pull/3344), [#3362](https://github.com/sickn33/agentic-awesome-skills/pull/3362), [#3364](https://github.com/sickn33/agentic-awesome-skills/pull/3364), [#3378](https://github.com/sickn33/agentic-awesome-skills/pull/3378), [#3381](https://github.com/sickn33/agentic-awesome-skills/pull/3381), [#3382](https://github.com/sickn33/agentic-awesome-skills/pull/3382), [#3383](https://github.com/sickn33/agentic-awesome-skills/pull/3383)).
+- Record Core review decisions for all 15 new skills, resolving every pending Core review ahead of `v22.8.0`.
+
+### Contributors
+
+- Thanks to @FrancoStino ([#3343](https://github.com/sickn33/agentic-awesome-skills/pull/3343)), @xuejinwei97 ([#3344](https://github.com/sickn33/agentic-awesome-skills/pull/3344)), @barcand ([#3345](https://github.com/sickn33/agentic-awesome-skills/pull/3345)), @xyou2425 ([#3346](https://github.com/sickn33/agentic-awesome-skills/pull/3346)), @janwilmake ([#3351](https://github.com/sickn33/agentic-awesome-skills/pull/3351)), @tenlyra-ai ([#3357](https://github.com/sickn33/agentic-awesome-skills/pull/3357)), @zealous1 ([#3358](https://github.com/sickn33/agentic-awesome-skills/pull/3358)), @jackpas23 ([#3359](https://github.com/sickn33/agentic-awesome-skills/pull/3359)), @bgdnkor ([#3362](https://github.com/sickn33/agentic-awesome-skills/pull/3362)), @dillionverma ([#3364](https://github.com/sickn33/agentic-awesome-skills/pull/3364)), @nocturntools ([#3375](https://github.com/sickn33/agentic-awesome-skills/pull/3375)), @shizhen-yi ([#3377](https://github.com/sickn33/agentic-awesome-skills/pull/3377)), @cooleryu ([#3381](https://github.com/sickn33/agentic-awesome-skills/pull/3381)), @iVampireSP ([#3382](https://github.com/sickn33/agentic-awesome-skills/pull/3382)), @aoodiakdiro0001-ops ([#3383](https://github.com/sickn33/agentic-awesome-skills/pull/3383)), @rhinorescuejason-cpu ([#3384](https://github.com/sickn33/agentic-awesome-skills/pull/3384)) and @flowingchar ([#3386](https://github.com/sickn33/agentic-awesome-skills/pull/3386)).
 
 ## [22.7.0] - 2026-12-18 - "Media, SQL safety, logistics and supplier checks"
 

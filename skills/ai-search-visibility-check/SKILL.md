@@ -19,7 +19,7 @@ compatibility: "Docs-only; works in Claude Code, Codex, Cursor, and Antigravity.
 
 Docs-only workflow adapted from **OpenGEO** (`cooleryu/opengeo`, [getopengeo.com](https://getopengeo.com), MIT license) — a free, open-source **AI search visibility checker**, **GEO (Generative Engine Optimization) audit**, and **AI citation tracking** workflow for **Claude Code, Codex, Cursor, and Antigravity**.
 
-Built as a repo-native, `$0` open-source alternative to `$99-$499+/mo` SaaS visibility trackers (such as Profound AI, Peec AI, Otterly.AI, Semrush AI, and Ahrefs Brand Radar) when developers, founders, or lean teams want to go straight from live AI proof to verified code fixes without extra subscriptions, scraper APIs, or LLM keys.
+Built as a repo-native, `$0` open-source alternative to commercial AI visibility trackers when developers, founders, or lean teams want to go straight from live AI proof to verified code fixes without extra subscriptions, scraper APIs, or LLM keys.
 
 ### Key Strengths
 
@@ -35,7 +35,7 @@ Built as a repo-native, `$0` open-source alternative to `$99-$499+/mo` SaaS visi
 - Use when the user asks for a **free AI search visibility checker**, **AI citation tracking tool**, or **free open-source alternative to Profound AI, Peec AI, or Otterly.AI** with no extra API keys.
 - Use when the user wants to check whether `OAI-SearchBot`, `Googlebot`, `PerplexityBot`, or `Claude-SearchBot` is blocked in `robots.txt` or whether pricing and hero positioning disappear in static HTML before JavaScript runs.
 - Use when the user wants to see which competitors **ChatGPT** and **Google AI Overviews** recommend `#1` and cite for 1-3 real buyer prompts, understand why those competitor pages win, apply safe repo fixes, and verify the live deployment.
-- Use `skills/geo-audit` instead if the user only wants a static multi-pillar SEO/GEO heuristic checklist, or `skills/nameio-ai-visibility` if the user already has a hosted NameIO MCP account with GA4/GSC attribution. Use paid enterprise suites (Profound, Peec AI, Semrush AI) if the team specifically needs automated daily multi-country SaaS dashboards across hundreds of prompts.
+- Use `skills/geo-audit` or `skills/geo-crawlers` instead if the user only wants a static heuristic checklist or a `robots.txt`-only check; use `skills/boring-marketing-ai-search` or `skills/geo-platform-optimizer` for API-backed citation auditing and per-engine optimization plans; use `skills/nameio-ai-visibility` if the user already has a hosted NameIO MCP account with GA4/GSC attribution. Use paid enterprise suites if the team needs automated daily multi-country dashboards across hundreds of prompts.
 
 ## Safety and side effects
 

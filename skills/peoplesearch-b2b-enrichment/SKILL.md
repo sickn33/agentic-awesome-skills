@@ -17,7 +17,7 @@ tags: [people-search, email-finder, b2b-leads, linkedin, mcp, recruiting, sales]
 
 ## Overview
 
-Run plain-English B2B people search, batch work-email enrichment, LinkedIn profile lookup, and live company/domain intelligence from Claude Code, Codex, Cursor, or Gemini CLI using the hosted PeopleSearch.im Streamable HTTP MCP server (`https://peoplesearch.im/api/mcp`) or local stdio bridge (`npx -y peoplesearch-mcp`).
+Run plain-English B2B people search, batch work-email enrichment, LinkedIn profile lookup, and live company/domain intelligence from Claude Code, Codex, Cursor, or Gemini CLI using the hosted PeopleSearch.im Streamable HTTP MCP server (`https://peoplesearch.im/api/mcp`) or local stdio bridge (`npx -y peoplesearch-mcp@1.9.4`).
 
 Unlike cookie-based LinkedIn scrapers or single-row lookup scripts, this skill uses batch MCP tools (`find_work_emails` up to 25 people per call, `find_linkedin_profiles` up to 25 names per call, `verify_emails` up to 50 addresses per call), previews search counts free before spending credits, and automatically refunds credits whenever no verified work email is found.
 
@@ -30,7 +30,7 @@ Unlike cookie-based LinkedIn scrapers or single-row lookup scripts, this skill u
 
 ## Prerequisites
 
-- Connect the hosted remote MCP server `https://peoplesearch.im/api/mcp` (supports OAuth 2.1 PKCE or `Authorization: Bearer sk_sift_...`) or configure the local stdio bridge `npx -y peoplesearch-mcp` with `PEOPLESEARCH_API_KEY`.
+- Connect the hosted remote MCP server `https://peoplesearch.im/api/mcp` (supports OAuth 2.1 PKCE or `Authorization: Bearer sk_sift_...`) or configure the local stdio bridge `npx -y peoplesearch-mcp@1.9.4` with `PEOPLESEARCH_API_KEY`.
 - Network access to `https://peoplesearch.im/api/mcp` is required.
 - Keyless search previews (`people_search`, `company_search`) work without an account and cost 0 credits. Unlocking profiles, enriching verified work emails, or running live domain intelligence spends prepaid account credits (10 free credits on signup; non-expiring packs from $5 for 100 credits; empty lookups refunded automatically).
 
@@ -43,7 +43,7 @@ Confirm the user's target criteria (role, company or domain, geography, and desi
 ### 2. Preview before spending credits
 
 - For open-ended discovery, call `people_search` (free) first to check the total match count and masked sample before spending credits.
-- Before unlocking more than 10 contacts or enriching a large list, tell the user the maximum credit range (1 credit per profile reveal, 1 credit per live-verified work email, misses refunded) and confirm they want to proceed.
+- Before unlocking more than 10 contacts or enriching a large list, tell the user the maximum credit range (1 credit per profile unlocked by `find_people`; 2 credits per work email found by name and 3 per email found from a LinkedIn URL via `find_work_emails`; 2 credits per profile found by `find_linkedin_profiles`; 1 credit per address checked by `verify_emails`; nothing is charged when no result is found) and confirm they want to proceed.
 - Always use batch tools (`find_work_emails` up to 25 rows per call, `find_linkedin_profiles` up to 25 rows per call, `verify_emails` up to 50 rows per call) instead of single-row loops.
 - For company briefings, combine `domain_intel`, `tech_stack`, and `company_jobs` (1 credit each).
 
@@ -75,10 +75,11 @@ Expected result:
 - **Risk level:** `safe` (read-only external API/MCP queries; modifies no local repository files or external user accounts).
 - **Network and cost:** Sends search parameters and target names/domains to `https://peoplesearch.im/api/mcp`. Paid tools deduct credits from the user's PeopleSearch.im balance; always preview free and confirm credit caps on bulk runs.
 - **Credentials:** Keep `PEOPLESEARCH_API_KEY` or OAuth tokens in environment variables or client secret stores; never echo keys into output tables, logs, or tracked files.
-- **Compliance:** People who requested opt-out are excluded automatically; never use this skill to scrape behind a logged-in LinkedIn session.
+- **Compliance:** The vendor states that opt-out requests are honored; confirm the lawful basis for outreach in the user's jurisdiction before sending, and never use this skill to scrape behind a logged-in LinkedIn session.
+- **Before running the bridge:** Review the npm package before running the stdio bridge; an unpinned npx -y executes the latest published code.
 
 ## Sources and related skills
 
-- Upstream repository: [founden-bot/peoplesearch-mcp](https://github.com/founden-bot/peoplesearch-mcp) (MIT License)
+- Upstream repository: [founden-bot/peoplesearch-mcp](https://github.com/founden-bot/peoplesearch-mcp) (MIT License; full upstream license retained at [LICENSE](LICENSE))
 - MCP overview and setup docs: [https://peoplesearch.im/mcp](https://peoplesearch.im/mcp)
-- Context7 live documentation: `/founden-bot/peoplesearch-mcp`
+- Context7 library ID, if indexed: `/founden-bot/peoplesearch-mcp`
