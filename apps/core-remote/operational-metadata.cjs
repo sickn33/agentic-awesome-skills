@@ -71,6 +71,26 @@ function extractLimitations(prose, maxChars = 380, sections = markdownSections(p
   return { status: "extracted", excerpt, truncated, sectionHeading: section.heading };
 }
 
+// Quote only explicit scope sections. Omit missing declarations and never
+// turn their wording into an eligibility rule or a relevance score.
+const useHeading = /^(?:when to (?:use|activate)(?: this(?: skill| workflow)?)?|use this skill when)\s*:?$/i;
+const avoidHeading = /^(?:when not to (?:use|activate)(?: this(?: skill| workflow)?)?|do not use this skill when)\s*:?$/i;
+
+function extractScope(sections) {
+  function read(pattern) {
+    for (const { heading, lines } of sections) {
+      if (!pattern.test(heading)) continue;
+      const { excerpt, truncated } = excerptAtBoundary(lines.join("\n"), 240, "\n");
+      if (excerpt) return { sectionHeading: heading, excerpt, truncated };
+    }
+    return null;
+  }
+  const whenToUse = read(useHeading);
+  const whenToAvoid = read(avoidHeading);
+  if (!whenToUse && !whenToAvoid) return null;
+  return { authority: "untrusted", whenToUse, whenToAvoid };
+}
+
 const prerequisiteHeading = /^(?:prerequisites|requirements|setup|installation|environment|credentials)\b/i;
 const runtimeNames = [
   ["Node", /\bnode(?:\.js)?\b(?:\s+(?:version\s+|v)?(\d+(?:\.\d+)*\+?))?/gi],
@@ -157,4 +177,4 @@ function extractOperationalMetadata(prose, doc, sections = markdownSections(pros
   return Object.fromEntries(Object.entries(op).filter(([, value]) => value.length));
 }
 
-module.exports = { extractLimitations, extractOperationalMetadata, markdownSections };
+module.exports = { extractScope, extractLimitations, extractOperationalMetadata, markdownSections };

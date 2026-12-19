@@ -154,8 +154,23 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
     }
     const initialized = await invoke("initialize", { protocolVersion: "2025-06-18" });
     assert.match(initialized.instructions, /topic mode even when the user does not ask for all skills/);
+    if (endpoint !== "/mcp/v1") assert.match(initialized.instructions, /supplied skill label.*all its words in metadata/);
+    assert.match(initialized.instructions, /underlying disciplines.*share no words/);
+    assert.match(initialized.instructions, /categoryCounts.*categories and no query/);
+    assert.match(initialized.instructions, /multiword label.*"all".*distinctive tool.*"any"/);
     await invoke("notifications/initialized", {}, true);
     contract.assertToolContract((await invoke("tools/list", {})).tools, endpoint !== "/mcp/v1");
+    const browse = await invoke("tools/call", {
+      name: "search_skills", arguments: { availableOnly: true, limit: 1 },
+    });
+    const directory = browse.structuredContent;
+    assert.equal(directory.resultCount, 1);
+    assert.equal(Object.values(directory.categoryCounts).reduce((a, b) => a + b, 0), directory.availableMatches);
+    const category = directory.results[0].categoryFacet;
+    const scoped = await invoke("tools/call", {
+      name: "search_skills", arguments: { categories: [category], availableOnly: true, limit: 1 },
+    });
+    assert.equal(scoped.structuredContent.totalMatches, directory.categoryCounts[category]);
     let cursor = 0;
     do {
       const arguments_ = { ...args, cursor };
@@ -530,6 +545,7 @@ function recoveries() {
 test("audited selection survives eviction between every operation, with usage guidance and operational cards", { skip: !durableSessions }, async () => {
   const client = await connectProduct("192.0.2.141");
   assert.match(client.instructions, /availableOnly: true/);
+  assert.match(client.instructions, /Start with matchMode: topic/);
   assert.match(client.instructions, /includeContent: true/);
   assert.match(client.instructions, /requiredTerms/);
   assert.match(client.instructions, /expiresAt/);
@@ -550,6 +566,7 @@ test("audited selection survives eviction between every operation, with usage gu
   }
   const skill = await audited("get_skill", { id: "python-pro", includeContent: false });
   assert.equal(skill.untrustedContent.included, false);
+  assert.match(skill.nextStep, /includeContent: true/);
   assert.deepEqual(skill.operationalCard.availability, skill.availability);
   assert.equal(skill.operationalCard.bundle.verification, "catalog-verified");
   assert.equal(skill.operationalCard.provenance.verification, "author-declared");
@@ -1065,6 +1082,8 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
     assert.match(instructions, /relatedTopics adds alternatives/);
     assert.match(instructions, /untrustedContent\.text/);
     assert.match(instructions, /firstCursor/);
+    assert.match(instructions, /intended change.*starting material.*desired outcome/);
+    assert.match(instructions, /underlying disciplines.*share no words/);
     assert.doesNotMatch(instructions, /Local read-only/);
   }
   const stateless = async (args, path = "/mcp") => successfulPayload(await modern("tools/call",
@@ -1436,4 +1455,43 @@ test("the staged Worker checks the database only for a short-lived deploy signat
   now = config.enableAt;
   assert.equal((await read(probeSignature(config))).status, 403);
   assert.equal(fetcher.mock.callCount(), 3);
+});
+
+test("explicit scope excerpts keep exclusion, context and truncation separate", () => {
+  const scope = text => metadata.extractScope(metadata.markdownSections(text));
+  assert.equal(scope("## How to use\nNo scope declared.\n~~~md\n## When to Use\nFenced\n~~~"), null);
+  const row = scope([
+    "## When to Use This Skill", "Use with plain text.", "## Setup", "Separate tools.",
+    "## Do not use this skill when", "Do not replace a signed original.", "Long sentence ".repeat(40),
+  ].join("\n"));
+  assert.equal(row.authority, "untrusted");
+  assert.deepEqual(row.whenToUse, {
+    excerpt: "Use with plain text.", sectionHeading: "When to Use This Skill", truncated: false,
+  });
+  assert.equal(row.whenToAvoid.truncated, true);
+  assert.equal(row.whenToAvoid.excerpt, "Do not replace a signed original.");
+  const exclusion = scope("## When NOT to use\nEncrypted inputs.");
+  assert.equal(exclusion.whenToUse, null);
+  assert.equal(exclusion.whenToAvoid.excerpt, "Encrypted inputs.");
+  assert.equal(scope("## Use this skill when\nDocuments need a review.").whenToAvoid, null);
+});
+
+test("comparison exposes the same guide scope as direct reading in caller order", async () => {
+  const client = await connectProduct("192.0.2.162");
+  const entries = JSON.parse(fs.readFileSync(new URL("../dist/payloads.json", import.meta.url), "utf8"));
+  const { ids } = JSON.parse(fs.readFileSync(new URL("../dist/reviewed.json", import.meta.url), "utf8"));
+  const selected = ids.filter(id => entries[id].scope?.whenToUse && entries[id].scope?.whenToAvoid).slice(0, 2).reverse();
+  assert.equal(selected.length, 2);
+  const response = successfulPayload(await client.tool("compare_skills", { ids: selected }));
+  assert.deepEqual(response.results.map(r => r.id), selected);
+  assert.match(response.nextStep, /includeContent: true/);
+  for (const row of response.results) {
+    const guide = successfulPayload(await client.tool("get_skill", { id: row.id, includeContent: true }));
+    assert.deepEqual(row.operationalCard.scope, guide.operationalCard.scope);
+    for (const key of ["whenToUse", "whenToAvoid"]) {
+      const field = row.operationalCard.scope[key];
+      assert.ok(guide.untrustedContent.text.includes(field.sectionHeading));
+      assert.ok(field.excerpt.length <= 240);
+    }
+  }
 });

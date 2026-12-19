@@ -218,6 +218,40 @@ in topic mode.
 
 ### Discover skills about a topic
 
+The agent interprets the goal and chooses the skills. For a task, first
+identify what the user wants done, what good output looks like and which
+steps depend on a particular tool or format. Search for each distinct
+capability in its own vocabulary. A guide can teach a relevant technique
+without mentioning the final file type. Keep every user constraint when
+checking the combined result.
+
+For example, laying out a long report requires readable text and a
+consistent page structure. The agent can look for typography and editorial
+composition independently of PDF creation. A guide to extracting text
+from a PDF serves a different purpose. Check actual instructions before
+recommending a guide, explain where adaptation is needed and disclose
+any missing capability.
+
+Check what the user starts with and what must change. The same object
+can be an input, an output or the subject of an audit. If two plausible
+interpretations need different skills, use project context to resolve
+them or ask one focused question. Read the relevant guides before
+committing to a choice. If they only discuss the subject, try a different
+method or search for the uncovered capability. A useful answer may
+identify a gap. Ground each recommendation in the relevant passage.
+A tool may have features that the skill never explains. Distinguish
+those features from the steps documented in the guide.
+
+When the vocabulary is unfamiliar, browse without words. Request the
+first page with `{"availableOnly":true,"limit":1}`. If the complete
+category directory fits the guidance budget, `categoryCounts` lists the
+active areas and sizes. Choose an area by meaning and pass its name in
+`categories`, leaving `query` unset. For example, use
+`{"categories":["design"],"availableOnly":true}`. Follow `nextCursor`
+for further pages. A category is one way into the catalog. Check other
+areas when work spans disciplines. If the directory is absent, unfiltered
+pagination still reaches every entry in scope.
+
 Use `matchMode: "topic"` for ordinary requests about a domain, a technology, or
 an outcome. Convert the request into a focused search and supply related names,
 tools and subtopics as alternatives in `relatedTopics`. For example:
@@ -268,8 +302,21 @@ mode. Core runs only the requested search.
 | Both concepts anywhere in the indexed text | `{"query":"accessibility","requiredTerms":["keyboard"],"matchMode":"topic"}` |
 | Either accessibility or WCAG, always with keyboard | `{"query":"accessibility","relatedTopics":["WCAG"],"requiredTerms":["keyboard"],"matchMode":"topic"}` |
 
-Keep mandatory terms separate from alternatives. A topic that also appears
-in `requiredTerms` already matches every row satisfying those requirements.
+Each alternative in `relatedTopics` can match without the main topic.
+In the last example both alternatives still require `keyboard`. A topic
+that also appears in `requiredTerms` already matches every row satisfying
+those requirements.
+
+For a specific multiword label, try `"all"` to match the words in any
+order in metadata. If none of the candidates fit, try a distinctive tool
+or format name in `"any"`. For example, `"postgres"` can also find IDs
+starting with `postgresql`. Keep the task constraints when comparing
+results. A rare word can be incidental. For a broader search, use
+`"topic"` with established spellings in `relatedTopics`.
+
+When citing search results, copy IDs from the returned rows. Verify an ID
+from another source separately with `get_skill`.
+
 For an endpoint-readable guide, add `availableOnly: true`. If you already
 know the ID, use `get_skill` with `includeContent: true` and read
 `untrustedContent.text`. A `matchSnippet` describes the skill and may omit the
@@ -279,7 +326,7 @@ On the first page, optional details help the agent plan its next call.
 
 | Detail | How to use it |
 |---|---|
-| `idInitialCursors` | Jump by the first character of an ID. If this map contains `"r": 111`, pass `cursor: 111` with the same inputs to start at the first matching ID beginning with `r`. |
+| `idInitialCursors` | Jump by the first character of an ID. The first query word can have a different initial. If this map contains `"r": 111`, pass `cursor: 111` with the same inputs to start at the first matching ID beginning with `r`. |
 | `exactIdMatch` | If the normalized query is a matching ID, `cursor` addresses it within the filtered results. Check `contentAvailable` before reading. |
 | `catalogTermCounts` | Counts for up to 32 indexed tokens or adjacent pairs before filters, availability and intersections. These counts exclude ID prefix matching. |
 | `categoryCounts` | A map from normalized category to the number of active matches across all pages. |
@@ -288,7 +335,12 @@ On the first page, optional details help the agent plan its next call.
 | `nextStep` | A possible refinement or a way to recover from an empty or out-of-range page. |
 
 Topic and field counts can overlap. Their `firstCursor` points to the first
-matching row or is null if there are none. Use offsets with the same catalog,
+matching row or is null if there are none. A topic or field may also
+include `cursors` when its matches extend beyond the first page. The
+array contains all offsets for that group or is omitted. For example,
+when two terms describe alternative methods, the agent can inspect a
+less common method even if the first page is full of the other one.
+An offset points to a result, not a relevance score. Use offsets with the same catalog,
 query and filters. A jump does not inspect the skipped pages. Follow every
 `nextCursor` for comprehensive coverage. Restart at zero when changing a
 search. First-page diagnostics have a 3 KiB budget. A count section that
