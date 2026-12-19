@@ -66,9 +66,14 @@ Each key in `imports` is a canonical skill path under `skills/`. Group by `sourc
 
 Use a separate report only when the details warrant one, for example custom license terms or substantial bundled changes.
 
-### Read-only upstream pilot
+### Read-only upstream monitoring
 
-The optional `monitor` object records the GitHub repository ID, upstream path and tree OID, notice path and Git blob OID, cadence and adaptation type. Null identities remain unverified. Confirm identity, tree and license at the adopted revision before enrolling or repinning. A declared source is not proof of an exact copy. Keep the existing protected provenance rules for all changes. The monitor never writes the ledger or skills.
+During intake, enroll recoverable sources explicitly in the same `imports` row. Check the public repository ID, default branch, document, directory tree and nearest notice. Keep the credited source unchanged. Record a verified redirect in `canonicalRepo`. Use `.` for a repository root and `entry` for a YAML skill. A missing baseline notice has a null hash. The monitor can detect a new file at the selected notice path but cannot establish licensing terms.
+
+- For an adopted revision, record the tree and notice OIDs at `upstreamCommit`. Without a retrievable import revision, use `monitor.observedFrom` for the first immutable observation. Never promote a snapshot to an import pin, adaptation review or verification date. An unchanged observation says nothing about local edits or earlier drift.
+- For historical or self-published sources without import metadata, inspect the addition commit, explicit credits, publisher links and distinctive content. A name match alone is insufficient. Record the evidence category and bind the original metadata with `provenance_hash` in the credit sync script. Recheck any changed provenance before refreshing that hash.
+- Use `watch: repository` or `watch: project` for indirect activity when the exact skill cannot be located. Preserve a documented former path and commit to detect reappearance. Use `availability` for inaccessible repositories. A returning name requires an identity review. No automatic remapping occurs.
+- Hosted monitoring accepts only a reviewed, fixed public Markdown endpoint in the script. It compares SHA-256 digests without credentials, redirects or execution. Leave generic websites, locked downloads and ambiguous copies unenrolled.
 
 The Monday 04:17 UTC scan includes all enrolled sources. The other six daily scans only cover priority sources. Manual runs on main cover both. To run locally with Python 3.10+ and an authenticated GitHub CLI, use:
 
@@ -76,7 +81,7 @@ The Monday 04:17 UTC scan includes all enrolled sources. The other six daily sca
 npm run monitor:upstream -- --scope weekly --state .tmp/upstream/weekly.json --output .tmp/upstream/weekly
 ```
 
-Use separate state and output paths for daily runs. The job summary groups findings by repository. The JSON report maps each source to affected AAS skills, local adaptations, observed and adopted revisions, file changes and flags. Compare the pinned trees directly when a provider's comparison UI truncates the file list. No upstream instruction or script is executed. Keyword flags cover changed SKILL.md lines only. Always inspect the entire bundle before adopting a change.
+Use separate state and output paths for daily runs. The job summary groups findings by repository. The JSON report maps each source to affected AAS skills, local adaptations, observed and adopted revisions, file changes and flags. The coverage.json artifact lists unenrolled and retired IDs against the tracked catalog. Check those gaps at intake. GitHub queries batch repository identities, immutable trees and notices. Only changed skill trees need detailed REST comparisons. The run allows 850 total requests including up to 160 optional text reads. Incomplete comparisons stay visible even when details are unavailable. Compare the pinned trees directly when a provider's comparison UI truncates the file list. No upstream instruction or script is executed. Keyword flags cover selected changed skill document lines only. Always inspect the entire bundle before adopting a change.
 
 The optional local state tracks observations independently from adoption. To suppress a routine repeat in the new-findings count, copy a reviewed report item's exact key and fingerprint into the state's `dismissed` map. Priority findings stay visible. A new tree or notice invalidates the dismissal. The Actions cache only deduplicates observations and can expire. An empty cache repeats findings without losing the comparison baseline.
 

@@ -1,4 +1,4 @@
-"""Read-only pilot for reviewed AAS upstream paths. Never download or run a checkout."""
+"""Read-only monitoring of AAS upstream paths. Never download or run a checkout."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +18,10 @@ SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[a-z0-9][a-z0-9-]*/[a-z0-9_.-]+")
 FIELDS = {"repositoryId", "upstreamPath", "upstreamTree", "licensePath", "licenseHash",
           "trackingMode", "adaptationType"}
+PUBLISHERS = {"https://docs.dbos.dev/": "dbos-inc/agent-skills",
+              "https://docs.convex.dev": "get-convex/agent-skills",
+              "AppDeploy (MIT)": "appdeploy-ai/skills"}
+HOSTED = {"taasky": "https://docs.taasky.ai/.well-known/agent-skills/default/skill.md"}
 REGULAR = {"100644", "100755"}
 RISK = {
     "credentials": r"\b(?:api[_ -]?key|token|password|authorization|secret|credential)s?\b",
@@ -32,27 +36,64 @@ def validate_tracking(sid, row):
     t = row.get("monitor")
     if "monitor" not in row:
         return
-    if not isinstance(t, dict) or set(t) != FIELDS:
+    if isinstance(t, dict) and t.get("watch") == "hosted":
+        if (set(t) != {"watch", "sha256", "trackingMode"} or sid not in HOSTED
+                or row["source"] != HOSTED[sid] or t["trackingMode"] != "weekly"
+                or not isinstance(t["sha256"], str) or not re.fullmatch("[0-9a-f]{64}", t["sha256"])):
+            raise ValueError(f"{sid}: invalid hosted document")
+        return
+    optional = {"observedFrom", "canonicalRepo", "entry", "watch", "evidence", "metadataHash",
+                "formerPath", "formerCommit"}
+    if not isinstance(t, dict) or not FIELDS <= set(t) <= FIELDS | optional:
         raise ValueError(f"{sid}: invalid monitor fields")
-    if (not isinstance(row.get("source"), str) or not isinstance(row.get("upstreamCommit"), str)
-            or not re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)*", sid)
-            or not REPO.fullmatch(row["source"]) or row["source"].split("/")[1] in (".", "..")
-            or not SHA.fullmatch(row["upstreamCommit"] or "")):
-        raise ValueError(f"{sid}: invalid source or pin")
-    for field in ("upstreamPath", "licensePath"):
+    if not re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)*", sid):
+        raise ValueError("Invalid skill path")
+    if not isinstance(row.get("source"), str):
+        raise ValueError(f"{sid}: invalid source")
+    source = PUBLISHERS.get(row["source"], row["source"])
+    for repo in (source, t.get("canonicalRepo", row["source"])):
+        if not isinstance(repo, str) or len(repo) > 140 or not REPO.fullmatch(repo) or repo.split("/")[1] in (".", ".."):
+            raise ValueError(f"{sid}: invalid repository")
+    if ("metadataHash" in t or "evidence" in t) and (t.get("evidence") not in ("import-history", "attribution",
+            "author-repository", "content-match") or not isinstance(t.get("metadataHash"), str)
+            or not re.fullmatch("[a-f0-9]{64}", t["metadataHash"])):
+        raise ValueError(f"{sid}: invalid provenance")
+    watch = t.get("watch", "skill")
+    if watch not in ("skill", "repository", "project", "availability"):
+        raise ValueError(f"{sid}: invalid watch")
+    if t.get("entry", "SKILL.md") not in ("SKILL.md", "skill.yaml"):
+        raise ValueError(f"{sid}: invalid entry")
+    paths = ["upstreamPath", "licensePath"]
+    if "formerPath" in t or "formerCommit" in t:
+        if (watch != "repository" or not isinstance(t.get("formerCommit"), str)
+                or not SHA.fullmatch(t["formerCommit"]) or "formerPath" not in t):
+            raise ValueError(f"{sid}: invalid historical path")
+        paths.append("formerPath")
+    for field in paths:
         path = t[field]
-        if (not isinstance(path, str) or not re.fullmatch(r"[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*", path)
+        if field == "upstreamPath" and path == ".":
+            continue
+        if (not isinstance(path, str) or len(path) > 1024 or not re.fullmatch(r"[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*", path)
                 or set(path.split("/")) & {".", ".."}):
             raise ValueError(f"{sid}: invalid {field}")
+    if watch in ("availability", "repository") and t["upstreamPath"] != ".":
+        raise ValueError(f"{sid}: expected repository root")
+    pin = t.get("observedFrom", row.get("upstreamCommit"))
+    if (pin is not None or watch != "availability") and (not isinstance(pin, str) or not SHA.fullmatch(pin)):
+        raise ValueError(f"{sid}: invalid baseline")
     if t["adaptationType"] not in ("mirror", "adapted", "hardened", "derived", "unverified"):
         raise ValueError(f"{sid}: invalid adaptation type")
     if t["trackingMode"] not in ("weekly", "daily"):
         raise ValueError(f"{sid}: invalid cadence")
     if t["repositoryId"] is None and t["upstreamTree"] is None and t["licenseHash"] is None:
-        if t["adaptationType"] == "unverified":
+        if t["adaptationType"] == "unverified" and watch in ("skill", "availability"):
             return
+    if watch == "availability":
+        raise ValueError(f"{sid}: unexpected identity")
     if (type(t["repositoryId"]) is not int or t["repositoryId"] <= 0
-            or not all(isinstance(t[k], str) and SHA.fullmatch(t[k]) for k in ("upstreamTree", "licenseHash"))):
+            or not isinstance(t["upstreamTree"], str) or not SHA.fullmatch(t["upstreamTree"])
+            or (t["licenseHash"] is not None and
+                (not isinstance(t["licenseHash"], str) or not SHA.fullmatch(t["licenseHash"])))):
         raise ValueError(f"{sid}: incomplete identity")
 
 
@@ -61,20 +102,35 @@ class Unavailable(Exception):
 
 
 class Github:
-    def __init__(self, budget=600):
+    def __init__(self, budget=850):
         self.budget = budget
         self.calls = 0
+        self.text_calls = 0
 
-    def get(self, endpoint):
+    def request(self, *args):
         if self.calls >= self.budget:
             raise Unavailable("request budget exhausted")
         self.calls += 1
         try:
             response = subprocess.run(
-                ["gh", "api", "--hostname", "github.com", "--method", "GET", "repos/" + endpoint],
+                ["gh", "api", "--hostname", "github.com", *args],
                 capture_output=True, timeout=30, check=False)
         except subprocess.TimeoutExpired:
             raise Unavailable("timeout") from None
+        if args[0] == "graphql" and response.stdout:
+            payload = json.loads(response.stdout)
+            if not isinstance(payload, dict) or not isinstance(payload.get("errors", []), list):
+                raise Unavailable("invalid response")
+            errors = payload.get("errors", [])
+            if not all(isinstance(e, dict) for e in errors):
+                raise Unavailable("invalid response")
+            if any(e.get("type") == "RATE_LIMITED" for e in errors):
+                self.budget = 0
+                raise Unavailable("GitHub 429")
+            if all(e.get("type") == "NOT_FOUND" for e in errors) and isinstance(payload.get("data"), dict) and payload["data"]:
+                return payload["data"]
+            if errors or not response.returncode:
+                raise Unavailable("incomplete GitHub query")
         if response.returncode:
             code = re.search(rb"HTTP (\d{3})", response.stderr)
             status = code[1].decode() if code else "error"
@@ -83,13 +139,102 @@ class Github:
             raise Unavailable("GitHub " + status)
         return json.loads(response.stdout)
 
+    def hosted(self, sid):
+        if self.calls >= self.budget:
+            raise Unavailable("request budget exhausted")
+        self.calls += 1
+        try:
+            # Fixed public URL only, no redirects, config files, tokens or proxy environment.
+            result = subprocess.run(
+                ["curl", "-q", "--proto", "=https", "--silent", "--fail", "--max-time", "15",
+                 "--max-filesize", "160000", "--write-out", "%{http_code}", HOSTED[sid]],
+                env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=20, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            raise Unavailable("document unavailable") from None
+        raw = result.stdout[:-3]
+        if (result.returncode or result.stdout[-3:] != b"200" or not raw.startswith(b"---")
+                or not re.search(rb"(?m)^name: taasky\s*$", raw)):
+            raise Unavailable("document unavailable")
+        return hashlib.sha256(raw).hexdigest()
+
+    def get(self, endpoint):
+        return self.request("--method", "GET", "repos/" + endpoint)
+
+    def query(self, fields):
+        return self.request("graphql", "-f", "query=query {" + " ".join(fields) + "}")
+
+    def snapshots(self, groups):
+        # Resolve immutable commits first. All subsequent reads use the exact SHA.
+        heads, errors, objects = {}, {}, collections.defaultdict(dict)
+        repos = sorted(groups)
+        for start in range(0, len(repos), 20):
+            chunk = repos[start:start + 20]
+            try:
+                data = self.query([
+                    'r%d:repository(owner:"%s",name:"%s"){databaseId nameWithOwner isPrivate '
+                    'defaultBranchRef{target{oid}}}' % (i, *r.split("/")) for i, r in enumerate(chunk)])
+            except (Unavailable, ValueError, TypeError, KeyError) as exc:
+                for repo in chunk:
+                    errors[repo] = str(exc) if isinstance(exc, Unavailable) else "invalid response"
+                continue
+            for i, repo in enumerate(chunk):
+                try:
+                    info = data["r" + str(i)]
+                    if not info or info["isPrivate"] or info["nameWithOwner"].lower() != repo:
+                        raise Unavailable("repository unavailable or renamed")
+                    if any(item["identity"][0] != info["databaseId"] or not item["identity"][0]
+                           for item in groups[repo].values()):
+                        raise Unavailable("identity unverified")
+                    head = info["defaultBranchRef"]["target"]["oid"]
+                    if not SHA.fullmatch(head):
+                        raise Unavailable("invalid head")
+                    heads[repo] = head
+                except (Unavailable, TypeError, AttributeError, KeyError) as exc:
+                    errors[repo] = str(exc) if isinstance(exc, Unavailable) else "invalid response"
+
+        paths = sorted({(r, item[k]) for r in heads for item in groups[r].values()
+                        for k in ("path", "licensePath")} |
+                       {(r, skill["formerPath"]) for r in heads for item in groups[r].values()
+                        for skill in item["skills"].values() if "formerPath" in skill})
+        for start in range(0, len(paths), 64):
+            chunk = paths[start:start + 64]
+            by_repo = collections.defaultdict(list)
+            for i, (r, path) in enumerate(chunk):
+                expr = heads[r] + ":" + ("" if path == "." else path)
+                by_repo[r].append(f'p{i}:object(expression:{json.dumps(expr)}){{oid __typename}}')
+            try:
+                data = self.query(['r%d:repository(owner:"%s",name:"%s"){%s}' %
+                                   (i, *r.split("/"), " ".join(fields))
+                                   for i, (r, fields) in enumerate(by_repo.items())])
+                for i, r in enumerate(by_repo):
+                    result = data["r" + str(i)]
+                    if not result:
+                        errors[r] = "repository unavailable"
+                        continue
+                    for j, (repo, path) in enumerate(chunk):
+                        if repo != r:
+                            continue
+                        obj = result["p" + str(j)]
+                        if obj is not None:
+                            if not SHA.fullmatch(obj["oid"]):
+                                raise Unavailable("invalid object")
+                            objects[r][path] = (obj["__typename"], obj["oid"])
+            except (Unavailable, ValueError, TypeError, KeyError) as exc:
+                for r in by_repo:
+                    errors[r] = str(exc) if isinstance(exc, Unavailable) else "invalid response"
+        return heads, errors, objects
+
     def tree(self, repo, commit):
         data = self.get(f"{repo}/git/trees/{commit}?recursive=1")
         if not isinstance(data, dict) or data.get("truncated") is not False:
             raise Unavailable("incomplete tree")
-        return {entry["path"]: (entry["mode"], entry["sha"]) for entry in data["tree"]}
+        return {".": ("040000", data["sha"]),
+                **{entry["path"]: (entry["mode"], entry["sha"]) for entry in data["tree"]}}
 
     def text(self, repo, oid):
+        if self.text_calls >= 160:
+            raise Unavailable("text budget exhausted")
+        self.text_calls += 1
         if not SHA.fullmatch(oid):
             raise Unavailable("invalid blob")
         obj = self.get(f"{repo}/git/blobs/{oid}")
@@ -117,11 +262,12 @@ def fingerprint(*values):
 
 def inspect_path(api, repo, item, current, previous):
     path, lic = item["path"], item["licensePath"]
-    entry = path + "/SKILL.md"
+    prefix = "" if path == "." else path + "/"
+    entry = prefix + item["entry"]
     tree = current.get(path)
     notice = current.get(lic)
     flags = item["flags"]
-    if not notice or notice[0] != "100644" or notice[1] != item["licenseHash"]:
+    if (notice and notice[0] not in REGULAR) or (notice[1] if notice else None) != item["licenseHash"]:
         flags.append("license changed" if notice else "license missing")
     item["observedTree"] = tree[1] if tree else None
     item["observedLicense"] = notice[1] if notice else None
@@ -140,7 +286,7 @@ def inspect_path(api, repo, item, current, previous):
         raise Unavailable("baseline mismatch")
     files = []
     for name in sorted(old.keys() | current.keys()):
-        if not name.startswith(path + "/") or old.get(name) == current.get(name):
+        if name == "." or not name.startswith(prefix) or old.get(name) == current.get(name):
             continue
         modes = {t[name][0] for t in (old, current) if name in t}
         if modes == {"040000"}:
@@ -166,60 +312,94 @@ def inspect_path(api, repo, item, current, previous):
 
 
 def scan(records, api, daily=False):
+    hosted = {}
     groups = collections.defaultdict(dict)
     for sid, row in sorted(records.items()):
         validate_tracking(sid, row)
         t = row.get("monitor")
         if not t or (daily and t["trackingMode"] != "daily"):
             continue
-        key = (t["upstreamPath"], row["upstreamCommit"], t["licensePath"])
-        group = groups[row["source"]]
+        if t.get("watch") == "hosted":
+            hosted[sid] = row
+            continue
+        key = (t["upstreamPath"], t.get("observedFrom", row["upstreamCommit"]), t["licensePath"],
+               t.get("watch", "skill") if t["repositoryId"] else "availability", t.get("entry", "SKILL.md"))
+        group = groups[t.get("canonicalRepo", row["source"])]
         identity = (t["repositoryId"], t["upstreamTree"], t["licenseHash"])
         if key in group and group[key]["identity"] != identity:
             raise ValueError("Inconsistent source mapping")
         item = group.setdefault(key, dict(path=key[0], pin=key[1], licensePath=key[2],
-                                          identity=identity, baseTree=identity[1], licenseHash=identity[2],
+                                          watch=key[3], entry=key[4], identity=identity,
+                                          baseTree=identity[1], licenseHash=identity[2],
                                           skills={}, flags=[], files=[], status="unknown"))
-        item["skills"][sid] = {"adaptation": t["adaptationType"], "changes": row["changes"]}
-    if not groups:
+        item["skills"][sid] = {"adaptation": t["adaptationType"], "changes": row["changes"],
+                               "adopted": row["upstreamCommit"], "observationOnly": "observedFrom" in t}
+        if "formerPath" in t:
+            item["skills"][sid].update(formerPath=t["formerPath"], formerCommit=t["formerCommit"])
+    if not groups and not hosted:
         raise ValueError("Empty monitor scope")
+    for sid, row in hosted.items():
+        key = HOSTED[sid]
+        base = row["monitor"]["sha256"]
+        try:
+            digest = api.hosted(sid)
+            status, flags = ("unchanged" if digest == base else "document"), []
+        except Unavailable as exc:
+            status, flags, digest = "unknown", [str(exc)], None
+        yield dict(key=key, repo="Hosted documents", watch="hosted", path=key, pin=None,
+                   head=None, status=status, flags=flags, files=[], baseDigest=base,
+                   observedDigest=digest, fingerprint=fingerprint(key, base, digest, status),
+                   skills={sid: dict(adaptation="unverified", changes=row["changes"],
+                                     adopted=None, observationOnly=True)})
+    heads, errors, objects = api.snapshots(groups)
     for repo, group in sorted(groups.items()):
         previous = {}
-        head = None
-        error = None
-        try:
-            info = api.get(repo)
-            if info["full_name"].lower() != repo or info["private"]:
-                raise Unavailable("identity changed")
-            if any(item["identity"][0] != info["id"] for item in group.values()):
-                raise Unavailable("identity unverified")
-            head = api.get(repo + "/commits/HEAD")["sha"]
-            if not SHA.fullmatch(head):
-                raise Unavailable("invalid head")
-            current = api.tree(repo, head)
-        except Unavailable as exc:
-            error = str(exc)
-        except (ValueError, KeyError, TypeError):
-            error = "invalid response"
+        head = heads.get(repo)
+        current = None
         for item in group.values():
             item.update(repo=repo, head=head)
             try:
-                if error:
-                    raise Unavailable(error)
-                item["status"] = inspect_path(api, repo, item, current, previous)
+                if repo in errors:
+                    raise Unavailable(errors[repo])
+                obj = objects[repo].get(item["path"])
+                notice = objects[repo].get(item["licensePath"])
+                tree = obj[1] if obj and obj[0] == "Tree" else None
+                license_oid = notice[1] if notice else None
+                item.update(observedTree=tree, observedLicense=license_oid)
+                if license_oid != item["licenseHash"] or (notice and notice[0] != "Blob"):
+                    item["flags"].append("license changed" if notice else "license missing")
+                restored = [sid for sid, skill in item["skills"].items()
+                            if skill.get("formerPath") in objects[repo]]
+                if restored:
+                    item["restored"] = restored
+                    item["flags"].append("former path present")
+                if not tree:
+                    item["status"] = "missing"
+                elif tree == item["baseTree"]:
+                    item["status"] = "unchanged"
+                elif item["watch"] != "skill":
+                    item["status"] = "project"
+                else:
+                    item["status"] = "changed"
+                    if current is None:
+                        current = api.tree(repo, head)
+                    item["status"] = inspect_path(api, repo, item, current, previous)
             except Unavailable as exc:
                 item["flags"].append(str(exc))
             except (ValueError, TypeError, KeyError):
                 item["flags"].append("invalid response")
             item["flags"] = sorted(set(item["flags"]))
             item["key"] = f'{repo}/{item["path"]}@{item["pin"]}:{item["licensePath"]}'
-            item["fingerprint"] = fingerprint(item["key"], item["identity"], item.get("observedTree"),
-                                              item.get("observedLicense"), item["status"], item["flags"])
+            if item["watch"] != "skill":
+                item["key"] += ":" + item["watch"]
+            item["fingerprint"] = fingerprint(
+                item["key"], item["identity"], item.get("observedTree"), item.get("observedLicense"),
+                item["status"], item["flags"], *([item["restored"]] if item.get("restored") else []))
             yield item
 
 
 def priority(item):
-    if item["status"] in ("unknown", "missing") or any(
+    if item.get("restored") or item["status"] in ("unknown", "missing", "changed") or any(
             x.startswith(("license", "notice", "code", "text not")) for x in item["flags"]):
         return 0
     if item["flags"]:
@@ -241,9 +421,15 @@ def make_report(items, state, scope, calls, now):
     items.sort(key=lambda i: (i["priority"], not i["new"], i["repo"], i["path"]))
     metrics = dict(time=now, scope=scope, requests=calls, skills=sum(counts.values()),
                    attention=sum(i["priority"] == 0 for i in items),
-                   repositories=len({i["repo"] for i in items}), paths=len(items),
+                   repositories=len({i["repo"] for i in items if i["watch"] != "hosted"}), paths=len(items),
                    status=dict(counts), newFindings=sum(i["new"] and i["priority"] < 3
                                                        and not i["dismissed"] for i in items))
+    metrics["coverage"] = dict(collections.Counter(
+        "observed" if skill["observationOnly"] else "pinned" if skill["adopted"] else "unverified"
+        for item in items if item["watch"] in ("skill", "hosted") for skill in item["skills"].values()))
+    metrics["textNotInspected"] = sum(len(i["skills"]) for i in items if "text not inspected" in i["flags"])
+    metrics["scopeByKind"] = dict(collections.Counter(
+        item["watch"] for item in items for _ in item["skills"]))
     state["history"] = (state.get("history", []) + [metrics])[-64:]
     return {"metrics": metrics, "items": items}
 
@@ -254,14 +440,19 @@ def markdown(report):
     lines = [f'# AAS upstream monitor · {m["scope"]}', '',
              f'{m["time"]} · {m["skills"]} skills · {m["repositories"]} repositories · '
              f'{m["paths"]} source groups · {m["requests"]} requests', '',
-             '| Skill directory | Skills |', '|---|---:|']
+             f'{m["coverage"].get("pinned", 0)} pinned skill mappings · '
+             f'{m["coverage"].get("observed", 0)} observed from first snapshot · '
+             f'{m["skills"] - sum(m["coverage"].values())} indirect or unavailable sources. '
+             'Project activity alone cannot establish a skill update.', '',
+             '| Source comparison | Skills |', '|---|---:|']
     for code, label in (("unknown", "Not verified"), ("missing", "Path missing"),
-                        ("document", "SKILL.md changed"), ("support", "Support files only"),
+                        ("changed", "Tree changed, details incomplete"), ("project", "Project activity only"),
+                        ("document", "Skill document changed"), ("support", "Support files only"),
                         ("unchanged", "Same tree")):
         lines.append(f'| {label} | {counts.get(code, 0)} |')
     lines += ['', f'**{m["newFindings"]} new or changed findings** since the previous observation.',
-              'License changes are checked separately, including on unchanged trees. '
-              'Signals cover names, modes and selected SKILL.md text changes. '
+              'Tracked notices are checked separately, including on unchanged trees. '
+              'Signals cover names, modes and selected document text changes. '
               'They do not certify safety, license compatibility or review.', '']
     groups = {}
     for i in report["items"]:
@@ -271,16 +462,20 @@ def markdown(report):
         lines.append(f'### {repo}')
         for i in items:
             url = f'https://github.com/{repo}'
-            path = quote(i["path"])
-            links = f'[base]({url}/tree/{i["pin"]}/{path})'
+            path = "" if i["path"] == "." else quote(i["path"])
+            links = f'[base]({url}/tree/{i["pin"]}/{path})' if i["pin"] else f'[repository]({url})'
+            if i["watch"] == "hosted":
+                links = f'[document]({i["path"]})'
             if i["head"]:
                 links += f' · [observed]({url}/tree/{i["head"]}/{path})'
                 if i["flags"] and any(f.startswith("license") for f in i["flags"]):
                     links += f' · [license]({url}/blob/{i["head"]}/{quote(i["licensePath"])})'
             tag = 'dismissed' if i["dismissed"] else ('new' if i["new"] else 'seen')
             names = ", ".join(f'`{sid}`' for sid in i["skills"])
-            labels = ', '.join([i["status"], *i["flags"]])
-            count = "file comparison unavailable" if i["status"] in ("missing", "unknown") else f'{len(i["files"])} file changes'
+            labels = ', '.join([i["watch"], i["status"], *i["flags"]])
+            count = "file comparison unavailable" if i["status"] in ("missing", "unknown", "project", "changed") else f'{len(i["files"])} file changes'
+            if i["watch"] == "hosted":
+                count = "digest only"
             lines.append(f'- **{tag}** {names} — {labels} · {count} · {links}')
         lines.append('')
     return "\n".join(lines) + "\n"
@@ -294,6 +489,18 @@ def write_atomic(path, text):
     Path(f.name).replace(path)
 
 
+def inventory(records, root):
+    # The Actions checkout is sparse. Inspect tracked paths without reading skill bodies.
+    raw = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD", "--", "skills/"],
+                                  cwd=root, timeout=60)
+    live = {name[7:-9] for name in raw.decode().split("\0") if name.endswith("/SKILL.md")}
+    if not live:
+        raise ValueError("Empty catalog")
+    enrolled = {sid for sid in live if records.get(sid, {}).get("monitor")}
+    return {"catalog": len(live), "enrolled": len(enrolled),
+            "untracked": sorted(live - enrolled), "retired": sorted(records.keys() - live)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", choices=["daily", "weekly"], default="weekly")
@@ -303,18 +510,27 @@ def main():
     root = Path(__file__).resolve().parents[2]
     ledger = json.loads((root / "data/source-credits.json").read_text(encoding="utf-8"))
     state = json.loads(args.state.read_text()) if args.state.exists() else {}
+    coverage = inventory(ledger["imports"], root)
+    active = {sid: row for sid, row in ledger["imports"].items() if sid not in coverage["retired"]}
     api = Github()
-    items = list(scan(ledger["imports"], api, args.scope == "daily"))
+    items = list(scan(active, api, args.scope == "daily"))
     report = make_report(items, state, args.scope, api.calls, datetime.now(timezone.utc).isoformat())
     summary = markdown(report)
+    if len(summary.encode()) > 950000:
+        summary = summary.encode()[:940000].decode("utf-8", errors="ignore").rsplit("\n", 1)[0]
+        summary += "\n\nSummary shortened. See report.json for all findings.\n"
+    summary += (f'\nCatalog coverage across all schedules: {coverage["enrolled"]}/{coverage["catalog"]}. '
+                'See coverage.json for unenrolled and retired IDs.\n')
+    write_atomic(args.output / "coverage.json", json.dumps(coverage, indent=2) + "\n")
     write_atomic(args.output / "history.json", json.dumps(state["history"], indent=2) + "\n")
     write_atomic(args.output / "report.json", json.dumps(report, indent=2) + "\n")
     write_atomic(args.output / "report.md", summary)
     write_atomic(args.state, json.dumps(state, indent=2) + "\n")
     print(json.dumps(report["metrics"]))
-    if any("request budget exhausted" in i["flags"] or
-           set(i["flags"]) & {"GitHub 401", "GitHub 403", "GitHub 429"} for i in items) or all(
-            i["status"] == "unknown" for i in items):
+    failures = {"request budget exhausted", "GitHub 401", "GitHub 403", "GitHub 429",
+                "incomplete GitHub query", "timeout", "invalid response", "GitHub error"}
+    if (api.budget == 0 or any(failures.intersection(i["flags"]) for i in items)
+            or all(i["status"] == "unknown" for i in items)):
         sys.exit("Incomplete coverage. See report.")
 
 
