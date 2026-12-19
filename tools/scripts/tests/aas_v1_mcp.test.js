@@ -323,6 +323,9 @@ test("MCP initialization imposes the agent-owned capability coverage contract", 
   assert.match(response.result.instructions, /how they will recognize success/i);
   assert.match(response.result.instructions, /additional focused questions only when/i);
   assert.match(response.result.instructions, /not as automatic skill selections/i);
+  assert.match(response.result.instructions, /Batch alternative terms.*relatedTopics/);
+  assert.match(response.result.instructions, /Reuse earlier results.*same catalog and selection/);
+  assert.match(response.result.instructions, /For project stack composition only:\nWhen the user requests stack composition/);
   assert.match(response.result.instructions, /underlying disciplines.*share no words/);
   assert.match(response.result.instructions, /categoryCounts.*categories and no query/);
   assert.match(response.result.instructions, /intended change.*starting material.*desired outcome.*constraints/);

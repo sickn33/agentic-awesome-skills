@@ -19,10 +19,10 @@ function nextStep(input, page, topics) {
   const filtered = requiredTerms.length || tags.length || categories.length;
   const parts = [];
   if (empty && queryTokens.length) {
-    parts.push('Search for the underlying work separately from its output format. To explore categories, try "any" with limit 1, no query and no filters except availableOnly.');
+    parts.push("Batch short alternatives for the underlying work in topic mode with relatedTopics. Omit optional format terms. For categories, use browseCategories if present, then browse with no query.");
   }
   if (!empty && (matchMode === "topic" || page.resultCount > 1)) {
-    parts.push("Compare plausible candidates now. Check the action and outcome with get_skill and includeContent: true. Refine for missing capabilities.");
+    parts.push("Compare plausible candidates. Verify action and outcome with get_skill and includeContent: true. For gaps, batch alternatives in topic mode via relatedTopics.");
   }
   if (empty && filtered) parts.push("Check filters and requiredTerms. Keep the constraints your task needs.");
   if (empty && matchMode === "topic" && queryTokens.some(term => /\p{Script=Han}{5}/u.test(term))) {
@@ -61,7 +61,7 @@ function nextStep(input, page, topics) {
     }
   }
   if (page.nextCursor !== null && queryTokens.length) {
-    parts.push("Follow nextCursor for complete coverage. Jumps by ID initial via idInitialCursors can skip matches.");
+    parts.push("For an inventory, follow nextCursor. Jumps by ID initial via idInitialCursors can skip matches.");
   }
   return parts.join(" ") || undefined;
 }
@@ -99,6 +99,7 @@ function addCounts(page, fields) {
 }
 
 const MAX_GROUP_CURSORS = 32;
+const MAX_METADATA_IDS = 96;
 
 function countMatches(rows, mask, cursor) {
   for (const { bit, row, cursors } of rows) {
@@ -127,6 +128,9 @@ function searchGuidance(input, topicPositions, literal) {
   const fields = topicPositions ? [FIELD_METADATA, FIELD_HEADING, FIELD_BODY, FIELD_REPEATED].map(bit => ({
     bit, cursors: [], row: { field: formatMatchedFields(bit)[0], count: 0, firstCursor: null },
   })) : [];
+  // Give the agent addresses for later metadata hits in catalog order.
+  // Never publish a prefix if the complete set exceeds either budget.
+  let offPageMetadataIds = input.availableOnly && topicPositions ? [] : null;
   const categories = new Map();
   const initials = new Map();
   // Reuse the local token checks for filtering and page explanations. Keep
@@ -149,10 +153,15 @@ function searchGuidance(input, topicPositions, literal) {
       categories.set(skill.category, (categories.get(skill.category) || 0) + 1);
       if (matches) {
         countMatches(groups, matches.membership[position], cursor);
-        countMatches(fields, matches.fields[position], cursor);
+        const mask = matches.fields[position];
+        countMatches(fields, mask, cursor);
+        if (offPageMetadataIds && cursor >= input.limit && (mask & FIELD_METADATA)) {
+          if (offPageMetadataIds.length === MAX_METADATA_IDS) offPageMetadataIds = null;
+          else offPageMetadataIds.push(skill.id);
+        }
       }
     },
-    finish(page) {
+    finish(page, readableSkills) {
       const browsing = !keys.length && !input.tags.length && !input.categories.length;
       const advice = nextStep(input, page, topics);
       if (advice) page.nextStep = advice;
@@ -161,12 +170,22 @@ function searchGuidance(input, topicPositions, literal) {
         if (row.count > 1 && row.count < page.totalMatches && row.count === cursors.length
           && cursors.at(-1) >= page.resultCount) row.cursors = cursors;
       }
+      // On a miss, save the separate directory lookup. Deduplicate raw names
+      // before normalization and never include discovery-only categories.
+      let browseCategories;
+      if (!page.totalMatches && queryTokens.length && readableSkills.length) {
+        const labels = new Set();
+        for (const skill of readableSkills) labels.add(skill.category);
+        browseCategories = sortedUnique([...labels].map(normalizeCategory));
+      }
       addCounts(page, {
         idInitialCursors: page.nextCursor !== null && initials.size > 1 ? Object.fromEntries(initials) : null,
         topicCounts: relatedTopics.length ? topics : null,
         fieldCounts: fields.length && page.nextCursor !== null ? fields.map(field => field.row) : null,
         catalogTermCounts: terms.length > 1 || (terms.length && topicPositions && !page.totalMatches) ? terms : null,
+        browseCategories,
         categoryCounts: (browsing || page.nextCursor !== null) && categories.size ? categoryCounts(categories) : null,
+        offPageMetadataIds: offPageMetadataIds?.length ? offPageMetadataIds : null,
       });
     },
   };

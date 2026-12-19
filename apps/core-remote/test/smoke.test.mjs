@@ -166,6 +166,11 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
     const directory = browse.structuredContent;
     assert.equal(directory.resultCount, 1);
     assert.equal(Object.values(directory.categoryCounts).reduce((a, b) => a + b, 0), directory.availableMatches);
+    const miss = await invoke("tools/call", {
+      name: "search_skills", arguments: { query: "zznotacatalogtermzz", availableOnly: true },
+    });
+    assert.equal(miss.structuredContent.totalMatches, 0);
+    assert.deepEqual(miss.structuredContent.browseCategories, Object.keys(directory.categoryCounts).sort());
     const category = directory.results[0].categoryFacet;
     const scoped = await invoke("tools/call", {
       name: "search_skills", arguments: { categories: [category], availableOnly: true, limit: 1 },
@@ -1079,6 +1084,9 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   const client = await connectProduct("192.0.2.177");
   const discover = (await modern("server/discover")).data.result;
   for (const instructions of [discover.instructions, client.instructions]) {
+    assert.match(instructions, /clear fit.*includeContent: true.*compare_skills before opening full guides/);
+    assert.match(instructions, /only states the goal.*technique.*independently of the object or format/);
+    assert.match(instructions, /Continue for unresolved needs.*requested inventories/);
     assert.match(instructions, /relatedTopics adds alternatives/);
     assert.match(instructions, /untrustedContent\.text/);
     assert.match(instructions, /firstCursor/);
@@ -1115,6 +1123,18 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   });
   assert.equal(invalid.data.result.structuredContent.code, "AAS_INPUT_QUERY_INVALID");
   assert.doesNotMatch(JSON.stringify(invalid.data.result), /invalidfixture/);
+  const directory = { query: "stripe", matchMode: "topic", availableOnly: true, limit: 1 };
+  const first = await stateless(directory);
+  assert.ok(first.offPageMetadataIds.length);
+  assert.deepEqual(first, successfulPayload(await client.tool("search_skills", directory)));
+  const later = [];
+  for (let cursor = first.nextCursor; cursor !== null;) {
+    const page = await stateless({ ...directory, cursor, limit: 50 });
+    assert.equal(page.offPageMetadataIds, undefined);
+    later.push(...page.results.filter(r => r.matchedFields.includes("metadata")).map(r => r.id));
+    cursor = page.nextCursor;
+  }
+  assert.deepEqual(first.offPageMetadataIds, later);
   const union = { query: "python", matchMode: "topic", relatedTopics: ["a11y", "accessibility"], limit: 1 };
   for (const path of ["/mcp", "/mcp/full"]) {
     const result = await stateless(union, path);

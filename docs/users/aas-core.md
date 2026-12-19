@@ -225,6 +225,19 @@ capability in its own vocabulary. A guide can teach a relevant technique
 without mentioning the final file type. Keep every user constraint when
 checking the combined result.
 
+Group alternative names and techniques for one capability into a single
+topic search. Use one distinctive term or established phrase per entry.
+Check `topicCounts` for alternatives beyond the first page. When one
+guide clearly fits, read it directly with `includeContent: true`. On the
+hosted endpoint, `compare_skills` can screen two to six candidates in one
+call before you open full guides. A missing excerpt leaves the question open.
+
+Read every proposed guide in full. Reuse earlier reads from the same
+catalog and selection. Check companion files when they could affect the
+answer. Continue for unresolved requirements or meaningful alternatives.
+Once the evidence supports the recommendation, answer. For an inventory,
+always complete pagination. For a project stack, check every capability.
+
 For example, laying out a long report requires readable text and a
 consistent page structure. The agent can look for typography and editorial
 composition independently of PDF creation. A guide to extracting text
@@ -242,7 +255,10 @@ identify a gap. Ground each recommendation in the relevant passage.
 A tool may have features that the skill never explains. Distinguish
 those features from the steps documented in the guide.
 
-When the vocabulary is unfamiliar, browse without words. Request the
+When the vocabulary is unfamiliar, browse without words. An empty first
+page for a query may include `browseCategories`, a complete alphabetical
+list of areas in the readable catalog before filters. Choose a category
+directly from it to skip the directory lookup. If absent, request the
 first page with `{"availableOnly":true,"limit":1}`. If the complete
 category directory fits the guidance budget, `categoryCounts` lists the
 active areas and sizes. Choose an area by meaning and pass its name in
@@ -327,6 +343,7 @@ On the first page, optional details help the agent plan its next call.
 | Detail | How to use it |
 |---|---|
 | `idInitialCursors` | Jump by the first character of an ID. The first query word can have a different initial. If this map contains `"r": 111`, pass `cursor: 111` with the same inputs to start at the first matching ID beginning with `r`. |
+| `offPageMetadataIds` | With `availableOnly: true` in topic mode, all IDs on subsequent pages flagged `metadata`, in catalog order. Use these addresses with `get_skill` or hosted `compare_skills`. The list is omitted above 96 IDs or if it exceeds the remaining budget. It excludes matches found only in headings or body text. A direct lookup does not count as reading a search page. |
 | `exactIdMatch` | If the normalized query is a matching ID, `cursor` addresses it within the filtered results. Check `contentAvailable` before reading. |
 | `catalogTermCounts` | Counts for up to 32 indexed tokens or adjacent pairs before filters, availability and intersections. These counts exclude ID prefix matching. |
 | `categoryCounts` | A map from normalized category to the number of active matches across all pages. |
