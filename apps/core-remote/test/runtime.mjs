@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 
 // Wrangler exposes imported .bin files as an ArrayBuffer.
-export default Uint8Array.from(readFileSync(new URL("../dist/catalog.bin", import.meta.url))).buffer;
+const file = new URL(import.meta.url).searchParams.has("topics") ? "../dist/topics.bin" : "../dist/catalog.bin";
+export default Uint8Array.from(readFileSync(new URL(file, import.meta.url))).buffer;
 
 export class DurableObject {
   constructor(ctx, env) {

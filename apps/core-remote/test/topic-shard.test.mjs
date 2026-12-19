@@ -1,42 +1,50 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { encodeTopicShard, readTopicShard } from "../topic-shard.cjs";
+import topics from "../topic-shard.cjs";
 import search from "../../../tools/lib/aas-v1/search.js";
 
-function nameOf(bytes) {
-  return createHash("sha256").update(bytes).digest("hex") + ".txt";
-}
+const { packTopics, openTopics } = topics;
 
-test("topic reads select whole encoded keys, including first and last rows", () => {
+test("binary topic lookup preserves whole keys, wide positions and empty buckets", () => {
   const keys = [
     "api key", "api", "a", "C++", "__proto__", "constructor", "toString",
     'a\n"other"\t[15]', 'text"quoted\\', "数据库", "résumé", "🚀",
   ];
   const entries = keys.map((key, index) => [key, [index * 16 + 1, index * 16 + 4]]);
-  const encoded = encodeTopicShard(Object.fromEntries(entries));
-  const results = new Map();
-  readTopicShard(encoded, nameOf(encoded), [...keys].reverse().concat(["ap", "other", "quoted"]), results);
-  assert.deepEqual(results, new Map(entries));
-  const subset = new Map();
-  readTopicShard(encoded, nameOf(encoded), ["a", "absent"], subset);
-  assert.deepEqual(subset, new Map([entries[2]]));
-  const empty = encodeTopicShard({});
-  readTopicShard(empty, nameOf(empty), ["api"], subset);
-  assert.equal(subset.size, 1);
+  entries.push(["wide", [0, 0xffff, 0x10000, 0xffffffff]], ["empty", []]);
+  for (const count of [1, 64]) {
+    const { bytes, directory } = packTopics(new Map(entries), count);
+    const lookup = openTopics(Uint8Array.from(bytes).buffer, directory);
+    const terms = [...entries.map(([key]) => key)].reverse().concat(["ap", "other", "quoted", "api"]);
+    const results = lookup(terms);
+    assert.deepEqual(results, new Map(entries));
+    results.get("api")[0] = 100;
+    assert.deepEqual(lookup(["api", "absent"]), new Map([entries[1]]));
+    assert.deepEqual(lookup([]), new Map());
+  }
+  assert.equal(openTopics(new ArrayBuffer(0), null), undefined);
 });
 
-test("a missing lookup cannot hide a truncated, stale or invalid shard", () => {
-  const data = encodeTopicShard({ api: [2] });
-  const result = new Map();
-  const altered = encodeTopicShard({ api: [1] });
-  assert.throws(() => readTopicShard(altered, nameOf(data), ["other"], result));
-  for (const bad of [data.subarray(0, -1), Buffer.from('aas-topic-v2\n'), Buffer.from("{}\n")]) {
-    assert.throws(() => readTopicShard(bad, nameOf(bad), ["missing"], result));
+test("corruption fails closed even when a requested term does not exist", () => {
+  const { bytes, directory } = packTopics(new Map([["api", [1, 2]]]), 1);
+  const broken = Buffer.from(bytes);
+  broken[broken.length - 1] ^= 1;
+  const damagedIndex = Buffer.from(bytes);
+  damagedIndex[1] ^= 1;
+  const unavailable = { code: "AAS_TOPIC_INDEX_UNAVAILABLE", category: "unavailable" };
+  for (const input of [broken, bytes.subarray(0, -1), bytes.subarray(0, 2), damagedIndex]) {
+    assert.throws(() => openTopics(input, directory)(["other"]), unavailable);
   }
-  const invalid = Buffer.from('aas-topic-v1\n"api"\tnull\n');
-  assert.throws(() => readTopicShard(invalid, nameOf(invalid), ["api"], result));
-  assert.equal(result.size, 0);
+  for (const count of [0, -1, 0.1, 65537]) {
+    assert.throws(() => openTopics(bytes, { ...directory, count })(["api"]), unavailable);
+  }
+  const changed = packTopics(new Map([["api", [3, 4]]]), 1);
+  assert.throws(() => openTopics(changed.bytes, directory)(["api"]), unavailable);
+  assert.throws(() => packTopics(new Map([["bad\0key", [4]]])));
+  for (const value of [-1, 0x100000000, 1.5, NaN]) {
+    assert.throws(() => packTopics(new Map([["bad", [value]]]), 1));
+  }
+  assert.throws(() => packTopics(new Map(), 0));
 });
 
 test("hosted topic masks preserve duplicate postings, zero masks and page boundaries", () => {
@@ -58,4 +66,26 @@ test("hosted topic masks preserve duplicate postings, zero masks and page bounda
   assert.deepEqual(all.results.map(row => row.id), ["alpha", "beta", "delta"]);
   assert.deepEqual(all.results[0].matchedFields, ["metadata", "headings", "body", "repeated"]);
   assert.deepEqual(all.results[1].matchedFields, []);
+});
+
+test("hosted candidates keep the union of topics and the full intersection with required terms", () => {
+  const skills = ["a", "b", "c", "d", "e"].map(id => ({
+    id, name: id, description: "API design", category: "development", tags: [], triggers: [],
+  }));
+  const catalog = { skills: skills.slice(0, 3), discoveryCatalog: { skills } };
+  const postings = new Map([
+    ["api design", [1, 17, 33, 49]], ["design principle", [1, 49]],
+    ["database", [33, 33, 65]], ["required", [1, 33, 49, 65]], ["only", [49]],
+  ]);
+  const input = {
+    query: "api design principles", relatedTopics: ["database", "unmatched term"],
+    matchMode: "topic", requiredTerms: ["required"], limit: 2,
+  };
+  for (const extras of [{}, { cursor: 2 }, { availableOnly: true }, { requiredTerms: ["only"] },
+    { requiredTerms: ["absent"] }, { categories: ["none"] }, { query: "not found" }]) {
+    const args = { ...input, ...extras };
+    const expected = search.searchSkills(catalog, args, postings);
+    assert.deepEqual(search.searchSkills(catalog, args, postings, {}), expected);
+  }
+  assert.equal(search.searchSkills(catalog, input, postings, {}).catalogTotalMatches, 4);
 });

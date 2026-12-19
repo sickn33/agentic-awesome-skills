@@ -4,6 +4,8 @@
   "main": "dist/worker.mjs",
   "compatibility_date": "2026-10-29",
   "compatibility_flags": ["nodejs_compat"],
+  // Skip per-function name wrappers in hot search loops. Keep class exports intact.
+  "keep_names": false,
   "workers_dev": true,
   "preview_urls": false,
   "assets": {

@@ -5,7 +5,8 @@ import { posix } from "node:path";
 import catalogBytes from "./dist/catalog.bin";
 import catalogModule from "./catalog-data.cjs";
 import skillIndex from "../../tools/lib/aas-v1/skill-index.js";
-import topicShards from "./dist/topic-shards.json";
+import topicBytes from "./dist/topics.bin";
+import topicDirectory from "./dist/topic-directory.json";
 import topicIndex from "./topic-shard.cjs";
 import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
@@ -38,35 +39,7 @@ const reviewedCatalog = {
 skillIndex.lockSkillIds(fullCatalog.skills);
 skillIndex.lockSkillIds(reviewedCatalog.skills);
 const { McpServer } = server;
-const { topicShard, readTopicShard } = topicIndex;
-async function lookupTopicPostings(assets, terms) {
-  const shards = new Map();
-  for (const term of terms) {
-    const shard = topicShard(term, topicShards.length);
-    if (!shards.has(shard)) shards.set(shard, []);
-    shards.get(shard).push(term);
-  }
-  const postings = new Map();
-  const entries = [...shards];
-  async function load([shard, shardTerms]) {
-    const asset = topicShards[shard];
-    try {
-      if (!asset) throw new Error("Missing topic shard");
-      const response = await assets.fetch("https://assets.internal/" + asset);
-      if (!response.ok) throw new Error("Missing topic shard");
-      readTopicShard(Buffer.from(await response.arrayBuffer()), asset, shardTerms, postings);
-    } catch {
-      const error = new Error("Topic index unavailable");
-      error.code = "AAS_TOPIC_INDEX_UNAVAILABLE";
-      error.category = "unavailable";
-      throw error;
-    }
-  }
-  // Keep the number of open asset connections bounded even for 32 keys.
-  for (let i = 0; i < entries.length; i += 4)
-    await Promise.all(entries.slice(i, i + 4).map(load));
-  return postings;
-}
+const topicLookup = topicIndex.openTopics(topicBytes, topicDirectory);
 const MAX_BODY = 262144;
 const json = (v, status = 200, headers = {}) =>
   new Response(JSON.stringify(v), {
@@ -436,7 +409,7 @@ export class CoreSession extends DurableObject {
     const catalog = profile === "full" || profile === "legacy" ? fullCatalog : reviewedCatalog;
     const newAudit = req.headers.get("x-new-audit") === "1";
     const initialize = newAudit || body.method === "initialize";
-    const makeServer = () => makeRuntime(this.env, catalog);
+    const makeServer = () => makeRuntime(catalog);
     try {
       if (!this.server) {
         const row = this.readSnapshot();
@@ -522,16 +495,16 @@ export class CoreSession extends DurableObject {
   }
 }
 
-function makeRuntime(env, catalog) {
+function makeRuntime(catalog) {
   return new McpServer({
     root: "/aas", catalog,
-    ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(env.ASSETS, terms) }),
+    ...(topicLookup && { topicLookup }),
   });
 }
 
 async function serveStateless(env, body, profile) {
   const catalog = profile === "reviewed" ? reviewedCatalog : fullCatalog;
-  const runtime = makeRuntime(env, catalog);
+  const runtime = makeRuntime(catalog);
   return statelessRequest(runtime, body, profile === "reviewed", (request, complete) =>
     dispatch(env, runtime, request, profile, catalog, {
       smoke: runtime.clientInfo?.name === SMOKE_CLIENT, complete,

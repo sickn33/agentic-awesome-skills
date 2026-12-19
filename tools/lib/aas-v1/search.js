@@ -164,6 +164,22 @@ function hostedTopicPositions(size) {
   };
 }
 
+// Each topic is an intersection of keys. A match must occur in that
+// group's shortest list, including any globally required terms. Keep the
+// union as a cheap prefilter. The normal checks still decide every match.
+function hostedTopicCandidates(size, groups, required, postings) {
+  const candidates = new Uint8Array(size);
+  for (const { keys } of groups) {
+    let shortest;
+    for (const key of [...keys, ...required]) {
+      const rows = postings.get(key) || [];
+      if (!shortest || rows.length < shortest.length) shortest = rows;
+    }
+    for (const entry of shortest) candidates[decodeTopicPosting(entry).position] = 1;
+  }
+  return candidates;
+}
+
 function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const searchCatalog = catalog.discoveryCatalog || catalog;
   const enabledIds = catalog.discoveryCatalog
@@ -179,6 +195,9 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
     error.category = "unavailable";
     throw error;
   }
+  const candidates = topicMode && prepared
+    ? hostedTopicCandidates(searchCatalog.skills.length, topicGroups, requiredTerms, postings)
+    : null;
   const topicPositions = topicMode
     ? new Map(lookupTerms.map((term) => {
       const byPosition = prepared ? hostedTopicPositions(searchCatalog.skills.length) : new Map();
@@ -201,6 +220,7 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   let catalogTotalMatches = 0;
   let availableMatches = 0;
   for (let position = 0; position < searchCatalog.skills.length; position++) {
+    if (candidates && !candidates[position]) continue;
     const skill = searchCatalog.skills[position];
     const extra = unicode && !literal ? additionalSearchTokens(skill) : null;
     const has = (token) => {

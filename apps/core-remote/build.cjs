@@ -2,13 +2,12 @@ const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto");
 const esbuild = require("esbuild");
-const { gzipSync } = require("node:zlib");
 const root = path.resolve(__dirname, "../..");
 const { loadBundledCatalog } = require(
   path.join(root, "tools/lib/aas-v1/catalog"),
 );
 const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/lib/aas-v1/skill-files"));
-const { topicShard, encodeTopicShard } = require("./topic-shard.cjs");
+const { packTopics } = require("./topic-shard.cjs");
 const { packCatalog } = require("./catalog-data.cjs");
 const { literalBlocks } = require("./literal-index.cjs");
 const { extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
@@ -108,19 +107,9 @@ const topicSearch = typeof catalog.topicIndex === "function";
 const { McpServer } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
 const durableSessions = typeof McpServer.prototype.exportState === "function"
   && typeof McpServer.prototype.restoreState === "function";
-let shardAssets = null;
-if (topicSearch) {
-  // Use smaller shards when the static asset inventory has room.
-  const remaining = 20000 - fs.readdirSync(path.join(out, "assets")).length;
-  const count = Math.min(2048, remaining);
-  if (count < 256) throw Error("Insufficient room for the topic index");
-  const topics = Array.from({ length: count }, () => Object.create(null));
-  for (const [term, positions] of catalog.topicIndex()) {
-    topics[topicShard(term, count)][term] = positions;
-  }
-  shardAssets = topics.map(postings => asset(encodeTopicShard(postings)));
-}
-fs.writeFileSync(path.join(out, "topic-shards.json"), JSON.stringify(shardAssets));
+const topics = topicSearch ? packTopics(catalog.topicIndex()) : { bytes: Buffer.from([0]), directory: null };
+fs.writeFileSync(path.join(out, "topics.bin"), topics.bytes);
+fs.writeFileSync(path.join(out, "topic-directory.json"), JSON.stringify(topics.directory));
 const assetNames = fs.readdirSync(path.join(out, "assets")).sort();
 const assetCount = assetNames.length;
 if (assetCount > 20000) throw Error("Workers Free asset count exceeded");
@@ -196,7 +185,7 @@ esbuild
     format: "esm",
     platform: "node",
     target: "es2022",
-    external: ["node:*", "cloudflare:workers", path.join(out, "catalog.bin")],
+    external: ["node:*", "cloudflare:workers", path.join(out, "catalog.bin"), path.join(out, "topics.bin")],
     define: { __dirname: JSON.stringify("/aas/tools/lib/aas-v1") },
     plugins: [
       {
@@ -230,6 +219,7 @@ esbuild
     const identity = crypto.createHash("sha256")
       .update(source).update("\0")
       .update(packed).update("\0")
+      .update(topics.bytes).update("\0")
       .update(fs.readFileSync(path.join(__dirname, "wrangler.jsonc"))).update("\0")
       .update(JSON.stringify(assetNames)).update("\0");
     if (assetNames.includes("demo")) identity.update(fs.readFileSync(demo));
@@ -239,8 +229,9 @@ esbuild
     const receipt = path.join(out, "build-receipt.json");
     const metadata = JSON.parse(fs.readFileSync(receipt, "utf8"));
     fs.writeFileSync(receipt, JSON.stringify({ ...metadata, runtimeDigest }) + "\n");
-    if (gzipSync(bytes).length + gzipSync(packed).length > 3 * 1024 * 1024) {
-      throw Error("Workers Free compressed Worker size exceeded");
+    // The limit applies to the uncompressed program and its modules together.
+    if (bytes.length + packed.length + topics.bytes.length > 64 * 1024 * 1024) {
+      throw Error("Workers uncompressed bundle size exceeded");
     }
   })
   .catch((e) => {

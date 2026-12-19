@@ -10,6 +10,7 @@ const { topicSearch, durableSessions } = JSON.parse(fs.readFileSync(new URL("../
 let source = fs
   .readFileSync(new URL("../dist/worker.mjs", import.meta.url), "utf8")
   .replace('"./catalog.bin"', JSON.stringify(new URL("./runtime.mjs", import.meta.url).href))
+  .replace('"./topics.bin"', JSON.stringify(new URL("./runtime.mjs?topics", import.meta.url).href))
   .replaceAll(
     '"cloudflare:workers"',
     JSON.stringify(new URL("./runtime.mjs", import.meta.url).href),
@@ -1039,41 +1040,44 @@ test("modern discovery, listings and normal calls use no session storage", async
   assert.equal((await modern("server/discover", {}, { path: "/mcp/v1" })).response.status, 400);
 });
 
-test("topic reads group keys, stay bounded and fail on an unavailable shard", { skip: !topicSearch }, async () => {
-  const { normalizeSearchInput } = await import("../../../tools/lib/aas-v1/search.js");
-  const { topicShard } = await import("../topic-shard.cjs");
-  const shards = JSON.parse(fs.readFileSync(new URL("../dist/topic-shards.json", import.meta.url)));
+test("topic searches use the private index without asset subrequests", { skip: !topicSearch }, async () => {
   const args = {
     query: "api design", matchMode: "topic",
     relatedTopics: ["python", "javascript", "react", "database", "testing", "user interface", "postgresql", "design"],
     limit: 3,
   };
-  const { lookupTerms } = normalizeSearchInput(args);
-  const files = new Set(lookupTerms.map(term => shards[topicShard(term, shards.length)]));
-  const seen = [];
-  let active = 0, peak = 0;
+  let reads = 0;
   const options = { ip: "192.0.2.173", env: { ...env, ASSETS: {
-    async fetch(url) {
-      seen.push(new URL(url).pathname.slice(1));
-      peak = Math.max(peak, ++active);
-      await Promise.resolve();
-      active--;
-      return env.ASSETS.fetch(url);
-    },
+    async fetch() { reads++; return new Response(null, { status: 404 }); },
   } } };
-  const run = () => modern("tools/call", { name: "search_skills", arguments: args }, options);
-  successfulPayload(await run());
-  assert.deepEqual(new Set(seen), files);
-  assert.equal(seen.length, files.size);
-  assert.equal(peak, Math.min(4, files.size));
-  options.env.ASSETS = { fetch: async () => new Response(null, { status: 404 }) };
-  const { data } = await run();
-  assert.equal(data.result.isError, true);
-  assert.equal(data.result.structuredContent.code, "AAS_TOPIC_INDEX_UNAVAILABLE");
-  options.env.ASSETS = { fetch: async () => new Response("aas-topic-v1\n") };
-  const corrupted = await run();
-  assert.equal(corrupted.data.result.isError, true);
-  assert.equal(corrupted.data.result.structuredContent.code, "AAS_TOPIC_INDEX_UNAVAILABLE");
+  const lookup = (input) => modern("tools/call", { name: "search_skills", arguments: input }, options);
+  const page = successfulPayload(await lookup(args));
+  assert.equal(page.results.length, 3);
+  assert.equal(successfulPayload(await lookup({ ...args, requiredTerms: ["absentasisfixture"] })).totalMatches, 0);
+  assert.equal(reads, 0);
+  assert.ok(!fs.existsSync(new URL("../dist/assets/topics.bin", import.meta.url)));
+  assert.equal((await worker.fetch(new Request("https://test/topics.bin"), env)).status, 404);
+});
+
+test("a damaged embedded page reports a tool error instead of an empty search", { skip: !topicSearch }, async () => {
+  const { createHash } = await import("node:crypto");
+  const { count } = JSON.parse(fs.readFileSync(new URL("../dist/topic-directory.json", import.meta.url)));
+  const bytes = Buffer.from((await import("./runtime.mjs?topics")).default);
+  const page = createHash("sha256").update("python").digest().readUInt16BE(0) % count;
+  const last = bytes.readUInt32LE(page * 36) - 1;
+  const call = () => modern("tools/call", {
+    name: "search_skills", arguments: { query: "python", matchMode: "topic", limit: 1 },
+  }, { ip: "192.0.2.174" });
+
+  bytes[last] ^= 1;
+  try {
+    const { data } = await call();
+    assert.equal(data.result.isError, true);
+    assert.equal(data.result.structuredContent.code, "AAS_TOPIC_INDEX_UNAVAILABLE");
+  } finally {
+    bytes[last] ^= 1;
+  }
+  assert.ok(successfulPayload(await call()).results.length);
 });
 
 test("parallel stateless file reads match the release, including a support file", async () => {
