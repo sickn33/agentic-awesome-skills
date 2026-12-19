@@ -86,7 +86,7 @@ def validate_tracking(sid, row):
         raise ValueError(f"{sid}: invalid baseline")
     if t["adaptationType"] not in ("mirror", "adapted", "hardened", "derived", "unverified"):
         raise ValueError(f"{sid}: invalid adaptation type")
-    if t["trackingMode"] not in ("weekly", "daily"):
+    if t["trackingMode"] != "weekly":
         raise ValueError(f"{sid}: invalid cadence")
     if t["repositoryId"] is None and t["upstreamTree"] is None and t["licenseHash"] is None:
         if t["adaptationType"] == "unverified" and watch in ("skill", "availability"):
@@ -327,13 +327,13 @@ def inspect_path(api, repo, item, current, previous):
     return "document"
 
 
-def compare_trees(records, api, daily):
+def compare_trees(records, api):
     hosted = {}
     groups = collections.defaultdict(dict)
     for sid, row in sorted(records.items()):
         validate_tracking(sid, row)
         t = row.get("monitor")
-        if not t or (daily and t["trackingMode"] != "daily"):
+        if not t:
             continue
         if t.get("watch") == "hosted":
             hosted[sid] = row
@@ -420,8 +420,8 @@ def compare_trees(records, api, daily):
             yield item
 
 
-def scan(records, api, daily=False):
-    items = list(compare_trees(records, api, daily))
+def scan(records, api):
+    items = list(compare_trees(records, api))
     # Finish all tree comparisons before spending requests on optional text signals.
     changed = [item for item in items if "documents" in item]
     for start in range(0, len(changed), 8):
@@ -552,7 +552,7 @@ def inventory(records, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scope", choices=["daily", "weekly"], default="weekly")
+    parser.add_argument("--scope", choices=["weekly"], default="weekly")
     parser.add_argument("--output", type=Path, required=True, help="Local report directory")
     parser.add_argument("--state", type=Path, required=True, help="Local observation history")
     args = parser.parse_args()
@@ -562,7 +562,7 @@ def main():
     coverage = inventory(ledger["imports"], root)
     active = {sid: row for sid, row in ledger["imports"].items() if sid not in coverage["retired"]}
     api = Github()
-    items = list(scan(active, api, args.scope == "daily"))
+    items = list(scan(active, api))
     report = make_report(items, state, args.scope, api.calls, datetime.now(timezone.utc).isoformat())
     summary = markdown(report)
     if len(summary.encode()) > 950000:
