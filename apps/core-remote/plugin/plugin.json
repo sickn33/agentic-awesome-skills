@@ -16,8 +16,8 @@
         "category": "Developer Tools",
         "defaultPrompt": [
           "Find a skill for an accessibility audit of my website.",
-          "Compare two skills for API design. Which should I try first?",
-          "Find a skill for testing web apps and show me its files."
+          "Compare two SQL optimization skills for a slow query.",
+          "Find a database migration skill and show me its files."
         ],
         "logo": "./assets/aas-logo.png",
         "composerIcon": "./assets/aas-logo.png",
