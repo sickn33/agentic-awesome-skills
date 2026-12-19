@@ -21,6 +21,7 @@ import re
 import select
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -28,9 +29,11 @@ import time
 import unicodedata
 import uuid
 import xml.etree.ElementTree as ET
+import zlib
 from collections.abc import Callable
 from contextlib import closing, suppress
 from pathlib import Path
+from urllib.parse import unquote
 
 # Darwin sys/event.h defines NOTE_EXITSTATUS; Python exposes only NOTE_EXIT.
 NOTE_EXITSTATUS = 0x04000000
@@ -384,8 +387,267 @@ def build_export_args(
     return args
 
 
-def _run_and_verify_export(cli_args: list[str], dest: Path, timeout: float) -> None:
-    """Invoke draw.io CLI and confirm dest was freshly written and non-empty."""
+_PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+_PNG_TEXT_CHUNKS = frozenset({b"tEXt", b"zTXt", b"iTXt"})
+_EMBED_KEYS = frozenset({"mxfile", "mxGraphModel"})
+
+_MAX_EMBED_BYTES = 64 * 1024 * 1024
+_VALID_PNG_DEPTHS: dict[int, frozenset[int]] = {
+    0: frozenset({1, 2, 4, 8, 16}),
+    2: frozenset({8, 16}),
+    3: frozenset({1, 2, 4, 8}),
+    4: frozenset({8, 16}),
+    6: frozenset({8, 16}),
+}
+_SVG_LENGTH_RE = re.compile(r"^(\d*\.?\d+)\s*(?:px|pt|em|%)?$")
+
+
+def _decompress_bounded(buf: bytes, max_bytes: int = _MAX_EMBED_BYTES) -> bytes:
+    """Decompress a bounded PNG text-chunk payload, refusing oversized or truncated streams."""
+    d = zlib.decompressobj()
+    out = d.decompress(buf, max_bytes + 1)
+    if len(out) > max_bytes or not d.eof or d.unconsumed_tail:
+        raise ValueError("compressed PNG payload exceeds limit or is truncated")
+    return out
+
+
+def _parse_embedded_drawio_xml(payload: str, origin: str, *, uncompressed: bool = False) -> ET.Element:
+    """Parse a raw or URL-encoded embedded draw.io payload; accept <mxfile> or <mxGraphModel> roots."""
+    candidate = payload.lstrip("\ufeff").strip()
+    if not candidate:
+        raise ValueError(f"{origin}: embedded diagram payload is empty")
+    if not candidate.startswith("<"):
+        candidate = unquote(candidate).strip()
+    if len(candidate.encode("utf-8")) > _MAX_EMBED_BYTES:
+        raise ValueError(f"{origin}: embedded diagram payload exceeds {_MAX_EMBED_BYTES} bytes")
+    if "<!ENTITY" in candidate.upper():
+        raise ValueError(f"{origin}: embedded diagram payload contains a forbidden <!ENTITY> declaration")
+    try:
+        root = ET.fromstring(candidate)
+    except ET.ParseError as exc:
+        raise ValueError(f"{origin}: embedded payload is not valid XML ({exc})") from exc
+    if root.tag == "mxfile":
+        diagrams = root.findall("diagram")
+        if not diagrams:
+            raise ValueError(f"{origin}: embedded <mxfile> has no <diagram> elements")
+        if uncompressed:
+            for diag in diagrams:
+                if diag.find("mxGraphModel/root") is None:
+                    raise ValueError(
+                        f"{origin}: uncompressed <mxfile> requires every <diagram> to contain <mxGraphModel>/<root>"
+                    )
+    elif root.tag == "mxGraphModel":
+        if root.find("root") is None:
+            raise ValueError(f"{origin}: embedded <mxGraphModel> has no <root> element")
+    else:
+        raise ValueError(f"{origin}: expected <mxfile> or <mxGraphModel> root, got <{root.tag}>")
+    return root
+
+
+def _png_text_payload(chunk_type: bytes, chunk_data: bytes, origin: str) -> tuple[str, str]:
+    """Decode one tEXt/zTXt/iTXt chunk into (keyword, text); raise ValueError on malformed framing."""
+    name = chunk_type.decode("latin-1")
+    key_b, sep, rest = chunk_data.partition(b"\x00")
+    if not sep:
+        raise ValueError(f"{origin}: {name} chunk is missing its NUL separator")
+    if chunk_type == b"tEXt":
+        value_b = rest
+    elif chunk_type == b"zTXt":
+        if len(rest) < 2 or rest[0] != 0:
+            raise ValueError(f"{origin}: malformed {name} chunk framing")
+        value_b = _decompress_bounded(rest[1:], _MAX_EMBED_BYTES)
+    else:  # iTXt: keyword NUL flag method language NUL translated NUL text
+        if len(rest) < 2 or rest[0] not in (0, 1) or rest[1] != 0:
+            raise ValueError(f"{origin}: malformed {name} chunk framing")
+        parts = rest[2:].split(b"\x00", 2)
+        if len(parts) != 3:
+            raise ValueError(f"{origin}: malformed {name} chunk framing")
+        _lang, _translated, text_b = parts
+        if rest[0] == 1:
+            text_b = _decompress_bounded(text_b, _MAX_EMBED_BYTES)
+        value_b = text_b
+    encoding = "utf-8" if chunk_type == b"iTXt" else "latin-1"
+    try:
+        value = value_b.decode(encoding)
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{origin}: {name} text is not valid {encoding} ({exc})") from exc
+    return key_b.decode("latin-1"), value
+
+
+def _verify_png_artifact(data: bytes, *, embed_diagram: bool) -> None:
+    """Validate PNG signature, chunk CRCs, IHDR/IEND, and optionally the embedded draw.io text chunk."""
+    if not data.startswith(_PNG_SIGNATURE):
+        raise ValueError("invalid PNG signature")
+    offset = len(_PNG_SIGNATURE)
+    saw_ihdr = False
+    saw_idat = False
+    idat_closed = False
+    saw_iend = False
+    found_embed = False
+    while offset + 12 <= len(data):
+        length = struct.unpack(">I", data[offset : offset + 4])[0]
+        chunk_type = data[offset + 4 : offset + 8]
+        if length > 0x7FFFFFFF:
+            raise ValueError(f"PNG chunk {chunk_type!r} declares length {length} > 0x7FFFFFFF")
+        if not chunk_type.isalpha():
+            raise ValueError(f"invalid PNG chunk type {chunk_type!r}")
+        chunk_data = data[offset + 8 : offset + 8 + length]
+        crc_end = offset + 12 + length
+        if len(chunk_data) != length or crc_end > len(data):
+            raise ValueError(f"truncated PNG chunk {chunk_type!r}")
+        stored_crc = struct.unpack(">I", data[offset + 8 + length : crc_end])[0]
+        if zlib.crc32(chunk_data, zlib.crc32(chunk_type)) & 0xFFFFFFFF != stored_crc:
+            raise ValueError(f"CRC mismatch in PNG chunk {chunk_type!r}")
+        if not saw_ihdr and chunk_type != b"IHDR":
+            raise ValueError("PNG IHDR must be the first chunk")
+        if chunk_type == b"IHDR":
+            if saw_ihdr:
+                raise ValueError("duplicate PNG IHDR chunk")
+            if len(chunk_data) != 13:
+                raise ValueError(f"invalid IHDR length {len(chunk_data)}")
+            width, height = struct.unpack(">II", chunk_data[:8])
+            if width <= 0 or height <= 0 or width > 0x7FFFFFFF or height > 0x7FFFFFFF:
+                raise ValueError(f"invalid IHDR dimensions {width}x{height}")
+            bit_depth = chunk_data[8]
+            color_type = chunk_data[9]
+            if color_type not in _VALID_PNG_DEPTHS or bit_depth not in _VALID_PNG_DEPTHS[color_type]:
+                raise ValueError(f"invalid IHDR bit depth {bit_depth} for color type {color_type}")
+            saw_ihdr = True
+        elif chunk_type == b"IDAT":
+            if idat_closed:
+                raise ValueError("non-contiguous PNG IDAT chunks")
+            saw_idat = saw_idat or bool(chunk_data)
+        elif chunk_type in _PNG_TEXT_CHUNKS:
+            if embed_diagram:
+                key_b, sep, _rest = chunk_data.partition(b"\x00")
+                if sep and key_b.decode("latin-1") in _EMBED_KEYS:
+                    _keyword, value = _png_text_payload(chunk_type, chunk_data, origin="PNG text chunk")
+                    _parse_embedded_drawio_xml(value, origin="PNG text chunk")
+                    found_embed = True
+            if saw_idat:
+                idat_closed = True
+        elif chunk_type == b"IEND":
+            if length != 0:
+                raise ValueError(f"IEND chunk must be empty, got {length} bytes")
+            saw_iend = True
+            idat_closed = True
+            offset = crc_end
+            break
+        else:
+            if saw_idat:
+                idat_closed = True
+        offset = crc_end
+    if not saw_ihdr:
+        raise ValueError("missing PNG IHDR chunk")
+    if not saw_idat:
+        raise ValueError("missing PNG IDAT chunk")
+    if not saw_iend:
+        raise ValueError("missing PNG IEND chunk")
+    if offset != len(data):
+        raise ValueError("trailing data after PNG IEND")
+    if embed_diagram and not found_embed:
+        raise ValueError("PNG is missing an embedded mxfile/mxGraphModel text chunk")
+
+
+def _svg_positive_length(value: str | None) -> float | None:
+    """Return a positive float length from an SVG length value, or None when absent/invalid/non-positive."""
+    if not value:
+        return None
+    match = _SVG_LENGTH_RE.match(value.strip())
+    if match is None:
+        return None
+    number = float(match.group(1))
+    return number if number > 0 else None
+
+
+def _viewbox_dimensions(root: ET.Element) -> tuple[float, float] | None:
+    """Return (width, height) from a 4-number viewBox when both are positive, else None."""
+    viewbox = root.get("viewBox")
+    if not viewbox:
+        return None
+    parts = viewbox.replace(",", " ").split()
+    if len(parts) != 4:
+        return None
+    try:
+        _min_x, _min_y, width, height = (float(part) for part in parts)
+    except ValueError:
+        return None
+    if width > 0 and height > 0:
+        return width, height
+    return None
+
+
+def _verify_svg_artifact(data: bytes, *, embed_diagram: bool) -> None:
+    """Validate SVG XML root (namespace-aware), dimensions, and optional embedded draw.io payload."""
+    if b"<!ENTITY" in data.upper():
+        raise ValueError("SVG contains a forbidden <!ENTITY> declaration")
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise ValueError(f"invalid SVG XML ({exc})") from exc
+    if root.tag.rsplit("}", 1)[-1] != "svg":
+        raise ValueError(f"expected <svg> root, got <{root.tag}>")
+    has_dims = (
+        _svg_positive_length(root.get("width")) is not None and _svg_positive_length(root.get("height")) is not None
+    ) or _viewbox_dimensions(root) is not None
+    if not has_dims:
+        raise ValueError("<svg> is missing valid positive width/height or viewBox")
+    if embed_diagram:
+        content = root.get("content")
+        if not content:
+            raise ValueError("SVG is missing the content attribute required by --embed-diagram")
+        _parse_embedded_drawio_xml(content, origin="SVG content attribute")
+
+
+def _verify_pdf_artifact(data: bytes) -> None:
+    """Validate the PDF header, startxref pointer, and the %%EOF trailer within the trailing bytes."""
+    if not data.startswith(b"%PDF-"):
+        raise ValueError("missing %PDF- header")
+    if b"startxref" not in data[-2048:]:
+        raise ValueError("missing startxref in trailing 2048 bytes")
+    if b"%%EOF" not in data[-1024:]:
+        raise ValueError("missing %%EOF trailer in trailing 1024 bytes")
+
+
+def _verify_xml_artifact(data: bytes, *, uncompressed: bool = False) -> None:
+    """Validate an XML export: <mxfile> with at least one <diagram>, or an <mxGraphModel> root."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"invalid XML: not valid UTF-8 ({exc})") from exc
+    _parse_embedded_drawio_xml(text, origin="XML export", uncompressed=uncompressed)
+
+
+def verify_exported_artifact(path: Path, fmt: str, *, embed_diagram: bool = False, uncompressed: bool = False) -> None:
+    """Structurally verify a freshly exported artifact (stdlib only: struct, zlib, ElementTree, urllib)."""
+    fmt = fmt.strip().lower()
+    if fmt not in VALID_FORMATS:
+        raise ValueError(
+            f"Unsupported format '{fmt}' for verification. Expected one of: {', '.join(sorted(VALID_FORMATS))}."
+        )
+    data = path.read_bytes()
+    if fmt == "png":
+        _verify_png_artifact(data, embed_diagram=embed_diagram)
+    elif fmt == "svg":
+        _verify_svg_artifact(data, embed_diagram=embed_diagram)
+    elif fmt == "pdf":
+        _verify_pdf_artifact(data)
+    elif fmt == "xml":
+        _verify_xml_artifact(data, uncompressed=uncompressed)
+    else:
+        raise ValueError(f"Unsupported format '{fmt}' for verification.")
+
+
+def _run_and_verify_export(
+    cli_args: list[str],
+    dest: Path,
+    timeout: float,
+    *,
+    fmt: str | None = None,
+    embed_diagram: bool = False,
+    uncompressed: bool = False,
+) -> None:
+    """Invoke draw.io CLI, confirm dest was freshly written, then structurally verify the artifact."""
     prev_mtime_ns = dest.stat().st_mtime_ns if dest.exists() else None
     rc, stdout, stderr = run_drawio_cli(cli_args, timeout=timeout)
     exists_non_empty = dest.is_file() and dest.stat().st_size > 0
@@ -397,15 +659,30 @@ def _run_and_verify_export(cli_args: list[str], dest: Path, timeout: float) -> N
             )
     elif rc != 0 or not freshly_written:
         raise RuntimeError(f"draw.io export failed (rc={rc}) for {dest}:\n{stdout}\n{stderr}")
+    if fmt is not None:
+        try:
+            verify_exported_artifact(dest, fmt, embed_diagram=embed_diagram, uncompressed=uncompressed)
+        except ValueError as exc:
+            raise RuntimeError(f"exported artifact verification failed for {dest}: {exc}") from exc
 
 
-def _export_atomically(dest: Path, make_args: Callable[[Path], list[str]], timeout: float) -> None:
+def _export_atomically(
+    dest: Path,
+    make_args: Callable[[Path], list[str]],
+    timeout: float,
+    *,
+    fmt: str | None = None,
+    embed_diagram: bool = False,
+    uncompressed: bool = False,
+) -> None:
     """Export into a fresh sibling temp file with the same extension, then atomically replace dest."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     suffix = dest.suffix or ".tmp"
     tmp_dest = dest.parent / f".{dest.stem}.{uuid.uuid4().hex[:8]}{suffix}"
     try:
-        _run_and_verify_export(make_args(tmp_dest), tmp_dest, timeout)
+        _run_and_verify_export(
+            make_args(tmp_dest), tmp_dest, timeout, fmt=fmt, embed_diagram=embed_diagram, uncompressed=uncompressed
+        )
         os.replace(tmp_dest, dest)
     finally:
         with suppress(OSError):
@@ -464,7 +741,7 @@ def export_drawio(
             if not (1 <= idx <= total_pages):
                 raise ValueError(f"page_indices value {idx} out of range 1..{total_pages}")
 
-    exported: list[Path] = []
+    targets: list[tuple[Path, Callable[[Path], list[str]], str]] = []
     if all_pages or page_indices is not None:
         target_dir = Path(out_dir or src.parent).resolve()
         selected = pages if all_pages else [pages[i - 1] for i in page_indices]  # type: ignore[union-attr]
@@ -475,39 +752,41 @@ def export_drawio(
             stem = f"{idx:02d}-{slugify_page(dname, idx)}" if multiple else src.stem
             for fmt in page_formats:
                 dest = target_dir / f"{stem}.{fmt}"
-                _export_atomically(
-                    dest,
-                    lambda tmp, _fmt=fmt, _idx=idx: build_export_args(
-                        src,
-                        tmp,
-                        _fmt,
-                        page_index=_idx,
-                        scale=scale,
-                        border=border,
-                        theme=theme,
-                        embed_diagram=embed_diagram,
-                        embed_svg_fonts=embed_svg_fonts,
-                        uncompressed=uncompressed,
-                        crop=crop,
-                    ),
-                    timeout,
+                targets.append(
+                    (
+                        dest,
+                        lambda tmp, _fmt=fmt, _idx=idx: build_export_args(
+                            src,
+                            tmp,
+                            _fmt,
+                            page_index=_idx,
+                            scale=scale,
+                            border=border,
+                            theme=theme,
+                            embed_diagram=embed_diagram,
+                            embed_svg_fonts=embed_svg_fonts,
+                            uncompressed=uncompressed,
+                            crop=crop,
+                        ),
+                        fmt,
+                    )
                 )
-                exported.append(dest)
 
         if "xml" in fmt_list:
             # XML export represents the entire workbook once rather than per page.
             dest = target_dir / f"{src.stem}.xml"
-            _export_atomically(
-                dest,
-                lambda tmp: build_export_args(
-                    src,
-                    tmp,
+            targets.append(
+                (
+                    dest,
+                    lambda tmp: build_export_args(
+                        src,
+                        tmp,
+                        "xml",
+                        uncompressed=uncompressed,
+                    ),
                     "xml",
-                    uncompressed=uncompressed,
-                ),
-                timeout,
+                )
             )
-            exported.append(dest)
     else:
         for fmt in fmt_list:
             if output is not None:
@@ -516,26 +795,57 @@ def export_drawio(
                 target_dir = Path(out_dir or src.parent).resolve()
                 suffix = f"-p{page_index}" if (page_index is not None and fmt != "xml") else ""
                 dest = target_dir / f"{src.stem}{suffix}.{fmt}"
-            _export_atomically(
-                dest,
-                lambda tmp, _fmt=fmt: build_export_args(
-                    src,
-                    tmp,
-                    _fmt,
-                    page_index=page_index,
-                    scale=scale,
-                    border=border,
-                    theme=theme,
-                    embed_diagram=embed_diagram,
-                    embed_svg_fonts=embed_svg_fonts,
-                    uncompressed=uncompressed,
-                    crop=crop,
-                ),
-                timeout,
+            targets.append(
+                (
+                    dest,
+                    lambda tmp, _fmt=fmt: build_export_args(
+                        src,
+                        tmp,
+                        _fmt,
+                        page_index=page_index,
+                        scale=scale,
+                        border=border,
+                        theme=theme,
+                        embed_diagram=embed_diagram,
+                        embed_svg_fonts=embed_svg_fonts,
+                        uncompressed=uncompressed,
+                        crop=crop,
+                    ),
+                    fmt,
+                )
             )
-            exported.append(dest)
 
-    return exported
+    # Transactional multi-file export: stage and verify every sibling temp file first, then swap them in.
+    staged: list[tuple[Path, Path]] = []
+    pending_tmp: Path | None = None
+    try:
+        for dest, make_args, fmt in targets:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            suffix = dest.suffix or ".tmp"
+            tmp_dest = dest.parent / f".{dest.stem}.{uuid.uuid4().hex[:8]}{suffix}"
+            pending_tmp = tmp_dest
+            _run_and_verify_export(
+                make_args(tmp_dest),
+                tmp_dest,
+                timeout,
+                fmt=fmt,
+                embed_diagram=embed_diagram and fmt != "xml",
+                uncompressed=uncompressed,
+            )
+            staged.append((tmp_dest, dest))
+            pending_tmp = None
+        for tmp_dest, dest in staged:
+            os.replace(tmp_dest, dest)
+    finally:
+        leftovers = [tmp_dest for tmp_dest, _dest in staged]
+        if pending_tmp is not None:
+            leftovers.append(pending_tmp)
+        for tmp_dest in leftovers:
+            with suppress(OSError):
+                if tmp_dest.exists():
+                    tmp_dest.unlink()
+
+    return [dest for _tmp_dest, dest in staged]
 
 
 def main(argv: list[str] | None = None) -> int:
