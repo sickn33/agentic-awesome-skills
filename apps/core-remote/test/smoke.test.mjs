@@ -1085,6 +1085,8 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   const discover = (await modern("server/discover")).data.result;
   for (const instructions of [discover.instructions, client.instructions]) {
     assert.match(instructions, /clear fit.*includeContent: true.*compare_skills before opening full guides/);
+    assert.match(instructions, /planning estimate, never a limit/);
+    assert.match(instructions, /specific unanswered question that could change the choice/);
     assert.match(instructions, /only states the goal.*technique.*independently of the object or format/);
     assert.match(instructions, /Continue for unresolved needs.*requested inventories/);
     assert.match(instructions, /relatedTopics adds alternatives/);
