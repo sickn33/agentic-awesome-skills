@@ -94,6 +94,5 @@ Expected result:
 
 `MCPSentinelBaran` (v1.0.2) is a paid CLI that scans MCP servers and skills,
 signs the evidence envelope and exports the JSON this skill verifies; it is
-optional - the checklist above works without it. Its signed evidence passed the
-RiskPilot pilot integration (https://github.com/aurelson101/riskpilot/issues/1).
+optional - the checklist above works without it. Its signed evidence passed 29/29 assertions in the RiskPilot local EVIDENCE pilot (https://github.com/aurelson101/riskpilot/issues/1, PR #2) - 201 on submit, 200 on idempotent replay.
 Store: https://aoodiakdiro0001-ops.github.io/baran-cli-tools/
