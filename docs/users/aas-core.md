@@ -254,6 +254,56 @@ and check the distinct returned IDs against `totalMatches`. Matches are
 candidates for semantic review. If a page is unavailable or the catalog changes
 mid-search, report partial coverage or restart on one catalog identity.
 
+### Choose how to refine the search
+
+An empty phrase search can mean that the words appear separately. A broad
+search can also include skills that mention the topic only once. The agent
+chooses whether to inspect the results, change the query or try a different
+mode. Core runs only the requested search.
+
+| What the agent wants to find | Example arguments for `search_skills` |
+|---|---|
+| An adjacent phrase in the guide or its metadata | `{"query":"keyboard accessibility","matchMode":"topic"}` |
+| Both words anywhere in the metadata | `{"query":"keyboard accessibility","matchMode":"all"}` |
+| Both concepts anywhere in the indexed text | `{"query":"accessibility","requiredTerms":["keyboard"],"matchMode":"topic"}` |
+| Either accessibility or WCAG, always with keyboard | `{"query":"accessibility","relatedTopics":["WCAG"],"requiredTerms":["keyboard"],"matchMode":"topic"}` |
+
+Keep mandatory terms separate from alternatives. A topic that also appears
+in `requiredTerms` already matches every row satisfying those requirements.
+For an endpoint-readable guide, add `availableOnly: true`. If you already
+know the ID, use `get_skill` with `includeContent: true` and read
+`untrustedContent.text`. A `matchSnippet` describes the skill and may omit the
+passage that matched.
+
+On the first page, optional details help the agent plan its next call.
+
+| Detail | How to use it |
+|---|---|
+| `idInitialCursors` | Jump by the first character of an ID. If this map contains `"r": 111`, pass `cursor: 111` with the same inputs to start at the first matching ID beginning with `r`. |
+| `exactIdMatch` | If the normalized query is a matching ID, `cursor` addresses it within the filtered results. Check `contentAvailable` before reading. |
+| `catalogTermCounts` | Counts for up to 32 indexed tokens or adjacent pairs before filters, availability and intersections. These counts exclude ID prefix matching. |
+| `categoryCounts` | A map from normalized category to the number of active matches across all pages. |
+| `topicCounts` | Counts for the query and each distinct alternative after filtering. `relatedTopicIndexes` contains zero-based positions in the original array. Equivalent spellings such as `a11y` and `accessibility` share a row. A single term can match the query and an alias, giving `matchedBy: "both"`. |
+| `fieldCounts` | Counts for each flag in `matchedFields`. If `cursors` is present, it lists every matching offset for that field, up to 32. |
+| `nextStep` | A possible refinement or a way to recover from an empty or out-of-range page. |
+
+Topic and field counts can overlap. Their `firstCursor` points to the first
+matching row or is null if there are none. Use offsets with the same catalog,
+query and filters. A jump does not inspect the skipped pages. Follow every
+`nextCursor` for comprehensive coverage. Restart at zero when changing a
+search. First-page diagnostics have a 3 KiB budget. A count section that
+does not fit is omitted in full. An absent section says nothing about the
+number of matches.
+
+Topic search also recognizes contiguous sequences of two to four Han
+characters inside longer words. For example, `健康分析` can match within
+`用户健康分析报告`. The match cannot cross punctuation or whitespace.
+Technical names retain their spelling, including `HTTPS`, `macOS` and
+`NodeJS`. Some common plurals such as `APIs` and `PDFs` share a topic with
+their singular forms.
+
+### Compare with the web catalog
+
 The web catalog defaults to **All words**, offers **Any word** and explicit
 **Approximate** matching, and supports additional required words. Mode, query,
 required words, and category travel in the URL. Approximate matching is a browser
