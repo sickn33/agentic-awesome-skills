@@ -9,3 +9,9 @@ export function isLocalPreview(hostname: string): boolean {
 export function redactAnalyticsUrl(value: string): string {
   return value.split(/[?#]/, 1)[0];
 }
+
+/** Keep the team's shared Speed Insights allocation for production traffic. */
+export function measureProductionSpeed(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+  return host === 'aaskills.tech' || host === 'www.aaskills.tech';
+}

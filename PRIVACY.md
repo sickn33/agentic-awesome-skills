@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: October 11, 2026
+Last updated: December 19, 2026
 
 This policy applies to the Agentic Awesome Skills (AAS) open-source repository, its packaged skills and plugins, and the companion catalog at <https://aaskills.tech/>.
 
@@ -22,6 +22,7 @@ The hosted catalog is a static application hosted on Vercel. It:
 - creates shareable links containing exact skill IDs and the catalog version in a URL fragment; anyone receiving a link can inspect it, so it should not be treated as private;
 - keeps Workbench imports in browser memory and does not upload them to AAS;
 - uses Vercel Web Analytics for aggregate visit statistics, with query strings and URL fragments removed by AAS before analytics events are sent;
+- uses Vercel Speed Insights on a 5% sample of production page loads to measure performance, with query strings and fragments removed from the reported URL;
 - does not send Workbench imports, shortlist contents, or agent briefs as analytics events;
 - does not use an AAS account system or advertising tracker.
 
