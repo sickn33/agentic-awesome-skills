@@ -13,7 +13,7 @@ const preSnapshotTopicHashes = [
 ];
 const topicHashes = [
   "cb33d835eae61dc5e201bd8a814bb230ff2e563b400f894cd4c6625717067dae",
-  "620c6a36b4732b3f1e08f33c21c03c64316eb02680ceb04a4065073df14034c3",
+  "e3b5d264e4cd430831e400417026cc7d08502327c5eb953048d4012822f9020d",
 ];
 
 function assertToolContract(tools, product = false) {
