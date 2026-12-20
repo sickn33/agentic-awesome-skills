@@ -36,7 +36,7 @@ const compare = {
         minItems: 2,
         maxItems: 6,
         uniqueItems: true,
-        items: { type: "string", minLength: 1, maxLength: 256 },
+        items: { type: "string", minLength: 1, maxLength: 256, description: "Copy a readable result id exactly. Skip discovery-only entries." },
       },
     },
   },
@@ -63,13 +63,13 @@ export const productTools = [...core.TOOL_DEFINITIONS, compare].map((tool) => {
     };
     properties.relatedTopics = {
       ...properties.relatedTopics,
-      description: "Batch up to 16 independent searches in topic mode. One short English word or phrase per item. Each can match without the main query. Inspect topicCounts and offPageTopicIds instead of repeating them individually.",
+      description: "Batch up to 16 independent searches in topic mode. One short English word or phrase per item. Requires matchMode: topic. Across query, relatedTopics and requiredTerms use at most 32 distinct keys (single words or adjacent word pairs). Each topic can match without the main query. Inspect topicCounts and offPageTopicIds instead of repeating them individually.",
     };
   }
   if (durableSessions && tool.name === "get_skill")
     properties.id = {
       ...properties.id,
-      description: "Exact ID for a single lookup. To read several IDs together use compare_skills with includeContent: true.",
+      description: "Copy the exact result id with availability.selectableOnEndpoint true. Never pass a display name or path. To read several IDs together use compare_skills with includeContent: true.",
     };
   if (tool.name === "search_skills")
     properties.startSelection = {
@@ -185,6 +185,7 @@ const recovery = new Map([
   ["AAS_SKILL_UNAVAILABLE_ON_ENDPOINT", "This entry is discovery only. Skip this ID. Use a readable alternative already found or search with availableOnly: true."],
   ["AAS_INPUT_LIMIT_INVALID", "Omit limit or use an integer from 1 to 50. For more results, pass nextCursor as cursor with the same filters."],
   ["AAS_SKILL_FILE_PATH_INVALID", "Call list_skill_files for the same ID and copy a returned relative file path exactly."],
+  ["AAS_SKILL_FILE_NOT_FOUND", "Reuse the exact relative path listed for this ID. If needed, use list_skill_files and follow nextCursor. Do not guess paths."],
 ]);
 
 function guideRetry(response) {
@@ -228,7 +229,7 @@ function wordIndex(catalog, args, page) {
   }
 }
 
-export async function productRequest(server, request, catalog, readGuide) {
+export async function productRequest(server, request, catalog, prepareGuides) {
   if (
     request.method === "tools/call" &&
     request.params?.name === "compare_skills" &&
@@ -256,19 +257,21 @@ export async function productRequest(server, request, catalog, readGuide) {
     // Bound a combined response without silently preferring earlier IDs.
     // The profile-specific index excludes discovery-only items.
     const requested = args.includeContent === true;
-    const total = requested ? ids.reduce((size, id) =>
-      size + (skillIndex.lookupSkill(catalog.skills, id)?.untrustedContentRef?.length ?? 0), 0) : 0;
+    const items = ids.map(id => skillIndex.lookupSkill(catalog.skills, id));
+    const total = requested ? items.reduce((size, item) =>
+      size + (item?.untrustedContentRef?.length ?? 0), 0) : 0;
     const include = requested && total <= comparisonLimit;
+    const readGuide = include && prepareGuides(items);
     const rows = [];
     const skippedIndexes = [];
     let firstMiss;
     for (const [index, id] of ids.entries()) {
-      const item = skillIndex.lookupSkill(catalog.skills, id);
+      const item = items[index];
       const get = () => server.handle({
         ...request,
         params: { ...request.params, name: "get_skill", arguments: { id, ...(include && { includeContent: true }) } },
       });
-      const lookup = include && item ? await readGuide(item, get) : await get();
+      const lookup = include && item ? await readGuide(index, get) : await get();
       // One unavailable ID should not discard the other requested cards.
       // Keep the original error contract. Never echo unverified input IDs.
       if (lookup.result?.isError && ["AAS_SKILL_NOT_FOUND", "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT"]
@@ -332,7 +335,7 @@ export async function productRequest(server, request, catalog, readGuide) {
       "Remote read-only AAS catalog. Reply in the user's language.",
       "1. Recommendations. Work in three passes. Aim for 5–10 total calls or fewer. This is a planning estimate, never a limit. You choose the search terms, candidates, evidence and final answer.",
       "Search once for the user's intended change and quality criteria. Start with matchMode: topic in search_skills and availableOnly: true. Put alternative techniques in relatedTopics in that same call, one short English term or phrase each. Only for a supplied skill label, try matching all its words in metadata first.",
-      "Shortlist from the results, offPageMetadataIds and offPageTopicIds. Use exact readable IDs from this server. For a clear fit use get_skill with includeContent: true. Otherwise use one compare_skills before opening full guides (two to six IDs). This replaces separate metadata calls.",
+      "Shortlist from the results, offPageMetadataIds and offPageTopicIds. Copy exact IDs from this server. Skip results with availability.selectableOnEndpoint false for reads and composition. For a clear fit use get_skill with includeContent: true. Otherwise use one compare_skills before opening full guides (two to six IDs). This replaces separate metadata calls.",
       ...(durableSessions ? ["Use compare_skills with includeContent: true to combine full reads of multiple finalists. Skip separate get_skill calls for guides returned in full."] : []),
       "Read each finalist once in full. Recommend only guides you can justify from those reads. Check list_skill_files and read_skill_file if a companion affects the choice. When the evidence covers the request, answer with your reasons and coverage. Avoid catalog-wide conclusions from a partial search.",
       "Before another call, identify the specific unanswered question that could change the choice. If a guide only states the goal, search for the technique that achieves it independently of the object or format. Continue for unresolved needs, meaningful alternatives or requested inventories. For inventories, always finish pagination.",

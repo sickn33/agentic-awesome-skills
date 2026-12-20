@@ -1624,3 +1624,93 @@ test("large groups return every card and record size without fetching a prefix",
   assert.deepEqual(response.results.map(r => r.recordBytes), large.map(s => s.untrustedContentRef.length));
   assert.ok(response.results.every(r => !Object.hasOwn(r, "untrustedContent")));
 });
+
+test("comparison overlaps at most three asset reads and keeps concurrent callers isolated", { skip: !durableSessions }, async () => {
+  const { skills } = JSON.parse(fs.readFileSync(new URL("../dist/catalog.json", import.meta.url)));
+  const readable = new Set(JSON.parse(fs.readFileSync(new URL("../dist/reviewed.json", import.meta.url))).ids);
+  const selected = skills.filter(s => readable.has(s.id) && s.untrustedContentRef.length < 7000).slice(0, 6);
+  assert.equal(selected.length, 6);
+  const compare = async (rows, ip) => {
+    const ids = rows.map(row => row.id);
+    let active = 0, peak = 0, calls = 0;
+    const assets = {
+      async fetch(url) {
+        const index = calls++;
+        peak = Math.max(peak, ++active);
+        // Force the first fetch in each group to finish after its neighbors.
+        if (index % 3 === 0) await new Promise(resolve => setImmediate(resolve));
+        const response = await env.ASSETS.fetch(url);
+        active--;
+        return response;
+      },
+    };
+    const result = await modern("tools/call", {
+      name: "compare_skills", arguments: { ids, includeContent: true },
+    }, { ip, env: { ...env, ASSETS: assets } });
+    assert.equal(active, 0);
+    assert.equal(peak, 3);
+    assert.equal(calls, ids.length);
+    assert.equal(result.response.headers.has("x-asset-ms"), false);
+    assert.match(result.response.headers.get("server-timing"), /^admission;dur=\d+, dispatch;dur=\d+, assets;dur=\d+$/);
+    const guides = successfulPayload(result).results;
+    assert.deepEqual(guides.map(row => row.id), ids);
+    for (const [i, row] of rows.entries()) {
+      const file = row.untrustedContentRef.sha256.slice(7) + ".txt";
+      const record = JSON.parse(fs.readFileSync(new URL("../dist/assets/" + file, import.meta.url)));
+      assert.equal(guides[i].untrustedContent.text, record.text);
+    }
+  };
+  await Promise.all([compare(selected, "192.0.2.210"), compare([...selected].reverse(), "192.0.2.211")]);
+
+  let downloads = 0;
+  const failure = await modern("tools/call", {
+    name: "compare_skills", arguments: { ids: selected.map(s => s.id), includeContent: true },
+  }, { ip: "192.0.2.214", env: { ...env, ASSETS: {
+    async fetch(url) {
+      if (++downloads === 2) throw new Error("middle asset unavailable");
+      return env.ASSETS.fetch(url);
+    },
+  } } });
+  assert.equal(failure.response.status, 503);
+  assert.equal(failure.data.result, undefined);
+  assert.equal(downloads, 3, "a failed group must not start another batch");
+  await compare(selected, "192.0.2.215");
+});
+
+test("comparison skips inaccessible records and settles failed downloads before returning", { skip: !durableSessions }, async () => {
+  const ids = ["missing-aas-test-id", "python-pro", "nsfw-ai-spicyapi", "better-accessibility"];
+  const run = fetch => modern("tools/call", {
+    name: "compare_skills", arguments: { ids, includeContent: true },
+  }, { ip: "192.0.2.212", env: { ...env, ASSETS: { fetch } } });
+  let calls = 0;
+  const mixed = await run(url => { calls++; return env.ASSETS.fetch(url); });
+  assert.equal(calls, 2);
+  assert.equal(mixed.data.result.isError, true);
+  assert.deepEqual(mixed.data.result.structuredContent.skippedIndexes, [0, 2]);
+  assert.deepEqual(mixed.data.result.structuredContent.partialResults.map(r => r.id), [ids[1], ids[3]]);
+  let settled = 0;
+  const failed = await run(async () => {
+    await new Promise(resolve => setImmediate(resolve));
+    settled++;
+    throw new Error("failed download");
+  });
+  assert.equal(settled, 2);
+  assert.equal(failed.response.status, 503);
+  assert.equal(failed.data.code, "AAS_TEMPORARILY_UNAVAILABLE");
+  assert.equal(failed.data.result, undefined);
+});
+
+test("the product gives actionable file and profile corrections without echoing inputs", { skip: !durableSessions }, async () => {
+  for (const [name, args, code, advice] of [
+    ["read_skill_file", { id: "python-pro", path: "missing-canary.txt" }, "AAS_SKILL_FILE_NOT_FOUND", /list_skill_files/],
+    ["compose_stack", { profile: { goals: ["test"], constraints: ["canary".repeat(22)] }, skillIds: ["python-pro"] }, "AAS_SELECTION_INPUT_INVALID", /128 UTF-16/],
+  ]) {
+    const { data, response } = await modern("tools/call", { name, arguments: args }, { ip: "192.0.2.213" });
+    assert.equal(data.result.isError, true);
+    assert.equal(data.result.structuredContent.code, code);
+    assert.match(data.result.structuredContent.nextStep, advice);
+    assert.doesNotMatch(JSON.stringify(data), /canary/);
+    assert.equal(response.headers.has("x-asset-ms"), false);
+    assert.match(response.headers.get("server-timing"), /assets;dur=0$/);
+  }
+});

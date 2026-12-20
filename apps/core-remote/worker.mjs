@@ -511,15 +511,31 @@ async function serveStateless(env, body, profile) {
     }));
 }
 
-// Mount exactly one verified catalog range at a time. Start the synchronous
-// Core read before yielding, since the virtual filesystem is isolate-wide.
-async function readComparisonGuide(env, item, get) {
-  const ref = item.untrustedContentRef;
-  const response = await env.ASSETS.fetch("https://assets.internal/" + ref.sha256.slice("sha256-".length) + ".txt");
-  if (!response.ok) throw new Error("Catalog content unavailable");
-  const bytes = Buffer.from(await response.arrayBuffer());
-  virtualFs.put("/aas/data/aas-v1/skill-content.v1.ndjson", bytes, ref.offset, ref.offset + ref.length);
-  return get();
+// Download only readable, budgeted records. Keep bytes request-local and
+// settle the whole group so an early return cannot leave rejected promises.
+function comparisonReader(env, items, timing) {
+  let batch, offset;
+  return async (index, get) => {
+    if (!batch || index >= offset + batch.length) {
+      const start = Date.now();
+      offset = index;
+      batch = await Promise.allSettled(items.slice(offset, offset + 3).map(async item => {
+        if (!item) return;
+        const ref = item.untrustedContentRef;
+        const response = await env.ASSETS.fetch("https://assets.internal/" + ref.sha256.slice("sha256-".length) + ".txt");
+        if (!response.ok) throw new Error("Catalog content unavailable");
+        return Buffer.from(await response.arrayBuffer());
+      }));
+      timing.assets += Date.now() - start;
+    }
+    const result = batch[index - offset];
+    if (result.status === "rejected") throw result.reason;
+    // The virtual file system is isolate-wide. Mount and begin the verified
+    // synchronous read together, in caller order, without an intervening await.
+    const ref = items[index].untrustedContentRef;
+    virtualFs.put("/aas/data/aas-v1/skill-content.v1.ndjson", result.value, ref.offset, ref.offset + ref.length);
+    return get();
+  };
 }
 
 async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpiry, complete }) {
@@ -596,6 +612,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
     if (complete && rpc.result) rpc.result = complete(rpc.result);
     return json(rpc, 200, Object.fromEntries(headers));
   }
+  const timing = { assets: 0 };
   let id = args?.id;
   if (body.method === "resources/read")
     id = typeof body.params?.uri === "string" ? /^aas:\/\/skills\/([a-z0-9._-]+)$/.exec(body.params.uri)?.[1] : undefined;
@@ -625,6 +642,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
       );
     }
     if (asset) {
+      const assetStart = Date.now();
       const r = await env.ASSETS.fetch(
         "https://assets.internal/" + asset.slice("sha256-".length) + ".txt",
       );
@@ -632,11 +650,12 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
       const b = inventory?.path === "SKILL.md"
         ? Buffer.from((await r.json()).text)
         : Buffer.from(await r.arrayBuffer());
+      timing.assets = Date.now() - assetStart;
       virtualFs.put(file, b, offset, total ?? b.length);
     }
   }
   const result = product
-    ? await productRequest(runtime, body, catalog, (item, get) => readComparisonGuide(env, item, get))
+    ? await productRequest(runtime, body, catalog, items => comparisonReader(env, items, timing))
     : await runtime.handle(body);
   if (body.method === "initialize" && result?.result)
     result.result.instructions = result.result.instructions.replace(
@@ -648,6 +667,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
   if (result === null) return new Response(null, { status: 202 });
   if (complete && result.result) result.result = complete(result.result);
   return json(result, complete && result.error?.code === -32601 ? 404 : 200, {
+    "x-asset-ms": String(timing.assets),
     "x-outcome":
       result.error || result.result?.isError
         ? "error"
@@ -770,6 +790,7 @@ export default {
         ? productTools.find((t) => t.name === body.params?.name)?.name ||
           "unknown"
         : null;
+    const admissionStart = Date.now();
     let guard, started, result, config, ticket;
     try {
       guard = env.GUARD.get(env.GUARD.idFromName("quota"));
@@ -810,20 +831,27 @@ export default {
       return json({ error: "Service temporarily unavailable", code: "AAS_TEMPORARILY_UNAVAILABLE" },
         503, { "retry-after": "60" });
     }
+    const dispatchMs = Date.now() - started;
     if (tool && result.headers.get("x-smoke") !== "1") {
       const observation = {
         day: Math.floor(started / DAY_MS),
         tool,
         outcome: result.headers.get("x-outcome") || "http-error",
         code: result.headers.get("x-code") || String(result.status),
-        elapsedMs: Date.now() - started,
+        elapsedMs: dispatchMs,
       };
       await metric(ctx, () => ticket
         ? recordNeonTool(config, ticket, observation)
         : guard.recordTool(observation));
     }
     const headers = new Headers(result.headers);
-    for (const key of ["x-outcome", "x-code", "x-smoke", "x-expires-at"]) headers.delete(key);
+    // Durations only. Asset time is nested within dispatch. This adds no
+    // counter writes, client identifiers or timing fields to MCP evidence.
+    if (tool) {
+      const assets = Number(headers.get("x-asset-ms")) || 0;
+      headers.set("server-timing", `admission;dur=${started - admissionStart}, dispatch;dur=${dispatchMs}, assets;dur=${assets}`);
+    }
+    for (const key of ["x-outcome", "x-code", "x-smoke", "x-expires-at", "x-asset-ms"]) headers.delete(key);
     if (initialize && result.ok) headers.set("mcp-session-id", sid);
     return new Response(result.body, { status: result.status, headers });
   },
