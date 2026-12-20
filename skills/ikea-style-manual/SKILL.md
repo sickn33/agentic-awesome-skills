@@ -137,3 +137,11 @@ round joins, maximum ~6 primitives. If it needs more detail than that, simplify 
 - Responsive: grids collapse to one column under 640px; 16px side gutter; no horizontal scroll.
 - Print: `@media print` already makes one page per `.page`.
 - Accessibility: meaningful SVGs get `aria-label`; decorative ones `aria-hidden`.
+
+## When to Use
+
+Use this booklet template for a verified sequence that needs clear visual steps. For example, show a drawer divider entering two grooves with a close-up of the correct orientation. Verify the approved parts and safety requirements before illustrating assembly.
+
+## Limitations
+
+This bundle includes the template and screenshot helper. The separate examples are available in the linked upstream repository. The template loads Google Fonts and copies text on a button click. Remove external font links for offline or private work. Preview only trusted local HTML. Use a fresh output directory for screenshots because the helper writes fixed filenames. It requires a supported Chromium browser and optionally uses Python with Pillow for cropping. Report untested layouts.
