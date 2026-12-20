@@ -38,7 +38,11 @@ WHEN_TO_USE_HEADINGS = {
     "when to activate",
 }
 BULLET_PATTERN = re.compile(r"^(?:[-*]\s+|\d+\.\s+)(.+)$")
-SENTENCE_PATTERN = re.compile(r"^(.+?[.!?])(?:\s|$)")
+# Also the Arabic and CJK terminators, so a non-English description is not
+# treated as one endless sentence.
+# CJK text has no space after the terminator, so a non-ASCII mark ends the
+# match on its own; the Latin marks still need a boundary.
+SENTENCE_PATTERN = re.compile(r"^(.+?[.!?](?=\s|$)|.+?[\u061f\u3002\uff01\uff1f])")
 
 
 def first_usable_paragraph(body: str) -> str | None:
@@ -133,7 +137,8 @@ def first_sentence(text: str) -> str:
 
 
 def is_substantial_capability(text: str) -> bool:
-    words = re.findall(r"[A-Za-z0-9]+", text)
+    # Any script: [A-Za-z0-9] counted a full Arabic sentence as zero words.
+    words = re.findall(r"\w+", text)
     stripped = text.strip()
     return len(words) >= 6 and not (stripped.startswith("(") and stripped.endswith(")"))
 
