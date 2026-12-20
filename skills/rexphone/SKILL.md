@@ -31,9 +31,9 @@ It differs from `lusor-phone`, which calls the hosted Lusor MCP server to read a
 
 ## Prerequisites
 
-- macOS 14 or later with Xcode Command Line Tools (`xcode-select --install`) and [Superlogical Rex](https://www.superlogical.com/rex) installed, with the `rex` CLI available.
+- macOS with Xcode Command Line Tools (`xcode-select --install`) and [Superlogical Rex](https://www.superlogical.com/rex) installed, with the `rex` CLI available.
 - Node.js 22 or later and `jq`.
-- RexPhone installed by running `./install.sh` from a clone of `https://github.com/lusor-ai/rexphone`. The installer builds and signs `RexPhone.app`, links the `rexphone` CLI, and wires the Rex Lua module.
+- RexPhone installed by running `./install.sh` from a clone of `https://github.com/lusor-ai/rexphone` checked out at `deb0cecfbc591968aa73d93a28fb3dba0a3d9408`. Show the user that clone-and-install step first and wait for explicit approval: the installer downloads dependencies, builds and signs `RexPhone.app`, links the `rexphone` CLI, and wires the Rex Lua module.
 - Optional: Android `adb` for local Android phones and emulators; `ffmpeg` for H.264 playback; `iproxy` for USB iPhones; the separate Lusor iOS runner for local iPhones and Simulators.
 - Paired remote phones and Lusor Cloud Phones need a `LUSOR_API_KEY` or a direct session `liveViewUrl`. Cloud connections send requests to `lusor.ai` and can consume credits. Local Android and local iPhone panes do not require a Lusor account or API key.
 - Opening, splitting, focusing, and closing panes changes the Rex workspace. Screenshots write PNG files to disk. Run `rexphone doctor --json` if the installation or tools are uncertain.
@@ -83,7 +83,7 @@ rexphone open [flags]
 | `--title TEXT` | Override the pane title. |
 | `--focus=true\|false`, `--no-focus` | Control whether Rex focuses the phone pane. Default is `true`; agents should pass `--focus=false`. |
 | `-b`, `--block BLOCK` | Anchor block ID for splits. Default is `REX_BLOCK`. |
-| `-s`, `--session SESSION` | Target Rex session ID. |
+| `-s`, `--session SESSION` | Target Rex session ID. Pass it explicitly; Rex does not export `REX_SESSION` to child processes. |
 | `--json` | Output pane metadata as JSON (`blockId`, `reuseKey`, `title`, `url`, `visible`). |
 
 ### 4. List, focus, screenshot, and close panes

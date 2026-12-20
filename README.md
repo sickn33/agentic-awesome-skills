@@ -464,6 +464,7 @@ Key source families include:
 - **[lliu56/minicut-skills](https://github.com/lliu56/minicut-skills)**: Source for `minicut-film-studio`.
 - **[lumifyai/sports-intelligence-skills](https://github.com/lumifyai/sports-intelligence-skills)**: Source for `lumify-odds`.
 - **[lusor-ai/plugins](https://github.com/lusor-ai/plugins)**: Source for `lusor-phone`.
+- **[lusor-ai/rexphone](https://github.com/lusor-ai/rexphone)**: Source for `rexphone`.
 - **[magichourhq/skills](https://github.com/magichourhq/skills)**: Source for `magic-hour-image-to-video`.
 - **[memories-ai-labs/luci-skills](https://github.com/memories-ai-labs/luci-skills)**: Source for `luci`.
 - **[mesmerlord/lurkapi-claude-plugin](https://github.com/mesmerlord/lurkapi-claude-plugin)**: Source for `lurkapi-ad-research`.
@@ -850,6 +851,7 @@ Hosted skills
 - **[gomarble-ai/marketing-agent](https://github.com/gomarble-ai/marketing-agent)**: Source for `creative-psychology-hooks`.
 - **[guerrier-florian/eu-web-compliance](https://github.com/guerrier-florian/eu-web-compliance)**: Source for `eu-web-compliance`.
 - **[guerrier-florian/wp-acf-to-blocks](https://github.com/guerrier-florian/wp-acf-to-blocks)**: Source for `wp-acf-to-blocks`.
+- **[gusgordon/ignav-skill](https://github.com/gusgordon/ignav-skill)**: Source for `ignav-flight-search`.
 - **[hangry-software/visual-diff-gate-lite](https://github.com/hangry-software/visual-diff-gate-lite)**: Source for `visual-diff-gate-lite`.
 - **[harshmaur/apify-facebook-ads-library-scraper](https://github.com/harshmaur/apify-facebook-ads-library-scraper)**: Source for `apify-facebook-ads-library-scraper`.
 - **[harshmaur/apify-linkedin-jobs-scraper](https://github.com/harshmaur/apify-linkedin-jobs-scraper)**: Source for `apify-linkedin-jobs-scraper`.
@@ -913,7 +915,7 @@ Hosted skills
 - **[paperandbeyond23-gif/restosignals-mcp](https://github.com/paperandbeyond23-gif/restosignals-mcp)**: Source for `restosignals`.
 - **[petergpt/cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles)**: Source for `code-to-video-cpp`.
 - **[prefy-ai/portable-agent-memory](https://github.com/prefy-ai/portable-agent-memory)**: Source for `model-handoff`.
-- **[rhinorescuejason-cpu/ai-video-agent-skills](https://github.com/rhinorescuejason-cpu/ai-video-agent-skills)**: Source for `astra-video-rough-cut-budget-guard`, `faster-whisper-karaoke-silence-cutter`, `ffmpeg-lufs-voiceover-mastering`, `instagram-reels-45-loop-packaging`, `openshorts-local-clip-pipeline`, `podcast-splitscreen-916-reframe`, `voxcpm-local-voice-design-clone`, `whisperx-diarized-captions`, `youtube-shorts-originality-firstframe-audit`.
+- **[rhinorescuejason-cpu/ai-video-agent-skills](https://github.com/rhinorescuejason-cpu/ai-video-agent-skills)**: Source for `astra-video-rough-cut-budget-guard`, `faster-whisper-karaoke-silence-cutter`, `ffmpeg-lufs-voiceover-mastering`, `instagram-reels-45-loop-packaging`, `openshorts-local-clip-pipeline`, `podcast-splitscreen-916-reframe`, `voxcpm-local-voice-design-clone`, `whisperx-diarized-captions`, `x-phoenix-native-video-packager`, `youtube-shorts-originality-firstframe-audit`.
 - **[scrapingrabbit/scrapingrabbit-skills](https://github.com/scrapingrabbit/scrapingrabbit-skills)**: Source for `scrapingrabbit`.
 - **[seankwon816/foragent-skills](https://github.com/seankwon816/foragent-skills)**: Source for `foragent-call`.
 - **[seankwon816/givagent-mcp](https://github.com/seankwon816/givagent-mcp)**: Source for `givagent`.
@@ -921,8 +923,10 @@ Hosted skills
 - **[shivanshmehendiratta/groundsocial-skills](https://github.com/shivanshmehendiratta/groundsocial-skills)**: Source for `groundsocial-subreddit-research`.
 - **[shomiko/3sessions_vibecoding_workflow](https://github.com/shomiko/3sessions_vibecoding_workflow)**: Source for `accept-session`, `dev-session`, `plan-session`, `three-session-setup`.
 - **[shomiko/kick-inpon.skill](https://github.com/shomiko/kick-inpon.skill)**: Source for `kickinpon`.
+- **[smresponsibilities/diypets](https://github.com/smresponsibilities/diypets)**: Source for `diypets-creator`.
 - **[stlin256/article-to-art](https://github.com/stlin256/article-to-art)**: Source for `a2a`.
 - **[stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)**: Source for `structmint-automation`.
+- **[stqnbapxao-source/structmint-vibecoder-skills](https://github.com/stqnbapxao-source/structmint-vibecoder-skills)**: Source for `vibecode-launch-audit`.
 - **[suzhe-ai/suzhe-ui](https://github.com/suzhe-ai/suzhe-ui)**: Source for `suzhe-ui`.
 - **[sybil-solutions/glm-flash-lite](https://github.com/sybil-solutions/glm-flash-lite)**: Source for `sybil-glm53-offload-setup`.
 - **[sybil-solutions/inference-optimisation-skill](https://github.com/sybil-solutions/inference-optimisation-skill)**: Source for `sybil-inference-optimisation`.
@@ -931,6 +935,7 @@ Hosted skills
 - **[theguysaccount/syncbook-chatgpt](https://github.com/theguysaccount/syncbook-chatgpt)**: Source for `syncbook-discovery`.
 - **[tivrin/tivrin-claude-cursor-skills](https://github.com/tivrin/tivrin-claude-cursor-skills)**: Source for `tivrin-job-search`.
 - **[tobemagic/deepseek-harness-bluebook](https://github.com/tobemagic/deepseek-harness-bluebook)**: Source for `bluebook-writing`.
+- **[transcriptfetch/youtube-transcript-skill](https://github.com/transcriptfetch/youtube-transcript-skill)**: Source for `transcriptfetch`.
 - **[ukorvl/lightweight-charts-react-components](https://github.com/ukorvl/lightweight-charts-react-components)**: Source for `lightweight-charts-react-components`.
 - **[vercel-labs/vgpu](https://github.com/vercel-labs/vgpu)**: Source for `vercel-vgpu`.
 - **[vutantai95/vietqr-emv-python](https://github.com/vutantai95/vietqr-emv-python)**: Source for `vietqr-emv-offline`.
@@ -947,6 +952,7 @@ Hosted skills
 - **[yiios/llm-api-purity-check](https://github.com/yiios/llm-api-purity-check)**: Source for `llm-api-purity-check`.
 - **[zhangshangyu/redock-skill](https://github.com/zhangshangyu/redock-skill)**: Source for `redock-mobile-workflow`.
 - **[zhulinsen/alphasift](https://github.com/zhulinsen/alphasift)**: Source for `alphasift`.
+- **[zorizavod/agent-team-skills](https://github.com/zorizavod/agent-team-skills)**: Source for `code-review-gate`.
 - **[zoybzo/gemlatch-delegate-skill](https://github.com/zoybzo/gemlatch-delegate-skill)**: Source for `gemlatch-delegate`.
 
 </details>

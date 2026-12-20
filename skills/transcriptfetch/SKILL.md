@@ -2,17 +2,15 @@
 name: transcriptfetch
 description: "Fetch transcripts of YouTube, TikTok and Instagram videos and media file URLs (captions, or AI transcription when none), and find YouTube videos by search, channel or playlist."
 category: api-integration
-risk: safe
-source: community
+risk: critical
+source: https://github.com/TranscriptFetch/youtube-transcript-skill/tree/b1b762c9bf4ba150aa26b34020602d4309c8f970
 source_repo: TranscriptFetch/youtube-transcript-skill
 source_type: community
 date_added: "2026-12-19"
 author: TranscriptFetch
 tags: [youtube, tiktok, instagram, transcripts, captions, speech-to-text, video-search, channels, playlists, rag, api]
-tools: [claude, cursor, gemini, codex, antigravity]
 license: MIT
-license_source: "https://github.com/TranscriptFetch/youtube-transcript-skill/blob/main/LICENSE"
-upstream: "https://github.com/TranscriptFetch/youtube-transcript-skill"
+license_source: "https://github.com/TranscriptFetch/youtube-transcript-skill/blob/b1b762c9bf4ba150aa26b34020602d4309c8f970/LICENSE"
 ---
 
 # transcriptfetch
@@ -21,7 +19,7 @@ upstream: "https://github.com/TranscriptFetch/youtube-transcript-skill"
 
 Gets what was said in a video as text (plain, or timestamped segments) through the [TranscriptFetch](https://transcriptfetch.com) REST API, so the agent can summarize, quote, translate or search a video without the user pasting a transcript in. It also finds YouTube videos by search, channel or playlist and fetches many transcripts in one request.
 
-How it differs from nearby skills: `getyoutubetranscript`, `youtube-full` and `apify-youtube-transcript-scraper` cover YouTube captions. This one takes TikTok and Instagram URLs and direct audio or video file URLs with the same call, and when a video has no captions (Instagram videos never have them) it can transcribe the audio. It can also return the transcript pre-split into about 500-token chunks with a timestamped link each, for a vector store. Plain `curl`, no bundled scripts.
+How it differs from nearby skills: `getyoutubetranscript`, `youtube-full` and `apify-youtube-transcript-scraper` cover YouTube captions. This one takes TikTok and Instagram URLs and direct audio or video file URLs with the same call, and when a video has no captions (Instagram posts usually have no caption track) it can transcribe the audio. It can also return the transcript pre-split into about 500-token chunks with a timestamped link each, for a vector store. Plain `curl`, no bundled scripts.
 
 Disclosure: the API is a paid product made by TranscriptFetch, the author of this skill. Links carry no affiliate or tracking parameters.
 
@@ -55,7 +53,7 @@ curl -s -X POST "https://transcriptfetch.com/api/v2/transcripts/video" \
 ```
 
 - `video`: a YouTube URL or 11-character id, a TikTok or Instagram video URL, or a direct media file URL.
-- `mode`: `"captions"` never pays for audio. Use it first. `"auto"` (the API default) transcribes the audio when there are no captions; use it only when the user wants a transcript of a video without captions, and say it costs more for long videos. Instagram videos have no caption track, so they need `"auto"`.
+- `mode`: `"captions"` never pays for audio. Use it first. `"auto"` (the API default) transcribes the audio when there are no captions; use it only when the user wants a transcript of a video without captions, and say it costs more for long videos. Instagram posts typically have no caption track, so they need `"auto"`.
 - `language`: a caption language code such as `"en"` (YouTube and TikTok). Leave it out to get the spoken language. A missing language is a free HTTP 422 whose `error.details.available` lists the tracks the video has.
 - `timestamps: false` returns one plain `text` string, about two-thirds fewer tokens than segments. Keep the default when the user needs timestamps or citations.
 - `chunks: true` adds about-500-token chunks, each with `start`, `end` and a `url` that opens the video at that moment. `markdown: true` adds Markdown with a timestamped link per paragraph. Both are free.
@@ -80,7 +78,7 @@ curl -s -X POST "https://transcriptfetch.com/api/v2/transcripts/batch" \
   -d '{"video_ids": ["https://www.youtube.com/watch?v=jNQXAC9IVRw", "dQw4w9WgXcQ"], "mode": "captions"}'
 ```
 
-Up to 50 entries per request. `data.results` has one entry per video with an `outcome`: `ok` (with `text` and `segments`), `processing` (audio still being transcribed: GET `https://transcriptfetch.com` + its `poll_url`), or `error` (with a reason; not charged).
+Up to 50 entries per request on the free plan (the cap depends on the plan). `data.results` has one entry per video with an `outcome`: `ok` (with `text` and `segments`), `processing` (audio still being transcribed: GET `https://transcriptfetch.com` + its `poll_url`), or `error` (with a reason; not charged).
 
 ### 3. Verify the result
 
@@ -107,13 +105,17 @@ These are illustrative, not measured test output.
 ## Limitations
 
 - Only public videos. Private, removed or region-blocked videos return an error.
-- `"captions"` mode returns nothing for a video without captions, including every Instagram video; audio transcription needs `"mode": "auto"` and costs more.
+- `"captions"` mode returns nothing for a video without captions (most Instagram posts); audio transcription needs `"mode": "auto"` and costs more.
 - Captions are whatever the platform has; auto-generated captions can misspell names and terms. An empty or partial result does not mean the video has no speech.
 - Monitors (watching a channel for new videos) and every other request field are documented at <https://transcriptfetch.com/docs.md>; read it only when the user needs something this skill does not cover.
 
 ## Safety and side effects
 
-Read-only: the requests fetch transcripts and listings and write nothing to the user's account beyond spending credits. The API key stays in the environment and is sent only to `transcriptfetch.com` in the `Authorization` header. Video URLs and search terms leave the machine. Do not create accounts, keys or monitors without the user asking.
+Read-only: the requests fetch transcripts and listings and write nothing to the user's account beyond spending credits. The API key stays in the environment and is sent only to `transcriptfetch.com` in the `Authorization` header. Video URLs and search terms leave the machine, and the service fetches and, in `auto` mode, transcribes the media itself.
+
+- **Rights and platform terms:** send only public URLs the user is entitled to process; automated retrieval may conflict with a platform's terms, and the user remains responsible for how the transcript is used. Do not submit private, paid, or DRM-protected media.
+- **Paid account and spend:** confirmation is required before any chargeable batch. Accounts, credits and payment methods need an adult account holder; a user under 18 must ask a guardian, and the agent must never create accounts, keys or payment methods on anyone's behalf.
+- **Third-party processing:** the service receives the media URLs (and, for audio mode, the audio). Say so before the first request in a session.
 
 ## Sources and related skills
 

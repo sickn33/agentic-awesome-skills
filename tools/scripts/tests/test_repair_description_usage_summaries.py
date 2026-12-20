@@ -156,8 +156,17 @@ Comprehensive performance optimization guide for React and Next.js applications,
 
 
 
-    def test_normalize_for_match_keeps_words_in_any_script(self):
-        # [^a-z0-9] erased every non-Latin word, so all Arabic text normalized
+    def test_substantial_capability_counts_unspaced_cjk_characters(self):
+        # A Chinese capability sentence has no spaces, so `\w+` alone saw one
+        # word and the panel's own CJK descriptions were judged unsubstantial.
+        self.assertTrue(
+            repair_descriptions.is_substantial_capability(
+                "分析职业健康数据、识别工作相关健康风险，并提供个性化建议"
+            )
+        )
+        self.assertFalse(repair_descriptions.is_substantial_capability("简短说明"))
+
+    def test_normalize_for_match_keeps_words_in_any_script(self):        # [^a-z0-9] erased every non-Latin word, so all Arabic text normalized
         # to the same empty string and any paragraph "matched" any description.
         self.assertNotEqual(
             repair_descriptions.normalize_for_match("مقدمة عربية قصيرة."),

@@ -39,7 +39,7 @@ Compared with nearby skills in this catalog:
 
 - Outbound HTTPS access to `https://ignav.com`.
 - `GET /api/health` and MCP `initialize`/`tools/list` on `https://ignav.com/mcp` are unauthenticated and unmetered.
-- Live airport, fare, calendar, and booking-link requests require an Ignav account with a verified email (`https://ignav.com/signup`). New accounts receive a one-time free allowance of 1,000 successful requests (no card required, does not reset monthly), followed by graduated per-request pricing (`$2.00` per 1,000 up to 100k, `$1.50` per 1,000 from 100,001 to 1M, `$1.00` per 1,000 above 1M) with an optional monthly spending limit (`https://ignav.com/pricing`). Failed requests are not billed.
+- Live airport, fare, calendar, and booking-link requests require an Ignav account with a verified email (`https://ignav.com/signup`). New accounts receive a one-time free allowance (no card required, does not reset monthly), followed by metered usage; check the current allowance and rates at `https://ignav.com/pricing` before running large batches, and set the optional monthly spending limit there. Failed requests are not billed.
 - Authenticate REST calls with `X-Api-Key` read from an environment variable (`IGNAV_API_KEY`) or host secret store. Authenticate MCP via OAuth in cloud ChatGPT/Claude custom connectors or via `Authorization: Bearer` / `X-Api-Key` headers in local clients. Never ask the user to paste an API key into chat.
 
 ## How It Works
@@ -121,7 +121,7 @@ Expected illustrative sequence:
 
 ## Safety and side effects
 
-- **Risk classification (`critical`)**: Read-only flight data and booking-link lookup with no ticket purchases or booking writes, but live calls transmit route/date parameters to `ignav.com` and consume metered account request credits beyond the 1,000-request free allowance.
+- **Risk classification (`critical`)**: Read-only flight data and booking-link lookup with no ticket purchases or booking writes, but live calls transmit route/date parameters to `ignav.com` and consume metered account request credits beyond the one-time free allowance.
 - **Credential boundaries**: Keep `IGNAV_API_KEY` in environment variables or a host secret store. Never request keys in chat, write keys into tracked files or URLs, or echo credentials in command output or logs.
 - **Data minimization**: Send only route, date, passenger-count, and filter fields—never passenger names, passport numbers, dates of birth, or payment information.
 - **Checkout boundary**: Present verbatim booking URLs and provider domains to the traveler; never autonomously submit checkout forms, payments, or account billing changes.

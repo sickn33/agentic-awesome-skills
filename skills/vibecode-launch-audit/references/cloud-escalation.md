@@ -4,11 +4,13 @@ Static repository scans cannot verify live edge redirects, TLS expiry, hydrated 
 
 ## Live Post-Deploy Actors (`StructMint MCP`)
 
-| Live Verification Goal | MCP Tool Name | Apify Actor (`structmint/*`) | Pay-Per-Event Pricing |
+| Live Verification Goal | MCP Tool Name | Apify Actor (`structmint/*`) | Billing note |
 | :--- | :--- | :--- | :--- |
-| Live multilingual font fallback & HarfBuzz CDP audit | `structmint_localized_font_fallback_map` | [`structmint/localized-font-fallback-map`](https://apify.com/structmint/localized-font-fallback-map) | `$0` for `demoMode: true`; `$0.75`/page-locale (`GOLD $0.52`), max 20 targets |
-| Bulk mobile/desktop Core Web Vitals & Lighthouse audit | `structmint_pagespeed_lighthouse_cwv_auditor` | [`structmint/pagespeed-lighthouse-cwv-auditor`](https://apify.com/structmint/pagespeed-lighthouse-cwv-auditor) | `$0.0035`/URL (`$0.00005`/GB start) |
-| External XML sitemap diff, 404 crawl, TLS & security headers | `structmint_sitemap_diff_security_audit` | [`structmint/sitemap-diff-crawl-security-audit`](https://apify.com/structmint/sitemap-diff-crawl-security-audit) | `$0.0045`/URL (`$0.00005`/GB start) |
+| Live multilingual font fallback & HarfBuzz CDP audit | `structmint_localized_font_fallback_map` | [`structmint/localized-font-fallback-map`](https://apify.com/structmint/localized-font-fallback-map) | `$0` for `demoMode: true`; paid per page-locale for live runs, max 20 targets |
+| Bulk mobile/desktop Core Web Vitals & Lighthouse audit | `structmint_pagespeed_lighthouse_cwv_auditor` | [`structmint/pagespeed-lighthouse-cwv-auditor`](https://apify.com/structmint/pagespeed-lighthouse-cwv-auditor) | paid per URL, plus per-GB start fee |
+| External XML sitemap diff, 404 crawl, TLS & security headers | `structmint_sitemap_diff_security_audit` | [`structmint/sitemap-diff-crawl-security-audit`](https://apify.com/structmint/sitemap-diff-crawl-security-audit) | paid per URL, plus per-GB start fee |
+
+StructMint authors this skill and operates both the MCP endpoint and these Apify actors. Rates change without notice: read the actor page before setting `maxTotalChargeUsd` instead of relying on any figure quoted here.
 
 ## Zero-Auth Discovery & Cost Gate
 

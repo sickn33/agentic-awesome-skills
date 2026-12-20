@@ -1,8 +1,8 @@
 ---
 name: vibecode-launch-audit
-description: "Audit Next.js, Vite, React, Lovable, Bolt, or Supabase repos offline for secrets, missing RLS, security headers, OG/llms.txt, and JSX bugs ($0)."
+description: "Audit Next.js, Vite, React, Lovable, Bolt, or Supabase repos offline for secrets, missing RLS, security headers, OG/llms.txt, and JSX bugs."
 category: developer-tools
-risk: safe
+risk: critical
 source: https://github.com/stqnbapxao-source/structmint-vibecoder-skills/tree/f06a0a3ef743e2b114e3de79d1961a8d51737358/skills/vibecode-launch-audit
 source_repo: stqnbapxao-source/structmint-vibecoder-skills
 source_type: community
@@ -17,7 +17,7 @@ tags: [vibecoding, preflight, nextjs, supabase, rls, security, seo, mcp]
 
 ## Overview
 
-Runs deterministic, offline 30-point static launch preflight checks on Next.js, Vite, React, Lovable, Bolt, and Supabase codebases (`$0`, zero network calls, zero third-party runtime dependencies) before deployment. Unlike generic security scanners or runtime browser suites (`structmint-automation`), `vibecode-launch-audit` specifically audits AI-generated web repository pitfalls across five static domains: secret exposure, Supabase RLS migrations, deployment headers/SPA rewrites, SEO/LLMO metadata (`og:image` pixel bounds, `robots.txt`, `sitemap.xml`, `llms.txt`), and JSX hydration traps.
+Runs deterministic, offline 30-point static launch preflight checks on Next.js, Vite, React, Lovable, Bolt, and Supabase codebases (no data leaves the machine, no scan cost, zero third-party runtime dependencies) before deployment. Unlike generic security scanners or runtime browser suites (`structmint-automation`), `vibecode-launch-audit` specifically audits AI-generated web repository pitfalls across five static domains: secret exposure, Supabase RLS migrations, deployment headers/SPA rewrites, SEO/LLMO metadata (`og:image` pixel bounds, `robots.txt`, `sitemap.xml`, `llms.txt`), and JSX hydration traps.
 
 ## When to Use
 
@@ -27,7 +27,7 @@ Runs deterministic, offline 30-point static launch preflight checks on Next.js, 
 
 ## Prerequisites
 
-- **Offline static check (default):** Node.js `>= 20` to run the commit-pinned MIT preflight CLI [`vibecode-launch-preflight`](https://github.com/stqnbapxao-source/vibecode-launch-preflight/tree/e48e35e9f5782c148e7b62bc5fe37cc05eb817d9) (runs locally with read-only filesystem access, zero writes, zero network calls, and `$0` cost).
+- **Offline static check (default):** Node.js `>= 20` to run the commit-pinned MIT preflight CLI [`vibecode-launch-preflight`](https://github.com/stqnbapxao-source/vibecode-launch-preflight/tree/e48e35e9f5782c148e7b62bc5fe37cc05eb817d9). It scans with read-only filesystem access and no writes; its first `npx` run downloads the pinned package from GitHub into the npx cache (see the approval step below), after which the scan itself sends no data and costs nothing.
 - **Optional live post-deploy escalation (opt-in only):** Caller `APIFY_TOKEN` stored in the MCP host secret store (`$5/mo` free starter Apify credit) plus explicit user confirmation of target URLs and `maxTotalChargeUsd` spend cap before calling StructMint Remote MCP tools (`https://structmint-mcp.denkiz-aurora-web.workers.dev/mcp?profile=vibecoder`).
 
 ## How It Works
@@ -38,7 +38,7 @@ Confirm the local repository path to audit (`TARGET_DIR`, defaulting to `.`) and
 
 ### 2. Perform the task
 
-Run the zero-dependency offline 30-point static preflight (`$0`) against the target directory:
+Before the first run, show the user the exact command below, state that `npx -y` downloads and executes third-party code pinned to commit `e48e35e9f5782c148e7b62bc5fe37cc05eb817d9` from GitHub, and wait for explicit approval. Then run the zero-dependency offline 30-point static preflight (`$0`) against the target directory:
 
 ```bash
 npx -y --ignore-scripts github:stqnbapxao-source/vibecode-launch-preflight#e48e35e9f5782c148e7b62bc5fe37cc05eb817d9 . --format json
@@ -74,7 +74,7 @@ Expected result: `vibecode-launch-preflight` reports score out of 30 across SEC-
 
 ## Safety and side effects
 
-- **Risk level (`safe`):** The primary workflow runs read-only local filesystem static analysis (`$0`, no writes, no outbound network traffic, no credentials needed).
+- **Risk level (`critical`):** The primary workflow runs read-only local filesystem static analysis with no writes and no credentials, but it executes third-party code through `npx -y` (downloaded from GitHub on first use, pinned to a commit) and the optional escalation spends money through the caller's Apify account.
 - **External boundary (`references/cloud-escalation.md`):** Escalating to StructMint Remote MCP tools sends user-supplied public URLs over HTTPS to `structmint-mcp.denkiz-aurora-web.workers.dev` / `api.apify.com` and incurs caller-billed Pay-Per-Event charges; always pause for explicit user confirmation and `maxTotalChargeUsd` budget before any cloud `tools/call`. Never print, log, or embed `APIFY_TOKEN` in CLI arguments or tracked files.
 
 ## Sources and related skills

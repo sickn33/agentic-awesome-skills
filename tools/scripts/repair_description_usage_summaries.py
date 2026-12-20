@@ -43,6 +43,9 @@ BULLET_PATTERN = re.compile(r"^(?:[-*]\s+|\d+\.\s+)(.+)$")
 # CJK text has no space after the terminator, so a non-ASCII mark ends the
 # match on its own; the Latin marks still need a boundary.
 SENTENCE_PATTERN = re.compile(r"^(.+?[.!?](?=\s|$)|.+?[\u061f\u3002\uff01\uff1f])")
+# Unspaced CJK text has no word boundaries, so `\w+` counts a whole Chinese
+# sentence as one word. Count each CJK ideograph or kana as a word instead.
+CJK_PATTERN = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
 
 
 def first_usable_paragraph(body: str) -> str | None:
@@ -138,9 +141,12 @@ def first_sentence(text: str) -> str:
 
 def is_substantial_capability(text: str) -> bool:
     # Any script: [A-Za-z0-9] counted a full Arabic sentence as zero words.
+    # Unspaced CJK runs are still one `\w+` token, so count their characters.
     words = re.findall(r"\w+", text)
+    cjk = len(CJK_PATTERN.findall(text))
+    word_count = len(words) + cjk - (1 if cjk else 0)
     stripped = text.strip()
-    return len(words) >= 6 and not (stripped.startswith("(") and stripped.endswith(")"))
+    return word_count >= 6 and not (stripped.startswith("(") and stripped.endswith(")"))
 
 
 def select_capability_sentence(description: str, body: str) -> str:

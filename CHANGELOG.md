@@ -38,6 +38,34 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [22.9.0] - 2026-12-20 - "Phone panes, launch audits and transcript pipelines"
+
+Nine new skills bring the catalog from 3,873 to 3,882. Drive Rex and Lusor phone panes from the terminal, audit AI-built web apps before launch, turn product inspiration into a design spec, pull video transcripts through one paid API, gate a diff on a binary review verdict, check bridged token identities, search live airfares, package X-native video and build SVG desktop pets. The batch also syncs the Lusor phone skill to upstream v1.3.0 and fixes description-repair tooling for non-Latin scripts.
+
+### New skills
+
+- Open, reuse, focus, screenshot and close Rex phone panes from the terminal with `rexphone` ([#3388](https://github.com/sickn33/agentic-awesome-skills/pull/3388)).
+- Audit AI-built Next.js, Vite, React and Supabase repositories before launch with `vibecode-launch-audit`, and gate a pull request on a binary APPROVE/REQUEST_CHANGES verdict with `code-review-gate` ([#3400](https://github.com/sickn33/agentic-awesome-skills/pull/3400), [#3401](https://github.com/sickn33/agentic-awesome-skills/pull/3401)).
+- Turn a product description and reference shots into `DESIGN.web.md` or `DESIGN.mobile.md` with `inspo-to-design` ([#3399](https://github.com/sickn33/agentic-awesome-skills/pull/3399)).
+- Fetch YouTube, TikTok and Instagram transcripts, search videos and batch-process a channel with `transcriptfetch` ([#3395](https://github.com/sickn33/agentic-awesome-skills/pull/3395)).
+- Check each side of a proposed bridge against a token catalog with `bridge-asset-identity` ([#3402](https://github.com/sickn33/agentic-awesome-skills/pull/3402)).
+- Search live airfares, 31-day cheapest-date calendars and airline booking links with `ignav-flight-search` ([#3406](https://github.com/sickn33/agentic-awesome-skills/pull/3406)).
+- Package vertical clips as X-native MP4 with `x-phoenix-native-video-packager`, and create, rig and spawn SVG desktop mascots through the DIYPets MCP server with `diypets-creator` ([#3407](https://github.com/sickn33/agentic-awesome-skills/pull/3407), [#3408](https://github.com/sickn33/agentic-awesome-skills/pull/3408)).
+
+### Improvements
+
+- Sync `lusor-phone` to upstream v1.3.0, adding connection checks, search, fill and direct actions plus the 19/26 tool split ([#3389](https://github.com/sickn33/agentic-awesome-skills/pull/3389)).
+- Count unspaced CJK characters when regenerating usage summaries, and keep non-Latin words when matching descriptions ([#3410](https://github.com/sickn33/agentic-awesome-skills/pull/3410)).
+
+### Security and distribution
+
+- Bump `lucide-react` to 1.83.0 in the bundled `cinetic` kit; generated mirrors and lockfile replicas refresh with the release snapshot.
+- Remove unverified vendor pricing tiers and tracking links from the new skills, pin every external `source` and `license_source` to a commit, and restate launch-audit, transcript and flight-search risk as `critical` where they execute third-party code, spend credits or send URLs to a vendor.
+
+### Contributors
+
+- Thanks to @jethlo, @Transcript-Fetch-Admin, @Prince-1652, @stqnbapxao-source, @MrBlackTongue, @bitpont, @gusgordon, @rhinorescuejason-cpu, @smresponsibilities and @lumen482 for this batch.
+
 ## [22.8.0] - 2026-12-19 - "Security audits, media pipelines and editorial workflows"
 
 Fifteen new skills bring the catalog from 3,858 to 3,873. Audit agent skills and MCP servers before adoption, generate and render media through hosted MCP services, design editorial academic decks, and review supplier, SKU, calendar and queue evidence without changing anything. The batch also hardens the Romanian supplier due-diligence correction and removes unverified vendor pricing from a visibility-check skill.
