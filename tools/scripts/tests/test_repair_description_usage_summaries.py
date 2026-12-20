@@ -114,5 +114,60 @@ Comprehensive performance optimization guide for React and Next.js applications,
             self.assertIn('description: "Comprehensive performance optimization guide for React and Next.js applications, maintained by Vercel. Use when writing new React components or Next.js pages, reviewing code for performance issues, or refactoring existing React/Next.js code."', updated)
 
 
+    def test_is_substantial_capability_counts_words_in_any_script(self):
+        # A short Arabic sentence is a real sentence: counting it as zero words
+        # made every non-English description look unsubstantial.
+        self.assertTrue(
+            repair_descriptions.is_substantial_capability(
+                "هذه المهارة تساعدك على بناء الأشياء بسرعة"
+            )
+        )
+        # ... and the English threshold still holds.
+        self.assertFalse(repair_descriptions.is_substantial_capability("Too short"))
+        self.assertTrue(
+            repair_descriptions.is_substantial_capability(
+                "This skill helps you build things with the platform"
+            )
+        )
+
+    def test_first_sentence_ends_at_a_non_latin_terminator(self):
+        self.assertEqual(
+            repair_descriptions.first_sentence("هذه جملة أولى. وهذه ثانية"),
+            "هذه جملة أولى.",
+        )
+        self.assertEqual(
+            repair_descriptions.first_sentence("第一句。第二句"),
+            "第一句。",
+        )
+
+    def test_select_capability_sentence_prefers_a_real_body_sentence_for_non_english(self):
+        description = "مقدمة عربية قصيرة."
+        # The first paragraph mirrors the description (with punctuation
+        # differences only), so it must be skipped like the English case; the
+        # second is the real capability sentence.
+        body = (
+            "مقدمة عربية قصيرة -- بعلامات مختلفة!\n\n"
+            "هذه الفقرة تشرح ما تفعله المهارة فعلاً بجملة جوهرية عن النشر والتشغيل الآمن."
+        )
+        self.assertEqual(
+            repair_descriptions.select_capability_sentence(description, body),
+            "هذه الفقرة تشرح ما تفعله المهارة فعلاً بجملة جوهرية عن النشر والتشغيل الآمن.",
+        )
+
+
+
+    def test_normalize_for_match_keeps_words_in_any_script(self):
+        # [^a-z0-9] erased every non-Latin word, so all Arabic text normalized
+        # to the same empty string and any paragraph "matched" any description.
+        self.assertNotEqual(
+            repair_descriptions.normalize_for_match("مقدمة عربية قصيرة."),
+            repair_descriptions.normalize_for_match("هذه الفقرة تشرح شيئاً آخر تماماً."),
+        )
+        self.assertEqual(
+            repair_descriptions.normalize_for_match("Use when: building apps!"),
+            repair_descriptions.normalize_for_match("use when building apps"),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

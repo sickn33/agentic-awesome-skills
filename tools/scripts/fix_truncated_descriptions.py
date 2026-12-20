@@ -96,7 +96,9 @@ def is_usable_paragraph(paragraph: str) -> bool:
 
 
 def normalize_for_match(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", text.lower())
+    # Keep letters and digits of any script: [^a-z0-9] erased every
+    # non-Latin word, so all Arabic text normalized to "".
+    return re.sub(r"[\W_]+", "", text.lower())
 
 
 def recover_complete_prefix(description: str) -> str | None:
