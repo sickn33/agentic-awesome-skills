@@ -152,7 +152,7 @@
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
   "cinetic": {
-    "fingerprint": "sha256-01bde7c9309741c000b65975e660685e59340cc836705639c9f8a92214a2cdea",
+    "fingerprint": "sha256-0fc5c901222b125dca21c4de4225f3c52cae24d1be3135b875f792294c58e7d6",
     "reason": "The executable Remotion kit fetches third-party sounds, footage and logos whose licenses and trademarks have separate terms."
   },
   "clearstream-sec-edgar-xbrl": {
@@ -724,7 +724,7 @@
     "reason": "Sports odds, line movements and wager distributions facilitate betting even in read-only mode."
   },
   "lusor-phone": {
-    "fingerprint": "sha256-436517d8d821590fec5566be5f386938793572c2806d61a9b96ef7a767f90a0c",
+    "fingerprint": "sha256-6741c1e7c8ca300fc91813ae84be7d0bc639f1564347af174e3f4ae9de6d61f9",
     "reason": "Direct smartphone control, screen scans and recording links can expose private data."
   },
   "m365-entra-attack": {
@@ -942,6 +942,10 @@
   "reverse-engineering": {
     "fingerprint": "sha256-1af474170d61d1d21bd19a8c5bf80b61ccc48937ccc0bcc9f90c1f3da6ebf2a8",
     "reason": "Protected program analysis and anti-analysis materials cite MIT but omit the license file."
+  },
+  "rexphone": {
+    "fingerprint": "sha256-96f955e807f505c375cae6e783d2738741ce0460f299b1dec7685510df672d44",
+    "reason": "Installs a signed macOS app and drives remote phone panes; live screen capture and session control can expose private data."
   },
   "roblox-simulator-economy": {
     "fingerprint": "sha256-a8d489b09249ef4bb689c06cef54e6e992156024d1dd5fe32b8d107f0919ee58",
