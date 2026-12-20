@@ -817,11 +817,11 @@ test("MCP propagates structured path-safe profile validation diagnostics", async
   });
 
   assert.equal(response.result.isError, true);
-  assert.equal(response.result.structuredContent.code, "AAS_STACK_MANIFEST_INVALID");
+  assert.equal(response.result.structuredContent.code, "AAS_SELECTION_INPUT_INVALID");
+  assert.match(response.result.structuredContent.nextStep, /128 UTF-16/);
   assert.deepEqual(response.result.structuredContent.details.issues, [{
     field: "profile.frameworks[]",
     keyword: "maxLength",
-    code: "AAS_STACK_STRING_INVALID",
     limit: 128,
   }]);
   assert.deepEqual(
@@ -1113,4 +1113,60 @@ test("transport exceptions do not create replies to valid notifications", async 
   await runner.completed();
   assert.equal(Buffer.concat(chunks).toString(), "");
   assert.equal(diagnostics.read().toString(), "AAS MCP notification error (details redacted)\n");
+});
+
+test("compose_stack rejects invalid profile lengths before lookup and preserves valid Unicode", async () => {
+  const server = await initializedServer();
+  const { result: { tools } } = await server.handle({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+  const properties = tools.find(t => t.name === "compose_stack").inputSchema.properties.profile.properties;
+  const call = async (field, value, id) => (await server.handle({
+    jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: { name: "compose_stack", arguments: { profile: { goals: ["test"], [field]: [value] }, skillIds: [id] } },
+  })).result.structuredContent;
+  for (const field of ["goals", "languages", "frameworks", "constraints"]) {
+    assert.equal(properties[field].items.minLength, 1);
+    assert.equal(properties[field].items.maxLength, 128);
+    for (const valid of ["a", "x".repeat(128), "💡".repeat(64)]) {
+      const result = await call(field, valid, "python-pro");
+      assert.deepEqual(result.manifest.profile[field], [valid]);
+    }
+    for (const invalid of ["", "x".repeat(129), "💡".repeat(64) + "x"]) {
+      const result = await call(field, invalid, "unknown-skill-fixture");
+      assert.equal(result.code, "AAS_SELECTION_INPUT_INVALID");
+      assert.deepEqual(result.details.issues, [{
+        field: "profile." + field + "[]", keyword: invalid ? "maxLength" : "minLength", limit: invalid ? 128 : 1,
+      }]);
+      assert.match(result.nextStep, /128 UTF-16/);
+    }
+  }
+  for (const skillIds of [["python-pro"], []]) {
+    const profile = { goals: ["💡".repeat(65)], constraints: ["💡".repeat(65)] };
+    const { result } = await server.handle({
+      jsonrpc: "2.0", id: 3, method: "tools/call",
+      params: { name: "compose_stack", arguments: { profile, skillIds } },
+    });
+    const error = result.structuredContent;
+    assert.equal(error.code, "AAS_SELECTION_INPUT_INVALID");
+    assert.deepEqual(error.details.issues.map(i => i.field).sort(), [
+      "profile.constraints[]", "profile.goals[]", ...(skillIds.length ? [] : ["skillIds"]),
+    ]);
+    assert.match(error.nextStep, skillIds.length ? /128 UTF-16/ : /details.issues/);
+  }
+});
+
+test("topic guidance covers the key budget without dropping filters or alternatives", async () => {
+  const server = await initializedServer();
+  const call = async args => (await server.handle({
+    jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_skills", arguments: args },
+  })).result.structuredContent;
+  const relatedTopics = Array.from({ length: 16 }, (_, i) => "type" + i + " design layout" + i);
+  const input = { relatedTopics, matchMode: "topic", availableOnly: true };
+  const page = await call(input);
+  assert.equal(page.ok, true);
+  const overflow = await call({ ...input, requiredTerms: ["portable"] });
+  assert.equal(overflow.code, "AAS_INPUT_TOPIC_TERMS_INVALID");
+  assert.match(overflow.nextStep, /32 distinct.*requiredTerms/);
+  const wrongMode = await call({ relatedTopics });
+  assert.equal(wrongMode.code, "AAS_INPUT_SEARCH_FILTER_INVALID");
+  assert.match(wrongMode.nextStep, /matchMode.*topic/);
 });

@@ -119,7 +119,7 @@ function normalizeSearchInput(input = {}) {
   }
   if (lookupTerms.length > 32) {
     throw validationError("AAS_INPUT_TOPIC_TERMS_INVALID", "input", "maxItems", 32,
-      "Shorten the query, relatedTopics, or requiredTerms to fit within 32 distinct topic index keys.");
+      "Use at most 32 distinct topic index keys. Count each single term and each adjacent word pair once. Split alternatives across batches and retain requiredTerms and filters.");
   }
   return { ...common, queryTokens, topicGroups, lookupTerms, relatedTopics };
 }
