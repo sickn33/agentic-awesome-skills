@@ -18378,6 +18378,36 @@
     }
   },
   {
+    "id": "bridge-asset-identity",
+    "path": "skills/bridge-asset-identity",
+    "category": "engineering",
+    "name": "bridge-asset-identity",
+    "description": "Check an EVM token contract on each side of a proposed bridge. Use when two assets share a ticker or a destination address may have been copied from the source.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "web3",
+      "bridge",
+      "evm",
+      "tokens",
+      "data-quality"
+    ]
+  },
+  {
     "id": "broken-authentication",
     "path": "skills/broken-authentication",
     "category": "security",
@@ -23025,6 +23055,39 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "code-review-gate",
+    "path": "skills/code-review-gate",
+    "category": "development",
+    "name": "code-review-gate",
+    "description": "Run an evidence-based pull request review gate with a P0-P3 severity rubric, DB migration and flaky-test checks, and an APPROVE or REQUEST_CHANGES verdict.",
+    "risk": "safe",
+    "source": "https://github.com/zorizavod/agent-team-skills/tree/804a5f56a07062083a7c5881da30100aee04ee06/skills/code-review-gate",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "zorizavod/agent-team-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/zorizavod/agent-team-skills/blob/804a5f56a07062083a7c5881da30100aee04ee06/LICENSE",
+    "tags": [
+      "code-review",
+      "pull-request",
+      "quality-gate",
+      "migrations",
+      "security"
+    ]
   },
   {
     "id": "code-review-sensei",
@@ -31582,6 +31645,38 @@
       "context-engineering",
       "session-mining",
       "agent-memory"
+    ]
+  },
+  {
+    "id": "diypets-creator",
+    "path": "skills/diypets-creator",
+    "category": "creative",
+    "name": "diypets-creator",
+    "description": "Create, rig and animate SVG desktop mascots through the DIYPets MCP server; use when a user wants a custom desktop pet.",
+    "risk": "critical",
+    "source": "https://github.com/smresponsibilities/diypets/tree/00b80004543b8318ae5323eac0612d42e07f9252/skills/diypets-creator",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "smresponsibilities/diypets",
+    "license": "MIT",
+    "license_source": "https://github.com/smresponsibilities/diypets/blob/00b80004543b8318ae5323eac0612d42e07f9252/LICENSE",
+    "tags": [
+      "desktop-pet",
+      "svg",
+      "mcp",
+      "mascot"
     ]
   },
   {
@@ -49263,6 +49358,42 @@
     }
   },
   {
+    "id": "ignav-flight-search",
+    "path": "skills/ignav-flight-search",
+    "category": "travel",
+    "name": "ignav-flight-search",
+    "description": "Search live flight fares, 31-day cheapest-date calendars, IATA airports, and airline booking links via the Ignav REST API or hosted MCP server, or migrate retired Amadeus Self-Service calls.",
+    "risk": "critical",
+    "source": "https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "gusgordon/ignav-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/gusgordon/ignav-skill/blob/4428b9e50b95e1553edea0f1dda5857c91fb94c2/LICENSE",
+    "tags": [
+      "flights",
+      "travel",
+      "airfare",
+      "iata",
+      "mcp",
+      "api",
+      "amadeus-migration",
+      "booking-links"
+    ]
+  },
+  {
     "id": "ii-commons",
     "path": "skills/ii-commons",
     "category": "research",
@@ -50174,6 +50305,37 @@
       "regression-testing",
       "missing-scores",
       "model-comparison"
+    ]
+  },
+  {
+    "id": "inspo-to-design",
+    "path": "skills/inspo-to-design",
+    "category": "frontend",
+    "name": "inspo-to-design",
+    "description": "Turn a product description plus optional inspo images and color/theme preferences into structured DESIGN.web.md and/or DESIGN.mobile.md files without MCP.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "tags": [
+      "design-system",
+      "design-md",
+      "ui-ux",
+      "web",
+      "mobile",
+      "visual-direction"
     ]
   },
   {
@@ -57630,9 +57792,9 @@
     "path": "skills/lusor-phone",
     "category": "automation",
     "name": "lusor-phone",
-    "description": "Pick the right Lusor MCP tool to read app data from, run agent tasks on, or tap and type on the user's iPhone or Android.",
+    "description": "Pick the right Lusor MCP tool to read app data, search videos, run agent tasks, check a phone connection, or tap and fill on the user's iPhone or Android.",
     "risk": "critical",
-    "source": "https://github.com/lusor-ai/plugins/tree/b31087c947ad032c8754a3fb1d976789f8b93425/plugins/lusor/skills/lusor",
+    "source": "https://github.com/lusor-ai/plugins/tree/f0d0529b966066a3d4dabc6de51e49d86516d1fe/plugins/lusor/skills/lusor",
     "date_added": "2026-12-08",
     "plugin": {
       "targets": {
@@ -57649,7 +57811,7 @@
     "source_type": "official",
     "source_repo": "lusor-ai/plugins",
     "license": "MIT",
-    "license_source": "https://github.com/lusor-ai/plugins/blob/b31087c947ad032c8754a3fb1d976789f8b93425/LICENSE",
+    "license_source": "https://github.com/lusor-ai/plugins/blob/f0d0529b966066a3d4dabc6de51e49d86516d1fe/LICENSE",
     "tags": [
       "mcp",
       "iphone",
@@ -78399,6 +78561,41 @@
     }
   },
   {
+    "id": "rexphone",
+    "path": "skills/rexphone",
+    "category": "automation",
+    "name": "rexphone",
+    "description": "Open, view, screenshot, focus, and close live Android, iPhone, Emulator, Simulator, and Lusor Cloud phone panes inside Superlogical Rex on macOS with the rexphone CLI.",
+    "risk": "critical",
+    "source": "https://github.com/lusor-ai/rexphone/tree/deb0cecfbc591968aa73d93a28fb3dba0a3d9408/skills/rexphone",
+    "date_added": "2026-12-19",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "lusor-ai/rexphone",
+    "license": "MIT",
+    "license_source": "https://github.com/lusor-ai/rexphone/blob/deb0cecfbc591968aa73d93a28fb3dba0a3d9408/LICENSE",
+    "tags": [
+      "macos",
+      "rex",
+      "android",
+      "iphone",
+      "simulator",
+      "emulator",
+      "mobile"
+    ]
+  },
+  {
     "id": "rich-elicitation",
     "path": "skills/rich-elicitation",
     "category": "productivity",
@@ -93566,6 +93763,45 @@
     "license_source": "https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md"
   },
   {
+    "id": "transcriptfetch",
+    "path": "skills/transcriptfetch",
+    "category": "api-integration",
+    "name": "transcriptfetch",
+    "description": "Fetch transcripts of YouTube, TikTok and Instagram videos and media file URLs (captions, or AI transcription when none), and find YouTube videos by search, channel or playlist.",
+    "risk": "critical",
+    "source": "https://github.com/TranscriptFetch/youtube-transcript-skill/tree/b1b762c9bf4ba150aa26b34020602d4309c8f970",
+    "date_added": "2026-12-19",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "TranscriptFetch/youtube-transcript-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/TranscriptFetch/youtube-transcript-skill/blob/b1b762c9bf4ba150aa26b34020602d4309c8f970/LICENSE",
+    "tags": [
+      "youtube",
+      "tiktok",
+      "instagram",
+      "transcripts",
+      "captions",
+      "speech-to-text",
+      "video-search",
+      "channels",
+      "playlists",
+      "rag",
+      "api"
+    ]
+  },
+  {
     "id": "transformers-js",
     "path": "skills/transformers-js",
     "category": "web-development",
@@ -98090,6 +98326,42 @@
     ]
   },
   {
+    "id": "vibecode-launch-audit",
+    "path": "skills/vibecode-launch-audit",
+    "category": "developer-tools",
+    "name": "vibecode-launch-audit",
+    "description": "Audit Next.js, Vite, React, Lovable, Bolt, or Supabase repos offline for secrets, missing RLS, security headers, OG/llms.txt, and JSX bugs.",
+    "risk": "critical",
+    "source": "https://github.com/stqnbapxao-source/structmint-vibecoder-skills/tree/f06a0a3ef743e2b114e3de79d1961a8d51737358/skills/vibecode-launch-audit",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "stqnbapxao-source/structmint-vibecoder-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/stqnbapxao-source/structmint-vibecoder-skills/blob/f06a0a3ef743e2b114e3de79d1961a8d51737358/LICENSE",
+    "tags": [
+      "vibecoding",
+      "preflight",
+      "nextjs",
+      "supabase",
+      "rls",
+      "security",
+      "seo",
+      "mcp"
+    ]
+  },
+  {
     "id": "vibecode-production-qa-validator",
     "path": "skills/vibecode-production-qa-validator",
     "category": "devops",
@@ -101898,6 +102170,43 @@
       },
       "reasons": []
     }
+  },
+  {
+    "id": "x-phoenix-native-video-packager",
+    "path": "skills/x-phoenix-native-video-packager",
+    "category": "media",
+    "name": "x-phoenix-native-video-packager",
+    "description": "Package a local video with FFmpeg for X native upload: H.264 High 4.1, yuv420p, 30 fps, Lanczos downscale, -14 LUFS, +faststart, ffprobe 512 MB check, and -n writes.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-20",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/14619c7dd95345dc8d88f8372c11cc6f90607635/LICENSE",
+    "tags": [
+      "ffmpeg",
+      "ffprobe",
+      "x-twitter",
+      "native-video",
+      "h264",
+      "yuv420p",
+      "lanczos",
+      "lufs",
+      "faststart"
+    ]
   },
   {
     "id": "x-twitter-scraper",
