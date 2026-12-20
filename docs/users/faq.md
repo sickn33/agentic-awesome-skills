@@ -39,7 +39,7 @@ Skills are specialized instruction files that teach AI assistants how to handle 
 
 ### Do I need to install every skill?
 
-**No.** With AAS Core, ask the agent to inspect the project and choose the exact skills from the complete catalog. On a broad direct install, all skills may be present locally while the host loads only the skills it invokes.
+**No.** With AAS Core, ask the agent to inspect the project and choose the exact skills from the [complete catalog](https://aaskills.tech/core/). On a broad direct install, all skills may be present locally while the host loads only the skills it invokes.
 
 The direct installer keeps its historical full-catalog default for other hosts,
 but Antigravity requires an exact selection, metadata filter, or explicit
