@@ -57,7 +57,7 @@ Direct distribution makes skill files available to the host. It does not select 
 
 ### What Bundles Are
 
-Bundles are **curated groups** of skills organized by role. They help you decide which skills to start using, and they can also be exposed as focused marketplace plugins for Claude Code and Codex.
+Bundles are **curated groups** of skills organized by role. They help you decide which skills to start using, and they can also be exposed as [focused marketplace plugins](https://aaskills.tech/plugins/) for Claude Code and Codex.
 
 Bundles provide editorial shortlists. You can either select individual skills from a bundle or install its focused marketplace plugin where supported.
 
@@ -348,7 +348,7 @@ AI: [Creates tests, sets up CI/CD, deploys to Vercel]
 
 ### "Can I see all available skills?"
 
-Yes. With AAS Core, ask the agent to call `search_skills` and inspect candidates with `get_skill`. On a direct install, you can also:
+Yes. With [AAS Core](https://aaskills.tech/core/), ask the agent to call `search_skills` and inspect candidates with `get_skill`. On a direct install, you can also:
 
 1. Browse [CATALOG.md](../../CATALOG.md) (searchable list)
 2. Run `ls ~/.agents/skills/` (or your actual install path)
