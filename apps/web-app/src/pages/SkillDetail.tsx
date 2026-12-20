@@ -6,9 +6,10 @@ import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
 import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, toIndexableRoutePath } from '../utils/seo';
+import { remarkSkillReferences, reviewedTargets } from '../utils/skillReferences.js';
 import { getSkillMarkdownCandidateUrls } from '../utils/publicAssetUrls';
 import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
-import { getSkillHeadings, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
+import { getSkillNavigation, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
 import { catalogVersion, skillBundleUrl } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
 import { SkillRequirements } from '../components/SkillRequirements';
@@ -123,7 +124,14 @@ export function SkillDetail(): React.ReactElement {
   const communityCount = useMemo(() => (id ? stars[id] || 0 : 0), [stars, id]);
   const { frontmatter, body: markdownBody } = useMemo(() => splitFrontmatter(content), [content]);
   const frontmatterRows = useMemo(() => parseFrontmatterRows(frontmatter), [frontmatter]);
-  const headingLinks = useMemo(() => getSkillHeadings(markdownBody), [markdownBody]);
+  const references = useMemo(() => ({
+    source: skill?.id || '',
+    catalog: reviewedTargets(skill?.id || '', new Set(skills.map(entry => entry.id))),
+    base: new URL('skill/', document.querySelector('base')?.href || new URL(import.meta.env.BASE_URL, window.location.origin)).href,
+  }), [skill, skills]);
+  const { headings: headingLinks, linked } = useMemo(
+    () => getSkillNavigation(markdownBody, references), [markdownBody, references],
+  );
   const relatedTopicPages = useMemo(
     () => skill ? getRelatedSeoLandingPagesForSkill(skill) : [],
     [skill],
@@ -132,7 +140,7 @@ export function SkillDetail(): React.ReactElement {
     if (!skill) return [];
     const tags = new Set(skill.tags || []);
     return skills
-      .filter((candidate) => candidate.id !== skill.id)
+      .filter((candidate) => candidate.id !== skill.id && !linked.has(candidate.id))
       .map((candidate) => ({
         skill: candidate,
         score: (candidate.category === skill.category ? 2 : 0)
@@ -142,7 +150,7 @@ export function SkillDetail(): React.ReactElement {
       .sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name))
       .slice(0, 3)
       .map((candidate) => candidate.skill);
-  }, [skill, skills]);
+  }, [skill, skills, linked]);
 
   useEffect(() => {
     if (contextLoading || !skill) return;
@@ -454,7 +462,7 @@ export function SkillDetail(): React.ReactElement {
           <div className="markdown-body" style={{ backgroundColor: 'transparent' }}>
             <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>}>
               <Markdown
-                remarkPlugins={[remarkGfm, remarkSkillHeadings]}
+                remarkPlugins={[remarkGfm, remarkSkillHeadings, [remarkSkillReferences, references]]}
                 rehypePlugins={[rehypeBoundedHighlight]}
                 urlTransform={(url, key) => skillMarkdownUrl(url, key, skill.path, window.location.href)}
               >

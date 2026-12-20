@@ -9,6 +9,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
 import { getDocsMetadata } from './docs-metadata.js';
+import { reviewedTargets } from '../src/utils/skillReferences.js';
 import { remarkHeadings } from '../src/utils/markdownHeadings.js';
 import remarkGfm from 'remark-gfm';
 import { renderSkillRoutes } from './skill-body-pool.js';
@@ -385,7 +386,7 @@ function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) 
   ].join('');
 }
 
-async function buildSkillFallback({ skill, landingPages, siteBaseUrl }, renderSkillBody) {
+async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap }, renderSkillBody) {
   const relatedLinks = getRelatedLandingPagesForSkill(landingPages, skill).map((page) => ({
     href: routeToUrl(`/topics/${encodeURIComponent(page.slug)}`, siteBaseUrl),
     label: page.h1,
@@ -394,7 +395,9 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl }, renderSk
   const sourcePath = path.resolve(ROOT_DIR, '../..', skill.path, 'SKILL.md');
   const skillsRoot = path.resolve(ROOT_DIR, '../../skills') + path.sep;
   if (!fs.realpathSync(sourcePath).startsWith(skillsRoot)) throw new Error(`Skill source outside catalog: ${skill.id}`);
-  const body = await renderSkillBody(await fs.promises.readFile(sourcePath, 'utf8'), skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl));
+  const markdown = await fs.promises.readFile(sourcePath, 'utf8');
+  const catalog = reviewedTargets(skill.id, skillMap);
+  const body = await renderSkillBody(markdown, skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl), catalog);
   return buildPrerenderFallback({
     heading: `@${safeText(skill.name) || safeText(skill.id) || 'Skill'}`,
     description: safeText(skill.description) || 'Installable skill from Agentic Awesome Skills.',
@@ -1147,7 +1150,7 @@ async function main() {
       skillRoute,
       skillTemplate,
       skillMeta,
-      await buildSkillFallback({ skill, landingPages, siteBaseUrl }, render),
+      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap }, render),
     );
   });
 }

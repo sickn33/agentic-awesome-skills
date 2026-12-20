@@ -46,6 +46,23 @@ describe('SkillDetail rendered documentation links', () => {
     window.history.replaceState({}, '', '/');
   });
 
+  it('keeps reviewed links under the site base and avoids repeating them in suggestions', async () => {
+    const skills = ['cloudflare-workers', 'cloudflare-pages', 'example'].map(id =>
+      createMockSkill({ id, name: id, path: `skills/${id}` }));
+    vi.mocked(useSkills).mockReturnValue({ skills, stars: {}, loading: false, error: null, refreshSkills: vi.fn() });
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true, text: async () => '## Related Skills\n\n- @cloudflare-pages - Frontend deployments\n- @example - Unreviewed',
+    } as Response);
+    const { container } = renderWithRouter(<SkillDetail />, {
+      route: '/skill/cloudflare-workers/', path: '/skill/:id', useProvider: false,
+    });
+    const link = await screen.findByRole('link', { name: '@cloudflare-pages' });
+    expect(link).toHaveAttribute('href', `${window.location.origin}/agentic-awesome-skills/skill/cloudflare-pages/`);
+    expect(container.querySelectorAll('a[href$="/skill/cloudflare-pages/"]')).toHaveLength(1);
+    expect(container.querySelector('.markdown-body a[href$="/skill/example/"]')).toBeNull();
+    expect(container.querySelector('a[href$="/skill/example/"]')).toBeInTheDocument();
+  });
+
   it('keeps fragments on the skill route and sends bundled files to the pinned release', async () => {
     const { container } = renderWithRouter(<SkillDetail />, { route: '/skill/pptx-official/', path: '/skill/:id', useProvider: false });
     const guide = await screen.findByRole('link', { name: 'Read the guide' }, { timeout: 5000 });
