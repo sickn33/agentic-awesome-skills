@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="64" viewBox="0 0 216 64" fill="none">
+  <title>Academic Research</title>
+  <defs>
+    <linearGradient id="card" x2="100%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#ebeae6"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="214" height="62" rx="8" fill="url(#card)" stroke="#d1d9e0"/>
+  <rect x="5" y="5" width="206" height="54" rx="5" stroke="#7144bd" stroke-opacity=".23"/>
+  <g fill="#7144bd"><g transform="translate(4 4.5) scale(.86)"><path d="M6 24 28 13l22 11-22 11zM15 31l13 6 13-6v8q-13 10-26 0zM46 28l3-1.5V41h-3z"/></g></g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="58" y="24" font-size="8.5" font-weight="600" letter-spacing="1.45" fill="#7144bd">ACADEMIC</text>
+    <text x="58" y="46" font-size="16" font-weight="bold" fill="#1f2328">Research</text>
+  </g>
+</svg>

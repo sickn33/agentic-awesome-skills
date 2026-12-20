@@ -505,7 +505,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--refresh-volatile",
         action="store_true",
-        help="Refresh live star count and updated_at when syncing README metadata.",
+        help="Refresh live stars, README badges and updated_at when syncing README metadata.",
     )
     parser.add_argument(
         "--apply-github-about",
@@ -528,6 +528,10 @@ def main() -> int:
     )
     package_updated = update_package_description(base_dir, metadata, args.dry_run)
     docs_updated = sync_curated_docs(base_dir, metadata, args.dry_run)
+    if args.refresh_volatile:
+        from readme_badges import refresh_badges
+
+        refresh_badges(base_dir, dry_run=args.dry_run)
     if args.apply_github_about:
         sync_github_about(metadata, dry_run=args.dry_run)
     print_manual_github_about(readme_metadata)

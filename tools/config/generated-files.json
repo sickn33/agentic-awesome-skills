@@ -18,6 +18,10 @@
     "data/release-cycle.json"
   ],
   "mixedFiles": [
+    "assets/topic-dark.svg",
+    "assets/topic-light.svg",
+    "assets/community-dark.svg",
+    "assets/community-light.svg",
     "README.md",
     "package.json",
     "apps/web-app/index.html",
