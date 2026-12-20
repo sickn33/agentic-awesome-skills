@@ -145,3 +145,9 @@ Use this booklet template for a verified sequence that needs clear visual steps.
 ## Limitations
 
 This bundle includes the template and screenshot helper. The separate examples are available in the linked upstream repository. The template loads Google Fonts and copies text on a button click. Remove external font links for offline or private work. Preview only trusted local HTML. Use a fresh output directory for screenshots because the helper writes fixed filenames. It requires a supported Chromium browser and optionally uses Python with Pillow for cropping. Report untested layouts.
+
+## Examples
+
+> Turn an approved three-step printer setup into an offline illustrated booklet for a new colleague.
+
+Show the printer and cable inventory, then one action per panel. Include a close-up of the correct port and a final test page. Check that the port and plug remain distinguishable on a phone and on paper.
