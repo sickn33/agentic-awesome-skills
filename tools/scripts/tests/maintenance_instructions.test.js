@@ -4,7 +4,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'../../..');
 const scripts=require('../../../package.json').scripts;
 const canonical='skills/antigravity-maintainer-batch-release';
-for(const name of ['maintenance-cycle.md','maintenance-contract.md','component-validation.md']) {
+for(const name of ['maintenance-cycle.md','maintenance-contract.md','component-validation.md','release-finalization.md']) {
  assert.equal(fs.readFileSync(path.join(root,canonical,'references',name),'utf8'),fs.readFileSync(path.join(root,'docs/maintainers',name),'utf8'),name+' must match canonical instructions');
 }
 const files=['AGENTS.md','.github/MAINTENANCE.md',canonical+'/SKILL.md',...fs.readdirSync(path.join(root,canonical,'references')).map(n=>canonical+'/references/'+n),'docs/maintainers/maintainer-sweep.md','docs/maintainers/merge-batch.md'];

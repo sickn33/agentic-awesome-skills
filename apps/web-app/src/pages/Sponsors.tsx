@@ -1,3 +1,4 @@
+import { informationMetadata } from '../utils/pageMetadata.js';
 import { useEffect } from 'react';
 import { ThordataSponsor } from '../components/ThordataSponsor';
 import pages from '../data/informationPages.json';
@@ -17,9 +18,7 @@ const identities = [
 export default function Sponsors(): React.ReactElement {
   useEffect(() => { window.scrollTo(0, 0); }, []);
   usePageMeta({
-    title: `${page.title} | Agentic Awesome Skills`,
-    description: page.description,
-    canonicalPath: page.path,
+    ...informationMetadata(page),
     robots: 'index, follow',
     jsonLd: (url) => [{ '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, description: page.description, url }],
   });

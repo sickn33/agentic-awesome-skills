@@ -1,3 +1,4 @@
+import { guideTitle } from '../utils/pageMetadata.js';
 import { GuideStart } from '../components/GuideStart';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
@@ -84,7 +85,7 @@ export default function Docs() {
   const nextStep = doc && actions[doc.slug];
   const missing = Boolean(slug && !doc);
   usePageMeta({
-    title: `${missing ? 'Page not found' : doc?.title || 'Documentation'} | Agentic Awesome Skills`,
+    title: missing ? 'Page not found | Agentic Awesome Skills' : guideTitle(doc),
     description: doc ? doc.description : 'Find Agentic Awesome Skills setup guides, agent integrations, security guidance, and practical workflows. Learn how to discover, select, and use reusable skills.',
     canonicalPath: slug ? `/docs/${slug}/` : '/docs/',
     ogImage: doc && socialGuides.includes(doc.slug) ? `social/docs/${doc.slug}.png` : undefined,

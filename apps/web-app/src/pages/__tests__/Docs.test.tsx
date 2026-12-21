@@ -27,6 +27,7 @@ describe('Documentation', () => {
 
   it('offers Core setup and pack selection from the guide hub', () => {
     open();
+    expect(document.title).toBe('AI Agent Setup Guides | Agentic Awesome Skills');
     expect(screen.getByRole('link', { name: /Connect AAS Core/ })).toHaveAttribute('href', '/aas-core/#connect');
     expect(screen.getByRole('link', { name: /Choose a pack/ })).toHaveAttribute('href', '/plugins/');
   });
@@ -71,6 +72,7 @@ describe('Documentation', () => {
 
     const article = within(screen.getByRole('article'));
     const section = await article.findByRole('heading', { name: 'Using AAS Core in ChatGPT', level: 2 });
+    expect(document.title).toBe('AAS Core Setup Guide | Local MCP Server and CLI');
     expect(section).toHaveAttribute('id', anchor);
     expect(article.getAllByRole('heading', { level: 2 })[0]).toBe(section);
     const outline = within(screen.getByRole('navigation', { name: 'On this page' }));

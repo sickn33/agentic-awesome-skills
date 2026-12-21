@@ -1,3 +1,4 @@
+import { informationMetadata } from '../utils/pageMetadata.js';
 import { CoreRecordedExample } from './CoreRecordedExample';
 import { CoreComparison } from '../utils/coreComparison.js';
 import pages from '../data/informationPages.json';
@@ -27,7 +28,11 @@ export function CoreOverview() {
       document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
     }
   }, [hash]);
-  usePageMeta({ title: 'AAS Core | AAS', description: pages.find(page => page.path === '/aas-core/')!.description, canonicalPath: '/aas-core/', jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'AAS Core', url }) });
+  const page = pages.find(entry => entry.path === '/aas-core/')!;
+  usePageMeta({
+    ...informationMetadata(page),
+    jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, url }),
+  });
   const [host, setHost] = useState<CoreAgent>('Codex');
   const managedHost = host === 'Codex' || host === 'Claude Code';
   const coreVideo = `${import.meta.env.BASE_URL}videos/aas-core-cinetic.mp4`;

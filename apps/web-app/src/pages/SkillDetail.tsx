@@ -13,7 +13,7 @@ import { getSkillNavigation, remarkSkillHeadings, skillMarkdownUrl } from '../ut
 import { catalogVersion, skillBundleUrl, webSkillCommit } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
 import { buildSimilarSkills, relatedTask } from '../utils/similarSkills.js';
-import { writingGuide } from '../utils/skillDescription.js';
+import { exampleForSkill } from '../utils/skillDescription.js';
 import { SkillRequirements } from '../components/SkillRequirements';
 import remarkGfm from 'remark-gfm';
 import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
@@ -168,6 +168,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
     () => skill ? findSimilar(skill.id, linked) : [], [skill, linked, findSimilar],
   );
   const alternative = skill && relatedTask(skill.id, catalogIds);
+  const example = skill && exampleForSkill(skill.id);
 
   useEffect(() => {
     if (contextLoading || !skill) return;
@@ -378,8 +379,8 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
               {skill.description}
             </p>
             {alternative && <p><Link className="mt-3 inline-block underline underline-offset-4" to={`/skill/${alternative.id}/`} state={catalogNavigationState(location)}>{alternative.label}</Link></p>}
-            {writingGuide.ids.includes(skill.id) && (
-              <Link className="mt-3 inline-block underline underline-offset-4" to={writingGuide.path}>{writingGuide.label}</Link>
+            {example && (
+              <Link className="mt-3 inline-block underline underline-offset-4" to={example.path}>{example.label}</Link>
             )}
           </div>
 

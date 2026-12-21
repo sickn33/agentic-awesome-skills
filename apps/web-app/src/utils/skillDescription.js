@@ -21,8 +21,24 @@ export function buildSkillDescription(skill) {
   return `${(wordBoundary >= 80 ? prefix.slice(0, wordBoundary) : prefix).trimEnd()}…`;
 }
 
-export const writingGuide = {
-  ids: ['avoid-ai-writing', 'content-creator', 'copywriting'],
-  label: 'Compare editing, copywriting and brand content skills',
-  path: '/docs/marketing-skills/#which-writing-skill-fits-my-draft',
-};
+const examples = [
+  {
+    ids: ['avoid-ai-writing', 'content-creator', 'copywriting'],
+    label: 'Compare editing, copywriting and brand content skills',
+    path: '/docs/marketing-skills/#which-writing-skill-fits-my-draft',
+  },
+  {
+    ids: ['analytics-tracking', 'page-cro', 'ab-test-setup'],
+    label: 'Check what 40 clicks and 12 bookings tell you',
+    path: '/docs/marketing-skills/#worked-example-with-a-workshop-signup-page',
+  },
+  {
+    ids: ['systematic-debugging', 'test-driven-development'],
+    label: 'Compare debugging and testing on the same bug',
+    path: '/docs/choosing-agent-skills/#how-do-i-compare-two-candidates',
+  },
+];
+
+export function exampleForSkill(id) {
+  return examples.find(example => example.ids.includes(id));
+}

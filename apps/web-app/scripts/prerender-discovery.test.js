@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { buildLandingFallback, buildPluginsFallback, buildWorkbenchFallback, buildSkillMeta } from './prerender-routes.js';
-import { buildSkillDescription } from '../src/utils/skillDescription.js';
+import { buildSkillDescription, exampleForSkill } from '../src/utils/skillDescription.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
 
 const base = 'https://example.com/catalog/';
@@ -41,6 +41,12 @@ describe('initial discovery content', () => {
 });
 
 describe('skill snippets', () => {
+  it('only links directly relevant examples and keeps the writing workflow', () => {
+    expect(exampleForSkill('analytics-tracking')?.path).toBe('/docs/marketing-skills/#worked-example-with-a-workshop-signup-page');
+    expect(exampleForSkill('copywriting')?.path).toBe('/docs/marketing-skills/#which-writing-skill-fits-my-draft');
+    expect(exampleForSkill('test-driven-development')?.path).toBe('/docs/choosing-agent-skills/#how-do-i-compare-two-candidates');
+    expect(exampleForSkill('unrelated')).toBeUndefined();
+  });
   it('uses the actual description consistently in server metadata', () => {
     const skill = { name: 'seo-audit', description: 'Diagnose and audit SEO issues.', date_added: '2026-02-27', category: 'content' };
     const meta = buildSkillMeta({ skill, isPriority: true, canonicalUrl: `${base}skill/seo-audit/`, imageUrl: `${base}social-card.png` });
@@ -80,6 +86,9 @@ describe('Core setup comparison', () => {
     expect(document.querySelector('a[href$="/plugins/aas-core/"]').closest('tr').textContent).toContain('reviewed bundles only');
     expect(document.querySelector('a[href$="/docs/aas-core/"]').closest('tr').textContent).toContain('local plan');
     expect(document.querySelectorAll('details')).toHaveLength(coreQuestions.length);
+    for (const route of ['plugins/aas-core/privacy/', 'docs/aas-vs-skills-sh/', 'docs/choosing-agent-skills/#how-do-i-compare-two-candidates']) {
+      expect(document.querySelector(`a[href="${base}${route}"]`)).not.toBeNull();
+    }
     for (const link of document.links) expect(link.href.startsWith(base)).toBe(true);
   });
 });

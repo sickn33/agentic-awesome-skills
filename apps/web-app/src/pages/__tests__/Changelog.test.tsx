@@ -18,6 +18,7 @@ beforeEach(() => {
 describe('Changelog', () => {
   it('can list, page and navigate recent releases without requesting the full history', async () => {
     renderWithRouter(<Changelog />, { useProvider: false });
+    expect(document.title).toBe('Changelog | Agentic Awesome Skills');
     fireEvent.click(screen.getByRole('button', { name: /Show older releases/ }));
     expect(screen.getByRole('navigation', { name: 'Release versions' }).querySelectorAll('a')).toHaveLength(60);
     await Promise.resolve();

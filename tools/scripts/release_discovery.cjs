@@ -5,7 +5,8 @@ const { createHash } = require('node:crypto');
 const ORIGIN = 'https://aaskills.tech';
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const documents = ['llms.txt', 'llms-full.txt', 'robots.txt', 'api/info.json', 'research/catalog.json'];
-const routes = ['/', '/aas-core/', '/plugins/aas-core/', '/plugins/aas-core/privacy/', '/research/',
+const routes = ['/', '/core/', '/aas-core/', '/docs/', '/docs/aas-core/', '/contribute/', '/changelog/',
+  '/plugins/aas-core/', '/plugins/aas-core/privacy/', '/research/',
   '/docs/choosing-agent-skills/', '/docs/marketing-skills/', '/docs/skills-vs-mcp-tools/',
   '/docs/aas-vs-skills-sh/', '/docs/faq/'];
 

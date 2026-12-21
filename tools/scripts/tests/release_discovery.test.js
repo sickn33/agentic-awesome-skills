@@ -9,7 +9,8 @@ const base = 'https://aaskills.tech';
 async function fixture() {
   const { fingerprint } = await import('../../../apps/web-app/scripts/indexnow.js');
   const index = '[{"id":"one"}]\n';
-  const routes = ['/', '/aas-core/', '/plugins/aas-core/', '/plugins/aas-core/privacy/', '/research/',
+  const routes = ['/', '/core/', '/aas-core/', '/docs/', '/docs/aas-core/', '/contribute/', '/changelog/',
+    '/plugins/aas-core/', '/plugins/aas-core/privacy/', '/research/',
     '/docs/choosing-agent-skills/', '/docs/marketing-skills/', '/docs/skills-vs-mcp-tools/',
     '/docs/aas-vs-skills-sh/', '/docs/faq/', '/skill/one/'];
   const sitemap = '<urlset>' + routes.map(route => '<url><loc>' + base + route + '</loc></url>').join('') + '</urlset>';
@@ -47,9 +48,9 @@ test('proves all route fingerprints and exact reader, API and Research documents
   live['/indexnow-manifest.json'] = JSON.stringify({ ...manifest, sitemapSha256: sha(live['/sitemap.xml']) });
   const result = await verify();
   assert.equal(result.skills, 1);
-  assert.equal(result.pages, 11);
+  assert.equal(result.pages, 16);
   assert.equal(result.datedPages, 1);
-  assert.equal(result.checkedRoutes.length, 10);
+  assert.equal(result.checkedRoutes.length, 15);
   assert.equal(result.documents.length, 5);
   delete live['/llms-full.txt'];
   await assert.rejects(verify, /Missing .*llms-full/);
@@ -62,6 +63,8 @@ test('rejects stale bytes, even when the originally checked homepage still passe
     ['/api/info.json', live['/api/info.json'].replace('1+', '2+')],
     ['/skills.json', live['/skills.json'].trim()],
     ['/plugins/aas-core/privacy/', live['/plugins/aas-core/privacy/'].replace('Page</h1>', 'Old</h1>')],
+    ...['/core/', '/aas-core/', '/docs/', '/docs/aas-core/', '/changelog/', '/contribute/'].map(route =>
+      [route, live[route].replace('<title>Page</title>', '<title>Stale title</title>')]),
     ['/llms-full.txt', live['/llms-full.txt'] + 'Stale content'],
     ['/robots.txt', 'Disallow: /'],
     ['/indexnow-key.txt', 'unexpected'],

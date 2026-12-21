@@ -39,3 +39,5 @@ Verify the full recorded cycle on exact current main before preparation. Each PR
 GitHub Release and Pages are the public release target. npm publication is permanently disabled. Follow [release finalization](../docs/maintainers/release-finalization.md) for Pages, both legacy passes and immutable public verification. Follow the maintenance contract for isolated rehearsal and candidate promotion.
 
 Use the existing finalizer to refresh discovery data. Report the verified web catalog, Research and crawler files, IndexNow receipt and GitHub About result separately. Preserve custom repository copy and historical measurements. Search rankings and third-party listings require separate evidence.
+
+Follow [search titles and links](../docs/maintainers/release-finalization.md#search-titles-and-links) for sitemap title uniqueness, browser checks after metadata changes and live verification of the catalog, Core and guides. Preserve distinct URLs when correcting a title collision.
