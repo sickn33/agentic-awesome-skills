@@ -1,7 +1,7 @@
-import { CoreComparison } from '../utils/coreComparison.js';
-import pages from '../data/informationPages.json';
 import CoreDemo from '../components/stageshow/examples/aas-core';
 import { CoreRecordedExample } from './CoreRecordedExample';
+import { CoreComparison } from '../utils/coreComparison.js';
+import pages from '../data/informationPages.json';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Terminal } from '@phosphor-icons/react';

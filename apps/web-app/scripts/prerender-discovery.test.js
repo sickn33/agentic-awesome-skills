@@ -71,7 +71,8 @@ describe('Core setup comparison', () => {
     const { createElement } = await import('react');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const document = new JSDOM(renderToStaticMarkup(createElement(CoreComparison, { base }))).window.document;
-    expect(document.querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(document.querySelector('a[href$="/plugins/aas-core/#section-2"]').closest('tr').textContent).toContain('Streamable HTTP');
     expect(document.querySelectorAll('thead th[scope="col"]')).toHaveLength(4);
     expect(document.querySelector('a[href$="/plugins/aas-core/"]').closest('tr').textContent).toContain('reviewed bundles only');
     expect(document.querySelector('a[href$="/docs/aas-core/"]').closest('tr').textContent).toContain('local plan');

@@ -4,6 +4,7 @@ import { createElement as h } from 'react';
 const paths = [
   ['/core/', 'Web catalog', 'Browse and read a skill yourself', 'Public skill pages and source links', 'Open a setup guide'],
   ['/plugins/aas-core/', 'Codex and ChatGPT plugin', 'Ask your agent to compare candidates', 'Search all IDs. Read files from reviewed bundles only', 'Check the proposed selection in chat'],
+  ['/plugins/aas-core/#section-2', 'Remote MCP for other clients', 'Read full catalog files over Streamable HTTP', 'Public files across the catalog, with session and usage limits', 'Connect to the separate full-catalog endpoint'],
   ['/docs/aas-core/', 'Local MCP and CLI', 'Review a stack for your project', 'Full release catalog and supported bundle files', 'Validate the manifest and preview a local plan'],
 ];
 export const coreQuestions = [
@@ -24,8 +25,7 @@ export function CoreComparison({ base }) {
         h('tbody', null, ...paths.map(([url, name, ...cells]) =>
           h('tr', { key: url }, h('th', { scope: 'row' }, h('a', { href: root + url }, name)),
             ...cells.map(text => h('td', { key: text }, text))))))),
-    h('p', null, 'Need full catalog access from a generic MCP client? Use the ',
-      h('a', { href: root + '/plugins/aas-core/#section-2' }, 'separate remote endpoint'), ' with Streamable HTTP.'),
+    h('p', null, 'The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately.'),
     h('div', { className: 'core-answers' },
       h('h2', null, 'Before you connect'),
       h('div', null, ...coreQuestions.map(([question, answer]) =>
