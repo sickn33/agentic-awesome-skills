@@ -16,6 +16,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import search_papers as sp  # noqa: E402
 import _venue_rank as vr  # noqa: E402
+from _common import url_host_is  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
@@ -111,9 +112,9 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
 
         def fake_fetcher(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> bytes:
             seen_urls.append(url)
-            if "arxiv.org" in url:
+            if url_host_is(url, "arxiv.org"):
                 return arxiv_bytes
-            if "openalex.org" in url:
+            if url_host_is(url, "openalex.org"):
                 return openalex_bytes
             return crossref_bytes
 
@@ -127,11 +128,11 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         )
 
         # OpenAlex URL must include both year and citation filters.
-        oa_url = [u for u in seen_urls if "openalex.org" in u][0]
+        oa_url = [u for u in seen_urls if url_host_is(u, "openalex.org")][0]
         self.assertIn("from_publication_date%3A2024-01-01", oa_url)
         self.assertIn("cited_by_count%3A%3E19", oa_url)
         # Crossref URL must include year filter.
-        cr_url = [u for u in seen_urls if "crossref.org" in u][0]
+        cr_url = [u for u in seen_urls if url_host_is(u, "crossref.org")][0]
         self.assertIn("from-pub-date%3A2024", cr_url)
 
         papers = result["papers"]
@@ -223,7 +224,7 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         ]
 
         def fake_pdf_fetcher(url: str, headers: dict[str, str] | None = None, timeout: int = 20) -> bytes:
-            if "arxiv.org" in url:
+            if url_host_is(url, "arxiv.org"):
                 return b"%PDF-1.7\n%fake pdf payload\n%%EOF"
             return b"<html><body>Please sign in to access this PDF</body></html>"
 
@@ -248,9 +249,9 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         crossref_bytes = (FIXTURES_DIR / "crossref_sample.json").read_bytes()
 
         def fake_fetcher(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> bytes:
-            if "arxiv.org" in url:
+            if url_host_is(url, "arxiv.org"):
                 return arxiv_bytes
-            if "openalex.org" in url:
+            if url_host_is(url, "openalex.org"):
                 raise urllib.error.HTTPError(
                     url=url, code=429, msg="Too Many Requests", hdrs=None, fp=io.BytesIO(b"")  # type: ignore[arg-type]
                 )
@@ -305,7 +306,7 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         openalex_bytes = (FIXTURES_DIR / "openalex_sample.json").read_bytes()
 
         def fake_fetch_url(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> bytes:
-            return arxiv_bytes if "arxiv.org" in url else openalex_bytes
+            return arxiv_bytes if url_host_is(url, "arxiv.org") else openalex_bytes
 
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "paper-research"
@@ -1068,7 +1069,7 @@ class TestV111SearchFeatures(unittest.TestCase):
 
         def fake_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
             _ = (headers, timeout, kwargs)
-            if "openreview.net" in url:
+            if url_host_is(url, "openreview.net"):
                 return or_bytes
             return epmc_bytes
 

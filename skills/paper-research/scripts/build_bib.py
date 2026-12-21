@@ -33,6 +33,7 @@ from _common import (  # noqa: E402
     extract_surname as _extract_surname,
     extract_title_keyword as _extract_title_keyword,
     generate_cite_key_from_parts,
+    url_host_is,
     normalize_arxiv_id,
     normalize_doi,
     normalize_title,
@@ -280,7 +281,7 @@ def merge_entries(primary: BibEntry, incoming: BibEntry) -> BibEntry:
     elif i_rank > p_rank and incoming.year is not None:
         merged.year = incoming.year
 
-    if merged.doi and (not merged.url or "openalex.org" in merged.url):
+    if merged.doi and (not merged.url or url_host_is(merged.url, "openalex.org")):
         merged.url = f"https://doi.org/{merged.doi}"
     elif not merged.url and incoming.url:
         merged.url = incoming.url
@@ -493,7 +494,7 @@ def parse_bibtex_text(text: str) -> list[BibEntry]:
         archive_prefix = fields.pop("archiveprefix", "")
         primary_class = fields.pop("primaryclass", "")
         url = sanitize_url_for_bib(fields.pop("url", ""))
-        if not eprint and "arxiv.org" in url.lower():
+        if not eprint and url_host_is(url, "arxiv.org"):
             eprint = normalize_arxiv_id(url)
         if archive_prefix and archive_prefix.lower() != "arxiv":
             fields["archivePrefix"] = archive_prefix
