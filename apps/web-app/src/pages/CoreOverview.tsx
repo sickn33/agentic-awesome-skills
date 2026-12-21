@@ -1,4 +1,3 @@
-import CoreDemo from '../components/stageshow/examples/aas-core';
 import { CoreRecordedExample } from './CoreRecordedExample';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -6,6 +5,7 @@ import { Terminal } from '@phosphor-icons/react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import './CoreOverview.css';
 
+const coreVideo = `${import.meta.env.BASE_URL}videos/aas-core-cinetic.mp4`;
 const selectionPrompt = 'Inspect this repository and identify its capability areas. Use AAS Core to search the complete catalog and read candidate skills and their requirements. Compare candidates for each area, report gaps, and choose non-redundant skill IDs. Do not optimize for the smallest stack. Use compose_stack and inspect_stack to return a validated manifest and explain your choices. Do not install or apply anything.';
 
 const coreAgents = [['Codex', 'openai'], ['Claude Code', 'claude'], ['Cursor', 'cursor'], ['T3 Code', 't3'], ['Antigravity', 'antigravity'], ['Other agent', null]] as const;
@@ -32,7 +32,13 @@ export function CoreOverview() {
   return <div className="core-page">
     <section className="core-hero brand-wrap">
       <div className="core-intro"><h1>AAS Core</h1><p>Your agent finds and chooses skills. Core checks the selection and returns a stack for you to review.</p><div className="core-actions"><a className="brand-button" href="#connect">Connect your agent</a><Link className="text-action" to="/workbench/">See a real selection</Link></div></div>
-      <figure className="core-demo"><CoreDemo /><figcaption>Illustrated workflow · <Link to="/workbench/">Based on a recorded selection</Link></figcaption></figure>
+      <figure className="core-demo">
+        <video controls playsInline preload="none" width="1920" height="1080"
+          poster={`${import.meta.env.BASE_URL}videos/aas-core-cinetic-poster.jpg`} aria-label="How AAS Core works">
+          <source src={coreVideo} type="video/mp4" />
+          <a href={coreVideo}>Watch the AAS Core introduction</a>
+        </video>
+      </figure>
     </section>
     <section className="core-process brand-wrap" aria-labelledby="core-how-title">
       <header><h2 id="core-how-title">From your project<br/>to a selection you can review.</h2><p>A stack is a saved list of skills for your project.</p></header>
