@@ -269,12 +269,30 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
   };
 
   if (!contextLoading && !skill) {
+    // Removed Office bundles have no equivalent replacement. Offer a
+    // search for the format, while keeping the original URL a real 404.
+    const format = !catalogError && (id === 'pptx-official' || id === 'docx-official')
+      ? id.slice(0, 4)
+      : '';
     return (
       <div className="relative flex min-h-[55vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_52%)] dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_55%)]" />
         <div className="relative">
-          <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">Error Loading Skill</h2>
-          <p className="text-slate-600 dark:text-slate-400">{catalogError ? 'The catalog could not be loaded. Please try again.' : 'Skill not found in registry.'}</p>
+          <h1 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">
+            {catalogError ? 'Error Loading Skill' : 'Skill not found'}
+          </h1>
+          {format ? (
+            <p className="text-slate-600 dark:text-slate-400">
+              This skill was removed from the catalog.{' '}
+              <Link className="underline underline-offset-4" to={`/core/?q=${format}`}>
+                Find other {format.toUpperCase()} skills
+              </Link>
+            </p>
+          ) : (
+            <p className="text-slate-600 dark:text-slate-400">
+              {catalogError ? 'The catalog could not be loaded. Please try again.' : 'Check the skill ID or search the catalog for a similar task.'}
+            </p>
+          )}
           {catalogError && (
             <button type="button" onClick={() => void refreshSkills()} className="mt-5 inline-flex rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white">
               Retry loading catalog

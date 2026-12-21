@@ -44,7 +44,7 @@ describe('SkillDetail', () => {
       initialEntries: ['/skill/not-real'],
     });
     render(<RouterProvider router={router} />);
-    expect(screen.getByText('Skill not found in registry.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Skill not found', level: 1 })).toBeInTheDocument();
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     expect(document.querySelector('script[data-seo-jsonld="true"]')).toBeNull();
     await act(() => router.navigate('/skill/test-skill'));
@@ -53,11 +53,19 @@ describe('SkillDetail', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain('/skill/test-skill/');
   });
 
+  it.each(['pptx', 'docx'])('offers a search for the removed %s skill without indexing its URL', format => {
+    (useSkills as Mock).mockReturnValue({ skills: [], stars: {}, loading: false, error: null });
+    renderWithRouter(<SkillDetail />, { route: `/skill/${format}-official/`, path: '/skill/:id', useProvider: false });
+    expect(screen.getByRole('link', { name: 'Find other ' + format.toUpperCase() + ' skills' }))
+      .toHaveAttribute('href', '/core/?q=' + format);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
+  });
+
   it('does not exclude a valid URL on a temporary catalog failure and offers a retry', () => {
     const refreshSkills = vi.fn();
     (useSkills as Mock).mockReturnValue({ skills: [], stars: {}, loading: false, error: 'Network unavailable', refreshSkills });
     renderWithRouter(<SkillDetail />, { route: '/skill/test-skill', path: '/skill/:id', useProvider: false });
-    expect(screen.queryByText('Skill not found in registry.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Skill not found' })).not.toBeInTheDocument();
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/^index, follow/);
     fireEvent.click(screen.getByRole('button', { name: 'Retry loading catalog' }));
     expect(refreshSkills).toHaveBeenCalledOnce();
@@ -291,8 +299,8 @@ describe('SkillDetail', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByText(/Error Loading Skill/i)).toBeInTheDocument();
-        expect(screen.getByText(/Skill not found in registry/i)).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Skill not found', level: 1 })).toBeInTheDocument();
+        expect(screen.getByText(/Check the skill ID/)).toBeInTheDocument();
         expect(document.title).toContain('Skill not found');
       });
     });
