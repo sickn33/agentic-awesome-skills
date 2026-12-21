@@ -5,6 +5,9 @@ type Distribution = { label: string | null; count: number }[];
 export interface ResearchData {
   schemaVersion: number;
   version: string;
+  versionSource: 'package.json';
+  datasetVersion: string;
+  sourcePath: string;
   changelogDate: string | null;
   source: string;
   sourceSha256: string;

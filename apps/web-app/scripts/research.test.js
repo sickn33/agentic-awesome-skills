@@ -38,6 +38,27 @@ describe('AAS catalog research', () => {
     expect(meta.jsonLd[0].mainEntity.isBasedOn).toBe('https://example.com/nested/skills.json');
   });
 
+  it('distinguishes web indexes built with the same package version', () => {
+    const data = summarizeIndex(JSON.stringify(fixture), '22.1.0', '## [22.1.0] - 2026-03-01');
+    const changed = summarizeIndex(JSON.stringify(fixture.slice(1)), data.version, '');
+    expect(changed.version).toBe(data.version);
+    expect(changed.datasetVersion).not.toBe(data.datasetVersion);
+    expect(data.versionSource).toBe('package.json');
+    expect(data.datasetVersion).toBe(`sha256:${data.sourceSha256}`);
+    const { meta, fallback } = buildResearchRoute(route, data);
+    const root = document.createElement('div');
+    root.innerHTML = fallback;
+    expect(meta.jsonLd[0].mainEntity.version).toBe(data.datasetVersion);
+    expect(meta.description).toContain('3 AI agent skills in the AAS web catalog');
+    expect(root.querySelector('header').textContent).not.toContain('22.1.0');
+    expect(root.querySelector('figure li:last-child small').textContent).toBe('Web');
+    expect(root.querySelector('figure li:last-child a').href).toBe(new URL(data.sourcePath, meta.canonicalUrl).href);
+    expect(root.querySelector('#methods a[download]').href).toBe(meta.jsonLd[0].mainEntity.isBasedOn);
+    expect(root.querySelector('#methods time').dateTime).toBe('2026-03-01');
+    expect(root.querySelector('#methods a[href$="v22.1.0/skills_index.json"]').textContent).toBe('v22.1.0 release index');
+    expect(root.querySelector('header a[download]').download).toBe(`aas-research-${data.sourceSha256.slice(0, 12)}.json`);
+  });
+
   it('rejects duplicate or absent IDs before presenting counts', () => {
     for (const bad of [[], {}, [{ id: ' ' }], [null], [fixture[1], fixture[1]]]) {
       expect(() => summarizeIndex(JSON.stringify(bad), '1', '')).toThrow('unique skill IDs');
