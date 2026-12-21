@@ -2,6 +2,8 @@
 
 [Damir’s original post](https://x.com/heydamir/status/2127852614994075657) lists these cards in order. Each name opens the bundled JPEG. The adjacent source link opens the original on X. Read stops from top to bottom at 0%, 25%, 50%, 75% and 100%. The last column gives suggested applications by sickn33. Treat glyph textures as decoration.
 
+The 20 unmodified JPEGs are by Damir Sokolovsky (@heydamir). Asked about use, [Damir replied](https://x.com/heydamir/status/2128065953158308325) “Yes, free to use!” The guide’s CC BY 4.0 license excludes the JPEGs. The reply does not specify separate redistribution terms.
+
 | Card | Hex stops | Texture | Possible use |
 | --- | --- | --- | --- |
 | [01 Indigo hour](../assets/01.jpg) · [source](https://pbs.twimg.com/media/HYemo6-XgAAj9I4.jpg?name=orig) | #23284F #403D6E #826897 #DBA29E #F4C99E | Hatching, 11 px | Soft editorial twilight |
