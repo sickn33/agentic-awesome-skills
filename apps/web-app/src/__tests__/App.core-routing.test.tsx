@@ -10,7 +10,16 @@ it('preserves the old Core overview URL and keeps catalog discovery alongside th
   await screen.findByRole('heading', { level: 1, name: 'AAS Core' }, { timeout: 4000 });
   expect(window.location.pathname).toBe('/aas-core/');
   expect(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Catalog', 'Core', 'Packs', 'Docs', 'Contribute', 'Changelog']);
-  expect(screen.getByText('Find skills for this project.')).toBeInTheDocument();
+  const film = screen.getByLabelText('How AAS Core works', { selector: 'video' });
+  expect(film).toHaveAttribute('controls');
+  expect(film).toHaveAttribute('playsinline');
+  expect(film).not.toHaveAttribute('autoplay');
+  expect(film).toHaveAttribute('preload', 'none');
+  expect(film).toHaveAttribute('poster', '/videos/aas-core-cinetic-poster.jpg');
+  expect(film.querySelector('source[type="video/mp4"]')).toHaveAttribute('src', '/videos/aas-core-cinetic.mp4');
+  expect(within(film).getByRole('link')).toHaveAttribute('href', '/videos/aas-core-cinetic.mp4');
+  expect(screen.queryByText('Find skills for this project.')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Illustrated workflow/)).not.toBeInTheDocument();
   expect(container.querySelector('.core-demo iframe')).toBeNull();
   expect(screen.getByRole('link', { name: 'Compare options' })).toHaveAttribute('href', '/aas-core/#compare');
   expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/aas-core/#connect');

@@ -1,4 +1,3 @@
-import CoreDemo from '../components/stageshow/examples/aas-core';
 import { CoreRecordedExample } from './CoreRecordedExample';
 import { CoreComparison } from '../utils/coreComparison.js';
 import pages from '../data/informationPages.json';
@@ -23,6 +22,7 @@ export function CoreOverview() {
   usePageMeta({ title: 'AAS Core | AAS', description: pages.find(page => page.path === '/aas-core/')!.description, canonicalPath: '/aas-core/', jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'AAS Core', url }) });
   const [host, setHost] = useState<CoreAgent>('Codex');
   const managedHost = host === 'Codex' || host === 'Claude Code';
+  const coreVideo = `${import.meta.env.BASE_URL}videos/aas-core-cinetic.mp4`;
   const prompt = managedHost ? selectionPrompt : `Help me use AAS Core in ${host === 'Other agent' ? 'this coding agent' : host}. First identify the actual agent and version and check whether it supports local stdio MCP. Read https://aaskills.tech/docs/aas-core/ and verify the supported configuration for this client. The built-in configuration adapters are for Codex and Claude; do not invent a --host value or use another client's configuration. Show the proposed configuration and ask before changing it. If MCP is unavailable, explain that clearly rather than claiming Core is connected. Once Core is connected: ${selectionPrompt}`;
   const [copyState, setCopyState] = useState('');
   const promptRef = useRef<HTMLTextAreaElement>(null);
@@ -34,7 +34,13 @@ export function CoreOverview() {
   return <div className="core-page">
     <section className="core-hero brand-wrap">
       <div className="core-intro"><h1>AAS Core</h1><p>Your agent finds and chooses skills. Core checks the selection and returns a stack for you to review.</p><div className="core-actions"><Link className="brand-button" to="/aas-core/#connect">Connect your agent</Link><Link className="text-action" to="/aas-core/#compare">Compare options</Link></div></div>
-      <figure className="core-demo"><CoreDemo /><figcaption>Illustrated workflow · <Link to="/workbench/">Based on a recorded selection</Link></figcaption></figure>
+      <figure className="core-demo">
+        <video controls playsInline preload="none" width="1920" height="1080"
+          poster={`${import.meta.env.BASE_URL}videos/aas-core-cinetic-poster.jpg`} aria-label="How AAS Core works">
+          <source src={coreVideo} type="video/mp4" />
+          <a href={coreVideo}>Watch the AAS Core introduction</a>
+        </video>
+      </figure>
     </section>
     <section className="core-process brand-wrap" aria-labelledby="core-how-title">
       <header><h2 id="core-how-title">From your project<br/>to a selection you can review.</h2><p>A stack is a saved list of skills for your project.</p></header>
