@@ -96,7 +96,36 @@ bundled files as described above before recording a fingerprint. Never approve
 the queue in bulk. Recheck the candidate and test search and exact reads on
 `/mcp`, including a discovery-only case.
 
+For a runtime-only manual deployment, select the current stable tag and
+`preserve_catalog: true` for both dry run and deployment. This restores the
+tag's review files after the runtime overlay. Before publication the candidate
+must match the active catalog and review digests, version and counts. Do not
+combine this option with a ledger change. Normal release builds are unchanged.
+
 ### Reading aggregate usage
+
+Group by outcome across all codes, including historical `ok`. One completed
+search still uses the same metric operation and daily upsert. Successful
+search RPCs use bounded status codes for hits and misses. Errors keep their
+existing codes. No new table, scheduled write or additional lookup is needed.
+The number of daily groups can increase. Keep small groups internal.
+
+`AAS_S1_<profile>_<shape>_<scope>_<characters>_<detail>_<transport>`
+uses R/F/L for reviewed/full/legacy and M/S for modern/session transport.
+The transport is the incoming protocol, including for audited calls.
+Noninitial cursors use only `AAS_S1_<profile>_PAGE_<transport>`.
+Separate these from first pages and unfiltered browsing when comparing rates.
+
+- BROWSE, ANY, ALL, TOPIC, MULTI and BATCH distinguish blank literal queries,
+  literal modes, single or multiple distinct topic tokens, and alternatives.
+- FILTER means required terms, categories or tags were present. Otherwise
+  READ marks reviewed readable-only calls and OPEN covers the rest.
+- U indicates at least one normalized non-ASCII query token. A covers all
+  other cases. This cannot identify language.
+- HIT means a positive total. ACCESS means only discovery entries matched.
+  CONSTRAINED means filters were supplied, without assigning causality.
+  MISSING_KEY and NO_OVERLAP use existing unfiltered term counts for
+  non-batches. MISS covers unresolved cases. No query is retried.
 
 For tool responses, the `Server-Timing` HTTP header reports admission and
 dispatch durations in milliseconds. Dispatch includes session handling and

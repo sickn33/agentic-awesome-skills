@@ -90,3 +90,14 @@ test("available counts, page boundaries and literal explanations match the unind
     }
   }
 });
+
+test("diagnostic groups never echo arbitrary values or infer a missing key from absent counts", async () => {
+  const { searchCode } = await import("../search-code.mjs");
+  const page = { matchMode: "all", queryTokens: ["canary"], requiredTerms: [],
+    filters: { categories: [], tags: [] }, totalMatches: 0, catalogTotalMatches: 0 };
+  const args = { query: "canary", availableOnly: true };
+  assert.equal(searchCode("reviewed", args, { ...page, catalogTotalMatches: 2 }), "AAS_S1_R_ALL_READ_A_ACCESS");
+  assert.equal(searchCode("full", args, page), "AAS_S1_F_ALL_OPEN_A_MISS");
+  assert.equal(searchCode("legacy", args, { ...page, catalogTermCounts: [{ count: 2 }, { count: 3 }] }),
+    "AAS_S1_L_ALL_OPEN_A_NO_OVERLAP");
+});
