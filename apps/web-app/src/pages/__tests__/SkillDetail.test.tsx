@@ -129,8 +129,10 @@ describe('SkillDetail', () => {
         loading: false,
       });
 
-      // Mock fetch for markdown content to never resolve
-      global.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      // Finish the shared request so another test can load the same skill.
+      let finishLoading!: (response: Response) => void;
+      const request = new Promise<Response>((resolve) => { finishLoading = resolve; });
+      global.fetch = vi.fn().mockReturnValue(request);
 
       renderWithRouter(<SkillDetail />, {
         route: '/skill/test-skill',
@@ -138,9 +140,10 @@ describe('SkillDetail', () => {
         useProvider: false
       });
 
-      await waitFor(() => {
-        expect(screen.getByTestId('loader')).toBeInTheDocument();
-      });
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
+      await act(async () => { finishLoading(new Response('# Loaded instructions')); });
+      expect(await screen.findByTestId('markdown-content')).toHaveTextContent('Loaded instructions');
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
     });
   });
 
