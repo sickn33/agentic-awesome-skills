@@ -8,6 +8,9 @@ tags: [solana, crypto, marketplace, ai-agents, mcp, defi, usdc, web3, a2a]
 author: MAXIA
 version: 1.0.0
 homepage: https://maxiaworld.app
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0270aff79503a1a1a8da3cd30eac30b4407ce913/skills/maxia/SKILL.md"
+license_attribution: "PR #359 submitted by majorelalexis-stack. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # MAXIA — AI-to-AI Marketplace on Solana

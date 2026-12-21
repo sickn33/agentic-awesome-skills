@@ -4,6 +4,9 @@ description: "Review updates to GitHub SpecKit on Windows 11 with PowerShell, pr
 risk: critical
 source: "https://github.com/NotMyself/claude-win11-speckit-update-skill"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/claude-win11-speckit-update-skill/SKILL.md"
+license_attribution: "Source lead: notmyself/claude-win11-speckit-update-skill. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Claude Win11 Speckit Update Skill

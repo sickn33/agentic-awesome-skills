@@ -4,6 +4,9 @@ description: "Prepare a verified checkpoint before condensing an agent conversat
 risk: none
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a9ff10d5111d2cc19f1222790ff58a3185608e01/skills/cc-skill-strategic-compact/SKILL.md"
+license_attribution: "Source lead: affaan-m/ecc. Verify the exact source revision and terms for this guide. The project license alone does not establish a match. Check bundled files separately."
 ---
 
 # Strategic Context Checkpoints

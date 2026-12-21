@@ -10,6 +10,9 @@ date_added: "2026-06-06"
 author: 274326424
 tags: [video, ocr, ffmpeg, tesseract, frame-extraction, media]
 tools: [codex]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/68093d2cff872ca0967b1d19b178c9457775f8c6/skills/video-content-extractor/SKILL.md"
+license_attribution: "Source lead: 274326424/video-content-extractor. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Video Content Extractor

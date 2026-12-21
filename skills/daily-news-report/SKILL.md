@@ -4,6 +4,9 @@ description: "Scrapes content based on a preset URL list, filters high-quality t
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c7f7f23bd7ecce8a78ebb19cab04fc1569d5e01b/skills/daily-news-report/SKILL.md"
+license_attribution: "Historical entry for daily-news-report. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Daily News Report v3.0

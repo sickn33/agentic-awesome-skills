@@ -4,6 +4,9 @@ description: "Language-specific super-code guidelines for dart."
 risk: safe
 source: community
 date_added: "2026-06-16"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8d9b97ed1caedb448e5f67bf1688b3c58bfb212/skills/super-code/dart/SKILL.md"
+license_attribution: "PR #701 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse."
 ---
 # Dart: Idiomatic Efficiency Reference
 

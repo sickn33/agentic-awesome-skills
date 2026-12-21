@@ -4,6 +4,9 @@ description: "To provide a comprehensive reference for configuring and using Cla
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4ee569d5d5e89a96b6be43dd6100f6cae5299229/skills/claude-code-guide/SKILL.md"
+license_attribution: "Source lead: zebbern/claude-code-guide. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Claude Code Guide

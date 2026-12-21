@@ -16,6 +16,9 @@ tags:
   - multi-agent
 tools:
   - claude
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/84c36e93f7bd3a185a3a7ee7c0c2479fe486231e/skills/lambda-lang/SKILL.md"
+license_attribution: "Source lead: voidborne-d/lambda-lang. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # Λ (Lambda) Language

@@ -8,6 +8,9 @@ description: >-
 risk: safe
 source: self
 date_added: "2026-07-17"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d0ec5852ab90387397316938d7f4e52fd66784f3/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by Siphon880gh in PR #879. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Engine selection

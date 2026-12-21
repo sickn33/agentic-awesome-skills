@@ -4,6 +4,9 @@ description: Build a real-time support chat system with a floating widget for us
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/chat-widget/SKILL.md"
+license_attribution: "Historical entry for chat-widget. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Live Support Chat Widget

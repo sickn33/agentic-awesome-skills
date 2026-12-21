@@ -4,6 +4,9 @@ description: "Audit an explicitly scoped codebase for evidenced security, correc
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/831d87605a9e6c858a5375d2bc45929fb0667a13/skills/production-code-audit/SKILL.md"
+license_attribution: "Historical entry for production-code-audit. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Production Code Audit

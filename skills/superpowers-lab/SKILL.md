@@ -4,6 +4,9 @@ description: "Evaluate experimental Claude workflow skills in an isolated lab wi
 risk: safe
 source: "https://github.com/obra/superpowers-lab"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/superpowers-lab/SKILL.md"
+license_attribution: "Source lead: obra/superpowers-lab. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Superpowers Lab

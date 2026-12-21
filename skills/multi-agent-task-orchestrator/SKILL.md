@@ -10,6 +10,9 @@ date_added: "2026-04-09"
 author: milkomida77
 tags: [multi-agent, orchestration, task-routing, quality-gates, anti-duplication]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c20b986a41866ff0399e69c43a03cb74485e2/skills/multi-agent-task-orchestrator/SKILL.md"
+license_attribution: "Source lead: milkomida77/guardian-agent-prompts. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # Multi-Agent Task Orchestrator

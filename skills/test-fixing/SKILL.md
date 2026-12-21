@@ -4,6 +4,9 @@ description: "Systematically identify and fix all failing tests using smart grou
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/test-fixing/SKILL.md"
+license_attribution: "Historical entry for test-fixing. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Test Fixing

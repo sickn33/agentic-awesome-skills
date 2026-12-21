@@ -4,6 +4,9 @@ description: "Audit and rewrite prose for repetitive, vague, or formulaic wordin
 risk: none
 source: https://github.com/conorbronsdon/avoid-ai-writing
 date_added: "2026-03-06"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9f704fe7240c7f21037b3155493d3e0f21f50bc4/skills/avoid-ai-writing/SKILL.md"
+license_attribution: "Source lead: conorbronsdon/avoid-ai-writing. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Avoid AI Writing — Audit & Rewrite

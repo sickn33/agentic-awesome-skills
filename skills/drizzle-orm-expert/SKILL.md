@@ -4,6 +4,9 @@ description: "Expert in Drizzle ORM for TypeScript — schema design, relational
 risk: critical
 source: community
 date_added: "2026-03-04"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d6b9de1beb6d29065d979821021affe01baeb35a/skills/drizzle-orm-expert/SKILL.md"
+license_attribution: "Historical entry for drizzle-orm-expert. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Drizzle ORM Expert

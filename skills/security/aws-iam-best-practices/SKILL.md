@@ -6,6 +6,9 @@ risk: critical
 source: community
 tags: "[aws, iam, security, access-control, kiro-cli, least-privilege]"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bbd6c51d0c7b7bf569d552c353ed2d9838a08b42/skills/security/aws-iam-best-practices/SKILL.md"
+license_attribution: "Historical entry for security/aws-iam-best-practices. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # AWS IAM Best Practices

@@ -4,6 +4,9 @@ description: "This skill provides guidance for creating sophisticated, interacti
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8bd204708b66c1d1b2499fa65d416bae348dad57/skills/claude-d3js-skill/SKILL.md"
+license_attribution: "Historical entry for claude-d3js-skill. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # D3.js Visualisation

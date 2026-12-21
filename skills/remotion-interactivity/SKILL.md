@@ -7,6 +7,9 @@ source_type: official
 source: remotion-dev
 date_added: '2026-09-21'
 risk: unknown
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1bf639b0d18d73a764cb12c5eb5e10ef02b1c04e/skills/remotion-interactivity/SKILL.md"
+license_attribution: "Source lead: remotion-dev/skills. Locate the license or author grant covering this guide at the imported revision. Check bundled files separately."
 ---
 ## When to Use
 - Use when a Remotion composition needs interactive markup for selecting, resizing or editing elements in Remotion Studio.

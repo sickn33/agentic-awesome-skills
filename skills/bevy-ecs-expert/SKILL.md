@@ -4,6 +4,9 @@ description: "Master Bevy's Entity Component System (ECS) in Rust, covering Syst
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/skills/bevy-ecs-expert/SKILL.md"
+license_attribution: "PR #121 includes this game development guide. Confirm its origin and applicable license."
 ---
 
 # Bevy ECS Expert

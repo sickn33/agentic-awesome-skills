@@ -9,6 +9,9 @@ date_added: "2026-04-16"
 author: unitedideas
 tags: [mcp, jobs, ai-jobs, ml-jobs, recruiting, job-search, career]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6767edf7cfb12fb705fd4164d10167ae2ee26ba1/skills/ai-dev-jobs-mcp/SKILL.md"
+license_attribution: "Source lead: https://aidevboard.com. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # AI Dev Jobs MCP

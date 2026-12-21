@@ -7,6 +7,9 @@ source_type: official
 source: remotion-dev
 date_added: '2026-09-21'
 risk: critical
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1bf639b0d18d73a764cb12c5eb5e10ef02b1c04e/skills/remotion-create/SKILL.md"
+license_attribution: "Source lead: remotion-dev/skills. Locate the license or author grant covering this guide at the imported revision. Check bundled files separately."
 ---
 ## When to Use
 - Use to scaffold a new Remotion project after confirming the destination and package version. For an existing composition, start with its source.

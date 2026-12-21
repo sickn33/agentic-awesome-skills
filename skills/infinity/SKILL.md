@@ -4,6 +4,9 @@ description: "Enforces a strict input boundary protocol (detect, classify, filte
 risk: safe
 source: community
 date_added: "2026-06-23"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dbe5e9eae73116e5206dcb42c62696091e24601a/skills/infinity/SKILL.md"
+license_attribution: "PR #733 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # infinity — Input Boundary & Validation Protocol

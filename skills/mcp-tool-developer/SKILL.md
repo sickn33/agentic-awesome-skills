@@ -10,6 +10,9 @@ date_added: "2026-05-13"
 author: yundu-ai
 tags: [mcp, ai-agent, tool-development, typescript, python, llm, model-context-protocol]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/66b7acb4dce0b3dfa532e8ebadd1a4917b527ddb/skills/mcp-tool-developer/SKILL.md"
+license_attribution: "Source lead: demo112/yunqu-ai-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # MCP Tool Developer

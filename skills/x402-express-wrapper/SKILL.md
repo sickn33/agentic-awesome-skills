@@ -5,6 +5,9 @@ risk: critical
 source: community
 date_added: "2026-04-19"
 tags: [x402, defi, monetization, express, mcp]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/28f10c3b4ad8d4212eec8dc33d6668d395aa6a71/skills/x402-express-wrapper/SKILL.md"
+license_attribution: "Historical entry for x402-express-wrapper. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # x402-express-wrapper

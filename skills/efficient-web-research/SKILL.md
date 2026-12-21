@@ -3,6 +3,9 @@ name: efficient-web-research
 source: community
 date_added: "2026-06-15"
 risk: safe
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/49356cccb04619c5f98acf1de7ac9acdf477f48e/skills/efficient-web-research/SKILL.md"
+license_attribution: "PR #690 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse."
 description: >
   Protocol for token-efficient web research. Use when accessing URLs, GitHub repos, or running search queries. Prevents full-page fetching waste.
 ---

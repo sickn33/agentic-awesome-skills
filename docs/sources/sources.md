@@ -221,6 +221,8 @@ DevOps batch of [FrancoStino/opencode-skills-collection#126](https://github.com/
 
 Use `npm run audit:licenses --silent` from the repository root for a read-only JSON inventory of the current source checkout. Each row uses the full skill path, including any parent skill. The published `skills_index.json` reflects the last distribution refresh. In the next generated index, every row includes `license`. Treat a missing value in older indexes and `NOASSERTION` as unresolved. Neither permits automatic import. Review each declared license against your own policy and check the bundled notices before copying content.
 
+The audit reports `license_in_frontmatter` as true when the source has a nonempty license field. Both an explicit `NOASSERTION` and a missing field produce `status: unresolved`. For an unresolved entry, `license_source` points to provenance evidence and `license_attribution` explains what needs verification. A link to an earlier revision does not grant permission to reuse it.
+
 The import register traces `active-directory-attacks` and `cloud-penetration-testing` to [zebbern/claude-code-guide](https://github.com/zebbern/claude-code-guide). The legacy HackTricks attribution above does not identify a ShareAlike version, scope or a choice of terms. Both skills carry `license: NOASSERTION` and retain the original wording in `license_attribution`. Review both before redistribution.
 
 ### How to read recovered declarations

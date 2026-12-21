@@ -12,6 +12,9 @@ tags:
   - academic
   - style-transfer
 date_added: "2026-04-03"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bb2304a34fc10730dde2f222a8403ff399a8d335/skills/humanize-chinese/SKILL.md"
+license_attribution: "Historical entry for humanize-chinese. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Humanize Chinese

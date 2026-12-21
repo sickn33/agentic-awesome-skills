@@ -8,6 +8,9 @@ date_added: "2026-03-18"
 author: suhaibjanjua
 tags: [svelte, sveltekit, fullstack, ssr, ssg, typescript]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae306ce0154ade9a361d5077362d85245a5afbcb/skills/sveltekit/SKILL.md"
+license_attribution: "PR #336 submitted by suhaibjanjua. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # SvelteKit Full-Stack Development

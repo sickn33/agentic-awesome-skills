@@ -4,6 +4,9 @@ description: "Master modern Angular state management with Signals, NgRx, and RxJ
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/85f26eb18634cc32245de8332fc71aadbd76d659/skills/angular-state-management/SKILL.md"
+license_attribution: "Historical entry for angular-state-management. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Angular State Management

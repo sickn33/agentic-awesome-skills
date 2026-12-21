@@ -4,6 +4,9 @@ description: Use when a coding task should be driven end-to-end from issue intak
 risk: critical
 source: community
 date_added: "2026-03-12"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfdc54c25275aaad2940ccb5aaf953475c3013fb/skills/acceptance-orchestrator/SKILL.md"
+license_attribution: "PR #277 submitted by shrk7x. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Acceptance Orchestrator

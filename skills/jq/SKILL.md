@@ -8,6 +8,9 @@ date_added: "2026-03-28"
 author: kostakost2
 tags: [jq, json, shell, cli, data-transformation, bash]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c32d147bbb3d5e93bb61eed2009a3cecd40feb85/skills/jq/SKILL.md"
+license_attribution: "PR #414 submitted by kostakost2. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # jq — JSON Querying and Transformation

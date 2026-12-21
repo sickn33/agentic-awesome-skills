@@ -8,6 +8,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6da7bcd64ea9c70a08642f585a9002351a43ac52/skills/agent-creator/SKILL.md"
+license_attribution: "PR #727 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Agent Creator

@@ -9,6 +9,9 @@ date_added: "2026-04-16"
 author: community
 tags: [mise, devops, ci-cd, toolchain, runtimes, automation]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f979aff81d64f1ed4114d10c0ee1ce37703b173d/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by emanoelCarvalho in PR #523. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 # Mise Configurator
 

@@ -4,6 +4,9 @@ description: "33+ essential JavaScript concepts every developer should know, ins
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8eaf7bd504adf0012fd55c020a2cd9777213898/skills/javascript-mastery/SKILL.md"
+license_attribution: "Historical entry for javascript-mastery. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # 🧠 JavaScript Mastery

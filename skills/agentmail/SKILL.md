@@ -4,6 +4,9 @@ description: Email infrastructure for AI agents. Create accounts, send/receive e
 risk: critical
 source: community
 date_added: "2026-03-03"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/52b77fbb1fdad5d8878c50265bd27165fc8d6108/skills/agentmail/SKILL.md"
+license_attribution: "Historical entry for agentmail. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # AgentMail — Email for AI Agents

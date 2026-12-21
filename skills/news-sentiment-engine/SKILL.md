@@ -14,6 +14,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/82ca80da073da7178346081e3c7793392e03c7b8/skills/news-sentiment-engine/SKILL.md"
+license_attribution: "Source lead: tellmefrankie/news-engine. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 # News Sentiment Engine
 

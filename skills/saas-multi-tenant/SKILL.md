@@ -6,6 +6,9 @@ source: community
 date_added: "2026-03-28"
 tags: [multi-tenancy, saas, row-level-security, postgresql, tenant-isolation]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c75b0672799c60c27dc2932bfc9848184f1604a9/skills/saas-multi-tenant/SKILL.md"
+license_attribution: "PR #411 submitted by sx4im. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # SaaS Multi-Tenant Architecture

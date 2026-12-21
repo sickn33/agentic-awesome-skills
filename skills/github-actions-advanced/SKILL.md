@@ -8,6 +8,9 @@ category: devops
 risk: critical
 source: community
 date_added: "2026-05-30"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/108b9816dd704e9080c61edc9ec4435184b2232a/skills/github-actions-advanced/SKILL.md"
+license_attribution: "PR #631 submitted by sahilaghara1911. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # GitHub Actions Advanced Skill

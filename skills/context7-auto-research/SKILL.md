@@ -4,6 +4,9 @@ description: "Resolve a library in Context7 and retrieve documentation for the v
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/91f46351be6f134f2d17711630708b2dd005bad4/skills/context7-auto-research/SKILL.md"
+license_attribution: "Source lead: benedictking/context7-auto-research. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Context7 Auto Research

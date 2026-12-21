@@ -4,6 +4,9 @@ description: Coordinate authorized agent tasks using the host's available delega
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d17e7bc767581f2ea507337d7d30089cdaebbf88/skills/agent-manager-skill/SKILL.md"
+license_attribution: "Historical entry for agent-manager-skill. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Agent Manager Skill

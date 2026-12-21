@@ -9,6 +9,9 @@ category: security
 risk: critical
 source: community
 date_added: "2026-05-30"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8faa4bc5ef9381022543b6eca16c37056e07906f/skills/container-security-hardening/SKILL.md"
+license_attribution: "PR #632 submitted by sahilaghara1911. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Container Security Hardening Skill

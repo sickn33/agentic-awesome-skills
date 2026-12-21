@@ -4,6 +4,9 @@ description: "Secure environment variable management with explicit checks to red
 risk: safe
 source: "https://github.com/wrsmith108/varlock-claude-skill"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/varlock-claude-skill/SKILL.md"
+license_attribution: "Source lead: wrsmith108/varlock-claude-skill. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Varlock Claude Skill

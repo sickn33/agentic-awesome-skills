@@ -34,6 +34,7 @@ def audit(root: Path):
             status = "declared"
         rows.append({
             "path": f"skills/{sid}", "status": status, "license": declared or "NOASSERTION",
+            "license_in_frontmatter": declared is not None,
             "license_source": text(meta.get("license_source")),
             "license_attribution": text(meta.get("license_attribution")),
             "import_source": record.get("source"), "import_license": imported,

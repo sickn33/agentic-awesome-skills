@@ -10,6 +10,9 @@ date_added: "2026-07-04"
 author: JDDavenport
 tags: [personal-context, claude-code, memory, knowledge-management, agent-workflows]
 tools: [claude, codex, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fdd0ea94c3dc59d5866935be605696944b152a06/skills/context-kit/SKILL.md"
+license_attribution: "Source lead: jddavenport/context-kit. Recover the original files and a matching license or author grant before reuse."
 ---
 ## Supporting material availability
 

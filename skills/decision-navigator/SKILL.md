@@ -6,6 +6,9 @@ risk: safe
 source: community
 source_type: community
 date_added: "2026-05-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/da0b68259322d512ca7da13aed9f1b2668c3ecd7/skills/decision-navigator/SKILL.md"
+license_attribution: "PR #627 submitted by kavinduUdhara. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Decision Navigator

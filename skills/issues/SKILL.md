@@ -8,6 +8,9 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/issues/SKILL.md"
+license_attribution: "Historical entry for issues. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 Interact with GitHub issues - create, list, and view issues.

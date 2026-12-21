@@ -5,6 +5,9 @@ risk: critical
 source: community
 author: Champbreed
 date_added: "2026-03-24"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/19271cdcc5b1b82db91cb891f4daae2926cf7729/skills/aegisops-ai/SKILL.md"
+license_attribution: "Source lead: champbreed/aegisops-ai. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 # /aegisops-ai — Autonomous Governance Orchestrator

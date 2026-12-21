@@ -17,6 +17,9 @@ plugin:
     type: manual
     summary: "Installer guidance executes remote Android CLI setup scripts; keep out of plugin-safe bundles."
     docs: SKILL.md
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/06a5d2ea5022dbeb66133361590bd9ca517d00c4/skills/android-cli/SKILL.md"
+license_attribution: "PR #685 was submitted by GeekLuffy and credits Owais. Confirm the applicable terms with the author."
 ---
 
 # Android CLI Specialist

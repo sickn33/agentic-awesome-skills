@@ -8,6 +8,9 @@ date_added: "2026-03-29"
 author: ivanschmidt
 tags: [matching, psychology, compatibility, networking, collaboration]
 tools: [claude, cursor, codex, gemini, windsurf]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/825984543274c8d375606e0fd7ad783db9c288dd/skills/viboscope/SKILL.md"
+license_attribution: "Source lead: ivankoriako/viboscope. PR #415 references MIT for the upstream project. Confirm coverage of the separate guide."
 ---
 
 # Viboscope

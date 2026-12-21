@@ -4,6 +4,9 @@ description: "Use for recent news, trending discussions, recommendations or tool
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c7f7f23bd7ecce8a78ebb19cab04fc1569d5e01b/skills/last30days/SKILL.md"
+license_attribution: "Historical entry for last30days. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Research the last 30 days

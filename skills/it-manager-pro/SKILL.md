@@ -15,6 +15,9 @@ triggers:
   - "cobit 2019 governance"
   - "togaf architecture advice"
   - "it framework selection"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3ee243d71ceb0e61a48abb1c2ff0f3c02ba280d6/skills/it-manager-pro/SKILL.md"
+license_attribution: "PR #530 submitted by edudeftones-cloud. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # IT Manager Pro (Elite Leadership Advisor)

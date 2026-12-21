@@ -4,6 +4,9 @@ description: "Build production-ready ReactFlow applications with hierarchical na
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1e797799a93090670f5c03b31bb10522c2066cc1/skills/react-flow-architect/SKILL.md"
+license_attribution: "PR #88 submitted by mertbaskurt. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # ReactFlow Architect

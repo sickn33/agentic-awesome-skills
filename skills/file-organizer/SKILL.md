@@ -4,6 +4,9 @@ description: "Organize files and folders by inspecting their contents, proposing
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/file-organizer/SKILL.md"
+license_attribution: "Source lead: zircote/.claude. Reconcile the guide and bundled files with their individual notices before reuse."
 ---
 
 # File Organizer

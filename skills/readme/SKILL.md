@@ -4,6 +4,9 @@ description: "You are an expert technical writer creating comprehensive project 
 risk: safe
 source: "https://github.com/Shpigford/skills/tree/main/readme"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/readme/SKILL.md"
+license_attribution: "Source lead: shpigford/skills. Recover the original files and a matching license or author grant before reuse. Check bundled files separately."
 ---
 
 # README Generator

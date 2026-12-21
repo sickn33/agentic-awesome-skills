@@ -4,6 +4,9 @@ description: "A health assistant skill for medical information analysis, symptom
 risk: critical
 source: "https://github.com/huifer/Claude-Ally-Health"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/claude-ally-health/SKILL.md"
+license_attribution: "Source lead: huifer/wellally-health. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Claude Ally Health

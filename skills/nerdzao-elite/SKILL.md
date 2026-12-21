@@ -4,6 +4,9 @@ description: "Software engineering and product design workflow and Senior Produc
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4a18f3907d0965a0fd71a9352be01a0bc6b0bc35/skills/nerdzao-elite/SKILL.md"
+license_attribution: "Historical entry for nerdzao-elite. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # @nerdzao-elite

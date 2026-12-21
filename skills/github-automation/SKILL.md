@@ -4,6 +4,9 @@ description: "Operate GitHub issues, pull requests, branches, checks, workflows,
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/45e5ebbdbd2275efcaf371835e1476bfbb667a15/skills/github-automation/SKILL.md"
+license_attribution: "Source lead: composiohq/awesome-claude-skills. The earlier Composio guide was published under Apache-2.0. Confirm the terms for the rewritten guide separately."
 ---
 
 # GitHub Automation via Rube MCP

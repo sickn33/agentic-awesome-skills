@@ -6,6 +6,9 @@ risk: critical
 source: community
 tags: "[video, editing, transcription, subtitles, search, streaming, ai-generation, media]"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cbfdca1db8d6227a211c9721cd4280bed11c3522/skills/videodb-skills/SKILL.md"
+license_attribution: "Source lead: video-db/skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # VideoDB Skills

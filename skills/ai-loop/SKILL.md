@@ -7,6 +7,9 @@ source: community
 date_added: "2026-06-27"
 tags: [agent-workflow, specification, implementation, review, verification, feedback-loop]
 tools: [claude, cursor, codex, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/85ba7c420a0c437e3dbc701ed2e2a4f941a5b782/skills/ai-loop/SKILL.md"
+license_attribution: "PR #759 submitted by PzocikErwin. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # AI-Loop Skill

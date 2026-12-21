@@ -5,6 +5,9 @@ description: >
 risk: critical
 source: community
 date_added: "2026-06-14"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/976e95fbb9db8fac59fb4e8801e8c2cb5b4d479b/skills/monopoly/SKILL.md"
+license_attribution: "PR #684 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 ## Supporting material
 

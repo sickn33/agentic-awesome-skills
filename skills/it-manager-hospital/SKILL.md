@@ -13,6 +13,9 @@ triggers:
   - "his integration advice"
   - "pep mv soul tasy"
   - "hl7 fhir standards"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3ee243d71ceb0e61a48abb1c2ff0f3c02ba280d6/skills/it-manager-hospital/SKILL.md"
+license_attribution: "PR #530 submitted by edudeftones-cloud. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Hospital IT Manager (Healthcare Digital Leader)

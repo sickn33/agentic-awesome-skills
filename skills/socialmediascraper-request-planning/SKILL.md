@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: aistudio12
 tags: [mcp, social-data, api, request-planning, offline]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2af7b55e67b67548b1abe534dd51040211aae0d0/skills/socialmediascraper-request-planning/SKILL.md"
+license_attribution: "Historical entry for socialmediascraper-request-planning. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # SocialMediaScraper Request Planning
