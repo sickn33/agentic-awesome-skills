@@ -61,6 +61,7 @@ Fourteen new skills bring the catalog from 3,780 to 3,794. The batch adds local 
 - Refresh `drawio-diagrams` to upstream v1.2.2, adding the notation helpers, DDL import, export automation and preset support ([#3393](https://github.com/sickn33/agentic-awesome-skills/pull/3393)).
 - Correct the `piloterr-mcp` per-call credit costs to the vendor's current 100/200/300 credits ([#3451](https://github.com/sickn33/agentic-awesome-skills/pull/3451)).
 - List ReMynd MCP and orca-starter in the README Additional Sources section with their license, privacy and affiliation disclosures ([#3462](https://github.com/sickn33/agentic-awesome-skills/pull/3462), [#3443](https://github.com/sickn33/agentic-awesome-skills/pull/3443)).
+- Classify successful Core searches by outcome, scope, query shape and transport in the existing daily counters, so hits, empty searches and discovery-only matches are separable without new storage or extra lookups ([#3464](https://github.com/sickn33/agentic-awesome-skills/pull/3464)).
 
 ### Security and distribution
 
