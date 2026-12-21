@@ -60,14 +60,14 @@ These shell examples are for macOS and Linux. On native Windows, use PowerShell 
 
 ## 1. Preview the MCP configuration
 
-Set the paths and preview the proposed change. This creates the configuration parent directory if needed; the preview itself does not write the host configuration or install the managed runtime.
+Set the paths and preview the proposed change. Create the parent directories for the configuration and cache first. The preview itself does not write the host configuration or install the managed runtime.
 
 <!-- aas-agent-setup:codex:preview -->
 ```bash
 AAS_CONFIG="$HOME/.codex/config.toml"
 AAS_CACHE="$HOME/.cache/aas"
 AAS_BACKUP="$HOME/.aas-mcp-backups"
-mkdir -p "$(dirname "$AAS_CONFIG")"
+mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
   --host codex --scope user --version 22.9.0 \
