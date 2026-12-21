@@ -40,7 +40,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [23.0.0] - 2026-12-21 - "Fourteen new skills and honest failure modes"
 
-Fourteen new skills bring the catalog from 3,780 to 3,794. The batch adds local video dubbing alignment, iOS build and test evidence, multi-cloud logging coverage, legal citation research for South and Southeast Asia, a paper and BibTeX research pipeline, browser and test-quality gates, hosted-part lookups, and refreshes the draw.io toolkit to v1.2.2. Maintainer review also tightened the failure modes these skills document: irreversible infrastructure examples now require explicit approval, hosted services disclose their egress, account and billing boundaries, and every bundled installer is pinned.
+Fourteen new skills, on top of three that landed earlier in the same window, bring the catalog from 3,882 to 3,899. The batch adds local video dubbing alignment, iOS build and test evidence, multi-cloud logging coverage, legal citation research for South and Southeast Asia, a paper and BibTeX research pipeline, browser and test-quality gates, hosted-part lookups, and refreshes the draw.io toolkit to v1.2.2. Maintainer review also tightened the failure modes these skills document: irreversible infrastructure examples now require explicit approval, hosted services disclose their egress, account and billing boundaries, and every bundled installer is pinned.
 
 ### New skills
 
