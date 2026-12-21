@@ -1714,3 +1714,40 @@ test("the product gives actionable file and profile corrections without echoing 
     assert.match(response.headers.get("server-timing"), /assets;dur=0$/);
   }
 });
+
+test("search metrics classify only successful pages in the existing private status code", async t => {
+  const local = { ...env, AAS_QUOTA: JSON.stringify({
+    connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",
+    key: "9".repeat(64), enableAt: Date.UTC(2026, 0, 1),
+  }) };
+  const writes = [];
+  let admissions = 0;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const { query, params } = JSON.parse(init.body);
+    const metric = query.includes("record_tool");
+    if (metric) writes.push(params);
+    else admissions++;
+    return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [[metric ? "1" : "0"]] });
+  });
+  const missing = "zzcanaryabsentzz";
+  const topic = { query: missing, matchMode: "topic", availableOnly: true };
+  for (const [args, outcome, code] of [
+    [topic, "empty", "AAS_S1_R_TOPIC_READ_A_MISSING_KEY_M"],
+    [{ ...topic, query: "zzcanaryabsentzzé" }, "empty", "AAS_S1_R_TOPIC_READ_U_MISSING_KEY_M"],
+    [{ ...topic, relatedTopics: ["python"] }, "success", "AAS_S1_R_BATCH_READ_A_HIT_M"],
+    [{ ...topic, requiredTerms: ["python"] }, "empty", "AAS_S1_R_TOPIC_FILTER_A_CONSTRAINED_M"],
+    [{ cursor: 1 }, "success", "AAS_S1_R_PAGE_M"],
+    [{ query: "?" }, "error", "AAS_INPUT_QUERY_INVALID"],
+  ]) {
+    const before = writes.length;
+    const { response, data } = await modern("tools/call", { name: "search_skills", arguments: args }, { env: local });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.has("x-code"), false);
+    assert.doesNotMatch(JSON.stringify(data), /AAS_S1_/);
+    assert.equal(writes.length, before + 1);
+    assert.equal(admissions, writes.length);
+    assert.deepEqual(writes.at(-1).slice(2, 5), ["search_skills", outcome, code]);
+    assert.doesNotMatch(JSON.stringify(writes.at(-1)), /canary|python/);
+    if (outcome !== "error") assert.equal(data.result.structuredContent.totalMatches === 0, outcome === "empty");
+  }
+});

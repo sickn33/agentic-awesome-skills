@@ -119,12 +119,24 @@ function deploymentPlan(previous, config, now) {
   return { enableAt: config.enableAt, bind: true };
 }
 
+function requireActiveCatalog(previous, candidate) {
+  assert.equal(candidate.version, previous.catalogVersion, "Catalog version changed");
+  assert.equal(candidate.catalogDigest, previous.catalogDigest, "Catalog changed");
+  assert.equal(candidate.reviewedDigest, previous.reviewedDigest, "Readable set changed");
+  assert.equal(candidate.reviewedSkills, previous.reviewedSkills, "Readable count changed");
+  assert.equal(candidate.skillCount, previous.searchableSkills, "Searchable count changed");
+}
+
 async function main() {
   assert.ok(receipt.assets <= 20000);
   const { quotaConfig, checkLedger } = await import("./quota.mjs");
   const config = process.env.AAS_QUOTA ? quotaConfig(process.env) : null;
   const previousVersion = activeVersion();
   const previous = await health();
+  if (process.env.AAS_PRESERVE_CATALOG === "true") {
+    assert.ok(!config, "A runtime-only update cannot bind a new ledger");
+    requireActiveCatalog(previous, receipt);
+  }
   assert.ok(compareVersions(receipt.version, previous.catalogVersion) >= 0, "Refusing a catalog downgrade");
   const { enableAt, bind } = deploymentPlan(previous, config, Date.now());
   if (matchesCandidate(previous, enableAt)) {
@@ -149,7 +161,7 @@ async function main() {
   }
 }
 
-module.exports = { matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
+module.exports = { requireActiveCatalog, matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
 
 if (require.main === module) main().catch((error) => {
   console.error(error.message);

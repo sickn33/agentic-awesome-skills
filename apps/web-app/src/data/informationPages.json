@@ -246,7 +246,7 @@
         "body": "Your client sends MCP tool arguments to the Cloudflare-hosted service. These may include search queries, project goals, skill IDs, manifests and optional selection evidence. Do not send credentials, secrets or sensitive project information. The service cannot read your local filesystem or execute catalog scripts.",
         "links": [
           {
-            "label": "Remote service privacy notice of 19 December 2026",
+            "label": "Remote service privacy notice of 21 December 2026",
             "href": "https://aas-core.aas-core-remote.workers.dev/privacy"
           }
         ]
@@ -292,7 +292,7 @@
       },
       {
         "title": "Service statistics",
-        "body": "Daily service totals include tool names, outcomes, error codes, call counts and total processing time. An empty search counts without its query. These aggregates exclude arguments, responses, IP addresses and selection handles. The next measured request after 30 days removes older days. Application request logging is disabled. The remote service uses no advertising, payments or AI model API.",
+        "body": "Daily service totals include tool names, outcomes, status codes, call counts and total processing time. Search codes group calls by endpoint profile, transport, pagination, search mode, filter use, presence of non-ASCII tokens and broad match outcome. An empty search counts without its query. These aggregates exclude arguments, responses, IP addresses and selection handles. The next measured request after 30 days removes older days. Application request logging is disabled. The remote service uses no advertising, payments or AI model API.",
         "links": []
       },
       {
