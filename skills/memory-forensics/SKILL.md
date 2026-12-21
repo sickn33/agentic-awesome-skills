@@ -10,7 +10,6 @@ license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills
 ---
 
 # Memory Forensics
-
 Comprehensive techniques for acquiring, analyzing, and extracting artifacts from memory dumps for incident response and malware analysis.
 
 ## Use this skill when
@@ -30,7 +29,6 @@ Comprehensive techniques for acquiring, analyzing, and extracting artifacts from
 - Provide actionable steps and verification.
 
 ## Memory Acquisition
-
 Confirm authorization for the exact host/VM and sensitive-memory acquisition before collection. Dumps can contain passwords, private keys and personal records: store encrypted/restricted, hash originals, record tool/version/time and chain of custody, and analyze copies offline. Do not upload dumps or credential outputs to external services without explicit disclosure authority. Credential-extraction plugins are a separate sensitive step, not routine triage.
 
 Acquisition can pause/crash or perturb a live system. Use a trusted OS-compatible tool, verify output capacity and document completeness; `/dev/mem` is often restricted and `/proc/kcore` is a sparse virtual view, not a portable substitute for a validated physical capture. Legacy macOS tools may not support the target hardware/OS. No capture command here is universally safe.

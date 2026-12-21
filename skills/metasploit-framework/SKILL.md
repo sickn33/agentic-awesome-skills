@@ -27,7 +27,6 @@ license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/met
 # Metasploit Framework
 
 ## Purpose
-
 Leverage the Metasploit Framework for comprehensive penetration testing, from initial exploitation through post-exploitation activities. Metasploit provides a unified platform for vulnerability exploitation, payload generation, auxiliary scanning, and maintaining access to compromised systems during authorized security assessments.
 
 ## Prerequisites
@@ -57,7 +56,6 @@ If you want database-backed features such as workspace tracking, initialize `msf
 Before running exploit modules, ask the user to confirm the exact target host, scope, and authorization state.
 
 ## Outputs and Deliverables
-
 1. **Exploitation Evidence** - Screenshots and logs of successful compromises
 2. **Session Logs** - Command history and extracted data
 3. **Vulnerability Mapping** - Exploited vulnerabilities with CVE references

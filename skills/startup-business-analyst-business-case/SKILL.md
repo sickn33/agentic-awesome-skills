@@ -14,7 +14,6 @@ license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills
 ---
 
 # Business Case Generator
-
 Generate a comprehensive, investor-ready business case document covering market opportunity, solution, competitive landscape, financial projections, team, risks, and funding ask for startup fundraising and strategic planning.
 
 ## Use this skill when
@@ -36,7 +35,6 @@ Generate a comprehensive, investor-ready business case document covering market 
 Treat page counts, time estimates, team sizes, funding allocation and runway as illustrative. Separate observed traction from forecasts, label every assumption and missing input, and date/cite current market evidence. Do not invent founders, customer wins, partnerships, IP, metrics or investor commitments to fill the template. Financial projections need consistent cash-flow assumptions and scenarios; a polished document is not verified investment or legal advice. Slash commands and companion skills are optional client capabilities, not guaranteed tools.
 
 ## What This Command Does
-
 Create a complete business case including:
 1. Executive summary
 2. Problem and market opportunity

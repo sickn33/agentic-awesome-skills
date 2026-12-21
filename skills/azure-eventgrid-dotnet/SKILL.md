@@ -416,7 +416,6 @@ IotHubDeviceCreatedEventData deviceCreated;
 | Interoperability | Azure only | Cross-platform |
 
 ## Best Practices
-
 1. **Use CloudEvents** — Prefer CloudEvents for new implementations (industry standard)
 2. **Batch events** — Send multiple events in one call for efficiency
 3. **Use Entra ID** — Prefer managed identity over access keys

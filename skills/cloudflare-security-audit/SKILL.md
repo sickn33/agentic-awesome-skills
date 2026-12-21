@@ -9,6 +9,9 @@ date_added: 2026-07-13
 author: "community"
 tags: []
 tools: []
+license: MIT
+license_source: "https://github.com/cloudflare/security-audit-skill/blob/8bac42001ddd90a4dcd8d5a5045199283a8eba75/LICENSE"
+license_attribution: "Guide adapted for AAS from cloudflare/security-audit-skill. Original: https://github.com/cloudflare/security-audit-skill/blob/8bac42001ddd90a4dcd8d5a5045199283a8eba75/skills/security-audit/SKILL.md. See LICENSE. The upstream MIT notice covers the original guide. Confirm separate terms for additions before redistribution."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

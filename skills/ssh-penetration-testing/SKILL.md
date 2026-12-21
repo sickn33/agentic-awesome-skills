@@ -35,7 +35,6 @@ Conduct comprehensive SSH security assessments including enumeration, credential
 - Linux command-line proficiency
 
 ## Outputs and Deliverables
-
 1. **SSH Enumeration Report** - Versions, algorithms, configurations
 2. **Credential Assessment** - Weak passwords, default credentials
 3. **Vulnerability Assessment** - Known CVEs, misconfigurations
@@ -44,7 +43,6 @@ Conduct comprehensive SSH security assessments including enumeration, credential
 ## Core Workflow
 
 ### Phase 1: SSH Service Discovery
-
 Identify SSH services on target networks:
 
 ```bash

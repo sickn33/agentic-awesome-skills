@@ -4,6 +4,9 @@ description: "Automate Trello boards, cards, and workflows via Rube MCP (Composi
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/trello-automation/SKILL.md. See LICENSE."
 ---
 
 # Trello Automation via Rube MCP

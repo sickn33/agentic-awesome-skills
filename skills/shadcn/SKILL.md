@@ -5,6 +5,9 @@ user-invocable: false
 risk: safe
 source: https://github.com/shadcn-ui/ui/tree/main/skills/shadcn
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/shadcn-ui/ui/blob/554a1a69a70e16662b71dc792e2264270d893310/LICENSE.md"
+license_attribution: "Guide adapted for AAS from shadcn-ui/ui. Original: https://github.com/shadcn-ui/ui/blob/554a1a69a70e16662b71dc792e2264270d893310/skills/shadcn/SKILL.md. See LICENSE. The logo is a separate brand asset."
 ---
 
 # shadcn/ui

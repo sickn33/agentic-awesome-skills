@@ -72,7 +72,6 @@ View{
 ```
 
 ### CRITICAL: height: Fit on Containers
-
 **This is the number one layout bug in Makepad.**
 
 The default height is `Fill`. When your output renders inside a `Fit` container,
@@ -113,7 +112,6 @@ View{
 3. A ScrollYView needs a bounded viewport. `height: Fill` inside a known-height parent is one option; an explicit fixed/constrained height is also valid.
 
 ### margin
-
 Margin adds space around the outside of a widget.
 
 ```

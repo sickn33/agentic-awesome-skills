@@ -20,11 +20,9 @@ license_attribution: "Adapted from zhanghandong/makepad-skills (skills/makepad-2
 # Makepad 2.0 Event & Action System
 
 ## Example and verification
-
 For “debounce this search field”, identify the pinned event API, preserve pending input, cancel superseded timers, tag responses to prevent stale updates, and test typing, empty input, cancellation, focus changes and teardown. Repeated Enter/click events must not duplicate a mutation; UI validation is separate from server authorization. Do not log sensitive input or response bodies.
 
 ## Overview
-
 Makepad 2.0 uses a **two-layer event system**:
 
 1. **Splash Layer** -- Inline event handlers written directly in `script_mod!` Splash code

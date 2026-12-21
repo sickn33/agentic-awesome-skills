@@ -16,11 +16,9 @@ license_attribution: "Original AAS prose contributed in PR #1689. Code and third
 ---
 
 # Brand Kit & Print Collateral
-
 **What it is:** the printed identity set - letterhead, visiting card, employee ID card, folder, invoice, quotation and the email signature block - specified to the point where any printer can produce it.
 
 ## Overview
-
 Works out the smallest useful collateral set for the business in front of it, then builds it
 only when asked. The default output is a short recommendation, not a set of layout files.
 The collateral register - CSV, SQL DDL, JSON Schema, Notion mapping - is produced on
@@ -50,7 +48,6 @@ Do not use it before an approved mark exists. Collateral built with no approved 
 rewrite later; route to `logo-image-design` first and note the dependency.
 
 ## How It Works
-
 Follow the shared execution contract. The module-specific rules below define only domain fields, decisions, calculations, and safety constraints.
 
 ### Step 1 - Identify intent
