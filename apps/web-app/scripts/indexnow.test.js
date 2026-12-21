@@ -93,6 +93,17 @@ describe('offline IndexNow manifest', () => {
     expect(() => fingerprint('<meta name="robots" content="noindex">' + page, '/')).toThrow(/indexable/);
   });
 
+  it('reads link attributes and headings only from visible prerendered markup', () => {
+    const hash = body => fingerprint(html('/', body), '/');
+    const page = '<h1>One</h1><a href="/docs/">Read</a>';
+    const excluded = '<!-- <h2>Ignore</h2> --><script>const item = "<a>hidden</a>"</script>'
+      + '<template><h1>Other</h1></template><style>body{color:red}</style>';
+    expect(hash(excluded + page)).toBe(hash(page));
+    expect(hash(page.replace('<a ', '<a data-href="/internal/" '))).toBe(hash(page));
+    expect(hash(page.replace('/docs/', '/core/'))).not.toBe(hash(page));
+    expect(hash(page + '<img alt="diagram" src="/example.png">')).not.toBe(hash(page));
+  });
+
   it('accepts no private, external, noncanonical or traversing routes', () => {
     for (const route of ['/404/', '/share/', '/a/../', '/%2e/', '//host/', '/a?b/', '/foo#/', '/bad', 'https://other.invalid/']) {
       expect(() => changedUrls({}, { [route]: 'test' })).toThrow(/route/);

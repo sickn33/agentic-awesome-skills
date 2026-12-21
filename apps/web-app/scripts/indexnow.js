@@ -44,16 +44,27 @@ export function fingerprint(html, route) {
   const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)?.[1];
   check(title && description && main && html.includes('<link rel="canonical" href="' + ORIGIN + route + '"')
     && !/<meta name="robots" content="[^"]*noindex/i.test(html), 'Missing indexable content for ' + route);
-  // Exclude the app shell and incidental ref changes in generated file links.
-  // Ignore purely presentational changes across the catalog.
-  const content = main
-    .replace(/<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<nav aria-label="Related topic guides">[\s\S]*?<\/nav>/g, '')
-    .replace(/((?:href|src)="https:\/\/(?:github\.com\/sickn33\/agentic-awesome-skills\/blob|raw\.githubusercontent\.com\/sickn33\/agentic-awesome-skills)\/)(?:[a-f0-9]{40}|v\d+\.\d+\.\d+(?:-[\w.-]+)?)\//g, '$1REF/');
-  const headings = [...content.matchAll(/<h([1-6])(?:\s|>)/gi)].map(match => match[1]);
-  const text = content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const links = [...content.matchAll(/\b(?:href|src|alt)="([^"]*)"/g)].map(match => match[1]);
-  return sha(JSON.stringify([title, description, headings, text, links]));
+  // Read only the visible text, outline and link attributes of our prerendered
+  // main element. Tokens are never reassembled as HTML or used for rendering.
+  const tokens = /<!--[^]*?-->|<(script|style|template)\b[^>]*>[^]*?<\/\1>|<nav aria-label="Related topic guides">[^]*?<\/nav>|<[^>]+>|[^<]+/gi;
+  const headings = [];
+  const text = [];
+  const links = [];
+  for (const [part, hidden] of main.matchAll(tokens)) {
+    if (hidden || part.startsWith('<!--') || part.startsWith('<nav aria-label="Related topic guides">')) continue;
+    if (!part.startsWith('<')) {
+      text.push(part);
+      continue;
+    }
+    const heading = part.match(/^<h([1-6])(?:\s|>)/i);
+    if (heading) headings.push(heading[1]);
+    for (const [, name, value] of part.matchAll(/\s(href|src|alt)="([^"]*)"/g)) {
+      // Ignore incidental changes to generated source revisions.
+      links.push(name === 'alt' ? value : value.replace(
+        /^(https:\/\/(?:github\.com\/sickn33\/agentic-awesome-skills\/blob|raw\.githubusercontent\.com\/sickn33\/agentic-awesome-skills)\/)(?:[a-f0-9]{40}|v\d+\.\d+\.\d+(?:-[\w.-]+)?)\//, '$1REF/'));
+    }
+  }
+  return sha(JSON.stringify([title, description, headings, text.join(' ').replace(/\s+/g, ' ').trim(), links]));
 }
 
 export function buildManifest(directory) {
