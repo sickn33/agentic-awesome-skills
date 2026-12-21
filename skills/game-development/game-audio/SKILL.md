@@ -4,6 +4,9 @@ description: "Game audio principles. Sound design, music integration, adaptive a
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+license_attribution: "Adapted for AAS from vudovn/ag-kit (.agent/skills/game-development/game-audio/SKILL.md)."
 ---
 
 # Game Audio Principles

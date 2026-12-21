@@ -8,6 +8,9 @@ source_type: official
 source: huggingface
 date_added: '2026-09-21'
 risk: unknown
+license: Apache-2.0
+license_source: "https://github.com/huggingface/skills/blob/abc20ae526d8b4c0e4dff89f904adce28a4a0eb6/LICENSE"
+license_attribution: "Adapted for AAS from huggingface/skills (skills/huggingface-datasets/SKILL.md)."
 ---
 ## When to Use
 - Use when you need to inspect dataset splits, filter rows or page through records with the Hugging Face Dataset Viewer API.

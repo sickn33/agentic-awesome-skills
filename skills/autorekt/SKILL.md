@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-05"
 author: autorekt
 tags: [market-data, finance, trading, macro, crypto, cli]
+license: MIT
+license_source: "https://github.com/autorekt/autorekt/blob/38fc5a155cc8f6ab3ce2f49f719453d8434c9cf1/LICENSE"
+license_attribution: "Adapted from autorekt/autorekt for AAS. See LICENSE for the upstream notice."
 ---
 
 # autorekt market data

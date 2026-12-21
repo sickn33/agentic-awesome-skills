@@ -4,6 +4,9 @@ description: "Coordinate full-stack implementation across interface, service, da
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/alirezarezvani/claude-skills/blob/77027821ddd74cca56d9989719039ad649bf71c9/LICENSE"
+license_attribution: "Adapted for AAS from alirezarezvani/claude-skills (engineering-team/senior-fullstack/SKILL.md)."
 ---
 
 # Full-Stack Implementation Review

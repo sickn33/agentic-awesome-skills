@@ -9,6 +9,9 @@ date_added: "2026-06-04"
 author: community
 tags: [agent-manager, orchestration, multi-agent, setup]
 tools: [antigravity, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/117a6404cfe42abe50fbabb5f6af276c45f1e327/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #652. Code and third-party material have separate terms."
 ---
 
 # Antigravity Agent Manager

@@ -6,6 +6,9 @@ source: community
 date_added: "2026-04-09"
 source_repo: umutbozdag/agent-skills-manager
 source_type: community
+license: MIT
+license_source: "https://github.com/umutbozdag/agent-skills-manager/blob/2c963c1d0adc4b1996c0756ea35b28d85de9a304/LICENSE"
+license_attribution: "Adapted for AAS from umutbozdag/agent-skills-manager (skills/manage-skills/SKILL.md)."
 ---
 
 # Manage AI Agent Skills

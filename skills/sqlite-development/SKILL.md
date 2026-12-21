@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [sqlite, sql, wal, fts5, migrations]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6b8b6fac61cf132dc01a8577e3f8bf97e7067bd5/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2651. Code and third-party material have separate terms."
 ---
 
 # SQLite Development

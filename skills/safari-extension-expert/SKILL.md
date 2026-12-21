@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [safari, webextension, manifest-v3, swift, macos, ios, browser-extension]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4c928aef109485c9312339490e61ab2da4d42285/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2659. Code and third-party material have separate terms."
 ---
 
 # Safari Extension Expert

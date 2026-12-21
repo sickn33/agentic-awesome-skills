@@ -9,6 +9,9 @@ date_added: "2026-04-06"
 author: spideyashith
 tags: [python, powerpoint, python-pptx, presentations, slide-decks]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/de1eca737629196d29486e298be95f3a7bfd0a5b/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #465. Code and third-party material have separate terms."
 ---
 
 # Python PPTX Generator

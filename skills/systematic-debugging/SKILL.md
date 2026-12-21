@@ -4,6 +4,9 @@ description: "Use when encountering any bug, test failure, or unexpected behavio
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE"
+license_attribution: "Adapted for AAS from obra/superpowers (skills/systematic-debugging/SKILL.md)."
 ---
 
 # Systematic Debugging

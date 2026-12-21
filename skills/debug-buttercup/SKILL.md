@@ -4,6 +4,9 @@ description: "All pods run in namespace crs. Use when pods in the crs namespace 
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/debug-buttercup/skills/debug-buttercup/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
 ## Supporting material availability
 

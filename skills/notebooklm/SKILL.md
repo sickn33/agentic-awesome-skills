@@ -4,6 +4,9 @@ description: "Interact with Google NotebookLM to query documentation with Gemini
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/notebooklm/LICENSE"
+license_attribution: "Adapted for AAS. This declaration covers the guide. Check screenshots and third-party material separately."
 ---
 
 # NotebookLM Research Assistant Skill

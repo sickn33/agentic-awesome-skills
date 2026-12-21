@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-04"
 author: ShianMike
 tags: [ux-design, forms, dates, localization, javascript, playwright]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/072faeadf356617684a0e69dc227614eb305e525/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2820. Code and third-party material have separate terms."
 ---
 
 # Date input calendar values

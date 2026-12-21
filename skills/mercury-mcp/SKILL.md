@@ -8,6 +8,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9eb0b7d83dcb1341e84e0cc76fae20b40eeb4b45/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by Karthikeya-Meesala in PR #598. Code, cited works and third-party material have separate terms."
 ---
 
 # Mercury MCP tool cheatsheet

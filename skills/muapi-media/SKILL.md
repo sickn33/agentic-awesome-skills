@@ -9,6 +9,9 @@ date_added: "2026-08-26"
 author: Anil-matcha
 tags: [muapi, image-generation, video-generation, media-api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9d61767b5dcd7e9e4e2db0d01bbc1c286781213c/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1257. Code and third-party material have separate terms."
 ---
 
 # MuAPI Media

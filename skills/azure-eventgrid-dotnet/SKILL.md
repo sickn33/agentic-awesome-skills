@@ -4,6 +4,9 @@ description: Azure Event Grid SDK for .NET. Client library for publishing and co
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-eventgrid-dotnet/SKILL.md)."
 ---
 # Azure.Messaging.EventGrid (.NET)
 Client library for publishing events to Azure Event Grid topics, domains, and namespaces.
@@ -413,7 +416,6 @@ IotHubDeviceCreatedEventData deviceCreated;
 | Interoperability | Azure only | Cross-platform |
 
 ## Best Practices
-
 1. **Use CloudEvents** — Prefer CloudEvents for new implementations (industry standard)
 2. **Batch events** — Send multiple events in one call for efficiency
 3. **Use Entra ID** — Prefer managed identity over access keys

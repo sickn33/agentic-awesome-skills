@@ -4,6 +4,8 @@ description: "Append a private daily project log. Use optional cross-project sum
 risk: critical
 source: self
 date_added: "2026-03-09"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/diary/LICENSE"
 ---
 
 # 📔 Unified Diary System

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-04"
 author: ShianMike
 tags: [ux-design, accessibility, drag-and-drop, keyboards, playwright]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5175c1194cfff5745b577b301748e15baefb4a49/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2816. Code and third-party material have separate terms."
 ---
 
 # Accessible list reordering
