@@ -12,6 +12,9 @@ allowed-tools:
   - Glob
   - Bash
   - WebFetch
+license: MIT
+license_source: "https://github.com/agricidaniel/claude-seo/blob/eba939c1a390fca5551bf5b1daa269206bde00f7/LICENSE"
+license_attribution: "Adapted for AAS from agricidaniel/claude-seo (skills/seo-technical/SKILL.md)."
 ---
 
 # Technical SEO Audit

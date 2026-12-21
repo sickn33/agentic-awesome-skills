@@ -8,8 +8,8 @@ If you recognize your work here and it is not properly attributed, please open a
 | `cloud-penetration-testing` | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Historical attribution. See [scope below](#license-metadata-for-sync-tools). |
 | `active-directory-attacks`  | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Historical attribution. See [scope below](#license-metadata-for-sync-tools). |
 | OWASP Top 10 (methodology)  | [OWASP](https://owasp.org/)                                                | CC-BY-SA       | Category reference only, no corresponding skill ID. |
-| `burp-suite-testing`        | [PortSwigger](https://portswigger.net/burp)                                | N/A            | Usage guide only (no binary). |
-| `crewai`                    | [CrewAI](https://github.com/joaomdmoura/crewAI)                            | MIT            | Framework guides.             |
+| `burp-suite-testing` | [zebbern](https://github.com/zebbern/claude-code-guide) | MIT | Guide only. [PortSwigger](https://portswigger.net/burp) software is separate. |
+| `crewai`, `langgraph` | [Vibeship](https://github.com/vibeforge1111/vibeship-spawner-skills) | Apache-2.0 | The [CrewAI](https://github.com/joaomdmoura/crewAI) and [LangGraph](https://github.com/langchain-ai/langgraph) frameworks have their own MIT terms. |
 | `atlas-cloud-media`         | [Atlas Cloud](https://atlascloud.ai/)                                      | MIT            | Official source for asynchronous image and video generation through the Atlas Cloud API. |
 | `hasdata`, `hasdata-cli`    | [HasData CLI](https://github.com/HasData/hasdata-cli)                      | MIT            | Official HasData API and CLI guidance. |
 | `runapi-cli`                | [RunAPI CLI Skill](https://github.com/runapi-ai/cli-skill)                 | Apache-2.0     | Official RunAPI CLI skill for generating AI images, videos, and music/audio, plus other model API jobs. |
@@ -17,8 +17,8 @@ If you recognize your work here and it is not properly attributed, please open a
 | `pre-release-review`, `drizzle-migration-conflict` | [chaunsin/agent-skills](https://github.com/chaunsin/agent-skills) | Apache-2.0 | Release-readiness and Drizzle Kit migration-conflict workflows. |
 | `frontend-lighthouse`       | [stareezy-1/frontend-architecture-skill](https://github.com/stareezy-1/frontend-architecture-skill) | MIT | Lighthouse CI Core Web Vitals gate adapted for the skill catalog. |
 | `browser-testing-with-devtools` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)  | MIT            | Chrome DevTools MCP browser verification and security-boundary guidance. |
-| `langgraph`                 | [LangGraph](https://github.com/langchain-ai/langgraph)                     | MIT            | Framework guides.             |
-| `react-patterns`            | [React Docs](https://react.dev/)                                           | CC-BY          | Official patterns.            |
+| `react-patterns` | [Antigravity Kit](https://github.com/vudovn/ag-kit) | MIT | Guide adapted from the kit. The historical CC-BY reference concerns [React documentation](https://react.dev/). |
+| `vscode-extension-guide-en` | [Lewis Wigmore](https://github.com/lewiswigmore/agent-skills) and [yamapan](https://github.com/aktsmm/agent-skills) | CC-BY-NC-SA-4.0 | See [the retained notice](../../skills/vscode-extension-guide-en/LICENSE) for translation credits, changes and exceptions. |
 | `apify-youtube-transcript-scraper` | [harshmaur/apify-youtube-transcript-scraper](https://github.com/harshmaur/apify-youtube-transcript-scraper) | MIT | Community skill by the Actor author for YouTube captions, timestamped quotations and transcript research. |
 | `apify-facebook-ads-library-scraper` | [harshmaur/apify-facebook-ads-library-scraper](https://github.com/harshmaur/apify-facebook-ads-library-scraper) | MIT | Community skill by the Actor author for Meta ad copy, creative and transparency research. |
 | `apify-tiktok-scraper` | [harshmaur/apify-tiktok-scraper](https://github.com/harshmaur/apify-tiktok-scraper) | MIT | Community skill by the Actor author for TikTok video, profile and comment research. |
@@ -223,7 +223,16 @@ Use `npm run audit:licenses --silent` from the repository root for a read-only J
 
 The import register traces `active-directory-attacks` and `cloud-penetration-testing` to [zebbern/claude-code-guide](https://github.com/zebbern/claude-code-guide). The legacy HackTricks attribution above does not identify a ShareAlike version, scope or a choice of terms. Both skills carry `license: NOASSERTION` and retain the original wording in `license_attribution`. Review both before redistribution.
 
-For `constant-time-analysis`, `devcontainer-setup` and `sharp-edges`, the CC-BY-SA-4.0 attribution applies to the support files named in each `UPSTREAM-NOTICE.md`. A skill's main license alone cannot describe those files. The audit reports import records, attribution text and local notice paths separately. A recorded import license can originate from a historical source label. A filename or a matching label alone cannot establish permission.
+### How to read recovered declarations
+
+- Read `license`, `license_source` and `license_attribution` together. They describe the guide. Bundled code, fonts, screenshots and reference material can have separate terms. Keep all notices, including files with names such as `UPSTREAM-LICENSE.txt` and `LICENSE.txt`.
+- For original prose, check the contribution and the [content terms](../../LICENSE-CONTENT) in effect when it was accepted. An explicit grant in the contribution can differ. The `source` label alone cannot establish authorship.
+- For imports, follow the cited revision or declaration. A matching historical file identifies the source version, but it does not establish that later additions share the same license. Check intervening replacements. An upstream monitoring revision is a comparison point, not necessarily the import commit.
+- Treat `Compatible` in historical tables as an editorial description. It does not identify a license. Treat missing evidence and conflicting grants as unresolved.
+
+The guides `constant-time-analysis`, `devcontainer-setup` and `sharp-edges` match historical [Trail of Bits sources](https://github.com/trailofbits/skills/tree/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins) at their import or replacement. Their CC-BY-SA-4.0 notices also cover the helpers listed separately in each `UPSTREAM-NOTICE.md`. The legacy Vibeship label on `devcontainer-setup` is incorrect. See [the imported guide](https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/devcontainer-setup/SKILL.md) and its matching [upstream text](https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md).
+
+The `varlock` source link identifies the tool. The [guide](https://github.com/wrsmith108/varlock-claude-skill) has its own MIT notice. The `skill-creator` guide was replaced in [PR #62](https://github.com/sickn33/agentic-awesome-skills/pull/62). Preserve both its MIT notice and the original Apache-2.0 notice for the retained files. The `django-access-review` guide also credits OWASP material under CC BY-SA 4.0.
 
 ## License Policy
 

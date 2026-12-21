@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [avro, schema-evolution, serialization, compatibility, fastavro, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2f6fdf826903c61c5a7187191326afff3abde60f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2674. Code and third-party material have separate terms."
 ---
 
 # Avro Schema Evolution Audit

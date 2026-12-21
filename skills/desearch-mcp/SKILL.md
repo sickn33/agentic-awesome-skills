@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-10-31"
 author: Desearch-ai
 tags: [mcp, web-search, x, research, people-search, company-search]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1ed5976b000fc0df2910d32ed33717794da1bee2/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2213. Code and third-party material have separate terms."
 ---
 
 # Desearch MCP

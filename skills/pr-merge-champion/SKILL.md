@@ -9,6 +9,9 @@ date_added: "2026-06-16"
 author: himanshu-2l
 tags: [git, github, pull-request, code-review, workflow]
 tools: [claude, cursor, gemini, antigravity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/da874dc7aa28e0033c1a3460a9089a5b9c707129/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #691. Code and third-party material have separate terms."
 ---
 
 # PR Merge Champion

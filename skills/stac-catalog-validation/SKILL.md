@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [stac, geospatial, metadata, json-schema, validation, earth-observation]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4ba381123502991af622adb53f2360773e85e1c4/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2668. Code and third-party material have separate terms."
 ---
 
 # STAC Catalog Validation

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [sse, server-sent-events, eventsource, replay, testing, reliability]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d23ba2d158f8b030040f95bab44119b46785cca7/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2672. Code and third-party material have separate terms."
 ---
 
 # SSE Reconnect and Replay Testing

@@ -34,8 +34,29 @@ class LicenseInventoryTests(unittest.TestCase):
             self.assertIn("MIT / CC-BY-SA", rows["skills/" + sid]["license_attribution"])
         for sid in ("sharp-edges", "constant-time-analysis", "devcontainer-setup"):
             row = rows["skills/" + sid]
+            self.assertEqual(row["license"], "CC-BY-SA-4.0")
+            self.assertIn("/trailofbits/skills/blob/", row["license_source"])
+            self.assertIn("LICENSE", row["notices"])
             self.assertIn("CC-BY-SA-4.0", row["license_attribution"])
             self.assertIn("UPSTREAM-NOTICE.md", row["notices"])
+
+        translated = rows["skills/vscode-extension-guide-en"]
+        self.assertEqual(translated["license"], "CC-BY-NC-SA-4.0")
+        self.assertIn("LICENSE", translated["notices"])
+        self.assertIn("aktsmm", translated["license_attribution"])
+
+    def test_replacements_preserve_earlier_notices_and_current_source(self):
+        rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}
+        creator = rows["skills/skill-creator"]
+        self.assertEqual(creator["license"], "MIT")
+        self.assertTrue({"LICENSE", "LICENSE.txt"}.issubset(creator["notices"]))
+        self.assertIn("Apache-2.0", creator["license_attribution"])
+        for sid, source in (("prompt-engineer", "ericgandrade/agentic-sdlc"),
+                            ("stripe-integration", "rmyndharis/antigravity-skills")):
+            row = rows["skills/" + sid]
+            self.assertEqual(row["import_source"], source)
+            self.assertEqual(row["license"], "MIT")
+            self.assertIn(source, row["license_source"])
 
 
 if __name__ == "__main__":

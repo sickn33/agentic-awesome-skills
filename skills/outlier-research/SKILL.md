@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-07"
 author: azandeporter
 tags: [content-research, social-media, creators, outliers, youtube, bluesky]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2918"
 ---
 
 # Outlier Research

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [epub, epubcheck, accessibility, epub-a11y, validation, publishing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/52c8d00a804c81c837c6f569df043586a58a7ab5/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2692. Code and third-party material have separate terms."
 ---
 
 # EPUB Accessibility Audit

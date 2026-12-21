@@ -4,6 +4,9 @@ description: Create and manage datasets on Hugging Face Hub. Supports initializi
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/huggingface/skills/blob/5d88e21bff0495d5a900b2fbc5a36958366ee3e0/LICENSE"
+license_attribution: "Adapted for AAS from huggingface/skills (skills/hugging-face-datasets/SKILL.md)."
 ---
 
 # Overview

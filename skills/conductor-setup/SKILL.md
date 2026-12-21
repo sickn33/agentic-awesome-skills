@@ -9,6 +9,9 @@ date_added: "2026-01-28"
 metadata:
   author: Shpigford
   version: "1.0"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/conductor-setup/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 Set up the explicitly selected Rails development project for the Conductor app. Frontmatter tool/context hints are host-specific, not authorization to delegate, alter secrets or broaden permissions. Review existing scripts and lockfiles before running installs; preserve unrelated settings.

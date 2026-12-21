@@ -9,6 +9,8 @@ date_added: "2026-12-16"
 author: lingozhi
 tags: [scenepond, video-generation, image-generation, seedance, media-api]
 tools: [claude, codex, cursor, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/3275"
 ---
 
 # Scenepond Media

@@ -8,6 +8,8 @@ source_type: self
 author: Agentic Awesome Skills (AAS)
 date_added: "2026-10-02"
 tags: [aas, skills, mcp, stack-review]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/1757"
 ---
 
 # Aas Review Stack

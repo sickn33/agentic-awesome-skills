@@ -9,6 +9,9 @@ date_added: "2026-04-13"
 author: WHOISABHISHEKADHIKARI
 tags: [linkedin, branding, career, growth, personal-brand]
 tools: [claude, cursor, gemini, antigravity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d55554ef653e6a6aa7013c038fdd551cd7119635/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #503. Code and third-party material have separate terms."
 ---
 
 

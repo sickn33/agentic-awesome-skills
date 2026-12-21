@@ -5,6 +5,9 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/6973429eb503a412a54314c11722671659facdb4/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/aws-penetration-testing/SKILL.md)."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

@@ -9,6 +9,9 @@ date_added: "2026-10-08"
 author: equibles
 tags: [finance, stocks, sec-filings, earnings-calls, insider-trading, 13f, rest-api, mcp]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/680176d8f9cf47178fe90b512460566cb3850980/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1837. Code and third-party material have separate terms."
 ---
 
 # Equibles: US Stock Market Data

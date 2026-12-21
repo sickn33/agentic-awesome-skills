@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, serde, json, api, partial-updates]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c7a3429c0006d8e4fd99d986b99af7a213b71ec6/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2819. Code and third-party material have separate terms."
 ---
 
 # Rust Serde Partial Updates

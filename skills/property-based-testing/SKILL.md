@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [testing, property-based-testing, hypothesis, proptest, fast-check, invariants]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7cb7c28153a6fa50afc9e8214f00972e543e13a8/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2655. Code and third-party material have separate terms."
 ---
 
 # Property-Based Testing

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-20"
 author: sickn33
 tags: [assembly, furniture, illustration, instructions]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e2fbe01935b4db7534ec7e51ff0cdd2b0578d9ca/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3429. Code and third-party material have separate terms."
 ---
 
 # Assembly instructions

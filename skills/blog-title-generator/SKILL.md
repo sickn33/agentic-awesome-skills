@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/580452e4b4205b5fb612202b74b07fc2827cebd9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2119. Code and third-party material have separate terms."
 ---
 # Blog Title Generator
 

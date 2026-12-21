@@ -4,6 +4,9 @@ description: "Diagnose and optimize Agent Skills (SKILL.md) with real session da
 risk: safe
 source: hqhq1025/skill-optimizer (MIT)
 date_added: "2026-04-11"
+license: MIT
+license_source: "https://github.com/hqhq1025/skill-optimizer/blob/b9ffd1513e84136b72e2b6f041dc1ebfd9e23a84/LICENSE"
+license_attribution: "Adapted from hqhq1025/skill-optimizer for AAS. See LICENSE for the upstream notice."
 ---
 
 ## When to Use This Skill
