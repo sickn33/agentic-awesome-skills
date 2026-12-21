@@ -4,6 +4,7 @@ description: "Review misuse-prone security APIs, configuration defaults, cryptog
 risk: critical
 source: community
 date_added: "2026-01-30"
+license_attribution: "CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
 ---
 ## Bundled upstream support
 

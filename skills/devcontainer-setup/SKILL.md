@@ -4,6 +4,7 @@ description: "Draft a new devcontainer configuration for Python, Node, Rust or G
 risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-03-06
+license_attribution: "CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
 ---
 ## Bundled upstream support
 

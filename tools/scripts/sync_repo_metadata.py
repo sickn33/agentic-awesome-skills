@@ -253,6 +253,22 @@ def sync_codex_marketplace_version(content: str, metadata: dict) -> str:
     )
 
 
+def localized_install_guides():
+    contract = Path(__file__).resolve().parents[1] / "config" / "generated-files.json"
+    files = json.loads(contract.read_text(encoding="utf-8"))["mixedFiles"]
+    return [name for name in files if re.fullmatch(r"docs_zh-CN/(?:[\w-]+/)*[\w-]+\.md", name)]
+
+
+def sync_localized_install_pins(content: str, metadata: dict) -> str:
+    """Only update AAS installer commands, leaving historical prose and other repos alone."""
+    return re.sub(
+        r'(\$AAS_SOURCE/tools/bin/install\.js" --tag v|'
+        r'gh skill install sickn33/agentic-awesome-skills [^\n`]*?--pin v)' + VERSION_TOKEN_PATTERN,
+        rf"\g<1>{metadata['version']}",
+        content,
+    )
+
+
 def sync_agent_setup_version(content: str, metadata: dict) -> str:
     content = sync_github_skill_release_pins(content, metadata["version"])
     content = re.sub(
@@ -434,6 +450,8 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
     updated_files += int(update_text_file(root / "docs" / "users" / "getting-started.md", sync_getting_started, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "aas-core.md", sync_aas_core_guide, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "plugins.md", sync_codex_marketplace_version, metadata, dry_run))
+    for guide in localized_install_guides():
+        updated_files += int(update_text_file(root / guide, sync_localized_install_pins, metadata, dry_run))
     for agent_guide in ("codex-cli-skills.md", "claude-code-skills.md"):
         updated_files += int(
             update_text_file(root / "docs" / "users" / agent_guide, sync_agent_setup_version, metadata, dry_run)

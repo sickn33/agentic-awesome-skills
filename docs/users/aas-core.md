@@ -65,7 +65,7 @@ For independent catalog updates, explicit offline pins and rollback, see [catalo
 AAS_CONFIG="$HOME/.codex/config.toml"
 AAS_CACHE="$HOME/.cache/aas"
 AAS_BACKUP="$HOME/.aas-mcp-backups"
-mkdir -p "$(dirname "$AAS_CONFIG")"
+mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
   --host codex --scope user --version 22.9.0 \

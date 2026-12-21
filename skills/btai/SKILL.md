@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-14"
 author: Bernardtai
 tags: [cli, documents, file-conversion, workflows, verification]
+license: Apache-2.0
+license_source: "LICENSE"
 ---
 
 # btai — tested one-shot tools for your agent

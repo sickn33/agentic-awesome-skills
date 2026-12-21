@@ -52,6 +52,11 @@ function isAllowedLine(line, ruleId) {
 
 const rules = [
   {
+    id: 'unverified-pypi-name',
+    message: 'unverified PyPI install target',
+    regex: /\b(?:pip(?:3(?:\.\d+)?)?|pipx)\s+install\s+(?:[^\s;&|`]+\s+)*["']?(?:graphql[-_.]+cop|simba[-_.]+simplifier)(?=$|[\s"'\x60=<>!~;|&)\[])/i,
+  },
+  {
     id: 'curl-pipe-bash',
     message: 'curl ... | bash|sh',
     regex: /\bcurl\b[^\n]*\|\s*(?:bash|sh|zsh)\b|\b(?:bash|sh|zsh)\s+<\s*\(\s*curl\b/i,
@@ -114,7 +119,7 @@ if ((process.env.DOCS_SECURITY_INCLUDE_PUBLIC || '').trim() === '1') {
 }
 
 // Continuations insert spaces, so they cannot create a missing command name or flag.
-const commandCandidate = /\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)/i;
+const commandCandidate = /\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod|pip(?:3|x)?)\b|--(?:token|api|access|auth|secret|refresh)/i;
 
 function scanCommandRules(content, report) {
   if (!commandCandidate.test(content)) return;
@@ -209,7 +214,7 @@ function violationCount(list) {
   return list.length;
 }
 
-const rgPattern = String.raw`(?i)\x00|\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)|(?-i:AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY|-----BEGIN PRIVATE KEY-----)`;
+const rgPattern = String.raw`(?i)\x00|\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod|pip(?:3|x)?)\b|--(?:token|api|access|auth|secret|refresh)|(?-i:AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY|-----BEGIN PRIVATE KEY-----)`;
 
 function hasAnySkillFile(roots) {
   const pending = roots.slice().reverse();
@@ -483,6 +488,16 @@ async function main() {
   );
   const dispatchSkill = readTarget(path.join(repoRoot, 'skills', 'dispatch', 'SKILL.md'));
   const anywriteSkill = readTarget(path.join(repoRoot, 'skills', 'anywrite', 'SKILL.md'));
+  const installFindings = [];
+  scanCommandRules([
+    '# pip install simba-simplifier',
+    'python -m pip install --user "GraphQL_Cop==0.0.1"',
+    'pip3 install other \\',
+    '  simba.simplifier',
+    'Do not install the unverified PyPI name graphql-cop.',
+    'pip install graphql-cop-other',
+  ].join('\n'), (line, rule) => installFindings.push([line, rule.id]));
+  assert.deepEqual(installFindings, [1, 2, 3].map(line => [line, 'unverified-pypi-name']));
   const sshepherdSkill = readTarget(path.join(repoRoot, 'skills', 'sshepherd', 'SKILL.md'));
   const awsDiscoverySkill = readTarget(path.join(repoRoot, 'skills', 'hf-cloud-aws-context-discovery', 'SKILL.md'));
   const pptxDeckSkill = readTarget(path.join(repoRoot, 'skills', 'pptx-deck-creation', 'SKILL.md'));

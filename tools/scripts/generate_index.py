@@ -922,6 +922,7 @@ class OptionalSkillMetadata(TypedDict, total=False):
     source_repo: str
     license: str
     license_source: str
+    license_attribution: str
     tags: list[str]
 
 
@@ -1021,8 +1022,11 @@ def generate_index(skills_dir, output_file, compatibility_report=None, inventory
             skill_info["source_type"] = source_type
         if source_repo is not None:
             skill_info["source_repo"] = source_repo
-        if license_value is not None:
-            skill_info["license"] = license_value
+        # Absent evidence must remain distinguishable from a permissive grant.
+        skill_info["license"] = license_value or "NOASSERTION"
+        attribution = coerce_metadata_text(metadata.get("license_attribution"))
+        if attribution is not None:
+            skill_info["license_attribution"] = attribution
         if license_source is not None:
             skill_info["license_source"] = license_source
         if date_added is not None:
