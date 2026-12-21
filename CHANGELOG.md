@@ -38,6 +38,42 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.0.0] - 2026-12-21 - "Fourteen new skills and honest failure modes"
+
+Fourteen new skills bring the catalog from 3,780 to 3,794. The batch adds local video dubbing alignment, iOS build and test evidence, multi-cloud logging coverage, legal citation research for South and Southeast Asia, a paper and BibTeX research pipeline, browser and test-quality gates, hosted-part lookups, and refreshes the draw.io toolkit to v1.2.2. Maintainer review also tightened the failure modes these skills document: irreversible infrastructure examples now require explicit approval, hosted services disclose their egress, account and billing boundaries, and every bundled installer is pinned.
+
+### New skills
+
+- Align dubbed audio tracks and captions to a local video across languages with `local-video-multilang-dub-sync`, and turn replies into speech-ready prose with `smart-voice` ([#3434](https://github.com/sickn33/agentic-awesome-skills/pull/3434), [#3439](https://github.com/sickn33/agentic-awesome-skills/pull/3439)).
+- Build 60fps motion snippets through a hosted motion-graphics MCP server with `claude-motion-mcp` ([#3450](https://github.com/sickn33/agentic-awesome-skills/pull/3450)).
+- Search papers across arXiv, OpenAlex, Crossref, OpenReview and Europe PMC, audit citations and build BibTeX or RIS output with `paper-research` ([#3379](https://github.com/sickn33/agentic-awesome-skills/pull/3379)).
+- Verify South and Southeast Asian statutory citations against primary sources with `sea-legal-citation-research` ([#3430](https://github.com/sickn33/agentic-awesome-skills/pull/3430)).
+- Block agents from faking green tests with the diff-scoped `mocktrap` gate, and review a built page for AI-made tells with `stir-check` ([#3418](https://github.com/sickn33/agentic-awesome-skills/pull/3418), [#3335](https://github.com/sickn33/agentic-awesome-skills/pull/3335)).
+- Triage pull requests and flaky CI runs after a PR is opened with `gh-prloop` ([#3458](https://github.com/sickn33/agentic-awesome-skills/pull/3458)).
+- Audit off-by-default logging across AWS, Azure, GCP, Cloudflare, Kubernetes and application code with `defend-and-log` ([#3420](https://github.com/sickn33/agentic-awesome-skills/pull/3420)).
+- Build and test Xcode projects against Simulators and collect screenshot evidence with `ios-build-and-test` ([#3428](https://github.com/sickn33/agentic-awesome-skills/pull/3428)).
+- Drive a persistent hosted Chrome profile over MCP, REST or single-use CDP tickets with `staticbox` ([#3442](https://github.com/sickn33/agentic-awesome-skills/pull/3442)).
+- Look up what used PC parts actually sell for from real eBay sold prices with `pc-parts-sold-prices`, and resolve purchased or standard CAD parts with `partspec` ([#3456](https://github.com/sickn33/agentic-awesome-skills/pull/3456), [#3423](https://github.com/sickn33/agentic-awesome-skills/pull/3423)).
+- Turn a phone app into a script-free personal coaching loop with `anyapp-to-personalagents` ([#3445](https://github.com/sickn33/agentic-awesome-skills/pull/3445)).
+
+### Improvements
+
+- Refresh `drawio-diagrams` to upstream v1.2.2, adding the notation helpers, DDL import, export automation and preset support ([#3393](https://github.com/sickn33/agentic-awesome-skills/pull/3393)).
+- Correct the `piloterr-mcp` per-call credit costs to the vendor's current 100/200/300 credits ([#3451](https://github.com/sickn33/agentic-awesome-skills/pull/3451)).
+- List ReMynd MCP and orca-starter in the README Additional Sources section with their license, privacy and affiliation disclosures ([#3462](https://github.com/sickn33/agentic-awesome-skills/pull/3462), [#3443](https://github.com/sickn33/agentic-awesome-skills/pull/3443)).
+
+### Security and distribution
+
+- Pin the `mocktrap` installer to a released tag, keep the reviewed-download path and record the upstream dual license; the skill no longer documents a mutable pipe-to-shell install.
+- Require explicit approval before applying irreversible retention and object-lock settings in `defend-and-log`, fix the Kubernetes log filter that silently kept health-check noise, and replace an auto-installing `npx` call with an already-installed CLI.
+- Disclose egress, account creation, trial-to-paid conversion and live-view link handling in the hosted-browser and hosted-MCP skills (`staticbox`, `claude-motion-mcp`, `pc-parts-sold-prices`), and correct risk labels where a skill writes local state or re-runs CI.
+
+### Contributors
+
+- Thanks to @uda-eth ([#3462](https://github.com/sickn33/agentic-awesome-skills/pull/3462)), @751836594 ([#3458](https://github.com/sickn33/agentic-awesome-skills/pull/3458)), @MariosTheof ([#3456](https://github.com/sickn33/agentic-awesome-skills/pull/3456)), @josselinlbe ([#3451](https://github.com/sickn33/agentic-awesome-skills/pull/3451)), @tengbot ([#3450](https://github.com/sickn33/agentic-awesome-skills/pull/3450)), @yuzhang-zhong ([#3445](https://github.com/sickn33/agentic-awesome-skills/pull/3445)), @Tains-Max ([#3443](https://github.com/sickn33/agentic-awesome-skills/pull/3443)), @NimoRotem ([#3442](https://github.com/sickn33/agentic-awesome-skills/pull/3442)).
+- Thanks to @andrew-hanzhou-li ([#3439](https://github.com/sickn33/agentic-awesome-skills/pull/3439)), @rhinorescuejason-cpu ([#3434](https://github.com/sickn33/agentic-awesome-skills/pull/3434)), @ilhamfp ([#3430](https://github.com/sickn33/agentic-awesome-skills/pull/3430)), @nhazdun ([#3428](https://github.com/sickn33/agentic-awesome-skills/pull/3428)), @rrrrrremy ([#3423](https://github.com/sickn33/agentic-awesome-skills/pull/3423)), @vincvan ([#3420](https://github.com/sickn33/agentic-awesome-skills/pull/3420)), @realUdachnik ([#3418](https://github.com/sickn33/agentic-awesome-skills/pull/3418)).
+- Thanks to @websanya ([#3393](https://github.com/sickn33/agentic-awesome-skills/pull/3393)), @justluan1 ([#3379](https://github.com/sickn33/agentic-awesome-skills/pull/3379)), @Wstudioma ([#3335](https://github.com/sickn33/agentic-awesome-skills/pull/3335)).
+
 ## [22.9.0] - 2026-12-20 - "Phone panes, launch audits and transcript pipelines"
 
 Nine new skills bring the catalog from 3,873 to 3,882. Drive Rex and Lusor phone panes from the terminal, audit AI-built web apps before launch, turn product inspiration into a design spec, pull video transcripts through one paid API, gate a diff on a binary review verdict, check bridged token identities, search live airfares, package X-native video and build SVG desktop pets. The batch also syncs the Lusor phone skill to upstream v1.3.0 and fixes description-repair tooling for non-Latin scripts.
