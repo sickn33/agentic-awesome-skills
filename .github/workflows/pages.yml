@@ -31,6 +31,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow_sha: ${{ steps.indexnow.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -101,6 +103,16 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
+      - name: Record optional search manifest digest
+        id: indexnow
+        continue-on-error: true
+        run: |
+          manifest="$RUNNER_TEMP/site/indexnow-manifest.json"
+          if [[ -f "$manifest" ]]; then
+            digest="$(node apps/web-app/scripts/indexnow.js digest "$RUNNER_TEMP/site")"
+            echo "sha=$digest" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -117,3 +129,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
+
+      - name: Load the verified IndexNow helper
+        if: steps.deploy.outcome == 'success' && needs.build.outputs.indexnow_sha != '' && github.run_attempt == 1
+        id: indexnow_checkout
+        continue-on-error: true
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          sparse-checkout: apps/web-app/scripts
+          persist-credentials: false
+
+      - name: Notify IndexNow of verified changes on aaskills.tech
+        if: steps.indexnow_checkout.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEXNOW_EXPECTED_SHA256: ${{ needs.build.outputs.indexnow_sha }}
+        run: |
+          set -euo pipefail
+          # Re-dispatches for an already deployed tag do not send a second batch.
+          previous="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" --jq .total_count)"
+          if [[ "$previous" == 0 ]]; then
+            unset GH_TOKEN
+            node apps/web-app/scripts/indexnow.js submit
+          fi

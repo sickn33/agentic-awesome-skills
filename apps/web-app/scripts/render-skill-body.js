@@ -4,14 +4,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { remarkSkillReferences } from '../src/utils/skillReferences.js';
-import { remarkHeadings } from '../src/utils/markdownHeadings.js';
+import { assignHeadings } from '../src/utils/markdownHeadings.js';
 import { releaseFileUrl, skillSourcePath } from '../src/utils/releaseLinks.js';
 const { version } = packageJson;
 
 export function renderSkillBody(markdown, skillPath, pageUrl, catalog = new Set()) {
   const body = markdown.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/, '');
   return renderToStaticMarkup(createElement(Markdown, {
-    remarkPlugins: [remarkGfm, remarkHeadings, [remarkSkillReferences, {
+    remarkPlugins: [remarkGfm, () => tree => { assignHeadings(tree, true); }, [remarkSkillReferences, {
       source: skillPath.split('/').at(-1), catalog, base: pageUrl.replace(/[^/]+\/?$/, ''),
     }]],
     urlTransform: (url, key) => {

@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { buildSitemap, generateSitemapXml, getSeoLandingPaths, selectTopSkillEntries } from './generate-sitemap.js';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { buildSitemap, generateSitemapXml, getSeoLandingPaths, readSkillDates, selectTopSkillEntries } from './generate-sitemap.js';
 import { getDocsMetadata } from './docs-metadata.js';
 
 describe('sitemap generation script helpers', () => {
@@ -61,6 +66,8 @@ describe('sitemap generation script helpers', () => {
     expect(xml).toContain('https://example.com/</loc>');
     expect(xml).toContain('https://example.com/core/</loc>');
     expect(xml).toContain('https://example.com/teams/</loc>');
+    expect(xml).toContain('https://example.com/research/</loc>');
+    expect(xml).toContain('https://example.com/directory/</loc>');
     expect(xml).toContain('https://example.com/aas-core/</loc>');
     expect(xml).toContain('https://example.com/trust/</loc>');
     expect(xml).toContain('https://example.com/docs/</loc>');
@@ -124,3 +131,46 @@ it('preserves input order for equally ranked case and accent variants', () => {
   expect(selectTopSkillEntries(skills)).toEqual(expected);
   expect(selectTopSkillEntries(skills, 3)).toEqual(expected.slice(0, 3));
 });
+
+it('dates unmodified skill introductions from Git and omits uncertain source dates', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-sitemap-'));
+  const checkout = path.join(root, 'full');
+  const shallow = path.join(root, 'shallow');
+  const skills = [
+    { id: 'one', path: 'skills/group/one', date_added: '2010-03-01' },
+    { id: 'two', path: 'skills/two' },
+    { id: 'uncommitted', path: 'skills/uncommitted' },
+  ];
+  try {
+    fs.mkdirSync(checkout);
+    const git = (...args) => execFileSync('git', args, {
+      cwd: checkout, env: {
+        ...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com',
+        GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
+        GIT_COMMITTER_DATE: '2026-03-09T14:00:00Z',
+      },
+    });
+    const files = skills.map(skill => path.join(checkout, skill.path, 'SKILL.md'));
+    expect(readSkillDates(skills, checkout)).toEqual({});
+    git('init', '-q');
+    for (const file of files.slice(0, 2)) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, '# Example');
+    }
+    git('add', '.');
+    git('commit', '-qm', 'feat: add skills');
+    fs.writeFileSync(files[1], '---\nlicense: MIT\n---\n# Example');
+    git('commit', '-qam', 'fix: license metadata');
+    git('clone', '-q', '--depth=1', pathToFileURL(checkout).href, shallow);
+    expect(readSkillDates(skills, checkout)).toEqual({ '/skill/one/': '2026-03-09' });
+    expect(readSkillDates(skills, shallow)).toEqual({});
+    fs.appendFileSync(files[0], '\nLocal changes');
+    expect(readSkillDates(skills, checkout)).toEqual({});
+    git('restore', 'skills/group/one/SKILL.md');
+    git('mv', 'skills/group/one', 'skills/one');
+    git('commit', '-qm', 'move the same page');
+    expect(readSkillDates([{ id: 'one', path: 'skills/one' }], checkout)).toEqual({});
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}, 20_000);

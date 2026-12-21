@@ -1,3 +1,5 @@
+import { CoreComparison } from '../utils/coreComparison.js';
+import pages from '../data/informationPages.json';
 import CoreDemo from '../components/stageshow/examples/aas-core';
 import { CoreRecordedExample } from './CoreRecordedExample';
 import { useEffect, useRef, useState } from 'react';
@@ -14,11 +16,11 @@ type CoreAgent = typeof coreAgents[number][0];
 export function CoreOverview() {
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash === '#recorded-example' || hash === '#connect') {
+    if (hash === '#recorded-example' || hash === '#connect' || hash === '#compare') {
       document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
     }
   }, [hash]);
-  usePageMeta({ title: 'AAS Core | AAS', description: 'Let your coding agent explore the AAS catalog, choose skills and return a selection you can review.', canonicalPath: '/aas-core/', jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'AAS Core', url }) });
+  usePageMeta({ title: 'AAS Core | AAS', description: pages.find(page => page.path === '/aas-core/')!.description, canonicalPath: '/aas-core/', jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'AAS Core', url }) });
   const [host, setHost] = useState<CoreAgent>('Codex');
   const managedHost = host === 'Codex' || host === 'Claude Code';
   const prompt = managedHost ? selectionPrompt : `Help me use AAS Core in ${host === 'Other agent' ? 'this coding agent' : host}. First identify the actual agent and version and check whether it supports local stdio MCP. Read https://aaskills.tech/docs/aas-core/ and verify the supported configuration for this client. The built-in configuration adapters are for Codex and Claude; do not invent a --host value or use another client's configuration. Show the proposed configuration and ask before changing it. If MCP is unavailable, explain that clearly rather than claiming Core is connected. Once Core is connected: ${selectionPrompt}`;
@@ -31,7 +33,7 @@ export function CoreOverview() {
   }
   return <div className="core-page">
     <section className="core-hero brand-wrap">
-      <div className="core-intro"><h1>AAS Core</h1><p>Your agent finds and chooses skills. Core checks the selection and returns a stack for you to review.</p><div className="core-actions"><a className="brand-button" href="#connect">Connect your agent</a><Link className="text-action" to="/workbench/">See a real selection</Link></div></div>
+      <div className="core-intro"><h1>AAS Core</h1><p>Your agent finds and chooses skills. Core checks the selection and returns a stack for you to review.</p><div className="core-actions"><Link className="brand-button" to="/aas-core/#connect">Connect your agent</Link><Link className="text-action" to="/aas-core/#compare">Compare options</Link></div></div>
       <figure className="core-demo"><CoreDemo /><figcaption>Illustrated workflow · <Link to="/workbench/">Based on a recorded selection</Link></figcaption></figure>
     </section>
     <section className="core-process brand-wrap" aria-labelledby="core-how-title">
@@ -44,11 +46,12 @@ export function CoreOverview() {
       <p className="core-boundary">Core validates structure and references. Your agent judges which skills fit. The local MCP does not install skills or run their scripts.</p>
     </section>
     <CoreRecordedExample />
+    <CoreComparison base={import.meta.env.BASE_URL} />
     <section className="core-connect" id="connect" aria-labelledby="core-connect-title">
       <div className="brand-wrap">
         <header className="core-connect-heading"><h2 id="core-connect-title">Start in your agent</h2><p>Choose where you work.</p></header>
         <div className="core-hosts" role="group" aria-label="Choose your coding agent">{coreAgents.map(([name, icon])=><button key={name} type="button" aria-pressed={host===name} onClick={()=>{setHost(name);setCopyState('');}}>{icon ? <img src={`${import.meta.env.BASE_URL}agents/${icon}.svg`} alt="" width="28" height="28"/> : <Terminal size={28} aria-hidden="true"/>}{name}</button>)}</div>
-        <p>For compatible clients with a remote connection, <Link className="core-inline-link" to="/plugins/aas-core/">explore the remote MCP plugin</Link>.</p>
+        <p>For remote discovery and file access to reviewed bundles, <Link className="core-inline-link" to="/plugins/aas-core/">explore the remote MCP plugin</Link>.</p>
         <div className="core-connect-steps">
           <div className="core-setup"><span className="core-step-label">01 / Connect</span><h3>{managedHost ? `Add Core to ${host}` : 'Check MCP support'}</h3><p>{managedHost ? 'Follow the local MCP setup guide, then approve the configuration in your agent.' : `Check whether ${host === 'Other agent' ? 'your agent' : host} supports local stdio MCP before configuring Core.`}</p><Link className="brand-button" to="/docs/aas-core/#configure-the-local-mcp">{managedHost ? `Set up ${host}` : 'Core setup guide'}</Link></div>
           <div className="core-prompt"><span className="core-step-label">02 / Start a task</span><h3>{managedHost ? 'Ask your agent to choose' : 'Prepare the connection'}</h3><blockquote>{managedHost ? 'Inspect this project. Find suitable skills with AAS Core and show me your selection before installing anything.' : 'Check whether this agent can connect to AAS Core. Show me the configuration before changing anything.'}</blockquote><div className="core-prompt-actions"><div className="core-copy-row"><button className="text-action" onClick={copyPrompt}>Copy prompt</button><span role="status">{copyState}</span></div><details className="core-request" ref={requestRef}><summary>Read the full prompt</summary><label className="sr-only" htmlFor="core-selection-prompt">Selection request</label><textarea ref={promptRef} id="core-selection-prompt" value={prompt} readOnly rows={7}/></details></div></div>

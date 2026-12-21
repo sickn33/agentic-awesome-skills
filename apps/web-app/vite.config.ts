@@ -1,3 +1,4 @@
+import { researchPlugin } from './scripts/research.js';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,5 +42,5 @@ export default defineConfig({
       ],
     },
   },
-  plugins: [react(), refreshSkillsPlugin(), docsRuntimePlugin()],
+  plugins: [react(), refreshSkillsPlugin(), docsRuntimePlugin(), researchPlugin()],
 });

@@ -8,6 +8,7 @@ import { Icon } from './components/ui/Icon';
 
 const Contribute = lazy(() => import('./pages/Contribute'));
 const Changelog = lazy(() => import('./pages/Changelog'));
+const Research = lazy(() => import('./pages/Research'));
 const CoreOverview = lazy(() => import('./pages/CoreOverview').then(module => ({ default: module.CoreOverview })));
 const Sponsors = lazy(() => import('./pages/Sponsors'));
 const InformationPage = lazy(() => import('./pages/InformationPage'));
@@ -83,7 +84,7 @@ function App(): React.ReactElement {
                 <nav aria-label="Mobile navigation">
                   <Link to="/">Overview</Link><Link to="/core/">Catalog</Link><Link to="/directory/">All skills A–Z</Link><Link to="/aas-core/">Core</Link><Link to="/plugins/">Packs</Link>
                   <Link to="/docs/">Docs</Link>
-                  <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/changelog/">Changelog</Link>
+                  <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/research/">Research</Link><Link to="/changelog/">Changelog</Link>
                   <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer">View on GitHub</a>
                 </nav>
               </details>
@@ -108,6 +109,7 @@ function App(): React.ReactElement {
                 <Route path="/topics/:slug" element={<TopicLanding />} />
                 <Route path="/skill/:id" element={<SkillDetail />} />
               </Route>
+              <Route path="/research" element={<Research />} />
               <Route path="/aas-core" element={<CoreRoute />} />
               <Route path="/teams" element={<InformationPage />} />
               <Route path="/contribute" element={<Contribute />} />
@@ -131,7 +133,7 @@ function App(): React.ReactElement {
           <p>Independent, community-curated project. Review skills before use.</p>
           <nav aria-label="Footer navigation">
             <Link to="/core/">Skill catalog</Link><Link to="/directory/">All skills A–Z</Link>
-            <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/changelog/">Changelog</Link>
+            <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/research/">Research</Link><Link to="/changelog/">Changelog</Link>
             <Link to="/trust/">Trust & transparency</Link>
             <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md">Privacy</a>
             <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/TERMS.md">Terms</a>

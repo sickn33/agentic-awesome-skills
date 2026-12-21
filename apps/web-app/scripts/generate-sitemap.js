@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,16 +134,67 @@ function readSkillsCatalog() {
   return JSON.parse(raw);
 }
 
+// A later edit can be a license-only frontmatter change, invisible on the page.
+// Keep dates for unmodified introductions only. Name-status needs no historical
+// blob downloads in the production blob:none checkout.
+export function readSkillDates(skills, cwd = path.join(ROOT_DIR, '../..')) {
+  const sources = new Map(skills
+    .filter(skill => skill.id && /^skills\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+$/.test(skill.path)
+      && skill.path.split('/').at(-1) === skill.id)
+    .map(skill => [skill.id, skill.path + '/SKILL.md']));
+  if (!sources.size) return {};
+  const git = (...args) => execFileSync('git', args, {
+    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024,
+  });
+  const spec = ':(glob)skills/**/SKILL.md';
+  try {
+    if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') return {};
+    const dirty = git('diff', '--name-only', '--no-renames', '-z', 'HEAD', '--', spec);
+    for (const filename of dirty.split('\0')) sources.delete(filename.split('/').at(-2));
+    const history = git('log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--format=%x00%cs',
+      '--name-status', '-z', 'HEAD', '--', spec).split('\0');
+    const dates = {};
+    let day;
+    for (let i = 0; i < history.length - 1; i += 2) {
+      const field = history[i].trim();
+      const value = history[i + 1];
+      if (!field) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return {};
+        day = value;
+      } else {
+        const id = value.split('/').at(-2);
+        const route = '/skill/' + normalizeSkillId(id) + '/';
+        // A move to another directory with the same public ID is ambiguous.
+        if (field === 'A' && sources.get(id) === value) dates[route] = day;
+        else delete dates[route];
+        sources.delete(id);
+      }
+    }
+    return dates;
+  } catch {
+    // Source archives have no Git history. Do not substitute date_added or today.
+    console.warn('Sitemap omits skill dates because Git history could not be read.');
+    return {};
+  }
+}
+
 export function buildSitemap(skills, topCount = skills?.length, baseUrl = SITE_URL) {
   const topSkillPaths = selectTopSkillEntries(skills, topCount);
   const landingPaths = getSeoLandingPaths();
   return generateSitemapXml({
     baseUrl,
-    modifiedByPath: Object.fromEntries(Object.entries(getDocsMetadata()).map(([slug, meta]) => [toIndexableRoutePath(`/docs/${slug}/`), meta.modified?.slice(0, 10) ?? null])),
+    modifiedByPath: {
+      ...readSkillDates(skills),
+      ...Object.fromEntries(Object.entries(getDocsMetadata()).map(([slug, meta]) => [
+        toIndexableRoutePath(`/docs/${slug}/`), meta.modified?.slice(0, 10) ?? null,
+      ])),
+    },
     paths: [
       '/',
       toIndexableRoutePath('/core'),
+      toIndexableRoutePath('/directory'),
       toIndexableRoutePath('/workbench'),
+      toIndexableRoutePath('/research'),
       toIndexableRoutePath('/plugins'),
       ...JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/informationPages.json'), 'utf8')).map((page) => page.path),
       '/docs/',
@@ -156,6 +208,7 @@ export function buildSitemap(skills, topCount = skills?.length, baseUrl = SITE_U
 function writeSitemap() {
   const skills = readSkillsCatalog();
   const xml = buildSitemap(skills);
+  console.log(`Sitemap has ${xml.match(/<lastmod>/g)?.length ?? 0} source dates for ${xml.match(/<loc>/g)?.length ?? 0} pages.`);
   fs.writeFileSync(OUTPUT_PATH, xml, 'utf-8');
   console.log(`sitemap.xml generated at ${OUTPUT_PATH}`);
 }
