@@ -19,7 +19,7 @@ export function Landing() {
   return <div className="brand-home">
     <section className="brand-hero brand-wrap" aria-labelledby="hero-title">
       <div><h1 id="hero-title">Your agent.<br /><span className="hero-accent">The right skills.</span></h1><p>Explore {getCatalogCountLabel(catalogCount)} reusable AI agent skills for Claude Code, Codex, Cursor and other coding agents.</p><div className="action-row"><Link className="brand-button" to="/core/">Browse skills</Link><Link className="text-action" to="/docs/">Get started</Link><Link className="text-action" to="/plugins/">Browse packs</Link></div></div>
-      <figure className="brand-video"><video controls playsInline preload="none" poster={`${import.meta.env.BASE_URL}videos/aas-introduction-v3-poster.jpg`} aria-label="AAS introduction video"><source src="https://aaskills.tech/videos/aas-introduction-v3.mp4" type="video/mp4" /><a href="https://aaskills.tech/videos/aas-introduction-v3.mp4">Watch the introduction</a></video><figcaption>AAS in 40 seconds</figcaption></figure>
+      <figure className="brand-video"><video controls playsInline preload="none" poster={`${import.meta.env.BASE_URL}videos/aas-introduction-cinetic-poster.jpg`} aria-label="AAS introduction video"><source src="https://aaskills.tech/videos/aas-introduction-cinetic.mp4" type="video/mp4" /><a href="https://aaskills.tech/videos/aas-introduction-cinetic.mp4">Watch the introduction</a></video><figcaption>AAS in under a minute</figcaption></figure>
     </section>
     <section className="home-identity brand-wrap" aria-labelledby="identity-title">
       <h2 id="identity-title">About {projectIdentity.name}</h2>
