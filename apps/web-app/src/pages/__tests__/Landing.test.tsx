@@ -9,6 +9,16 @@ import projectIdentity from '../../data/projectIdentity.json';
 
 const mount = () => render(<MemoryRouter><CoreRecordedExample /></MemoryRouter>);
 describe('Core product homepage', () => {
+  it('links both Thordata controls to the Homepage campaign', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Homepage';
+    for (const name of ['Thordata', 'Explore Thordata →']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
   it('introduces the skill library with catalog and Core setup entry points', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: /Your agent.*The right skills/i })).toBeInTheDocument();
