@@ -46,12 +46,18 @@ export function summarizeIndex(bytes, version, changelog) {
   }
   const date = [...changelog.matchAll(/^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})\b/gm)]
     .find(([, heading]) => heading === version)?.[2] ?? null;
+  // A web build can refresh the catalog between package releases. Preserve
+  // the existing package metadata and identify the actual index separately.
+  const sourceSha256 = createHash('sha256').update(bytes).digest('hex');
   return {
     schemaVersion: 1,
     version,
+    versionSource: 'package.json',
     changelogDate: date,
+    datasetVersion: `sha256:${sourceSha256}`,
     source: 'skills_index.json',
-    sourceSha256: createHash('sha256').update(bytes).digest('hex'),
+    sourcePath: '../skills.json',
+    sourceSha256,
     total: rows.length,
     categories: distribution(rows, row => row.category),
     risks: distribution(rows, row => row.risk),

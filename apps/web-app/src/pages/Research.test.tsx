@@ -9,6 +9,7 @@ describe('catalog research page', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Inside the agent skills catalog');
     expect(screen.getByRole('link', { name: 'How we counted' })).toHaveAttribute('href', '/research/#methods');
     expect(screen.getByRole('link', { name: 'Download data (JSON)' })).toHaveAttribute('href', '/research/catalog.json');
+    expect(screen.getByRole('link', { name: 'download the source index' })).toHaveAttribute('href', '/skills.json');
     expect(screen.getByRole('table', { name: 'Declared risk' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'How to reproduce the counts' })).toBeVisible();
     const meta = document.querySelector('script[data-seo-jsonld="true"]');
