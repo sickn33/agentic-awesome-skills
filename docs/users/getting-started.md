@@ -4,6 +4,8 @@
 
 For example, ask your agent to investigate a failing test, explain the cause, propose a fix and rerun the relevant checks. Follow [Codex setup](codex-cli-skills.md) or [Claude Code setup](claude-code-skills.md) to connect Core first. If you use Cursor, start with its [direct installation guide](cursor-skills.md).
 
+Still deciding what to try? [Compare development skills](choosing-agent-skills.md), [work through a marketing example](marketing-skills.md) or [explore the hosted plugin for Codex and ChatGPT](https://aaskills.tech/plugins/aas-core/).
+
 > **Product boundary:** Codex or Claude owns skill selection. AAS Core provides complete local catalog access, reproducible composition, validation, and plan preview; apply and recovery remain experimental.
 
 > [!IMPORTANT]
@@ -28,7 +30,7 @@ Keep the runtime integrity returned during configuration. Stop at any failed che
 
 Use Git 2.25+ and Node.js 22+. Run this once in the terminal you will use for setup. If you already have a checkout containing local runtime setup, set `AAS_SOURCE` to its absolute path and run the dependency command there.
 
-The published `v22.0.0` tag predates checkout-based runtime setup. The checkout of `main` below provides that setup with the bundled release catalog. Record the checkout commit before configuring your client. Once a GitHub release includes this setup, you can clone its tag and use its matching version in the MCP commands.
+For a reproducible setup, choose a [GitHub release](https://github.com/sickn33/agentic-awesome-skills/releases) with the checkout-based runtime and use its tag in place of `main` below. Keeping `main` gives you the latest accepted source with the bundled release catalog. Record the checkout commit, check it against the revision you intended to use and review the files before installing dependencies. Use the version in that checkout's `package.json` for MCP configuration.
 
 ```bash
 AAS_SOURCE="$HOME/.local/share/aas-source"

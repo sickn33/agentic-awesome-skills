@@ -5,6 +5,7 @@ Codex skills give your agent a repeatable procedure for tasks such as planning a
 - **Know which skill you need?** [Install one skill](#direct-install-and-plugins) and try it on a small task.
 - **Want a set of related skills?** [Compare Codex plugins](plugins.md) and pick a pack.
 - **Want Codex to choose skills for your codebase?** [Set up local AAS Core](#aas-core-with-codex) to review its selection before installing anything.
+- **Still comparing skills?** [Match a starter skill to your task](#best-starter-skills-for-codex-cli).
 
 ## Direct install and plugins
 
@@ -174,11 +175,16 @@ The [Core reference](aas-core.md) explains evidence exports, advanced configurat
 
 ## Best starter skills for Codex CLI
 
-- [`brainstorming`](../../skills/brainstorming/): clarify requirements before touching code.
-- [`concise-planning`](../../skills/concise-planning/): turn ambiguous work into an atomic execution plan.
-- [`test-driven-development`](../../skills/test-driven-development/): structure changes around red-green-refactor.
-- [`lint-and-validate`](../../skills/lint-and-validate/): keep quality checks close to the implementation loop.
-- [`create-pr`](../../skills/create-pr/): wrap up work cleanly once implementation is done.
+Choose the Codex skill that addresses the next decision in your project. For the CSV example above, a useful plan and a passing test answer different questions.
+
+| What you need | Skill to inspect | How to check its work |
+| --- | --- | --- |
+| Clarify the export requirements | [brainstorming](https://aaskills.tech/skill/brainstorming/) | Confirm who opens the CSV, in which program and with which delimiter. |
+| Plan an agreed feature | [concise-planning](https://aaskills.tech/skill/concise-planning/) | Check that the plan covers quoting, compatibility and tests. |
+| Protect the expected behavior | [test-driven-development](https://aaskills.tech/skill/test-driven-development/) | Verify a round trip preserves `Rome, Italy` as one field. |
+| Check the patch locally | [lint-and-validate](https://aaskills.tech/skill/lint-and-validate/) | Ask for the actual check commands, exit results and any skipped checks. |
+
+If existing exports already lose data, start with [a debugging comparison](choosing-agent-skills.md) to isolate the failure. Once the checks pass, [pr-writer](https://aaskills.tech/skill/pr-writer/) can help prepare a pull request using the GitHub CLI. Approve publication separately.
 
 ## Example Codex CLI prompts
 
@@ -199,7 +205,7 @@ Use $test-driven-development to add tests before changing this parser.
 ```
 
 ```text
-Use $create-pr once everything is passing and summarize the user-facing changes.
+Use $pr-writer to draft a pull request summary and checklist. Do not publish it.
 ```
 
 ## What to do next

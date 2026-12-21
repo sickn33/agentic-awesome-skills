@@ -1,66 +1,22 @@
-# Best Claude Code Skills on GitHub
+# How to find Claude Code skills on GitHub
 
-If you are looking for the **best Claude Code skills on GitHub**, there is no single perfect repository for every user. The right choice depends on whether you want complete catalog access with Claude-owned selection, curated discovery, or official reference material.
+For a failing test in Claude Code, start by reading the instructions for [systematic-debugging](https://aaskills.tech/skill/systematic-debugging/). If the cause is already known and you need to preserve the fix, compare [test-driven-development](https://aaskills.tech/skill/test-driven-development/). For a pull request, inspect [code-review-checklist](https://aaskills.tech/skill/code-review-checklist/).
 
-Start with the task you want Claude to complete. For a failing test, compare the debugging instructions, required tools, examples and limitations of candidate skills. Review their complete files before installation, then check whether Claude can reproduce the failure and verify its fix.
+## Which repository should I open?
 
-This comparison is maintained by Agentic Awesome Skills. Browse the [official AAS catalog](https://aaskills.tech/core/) or follow [Claude Code setup](claude-code-skills.md) for a worked installation and review flow.
+| What you want to inspect | Repository | What to look for |
+| --- | --- | --- |
+| Examples published by Anthropic | [anthropics/skills](https://github.com/anthropics/skills) | A sample folder structure and the terms for the particular example |
+| References from other development teams and the community | [VoltAgent/claude-code-skills](https://github.com/VoltAgent/claude-code-skills) | A link to the original publisher and its current instructions |
+| A community directory for different Claude clients | [karanb192/awesome-claude-skills](https://github.com/karanb192/awesome-claude-skills) | The client each entry targets and the setup it expects |
+| A release catalog Claude can search locally | [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) | The exact skill ID, its files and a proposed stack you can review with [AAS Core](aas-core.md) |
 
-## Best for agent-selected project stacks
+Agentic Awesome Skills maintains this comparison. We checked the linked repositories on December 21, 2026. A recommendation in a directory is a starting point for your own [review of the source and license](security-and-antivirus.md).
 
-### 1. [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills)
+## How do I test a candidate in Claude Code?
 
-An open-source library of reusable task instructions, previously named **Antigravity Awesome Skills**. AAS Core lets Claude search and read the catalog locally, choose exact skills for your project, and record a selection you can review before installation. The [setup guide](claude-code-skills.md) covers the first search, selection and preview.
+Choose a small project with a known failure. For example, a test passes alone and fails after a second test changes the current time zone. Give Claude both tests without revealing the cause and ask it to reproduce the difference before editing files.
 
-Choose this if you want:
+A useful result shows the order of the tests, identifies where the time zone changes and checks whether restoring it resolves the failure. If Claude cannot run the tests, ask which observation would confirm its hypothesis. Compare the evidence from each candidate using the same project and permissions.
 
-- complete local catalog access with Claude-owned selection;
-- durable desired state plus immutable plan preview;
-- a broad catalog, plugins, bundles, workflows, and direct distribution around Core.
-
-## Best curated shortlist
-
-### 2. [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills)
-
-Best for developers who want a curated, awesome-list style collection with strong coverage of official and community skill sources.
-
-Choose this if you want:
-
-- a tighter list to browse before installing anything;
-- an editorial collection that highlights official team skills;
-- an easier first pass through the ecosystem.
-
-## Best official reference
-
-### 3. [anthropics/skills](https://github.com/anthropics/skills)
-
-Best for developers who want official Anthropic-published skills and reference implementations first, then plan to expand from there.
-
-Choose this if you want:
-
-- official source material directly from Anthropic;
-- a smaller official baseline instead of a large community library;
-- a reference point for how vendor-maintained skills are structured.
-
-## Best smaller community collection
-
-### 4. [karanb192/awesome-claude-skills](https://github.com/karanb192/awesome-claude-skills)
-
-Best for people who want a smaller Claude-focused community collection and a simpler shortlist than a giant installable repo.
-
-Choose this if you want:
-
-- Claude-specific focus;
-- a smaller library to review manually;
-- community-driven additions without the scale of a huge catalog.
-
-## How to choose quickly
-
-- Choose **Agentic Awesome Skills** if you want project-specific composition and a reviewable lifecycle before any target change.
-- Choose **VoltAgent Awesome Agent Skills** if you want the strongest curated shortlist.
-- Choose **anthropics/skills** if official vendor reference matters most.
-- Choose **karanb192/awesome-claude-skills** if you want a smaller community-first Claude library.
-
-## Recommended next step
-
-If you want a project-specific stack, start with the [AAS Core guide](aas-core.md) and [`claude-code-skills.md`](claude-code-skills.md). Use direct distribution only when you already know the exact skills or fixed plugin you want.
+Follow [Claude Code setup](claude-code-skills.md) for a local project selection or [install one reviewed skill](getting-started.md#install-one-skill-from-github). To compare discovery and installation tools, see [AAS vs skills.sh](aas-vs-skills-sh.md).
