@@ -57,6 +57,22 @@ def normalize_agent_setup_versions(content: str) -> str:
 
 
 class SyncRepoMetadataTests(unittest.TestCase):
+    def test_localized_install_commands_follow_release_and_preserve_unrelated_versions(self):
+        sync = sync_repo_metadata.sync_localized_install_pins
+        target = {"version": "99.1.2-rc.3"}
+        other = "v14.2.0 gh skill install other/repo foo --pin v14.2.0"
+        self.assertEqual(sync(other, target), other)
+        guides = set(sync_repo_metadata.localized_install_guides())
+        for path in (REPO_ROOT / "docs_zh-CN").rglob("*.md"):
+            content = path.read_text(encoding="utf-8")
+            updated = sync(content, target)
+            if updated != content:
+                self.assertIn(path.relative_to(REPO_ROOT).as_posix(), guides)
+                self.assertEqual(sync(updated, target), updated)
+        readme = (REPO_ROOT / "docs_zh-CN/README.md").read_text(encoding="utf-8")
+        self.assertIn("--tag v99.1.2-rc.3", sync(readme, target))
+        self.assertIn("--pin v99.1.2-rc.3", sync(readme, target))
+
     def test_sync_curated_docs_updates_counts_and_versions(self):
         metadata = {
             "version": "8.4.0",

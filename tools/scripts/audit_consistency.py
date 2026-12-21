@@ -148,6 +148,8 @@ def find_local_consistency_issues(base_dir: str | Path) -> list[str]:
         issues.append("package.json description is out of sync with the live skills count")
 
     file_checks = [
+        *((guide, sync_repo_metadata.sync_localized_install_pins)
+          for guide in sync_repo_metadata.localized_install_guides() if (root / guide).is_file()),
         ("README.md", lambda content, meta: sync_repo_metadata.sync_readme_copy(
             apply_metadata(content, meta, root), meta
         )),
