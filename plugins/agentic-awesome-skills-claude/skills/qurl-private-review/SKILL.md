@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-18"
 author: LayerV
 tags: [localhost, private-preview, browser-review, qurl]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5a28537c2f1018ab9c6734bd45da4e571d3c038f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by justin-layerv in PR #2394. Code, cited works and third-party material have separate terms."
 ---
 
 # Private review of a local app with qURL

@@ -1,10 +1,13 @@
 ---
 name: hig-foundations
 description: Apple Human Interface Guidelines design foundations.
+license: MIT
 metadata:
   aas-risk: none
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/raintree-technology/hig-doctor/blob/16fcffa2e8c1c41346a004fae0f7765c96bb7be1/LICENSE
+  aas-license-attribution: Adapted for AAS from raintree-technology/hig-doctor (.agents/skills/hig-foundations/SKILL.md). Apple HIG reference material is excluded from MIT. See LICENSE.
 ---
 
 # Apple HIG: Design Foundations

@@ -9,10 +9,13 @@ description: 'CRITICAL: Use for Makepad event and action handling. Triggers on:
   makepad 事件, makepad action, 事件处理
 
   '
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/zhanghandong/makepad-skills/blob/b648a3637a0b603a9c2375c773cc9a783e742782/README.md
+  aas-license-attribution: Adapted from zhanghandong/makepad-skills (skills/makepad-event-action/SKILL.md). License declared in the upstream README.
 ---
 
 ## Supporting material availability

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-16"
 author: yushui2022
 tags: [browser-testing, datetime, localization]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1e95a8d9abf30b4b3e0756e706e0b14a66bb2de0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3272. Code and third-party material have separate terms."
 ---
 
 # Check the repeated hour in a browser agenda

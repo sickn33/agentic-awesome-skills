@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-27"
 author: Kirakila7
 tags: [devlog, build-in-public, git, work-report, social-media, developer-tools]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/46aa1f0b018d72394e57b2edf9453ae08dfece3a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2601. External tools and code have separate terms."
 ---
 
 # Devlog Poster

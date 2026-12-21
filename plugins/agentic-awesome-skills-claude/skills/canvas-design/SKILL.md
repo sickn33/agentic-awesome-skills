@@ -4,6 +4,9 @@ description: "These are instructions for creating design philosophies - aestheti
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/canvas-design/LICENSE.txt"
+license_attribution: "Adapted for AAS. Fonts retain their own terms. See canvas-fonts for the individual notices."
 ---
 
 <!-- Catalog review 2026-10-23: clarified user constraints, asset licensing, truthful authorship and export verification. -->

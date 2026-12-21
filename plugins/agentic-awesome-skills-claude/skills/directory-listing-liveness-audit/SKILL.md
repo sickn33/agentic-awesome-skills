@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-27"
 author: CorpusIQ
 tags: [distribution, directories, verification, monitoring, seo]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e9658095175cfbebaaa1c7aa1714f31a3a658854/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2575. Code and third-party material have separate terms."
 ---
 
 # Directory Listing Liveness Audit

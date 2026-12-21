@@ -1,10 +1,13 @@
 ---
 name: advanced-evaluation
 description: Design LLM-as-judge rubrics, direct scores and pairwise comparisons. Use for judge models, evals, position bias and calibration against human labels.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-03-18'
+  aas-license-source: https://github.com/muratcankoylan/agent-skills-for-context-engineering/blob/be637bc39f1b1ffeaf91e9981bc884084a01aa6b/LICENSE
+  aas-license-attribution: Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/advanced-evaluation/SKILL.md).
 ---
 
 # Advanced Evaluation

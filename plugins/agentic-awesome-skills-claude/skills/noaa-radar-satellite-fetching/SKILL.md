@@ -9,6 +9,9 @@ date_added: "2026-09-24"
 author: ShianMike
 tags: [weather, noaa, nexrad, goes, radar, satellite, aws-s3]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a85086f2f0b38793e36d5881d1433c8ec9d6f98e/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1585. Code and third-party material have separate terms."
 ---
 
 # NOAA Radar and Satellite Fetching

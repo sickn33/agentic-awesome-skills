@@ -8,6 +8,9 @@ date_added: "2026-03-09"
 author: kennyzheng-builds
 tags: [video, ai, memories, social-media, youtube, tiktok, analysis]
 tools: [claude, cursor, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bef8d36facac7a6b66fd0b1791e50b0ff8ff0e51/LICENSE"
+license_attribution: "Guide submitted by kennyzheng-builds in PR #250. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 ## When to Use

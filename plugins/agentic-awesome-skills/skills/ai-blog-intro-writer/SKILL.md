@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0c77d237939a102bb3e2f35cc37254b55588fffe/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2116. Code and third-party material have separate terms."
 ---
 # AI Blog Intro Writer
 

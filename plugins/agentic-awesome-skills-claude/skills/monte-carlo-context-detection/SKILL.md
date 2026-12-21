@@ -29,6 +29,9 @@ source_type: community
 source: community
 date_added: '2026-09-21'
 risk: critical
+license: Apache-2.0
+license_source: "https://github.com/monte-carlo-data/mc-agent-toolkit/blob/bcc737367b0a5bd08a7f85b44444e92b8036f449/LICENSE"
+license_attribution: "Adapted for AAS from monte-carlo-data/mc-agent-toolkit (skills/context-detection/SKILL.md)."
 ---
 ## When to Use
 - Use when a data request is ambiguous and you need to identify the relevant Monte Carlo asset, incident or monitoring workflow.

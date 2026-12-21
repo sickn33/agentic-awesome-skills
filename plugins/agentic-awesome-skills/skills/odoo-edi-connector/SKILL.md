@@ -4,6 +4,9 @@ description: "Guide for implementing EDI (Electronic Data Interchange) with Odoo
 risk: critical
 source: community
 date_added: "2026-03-04"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3df2cec72754cb8a86bc5a11eefea4f7158bafba/LICENSE"
+license_attribution: "Original guide by RamonRiosJr in PR #197 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Odoo EDI Connector

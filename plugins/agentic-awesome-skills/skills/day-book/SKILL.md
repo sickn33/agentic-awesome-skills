@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, accounting, audit, finance, database, csv, notion, sql, day-book, cash-book, bank-book, reconciliation]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d2446ac9762f52828dd3608b1a48d83c71715f8b/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1691. Code and third-party material have separate terms."
 ---
 
 # Day Book

@@ -4,6 +4,9 @@ description: "Self-hosted semantic memory for AI agents via MCP. Save worklogs, 
 risk: safe
 source: dklymentiev/mesh-memory (MIT)
 date_added: "2026-05-23"
+license: MIT
+license_source: "https://github.com/dklymentiev/mesh-memory/blob/e869858de49eb425b11c60b1e210dc2de2409559/LICENSE"
+license_attribution: "Adapted from dklymentiev/mesh-memory for AAS. See LICENSE for the upstream notice."
 ---
 
 # Mesh Memory

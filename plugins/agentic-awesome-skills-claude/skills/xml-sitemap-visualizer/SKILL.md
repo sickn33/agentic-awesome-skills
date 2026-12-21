@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3aa277894fc91624250a1fddca3d8e1c521c3c53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2123. Code and third-party material have separate terms."
 ---
 # XML Sitemap Visualizer
 

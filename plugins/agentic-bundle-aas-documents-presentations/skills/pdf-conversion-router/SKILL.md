@@ -1,12 +1,15 @@
 ---
 name: pdf-conversion-router
 description: Use when converting a PDF into another format such as Markdown, HTML, text, JSON, DOCX, or structured notes and the agent must choose the best extraction route, settings, and cleanup strategy for maximum fidelity and readability.
+license: CC-BY-4.0
 metadata:
   category: technique
   triggers: pdf conversion, convert pdf, pdf to markdown, pdf to html, pdf to text, pdf to json, pdf to docx, OCR pdf, slide deck pdf, medical pdf, scanned pdf
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-05-23'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/59c37cc351882eedf12aa0e6a636368439c9b761/LICENSE-CONTENT
+  aas-license-attribution: Guide contributed by AAS maintainers in 59c37cc35188. Applies to original written content. Code and third-party material have separate terms.
 ---
 
 # PDF Conversion Router

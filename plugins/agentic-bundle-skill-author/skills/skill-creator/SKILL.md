@@ -1,6 +1,7 @@
 ---
 name: skill-creator
 description: Create and review reusable skill drafts with bundled Python scaffolding, basic frontmatter validation and ZIP packaging helpers. Use for skill authoring and packaging; verify target-host requirements separately.
+license: MIT
 metadata:
   aas-category: meta
   aas-risk: critical
@@ -8,6 +9,8 @@ metadata:
   aas-tags: '[automation, scaffolding, skill-creation, meta-skill]'
   aas-date-added: '2026-02-27'
   aas-plugin: '{"targets":{"claude":"supported","codex":"supported"}}'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/pull/62
+  aas-license-attribution: 'Guide adapted from Eric Andrade in PR #62. Retain the separate Apache-2.0 notice in LICENSE.txt for the original bundled materials.'
 ---
 
 # skill-creator

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-05"
 author: Koushik-Katkam
 tags: [opentype, validation, offline]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ba1f53c01b92748068f2e2a2d2fd2efaef817392/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2972. Code and third-party material have separate terms."
 ---
 
 # OpenType STAT Axis Label Coverage

@@ -6,6 +6,8 @@ risk: safe
 source: community
 tags: "[video, summarization, transcription, youtube, content-analysis]"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/62"
 ---
 
 # youtube-summarizer

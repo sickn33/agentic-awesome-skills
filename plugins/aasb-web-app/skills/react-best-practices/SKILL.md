@@ -1,10 +1,13 @@
 ---
 name: react-best-practices
 description: Comprehensive performance optimization guide for React and Next.js applications, adapted from Vercel’s published guidance. Use when writing new React components or Next.js pages, implementing data fetching (client or server-side), or reviewing code for performance issues.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vercel-labs/agent-skills/blob/42ecbef87d26daa782f5ee8c77b91e149228e9de/README.md
+  aas-license-attribution: Adapted from vercel-labs/agent-skills (skills/react-best-practices/SKILL.md). License declared in the upstream README.
 ---
 
 # React Best Practices (catalog adaptation)

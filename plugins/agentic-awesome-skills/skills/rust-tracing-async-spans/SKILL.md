@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [rust, tracing, tokio, spans, observability, async]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bded8d8fb21948b851be7a4f873e6bbeced43890/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2815. Code and third-party material have separate terms."
 ---
 
 # Rust Tracing Async Spans

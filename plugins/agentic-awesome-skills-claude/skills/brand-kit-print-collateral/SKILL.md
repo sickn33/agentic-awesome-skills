@@ -10,14 +10,15 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, brand-kit, letterhead, visiting-card, business-card, employee-card, id-card, print, bleed, cmyk, stationery, folder, invoice, email-signature, csv, sql, notion]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0c9287929b7570f2abf21a6aa4da5b3ba8652920/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1689. Code and third-party material have separate terms."
 ---
 
 # Brand Kit & Print Collateral
-
 **What it is:** the printed identity set - letterhead, visiting card, employee ID card, folder, invoice, quotation and the email signature block - specified to the point where any printer can produce it.
 
 ## Overview
-
 Works out the smallest useful collateral set for the business in front of it, then builds it
 only when asked. The default output is a short recommendation, not a set of layout files.
 The collateral register - CSV, SQL DDL, JSON Schema, Notion mapping - is produced on
@@ -47,7 +48,6 @@ Do not use it before an approved mark exists. Collateral built with no approved 
 rewrite later; route to `logo-image-design` first and note the dependency.
 
 ## How It Works
-
 Follow the shared execution contract. The module-specific rules below define only domain fields, decisions, calculations, and safety constraints.
 
 ### Step 1 - Identify intent

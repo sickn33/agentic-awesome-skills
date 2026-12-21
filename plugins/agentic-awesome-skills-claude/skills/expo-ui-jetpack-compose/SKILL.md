@@ -4,6 +4,9 @@ description: Build Android-native Expo SDK 55 UI with Jetpack Compose views/modi
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/expo/skills/blob/46fa1f8b93479046445706c528af4c70d270e727/LICENSE"
+license_attribution: "Adapted for AAS from expo/skills (plugins/expo-app-design/skills/expo-ui-jetpack-compose/SKILL.md)."
 ---
 
 

@@ -10,6 +10,9 @@ date_added: "2026-11-30"
 author: AssetFeed
 tags: [ocr, images, api]
 tools: [claude, cursor, gemini, codex]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2626"
+license_attribution: "Author declaration in PR #2626. AAS adaptation of the guide from assetfeed/claude-plugins. See LICENSE from https://github.com/assetfeed/claude-plugins/blob/23f793b09cf98bba390faf19388e2e9a7b0e3cc7/LICENSE."
 ---
 
 # Image OCR

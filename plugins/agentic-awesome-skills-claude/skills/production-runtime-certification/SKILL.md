@@ -9,6 +9,9 @@ date_added: "2026-09-12"
 author: mosinlshaikh
 tags: [production, deployment, verification, reliability, devops]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/82343fa5079afe39cab100c954ffb7e730494e3a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1430. Code and third-party material have separate terms."
 ---
 
 # Production Runtime Certification

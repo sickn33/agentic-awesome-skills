@@ -13,7 +13,7 @@
 1. **安装仓库：**
 
    ```bash
-   node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0
+   node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0
    # 或手动克隆
    git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
    ```

@@ -4,6 +4,9 @@ description: Orchestrates design workflows by routing work through brainstorming
 risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae3d038711182b5f81b7f6b1588be38a6aa6b12e/LICENSE"
+license_attribution: "Guide submitted by munir-abbasi in PR #28. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Design Orchestration (Meta-Skill)

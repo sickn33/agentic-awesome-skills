@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-11-15"
 author: RabbitDesigns22
 tags: [questions, autonomy, communication, agent-behavior, productivity]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2350"
 ---
 
 # No Obvious Questions

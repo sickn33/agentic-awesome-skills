@@ -1,10 +1,13 @@
 ---
 name: copywriting
 description: Write rigorous, conversion-focused marketing copy for landing pages and emails. Enforces brief confirmation and strict no-fabrication rules.
+license: MIT
 metadata:
   aas-risk: none
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md
+  aas-license-attribution: Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3.
 ---
 
 # Copywriting

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [biome, typescript, javascript, linting, formatting, ci]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6df1738b3848cdd2107ace94592367481b0d1b55/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2658. Code and third-party material have separate terms."
 ---
 
 # Biome Toolchain

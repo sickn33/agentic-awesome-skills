@@ -4,6 +4,9 @@ description: "Review GitHub Actions workflows for exploitable vulnerabilities wi
 risk: critical
 source: community
 date_added: 2026-03-16
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/gha-security-review/SKILL.md)."
 ---
 ## Bundled upstream support
 

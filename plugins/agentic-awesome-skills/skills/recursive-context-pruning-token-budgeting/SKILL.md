@@ -13,6 +13,9 @@ tools: [claude, cursor, gemini]
 # Optional: declare the upstream license if source_repo is set
 # license: "MIT"
 # license_source: "https://github.com/owner/repo/blob/main/LICENSE"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/737f4c71b2b27d0b546d53a34e14db3372c1a382/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #571. Code and third-party material have separate terms."
 ---
 
 # Recursive Context Pruning & Token Budgeting

@@ -5,6 +5,9 @@ risk: critical
 source: community
 date_added: "2026-04-19"
 tags: [x402, defi, monetization, express, mcp]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/28f10c3b4ad8d4212eec8dc33d6668d395aa6a71/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Evozim in PR #529. The guide moved out of the nested skills directory. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # x402-express-wrapper

@@ -5,6 +5,9 @@ category: data-engineering
 risk: safe
 source: community
 date_added: "2026-03-24"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/666abd8ec7ffaa1daedf1f479048b43b070fcb47/LICENSE-CONTENT"
+license_attribution: "Guide submitted by jamescha-earley in PR #395. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Snowflake Development

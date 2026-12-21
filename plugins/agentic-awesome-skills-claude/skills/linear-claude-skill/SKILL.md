@@ -4,6 +4,9 @@ description: "Manage Linear issues, projects, and teams"
 risk: safe
 source: "https://github.com/wrsmith108/linear-claude-skill"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/wrsmith108/linear-claude-skill/blob/daedb565901f11e70ae5d07e6b59bac82c07f078/LICENSE"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/wrsmith108/linear-claude-skill/blob/daedb565901f11e70ae5d07e6b59bac82c07f078/SKILL.md. The original material is in references/detailed-guide.md. Retain LICENSE. Later AAS prose has separate terms."
 ---
 
 ## Detailed Guide

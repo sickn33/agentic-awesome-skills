@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [rust, axum, tower, http, backend, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fb957e068dab184397500299960d24d604a0e108/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2654. Code and third-party material have separate terms."
 ---
 
 # Axum Development

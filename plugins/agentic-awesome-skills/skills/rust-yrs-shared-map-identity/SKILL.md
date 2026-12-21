@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, yrs, yjs, crdt, offline-sync, shared-map]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/91a40012cfe2eb2f7daa63235a49fe3dfed0f099/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2701. Code and third-party material have separate terms."
 ---
 
 # Rust Yrs Shared Map Identity

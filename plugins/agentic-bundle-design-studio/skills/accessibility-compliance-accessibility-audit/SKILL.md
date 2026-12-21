@@ -1,10 +1,13 @@
 ---
 name: accessibility-compliance-accessibility-audit
 description: Audit pages and user journeys against a declared WCAG scope. Use when identifying keyboard, screen-reader, focus or contrast barriers and planning verified remediation.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/accessibility-compliance-accessibility-audit/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 # Accessibility Audit and Testing

@@ -4,6 +4,9 @@ description: "Draft a new devcontainer configuration for Python, Node, Rust or G
 risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
 date_added: 2026-03-06
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from trailofbits/skills. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md. The legacy Vibeship source label is incorrect. The guide and support files are from Trail of Bits. CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
 ---
 ## Bundled upstream support
 

@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-16"
 author: JinghaoZhao
 tags: [podcast, transcription, mlx, faster-whisper, obsidian, notion, bilingual, local-ai]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # Podcast Local Notes

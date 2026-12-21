@@ -6,6 +6,8 @@ risk: critical
 source: community
 tags: "[audio, transcription, whisper, meeting-minutes, speech-to-text]"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/62"
 ---
 
 ## Detailed Guide

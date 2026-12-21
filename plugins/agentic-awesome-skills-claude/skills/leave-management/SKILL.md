@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, manage]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dee7b06c2c930998cb958d519f82288f9fbd7673/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1693. Code and third-party material have separate terms."
 ---
 
 # Leave Management

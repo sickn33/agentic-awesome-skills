@@ -4,6 +4,9 @@ description: 生成紧急情况下快速访问的医疗信息摘要卡片。当�
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/emergency-card/SKILL.md)."
 ---
 
 # 紧急医疗信息卡生成器

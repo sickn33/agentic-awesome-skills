@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-06"
 author: rbatista191
 tags: [mcp, ai-search, serp, geo, citations, chatgpt, gemini, bing, meta-ai]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/449fd62bdd494a7b48e925fa0a4908892dbe53ec/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by rbatista191 in PR #2293. Code, cited works and third-party material have separate terms."
 ---
 
 # cloro MCP

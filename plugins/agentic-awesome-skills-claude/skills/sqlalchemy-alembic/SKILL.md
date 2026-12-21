@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [sqlalchemy, alembic, python, orm, migrations, asyncio]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a9113a42c0a7962fd7f27ae98320a8f72c0e0c67/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2653. Code and third-party material have separate terms."
 ---
 
 # SQLAlchemy 2.0 and Alembic

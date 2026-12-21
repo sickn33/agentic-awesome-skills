@@ -4,6 +4,9 @@ description: "Production-grade Android app development guide covering native (Ko
 risk: safe
 source: community
 date_added: "2026-06-08"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1b079334d09269cdc3f2d284dc7c7bf06f85fb27/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by Prince-1652 in PR #664. Code, cited works and third-party material have separate terms."
 ---
 
 # Android App Development Skill

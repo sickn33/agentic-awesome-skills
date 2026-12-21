@@ -16,6 +16,9 @@ tags:
   - multi-agent
 tools:
   - claude
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/84c36e93f7bd3a185a3a7ee7c0c2479fe486231e/LICENSE-CONTENT"
+license_attribution: "Guide contributed by voidborne-d in 84c36e93f7bd. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Λ (Lambda) Language

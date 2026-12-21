@@ -4,6 +4,9 @@ description: "Publish articles to X/Twitter"
 risk: critical
 source: "https://github.com/wshuyi/x-article-publisher-skill"
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dee7acce0658c35cb276154892700811affcfdb2/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2069. The original directory entry pointed to wshuyi/x-article-publisher-skill. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # X Article Publisher Skill

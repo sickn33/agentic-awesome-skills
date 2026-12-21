@@ -4,6 +4,9 @@ description: "Guide to diagnosing Makepad build, widget, redraw and layout issue
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/zhanghandong/makepad-skills/blob/187342353fd983ac24dc789645739f0e8d0766c6/LICENSE"
+license_attribution: "Adapted for AAS from Project Robius, zhanghandong/makepad-skills (skills/makepad-reference/SKILL.md). Retain the original notice in LICENSE."
 ---
 
 # Makepad Reference

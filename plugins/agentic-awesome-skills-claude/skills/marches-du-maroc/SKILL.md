@@ -9,6 +9,9 @@ date_added: "2026-12-13"
 author: walidboulanouar
 tags: [mcp, morocco, public-procurement, tenders, government-data]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b23efd46bb62b50d5864b0ea14c47d9c7b0a750d/LICENSE-CONTENT"
+license_attribution: "Guide submitted by walidboulanouar in PR #3151. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Marchés du Maroc

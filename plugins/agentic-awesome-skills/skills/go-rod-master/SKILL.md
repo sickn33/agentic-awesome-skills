@@ -4,6 +4,9 @@ description: "Comprehensive guide for browser automation and web scraping with g
 risk: critical
 source: "https://github.com/go-rod/rod"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/37349607aecb7e12c413cfc1ded6acd609ee1ffc/LICENSE"
+license_attribution: "Guide submitted by 8hrsk in PR #83. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Go-Rod Browser Automation Master

@@ -5,6 +5,9 @@ risk: critical
 source: community
 tags: "remotion, video, react, animation, composition"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/remotion-dev/skills/blob/9550e1643dd451d3f8c131579d8ae827b2ce3eea/skills/remotion/SKILL.md"
+license_attribution: "The source is remotion-dev/skills. Upstream issue #31 requests license clarification. Verify redistribution rights for this guide and the bundled files separately from video creation rights."
 ---
 
 ## When to Use

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [prometheus, promtool, alerting, promql, unit-testing, reliability]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/820846f47efcf9fb2173444e1615df2f9ec4202d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2685. Code and third-party material have separate terms."
 ---
 
 # Prometheus Alert Rule Testing

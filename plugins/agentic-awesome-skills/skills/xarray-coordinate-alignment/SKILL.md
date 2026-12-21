@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [xarray, scientific-data, coordinates, weather, netcdf]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2629"
 ---
 
 # Xarray Coordinate Alignment

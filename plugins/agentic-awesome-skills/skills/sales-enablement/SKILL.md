@@ -6,6 +6,9 @@ source: "https://github.com/coreyhaines31/marketingskills"
 date_added: "2026-03-21"
 metadata:
   version: 1.1.0
+license: MIT
+license_source: "https://github.com/coreyhaines31/marketingskills/blob/9d4d29a795113c492b22e01c9b48a8396e140b8d/LICENSE"
+license_attribution: "Adapted for AAS from coreyhaines31/marketingskills (skills/sales-enablement/SKILL.md)."
 ---
 
 # Sales Enablement

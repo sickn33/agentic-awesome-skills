@@ -9,6 +9,9 @@ date_added: "2026-09-12"
 author: mosinlshaikh
 tags: [marketplace, rbac, authorization, access-control, security]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/23b90ff83f8712994c95078fab2022dee8bfdcc8/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1432. Code and third-party material have separate terms."
 ---
 
 # Marketplace RBAC Audit

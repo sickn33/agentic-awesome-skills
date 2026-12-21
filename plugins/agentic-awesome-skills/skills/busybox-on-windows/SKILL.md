@@ -4,6 +4,9 @@ description: "How to use a Win32 build of BusyBox to run many of the standard UN
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2f01e2b2678727b7e71b978a3287f8e4d88b245c/skills/busybox-on-windows/SKILL.md"
+license_attribution: "Applies to the guide. External software has its own terms."
 ---
 
 BusyBox is a single binary that implements many common Unix tools.

@@ -4,6 +4,9 @@ description: "Verify fix commits address audit findings without new bugs"
 risk: safe
 source: "https://github.com/trailofbits/skills/tree/main/plugins/fix-review"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/fix-review/SKILL.md"
+license_attribution: "Source lead: trailofbits/skills. Trail of Bits lists CC-BY-SA-4.0 at c180c526d590700b7baa4822635003d5e6a008d2. Verify whether those terms apply to this distinct text."
 ---
 
 # Fix Review

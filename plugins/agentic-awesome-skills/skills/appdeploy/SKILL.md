@@ -4,6 +4,9 @@ description: "Deploy web apps with backend APIs, database, and file storage. Use
 risk: critical
 source: "AppDeploy (MIT)"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/appdeploy-ai/skills/blob/4cafdb973f6d60c20213bee948676fa2b467b867/LICENSE.txt"
+license_attribution: "Adapted from appdeploy-ai/skills for AAS. See LICENSE for the upstream notice."
 ---
 
 # AppDeploy Skill

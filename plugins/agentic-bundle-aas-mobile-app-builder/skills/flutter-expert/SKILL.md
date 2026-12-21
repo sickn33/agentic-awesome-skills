@@ -1,6 +1,7 @@
 ---
 name: flutter-expert
 description: Master Flutter development with Dart 3, advanced widgets, and multi-platform deployment.
+license: MIT
 metadata:
   aas-category: mobile
   aas-risk: safe
@@ -10,6 +11,8 @@ metadata:
   aas-author: Franklyn-R-Silva
   aas-tags: '["flutter","dart","mobile","cross-platform","riverpod"]'
   aas-tools: '["claude","cursor","gemini"]'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/flutter-expert/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 ## Use this skill when

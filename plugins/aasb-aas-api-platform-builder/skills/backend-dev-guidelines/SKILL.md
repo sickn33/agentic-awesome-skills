@@ -1,10 +1,13 @@
 ---
 name: backend-dev-guidelines
 description: You are a senior backend engineer operating production-grade services under strict architectural and reliability constraints. Use when routes, controllers, services, repositories, express middleware, or prisma database access.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/diet103/claude-code-infrastructure-showcase/blob/a5818cb99f54f360303feacdeebe2ded291fdf71/LICENSE
+  aas-license-attribution: Adapted for AAS from diet103/claude-code-infrastructure-showcase (.claude/skills/backend-dev-guidelines/SKILL.md).
 ---
 
 # Backend Development Guidelines

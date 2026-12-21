@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-16"
 author: rizamohq
 tags: [social-media, publishing, scheduling, analytics, mcp, rest-api]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/3284"
+license_attribution: "Author declaration in PR #3284. AAS adaptation of the guide from rizamohq/rizamo-mcp. See LICENSE from https://github.com/rizamohq/rizamo-mcp/blob/c3e328438ceb4f491e263e4d93ff8e5c9937eac7/LICENSE."
 ---
 
 # Rizamo Social Publishing

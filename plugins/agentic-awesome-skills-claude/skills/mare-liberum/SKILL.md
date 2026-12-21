@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-17"
 author: daoudandiaye98-alt
 tags: [research, web-search, sources, shared-knowledge, markdown]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ed26cb9ffe54cffda2a7e9965d4633075c7d40cc/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3341. External tools and code have separate terms."
 ---
 
 # Mare Liberum: ask before you search

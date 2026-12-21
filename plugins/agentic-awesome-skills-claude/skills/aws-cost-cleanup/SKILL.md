@@ -4,6 +4,9 @@ description: "Automated cleanup of unused AWS resources to reduce costs"
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7216699381441060f194b59ecf4f2a59bca09607/LICENSE"
+license_attribution: "Guide submitted by ssumanbiswas in PR #107. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # AWS Cost Cleanup

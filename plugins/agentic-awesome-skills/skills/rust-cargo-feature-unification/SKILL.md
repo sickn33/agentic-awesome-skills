@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [rust, cargo, cargo-features, workspace, dependency-resolution, ci]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c9b410870da61f7036cdabc83189335c0e6c0d7a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2698. Code and third-party material have separate terms."
 ---
 
 # Rust Cargo Feature Unification

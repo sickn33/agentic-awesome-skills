@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [datasets, research, science, weather, climate, open-data, stac, datacite, zenodo]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/03be34ae9e08822f6ba5b3df3daf4198945129b0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2666. Code and third-party material have separate terms."
 ---
 
 # Research Dataset Discovery

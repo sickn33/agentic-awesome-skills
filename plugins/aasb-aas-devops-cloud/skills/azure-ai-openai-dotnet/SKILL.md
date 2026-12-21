@@ -1,10 +1,13 @@
 ---
 name: azure-ai-openai-dotnet
 description: Azure OpenAI SDK for .NET. Client library for Azure OpenAI and OpenAI services. Use for chat completions, embeddings, image generation, audio transcription, and assistants.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE
+  aas-license-attribution: Adapted for AAS from microsoft/skills (.github/skills/azure-ai-openai-dotnet/SKILL.md).
 ---
 
 # Azure.AI.OpenAI (.NET)

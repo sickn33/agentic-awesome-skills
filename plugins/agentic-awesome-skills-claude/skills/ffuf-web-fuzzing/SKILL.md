@@ -4,6 +4,9 @@ description: Expert guidance for ffuf web fuzzing during penetration testing, in
 risk: offensive
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/jthack/ffuf_claude_skill/blob/50fd4af4d8bd60cfc48fd84eda1720fbd718857d/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/jthack/ffuf_claude_skill/blob/50fd4af4d8bd60cfc48fd84eda1720fbd718857d/ffuf-skill/SKILL.md. The original material is in references/detailed-guide.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

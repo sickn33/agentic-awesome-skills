@@ -4,6 +4,9 @@ description: "Organize files and folders by inspecting their contents, proposing
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/ComposioHQ/awesome-claude-skills/blob/1b3f6521a820a8d5f63117ae5cdf1dc9e14dced2/README.md"
+license_attribution: "Adapted from ComposioHQ/awesome-claude-skills (file-organizer/SKILL.md). The linked README declares Apache-2.0. The historical copy has additional local edits. Retain LICENSE."
 ---
 
 # File Organizer

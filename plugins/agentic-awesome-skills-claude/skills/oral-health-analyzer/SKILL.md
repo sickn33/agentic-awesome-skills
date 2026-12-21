@@ -4,6 +4,9 @@ description: 分析口腔健康数据、识别口腔问题模式、评估口腔�
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/oral-health-analyzer/SKILL.md)."
 ---
 # 口腔健康分析技能
 

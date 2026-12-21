@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-05"
 author: ShianMike
 tags: [powershell, dry-run, native-process, tooling]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1e2ac1f04d1c9a1b04d5e1b4ffa33ed82069636f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3149. Code and third-party material have separate terms."
 ---
 
 # Preserve PowerShell WhatIf Across Child Processes

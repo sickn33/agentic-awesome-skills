@@ -4,6 +4,9 @@ description: Creates language variants of existing Semgrep rules. Use when porti
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/semgrep-rule-variant-creator/skills/semgrep-rule-variant-creator/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
 
 # Semgrep Rule Variant Creator
