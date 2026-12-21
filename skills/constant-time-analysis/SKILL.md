@@ -4,6 +4,7 @@ description: "Analyze cryptographic code to detect operations that leak secret d
 risk: critical
 source: community
 date_added: "2026-03-06"
+license_attribution: "CC-BY-SA-4.0 for the support files listed in UPSTREAM-NOTICE.md"
 ---
 ## Bundled upstream support
 

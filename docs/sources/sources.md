@@ -5,9 +5,9 @@ If you recognize your work here and it is not properly attributed, please open a
 
 | Skill / Category            | Original Source                                                            | License        | Notes                         |
 | :-------------------------- | :------------------------------------------------------------------------- | :------------- | :---------------------------- |
-| `cloud-penetration-testing` | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Adapted for agentic use.      |
-| `active-directory-attacks`  | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Adapted for agentic use.      |
-| `owasp-top-10`              | [OWASP](https://owasp.org/)                                                | CC-BY-SA       | Methodology adapted.          |
+| `cloud-penetration-testing` | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Historical attribution. See [scope below](#license-metadata-for-sync-tools). |
+| `active-directory-attacks`  | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Historical attribution. See [scope below](#license-metadata-for-sync-tools). |
+| OWASP Top 10 (methodology)  | [OWASP](https://owasp.org/)                                                | CC-BY-SA       | Category reference only, no corresponding skill ID. |
 | `burp-suite-testing`        | [PortSwigger](https://portswigger.net/burp)                                | N/A            | Usage guide only (no binary). |
 | `crewai`                    | [CrewAI](https://github.com/joaomdmoura/crewAI)                            | MIT            | Framework guides.             |
 | `atlas-cloud-media`         | [Atlas Cloud](https://atlascloud.ai/)                                      | MIT            | Official source for asynchronous image and video generation through the Atlas Cloud API. |
@@ -216,6 +216,14 @@ The following 83 skills were adapted from [Claude-BugHunter](https://github.com/
 ## Skills from BagelHole/DevOps-Security-Agent-Skills: devops (39) — issue126-devsec-devops
 
 DevOps batch of [FrancoStino/opencode-skills-collection#126](https://github.com/FrancoStino/opencode-skills-collection/issues/126) from [DevOps-Security-Agent-Skills](https://github.com/BagelHole/DevOps-Security-Agent-Skills) (MIT): CI/CD, orchestration (Kubernetes/Helm/Kustomize/ArgoCD/OpenShift), observability (Prometheus/OTel/SRE), release practices, containers, and AI workload operations. All `risk: critical` (guidance executes against real environments). Docs-only import: helper scripts and templates not bundled.
+
+## License metadata for sync tools
+
+Use `npm run --silent audit:licenses` from the repository root for a read-only JSON inventory of the current source checkout. Each row uses the full skill path, including any parent skill. The published `skills_index.json` reflects the last distribution refresh. In the next generated index, every row includes `license`. Treat a missing value in older indexes and `NOASSERTION` as unresolved. Neither permits automatic import. Review each declared license against your own policy and check the bundled notices before copying content.
+
+The import register traces `active-directory-attacks` and `cloud-penetration-testing` to [zebbern/claude-code-guide](https://github.com/zebbern/claude-code-guide). The legacy HackTricks attribution above does not identify a ShareAlike version, scope or a choice of terms. Both skills carry `license: NOASSERTION` and retain the original wording in `license_attribution`. Review both before redistribution.
+
+For `constant-time-analysis`, `devcontainer-setup` and `sharp-edges`, the CC-BY-SA-4.0 attribution applies to the support files named in each `UPSTREAM-NOTICE.md`. A skill's main license alone cannot describe those files. The audit reports import records, attribution text and local notice paths separately. A recorded import license can originate from a historical source label. A filename or a matching label alone cannot establish permission.
 
 ## License Policy
 

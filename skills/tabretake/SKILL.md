@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-11-28"
 author: gnawbit
 tags: [demo-video, readme-gif, playwright, screen-recording]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # TabRetake
