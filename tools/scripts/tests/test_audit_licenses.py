@@ -45,6 +45,21 @@ class LicenseInventoryTests(unittest.TestCase):
         self.assertIn("LICENSE", translated["notices"])
         self.assertIn("aktsmm", translated["license_attribution"])
 
+    def test_declared_terms_follow_the_guide_and_its_revision(self):
+        rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}
+        automation = rows["skills/activecampaign-automation"]
+        self.assertEqual(automation["license"], "Apache-2.0")
+        self.assertIn("activecampaign-automation/SKILL.md", automation["license_attribution"])
+        self.assertIn("LICENSE", automation["notices"])
+        original = rows["skills/odoo-accounting-setup"]
+        self.assertEqual(original["license"], "MIT")
+        self.assertTrue(original["license_source"].endswith("/LICENSE"))
+        self.assertIn("LICENSE", original["notices"])
+        service_guide = rows["skills/cloro-mcp"]
+        self.assertEqual(service_guide["license"], "CC-BY-4.0")
+        self.assertTrue(service_guide["license_source"].endswith("/LICENSE-CONTENT"))
+        self.assertIn("PR #2293", service_guide["license_attribution"])
+
     def test_replacements_preserve_earlier_notices_and_current_source(self):
         rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}
         creator = rows["skills/skill-creator"]

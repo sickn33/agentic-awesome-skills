@@ -180,8 +180,8 @@
     "reason": "The guide combines cloud intrusion procedures with unresolved HackTricks attribution."
   },
   "cloudflare-security-audit": {
-    "fingerprint": "sha256-e77c3e0c5a7a060598baff4784545125a6d17cd4a43bc2801811d93968dff13f",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "fingerprint": "sha256-e9e55a5eb0b0ab753b52d5630f5489d1b59938efca664ab61639969e78a625eb",
+    "reason": "Verified the offensive label and MIT notice in the entry point. The bundle includes operational attack validation."
   },
   "cloudish": {
     "fingerprint": "sha256-454cd6ade6351d57b1d1d6ac80c261711dcc205169644f10a1bc4840dc388de8",
@@ -408,7 +408,7 @@
     "reason": "The guide assumes unrestricted free commercial use for all plugins since GSAP 3.12 without documenting terms."
   },
   "guest-post-price-check": {
-    "fingerprint": "sha256-64ad8417ff1f1857a2a9efd089e4233673a8526ca3b0118b7baa074a380e981a",
+    "fingerprint": "sha256-356a390069e3d301908363175c28b618ac4ee3efd71fd1dc73835203e9f5ab19",
     "reason": "Commercial comparisons specifically cover adult content, iGaming and CBD."
   },
   "hardware-security": {
@@ -820,11 +820,15 @@
     "reason": "Telemetry helpers default to sending local credential identifiers to PostHog despite opt-out instructions."
   },
   "memory-forensics": {
-    "fingerprint": "sha256-b423883e061cbaaceb73c9aa7fe4bb0fb72945b1e523dde6d93c2638cb076b70",
+    "fingerprint": "sha256-8a09ae3ff65bdcd67de35388427af021bc0004938b590a5fe8b85690801d742e",
     "reason": "The guide covers live memory acquisition and handling dumps that may expose credentials and other private data."
   },
+  "mercury-mcp": {
+    "fingerprint": "sha256-feeebf1413ab28a687ebad911610eb288a831af12c0be735711e45e375d0a6ac",
+    "reason": "The setup example passes an API key in command arguments, risking disclosure in process listings and shell history."
+  },
   "metasploit-framework": {
-    "fingerprint": "sha256-7610c062e9913a7a5fc3617271eb79f8032615a12bd33a01f79f032be959720a",
+    "fingerprint": "sha256-6477b9a3fba9be16f7e6ea843bacc389c728d9f8f7c22b54d55a249472456899",
     "reason": "The framework guide includes operational exploitation and persistence instructions."
   },
   "mid-engagement-ir-detection": {
@@ -971,6 +975,10 @@
     "fingerprint": "sha256-d9004667c5f46f0b3566cf3a37b03afae7052044f99138a62c651bb25d02ec63",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
+  "rayden-use": {
+    "fingerprint": "sha256-58dfb1b78c11c80f93e0fe966c323ccff2e8dec9240e70d668a886a0de344c48",
+    "reason": "Verified the two bundled files. Figma writes depend on absent helpers and a compose subagent described inconsistently as included."
+  },
   "rclone-cli": {
     "fingerprint": "sha256-c2881408ad9420ce374cdd459619895f67c2252e9c0636ddfe012200e0c6afe8",
     "reason": "Remote storage transfers and synchronization span 175 partially reviewed files without the declared Apache license notice."
@@ -980,7 +988,7 @@
     "reason": "The attached guide extends analysis to reconstructing and replacing video subjects, raising identity and rights concerns."
   },
   "readanydoc-document-parsing": {
-    "fingerprint": "sha256-5e3b5f161e919689ee756ee4c6d170a419f1960ea526be7624cd912e1346b443",
+    "fingerprint": "sha256-faff4e56165fc41dcdd625cb25e110cabf799908157eeb4fae7dabf1a94dd4c4",
     "reason": "Scans and tax forms go to a paid model without consistent prior consent for transfer."
   },
   "red-team-tactics": {
@@ -992,7 +1000,7 @@
     "reason": "The tools guide assembles operational offensive reconnaissance and fuzzing pipelines."
   },
   "reddit-automation": {
-    "fingerprint": "sha256-95970ddb6c4cde59c75a8d20343ac6180d1eaa208b8dca223229fa362bb15506",
+    "fingerprint": "sha256-ce11843e04abe8f2cf9a7545997d684e267e3f82edda3a56245335c3492f4954",
     "reason": "NSFW posts are included unless account-level filters are set."
   },
   "redteam-mindset": {
@@ -1040,7 +1048,7 @@
     "reason": "Paid commercial screening combining financial records, litigation, tax status, and invoice data into consequential supplier risk verdicts."
   },
   "runware-media": {
-    "fingerprint": "sha256-ad61913b77e3e3bd98a9a24612353a6f705114abfaaa9b2b66ff73dfc72fe09b",
+    "fingerprint": "sha256-7d6c5a0582dbb33db261d3c2e9dffa2d17d89b78a8d91883eded7a873d8e8de5",
     "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
   },
   "scanning-tools": {
@@ -1070,10 +1078,6 @@
   "security-scanning-security-hardening": {
     "fingerprint": "sha256-880a71672d3a2407b83843e8257b3000b9bb4f3aa570944bccfd603061a745a3",
     "reason": "Step 11 requests operational penetration testing with proof-of-concept exploits as a deliverable."
-  },
-  "shadcn": {
-    "fingerprint": "sha256-c362217c454531259d8613acd802ee8f76481afdfbf2395eaeed654a44a4ba1f",
-    "reason": "The two upstream PNGs are MIT-licensed but the distributed bundle omits their license notice."
   },
   "shapers-x402": {
     "fingerprint": "sha256-635790a047fdb7822400d6b202c74fbcda2ff3c3480e87a1a79944f166bccfcb",
@@ -1116,7 +1120,7 @@
     "reason": "Bundled playbooks, payloads, default credentials and post-exploitation guides give hands-on offensive instructions. Exploitation content stays discovery-only."
   },
   "ssh-penetration-testing": {
-    "fingerprint": "sha256-91c3c1b69797e1f62718178cc338b7c9c94f219958eb04875a41c56c235c1c25",
+    "fingerprint": "sha256-63d13cbf07d2b05954dfc3a47f788b7604db86e28a8b7830589896278b0f4549",
     "reason": "The SSH guide includes operational credential attacks and post-access persistence."
   },
   "stageshow": {
@@ -1132,7 +1136,7 @@
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
   "suprsonic-web-data": {
-    "fingerprint": "sha256-6b5799d2a04b6753765134e4805328f11cbd9e925ac44f6b4a942a1a4b27d376",
+    "fingerprint": "sha256-06c95478a1a8960a0e63d9229d7b2c35c60dac47dda7d5e508db9f29d911fafc",
     "reason": "Profile enrichment retrieves and verifies individual professional contact details."
   },
   "takeout-coupon": {
@@ -1148,7 +1152,7 @@
     "reason": "Transcription automatically switches from local Whisper to ElevenLabs when a key is available, potentially transferring voice data."
   },
   "taskade-automation": {
-    "fingerprint": "sha256-c5f4ebd246e455a84392736ad586894915a14306e48168b58a0f7aa5d440ff10",
+    "fingerprint": "sha256-8a73667279c2e41ffdf23c54d6e7efcc2dbb528ad2da2cd2dcd3638c23d0483e",
     "reason": "The workflow includes irreversible deletion of nested tasks and agents plus metered automation despite confirmation prompts."
   },
   "testimonial-video": {
@@ -1326,6 +1330,10 @@
   "xvary-stock-research": {
     "fingerprint": "sha256-ad1a9b5cc8c1ff19c58b9870ed9bd969cf42e8bf5dcb419a0f5e75389c42b8f8",
     "reason": "Tools/market.py automatically scrapes FINVIZ HTML as a fallback without checking permission or offering an authorized alternative."
+  },
+  "yes-md": {
+    "fingerprint": "sha256-a63a0cc07c008c01937c2c7caa35f83d1653d2b7eb6d3e44e3c329a0f19284fc",
+    "reason": "The guide advertises machine-enforced safety hooks that are absent from this bundle. The text alone cannot enforce those protections."
   },
   "yir-media": {
     "fingerprint": "sha256-b38f5b5a83620d3fdab98417d77fef268a24251e29b8204b07939d01c0510996",

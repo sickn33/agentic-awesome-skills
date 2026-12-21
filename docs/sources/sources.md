@@ -234,6 +234,12 @@ The guides `constant-time-analysis`, `devcontainer-setup` and `sharp-edges` matc
 
 The `varlock` source link identifies the tool. The [guide](https://github.com/wrsmith108/varlock-claude-skill) has its own MIT notice. The `skill-creator` guide was replaced in [PR #62](https://github.com/sickn33/agentic-awesome-skills/pull/62). Preserve both its MIT notice and the original Apache-2.0 notice for the retained files. The `django-access-review` guide also credits OWASP material under CC BY-SA 4.0.
 
+### Examples of historical evidence
+
+- The Composio automation guides arrived through [PR #64](https://github.com/sickn33/agentic-awesome-skills/pull/64). Their matching [upstream publication](https://github.com/ComposioHQ/awesome-claude-skills/tree/594368e801abaae38ced27706fb6d8387b08f98f) identifies Apache-2.0 and allows per-folder exceptions. The recovered declarations cover only guides with matching original text, no separate folder terms and continuity into the AAS version. The later rewrite of `github-automation` needs independent evidence.
+- The [Odoo submission](https://github.com/sickn33/agentic-awesome-skills/pull/197) identifies the author's own work. The original guides retain the [MIT notice in effect at acceptance](https://github.com/sickn33/agentic-awesome-skills/blob/3df2cec72754cb8a86bc5a11eefea4f7158bafba/LICENSE). AAS subsequently [separated original prose from code](https://github.com/sickn33/agentic-awesome-skills/commit/a1e0adbed068ef8cf24e819e5929314b19ce2f9b). Check later additions separately.
+- A guide about a service can have its own terms. For example, [the Cloro submission](https://github.com/sickn33/agentic-awesome-skills/pull/2293) identifies original prose written for this catalog. Monitoring the service repository does not transfer its software license to the guide.
+
 ## License Policy
 
 - **Code**: All original code in this repository is **MIT**.
