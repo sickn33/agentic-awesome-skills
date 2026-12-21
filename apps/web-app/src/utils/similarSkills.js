@@ -1,6 +1,6 @@
 // Browse alternatives outside the author's Markdown. A category alone is too
 // broad to justify a suggestion, especially for uncategorized skills.
-const generic = new Set(('best practices guide expert skills skill patterns tools automation ' +
+const generic = new Set(('the for and with from when this that your use best practices guide expert skills skill patterns tools automation ' +
   'creator mastery builder principles professional manager development integration framework tutorial').split(' '));
 
 function terms(text) {
@@ -43,7 +43,8 @@ export function buildSimilarSkills(skills) {
       const phrase = parts[i - 1] + '-' + parts[i];
       if (phrase !== 'best-practices') key.add(phrase);
     }
-    const entry = { skill, weights: new Map(), norm: 0 };
+    const topic = tokens.has(parts[0]) ? parts[0] : '';
+    const entry = { skill, topic, weights: new Map(), norm: 0 };
     items.set(skill.id, entry);
     for (const word of new Set([...key, ...tokens])) {
       if (!index.has(word)) index.set(word, []);
@@ -72,14 +73,24 @@ export function buildSimilarSkills(skills) {
     for (const [word, value] of current.weights) {
       for (const other of index.get(word)) {
         if (other !== current && other.skill.id !== alternative?.id && !linked.has(other.skill.id)) {
-          candidates.set(other, (candidates.get(other) || 0) + value * other.weights.get(word));
+          let match = candidates.get(other);
+          if (!match) {
+            match = { dot: 0, terms: 0, sharedTopic: false };
+            candidates.set(other, match);
+          }
+          match.dot += value * other.weights.get(word);
+          match.terms++;
+          if (current.topic === word && other.topic === word) match.sharedTopic = true;
         }
       }
     }
     // Weighted cosine similarity. Category only breaks close matches. Omit
     // weak matches instead of filling the last slot with a generic result.
     return [...candidates]
-      .map(([other, dot]) => {
+      // A single word like “projection” can describe unrelated tasks. Only
+      // accept it alone when both IDs start with it and both descriptions use it.
+      .filter(([, match]) => match.terms >= 2 || match.sharedTopic)
+      .map(([other, { dot }]) => {
         const same = current.skill.category && current.skill.category !== 'uncategorized'
           && current.skill.category === other.skill.category;
         const similarity = dot / Math.sqrt(current.norm * other.norm);

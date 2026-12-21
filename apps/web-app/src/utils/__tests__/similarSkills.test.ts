@@ -16,6 +16,23 @@ describe('catalog suggestions', () => {
     expect(similar('missing')).toEqual([]);
   });
 
+  it('separates projection mapping from event projections and design token mapping', () => {
+    const projector = { ...skill('mapshroom', 'Preview a shader over a photo for projection mapping'), tags: ['projection-mapping', 'glsl'] };
+    const shader = skill('shader-glsl', 'Write a GLSL shader');
+    const events = skill('projection-patterns', 'Build read models from event streams');
+    const tokens = skill('design-token-mapping', 'Check mapping for design tokens');
+    const find = buildSimilarSkills([projector, shader, events, tokens]);
+    expect(find(projector.id)).toEqual([shader]);
+    expect(find(events.id)).not.toContain(projector);
+    expect(find(tokens.id)).not.toContain(projector);
+  });
+
+  it('keeps an explicit shared subject even if other terms differ', () => {
+    const deploy = skill('vercel-preview', 'Create Vercel deployments');
+    const logs = skill('vercel-logs', 'Inspect Vercel traces');
+    expect(buildSimilarSkills([deploy, logs, c])(deploy.id)).toEqual([logs]);
+  });
+
   it('does not turn a common boilerplate sentence into a relationship', () => {
     const skills = ['aa-test', 'bb-store', 'cc-mail'].map(id => skill(id, 'Use when the project requires an update'));
     expect(buildSimilarSkills(skills)('aa-test')).toEqual([]);
