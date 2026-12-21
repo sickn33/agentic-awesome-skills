@@ -1,6 +1,6 @@
 import './Brand.css';
 import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Link, Route, Routes, Navigate, useLocation } from 'react-router';
+import { BrowserRouter as Router, Link, NavLink, Route, Routes, Navigate, useLocation } from 'react-router';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { isLocalPreview, redactAnalyticsUrl, measureProductionSpeed } from './utils/analyticsPrivacy';
 import { Analytics } from '@vercel/analytics/react';
@@ -37,14 +37,32 @@ function CoreRoute(): React.ReactElement {
 function PrimaryNavigation(): React.ReactElement {
   const { pathname } = useLocation();
   const entries = [
-    { label: 'Catalog', href: '/core/', active: /^\/(core|directory|skill|topics)(\/|$)/.test(pathname) },
     { label: 'Core', href: '/aas-core/', active: pathname.startsWith('/aas-core') },
+    { label: 'Catalog', href: '/core/', active: /^\/(core|directory|skill|topics)(\/|$)/.test(pathname) },
     { label: 'Packs', href: '/plugins/', active: pathname.startsWith('/plugins') },
     { label: 'Docs', href: '/docs/', active: /^\/(docs|workbench)(\/|$)/.test(pathname) },
     { label: 'Contribute', href: '/contribute/', active: /^\/(contribute|sponsors)(\/|$)/.test(pathname) },
     { label: 'Changelog', href: '/changelog/', active: pathname.startsWith('/changelog') },
   ];
   return <nav className="app-nav" aria-label="Primary navigation">{entries.map((entry) => <Link key={entry.href} to={entry.href} aria-current={entry.active ? 'page' : undefined} className={`app-nav__link ${entry.active ? 'is-active' : ''}`}>{entry.label}</Link>)}</nav>;
+}
+
+const mobileLinks = [
+  ['Core', '/aas-core/'],
+  ['Catalog', '/core/'],
+  ['All skills A–Z', '/directory/'],
+  ['Packs', '/plugins/'],
+  ['Docs', '/docs/'],
+  ['Sponsors', '/sponsors/'],
+  ['Contribute', '/contribute/'],
+  ['Research', '/research/'],
+  ['Changelog', '/changelog/'],
+  ['Overview', '/'],
+] as const;
+
+function closeMenu(event: React.MouseEvent<HTMLAnchorElement>) {
+  const menu = event.currentTarget.closest('details');
+  if (menu) menu.open = false;
 }
 
 function App(): React.ReactElement {
@@ -82,10 +100,10 @@ function App(): React.ReactElement {
               <details className="mobile-nav">
                 <summary aria-label="Open navigation">Menu</summary>
                 <nav aria-label="Mobile navigation">
-                  <Link to="/">Overview</Link><Link to="/core/">Catalog</Link><Link to="/directory/">All skills A–Z</Link><Link to="/aas-core/">Core</Link><Link to="/plugins/">Packs</Link>
-                  <Link to="/docs/">Docs</Link>
-                  <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/research/">Research</Link><Link to="/changelog/">Changelog</Link>
-                  <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer">View on GitHub</a>
+                  {mobileLinks.map(([label, path]) => (
+                    <NavLink key={path} to={path} onClick={closeMenu}>{label}</NavLink>
+                  ))}
+                  <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer" onClick={closeMenu}>View on GitHub</a>
                 </nav>
               </details>
             </div>

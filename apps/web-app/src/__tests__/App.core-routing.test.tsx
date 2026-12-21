@@ -9,7 +9,10 @@ it('preserves the old Core overview URL and keeps catalog discovery alongside th
   // Loading the lazy route can take longer than the default query timeout on CI.
   await screen.findByRole('heading', { level: 1, name: 'AAS Core' }, { timeout: 4000 });
   expect(window.location.pathname).toBe('/aas-core/');
-  expect(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Catalog', 'Core', 'Packs', 'Docs', 'Contribute', 'Changelog']);
+  const primary = within(screen.getByRole('navigation', { name: 'Primary navigation' }));
+  expect(primary.getAllByRole('link').map((link) => link.textContent)).toEqual(['Core', 'Catalog', 'Packs', 'Docs', 'Contribute', 'Changelog']);
+  expect(primary.getByRole('link', { current: 'page' })).toHaveAttribute('href', '/aas-core/');
+  expect(primary.getByRole('link', { name: 'Catalog' })).toHaveAttribute('href', '/core/');
   const film = screen.getByLabelText('How AAS Core works', { selector: 'video' });
   expect(film).toHaveAttribute('controls');
   expect(film).toHaveAttribute('playsinline');
