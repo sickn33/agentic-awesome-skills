@@ -4,9 +4,9 @@ description: "Automatically hunt for high-impact OSS contribution opportunities 
 risk: safe
 source: "https://github.com/jackjin1997/ClawForge"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf00d4fccab0aa99925e8dec9dc93a7c964ec1b0/skills/oss-hunter/SKILL.md"
-license_attribution: "Source lead: jackjin1997/clawforge. Locate the license or author grant covering this guide at the imported revision. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1a60d58ba00ce1d6829d17b68c014f53c03ee361/LICENSE"
+license_attribution: "Guide submitted by jackjin1997 in PR #61. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # OSS Hunter 🎯

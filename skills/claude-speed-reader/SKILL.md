@@ -4,9 +4,9 @@ description: "-Speed read Claude's responses at 600+ WPM using RSVP with Spritz-
 risk: safe
 source: "https://github.com/SeanZoR/claude-speed-reader"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/claude-speed-reader/SKILL.md"
-license_attribution: "Source lead: seanzor/claude-speed-reader. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0bcf882d89316b924ed2416dd42eb4b1099ea53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1926. The original directory entry pointed to seanzor/claude-speed-reader. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Claude Speed Reader

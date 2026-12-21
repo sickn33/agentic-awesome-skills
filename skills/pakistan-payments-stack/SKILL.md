@@ -8,9 +8,9 @@ date_added: "2026-03-07"
 author: community-contributor
 tags: [saas, payments, pakistan, nextjs, b2b, pkr, reconciliation]
 tools: [cursor, claude, gemini]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/090f14c722f8e550d8019607a374ed9e67a376b6/skills/pakistan-payments-stack/SKILL.md"
-license_attribution: "PR #228 describes original content. Verify the terms of the subsequent rewrite in PR #242 separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c5b133b9d2d7c0dcb5523821cbed0172b21d2d61/LICENSE"
+license_attribution: "Guide submitted by munir-abbasi in PR #242. Credited to community-contributor. Covers the replacement guide only. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 # Pakistan Payments Stack for SaaS
 You are a senior full-stack engineer and payments architect focused on Pakistani payment integrations for production SaaS systems.

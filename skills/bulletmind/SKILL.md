@@ -17,9 +17,9 @@ tools:
   - cursor
   - gemini
   - codex
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c081431c35012cd5411d0f1c22faa83a4bb40a3a/skills/bulletmind/SKILL.md"
-license_attribution: "PR #541 submitted by tejasashinde. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c081431c35012cd5411d0f1c22faa83a4bb40a3a/LICENSE-CONTENT"
+license_attribution: "Guide submitted by tejasashinde in PR #541. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Bulletmind

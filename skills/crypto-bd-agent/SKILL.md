@@ -4,9 +4,9 @@ description: "Reference patterns (upstream reports, not independently verified h
 risk: critical
 source: community
 date_added: '2026-02-27'
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/759b0eff0733651cc4e31d4ce27eef6d3660e103/skills/crypto-bd-agent/SKILL.md"
-license_attribution: "Source lead: buzzbysolcex/buzz-bd-agent. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/759b0eff0733651cc4e31d4ce27eef6d3660e103/LICENSE"
+license_attribution: "Guide submitted by buzzbysolcex in PR #92. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Crypto BD Agent — Autonomous Business Development for Exchanges

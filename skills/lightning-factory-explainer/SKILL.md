@@ -4,9 +4,9 @@ description: Explain Bitcoin Lightning channel factories and the SuperScalar pro
 risk: safe
 source: community
 date_added: '2026-03-03'
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfa3bb724cfef16e1e07632fee525055057f576d/skills/lightning-factory-explainer/SKILL.md"
-license_attribution: "Source lead: 8144225309/superscalar-mcp. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Lightning Factory Explainer

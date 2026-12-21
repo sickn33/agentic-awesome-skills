@@ -13,9 +13,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/01028c169a83286fe7192e5a33bc7fa799c0bb41/skills/sendblue/sendblue-api/SKILL.md"
-license_attribution: "PR #623 submitted by AnthonyFirth. Confirm authorship and the terms covering this contribution before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/01028c169a83286fe7192e5a33bc7fa799c0bb41/LICENSE-CONTENT"
+license_attribution: "Guide submitted by AnthonyFirth in PR #623. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Sendblue API

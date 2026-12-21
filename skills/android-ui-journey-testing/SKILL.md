@@ -9,9 +9,9 @@ date_added: "2026-06-18"
 author: Owais
 tags: [android, journey-testing, ui-verification, testing, adb, automation]
 tools: [claude, cursor, gemini, antigravity]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/085177975e5e36d80a99e37f189b57bf4f4a388f/skills/android-ui-journey-testing/SKILL.md"
-license_attribution: "PR #721 was submitted by GeekLuffy and credits Owais. Confirm the applicable terms with the author."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/085177975e5e36d80a99e37f189b57bf4f4a388f/LICENSE-CONTENT"
+license_attribution: "Guide submitted by GeekLuffy in PR #721. Credited to Owais. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Android UI Journey Testing

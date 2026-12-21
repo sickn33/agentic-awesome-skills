@@ -5,8 +5,8 @@ risk: critical
 source: community
 date_added: "2026-02-27"
 license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8bd204708b66c1d1b2499fa65d416bae348dad57/skills/claude-d3js-skill/SKILL.md"
-license_attribution: "Historical entry for claude-d3js-skill. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license_source: "https://github.com/chrisvoncsefalvay/claude-d3js-skill/blob/e198c87d03f1c9811acbff681886fac24baee53d/SKILL.md"
+license_attribution: "The guide and its original files match chrisvoncsefalvay/claude-d3js-skill. The distribution license is unresolved in upstream issue #6."
 ---
 
 # D3.js Visualisation

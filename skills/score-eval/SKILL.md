@@ -7,9 +7,9 @@ source: neondatabase
 date_added: '2026-09-21'
 risk: critical
 description: "Use when scoring an evaluation diff against a supplied rubric and baseline fixture: retain evidence for detected/fixed findings and report unscorable or unexecuted checks."
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1bf639b0d18d73a764cb12c5eb5e10ef02b1c04e/skills/score-eval/SKILL.md"
-license_attribution: "Source lead: neondatabase/agent-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/177869f0f476325c7e4da7b6a0ed60fbe0ec4782/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1912. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Score an Evaluation Diff

@@ -6,9 +6,9 @@ source: community
 source_type: community
 date_added: "2026-05-03"
 author: community
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/38a8e4cc458996b640047770f522643399bed797/skills/git-pr-review/SKILL.md"
-license_attribution: "PR #570 submitted by emanoelCarvalho. Trace the original author and obtain terms for the guide before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/38a8e4cc458996b640047770f522643399bed797/LICENSE-CONTENT"
+license_attribution: "Guide submitted by emanoelCarvalho in PR #570. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 ## Objective

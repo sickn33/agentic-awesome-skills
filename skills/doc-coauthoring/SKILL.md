@@ -5,8 +5,8 @@ risk: critical
 source: community
 date_added: "2026-02-27"
 license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/doc-coauthoring/SKILL.md"
-license_attribution: "Source lead: guanyang/open-agent-hub. Confirm the original author and applicable notice independently of the Open Agent Hub collection."
+license_source: "https://github.com/anthropics/skills/blob/69c0b1a0674149f27b61b2635f935524b6add202/skills/doc-coauthoring/SKILL.md"
+license_attribution: "The imported guide matches anthropics/skills. Confirm guide-specific terms in upstream issue #2274. A proposed license in PR #2341 is not an accepted grant."
 ---
 
 # Doc Co-Authoring Workflow

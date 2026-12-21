@@ -4,9 +4,9 @@ description: "Use when integrating Google Gemini API into projects. Covers model
 risk: safe
 source: community
 date_added: "2026-03-04"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b32bc468dbe17a31f99f709ff67c557d4d76d6a3/skills/gemini-api-integration/SKILL.md"
-license_attribution: "Historical entry for gemini-api-integration. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9fc8d1450688daaa29d2f8bb8aa1aa2f181c10cf/LICENSE"
+license_attribution: "Guide submitted by SnakeEye-sudo in PR #186. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Gemini API Integration

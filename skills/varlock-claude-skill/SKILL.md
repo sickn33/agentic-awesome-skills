@@ -4,9 +4,9 @@ description: "Secure environment variable management with explicit checks to red
 risk: safe
 source: "https://github.com/wrsmith108/varlock-claude-skill"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/varlock-claude-skill/SKILL.md"
-license_attribution: "Source lead: wrsmith108/varlock-claude-skill. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dee7acce0658c35cb276154892700811affcfdb2/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2069. The original directory entry pointed to wrsmith108/varlock-claude-skill. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Varlock Claude Skill

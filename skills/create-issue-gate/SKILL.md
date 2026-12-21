@@ -4,9 +4,9 @@ description: Use when starting a new implementation task and an issue must be cr
 risk: critical
 source: community
 date_added: "2026-03-12"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfdc54c25275aaad2940ccb5aaf953475c3013fb/skills/create-issue-gate/SKILL.md"
-license_attribution: "PR #277 submitted by shrk7x. Confirm authorship and the terms covering this contribution before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfdc54c25275aaad2940ccb5aaf953475c3013fb/LICENSE"
+license_attribution: "Guide submitted by shrk7x in PR #277. The submission also credits JX2E. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Create Issue Gate

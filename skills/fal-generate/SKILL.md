@@ -4,9 +4,9 @@ description: "Generate images and videos using fal.ai AI models"
 risk: critical
 source: "https://github.com/fal-ai-community/skills/blob/main/skills/claude.ai/fal-generate/SKILL.md"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/fal-generate/SKILL.md"
-license_attribution: "Source lead: fal-ai-community/skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0bcf882d89316b924ed2416dd42eb4b1099ea53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1926. The original directory entry pointed to fal-ai-community/skills. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Fal Generate

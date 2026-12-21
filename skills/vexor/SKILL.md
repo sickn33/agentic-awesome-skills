@@ -4,9 +4,9 @@ description: "Locate code or documentation by intent with an existing Vexor CLI 
 risk: safe
 source: "https://github.com/scarletkc/vexor"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/vexor/SKILL.md"
-license_attribution: "Source lead: scarletkc/vexor. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Vexor

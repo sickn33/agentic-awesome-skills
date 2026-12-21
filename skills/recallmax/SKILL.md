@@ -8,9 +8,9 @@ date_added: "2026-03-13"
 author: christopherlhammer11-ai
 tags: [memory, context, rag, summarization, compression, long-context, agent-infrastructure]
 tools: [claude, cursor, codex, gemini, copilot, windsurf, antigravity, grok]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/16ff84afa19ce7acb37335245c3c1a18777e4f53/skills/recallmax/SKILL.md"
-license_attribution: "Source lead: christopherlhammer11-ai/recallmax. Locate the license or author grant covering this guide at the imported revision."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bbfc66fe61e8b6ced7d38481c47600e8ac9b8eea/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2089. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # RecallMax — Conversation Handoff

@@ -15,9 +15,9 @@ tags:
   - syllabus-analysis
   - revision
   - students
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cecc662d1acf8aa0c2e0d62d77539f38c4cd627e/skills/examprep-ai/SKILL.md"
-license_attribution: "PR #657 submitted by WHOISABHISHEKADHIKARI. Confirm authorship and the terms covering this contribution before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cecc662d1acf8aa0c2e0d62d77539f38c4cd627e/LICENSE-CONTENT"
+license_attribution: "Guide submitted by WHOISABHISHEKADHIKARI in PR #657. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # ExamPrep AI

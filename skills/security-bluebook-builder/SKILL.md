@@ -5,8 +5,8 @@ risk: safe
 source: community
 date_added: "2026-01-30"
 license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/security-bluebook-builder/SKILL.md"
-license_attribution: "Source lead: shadowpr0/security-bluebook-builder. Locate the license or author grant covering this guide at the imported revision."
+license_source: "https://github.com/shadowpr0/security-bluebook-builder/blob/bbf77219c997f3b9ab19ee434e81d36f7ebb1953/SKILL.md"
+license_attribution: "The replacement retains material from shadowpr0/security-bluebook-builder. Obtain terms covering this text before reuse."
 ---
 ## Supporting material availability
 

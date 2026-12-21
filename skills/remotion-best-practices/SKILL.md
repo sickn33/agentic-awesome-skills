@@ -6,8 +6,8 @@ source: community
 tags: "remotion, video, react, animation, composition"
 date_added: "2026-02-27"
 license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87671ce02658fcfc7a72587c9db1c5f9722fe176/skills/remotion-best-practices/SKILL.md"
-license_attribution: "Source lead: remotion-dev/skills. Locate the license or author grant covering this guide at the imported revision. Check bundled files separately."
+license_source: "https://github.com/remotion-dev/skills/blob/9550e1643dd451d3f8c131579d8ae827b2ce3eea/skills/remotion/SKILL.md"
+license_attribution: "The source is remotion-dev/skills. Upstream issue #31 requests license clarification. Verify redistribution rights for this guide and the bundled files separately from video creation rights."
 ---
 
 ## When to Use

@@ -5,9 +5,9 @@ category: development
 risk: safe
 source: community
 date_added: "2026-03-05"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6b2f69b9d7d58ac01d01566b3f3ff768b8a3fe67/skills/bug-hunter/SKILL.md"
-license_attribution: "Historical entry for bug-hunter. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6b2f69b9d7d58ac01d01566b3f3ff768b8a3fe67/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #205. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Bug Hunter

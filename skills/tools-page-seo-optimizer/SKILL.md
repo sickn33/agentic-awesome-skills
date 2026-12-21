@@ -10,9 +10,9 @@ date_added: "2026-06-19"
 tags: [seo, tools-pages, product-pages, duplicate-content, content-registry, meta-tags, internal-linking, url-slugs, e-e-a-t, framework-agnostic]
 tools: [claude-code, cursor, codex-cli, gemini-cli, opencode]
 version: 1.0.0
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/231a8f608adf775be501bd34e636d2dafae817cd/skills/tools-page-seo-optimizer/SKILL.md"
-license_attribution: "PR #722 submitted by WHOISABHISHEKADHIKARI. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/231a8f608adf775be501bd34e636d2dafae817cd/LICENSE-CONTENT"
+license_attribution: "Guide submitted by WHOISABHISHEKADHIKARI in PR #722. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Tools Page SEO Optimizer

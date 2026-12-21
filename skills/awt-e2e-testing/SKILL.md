@@ -4,9 +4,9 @@ description: "Specify and verify a browser scenario for a configured AI Watch Te
 risk: critical
 source: "https://github.com/ksgisang/awt-skill"
 date_added: "2026-03-16"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eacd1d6238307cabf4ce4bc13c1567ca4e5b53fc/skills/awt-e2e-testing/SKILL.md"
-license_attribution: "Source lead: ksgisang/awt-skill. The source project has an AGPL notice. Confirm its scope and the matching guide revision before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/87b76a6084fa1f194041f2bf931451a248c8a662/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2843. The upstream project has separate AGPL terms. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Awt E2E Testing

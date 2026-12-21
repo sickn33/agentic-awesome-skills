@@ -4,9 +4,9 @@ description: "Install and configure the Manifest observability plugin for your a
 risk: critical
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/91590d2f230ce1fc777ff3c864efa4ddcc84f39e/skills/manifest/SKILL.md"
-license_attribution: "Historical entry for manifest. Trace the original author and obtain terms for the guide before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f4d96f8fa78fe80584afed8b74e8fcfc59dbb350/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1928. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Manifest setup and verification

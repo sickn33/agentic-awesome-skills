@@ -5,9 +5,9 @@ category: planning
 risk: critical
 source: community
 date_added: "2026-03-10"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/445f71d134fc8a764a97c3b88fb0b1e02d9f1a82/skills/blueprint/SKILL.md"
-license_attribution: "Source lead: antbotlab/blueprint. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/445f71d134fc8a764a97c3b88fb0b1e02d9f1a82/LICENSE"
+license_attribution: "Guide submitted by antbotlab in PR #259. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Blueprint — Construction Plan Generator

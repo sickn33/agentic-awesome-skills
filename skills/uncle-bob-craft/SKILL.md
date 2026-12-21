@@ -8,9 +8,9 @@ date_added: "2026-03-06"
 author: antigravity-contributors
 tags: [clean-code, clean-architecture, solid, code-review, craftsmanship, uncle-bob]
 tools: [claude, cursor, gemini]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d2d16ed13e0d835341b5644bba58a9fbc6b688a4/skills/uncle-bob-craft/SKILL.md"
-license_attribution: "Historical entry for uncle-bob-craft. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/563001b22ba64c8f3bdea29a5b41308388dd029e/LICENSE"
+license_attribution: "Guide submitted by sraphaz in PR #225. Credited to antigravity-contributors. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Uncle Bob Craft

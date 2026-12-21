@@ -4,9 +4,9 @@ description: Rewrites unprofessional code comments into clear ones and performs 
 risk: critical
 source: community
 date_added: "2026-07-02"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9f2fcca796666965542140b4f2268656f9ec0e06/skills/code-polish/SKILL.md"
-license_attribution: "PR #771 submitted by Prince-1652. Trace the original author and obtain terms for the guide before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9f2fcca796666965542140b4f2268656f9ec0e06/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #771. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Code Polish
