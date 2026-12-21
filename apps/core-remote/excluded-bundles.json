@@ -80,7 +80,7 @@
     "reason": "The anti-debugging playbook includes bypass and patching guidance beyond safe introductory material."
   },
   "antigravity-maintainer-batch-release": {
-    "fingerprint": "sha256-6fc998c33ba330e33a75c8b7ca5f2f7af74925f42191bce8fbd6d4486b702715",
+    "fingerprint": "sha256-b8c09c537d4e96af0b1d6bcc0d28d7d7465bfeeb1a385dcfac860d25e0615428",
     "reason": "Verified the full maintenance contract and protected workflow. Merge, branch removal and publication procedures require maintainer authority."
   },
   "api-fuzzing-bug-bounty": {
