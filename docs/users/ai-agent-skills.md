@@ -10,7 +10,7 @@ Suppose a CSV import splits `"Rome, Italy"` into two columns. The right skill de
 | Prevent the bug from returning | [Test-driven development](https://aaskills.tech/skill/test-driven-development/) | A regression test that fails before the fix and passes afterwards |
 | Plan support for another CSV dialect | [Concise planning](https://aaskills.tech/skill/concise-planning/) | A checklist covering the parser, existing files and compatibility tests |
 
-[Browse the skill catalog](https://aaskills.tech/core/) or [choose your coding agent](#start-with-a-tool-specific-guide).
+[Browse the skill catalog](https://aaskills.tech/core/), [compare candidates for a development project](choosing-agent-skills.md) or [choose your coding agent](#start-with-a-tool-specific-guide).
 
 ## A practical first example
 
@@ -81,6 +81,7 @@ The agent uses `compose_stack` to record exact IDs in `aas-stack.json`; the CLI 
 
 ## Compare catalogs and distribution models
 
+- [Agentic Awesome Skills vs skills.sh](aas-vs-skills-sh.md)
 - [`agentic-awesome-skills-vs-awesome-claude-skills.md`](agentic-awesome-skills-vs-awesome-claude-skills.md)
 - [`best-claude-code-skills-github.md`](best-claude-code-skills-github.md)
 - [`best-cursor-skills-github.md`](best-cursor-skills-github.md)

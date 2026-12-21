@@ -337,7 +337,7 @@
   {
     "path": "/plugins/aas-core/support/",
     "title": "AAS Core support",
-    "description": "Get help with the AAS Core remote plugin or privately report a security issue.",
+    "description": "Get help with the AAS Core plugin for Codex and ChatGPT. Find troubleshooting steps, public issue reporting and private security contacts.",
     "intro": "Get help with AAS Core.",
     "lede": "Publisher: Niccolò Lucioli. Community support for the free remote preview.",
     "sections": [
@@ -468,7 +468,7 @@
   {
     "path": "/contribute/",
     "title": "Support & contribute",
-    "description": "Sponsor AAS, contribute skills and code, improve the guides or help test the project.",
+    "description": "Contribute a skill, improve a setup guide, report a reproducible issue or support Agentic Awesome Skills. Find templates and project guidelines on GitHub.",
     "sections": [
       {
         "title": "Sponsor AAS",
@@ -506,13 +506,13 @@
       }
     ],
     "intro": "Support and contribute to AAS",
-    "lede": "Sponsor AAS, contribute skills and code, improve the guides or help test the project."
+    "lede": "Contribute a skill, improve a setup guide, report a reproducible issue or support Agentic Awesome Skills. Find templates and project guidelines on GitHub."
   },
   {
     "path": "/changelog/",
     "title": "Changelog",
     "intro": "AAS Changelog",
-    "description": "Browse published AAS releases and original release notes.",
+    "description": "Browse the Agentic Awesome Skills release archive by version or year. Find skill additions, installation changes and links to the original GitHub release notes.",
     "lede": "Browse published AAS releases by version or year.",
     "sections": [
       {
@@ -531,12 +531,12 @@
     "path": "/aas-core/",
     "title": "AAS Core",
     "intro": "AAS Core",
-    "description": "Set up AAS Core from a GitHub release checkout so your coding agent can search the full catalog, select skills and preview a plan.",
-    "lede": "AAS Core validates a selection and previews a plan before installation.",
+    "description": "Compare the AAS Core plugin for ChatGPT and Codex with local MCP setup. See which skill files each can read and how to preview a plan before installation.",
+    "lede": "Your agent finds and chooses skills. AAS Core checks the selection and returns a stack for you to review before installation.",
     "sections": [
       {
         "title": "Recorded example",
-        "body": "Review an MCP contract with an agent-selected stack and a saved plan.",
+        "body": "Review an MCP contract with an agent-selected stack and a saved plan. Inspect the skill IDs, project target and proposed file changes in Workbench.",
         "links": [
           {
             "label": "Open Workbench",

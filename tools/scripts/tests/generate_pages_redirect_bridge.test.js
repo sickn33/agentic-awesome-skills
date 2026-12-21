@@ -67,6 +67,8 @@ try {
     `${current}plugins/aas-core/privacy/`,
     `${current}plugins/aas-core/terms/`,
     `${current}plugins/aas-core/support/`,
+    `${current}research/`,
+    `${current}directory/`,
     `${current}docs/`,
     `${current}docs/getting-started/`,
   ];

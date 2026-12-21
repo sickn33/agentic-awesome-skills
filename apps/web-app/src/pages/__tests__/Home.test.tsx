@@ -107,7 +107,7 @@ describe('Home', () => {
         level: 1,
         name: /Find the skills for your next project./i,
       })).toBeInTheDocument();
-      expect(screen.getByText(/Compare a few candidates/)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Compare a few candidates' })).toHaveAttribute('href', '/docs/choosing-agent-skills/');
       expect(screen.getByRole('navigation', { name: 'Catalog views' })).toBeInTheDocument();
       expect(screen.getByText(/What is the difference between skills and MCP tools/i)).toBeInTheDocument();
       expect(document.querySelector('meta[property="og:title"]')).toHaveAttribute(

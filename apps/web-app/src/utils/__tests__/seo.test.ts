@@ -114,7 +114,8 @@ describe('SEO helpers', () => {
     const meta = buildSkillMeta(skill, '/skill/react-patterns');
 
     expect(meta.title).toContain('react-patterns');
-    expect(meta.description).toBe('Learn practical React patterns.');
+    expect(meta.description).toMatch(/^Learn practical React patterns\. Review .*@react /);
+    expect(meta.description.length).toBeLessThanOrEqual(160);
     expect(meta.ogDescription).toBe(meta.description);
     expect(meta.canonicalPath).toBe('/skill/react-patterns');
     expect(meta.ogTitle).toContain('@react-patterns');

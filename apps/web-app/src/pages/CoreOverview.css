@@ -109,3 +109,20 @@
 @media(prefers-reduced-motion:reduce){.core-page :is(a,button){transition:none}}
 
 .core-connect{background:#141414}.core-hosts button[aria-pressed=true]{background:#242424;border-bottom-color:#64eee7}.core-hosts button:hover{background:#202020}.core-step-label,.core-inline-link{color:#64eee7}
+
+.core-compare { padding-block: 48px; }
+.core-compare-table { overflow-x: auto; margin: 24px 0 16px; }
+.core-compare table { width: 100%; min-width: 650px; text-align: left; border-collapse: collapse; }
+.core-compare :is(th,td) { padding: 18px 16px 18px 0; border-bottom: 1px solid #414141; vertical-align: top; }
+.core-compare th { font-weight: 500; }
+.core-compare td { color: var(--core-secondary); }
+.core-compare a { color: #64eee7; text-decoration: underline; text-underline-offset: 4px; }
+.core-answers { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-top: 56px; }
+.core-answers details { border-bottom: 1px solid #414141; }
+.core-answers summary { cursor: pointer; padding: 18px 0; font-size: 19px; }
+.core-answers p { padding-bottom: 20px; max-width: 68ch; }
+@media(max-width:760px) {
+  .core-compare { padding-block: 32px; }
+  .core-answers { display: block; margin-top: 36px; }
+  .core-answers summary { font-size: 17px; }
+}

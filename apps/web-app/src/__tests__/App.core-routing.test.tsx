@@ -12,6 +12,9 @@ it('preserves the old Core overview URL and keeps catalog discovery alongside th
   expect(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getAllByRole('link').map((link) => link.textContent)).toEqual(['Catalog', 'Core', 'Packs', 'Docs', 'Contribute', 'Changelog']);
   expect(screen.getByText('Find skills for this project.')).toBeInTheDocument();
   expect(container.querySelector('.core-demo iframe')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Compare options' })).toHaveAttribute('href', '/aas-core/#compare');
+  expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/aas-core/#connect');
+  expect(container.querySelector('#compare table')).toBeInTheDocument();
   expect(globalThis.fetch).not.toHaveBeenCalled();
 });
 it('preserves an old technical section link as a guide destination', async () => {
