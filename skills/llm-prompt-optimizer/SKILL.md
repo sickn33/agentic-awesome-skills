@@ -4,6 +4,9 @@ description: "Use when improving prompts for any LLM. Applies proven prompt engi
 risk: safe
 source: community
 date_added: "2026-03-04"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2fdb916f9341196f099ad6c01935d9bc43031e4f/skills/llm-prompt-optimizer/SKILL.md"
+license_attribution: "Historical entry for llm-prompt-optimizer. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # LLM Prompt Optimizer

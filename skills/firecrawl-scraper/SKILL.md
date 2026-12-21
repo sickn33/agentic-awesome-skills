@@ -4,6 +4,9 @@ description: "Extract relevant content from authorized public URLs with an exist
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/91f46351be6f134f2d17711630708b2dd005bad4/skills/firecrawl-scraper/SKILL.md"
+license_attribution: "Historical entry for firecrawl-scraper. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Firecrawl Scraper

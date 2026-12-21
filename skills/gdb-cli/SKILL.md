@@ -19,6 +19,9 @@ tools:
 - gemini-cli
 - codex-cli
 - antigravity
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9804329926d08acd143b5863fc0b96d46321f7a6/skills/gdb-cli/SKILL.md"
+license_attribution: "Source lead: cerdore/gdb-cli. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # GDB Debugging Assistant

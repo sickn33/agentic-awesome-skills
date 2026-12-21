@@ -9,6 +9,9 @@ date_added: "2026-04-13"
 author: connerlambden
 tags: [mcp, news, media-bias, stocks, options, finance, research]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/68b3b4a8bbc6f56bd6c3fe34b06f2e4094302d65/skills/helium-mcp/SKILL.md"
+license_attribution: "Source lead: connerlambden/helium-mcp. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # Helium MCP

@@ -7,6 +7,9 @@ source: community
 date_added: "2026-03-10"
 tags: [pipecat, voice, gemini, openai, python]
 tools: [pipecat]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7b9b1095d08e1af7200fe92f396e143195295bf8/skills/pipecat-friday-agent/SKILL.md"
+license_attribution: "PR #261 submitted by taksrules. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Pipecat Friday Agent

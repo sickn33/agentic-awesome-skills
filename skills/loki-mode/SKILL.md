@@ -4,6 +4,9 @@ description: "Use when asked to build from a product spec or PRD with a multi-ag
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8bd204708b66c1d1b2499fa65d416bae348dad57/skills/loki-mode/LICENSE"
+license_attribution: "Loki Mode Contributors, 2025. Retain the MIT license for the original guide. Bundled benchmark patches include GPL notices. Verify third-party terms before reusing this bundle."
 ---
 
 # Loki Mode

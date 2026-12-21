@@ -8,6 +8,9 @@ date_added: "2026-03-20"
 author: FrancyJGLisboa
 tags: [ai, knowledge-extraction, domain-specific, data-moat, mcp, reference-data]
 tools: [claude, cursor, codex, copilot]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/797839cdd480fab0e2c999f362e4ea00ae4b1b76/skills/bdistill-knowledge-extraction/SKILL.md"
+license_attribution: "Source lead: francyjglisboa/bdistill. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # Knowledge Extraction

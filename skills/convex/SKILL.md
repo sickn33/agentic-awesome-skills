@@ -4,6 +4,9 @@ description: "Convex reactive backend expert: schema design, TypeScript function
 risk: safe
 source: "https://docs.convex.dev"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1f9d51f99f2aaa492d5872aa5607f123e63f9e35/skills/convex/SKILL.md"
+license_attribution: "Source lead: convex/agent-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match. Check bundled files separately."
 ---
 
 # Convex

@@ -4,6 +4,9 @@ description: "Guide to the external agentMemory MCP server and its dashboard for
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2db2ca8220f4b029950b119ee258dca1bd9da822/skills/agent-memory-mcp/SKILL.md"
+license_attribution: "Historical entry for agent-memory-mcp. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Agent Memory Skill

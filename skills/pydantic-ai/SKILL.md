@@ -8,6 +8,9 @@ date_added: "2026-03-18"
 author: suhaibjanjua
 tags: [pydantic-ai, ai-agents, llm, openai, anthropic, gemini, tool-use, structured-output, python]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae306ce0154ade9a361d5077362d85245a5afbcb/skills/pydantic-ai/SKILL.md"
+license_attribution: "PR #336 submitted by suhaibjanjua. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # PydanticAI — Typed AI Agents in Python

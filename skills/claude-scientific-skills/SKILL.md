@@ -4,6 +4,9 @@ description: "Scientific research and analysis skills"
 risk: safe
 source: "https://github.com/K-Dense-AI/claude-scientific-skills"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/claude-scientific-skills/SKILL.md"
+license_attribution: "Source lead: k-dense-ai/scientific-agent-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Claude Scientific Skills

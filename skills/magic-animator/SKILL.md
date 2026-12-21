@@ -4,6 +4,9 @@ description: AI-powered animation tool for creating motion in logos, UI, icons, 
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e00397cb5cb0e9e8ebb085b9c5f320d1fadcd48a/skills/magic-animator/SKILL.md"
+license_attribution: "Historical entry for magic-animator. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Magic Animator Skill

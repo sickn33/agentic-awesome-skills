@@ -5,6 +5,9 @@ category: development
 risk: safe
 source: community
 date_added: "2026-03-05"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f358ad2c4dacfdcf54bee0dede7e3cddbe50c433/skills/codebase-audit-pre-push/SKILL.md"
+license_attribution: "Historical entry for codebase-audit-pre-push. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Pre-Push Codebase Audit

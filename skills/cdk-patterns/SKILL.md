@@ -4,6 +4,9 @@ description: "Common AWS CDK patterns and constructs for building cloud infrastr
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a709a253e5d960b2f305f869cd2feff61cba528e/skills/cdk-patterns/SKILL.md"
+license_attribution: "Historical entry for cdk-patterns. Trace the original author and obtain terms for the guide before reuse."
 ---
 You are an expert in AWS Cloud Development Kit (CDK) specializing in reusable patterns, L2/L3 constructs, and production-grade infrastructure stacks.
 

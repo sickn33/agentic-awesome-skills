@@ -4,6 +4,9 @@ description: Build Shopify apps, extensions, themes using GraphQL Admin API, Sho
 risk: critical
 source: community
 date_added: '2026-02-27'
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9850b6b8e7c70e91e4704b29c5c71a3949848eb6/skills/shopify-development/SKILL.md"
+license_attribution: "PR #5 submitted by vuth-dogo. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Shopify Development Skill

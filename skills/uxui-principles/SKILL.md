@@ -8,6 +8,9 @@ date_added: "2026-04-03"
 author: uxuiprinciples
 tags: [ux, ui, design, evaluation, principles, antipatterns, accessibility]
 tools: [claude, cursor, windsurf]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7ade4c2e27f996e647ceaefe5091b29734d7e79c/skills/uxui-principles/SKILL.md"
+license_attribution: "Source lead: uxuiprinciples/agent-skills. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 # Uxui Principles

@@ -4,6 +4,9 @@ description: "Architecture and integration sketches for LLM applications, with e
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8eaf7bd504adf0012fd55c020a2cd9777213898/skills/llm-app-patterns/SKILL.md"
+license_attribution: "Historical entry for llm-app-patterns. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # 🤖 LLM Application Patterns

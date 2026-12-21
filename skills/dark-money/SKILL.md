@@ -12,6 +12,9 @@ tags:
   - shopping
   - finance
   - mcp
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/171a5ce2a2ec2735e88191933182902bf31367bd/skills/dark-money/SKILL.md"
+license_attribution: "Source lead: jamesdamonstone/dark-money-mcp. Confirm rights to the guide separately from the service or client software."
 ---
 
 # Dark Money

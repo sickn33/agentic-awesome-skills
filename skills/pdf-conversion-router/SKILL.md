@@ -7,6 +7,9 @@ date_added: "2026-05-23"
 metadata:
   category: technique
   triggers: pdf conversion, convert pdf, pdf to markdown, pdf to html, pdf to text, pdf to json, pdf to docx, OCR pdf, slide deck pdf, medical pdf, scanned pdf
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/59c37cc351882eedf12aa0e6a636368439c9b761/skills/pdf-conversion-router/SKILL.md"
+license_attribution: "Historical entry for pdf-conversion-router. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # PDF Conversion Router

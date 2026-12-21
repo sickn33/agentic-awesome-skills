@@ -8,6 +8,9 @@ date_added: "2026-03-18"
 author: suhaibjanjua
 tags: [hono, edge, cloudflare-workers, bun, deno, api, typescript, web-standards]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae306ce0154ade9a361d5077362d85245a5afbcb/skills/hono/SKILL.md"
+license_attribution: "PR #336 submitted by suhaibjanjua. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Hono Web Framework

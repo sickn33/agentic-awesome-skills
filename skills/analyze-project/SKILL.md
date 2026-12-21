@@ -6,6 +6,9 @@ source: community
 date_added: "2026-03-14"
 version: "1.0"
 tags: [analysis, diagnostics, meta, root-cause, project-health, session-review]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/80abf0f4d66a3b2d9017111cfa0b225068529993/skills/analyze-project/SKILL.md"
+license_attribution: "PR #297 submitted by Gizzant. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # /analyze-project — Root Cause Analyst Workflow

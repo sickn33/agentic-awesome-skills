@@ -4,6 +4,9 @@ description: "Use mmx to generate text, images, video, speech, and music via the
 risk: critical
 source: "https://github.com/MiniMax-AI/cli"
 date_added: "2026-04-14"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d7a20a0b4d7326bfa9e76f7d532f1c55de404e90/skills/mmx-cli/SKILL.md"
+license_attribution: "Source lead: minimax-ai/cli. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 # MiniMax CLI — Agent Skill Guide

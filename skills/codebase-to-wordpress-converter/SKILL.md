@@ -5,6 +5,9 @@ risk: safe
 source: community
 date_added: "2026-04-12"
 author: WHOISABHISHEKADHIKARI
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d5a952726d05dab36dd2d0a7ee5301a67fc6a768/skills/codebase-to-wordpress-converter/SKILL.md"
+license_attribution: "PR #495 submitted by WHOISABHISHEKADHIKARI. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Codebase to WordPress Converter

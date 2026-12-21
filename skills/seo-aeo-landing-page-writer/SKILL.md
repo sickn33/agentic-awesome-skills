@@ -4,6 +4,9 @@ description: "Writes or improves conversion-focused landing pages for products, 
 risk: safe
 source: community
 date_added: "2026-04-01"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4961ce5ed5b05149a9cad3c27baa9b1f1910ed2f/skills/seo-aeo-landing-page-writer/SKILL.md"
+license_attribution: "PR #446 submitted by prewsh. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 

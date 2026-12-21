@@ -4,6 +4,9 @@ description: AI-powered product design tool for transforming sketches into full-
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e00397cb5cb0e9e8ebb085b9c5f320d1fadcd48a/skills/vizcom/SKILL.md"
+license_attribution: "Historical entry for vizcom. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Vizcom Skill

@@ -8,6 +8,9 @@ date_added: "2026-03-09"
 author: kennyzheng-builds
 tags: [video, ai, memories, social-media, youtube, tiktok, analysis]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bef8d36facac7a6b66fd0b1791e50b0ff8ff0e51/skills/seek-and-analyze-video/SKILL.md"
+license_attribution: "Source lead: kennyzheng-builds/seek-and-analyze-video. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 ## When to Use

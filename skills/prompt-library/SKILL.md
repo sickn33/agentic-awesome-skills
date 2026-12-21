@@ -4,6 +4,9 @@ description: "A comprehensive collection of battle-tested prompts inspired by [a
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8eaf7bd504adf0012fd55c020a2cd9777213898/skills/prompt-library/SKILL.md"
+license_attribution: "Historical entry for prompt-library. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # 📝 Prompt Library

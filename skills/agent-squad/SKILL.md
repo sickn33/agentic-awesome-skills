@@ -8,6 +8,9 @@ role: Orchestrator / Agent Panel
 phase: all
 squad: agent-squad
 version: 1.0
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f453efb7b6e8a72710767ba847b1788f0c01f79e/skills/agent-squad/SKILL.md"
+license_attribution: "PR #669 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Main Agent — The Orchestrator

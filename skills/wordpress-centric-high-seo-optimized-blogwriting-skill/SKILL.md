@@ -10,6 +10,9 @@ author: Whoisabhishekadhikari
 tags: [writing, blog, seo, content, wordpress]
 tools: [claude, cursor, gemini]
 version: 1.1.0
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/92dd75a28ea020eb5586bf6c1ca0e76d7974e464/skills/wordpress-centric-high-seo-optimized-blogwriting-skill/SKILL.md"
+license_attribution: "PR #494 submitted by WHOISABHISHEKADHIKARI. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # WordPress SEO Blog Writing Skill

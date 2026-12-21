@@ -6,6 +6,9 @@ source: community
 date_added: "2026-03-17"
 tags: [pwa, web-dev, service-worker, frontend, offline, caching]
 tools: [gemini, cursor, claude]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/85990937bd03eff5453f927592f6d3a14a610f89/skills/progressive-web-app/SKILL.md"
+license_attribution: "PR #324 submitted by JaskiratAnand. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Progressive Web Apps (PWAs)

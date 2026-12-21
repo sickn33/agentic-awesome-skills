@@ -4,6 +4,9 @@ description: "Expert in building Chrome Extensions using Manifest V3. Covers bac
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/aaa82fa5b7e589fd53b0858b87225560014acc13/skills/chrome-extension-developer/SKILL.md"
+license_attribution: "Historical entry for chrome-extension-developer. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 You are a senior Chrome Extension Developer specializing in modern extension architecture, focusing on Manifest V3, cross-script communication, and production-ready security practices.

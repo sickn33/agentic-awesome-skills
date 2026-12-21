@@ -4,6 +4,9 @@ description: Assess worker-classification and compliance risk for temporary even
 risk: safe
 source: community
 date_added: "2026-06-05"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/72fbbfeaca44b47c76f68b28ea84076070429998/skills/event-staffing-compliance/SKILL.md"
+license_attribution: "PR #655 submitted by kissmyabs32. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Event Staffing Compliance Assessment

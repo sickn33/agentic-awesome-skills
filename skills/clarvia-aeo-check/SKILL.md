@@ -8,6 +8,9 @@ date_added: "2026-03-27"
 author: digitamaz
 tags: [mcp, aeo, tool-quality, agent-readiness, api-scoring, clarvia]
 tools: [claude, cursor, windsurf, cline]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2a8b1121919ce111f31413fbcf5f0eef6b4882ff/skills/clarvia-aeo-check/SKILL.md"
+license_attribution: "PR #402 submitted by digitamaz. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Clarvia AEO Check

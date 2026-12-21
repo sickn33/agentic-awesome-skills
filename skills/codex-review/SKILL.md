@@ -4,6 +4,9 @@ description: "Review a concrete code change for reproducible defects and prepare
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/91f46351be6f134f2d17711630708b2dd005bad4/skills/codex-review/SKILL.md"
+license_attribution: "Source lead: benedictking/codex-review. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Codex Review

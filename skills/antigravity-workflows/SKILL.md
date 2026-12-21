@@ -4,6 +4,9 @@ description: "Use when asked to ship a SaaS MVP, audit application security, bui
 risk: none
 source: self
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c44f0f6505b839097df76daf86a08bd482bdd41c/skills/antigravity-workflows/SKILL.md"
+license_attribution: "Historical entry for antigravity-workflows. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Antigravity Workflows

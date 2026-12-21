@@ -4,6 +4,9 @@ description: "Expert guide on prompt engineering patterns, best practices, and o
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/prompt-engineering/SKILL.md"
+license_attribution: "Historical entry for prompt-engineering. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Prompt Engineering Patterns

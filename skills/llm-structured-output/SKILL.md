@@ -5,6 +5,9 @@ description: >
 risk: safe
 source: community
 date_added: "2026-03-12"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9a247de5d8b78ca645f08dc971f5ff1ac7922045/skills/llm-structured-output/SKILL.md"
+license_attribution: "PR #280 submitted by sx4im. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # LLM Structured Output

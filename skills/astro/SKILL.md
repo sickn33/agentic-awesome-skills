@@ -8,6 +8,9 @@ date_added: "2026-03-18"
 author: suhaibjanjua
 tags: [astro, ssg, ssr, islands, content, markdown, mdx, performance]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae306ce0154ade9a361d5077362d85245a5afbcb/skills/astro/SKILL.md"
+license_attribution: "PR #336 submitted by suhaibjanjua. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Astro Web Framework

@@ -4,6 +4,9 @@ description: "Master Git hooks setup with Husky, lint-staged, pre-commit framewo
 risk: critical
 source: community
 date_added: "2026-03-07"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/507aa4ac140721da659386cf49ca5abf7c4e8e05/skills/git-hooks-automation/SKILL.md"
+license_attribution: "PR #223 submitted by sx4im. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Git Hooks Automation

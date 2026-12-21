@@ -4,6 +4,9 @@ description: "Skill for discovering and researching autonomous AI agents, tools,
 risk: safe
 source: agentfolio.io
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9d741b6b2fcf0b00de79f682b93559978b84d0ae/skills/agentfolio/SKILL.md"
+license_attribution: "Source lead: agentfolio.io. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # AgentFolio

@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/skills/stability-ai/SKILL.md"
+license_attribution: "PR #217 credits renat. Confirm the author grant and the scope of any supporting material."
 ---
 
 # Stability AI — Gerador de Imagens Profissional

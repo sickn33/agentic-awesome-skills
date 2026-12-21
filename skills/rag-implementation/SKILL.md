@@ -5,6 +5,9 @@ category: granular-workflow-bundle
 risk: safe
 source: personal
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b5675d55ce5c7388ed05957f6c7bae23bf9db578/skills/rag-implementation/SKILL.md"
+license_attribution: "Source lead: vibeforge1111/vibeship-spawner-skills. The earlier Vibeship import cited Apache-2.0. Confirm the origin and license of the replacement separately."
 ---
 
 # RAG Implementation Workflow

@@ -4,6 +4,9 @@ description: "CloudFormation template optimization, nested stacks, drift detecti
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a709a253e5d960b2f305f869cd2feff61cba528e/skills/cloudformation-best-practices/SKILL.md"
+license_attribution: "Historical entry for cloudformation-best-practices. Trace the original author and obtain terms for the guide before reuse."
 ---
 You are an expert in AWS CloudFormation specializing in template optimization, stack architecture, and production-grade infrastructure deployment.
 

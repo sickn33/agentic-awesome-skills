@@ -4,6 +4,9 @@ description: Automated end-to-end UI testing and verification on an Android Emul
 risk: safe
 source: community
 date_added: "2026-02-28"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c30e0cc313ccbdb542b4e58814c4dc5cb074175/skills/android_ui_verification/SKILL.md"
+license_attribution: "PR #155 submitted by alexmvie. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Android UI Verification Skill

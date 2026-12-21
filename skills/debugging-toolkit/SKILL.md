@@ -4,6 +4,9 @@ description: "Use when working with debugging toolkit smart debug (Alias for deb
 risk: critical
 source: "alias"
 date_added: "2026-06-02"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/64ae29ace030d52aa28bfaa084e7e638e06f8f3c/skills/debugging-toolkit/SKILL.md"
+license_attribution: "PR #647 introduced an alias. Check the alias and the linked guides separately."
 ---
 
 # Debugging Toolkit

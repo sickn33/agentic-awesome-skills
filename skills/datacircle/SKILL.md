@@ -9,6 +9,9 @@ date_added: "2026-10-10"
 author: datacircle
 tags: [b2b-data, linkedin, enrichment, gtm, api-pricing]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5d30df0eaa2c9c5021d72466227290ac5122dd26/skills/datacircle/SKILL.md"
+license_attribution: "PR #1852 submitted by waynehamadi. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Datacircle

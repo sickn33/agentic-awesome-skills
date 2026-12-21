@@ -4,6 +4,9 @@ description: "Publish articles to X/Twitter"
 risk: critical
 source: "https://github.com/wshuyi/x-article-publisher-skill"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/x-article-publisher-skill/SKILL.md"
+license_attribution: "Source lead: wshuyi/x-article-publisher-skill. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # X Article Publisher Skill

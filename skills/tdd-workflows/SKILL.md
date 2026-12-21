@@ -4,6 +4,9 @@ description: "Use when working with tdd workflows tdd cycle (Alias for tdd-workf
 risk: none
 source: "alias"
 date_added: "2026-06-02"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/64ae29ace030d52aa28bfaa084e7e638e06f8f3c/skills/tdd-workflows/SKILL.md"
+license_attribution: "PR #647 introduced an alias. Check the alias and the linked guides separately."
 ---
 
 # Tdd Workflows

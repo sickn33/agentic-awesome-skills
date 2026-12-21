@@ -4,6 +4,9 @@ description: "Upscale and enhance image and video resolution using AI"
 risk: critical
 source: "https://github.com/fal-ai-community/skills/blob/main/skills/claude.ai/fal-upscale/SKILL.md"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/fal-upscale/SKILL.md"
+license_attribution: "Source lead: fal-ai-community/skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Fal Upscale

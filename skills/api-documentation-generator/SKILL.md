@@ -4,6 +4,9 @@ description: "Generate comprehensive, developer-friendly API documentation from 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/13bdb4970c6d3797b1088bd9f752853888b3d519/skills/api-documentation-generator/SKILL.md"
+license_attribution: "Historical entry for api-documentation-generator. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # API Documentation Generator

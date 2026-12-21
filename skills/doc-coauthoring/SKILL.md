@@ -4,6 +4,9 @@ description: "This skill provides a structured workflow for guiding users throug
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/doc-coauthoring/SKILL.md"
+license_attribution: "Source lead: guanyang/open-agent-hub. Confirm the original author and applicable notice independently of the Open Agent Hub collection."
 ---
 
 # Doc Co-Authoring Workflow

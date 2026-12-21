@@ -4,6 +4,9 @@ description: "Build real-time conversational AI voice engines using async worker
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d972c4fa3ac9da01161e6e8e2be266d8434adb37/skills/voice-ai-engine-development/SKILL.md"
+license_attribution: "Historical entry for voice-ai-engine-development. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Voice AI Engine Development

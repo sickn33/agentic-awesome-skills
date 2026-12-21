@@ -4,6 +4,9 @@ description: "Modo Elite Coder + UX Pixel-Perfect otimizado especificamente para
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/be8d2847341575172aaf5f42c91776325a595893/skills/nerdzao-elite-gemini-high/SKILL.md"
+license_attribution: "Historical entry for nerdzao-elite-gemini-high. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # @nerdzao-elite-gemini-high

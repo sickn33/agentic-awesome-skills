@@ -10,6 +10,9 @@ date_added: "2026-05-13"
 author: yundu-ai
 tags: [xiaohongshu, chinese-market, content-strategy, social-media, marketing, 红书, 小红书]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/66b7acb4dce0b3dfa532e8ebadd1a4917b527ddb/skills/xiaohongshu-content-strategist/SKILL.md"
+license_attribution: "Source lead: demo112/yunqu-ai-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Xiaohongshu Content Strategist
