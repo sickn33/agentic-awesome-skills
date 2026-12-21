@@ -22,6 +22,7 @@ it.each([
     expect(screen.getByText(/An MCP DELETE request/)).toHaveTextContent('An audited selection expires independently');
     expect(screen.getByText(/Neon Postgres in Frankfurt/)).toHaveTextContent('pseudonymous tag');
     expect(screen.getByText(/Neither query sends Neon/)).toHaveTextContent('selection evidence');
+    expect(screen.getByText(/Search codes group calls/)).toHaveTextContent('An empty search counts without its query');
     expect(screen.getByText(/midnight UTC/)).toHaveTextContent('30 days');
     expect(screen.getByRole('link', { name: /Remote service privacy notice/ })).toHaveAttribute('href',
       'https://aas-core.aas-core-remote.workers.dev/privacy');
