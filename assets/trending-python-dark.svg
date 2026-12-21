@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="216" height="64" viewBox="0 0 216 64" fill="none">
-  <title>GitHub Trending · Python Peak #2 · 20 Dec 2026</title>
+  <title>GitHub Trending · Python Peak #1 · 21 Dec 2026</title>
   <defs>
     <linearGradient id="card" x2="100%" y2="100%">
       <stop stop-color="#303339"/>
@@ -11,6 +11,6 @@
   <g fill="#71baff"><path d="M10 36h10v14H10zm13-10h10v24H23zm13-10h10v34H36z"/></g>
   <g font-family="Arial, Helvetica, sans-serif">
     <text x="58" y="24" font-size="8.5" font-weight="600" letter-spacing="1.45" fill="#71baff">GITHUB TRENDING</text>
-    <text x="58" y="46" font-size="16" font-weight="bold" fill="#f0f3f6">Python Peak #2</text>
+    <text x="58" y="46" font-size="16" font-weight="bold" fill="#f0f3f6">Python Peak #1</text>
   </g>
 </svg>
