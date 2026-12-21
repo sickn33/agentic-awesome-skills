@@ -8,15 +8,25 @@ function terms(text) {
     .filter(term => term.length >= 3 && !generic.has(term) && !/^\d+$/.test(term)));
 }
 
-// The two editing guides have distinct language scopes. Name the difference
-// explicitly and never offer a link to a missing entry.
-const writingLinks = new Map([
+// Offer a specific next task only where it complements the current one.
+// These prompts live outside authors' instructions and never launch a tool.
+const taskLinks = new Map([
   ['avoid-ai-writing', { id: 'de-ai-writer', label: 'Editing Chinese text? See de-ai-writer' }],
   ['de-ai-writer', { id: 'avoid-ai-writing', label: 'Review repetitive prose with avoid-ai-writing' }],
+  ['expo-deployment', { id: 'eas-app-stores', label: 'Check signing and store submission requirements' }],
+  ['expo-dev-client', { id: 'upgrading-expo', label: 'Fix dependency issues during an Expo SDK upgrade' }],
+  ['devcontainer-setup', { id: 'devcontainers-nix', label: 'Compare Dev Containers with Nix and Devbox' }],
+  ['codex-subagent', { id: 'codex-profiles', label: 'Keep separate Codex profiles for different projects' }],
+  ['selenium-skill', { id: 'robot-framework-skill', label: 'Prefer keyword-driven tests? Explore Robot Framework' }],
+  ['high-end-visual-design', { id: 'design-spells', label: 'Explore examples of interface micro-interactions' }],
+  ['unity-developer', { id: 'unity-ai-game-creator', label: 'Plan a Unity scene and its assets from a game idea' }],
+  ['gpu-server-management', { id: 'remote-gpu-trainer', label: 'Plan checkpoints and shutdown for a remote training job' }],
+  ['fal-image-edit', { id: 'photopea-embedded-editor', label: 'Need manual editing controls? Embed Photopea in a web app' }],
+  ['debugger', { id: 'falsify', label: 'Test what would disprove your root-cause hypothesis' }],
 ]);
 
-export function writingAlternative(id, catalog) {
-  const match = writingLinks.get(id);
+export function relatedTask(id, catalog) {
+  const match = taskLinks.get(id);
   return match && catalog.has(match.id) ? match : undefined;
 }
 
@@ -58,7 +68,7 @@ export function buildSimilarSkills(skills) {
     const current = items.get(id);
     if (!current || !current.norm) return [];
     const candidates = new Map();
-    const alternative = writingAlternative(id, items);
+    const alternative = relatedTask(id, items);
     for (const [word, value] of current.weights) {
       for (const other of index.get(word)) {
         if (other !== current && other.skill.id !== alternative?.id && !linked.has(other.skill.id)) {

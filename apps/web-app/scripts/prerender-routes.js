@@ -1,4 +1,4 @@
-import { buildSimilarSkills, writingAlternative } from '../src/utils/similarSkills.js';
+import { buildSimilarSkills, relatedTask } from '../src/utils/similarSkills.js';
 import { webSkillSources } from './web-skill-sources.js';
 import { CoreComparison } from '../src/utils/coreComparison.js';
 import { buildResearchRoute } from './research.js';
@@ -410,7 +410,7 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
   if (!fs.realpathSync(sourcePath).startsWith(skillsRoot)) throw new Error(`Skill source outside catalog: ${skill.id}`);
   const markdown = await fs.promises.readFile(sourcePath, 'utf8');
   const catalog = reviewedTargets(skill.id, skillMap);
-  const alternative = writingAlternative(skill.id, skillMap);
+  const alternative = relatedTask(skill.id, skillMap);
   const similar = findSimilar(skill.id, catalog).map(entry => ({
     href: routeToUrl(`/skill/${encodeURIComponent(entry.id)}`, siteBaseUrl),
     label: `Compare @${entry.id}`,

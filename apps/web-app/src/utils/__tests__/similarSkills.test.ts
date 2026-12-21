@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMockSkill } from '../../factories/skill';
-import { buildSimilarSkills, writingAlternative } from '../similarSkills.js';
+import { buildSimilarSkills, relatedTask } from '../similarSkills.js';
 
 describe('catalog suggestions', () => {
   const skill = (id: string, description = '') => createMockSkill({ id, description, category: 'uncategorized' });
@@ -22,8 +22,10 @@ describe('catalog suggestions', () => {
   });
 
   it('preserves explicit editorial labels and requires a real catalog destination', () => {
-    expect(writingAlternative('avoid-ai-writing', new Set())).toBeUndefined();
-    expect(writingAlternative('avoid-ai-writing', new Set(['de-ai-writer']))?.label).toMatch(/Chinese/);
+    expect(relatedTask('avoid-ai-writing', new Set())).toBeUndefined();
+    expect(relatedTask('avoid-ai-writing', new Set(['de-ai-writer']))?.label).toMatch(/Chinese/);
+    expect(relatedTask('expo-deployment', new Set(['eas-app-stores']))?.label).toMatch(/signing/);
+    expect(relatedTask('devcontainer-setup', new Set(['devcontainers-nix']))?.id).toBe('devcontainers-nix');
     const matches = buildSimilarSkills([skill('avoid-ai-writing'), skill('de-ai-writer'), c]);
     expect(matches('avoid-ai-writing')).toEqual([]);
   });

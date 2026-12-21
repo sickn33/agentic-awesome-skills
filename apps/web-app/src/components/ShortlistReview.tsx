@@ -21,8 +21,7 @@ export function ShortlistReview({ skills, onRemove, onClear, suggestedGoal, shar
   const location = useLocation();
   const [goal, setGoal] = useState('');
   const [target, setTarget] = useState<BriefTarget>('codex:project');
-  const [message, setMessage] = useState('');
-  const [copyFallback, setCopyFallback] = useState('');
+  const [notice, setNotice] = useState<{ key: string; message: string; fallback?: string }>();
   const [shareUrl, setShareUrl] = useState('');
   const [shareMessage, setShareMessage] = useState('');
   const [sharedIdsKey, setSharedIdsKey] = useState('');
@@ -30,6 +29,9 @@ export function ShortlistReview({ skills, onRemove, onClear, suggestedGoal, shar
   const webOnly = skills.filter(skill => isWebOnly(skill.path));
   const idsKey = JSON.stringify(ids);
   const brief = buildShortlistBrief(ids, goal, target);
+  const currentNotice = notice?.key === idsKey ? notice : undefined;
+  const message = currentNotice?.message || '';
+  const copyFallback = currentNotice?.fallback;
 
   async function share() {
     setSharedIdsKey(idsKey);
@@ -51,11 +53,9 @@ export function ShortlistReview({ skills, onRemove, onClear, suggestedGoal, shar
   async function copy(text: string, success: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setCopyFallback('');
-      setMessage(success);
+      setNotice({ key: idsKey, message: success });
     } catch {
-      setCopyFallback(text);
-      setMessage('Clipboard unavailable. Select and copy the text below.');
+      setNotice({ key: idsKey, fallback: text, message: 'Clipboard unavailable. Select and copy the text below.' });
     }
   }
 
@@ -72,7 +72,7 @@ export function ShortlistReview({ skills, onRemove, onClear, suggestedGoal, shar
             <button type="button" aria-label="Copy exact IDs" onClick={() => void copy(ids.join('\n'), 'Canonical skill IDs copied to your clipboard.')}>{message.startsWith('Canonical skill IDs copied') ? 'IDs copied' : 'Copy exact IDs'}</button>
             <button type="button" disabled={ids.length > MAX_SHARED_SKILLS} onClick={() => void share()}>Share selection</button>
             <ConfirmRemoval key={idsKey} label="Clear shortlist" confirm="Clear all selected skills"
-              onConfirm={() => { onClear(); setMessage(''); setCopyFallback(''); }} />
+              onConfirm={() => { onClear(); setNotice(undefined); }} />
           </div>
         ) : <p>Add skills from the catalog, compare their requirements, then give your agent a focused brief.</p>}
       </div>
@@ -109,11 +109,11 @@ export function ShortlistReview({ skills, onRemove, onClear, suggestedGoal, shar
           </p> : <InstallationHandoff ids={ids} version={catalogVersion} />}
           <div className="shortlist-review__brief">
             <label htmlFor="shortlist-goal">What do you want to accomplish?
-              <textarea id="shortlist-goal" rows={3} value={goal} placeholder="Describe the outcome and constraints for your project" onChange={(event) => { setGoal(event.target.value); setMessage(''); }} />
+              <textarea id="shortlist-goal" rows={3} value={goal} placeholder="Describe the outcome and constraints for your project" onChange={(event) => { setGoal(event.target.value); setNotice(undefined); }} />
             </label>
-            {suggestedGoal && suggestedGoal !== goal ? <button type="button" onClick={() => { setGoal(suggestedGoal); setMessage('Discovery goal added to the brief.'); }}>Use discovery goal in brief</button> : null}
+            {suggestedGoal && suggestedGoal !== goal ? <button type="button" onClick={() => { setGoal(suggestedGoal); setNotice({ key: idsKey, message: 'Discovery goal added to the brief.' }); }}>Use discovery goal in brief</button> : null}
             <label htmlFor="shortlist-target">Target
-              <select id="shortlist-target" value={target} onChange={(event) => { setTarget(event.target.value as BriefTarget); setMessage(''); }}>
+              <select id="shortlist-target" value={target} onChange={(event) => { setTarget(event.target.value as BriefTarget); setNotice(undefined); }}>
                 <option value="codex:project">Codex · this project</option>
                 <option value="claude:project">Claude · this project</option>
               </select>

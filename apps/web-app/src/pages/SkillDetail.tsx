@@ -12,7 +12,7 @@ import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
 import { getSkillNavigation, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
 import { catalogVersion, skillBundleUrl, webSkillCommit } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
-import { buildSimilarSkills, writingAlternative } from '../utils/similarSkills.js';
+import { buildSimilarSkills, relatedTask } from '../utils/similarSkills.js';
 import { writingGuide } from '../utils/skillDescription.js';
 import { SkillRequirements } from '../components/SkillRequirements';
 import remarkGfm from 'remark-gfm';
@@ -167,7 +167,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
   const recommendedSkills = useMemo(
     () => skill ? findSimilar(skill.id, linked) : [], [skill, linked, findSimilar],
   );
-  const alternative = skill && writingAlternative(skill.id, catalogIds);
+  const alternative = skill && relatedTask(skill.id, catalogIds);
 
   useEffect(() => {
     if (contextLoading || !skill) return;
