@@ -1,3 +1,4 @@
+import { searchCode } from "./search-code.mjs";
 import { DurableObject } from "cloudflare:workers";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -666,6 +667,9 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
     result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
   if (result === null) return new Response(null, { status: 202 });
   if (complete && result.result) result.result = complete(result.result);
+  const page = result.result?.structuredContent;
+  const search = body.method === "tools/call" && body.params?.name === "search_skills"
+    && !result.error && !result.result?.isError && page?.status === "complete";
   return json(result, complete && result.error?.code === -32601 ? 404 : 200, {
     "x-asset-ms": String(timing.assets),
     "x-outcome":
@@ -674,7 +678,7 @@ async function dispatch(env, runtime, body, profile, catalog, { smoke, auditExpi
         : result.result?.structuredContent?.totalMatches === 0
           ? "empty"
           : "success",
-    "x-code":
+    "x-code": search ? searchCode(profile, args ?? {}, page) :
       result.result?.structuredContent?.code ||
       String(result.error?.code || "ok"),
     "x-smoke": smoke ? "1" : "0",
@@ -840,6 +844,9 @@ export default {
         code: result.headers.get("x-code") || String(result.status),
         elapsedMs: dispatchMs,
       };
+      // Include the outer transport even for requests forwarded to an audit session.
+      if (tool === "search_skills" && observation.code.startsWith("AAS_S1_"))
+        observation.code += modern ? "_M" : "_S";
       await metric(ctx, () => ticket
         ? recordNeonTool(config, ticket, observation)
         : guard.recordTool(observation));

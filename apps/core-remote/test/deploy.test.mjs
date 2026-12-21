@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { bindLedger, childEnvironment, deploymentPlan } from "../deploy.cjs";
+import { requireActiveCatalog, bindLedger, childEnvironment, deploymentPlan } from "../deploy.cjs";
 import { quotaConfig, checkLedger } from "../quota.mjs";
 
 const config = quotaConfig({ AAS_QUOTA: JSON.stringify({
@@ -54,5 +54,17 @@ test("the connectivity check refuses a privileged or unexpected connection", asy
     row = row.with(index, value);
     await assert.rejects(checkLedger(config), /restricted ledger/);
     row = saved;
+  }
+});
+
+test("runtime-only deployment rejects catalog and approval drift before publication", () => {
+  const active = { catalogVersion: "1.2.3", catalogDigest: "catalog", reviewedDigest: "approved",
+    reviewedSkills: 2, searchableSkills: 3 };
+  const candidate = { version: "1.2.3", catalogDigest: "catalog", reviewedDigest: "approved",
+    reviewedSkills: 2, skillCount: 3 };
+  requireActiveCatalog(active, candidate);
+  for (const key of Object.keys(candidate)) {
+    assert.throws(() => requireActiveCatalog(active, { ...candidate, [key]: "different" }));
+    assert.throws(() => requireActiveCatalog(active, { ...candidate, [key]: undefined }));
   }
 });

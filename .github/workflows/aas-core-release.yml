@@ -13,6 +13,10 @@ on:
         description: Deploy after validation
         default: false
         type: boolean
+      preserve_catalog:
+        description: Runtime only. Require the active catalog and readable set from the stable tag
+        default: false
+        type: boolean
       bind_admission:
         description: Stage the first verified Free Extended admission ledger on this deployment
         default: false
@@ -33,6 +37,8 @@ jobs:
       !github.event.release.draft && startsWith(github.ref, 'refs/tags/v')) ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-24.04
+    env:
+      AAS_PRESERVE_CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.preserve_catalog }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -59,6 +65,11 @@ jobs:
           candidate="$RUNNER_TEMP/aas-core-candidate"
           git worktree add --detach "$candidate" "$commit"
           git archive HEAD apps/core-remote tools/lib/aas-v1 schemas/aas-v1 | tar -x -C "$candidate"
+          # A runtime-only overlay must use approvals for the published bytes.
+          # Source main can already contain fingerprints for the next catalog.
+          if [[ "$AAS_PRESERVE_CATALOG" == true ]]; then
+            git -C "$candidate" restore --source="$commit" -- apps/core-remote/reviewed-bundles.json apps/core-remote/excluded-bundles.json
+          fi
           cd "$candidate"
           test "$(node -p 'require("./package.json").version')" = "${TAG#v}"
           npm ci --ignore-scripts --audit=false
