@@ -982,6 +982,8 @@ Hosted skills
 
 ### Additional Sources
 
+- **[ReMynd MCP](https://github.com/move37-com/remynd-mcp)**: MIT-licensed MCP server repo that lets Claude Code, Codex or any MCP client read local ReMynd screen history and call transcripts; the desktop app records screen and calls, is proprietary with a free plan, keeps history local by default, and `share_clip` can publish a link only when the user asks. _Disclosure: submitted by a member of the ReMynd team._
+- **[Tains-Max/orca-starter](https://github.com/Tains-Max/orca-starter)**: MIT-licensed plain-Markdown Agent Skill (`SKILL.md` + `1+3` on-demand `references/` in EN/ZH) for Claude Code, Codex, Cursor, Windsurf, Antigravity, and Orca covering a 3-question quota leak check, 4-gate pre-proposal self-checks, 6 hard safety red lines, true-vs-shared quota-pool offloading, and a persistent Never-Again list with zero background daemons or telemetry. _Disclosure: submitted by the upstream maintainer (`Tains-Max`)._
 - **[Mova UI](https://github.com/Undertone0809/mova-ui/tree/main/skills/mova-ui)** provides React components and guidance for animated view transitions.
 - **[Cublet](https://github.com/Undertone0809/Cublet/tree/main/skills/cublet)** provides safe macOS disk space diagnosis and rebuildable cache cleanup workflows for coding agents.
 - **[Revyl](https://github.com/RevylAI/revyl-cli)** offers CLI workflows for testing apps on hosted mobile devices.
