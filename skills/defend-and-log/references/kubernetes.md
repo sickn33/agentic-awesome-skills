@@ -71,6 +71,7 @@ rules:
 [INPUT]
     Name              tail
     Path              /var/log/containers/*.log
+    Tag               kube.*
     Parser            cri
     Mem_Buf_Limit     50MB
     Skip_Long_Lines   On
@@ -80,6 +81,8 @@ rules:
     Match             kube.*
     Exclude           log "(GET|HEAD) /(healthz|readyz|livez|metrics)[^\"]*\" 200"
 ```
+
+The `Tag` is what makes the following `[FILTER]` with `Match kube.*` apply to these container logs at all.
 
 *(Note: verify your container log JSON/CRI field name before enabling the `Exclude` regex so `4xx`/`5xx` health failures are never dropped.)*
 

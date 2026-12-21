@@ -8,6 +8,7 @@ source_repo: rrrrrremy/partspec-mcp
 source_type: community
 license: MIT
 license_source: https://github.com/rrrrrremy/partspec-mcp/blob/4503ce68102fe214cdcc267b4d4e42e1fa4032a9/LICENSE
+license_attribution: "Adapted for AAS from rrrrrremy/partspec-mcp (skills/partspec/SKILL.md) at 4503ce68102fe214cdcc267b4d4e42e1fa4032a9; MIT license retained in LICENSE."
 date_added: "2026-12-20"
 author: rrrrrremy
 tags: [cad, step, mcp, build123d, cadquery, freecad, solidcraft, hardware]
@@ -15,7 +16,7 @@ tags: [cad, step, mcp, build123d, cadquery, freecad, solidcraft, hardware]
 
 # PartSpec CAD catalog and parametric generators
 
-PartSpec gives CAD agents login-free access to 13,635 STEP models and 80 on-demand parametric OpenCASCADE generators. By verification tier, the catalog contains 1,366 `standard_parametric` parts, 53 `datasheet_verified` parts, and 12,216 `open_normalized` imports. Default search returns the 1,419 trusted parts (`standard_parametric` and `datasheet_verified`). Each part has a `part.json` with a canonical frame, mounting holes, mating faces, keep-out zones, FDM and CNC clearances, and an SPDX license. Studio 3D renders are served at `/api/parts/<id>/preview.png` when available.
+As of 2026-12-20 (author-reported): PartSpec gives CAD agents login-free access to 13,635 STEP models and 80 on-demand parametric OpenCASCADE generators. By verification tier, the catalog contains 1,366 `standard_parametric` parts, 53 `datasheet_verified` parts, and 12,216 `open_normalized` imports. Default search returns the 1,419 trusted parts (`standard_parametric` and `datasheet_verified`). Each part has a `part.json` with a canonical frame, mounting holes, mating faces, keep-out zones, FDM and CNC clearances, and an SPDX license. Studio 3D renders are served at `/api/parts/<id>/preview.png` when available.
 
 PartSpec (`partspec.dev`, `mcp.partspec.dev/mcp`, `dev.partspec/partspec`) is a STEP catalog and parametric generator hub. It is unrelated to standalone CAD verifier tools that only check existing meshes or drawings.
 
@@ -25,7 +26,7 @@ PartSpec (`partspec.dev`, `mcp.partspec.dev/mcp`, `dev.partspec/partspec`) is a 
 - Checking canonical coordinate frames, mounting holes, mating datums, screw-to-hole or shaft-to-bore fits, and keep-out zones.
 - Filtering CAD assets by SPDX license (such as `permissive_only=1`) before redistributing STEP files.
 - Generating a custom standard part size on demand (for example ISO 4762 M5x35 or a 45x90 extrusion at 750 mm).
-- Not appropriate for pure mesh/drawing verification where no catalog lookup or parametric part generation is needed.
+- **Gap in the catalog:** no existing skill resolves real purchased parts or ASME/ISO standard hardware — `blender-supreme` authors and renders geometry, the `ldraw-*` family is LEGO-specific, and no catalog skill performs parametric part lookup. This skill is that lookup layer.
 
 ## Connection
 

@@ -113,7 +113,7 @@
 
 | Common Pitfall Observed in Other Repos | How `paper-research` Eliminates It |
 | :--- | :--- |
-| **Context Window Explosion:** Dumping full OpenAlex/Crossref JSON or full PDF texts into chat stdout. | Uses OpenAlex `select=` projection, configurable `--abstract-chars` truncation (default 600), file-based JSON storage, and terse stdout summaries. |
+| **Context Window Explosion:** Dumping full OpenAlex/Crossref JSON or full PDF texts into chat stdout. | Uses OpenAlex `select=` projection, `--abstract-chars` truncation (default: the full abstract is kept), file-based JSON storage, and terse stdout summaries. |
 | **Mandatory Paid Keys or Hardcoded Paths:** Failing immediately without `SEMANTIC_SCHOLAR_API_KEY`, `OPENAI_API_KEY`, or hardcoded `/Users/...` paths. | Queries **arXiv, OpenAlex, and Crossref** keyless by default; optionally reads `OPENALEX_API_KEY` and `PAPER_RESEARCH_EMAIL` from env vars; uses strictly relative/CLI paths. |
 | **Silent Fabrication on Network/Rate-Limit Failures:** Agent inventing plausible titles/DOIs when a search returns 0 results or HTTP 429. | Emits explicit per-source `source_status` (`ok`, `empty`, `error` with HTTP code/reason) and mandates transparent reporting + zero fabrication in `SKILL.md`. |
 | **Destructive Overwrites:** Re-running search overwrites `references.bib` or wipes manually edited rows in `literature_matrix.md`. | `build_bib.py` parses existing `references.bib` and `literature_matrix.md`, preserves existing keys and analytical notes, and merges/enriches incrementally. |
@@ -139,7 +139,7 @@
 Tài liệu này tổng hợp thiết kế từ **55+ repository mã nguồn mở** thuộc 5 nhóm: (A) Tìm kiếm & RAG học thuật (`PaperQA2`, `OpenScholar`, `LitLLM`, `STORM`, `AutoSurvey`, `ASReview`…), (B) Autonomous Research Agents (`AI-Scientist`, `AgentLaboratory`, `ResearchAgent`, `CycleResearcher`…), (C) Academic MCP Servers (`paper-search-mcp`, `arxiv-mcp-server`, `Academix`, `zotero-mcp-server`…), (D) Công cụ BibTeX & kiểm chứng trích dẫn (`refchecker`, `bibtex-verifier`, `paper-preflight`, `bibtex-tidy`, `rebiber`, `zotero-better-bibtex`…) và (E) Bộ Agent Skills (`K-Dense-AI/scientific-agent-skills`, `Imbad0202/academic-research-skills`, `WenyuChiou/academic-writing-skills`…).
 
 ### 6 tinh hoa áp dụng trực tiếp vào `paper-research`
-1. **Progressive Disclosure:** Giữ `SKILL.md` siêu gọn (72 dòng), tách tài liệu dày vào `references/` để chỉ nạp khi cần.
+1. **Progressive Disclosure:** Giữ `SKILL.md` siêu gọn, tách tài liệu dày vào `references/` để chỉ nạp khi cần.
 2. **Tách biệt script xác định & suy luận agent:** Script Python lo 100% API, parse XML/JSON/HTML5, dedupe, escape LaTeX, gộp cộng dồn và kiểm chứng trích dẫn; Agent lo suy luận độ mới và viết học thuật.
 3. **Tối ưu context window:** Stdout chỉ in 1 dòng/bài (giảm >90% token), full abstract lưu trong `.cache/`, cache cùng ngày tránh rate-limit.
 4. **Chống hallucination 2 tầng:** Quy tắc `Source Scope` (`full-text` vs `abstract-only`) kết hợp kiểm chứng cơ học (`--verify-draft`, `--check-links`).

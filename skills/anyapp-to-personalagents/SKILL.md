@@ -2,13 +2,13 @@
 name: anyapp-to-personalagents
 description: "Rebuild what an app is for as a personal agent loop for one person, run by hand: a language course, a podcast, a training log. Use when someone names an app and wants their own version."
 category: productivity
-risk: safe
+risk: critical
 source: community
 source_repo: yuzhang-zhong/AnyAPP-to-PersonalAgents
 source_type: community
 license: MIT
 license_source: https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/085ce93687c448114d6574edcaaf545a177f1bb5/LICENSE
-date_added: "2026-12-19"
+date_added: "2026-12-21"
 author: yuzhang-zhong
 tags: [personal-agent, workflow, planning, spaced-repetition, learning]
 ---
@@ -56,7 +56,7 @@ Answer seven questions, briefly: the **job**; one **unit** (what, format, size);
 
 1. Ask the blueprint's setup questions once, in one message. Accept "you choose".
 2. Run the stages in order and deliver the first unit in the same turn. Setup is not a result.
-3. Keep `state.md` in a folder the person can find: their answers, the cards or history, ratings and a short log. Say where it is.
+3. Keep `state.md` in a folder the person can find, defaulting to `~/.anyapp/<slug>/state.md` (for the Osaka example, `~/.anyapp/duolingo/state.md`): their answers, the cards or history, ratings and a short log. Say where it is, and use another folder if the person prefers one.
 4. For a coach loop, move each card through review intervals of 1, 2, 4, 7, 15 and 30 days: again means tomorrow, hard keeps the interval, good moves to the next, easy skips one.
 5. Ask for feedback where the blueprint says to, and use it for the next unit.
 
@@ -81,8 +81,9 @@ checked against a source or marked unconfirmed, a ten-minute session, and each c
 
 ## Safety and side effects
 
-Writes only `state.md`. Never signs in to, scrapes or automates the app, and never copies its paid or licensed content; everything is made new from public sources and the person's own material. Drafts and plans only: nothing is posted, sent, paid, booked or applied for. For health, money and law, it gives information, not advice to act on.
+Writes `state.md` to the person's disk, by default at `~/.anyapp/<slug>/state.md`: that file holds their answers, cards, ratings and log, so it persists between sessions and is readable by anything with access to their home folder. It writes nothing else. Never signs in to, scrapes or automates the app, and never copies its paid or licensed content; everything is made new from public sources and the person's own material. Drafts and plans only: nothing is posted, sent, paid, booked or applied for. For health, money and law, it gives information, not advice to act on.
 
 ## Sources and related skills
 
 - Upstream project, MIT: https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents (pinned at 085ce93687c448114d6574edcaaf545a177f1bb5), with 30 blueprints, a fit gate and a generator for a standalone skill with a learning runtime.
+- App names and icons are trademarks of their owners; this skill is not affiliated with or endorsed by the apps it references.

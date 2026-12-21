@@ -89,7 +89,7 @@ resource "aws_lambda_function" "api" {
 
 ```hcl
 # Bad: ALL traffic to CloudWatch Logs (requires iam_role_arn)
-resource "aws_flow_log" "vpc" {
+resource "aws_flow_log" "vpc_bad" {
   vpc_id               = aws_vpc.main.id
   traffic_type         = "ALL"
   log_destination_type = "cloud-watch-logs"
@@ -98,7 +98,7 @@ resource "aws_flow_log" "vpc" {
 }
 
 # Good (forensics): ALL traffic to dedicated S3 bucket as partitioned Parquet
-resource "aws_flow_log" "vpc" {
+resource "aws_flow_log" "vpc_good" {
   vpc_id                   = aws_vpc.main.id
   traffic_type             = "ALL"
   log_destination_type     = "s3"
@@ -134,6 +134,7 @@ resource "aws_s3_bucket_object_lock_configuration" "audit_logs" {
   bucket = aws_s3_bucket.audit_logs.id
   rule {
     default_retention {
+      # COMPLIANCE retention cannot be shortened or removed; confirm days and apply only with explicit human approval
       mode = "COMPLIANCE"
       days = 365
     }

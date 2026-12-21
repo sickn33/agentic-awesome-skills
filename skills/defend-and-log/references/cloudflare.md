@@ -104,6 +104,6 @@ curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
 curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   "https://api.cloudflare.com/client/v4/zones/<ZONE_ID>/dns_records?per_page=100"
 
-# Recent Worker deployments
-npx wrangler deployments list
+# Recent Worker deployments (use an already-installed `wrangler`; do not auto-install it)
+wrangler deployments list
 ```

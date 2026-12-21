@@ -12,6 +12,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _common import build_user_agent
+
 CORE_RANKING_VERSION = "CORE2023"
 VALID_RANKS = frozenset(
     {"Q1", "Q2", "Q3", "Q4", "CORE A*", "CORE A", "CORE B", "CORE C", "None"}
@@ -186,7 +188,7 @@ def journal_quartile(
         url = f"https://api.openalex.org/sources/issn:{urllib.parse.quote(issn.strip())}"
         if query:
             url += f"?{query}"
-        headers = {"Accept": "application/json", "User-Agent": "paper-research/1.1"}
+        headers = {"Accept": "application/json", "User-Agent": build_user_agent()}
         request = urllib.request.Request(url, headers=headers)
         for attempt in range(3):
             try:

@@ -53,6 +53,7 @@ VALID_SOURCES = ("arxiv", "openalex", "crossref", "openreview", "epmc")
 RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
 CROSSREF_RETRACTION_TYPES = {"retraction", "withdrawal"}
 PDFS_SUBDIR = "pdfs"
+MAX_PDF_BYTES = 50 * 1024 * 1024
 FULLTEXT_SUBDIR = "fulltext"
 RESEARCH_LOG_FILE = "research_log.md"
 SCREENING_STATS_FILE = "screening_stats.json"
@@ -158,6 +159,32 @@ def reconstruct_openalex_abstract(inverted_index: dict[str, list[int]] | None) -
     return normalize_whitespace(" ".join(word for _, word in positioned))
 
 
+class PayloadTooLargeError(Exception):
+    """Raised when a download body exceeds the configured byte cap."""
+
+
+_PRIVATE_DOWNLOAD_HOST_RE = re.compile(
+    r"^(?:localhost|0\.0\.0\.0|::1|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|"
+    r"10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|"
+    r"169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$",
+    re.IGNORECASE,
+)
+
+
+def is_public_https_url(url: str) -> bool:
+    """Return True only for public HTTPS URLs (rejects other schemes and private/loopback hosts)."""
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme.lower() != "https":
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    if not host or _PRIVATE_DOWNLOAD_HOST_RE.match(host):
+        return False
+    return not host.endswith((".local", ".internal", ".localhost"))
+
+
 def fetch_url(
     url: str,
     headers: dict[str, str] | None = None,
@@ -165,8 +192,13 @@ def fetch_url(
     max_retries: int = 2,
     backoff_base: float = 1.5,
     sleep_fn: Callable[[float], None] | None = None,
+    max_bytes: int | None = None,
 ) -> bytes:
-    """Fetch raw bytes from a URL with retry and backoff on transient errors."""
+    """Fetch raw bytes from a URL with retry and backoff on transient errors.
+
+    When max_bytes is set, a declared Content-Length above the cap is rejected up
+    front and the body is read in bounded chunks, raising PayloadTooLargeError.
+    """
     sleep = sleep_fn or time.sleep
     req_headers = {"User-Agent": build_user_agent()}
     if headers:
@@ -177,7 +209,22 @@ def fetch_url(
         req = urllib.request.Request(url, headers=req_headers, method="GET")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read()
+                if max_bytes is None:
+                    return resp.read()
+                declared = resp.headers.get("Content-Length") if resp.headers else None
+                if declared and declared.isdigit() and int(declared) > max_bytes:
+                    raise PayloadTooLargeError(f"{url} declares {declared} bytes (cap {max_bytes})")
+                chunks: list[bytes] = []
+                total = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise PayloadTooLargeError(f"{url} exceeds {max_bytes} bytes")
+                    chunks.append(chunk)
+                return b"".join(chunks)
         except urllib.error.HTTPError as exc:
             last_error = exc
             if exc.code not in RETRYABLE_HTTP_CODES or attempt >= max_retries:
@@ -1420,6 +1467,7 @@ def download_open_access_pdfs(
     """Download available Open Access PDFs into <out-dir>/pdfs/<cite_key>.pdf.
 
     Validates the %PDF magic header so HTML paywall/login pages are rejected cleanly.
+    Only public HTTPS URLs are fetched, each download is capped at MAX_PDF_BYTES.
     Marks downloaded entries as pdf-ready; promote to full-text only after inspection.
     """
     fetch = fetcher or fetch_url
@@ -1438,6 +1486,9 @@ def download_open_access_pdfs(
         if not pdf_url:
             skipped += 1
             continue
+        if not is_public_https_url(pdf_url):
+            skipped += 1
+            continue
 
         cite_key = _provisional_cite_key(paper, used_keys)
         pdf_dir.mkdir(parents=True, exist_ok=True)
@@ -1454,7 +1505,13 @@ def download_open_access_pdfs(
             continue
 
         try:
-            raw = fetch(pdf_url, headers={"Accept": "application/pdf"}, timeout=timeout)
+            fetch_kwargs: dict[str, Any] = {"headers": {"Accept": "application/pdf"}, "timeout": timeout}
+            if fetch is fetch_url:
+                fetch_kwargs["max_bytes"] = MAX_PDF_BYTES
+            raw = fetch(pdf_url, **fetch_kwargs)
+            if len(raw) > MAX_PDF_BYTES:
+                skipped += 1
+                continue
             if not raw.startswith(b"%PDF"):
                 skipped += 1
                 continue
@@ -1465,6 +1522,8 @@ def download_open_access_pdfs(
             paper["suggested_source_scope"] = "full-text"
             downloaded += 1
             downloaded_files.append(str(dest))
+        except PayloadTooLargeError:
+            skipped += 1
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError):
             failed += 1
 

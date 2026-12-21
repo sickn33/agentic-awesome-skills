@@ -52,14 +52,14 @@ resource "google_logging_project_bucket_config" "security_audit" {
   location       = "global"
   bucket_id      = "security-audit"
   retention_days = 365
-  locked         = true # IRREVERSIBLE — never apply to _Default!
+  locked         = false # set to true only after confirming the retention days; the lock cannot be shortened or removed
 }
 
 resource "google_logging_project_sink" "security_archive" {
   name                   = "security-archive"
   destination            = "logging.googleapis.com/projects/${var.project_id}/locations/global/buckets/${google_logging_project_bucket_config.security_audit.bucket_id}"
   filter                 = "logName:\"cloudaudit.googleapis.com\" OR severity>=WARNING"
-  unique_writer_identity = true
+  # unique_writer_identity not required for same-project log-bucket sinks
 }
 
 # Drop routine 200 OK health checks from _Default to cut billable ingest (Free / Included)

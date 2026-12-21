@@ -158,7 +158,6 @@ Your agent compares skills and explains its choices. Core does not rank or recom
 
 - **Hosted plugin.** [Install AAS Core for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) to search the catalog and compare skills without a local setup. Some entries are available for discovery only. The [remote service](https://aaskills.tech/plugins/aas-core/) cannot read your local files or install skills.
 - **Local setup.** With [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md), every current catalog skill is individually searchable, readable, and available for agent selection. Your agent can inspect the project and choose exact skill IDs.
-- **[ReMynd MCP](https://github.com/move37-com/remynd-mcp)** - MCP server for ReMynd — gives Claude Code, Codex, or any MCP agent access to local photographic memory stored on your computer by default.
 
 In a local setup, the read-only `compose_stack` tool validates the selected IDs and structure in memory. A client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run `aas stack validate` to check the manifest and `aas stack plan` to preview changes before installation.
 
@@ -358,7 +357,6 @@ Key source families include:
 
 - **[busabase/skills](https://github.com/busabase/skills)**: MIT source for the `busabase` skill — authorized MCP workspace operations, permission-aware ChangeRequests, and canonical-versus-pending readback.
 - **[jcaiagent7143-ui/linkdigest-mcp](https://github.com/jcaiagent7143-ui/linkdigest-mcp)**: Official LinkDigest source for the `linkdigest-social-link-reader` skill - read one public Xiaohongshu, Douyin, TikTok, YouTube, X or WeChat article link into text (transcript, image text, key points with checked quotes, coverage receipt) through the paid hosted LinkDigest API or MCP server with the user's own key (MIT).
-- **[Tains-Max/orca-starter](https://github.com/Tains-Max/orca-starter)**: MIT-licensed plain-Markdown Agent Skill (`SKILL.md` + `1+3` on-demand `references/` in EN/ZH) for Claude Code, Codex, Cursor, Windsurf, Antigravity, and Orca covering a 3-question quota leak check, 4-gate pre-proposal self-checks, 6 hard safety red lines, true-vs-shared quota-pool offloading, and a persistent Never-Again list with zero background daemons or telemetry. _Disclosure: submitted by the upstream maintainer (`Tains-Max`)._
 
 - **[metalbear-co/skills](https://github.com/metalbear-co/skills)**: Official mirrord skills source for the `mirrord` skill - run a local process inside a live Kubernetes pod's network, env and traffic, with confirmation before traffic-stealing or cluster-modifying steps (MIT).
 
@@ -984,6 +982,8 @@ Hosted skills
 
 ### Additional Sources
 
+- **[ReMynd MCP](https://github.com/move37-com/remynd-mcp)**: MIT-licensed MCP server repo that lets Claude Code, Codex or any MCP client read local ReMynd screen history and call transcripts; the desktop app records screen and calls, is proprietary with a free plan, keeps history local by default, and `share_clip` can publish a link only when the user asks. _Disclosure: submitted by a member of the ReMynd team._
+- **[Tains-Max/orca-starter](https://github.com/Tains-Max/orca-starter)**: MIT-licensed plain-Markdown Agent Skill (`SKILL.md` + `1+3` on-demand `references/` in EN/ZH) for Claude Code, Codex, Cursor, Windsurf, Antigravity, and Orca covering a 3-question quota leak check, 4-gate pre-proposal self-checks, 6 hard safety red lines, true-vs-shared quota-pool offloading, and a persistent Never-Again list with zero background daemons or telemetry. _Disclosure: submitted by the upstream maintainer (`Tains-Max`)._
 - **[Mova UI](https://github.com/Undertone0809/mova-ui/tree/main/skills/mova-ui)** provides React components and guidance for animated view transitions.
 - **[Cublet](https://github.com/Undertone0809/Cublet/tree/main/skills/cublet)** provides safe macOS disk space diagnosis and rebuildable cache cleanup workflows for coding agents.
 - **[Revyl](https://github.com/RevylAI/revyl-cli)** offers CLI workflows for testing apps on hosted mobile devices.

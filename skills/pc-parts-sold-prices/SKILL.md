@@ -1,6 +1,6 @@
 ---
 name: pc-parts-sold-prices
-description: "Look up what used PC parts actually sell for (GPUs, CPUs, RAM, motherboards, PSUs) from real eBay sold prices in 7 markets via the read-only pcprice.watch MCP server: medians, ranges, price history, whole-PC value and eBay listing price checks."
+description: "Look up what used PC parts (GPU, CPU, RAM, motherboard, PSU) actually sell for from real eBay sold prices in 7 markets via the read-only pcprice.watch MCP server."
 category: data
 risk: safe
 source: https://github.com/MariosTheof/pc-parts-sold-prices/tree/f80c5ef656b93256d136f9063a75c16027c28136/skills/pc-parts-sold-prices
@@ -25,7 +25,7 @@ Answer "what does a used X sell for?" with completed sales, not asking prices. T
 - The user wants to know whether used prices for a part are rising or falling.
 - The user lists the parts of a PC and asks what it would fetch used, or prices a hardware bill of materials.
 - The user shares an eBay listing link and asks whether the price is fair.
-- Use another skill for new retail prices at a specific store or for buying on the user's behalf.
+- Not for new retail prices at a specific store or for buying on the user's behalf; the data here is completed second-hand sales only.
 
 ## Prerequisites
 
@@ -62,7 +62,7 @@ The answer is in `result.structuredContent`. If `result.isError` is true, `resul
 
 ### 3. Report with attribution
 
-Prices are in EUR, item price only. Quote the used 90-day median, the p25–p75 range, the sale count and `data_as_of`; use the 30-day figures for "right now". Give the user the returned `page_url`, and paste `attribution_html` into any file or table you write with the numbers (data licence CC BY-NC 4.0).
+Prices are in EUR, item price only. Quote the used 90-day median, the p25–p75 range, the sale count and `data_as_of`; use the 30-day figures for "right now". Give the user the returned `page_url`, and paste `attribution_html` into any file or table you write with the numbers (data licence CC BY-NC 4.0). The licence is non-commercial: commercial reuse of the returned price data needs written permission from the service owner, and `attribution_html` must be kept in any saved output.
 
 ## Examples
 
@@ -84,7 +84,7 @@ Illustrative result: the used 90-day median in EUR with its p25–p75 range and 
 
 ## Safety and side effects
 
-Read-only HTTPS or MCP calls to a public endpoint. No credentials, no accounts, no local files written, no purchases. `find_listings` and `check_ebay_listing` return eBay Partner Network affiliate links ranked by price only; say so when showing them.
+Read-only HTTPS or MCP calls to a public endpoint. No credentials, no accounts, no local files written, no purchases. What leaves the device: the part or model name and the country code are sent to `www.pcprice.watch`, and for `check_ebay_listing` the user's listing URL is sent as well. `find_listings` and `check_ebay_listing` return eBay Partner Network affiliate links ranked by price only; say so when showing them.
 
 ## Sources and related skills
 

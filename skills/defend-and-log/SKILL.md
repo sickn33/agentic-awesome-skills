@@ -34,7 +34,7 @@ Pure read-only, shift-left audit for **defensive telemetry coverage**, **off-by-
 ## Prerequisites
 
 - Local checkout of IaC and/or backend application source code.
-- Dedicated read-only file tools (`Read`, `Grep`, `Glob`), or strictly read-only local inspection commands (`ls`, `find`, `rg`, `grep`, `cat`, `sed`, `head`) on shell-backed harnesses.
+- Dedicated read-only file tools (`Read`, `Grep`, `Glob`).
 - **No** cloud credentials, network access, paid APIs, package managers, or bundled scripts required.
 
 ## Scope, Safety & Untrusted Input Boundary
@@ -57,7 +57,7 @@ Pure read-only, shift-left audit for **defensive telemetry coverage**, **off-by-
    - Test, fixture, mock, and example directories (`tests`, `__tests__`, `fixtures`, `mocks`, `examples`, `e2e`)
    - Frontend UI component views (`*.tsx` / `*.jsx` pure UI components) and standalone CLI helper scripts under `docs/` or `scripts/`
 3. **Preserve multi-root boundaries.** Group IaC files by root module / environment directory (e.g., `envs/dev/`, `envs/prod/`, separate Terraform roots). Never let a CloudTrail, WAF, Diagnostic Setting, or audit config in one environment mask a gap in another.
-4. **Check git freshness (read-only).** When inspecting a Git checkout on a harness with read-only local commands, check the current commit and tracking status (`git status -sb`, `git rev-parse --short HEAD` — never `git fetch`, `git pull`, or `git checkout`) and note the audited commit SHA (and any behind-upstream warning) in the Executive Snapshot so stale checkouts do not generate duplicate findings.
+4. **Check checkout freshness (read-only).** `Read` `.git/HEAD` (and the ref file it names) to record the audited commit SHA and current branch, and note in the Executive Snapshot when the checkout looks stale so stale checkouts do not generate duplicate findings.
 5. **Fail fast:** If no recognizable IaC or backend application code exists in the target path, stop and report that clearly.
 
 ---
@@ -96,6 +96,7 @@ Use `Grep` and `Read` to inspect each environment root and nearby app entrypoint
    - Warn explicitly before recommending any Terraform **`ForceNew`** attribute on an existing resource (e.g., `aws_cloudwatch_log_group.log_group_class`, `aws_s3_bucket.object_lock_enabled`).
    - Never recommend a tight hard `daily_quota_gb` cap on a security/Sentinel Log Analytics workspace (attacker traffic flood causes DoS-to-blind-SIEM).
    - Never recommend irreversible `locked = true` on GCP `_Default` or noisy app log buckets.
+   - Any guidance block that changes retention, locking, or bucket/object-lock policy must be shown to the human as a proposed diff and applied only after explicit approval; irreversible settings (S3 Object Lock COMPLIANCE, GCS bucket lock) are never applied automatically.
    - Always check for **authoritative overwrite** hazards (`google_project_iam_audit_config`) and **allowlist** traps (`aws_cloudtrail.advanced_event_selector` omitting `Management`).
    - On Kubernetes, never put `RequestResponse`/`Request` on `secrets` (or a broad catch-all rule above a `secrets` `Metadata` rule); on Cloudflare, use `cloudflare_ruleset` and `output_options` (never deprecated `cloudflare_firewall_rule` / `logpull_options`).
    - Before recommending revoking roles from a shared or default service identity, trace **all** implicit consumers (CI and serverless build service accounts, resources with `ignore_changes` on templates/specs, and manually deployed services) and recommend a phased rollout (create and attach least-privilege identities first, verify, then revoke defaults).

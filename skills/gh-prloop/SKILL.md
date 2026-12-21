@@ -2,12 +2,12 @@
 name: gh-prloop
 description: "Triage bot-filtered GitHub PRs, diagnose flaky vs. real CI failures, protect APPROVED_CI_FAIL PRs, and pack compact follow-up context using gh prloop."
 category: development
-risk: safe
+risk: critical
 source: self
 source_type: self
 source_repo: 751836594/gh-prloop
 license: MIT
-license_source: https://github.com/751836594/gh-prloop/blob/main/LICENSE
+license_source: https://github.com/751836594/gh-prloop/blob/15d335c31e2c5e0e84fc904568630cbd64206e8f/LICENSE
 date_added: "2026-12-21"
 author: 751836594
 tags: [github, pull-requests, ci, code-review, gh-cli, triage]
@@ -106,3 +106,6 @@ Illustrative commands & expected result:
 - Upstream repository: [751836594/gh-prloop](https://github.com/751836594/gh-prloop) (MIT License)
 - Homebrew Tap: [751836594/homebrew-tap](https://github.com/751836594/homebrew-tap)
 - Official skill source: [skills/gh-prloop/SKILL.md](https://github.com/751836594/gh-prloop/blob/main/skills/gh-prloop/SKILL.md)
+- Related catalog skill: `iterate-pr` — automates the fix-push-wait loop until CI is green, where this skill only triages and diagnoses.
+- Related catalog skill: `address-github-comments` — applies fixes for review and issue comments on a PR, without gh-prloop's bot filtering, triage buckets or CI classification.
+- Related catalog skill: `github-actions-debugger` — digs into failing workflow runs and their logs, where this skill classifies PR-level CI failures and packs review context.

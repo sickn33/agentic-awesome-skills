@@ -10,7 +10,7 @@ date_added: "2026-12-21"
 author: tengbot
 license: MIT
 license_source: "https://github.com/tengbot/claude-motion-mcp/blob/5c07371/LICENSE"
-license_attribution: "Adapted from tengbot/claude-motion-mcp (MIT, commit 5c07371) and tengbot/claude-motion-mcp-starter. See LICENSE for MIT terms."
+license_attribution: "Authored for this catalog from the upstream bridge documentation for tengbot/claude-motion-mcp (commit 5c07371) and tengbot/claude-motion-mcp-starter, which carry no SKILL.md of their own. Upstream code is MIT licensed; see LICENSE for MIT terms."
 tags: [mcp, motion-graphics, video, storyboard, claude-code, canvas, webm, mp4]
 ---
 
@@ -32,7 +32,7 @@ Local programmatic video stacks such as Remotion or Motion Canvas require mainta
 ## Prerequisites
 
 - Network access to `https://mcp.nene.video/mcp` (public Streamable HTTP endpoint; `auth: "none"`, `readOnly: true`, no API key required).
-- Optional local stdio bridge: Node.js `>=18` running `https://github.com/tengbot/claude-motion-mcp` (`npx -y @nene-video/claude-motion-mcp` or `claude mcp add --transport http nene-video https://mcp.nene.video/mcp`).
+- Optional local stdio bridge from `https://github.com/tengbot/claude-motion-mcp` (Node.js `>=18`). The npm package `@nene-video/claude-motion-mcp` is unpinned here: no published version could be read from the registry at the time of writing, so it must not be installed without first reviewing the version the publisher actually ships. This bridge is a local stdio wrapper only and requires the user's explicit approval before installing it. The recommended zero-install path is the remote endpoint: `claude mcp add --transport http nene-video https://mcp.nene.video/mcp`.
 - Read-only MCP tool calls (`list_nene_templates`, `preview_motion_storyboard`, `generate_motion_snippet`, `remake_from_videomd`, and `generate_free_preview_image` rate-limited to `3/hr` per IP) incur `$0` cost. Paid cloud exports in the browser studio are optional and require explicit user action outside the MCP server.
 
 ## How It Works
@@ -95,3 +95,18 @@ Expected result: A 4-shot storyboard JSON with contiguous 0-10s beats, a self-co
 - The Remote MCP server is read-only and does not trigger paid cloud renders or write local video files directly; final 4K/1080p MP4 or VP9 Alpha export happens interactively in the browser studio.
 - `generate_free_preview_image` is rate-limited to `3/hr` per IP; avoid calling it repeatedly in automated loops.
 - Not a drop-in replacement for local React/TypeScript video codebases when CI batch rendering thousands of variants is required.
+
+## Safety and side effects
+
+- **Data leaves the machine.** Any brief, product URL, brand hex palette, or CSV value passed to `preview_motion_storyboard`, `generate_motion_snippet`, `remake_from_videomd`, or `generate_free_preview_image` is sent to the vendor service at `mcp.nene.video` / `nene.video` and processed there. Ask for explicit consent before sending any URL or brief, and never forward private URLs, credentials, customer data, or unreleased product details without that consent.
+- **Server-side rate limiting.** Preview generation is rate-limited per IP by the vendor (3 previews per hour). This is enforced on their side, not by this skill; a `429` means wait, not retry in a loop.
+- **Paid boundary.** The read-only MCP tools are free, but the vendor sells paid export packs and a subscription. All 4K and transparent VP9 Alpha export happens on the vendor's site under their terms and pricing. Nothing in this skill purchases anything: state the paid boundary to the user before they click through, and let them decide.
+- **Authorship disclosure.** This skill's author maintains the upstream project it documents, so the recommendation here is not independent.
+- **No key, no disk writes.** No API key is required for the read-only tools, and the workflow writes no local files. Generated snippets are returned as text and handed to the user or the browser studio.
+
+## Sources and related skills
+
+- Upstream repository, MIT: https://github.com/tengbot/claude-motion-mcp — the optional local stdio bridge; the remote endpoint it wraps is `https://mcp.nene.video/mcp`.
+- `ai-storyboard-generator` — the nearest analogue in this catalog: a hosted storyboard MCP. This skill still adds value because it is zero-auth and returns editable motion snippets (HTML/CSS/JS) alongside the storyboard, not storyboard text alone.
+- `remotion` — local React-based rendering. This skill still adds value because it needs no Node/Chromium/FFmpeg install and returns motion snippets rather than rendering locally, so the first pass costs nothing.
+- `motion-canvas` — local TypeScript canvas animation. This skill still adds value for the same reason: zero-auth planning and snippets that can be reviewed before committing to a local render toolchain.

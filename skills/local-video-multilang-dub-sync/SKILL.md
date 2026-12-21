@@ -11,6 +11,8 @@ author: rhinorescuejason-cpu
 tags: [ffmpeg, ffprobe, dubbing, voiceover, atempo, adelay, audio-video-sync, lufs, multilingual]
 license: 'MIT'
 license_source: "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/14619c7dd95345dc8d88f8372c11cc6f90607635/LICENSE"
+license_attribution: "Copyright (c) 2026 ShortsCutAI (shortscutai.com); MIT notice retained verbatim in LICENSE."
+upstream_commit: "14619c7dd95345dc8d88f8372c11cc6f90607635"
 ---
 
 # Local Multilingual Video Dubbing & `atempo` Sync Guard Skill
@@ -67,14 +69,14 @@ ffmpeg -n -i source_video.mp4 -i dub_work/seg_01.wav \
 *(For multi-cue videos, chain each `[i:a]atempo=...,adelay=<ms>|<ms>[dubi]` and sum all streams inside one `amix=inputs=N:duration=first:normalize=0` filtergraph before the single final `loudnorm` pass.)*
 
 ### Step 3: Audit A/V Duration Drift & Loudness
-Verify the dubbed export has zero video re-encoding loss, `avDriftMs <= 120`, and `-14 LUFS` integrated loudness:
+Verify the dubbed export has zero video re-encoding loss and `-14 LUFS` integrated loudness, then print both stream durations with `ffprobe`, subtract the audio duration from the video duration, and compare the absolute difference to 120 ms:
 ```bash
 ffprobe -v error -show_entries stream=codec_type,codec_name,duration -of json dub_work/dubbed_es_v1.mp4
 ```
 The printed stream durations let you compute the video-versus-audio duration difference. Optionally, the companion MCP servers `astra-video-guard` (`av-audit dub_work/dubbed_es_v1.mp4 --json`) and `video-qc-mcp` (`check_loudness`) can run these checks instead; they are optional and not required, because the core workflow needs only local `ffmpeg` and `ffprobe`. To measure loudness locally, use `ffmpeg -i dub_work/dubbed_es_v1.mp4 -af ebur128=peak=true -f null -`.
 
 ### Step 4: Pair With Safe-Zone Translated Subtitles
-If publishing dubbed Shorts/Reels, keep translated `.ass` subtitles inside the `9:16` safe zone (for example with the `shorts-safezone-ass-caption-engine` workflow).
+If publishing dubbed Shorts/Reels, keep translated `.ass` subtitles inside the `9:16` safe zone.
 
 ## Examples
 
