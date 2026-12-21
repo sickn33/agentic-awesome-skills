@@ -14,6 +14,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import build_bib as bb  # noqa: E402
 import search_papers as sp  # noqa: E402
+from _common import url_host_is  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
@@ -1287,7 +1288,7 @@ class TestV112NotesAndAbstractStates(unittest.TestCase):
 
         def fake_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
             _ = (headers, timeout, kwargs)
-            return or_bytes if "openreview.net" in url else epmc_bytes
+            return or_bytes if url_host_is(url, "openreview.net") else epmc_bytes
 
         with tempfile.TemporaryDirectory() as tmp:
             root_out = Path(tmp) / "paper-research"
