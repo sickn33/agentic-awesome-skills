@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { audit } = require("../changelog_coverage.cjs");
+const { audit, parseArgs, formatReport } = require("../changelog_coverage.cjs");
 
 function git(root, args) {
   return execFileSync("git", args, { cwd: root, encoding: "utf8" }).trimEnd();
@@ -132,4 +132,88 @@ test("treats release, consolidation and changelog bookkeeping as covered", () =>
   assert.equal(report.complete, true);
   assert.equal(report.uncited.length, 0);
   fs.rmSync(root, { recursive: true, force: true });
+});
+
+function draftRepo(t) {
+  const root = writeRepo({ "CHANGELOG.md": baseEntry.replace("1.0.0", "0.9.0") });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  commitAll(root, "initial");
+  git(root, ["tag", "v0.9.0"]);
+  return root;
+}
+
+function addSkill(root, id, subject) {
+  const directory = path.join(root, "skills", id);
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(path.join(directory, "SKILL.md"), id);
+  commitAll(root, subject);
+}
+
+test("a named skill in the draft cannot cover a later unrelated PR", t => {
+  const root = draftRepo(t);
+  addSkill(root, "skill-a", "feat: skill A (#2)");
+  fs.writeFileSync(path.join(root, "README.md"), "Updated");
+  commitAll(root, "docs: improve onboarding (#3)");
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry.replace("existing-skill", "skill-a"));
+  const report = audit(root, { version: "1.0.0" });
+  assert.equal(report.complete, false);
+  assert.deepEqual(report.uncited.map(item => item.pullRequest), [3]);
+  assert.deepEqual(report.uncited[0].unnamedSkills, []);
+  assert.throws(() => audit(root, { version: "1.0.0", ref: "HEAD" }), /not found/);
+});
+
+test("nested paths distinguish same-named skills even when the PR is linked", t => {
+  const root = draftRepo(t);
+  addSkill(root, "group/nested-skill", "feat: nested (#1)");
+  addSkill(root, "other/nested-skill", "feat: other (#2)");
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry.replace("existing-skill", "other/nested-skill"));
+  const report = audit(root, { version: "1.0.0" });
+  assert.deepEqual(report.addedSkills, ["group/nested-skill", "other/nested-skill"]);
+  assert.deepEqual(report.unnamedSkills, ["group/nested-skill"]);
+  assert.equal(report.complete, true);
+  assert.match(formatReport(report), /group\/nested-skill/);
+});
+
+test("--file replaces only the historical changelog, preserving both tag endpoints", t => {
+  const root = draftRepo(t);
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry);
+  commitAll(root, "fix: missed change (#2)");
+  git(root, ["tag", "v1.0.0"]);
+  git(root, ["tag", "v0.9.9"]);
+  addSkill(root, "later", "feat: later (#3)");
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry.replace("pull/1", "pull/2"));
+  assert.equal(audit(root, { version: "1.0.0" }).complete, false);
+  const report = audit(root, parseArgs(["--file", "CHANGELOG.md", "--version", "1.0.0"]));
+  assert.equal(report.ref, "v1.0.0");
+  assert.equal(report.base, "v0.9.0");
+  assert.equal(report.complete, true);
+  assert.deepEqual(report.addedSkills, []);
+});
+
+test("a draft on the last stable tag skips unrelated, future and prerelease tags", t => {
+  const root = draftRepo(t);
+  for (const tag of ["v0.10.0", "v1.0.0-rc.2", "v1.0.0-rc.10", "v2.0.0", "preview"]) {
+    git(root, ["tag", tag]);
+  }
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry);
+  const report = audit(root, { version: "1.0.0" });
+  assert.equal(report.base, "v0.10.0");
+  assert.equal(report.commits, 0);
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry.replace("1.0.0", "1.0.0-rc.11"));
+  assert.equal(audit(root, { version: "1.0.0-rc.11" }).base, "v1.0.0-rc.10");
+});
+
+test("only reviewed PR batches qualify as consolidations", t => {
+  const root = draftRepo(t);
+  for (const subject of [
+    "feat(skills): consolidate 18 reviewed skill PRs for 22.8.0 (#3387)",
+    "feat(skills): consolidate 18 reviewed PRs and v22.1.0 changelog (#3033)",
+    "feat: consolidate reviewed PR batch for v22.7.0 (13 skills, README) (#3341)",
+    "perf: consolidate AAS Core rate limits (#3348)",
+    "chore(policy): change installer defaults (#4)",
+  ]) git(root, ["commit", "--quiet", "--allow-empty", "-m", subject]);
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), baseEntry);
+  const report = audit(root, { version: "1.0.0" });
+  assert.equal(report.bookkeeping, 3);
+  assert.deepEqual(report.uncited.map(item => item.pullRequest), [4, 3348]);
 });

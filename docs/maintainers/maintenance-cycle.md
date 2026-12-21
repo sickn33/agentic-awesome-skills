@@ -406,9 +406,13 @@ already produced a private candidate, use the candidate promotion procedure in
 the maintenance contract after revalidating its inputs.
 
 Before pushing the release PR, audit the draft entry against the range it
-describes with `npm run check:changelog-coverage -- --version X.Y.Z`. The report
-lists user-facing pull requests the entry never links and added skills it never
-names, excluding release, consolidation and changelog bookkeeping. Resolve every
+describes with `npm run check:changelog-coverage -- --version X.Y.Z`. For an untagged
+draft this reads the working-tree CHANGELOG.md against HEAD. A tag or explicit
+`--ref` supplies both the range endpoint and changelog unless you pass `--file`.
+Use `--file CHANGELOG.md` to check a corrected historical entry against its tag.
+The report flags changes without a PR link or names for all their new skills,
+excluding release, reviewed consolidation and changelog bookkeeping. Unnamed
+skills are advisory even for linked PRs. Use full nested IDs such as `group/id`. Resolve every
 entry it reports or state why the change is intentionally described in a group;
 counts alone do not prove coverage.
 
