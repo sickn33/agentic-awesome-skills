@@ -10,6 +10,10 @@ From the release checkout, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-pr
 
 ## General Questions
 
+### Are Antigravity Awesome Skills and Agentic Awesome Skills the same project?
+
+Yes. Antigravity Awesome Skills was renamed Agentic Awesome Skills (AAS). Some directories still show both names. Check that the source resolves to [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) and use [aaskills.tech](https://aaskills.tech/) for the current catalog. You only need one installation. For a specific version, compare the [release tag](https://github.com/sickn33/agentic-awesome-skills/releases) and skill files before updating.
+
 ### What is AAS Core?
 
 AAS Core is the versioned control plane that gives Codex or Claude complete local catalog access and turns the agent's exact selection into a reproducible project stack. The agent inspects the repository, searches and reads skills, chooses exact IDs, and uses `compose_stack` to propose `aas-stack.json`. The `aas` CLI then validates the manifest and previews an immutable plan.

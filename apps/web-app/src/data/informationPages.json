@@ -229,28 +229,67 @@
   {
     "path": "/plugins/aas-core/privacy/",
     "title": "AAS Core privacy",
-    "description": "How the AAS Core remote preview handles tool arguments, temporary sessions and abuse-prevention counters.",
+    "description": "What AAS Core sends to Cloudflare and Neon, when sessions and selection traces expire, and how the remote MCP service differs from local use.",
     "intro": "Privacy for the AAS Core remote preview.",
-    "lede": "Publisher: Niccolò Lucioli. Updated 24 November 2026. This notice covers the remote MCP service; local AAS bundles and the website have separate data flows.",
+    "lede": "Publisher: Niccolò Lucioli. Updated 21 December 2026. This notice covers the remote MCP service for Codex and ChatGPT. Local AAS bundles and the catalog website handle data separately.",
     "sections": [
       {
         "title": "Data your client sends",
         "body": "Your client sends MCP tool arguments to the Cloudflare-hosted service. These may include search queries, project goals, skill IDs, manifests and optional selection evidence. Do not send credentials, secrets or sensitive project information. The service cannot read your local filesystem or execute catalog scripts.",
+        "links": [
+          {
+            "label": "Remote service privacy notice of 19 December 2026",
+            "href": "https://aas-core.aas-core-remote.workers.dev/privacy"
+          }
+        ]
+      },
+      {
+        "title": "Sessions and selection records",
+        "body": "Ordinary MCP 2026-07-28 requests run independently, without a saved transport session. Older clients use short-lived sessions. If you request an audited selection, Core gives you a separate private handle to review it across requests. Keep that handle private.",
         "links": []
       },
       {
-        "title": "Temporary sessions",
-        "body": "Arguments and selection traces remain in an isolated session’s memory and are not intentionally persisted. A session is usable for 20 minutes, can be deleted by an MCP DELETE request and can end earlier on eviction. An expiry alarm is scheduled to discard its in-memory server; infrastructure scheduling may delay cleanup. An optional audited selection uses a private handle for a separate in-memory trace lasting up to 20 minutes. It can survive replacement of the transport session and expires independently.",
+        "title": "What Cloudflare stores",
+        "body": "Core saves older sessions and audited selections in Cloudflare Durable Objects backed by SQLite. This lets Core recover state after a restart. Records may include your client name and version, selection traces with search terms, and manifests. Each session or selection is usable for 20 minutes from creation.",
+        "links": []
+      },
+      {
+        "title": "Expiry and deletion",
+        "body": "An MCP DELETE request ends the named transport session. An audited selection expires independently. At expiry, scheduled cleanup removes the snapshot. Core may keep the expiry time for up to another 20 minutes to explain an expired handle. Infrastructure scheduling can delay cleanup.",
         "links": []
       },
       {
         "title": "Abuse prevention",
-        "body": "The service processes the connecting IP address and stores a SHA-256 hash with usage counters until the next UTC daily boundary. Expired counters are removed on subsequent guard requests. These hashes are pseudonymous, not anonymous. Application code does not write raw IP addresses to storage.",
+        "body": "Cloudflare processes the connecting IP address. The local rate limiter stores a SHA-256 hash of the address with usage counters. When the external limiter is enabled, Core sends Neon Postgres in Frankfurt a pseudonymous tag, a broad request category, counts and a random request ID. Core uses a key to derive the tag from the hash. It changes each UTC day. A receipt digest prevents double counting.",
         "links": []
       },
       {
-        "title": "Service providers and the website",
-        "body": "Daily service counters store the tool name, outcome, error code, number of calls and total processing time. An empty search is counted without its query. No arguments, responses, IP addresses or selection handles are included in these aggregates. Older days are removed on the next measured request after 30 days. Application request logging is disabled. The remote application uses no advertising, payment service or paid AI model API. Cloudflare processes connection metadata under its own policy. Your AI client processes prompts and outputs under its own policy. These informational pages on aaskills.tech use the website’s existing hosting and aggregate Vercel Web Analytics; query strings and fragments are removed before analytics events are sent. The remote application does not send tool arguments to that analytics service.",
+        "title": "What Neon receives after a tool call",
+        "body": "A separate query updates daily totals with a single-use receipt digest, the tool name, outcome, status code and elapsed time. It omits the address tag. Neither query sends Neon the raw IP address, MCP session ID, search terms, arguments, response content or selection evidence. The public health page shows the scheduled activation time in quotaEnabledAt as Unix milliseconds. A null value means only the local limiter is configured.",
+        "links": [
+          {
+            "label": "Check service health",
+            "href": "https://aas-core.aas-core-remote.workers.dev/health"
+          },
+          {
+            "label": "Neon privacy policy",
+            "href": "https://neon.com/privacy-policy"
+          }
+        ]
+      },
+      {
+        "title": "Counters and retention",
+        "body": "Individual counters expire at midnight UTC and are pruned on subsequent activity. Neon keeps daily totals by request category for up to 30 days, pruning them on new activity. Infrastructure recovery history may temporarily retain earlier versions.",
+        "links": []
+      },
+      {
+        "title": "Service statistics",
+        "body": "Daily service totals include tool names, outcomes, error codes, call counts and total processing time. An empty search counts without its query. These aggregates exclude arguments, responses, IP addresses and selection handles. The next measured request after 30 days removes older days. Application request logging is disabled. The remote service uses no advertising, payments or AI model API.",
+        "links": []
+      },
+      {
+        "title": "Your client and the website",
+        "body": "Your AI client handles prompts and outputs under its own policy. Cloudflare processes connection metadata. The catalog website uses Vercel Web Analytics and samples 5% of production page loads for Speed Insights. AAS strips query strings and fragments from reported URLs. Core does not send tool arguments to these website analytics services.",
         "links": [
           {
             "label": "Cloudflare privacy policy",
@@ -263,8 +302,8 @@
         ]
       },
       {
-        "title": "Questions and deletion",
-        "body": "Use the support page for privacy questions. Do not disclose private data in public discussions. Active clients can delete their session through MCP; clearing the session does not erase records held independently by your AI client, Cloudflare or GitHub under their own policies.",
+        "title": "Privacy questions",
+        "body": "Use the support page for privacy questions. Keep sensitive data out of public discussions. Ending a session does not erase records held independently by your AI client or service providers under their own policies.",
         "links": [
           {
             "label": "AAS Core support",

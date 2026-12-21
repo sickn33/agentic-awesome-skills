@@ -45,7 +45,7 @@ const plugins = read('plugins/index.html');
 const canonicalRoot = new URL('..', plugins.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)[1]).href;
 seoContent.assertLandingContent(read('index.html'), { baseUrl: canonicalRoot });
 seoContent.assertPageContent(read('index.html'), 'Homepage guides', {
-  baseUrl: canonicalRoot, linkPaths: ['/docs/codex-cli-skills/', '/docs/plugins/', '/docs/ai-agent-skills/'],
+  baseUrl: canonicalRoot, linkPaths: ['/docs/codex-cli-skills/', '/docs/plugins/', '/docs/ai-agent-skills/', '/docs/aas-vs-skills-sh/'],
 });
 for (const [slug, example, links] of [
   ['codex-cli-skills', '.agents/skills/concise-planning/SKILL.md', ['/plugins/aas-core/', '/docs/plugins/']],
@@ -57,6 +57,16 @@ for (const [slug, example, links] of [
   });
 }
 seoContent.assertCorePluginContent(read('plugins/aas-core/index.html'), { baseUrl: canonicalRoot });
+// A revision of the endpoint notice requires reviewing the hosted summary too.
+// Read the source as text because the Worker imports a Cloudflare text asset.
+const endpointPages = fs.readFileSync(path.resolve(root, '../core-remote/public-pages.mjs'), 'utf8');
+const privacyRevision = endpointPages.match(/"\/privacy":\s*`[^`]*?Updated (\d{1,2} [A-Za-z]+ \d{4})\./)?.[1];
+assert.ok(privacyRevision, 'Cannot determine the remote Core privacy revision');
+seoContent.assertPageContent(read('plugins/aas-core/privacy/index.html'), 'Remote Core privacy', {
+  baseUrl: canonicalRoot,
+  requiredText: [`Remote service privacy notice of ${privacyRevision}`, 'SQLite', 'Neon Postgres', '20 minutes', '30 days'],
+  linkPaths: ['https://aas-core.aas-core-remote.workers.dev/privacy', 'https://neon.com/privacy-policy'],
+});
 seoContent.assertPluginsContent(plugins, { pluginCount: bundles.length, baseUrl: canonicalRoot });
 seoContent.assertWorkbenchContent(read('workbench/index.html'), { baseUrl: canonicalRoot });
 const pluginSkillIds = [...plugins.matchAll(/href="[^"]*\/skill\/([^/"?#]+)\/"/g)].map((match) => decodeURIComponent(match[1]));

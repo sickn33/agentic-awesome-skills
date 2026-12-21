@@ -13,7 +13,8 @@ Current operational guidance lives in `users/`, `contributors/`, and the current
 - [`users/codex-cli-skills.md`](users/codex-cli-skills.md)
 - [`users/gemini-cli-skills.md`](users/gemini-cli-skills.md)
 - [`users/ai-agent-skills.md`](users/ai-agent-skills.md)
-- [`users/agentic-awesome-skills-vs-awesome-claude-skills.md`](users/agentic-awesome-skills-vs-awesome-claude-skills.md)
+- [Agentic Awesome Skills vs skills.sh](users/aas-vs-skills-sh.md) — discovery, installation and lockfiles
+- [AAS vs VoltAgent Claude Code Skills](users/agentic-awesome-skills-vs-awesome-claude-skills.md) — curated directories and release catalogs
 - [`users/best-claude-code-skills-github.md`](users/best-claude-code-skills-github.md)
 - [`users/best-cursor-skills-github.md`](users/best-cursor-skills-github.md)
 - [`users/plugins.md`](users/plugins.md) — installation and distribution boundaries
