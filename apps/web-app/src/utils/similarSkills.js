@@ -43,7 +43,8 @@ export function buildSimilarSkills(skills) {
       const phrase = parts[i - 1] + '-' + parts[i];
       if (phrase !== 'best-practices') key.add(phrase);
     }
-    const topic = tokens.has(parts[0]) ? parts[0] : '';
+    const namesTopic = tokens.has(parts[0]) || skill.tags?.some(tag => tag.toLowerCase() === parts[0]);
+    const topic = namesTopic ? parts[0] : '';
     const entry = { skill, topic, weights: new Map(), norm: 0 };
     items.set(skill.id, entry);
     for (const word of new Set([...key, ...tokens])) {
@@ -88,7 +89,7 @@ export function buildSimilarSkills(skills) {
     // weak matches instead of filling the last slot with a generic result.
     return [...candidates]
       // A single word like “projection” can describe unrelated tasks. Only
-      // accept it alone when both IDs start with it and both descriptions use it.
+      // accept it alone when both IDs start with it and their descriptions or tags confirm it.
       .filter(([, match]) => match.terms >= 2 || match.sharedTopic)
       .map(([other, { dot }]) => {
         const same = current.skill.category && current.skill.category !== 'uncategorized'
