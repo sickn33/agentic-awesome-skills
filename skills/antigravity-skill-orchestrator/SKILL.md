@@ -6,6 +6,9 @@ risk: safe
 source: community
 tags: "[orchestration, meta-skill, agent-memory, task-evaluation]"
 date_added: "2026-03-13"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b97a6b0eb5673a75e168c3112d70a082c6b2227e/skills/antigravity-skill-orchestrator/SKILL.md"
+license_attribution: "PR #285 submitted by wahidzzz. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # antigravity-skill-orchestrator

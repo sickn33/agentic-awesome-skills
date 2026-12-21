@@ -10,6 +10,9 @@ date_added: "2026-10-16"
 author: moooai
 tags: [coupons, takeout, food-delivery, meituan, eleme]
 tools: [claude, codex]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cb1458245392b8e6d68e0edd0176aa30a8b2ea70/skills/takeout-coupon/SKILL.md"
+license_attribution: "Source lead: moooai/takeout-coupon. Verify the exact source revision and terms for this guide. The project license alone does not establish a match. Check bundled files separately."
 ---
 
 # Takeout Coupons (Meituan / Ele.me / JD)

@@ -4,6 +4,9 @@ description: "Comprehensive design guide for web and mobile applications. Use wh
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/ui-ux-pro-max/SKILL.md"
+license_attribution: "Source lead: guanyang/open-agent-hub. Confirm the original guide and dataset terms separately from the Open Agent Hub collection."
 ---
 
 # UI/UX Pro Max - Design Intelligence

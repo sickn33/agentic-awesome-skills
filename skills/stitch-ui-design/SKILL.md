@@ -4,6 +4,9 @@ description: "Expert guidance for crafting effective prompts in Google Stitch, t
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf8b63cd153358b03833aff0d1f038c67317f10c/skills/stitch-ui-design/SKILL.md"
+license_attribution: "PR #45 submitted by ALEKGG1. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Stitch UI Design Prompting

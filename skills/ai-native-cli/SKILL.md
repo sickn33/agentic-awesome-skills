@@ -4,6 +4,9 @@ description: "Design spec with 98 rules for building CLI tools that AI agents ca
 risk: safe
 source: https://github.com/ChaosRealmsAI/agent-cli-spec
 date_added: "2026-03-15"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f66c3e9e13135272f7a0a8def53f0ac712131576/skills/ai-native-cli/SKILL.md"
+license_attribution: "Source lead: chaosrealmsai/agent-cli-spec. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Agent-Friendly CLI Spec v0.1

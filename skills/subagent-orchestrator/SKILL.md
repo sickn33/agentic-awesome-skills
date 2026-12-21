@@ -7,6 +7,9 @@ description: Coordinate quota-aware parallel subagents for large, multi-file Ant
 version: 1.0.0
 author: community
 tags: [subagents, orchestration, quota, parallel, multi-agent]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/26a3977cc4c290459f00dfd2e5482d40a4aaaed4/skills/subagent-orchestrator/SKILL.md"
+license_attribution: "Historical entry for subagent-orchestrator. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Subagent Orchestrator

@@ -11,6 +11,9 @@ date_updated: "2026-08-31"
 version: "2.0.0"
 tags: [lovable, cleanup, vite, react, shadcn, devtools, vercel, favicon]
 tools: [claude, cursor, codex, antigravity, gemini-cli]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a5b38cfb65da4c1155033adeb2a576133950171f/skills/lovable-cleanup/SKILL.md"
+license_attribution: "Source lead: whoisabhishekadhikari/lovable-cleanup. Recover the original files and a matching license or author grant before reuse. Check bundled files separately."
 ---
 
 # lovable-cleanup

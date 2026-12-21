@@ -4,6 +4,9 @@ description: Orchestrates design workflows by routing work through brainstorming
 risk: none
 source: community
 date_added: '2026-02-27'
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae3d038711182b5f81b7f6b1588be38a6aa6b12e/skills/design-orchestration/SKILL.md"
+license_attribution: "Historical entry for design-orchestration. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Design Orchestration (Meta-Skill)

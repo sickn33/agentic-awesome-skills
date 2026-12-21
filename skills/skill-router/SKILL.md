@@ -4,6 +4,9 @@ description: "Help someone choose between available skills or find a starting po
 risk: safe
 source: self
 date_added: "2026-03-04"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/179c39af4e6f995a2730df125d5d5ee8f07d511d/skills/skill-router/SKILL.md"
+license_attribution: "PR #189 describes an original submission. Verify which terms cover the rewritten guide."
 ---
 
 # Skill Router

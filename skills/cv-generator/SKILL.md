@@ -14,6 +14,9 @@ tags:
   - career
   - job-application
   - career-change
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b509d02685dcfadbbc3be488f70e1642ed2ae623/skills/cv-generator/SKILL.md"
+license_attribution: "PR #658 submitted by WHOISABHISHEKADHIKARI. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # CV Generator Skill — FlowCV / Canva Edition

@@ -4,6 +4,9 @@ description: Human review workflow for AI-generated GitHub projects with spec-ba
 risk: critical
 source: https://github.com/marsiandeployer/vibers-action
 date_added: "2026-03-17"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2f39fc3851778ec09d99669b0441a63b581b4051/skills/vibers-code-review/SKILL.md"
+license_attribution: "Source lead: marsiandeployer/vibers-action. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 # Vibers — Human Code Review for AI-Generated Projects

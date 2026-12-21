@@ -4,6 +4,9 @@ description: "Runs a structured clarifying interview for new project requests be
 risk: critical
 source: community
 date_added: "2026-06-16"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c89961fe8f64bd1e7701f83afcb9fd236f3d4c11/skills/brave-man/SKILL.md"
+license_attribution: "PR #696 submitted by Prince-1652. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # Brave Man

@@ -4,6 +4,9 @@ description: "Guide to diagnosing Makepad build, widget, redraw and layout issue
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/makepad-reference/SKILL.md"
+license_attribution: "Source lead: zhanghandong/makepad-skills. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 # Makepad Reference

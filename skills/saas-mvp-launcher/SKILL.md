@@ -4,6 +4,9 @@ description: "Use when planning or building a SaaS MVP from scratch. Provides a 
 risk: safe
 source: community
 date_added: "2026-03-04"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ff55696e1d2ae69d9e8f2e9578b86c709052681d/skills/saas-mvp-launcher/SKILL.md"
+license_attribution: "Historical entry for saas-mvp-launcher. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # SaaS MVP Launcher

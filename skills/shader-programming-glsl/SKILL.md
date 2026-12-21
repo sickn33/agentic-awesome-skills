@@ -4,6 +4,9 @@ description: "Expert guide for writing efficient GLSL shaders (Vertex/Fragment) 
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/skills/shader-programming-glsl/SKILL.md"
+license_attribution: "PR #121 includes this game development guide. Confirm its origin and applicable license."
 ---
 
 # Shader Programming GLSL

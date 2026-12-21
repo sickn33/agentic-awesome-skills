@@ -4,6 +4,9 @@ description: "This skill guides you through creating custom external web service
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/74c7e5f33091d1cdfa37bb8aff8591ba81ba73d7/skills/moodle-external-api-development/SKILL.md"
+license_attribution: "PR #6 submitted by LocNguyenSGU. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Moodle External API Development

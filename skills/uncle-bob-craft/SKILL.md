@@ -8,6 +8,9 @@ date_added: "2026-03-06"
 author: antigravity-contributors
 tags: [clean-code, clean-architecture, solid, code-review, craftsmanship, uncle-bob]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d2d16ed13e0d835341b5644bba58a9fbc6b688a4/skills/uncle-bob-craft/SKILL.md"
+license_attribution: "Historical entry for uncle-bob-craft. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Uncle Bob Craft

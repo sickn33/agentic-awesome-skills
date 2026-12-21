@@ -4,6 +4,9 @@ description: "Work like Manus: Use persistent markdown files as your \"working m
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/planning-with-files/SKILL.md"
+license_attribution: "Source lead: guanyang/open-agent-hub. Verify the original guide and supporting files separately from the Open Agent Hub collection."
 ---
 
 # Planning with Files

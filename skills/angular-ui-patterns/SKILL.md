@@ -4,6 +4,9 @@ description: "Modern Angular UI patterns for loading states, error handling, and
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/85f26eb18634cc32245de8332fc71aadbd76d659/skills/angular-ui-patterns/SKILL.md"
+license_attribution: "Historical entry for angular-ui-patterns. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Angular UI Patterns

@@ -4,6 +4,9 @@ description: "BlockRun works with Claude Code and Google Antigravity."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4dcd96e48454db6f094bf89dca90cd32a00b2cc6/skills/blockrun/SKILL.md"
+license_attribution: "Historical entry for blockrun. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # BlockRun

@@ -4,6 +4,9 @@ description: "Use when a user asks for a plan for a coding task, to generate a c
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3e46a495c942249808baf67a96c47401fc979ecc/skills/concise-planning/SKILL.md"
+license_attribution: "Historical entry for concise-planning. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Concise Planning

@@ -17,6 +17,9 @@ tools:
   - cursor
   - gemini
   - codex
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/22eba23ca79a8932ccedcc4ef4cc5ba732c2dd8e/skills/frontend-api-integration-patterns/SKILL.md"
+license_attribution: "PR #545 submitted by avij1109. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Frontend API Integration Patterns

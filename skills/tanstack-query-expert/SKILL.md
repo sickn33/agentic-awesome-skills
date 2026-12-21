@@ -4,6 +4,9 @@ description: "Expert in TanStack Query (React Query) — asynchronous state mana
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/10ee2c299dfa46d0d9cccbe928d3e0073a80a8b6/skills/tanstack-query-expert/SKILL.md"
+license_attribution: "PR #222 submitted by sx4im. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # TanStack Query Expert

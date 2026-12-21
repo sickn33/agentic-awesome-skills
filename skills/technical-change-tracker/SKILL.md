@@ -10,6 +10,9 @@ date_added: "2026-04-05"
 author: Elkidogz
 tags: [change-tracking, session-handoff, documentation, accessibility, state-machine]
 tools: [claude, cursor, gemini, codex]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0481157be5cd25480d1d3221fd74006fcaa9796c/skills/technical-change-tracker/SKILL.md"
+license_attribution: "Source lead: elkidogz/technical-change-skill. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # Technical Change Tracker

@@ -4,6 +4,9 @@ description: "Mandatory skills, conventions, and behavioral rules for Avalonia U
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c6df6cee4c65632533e33316552e8425d9d7af6a/skills/avalonia-zafiro-development/SKILL.md"
+license_attribution: "Historical entry for avalonia-zafiro-development. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
 ---
 
 # Avalonia Zafiro Development

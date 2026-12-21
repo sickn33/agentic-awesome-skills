@@ -9,6 +9,9 @@ date_added: "2026-12-13"
 author: walidboulanouar
 tags: [mcp, morocco, public-procurement, tenders, government-data]
 tools: [claude, cursor, gemini, codex]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b23efd46bb62b50d5864b0ea14c47d9c7b0a750d/skills/marches-du-maroc/SKILL.md"
+license_attribution: "Source lead: walidboulanouar/marches-du-maroc-mcp. Confirm rights to the guide separately from the service or client software."
 ---
 
 # Marchés du Maroc

@@ -10,6 +10,9 @@ date_added: "2026-04-07"
 author: wolfejam
 tags: [faf, ai-context, project-management, mcp, iana]
 tools: [claude, cursor, gemini, windsurf]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e6761845b12aeeacdbb7f615bc5b43f076136641/skills/faf-expert/SKILL.md"
+license_attribution: "Source lead: wolfe-jam/faf-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # FAF Expert - Advanced AI Context Architecture

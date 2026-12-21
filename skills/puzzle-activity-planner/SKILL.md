@@ -10,6 +10,9 @@ date_added: "2026-04-11"
 author: fruitwyatt
 tags: [education, puzzle, classroom, activity-planning, event]
 tools: [claude, cursor, gemini, codex]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1a76560931c39d1157846e66782485917141ead9/skills/puzzle-activity-planner/SKILL.md"
+license_attribution: "Source lead: fruitwyatt/puzzle-activity-planner. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Puzzle Activity Planner

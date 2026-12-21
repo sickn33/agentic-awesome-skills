@@ -24,8 +24,28 @@ class LicenseInventoryTests(unittest.TestCase):
             result = audit(root)
             self.assertEqual(result["counts"], {"unresolved": 1, "discrepancy": 1})
             self.assertEqual(result["skills"][0]["license"], "NOASSERTION")
+            self.assertFalse(result["skills"][0]["license_in_frontmatter"])
             self.assertEqual(result["skills"][0]["notices"], ["LICENSE"])
             self.assertEqual(result["skills"][1]["path"], "skills/example/child")
+
+    def test_explicit_holds_do_not_become_declarations(self):
+        rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}
+        for sid in ("product-manager", "loki-mode", "fix-review"):
+            row = rows["skills/" + sid]
+            self.assertTrue(row["license_in_frontmatter"])
+            self.assertEqual(row["license"], "NOASSERTION")
+            self.assertEqual(row["status"], "unresolved")
+            self.assertTrue(row["license_source"].startswith("https://"))
+        self.assertIn("CC-BY-NC-SA-4.0", rows["skills/product-manager"]["license_attribution"])
+        self.assertIn("GPL", rows["skills/loki-mode"]["license_attribution"])
+        self.assertIn("CC-BY-SA-4.0", rows["skills/fix-review"]["license_attribution"])
+
+        workflow = rows["skills/libreoffice/calc"]
+        self.assertTrue(workflow["license_in_frontmatter"])
+        self.assertEqual(workflow["license"], "MIT")
+        self.assertIn("munir-abbasi", workflow["license_attribution"])
+        self.assertIn("LICENSE", workflow["notices"])
+        self.assertEqual(rows["skills/game-development/engine-selection"]["license"], "CC-BY-4.0")
 
     def test_sharealike_attributions_retain_scope(self):
         rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}

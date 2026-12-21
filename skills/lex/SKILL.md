@@ -8,6 +8,9 @@ date_added: "2026-03-10"
 author: Svobikl
 tags: [legal, context, cross-jurisdictional, compliance, scaffolding]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3c2165e4daa51984fb5d74ecf352a2eb7dc2beaf/skills/lex/SKILL.md"
+license_attribution: "PR #262 submitted by Svobikl. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # LEX: Legal-Entity-X-ref

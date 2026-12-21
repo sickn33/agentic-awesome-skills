@@ -4,6 +4,9 @@ description: "Use when you need to address review or issue comments on an open G
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3e46a495c942249808baf67a96c47401fc979ecc/skills/address-github-comments/SKILL.md"
+license_attribution: "Historical entry for address-github-comments. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Address GitHub Comments

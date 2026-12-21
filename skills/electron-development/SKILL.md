@@ -4,6 +4,9 @@ description: "Master Electron desktop app development with secure IPC, contextIs
 risk: critical
 source: community
 date_added: "2026-03-12"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/879eb90438db92f94250a4030a96e8e68d0485c2/skills/electron-development/SKILL.md"
+license_attribution: "PR #282 submitted by MatheusCampagnolo. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
 ---
 
 # Electron Development

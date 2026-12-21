@@ -10,6 +10,9 @@ date_added: "2026-04-06"
 author: pumanitro
 tags: [mcp, ai-agents, agent-discovery, agents-txt, a2a, developer-tools]
 tools: [claude, cursor, gemini, codex]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b3084a4a3338fb546f4e0e6bab8fa5f366eb9cb7/skills/global-chat-agent-discovery/SKILL.md"
+license_attribution: "Source lead: pumanitro/global-chat. Recover the original files and a matching license or author grant before reuse."
 ---
 
 # Global Chat Agent Discovery

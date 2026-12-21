@@ -4,6 +4,9 @@ description: Review Bitcoin Lightning Network protocol designs, compare channel 
 risk: safe
 source: community
 date_added: '2026-03-03'
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfa3bb724cfef16e1e07632fee525055057f576d/skills/lightning-architecture-review/SKILL.md"
+license_attribution: "Source lead: 8144225309/superscalar-mcp. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Lightning Architecture Review

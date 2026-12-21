@@ -4,6 +4,9 @@ description: "Fetch any X/Twitter post as clean LLM-friendly JSON. Converts x.co
 risk: safe
 source: community
 date_added: "2026-03-25"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3a9897e48e52cfe6f9871d8ff67c570f3d9eab6c/skills/adhx/SKILL.md"
+license_attribution: "Source lead: itsmemeworks/adhx. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # ADHX - X/Twitter Post Reader

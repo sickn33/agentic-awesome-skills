@@ -4,6 +4,9 @@ description: "Job search automation, auto apply, resume generation, application 
 risk: critical
 source: community
 date_added: "2026-03-23"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d1139bc95cd442b48fea651ea465f81a0bbd2478/skills/jobgpt/SKILL.md"
+license_attribution: "Source lead: 6figr-com/skills. Locate the license or author grant covering this guide at the imported revision."
 ---
 
 # JobGPT - Job Search Automation

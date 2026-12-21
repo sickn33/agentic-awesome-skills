@@ -12,6 +12,9 @@ tags:
 - compliance
 - file-format
 - ai-native
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7751f14d53a29209376c01905b6b2d1d1ea00340/skills/akf-trust-metadata/SKILL.md"
+license_attribution: "Source lead: hmakt99/akf. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # AKF — The AI Native File Format

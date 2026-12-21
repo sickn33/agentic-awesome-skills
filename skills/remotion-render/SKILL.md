@@ -7,6 +7,9 @@ source_type: official
 source: remotion-dev
 date_added: '2026-09-21'
 risk: unknown
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1bf639b0d18d73a764cb12c5eb5e10ef02b1c04e/skills/remotion-render/SKILL.md"
+license_attribution: "Source lead: remotion-dev/skills. Locate the license or author grant covering this guide at the imported revision. Check bundled files separately."
 ---
 ## When to Use
 - Use to export an existing Remotion composition to a video file. Check the composition ID, output path and encoding options first.

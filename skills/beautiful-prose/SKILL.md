@@ -4,6 +4,9 @@ description: A hard-edged writing style contract for timeless, forceful English 
 risk: none
 source: community
 date_added: "2026-01-30"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/beautiful-prose/SKILL.md"
+license_attribution: "Source lead: shadowpr0/beautiful_prose. Locate the license or author grant covering this guide at the imported revision."
 ---
 # Beautiful Prose (Claude Skill)
 

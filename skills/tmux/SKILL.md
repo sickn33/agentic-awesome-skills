@@ -8,6 +8,9 @@ date_added: "2026-03-28"
 author: kostakost2
 tags: [tmux, terminal, multiplexer, sessions, shell, remote, automation]
 tools: [claude, cursor, gemini]
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c32d147bbb3d5e93bb61eed2009a3cecd40feb85/skills/tmux/SKILL.md"
+license_attribution: "PR #414 submitted by kostakost2. Confirm authorship and the terms covering this contribution before reuse."
 ---
 
 # tmux — Terminal Multiplexer

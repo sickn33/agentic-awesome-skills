@@ -4,6 +4,9 @@ description: "Pairwise test generation"
 risk: safe
 source: "https://github.com/omkamal/pypict-claude-skill/blob/main/SKILL.md"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/pypict-skill/SKILL.md"
+license_attribution: "Source lead: omkamal/pypict-claude-skill. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Pypict Skill

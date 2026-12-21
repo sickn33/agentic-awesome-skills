@@ -4,6 +4,9 @@ description: "Expert in the Vercel AI SDK. Covers Core API (generateText, stream
 risk: safe
 source: community
 date_added: "2026-03-06"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/32dea6de1a8fb5f8fef3d06f1ce7785b947ab179/skills/vercel-ai-sdk-expert/SKILL.md"
+license_attribution: "Historical entry for vercel-ai-sdk-expert. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Vercel AI SDK Expert

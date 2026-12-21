@@ -4,6 +4,9 @@ description: "Coordinate bounded research across distinct lines of inquiry, then
 risk: safe
 source: "https://github.com/sstklen/infinite-gratitude"
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/258d46c7a41f966f59e8cd27ce0925ecdfdc94ab/skills/infinite-gratitude/SKILL.md"
+license_attribution: "Source lead: sstklen/infinite-gratitude. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
 ---
 
 # Infinite Gratitude

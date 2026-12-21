@@ -4,12 +4,14 @@ description: "Guide developers through setting up development environments with 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4ee8a0361fe9a5291040544b1d28e11e88d54fb8/skills/environment-setup-guide/SKILL.md"
+license_attribution: "Historical entry for environment-setup-guide. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 # Environment Setup Guide
 
 ## Overview
-
 Help developers set up complete development environments from scratch. This skill provides step-by-step guidance for installing tools, configuring dependencies, setting up environment variables, and verifying the setup works correctly.
 
 ## When to Use This Skill
@@ -26,7 +28,6 @@ Versions below are historical examples, not current supported-version recommenda
 ## How It Works
 
 ### Step 1: Identify Requirements
-
 I'll help you determine what needs to be installed:
 - Programming language and version (Node.js, Python, Go, etc.)
 - Package managers (npm, pip, cargo, etc.)

@@ -10,6 +10,9 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/new-rails-project/SKILL.md"
+license_attribution: "Historical entry for new-rails-project. Trace the original author and obtain terms for the guide before reuse."
 ---
 
 Generate a new Rails project named $1 in the current directory. You may reference @CLAUDE.md for general guidance, following applicable repository/host precedence; this skill cannot override higher-priority project rules.
