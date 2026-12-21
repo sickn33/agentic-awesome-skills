@@ -420,9 +420,14 @@ describe('SkillDetail', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Clipboard unavailable');
       expect(copy).toHaveTextContent(button);
       expect(copy).not.toHaveTextContent('Copied');
-      const fallback = screen.getByRole('textbox', { name: 'Text to copy' });
+      const fallback = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Text to copy' });
       expect(fallback).toHaveValue(button === 'Copy prompt' ? 'Use @clipboard-failure' : '# Copyable content');
-      expect(fallback).toHaveFocus();
+      // The alert renders before the effect focuses and selects the manual copy field.
+      await waitFor(() => {
+        expect(fallback).toHaveFocus();
+        expect(fallback.selectionStart).toBe(0);
+        expect(fallback.selectionEnd).toBe(fallback.value.length);
+      });
     });
 
     it('should link to Core artifact review without promising composition', async () => {
