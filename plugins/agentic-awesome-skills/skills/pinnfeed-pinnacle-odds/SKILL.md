@@ -9,6 +9,9 @@ date_added: "2026-12-05"
 author: pinnfeed
 tags: [sports, odds, pinnacle, no-vig, closing-line, line-movement, mcp, api]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/853e97d6ebf741639d4f8af3496f5a814fa08cdd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2844. Code and third-party material have separate terms."
 ---
 
 # PinnFeed Pinnacle Odds

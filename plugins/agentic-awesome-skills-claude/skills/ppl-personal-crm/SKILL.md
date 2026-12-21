@@ -9,6 +9,9 @@ date_added: "2026-10-18"
 author: ppl-crm
 tags: [crm, contacts, relationship-memory, mcp]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/01eec59cc24d1af072144ed9983819fd312de708/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1985. Code and third-party material have separate terms."
 ---
 
 # ppl Personal CRM

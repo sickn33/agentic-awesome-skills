@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [webassembly, wasm, component-model, wit, wasm-tools, compatibility]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9dfc920de56fc128be749bd1c0e5786b454d2534/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2690. Code and third-party material have separate terms."
 ---
 
 # WebAssembly Component WIT Compatibility

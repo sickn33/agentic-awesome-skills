@@ -4,6 +4,9 @@ description: "Design Claude Code skills and troubleshoot trigger rules for a cus
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/diet103/claude-code-infrastructure-showcase/blob/a5818cb99f54f360303feacdeebe2ded291fdf71/LICENSE"
+license_attribution: "Adapted for AAS from diet103/claude-code-infrastructure-showcase (.claude/skills/skill-developer/SKILL.md)."
 ---
 
 # Skill Developer Guide

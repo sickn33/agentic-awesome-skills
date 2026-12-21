@@ -4,6 +4,9 @@ description: "Help someone choose between available skills or find a starting po
 risk: safe
 source: self
 date_added: "2026-03-04"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ae753024b2e1f40229eb1895bf99c29924d43545/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #3087. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Skill Router

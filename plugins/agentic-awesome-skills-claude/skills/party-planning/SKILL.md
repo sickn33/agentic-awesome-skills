@@ -8,6 +8,9 @@ source_type: self
 author: tarunbatta
 date_added: "2026-10-21"
 
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/271ebfd70cefe56218ea43bff57a4635dc381af0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2025. Code and third-party material have separate terms."
 ---
 
 # Party Planning

@@ -7,6 +7,9 @@ description: |
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/zhanghandong/makepad-skills/blob/b648a3637a0b603a9c2375c773cc9a783e742782/README.md"
+license_attribution: "Adapted from zhanghandong/makepad-skills (skills/makepad-splash/SKILL.md). License declared in the upstream README."
 ---
 ## Supporting material availability
 

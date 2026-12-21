@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-02"
 author: dhyabi2
 tags: [nano, xno, payments, settlement, x402]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/556c50e065ec709dbafb839a95c8fa3c5fa97839/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2244. External tools and code have separate terms."
 ---
 
 # nano-settlement-verify

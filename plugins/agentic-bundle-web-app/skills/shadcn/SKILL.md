@@ -1,11 +1,14 @@
 ---
 name: shadcn
 description: Manages shadcn/ui components and projects, providing context, documentation, and usage patterns for building modern design systems.
+license: MIT
 metadata:
   aas-user-invocable: 'false'
   aas-risk: safe
   aas-source: https://github.com/shadcn-ui/ui/tree/main/skills/shadcn
   aas-date-added: '2026-03-07'
+  aas-license-source: https://github.com/shadcn-ui/ui/blob/554a1a69a70e16662b71dc792e2264270d893310/LICENSE.md
+  aas-license-attribution: 'Guide adapted for AAS from shadcn-ui/ui. Original: https://github.com/shadcn-ui/ui/blob/554a1a69a70e16662b71dc792e2264270d893310/skills/shadcn/SKILL.md. See LICENSE. The logo is a separate brand asset.'
 ---
 
 # shadcn/ui

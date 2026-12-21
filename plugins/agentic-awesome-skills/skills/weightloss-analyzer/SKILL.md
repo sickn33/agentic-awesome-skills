@@ -4,6 +4,9 @@ description: 分析减肥数据、计算代谢率、追踪能量缺口、管理�
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+license_attribution: "Adapted for AAS from huifer/wellally-health (.claude/skills/weightloss-analyzer/SKILL.md)."
 ---
 
 # 减肥分析技能

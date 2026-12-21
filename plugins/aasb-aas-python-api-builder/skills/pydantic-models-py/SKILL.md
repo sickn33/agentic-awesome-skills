@@ -1,10 +1,13 @@
 ---
 name: pydantic-models-py
 description: Create Pydantic models following the multi-model pattern for clean API contracts.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE
+  aas-license-attribution: Adapted for AAS from microsoft/skills (.github/skills/pydantic-models-py/SKILL.md).
 ---
 
 # Pydantic Models

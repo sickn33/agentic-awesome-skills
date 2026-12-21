@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [icalendar, ics, rfc5545, recurrence, rrule, timezone, dst, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f786543b13a991e341b33f7a2b7361bcd122f4df/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2673. Code and third-party material have separate terms."
 ---
 
 # iCalendar Recurrence Audit

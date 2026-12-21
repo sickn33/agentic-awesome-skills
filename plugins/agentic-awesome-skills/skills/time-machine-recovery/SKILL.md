@@ -7,6 +7,9 @@ source: self
 source_type: self
 date_added: "2026-11-04"
 tags: [macos, backup, apfs, troubleshooting]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cb288c917875d7131679181612f102c73378214f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by sickn33 in PR #2269. Code, cited works and third-party material have separate terms."
 ---
 
 # Time Machine Recovery

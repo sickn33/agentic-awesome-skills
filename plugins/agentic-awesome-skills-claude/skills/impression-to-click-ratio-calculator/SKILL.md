@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8acd8d587e93b5df8713ad45f3d8535a9d269ae3/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2126. Code and third-party material have separate terms."
 ---
 # Impression-to-Click Ratio Calculator
 

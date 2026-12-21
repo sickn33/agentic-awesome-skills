@@ -10,6 +10,9 @@ date_added: "2026-04-17"
 author: Leonxlnx
 tags: [stitch, design-system, frontend, ui]
 tools: [claude, cursor, codex, antigravity]
+license: MIT
+license_source: "https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/LICENSE"
+license_attribution: "Adapted for AAS from leonxlnx/taste-skill. Matching licensed revision: https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/skills/stitch-skill/SKILL.md. See LICENSE."
 ---
 # Stitch Design Taste — Semantic Design System Skill
 

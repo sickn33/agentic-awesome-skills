@@ -6,6 +6,9 @@ risk: critical
 source: community
 date_added: "2026-03-06"
 tools: Write, Bash, Read
+license: MIT
+license_source: "https://github.com/seanzor/claude-speed-reader/blob/9e8be8b7a480668d8b237be3a0428deddcab7302/LICENSE"
+license_attribution: "Adapted for AAS from seanzor/claude-speed-reader (.claude/skills/speed/SKILL.md)."
 ---
 
 # Speed Reader

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-01"
 author: seifip
 tags: [macos, networking, api, debugging, kilobat]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0efd5d7b4e2b2ec966ec4010729c74ab3a2c64ff/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2234. Code and third-party material have separate terms."
 ---
 
 # Mac API Connection Diagnostics

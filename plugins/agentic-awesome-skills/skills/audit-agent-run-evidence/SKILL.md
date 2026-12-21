@@ -4,6 +4,9 @@ description: "Use when an agent, harness, gateway, MCP workflow, or multi-step a
 risk: safe
 source: self
 date_added: "2026-08-19"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8a10fded61e25f5f59048a6105e5edc463cc04ff/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by Whxuan0701 in PR #1192. Code, cited works and third-party material have separate terms."
 ---
 
 # Audit Agent Run Evidence

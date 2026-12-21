@@ -1,10 +1,13 @@
 ---
 name: test-fixing
 description: Systematically identify and fix all failing tests using smart grouping strategies. Use when explicitly asks to fix tests ("fix these tests", "make tests pass"), reports test failures ("tests are failing", "test suite is broken"), or completes implementation and wants tests passing.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/mhattingpete/claude-skills-marketplace/blob/7a2818b5550d83ac4fa80f5f12fc94434e2c86b3/LICENSE
+  aas-license-attribution: Adapted for AAS from mhattingpete/claude-skills-marketplace (engineering-workflow-plugin/skills/test-fixing/SKILL.md). Modified documentation. Retain LICENSE.
 ---
 
 # Test Fixing

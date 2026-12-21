@@ -9,6 +9,9 @@ date_added: "2026-11-30"
 author: paperandbeyond23-gif
 tags: [mcp, government-data, sec-filings, govcon, grants, insider-trading, 13f, congress-trades, rest-api]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9aaf2714ea978bacb6b592101879c4a9b28be5ba/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by paperandbeyond23-gif in PR #2645. Code, cited works and third-party material have separate terms."
 ---
 
 # Edgrapi: US Government and SEC Data

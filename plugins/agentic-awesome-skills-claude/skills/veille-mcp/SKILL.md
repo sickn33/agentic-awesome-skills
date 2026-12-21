@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-16"
 author: josselinlbe
 tags: [mcp, fraud-prevention, email-validation, vat, iban, ip-reputation]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2f880d829aeef9f1ee3e04873a61852a4a3ad77c/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by josselinlbe in PR #2361. Code, cited works and third-party material have separate terms."
 ---
 
 # Veille MCP

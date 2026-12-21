@@ -4,6 +4,9 @@ description: Route legacy using-neon requests to neon-postgres for Neon database
 risk: critical
 source: "https://github.com/neondatabase/agent-skills/tree/main/skills/neon-postgres"
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/neondatabase/agent-skills/blob/758ac1a6399086ed7594d9ba74ad1101d155421f/LICENSE"
+license_attribution: "Adapted for AAS from neondatabase/agent-skills (skills/neon-postgres/SKILL.md)."
 ---
 
 # Alias: using-neon

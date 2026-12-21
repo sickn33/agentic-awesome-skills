@@ -1,10 +1,13 @@
 ---
 name: security-requirement-extraction
 description: Derive security requirements from threat models and business context. Use when translating threats into actionable requirements, creating security user stories, or building security test cases.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/security-requirement-extraction/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 # Security Requirement Extraction

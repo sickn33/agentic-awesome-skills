@@ -1,0 +1,72 @@
+{
+  "results": [
+    {
+      "id": "https://openalex.org/W4391000001",
+      "doi": "https://doi.org/10.1145/3600001.3600002",
+      "display_name": "Retrieval-Augmented Verification: Stopping 100% of Citation Hallucinations & Drift",
+      "publication_year": 2024,
+      "type": "proceedings-article",
+      "cited_by_count": 42,
+      "authorships": [
+        {"author": {"display_name": "José García"}},
+        {"author": {"display_name": "Alice Smith"}},
+        {"author": {"display_name": "Chen Wei"}},
+        {"author": {"display_name": "Mina Park"}}
+      ],
+      "primary_location": {
+        "landing_page_url": "https://dl.acm.org/doi/10.1145/3600001.3600002",
+        "source": {"display_name": "Proceedings of ACL & NLP 2024"}
+      },
+      "open_access": {
+        "oa_url": "https://arxiv.org/abs/2401.12345"
+      },
+      "ids": {
+        "arxiv": "https://arxiv.org/abs/2401.12345"
+      },
+      "abstract_inverted_index": {
+        "We": [0],
+        "present": [1],
+        "a": [2],
+        "verified": [3],
+        "RAG": [4],
+        "framework": [5],
+        "that": [6],
+        "blocks": [7],
+        "hallucinated": [8],
+        "citations.": [9]
+      }
+    },
+    {
+      "id": "https://openalex.org/W4391000002",
+      "doi": "https://doi.org/10.1000/test.2024.009",
+      "display_name": "Retrieval Strategies for Scientific Literature Matrices",
+      "publication_year": 2024,
+      "publication_date": "2024-03-15",
+      "type": "article",
+      "cited_by_count": 17,
+      "biblio": {
+        "volume": "12",
+        "issue": "3",
+        "first_page": "45",
+        "last_page": "60"
+      },
+      "authorships": [
+        {"author": {"display_name": "José García"}}
+      ],
+      "primary_location": {
+        "landing_page_url": "https://journal.example.org/paper9",
+        "source": {"display_name": "Journal of AI & Science"}
+      },
+      "open_access": {},
+      "ids": {},
+      "abstract_inverted_index": {
+        "Structured": [0],
+        "literature": [1],
+        "matrices": [2],
+        "improve": [3],
+        "novelty": [4],
+        "checking.": [5]
+      }
+    }
+  ]
+}

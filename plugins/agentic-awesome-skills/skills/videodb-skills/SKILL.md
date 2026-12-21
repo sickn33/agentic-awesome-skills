@@ -6,6 +6,9 @@ risk: critical
 source: community
 tags: "[video, editing, transcription, subtitles, search, streaming, ai-generation, media]"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c08ba90288dff96cbee3cbb1e46fe495c78f6eb8/LICENSE"
+license_attribution: "Guide submitted by 0xrohitgarg in PR #161. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # VideoDB Skills

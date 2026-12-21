@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-14"
 author: "@avivgerz-hue"
 tags: [ui, accessibility, design-system, frontend, css]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2396"
+license_attribution: "Author declaration in PR #2396. AAS adaptation of the guide from avivgerz-hue/unslop. See LICENSE from https://github.com/avivgerz-hue/unslop/blob/1528b4384b98dd126e54b8a897cda8cdbced2c63/LICENSE."
 ---
 
 # Unslop UI Audit

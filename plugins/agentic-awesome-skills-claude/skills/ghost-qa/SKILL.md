@@ -16,6 +16,9 @@ tags:
   - frontend
   - e2e
   - mcp
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2397"
+license_attribution: "Author declaration in PR #2397. AAS adaptation of the guide from avivgerz-hue/ghost-qa. See LICENSE from https://github.com/avivgerz-hue/ghost-qa/blob/dc728f3d00adf5b54cb3545ad5b830905b330d0a/LICENSE."
 ---
 
 # Ghost-QA — Autonomous Headless Playwright Browser QA Skill

@@ -1,0 +1,118 @@
+{
+  "version": "6.9",
+  "hitCount": 3,
+  "resultList": {
+    "result": [
+      {
+        "id": "39123456",
+        "source": "MED",
+        "pmid": "39123456",
+        "pmcid": "PMC11223344",
+        "doi": "10.1038/s41591-024-00001-x",
+        "title": "Clinical <i>LLM</i> Citation Grounding in Oncology.",
+        "pubYear": "2024",
+        "firstPublicationDate": "2024-04-12",
+        "pageInfo": "101-112",
+        "isOpenAccess": "Y",
+        "citedByCount": 35,
+        "abstractText": "<p>We evaluate clinical citation faithfulness across oncology decision-support benchmarks.</p>",
+        "authorList": {
+          "author": [
+            {
+              "fullName": "Nadia Patel",
+              "firstName": "Nadia",
+              "lastName": "Patel"
+            },
+            {
+              "firstName": "Lukas",
+              "lastName": "Weber"
+            }
+          ]
+        },
+        "journalInfo": {
+          "volume": "30",
+          "issue": "4",
+          "yearOfPublication": 2024,
+          "monthOfPublication": 4,
+          "journal": {
+            "title": "Nature Medicine",
+            "issn": "1078-8956"
+          }
+        },
+        "fullTextUrlList": {
+          "fullTextUrl": [
+            {
+              "availability": "Open access",
+              "documentStyle": "pdf",
+              "url": "https://europepmc.org/articles/PMC11223344?pdf=render"
+            },
+            {
+              "availability": "Open access",
+              "documentStyle": "html",
+              "url": "https://europepmc.org/articles/PMC11223344"
+            }
+          ]
+        },
+        "pubTypeList": {
+          "pubType": ["Journal Article", "Research Support"]
+        }
+      },
+      {
+        "id": "32000111",
+        "source": "MED",
+        "pmid": "32000111",
+        "title": "Legacy Closed-Access Clinical Review.",
+        "pubYear": "2020",
+        "isOpenAccess": "N",
+        "citedByCount": 5,
+        "abstractText": "Older clinical review without open access.",
+        "authorList": {
+          "author": [
+            {
+              "lastName": "Kim",
+              "initials": "SH"
+            }
+          ]
+        },
+        "journalInfo": {
+          "volume": "14",
+          "issue": "2",
+          "yearOfPublication": 2020,
+          "journal": {
+            "title": "Journal of Clinical Informatics"
+          }
+        },
+        "pubTypeList": {
+          "pubType": ["Review"]
+        }
+      },
+      {
+        "id": "37000999",
+        "source": "MED",
+        "pmid": "37000999",
+        "doi": "10.1000/retracted.med.2023",
+        "title": "Retracted Trial on Biomarker Synthesis.",
+        "pubYear": "2023",
+        "isOpenAccess": "Y",
+        "citedByCount": 18,
+        "abstractText": "This article was subsequently retracted due to data fabrication.",
+        "authorList": {
+          "author": [
+            {
+              "fullName": "John Doe"
+            }
+          ]
+        },
+        "journalInfo": {
+          "yearOfPublication": 2023,
+          "journal": {
+            "title": "Biomedical Reports"
+          }
+        },
+        "pubTypeList": {
+          "pubType": ["Journal Article", "Retracted Publication"]
+        }
+      }
+    ]
+  }
+}

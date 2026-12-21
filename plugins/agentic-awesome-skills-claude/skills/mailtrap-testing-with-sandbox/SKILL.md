@@ -4,6 +4,9 @@ description: Capture outbound email in Mailtrap Email Sandbox for development, s
 risk: safe
 source: community
 date_added: "2026-06-19"
+license: MIT
+license_source: "https://github.com/mailtrap/mailtrap-skills/blob/13969f6c46e9c99a4f8d63957f522e2dc9d402a4/LICENSE"
+license_attribution: "Adapted from mailtrap/mailtrap-skills (skills/testing-with-sandbox/SKILL.md). See LICENSE."
 ---
 
 # Testing with Mailtrap Email Sandbox

@@ -1,10 +1,13 @@
 ---
 name: 3d-web-experience
 description: Use when building or debugging web 3D scenes, product configurators or portfolios with Three.js, React Three Fiber or Spline; review assets, loading, controls, fallbacks and performance.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: vibeship-spawner-skills (Apache 2.0)
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md
+  aas-license-attribution: Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms.
 ---
 
 # 3D Web Experience

@@ -5,6 +5,9 @@ category: marketing
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/alirezarezvani/claude-skills/blob/77027821ddd74cca56d9989719039ad649bf71c9/LICENSE"
+license_attribution: "Adapted for AAS from alirezarezvani/claude-skills (marketing-skill/content-creator/SKILL.md)."
 ---
 
 # Content Creator

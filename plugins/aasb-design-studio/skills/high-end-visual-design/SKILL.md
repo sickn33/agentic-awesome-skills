@@ -1,6 +1,7 @@
 ---
 name: high-end-visual-design
 description: Use when designing expensive agency-grade interfaces with premium fonts, spatial rhythm, soft depth, and fluid microinteractions.
+license: MIT
 metadata:
   aas-category: frontend
   aas-risk: safe
@@ -11,6 +12,8 @@ metadata:
   aas-author: Leonxlnx
   aas-tags: '["frontend","visual-design","motion","ui"]'
   aas-tools: '["claude","cursor","codex","antigravity"]'
+  aas-license-source: https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/LICENSE
+  aas-license-attribution: 'Adapted for AAS from leonxlnx/taste-skill. Matching licensed revision: https://github.com/leonxlnx/taste-skill/blob/75dc4f0800180a04b2d097cd9b23b55bb42a362a/skills/soft-skill/SKILL.md. See LICENSE.'
 ---
 
 # Agent Skill: Principal UI/UX Architect & Motion Choreographer (Awwwards-Tier)

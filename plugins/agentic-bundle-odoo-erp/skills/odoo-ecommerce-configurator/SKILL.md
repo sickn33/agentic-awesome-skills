@@ -1,10 +1,13 @@
 ---
 name: odoo-ecommerce-configurator
 description: 'Expert guide for Odoo eCommerce and Website: product catalog, payment providers, shipping methods, SEO, and order-to-fulfillment workflow.'
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: self
   aas-date-added: '2026-03-04'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/3df2cec72754cb8a86bc5a11eefea4f7158bafba/LICENSE
+  aas-license-attribution: 'Original guide by RamonRiosJr in PR #197 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms.'
 ---
 
 # Odoo eCommerce Configurator

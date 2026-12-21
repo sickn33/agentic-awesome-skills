@@ -10,6 +10,9 @@ author: Ranjeet2063
 tags: [stellar, sep-10, sep-24, anchor, on-ramp, off-ramp, fintech]
 tools: []
 source_repo: Ranjeet2063/agentic-awesome-skills
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fa2d4a9e26768e38e093a4b3caff0fb68ca385bd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1752. Code and third-party material have separate terms."
 ---
 
 # Stellar Anchor Protocol Integration

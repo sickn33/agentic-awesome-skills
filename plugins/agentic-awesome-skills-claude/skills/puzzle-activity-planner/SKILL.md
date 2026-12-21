@@ -10,6 +10,9 @@ date_added: "2026-04-11"
 author: fruitwyatt
 tags: [education, puzzle, classroom, activity-planning, event]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1a76560931c39d1157846e66782485917141ead9/LICENSE-CONTENT"
+license_attribution: "Guide submitted by fruitwyatt in PR #488. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Puzzle Activity Planner

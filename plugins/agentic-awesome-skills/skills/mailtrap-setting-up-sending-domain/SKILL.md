@@ -4,6 +4,9 @@ description: Add or verify a Mailtrap sending domain, troubleshoot DNS propagati
 risk: critical
 source: community
 date_added: "2026-06-19"
+license: MIT
+license_source: "https://github.com/mailtrap/mailtrap-skills/blob/13969f6c46e9c99a4f8d63957f522e2dc9d402a4/LICENSE"
+license_attribution: "Adapted from mailtrap/mailtrap-skills (skills/setting-up-sending-domain/SKILL.md). See LICENSE."
 ---
 
 # Setting up a Mailtrap sending domain

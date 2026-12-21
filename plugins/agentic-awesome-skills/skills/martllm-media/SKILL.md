@@ -9,6 +9,9 @@ date_added: "2026-11-28"
 author: al-global-tech
 tags: [martllm, image-generation, video-generation, media-api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a67088591acdc14d7c4a31b8e2e2463a961cafdf/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2600. Code and third-party material have separate terms."
 ---
 
 # MartLLM Media

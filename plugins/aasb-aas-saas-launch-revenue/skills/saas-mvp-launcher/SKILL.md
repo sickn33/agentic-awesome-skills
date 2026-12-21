@@ -1,10 +1,13 @@
 ---
 name: saas-mvp-launcher
 description: Use when planning or building a SaaS MVP from scratch. Provides a structured roadmap covering tech stack, architecture, auth, payments, and launch checklist.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-03-04'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/9fc8d1450688daaa29d2f8bb8aa1aa2f181c10cf/LICENSE
+  aas-license-attribution: 'Guide submitted by SnakeEye-sudo in PR #186. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.'
 ---
 
 # SaaS MVP Launcher

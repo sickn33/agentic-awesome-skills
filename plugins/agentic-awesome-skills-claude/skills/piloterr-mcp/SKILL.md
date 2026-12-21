@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-16"
 author: josselinlbe
 tags: [mcp, web-scraping, structured-data, ecommerce, real-estate, jobs]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/15bd773b039243443808eb295eaa7ae6ba2e0215/LICENSE-CONTENT"
+license_attribution: "Original guide by josselinlbe in PR #2356, integrated in PR #2365. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Piloterr MCP
@@ -102,9 +105,9 @@ against the endpoint schema and rejects unknown or missing parameters before any
 request is sent. Fix the parameters from the error message and `get_endpoint`;
 do not guess field names.
 
-Each endpoint description states its cost: most cost 1, 2 or 3 credits per call.
+Each endpoint description states its cost: most cost 100, 200 or 300 credits per call.
 Tell the user the total cost before you run a batch, for example 40 product
-pages at 1 credit each. `usage` shows the credits used and the balance.
+pages at 100 credits each. `usage` shows the credits used and the balance.
 
 JSON results are returned as text, cut after 200,000 characters. Images are
 returned inline and other files as embedded resources, up to 4 MB.

@@ -1,10 +1,13 @@
 ---
 name: github-automation
 description: Operate GitHub issues, pull requests, branches, checks, workflows, and permissions through Rube MCP. Use when GitHub work must be queried or changed programmatically with repository-policy safeguards.
+license: CC-BY-4.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/b4d0a9276ef62059d8189820e95248a9c423b543/LICENSE-CONTENT
+  aas-license-attribution: 'Original AAS prose in the revised guide, PR #864. The earlier Composio guide was published under Apache-2.0. Earlier material, software and supporting files are outside this declaration. Retain LICENSE for the earlier import.'
 ---
 
 # GitHub Automation via Rube MCP

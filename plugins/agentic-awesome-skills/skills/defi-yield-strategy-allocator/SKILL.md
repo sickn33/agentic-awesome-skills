@@ -10,6 +10,9 @@ author: Ranjeet2063
 tags: [defi, yield, soroban, vault, liquidity, finance, stellar]
 tools: []
 source_repo: Ranjeet2063/agentic-awesome-skills
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5cd6961a0d10242538555d9944b99ff82e8f161d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1753. Code and third-party material have separate terms."
 ---
 
 # DeFi Yield Strategy Allocation Register

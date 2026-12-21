@@ -9,6 +9,9 @@ date_added: "2026-07-12"
 author: Rudra-G-23
 tags: [analytics, data-warehouse, sql, data-quality]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c3fcdab6e94f92f7a70657e173baf38a569247d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #818. Code and third-party material have separate terms."
 ---
 
 # Warehouse Analysis

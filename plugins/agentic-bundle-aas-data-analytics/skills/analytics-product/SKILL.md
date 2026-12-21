@@ -1,6 +1,7 @@
 ---
 name: analytics-product
 description: Analytics de produto — PostHog, Mixpanel, eventos, funnels, cohorts, retencao, north star metric, OKRs e dashboards de produto.
+license: MIT
 metadata:
   aas-risk: none
   aas-source: community
@@ -8,6 +9,8 @@ metadata:
   aas-author: renat
   aas-tags: '["analytics","product","metrics","posthog","mixpanel"]'
   aas-tools: '["claude-code","antigravity","cursor","gemini-cli","codex-cli"]'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE
+  aas-license-attribution: 'Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.'
 ---
 
 # ANALYTICS-PRODUCT — Decida com Dados

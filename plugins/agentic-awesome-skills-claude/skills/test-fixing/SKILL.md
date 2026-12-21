@@ -4,6 +4,9 @@ description: "Systematically identify and fix all failing tests using smart grou
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/mhattingpete/claude-skills-marketplace/blob/7a2818b5550d83ac4fa80f5f12fc94434e2c86b3/LICENSE"
+license_attribution: "Adapted for AAS from mhattingpete/claude-skills-marketplace (engineering-workflow-plugin/skills/test-fixing/SKILL.md). Modified documentation. Retain LICENSE."
 ---
 
 # Test Fixing

@@ -4,6 +4,9 @@ description: "Optimize website and web application performance including loading
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ebdc51708c3aebc85c55d5fc058948085c931777/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #15. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Web Performance Optimization

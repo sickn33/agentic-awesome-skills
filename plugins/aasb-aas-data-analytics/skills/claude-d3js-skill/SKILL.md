@@ -1,10 +1,13 @@
 ---
 name: claude-d3js-skill
 description: This skill provides guidance for creating sophisticated, interactive data visualisations using d3.js.
+license: NOASSERTION
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/chrisvoncsefalvay/claude-d3js-skill/blob/e198c87d03f1c9811acbff681886fac24baee53d/SKILL.md
+  aas-license-attribution: 'The guide and its original files match chrisvoncsefalvay/claude-d3js-skill. The distribution license is unresolved in upstream issue #6.'
 ---
 
 # D3.js Visualisation

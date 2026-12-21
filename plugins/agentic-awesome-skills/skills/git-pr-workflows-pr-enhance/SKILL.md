@@ -4,6 +4,9 @@ description: "Improve pull request descriptions, reviewability, change scope, an
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/git-pr-workflows-pr-enhance/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 # Pull Request Enhancement

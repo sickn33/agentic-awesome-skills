@@ -4,6 +4,9 @@ description: "Comprehensive design guide for web and mobile applications. Use wh
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/9149e5f2fa474325991958cff32ab9bea3394402/LICENSE"
+license_attribution: "Adapted for AAS from Next Level Builder, ui-ux-pro-max-skill (.claude/skills/ui-ux-pro-max). The import changed the guide and search helper. Retain LICENSE and review later data additions separately."
 ---
 
 # UI/UX Pro Max - Design Intelligence

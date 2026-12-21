@@ -5,6 +5,9 @@ risk: critical
 source: self
 source_type: self
 date_added: "2026-09-16"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8ceef051c68554766b135d7d51675f033f203bd3/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by prewsh in PR #1460. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # SEO-AEO Growth Orchestrator Workflow

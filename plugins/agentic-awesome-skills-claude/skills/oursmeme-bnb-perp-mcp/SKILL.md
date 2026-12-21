@@ -9,6 +9,8 @@ date_added: "2026-11-29"
 author: muranwirebaugh-cmyk
 tags: [bnb-chain, defi, perpetuals, mcp, launchpad, pyth, non-custodial]
 tools: [claude, codex, cursor, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2618"
 ---
 
 # OursMeme BNB Chain Perpetuals MCP

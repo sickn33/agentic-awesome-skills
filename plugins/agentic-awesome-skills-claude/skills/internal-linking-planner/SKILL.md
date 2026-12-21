@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3c3d8d3c482b08f0f412a58aadf3f90aa9554998/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2115. Code and third-party material have separate terms."
 ---
 # Internal Linking Planner
 

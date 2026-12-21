@@ -4,6 +4,9 @@ description: "Plan and implement a backend feature across services, storage and 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
+license_attribution: "Adapted for AAS from rmyndharis/antigravity-skills (skills/backend-development-feature-development/SKILL.md). The bundled MIT notice includes the updated upstream credits."
 ---
 
 For a change to both a UI and its API, use `full-stack-orchestration-full-stack-feature`. For a service migration, start with an old reader and a new writer. Demonstrate that both can still read the same test record during rollout. Delegate only when explicitly requested and keep credentials out of handoffs.

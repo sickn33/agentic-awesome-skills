@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/296cdd6523a87f9572402ee85920dfa0da003750/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2122. Code and third-party material have separate terms."
 ---
 # Word Count & Structure Checker
 

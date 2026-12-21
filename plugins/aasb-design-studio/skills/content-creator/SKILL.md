@@ -1,11 +1,14 @@
 ---
 name: content-creator
 description: Draft and review audience-specific content using supplied brand examples, local text diagnostics, and adaptable channel templates.
+license: MIT
 metadata:
   aas-category: marketing
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/alirezarezvani/claude-skills/blob/77027821ddd74cca56d9989719039ad649bf71c9/LICENSE
+  aas-license-attribution: Adapted for AAS from alirezarezvani/claude-skills (marketing-skill/content-creator/SKILL.md).
 ---
 
 # Content Creator

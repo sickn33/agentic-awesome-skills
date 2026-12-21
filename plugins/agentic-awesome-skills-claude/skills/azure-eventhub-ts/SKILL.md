@@ -4,6 +4,9 @@ description: "High-throughput event streaming and real-time data ingestion."
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/skills/azure-eventhub-ts/SKILL.md)."
 ---
 
 # Azure Event Hubs SDK for TypeScript

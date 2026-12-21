@@ -9,6 +9,9 @@ date_added: 2026-07-13
 author: "community"
 tags: []
 tools: []
+license: MIT
+license_source: "https://github.com/amelnagdy/guard-skills/blob/ffa26036b7b5e77b20b5d679304a703b6fd1a43d/LICENSE"
+license_attribution: "Adapted for AAS from amelnagdy/guard-skills (skills/docs-guard/SKILL.md)."
 ---
 
 

@@ -1,10 +1,13 @@
 ---
 name: doc-coauthoring
 description: 'This skill provides a structured workflow for guiding users through collaborative document creation. Act as an active guide, walking users through three stages: Context Gathering, Refinement & Structure, and Reader Testing.'
+license: NOASSERTION
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/anthropics/skills/blob/69c0b1a0674149f27b61b2635f935524b6add202/skills/doc-coauthoring/SKILL.md
+  aas-license-attribution: 'The imported guide matches anthropics/skills. Confirm guide-specific terms in upstream issue #2274. A proposed license in PR #2341 is not an accepted grant.'
 ---
 
 # Doc Co-Authoring Workflow

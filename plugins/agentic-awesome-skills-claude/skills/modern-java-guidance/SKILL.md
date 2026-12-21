@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-11-18"
 author: wkd09
 tags: [java, spring-boot, java-21, spring-security, cli]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # Modern Java Guidance

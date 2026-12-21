@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, csv, parsing, data-import]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2032119624285a23a297a7813fc84e07bb47bc77/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2773. Code and third-party material have separate terms."
 ---
 
 # Rust CSV Logical Records

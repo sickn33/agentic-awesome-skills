@@ -1,10 +1,13 @@
 ---
 name: makepad-widgets
 description: Select and compose Makepad widgets, configure their properties and styling, and debug widget behavior against a pinned makepad-widgets version.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/zhanghandong/makepad-skills/blob/b648a3637a0b603a9c2375c773cc9a783e742782/README.md
+  aas-license-attribution: Adapted from zhanghandong/makepad-skills (skills/makepad-widgets/SKILL.md). License declared in the upstream README.
 ---
 
 ## Supporting material availability

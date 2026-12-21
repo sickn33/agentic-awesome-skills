@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-04"
 author: ShianMike
 tags: [atomic-writes, fault-injection, python, windows, data-integrity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/19ff6a011c79b2b7771027a0de7143f43f3705bf/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2821. Code and third-party material have separate terms."
 ---
 
 # File write crash testing

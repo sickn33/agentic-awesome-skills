@@ -1,6 +1,7 @@
 ---
 name: warehouse
 description: Plan and review read-only data warehouse analysis with explicit scope, privacy, provenance, and validation checks.
+license: CC-BY-4.0
 metadata:
   aas-category: data
   aas-risk: critical
@@ -10,6 +11,8 @@ metadata:
   aas-author: Rudra-G-23
   aas-tags: '["analytics","data-warehouse","sql","data-quality"]'
   aas-tools: '["claude","cursor","gemini"]'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/7c3fcdab6e94f92f7a70657e173baf38a569247d/LICENSE-CONTENT
+  aas-license-attribution: 'Original AAS prose contributed in PR #818. Code and third-party material have separate terms.'
 ---
 
 # Warehouse Analysis

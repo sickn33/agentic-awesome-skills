@@ -8,6 +8,9 @@ date_added: "2026-04-03"
 homepage: https://agentphone.ai
 docs: https://docs.agentphone.ai
 metadata: {"api_base": "https://api.agentphone.ai/v1"}
+license: MIT
+license_source: "https://github.com/agentphone-ai/skills/blob/89dcee6421d3116d7032834d08e66fab0f99e59b/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/agentphone-ai/skills/blob/89dcee6421d3116d7032834d08e66fab0f99e59b/SKILL.md. The original material is in references/detailed-guide.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 # AgentPhone

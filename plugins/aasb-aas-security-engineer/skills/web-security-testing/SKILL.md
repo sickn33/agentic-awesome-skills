@@ -1,11 +1,14 @@
 ---
 name: web-security-testing
 description: Web application security testing workflow for OWASP Top 10 vulnerabilities including injection, XSS, authentication flaws, and access control issues.
+license: MIT
 metadata:
   aas-category: granular-workflow-bundle
   aas-risk: offensive
   aas-source: personal
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE
+  aas-license-attribution: 'Original guide by munir-abbasi, included in PR #121. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms.'
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

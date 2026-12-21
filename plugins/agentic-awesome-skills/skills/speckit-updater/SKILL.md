@@ -4,6 +4,9 @@ description: SpecKit Safe Update
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/notmyself/claude-win11-speckit-update-skill/blob/264d00a719dd8ab88ad396cc27ebf55dbb6e1b72/LICENSE"
+license_attribution: "Adapted for AAS from notmyself/claude-win11-speckit-update-skill (skills/speckit-updater/SKILL.md)."
 ---
 ## Supporting material availability
 

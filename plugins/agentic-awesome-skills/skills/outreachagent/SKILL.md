@@ -9,6 +9,9 @@ date_added: "2026-08-05"
 author: pagefarms
 tags: [email, cold-outreach, sales, ai-agents, workflows, deliverability, webhooks, rest-api]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6c264c8ef6eddf9ca2697d9aa012f237935dc22a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1090. Code and third-party material have separate terms."
 ---
 
 # OutreachAgent

@@ -8,6 +8,9 @@ tags: "[video, editing, transcription, subtitles, search, streaming, ai-generati
 date_added: "2026-02-27"
 allowed-tools: Read Grep Glob Bash(python:*)
 argument-hint: "[task description]"
+license: MIT
+license_source: "https://github.com/video-db/skills/blob/5e5c2823c7613ab2a561a9ae937c85ddae3da4b9/LICENSE"
+license_attribution: "Adapted for AAS from video-db/skills. Matching licensed revision: https://github.com/video-db/skills/blob/5e5c2823c7613ab2a561a9ae937c85ddae3da4b9/python/SKILL.md. See LICENSE."
 ---
 
 # VideoDB Skill

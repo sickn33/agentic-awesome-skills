@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-09-04"
 author: georgeatparallel
 tags: [mcp, web-search, research, citations]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7896e0bf7180558ee1832c544e2f986cb332beb0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1339. Code and third-party material have separate terms."
 ---
 
 # Parallel Search MCP

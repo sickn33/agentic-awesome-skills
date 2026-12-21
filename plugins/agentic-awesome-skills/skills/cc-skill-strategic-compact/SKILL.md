@@ -4,6 +4,9 @@ description: "Prepare a verified checkpoint before condensing an agent conversat
 risk: none
 source: community
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ff782b590231b3200dc8076a921aa500270faa37/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1346. Original helpers from affaan-m/ecc at 01ad21b1d44b1b1cffd413d907e52a44c6c8efd4 retain their MIT notice in LICENSE. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Strategic Context Checkpoints
