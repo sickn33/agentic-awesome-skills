@@ -26,7 +26,7 @@ export function getSkillNavigation(markdown: string, options: Parameters<typeof 
 }
 
 export function remarkSkillHeadings() {
-  return (tree: MarkdownNode) => { assignHeadings(tree); };
+  return (tree: MarkdownNode) => { assignHeadings(tree, true); };
 }
 
 export function skillMarkdownUrl(url: string, key: string, skillPath: string, pageUrl: string): string {

@@ -12,6 +12,7 @@ import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
 import { getSkillNavigation, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
 import { catalogVersion, skillBundleUrl } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
+import { writingGuide } from '../utils/skillDescription.js';
 import { SkillRequirements } from '../components/SkillRequirements';
 import remarkGfm from 'remark-gfm';
 import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
@@ -342,6 +343,9 @@ export function SkillDetail(): React.ReactElement {
             <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
               {skill.description}
             </p>
+            {writingGuide.ids.includes(skill.id) && (
+              <Link className="mt-3 inline-block underline underline-offset-4" to={writingGuide.path}>{writingGuide.label}</Link>
+            )}
           </div>
 
           <div className="skill-detail__actions">

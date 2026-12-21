@@ -294,7 +294,7 @@ export function Home(): React.ReactElement {
         <div hidden={view !== 'skills'}>
         <section className="catalog-hero">
           <h1>Find the skills for your next project.</h1>
-          <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span>Compare a few candidates, then let your agent inspect and choose what fits.</span></p>
+          <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span><Link className="underline underline-offset-4" to="/docs/choosing-agent-skills/">Compare a few candidates</Link>, then let your agent inspect and choose what fits.</span></p>
 
 
           <label className="catalog-search">
@@ -510,6 +510,7 @@ export function Home(): React.ReactElement {
         <p>Explore every skill in the directory, or start with a guide for your coding agent.</p>
         <ul>
           <li><Link to="/directory/">Browse all skills A–Z</Link></li>
+          <li><Link to="/research/">See catalog statistics and methods</Link></li>
           <li><Link to="/workbench/">Review an AAS stack and plan</Link></li>
           <li><Link to="/plugins/">Compare specialized plugin packs</Link></li>
           {seoLandingPages.map((page) => <li key={page.slug}><Link to={`/topics/${encodeURIComponent(page.slug)}/`}>{page.h1}</Link></li>)}

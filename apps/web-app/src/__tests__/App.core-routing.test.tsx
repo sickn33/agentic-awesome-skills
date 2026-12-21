@@ -21,6 +21,9 @@ it('preserves the old Core overview URL and keeps catalog discovery alongside th
   expect(screen.queryByText('Find skills for this project.')).not.toBeInTheDocument();
   expect(screen.queryByText(/Illustrated workflow/)).not.toBeInTheDocument();
   expect(container.querySelector('.core-demo iframe')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Compare options' })).toHaveAttribute('href', '/aas-core/#compare');
+  expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/aas-core/#connect');
+  expect(container.querySelector('#compare table')).toBeInTheDocument();
   expect(globalThis.fetch).not.toHaveBeenCalled();
 });
 it('preserves an old technical section link as a guide destination', async () => {

@@ -363,6 +363,8 @@ export function analyzeSitemap(urlText, { minSkillUrls = 1, requireHostedUrl = f
     ]),
   );
   const allowedExtraPathVariants = new Set([
+    `${normalizedRoot}/research/`,
+    `${normalizedRoot}/directory/`,
     ...pluginPathVariants,
     ...workbenchPathVariants,
     ...corePathVariants,

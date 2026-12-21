@@ -10,6 +10,9 @@
     { "label": "Sources and licenses", "href": "/trust/" },
     { "label": "AI skills for coding agents", "href": "/docs/ai-agent-skills/" },
     { "label": "Explore the skill catalog", "href": "/core/" },
-    { "label": "Browse all skills A–Z", "href": "/directory/" }
+    { "label": "Browse all skills A–Z", "href": "/directory/" },
+    { "label": "Choose skills for a project", "href": "/docs/choosing-agent-skills/" },
+    { "label": "Compare writing and marketing skills", "href": "/docs/marketing-skills/" },
+    { "label": "Catalog research and data", "href": "/research/" }
   ]
 }

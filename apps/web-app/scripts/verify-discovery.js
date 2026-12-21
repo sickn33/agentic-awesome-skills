@@ -1,5 +1,6 @@
 import seoContent from '../../../tools/scripts/seo-content.js';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,11 @@ const sitemapSkillIds = [...read('sitemap.xml').matchAll(/<loc>[^<]*\/skill\/([^
   .map(match => decodeURIComponent(match[1]));
 assert.deepEqual(sitemapSkillIds.sort(), skills.map(skill => skill.id).sort(),
   'Sitemap must list every active catalog skill exactly once and exclude retired entries');
+const report = JSON.parse(read('research/catalog.json'));
+assert.equal(report.total, skills.length);
+assert.equal(report.sourceSha256, createHash('sha256').update(read('skills.json')).digest('hex'),
+  'Research must describe the exact published skill index');
+assert.ok(read('research/index.html').includes(report.sourceSha256));
 const directory = read('directory/index.html');
 const catalog = read('core/index.html');
 assert.match(catalog, /href="[^"]*\/directory\/"/, 'Catalog must link to the complete directory');
@@ -18,6 +24,7 @@ assert.equal(linkedIds.size, skills.length, 'Directory must link to every catalo
 for (const skill of skills) {
   assert.ok(linkedIds.has(skill.id), `Missing directory link: ${skill.id}`);
   const html = read(`skill/${encodeURIComponent(skill.id)}/index.html`);
+  assert.equal((html.match(/<h1(?:\s|>)/gi) || []).length, 1, `Expected one page heading: ${skill.id}`);
   assert.match(html, /<article class="markdown-body">[\s\S]+<\/article>/, `Missing initial instructions: ${skill.id}`);
 }
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -55,3 +62,12 @@ seoContent.assertWorkbenchContent(read('workbench/index.html'), { baseUrl: canon
 const pluginSkillIds = [...plugins.matchAll(/href="[^"]*\/skill\/([^/"?#]+)\/"/g)].map((match) => decodeURIComponent(match[1]));
 for (const id of pluginSkillIds) assert.ok(linkedIds.has(id), `Pack links to missing catalog skill: ${id}`);
 console.log(`Discovery verified: ${bundles.length} packs with valid skill links and initial Workbench content.`);
+
+const comparison = read('aas-core/index.html');
+assert.match(comparison, /<table>[\s\S]*reviewed bundles only[\s\S]*local plan[\s\S]*<\/table>/);
+const reader = read('llms-full.txt');
+assert.ok(reader.startsWith(read('llms.txt').trim()));
+for (const slug of ['choosing-agent-skills', 'marketing-skills', 'skills-vs-mcp-tools', 'aas-vs-skills-sh']) {
+  assert.ok(reader.includes('Source: ' + new URL('docs/' + slug + '/', canonicalRoot).href), 'Missing guide in the Markdown reader: ' + slug);
+}
+assert.doesNotMatch(reader, /\]\((?!https:\/\/)[^)]+\)/, 'The Markdown reader must use absolute guide links');

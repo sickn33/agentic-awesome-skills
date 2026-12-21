@@ -11,7 +11,8 @@ import docs from '../data/docs.json';
 import socialGuides from '../data/docs-social.json';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { docsUrl } from '../utils/docs';
-import { getSkillHeadings, remarkSkillHeadings } from '../utils/skillMarkdown';
+import { getSkillHeadings } from '../utils/skillMarkdown';
+import { remarkHeadings } from '../utils/markdownHeadings.js';
 import NotFound from './NotFound';
 import './Docs.css';
 
@@ -148,7 +149,7 @@ export default function Docs() {
             : <p role="status">Loading guide…</p>)}
           {outline.length > 0 && <details className="docs-outline" open><summary>On this page</summary><nav aria-label="On this page">{outline.map((heading) => <a key={heading.id} href={`${pathname}#${heading.id}`} aria-current={activeHeading === heading.id ? 'location' : undefined}>{heading.label}</a>)}</nav></details>}
           <article className="markdown-body">
-            <Markdown remarkPlugins={[remarkGfm, remarkSkillHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
+            <Markdown remarkPlugins={[remarkGfm, remarkHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
           </article>
           <section className="docs-related" aria-label="Related guides"><h2>Continue exploring</h2>{docs.filter((entry) => entry.group === doc.group && entry.slug !== doc.slug).slice(0, 3).map((entry) => <Link key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title} →</Link>)}</section>
           <nav className="docs-pagination" aria-label="Adjacent guides">

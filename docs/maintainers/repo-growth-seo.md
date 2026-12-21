@@ -146,27 +146,61 @@ short-term traffic movement.
 ## Notify search engines after verified changes
 
 Preserve established URLs, canonical targets, crawlable links and useful initial
-HTML when editing the site. Check both initial HTML and hydrated metadata:
-missing routes must remain excluded, while a temporary catalog request failure
-must not mark a valid skill as missing. Sitemap `lastmod` is optional; emit it
-only from verified page-specific history, never from the build date or an
-unrelated repository commit.
+HTML. Check both initial HTML and hydrated metadata. Missing routes must remain
+excluded. A temporary catalog request failure must not mark a valid skill as
+missing.
 
-The public ownership proof for IndexNow is
-`apps/web-app/public/indexnow-key.txt`, served at
-`https://aaskills.tech/indexnow-key.txt`. This protocol key is deliberately public;
-it is not a private account credential. After a successful production deployment,
-verify that URL returns HTTP 200 and exactly the tracked key bytes. Submit only
-canonical public URLs actually added, changed or removed by the deployment to
-`https://api.indexnow.org/indexnow` as JSON containing `host: "aaskills.tech"`,
-`key` (the file contents), `keyLocation` (the public URL above), and `urlList`.
-Do not submit preview domains, private URLs, unchanged catalog history, or
-repeated batches just because indexing is pending. This is an explicit maintainer
-notification; builds and page visits do not send it automatically.
+The sitemap uses [page-specific update dates](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+from guide history. For skill pages it dates an introduction only while its
+`SKILL.md` is unchanged. Later edits can touch hidden frontmatter alone, and
+the partial Git checkout lacks historical file contents. Ambiguous dates and
+dates from shallow history are omitted. Build time and `date_added` are never
+used as substitutes.
 
-Record the response and submitted URLs privately. Check Bing's IndexNow report
-for receipt; acceptance is not proof of crawling, indexing, rankings or AI
-citations. See the [official setup and limits](https://www.bing.com/indexnow/getstarted).
+Each web build generates `indexnow-manifest.json` after prerendering. It
+fingerprints the title, description, main text, heading levels and links on each
+page. It ignores the app shell, generated repository refs, embedded styles and
+scripts, and related-topic navigation. The manifest also records digests of the
+sitemap and [public ownership key](https://aaskills.tech/indexnow-key.txt).
+
+The canonical domain runs on Vercel. Only the Vercel production build for this
+repository's main branch takes a read-only snapshot of the previous public
+manifest. It stores public URL fingerprints and the new deployment commit in
+`indexnow-previous.json`. On the first deployment it checks the existing
+sitemap against the public catalog count and samples up to 64 editorial pages.
+An unknown prior fingerprint never triggers a bulk resubmission.
+
+The published-tag Pages workflow runs after the release. On first deployment
+it verifies the Vercel commit, all canonical routes, page fingerprints and
+ownership key against the tested release artifact. Each sitemap is checked
+against its own digest because optional dates can differ on shallow checkouts.
+Only then does it [notify IndexNow](https://www.indexnow.org/documentation)
+about added, changed or removed URLs. Builds, previews, main-branch CI and
+visits never submit anything. Notification errors do not block publication.
+Only verification reads are retried.
+
+For an authorized site-only Vercel patch, use a fresh private path outside
+the checkout. Before promotion, capture the live site. During bootstrap you
+can append a JSON file of selected canonical skill paths as the final argument
+to `capture`. It accepts at most 128 sampled pages in total.
+
+```sh
+node apps/web-app/scripts/indexnow.js capture "$PRIVATE_DIR/before.json"
+```
+
+After testing the candidate and verifying its promotion to aaskills.tech,
+run the following once from the same tested build.
+
+```sh
+node apps/web-app/scripts/indexnow.js notify-live-site apps/web-app/dist "$PRIVATE_DIR/before.json"
+```
+
+Keep the local URL receipt and response codes. The helper creates the receipt
+exclusively before the first POST. A repeat with the same path will stop.
+Check Bing Webmaster Tools after any uncertain response before considering a
+manual retry. HTTP 200 confirms receipt and 202 indicates acceptance pending
+verification. Neither establishes crawling, ranking or AI citations.
+
 For Google, request indexing of a small set of materially changed priority pages
 in Search Console after checking the live page. Avoid repeated requests for the
 same unchanged URL; retain the existing sitemap and compare complete periods.

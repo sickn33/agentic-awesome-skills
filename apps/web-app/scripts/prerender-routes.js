@@ -1,5 +1,7 @@
+import { CoreComparison } from '../src/utils/coreComparison.js';
+import { buildResearchRoute } from './research.js';
 import { skillCatalogId } from '../src/utils/releaseLinks.js';
-import { buildSkillDescription } from '../src/utils/skillDescription.js';
+import { buildSkillDescription, writingGuide } from '../src/utils/skillDescription.js';
 import { buildFaqItems } from '../src/utils/catalogFaq.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -324,6 +326,8 @@ export function buildLandingFallback({ siteBaseUrl, catalogCount }) {
 function buildHomeFallback({ landingPages, siteBaseUrl, skills }) {
   const links = [
     { href: routeToUrl('/directory', siteBaseUrl), label: 'Browse all skills A–Z' },
+    { href: routeToUrl('/docs/choosing-agent-skills', siteBaseUrl), label: 'Compare a few candidates' },
+    { href: routeToUrl('/research', siteBaseUrl), label: 'See catalog statistics and methods' },
     { href: routeToUrl('/workbench', siteBaseUrl), label: 'Review an AAS stack and plan' },
     { href: routeToUrl('/plugins', siteBaseUrl), label: 'Compare specialized plugin packs' },
     ...landingPages.filter((page) => page.slug).map((page) => ({
@@ -401,7 +405,13 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap }
   return buildPrerenderFallback({
     heading: `@${safeText(skill.name) || safeText(skill.id) || 'Skill'}`,
     description: safeText(skill.description) || 'Installable skill from Agentic Awesome Skills.',
-    links: [{ href: routeToUrl('/directory', siteBaseUrl), label: 'All skills A–Z' }, ...relatedLinks],
+    links: [
+      { href: routeToUrl('/directory', siteBaseUrl), label: 'All skills A–Z' },
+      ...(writingGuide.ids.includes(skill.id)
+        ? [{ href: new URL(writingGuide.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: writingGuide.label }]
+        : []),
+      ...relatedLinks,
+    ],
   }).replace('</main>', () => `<article class="markdown-body">${body}</article></main>`);
 }
 
@@ -986,11 +996,21 @@ async function main() {
   const docsMetadata = getDocsMetadata();
   const socialGuides = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/docs-social.json'), 'utf8'));
   const docsNavigation = `<nav aria-label="Documentation">${docs.map((doc) => `<p><a href="${escapeHtml(routeToUrl(`/docs/${doc.slug}`, siteBaseUrl))}">${escapeHtml(doc.title)}</a></p>`).join('')}</nav>`;
+  const reader = [fs.readFileSync(path.join(DIST_DIR, 'llms.txt'), 'utf8').trim(),
+    '## Selected guides', 'Original AAS writing is licensed under CC BY 4.0. Follow individual source notices. This reader excludes skill bundles.'];
+  const selectedGuides = new Set(['choosing-agent-skills', 'marketing-skills', 'skills-vs-mcp-tools', 'aas-vs-skills-sh']);
   for (const doc of [null, ...docs]) {
     const metadata = doc ? docsMetadata[doc.slug] : null;
     const routePath = doc ? `/docs/${doc.slug}` : '/docs';
     const title = `${doc?.title || 'Documentation'} | ${SITE_NAME}`;
     const content = doc ? fs.readFileSync(path.join(ROOT_DIR, `../../docs/users/${doc.slug}.md`), 'utf8') : '';
+    if (doc && selectedGuides.has(doc.slug)) {
+      const absolute = content.replace(/\]\(([a-z0-9-]+)\.md(#[^)]*)?\)/g, (_, slug, anchor = '') => {
+        if (!docs.some(entry => entry.slug === slug)) throw new Error('Unpublished reader link: ' + slug);
+        return '](' + routeToUrl('/docs/' + slug, siteBaseUrl) + anchor + ')';
+      });
+      reader.push('Source: ' + routeToUrl(routePath, siteBaseUrl), absolute.trim());
+    }
     const sourceRoot = `${REPOSITORY_URL}/blob/${metadata?.commit || 'main'}/`;
     const fallback = doc ? renderToStaticMarkup(createElement(Markdown, {
       remarkPlugins: [remarkGfm, remarkHeadings],
@@ -1051,9 +1071,10 @@ async function main() {
   const directoryLinks = [...skills].sort((a, b) => a.id.localeCompare(b.id, 'en')).map((skill) => ({ href: routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl), label: skill.id }));
   await writePrerenderedRoute('/directory', template, {
     title: 'All skills A–Z | Agentic Awesome Skills',
-    description: 'Browse the complete alphabetical directory of reusable AI agent skills.',
-    canonicalUrl: routeToUrl('/directory', siteBaseUrl), ogImage: socialImage, jsonLd: [],
-  }, `<main><h1>All skills A–Z</h1><p>Browse the complete alphabetical directory of reusable AI agent skills.</p><a href="${escapeHtml(homeCanonical)}">Search and filter the catalog</a><ul>${buildStaticLinkList(directoryLinks)}</ul></main>`);
+    description: 'Browse every Agentic Awesome Skills entry by ID. Open a skill to read its instructions, check requirements and find the original source before installing it.',
+    canonicalUrl: routeToUrl('/directory', siteBaseUrl), ogImage: socialImage,
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All skills A–Z', url: routeToUrl('/directory', siteBaseUrl) }],
+  }, `<main><h1>All skills A–Z</h1><p>Browse every Agentic Awesome Skills entry by ID. Open a skill to read its instructions, check requirements and find the original source before installing it.</p><a href="${escapeHtml(homeCanonical)}">Search and filter the catalog</a><ul>${buildStaticLinkList(directoryLinks)}</ul></main>`);
   // Shared selections are client state, but their entry route must remain reachable.
   await writePrerenderedRoute('/share', setMetaTag(template, 'name', 'robots', 'noindex, follow'), { ...homeMeta, title: 'Shared skill selection | Agentic Awesome Skills', description: 'Inspect a shared skill selection and prepare a brief for your coding agent.', canonicalUrl: routeToUrl('/share', siteBaseUrl), jsonLd: [] }, '<main><h1>Shared skill selection</h1><p>Open the selection in the catalog.</p></main>');
   const notFound = setRootFallback(applySeoMeta(template, {
@@ -1062,12 +1083,19 @@ async function main() {
   }), '<main><h1>Page not found</h1><p>The requested catalog page does not exist or has moved.</p><a href="' + escapeHtml(homeCanonical) + '">Browse skills</a></main>');
   fs.writeFileSync(path.join(DIST_DIR, '404.html'), setMetaTag(notFound, 'name', 'robots', 'noindex, follow'));
 
+  fs.writeFileSync(path.join(DIST_DIR, 'llms-full.txt'), reader.join('\n\n') + '\n');
+
+  const research = buildResearchRoute({ siteBaseUrl, imageUrl: socialImage });
+  await writePrerenderedRoute('/research', template, research.meta, research.fallback);
+
   const informationPages = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/informationPages.json'), 'utf8'));
   for (const page of informationPages) {
     const action = page.action
       ? `<a href="${escapeHtml(page.action.href)}">${escapeHtml(page.action.label)}</a>`
       : '';
-    const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${action}${page.sections.map((section, index) => `<section id="section-${index}"><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? routeToUrl(link.href, siteBaseUrl) : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
+    const comparison = page.path === '/aas-core/'
+      ? renderToStaticMarkup(createElement(CoreComparison, { base: siteBaseUrl })) : '';
+    const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${action}${comparison}${page.sections.map((section, index) => `<section id="section-${index}"><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? new URL(link.href.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
     await writePrerenderedRoute(page.path, template, {
       title: `${page.title} | ${SITE_NAME}`,
       description: page.description,
