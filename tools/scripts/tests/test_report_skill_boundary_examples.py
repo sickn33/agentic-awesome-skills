@@ -123,8 +123,10 @@ class BoundaryExamples(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/'schema.json'; path.write_text(json.dumps(schema))
             script = "const Ajv=require('ajv/dist/2020'); const s=require(process.argv[1]); delete s.properties['Last Reviewed'].format; const v=new Ajv().compile(s); if(!v({'Data Category':'Personal',Status:'Draft','Consent Required':null,'Last Reviewed':null})) throw Error(JSON.stringify(v.errors)); if(v({'Data Category':'Personal',Status:'Draft','Consent Required':'unknown'})) throw Error('bad type accepted');"
-            result=subprocess.run(['node','-e',script,str(path)],cwd=ROOT,capture_output=True,text=True)
-            self.assertEqual(result.returncode,0,result.stderr)
+            result = subprocess.run(['node', '-e', script, str(path)], cwd=ROOT, capture_output=True, text=True)
+            if result.returncode and "Cannot find module 'ajv/dist/2020'" in result.stderr:
+                self.fail("Missing ajv/dist/2020. Run 'npm ci --ignore-scripts' from the repository root.")
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_accessibility_report_escapes_finding_content(self):
         text=(ROOT/'skills/accessibility-compliance-accessibility-audit/resources/implementation-playbook.md').read_text()
