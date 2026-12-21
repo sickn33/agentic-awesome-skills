@@ -66,6 +66,17 @@
       "source_repo": "lusor-ai/plugins",
       "evidence_url": "https://github.com/lusor-ai/plugins/commit/f0d0529b966066a3d4dabc6de51e49d86516d1fe",
       "verified_at": "2026-12-20"
+    },
+    {
+      "skill_id": "drawio-diagrams",
+      "kind": "source-repin",
+      "tree_oid": "0ad99eb63cd81b6a6b333f2ee48aa26e6caa6459",
+      "before_source": "https://github.com/websanya/drawio-diagrams/tree/efaab0cb1069ede2059d7dba8b2b7424e61b06f3/skills/drawio-diagrams",
+      "after_source": "https://github.com/websanya/drawio-diagrams/tree/47f08a360803615b1f354e6a32515e5c6e505125/skills/drawio-diagrams",
+      "source_type": "official",
+      "source_repo": "websanya/drawio-diagrams",
+      "evidence_url": "https://github.com/websanya/drawio-diagrams/commit/47f08a360803615b1f354e6a32515e5c6e505125",
+      "verified_at": "2026-12-21"
     }
   ]
 }
