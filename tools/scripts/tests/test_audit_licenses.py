@@ -36,3 +36,7 @@ class LicenseInventoryTests(unittest.TestCase):
             row = rows["skills/" + sid]
             self.assertIn("CC-BY-SA-4.0", row["license_attribution"])
             self.assertIn("UPSTREAM-NOTICE.md", row["notices"])
+
+
+if __name__ == "__main__":
+    unittest.main()
