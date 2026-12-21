@@ -93,6 +93,23 @@ function paste(label: 'Paste JSON', value: unknown, index = 0): void {
 }
 
 describe('Workbench review UI', () => {
+  it('invalidates results on edit and lets users cancel discarding their draft', () => {
+    renderWithRouter(<Workbench />, { useProvider: false });
+    const check = screen.getByRole('button', { name: 'Review pasted stack' });
+    expect(check).toBeDisabled();
+    paste('Paste JSON', stackFixture());
+    fireEvent.click(check);
+    expect(screen.getByText('reviewed-web-stack')).toBeVisible();
+    paste('Paste JSON', { name: 'different' });
+    expect(screen.queryByText('reviewed-web-stack')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear stack' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Discard stack input' }), { key: 'Escape' });
+    expect(screen.getAllByLabelText('Paste JSON')[0]).toHaveValue('{"name":"different"}');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear stack' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard stack input' }));
+    expect(check).toBeDisabled();
+  });
+
   it('loads the public recorded manifest and real CLI plan through the same import checks', async () => {
     renderWithRouter(<Workbench />, { useProvider: false });
     fireEvent.click(screen.getByRole('button', { name: 'Load recorded example' }));
@@ -137,8 +154,8 @@ describe('Workbench review UI', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Review what your agent selected.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Need a stack to review?' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Compare skills in the catalog' })).toHaveAttribute('href', '/core');
-    expect(screen.getByRole('link', { name: 'Configuration and preview commands' })).toHaveAttribute('href', '/docs/aas-core/');
+    expect(screen.getByRole('link', { name: 'Compare skills in the catalog' })).toHaveAttribute('href', '/core/');
+    expect(screen.getByRole('link', { name: 'Validation and preview commands' })).toHaveAttribute('href', '/docs/aas-core/#validate-and-preview-the-plan');
 
     paste('Paste JSON', stackFixture());
     fireEvent.click(screen.getByRole('button', { name: 'Review pasted stack' }));

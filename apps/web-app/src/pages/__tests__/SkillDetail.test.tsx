@@ -340,10 +340,10 @@ describe('SkillDetail', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /Copy @Skill/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Copy prompt/i })).toBeInTheDocument();
       });
 
-      const copyButton = screen.getByRole('button', { name: /Copy @Skill/i });
+      const copyButton = screen.getByRole('button', { name: /Copy prompt/i });
       fireEvent.click(copyButton);
 
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Use @click-test');
@@ -355,7 +355,7 @@ describe('SkillDetail', () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: true, text: async () => '# Copyable content' });
       const { unmount } = renderWithRouter(<SkillDetail />, { route: '/skill/copy-timers', path: '/skill/:id', useProvider: false });
       await screen.findByTestId('markdown-content');
-      const copyPrompt = screen.getByRole('button', { name: 'Copy @Skill' });
+      const copyPrompt = screen.getByRole('button', { name: 'Copy prompt' });
       const copyFile = screen.getByRole('button', { name: 'Copy SKILL.md' });
 
       vi.useFakeTimers();
@@ -392,7 +392,7 @@ describe('SkillDetail', () => {
 
       vi.useFakeTimers();
       try {
-        fireEvent.click(screen.getByRole('button', { name: 'Copy @Skill' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Copy prompt' }));
         unmount();
         await act(async () => { finishCopy(); });
         expect(vi.getTimerCount()).toBe(0);
@@ -401,7 +401,7 @@ describe('SkillDetail', () => {
       }
     });
 
-    it.each(['Copy @Skill', 'Copy SKILL.md'])('reports a failed %s without claiming success', async (button) => {
+    it.each(['Copy prompt', 'Copy SKILL.md'])('reports a failed %s without claiming success', async (button) => {
       const skill = createMockSkill({ id: 'clipboard-failure', name: 'clipboard-failure' });
       (useSkills as Mock).mockReturnValue({ skills: [skill], stars: {}, loading: false });
       global.fetch = vi.fn().mockResolvedValue({ ok: true, text: async () => '# Copyable content' });
@@ -412,6 +412,9 @@ describe('SkillDetail', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Clipboard unavailable');
       expect(copy).toHaveTextContent(button);
       expect(copy).not.toHaveTextContent('Copied');
+      const fallback = screen.getByRole('textbox', { name: 'Text to copy' });
+      expect(fallback).toHaveValue(button === 'Copy prompt' ? 'Use @clipboard-failure' : '# Copyable content');
+      expect(fallback).toHaveFocus();
     });
 
     it('should link to Core artifact review without promising composition', async () => {
@@ -435,10 +438,10 @@ describe('SkillDetail', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByRole('link', { name: /Review Core artifacts/i })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Review a stack in Workbench/i })).toBeInTheDocument();
       });
 
-      expect(screen.getByRole('link', { name: /Review Core artifacts/i })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /Review a stack in Workbench/i })).toHaveAttribute(
         'href',
         '/workbench/',
       );

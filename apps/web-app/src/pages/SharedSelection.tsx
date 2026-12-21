@@ -30,7 +30,7 @@ function Selection({ selection }: { selection: SharedShortlist }): React.ReactEl
       <button type="button" disabled={!found.length || saved} onClick={() => { addMany(found.map((skill) => skill.id)); setSaveAttempted(true); }}>
         {saved ? 'Already in your shortlist' : 'Add to my shortlist'}
       </button>
-      <Link to="/core/?scope=shortlist">Open my shortlist →</Link>
+      <Link to="/core/?scope=shortlist#shortlist-review">Open my shortlist →</Link>
     </div>
     {saveAttempted ? <p role="status">{saved ? 'Added to your shortlist. Your previous selection is preserved.' : 'Unable to save in this browser. You can still inspect this selection and copy its IDs or brief.'}</p> : null}
   </>;

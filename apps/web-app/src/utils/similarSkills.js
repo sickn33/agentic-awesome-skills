@@ -1,0 +1,83 @@
+// Browse alternatives outside the author's Markdown. A category alone is too
+// broad to justify a suggestion, especially for uncategorized skills.
+const generic = new Set(('best practices guide expert skills skill patterns tools automation ' +
+  'creator mastery builder principles professional manager development integration framework tutorial').split(' '));
+
+function terms(text) {
+  return new Set((text.toLowerCase().replace(/https?:\/\/\S+/g, '').match(/[\p{L}\p{N}]+/gu) || [])
+    .filter(term => term.length >= 3 && !generic.has(term) && !/^\d+$/.test(term)));
+}
+
+// The two editing guides have distinct language scopes. Name the difference
+// explicitly and never offer a link to a missing entry.
+const writingLinks = new Map([
+  ['avoid-ai-writing', { id: 'de-ai-writer', label: 'Editing Chinese text? See de-ai-writer' }],
+  ['de-ai-writer', { id: 'avoid-ai-writing', label: 'Review repetitive prose with avoid-ai-writing' }],
+]);
+
+export function writingAlternative(id, catalog) {
+  const match = writingLinks.get(id);
+  return match && catalog.has(match.id) ? match : undefined;
+}
+
+export function buildSimilarSkills(skills) {
+  // Index once per catalog. Shared rare terms carry more weight. A name or
+  // explicit tag counts more than a passing mention in the description.
+  const index = new Map();
+  const items = new Map();
+  for (const skill of skills) {
+    const key = terms([skill.id, ...(skill.tags || [])].join(' '));
+    const tokens = terms((skill.description || '').slice(0, 360));
+    const parts = skill.id.split('-');
+    for (let i = 1; i < parts.length; i++) {
+      const phrase = parts[i - 1] + '-' + parts[i];
+      if (phrase !== 'best-practices') key.add(phrase);
+    }
+    const entry = { skill, weights: new Map(), norm: 0 };
+    items.set(skill.id, entry);
+    for (const word of new Set([...key, ...tokens])) {
+      if (!index.has(word)) index.set(word, []);
+      index.get(word).push(entry);
+      entry.weights.set(word, (key.has(word) ? 2 : 0) + Number(tokens.has(word)));
+    }
+  }
+  for (const [word, group] of index) {
+    // Suppress boilerplate and reduce the penalty for names unique to one
+    // entry. Words with no peers only contribute to the vector length.
+    const common = group.length === skills.length || group.length > Math.max(12, skills.length * 0.045);
+    const weight = common ? 0 : Math.log(1 + skills.length / group.length);
+    for (const entry of group) {
+      const value = weight * entry.weights.get(word);
+      entry.norm += value * value * (group.length === 1 ? 0.1 : 1);
+      if (!weight || group.length === 1) entry.weights.delete(word);
+      else entry.weights.set(word, value);
+    }
+  }
+
+  return function similarSkills(id, linked = new Set()) {
+    const current = items.get(id);
+    if (!current || !current.norm) return [];
+    const candidates = new Map();
+    const alternative = writingAlternative(id, items);
+    for (const [word, value] of current.weights) {
+      for (const other of index.get(word)) {
+        if (other !== current && other.skill.id !== alternative?.id && !linked.has(other.skill.id)) {
+          candidates.set(other, (candidates.get(other) || 0) + value * other.weights.get(word));
+        }
+      }
+    }
+    // Weighted cosine similarity. Category only breaks close matches. Omit
+    // weak matches instead of filling the last slot with a generic result.
+    return [...candidates]
+      .map(([other, dot]) => {
+        const same = current.skill.category && current.skill.category !== 'uncategorized'
+          && current.skill.category === other.skill.category;
+        const similarity = dot / Math.sqrt(current.norm * other.norm);
+        return { skill: other.skill, score: similarity * (same ? 1.2 : 1) };
+      })
+      .filter(match => match.score >= 0.27)
+      .sort((a, b) => b.score - a.score || a.skill.id.localeCompare(b.skill.id, 'en'))
+      .slice(0, 3)
+      .map(({ skill }) => skill);
+  };
+}

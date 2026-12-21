@@ -1,6 +1,8 @@
+import { buildSimilarSkills, writingAlternative } from '../src/utils/similarSkills.js';
+import { webSkillSources } from './web-skill-sources.js';
 import { CoreComparison } from '../src/utils/coreComparison.js';
 import { buildResearchRoute } from './research.js';
-import { skillCatalogId } from '../src/utils/releaseLinks.js';
+import { guideSkillId, skillCatalogId, skillSourcePath } from '../src/utils/releaseLinks.js';
 import { buildSkillDescription, writingGuide } from '../src/utils/skillDescription.js';
 import { buildFaqItems } from '../src/utils/catalogFaq.js';
 import fs from 'node:fs';
@@ -24,6 +26,7 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
 const SKILLS_PATH = path.join(PUBLIC_DIR, 'skills.json');
 const SEO_LANDING_PAGES_PATH = path.join(ROOT_DIR, 'src', 'data', 'seoLandingPages.json');
+const guideActions = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/guideActions.json'), 'utf8'));
 const projectIdentity = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/data/projectIdentity.json'), 'utf8'));
 
 const HOME_CATALOG_COUNT_FALLBACK = 1969;
@@ -306,6 +309,7 @@ function buildPrerenderFallback({ heading, description, links }) {
 
 export function buildLandingFallback({ siteBaseUrl, catalogCount }) {
   const links = [
+    { href: routeToUrl('/aas-core', siteBaseUrl), label: 'Get started with AAS Core' },
     { href: routeToUrl('/docs/codex-cli-skills', siteBaseUrl), label: 'Codex skills' },
     { href: routeToUrl('/docs/plugins', siteBaseUrl), label: 'Codex plugins' },
     { href: routeToUrl('/plugins/aas-core', siteBaseUrl), label: 'AAS Core plugin for Codex and ChatGPT' },
@@ -341,6 +345,7 @@ function buildHomeFallback({ landingPages, siteBaseUrl, skills }) {
     '<h1>Find the skills for your next project.</h1>',
 
     '<p>Explore reusable playbooks, inspect requirements and sources, and compare candidates.</p>',
+    `<p>Let your agent choose with <a href="${escapeHtml(routeToUrl('/aas-core', siteBaseUrl))}">AAS Core</a>.</p>`,
     `<nav aria-label="Catalog hubs"><ul>${buildStaticLinkList(links)}</ul></nav>`,
     `<section aria-label="Catalog questions">${buildFaqItems(`${skills.length.toLocaleString('en-US')}+`).map((item) => `<h2>${escapeHtml(item.question)}</h2><p>${escapeHtml(item.answer)}</p>`).join('')}</section>`,
     '</main>',
@@ -359,10 +364,13 @@ export function buildPluginsFallback({ bundles, siteBaseUrl }) {
 }
 
 export function buildWorkbenchFallback({ siteBaseUrl }) {
-  return `<main data-prerender-fallback="true"><h1>Review what your agent selected.</h1><p>Review the exact skills, project profile and proposed changes saved by your agent. Import <code>aas-stack.json</code>, an immutable CLI plan, and optional selection evidence.</p><p>Imports stay in memory. Enable JavaScript to import and review artifacts in this browser.</p><section><h2>Need a stack to review?</h2><ol><li><a href="${escapeHtml(routeToUrl('/core', siteBaseUrl))}">Compare skills in the catalog</a> and copy an agent brief with your goal and target.</li><li>Give the brief to your coding agent with AAS MCP configured. Let it inspect your project and select exact IDs; review its choices before saving <code>aas-stack.json</code>.</li><li>Validate the manifest and generate a preview plan with the CLI, then import both files and optional <code>aas-selection-evidence.json</code>.</li></ol><a href="${escapeHtml(routeToUrl('/docs/aas-core', siteBaseUrl))}">Configuration and preview commands</a></section><section><h2>Review surface, not an installer</h2><p>This page cannot install, apply, share, or persist an imported artifact. Files are read only after you select them. Digests check artifact consistency, not author identity or skill suitability; catalog bytes are not downloaded.</p></section></main>`;
+  return `<main data-prerender-fallback="true"><h1>Review what your agent selected.</h1><p>Review the exact skills, project profile and proposed changes saved by your agent. Import <code>aas-stack.json</code>, an immutable CLI plan, and optional selection evidence.</p><p>Imports stay in memory. Enable JavaScript to import and review artifacts in this browser.</p><section><h2>Need a stack to review?</h2><ol><li><a href="${escapeHtml(routeToUrl('/core', siteBaseUrl))}">Compare skills in the catalog</a> and copy an agent brief with your goal and target.</li><li>Give the brief to your coding agent with AAS MCP configured. Let it inspect your project and select exact IDs; review its choices before saving <code>aas-stack.json</code>.</li><li>Validate the manifest and generate a preview plan with the CLI, then import both files and optional <code>aas-selection-evidence.json</code>.</li></ol><a href="${escapeHtml(routeToUrl('/docs/aas-core', siteBaseUrl))}#validate-and-preview-the-plan">Validation and preview commands</a></section><section id="recorded-review"><h2>Explore a recorded review</h2><p>Enable JavaScript to load the example, or inspect its files on GitHub.</p><a href="${REPOSITORY_URL}/tree/main/docs/examples/workflows/mcp-contract">View the recorded project</a></section><section><h2>Review surface, not an installer</h2><p>This page cannot install, apply, share, or persist an imported artifact. Files are read only after you select them. Digests check artifact consistency, not author identity or skill suitability; catalog bytes are not downloaded.</p></section></main>`;
 }
 
 function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) {
+  const actions = page.links.map(({ label, to, href }) => ({
+    label, href: to ? routeToUrl(to, siteBaseUrl) : href,
+  }));
   const skillLinks = curatedSkills.map((skill) => ({
     href: routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl),
     label: `@${safeText(skill.name) || safeText(skill.id)}`,
@@ -383,6 +391,7 @@ function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) 
     '<main data-prerender-fallback="true">',
     `<h1>${escapeHtml(page.h1)}</h1>`,
     `<p>${escapeHtml(page.summary)}</p>`,
+    `<nav aria-label="Get started"><ul>${buildStaticLinkList(actions)}</ul></nav>`,
     sections,
     skillLinks.length > 0 ? `<nav aria-label="Recommended skills"><h2>Recommended skills</h2><ul>${buildStaticLinkList(skillLinks)}</ul></nav>` : '',
     `<nav aria-label="Related topic guides"><h2>Related topic guides</h2><ul>${buildStaticLinkList(relatedLinks)}</ul></nav>`,
@@ -390,7 +399,7 @@ function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) 
   ].join('');
 }
 
-async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap }, renderSkillBody) {
+async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar }, renderSkillBody) {
   const relatedLinks = getRelatedLandingPagesForSkill(landingPages, skill).map((page) => ({
     href: routeToUrl(`/topics/${encodeURIComponent(page.slug)}`, siteBaseUrl),
     label: page.h1,
@@ -401,12 +410,19 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap }
   if (!fs.realpathSync(sourcePath).startsWith(skillsRoot)) throw new Error(`Skill source outside catalog: ${skill.id}`);
   const markdown = await fs.promises.readFile(sourcePath, 'utf8');
   const catalog = reviewedTargets(skill.id, skillMap);
-  const body = await renderSkillBody(markdown, skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl), catalog);
+  const alternative = writingAlternative(skill.id, skillMap);
+  const similar = findSimilar(skill.id, catalog).map(entry => ({
+    href: routeToUrl(`/skill/${encodeURIComponent(entry.id)}`, siteBaseUrl),
+    label: `Compare @${entry.id}`,
+  }));
+  const body = await renderSkillBody(markdown, skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl), catalog, sourceCommits[skillSourcePath(skill.path)]);
   return buildPrerenderFallback({
     heading: `@${safeText(skill.name) || safeText(skill.id) || 'Skill'}`,
     description: safeText(skill.description) || 'Installable skill from Agentic Awesome Skills.',
     links: [
       { href: routeToUrl('/directory', siteBaseUrl), label: 'All skills A–Z' },
+      ...(alternative ? [{ href: routeToUrl('/skill/' + alternative.id, siteBaseUrl), label: alternative.label }] : []),
+      ...similar,
       ...(writingGuide.ids.includes(skill.id)
         ? [{ href: new URL(writingGuide.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: writingGuide.label }]
         : []),
@@ -989,6 +1005,9 @@ async function main() {
   const siteBaseUrl = getSiteBaseUrl();
   const topCount = parseCount(process.env.PRERENDER_TOP_SKILL_COUNT || process.env.TOP_SKILL_COUNT, 180);
   const topSkillPaths = selectTopSkillEntries(skills, topCount);
+  const findSimilar = buildSimilarSkills(skills);
+  const { commit, updated } = webSkillSources(skills, JSON.parse(fs.readFileSync(path.join(ROOT_DIR, '../../package.json'), 'utf8')).version);
+  const sourceCommits = Object.fromEntries(updated.map(dir => [skillSourcePath(dir), commit]));
   const skillMap = new Map(skills.map((skill) => [skill.id, skill]));
   const topSkillSet = new Set(topSkillPaths.map((routePath) => routePath.replace(/^\/skill\//, '')));
   const socialImage = `${siteBaseUrl.replace(/\/+$/, '')}/${PRERENDER_SOCIAL_IMAGE}`;
@@ -1002,6 +1021,8 @@ async function main() {
   for (const doc of [null, ...docs]) {
     const metadata = doc ? docsMetadata[doc.slug] : null;
     const routePath = doc ? `/docs/${doc.slug}` : '/docs';
+    const action = doc ? guideActions[doc.slug] : { href: '/aas-core/#connect', label: 'Connect AAS Core' };
+    const next = action ? `<nav aria-label="Next step"><a href="${escapeHtml(new URL(action.href.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href)}">${escapeHtml(action.label)}</a></nav>` : '';
     const title = `${doc?.title || 'Documentation'} | ${SITE_NAME}`;
     const content = doc ? fs.readFileSync(path.join(ROOT_DIR, `../../docs/users/${doc.slug}.md`), 'utf8') : '';
     if (doc && selectedGuides.has(doc.slug)) {
@@ -1020,6 +1041,11 @@ async function main() {
         if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//') || url.includes('\\')) return '';
         const resolved = new URL(url, `${sourceRoot}docs/users/${doc.slug}.md`);
         if (!resolved.href.startsWith(sourceRoot)) return '';
+        if (key === 'href' && resolved.pathname.endsWith('/')) {
+          const id = guideSkillId(resolved);
+          if (id && skillMap.has(id)) return routeToUrl('/skill/' + id, siteBaseUrl);
+          return resolved.href.replace(`${REPOSITORY_URL}/blob/`, `${REPOSITORY_URL}/tree/`);
+        }
         const match = resolved.pathname.match(/\/docs\/users\/([^/]+)\.md$/);
         if (key === 'href' && match && docs.some((entry) => entry.slug === match[1])) return `${routeToUrl(`/docs/${match[1]}`, siteBaseUrl)}${resolved.hash}`;
         return key === 'src' ? resolved.href.replace(`${REPOSITORY_URL}/blob/`, 'https://raw.githubusercontent.com/sickn33/agentic-awesome-skills/') : resolved.href;
@@ -1048,7 +1074,7 @@ async function main() {
           ...(doc ? [{ '@type': 'ListItem', position: 3, name: doc.title, item: routeToUrl(routePath, siteBaseUrl) }] : []),
         ],
       }],
-    }, `<main><a href="${escapeHtml(routeToUrl('/docs', siteBaseUrl))}">Documentation</a>${fallback}</main>`);
+    }, `<main><a href="${escapeHtml(routeToUrl('/docs', siteBaseUrl))}">Documentation</a>${fallback}${next}</main>`);
   }
 
   const landingCanonical = routeToUrl('/', siteBaseUrl);
@@ -1093,9 +1119,10 @@ async function main() {
     const action = page.action
       ? `<a href="${escapeHtml(page.action.href)}">${escapeHtml(page.action.label)}</a>`
       : '';
+    const sectionIds = page.path === '/aas-core/' ? ['recorded-example', 'connect'] : [];
     const comparison = page.path === '/aas-core/'
       ? renderToStaticMarkup(createElement(CoreComparison, { base: siteBaseUrl })) : '';
-    const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${action}${comparison}${page.sections.map((section, index) => `<section id="section-${index}"><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? new URL(link.href.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
+    const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${action}${comparison}${page.sections.map((section, index) => `<section id="section-${index}"><h2${sectionIds[index] ? ` id="${sectionIds[index]}"` : ''}>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? new URL(link.href.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
     await writePrerenderedRoute(page.path, template, {
       title: `${page.title} | ${SITE_NAME}`,
       description: page.description,
@@ -1178,7 +1205,7 @@ async function main() {
       skillRoute,
       skillTemplate,
       skillMeta,
-      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap }, render),
+      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar }, render),
     );
   });
 }

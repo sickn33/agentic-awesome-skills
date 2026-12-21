@@ -15,6 +15,8 @@ it('renders the Core homepage without catalog requests', async () => {
   expect(globalThis.fetch).not.toHaveBeenCalled();
   expect(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getByRole('link', { name: 'Catalog' })).toHaveAttribute('href', '/core/');
   const footer = within(screen.getByRole('navigation', { name: 'Footer navigation' }));
+  expect(footer.getByRole('link', { name: 'AAS Core' })).toHaveAttribute('href', '/aas-core/');
+  expect(footer.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '/docs/');
   expect(footer.getByRole('link', { name: 'Skill catalog' })).toHaveAttribute('href', '/core/');
   expect(footer.getByRole('link', { name: 'All skills A–Z' })).toHaveAttribute('href', '/directory/');
   const mobile = container.querySelector('details.mobile-nav')!;

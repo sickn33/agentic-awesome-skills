@@ -8,7 +8,7 @@ import { assignHeadings } from '../src/utils/markdownHeadings.js';
 import { releaseFileUrl, skillSourcePath } from '../src/utils/releaseLinks.js';
 const { version } = packageJson;
 
-export function renderSkillBody(markdown, skillPath, pageUrl, catalog = new Set()) {
+export function renderSkillBody(markdown, skillPath, pageUrl, catalog = new Set(), revision = version) {
   const body = markdown.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/, '');
   return renderToStaticMarkup(createElement(Markdown, {
     remarkPlugins: [remarkGfm, () => tree => { assignHeadings(tree, true); }, [remarkSkillReferences, {
@@ -18,7 +18,7 @@ export function renderSkillBody(markdown, skillPath, pageUrl, catalog = new Set(
       if (/^https?:\/\//i.test(url) || (key === 'href' && /^mailto:/i.test(url))) return url;
       if (url.startsWith('#')) return key === 'href' ? `${pageUrl.split('#')[0]}${url}` : '';
       const source = skillSourcePath(skillPath);
-      return source ? releaseFileUrl(url, source, key === 'src', version) : '';
+      return source ? releaseFileUrl(url, source, key === 'src', revision) : '';
     },
   }, body));
 }

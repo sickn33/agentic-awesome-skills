@@ -2,6 +2,7 @@
 declare const __DOCS_METADATA__: Record<string, { commit: string; modified?: string; sourcePath: string }>;
 
 declare const __CATALOG_COUNT__: number;
+declare const __AAS_WEB_SKILLS__: import('../scripts/web-skill-sources.js').WebSkillSources;
 
 declare module 'aas-search-text' {
   const searchText: {

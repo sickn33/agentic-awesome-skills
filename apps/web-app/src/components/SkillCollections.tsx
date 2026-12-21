@@ -1,3 +1,4 @@
+import { ConfirmRemoval } from './ConfirmRemoval';
 import { useEffect, useRef, useState } from 'react';
 import { useSkillCollections } from '../hooks/useSkillCollections';
 import { MAX_COLLECTION_FILE_BYTES, MAX_COLLECTION_SKILLS, parseCollectionFile, serializeCollections, type SkillCollection } from '../utils/skillCollections';
@@ -20,7 +21,7 @@ function CollectionEditor({ collection, available, onEdit, onRemove, onAdd }: { 
       <button type="button" disabled={!found.length} onClick={() => setMessage(onAdd(found)
         ? 'Available IDs added to your shortlist. Your previous selection is preserved.'
         : 'Unable to save these IDs to your shortlist. Check browser storage and try again.')}>Add {found.length} available {found.length === 1 ? 'skill' : 'skills'} to shortlist</button>
-      <button type="button" onClick={() => onRemove(collection.id)}>Delete collection</button>
+      <ConfirmRemoval key={collection.id} label="Delete collection" confirm="Delete this collection" onConfirm={() => onRemove(collection.id)} />
     </div>
     <details><summary>Inspect exact IDs</summary><p className="collection-ids">{collection.ids.join(', ')}</p></details>
     {message && <p role="status">{message}</p>}

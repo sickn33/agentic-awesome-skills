@@ -63,8 +63,8 @@
         "href": "https://github.com/sickn33/agentic-awesome-skills"
       },
       {
-        "label": "Read AAS Core usage",
-        "href": "/docs/usage/"
+        "label": "Connect your agent to AAS Core",
+        "to": "/aas-core"
       },
       {
         "label": "Compare specialized plugins",
@@ -136,8 +136,8 @@
         "href": "https://github.com/sickn33/agentic-awesome-skills"
       },
       {
-        "label": "Read the AAS Core guide",
-        "href": "/docs/aas-core/"
+        "label": "Explore AAS Core",
+        "to": "/aas-core"
       },
       {
         "label": "Browse all skills",
@@ -222,7 +222,7 @@
       },
       {
         "label": "Read plugin docs",
-        "href": "/docs/plugins/"
+        "to": "/docs/plugins"
       }
     ]
   },

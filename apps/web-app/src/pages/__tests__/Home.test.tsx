@@ -215,8 +215,8 @@ describe('Home', () => {
       });
 
       fireEvent.click(screen.getByRole('button', { name: /Add to shortlist/i }));
-      expect(screen.getByRole('button', { name: /In shortlist/i })).toBeInTheDocument();
-      expect(screen.getByText(/^1 selected · catalog/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Remove from shortlist · /i })).toBeInTheDocument();
+      expect(screen.getByText(/^1 selected · release/)).toBeInTheDocument();
     });
   });
 
@@ -350,6 +350,14 @@ describe('Home', () => {
       );
     }
 
+    it('opens the comparison panel when arriving from a skill or a shared selection', () => {
+      localStorage.setItem('aas_skill_shortlist', JSON.stringify(['current']));
+      renderCatalog(['/core/?scope=shortlist#shortlist-review'], 0, [createMockSkill({ id: 'current' })]);
+      expect(screen.getByRole('heading', { name: 'Compare skills before you choose.' })).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+      expect(document.getElementById('shortlist-title')).not.toBeVisible();
+    });
+
     it('shows missing saved IDs separately and only removes them on request', () => {
       const stored = JSON.stringify(['retired', 'current']);
       localStorage.setItem('aas_skill_shortlist', stored);
@@ -363,18 +371,18 @@ describe('Home', () => {
       fireEvent.click(within(review).getByRole('button', { name: 'Remove unavailable IDs' }));
       expect(JSON.parse(localStorage.getItem('aas_skill_shortlist')!)).toEqual(['current']);
       expect(within(review).queryByText('retired')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'In shortlist' })).toBeVisible();
+      expect(screen.getByRole('button', { name: /^Remove from shortlist · / })).toBeVisible();
     });
 
     it('announces rejected writes and clears the warning after a successful retry', () => {
       renderCatalog(['/']);
       vi.mocked(localStorage.setItem).mockImplementationOnce(() => { throw new Error('Rejected'); });
-      fireEvent.click(screen.getByRole('button', { name: 'Add to shortlist' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Add to shortlist · / }));
       expect(screen.getByRole('alert')).toHaveTextContent('Unable to save your shortlist');
       expect(screen.queryByRole('button', { name: 'Review shortlist' })).not.toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Add to shortlist' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Add to shortlist · / }));
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'In shortlist' })).toBeVisible();
+      expect(screen.getByRole('button', { name: /^Remove from shortlist · / })).toBeVisible();
     });
 
     it('counts matches before the category filter and can recover without losing any other filters', async () => {
@@ -429,7 +437,7 @@ describe('Home', () => {
     it('removes individual shared filters and clears all without deleting the shortlist', async () => {
       const skill = createMockSkill({ id: 'react-safe', name: 'React', description: 'React components', category: 'frontend', risk: 'safe' });
       renderCatalog(['/?q=react&category=frontend&risk=safe'], 0, [skill]);
-      fireEvent.click(screen.getByRole('button', { name: 'Add to shortlist' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Add to shortlist · / }));
       expect(screen.getByRole('status')).toHaveTextContent('1 skill found.');
       fireEvent.click(screen.getByRole('button', { name: 'Remove Risk: safe' }));
       await waitFor(() => expect(screen.getByTestId('location')).not.toHaveTextContent('risk='));
@@ -438,7 +446,7 @@ describe('Home', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
       await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
       expect(screen.queryByRole('group', { name: 'Active filters' })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'In shortlist' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Remove from shortlist · / })).toBeInTheDocument();
     });
 
     it('announces settled search results and mobile category selection', async () => {
