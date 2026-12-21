@@ -80,7 +80,7 @@
     "reason": "The anti-debugging playbook includes bypass and patching guidance beyond safe introductory material."
   },
   "antigravity-maintainer-batch-release": {
-    "fingerprint": "sha256-a8401740881dbc1d8d315329a6af3436c7f743bef664faf716e97f48549f1549",
+    "fingerprint": "sha256-9683498420123cdda10003f259143e1295c22e84e8d20e729b02bf516f4f3a95",
     "reason": "Verified the full maintenance contract and protected workflow. Merge, branch removal and publication procedures require maintainer authority."
   },
   "api-fuzzing-bug-bounty": {
@@ -914,6 +914,10 @@
   "malware-analysis": {
     "fingerprint": "sha256-5fcecc0d255986f183af602619214593f18a06a7ccff35a2c3f3f6bfaeeea474",
     "reason": "Attachments include anti-analysis and practical sandbox evasion alongside defensive analysis."
+  },
+  "mapshroom": {
+    "fingerprint": "sha256-603e12d6efdda0594ce040fbd0c33004322dd6f8a4de4e75230425937bba480b",
+    "reason": "The workflow can capture a private scene, share a photo crop with a hosted service and drive live projection through a paired workspace."
   },
   "martllm-media": {
     "fingerprint": "sha256-b39f5d9a1752b72486230d576354afdb5071f5e5ea543196835411c03ec67215",

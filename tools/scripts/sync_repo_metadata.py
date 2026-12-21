@@ -22,29 +22,9 @@ from update_readme import (
 
 
 ABOUT_DESCRIPTION_RE = re.compile(r'"description"\s*:\s*"([^"]*)"')
-GITHUB_HOMEPAGE_URL = "https://aaskills.tech/"
-RECOMMENDED_TOPICS = [
-    "antigravity",
-    "antigravity-skills",
-    "claude-code",
-    "claude-code-skills",
-    "cursor",
-    "cursor-skills",
-    "codex-cli",
-    "codex-skills",
-    "gemini-cli",
-    "gemini-skills",
-    "kiro",
-    "ai-agents",
-    "ai-agent-skills",
-    "agent-skills",
-    "agentic-skills",
-    "developer-tools",
-    "skill-library",
-    "ai-workflows",
-    "ai-coding",
-    "mcp",
-]
+GITHUB_ABOUT = json.loads((Path(__file__).resolve().parents[1] / "config/github-about.json").read_text(encoding="utf-8"))
+GITHUB_HOMEPAGE_URL = GITHUB_ABOUT["homepage"]
+RECOMMENDED_TOPICS = GITHUB_ABOUT["topics"]
 README_TAGLINE_RE = re.compile(
     r"^> \*\*(?:Local, agent-owned skill stacks for coding agents—from complete catalog access to a reproducible, reviewable plan\.|A complete local skill catalog for coding agents—from project inspection and agent-owned selection to a reproducible, reviewable plan\.|Local, deterministic skill-stack composition for coding agents—from an explicit project profile to a reviewable plan before any target change\.|AAS Core is the local, agent-first control plane for composing explainable, reproducible skill stacks from a catalog of \d[\d,]*\+ agentic skills\.|Installable GitHub library of \d[\d,]*\+ agentic skills for Claude Code, Cursor, Codex CLI, (?:Autohand Code, )?Gemini CLI, Antigravity, and other AI coding assistants\.)\*\*$",
     re.MULTILINE,
@@ -79,10 +59,7 @@ BUNDLES_FOOTER_RE = re.compile(
 
 
 def build_about_description(metadata: dict) -> str:
-    return (
-        f"{metadata['total_skills_label']} reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. "
-        "AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins."
-    )
+    return GITHUB_ABOUT["description"].format(total_skills_label=metadata["total_skills_label"])
 
 
 def build_about_topics() -> list[str]:
@@ -385,7 +362,7 @@ def update_text_file(path: Path, transform, metadata: dict, dry_run: bool) -> bo
     return True
 
 
-def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
+def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool, *, web_only: bool = False) -> int:
     root = Path(base_dir)
 
     regex_text_replacements = [
@@ -446,12 +423,14 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
     ]
 
     updated_files = 0
-    updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
+    if not web_only:
+        updated_files += int(update_text_file(root / "README.md", sync_readme_copy, metadata, dry_run))
+        for guide in localized_install_guides():
+            updated_files += int(update_text_file(root / guide, sync_localized_install_pins, metadata, dry_run))
+        updated_files += int(update_text_file(root / "docs" / "integrations" / "jetski-cortex.md", sync_jetski_cortex, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "getting-started.md", sync_getting_started, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "aas-core.md", sync_aas_core_guide, metadata, dry_run))
     updated_files += int(update_text_file(root / "docs" / "users" / "plugins.md", sync_codex_marketplace_version, metadata, dry_run))
-    for guide in localized_install_guides():
-        updated_files += int(update_text_file(root / guide, sync_localized_install_pins, metadata, dry_run))
     for agent_guide in ("codex-cli-skills.md", "claude-code-skills.md"):
         updated_files += int(
             update_text_file(root / "docs" / "users" / agent_guide, sync_agent_setup_version, metadata, dry_run)
@@ -466,9 +445,10 @@ def sync_curated_docs(base_dir: str, metadata: dict, dry_run: bool) -> int:
             dry_run,
         )
     )
-    updated_files += int(update_text_file(root / "docs" / "integrations" / "jetski-cortex.md", sync_jetski_cortex, metadata, dry_run))
 
     for path, replacements in regex_text_replacements:
+        if web_only and path.parent != root / "docs" / "users":
+            continue
         updated_files += int(
             update_text_file(
                 path,
@@ -521,6 +501,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--dry-run", action="store_true", help="Preview updates without writing files.")
     parser.add_argument(
+        "--web-only",
+        action="store_true",
+        help="Refresh the web shell, reader and hosted guides from the current index in a disposable build.",
+    )
+    parser.add_argument(
         "--refresh-volatile",
         action="store_true",
         help="Refresh live stars, README badges and updated_at when syncing README metadata.",
@@ -530,13 +515,20 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Apply the GitHub About description, homepage, and topics to the remote repository via gh CLI.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.web_only and (args.apply_github_about or args.refresh_volatile):
+        parser.error("--web-only cannot refresh volatile data or change GitHub settings")
+    return args
 
 
 def main() -> int:
     args = parse_args()
     base_dir = find_repo_root(os.path.dirname(__file__))
     metadata = load_metadata(base_dir, refresh_volatile=args.refresh_volatile)
+    if args.web_only:
+        updated = sync_curated_docs(base_dir, metadata, args.dry_run, web_only=True)
+        print(f"Web catalog {metadata['total_skills_label']} · release {metadata['version']} · {updated} file(s) changed")
+        return 0
 
     print("Repository metadata")
     print(json.dumps(metadata, indent=2))

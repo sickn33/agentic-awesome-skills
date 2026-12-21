@@ -39,6 +39,8 @@ Use the changelog release template and merge the prepared release PR through pro
 
 Complete the full-release-alignment gate against the immutable commit and its actual public bytes, even if main advances. Report authorized MCP configuration changes and actual session reload separately. Use the contract's independent pinned revision and SRI workflow for compatible catalog-only updates.
 
+For each release use the existing finalizer to verify the web index, Research, Core privacy and crawler files. Report the Pages IndexNow receipt separately from actual indexing. The local finalizer refreshes only the managed GitHub About count for the latest stable release. Report preserved custom copy, topic or homepage drift, and unresolved writes. Follow [release finalization](references/release-finalization.md) before resuming. Keep manual exports, third-party access and editorial outreach separate.
+
 Before publication, follow the contract's complete local rehearsal and private candidate promotion path. Preparation packs the committed sealed tree, tests that candidate and pushes only after success. The tag pipeline must validate the exact commit and produce the immutable artifact consumed by Pages. Rehearsal has no publication authority.
 
 ## Examples

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getDocsMetadata } from './docs-metadata.js';
+import distribution from '../../../tools/scripts/distribution_snapshot.cjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -205,9 +206,32 @@ export function buildSitemap(skills, topCount = skills?.length, baseUrl = SITE_U
   });
 }
 
+// A shallow deployment cannot reconstruct page dates. A sealed release has
+// already computed them using the complete history in the preparation clone.
+export function releaseSitemap(generated, root, env) {
+  if (env.VERCEL !== '1' || env.VERCEL_ENV !== 'production' || env.VERCEL_GIT_COMMIT_REF !== 'main'
+      || env.VERCEL_GIT_REPO_OWNER + '/' + env.VERCEL_GIT_REPO_SLUG !== 'sickn33/agentic-awesome-skills'
+      || !/^[a-f0-9]{40}$/.test(env.VERCEL_GIT_COMMIT_SHA) || generated.includes('<lastmod>')) return generated;
+  const git = (...args) => execFileSync('git', args, {
+    cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+  try {
+    if (git('rev-parse', '--is-shallow-repository') !== 'true'
+        || git('rev-parse', 'HEAD') !== env.VERCEL_GIT_COMMIT_SHA) return generated;
+    distribution.verify(root);
+    const sealed = fs.readFileSync(path.join(root, 'apps/web-app/public/sitemap.xml'), 'utf8');
+    const withoutDates = sealed.replace(/\n    <lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, '');
+    if (withoutDates === generated) return sealed;
+  } catch {
+    // An unsealed site patch has no release authority, even at the same version.
+    console.warn('Sitemap dates unavailable for this checkout. Keeping only proven dates.');
+  }
+  return generated;
+}
+
 function writeSitemap() {
   const skills = readSkillsCatalog();
-  const xml = buildSitemap(skills);
+  const xml = releaseSitemap(buildSitemap(skills), path.resolve(ROOT_DIR, '../..'), process.env);
   console.log(`Sitemap has ${xml.match(/<lastmod>/g)?.length ?? 0} source dates for ${xml.match(/<loc>/g)?.length ?? 0} pages.`);
   fs.writeFileSync(OUTPUT_PATH, xml, 'utf-8');
   console.log(`sitemap.xml generated at ${OUTPUT_PATH}`);

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -57,6 +58,39 @@ def normalize_agent_setup_versions(content: str) -> str:
 
 
 class SyncRepoMetadataTests(unittest.TestCase):
+    def test_vercel_refreshes_only_web_inputs_from_the_new_index_without_remote_writes(self):
+        command = json.loads((REPO_ROOT / "vercel.json").read_text())["buildCommand"]
+        self.assertIn("npm run index && npm run sync:metadata -- --web-only && npm run app:build", command)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            files = {
+                "README.md": "Agentic Awesome Skills is a library of 1,000+ skills",
+                "package.json": '{"version":"23.1.0","description":"keep","aasCore":{"includedFromMajor":15}}',
+                "skills_index.json": '[{"id":"a"},{"id":"b"}]',
+                "apps/web-app/index.html": "backed by 1,000+ skills",
+                "apps/web-app/public/llms.txt": "- Current release: V22.0.0.\n- Skill count: 1,000+.\n",
+                "docs/users/usage.md": "all 1,000+ skills",
+                "docs/maintainers/repo-growth-seo.md": "1,000+ agentic skills",
+            }
+            for name, value in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(value, encoding="utf-8")
+            with patch.object(sync_repo_metadata, "find_repo_root", return_value=temp_dir), \
+                    patch.object(sync_repo_metadata, "sync_github_about", side_effect=AssertionError), \
+                    patch.object(sync_repo_metadata, "update_readme", side_effect=AssertionError), \
+                    patch.object(sys, "argv", ["sync_repo_metadata.py", "--web-only"]):
+                self.assertEqual(sync_repo_metadata.main(), 0)
+                self.assertEqual(sync_repo_metadata.main(), 0)
+            files["apps/web-app/index.html"] = "backed by 2+ skills"
+            files["apps/web-app/public/llms.txt"] = "- Current release: V23.1.0.\n- Skill count: 2+.\n"
+            files["docs/users/usage.md"] = "all 2+ skills"
+            for name, value in files.items():
+                self.assertEqual((root / name).read_text(encoding="utf-8"), value)
+        for flag in ("--apply-github-about", "--refresh-volatile"):
+            with patch.object(sys, "argv", ["sync_repo_metadata.py", "--web-only", flag]):
+                with self.assertRaises(SystemExit):
+                    sync_repo_metadata.parse_args()
+
     def test_localized_install_commands_follow_release_and_preserve_unrelated_versions(self):
         sync = sync_repo_metadata.sync_localized_install_pins
         target = {"version": "99.1.2-rc.3"}
