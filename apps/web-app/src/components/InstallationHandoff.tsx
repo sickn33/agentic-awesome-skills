@@ -14,7 +14,7 @@ export function InstallationHandoff({ ids, version, packageName }: Props): React
   try { command = buildInstallationPreview(ids, version, destination, shell, packageName); }
   catch (cause) { error = (cause as Error).message; }
   return <section className="installation-handoff">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Prepare installation preview</button>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide installation preview' : 'Prepare installation preview'}</button>
     {open ? <div>
       <p>Prepare <a href="https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout">a GitHub source checkout</a> in <code>.aas-source</code> under your project. Use the tag <code>v{version}</code>.</p>
       <p>This command previews {ids.length} selected skills from the GitHub release tag. Run the preview in your project, inspect the changes, and remove <code>--dry-run</code> only when you approve installation.</p>

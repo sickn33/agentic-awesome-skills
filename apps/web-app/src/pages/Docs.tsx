@@ -8,6 +8,7 @@ import DocsCodeBlock from '../components/DocsCodeBlock';
 import DocsSearch from '../components/DocsSearch';
 import { loadGuide } from '../utils/docsContent';
 import docs from '../data/docs.json';
+import guideActions from '../data/guideActions.json';
 import socialGuides from '../data/docs-social.json';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { docsUrl } from '../utils/docs';
@@ -16,6 +17,7 @@ import { remarkHeadings } from '../utils/markdownHeadings.js';
 import NotFound from './NotFound';
 import './Docs.css';
 
+const actions: Record<string, { label: string; href: string }> = guideActions;
 const groups = [...new Set(docs.map((doc) => doc.group))];
 
 export default function Docs() {
@@ -79,6 +81,7 @@ export default function Docs() {
     };
   }, [outline]);
   const index = docs.findIndex((entry) => entry.slug === slug);
+  const nextStep = doc && actions[doc.slug];
   const missing = Boolean(slug && !doc);
   usePageMeta({
     title: `${missing ? 'Page not found' : doc?.title || 'Documentation'} | Agentic Awesome Skills`,
@@ -151,7 +154,10 @@ export default function Docs() {
           <article className="markdown-body">
             <Markdown remarkPlugins={[remarkGfm, remarkHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
           </article>
-          <section className="docs-related" aria-label="Related guides"><h2>Continue exploring</h2>{docs.filter((entry) => entry.group === doc.group && entry.slug !== doc.slug).slice(0, 3).map((entry) => <Link key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title} →</Link>)}</section>
+          {nextStep && <section className="docs-related" aria-label="Next step">
+            <h2>Next step</h2>
+            <Link to={nextStep.href}>{nextStep.label} <span aria-hidden="true">→</span></Link>
+          </section>}
           <nav className="docs-pagination" aria-label="Adjacent guides">
             {index > 0 && <Link to={`/docs/${docs[index - 1].slug}/`}>← {docs[index - 1].title}</Link>}
             {index < docs.length - 1 && <Link to={`/docs/${docs[index + 1].slug}/`}>{docs[index + 1].title} →</Link>}

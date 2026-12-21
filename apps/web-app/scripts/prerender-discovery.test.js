@@ -14,6 +14,9 @@ describe('initial discovery content', () => {
     const document = new JSDOM(html).window.document;
     expect(document.querySelector('nav[aria-label="Project and installation"] a').href).toBe('https://github.com/sickn33/agentic-awesome-skills');
     expect(document.body.textContent).toContain('42 reusable SKILL.md playbooks');
+    const start = document.querySelector('#get-started a');
+    expect(start.textContent).toBe('Get started with AAS Core');
+    expect(start.href).toBe(new URL('aas-core/', siteBaseUrl).href);
     expect(() => seoContent.assertLandingContent(html.replace('CC BY 4.0', ''), { baseUrl: siteBaseUrl })).toThrow('CC BY 4.0');
     expect(() => seoContent.assertLandingContent(html.replace('https://github.com/sickn33/agentic-awesome-skills', 'https://github.com/unrelated/repo'), { baseUrl: siteBaseUrl })).toThrow('official repository');
     expect(() => seoContent.assertLandingContent(`<main><h1>AAS</h1><script>${JSON.stringify(html)}</script></main>`, { baseUrl: siteBaseUrl })).toThrow();

@@ -44,7 +44,7 @@ describe('SkillDetail', () => {
       initialEntries: ['/skill/not-real'],
     });
     render(<RouterProvider router={router} />);
-    expect(screen.getByText('Skill not found in registry.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Skill not found', level: 1 })).toBeInTheDocument();
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     expect(document.querySelector('script[data-seo-jsonld="true"]')).toBeNull();
     await act(() => router.navigate('/skill/test-skill'));
@@ -53,11 +53,19 @@ describe('SkillDetail', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain('/skill/test-skill/');
   });
 
+  it.each(['pptx', 'docx'])('offers a search for the removed %s skill without indexing its URL', format => {
+    (useSkills as Mock).mockReturnValue({ skills: [], stars: {}, loading: false, error: null });
+    renderWithRouter(<SkillDetail />, { route: `/skill/${format}-official/`, path: '/skill/:id', useProvider: false });
+    expect(screen.getByRole('link', { name: 'Find other ' + format.toUpperCase() + ' skills' }))
+      .toHaveAttribute('href', '/core/?q=' + format);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
+  });
+
   it('does not exclude a valid URL on a temporary catalog failure and offers a retry', () => {
     const refreshSkills = vi.fn();
     (useSkills as Mock).mockReturnValue({ skills: [], stars: {}, loading: false, error: 'Network unavailable', refreshSkills });
     renderWithRouter(<SkillDetail />, { route: '/skill/test-skill', path: '/skill/:id', useProvider: false });
-    expect(screen.queryByText('Skill not found in registry.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Skill not found' })).not.toBeInTheDocument();
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/^index, follow/);
     fireEvent.click(screen.getByRole('button', { name: 'Retry loading catalog' }));
     expect(refreshSkills).toHaveBeenCalledOnce();
@@ -121,8 +129,10 @@ describe('SkillDetail', () => {
         loading: false,
       });
 
-      // Mock fetch for markdown content to never resolve
-      global.fetch = vi.fn().mockReturnValue(new Promise(() => { }));
+      // Finish the shared request so another test can load the same skill.
+      let finishLoading!: (response: Response) => void;
+      const request = new Promise<Response>((resolve) => { finishLoading = resolve; });
+      global.fetch = vi.fn().mockReturnValue(request);
 
       renderWithRouter(<SkillDetail />, {
         route: '/skill/test-skill',
@@ -130,9 +140,10 @@ describe('SkillDetail', () => {
         useProvider: false
       });
 
-      await waitFor(() => {
-        expect(screen.getByTestId('loader')).toBeInTheDocument();
-      });
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
+      await act(async () => { finishLoading(new Response('# Loaded instructions')); });
+      expect(await screen.findByTestId('markdown-content')).toHaveTextContent('Loaded instructions');
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
     });
   });
 
@@ -291,8 +302,8 @@ describe('SkillDetail', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByText(/Error Loading Skill/i)).toBeInTheDocument();
-        expect(screen.getByText(/Skill not found in registry/i)).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Skill not found', level: 1 })).toBeInTheDocument();
+        expect(screen.getByText(/Check the skill ID/)).toBeInTheDocument();
         expect(document.title).toContain('Skill not found');
       });
     });
@@ -340,10 +351,10 @@ describe('SkillDetail', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /Copy @Skill/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Copy prompt/i })).toBeInTheDocument();
       });
 
-      const copyButton = screen.getByRole('button', { name: /Copy @Skill/i });
+      const copyButton = screen.getByRole('button', { name: /Copy prompt/i });
       fireEvent.click(copyButton);
 
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Use @click-test');
@@ -355,7 +366,7 @@ describe('SkillDetail', () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: true, text: async () => '# Copyable content' });
       const { unmount } = renderWithRouter(<SkillDetail />, { route: '/skill/copy-timers', path: '/skill/:id', useProvider: false });
       await screen.findByTestId('markdown-content');
-      const copyPrompt = screen.getByRole('button', { name: 'Copy @Skill' });
+      const copyPrompt = screen.getByRole('button', { name: 'Copy prompt' });
       const copyFile = screen.getByRole('button', { name: 'Copy SKILL.md' });
 
       vi.useFakeTimers();
@@ -392,7 +403,7 @@ describe('SkillDetail', () => {
 
       vi.useFakeTimers();
       try {
-        fireEvent.click(screen.getByRole('button', { name: 'Copy @Skill' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Copy prompt' }));
         unmount();
         await act(async () => { finishCopy(); });
         expect(vi.getTimerCount()).toBe(0);
@@ -401,7 +412,7 @@ describe('SkillDetail', () => {
       }
     });
 
-    it.each(['Copy @Skill', 'Copy SKILL.md'])('reports a failed %s without claiming success', async (button) => {
+    it.each(['Copy prompt', 'Copy SKILL.md'])('reports a failed %s without claiming success', async (button) => {
       const skill = createMockSkill({ id: 'clipboard-failure', name: 'clipboard-failure' });
       (useSkills as Mock).mockReturnValue({ skills: [skill], stars: {}, loading: false });
       global.fetch = vi.fn().mockResolvedValue({ ok: true, text: async () => '# Copyable content' });
@@ -412,6 +423,14 @@ describe('SkillDetail', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Clipboard unavailable');
       expect(copy).toHaveTextContent(button);
       expect(copy).not.toHaveTextContent('Copied');
+      const fallback = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Text to copy' });
+      expect(fallback).toHaveValue(button === 'Copy prompt' ? 'Use @clipboard-failure' : '# Copyable content');
+      // The alert renders before the effect focuses and selects the manual copy field.
+      await waitFor(() => {
+        expect(fallback).toHaveFocus();
+        expect(fallback.selectionStart).toBe(0);
+        expect(fallback.selectionEnd).toBe(fallback.value.length);
+      });
     });
 
     it('should link to Core artifact review without promising composition', async () => {
@@ -435,10 +454,10 @@ describe('SkillDetail', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByRole('link', { name: /Review Core artifacts/i })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Review a stack in Workbench/i })).toBeInTheDocument();
       });
 
-      expect(screen.getByRole('link', { name: /Review Core artifacts/i })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /Review a stack in Workbench/i })).toHaveAttribute(
         'href',
         '/workbench/',
       );

@@ -25,6 +25,13 @@
       "continue": true
     },
     {
+      "src": "/(research/catalog|skills)\\.json",
+      "headers": {
+        "Content-Disposition": "inline"
+      },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
     },
     {

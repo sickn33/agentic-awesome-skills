@@ -6,7 +6,7 @@ describe('catalog return navigation', () => {
   it.each([undefined, null, {}, { catalogReturnTo: 'https://example.com/core' },
     { catalogReturnTo: '//example.com/core' }, { catalogReturnTo: '/core/../workbench' },
     { catalogReturnTo: '/workbench' }, { catalogReturnTo: '/core#fragment' }])('falls back for an invalid state %j', (state) => {
-    expect(catalogReturnTo(state)).toBe('/core');
+    expect(catalogReturnTo(state)).toBe('/core/');
   });
   it('carries catalog filters through subsequent skill navigation', () => {
     const state = catalogNavigationState({ pathname: '/core/', search: '?q=react&risk=safe', state: null });

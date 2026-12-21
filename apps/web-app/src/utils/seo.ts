@@ -397,7 +397,7 @@ export function buildHomeMeta(skillCount: number): SeoMeta {
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'AAS Core skill catalog',
+        name: 'Agentic Awesome Skills catalog',
         description,
         url: canonicalUrl,
         isPartOf: buildWebSiteSchema(canonicalUrl),
@@ -405,7 +405,7 @@ export function buildHomeMeta(skillCount: number): SeoMeta {
         about: buildSoftwareSourceCodeSchema(canonicalUrl, visibleCount),
         mainEntity: {
           '@type': 'ItemList',
-          name: 'AAS Core skill catalog',
+          name: 'Agentic Awesome Skills catalog',
         },
       },
       buildOrganizationSchema(),

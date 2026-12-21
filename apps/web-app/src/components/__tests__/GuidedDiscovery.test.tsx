@@ -45,7 +45,7 @@ describe('editorial guided paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show my starting points' }));
     const pack = specializedPlugins.find((item) => item.id === packId)!;
     fireEvent.click(within(screen.getByRole('region', { name: 'Your starting points' })).getByRole('link', { name: pack.name }));
-    expect(screen.getByRole('textbox', { name: 'Pack ID' })).toHaveValue(packId);
+    expect(screen.getByRole('textbox', { name: 'Codex plugin ID' })).toHaveValue('aasb-' + packId);
     expect(localStorage.getItem('aas_skill_shortlist')).toBeNull();
   });
 });

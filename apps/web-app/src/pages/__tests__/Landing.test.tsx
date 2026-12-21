@@ -26,7 +26,10 @@ describe('Core product homepage', () => {
     expect(screen.getByRole('link', { name: 'Codex skills' })).toHaveAttribute('href', '/docs/codex-cli-skills/');
     expect(screen.getByRole('link', { name: 'Codex plugins' })).toHaveAttribute('href', '/docs/plugins/');
     expect(screen.getByRole('link', { name: 'AI skills for coding agents' })).toHaveAttribute('href', '/docs/ai-agent-skills/');
-    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/docs/');
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/aas-core/');
+    expect(screen.getByRole('link', { name: 'See a Core example' })).toHaveAttribute('href', '/aas-core/#recorded-example');
+    expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/aas-core/#connect');
+    expect(screen.getByRole('link', { name: 'Usage guide' })).toHaveAttribute('href', '/docs/usage/');
     expect(screen.getByRole('link', { name: 'Browse packs' })).toHaveAttribute('href', '/plugins/');
     expect(screen.getByRole('link', { name: 'Contribute to AAS' })).toHaveAttribute('href', '/contribute/');
     expect(screen.getByRole('link', { name: 'Browse skills' })).toHaveAttribute('href', '/core/');

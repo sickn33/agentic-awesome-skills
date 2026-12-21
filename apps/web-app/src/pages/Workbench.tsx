@@ -1,3 +1,4 @@
+import { ConfirmRemoval } from '../components/ConfirmRemoval';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { SelectionFeedback } from '../components/SelectionFeedback';
@@ -402,7 +403,11 @@ function ArtifactImporter<K extends WorkbenchArtifactKind>({
       <textarea
         id={textareaId}
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          importAttempt.current += 1;
+          setDraft(event.target.value);
+          if (state.status !== 'empty') onState(EMPTY_IMPORT_STATE);
+        }}
         placeholder={kind === 'stack' ? '{ "schemaVersion": 2, "name": "…" }' : kind === 'plan' ? '{ "schemaVersion": 2, "kind": "aas.stack-plan", … }' : '{ "schemaVersion": 1, "kind": "aas.selection-evidence", … }'}
         rows={8}
         spellCheck={false}
@@ -411,7 +416,7 @@ function ArtifactImporter<K extends WorkbenchArtifactKind>({
         aria-describedby={state.status === 'error' ? `${textareaId}-error` : undefined}
       />
       <div className="workbench-importer__actions">
-        <button type="button" onClick={() => void importText(draft, 'paste')}>Review pasted {kind}</button>
+        <button type="button" disabled={!draft.trim()} onClick={() => void importText(draft, 'paste')}>Review pasted {kind}</button>
         <label htmlFor={fileId}>Choose {kind} JSON</label>
         <input
           id={fileId}
@@ -424,7 +429,8 @@ function ArtifactImporter<K extends WorkbenchArtifactKind>({
           }}
         />
         {(state.status !== 'empty' || draft) ? (
-          <button type="button" className="workbench-importer__clear" onClick={() => { importAttempt.current += 1; setDraft(''); onState(EMPTY_IMPORT_STATE); }}>Clear</button>
+          <ConfirmRemoval className="workbench-importer__clear" label={`Clear ${kind}`} confirm={`Discard ${kind} input`}
+            onConfirm={() => { importAttempt.current += 1; setDraft(''); onState(EMPTY_IMPORT_STATE); }} />
         ) : null}
       </div>
       <div aria-live="polite" className="workbench-importer__status">
@@ -441,6 +447,11 @@ export function Workbench({ embedded = false, hostArtifacts }: { embedded?: bool
   const [stack, setStack] = useState<ImportState<ArtifactOf<'stack'>>>(EMPTY_IMPORT_STATE);
   const [plan, setPlan] = useState<ImportState<ArtifactOf<'plan'>>>(EMPTY_IMPORT_STATE);
   const [evidence, setEvidence] = useState<ImportState<ArtifactOf<'evidence'>>>(EMPTY_IMPORT_STATE);
+  useEffect(() => {
+    if (!embedded && window.location.hash === '#recorded-review') {
+      document.getElementById('recorded-review')?.scrollIntoView?.();
+    }
+  }, [embedded]);
   const [exampleLoading, setExampleLoading] = useState(false);
   const [exampleError, setExampleError] = useState<string | null>(null);
   const exampleAttempt = useRef(0);
@@ -533,14 +544,14 @@ export function Workbench({ embedded = false, hostArtifacts }: { embedded?: bool
       <section className="workbench-boundary" aria-labelledby="workbench-start-title">
         <h2 id="workbench-start-title">Need a stack to review?</h2>
         <ol>
-          <li><Link to="/core">Compare skills in the catalog</Link> and copy an agent brief with your goal and target.</li>
+          <li><Link to="/core/">Compare skills in the catalog</Link> and copy an agent brief with your goal and target.</li>
           <li>Give the brief to your coding agent with AAS MCP configured. Let it inspect your project and select exact IDs; review its choices before saving <code>aas-stack.json</code>.</li>
           <li>Validate the manifest and generate a preview plan with the CLI, then import both files and optional <code>aas-selection-evidence.json</code> below.</li>
         </ol>
-        <a href={`${import.meta.env.BASE_URL}docs/aas-core/`}>Configuration and preview commands</a>
+        <a href={`${import.meta.env.BASE_URL}docs/aas-core/#validate-and-preview-the-plan`}>Validation and preview commands</a>
       </section>
 
-      <section className="workbench-boundary workbench-example" aria-labelledby="workbench-example-title">
+      <section id="recorded-review" className="workbench-boundary workbench-example" aria-labelledby="workbench-example-title">
         <h2 id="workbench-example-title">Explore a recorded review</h2>
         <p>A seven-skill MCP contract review, composed through Codex and planned with the published AAS 16.7.0 CLI. Loading it replaces the current review in page memory.</p>
         <div><button type="button" disabled={exampleLoading} onClick={() => void loadExample()}>{exampleLoading ? 'Checking example…' : 'Load recorded example'}</button><a href={releaseFileUrl('docs/examples/workflows/mcp-contract/README.md')}>Inputs, commands and limits</a></div>

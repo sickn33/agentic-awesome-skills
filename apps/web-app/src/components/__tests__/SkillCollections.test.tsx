@@ -6,6 +6,14 @@ import { COLLECTIONS_KEY, serializeCollections } from '../../utils/skillCollecti
 const seed = { id: 'old-list', name: 'Old selection', note: '<script>private note</script>', version: '18.0.0', ids: ['available', 'missing'] };
 describe('collections user flow', () => {
   beforeEach(() => localStorage.clear());
+  it('keeps a collection until deletion is confirmed', () => {
+    localStorage.setItem(COLLECTIONS_KEY, serializeCollections([seed]));
+    render(<SkillCollections shortlistIds={[]} availableIds={['available']} onAdd={vi.fn()} standalone />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete collection' }));
+    expect(JSON.parse(localStorage.getItem(COLLECTIONS_KEY)!).collections).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this collection' }));
+    expect(screen.getByText(/No collections yet/)).toBeVisible();
+  });
   it('saves a named snapshot and retains private notes across reloads', () => {
     const props = { shortlistIds: ['available'], availableIds: ['available'], onAdd: vi.fn() };
     const view = render(<SkillCollections {...props} />);

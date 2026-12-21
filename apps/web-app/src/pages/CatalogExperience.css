@@ -92,7 +92,6 @@
   .catalog-content .catalog-hero { padding-top: 16px; }
   .catalog-content .catalog-hero h1 { font-size: 26px; line-height: 1.15; text-wrap: balance; }
   .catalog-layout .catalog-hero > p { margin-top: 6px; font-size: 14px; }
-  .catalog-hero > p > span { display: none; }
   .catalog-hero .catalog-search { min-height: 48px; margin-top: 12px; }
   .catalog-hero .catalog-search input { font-size: 16px; }
   .catalog-hero .catalog-advanced { margin-block: 4px; }

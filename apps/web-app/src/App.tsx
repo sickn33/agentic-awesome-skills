@@ -1,6 +1,6 @@
 import './Brand.css';
-import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Link, NavLink, Route, Routes, Navigate, useLocation } from 'react-router';
+import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
+import { BrowserRouter as Router, Link, NavLink, Route, Routes, Navigate, useLocation, useNavigationType } from 'react-router';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { isLocalPreview, redactAnalyticsUrl, measureProductionSpeed } from './utils/analyticsPrivacy';
 import { Analytics } from '@vercel/analytics/react';
@@ -65,6 +65,22 @@ function closeMenu(event: React.MouseEvent<HTMLAnchorElement>) {
   if (menu) menu.open = false;
 }
 
+// A client-side navigation from the bottom of a long page should reveal the
+// destination. Leave fragments, filters and history restoration to their owners.
+function PageStart() {
+  const { pathname, hash } = useLocation();
+  const navigation = useNavigationType();
+  const previous = useRef(pathname);
+  useLayoutEffect(() => {
+    const changed = pathname !== previous.current;
+    previous.current = pathname;
+    if (!changed || hash || navigation === 'POP') return;
+    document.scrollingElement?.scrollTo?.({ top: 0, left: 0, behavior: 'instant' });
+    document.querySelector<HTMLElement>('main.app-main')?.focus({ preventScroll: true });
+  }, [pathname, hash, navigation]);
+  return null;
+}
+
 function App(): React.ReactElement {
   const logoSrc = `${import.meta.env.BASE_URL}aas-wordmark.png`;
 
@@ -110,7 +126,8 @@ function App(): React.ReactElement {
           </div>
         </header>
 
-        <main className="app-main">
+        <main className="app-main" tabIndex={-1}>
+          <PageStart />
           <Suspense
             fallback={
               <div className="flex min-h-[40vh] items-center justify-center text-sm text-[var(--text-muted)]">
@@ -150,7 +167,8 @@ function App(): React.ReactElement {
         <footer className="app-footer">
           <p>Independent, community-curated project. Review skills before use.</p>
           <nav aria-label="Footer navigation">
-            <Link to="/core/">Skill catalog</Link><Link to="/directory/">All skills A–Z</Link>
+            <Link to="/aas-core/">AAS Core</Link><Link to="/core/">Skill catalog</Link><Link to="/directory/">All skills A–Z</Link>
+            <Link to="/docs/">Guides</Link>
             <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/research/">Research</Link><Link to="/changelog/">Changelog</Link>
             <Link to="/trust/">Trust & transparency</Link>
             <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md">Privacy</a>

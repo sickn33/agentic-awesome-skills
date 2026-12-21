@@ -71,10 +71,17 @@ describe('shortlist comparison and agent handoff', () => {
     vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new Error('Denied'));
     fireEvent.click(screen.getByRole('button', { name: 'Copy exact IDs' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Clipboard unavailable'));
-    expect(screen.getByLabelText('Agent brief preview')).toBeVisible();
+    const manualCopy = screen.getByLabelText('Text to copy');
+    expect(manualCopy).toBeVisible();
+    expect(manualCopy).toHaveValue('slides\nreview');
     fireEvent.click(screen.getByRole('button', { name: 'Remove slides' }));
     expect(onRemove).toHaveBeenCalledWith('slides');
     fireEvent.click(screen.getByRole('button', { name: 'Clear shortlist' }));
+    expect(onClear).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClear).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear shortlist' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all selected skills' }));
     expect(onClear).toHaveBeenCalledOnce();
   });
 });
