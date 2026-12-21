@@ -158,6 +158,7 @@ Your agent compares skills and explains its choices. Core does not rank or recom
 
 - **Hosted plugin.** [Install AAS Core for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) to search the catalog and compare skills without a local setup. Some entries are available for discovery only. The [remote service](https://aaskills.tech/plugins/aas-core/) cannot read your local files or install skills.
 - **Local setup.** With [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md), every current catalog skill is individually searchable, readable, and available for agent selection. Your agent can inspect the project and choose exact skill IDs.
+- **[ReMynd MCP](https://github.com/move37-com/remynd-mcp)** - MCP server for ReMynd — gives Claude Code, Codex, or any MCP agent access to local photographic memory stored on your computer by default.
 
 In a local setup, the read-only `compose_stack` tool validates the selected IDs and structure in memory. A client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run `aas stack validate` to check the manifest and `aas stack plan` to preview changes before installation.
 
