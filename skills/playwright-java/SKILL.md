@@ -10,7 +10,7 @@ tags: [playwright, java, e2e-testing, junit5, page-object-model, allure, seleniu
 tools: [claude, cursor,antigravity]
 license: MIT
 license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e7501f1dced3c7babb92f097448a7fe744c1b96a/LICENSE"
-license_attribution: "Original guide by amalsam in PR #243 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
+license_attribution: "Original guide submitted by amalsam in PR #243 with author credit amalsam18 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 ## Supporting material
 

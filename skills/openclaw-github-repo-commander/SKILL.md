@@ -8,6 +8,9 @@ date_added: "2026-03-18"
 author: wd041216-bit
 tags: [github, git, repository, audit, cleanup, workflow, devtools, automation, code-review, security]
 tools: [claude, cursor]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ba6d689f974145771955b6bcbba2104afd9d8a/skills/openclaw-github-repo-commander/SKILL.md"
+license_attribution: "Guide declared MIT by wd041216-bit in PR #340. No standalone notice accompanied the guide. Check the helper script separately before reuse."
 ---
 # OpenClaw GitHub Repo Commander
 
