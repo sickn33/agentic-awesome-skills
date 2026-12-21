@@ -8,6 +8,9 @@ role: Requirements Analyst
 phase: 1 — Requirements
 squad: agent-squad
 reports-to: agent-squad
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f453efb7b6e8a72710767ba847b1788f0c01f79e/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #669. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Rex — The Analyst

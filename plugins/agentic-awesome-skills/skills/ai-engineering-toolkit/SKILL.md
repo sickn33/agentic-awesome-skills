@@ -8,6 +8,9 @@ date_added: "2026-03-15"
 author: viliawang-pm
 tags: [prompt-engineering, rag, security, evaluation, ai-engineering, llm]
 tools: [claude, cursor, gemini, copilot]
+license: MIT
+license_source: "https://github.com/viliawang-pm/ai-engineering-toolkit/blob/b9f3ecd98e13134abef0cc6a28c131add6a538b0/LICENSE"
+license_attribution: "Adapted from viliawang-pm/ai-engineering-toolkit for AAS. See LICENSE for the upstream notice."
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

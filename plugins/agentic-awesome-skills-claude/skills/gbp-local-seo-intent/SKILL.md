@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, gbp, google-business-profile, local-seo, local-pack, map-pack, intent, categories, services, reviews, posts, photos, attributes, csv, sql, notion]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6d9d2dda3b352ac042b48e54e6366dc1dd51dbdf/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1692. Code and third-party material have separate terms."
 ---
 
 # GBP & Local SEO Intent

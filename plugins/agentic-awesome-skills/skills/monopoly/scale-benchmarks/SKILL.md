@@ -5,6 +5,9 @@ source: community
 date_added: "2026-06-14"
 risk: safe
 reports-to: monopoly
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/976e95fbb9db8fac59fb4e8801e8c2cb5b4d479b/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #684. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # MONOPOLY — Scale Benchmarks & Estimation Formulas

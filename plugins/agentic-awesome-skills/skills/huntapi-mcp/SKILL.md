@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-16"
 author: josselinlbe
 tags: [mcp, media, video, audio, metadata, async-jobs]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/15bd773b039243443808eb295eaa7ae6ba2e0215/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2365. Code and third-party material have separate terms."
 ---
 
 # HuntAPI MCP

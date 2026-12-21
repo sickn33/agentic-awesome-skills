@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-14"
 author: wikivectors
 tags: [wikipedia, search, fact-checking, citations, knowledge, mcp, api, research]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # WikiVectors

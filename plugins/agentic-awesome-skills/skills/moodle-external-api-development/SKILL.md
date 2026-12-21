@@ -4,6 +4,9 @@ description: "This skill guides you through creating custom external web service
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/74c7e5f33091d1cdfa37bb8aff8591ba81ba73d7/LICENSE"
+license_attribution: "Guide submitted by LocNguyenSGU in PR #6. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms. Retain both notices for material from kltn-moolde/moodle-adaptive-learning-plugin at d9503c2de1b1eb059dd3c915321fe2999f5ba3db."
 ---
 
 # Moodle External API Development

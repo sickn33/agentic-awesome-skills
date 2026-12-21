@@ -7,6 +7,9 @@ source: self
 source_type: self
 date_added: "2026-12-14"
 tags: [remotion-upgrade, video]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3a1467f63272cfe943f8945a4e71821192cb9674/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3204. Code and third-party material have separate terms."
 ---
 
 # Remotion upgrade planning

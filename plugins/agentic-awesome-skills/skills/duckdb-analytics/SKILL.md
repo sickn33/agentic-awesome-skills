@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [duckdb, parquet, arrow, polars, analytics, sql]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0757a9cc59728deb75185fad40f58e45a030872c/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2652. Code and third-party material have separate terms."
 ---
 
 # DuckDB Analytics

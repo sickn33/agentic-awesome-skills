@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-16"
 author: stephanet88
 tags: [shopify, shopify-apps, compliance, network-access, webhooks, access-tokens, static-analysis]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ce1d8a488187bc434a7cb2d3896a9eac60ac973d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3313. External tools and code have separate terms."
 ---
 
 # Shopify January 2027 App Audit

@@ -9,6 +9,9 @@ date_added: "2026-08-31"
 author: CahidArda
 tags: [upstash, rate-limiting, redis, serverless, edge, middleware, 429]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c9407d780a1861d6a8dbbdccca449bc016e12a94/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by CahidArda in PR #1307. Code, cited works and third-party material have separate terms."
 ---
 
 # Upstash Ratelimit

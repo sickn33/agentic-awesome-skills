@@ -4,6 +4,9 @@ description: "Expert capability for robust, stealthy, and efficient browser auto
 risk: critical
 source: "https://github.com/playwright-community/playwright-go"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d6fd03cea71825a19eb57c910b070d734c8c8ed0/LICENSE"
+license_attribution: "Guide submitted by 8hrsk in PR #71. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Playwright Go Automation Expert

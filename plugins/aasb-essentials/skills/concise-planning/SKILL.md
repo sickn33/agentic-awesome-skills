@@ -1,10 +1,13 @@
 ---
 name: concise-planning
 description: Use when a user asks for a plan for a coding task, to generate a clear, actionable, and atomic checklist.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/3e46a495c942249808baf67a96c47401fc979ecc/LICENSE
+  aas-license-attribution: Guide contributed by AAS maintainers in 3e46a495c942. Covers the repository workflow text only. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.
 ---
 
 # Concise Planning

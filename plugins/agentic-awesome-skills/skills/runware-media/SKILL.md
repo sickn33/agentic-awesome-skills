@@ -9,6 +9,9 @@ date_added: "2026-12-14"
 author: vadim-runware
 tags: [runware, image-generation, video-generation, audio-generation, media-api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1e95a8d9abf30b4b3e0756e706e0b14a66bb2de0/LICENSE-CONTENT"
+license_attribution: "Original guide by vadim-runware in PR #3224, integrated in PR #3272. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Runware Media Generation

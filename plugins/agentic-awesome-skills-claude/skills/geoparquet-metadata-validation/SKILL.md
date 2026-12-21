@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [geoparquet, parquet, pyarrow, geospatial, metadata, validation]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e7205636ca0512a82ea59d6075c47a7857d42f79/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2687. Code and third-party material have separate terms."
 ---
 
 # GeoParquet Metadata Validation

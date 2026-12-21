@@ -4,6 +4,9 @@ description: "Forces the AI to fully load context and read relevant files before
 risk: safe
 source: community
 date_added: "2026-06-25"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eca74e2a10dd785aa465fbdc730520f9b6aab87a/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #749. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # the-honoured-one — Full Context Load Protocol

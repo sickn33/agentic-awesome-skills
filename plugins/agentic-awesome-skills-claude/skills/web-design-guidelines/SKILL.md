@@ -4,6 +4,9 @@ description: "Review files for compliance with Web Interface Guidelines."
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/vercel-labs/agent-skills/blob/42ecbef87d26daa782f5ee8c77b91e149228e9de/README.md"
+license_attribution: "Adapted from vercel-labs/agent-skills (skills/web-design-guidelines/SKILL.md). License declared in the upstream README."
 ---
 
 # Web Interface Guidelines

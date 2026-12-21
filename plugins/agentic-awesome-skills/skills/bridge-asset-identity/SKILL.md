@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-20"
 author: bitpont
 tags: [web3, bridge, evm, tokens, data-quality]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2d5eec9847f9c5f1f8e8dfa36a2529036c53f8f9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3415. Code and third-party material have separate terms."
 ---
 
 # Bridge Asset Identity

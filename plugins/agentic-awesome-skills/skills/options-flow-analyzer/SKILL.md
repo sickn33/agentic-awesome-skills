@@ -9,6 +9,9 @@ date_added: "2026-05-13"
 author: tellmefrankie
 tags: [options, sentiment-analysis, trading, polygon, market-analysis]
 tools: [websearch]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/760ea6601755d6fdf18b3950f1d2109144a9d8de/LICENSE-CONTENT"
+license_attribution: "Guide submitted by tellmefrankie in PR #590. Applies to original written content. Code and third-party material have separate terms."
 ---
 # Options Flow Analyzer
 

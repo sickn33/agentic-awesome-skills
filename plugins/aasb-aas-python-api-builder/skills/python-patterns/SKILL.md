@@ -1,10 +1,13 @@
 ---
 name: python-patterns
 description: Python development principles and decision-making. Framework selection, async patterns, type hints, project structure. Teaches thinking, not copying.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE
+  aas-license-attribution: Adapted for AAS from vudovn/ag-kit (.agent/skills/python-patterns/SKILL.md).
 ---
 
 # Python Patterns

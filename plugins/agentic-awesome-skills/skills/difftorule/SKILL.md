@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-16"
 author: codercor
 tags: [data-engineering, spreadsheet-diff, rule-synthesis, sql-export, cli]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # DiffToRule

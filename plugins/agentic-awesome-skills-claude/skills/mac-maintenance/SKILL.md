@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-09"
 author: sickn33
 tags: [macos, storage, diagnostics, maintenance]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/66eae964df7a276b746f40db7d6d73baf755fea9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2984. Code and third-party material have separate terms."
 ---
 
 # macOS Maintenance

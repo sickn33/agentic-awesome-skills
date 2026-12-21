@@ -1,10 +1,13 @@
 ---
 name: seo-fundamentals
 description: Core principles of SEO including E-E-A-T, Core Web Vitals, technical foundations, content quality, and how modern search engines evaluate pages.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE
+  aas-license-attribution: Adapted for AAS from vudovn/ag-kit (.agent/skills/seo-fundamentals/SKILL.md).
 ---
 
 # SEO Fundamentals

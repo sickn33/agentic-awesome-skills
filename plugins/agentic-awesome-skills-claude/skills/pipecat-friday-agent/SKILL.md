@@ -7,6 +7,9 @@ source: community
 date_added: "2026-03-10"
 tags: [pipecat, voice, gemini, openai, python]
 tools: [pipecat]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7b9b1095d08e1af7200fe92f396e143195295bf8/LICENSE"
+license_attribution: "Guide submitted by taksrules in PR #261. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Pipecat Friday Agent

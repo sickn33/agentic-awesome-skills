@@ -7,6 +7,9 @@ category: agent-behavior
 risk: safe
 source: community
 date_added: "2026-04-13"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/97b33a213b3576c0770570346795045d44972356/LICENSE-CONTENT"
+license_attribution: "Guide submitted by nickdesi in PR #513. Applies to original written content. Code and third-party material have separate terms. Includes revisions in PR #674."
 ---
 
 # ZipAI: Context & Token Optimizer

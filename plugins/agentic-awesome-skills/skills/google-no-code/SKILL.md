@@ -9,6 +9,9 @@ date_added: "2026-09-19"
 author: WHOISABHISHEKADHIKARI
 tags: [google, forms, apps-script]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/673bd9220155c9bea0e63562dbef9d93ca42733d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1497. Code and third-party material have separate terms."
 ---
 
 # Google No-Code Forms Automation

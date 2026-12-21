@@ -1,11 +1,14 @@
 ---
 name: burp-suite-testing
 description: Execute comprehensive web application security testing using Burp Suite's integrated toolset, including HTTP traffic interception and modification, request analysis and replay, automated vulnerability scanning, and manual testing workflows.
+license: MIT
 metadata:
   aas-risk: offensive
   aas-source: community
   aas-author: zebbern
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE
+  aas-license-attribution: Adapted for AAS from zebbern/claude-code-guide (skills/burp-suite-testing/SKILL.md).
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

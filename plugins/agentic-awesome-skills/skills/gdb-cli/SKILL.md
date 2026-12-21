@@ -19,6 +19,9 @@ tools:
 - gemini-cli
 - codex-cli
 - antigravity
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5b68d29d5fffda0948a80f9534f444a190040b57/LICENSE"
+license_attribution: "Guide submitted by Cerdore in PR #375. The MIT submission predates the change to the repository content license. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # GDB Debugging Assistant

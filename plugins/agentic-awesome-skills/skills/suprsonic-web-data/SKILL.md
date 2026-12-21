@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-11"
 author: suprsonic
 tags: [web-search, serp, scraping, enrichment, email-verification, api]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/171a5ce2a2ec2735e88191933182902bf31367bd/LICENSE-CONTENT"
+license_attribution: "Original guide by founden-bot in PR #3052, integrated in PR #3071. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Suprsonic Web Data

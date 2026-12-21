@@ -4,6 +4,9 @@ description: "Automate Twitter/X tasks via Rube MCP (Composio): posts, search, u
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/README.md"
+license_attribution: "Adapted for AAS from the Composio guide submitted by sohamganatra in PR #64. Matching publication: https://github.com/composiohq/awesome-claude-skills/blob/594368e801abaae38ced27706fb6d8387b08f98f/twitter-automation/SKILL.md. See LICENSE."
 ---
 
 # Twitter/X Automation via Rube MCP

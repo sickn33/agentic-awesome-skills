@@ -4,6 +4,9 @@ description: "Expert guidance for building modern Android UIs with Jetpack Compo
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5c85082b3f747a2eaf4767b3cc9ae523e6718c02/LICENSE"
+license_attribution: "Guide submitted by nikolasdehor in PR #119. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Android Jetpack Compose Expert

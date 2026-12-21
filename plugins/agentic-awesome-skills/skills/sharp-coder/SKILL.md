@@ -6,6 +6,9 @@ risk: safe
 source: self
 date_added: "2026-06-15"
 source_type: self
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eafdde03bae325c123ac087f64d77ed8f57d76cb/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #688. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Sharp Coder

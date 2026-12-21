@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-04"
 author: ShianMike
 tags: [typescript, declaration-files, libraries, build, compatibility]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7ffe1b4369f3d81eb89407cfbdd7febfa13364f2/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2823. Code and third-party material have separate terms."
 ---
 
 # TypeScript isolated declaration exports

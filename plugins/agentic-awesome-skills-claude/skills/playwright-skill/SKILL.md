@@ -9,6 +9,9 @@ plugin:
     type: manual
     summary: "Run `npm run setup` in the skill directory before first use to install Playwright and Chromium."
     docs: "SKILL.md"
+license: MIT
+license_source: "https://github.com/lackeyjb/playwright-skill/blob/bb7e920d376022958214e349ef25498a2644e189/LICENSE"
+license_attribution: "Adapted for AAS from lackeyjb/playwright-skill (skills/playwright-skill/SKILL.md)."
 ---
 
 **IMPORTANT - Path Resolution:**

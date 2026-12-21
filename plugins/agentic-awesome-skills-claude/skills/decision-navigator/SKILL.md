@@ -6,6 +6,9 @@ risk: safe
 source: community
 source_type: community
 date_added: "2026-05-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/da0b68259322d512ca7da13aed9f1b2668c3ecd7/LICENSE-CONTENT"
+license_attribution: "Guide submitted by kavinduUdhara in PR #627. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Decision Navigator

@@ -10,6 +10,9 @@ date_added: "2026-04-09"
 author: milkomida77
 tags: [multi-agent, orchestration, task-routing, quality-gates, anti-duplication]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c20b986a41866ff0399e69c43a03cb74485e2/LICENSE-CONTENT"
+license_attribution: "Guide submitted by milkomida77 in PR #462. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Multi-Agent Task Orchestrator

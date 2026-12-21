@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-04"
 author: ShianMike
 tags: [python, csv, windows, serialization, data-integrity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8feb46896fd72691fa98dad12c08e879b10e8697/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2873. Code and third-party material have separate terms."
 ---
 
 # Python CSV newline preservation

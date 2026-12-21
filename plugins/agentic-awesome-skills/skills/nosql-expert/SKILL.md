@@ -4,6 +4,9 @@ description: "Expert guidance for distributed NoSQL databases (Cassandra, Dynamo
 risk: none
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5d01094479d0d85e0365e246f1895a7d6f01cf1c/LICENSE"
+license_attribution: "Guide submitted by IanJ332 in PR #23. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # NoSQL Expert Patterns (Cassandra & DynamoDB)

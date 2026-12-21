@@ -9,6 +9,9 @@ date_added: "2026-12-19"
 author: Leaflow
 tags: [leaflow, cloud, deployment, containers, databases, fleet, kubernetes, llm-gateway, sandbox, mcp]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6a1a33247b4915ee3dee12beba648536c99e4ea4/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3387. Code and third-party material have separate terms."
 ---
 
 # Leaflow

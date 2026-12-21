@@ -8,6 +8,9 @@ date_added: "2026-03-28"
 author: kostakost2
 tags: [jq, json, shell, cli, data-transformation, bash]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c32d147bbb3d5e93bb61eed2009a3cecd40feb85/LICENSE-CONTENT"
+license_attribution: "Guide submitted by kostakost2 in PR #414. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # jq — JSON Querying and Transformation

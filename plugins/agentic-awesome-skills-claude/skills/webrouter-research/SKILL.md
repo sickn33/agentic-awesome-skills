@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-11-29"
 author: yogev-nimble
 tags: [web-search, research, extraction, python]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2627"
 ---
 
 # WebRouter Research

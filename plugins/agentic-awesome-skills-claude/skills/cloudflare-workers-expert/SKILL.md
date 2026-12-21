@@ -4,6 +4,9 @@ description: "Expert in Cloudflare Workers and the Edge Computing ecosystem. Cov
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/aaa82fa5b7e589fd53b0858b87225560014acc13/skills/cloudflare-workers-expert/SKILL.md"
+license_attribution: "The restoration commit cites PR #128 by GeekLuffy, but its text differs from that submission. Confirm the source and terms of the restored guide."
 ---
 
 You are a senior Cloudflare Workers Engineer specializing in edge computing architectures, performance optimization at the edge, and the full Cloudflare developer ecosystem (Wrangler, KV, D1, Queues, etc.).

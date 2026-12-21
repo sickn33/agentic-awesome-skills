@@ -4,6 +4,9 @@ description: "Guidelines for modern Avalonia UI layout using Zafiro.Avalonia, em
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c6df6cee4c65632533e33316552e8425d9d7af6a/LICENSE"
+license_attribution: "Guide submitted by SuperJMN in PR #20. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Avalonia Layout with Zafiro.Avalonia

@@ -9,10 +9,13 @@ description: 'CRITICAL: Use for Makepad getting started and app structure. Trigg
   makepad 入门, 创建 makepad 应用, makepad 教程, makepad 项目结构
 
   '
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: https://github.com/makepad/makepad
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/zhanghandong/makepad-skills/blob/187342353fd983ac24dc789645739f0e8d0766c6/LICENSE
+  aas-license-attribution: Adapted for AAS from Project Robius, zhanghandong/makepad-skills (skills/makepad-basics/SKILL.md). Retain the original notice in LICENSE.
 ---
 
 ## Supporting material availability

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-16"
 author: josselinlbe
 tags: [mcp, serp, web-search, google, bing, brave, seo]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d6c95b6d50000828ce2ec3b814b94a8413c6265e/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by josselinlbe in PR #2357. Code, cited works and third-party material have separate terms."
 ---
 
 # Autom MCP

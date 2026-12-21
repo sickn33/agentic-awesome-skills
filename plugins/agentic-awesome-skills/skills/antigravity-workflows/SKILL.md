@@ -4,6 +4,9 @@ description: "Use when asked to ship a SaaS MVP, audit application security, bui
 risk: none
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c44f0f6505b839097df76daf86a08bd482bdd41c/LICENSE"
+license_attribution: "Guide contributed by AAS maintainers in c44f0f6505b8. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Antigravity Workflows

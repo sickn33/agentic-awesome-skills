@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [npm, exports, esm, commonjs, typescript, package-audit]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b2d1d7acd1304f12ccc7178bfec694b9d0cc40bf/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2667. Code and third-party material have separate terms."
 ---
 
 # npm Package Exports Audit

@@ -4,6 +4,9 @@ description: "Design Apple-platform menus, buttons, toolbars and disclosure cont
 risk: none
 source: community
 date_added: '2026-02-27'
+license: MIT
+license_source: "https://github.com/raintree-technology/hig-doctor/blob/16fcffa2e8c1c41346a004fae0f7765c96bb7be1/LICENSE"
+license_attribution: "Adapted for AAS from raintree-technology/hig-doctor (.agents/skills/hig-components-menus/SKILL.md). Apple HIG reference material is excluded from MIT. See LICENSE."
 ---
 
 # Apple HIG: Menus and Buttons

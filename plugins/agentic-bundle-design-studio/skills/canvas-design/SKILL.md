@@ -1,10 +1,13 @@
 ---
 name: canvas-design
 description: These are instructions for creating design philosophies - aesthetic movements that are then EXPRESSED VISUALLY. Output only .md files, .pdf files, and .png files.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/canvas-design/LICENSE.txt
+  aas-license-attribution: Adapted for AAS. Fonts retain their own terms. See canvas-fonts for the individual notices.
 ---
 
 <!-- Catalog review 2026-10-23: clarified user constraints, asset licensing, truthful authorship and export verification. -->

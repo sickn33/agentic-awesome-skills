@@ -1,10 +1,13 @@
 ---
 name: plaid-fintech
 description: Expert patterns for Plaid API integration including Link token flows, transactions sync, identity verification, Auth for ACH, balance checks, webhook handling, and fintech compliance best practices.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: vibeship-spawner-skills (Apache 2.0)
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vibeforge1111/vibeship-spawner-skills/blob/70b2e1062fc6a38fce854226c27097a87732cb5f/README.md
+  aas-license-attribution: Adapted from vibeforge1111/vibeship-spawner-skills for AAS. See LICENSE for the upstream terms.
 ---
 
 # Plaid Fintech

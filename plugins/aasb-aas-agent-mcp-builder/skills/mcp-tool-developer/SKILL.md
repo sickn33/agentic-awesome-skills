@@ -1,6 +1,7 @@
 ---
 name: mcp-tool-developer
 description: Build Model Context Protocol (MCP) servers and tools from scratch. Full-stack MCP development with TypeScript/Python, testing, deployment, and registry publishing.
+license: CC-BY-4.0
 metadata:
   aas-category: developer-tools
   aas-risk: safe
@@ -11,6 +12,8 @@ metadata:
   aas-author: yundu-ai
   aas-tags: '["mcp","ai-agent","tool-development","typescript","python","llm","model-context-protocol"]'
   aas-tools: '["claude","cursor","gemini"]'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/66b7acb4dce0b3dfa532e8ebadd1a4917b527ddb/LICENSE-CONTENT
+  aas-license-attribution: 'Guide submitted by demo112 in PR #589. Credited to yundu-ai. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms.'
 ---
 
 # MCP Tool Developer

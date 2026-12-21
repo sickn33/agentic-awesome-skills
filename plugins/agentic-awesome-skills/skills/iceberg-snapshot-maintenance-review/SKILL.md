@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [apache-iceberg, snapshot-retention, lakehouse, metadata-audit, governance]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bca86196a5ec9820b91bce43391c89c20050f779/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2669. Code and third-party material have separate terms."
 ---
 
 # Iceberg Snapshot Maintenance Review

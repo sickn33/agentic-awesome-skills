@@ -4,6 +4,9 @@ description: "Guide for building reliable, fault-tolerant TypeScript application
 risk: critical
 source: "https://docs.dbos.dev/"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/dbos-inc/agent-skills/blob/c3767039ea30dc5b92851f631c315caa1d473365/LICENSE"
+license_attribution: "Adapted for AAS from dbos-inc/agent-skills (skills/dbos-typescript/SKILL.md)."
 ---
 
 # DBOS TypeScript Best Practices

@@ -4,6 +4,9 @@ description: "Use when building apps that collect user data. Ensures privacy pro
 risk: safe
 source: community
 date_added: "2026-02-23"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e8d929c7975a9942ea24471f26d050d2a0cd7211/LICENSE"
+license_attribution: "Guide submitted by Abdeltoto in PR #283. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Privacy by Design

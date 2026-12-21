@@ -9,6 +9,9 @@ date_added: "2026-10-11"
 author: Dan He
 tags: [llm, cost, pipeline, etl, rag, dbt, snowflake, budget, data-engineering]
 tools: [claude, codex, cursor]
+license: MIT
+license_source: "https://github.com/danhe6/skeleton-first/blob/a1d15141ee1477e65970db363d6438b78a17ff9e/LICENSE"
+license_attribution: "Guide adapted for AAS from danhe6/skeleton-first. Original: https://github.com/danhe6/skeleton-first/blob/a1d15141ee1477e65970db363d6438b78a17ff9e/skills/skeleton-first/SKILL.md. See LICENSE."
 ---
 
 # Skeleton first: prove the workflow cheaply, then scale

@@ -1,6 +1,7 @@
 ---
 name: data-privacy-controls
 description: 'Data privacy control register: data category, lawful basis, retention period, access roles, encryption and consent requirement per module. Use for GDPR compliance.'
+license: CC-BY-4.0
 metadata:
   aas-category: business
   aas-risk: safe
@@ -11,6 +12,8 @@ metadata:
   aas-tags: '["sme","business","operations","database","csv","notion","sql","protect"]'
   aas-tools: '[]'
   aas-source-repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/d2446ac9762f52828dd3608b1a48d83c71715f8b/LICENSE-CONTENT
+  aas-license-attribution: 'Original AAS prose contributed in PR #1691. Code and third-party material have separate terms.'
 ---
 
 # Data Privacy Controls

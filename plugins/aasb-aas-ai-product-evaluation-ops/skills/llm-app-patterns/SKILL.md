@@ -1,10 +1,13 @@
 ---
 name: llm-app-patterns
 description: Architecture and integration sketches for LLM applications, with explicit retrieval, tool, privacy and verification boundaries.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/f8eaf7bd504adf0012fd55c020a2cd9777213898/LICENSE
+  aas-license-attribution: Guide contributed by AAS maintainers in f8eaf7bd504a. Original explanatory text only. The guide cites langgenius/dify as inspiration. Examples, prompts and other cited material require separate review. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.
 ---
 
 # 🤖 LLM Application Patterns

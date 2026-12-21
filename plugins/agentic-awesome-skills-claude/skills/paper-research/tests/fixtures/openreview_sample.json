@@ -1,0 +1,85 @@
+{
+  "notes": [
+    {
+      "id": "abc123",
+      "forum": "abc123",
+      "replyto": null,
+      "pdate": 1739577600000,
+      "tcdate": 1727740800000,
+      "content": {
+        "title": {
+          "value": "Grounded Reasoning via Sparse Verification Graphs"
+        },
+        "abstract": {
+          "value": "We introduce a sparse verification graph that reduces citation errors in long-context LLM outputs."
+        },
+        "authors": {
+          "value": ["Elena Rostova", "Minh Tran"]
+        },
+        "venue": {
+          "value": "ICLR 2025 Poster"
+        },
+        "venueid": {
+          "value": "ICLR.cc/2025/Conference"
+        },
+        "pdf": {
+          "value": "/pdf/abc123.pdf"
+        }
+      }
+    },
+    {
+      "id": "rev999",
+      "forum": "abc123",
+      "replyto": "abc123",
+      "tcdate": 1731628800000,
+      "content": {
+        "title": {
+          "value": "Official Review of Grounded Reasoning via Sparse Verification Graphs"
+        },
+        "summary": {
+          "value": "This is a reviewer comment and must be excluded from paper search results."
+        }
+      }
+    },
+    {
+      "id": "def456",
+      "forum": "def456",
+      "replyto": null,
+      "tcdate": 1704067200000,
+      "content": {
+        "title": {
+          "value": "Withdrawn Exploratory Study on Prompt Perturbations"
+        },
+        "abstract": {
+          "value": "Early draft withdrawn prior to final decision."
+        },
+        "authors": {
+          "value": ["Alex Chen"]
+        },
+        "venue": {
+          "value": "ICLR 2024 Conference Withdrawn Submission"
+        },
+        "venueid": {
+          "value": "ICLR.cc/2024/Conference/Withdrawn_Submission"
+        },
+        "pdf": {
+          "value": "/pdf/def456.pdf"
+        }
+      }
+    },
+    {
+      "id": "empty789",
+      "forum": "empty789",
+      "replyto": null,
+      "tcdate": 1735689600000,
+      "content": {
+        "title": {
+          "value": "   "
+        },
+        "abstract": {
+          "value": "Note with empty title should be ignored."
+        }
+      }
+    }
+  ]
+}

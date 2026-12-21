@@ -10,6 +10,9 @@ plugin:
   targets:
     codex: supported
     claude: supported
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/62"
+license_attribution: "Guide adapted from Eric Andrade in PR #62. Retain the separate Apache-2.0 notice in LICENSE.txt for the original bundled materials."
 ---
 
 # skill-creator

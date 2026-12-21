@@ -5,6 +5,9 @@ description: >
 risk: safe
 source: community
 date_added: "2026-03-12"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9a247de5d8b78ca645f08dc971f5ff1ac7922045/LICENSE"
+license_attribution: "Guide submitted by sx4im in PR #280. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # LLM Structured Output

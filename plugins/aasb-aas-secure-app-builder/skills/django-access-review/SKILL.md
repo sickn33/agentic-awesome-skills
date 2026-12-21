@@ -1,10 +1,13 @@
 ---
 name: django-access-review
 description: 'Use when reviewing Django or DRF access control: trace authorization flows, IDOR risks, object permissions, query scoping and tenant isolation before proposing a verified fix.'
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE
+  aas-license-attribution: AAS adaptation of getsentry/skills. Reference material based on the OWASP Cheat Sheet Series is separately attributed under CC-BY-SA-4.0. Review both before reuse.
 ---
 
 <!--

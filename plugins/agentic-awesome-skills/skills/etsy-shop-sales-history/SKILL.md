@@ -9,6 +9,9 @@ date_added: "2026-10-02"
 author: GeminiGeorge22
 tags: [etsy, ecommerce, shop, sales, velocity, apify, mcp]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e531d34b5c512d03e37bb46dcd8dfdfdc0c77b62/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1767. Code and third-party material have separate terms."
 ---
 
 # Etsy Shop Sales History

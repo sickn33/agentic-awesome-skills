@@ -14,6 +14,9 @@ tags:
   - typescript
   - validation
   - practical
+license: MIT
+license_source: "https://github.com/whatiskadudoing/fp-ts-skills/blob/b1c9eb70fc48aec470a98b3436d5fda4b338df3c/README.md"
+license_attribution: "Adapted from whatiskadudoing/fp-ts-skills (skills/fp-errors/SKILL.md). License declared in the upstream README."
 ---
 
 # Practical Error Handling with fp-ts

@@ -9,6 +9,9 @@ date_added: "2026-09-12"
 author: adriansurething
 tags: [api, data, search, enrichment, marketing, research, cli]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e228c6dc53dbbb116123c4b279e1d77badc17693/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1429. Code and third-party material have separate terms."
 ---
 
 # Glasser

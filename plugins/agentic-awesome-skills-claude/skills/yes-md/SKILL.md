@@ -4,6 +4,9 @@ description: "6-layer AI governance: safety gates, evidence-based debugging, ant
 risk: safe
 source: community
 date_added: "2026-03-11"
+license: MIT
+license_source: "https://github.com/sstklen/yes.md/blob/47521489a4fc0537b633339372dcd7514032acfb/LICENSE"
+license_attribution: "Guide adapted for AAS from sstklen/yes.md. Original: https://github.com/sstklen/yes.md/blob/47521489a4fc0537b633339372dcd7514032acfb/skills/yes/SKILL.md. See LICENSE."
 ---
 
 # YES.md — AI Governance Engine

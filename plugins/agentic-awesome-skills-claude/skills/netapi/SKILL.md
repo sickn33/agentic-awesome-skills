@@ -15,6 +15,9 @@ metadata:
   docs: https://netapi.com/help/api/
   mcp-docs: https://netapi.com/help/mcp/
   mcp-server: https://mcp.netapi.com/mcp
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8cd23305fa9428346f66c412d0b485348f7edfe/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by slavaolesik in PR #2149. Code, cited works and third-party material have separate terms."
 ---
 
 # NetAPI Domain Intelligence

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T16:24:55.000Z",
+  "generatedAt": "2026-12-21T16:55:45.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -306,6 +306,7 @@
     "llm-application-assistant": "llm-application-dev-ai-assistant",
     "llm-application-agent": "llm-application-dev-langchain-agent",
     "llm-application-optimize": "llm-application-dev-prompt-optimize",
+    "local-video-sync": "local-video-multilang-dub-sync",
     "location-based-generator": "location-based-content-idea-generator",
     "mac-api-diagnostics": "mac-api-connection-diagnostics",
     "machine-learning-pipeline": "machine-learning-ops-ml-pipeline",

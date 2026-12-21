@@ -14,6 +14,8 @@ metadata:
   tools: [claude, cursor, gemini]
   license: "MIT"
   license_source: "https://github.com/pravin-python/antigravity-awesome-skills/blob/main/LICENSE"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/multi-agent-architect/SKILL.md"
 ---
 
 

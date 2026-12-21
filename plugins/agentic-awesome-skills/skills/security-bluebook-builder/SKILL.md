@@ -4,6 +4,9 @@ description: "Build a minimal but real security policy for sensitive apps. The o
 risk: safe
 source: community
 date_added: "2026-01-30"
+license: NOASSERTION
+license_source: "https://github.com/shadowpr0/security-bluebook-builder/blob/bbf77219c997f3b9ab19ee434e81d36f7ebb1953/SKILL.md"
+license_attribution: "The replacement retains material from shadowpr0/security-bluebook-builder. Obtain terms covering this text before reuse."
 ---
 ## Supporting material availability
 

@@ -1,10 +1,13 @@
 ---
 name: cc-skill-security-review
 description: This skill guides review of security practices and potential vulnerabilities; no checklist ensures all code is secure. Use when implementing authentication or authorization, handling user input or file uploads, or creating new API endpoints.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/LICENSE
+  aas-license-attribution: 'Adapted for AAS from affaan-m/ecc. Matching licensed revision: https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/skills/security-review/SKILL.md. See LICENSE.'
 ---
 
 # Security Review Skill

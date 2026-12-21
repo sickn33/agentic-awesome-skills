@@ -9,6 +9,9 @@ date_added: "2026-08-18"
 author: Whxuan0701
 tags: [agent-evaluation, metrics, reporting, reliability, benchmarking]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/252674ad6704a7b8976fa1eeae3d7622087a4b7a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1177. Code and third-party material have separate terms."
 ---
 
 # Agent Evaluation Reporting

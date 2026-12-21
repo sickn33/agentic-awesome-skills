@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, operate]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b82ccd72a971c4936e19a6f8216bd0b2c17d373f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1696. Code and third-party material have separate terms."
 ---
 
 # Remote Work Tracker

@@ -4,6 +4,9 @@ description: "This skill provides a structured workflow for guiding users throug
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/anthropics/skills/blob/69c0b1a0674149f27b61b2635f935524b6add202/skills/doc-coauthoring/SKILL.md"
+license_attribution: "The imported guide matches anthropics/skills. Confirm guide-specific terms in upstream issue #2274. A proposed license in PR #2341 is not an accepted grant."
 ---
 
 # Doc Co-Authoring Workflow

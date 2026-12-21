@@ -4,6 +4,9 @@ description: Email infrastructure for AI agents. Create accounts, send/receive e
 risk: critical
 source: community
 date_added: "2026-03-03"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1a0fbfe54929db67f7750b5560bd2e9432691ec0/LICENSE"
+license_attribution: "Guide submitted by uriva in PR #183. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # AgentMail — Email for AI Agents

@@ -4,6 +4,9 @@ description: "Terraform infrastructure as code best practices"
 risk: safe
 source: "https://github.com/antonbabenko/terraform-skill"
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/terraform-skill/SKILL.md"
+license_attribution: "Adapted for AAS from antonbabenko/terraform-skill. See the original skill declaration."
 ---
 # Terraform Skill for Claude
 

@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/159c0a962affcafa32dbaa422af1a1d9d2b3243d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2128. Code and third-party material have separate terms."
 ---
 # Keyword Share Estimator
 

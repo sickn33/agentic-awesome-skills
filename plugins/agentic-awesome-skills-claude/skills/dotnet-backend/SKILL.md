@@ -4,6 +4,9 @@ description: "Build ASP.NET Core 8+ backend services with EF Core, auth, backgro
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/797bf03dd10281ce3db102fa249e9218cf61cfaa/LICENSE"
+license_attribution: "Original guide submitted by KhaiTrang1995 in PR #65. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # .NET Backend Agent - ASP.NET Core & Enterprise API Expert

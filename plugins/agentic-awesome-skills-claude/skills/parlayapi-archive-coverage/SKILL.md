@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-14"
 author: JacobiusMakes
 tags: [sports-data, historical-odds, data-quality, backtesting, parlayapi]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/72510dd825f1fcfa9bd153f243708ea998312fec/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3273. Code and third-party material have separate terms."
 ---
 
 # Check historical odds coverage in ParlayAPI

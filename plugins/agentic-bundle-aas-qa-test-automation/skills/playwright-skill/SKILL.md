@@ -1,11 +1,14 @@
 ---
 name: playwright-skill
 description: Write and run scoped Playwright browser automation, responsive checks, screenshots and login-flow tests with a local Node executor.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
   aas-plugin: '{"setup":{"docs":"SKILL.md","summary":"Run `npm run setup` in the skill directory before first use to install Playwright and Chromium.","type":"manual"}}'
+  aas-license-source: https://github.com/lackeyjb/playwright-skill/blob/bb7e920d376022958214e349ef25498a2644e189/LICENSE
+  aas-license-attribution: Adapted for AAS from lackeyjb/playwright-skill (skills/playwright-skill/SKILL.md).
 ---
 
 **IMPORTANT - Path Resolution:**

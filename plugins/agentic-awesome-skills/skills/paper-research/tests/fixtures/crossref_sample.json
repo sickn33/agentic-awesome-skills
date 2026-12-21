@@ -1,0 +1,41 @@
+{
+  "status": "ok",
+  "message": {
+    "items": [
+      {
+        "DOI": "10.1145/3600001.3600002",
+        "title": [
+          "Retrieval-Augmented Verification: Stopping 100% of Citation Hallucinations & Drift"
+        ],
+        "author": [
+          {"given": "José", "family": "García"},
+          {"given": "Alice", "family": "Smith"}
+        ],
+        "issued": {"date-parts": [[2024, 8, 12]]},
+        "container-title": ["Proceedings of ACL & NLP 2024"],
+        "type": "proceedings-article",
+        "URL": "https://doi.org/10.1145/3600001.3600002",
+        "abstract": "<jats:p>A <jats:italic>rigorous</jats:italic> benchmark for citation verification &amp; grounding.</jats:p>",
+        "is-referenced-by-count": 38
+      },
+      {
+        "DOI": "10.1016/j.scibib.2023.100123",
+        "title": [
+          "BibTeX Hygiene in Automated Academic Writing: #100_Dollar Benchmarks ($50 Budget)"
+        ],
+        "author": [
+          {"given": "Łukasz", "family": "Kowalski"}
+        ],
+        "published-print": {"date-parts": [[2023, 11]]},
+        "container-title": ["Information Processing & Management"],
+        "volume": "60",
+        "issue": "6",
+        "page": "100123-100139",
+        "type": "journal-article",
+        "URL": "https://doi.org/10.1016/j.scibib.2023.100123",
+        "abstract": "<jats:p>Evaluates LaTeX escaping and key stability.</jats:p>",
+        "is-referenced-by-count": 12
+      }
+    ]
+  }
+}

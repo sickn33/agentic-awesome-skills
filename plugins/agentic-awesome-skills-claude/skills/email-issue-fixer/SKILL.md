@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-09-01"
 author: whoisabhishekadhikari
 tags: [email, proofreading, grammar, links]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/327921614f7cbab11804c115580e0c4666054c91/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1318. Code and third-party material have separate terms."
 ---
 
 # Email Issue Fixer

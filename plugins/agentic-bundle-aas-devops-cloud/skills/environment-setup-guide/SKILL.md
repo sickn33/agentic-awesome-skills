@@ -1,16 +1,18 @@
 ---
 name: environment-setup-guide
 description: Guide developers through setting up development environments with proper tools, dependencies, and configurations
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/4ee8a0361fe9a5291040544b1d28e11e88d54fb8/LICENSE
+  aas-license-attribution: 'Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #15. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.'
 ---
 
 # Environment Setup Guide
 
 ## Overview
-
 Help developers set up complete development environments from scratch. This skill provides step-by-step guidance for installing tools, configuring dependencies, setting up environment variables, and verifying the setup works correctly.
 
 ## When to Use This Skill
@@ -27,7 +29,6 @@ Versions below are historical examples, not current supported-version recommenda
 ## How It Works
 
 ### Step 1: Identify Requirements
-
 I'll help you determine what needs to be installed:
 - Programming language and version (Node.js, Python, Go, etc.)
 - Package managers (npm, pip, cargo, etc.)

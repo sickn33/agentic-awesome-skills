@@ -9,6 +9,9 @@ date_added: "2026-11-25"
 author: publora-team
 tags: [social-media, scheduling, linkedin, instagram, tiktok, mcp]
 tools: [claude, codex, cursor]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2533d5234ec0412aa65052f4913472ef0eccc8ad/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by publora-team in PR #2505. Code, cited works and third-party material have separate terms."
 ---
 
 # Social Posting via Publora

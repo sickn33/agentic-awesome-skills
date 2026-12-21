@@ -4,6 +4,9 @@ description: "Audit and improve local SEO for law firms, attorneys, forensic exp
 risk: safe
 source: original
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/df0d54e6955d9de8d350f5dd3843cf4e55fae0a5/LICENSE"
+license_attribution: "Original guide submitted by talesperito in PR #154. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Local Legal SEO Audit

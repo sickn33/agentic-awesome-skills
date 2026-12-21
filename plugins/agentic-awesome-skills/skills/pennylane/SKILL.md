@@ -8,12 +8,14 @@ source_type: self
 date_added: "2026-11-15"
 author: nazmulislam-lab
 tags: [pennylane, quantum-computing, quantum-machine-learning, variational-circuits, autodiff, python]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dbe12d45c62214ddc84761496244e8bff61e4699/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2352. Code and third-party material have separate terms."
 ---
 
 # PennyLane
 
 ## Overview
-
 PennyLane is Xanadu's open-source Python library for differentiable quantum programming. This skill helps an agent write PennyLane code that runs on the current release: build QNodes, pick a device and differentiation method, compose templates, choose measurements, train variational circuits with NumPy (autograd), JAX or PyTorch, control shots, and simulate noise with mixed states.
 
 It targets **PennyLane 0.45.x** (0.45.1 on PyPI at the time of writing). From v0.45 the official docs import the package as `qp` (`import pennylane as qp`); the older `qml` alias is just a different local name for the same module, so existing `qml.` code keeps working.
@@ -54,7 +56,6 @@ python -c "import pennylane as qp; qp.about()"
 ### 2. Perform the task
 
 #### Write a QNode
-
 A QNode binds a quantum function to a device. The function applies operations and returns measurements. `qp.grad` differentiates it.
 
 ```python
@@ -109,7 +110,6 @@ print(qp.grad(energy)(pnp.array(0.3, requires_grad=True)))  # -sin(0.3) ~ -0.296
 ```
 
 #### Measurements
-
 Return one measurement or a tuple. `expval`, `var`, `probs`, `state` and `density_matrix` work analytically; `sample` and `counts` require finite shots.
 
 ```python
