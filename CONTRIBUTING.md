@@ -45,6 +45,12 @@ Do not edit generated catalogs, plugin mirrors or contributor lists. See `tools/
 
 While editing, use `npm run validate`, `npm run validate:references` and `npm run security:docs` for early feedback. These are repository checks, not proof that the skill works with an agent.
 
+Some Python tests call Node.js to validate JSON schemas with Ajv. If you skipped the setup above or see `Cannot find module 'ajv/dist/2020'`, run `npm ci --ignore-scripts` from the repository root. Then run the two affected suites from the same directory with your Python environment active.
+
+```bash
+python3 -m unittest tools/scripts/tests/test_ai_register_examples.py tools/scripts/tests/test_report_skill_boundary_examples.py
+```
+
 Commit source changes, refresh upstream, and run the complete contribution preflight against that explicit base:
 
 ```bash
