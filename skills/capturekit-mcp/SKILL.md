@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-16"
 author: josselinlbe
 tags: [mcp, screenshot, pdf, web-content, metadata, web-scraping]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7dee764d57569d0e9329e39a46c5763165549ef9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by josselinlbe in PR #2358. Code, cited works and third-party material have separate terms."
 ---
 
 # CaptureKit MCP

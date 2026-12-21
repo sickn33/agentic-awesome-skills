@@ -1,8 +1,8 @@
 # Skill Catalog
 
-Generated at: 2026-12-19T17:23:04.000Z
+Generated at: 2026-12-20T16:24:55.000Z
 
-Total skills: 3873
+Total skills: 3882
 
 ## agent-behavior (5)
 
@@ -317,7 +317,7 @@ Total skills: 3873
 | `10-andruia-skill-smith` | Usar para crear o mejorar una skill de Andru.ia: define entradas y resultados, redacta SKILL.md con ejemplos y límites, valida la estructura y prepara una PR. | safe | personal | 10, andruia, skill, smith | 10, andruia, skill, smith, usar, para, crear, mejorar, una, de, andru, ia |
 | `20-andruia-niche-intelligence` | Usar tras definir el sector de un proyecto: prepara un dossier en español con contexto, normas aplicables, patrones UX y riesgos, distinguiendo fuentes verif... | safe | personal | 20, andruia, niche, intelligence | 20, andruia, niche, intelligence, usar, tras, definir, el, sector, de, un, proyecto |
 
-## api-integration (47)
+## api-integration (48)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -362,6 +362,7 @@ Total skills: 3873
 | `tapline-search-api` | Get Brave web search results, Google Maps places and YouTube search results or subtitles as JSON through the Tapline REST API. Use when the user chooses Tapl... | safe | self | web-search, brave-search, google-maps, youtube, subtitles, api, citations | web-search, brave-search, google-maps, youtube, subtitles, api, citations, tapline, search, get, brave, web |
 | `telegram-automation` | Automate Telegram tasks via Rube MCP (Composio): send messages, manage chats, share photos/documents, and handle bot commands. Always search tools first for ... | critical | community | telegram | telegram, automation, automate, tasks, via, rube, mcp, composio, send, messages, chats, share |
 | `telegram-bot-builder` | Expert in building Telegram bots that solve real problems - from simple automation to complex AI-powered bots. Covers bot architecture, the Telegram Bot API,... | critical | vibeship-spawner-skills (Apache 2.0) | telegram, bot, builder | telegram, bot, builder, building, bots, solve, real, problems, simple, automation, complex, ai |
+| `transcriptfetch` | Fetch transcripts of YouTube, TikTok and Instagram videos and media file URLs (captions, or AI transcription when none), and find YouTube videos by search, c... | critical | TranscriptFetch/youtube-transcript-skill | youtube, tiktok, instagram, transcripts, captions, speech-to-text, video-search, channels, playlists, rag, api | youtube, tiktok, instagram, transcripts, captions, speech-to-text, video-search, channels, playlists, rag, api, transcriptfetch |
 | `twilio-communications` | Build communication features with Twilio: SMS messaging, voice calls, WhatsApp Business API, and user verification (2FA). Covers the full spectrum from simpl... | critical | vibeship-spawner-skills (Apache 2.0) | twilio, communications | twilio, communications, communication, features, sms, messaging, voice, calls, whatsapp, business, api, user |
 | `unsplash-integration` | Integration skill for searching and fetching high-quality, free-to-use professional photography from Unsplash. | safe | community | unsplash, integration | unsplash, integration, skill, searching, fetching, high, quality, free, professional, photography |
 | `us-property-data` | Use when a task needs real U.S. residential property data: valuation, listings, price or tax history, schools, or a zillow.com URL. | safe | ZeroPointRepo/zillow-skills | property-data, real-estate, api, zillow | property-data, real-estate, api, zillow, us, property, data, task, real, residential, valuation, listings |
@@ -417,7 +418,7 @@ Total skills: 3873
 | `site-architecture` | Plan or restructure website hierarchy, navigation, URL patterns, breadcrumbs, and internal linking. Use when mapping pages, sections, and site structure, but... | safe | https://github.com/coreyhaines31/marketingskills | site, architecture | site, architecture, plan, restructure, website, hierarchy, navigation, url, breadcrumbs, internal, linking, mapping |
 | `software-architecture` | Guide for quality focused software architecture. This skill should be used when users want to write code, design architecture, analyze code, in any case that... | critical | community | software, architecture | software, architecture, quality, skill, should, used, users, want, write, code, analyze, any |
 
-## automation (69)
+## automation (70)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -454,7 +455,7 @@ Total skills: 3873
 | `helpdesk-automation` | Automate HelpDesk tasks via Rube MCP (Composio): list tickets, manage views, use canned responses, and configure custom fields. Always search tools first for... | critical | community | helpdesk | helpdesk, automation, automate, tasks, via, rube, mcp, composio, list, tickets, views, canned |
 | `hubspot-automation` | Automate HubSpot CRM operations (contacts, companies, deals, tickets, properties) via Rube MCP using Composio integration. | critical | community | hubspot | hubspot, automation, automate, crm, operations, contacts, companies, deals, tickets, properties, via, rube |
 | `intercom-automation` | Automate Intercom tasks via Rube MCP (Composio): conversations, contacts, companies, segments, admins. Always search tools first for current schemas. | critical | community | intercom | intercom, automation, automate, tasks, via, rube, mcp, composio, conversations, contacts, companies, segments |
-| `lusor-phone` | Pick the right Lusor MCP tool to read app data from, run agent tasks on, or tap and type on the user's iPhone or Android. | critical | lusor-ai/plugins | mcp, iphone, android, mobile-automation | mcp, iphone, android, mobile-automation, lusor, phone, pick, right, read, app, data, run |
+| `lusor-phone` | Pick the right Lusor MCP tool to read app data, search videos, run agent tasks, check a phone connection, or tap and fill on the user's iPhone or Android. | critical | lusor-ai/plugins | mcp, iphone, android, mobile-automation | mcp, iphone, android, mobile-automation, lusor, phone, pick, right, read, app, data, search |
 | `make-automation` | Automate Make (Integromat) tasks via Rube MCP (Composio): operations, enums, language and timezone lookups. Always search tools first for current schemas. | critical | community | make | make, automation, automate, integromat, tasks, via, rube, mcp, composio, operations, enums, language |
 | `map-animation` | Use for map animation requests such as “make a Vox-style map animation”, “animate a map zoom”. | critical | iart-ai/map-animation-skills | map, animation | map, animation, requests, such, vox, style, animate, zoom |
 | `n8n-agents` | Design n8n AI agents, chains, classifiers, extractors, tool calling, memory, RAG, structured output, and human-review flows. | critical | czlonkowski/n8n-skills | n8n, agents | n8n, agents, ai, chains, classifiers, extractors, calling, memory, rag, structured, output, human |
@@ -476,6 +477,7 @@ Total skills: 3873
 | `peoplesearch-b2b-enrichment` | Search B2B professionals in plain English, batch-find live SMTP-verified work emails, and fetch live company domain intelligence via PeopleSearch.im MCP. | safe | founden-bot/peoplesearch-mcp | people-search, email-finder, b2b-leads, linkedin, mcp, recruiting, sales | people-search, email-finder, b2b-leads, linkedin, mcp, recruiting, sales, peoplesearch, b2b, enrichment, search, professionals |
 | `prompt-engineer` | Transforms user prompts into optimized prompts using frameworks (RTF, RISEN, Chain of Thought, RODES, Chain of Density, RACE, RISE, STAR, SOAP, CLEAR, GROW) | safe | community | prompt-engineering, optimization, frameworks, ai-enhancement | prompt-engineering, optimization, frameworks, ai-enhancement, prompt, engineer, transforms, user, prompts, optimized, rtf, risen |
 | `render-automation` | Automate Render tasks via Rube MCP (Composio): services, deployments, projects. Always search tools first for current schemas. | critical | community | render | render, automation, automate, tasks, via, rube, mcp, composio, deployments, always, search, first |
+| `rexphone` | Open, view, screenshot, focus, and close live Android, iPhone, Emulator, Simulator, and Lusor Cloud phone panes inside Superlogical Rex on macOS with the rex... | critical | lusor-ai/rexphone | macos, rex, android, iphone, simulator, emulator, mobile | macos, rex, android, iphone, simulator, emulator, mobile, rexphone, open, view, screenshot, close |
 | `sendblue/sendblue-notify` | Text the user's phone when a long-running task, agent turn, or scheduled job finishes — via @sendblue/cli for outbound, optionally wired to a Claude Code Sto... | critical | community | sendblue, imessage, sms, notifications, hooks, claude-code, automation | sendblue, imessage, sms, notifications, hooks, claude-code, automation, notify, text, user, phone, long |
 | `sendblue/textme` | Text Claude from your phone — set up the njerschow/textme daemon so inbound iMessages drive a Claude Code session on your laptop, with voice notes, image inp... | critical | njerschow/textme | textme, sendblue, imessage, sms, claude-code, daemon, remote-control, automation | textme, sendblue, imessage, sms, claude-code, daemon, remote-control, automation, text, claude, phone, set |
 | `sendgrid-automation` | Automate SendGrid email delivery workflows including marketing campaigns (Single Sends), contact and list management, sender identity setup, and email analyt... | critical | community | sendgrid | sendgrid, automation, automate, email, delivery, including, marketing, campaigns, single, sends, contact, list |
@@ -1209,12 +1211,13 @@ Total skills: 3873
 | --- | --- | --- | --- | --- | --- |
 | `vscode-extension-guide-en` | Guide for VS Code extension development from scaffolding to Marketplace publication | safe | lewiswigmore/agent-skills | vscode, extension, ide, typescript, marketplace | vscode, extension, ide, typescript, marketplace, en, vs, code, development, scaffolding, publication |
 
-## creative (4)
+## creative (5)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
 | `a2a` | Turn articles and research notes into distinct mixed-media editorial illustrations. Use when the user wants visual metaphors, conceptual article art, or rese... | safe | stlin256/article-to-art | editorial-illustration, visual-metaphors, mixed-media, image-generation | editorial-illustration, visual-metaphors, mixed-media, image-generation, a2a, turn, articles, research, notes, distinct, mixed, media |
 | `article-illustrations` | Generate hand-drawn 16:9 article illustrations with the Grav character IP, sparse annotations, and absurd but clear visual metaphors. | safe | vipin-si/article-illustrations | illustration, article-graphics, visual-metaphors, image-generation, whiteboard-sketch | illustration, article-graphics, visual-metaphors, image-generation, whiteboard-sketch, article, illustrations, generate, hand, drawn, 16, grav |
+| `diypets-creator` | Create, rig and animate SVG desktop mascots through the DIYPets MCP server; use when a user wants a custom desktop pet. | critical | smresponsibilities/diypets | desktop-pet, svg, mcp, mascot | desktop-pet, svg, mcp, mascot, diypets, creator, rig, animate, desktop, mascots, through, server |
 | `liuguang-banlan-ui` | Builds two parameterized UI modes—流光溢彩白 (iridescent white) and 五彩斑斓黑 (colorful black)—with OKLCH, WebGL/CSS fallback, vision gating, screenshot QA, and total... | critical | self | ui, frontend, oklch, webgl, accessibility | ui, frontend, oklch, webgl, accessibility, liuguang, banlan, two, parameterized, modes, iridescent, white |
 | `modellix` | Integrate the Modellix API/CLI for async AI image, video, and speech generation or transcription (model run --wait, task download). | critical | Modellix/modellix-plugin | image-generation, video-generation, audio-generation, text-to-speech, speech-to-text, speech-to-speech, modellix, cli, api | image-generation, video-generation, audio-generation, text-to-speech, speech-to-text, speech-to-speech, modellix, cli, api, integrate, async, ai |
 
@@ -1543,7 +1546,7 @@ Total skills: 3873
 | `design-it/widget-based-design` | Web and App implementation guide for Widget-Based Design. Trigger when user wants modular blocks, iOS Home Screen aesthetics, and customizable mini-apps. | safe | self | it/widget, based | it/widget, based, widget, web, app, trigger, user, wants, modular, blocks, ios, home |
 | `design-it/y2k-design` | Web and App implementation guide for Y2K Design. Trigger when user wants chrome effects, futuristic 2000s look, blob shapes, and tech optimism. | safe | self | it/y2k | it/y2k, y2k, web, app, trigger, user, wants, chrome, effects, futuristic, 2000s, look |
 
-## developer-tools (8)
+## developer-tools (9)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -1555,8 +1558,9 @@ Total skills: 3873
 | `mcp-tool-developer` | Build Model Context Protocol (MCP) servers and tools from scratch. Full-stack MCP development with TypeScript/Python, testing, deployment, and registry publi... | safe | demo112/yunqu-ai-skills | mcp, ai-agent, tool-development, typescript, python, llm, model-context-protocol | mcp, ai-agent, tool-development, typescript, python, llm, model-context-protocol, developer, model, context, protocol, servers |
 | `skill-porter` | Preview conservative tool-name translations and copy complete local skill bundles for manual adaptation to Google Antigravity. | critical | Pranav-Nexus/antigravity-skill-porter | antigravity, claude, skills, migration, agent | antigravity, claude, skills, migration, agent, skill, porter, preview, conservative, name, translations, copy |
 | `tokenwise` | Measurement-driven model router for Claude Code. Routes Haiku/Sonnet/Opus per task class, logs every routed task with real $ numbers, and A/B tests cheaper t... | critical | CodeShuX/tokenwise | model-routing, token-optimization, cost-reduction, anthropic, haiku, sonnet, opus, claude-code, ab-testing, measurement | model-routing, token-optimization, cost-reduction, anthropic, haiku, sonnet, opus, claude-code, ab-testing, measurement, tokenwise, driven |
+| `vibecode-launch-audit` | Audit Next.js, Vite, React, Lovable, Bolt, or Supabase repos offline for secrets, missing RLS, security headers, OG/llms.txt, and JSX bugs. | critical | stqnbapxao-source/structmint-vibecoder-skills | vibecoding, preflight, nextjs, supabase, rls, security, seo, mcp | vibecoding, preflight, nextjs, supabase, rls, security, seo, mcp, vibecode, launch, audit, next |
 
-## development (558)
+## development (559)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -1629,6 +1633,7 @@ Total skills: 3873
 | `code-review-ai-ai-review` | Review pull requests with source inspection, available static analysis and evidence-backed AI assistance; report actionable bugs, security risks and unverifi... | critical | community | code, ai | code, ai, review, pull, requests, source, inspection, available, static, analysis, evidence, backed |
 | `code-review-and-quality` | Conducts multi-axis code review. Use before merging any change. Use when reviewing code written by yourself, another agent, or a human. Use when you need to ... | critical | addyosmani/agent-skills | code, and, quality | code, and, quality, review, conducts, multi, axis, before, merging, any, change, reviewing |
 | `code-review-excellence` | Review a defined code diff for correctness, security, performance and maintainability; report evidence-backed findings with severity and actionable feedback. | safe | community | code, excellence | code, excellence, review, defined, diff, correctness, security, performance, maintainability, report, evidence, backed |
+| `code-review-gate` | Run an evidence-based pull request review gate with a P0-P3 severity rubric, DB migration and flaky-test checks, and an APPROVE or REQUEST_CHANGES verdict. | safe | zorizavod/agent-team-skills | code-review, pull-request, quality-gate, migrations, security | code-review, pull-request, quality-gate, migrations, security, code, review, gate, run, evidence, pull, request |
 | `code-review-sensei` | Expert code reviewer that catches bugs, security issues, performance problems, and design flaws with actionable fix suggestions. | unknown | demo112/yunqu-ai-skills | code-review, security, performance, quality, debugging | code-review, security, performance, quality, debugging, code, review, sensei, reviewer, catches, bugs, issues |
 | `code-reviewer` | Elite code review expert specializing in modern AI-powered code | critical | community | code | code, reviewer, elite, review, specializing, ai, powered |
 | `code-showcase-core-components` | Apply the ChrisWiles code-showcase component and token conventions when the target project actually uses that API; examples require local adaptation. | none | ChrisWiles/claude-code-showcase | code, showcase, core, components | code, showcase, core, components, apply, chriswiles, component, token, conventions, target, actually, uses |
@@ -2357,7 +2362,7 @@ Total skills: 3873
 | `puzzle-activity-planner` | Plan puzzle-based activities for classrooms, parties, and events with pre-configured generator links | safe | fruitwyatt/puzzle-activity-planner | education, puzzle, classroom, activity-planning, event | education, puzzle, classroom, activity-planning, event, activity, planner, plan, activities, classrooms, parties, events |
 | `teach` | Teach the user a new skill or concept, within this workspace. | safe | mattpocock/skills | education, workflow, coding-agents | education, workflow, coding-agents, teach, user, new, skill, concept, within, workspace |
 
-## engineering (23)
+## engineering (24)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -2365,6 +2370,7 @@ Total skills: 3873
 | `ai-agent-tool-routing` | Use when designing or reviewing an AI agent tool registry or MCP router: document parameter schemas, caller authorization, execution limits, replay-safe retr... | safe | Ranjeet2063/agentic-awesome-skills | ai, agents, tool-use, mcp, llm, automation, python | ai, agents, tool-use, mcp, llm, automation, python, agent, routing, designing, reviewing, registry |
 | `ai-code-generation-guardrails` | Use when reviewing AI-generated code before merge or execution: plan AST/security checks, isolated behavior tests and evidence, with language-specific covera... | safe | Ranjeet2063/agentic-awesome-skills | ai, security, guardrails, ast, code-quality, devsecops | ai, security, guardrails, ast, code-quality, devsecops, code, generation, reviewing, generated, before, merge |
 | `ai-prompt-regression-testing` | Use when comparing prompt changes against a fixed evaluation set: record actual model settings, required checks, missing results, judge limitations and case-... | safe | Ranjeet2063/agentic-awesome-skills | ai, prompt-engineering, testing, evaluation, llm, benchmarking | ai, prompt-engineering, testing, evaluation, llm, benchmarking, prompt, regression, comparing, changes, against, fixed |
+| `bridge-asset-identity` | Check an EVM token contract on each side of a proposed bridge. Use when two assets share a ticker or a destination address may have been copied from the source. | safe | self | web3, bridge, evm, tokens, data-quality | web3, bridge, evm, tokens, data-quality, asset, identity, check, token, contract, each, side |
 | `cross-chain-relayer-audit` | Cross-chain relayer bridge audit register: message hash verifications, replay protection nonces, validator quorum, and withdrawal proofs. | safe | Ranjeet2063/agentic-awesome-skills | cross-chain, bridge, relayer, security, cryptography, web3, stellar | cross-chain, bridge, relayer, security, cryptography, web3, stellar, cross, chain, audit, register, message |
 | `defi-yield-strategy-allocator` | Multi-vault automated yield strategy allocation register: APY benchmarks, impermanent loss risk tiers, and rebalancing triggers. | safe | Ranjeet2063/agentic-awesome-skills | defi, yield, soroban, vault, liquidity, finance, stellar | defi, yield, soroban, vault, liquidity, finance, stellar, allocator, multi, automated, allocation, register |
 | `finetune-llm` | Fine-tune or post-train an LLM against measured VRAM budgets: probe the GPU, pick the engine, hash the data, smoke test, train instrumented, verify with a ne... | critical | self | fine-tuning, lora, qlora, unsloth, trl, vram, gpu, evaluation | fine-tuning, lora, qlora, unsloth, trl, vram, gpu, evaluation, finetune, llm, fine, tune |
@@ -2456,7 +2462,7 @@ Total skills: 3873
 | `ui-ux-pro-max` | Comprehensive design guide for web and mobile applications. Use when designing new UI components or pages, choosing color palettes and typography, or reviewi... | critical | community | ui, ux, max | ui, ux, max, pro, web, mobile, applications, designing, new, components, pages, choosing |
 | `web-performance-optimization` | Optimize website and web application performance including loading speed, Core Web Vitals, bundle size, caching strategies, and runtime performance | critical | community | web, performance, optimization | web, performance, optimization, optimize, website, application, including, loading, speed, core, vitals, bundle |
 
-## frontend (69)
+## frontend (70)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -2488,6 +2494,7 @@ Total skills: 3873
 | `high-end-visual-design` | Use when designing expensive agency-grade interfaces with premium fonts, spatial rhythm, soft depth, and fluid microinteractions. | safe | Leonxlnx/taste-skill | frontend, visual-design, motion, ui | frontend, visual-design, motion, ui, high, visual, designing, expensive, agency, grade, interfaces, premium |
 | `improve-animations` | Audit existing motion and write prioritized implementation plans with exact evidence, scope, and verification steps. | critical | emilkowalski/skills | improve, animations | improve, animations, audit, existing, motion, write, prioritized, plans, exact, evidence, scope, verification |
 | `industrial-brutalist-ui` | Use when creating raw industrial or tactical telemetry UIs with rigid grids, stark typography, CRT effects, and high-density data. | safe | Leonxlnx/taste-skill | frontend, design, brutalism, ui | frontend, design, brutalism, ui, industrial, brutalist, creating, raw, tactical, telemetry, uis, rigid |
+| `inspo-to-design` | Turn a product description plus optional inspo images and color/theme preferences into structured DESIGN.web.md and/or DESIGN.mobile.md files without MCP. | safe | self | design-system, design-md, ui-ux, web, mobile, visual-direction | design-system, design-md, ui-ux, web, mobile, visual-direction, inspo, turn, product, description, plus, optional |
 | `ios-flows` | Plan an iPhone app flow from how real apps handle it: onboarding, sign-up, paywalls, permissions, cancellation, account deletion and settings. | safe | uxkin/agent | ios, mobile, ux, user-flows, onboarding, paywall | ios, mobile, ux, user-flows, onboarding, paywall, flows, plan, iphone, app, flow, how |
 | `ios-review` | Review an iPhone app screen or flow and list what to fix, most important first: navigation, layout, touch targets, accessibility, states and App Store issues. | safe | uxkin/agent | ios, mobile, ui, review, accessibility, audit | ios, mobile, ui, review, accessibility, audit, iphone, app, screen, flow, list, what |
 | `ios-screens` | Build iPhone app screens that feel native: navigation, sheets, Dynamic Type, dark mode, permissions and paywalls, checked on small and large iPhones. | safe | uxkin/agent | ios, iphone, swiftui, react-native, mobile, ui | ios, iphone, swiftui, react-native, mobile, ui, screens, app, feel, native, navigation, sheets |
@@ -2965,7 +2972,7 @@ Total skills: 3873
 | `worktable-mcp` | Find, cite and update Docs, Records, HTML Docs, annotations and threads in a Worktable workspace through Worktable's MCP server. Use when the user chooses Wo... | critical | worktable/worktable-plugin | mcp, workspace, documents, records, collaboration, knowledge-base | mcp, workspace, documents, records, collaboration, knowledge-base, worktable, find, cite, update, docs, html |
 | `xbox-codemode` | Query Xbox GDK headers/docs, xbox CLI, MicrosoftGame.config, and 763 PlayFab APIs via the xbox-codemode MCP server (search + execute). Use when working on Xb... | safe | self | mcp, xbox, gdk, playfab, gamedev, code-mode | mcp, xbox, gdk, playfab, gamedev, code-mode, codemode, query, headers, docs, cli, microsoftgame |
 
-## media (81)
+## media (82)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
@@ -3047,6 +3054,7 @@ Total skills: 3873
 | `web-media-getter` | One query across free image / video / GIF APIs (stock + historical/archival + GIF engines), returning normalized, license-tagged results with optional top-K ... | safe | connerkward/web-media-getter-skill | media, images, video, gif, stock, archival, attribution | media, images, video, gif, stock, archival, attribution, web, getter, one, query, free |
 | `wechat-cover-maker` | Install and use the official WeChat Article Cover package, pinned by digest, for paid hosted work on the Beatra service. | critical | beatra-ai/wechat-article-cover-skill | wechat, article-cover, image-generation, mcp, paid-api, beatra | wechat, article-cover, image-generation, mcp, paid-api, beatra, cover, maker, install, official, article, package |
 | `whisperx-diarized-captions` | Run WhisperX (BSD-2-Clause) locally for forced phoneme word-level alignment and pyannote speaker diarization, generating speaker-labeled 9:16 safe-zone ASS/S... | critical | rhinorescuejason-cpu/ai-video-agent-skills | whisperx, ffmpeg, diarization, subtitles, captions, podcast, youtube-shorts, video | whisperx, ffmpeg, diarization, subtitles, captions, podcast, youtube-shorts, video, diarized, run, bsd, clause |
+| `x-phoenix-native-video-packager` | Package a local video with FFmpeg for X native upload: H.264 High 4.1, yuv420p, 30 fps, Lanczos downscale, -14 LUFS, +faststart, ffprobe 512 MB check, and -n... | critical | rhinorescuejason-cpu/ai-video-agent-skills | ffmpeg, ffprobe, x-twitter, native-video, h264, yuv420p, lanczos, lufs, faststart | ffmpeg, ffprobe, x-twitter, native-video, h264, yuv420p, lanczos, lufs, faststart, phoenix, native, video |
 | `yir-media` | Generate images, videos, audio and 3D models through the Yir API: one key for many models, quote first, submit once with an idempotency key, poll and download. | critical | self | yir, image-generation, video-generation, audio-generation, media-api | yir, image-generation, video-generation, audio-generation, media-api, media, generate, images, videos, audio, 3d, models |
 | `youtube-shorts-originality-firstframe-audit` | Audit a YouTube Short before upload with local FFmpeg: scan the first 3.2s for black frames and silence, render a 4-frame 0-3s hook strip PNG, then export a ... | critical | rhinorescuejason-cpu/ai-video-agent-skills | ffmpeg, ffprobe, youtube-shorts, video-qc, hook, blackdetect, silencedetect, lufs | ffmpeg, ffprobe, youtube-shorts, video-qc, hook, blackdetect, silencedetect, lufs, youtube, shorts, originality, firstframe |
 | `zhongcao-cover-maker` | Install and use the official Xiaohongshu Cover Maker package, pinned by digest, for paid hosted work on the Beatra service. | critical | beatra-ai/xiaohongshu-cover-maker-skill | xiaohongshu, rednote, cover-design, image-generation, social-data, mcp, paid-api, beatra | xiaohongshu, rednote, cover-design, image-generation, social-data, mcp, paid-api, beatra, zhongcao, cover, maker, install |
@@ -4034,10 +4042,11 @@ Total skills: 3873
 | --- | --- | --- | --- | --- | --- |
 | `android-cli` | Orchestrates Android development tasks including project creation, deployment, SDK management, and environment diagnostics using the `android` command-line t... | critical | self | android, cli, adb, mobile, build, emulator | android, cli, adb, mobile, build, emulator, orchestrates, development, tasks, including, creation, deployment |
 
-## travel (1)
+## travel (2)
 
 | Skill | Description | Risk | Source | Tags | Triggers |
 | --- | --- | --- | --- | --- | --- |
+| `ignav-flight-search` | Search live flight fares, 31-day cheapest-date calendars, IATA airports, and airline booking links via the Ignav REST API or hosted MCP server, or migrate re... | critical | gusgordon/ignav-skill | flights, travel, airfare, iata, mcp, api, amadeus-migration, booking-links | flights, travel, airfare, iata, mcp, api, amadeus-migration, booking-links, ignav, flight, search, live |
 | `travel-planner` | 旅行/行程规划需求时使用:规划去某地旅行、X天X城、带老人孩子、自驾、假期安排等。产出逐日行程表、预算估算(经济/舒适/奢华三档)、交通住宿建议、景点美食清单。必须先问预算,预算未确认只输出问题清单;事实数据带来源和查询日期。 | safe | saudademjj/luopan | travel, itinerary, planning, trip, chinese | travel, itinerary, planning, trip, chinese, planner |
 
 ## uncategorized (276)

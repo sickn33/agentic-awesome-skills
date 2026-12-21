@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-04"
 author: agentsvc
 tags: [x402, web-scraping, pdf, ocr, mcp, api, pay-per-call]
+license: MIT
+license_source: "https://github.com/agentsvc/agentsvc/blob/c8f8b4cb2ac3d74894658ce27ac2fcda856f28b7/LICENSE"
+license_attribution: "Adapted from agentsvc/agentsvc for AAS. See LICENSE for the upstream notice."
 ---
 
 # agentsvc.io pay-per-call tools

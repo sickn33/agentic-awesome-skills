@@ -4,6 +4,9 @@ description: Adversarial code auditor that hunts down bugs, logic errors, and se
 risk: critical
 source: community
 date_added: "2026-06-19"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8313c992e3170339f102419492f3705c762e9f55/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #724. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Bugs Are Annoying

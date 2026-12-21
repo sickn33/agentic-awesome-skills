@@ -122,14 +122,11 @@ const STRING_ARRAY_SCHEMA = Object.freeze({
   type: "array",
   maxItems: 32,
   uniqueItems: true,
-  items: { type: "string", maxLength: 256 },
+  items: { type: "string", minLength: 1, maxLength: 128, description: "Use 1–128 UTF-16 code units per entry." },
 });
 const GOAL_ARRAY_SCHEMA = Object.freeze({
-  type: "array",
+  ...STRING_ARRAY_SCHEMA,
   minItems: 1,
-  maxItems: 32,
-  uniqueItems: true,
-  items: { type: "string", minLength: 1, maxLength: 128 },
 });
 const MANIFEST_ID_ARRAY_SCHEMA = Object.freeze({
   type: "array",
@@ -253,8 +250,8 @@ const TOOL_DEFINITIONS = Object.freeze([
         limit: { type: "integer", minimum: 1, maximum: 50 },
         matchMode: { type: "string", enum: ["any", "all", "topic"], default: "any" },
         availableOnly: { type: "boolean", default: false },
-        relatedTopics: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
-        requiredTerms: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
+        relatedTopics: { type: "array", description: "Requires matchMode topic. Keep query, relatedTopics and requiredTerms within 32 distinct keys. Each single word or adjacent word pair counts as one key.", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
+        requiredTerms: { type: "array", description: "One word per entry. Every term is required. Put alternative phrases in relatedTopics with matchMode topic.", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         categories: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         tags: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
       },
@@ -421,7 +418,12 @@ function versionFields(catalog) {
 
 function errorContext(error) {
   const details = sanitizeValidationDetails(error?.details);
-  const nextStep = error?.nextStep ?? (error?.category === "invalidInput" && details.issues
+  const entryLength = error?.code === "AAS_SELECTION_INPUT_INVALID" && details.issues?.every(issue =>
+    /^profile\.(goals|languages|frameworks|constraints)\[\]$/.test(issue.field) &&
+    ["minLength", "maxLength"].includes(issue.keyword));
+  const nextStep = error?.nextStep ?? (entryLength
+    ? "Use 1–128 UTF-16 code units per entry in the listed profile fields. Split long entries without dropping requirements."
+    : error?.category === "invalidInput" && details.issues
     ? "Correct the fields listed in details.issues using the tool schema and retry."
     : undefined);
   return {
@@ -438,7 +440,7 @@ function structuredError(catalog, code, category = "invalidInput", details = {},
     ...versionFields(catalog),
     code,
     category,
-    ...errorContext({ ...context, category, details }),
+    ...errorContext({ ...context, code, category, details }),
   };
 }
 

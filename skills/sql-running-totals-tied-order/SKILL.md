@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-05"
 author: ShianMike
 tags: [sql, analytics, window-functions, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/171a5ce2a2ec2735e88191933182902bf31367bd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3071. Code and third-party material have separate terms."
 ---
 
 # SQL Running Totals With Tied Order Values

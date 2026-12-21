@@ -27,7 +27,7 @@
 .docs-search-results mark { background: var(--accent-soft); color: var(--text-primary); text-decoration: underline; }
 .docs-related { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--stroke-subtle); }
 .docs-related h2 { font-size: 18px; margin-bottom: 12px; }
-.docs-related a { display: block; padding: 8px 0; color: var(--accent-solid); }
+.docs-related a { display: inline-block; padding: 10px 0; color: var(--accent-solid); text-decoration: underline; text-underline-offset: 4px; font-size: 1.075rem; }
 .docs-code { margin: 20px 0; border: 1px solid var(--stroke-subtle); border-radius: var(--radius-sm); overflow: hidden; }
 .docs-code-toolbar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface-card); font-size: 13px; }
 .docs-code-toolbar button { padding: 6px 12px; border: 1px solid var(--accent-border); border-radius: var(--radius-sm); color: var(--accent-solid); background: var(--accent-soft); cursor: pointer; }

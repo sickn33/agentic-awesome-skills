@@ -9,6 +9,9 @@ date_added: 2026-04-10
 author: Leslie Williams
 tags: figma, design-system, ui, components, mcp, rayden, rayna-ui
 tools: mcp__claude_ai_Figma__use_figma, mcp__claude_ai_Figma__get_screenshot, mcp__claude_ai_Figma__whoami, Read
+license: MIT
+license_source: "https://github.com/playbooktv/rayden-ui-design-skill/blob/61dc6de41a6a8f13f2fdd0c4acbad83a95fc6199/LICENSE"
+license_attribution: "Guide adapted for AAS from playbooktv/rayden-ui-design-skill. Original: https://github.com/playbooktv/rayden-ui-design-skill/blob/61dc6de41a6a8f13f2fdd0c4acbad83a95fc6199/antigravity-submission/rayden-use/SKILL.md. See LICENSE."
 ---
 
 # Rayden UI Design Skill

@@ -1,12 +1,12 @@
-<!-- registry-sync: version=22.8.0; skills=3873; stars=51986; updated_at=2026-12-19T17:23:04+00:00 -->
+<!-- registry-sync: version=22.9.0; skills=3882; stars=52556; updated_at=2026-12-20T16:24:55+00:00 -->
 # Agentic Awesome Skills | AI Skills & AAS Core
 
 <a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank&amp;theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" /><img width="32.25%" alt="Agentic Awesome Skills global rank on Star History" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" /></picture></a>&#8201;<a href="https://github.com/antonkomarev/github-trending-archive/blob/2dc8953a7e53ceecfff9c6889878e63d56dd8f7d/archive/repository/2026/2026-12-20/%28null%29.json"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trending-global-dark.svg" /><img width="32.25%" alt="GitHub Trending daily, Global Peak #3 on December 20, 2026" src="assets/trending-global-light.svg" /></picture></a>&#8201;<a href="https://github.com/antonkomarev/github-trending-archive/blob/2dc8953a7e53ceecfff9c6889878e63d56dd8f7d/archive/repository/2026/2026-12-20/python.json"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trending-python-dark.svg" /><img width="32.25%" alt="GitHub Trending daily, Python Peak #2 on December 20, 2026" src="assets/trending-python-light.svg" /></picture></a><br>
 <a href="https://github.com/topics/skill-library?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/topic-dark.svg" /><img width="32.25%" alt="GITHUB TOPIC: Skill Library #1" src="assets/topic-light.svg" /></picture></a>&#8201;<a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/docs/research/README.md#academic-references"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/research-dark.svg" /><img width="32.25%" alt="Academic Research" src="assets/research-light.svg" /></picture></a>&#8201;<a href="https://github.com/sickn33/agentic-awesome-skills/graphs/contributors"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/community-dark.svg" /><img width="32.25%" alt="COMMUNITY: 690+ Contributors" src="assets/community-light.svg" /></picture></a>
 
-<a href="#star-history"><img width="16.4%" alt="GitHub stars" src="https://img.shields.io/badge/⭐%2051%2C000%2B%20Stars-gold?style=for-the-badge" /></a>&#8201;<a href="https://github.com/sickn33/agentic-awesome-skills/releases/latest"><img width="17.5%" alt="Latest release" src="https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&amp;style=for-the-badge&amp;labelColor=24292f&amp;color=0969da" /></a>&#8201;<a href="#license"><img width="14.2%" alt="Code license: MIT" src="https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&amp;labelColor=24292f" /></a>&#8201;<a href="https://x.com/AASkills_"><img width="14.7%" alt="Follow @AASkills_ on X" src="https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&amp;logo=x&amp;logoColor=white" /></a>&#8201;<a href="#install-selected-skills-directly"><img width="14%" alt="GitHub CLI" src="https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&amp;logo=github&amp;logoColor=white" /></a>&#8201;<a href="https://skills.sh/sickn33/agentic-awesome-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fskills.sh%2Fb%2Fsickn33%2Fagentic-awesome-skills&amp;query=substring-after%28%2F%2A%2F%40aria-label%2C%27Skills%3A%20%27%29&amp;label=Skills&amp;logo=vercel&amp;logoColor=000000&amp;style=for-the-badge&amp;labelColor=ffffff&amp;color=f5f5f5" /><img width="17.6%" alt="Skills.sh installs" src="https://skills.sh/b/sickn33/agentic-awesome-skills?style=for-the-badge" /></picture></a>
+<a href="#star-history"><img width="16.4%" alt="GitHub stars" src="https://img.shields.io/badge/⭐%2052%2C000%2B%20Stars-gold?style=for-the-badge" /></a>&#8201;<a href="https://github.com/sickn33/agentic-awesome-skills/releases/latest"><img width="17.5%" alt="Latest release" src="https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&amp;style=for-the-badge&amp;labelColor=24292f&amp;color=0969da" /></a>&#8201;<a href="#license"><img width="14.2%" alt="Code license: MIT" src="https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&amp;labelColor=24292f" /></a>&#8201;<a href="https://x.com/AASkills_"><img width="14.7%" alt="Follow @AASkills_ on X" src="https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&amp;logo=x&amp;logoColor=white" /></a>&#8201;<a href="#install-selected-skills-directly"><img width="14%" alt="GitHub CLI" src="https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&amp;logo=github&amp;logoColor=white" /></a>&#8201;<a href="https://skills.sh/sickn33/agentic-awesome-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fskills.sh%2Fb%2Fsickn33%2Fagentic-awesome-skills&amp;query=substring-after%28%2F%2A%2F%40aria-label%2C%27Skills%3A%20%27%29&amp;label=Skills&amp;logo=vercel&amp;logoColor=000000&amp;style=for-the-badge&amp;labelColor=ffffff&amp;color=f5f5f5" /><img width="17.6%" alt="Skills.sh installs" src="https://skills.sh/b/sickn33/agentic-awesome-skills?style=for-the-badge" /></picture></a>
 
-Agentic Awesome Skills is a library of 3,873+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
+Agentic Awesome Skills is a library of 3,882+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
 ### Start here
 
@@ -23,7 +23,10 @@ Agentic Awesome Skills is a library of 3,873+ installable skills for AI coding a
 
 - [**Browse the catalog**](https://aaskills.tech/core/) by topic or explore the [full index on GitHub](CATALOG.md).
 - [**Install individual skills**](#install-selected-skills-directly) with GitHub CLI and pin them to a release.
-- **Run AAS Core locally** with [Codex](https://aaskills.tech/docs/codex-cli-skills/) or [Claude Code](https://aaskills.tech/docs/claude-code-skills/).
+- [**Choose skills for a project**](https://aaskills.tech/docs/choosing-agent-skills/) or [compare writing and marketing workflows](https://aaskills.tech/docs/marketing-skills/).
+- [**Run AAS Core locally**](https://aaskills.tech/aas-core/#connect) with [Codex](https://aaskills.tech/docs/codex-cli-skills/) or [Claude Code](https://aaskills.tech/docs/claude-code-skills/).
+
+💬&nbsp;[**Join&nbsp;AAS&nbsp;Discussions**](https://github.com/sickn33/agentic-awesome-skills/discussions)&nbsp;· [Introduce&nbsp;yourself](https://github.com/sickn33/agentic-awesome-skills/discussions/3424)&nbsp;· [Ask&nbsp;a&nbsp;question](https://github.com/sickn33/agentic-awesome-skills/discussions/categories/q-a)&nbsp;· [Share&nbsp;your&nbsp;project](https://github.com/sickn33/agentic-awesome-skills/discussions/3425)
 
 ### Compatible tools
 
@@ -53,13 +56,13 @@ Agentic Awesome Skills is a library of 3,873+ installable skills for AI coding a
 - **Name** · Agentic Awesome Skills (AAS), formerly **Antigravity Awesome Skills**.
 - **Official links** · [GitHub repository](https://github.com/sickn33/agentic-awesome-skills) · [aaskills.tech](https://aaskills.tech/) · [Workbench](https://aaskills.tech/workbench/)
 - **Licenses** · [MIT](LICENSE) for original code, [CC BY 4.0](LICENSE-CONTENT) for original writing. [Third-party terms](#license) apply to imported skills.
-- **Research** · [Explore studies using AAS and cite the corpus](#aas-for-researchers).
+- **Research** · [Catalog statistics and downloadable data](https://aaskills.tech/research/) · [Studies using AAS and citation guide](#aas-for-researchers).
 - **Independence** · AAS is community-run and unaffiliated with any company or organization.
 
 <details>
 <summary><strong>Release and distribution details</strong></summary>
 
-**Current release: V22.8.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
+**Current release: V22.9.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
 
 [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases/latest) include AAS Core and its catalog. [Prepare a release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) to run Core locally. npm publication of `aas_core` is permanently disabled.
 
@@ -76,7 +79,7 @@ This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unrel
 - [Choose Your Tool](#choose-your-tool)
 - [Recommended Specialized Plugins](#recommended-specialized-plugins)
 - [Bundles & Workflows](#bundles--workflows)
-- [Browse 3,873+ Skills](#browse-3873-skills)
+- [Browse 3,882+ Skills](#browse-3882-skills)
 - [Troubleshooting](#troubleshooting)
 - [Stable Skills Manifest v1](#stable-skills-manifest-v1)
 - [AAS for Researchers](#aas-for-researchers)
@@ -90,9 +93,9 @@ This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unrel
 
 ## Watch the Introduction
 
-In 50 seconds, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
+In under a minute, learn what a skill is, how AI assistants reuse it, and how AAS Core helps you review which skills to install. Includes English narration and captions.
 
-https://github.com/user-attachments/assets/270cb721-ed1e-40a4-9c53-5d41d50b1a90
+https://github.com/user-attachments/assets/79fe60fd-2096-4e0d-81ad-b8159612f976
 
 [Explore the AAS library](https://aaskills.tech/).
 
@@ -107,6 +110,18 @@ If a skill saved you time, you can help us review new submissions, test the tool
 </a>
 
 ### Project supporters
+
+<table>
+  <tr>
+    <td width="27%" align="center">
+      <a href="https://www.thordata.com/?ls=AAS&amp;lk=AAS-GitHub-README"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/thordata-dark.svg"><img src="assets/thordata-light.svg" width="100" alt="Thordata"></picture></a>
+    </td>
+    <td width="73%">
+      <strong>Thordata - Web Data APIs for AI Agents</strong><br>
+      Give your AI agents access to live web data and search results with Thordata's Web Scraper API, SERP API, and MCP Server. <a href="https://www.thordata.com/?ls=AAS&amp;lk=AAS-GitHub-README">Explore&nbsp;Thordata&nbsp;→</a>
+    </td>
+  </tr>
+</table>
 
 <table>
   <tr>
@@ -162,8 +177,8 @@ If you already know which skill you want, [install it directly](#install-selecte
 With [GitHub CLI](https://cli.github.com/) and `gh skill` available, preview and install one skill from the current release. This example uses Codex at user scope:
 
 ```sh
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.8.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.8.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.9.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.9.0
 ```
 
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the [installation and update guide](docs/users/getting-started.md#install-and-update-without-npm) for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
@@ -236,11 +251,11 @@ Bundles suggest related skills; workflows describe the order to use them. They a
 - [Workflows](docs/users/workflows.md) give ordered playbooks for planning, shipping, testing, and auditing; [workflow metadata](data/workflows.json) is available for integrations.
 - If too many installed skills overload Antigravity, follow the [selective activation guide](docs/users/agent-overload-recovery.md). For other hosts, start with a few skills or use the [installer from a GitHub checkout](docs/users/getting-started.md#use-the-installer-from-a-github-checkout) for `--risk`, `--category`, and `--tags` filters.
 
-## Browse 3,873+ Skills
+## Browse 3,882+ Skills
 
 Explore the complete library in the [hosted catalog](https://aaskills.tech/core/) or [`CATALOG.md`](CATALOG.md). The canonical playbooks live in [`skills/`](skills/); [`skills_index.json`](skills_index.json) provides machine-readable discovery. Use [Getting Started](docs/users/getting-started.md) and [Usage](docs/users/usage.md) for first steps, or the [Workbench](https://aaskills.tech/workbench/) to inspect a saved Core stack and plan in your browser.
 
-For narrower comparisons, see [Claude Code skills](docs/users/best-claude-code-skills-github.md), [Cursor skills](docs/users/best-cursor-skills-github.md), and the [library comparison](docs/users/agentic-awesome-skills-vs-awesome-claude-skills.md).
+Compare [AAS vs skills.sh](https://aaskills.tech/docs/aas-vs-skills-sh/) for discovery, installation and project lockfiles, or [AAS vs VoltAgent](docs/users/agentic-awesome-skills-vs-awesome-claude-skills.md) for curated Claude Code skills. For editor-specific examples, see [Claude Code skills](docs/users/best-claude-code-skills-github.md) and [Cursor skills](docs/users/best-cursor-skills-github.md).
 
 ## Troubleshooting
 

@@ -6,6 +6,9 @@ source: original
 date_added: "2026-02-28"
 metadata:
   version: 2.0.0
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/67afd435bd1c058838739a95ea31af4deabc7e6e/LICENSE"
+license_attribution: "Original guide submitted by talesperito in PR #156. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # Vibe Code Auditor

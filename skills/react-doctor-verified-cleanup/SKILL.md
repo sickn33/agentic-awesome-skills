@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [react, react-doctor, performance, effects, dead-code]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ee3b8862177639b465e9f0474e9299e616b04931/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2716. Code and third-party material have separate terms."
 ---
 
 # React Doctor Verified Cleanup

@@ -32,6 +32,22 @@ describe('shared selection import', () => {
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
   });
 
+  it('keeps the saved IDs and removes stale feedback when editing a shared copy', async () => {
+    open(['review', 'testing']);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to my shortlist' }));
+    expect(await screen.findByText(/Added to your shortlist/)).toBeVisible();
+    vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new Error('Blocked'));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy exact IDs' }));
+    expect(await screen.findByLabelText('Text to copy')).toHaveValue('review\ntesting');
+    fireEvent.click(screen.getByText('Compare 2 selected skills and prepare an agent brief'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove testing' }));
+    expect(screen.queryByLabelText('Text to copy')).toBeNull();
+    expect(screen.queryByText(/Clipboard unavailable/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove review' }));
+    expect(screen.queryByText(/Unable to save in this browser/)).toBeNull();
+    expect(JSON.parse(localStorage.getItem('aas_skill_shortlist')!)).toEqual(['review', 'testing']);
+  });
+
   it('reports version drift and missing IDs without silently saving them', async () => {
     open(['review', 'removed-skill'], '1.0.0');
     expect(screen.getByText(/Skill content may have changed/)).toBeInTheDocument();

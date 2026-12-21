@@ -1,6 +1,6 @@
 import './Brand.css';
-import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Link, Route, Routes, Navigate, useLocation } from 'react-router';
+import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
+import { BrowserRouter as Router, Link, NavLink, Route, Routes, Navigate, useLocation, useNavigationType } from 'react-router';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { isLocalPreview, redactAnalyticsUrl, measureProductionSpeed } from './utils/analyticsPrivacy';
 import { Analytics } from '@vercel/analytics/react';
@@ -8,6 +8,7 @@ import { Icon } from './components/ui/Icon';
 
 const Contribute = lazy(() => import('./pages/Contribute'));
 const Changelog = lazy(() => import('./pages/Changelog'));
+const Research = lazy(() => import('./pages/Research'));
 const CoreOverview = lazy(() => import('./pages/CoreOverview').then(module => ({ default: module.CoreOverview })));
 const Sponsors = lazy(() => import('./pages/Sponsors'));
 const InformationPage = lazy(() => import('./pages/InformationPage'));
@@ -36,14 +37,48 @@ function CoreRoute(): React.ReactElement {
 function PrimaryNavigation(): React.ReactElement {
   const { pathname } = useLocation();
   const entries = [
-    { label: 'Catalog', href: '/core/', active: /^\/(core|directory|skill|topics)(\/|$)/.test(pathname) },
     { label: 'Core', href: '/aas-core/', active: pathname.startsWith('/aas-core') },
+    { label: 'Catalog', href: '/core/', active: /^\/(core|directory|skill|topics)(\/|$)/.test(pathname) },
     { label: 'Packs', href: '/plugins/', active: pathname.startsWith('/plugins') },
     { label: 'Docs', href: '/docs/', active: /^\/(docs|workbench)(\/|$)/.test(pathname) },
     { label: 'Contribute', href: '/contribute/', active: /^\/(contribute|sponsors)(\/|$)/.test(pathname) },
     { label: 'Changelog', href: '/changelog/', active: pathname.startsWith('/changelog') },
   ];
   return <nav className="app-nav" aria-label="Primary navigation">{entries.map((entry) => <Link key={entry.href} to={entry.href} aria-current={entry.active ? 'page' : undefined} className={`app-nav__link ${entry.active ? 'is-active' : ''}`}>{entry.label}</Link>)}</nav>;
+}
+
+const mobileLinks = [
+  ['Core', '/aas-core/'],
+  ['Catalog', '/core/'],
+  ['All skills A–Z', '/directory/'],
+  ['Packs', '/plugins/'],
+  ['Docs', '/docs/'],
+  ['Sponsors', '/sponsors/'],
+  ['Contribute', '/contribute/'],
+  ['Research', '/research/'],
+  ['Changelog', '/changelog/'],
+  ['Overview', '/'],
+] as const;
+
+function closeMenu(event: React.MouseEvent<HTMLAnchorElement>) {
+  const menu = event.currentTarget.closest('details');
+  if (menu) menu.open = false;
+}
+
+// A client-side navigation from the bottom of a long page should reveal the
+// destination. Leave fragments, filters and history restoration to their owners.
+function PageStart() {
+  const { pathname, hash } = useLocation();
+  const navigation = useNavigationType();
+  const previous = useRef(pathname);
+  useLayoutEffect(() => {
+    const changed = pathname !== previous.current;
+    previous.current = pathname;
+    if (!changed || hash || navigation === 'POP') return;
+    document.scrollingElement?.scrollTo?.({ top: 0, left: 0, behavior: 'instant' });
+    document.querySelector<HTMLElement>('main.app-main')?.focus({ preventScroll: true });
+  }, [pathname, hash, navigation]);
+  return null;
 }
 
 function App(): React.ReactElement {
@@ -81,17 +116,18 @@ function App(): React.ReactElement {
               <details className="mobile-nav">
                 <summary aria-label="Open navigation">Menu</summary>
                 <nav aria-label="Mobile navigation">
-                  <Link to="/">Overview</Link><Link to="/core/">Catalog</Link><Link to="/directory/">All skills A–Z</Link><Link to="/aas-core/">Core</Link><Link to="/plugins/">Packs</Link>
-                  <Link to="/docs/">Docs</Link>
-                  <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/changelog/">Changelog</Link>
-                  <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer">View on GitHub</a>
+                  {mobileLinks.map(([label, path]) => (
+                    <NavLink key={path} to={path} onClick={closeMenu}>{label}</NavLink>
+                  ))}
+                  <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer" onClick={closeMenu}>View on GitHub</a>
                 </nav>
               </details>
             </div>
           </div>
         </header>
 
-        <main className="app-main">
+        <main className="app-main" tabIndex={-1}>
+          <PageStart />
           <Suspense
             fallback={
               <div className="flex min-h-[40vh] items-center justify-center text-sm text-[var(--text-muted)]">
@@ -108,6 +144,7 @@ function App(): React.ReactElement {
                 <Route path="/topics/:slug" element={<TopicLanding />} />
                 <Route path="/skill/:id" element={<SkillDetail />} />
               </Route>
+              <Route path="/research" element={<Research />} />
               <Route path="/aas-core" element={<CoreRoute />} />
               <Route path="/teams" element={<InformationPage />} />
               <Route path="/contribute" element={<Contribute />} />
@@ -130,8 +167,9 @@ function App(): React.ReactElement {
         <footer className="app-footer">
           <p>Independent, community-curated project. Review skills before use.</p>
           <nav aria-label="Footer navigation">
-            <Link to="/core/">Skill catalog</Link><Link to="/directory/">All skills A–Z</Link>
-            <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/changelog/">Changelog</Link>
+            <Link to="/aas-core/">AAS Core</Link><Link to="/core/">Skill catalog</Link><Link to="/directory/">All skills A–Z</Link>
+            <Link to="/docs/">Guides</Link>
+            <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/research/">Research</Link><Link to="/changelog/">Changelog</Link>
             <Link to="/trust/">Trust & transparency</Link>
             <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md">Privacy</a>
             <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/TERMS.md">Terms</a>

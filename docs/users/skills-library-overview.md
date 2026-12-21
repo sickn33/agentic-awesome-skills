@@ -1,65 +1,54 @@
-# The Full Skill Library: At-a-Glance Overview
+# Agentic Awesome Skills library overview
 
-Agentic Awesome Skills ships an installable catalog of agent skills in `skills/<skill-id>/SKILL.md`. This page is a curated high-level map of the whole library: how skills are organized, the main capability areas and their approximate sizes, the risk labels you will encounter, and the authoritative surfaces to browse when you need the complete, current list.
+Agentic Awesome Skills (AAS), formerly Antigravity Awesome Skills, organizes reusable instructions in `skills/<skill-id>/SKILL.md`. [Search the catalog](https://aaskills.tech/core/) for a task or [browse all skills by ID](https://aaskills.tech/directory/).
 
-The authoritative, machine-generated catalog is [`CATALOG.md`](../../CATALOG.md). This overview is a hand-maintained index; it can lag the catalog after a release, so treat `CATALOG.md` and `skills_index.json` as the source of truth for counts and exact skill lists.
+For counts by category and declared risk, see the [catalog research report](https://aaskills.tech/research/) and its [downloadable JSON data](https://aaskills.tech/research/catalog.json). The report describes a specific catalog snapshot. Check its version before comparing it with another release.
 
 ## How the library is organized
 
-Every skill directory contains a `SKILL.md` whose frontmatter drives discovery:
+The catalog combines each skill's folder path with metadata from its `SKILL.md` file. Some fields are optional.
 
 | Field | Purpose |
 | --- | --- |
-| `name` | Canonical skill id, e.g. `email-issue-fixer` |
+| `name` | Name declared by the skill. Use the catalog `id` for selection. |
 | `description` | Short purpose and trigger summary shown in search surfaces |
-| `category` | Thin grouping used by UI/search (see notes below) |
+| `category` | A broad grouping for browsing related entries |
 | `tags` | Free-form keywords for search |
 | `risk` | One of `none`, `safe`, `critical`, `offensive`, or `unknown` |
 | `source` / `source_type` | Provenance of the skill content |
-| `date_added` | When the skill entered the registry |
+| `date_added` | Recorded addition date, when supplied |
 
-The full registry is exposed through three consistent surfaces:
+Use the files from the same release when comparing catalog records.
 
 - [`CATALOG.md`](../../CATALOG.md) — human-readable catalog grouped by category.
 - `skills_index.json` — the legacy compatibility manifest (documented in [`discovery-manifest.md`](discovery-manifest.md)).
-- `data/catalog.json` — structured catalog used by the catalog app and AAS Core.
-
-> The `category` field is loose and historically fragmented (hundreds of skills are unclassified). Use `tags`, full-text search, and the AAS Core `search_skills` tool instead of relying on the category field as a taxonomy.
+- [`data/catalog.json`](../../data/catalog.json) — structured records including tags and triggers.
 
 ## Capability areas
 
-The table below groups the real catalog data into editorial capability areas so you can find the region of the library that matches your task. Counts are approximate and change as the catalog evolves.
+A skill can support more than one task even if the catalog files it under a single category. Try a search for the result you need, then check the candidate's instructions and requirements.
 
-| Capability area | Approx. skills | What you will find |
-| --- | ---: | --- |
-| Development & code quality | 480 | General, frontend, backend, mobile and fullstack development; language-specific guidance; code review and quality patterns |
-| Other & uncategorized | 330 | Small, niche, or legacy skills without a clean category label |
-| Cloud & infrastructure | 215 | Cloud platforms, DevOps, databases, operations, and ML infrastructure |
-| AI, agents & ML | 205 | Agent workflows, orchestration, evaluation, prompt engineering, and voice agents |
-| Automation, productivity & workflow | 190 | Task automation, workflows, browser automation, productivity, and collaboration |
-| Content, writing & creative | 160 | Writing, design, graphics, media, video, and presentation skills |
-| Business, product & research | 160 | Strategy, planning, product, project management, legal, finance, research, education, and health |
-| Security & pentesting | 85 | Security engineering, offensive testing, and defensive hardening |
-| Marketing, growth & SEO | 70 | Campaigns, analytics, SEO, growth, and app-store optimization |
-| Data & document processing | 65 | Data science, engineering, spreadsheets, documents, and knowledge management |
-| Testing & reliability | 55 | Test authoring, automation, reliability, and quality engineering |
-| Meta, authoring & special | 35 | Meta skills, skill authoring, and general-purpose helper skills |
-| API & integrations | 30 | Connectors and automation built around third-party APIs |
-| Gaming & blockchain | 25 | Game development, blockchain, and cryptocurrency |
+| What you want to do | Where to start |
+| --- | --- |
+| Plan a feature, diagnose a regression or review a patch | [Choosing skills for development](choosing-agent-skills.md) |
+| Check a landing page or design a signup experiment | [Marketing skills](marketing-skills.md) |
+| Combine design, infrastructure, data or quality skills by role | [Starter bundles](bundles.md) |
+| Follow a sequence across development, review and testing | [Workflows](workflows.md) |
+| Understand the scope of a security-related skill | [Security skills](security-skills.md) |
 
 ## Risk labels
 
-Every skill carries a `risk:` label in its frontmatter:
+Read the declared risk as a guide to what you should inspect. A label cannot establish that the skill is safe in your environment.
 
 | Risk | Meaning |
 | --- | --- |
-| `none` | No elevated risk; plain productivity guidance |
-| `safe` | Generally safe; local or low-impact operations |
+| `none` | No elevated risk declared |
+| `safe` | Typically local or low-impact operations |
 | `critical` | Privileged, destructive, or high-impact operations (code execution, deployments, pipelines) |
-| `offensive` | Offensive security / penetration-testing content; review the security guardrails before use |
-| `unknown` | Legacy or unclassified content that predates the risk-labeling scheme |
+| `offensive` | Offensive security or penetration testing. Review scope and authorization first. |
+| `unknown` | No clear classification available |
 
-Risk totals change with the catalog. Read the current labels from `skills_index.json`; they are declared metadata, not evidence that every procedure has been executed or audited.
+Check the [instructions and bundled files](security-and-antivirus.md) at the exact revision you plan to use.
 
 Read [`SECURITY_GUARDRAILS.md`](../../docs/SECURITY_GUARDRAILS.md) and the [`security-guardrails`](../../docs/contributors/security-guardrails.md) contributor guide before invoking anything marked `critical` or `offensive`.
 
@@ -72,11 +61,10 @@ Read [`SECURITY_GUARDRAILS.md`](../../docs/SECURITY_GUARDRAILS.md) and the [`sec
 
 ## Distribution surfaces
 
-The same skills reach you through several channels, all backed by the same source tree:
-
-- **Full library** — direct install of the complete catalog (`~/.agents/skills/` by default).
-- **Plugins** — root and bundle plugins for Claude Code and Codex (see [plugins](plugins.md)).
-- **AAS Core** — agent-owned, reproducible selection validated against the catalog.
+- [Direct installation](getting-started.md#install-one-skill-from-github) copies the reviewed skills you select.
+- [Plugins and packs](plugins.md) group skills for supported agents. A pack may include only a subset of the catalog.
+- [Local AAS Core](aas-core.md) lets the agent inspect a complete catalog and return a selection for review. Installation happens separately.
+- [AAS Core for Codex and ChatGPT](https://aaskills.tech/plugins/aas-core/) provides hosted search and comparison. Some entries expose only discovery information.
 
 ## Related pages
 

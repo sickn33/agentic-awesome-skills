@@ -22,6 +22,9 @@ const {
 } = require("./identity");
 const { REGISTRY_ORIGIN, fetchBytes, verifySri } = require("./update");
 
+// A local checkout counts directories as well as assets. Keep the existing
+// file, byte, identity and downloaded archive limits independent of that count.
+const MAX_CHECKOUT_PATHS = 40_000;
 const MAX_RUNTIME_IDENTITY_BYTES = 4 * 1024 * 1024;
 const REQUIRED_RUNTIME_FILES = Object.freeze([
   "package.json",
@@ -254,13 +257,16 @@ async function inspectLocalRuntimeCheckout({ sourceRoot, version }) {
     const key = collisionKey(relative);
     if (paths.has(key) && paths.get(key) !== relative) throw unsafeAsset(relative);
     paths.set(key, relative);
-    if (paths.size > RUNTIME_ARCHIVE_LIMITS.maxEntries) {
+    if (paths.size > MAX_CHECKOUT_PATHS) {
       throw cacheError("AAS_ARCHIVE_ENTRY_LIMIT", "checkout exceeds the runtime entry-count limit");
     }
   }
 
   async function readAsset(relative, stat) {
     register(relative);
+    if (entries.length >= RUNTIME_ARCHIVE_LIMITS.maxEntries) {
+      throw cacheError("AAS_ARCHIVE_ENTRY_LIMIT", "checkout exceeds the runtime file-count limit");
+    }
     if (!stat.isFile() || stat.nlink !== 1) throw unsafeAsset(relative);
     if (stat.size > maxFileBytesForPath(relative, RUNTIME_ARCHIVE_LIMITS.maxSingleFileBytes)) {
       throw cacheError("AAS_ARCHIVE_FILE_LIMIT", "checkout file exceeds the runtime size limit");
@@ -678,6 +684,7 @@ function runtimeMcpPath({ cacheRoot, packageVersion, integrity }) {
 }
 
 module.exports = {
+  MAX_CHECKOUT_PATHS,
   MAX_RUNTIME_IDENTITY_BYTES,
   REQUIRED_RUNTIME_FILES,
   REQUIRED_BUNDLED_DEPENDENCIES,

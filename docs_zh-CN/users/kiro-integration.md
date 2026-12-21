@@ -31,7 +31,7 @@ Kiro 的代理能力通过以下技能得到增强：
 
 ```bash
 # 安装到 Kiro 的默认技能目录
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0 --kiro
 ```
 
 这将把技能安装到 `~/.kiro/skills/`
@@ -218,7 +218,7 @@ ls -la ~/.kiro/skills/
 
 # 如需要则重新安装
 rm -rf ~/.kiro/skills
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0 --kiro
 ```
 
 ### 技能未找到

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { buildLandingFallback, buildPluginsFallback, buildWorkbenchFallback, buildSkillMeta } from './prerender-routes.js';
-import { buildSkillDescription } from '../src/utils/skillDescription.js';
+import { buildSkillDescription, exampleForSkill } from '../src/utils/skillDescription.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
 
 const base = 'https://example.com/catalog/';
@@ -14,6 +14,9 @@ describe('initial discovery content', () => {
     const document = new JSDOM(html).window.document;
     expect(document.querySelector('nav[aria-label="Project and installation"] a').href).toBe('https://github.com/sickn33/agentic-awesome-skills');
     expect(document.body.textContent).toContain('42 reusable SKILL.md playbooks');
+    const start = document.querySelector('#get-started a');
+    expect(start.textContent).toBe('Get started with AAS Core');
+    expect(start.href).toBe(new URL('aas-core/', siteBaseUrl).href);
     expect(() => seoContent.assertLandingContent(html.replace('CC BY 4.0', ''), { baseUrl: siteBaseUrl })).toThrow('CC BY 4.0');
     expect(() => seoContent.assertLandingContent(html.replace('https://github.com/sickn33/agentic-awesome-skills', 'https://github.com/unrelated/repo'), { baseUrl: siteBaseUrl })).toThrow('official repository');
     expect(() => seoContent.assertLandingContent(`<main><h1>AAS</h1><script>${JSON.stringify(html)}</script></main>`, { baseUrl: siteBaseUrl })).toThrow();
@@ -38,6 +41,12 @@ describe('initial discovery content', () => {
 });
 
 describe('skill snippets', () => {
+  it('only links directly relevant examples and keeps the writing workflow', () => {
+    expect(exampleForSkill('analytics-tracking')?.path).toBe('/docs/marketing-skills/#worked-example-with-a-workshop-signup-page');
+    expect(exampleForSkill('copywriting')?.path).toBe('/docs/marketing-skills/#which-writing-skill-fits-my-draft');
+    expect(exampleForSkill('test-driven-development')?.path).toBe('/docs/choosing-agent-skills/#how-do-i-compare-two-candidates');
+    expect(exampleForSkill('unrelated')).toBeUndefined();
+  });
   it('uses the actual description consistently in server metadata', () => {
     const skill = { name: 'seo-audit', description: 'Diagnose and audit SEO issues.', date_added: '2026-02-27', category: 'content' };
     const meta = buildSkillMeta({ skill, isPriority: true, canonicalUrl: `${base}skill/seo-audit/`, imageUrl: `${base}social-card.png` });
@@ -45,6 +54,13 @@ describe('skill snippets', () => {
     expect(meta.ogDescription).toBe(meta.description);
     expect(meta.jsonLd.description).toBe(meta.description);
     expect(meta.description).not.toContain('Added');
+  });
+  it('gives short catalog descriptions a concrete next step without losing the source text', () => {
+    const skill = { id: 'ui-a11y', description: 'Audit a component or page for accessibility issues and fix them' };
+    const text = buildSkillDescription(skill);
+    expect(text.startsWith(skill.description + '. ')).toBe(true);
+    expect(text).toContain('@ui-a11y');
+    expect(text.length).toBeLessThanOrEqual(160);
   });
   it('normalizes whitespace, provides a fallback and clips long descriptions at words', () => {
     expect(buildSkillDescription({ description: '  Practical\nReact\tpatterns. ' })).toBe('Practical React patterns.');
@@ -55,5 +71,24 @@ describe('skill snippets', () => {
     const unicode = buildSkillDescription({ description: '💡'.repeat(170) });
     expect(Array.from(unicode)).toHaveLength(160);
     expect(unicode).not.toContain('\uFFFD');
+  });
+});
+
+describe('Core setup comparison', () => {
+  it('distinguishes remote file access, full reads and local preview with working base paths', async () => {
+    const { CoreComparison, coreQuestions } = await import('../src/utils/coreComparison.js');
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const document = new JSDOM(renderToStaticMarkup(createElement(CoreComparison, { base }))).window.document;
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
+    expect(document.querySelector('a[href$="/plugins/aas-core/#section-2"]').closest('tr').textContent).toContain('Streamable HTTP');
+    expect(document.querySelectorAll('thead th[scope="col"]')).toHaveLength(4);
+    expect(document.querySelector('a[href$="/plugins/aas-core/"]').closest('tr').textContent).toContain('reviewed bundles only');
+    expect(document.querySelector('a[href$="/docs/aas-core/"]').closest('tr').textContent).toContain('local plan');
+    expect(document.querySelectorAll('details')).toHaveLength(coreQuestions.length);
+    for (const route of ['plugins/aas-core/privacy/', 'docs/aas-vs-skills-sh/', 'docs/choosing-agent-skills/#how-do-i-compare-two-candidates']) {
+      expect(document.querySelector(`a[href="${base}${route}"]`)).not.toBeNull();
+    }
+    for (const link of document.links) expect(link.href.startsWith(base)).toBe(true);
   });
 });

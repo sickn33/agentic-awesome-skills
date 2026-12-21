@@ -1,12 +1,12 @@
 {
   "name": "aas_core",
   "private": true,
-  "version": "22.8.0",
+  "version": "22.9.0",
   "aasCore": {
     "includedFromMajor": 15,
     "status": "agent-first-preview"
   },
-  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,873+ agentic skills.",
+  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,882+ agentic skills.",
   "license": "MIT",
   "contentPolicy": {
     "class": "dual-use"
@@ -17,6 +17,7 @@
     "validate:with-budget": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --check-warning-budget",
     "validate:glossary": "bash scripts/validate-glossary.sh",
     "validate:strict": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --strict",
+    "audit:licenses": "node tools/scripts/run-python.js tools/scripts/audit_licenses.py",
     "audit:skills": "node tools/scripts/run-python.js tools/scripts/audit_skills.py",
     "audit:skills:strict": "node tools/scripts/run-python.js tools/scripts/audit_skills.py --strict",
     "fix:missing-sections": "node tools/scripts/run-python.js tools/scripts/fix_missing_skill_sections.py",

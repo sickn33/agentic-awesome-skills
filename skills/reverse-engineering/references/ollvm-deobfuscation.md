@@ -384,7 +384,7 @@ for func in funcs:
 | 工具 | 方式 | 适用 |
 |------|------|------|
 | **d810-ng MBA simplifier** | IDA 内批量，Z3 验证 | 首选，集成在反编译流程 |
-| **SiMBA** (`pip install simba-simplifier`) | 命令行/库 | 纯表达式化简，批量处理 |
+| **SiMBA** （请勿从 PyPI 安装未经验证的 `simba-simplifier`） | 命令行/库 | 纯表达式化简，批量处理 |
 | **Arybo** | 符号位向量 | 大量 MBA 表达式 |
 | **Z3 直接求解** | SMT | 最通用，模板匹配都失败时 |
 

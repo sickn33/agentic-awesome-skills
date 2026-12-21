@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-08"
 author: johnxie
 tags: [taskade, mcp, project-management, ai-agents, automation]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ba1f53c01b92748068f2e2a2d2fd2efaef817392/LICENSE-CONTENT"
+license_attribution: "Original guide by johnxie in PR #2971, integrated in PR #2972. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Taskade Automation via the Taskade MCP Server

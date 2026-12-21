@@ -8,6 +8,9 @@ date_added: "2026-03-10"
 author: Svobikl
 tags: [legal, context, cross-jurisdictional, compliance, scaffolding]
 tools: [claude, cursor, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3c2165e4daa51984fb5d74ecf352a2eb7dc2beaf/LICENSE"
+license_attribution: "Guide submitted by Svobikl in PR #262. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # LEX: Legal-Entity-X-ref

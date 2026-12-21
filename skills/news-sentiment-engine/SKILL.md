@@ -14,6 +14,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/82ca80da073da7178346081e3c7793392e03c7b8/LICENSE-CONTENT"
+license_attribution: "Guide submitted by tellmefrankie in PR #591. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 # News Sentiment Engine
 

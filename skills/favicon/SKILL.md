@@ -10,6 +10,9 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (favicon/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 Generate a complete set of favicons from the source image at `$1` and update the project's HTML with the appropriate link tags.

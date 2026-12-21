@@ -2,8 +2,10 @@
 
 Connect Claude Code to the local AAS catalog, ask it to inspect your project and choose skills, then review a validated selection before installing anything. You do not need to copy the whole library into your project first.
 
+For a single task, [choose a starter skill](#best-starter-skills-for-claude-code) and [review its files before installation](security-and-antivirus.md). If you already have a stack in mind, [compare the distribution options](#direct-install-and-plugins).
+
 > [!IMPORTANT]
-> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.8.0`. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.9.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -27,17 +29,17 @@ These shell examples are for macOS and Linux. On native Windows, use PowerShell 
 
 ## 1. Preview the MCP configuration
 
-Set the paths and preview the proposed change. This creates the configuration parent directory if needed; the preview itself does not write the host configuration or install the managed runtime.
+Set the paths and preview the proposed change. Create the parent directories for the configuration and cache first. The preview itself does not write the host configuration or install the managed runtime.
 
 <!-- aas-agent-setup:claude:preview -->
 ```bash
 AAS_CONFIG="$HOME/.claude.json"
 AAS_CACHE="$HOME/.cache/aas"
 AAS_BACKUP="$HOME/.aas-mcp-backups"
-mkdir -p "$(dirname "$AAS_CONFIG")"
+mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host claude --scope user --version 22.8.0 \
+  --host claude --scope user --version 22.9.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -53,7 +55,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host claude --scope user --version 22.8.0 \
+  --host claude --scope user --version 22.9.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
   --approve "$AAS_APPROVAL"
@@ -162,11 +164,15 @@ test -d .claude/skills || test -d ~/.claude/skills
 
 ## Best starter skills for Claude Code
 
-- [`brainstorming`](../../skills/brainstorming/): plan features and specs before writing code.
-- [`lint-and-validate`](../../skills/lint-and-validate/): run fast quality checks before you commit.
-- [`create-pr`](../../skills/create-pr/): package your work into a clean pull request.
-- [`systematic-debugging`](../../skills/systematic-debugging/): investigate failures with a repeatable process.
-- [`security-auditor`](../../skills/security-auditor/): review APIs, auth, and sensitive flows with a security lens.
+For a failing test, inspect [systematic-debugging](https://aaskills.tech/skill/systematic-debugging/) first. For a new feature with unclear requirements, inspect [brainstorming](https://aaskills.tech/skill/brainstorming/). Give Claude a specific decision to make and ask it to show the evidence.
+
+| Project situation | Skill to inspect | Example request for Claude |
+| --- | --- | --- |
+| A test fails only when the full suite runs | [systematic-debugging](https://aaskills.tech/skill/systematic-debugging/) | Compare the isolated and full runs. Identify which earlier test first changes shared state. Leave files unchanged. |
+| A teammate changed an API response | [code-review-checklist](https://aaskills.tech/skill/code-review-checklist/) | Trace one existing caller. Show a concrete compatibility issue or explain what you checked. |
+| A patch is ready for local checks | [lint-and-validate](https://aaskills.tech/skill/lint-and-validate/) | Inspect the scripts first. Report the configured read-only checks and any missing tools. |
+
+Use the [skill selection guide](choosing-agent-skills.md) to compare candidates on the same task or [compare Claude Code skill repositories](best-claude-code-skills-github.md) to look beyond the AAS catalog.
 
 ## Example Claude Code prompts
 
@@ -187,7 +193,7 @@ Use @lint-and-validate on src/routes/api.ts and fix the issues you find.
 ```
 
 ```text
-Use @create-pr to turn these changes into a clean PR summary and checklist.
+Use the pr-writer skill to draft a PR summary and checklist. Do not publish it.
 ```
 
 ## What to do next

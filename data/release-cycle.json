@@ -1,137 +1,130 @@
 {
   "schemaVersion": 1,
   "repository": "sickn33/agentic-awesome-skills",
-  "version": "22.8.0",
-  "main": "b9c7d6b1c35af1ed3cdab71ed563d61ed0e0b602",
+  "version": "22.9.0",
+  "main": "26b8d19dd0348ea082f0d4345ee29832799f5562",
   "prs": [
-    3343,
-    3344,
-    3345,
-    3346,
-    3351,
-    3357,
-    3358,
-    3359,
-    3362,
-    3364,
-    3375,
-    3377,
-    3378,
-    3381,
-    3382,
-    3383,
-    3384,
-    3386
+    3412,
+    3410,
+    3409,
+    3408,
+    3407,
+    3406,
+    3403,
+    3402,
+    3401,
+    3400,
+    3399,
+    3397,
+    3396,
+    3395,
+    3394,
+    3389,
+    3388
   ],
   "pulls": [
     {
-      "number": 3343,
-      "head": "752d60550f2a95e2897e9319305c745100898992",
+      "number": 3412,
+      "head": "28dd39a3f3b9d40c6a79bcc096ae96d2df3e78ff",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:01Z"
+      "closedAt": "2026-12-20T16:07:17Z"
     },
     {
-      "number": 3344,
-      "head": "5a5534e661dce0321f1348ed29b072bef835c77c",
+      "number": 3410,
+      "head": "ddb1117f045165808eaf82774b36c63b8fa05edd",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:00Z"
+      "closedAt": "2026-12-20T16:07:01Z"
     },
     {
-      "number": 3345,
-      "head": "6a9986afb8eeb5815cb59d2ab5372b52fec2651c",
+      "number": 3409,
+      "head": "3d9121b58b3a55218cdf216eddcecb317de8fd64",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:01Z"
+      "closedAt": "2026-12-20T16:07:37Z"
     },
     {
-      "number": 3346,
-      "head": "5cb3a74557bbbc1c624c3b8983c69ca7518c94af",
+      "number": 3408,
+      "head": "5458ab572ced168660fa750d80a1aaec198442db",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:01Z"
+      "closedAt": "2026-12-20T16:07:01Z"
     },
     {
-      "number": 3351,
-      "head": "0fcdc11082b9bafe14066b3da8e714e0b8ad679a",
+      "number": 3407,
+      "head": "14617006621fd99b49ad893cc7dd24ebbc2ae575",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:04Z"
+      "closedAt": "2026-12-20T16:07:01Z"
     },
     {
-      "number": 3357,
-      "head": "d8c7b9fcd5a7f05e63a58a77ed61bb8e1cb6d499",
+      "number": 3406,
+      "head": "6013f107e7459af486d5ccb54ba615c247b9ec51",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:04Z"
+      "closedAt": "2026-12-20T16:06:53Z"
     },
     {
-      "number": 3358,
-      "head": "cbbbdd98e5edaf0a680940358b9d859416a4834b",
+      "number": 3403,
+      "head": "3b11b1184f34026d859db7030fcafc08ecb12191",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:04Z"
+      "closedAt": "2026-12-20T16:07:22Z"
     },
     {
-      "number": 3359,
-      "head": "e13fc7618fa2b2a0d30eda50be8696877475cd19",
+      "number": 3402,
+      "head": "25de4138b8230fc9c5a8b88fe30d9480be31c251",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:05Z"
+      "closedAt": "2026-12-20T16:06:53Z"
     },
     {
-      "number": 3362,
-      "head": "3cb5d0cf99bc5ac6b5cdbf447f64c17a44d22019",
+      "number": 3401,
+      "head": "7912c4ef67d6aa4a765094377d7a8fa803f95552",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:08Z"
+      "closedAt": "2026-12-20T16:06:53Z"
     },
     {
-      "number": 3364,
-      "head": "2dc0ed6c8f43e5d0920ff4ecaaf70b669c3afb65",
+      "number": 3400,
+      "head": "c95c9dbed66db86ae73bf8f2b59876bbe371b56f",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:08Z"
+      "closedAt": "2026-12-20T16:06:51Z"
     },
     {
-      "number": 3375,
-      "head": "1ede722ee1d3c6849e7eee095bd6991d26a901de",
+      "number": 3399,
+      "head": "95dda8d21a6a8e002f5e72f0c081a8e3f351d148",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:09Z"
+      "closedAt": "2026-12-20T16:06:46Z"
     },
     {
-      "number": 3377,
-      "head": "4f4fc77859c4f48a74235c2914989fdbb3d903b2",
+      "number": 3397,
+      "head": "87902c284a758d6bca2ab2e2fbc8f76cd62847b2",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:09Z"
+      "closedAt": "2026-12-20T16:07:56Z"
     },
     {
-      "number": 3378,
-      "head": "318a825a6af16106803d59fd7c7fc33a1966b272",
+      "number": 3396,
+      "head": "e5d951d363b786b74bf1e1d7ded343cffca9571d",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:12Z"
+      "closedAt": "2026-12-20T16:07:44Z"
     },
     {
-      "number": 3381,
-      "head": "6c291fc45ea5886845d615c4f800f22f7c8362f1",
+      "number": 3395,
+      "head": "18b564f259ce921b2a2fdbfe70136f8430aa1182",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:12Z"
+      "closedAt": "2026-12-20T16:06:45Z"
     },
     {
-      "number": 3382,
-      "head": "f3cb9662ad4842382849f2f7de631a453edbe3c3",
+      "number": 3394,
+      "head": "1f761ed11f1e7c48b9ef41630a4ebbdf07bb17a7",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:13Z"
+      "closedAt": "2026-12-20T16:08:05Z"
     },
     {
-      "number": 3383,
-      "head": "f020de15b08932edd82cd516d75317915d27f265",
+      "number": 3389,
+      "head": "005d8a5320553090bf9d2f736b1c82503da4a952",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:13Z"
+      "closedAt": "2026-12-20T16:06:46Z"
     },
     {
-      "number": 3384,
-      "head": "e036f91a69c9ced6439480216d4c6927985e6843",
+      "number": 3388,
+      "head": "5644a4024081b5ffa0751d6e09d9e9c2d1a74813",
       "merge": null,
-      "closedAt": "2026-12-19T16:57:16Z"
-    },
-    {
-      "number": 3386,
-      "head": "1522cde2f47784f9683e8da0796a73dad7f3bb3b",
-      "merge": null,
-      "closedAt": "2026-12-19T16:57:16Z"
+      "closedAt": "2026-12-20T16:06:45Z"
     }
   ],
-  "completedAt": "2026-12-19T17:22:31.123Z"
+  "completedAt": "2026-12-20T16:24:01.598Z"
 }

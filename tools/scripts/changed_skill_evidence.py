@@ -486,7 +486,8 @@ def license_reasons(skill_id, change_type, before, after):
     external = not (isinstance(source, str) and source.strip().lower() == "self")
     if change_type in {"added", "copied"} and external:
         declared, origin = current.get("declared"), current.get("source")
-        if not isinstance(declared, str) or not declared.strip() or not isinstance(origin, str) or not origin.startswith("https://"):
+        if (not isinstance(declared, str) or declared.strip().upper() in {"", "NOASSERTION", "NONE"}
+                or not isinstance(origin, str) or not origin.startswith("https://")):
             reasons.append(f"{skill_id}:external_license_metadata_missing")
         if not current.get("retained_notice"):
             reasons.append(f"{skill_id}:external_license_notice_missing")

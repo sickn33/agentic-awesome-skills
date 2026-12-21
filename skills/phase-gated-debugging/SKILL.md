@@ -4,6 +4,9 @@ description: "Use when debugging any bug. Enforces a 5-phase protocol where code
 risk: safe
 source: community
 date_added: "2026-03-28"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/884d6ecff50a2999d9d3a5223b3a5ae64ae4b275/LICENSE-CONTENT"
+license_attribution: "Guide submitted by krabat-l in PR #409. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Phase-Gated Debugging

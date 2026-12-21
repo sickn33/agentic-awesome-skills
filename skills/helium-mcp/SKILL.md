@@ -9,6 +9,9 @@ date_added: "2026-04-13"
 author: connerlambden
 tags: [mcp, news, media-bias, stocks, options, finance, research]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/68b3b4a8bbc6f56bd6c3fe34b06f2e4094302d65/LICENSE-CONTENT"
+license_attribution: "Guide submitted by connerlambden in PR #512. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Helium MCP

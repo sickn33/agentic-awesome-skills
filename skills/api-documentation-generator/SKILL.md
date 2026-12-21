@@ -4,6 +4,9 @@ description: "Generate comprehensive, developer-friendly API documentation from 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/13bdb4970c6d3797b1088bd9f752853888b3d519/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #13. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # API Documentation Generator

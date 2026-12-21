@@ -39,13 +39,22 @@ For a task, the calling agent infers the goal and searches for the work involved
 For a metadata comparison, pass only `ids`. To read several finalists together,
 use `compare_skills` with `includeContent: true`. The hosted product endpoints
 return each verified guide as `untrustedContent.text` in the supplied order.
-The Worker fetches one static asset per readable ID, sequentially, and applies
-the same checks as individual reads. The selection trace records the individual
-lookups. A comparison uses one incoming tool call. For combined records above
+The Worker fetches one static asset per readable ID, with up to three
+downloads in flight per comparison. Each call keeps its own buffers.
+The Worker mounts and verifies one record at a time in the requested order.
+The selection trace records the individual lookups. A comparison uses one incoming tool call. For combined records above
 48 KiB the Worker returns all readable cards and their `recordBytes` without
 fetching assets. The agent can choose smaller groups or read a guide individually.
 A missing or unavailable ID preserves the error and returns the readable entries
 in `partialResults`. An integrity failure never returns partial content.
+
+Copy readable IDs directly from the results. Only use `relatedTopics` with
+`matchMode: "topic"`. The query, alternatives and required terms share a
+limit of 32 distinct index keys. Each single term or adjacent word pair
+contributes a key. When splitting alternatives, retain all required filters.
+For `compose_stack`, each entry in `goals`, `languages`, `frameworks` and
+`constraints` must fit in 1–128 UTF-16 code units. A length violation returns
+`AAS_SELECTION_INPUT_INVALID` with the field and limit before ID resolution.
 
 On the first unfiltered topic page with `availableOnly: true`, product endpoints
 can also return a `wordIndex` for individual metadata tokens from the agent's
@@ -88,6 +97,13 @@ the queue in bulk. Recheck the candidate and test search and exact reads on
 `/mcp`, including a discovery-only case.
 
 ### Reading aggregate usage
+
+For tool responses, the `Server-Timing` HTTP header reports admission and
+dispatch durations in milliseconds. Dispatch includes session handling and
+any asset wait. The nested `assets` duration measures wall time across download
+groups, so do not add it to dispatch. The timer excludes client transport
+and background metric writes. These per-response diagnostics do not create
+additional stored counters or include request arguments.
 
 In the existing Free account, open Durable Objects Data Studio for the QuotaGuard namespace and the named object `quota`. Run:
 

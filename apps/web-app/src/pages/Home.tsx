@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { VirtuosoGrid } from 'react-virtuoso';
 import {
   categoryCounts, categoryFacet, createCatalogSearch, filterCatalogScope,
@@ -88,7 +88,10 @@ export function Home(): React.ReactElement {
   const [discoveryGoal, setDiscoveryGoal] = useState('');
   const [advancedOpen, setAdvancedOpen] = useState(() => matchMode !== 'all' || Boolean(requiredTerms) || riskFilter !== 'all' || sourceFilter !== 'all');
   const [workflowFocus, setWorkflowFocus] = useState('');
-  const [activePanel, setActivePanel] = useState<'guided-discovery' | 'shortlist-review' | 'skill-collections' | null>(null);
+  const { hash } = useLocation();
+  const [activePanel, setActivePanel] = useState<'guided-discovery' | 'shortlist-review' | 'skill-collections' | null>(
+    hash === '#shortlist-review' && scopeFilter === 'shortlist' ? 'shortlist-review' : null,
+  );
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<SyncMessage | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +116,8 @@ export function Home(): React.ReactElement {
   // state->URL effect from re-running on every navigation.
   const setSearchParamsRef = useLatest(setSearchParams);
 
-  usePageMeta(buildHomeMeta(skills.length));
+  const publishedCount = typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__ : 0;
+  usePageMeta(buildHomeMeta(skills.length || publishedCount));
 
   const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
 
@@ -222,12 +226,16 @@ export function Home(): React.ReactElement {
     return shortlistIds.filter((id) => !available.has(id));
   }, [loading, error, shortlistSkills, shortlistIds]);
 
-  const openPanel = (id: 'guided-discovery' | 'shortlist-review' | 'skill-collections') => {
-    setActivePanel(id);
-    const panel = document.getElementById(id) as HTMLDetailsElement | null;
-    if (panel) panel.open = true;
-    requestAnimationFrame(() => panel?.scrollIntoView({ block: 'start' }));
+  const showReview = () => {
+    const panel = document.getElementById('shortlist-review') as HTMLDetailsElement | null;
+    if (!panel) return;
+    panel.open = true;
+    panel.querySelector('summary')?.focus({ preventScroll: true });
+    panel.scrollIntoView?.({ block: 'start' });
   };
+  useEffect(() => {
+    if (activePanel === 'shortlist-review' && view === 'skills' && !loading) showReview();
+  }, [activePanel, view, loading]);
 
   const clearFilters = () => {
     setSearch('');
@@ -294,7 +302,7 @@ export function Home(): React.ReactElement {
         <div hidden={view !== 'skills'}>
         <section className="catalog-hero">
           <h1>Find the skills for your next project.</h1>
-          <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span>Compare a few candidates, then let your agent inspect and choose what fits.</span></p>
+          <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span><Link className="underline underline-offset-4" to="/docs/choosing-agent-skills/">Compare a few candidates</Link> or let your agent choose with <Link className="underline underline-offset-4" to="/aas-core/">AAS Core</Link>.</span></p>
 
 
           <label className="catalog-search">
@@ -411,7 +419,7 @@ export function Home(): React.ReactElement {
 
         {(shortlistIds.length > 0 || activePanel === 'shortlist-review') && <div className="catalog-selection-bar" aria-label="Current selection">
           <span>{shortlistSkills.length} selected{missingIds.length > 0 && ` · ${missingIds.length} unavailable`}</span>
-          <button type="button" aria-expanded={activePanel === 'shortlist-review'} aria-controls="shortlist-review" onClick={() => openPanel('shortlist-review')}>Review shortlist</button>
+          <button type="button" aria-expanded={activePanel === 'shortlist-review'} aria-controls="shortlist-review" onClick={() => activePanel === 'shortlist-review' ? showReview() : setActivePanel('shortlist-review')}>Review shortlist</button>
           <button type="button" onClick={() => setView('collections')}>Save as collection</button>
         </div>}
         {activePanel && <button className="catalog-close-panel" type="button" onClick={() => { const trigger = document.querySelector<HTMLButtonElement>(`button[aria-controls="${activePanel}"]`); setActivePanel(null); trigger?.focus(); }}>Close panel</button>}
@@ -510,6 +518,7 @@ export function Home(): React.ReactElement {
         <p>Explore every skill in the directory, or start with a guide for your coding agent.</p>
         <ul>
           <li><Link to="/directory/">Browse all skills A–Z</Link></li>
+          <li><Link to="/research/">See catalog statistics and methods</Link></li>
           <li><Link to="/workbench/">Review an AAS stack and plan</Link></li>
           <li><Link to="/plugins/">Compare specialized plugin packs</Link></li>
           {seoLandingPages.map((page) => <li key={page.slug}><Link to={`/topics/${encodeURIComponent(page.slug)}/`}>{page.h1}</Link></li>)}

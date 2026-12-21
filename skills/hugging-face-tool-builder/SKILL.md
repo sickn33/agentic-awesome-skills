@@ -4,6 +4,9 @@ description: "Your purpose is now is to create reusable command line scripts and
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/huggingface/skills/blob/5d88e21bff0495d5a900b2fbc5a36958366ee3e0/LICENSE"
+license_attribution: "Adapted for AAS from huggingface/skills (skills/hugging-face-tool-builder/SKILL.md)."
 ---
 ## Supporting material availability
 

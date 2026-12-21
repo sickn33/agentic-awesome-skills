@@ -4,6 +4,9 @@ description: Build a real-time support chat system with a floating widget for us
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (chat-widget/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 # Live Support Chat Widget

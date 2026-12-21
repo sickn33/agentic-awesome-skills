@@ -1,108 +1,42 @@
-# Skills, AAS MCP, and Other MCP Tools
+# Agent skills, system prompts and MCP tools
 
-The short version is:
+A **skill** describes how to repeat a task. A **system prompt** sets the assistant's role or standing instructions. An **MCP server** can expose tools or resources to a connected client through the Model Context Protocol. You can use all three in one code review.
 
-- **Skills** are reusable `SKILL.md` playbooks that tell an AI assistant how to execute a workflow.
-- **AAS MCP** is the local, read-only interface through which an agent retrieves the verified AAS catalog without ranking, inspects evidence, and records its exact selected IDs in a proposed stack.
-- **Other MCP tools** connect an assistant to external systems such as APIs, databases, browsers, or hosted services.
-- **The `aas` CLI** validates the durable project profile and agent-selected stack, then previews exact lifecycle operations under human control.
-
-These surfaces are complementary. AAS Core connects them around the approved `aas-stack.json` manifest.
+| What you need | Where it belongs | Example |
+| --- | --- | --- |
+| A rule for every conversation in your application | System prompt, if you control the application | Ask the assistant to separate verified findings from assumptions. |
+| Instructions for today's job | User prompt | Review the change to the project rename form. |
+| A reusable review procedure | [Skill](ai-agent-skills.md) | Check affected callers, regressions and missing tests. |
+| Access to an external system | An authorized client tool or MCP server | Read the changed files of a pull request from a repository service. |
 
 ## What a skill does
 
-A skill gives the model better instructions for a repeated task such as:
+An agent skill packages a procedure in `SKILL.md`, sometimes with examples, reference files and scripts. For instance, [code-review-checklist](https://aaskills.tech/skill/code-review-checklist/) guides a review of a patch. If the agent already has the diff, it can follow the checklist without connecting to a repository service.
 
-- planning a feature;
-- reviewing code;
-- running a security audit;
-- writing a README;
-- debugging a failing test suite.
-
-In practice, a skill improves the assistant's decision-making, structure, and process. It remains content, not an executable capability or a grant of authority.
-
-Examples:
-
-- `@brainstorming` helps the model clarify requirements before implementation.
-- `@lint-and-validate` helps the model run appropriate quality checks before claiming success.
+Read any [bundled scripts and requirements](security-and-antivirus.md) first. The skill itself grants no permission to run code, post comments or access accounts.
 
 ## What AAS MCP does
 
-AAS MCP is part of this repository's product, not an unrelated external integration. Codex or Claude uses it to call the same deterministic AAS Core that powers the CLI projections.
+The local AAS Core server gives Codex or Claude Code read-only access to the release catalog. The agent uses its own tools to inspect the project. It searches with `search_skills`, reads candidates with `get_skill` and can inspect [supporting files](aas-core.md#read-the-complete-bundle) with `list_skill_files` and `read_skill_file`.
 
-It exposes exactly:
+The agent chooses the IDs. The server validates them and returns a proposed manifest in memory through `compose_stack`. The client can inspect it with `inspect_stack`, compare versions with `diff_stack` or [record selection evidence](aas-core.md#selection-evidence-sidecar). Local catalog requests work offline after setup. Your coding agent may still use its own network services.
 
-- `search_skills`;
-- `get_skill`;
-- `compose_stack`;
-- `inspect_stack`;
-- `diff_stack`;
-- the `aas://skills/{id}` resource template.
-
-The agent inspects the project using its normal local capabilities, searches and reads the complete catalog, and chooses the exact skills. AAS MCP does not scan the repository itself, and Core does not rank or exclude candidates. Catalog metadata is informational only.
-
-AAS MCP is local stdio, process-per-session, read-only, offline-capable, and contains no model credentials or telemetry. Its tool calls do not install or remove skills, apply a stack, update catalogs, or edit host configuration.
+The [hosted plugin for Codex and ChatGPT](https://aaskills.tech/plugins/aas-core/) is another way to search. It receives the data your client sends and cannot inspect local files. It exposes files for reviewed bundles only. Other entries are available for discovery. Keep secrets and private code out of queries.
 
 ## What other MCP tools do
 
-An external MCP tool may give the model a capability it would not otherwise have, such as:
-
-- reading from a database;
-- calling GitHub APIs;
-- fetching documentation from a service;
-- creating calendar events;
-- querying or changing another system.
-
-Those tools expand what the assistant can do in the world. Their permissions, network behavior, and write boundaries depend on each server. They are different from the deliberately narrow AAS MCP catalog/composition boundary.
+A repository server might let an agent read a diff and post a comment. A database server might expose a read-only query. Check the [tools each server offers](https://modelcontextprotocol.io/docs/learn/server-concepts) and the account permissions behind them. For a review that needs only the supplied diff, leave write access disabled.
 
 ## What the CLI does
 
-The `aas` CLI is the explicit operational interface for:
-
-- catalog status and updates;
-- MCP configuration;
-- validation and composition of an agent-selected stack;
-- manifest validation;
-- plan creation and read-only diagnostics.
-
-The durable artifact is `aas-stack.json`, which pins catalog identity, targets, the project profile, and exact skill IDs. The agent proposes it; the user reviews it. It has no Core selection policy. `stack validate` checks it, and `stack plan` creates an immutable preview bound to the observed managed state and exact operations.
-
-`stack apply` and `stack recover` exist only for controlled preview development. They are experimental, disabled by default, and are not supported or certified preview safety claims.
-
-## The easiest mental model
-
-- **Skills provide the operating guidance.**
-- **AAS MCP gives the agent complete catalog access and records the selection the agent makes.**
-- **`aas-stack.json` records what the user approved.**
-- **The CLI validates and previews the lifecycle.**
-- **Other MCP servers provide access to outside systems.**
+The local AAS CLI validates `aas-stack.json` against its catalog and [previews a plan](aas-core.md#validate-and-preview-the-plan) for a specific target. The manifest contains the project profile, targets and selected IDs. Ask the agent to explain its choices before you save them. Review the [separate installer preview](aas-core.md#use-the-reviewed-selection) before copying files.
 
 ## Which path should you start with?
 
-Start with **AAS Core** when:
+For a one-off review, give the agent the patch and a clear request. When you need the same procedure across reviews, try a [single skill](getting-started.md#install-one-skill-from-github) or a [pack](plugins.md). If several parts of the project need different procedures, [compare candidates and build a stack](choosing-agent-skills.md).
 
-- you use Codex or Claude with local MCP support;
-- you want the agent to compose a small stack from project evidence;
-- you need complete catalog access and a reproducible manifest of the agent's exact selection;
-- you want a reviewable plan before any skill changes.
-
-Start with a **direct skill or specialized plugin** when:
-
-- the host does not yet have a native AAS MCP configuration adapter;
-- you already know the exact skill or fixed domain pack you want;
-- you prefer manual invocation without a managed stack lifecycle.
-
-Add **other MCP tools** when the work needs live access to APIs, services, databases, or hosted platforms. A stack can contain skills that guide those integrations without granting the external permissions itself.
+> Review this diff using the code review checklist. For each finding, give a file, line, likely user impact and a way to reproduce the issue. Flag missing context. Leave files unchanged and keep the review in this conversation.
 
 ## Preview limits
 
-AAS Core helps Codex and Claude search and read the complete local catalog, choose exact skill IDs, and preserve them in a reproducible stack. Metadata may be reported as unknown, but it is informational and never blocks selection or use. Apply and recovery remain experimental.
-
-## Good next reads
-
-- [AAS Core](aas-core.md)
-- [Getting Started](getting-started.md)
-- [FAQ](faq.md)
-- [Bundles](bundles.md)
-- [Workflows](workflows.md)
-- [Plugins for Claude Code and Codex](plugins.md)
+A valid stack means Core could check the structure, catalog identity and skill IDs. You still need to verify that each skill fits your task. Planning can write a requested plan file and leaves the target skills unchanged. Core apply and recovery remain experimental.

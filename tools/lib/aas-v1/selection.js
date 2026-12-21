@@ -4,8 +4,37 @@ const { validateInstance } = require("./schema-validator");
 const { getSkill } = require("./search");
 const { validateManifest } = require("./stack");
 
+function validateSelection(input) {
+  const code = "AAS_SELECTION_INPUT_INVALID";
+  let issues = [];
+  try {
+    validateInstance("selection-input.schema.json", input, code, "invalidInput");
+  } catch (error) {
+    if (error.code !== code || !error.details?.issues?.length) throw error;
+    issues = error.details.issues;
+  }
+  // JSON Schema counts code points, but the manifest bounds UTF-16 units.
+  // Include all affected fields in the same sanitized validation response.
+  for (const field of ["goals", "languages", "frameworks", "constraints"]) {
+    const values = input?.profile?.[field];
+    if (!Array.isArray(values) || values.length > 32 || issues.length >= 32) continue;
+    const path = "profile." + field + "[]";
+    if (values.some(value => typeof value === "string" && value.length > 128) &&
+        !issues.some(issue => issue.field === path && issue.keyword === "maxLength")) {
+      issues.push({ field: path, keyword: "maxLength", limit: 128 });
+    }
+  }
+  if (issues.length) {
+    const error = new Error(code);
+    error.code = code;
+    error.category = "invalidInput";
+    error.details = { issues };
+    throw error;
+  }
+}
+
 function composeStack(catalog, input) {
-  validateInstance("selection-input.schema.json", input, "AAS_SELECTION_INPUT_INVALID", "invalidInput");
+  validateSelection(input);
   const targets = input.targets || [{ host: "codex", scope: "project" }];
   const selected = input.skillIds.map((id) => getSkill(catalog, id));
   const profile = {

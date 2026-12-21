@@ -51,11 +51,15 @@ describe('SEO helpers', () => {
     expect(DEFAULT_TOP_SKILL_COUNT).toBe(180);
   });
 
-  it('builds homepage metadata with the canonical AAS Core preview message', () => {
+  it('keeps the catalog title stable during loading and the count in the description', () => {
     const meta = buildHomeMeta(10);
 
     expect(meta.title).toContain('Skill Catalog');
-    expect(meta.title).toContain('10+ reusable skills');
+    expect(meta.title).toBe(buildHomeMeta(0).title);
+    expect(meta.title).toBe(buildHomeMeta(3885).title);
+    expect(meta.title).toContain('Claude Code, Codex & Cursor');
+    expect(meta.description).toMatch(/^Search 10\+ reusable agent skills by task/);
+    expect(buildHomeMeta(0).description).not.toContain('0+');
     expect(meta.description).toContain('inspect requirements and sources');
     expect(meta.description).toContain('10+ reusable agent skills');
     expect(meta.canonicalPath).toBe('/core');
@@ -114,7 +118,8 @@ describe('SEO helpers', () => {
     const meta = buildSkillMeta(skill, '/skill/react-patterns');
 
     expect(meta.title).toContain('react-patterns');
-    expect(meta.description).toBe('Learn practical React patterns.');
+    expect(meta.description).toMatch(/^Learn practical React patterns\. Review .*@react /);
+    expect(meta.description.length).toBeLessThanOrEqual(160);
     expect(meta.ogDescription).toBe(meta.description);
     expect(meta.canonicalPath).toBe('/skill/react-patterns');
     expect(meta.ogTitle).toContain('@react-patterns');

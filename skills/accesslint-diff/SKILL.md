@@ -4,6 +4,9 @@ description: "Diff a live page's accessibility violations against a baseline —
 risk: safe
 source: "https://github.com/AccessLint/skills"
 date_added: "2026-06-02"
+license: MIT
+license_source: "https://github.com/accesslint/skills/blob/284bcaf6c22b5493d57946aabe26ddfd414c5e70/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/accesslint/skills/blob/284bcaf6c22b5493d57946aabe26ddfd414c5e70/plugins/accesslint/skills/diff/SKILL.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 ## When to Use

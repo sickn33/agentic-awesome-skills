@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest';
 import Sponsors from '../Sponsors';
 
 describe('sponsors page', () => {
+  it('links both Thordata controls to the Sponsors campaign', () => {
+    render(<Sponsors />);
+    const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Sponsors';
+    for (const name of ['Thordata', 'Explore Thordata →']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
   it('recognizes all six OSS programs with official links and locally served marks', () => {
     render(<Sponsors />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sponsors & Supporters');

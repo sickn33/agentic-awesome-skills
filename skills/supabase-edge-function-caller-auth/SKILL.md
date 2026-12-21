@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-18"
 author: getshipready
 tags: [supabase, edge-functions, jwt, auth, lovable, security]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8fd48e718e38d26d66ff75e6f5dcaefb2bd44e78/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2395. Code and third-party material have separate terms."
 ---
 
 # Supabase Edge Function Caller Auth

@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, engage]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d2446ac9762f52828dd3608b1a48d83c71715f8b/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1691. Code and third-party material have separate terms."
 ---
 
 # Events & Activities
@@ -239,7 +242,7 @@ Attendance % is `100 * Attended Count / RSVP Count` for this template; leave it 
 | 12 | Currency | `text` | `VARCHAR(255)` | `string` | Text | `INR` |
 | 13 | RSVP Count | `number` | `NUMERIC` | `number` | Number | `38` |
 | 14 | Attended Count | `number` | `NUMERIC` | `number` | Number | `38` |
-| 15 | Attendance % | `number` | `NUMERIC` | `number` | Number | `96` |
+| 15 | Attendance % | `number` | `NUMERIC` | `number` | Number | `100` |
 | 16 | Feedback Score | `number` | `NUMERIC` | `number` | Number | `4` |
 | 17 | Linked Calendar Entry | `relation` | `VARCHAR(255)` | `string` | Relation (link to the target database) | `CAL-2026-W03` |
 | 18 | Status | `select` | `VARCHAR(100)` | `string` | Select (add options after import) | `Held` |

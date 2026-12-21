@@ -4,6 +4,9 @@ description: "Convex reactive backend expert: schema design, TypeScript function
 risk: safe
 source: "https://docs.convex.dev"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1f9d51f99f2aaa492d5872aa5607f123e63f9e35/LICENSE"
+license_attribution: "Guide submitted by chauey in PR #152. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Convex

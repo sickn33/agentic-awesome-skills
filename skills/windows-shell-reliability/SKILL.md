@@ -4,6 +4,9 @@ description: "Reliable command execution on Windows: paths, encoding, and common
 risk: safe
 source: community
 date_added: "2026-03-19"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c66ecff720fb1e49a1ab8865cb3a3de56a7091dd/skills/windows-shell-reliability/SKILL.md"
+license_attribution: "PR #386 by terryspitz was submitted from an MIT-only tree after the target added separate content terms. Confirm the applicable terms for the guide."
 ---
 
 # Windows Shell Reliability Patterns

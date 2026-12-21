@@ -50,10 +50,10 @@ export const SkillCard = React.memo(({ skill, starCount, matchExplanation, short
             type="button"
             className={`skill-row__shortlist ${shortlisted ? 'is-active' : ''}`}
             aria-pressed={shortlisted}
-            aria-label={shortlisted ? 'In shortlist' : 'Add to shortlist'}
+            aria-label={shortlisted ? `Remove from shortlist · ${skill.name}` : `Add to shortlist · ${skill.name}`}
             onClick={() => onToggleShortlist(skill.id)}
           >
-            <span>{shortlisted ? 'In shortlist' : 'Add to shortlist'}</span>
+            <span>{shortlisted ? 'Remove from shortlist' : 'Add to shortlist'}</span>
           </button>
         )}
         <SkillStarButton

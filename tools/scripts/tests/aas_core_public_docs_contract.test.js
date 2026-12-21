@@ -100,6 +100,8 @@ assert.ok(setupGuide.includes('git -C "$AAS_SOURCE" rev-parse HEAD'));
 assert.ok(setupGuide.includes('npm --prefix "$AAS_SOURCE" ci --omit=dev --ignore-scripts'));
 for (const slug of ["aas-core", "codex-cli-skills", "claude-code-skills"]) {
   const guide = fs.readFileSync(path.join(repoRoot, "docs/users", slug + ".md"), "utf8");
+  assert.ok(guide.includes('mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"'),
+    slug + " must support a home without a cache parent");
   assert.ok(guide.includes(checkoutAnchor), `${slug} must link to the checkout prerequisites`);
   assert.ok(guide.includes(`${localCli} mcp configure`), `${slug} must configure MCP from the checkout`);
   assert.match(guide, /npm publication of `aas_core` is permanently disabled/);

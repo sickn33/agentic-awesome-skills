@@ -9,7 +9,13 @@
     "slug": "aas-core",
     "title": "AAS Core",
     "group": "Start here",
-    "description": "Use the local AAS Core CLI and MCP to search skills, record an agent-selected stack, validate its manifest, and preview a plan before separate installation."
+    "description": "Configure the AAS Core MCP server for Codex or Claude Code. Use the CLI to search skills, validate a stack and preview a local installation plan."
+  },
+  {
+    "slug": "choosing-agent-skills",
+    "title": "Choosing agent skills for developers",
+    "group": "Start here",
+    "description": "Choose skills for a development project, compare debugging and testing workflows, and build a reviewable skill stack with Codex or Claude Code."
   },
   {
     "slug": "usage",
@@ -43,9 +49,9 @@
   },
   {
     "slug": "skills-vs-mcp-tools",
-    "title": "Skills and MCP tools",
+    "title": "Skills, system prompts and MCP tools",
     "group": "Concepts",
-    "description": "Compare reusable skill instructions, local AAS MCP catalog access, external MCP tools, and CLI commands. Choose a starting path and understand preview limits."
+    "description": "Compare skills, system prompts and MCP tools with a code review example. See what the remote AAS Core plugin and local server can read or change."
   },
   {
     "slug": "discovery-manifest",
@@ -58,6 +64,12 @@
     "title": "Next.js App Router code review playbook",
     "group": "Workflows and plugins",
     "description": "Review a Next.js App Router pull request with a reusable checklist, a worked cache example, and a prompt for Claude Code or Codex. Report findings with evidence."
+  },
+  {
+    "slug": "marketing-skills",
+    "title": "AI agent skills for marketing",
+    "group": "Workflows and plugins",
+    "description": "Choose a marketing skill for SEO, analytics, landing pages, copy or A/B testing. Work through a signup example with sample data and no account access."
   },
   {
     "slug": "plugins",
@@ -81,7 +93,7 @@
     "slug": "specialized-plugin-roadmap",
     "title": "Plugin roadmap",
     "group": "Workflows and plugins",
-    "description": "Review AAS specialized plugin coverage, composition decisions, and verification notes. Compare related plugins and understand the documented scope of each pack."
+    "description": "See how AAS groups related skills into specialized plugins, which packs share a workflow, and what maintainers check before expanding the collection."
   },
   {
     "slug": "codex-cli-skills",
@@ -123,7 +135,7 @@
     "slug": "security-and-antivirus",
     "title": "Security and antivirus",
     "group": "Help and safety",
-    "description": "Understand AAS trust boundaries, review skills before installation, and respond to antivirus warnings. Use safer operating defaults for third-party instructions."
+    "description": "Inspect skill files and permissions, verify a release commit, preview the destination and respond to antivirus warnings before activating a skill."
   },
   {
     "slug": "security-skills",
@@ -147,13 +159,19 @@
     "slug": "faq",
     "title": "Frequently asked questions",
     "group": "Help and safety",
-    "description": "Find answers about Agentic Awesome Skills, including installation, supported agents, security, skill usage, troubleshooting, and contributing to the open library."
+    "description": "Learn how to install and use Agentic Awesome Skills, check compatibility with your coding agent, resolve common setup problems and contribute a skill."
+  },
+  {
+    "slug": "aas-vs-skills-sh",
+    "title": "Agentic Awesome Skills vs skills.sh",
+    "group": "Comparisons",
+    "description": "Compare Agentic Awesome Skills and skills.sh for discovery, installation and review. See how a project stack differs from a skills CLI lockfile."
   },
   {
     "slug": "agentic-awesome-skills-vs-awesome-claude-skills",
-    "title": "Comparing skill libraries",
+    "title": "AAS vs VoltAgent Claude Code Skills",
     "group": "Comparisons",
-    "description": "Compare Agentic Awesome Skills with VoltAgent Awesome Agent Skills, including discovery, local stack selection, supported agents, and the tradeoffs of each library."
+    "description": "Compare the AAS release catalog with VoltAgent Claude Code Skills. Check the publisher, revision and permissions when a skill appears in both places."
   },
   {
     "slug": "best-claude-code-skills-github",

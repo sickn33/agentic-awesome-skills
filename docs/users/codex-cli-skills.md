@@ -5,19 +5,20 @@ Codex skills give your agent a repeatable procedure for tasks such as planning a
 - **Know which skill you need?** [Install one skill](#direct-install-and-plugins) and try it on a small task.
 - **Want a set of related skills?** [Compare Codex plugins](plugins.md) and pick a pack.
 - **Want Codex to choose skills for your codebase?** [Set up local AAS Core](#aas-core-with-codex) to review its selection before installing anything.
+- **Still comparing skills?** [Match a starter skill to your task](#best-starter-skills-for-codex-cli).
 
 ## Direct install and plugins
 
 Start in a Git repository with [GitHub CLI](https://cli.github.com/) installed and signed in. Preview the instructions for [concise-planning](https://aaskills.tech/skill/concise-planning/), a skill that turns a feature request into a checklist.
 
 ```bash
-gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v22.8.0
+gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v22.9.0
 ```
 
 Review the files and any scripts first. If you approve, install the same release for this project.
 
 ```bash
-gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v22.8.0
+gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v22.9.0
 ```
 
 ### Verify the install
@@ -36,7 +37,7 @@ In the Codex app, ask Codex to use the concise-planning skill with the same requ
 For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). The [AAS Core plugin guide](https://aaskills.tech/plugins/aas-core/) includes a sample prompt and explains why some skills are available for discovery only. The steps below configure the complete local catalog.
 
 > [!IMPORTANT]
-> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.8.0`. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.9.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -60,17 +61,17 @@ These shell examples are for macOS and Linux. On native Windows, use PowerShell 
 
 ## 1. Preview the MCP configuration
 
-Set the paths and preview the proposed change. This creates the configuration parent directory if needed; the preview itself does not write the host configuration or install the managed runtime.
+Set the paths and preview the proposed change. Create the parent directories for the configuration and cache first. The preview itself does not write the host configuration or install the managed runtime.
 
 <!-- aas-agent-setup:codex:preview -->
 ```bash
 AAS_CONFIG="$HOME/.codex/config.toml"
 AAS_CACHE="$HOME/.cache/aas"
 AAS_BACKUP="$HOME/.aas-mcp-backups"
-mkdir -p "$(dirname "$AAS_CONFIG")"
+mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 22.8.0 \
+  --host codex --scope user --version 22.9.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -86,7 +87,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 22.8.0 \
+  --host codex --scope user --version 22.9.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
   --approve "$AAS_APPROVAL"
@@ -174,11 +175,16 @@ The [Core reference](aas-core.md) explains evidence exports, advanced configurat
 
 ## Best starter skills for Codex CLI
 
-- [`brainstorming`](../../skills/brainstorming/): clarify requirements before touching code.
-- [`concise-planning`](../../skills/concise-planning/): turn ambiguous work into an atomic execution plan.
-- [`test-driven-development`](../../skills/test-driven-development/): structure changes around red-green-refactor.
-- [`lint-and-validate`](../../skills/lint-and-validate/): keep quality checks close to the implementation loop.
-- [`create-pr`](../../skills/create-pr/): wrap up work cleanly once implementation is done.
+Choose the Codex skill that addresses the next decision in your project. For the CSV example above, a useful plan and a passing test answer different questions.
+
+| What you need | Skill to inspect | How to check its work |
+| --- | --- | --- |
+| Clarify the export requirements | [brainstorming](https://aaskills.tech/skill/brainstorming/) | Confirm who opens the CSV, in which program and with which delimiter. |
+| Plan an agreed feature | [concise-planning](https://aaskills.tech/skill/concise-planning/) | Check that the plan covers quoting, compatibility and tests. |
+| Protect the expected behavior | [test-driven-development](https://aaskills.tech/skill/test-driven-development/) | Verify a round trip preserves `Rome, Italy` as one field. |
+| Check the patch locally | [lint-and-validate](https://aaskills.tech/skill/lint-and-validate/) | Ask for the actual check commands, exit results and any skipped checks. |
+
+If existing exports already lose data, start with [a debugging comparison](choosing-agent-skills.md) to isolate the failure. Once the checks pass, [pr-writer](https://aaskills.tech/skill/pr-writer/) can help prepare a pull request using the GitHub CLI. Approve publication separately.
 
 ## Example Codex CLI prompts
 
@@ -199,7 +205,7 @@ Use $test-driven-development to add tests before changing this parser.
 ```
 
 ```text
-Use $create-pr once everything is passing and summarize the user-facing changes.
+Use $pr-writer to draft a pull request summary and checklist. Do not publish it.
 ```
 
 ## What to do next

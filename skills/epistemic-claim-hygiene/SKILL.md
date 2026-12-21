@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: cirwel
 tags: [documentation, verification, epistemic-hygiene, research-claims, technical-writing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/72e2f5476d3a229ad13601d868af45eac0592e1c/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by cirwel in PR #2678. Code, cited works and third-party material have separate terms."
 ---
 
 # Epistemic Claim Hygiene

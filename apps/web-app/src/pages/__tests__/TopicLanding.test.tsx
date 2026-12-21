@@ -32,7 +32,7 @@ describe('TopicLanding', () => {
     });
 
     expect(screen.getByRole('heading', { level: 1, name: /Antigravity CLI skills/i })).toBeInTheDocument();
-    expect(screen.getByText(/Search intent covered/i)).toBeInTheDocument();
+    expect(screen.getByText(/Topics in this guide/i)).toBeInTheDocument();
     expect(screen.getByText(/Related topic guides/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Recommended skills for this workflow/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /@Antigravity Agent Manager/i })).toHaveAttribute(

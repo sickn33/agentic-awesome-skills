@@ -4,6 +4,9 @@ description: "To provide a comprehensive reference for configuring and using Cla
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide as credited in the original guide. Retain LICENSE for the cited material. AAS additions and the Claude Code product have separate terms."
 ---
 
 # Claude Code Guide

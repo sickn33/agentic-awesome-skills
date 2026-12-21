@@ -9,6 +9,8 @@ date_added: "2026-10-29"
 author: zambodotdev
 tags: [mcp, tools, handover, receipts, memory, continuity]
 tools: [claude, cursor, codex, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2184"
 ---
 
 # Zambo

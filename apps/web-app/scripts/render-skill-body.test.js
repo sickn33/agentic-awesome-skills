@@ -5,7 +5,9 @@ import { renderSkillBody, setRootFallback } from './render-skill-body.js';
 describe('initial skill HTML', () => {
   it('includes instructions, tables, code and stable anchors without YAML metadata', () => {
     const html = renderSkillBody('---\nname: sample\nrisk: safe\n---\n# Sample\n\n## When to Use\n\nInspect the full project.\n\n| Input | Output |\n| --- | --- |\n| Code | Review |\n\n```js\nconst value = 1;\n```\n\n[Jump](#when-to-use)', 'skills/sample', 'https://aaskills.tech/skill/sample/');
-    expect(html).toContain('id="when-to-use"');
+    expect(html).not.toContain('<h1');
+    expect(html).toContain('<h2 id="sample">Sample</h2>');
+    expect(html).toContain('<h3 id="when-to-use">When to Use</h3>');
     expect(html).toContain('Inspect the full project.');
     expect(html).toContain('<table>');
     expect(html).toContain('const value = 1;');

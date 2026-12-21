@@ -8,7 +8,7 @@ export function catalogReturnTo(state: unknown): string {
   const candidate = state && typeof state === 'object' && 'catalogReturnTo' in state
     ? state.catalogReturnTo : undefined;
   return typeof candidate === 'string' && /^\/core\/?(?:\?[^#]*)?$/.test(candidate)
-    ? candidate : '/core';
+    ? candidate : '/core/';
 }
 
 export function catalogNavigationState(location: CatalogLocation): { catalogReturnTo: string } {

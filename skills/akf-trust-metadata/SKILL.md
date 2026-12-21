@@ -12,6 +12,9 @@ tags:
 - compliance
 - file-format
 - ai-native
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7751f14d53a29209376c01905b6b2d1d1ea00340/LICENSE-CONTENT"
+license_attribution: "Guide submitted by HMAKT99 in PR #406. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # AKF — The AI Native File Format

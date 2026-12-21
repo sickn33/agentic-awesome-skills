@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-26"
 author: ozko00
 tags: [japan, tax, freelance, furusato-nozei, ideco, finance, cli]
+license: MIT
+license_source: "https://github.com/ozko00/setsuzei/blob/489450c7b8ee8752c11523f87dbae82b2a8a2252/LICENSE"
+license_attribution: "Adapted from ozko00/setsuzei for AAS. See LICENSE for the upstream notice."
 ---
 
 # Setsuzei: Japanese Year-End Tax Savings Estimate

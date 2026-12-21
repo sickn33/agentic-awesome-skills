@@ -9,6 +9,9 @@ date_added: "2026-10-27"
 author: Swpn0neel
 tags: [bifrost, ai-gateway, llm-gateway, openai-compatible, mcp-gateway, llm-routing]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d349618a916594ef489d8e9e1707fbf260dde9ea/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2172. Code and third-party material have separate terms."
 ---
 
 # Bifrost AI Gateway

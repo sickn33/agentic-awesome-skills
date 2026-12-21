@@ -232,6 +232,9 @@ textarea {
   right: 0;
   display: grid;
   min-width: 210px;
+  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
   border: 1px solid var(--stroke-subtle);
   background: var(--surface-card);
   box-shadow: var(--shadow-medium);

@@ -569,6 +569,14 @@ test("runtime discovery verifies bytes, rejects ambiguity, and never downloads o
   await assert.rejects(core.cache.resolveUniqueRuntime(options), { code: "AAS_RUNTIME_RESOLVER_LIMIT" });
 });
 
+test("the current full checkout fits without relaxing downloaded archive limits", async () => {
+  const inspected = await core.cache.inspectLocalRuntimeCheckout({ sourceRoot: path.resolve(__dirname, "../../..") });
+  assert.ok(inspected.parsed.entries.some(entry => entry.path === "package/skills/brainstorming/SKILL.md"));
+  assert.equal(core.cache.MAX_CHECKOUT_PATHS, 40_000);
+  assert.equal(core.cache.RUNTIME_ARCHIVE_LIMITS.maxEntries, 20_000);
+  assert.equal(core.cache.RUNTIME_ARCHIVE_LIMITS.maxExpandedTotalBytes, 192 * 1024 * 1024);
+});
+
 test("runtime archive entry budget admits catalog growth and rejects excess", () => {
   const limit = core.cache.RUNTIME_ARCHIVE_LIMITS.maxEntries;
   const entries = Array.from({ length: limit }, (_, i) => [`package/skills/fixture-${i}/SKILL.md`, "x"]);
