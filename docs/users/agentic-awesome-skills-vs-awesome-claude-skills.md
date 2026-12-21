@@ -16,4 +16,6 @@ Agentic Awesome Skills (AAS), formerly Antigravity Awesome Skills, maintains thi
 
 Start with a single task, such as a [Next.js code review](nextjs-app-router-code-review.md). Compare the instructions against the installed framework version. Check the dependencies, read the license and inspect any scripts in both copies. Two entries with a similar name can refer to different revisions or adaptations.
 
-Then run the same review with the same permissions. Keep the candidate that produces a finding you can reproduce, or clearly explains which evidence is missing. To explore other discovery methods, see [Claude Code skills on GitHub](best-claude-code-skills-github.md) and [AAS vs skills.sh](aas-vs-skills-sh.md).
+Then run the same review with the same permissions. Keep the candidate that produces a finding you can reproduce, or clearly explains which evidence is missing. See [Claude Code skills on GitHub](best-claude-code-skills-github.md) for other collections.
+
+If you need to install or restore skills with the skills CLI, see [AAS vs skills.sh](https://aaskills.tech/docs/aas-vs-skills-sh/) for the difference between a project lockfile and an AAS stack manifest.

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 19, 2026
+Last updated: December 21, 2026
 
 This policy applies to the Agentic Awesome Skills (AAS) open-source repository, its packaged skills and plugins, and the companion catalog at <https://aaskills.tech/>.
 
@@ -11,6 +11,12 @@ AAS skills-only plugins are local instruction bundles. They do not create an AAS
 The agent client that installs a plugin processes prompts, files, and generated output under that client's own privacy terms and settings. Some bundled skills explain how to use third-party tools or services. Those services receive data only when the user or agent client separately enables and invokes them, and their own privacy terms apply. AAS does not receive that third-party traffic.
 
 Do not place secrets or personal data in prompts, examples, issue reports, or public discussions unless the chosen client and destination are appropriate for that information.
+
+## AAS Core remote MCP service
+
+When you use the remote AAS Core plugin in Codex or ChatGPT, your client sends tool arguments to Cloudflare. Ordinary MCP 2026-07-28 requests have no saved transport session. Older sessions and optional audited selections use SQLite in Cloudflare Durable Objects and are usable for 20 minutes from creation. Ending a transport session does not end a separate audited selection.
+
+When the external rate limiter is enabled, Neon Postgres in Frankfurt receives pseudonymous usage data for abuse prevention and tool statistics. The service excludes raw IP addresses, tool arguments, search terms and selection evidence from these queries. See [AAS Core privacy](https://aaskills.tech/plugins/aas-core/privacy/) for retention and deletion details and the [remote endpoint notice](https://aas-core.aas-core-remote.workers.dev/privacy) for the service specification.
 
 ## Hosted catalog
 

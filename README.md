@@ -255,7 +255,7 @@ Bundles suggest related skills; workflows describe the order to use them. They a
 
 Explore the complete library in the [hosted catalog](https://aaskills.tech/core/) or [`CATALOG.md`](CATALOG.md). The canonical playbooks live in [`skills/`](skills/); [`skills_index.json`](skills_index.json) provides machine-readable discovery. Use [Getting Started](docs/users/getting-started.md) and [Usage](docs/users/usage.md) for first steps, or the [Workbench](https://aaskills.tech/workbench/) to inspect a saved Core stack and plan in your browser.
 
-For narrower comparisons, see [Claude Code skills](docs/users/best-claude-code-skills-github.md), [Cursor skills](docs/users/best-cursor-skills-github.md), and the [library comparison](docs/users/agentic-awesome-skills-vs-awesome-claude-skills.md).
+Compare [AAS vs skills.sh](https://aaskills.tech/docs/aas-vs-skills-sh/) for discovery, installation and project lockfiles, or [AAS vs VoltAgent](docs/users/agentic-awesome-skills-vs-awesome-claude-skills.md) for curated Claude Code skills. For editor-specific examples, see [Claude Code skills](docs/users/best-claude-code-skills-github.md) and [Cursor skills](docs/users/best-cursor-skills-github.md).
 
 ## Troubleshooting
 

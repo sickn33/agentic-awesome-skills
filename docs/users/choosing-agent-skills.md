@@ -36,6 +36,8 @@ A stack records the skills your agent selected for a project. Use [local AAS Cor
 
 The [hosted plugin for Codex and ChatGPT](https://aaskills.tech/plugins/aas-core/) can help compare candidates without a local setup. Some entries are available for discovery only. Keep private code out of queries. The plugin cannot inspect your local repository or install files.
 
+If your team already uses the skills CLI, [compare AAS and skills.sh](aas-vs-skills-sh.md) to decide when you need a project lockfile, a stack manifest or both.
+
 ## When should I skip a skill?
 
 For a one-off explanation, ask a direct question. For a rule that must hold on every commit, use an automated check in the project. If a candidate requires credentials or a service you cannot authorize, choose another procedure or work from a sanitized example. A skill alone cannot supply missing permissions or prove that a change works.

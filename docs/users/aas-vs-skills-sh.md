@@ -23,6 +23,10 @@ Treat the two files as separate records. AAS Core checks catalog IDs and targets
 
 Before installing, inspect any scripts and decide which project directory or agent should receive the skill. Follow the [AAS review checklist](security-and-antivirus.md) or the [skills CLI documentation](https://www.skills.sh/docs/cli), including the telemetry settings.
 
+## Where can I find a curated list for Claude Code?
+
+If you want to browse skills by team or topic before choosing a source, see [AAS vs VoltAgent Claude Code Skills](agentic-awesome-skills-vs-awesome-claude-skills.md). That guide walks through checking the upstream repository and comparing two copies of a skill.
+
 ## Sources and scope
 
 The AAS project maintains this comparison. We checked the [skills.sh documentation](https://www.skills.sh/docs), [FAQ](https://www.skills.sh/docs/faq) and [open-source CLI](https://github.com/vercel-labs/skills) on December 21, 2026. The comparison covers documented workflows. We have no head-to-head performance measurements.
