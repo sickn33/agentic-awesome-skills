@@ -344,6 +344,7 @@ Key source families include:
 
 - **[busabase/skills](https://github.com/busabase/skills)**: MIT source for the `busabase` skill — authorized MCP workspace operations, permission-aware ChangeRequests, and canonical-versus-pending readback.
 - **[jcaiagent7143-ui/linkdigest-mcp](https://github.com/jcaiagent7143-ui/linkdigest-mcp)**: Official LinkDigest source for the `linkdigest-social-link-reader` skill - read one public Xiaohongshu, Douyin, TikTok, YouTube, X or WeChat article link into text (transcript, image text, key points with checked quotes, coverage receipt) through the paid hosted LinkDigest API or MCP server with the user's own key (MIT).
+- **[Tains-Max/orca-starter](https://github.com/Tains-Max/orca-starter)**: MIT-licensed plain-Markdown Agent Skill (`SKILL.md` + `1+3` on-demand `references/` in EN/ZH) for Claude Code, Codex, Cursor, Windsurf, Antigravity, and Orca covering a 3-question quota leak check, 4-gate pre-proposal self-checks, 6 hard safety red lines, true-vs-shared quota-pool offloading, and a persistent Never-Again list with zero background daemons or telemetry. _Disclosure: submitted by the upstream maintainer (`Tains-Max`)._
 
 - **[metalbear-co/skills](https://github.com/metalbear-co/skills)**: Official mirrord skills source for the `mirrord` skill - run a local process inside a live Kubernetes pod's network, env and traffic, with confirmation before traffic-stealing or cluster-modifying steps (MIT).
 
