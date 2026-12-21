@@ -9,7 +9,7 @@
     "slug": "aas-core",
     "title": "AAS Core",
     "group": "Start here",
-    "description": "Use the local AAS Core CLI and MCP to search skills, record an agent-selected stack, validate its manifest, and preview a plan before separate installation."
+    "description": "Configure the AAS Core MCP server for Codex or Claude Code. Use the CLI to search skills, validate a stack and preview a local installation plan."
   },
   {
     "slug": "choosing-agent-skills",

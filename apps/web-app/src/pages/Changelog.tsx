@@ -1,3 +1,4 @@
+import { informationMetadata } from '../utils/pageMetadata.js';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import Markdown from 'react-markdown';
@@ -41,7 +42,11 @@ async function loadArchive(signal: AbortSignal) {
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 export default function Changelog() {
-  usePageMeta({ title: 'Changelog | AAS', description: pages.find(page => page.path === '/changelog/')!.description, canonicalPath: '/changelog/', jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Changelog', url }) });
+  const page = pages.find(entry => entry.path === '/changelog/')!;
+  usePageMeta({
+    ...informationMetadata(page),
+    jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, url }),
+  });
   const [params] = useSearchParams();
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('all');

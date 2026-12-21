@@ -1,9 +1,10 @@
+import { catalogMetadata, guideTitle, informationMetadata } from '../src/utils/pageMetadata.js';
 import { buildSimilarSkills, relatedTask } from '../src/utils/similarSkills.js';
 import { webSkillSources } from './web-skill-sources.js';
 import { CoreComparison } from '../src/utils/coreComparison.js';
 import { buildResearchRoute } from './research.js';
 import { guideSkillId, skillCatalogId, skillSourcePath } from '../src/utils/releaseLinks.js';
-import { buildSkillDescription, writingGuide } from '../src/utils/skillDescription.js';
+import { buildSkillDescription, exampleForSkill } from '../src/utils/skillDescription.js';
 import { buildFaqItems } from '../src/utils/catalogFaq.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -411,6 +412,7 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
   const markdown = await fs.promises.readFile(sourcePath, 'utf8');
   const catalog = reviewedTargets(skill.id, skillMap);
   const alternative = relatedTask(skill.id, skillMap);
+  const example = exampleForSkill(skill.id);
   const similar = findSimilar(skill.id, catalog).map(entry => ({
     href: routeToUrl(`/skill/${encodeURIComponent(entry.id)}`, siteBaseUrl),
     label: `Compare @${entry.id}`,
@@ -423,8 +425,8 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
       { href: routeToUrl('/directory', siteBaseUrl), label: 'All skills A–Z' },
       ...(alternative ? [{ href: routeToUrl('/skill/' + alternative.id, siteBaseUrl), label: alternative.label }] : []),
       ...similar,
-      ...(writingGuide.ids.includes(skill.id)
-        ? [{ href: new URL(writingGuide.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: writingGuide.label }]
+      ...(example
+        ? [{ href: new URL(example.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: example.label }]
         : []),
       ...relatedLinks,
     ],
@@ -503,8 +505,7 @@ function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
 function buildHomeMeta({ catalogCount, imageUrl, canonicalUrl }) {
   const visibleCount = Math.max(catalogCount, HOME_CATALOG_COUNT_FALLBACK);
   const formattedCount = visibleCount.toLocaleString('en-US');
-  const title = `Skill Catalog | ${formattedCount}+ reusable skills | AAS`;
-  const description = `Explore ${formattedCount}+ reusable agent skills. Search, inspect requirements and sources, compare candidates, and hand exact IDs to your coding agent.`;
+  const { title, description } = catalogMetadata(visibleCount);
   const catalogBaseUrl = canonicalUrl.replace(/\/core\/?$/, '/').replace(/\/$/, '');
   const sourceCodeEntity = {
     '@context': 'https://schema.org',
@@ -1023,7 +1024,7 @@ async function main() {
     const routePath = doc ? `/docs/${doc.slug}` : '/docs';
     const action = doc ? guideActions[doc.slug] : { href: '/aas-core/#connect', label: 'Connect AAS Core' };
     const next = action ? `<nav aria-label="Next step"><a href="${escapeHtml(new URL(action.href.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href)}">${escapeHtml(action.label)}</a></nav>` : '';
-    const title = `${doc?.title || 'Documentation'} | ${SITE_NAME}`;
+    const title = guideTitle(doc);
     const content = doc ? fs.readFileSync(path.join(ROOT_DIR, `../../docs/users/${doc.slug}.md`), 'utf8') : '';
     if (doc && selectedGuides.has(doc.slug)) {
       const absolute = content.replace(/\]\(([a-z0-9-]+)\.md(#[^)]*)?\)/g, (_, slug, anchor = '') => {
@@ -1124,8 +1125,7 @@ async function main() {
       ? renderToStaticMarkup(createElement(CoreComparison, { base: siteBaseUrl })) : '';
     const fallback = `<main><p>${escapeHtml(page.title)}</p><h1>${escapeHtml(page.intro)}</h1><p>${escapeHtml(page.lede)}</p>${action}${comparison}${page.sections.map((section, index) => `<section id="section-${index}"><h2${sectionIds[index] ? ` id="${sectionIds[index]}"` : ''}>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>${section.links.map((link) => `<a href="${escapeHtml(link.href.startsWith('/') ? new URL(link.href.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href : link.href)}">${escapeHtml(link.label)}</a>`).join(' ')}</section>`).join('')}</main>`;
     await writePrerenderedRoute(page.path, template, {
-      title: `${page.title} | ${SITE_NAME}`,
-      description: page.description,
+      ...informationMetadata(page),
       canonicalUrl: routeToUrl(page.path, siteBaseUrl),
       ogImage: socialImage,
       jsonLd: [{

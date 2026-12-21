@@ -116,7 +116,8 @@ export function Home(): React.ReactElement {
   // state->URL effect from re-running on every navigation.
   const setSearchParamsRef = useLatest(setSearchParams);
 
-  usePageMeta(buildHomeMeta(skills.length));
+  const publishedCount = typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__ : 0;
+  usePageMeta(buildHomeMeta(skills.length || publishedCount));
 
   const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
 

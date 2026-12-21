@@ -1,3 +1,5 @@
+import { catalogMetadata, guideTitle, informationMetadata } from '../src/utils/pageMetadata.js';
+import { analyzeSitemap, assertPageTitles } from './verify-seo-assets.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -7,8 +9,17 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, 'dist', file), 'utf8');
 const skills = JSON.parse(read('skills.json'));
-const sitemapSkillIds = [...read('sitemap.xml').matchAll(/<loc>[^<]*\/skill\/([^/?#<]+)\/<\/loc>/g)]
-  .map(match => decodeURIComponent(match[1]));
+const sitemap = analyzeSitemap(read('sitemap.xml'));
+const data = file => JSON.parse(fs.readFileSync(path.join(root, 'src/data', file), 'utf8'));
+const expectedTitles = new Map([
+  ['/core/', catalogMetadata(skills.length).title],
+  ['/docs/', guideTitle()],
+  ...data('docs.json').map(doc => [`/docs/${doc.slug}/`, guideTitle(doc)]),
+  ...data('informationPages.json').map(page => [page.path, informationMetadata(page).title]),
+]);
+const titleCount = assertPageTitles(sitemap, path.join(root, 'dist'), expectedTitles);
+console.log(`Discovery verified: ${titleCount} distinct page titles and ${expectedTitles.size} matching app and social titles.`);
+const sitemapSkillIds = sitemap.skillUrls.map(url => decodeURIComponent(new URL(url).pathname.split('/').at(-2)));
 assert.deepEqual(sitemapSkillIds.sort(), skills.map(skill => skill.id).sort(),
   'Sitemap must list every active catalog skill exactly once and exclude retired entries');
 const report = JSON.parse(read('research/catalog.json'));
@@ -75,6 +86,13 @@ console.log(`Discovery verified: ${bundles.length} packs with valid skill links 
 
 const comparison = read('aas-core/index.html');
 assert.match(comparison, /<table>[\s\S]*reviewed bundles only[\s\S]*local plan[\s\S]*<\/table>/);
+for (const [source, destinations] of [
+  ['aas-core', ['/plugins/aas-core/privacy/', '/docs/choosing-agent-skills/', '/docs/aas-vs-skills-sh/']],
+  ['trust', ['/plugins/aas-core/privacy/', '/research/']],
+  ['docs/aas-vs-skills-sh', ['https://aaskills.tech/research/', 'https://aaskills.tech/research/catalog.json']],
+]) {
+  seoContent.assertPageContent(read(`${source}/index.html`), source, { baseUrl: canonicalRoot, linkPaths: destinations });
+}
 const reader = read('llms-full.txt');
 assert.ok(reader.startsWith(read('llms.txt').trim()));
 for (const slug of ['choosing-agent-skills', 'marketing-skills', 'skills-vs-mcp-tools', 'aas-vs-skills-sh']) {

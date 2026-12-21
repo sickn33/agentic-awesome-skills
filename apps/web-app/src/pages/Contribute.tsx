@@ -1,3 +1,4 @@
+import { informationMetadata } from '../utils/pageMetadata.js';
 import { Link } from 'react-router';
 import { GithubLogo, Heart, BookOpen, Code, ChatCircle, FileText } from '@phosphor-icons/react';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -13,7 +14,11 @@ const contributions = [
   { title: 'Test and share feedback', text: 'Try a skill in your agent. Report reproducible problems; use Discussions for questions and early ideas.', href: `${repo}/discussions`, label: 'Join the discussion', Icon: ChatCircle },
 ];
 export default function Contribute() {
-  usePageMeta({title:'Support & contribute | AAS',description:pages.find(page => page.path === '/contribute/')!.description,canonicalPath:'/contribute/', jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Support & contribute', url })});
+  const page = pages.find(entry => entry.path === '/contribute/')!;
+  usePageMeta({
+    ...informationMetadata(page),
+    jsonLd: (url: string) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, url }),
+  });
   return <div className="contribute-page brand-wrap">
     <header className="contribute-hero"><div><h1>Support AAS.<br/><span>Contribute to AAS.</span></h1><p>Sponsor maintenance, share a skill or improve the project.</p><div className="contribute-actions"><a className="contribute-button primary" href={`${import.meta.env.BASE_URL}contribute/#sponsor`}>Sponsor AAS</a><a className="contribute-button secondary" href={`${import.meta.env.BASE_URL}contribute/#contribute`}>Ways to contribute</a></div></div><div className="contribute-maintainer"><img src={`${import.meta.env.BASE_URL}maintainer-avatar.jpg`} width="96" height="96" alt=""/><div><span>Independently maintained by</span><a href="https://github.com/sickn33">Nick · @sickn33</a></div><p>Built with community contributions and credited upstream work.</p><Link to="/trust/">Trust & transparency</Link></div></header>
     <section className="contribute-funding" id="sponsor" aria-labelledby="funding-title"><div><h2 id="funding-title">Sponsor AAS</h2><p>Financial support helps with maintenance, skill reviews and releases.</p></div><div className="contribute-funding-actions"><a className="funding-link funding-github" href="https://github.com/sponsors/sickn33"><Heart size={32} aria-hidden="true"/><span><strong>Sponsor AAS</strong><small>On GitHub Sponsors</small></span></a><a className="funding-link funding-coffee" href="https://buymeacoffee.com/sickn33"><img src={`${import.meta.env.BASE_URL}sponsors/buy-me-a-coffee.svg`} width="32" height="40" alt=""/><span><strong>Buy me a coffee</strong><small>Support the maintainer</small></span></a></div></section>

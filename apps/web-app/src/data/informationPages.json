@@ -90,6 +90,10 @@
             "href": "https://github.com/sickn33/agentic-awesome-skills"
           },
           {
+            "label": "How AAS counts skills and risk labels",
+            "href": "/research/#methods"
+          },
+          {
             "label": "Contribution standards",
             "href": "https://github.com/sickn33/agentic-awesome-skills/blob/main/CONTRIBUTING.md"
           }
@@ -131,6 +135,10 @@
         "title": "Local tools and third parties",
         "body": "Skills-only plugins are local instruction bundles and do not independently collect telemetry. AAS Core’s local catalog discovery is read-only and offline-capable. Your agent client, model provider, and any services you enable handle data under their own policies. A skill mentioning a service does not grant access or include its fees.",
         "links": [
+          {
+            "label": "Remote AAS Core privacy",
+            "href": "/plugins/aas-core/privacy/"
+          },
           {
             "label": "Core reference",
             "href": "/docs/aas-core/"
@@ -570,7 +578,7 @@
     "path": "/aas-core/",
     "title": "AAS Core",
     "intro": "AAS Core",
-    "description": "Compare the AAS Core plugin for ChatGPT and Codex with local MCP setup. See which skill files each can read and how to preview a plan before installation.",
+    "description": "Let your agent compare skills for a project. See how the AAS Core plugin and local MCP server differ, then review the selection before installing anything.",
     "lede": "Your agent finds and chooses skills. AAS Core checks the selection and returns a stack for you to review before installation.",
     "sections": [
       {

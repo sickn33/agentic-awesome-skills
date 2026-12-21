@@ -37,6 +37,14 @@ If the journal reports an uncertain About update, read the current repository de
 
 Keep historical Research checkpoints and analytics exports dated. New Bing AI Performance exports, Search Console requests, directory changes and editorial posts stay outside the release. Never infer traffic or citations from an indexing receipt.
 
+### Search titles and links
+
+The web build runs `verify-discovery.js` before writing the IndexNow manifest. It checks every sitemap page for one nonempty, unique title, including individual skills. The comparison decodes HTML entities, normalizes Unicode and ignores case and repeated whitespace. For the catalog, guides and information pages it also checks the initial title and social titles against the metadata shared with React. Keep navigation labels short and edit search labels in `apps/web-app/src/utils/pageMetadata.js`. A collision report names both paths. Preserve their URLs and distinguish the tasks they serve. Rebuild and rerun the affected page tests after changes.
+
+The existing hosted verifier checks the actual HTML fingerprints of the catalog, Core, the guide index, the Core setup guide, Changelog and Contribute alongside the discovery pages. Report any mismatch with its route. A manifest match cannot prove that a browser rendered the right title or that a search engine used it. For changes to page metadata, check the affected routes in a browser after the app loads.
+
+When citing catalog counts, link to [Research and its method](https://aaskills.tech/research/#methods). When a release changes how users choose or install skills, link the relevant example or comparison in the release notes. Keep editorial links relevant to the change. Never automate outreach, request access to a third party or publish analytics data as part of this check.
+
 ## Performance decisions
 
 The measured candidate took seven minutes; runtime handoff already overlaps full suite/site and Linux/Windows installs. Preserve that dependency graph. The candidate's two Turbo misses were valid after catalog/site/version changes. Do not remove real inputs to manufacture hits. Existing two-worker isolated cohort remains the safe default: broader sharding or narrower dependency keys require measured complete inventory, negative invalidation tests and independent context/output-integrity proof before adoption. Do not claim these speculative changes as implemented speedups.

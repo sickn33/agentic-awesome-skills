@@ -11,6 +11,8 @@ export const coreQuestions = [
   ['What is AAS Core?', 'AAS Core lets an agent search Agentic Awesome Skills and check a proposed set of skill IDs. Your agent compares candidates and makes the choice. Core verifies the selection against the catalog.'],
   ['Can ChatGPT find a skill for me?', 'Yes. Connect the AAS Core plugin and try “Compare two skills for testing a React form. Show the IDs, requirements and source links.” If a result is available for discovery only, open its source to inspect the files.'],
   ['Can the plugin read my project?', 'The remote service receives what your client sends. It cannot open files on your computer. Leave secrets and private code out of queries. Your coding agent may have separate access to the project.'],
+  ['How do I choose between two similar skills?', 'If a form saves the wrong value, ask your agent to trace the write. If you already know how to reproduce the bug, ask for a regression test that fails before the fix.', '/docs/choosing-agent-skills/#how-do-i-compare-two-candidates', 'Compare two skills on the same bug'],
+  ['Can I use AAS Core alongside skills.sh?', 'Yes. The skills CLI can restore a project’s installed skills from its lockfile. Core checks a proposed stack against the AAS catalog. Check the source and revision before assuming two entries match.', '/docs/aas-vs-skills-sh/', 'Compare the two workflows'],
   ['Does a preview install anything?', 'No. The local CLI can save a plan for review. Check the target paths, files and permissions before you start a separate installation. The plugin cannot install skills or run their scripts.'],
   ['Is AAS Core free?', 'Yes. The hosted preview has usage limits and sessions last up to 20 minutes. Your AI client and third-party services used by individual skills may charge separately.'],
 ];
@@ -25,9 +27,11 @@ export function CoreComparison({ base }) {
         h('tbody', null, ...paths.map(([url, name, ...cells]) =>
           h('tr', { key: url }, h('th', { scope: 'row' }, h('a', { href: root + url }, name)),
             ...cells.map(text => h('td', { key: text }, text))))))),
-    h('p', null, 'The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately.'),
+    h('p', null, 'The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately. ',
+      h('a', { href: root + '/plugins/aas-core/privacy/' }, 'See what remote Core stores and for how long'), '.'),
     h('div', { className: 'core-answers' },
       h('h2', null, 'Before you connect'),
-      h('div', null, ...coreQuestions.map(([question, answer]) =>
-        h('details', { key: question }, h('summary', null, question), h('p', null, answer))))));
+      h('div', null, ...coreQuestions.map(([question, answer, path, label]) =>
+        h('details', { key: question }, h('summary', null, question),
+          h('p', null, answer, path && ' ', path && h('a', { href: root + path }, label)))))));
 }

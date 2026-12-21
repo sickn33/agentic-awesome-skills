@@ -11,6 +11,10 @@ Use **skills.sh** to discover skills across publishers, compare install activity
 | How can I share a selection? | Review an [AAS Core manifest](aas-core.md#the-stack-manifest) with its catalog identity and targets, or choose a packaged [plugin](plugins.md). | Create or share a [pack](https://www.skills.sh/docs/packs) to install a group of skills together. |
 | What can I reproduce? | Validate `aas-stack.json` against its catalog and preview the local plan. Installation is a separate step. | Use the [skills CLI](https://github.com/vercel-labs/skills#commands) to restore project skills from `skills-lock.json` or check for updates. |
 
+## Can I compare the numbers on the two sites?
+
+[AAS Research](https://aaskills.tech/research/#methods) counts each skill ID in the web catalog once. An installation count on skills.sh measures activity. A skill installed many times still contributes one entry to the AAS total if it has one ID there. Use the [downloadable AAS data](https://aaskills.tech/research/catalog.json) to check catalog coverage by category.
+
 ## Which should I use for a real project?
 
 Suppose you want Claude Code to review a Next.js route. If the framework publisher has guidance you want to follow, start on skills.sh, open the repository behind the listing and check its version assumptions. If you need a review plan for your particular application, ask Claude Code to compare the AAS entries [nextjs-app-router-patterns](https://aaskills.tech/skill/nextjs-app-router-patterns/) and [code-review-checklist](https://aaskills.tech/skill/code-review-checklist/) with other plausible matches.
