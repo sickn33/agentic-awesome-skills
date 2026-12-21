@@ -37,3 +37,5 @@ Every stable release and prerelease requires **zero pending Core reviews**. In a
 Verify the full recorded cycle on exact current main before preparation. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Record `--prs none` explicitly for a release-only cycle and follow the [barrier proof requirements](../docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier).
 
 GitHub Release and Pages are the public release target. npm publication is permanently disabled. Follow [release finalization](../docs/maintainers/release-finalization.md) for Pages, both legacy passes and immutable public verification. Follow the maintenance contract for isolated rehearsal and candidate promotion.
+
+Use the existing finalizer to refresh discovery data. Report the verified web catalog, Research and crawler files, IndexNow receipt and GitHub About result separately. Preserve custom repository copy and historical measurements. Search rankings and third-party listings require separate evidence.

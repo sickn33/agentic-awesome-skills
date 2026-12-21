@@ -14,6 +14,17 @@ function proof(id, repo, workflow, conclusion = 'success') {
     path: '.github/workflows/' + workflow };
 }
 function run(a) {
+  if (a[0] === 'api' && a[1] === '--hostname') {
+    assert.equal(a[2], 'github.com');
+    assert(!a.includes('PATCH'), 'Already aligned releases do not write');
+    if (a[3].endsWith('/latest')) return run(['api', 'repos/sickn33/agentic-awesome-skills/releases/tags/v1.2.3']);
+    if (a[3].endsWith('/git/ref/tags/v1.2.3')) return JSON.stringify({ object: { type: 'commit', sha } });
+    if (a[3].endsWith('/contents/skills_index.json?ref=' + sha)) return '[{"id":"one"}]';
+    assert.equal(a[3], 'repos/sickn33/agentic-awesome-skills');
+    const about = require('../../config/github-about.json');
+    return JSON.stringify({ ...about, full_name: 'sickn33/agentic-awesome-skills', default_branch: 'main',
+      description: about.description.replace('{total_skills_label}', '1+') });
+  }
   if (a[0] === 'api' && a.includes('--paginate')) {
     const n = Number(a.at(-1).match(/runs\/(\d+)\/attempts\/1\/jobs/)[1]);
     return JSON.stringify([{ jobs: [
@@ -32,7 +43,7 @@ function run(a) {
     return JSON.stringify(proof(n, repo, dispatchedWorkflows.get(n)));
   }
   if (a[0] === 'api') return JSON.stringify(a[1].includes('/releases/') ? {
-    draft: false, tag_name: 'v1.2.3', published_at: '2026-11-01T00:00:00Z',
+    draft: false, prerelease: false, id: 1, tag_name: 'v1.2.3', published_at: '2026-11-01T00:00:00Z',
   } : { object: { sha } });
   if (a[0] === 'workflow') {
     dispatch++; count++; dispatchedWorkflows.set(count, a[2]);
@@ -57,6 +68,8 @@ try {
   assert.equal(original.publicationTarget, 'github-site');
   assert.equal(original.releaseComplete, true);
   assert.equal(original.publicSurfaceAligned, true);
+  assert.equal(original.githubAbout.status, 'aligned');
+  assert.equal(original.githubAbout.count, 1);
   assert.equal(original.npm, 'not-requested');
   assert.equal(original.localMcpHosts, 'not-requested');
   assert.equal(original.fullDistributionComplete, false);

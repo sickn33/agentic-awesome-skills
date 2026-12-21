@@ -115,6 +115,20 @@ describe('offline IndexNow manifest', () => {
 });
 
 describe('production-only notification', () => {
+  it('reports the receipt with a bounded list of changed, still live editorial URLs', async () => {
+    const siteData = fixture({
+      '/': 'Home', '/skill/example/': 'Skill', '/research/': 'Updated', '/docs/': 'Same',
+    });
+    siteData.baseline({ '/': siteData.pages['/'], '/docs/': siteData.pages['/docs/'], '/old/': sha('gone') });
+    const report = path.join(siteData.dist, 'summary.md');
+    await submitChanges({ ...siteData.context, GITHUB_STEP_SUMMARY: report }, siteData.request);
+    const summary = fs.readFileSync(report, 'utf8');
+    expect(summary).toContain('HTTP 202 for 3 URLs');
+    expect(summary).toContain(site + '/research/');
+    expect(summary).not.toMatch(/\/old\/|\/skill\/|\/docs\//);
+    expect(siteData.posts).toHaveLength(1);
+  });
+
   it('requires the first attempt of the matching published-tag workflow', async () => {
     const { request, context } = fixture({ '/': 'Home' });
     expect(isProductionDeploy(context)).toBe(true);

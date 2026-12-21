@@ -287,7 +287,7 @@ function commandAsync(command, args, cwd, timeout = 600000) {
     });
   });
 }
-async function canonicalProof(sha, { target = "github-site" } = {}) {
+async function canonicalProof(sha, { target = "github-site", fetchText, activeCatalog } = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aas-release-verify-"));
   try {
     run("git", ["clone", "--shared", "--no-checkout", ROOT, temp]);
@@ -326,7 +326,15 @@ async function canonicalProof(sha, { target = "github-site" } = {}) {
     await commandAsync("npm", ["install", "--ignore-scripts", "--audit=false", "--prefix", installRoot,
       "--cache", path.join(temp, ".tmp", "npm-cache"), target === "github-site" ? path.join(artifactRoot, "package.tgz") : `${packageName}@${manifest.version}`], temp);
     await commandAsync(process.execPath, [path.join(installRoot, "node_modules", packageName, "tools", "bin", "aas.js"), "--help"], temp);
-    return { sha, snapshot: "verified", candidateRun: manifest.runId, candidateAttempt: manifest.runAttempt,
+    let discovery = { source: "pre-indexnow-release" };
+    if (fs.existsSync(path.join(temp, "apps/web-app/scripts/indexnow.js"))) {
+      const { readSiteMember, verifyDiscovery } = require("./release_discovery.cjs");
+      discovery = await verifyDiscovery({
+        version: manifest.version, fetchText, activeCatalog, selectFailure: selectAuditFailure,
+        readCandidate: file => readSiteMember(path.join(artifactRoot, "site.tar"), file),
+      });
+    }
+    return { sha, discovery, snapshot: "verified", candidateRun: manifest.runId, candidateAttempt: manifest.runAttempt,
       candidateIntegrity: expectedIntegrity, distribution: target === "github-site" ? "verified-candidate" : "npm", freshInstall: "passed", regeneration: "verified-by-immutable-candidate" };
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
@@ -606,8 +614,14 @@ async function verifyRelease(options, dependencies = {}) {
 }
 
 async function verifyReleaseOnce(options, dependencies) {
-  const execute = dependencies.run || run,
-    fetchText = dependencies.fetch || ((url) => fetchBounded(url, dependencies.fetchResponse));
+  const execute = dependencies.run || run;
+  // Share public bytes only inside this attempt. Retries always read afresh.
+  const responses = new Map();
+  const fetchText = (url) => {
+    if (!responses.has(url)) responses.set(url,
+      dependencies.fetch ? dependencies.fetch(url) : fetchBounded(url, dependencies.fetchResponse));
+    return responses.get(url);
+  };
   const repo = options.repo || "sickn33/agentic-awesome-skills",
     version = options.version,
     tag = `v${version}`;
@@ -761,9 +775,9 @@ async function verifyReleaseOnce(options, dependencies) {
       () => {
         if (provenanceError)
           throw new Error(`Tag execution refused: ${provenanceError}`);
-        return (dependencies.canonicalProof || canonicalProof)(sha, { target });
+        return (dependencies.canonicalProof || canonicalProof)(sha, { target, fetchText, activeCatalog });
       },
-      "Repair distribution drift in a new protected release; never rebuild inside a publisher.",
+      "Check the verified candidate and canonical site, including Research and discovery files. Never rebuild inside a publisher.",
     ),
     check(
       "live-catalog-and-seo",

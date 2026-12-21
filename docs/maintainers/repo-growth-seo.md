@@ -17,7 +17,7 @@ Make the hosted plugin page reachable through ordinary HTML links from the pack 
 
 ## GitHub About settings
 
-Use `npm run sync:metadata -- --dry-run` to preview the description, homepage and topics for the release snapshot. Check the public values with `npm run audit:consistency:github`. The catalog count comes from `skills_index.json`. Keep the topic list in `tools/scripts/sync_repo_metadata.py` so it has a single owner.
+Use `npm run sync:metadata -- --dry-run` to preview the description, homepage and topics for the release snapshot. Check the public values with `npm run audit:consistency:github` from the released checkout. The [local release finalizer](release-finalization.md#catalog-and-search-visibility) refreshes the count from the latest stable tag's `skills_index.json` after public verification. The shared copy and topic list live in `tools/config/github-about.json`. Only a separate, explicitly authorized settings change should replace the homepage, topics or custom description.
 
 The homepage field should point to `https://aaskills.tech/`. GitHub remains the canonical source for files, licenses and releases.
 
@@ -154,8 +154,9 @@ The sitemap uses [page-specific update dates](https://developers.google.com/sear
 from guide history. For skill pages it dates an introduction only while its
 `SKILL.md` is unchanged. Later edits can touch hidden frontmatter alone, and
 the partial Git checkout lacks historical file contents. Ambiguous dates and
-dates from shallow history are omitted. Build time and `date_added` are never
-used as substitutes.
+dates from shallow history are omitted. A verified shallow Vercel release can
+reuse the exact sealed sitemap if every route still matches. Build time and
+`date_added` are never used as substitutes.
 
 Each web build generates `indexnow-manifest.json` after prerendering. It
 fingerprints the title, description, main text, heading levels and links on each

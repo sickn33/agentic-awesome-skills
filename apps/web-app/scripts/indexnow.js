@@ -81,7 +81,7 @@ export function buildManifest(directory) {
   return manifest;
 }
 
-function validateManifest(manifest, xml) {
+export function validateManifest(manifest, xml) {
   const routes = readRoutes(xml);
   check(manifest.version === 1 && manifest.sitemapSha256 === sha(xml)
     && SHA256.test(manifest.keySha256) && routes.length === Object.keys(manifest.pages).length
@@ -191,10 +191,10 @@ export async function submitChanges(env, request, wait = delay) {
   const snapshot = JSON.parse(await get(request, BASELINE));
   check(snapshot.commit === env.GITHUB_SHA, 'Vercel deployment does not match release commit');
   check(snapshot.previous && sha(JSON.stringify(snapshot.previous)) === snapshot.digest, 'Corrupted previous sitemap evidence');
-  return notify(snapshot.previous, env.INDEXNOW_EXPECTED_SHA256, request, wait);
+  return notify(snapshot.previous, env.INDEXNOW_EXPECTED_SHA256, request, wait, undefined, env.GITHUB_STEP_SUMMARY);
 }
 
-async function notify(previous, expected, request, wait = delay, receipt) {
+async function notify(previous, expected, request, wait = delay, receipt, summary) {
   check(SHA256.test(previous?.['/']) || previous?.['/'] === null, 'Missing prior sitemap evidence');
   let current;
   // Retry only public reads during cache propagation, never an uncertain POST.
@@ -222,6 +222,20 @@ async function notify(previous, expected, request, wait = delay, receipt) {
     const status = response.status;
     check(status === 200 || status === 202, 'IndexNow returned HTTP ' + status + '. Check receipt before retrying.');
     responses.push({ status, count: urlList.length, urlListSha256: sha(JSON.stringify(urlList)) });
+  }
+  if (summary) {
+    const priority = urls.filter(url => {
+      const route = url.slice(ORIGIN.length);
+      return Object.hasOwn(current.pages, route) && !route.startsWith('/skill/');
+    }).slice(0, 10);
+    const lines = [
+      '### Search visibility',
+      'Verified ' + Object.keys(current.pages).length + ' canonical pages. Changed URLs sent to IndexNow — ' + urls.length + '.',
+      ...responses.map(({ status, count }) => '- HTTP ' + status + ' for ' + count + ' URLs'),
+      ...(priority.length ? ['', 'Changed pages to inspect in Google Search Console', ...priority.map(url => '- ' + url)] : []),
+      '', 'Receipt confirms submission only. Check indexing and citations separately.', '',
+    ];
+    fs.appendFileSync(summary, lines.join('\n') + '\n');
   }
   return { changed: urls.length, responses };
 }
@@ -262,7 +276,15 @@ async function run([command, target, extra], env) {
   } else if (command === 'notify-live-site') {
     console.log(JSON.stringify(await notifySite(target, extra, env, fetch)));
   } else if (command === 'submit') {
-    console.log(JSON.stringify(await submitChanges(env, fetch)));
+    try {
+      console.log(JSON.stringify(await submitChanges(env, fetch)));
+    } catch (error) {
+      if (isProductionDeploy(env) && env.GITHUB_STEP_SUMMARY) {
+        fs.appendFileSync(env.GITHUB_STEP_SUMMARY,
+          '### Search visibility\nIndexNow receipt incomplete. Check the deployment log and Bing before any manual retry.\n');
+      }
+      throw error;
+    }
   } else {
     throw new Error('Expected build, digest, capture, notify-live-site or submit');
   }

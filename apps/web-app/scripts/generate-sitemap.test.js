@@ -5,10 +5,48 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildSitemap, generateSitemapXml, getSeoLandingPaths, readSkillDates, selectTopSkillEntries } from './generate-sitemap.js';
+import { buildSitemap, generateSitemapXml, getSeoLandingPaths, readSkillDates, releaseSitemap, selectTopSkillEntries } from './generate-sitemap.js';
+import distribution from '../../../tools/scripts/distribution_snapshot.cjs';
 import { getDocsMetadata } from './docs-metadata.js';
 
 describe('sitemap generation script helpers', () => {
+  it('reuses dates only from an exact sealed shallow release with unchanged routes', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-sealed-dates-'));
+    const repo = path.join(root, 'release');
+    const shallow = path.join(root, 'shallow');
+    const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: 'pipe' }).trim();
+    const inputs = { baseUrl: 'https://aaskills.tech', paths: ['/', '/docs/example/'] };
+    const plain = generateSitemapXml(inputs);
+    const dated = generateSitemapXml({ ...inputs, modifiedByPath: { '/docs/example/': '2026-03-01' } });
+    try {
+      fs.mkdirSync(path.join(repo, 'apps/web-app/public'), { recursive: true });
+      fs.mkdirSync(path.join(repo, 'data'));
+      fs.writeFileSync(path.join(repo, 'package.json'), '{"version":"1.0.0"}');
+      fs.writeFileSync(path.join(repo, 'apps/web-app/public/sitemap.xml'), dated);
+      git('init', '-q');
+      git('add', '.');
+      distribution.seal(repo);
+      git('add', '.');
+      git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'release');
+      git('clone', '--depth=1', pathToFileURL(repo).href, shallow);
+      const env = {
+        VERCEL: '1', VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'main',
+        VERCEL_GIT_REPO_OWNER: 'sickn33', VERCEL_GIT_REPO_SLUG: 'agentic-awesome-skills',
+        VERCEL_GIT_COMMIT_SHA: git('rev-parse', 'HEAD'),
+      };
+      expect(releaseSitemap(plain, shallow, env)).toBe(dated);
+      expect(releaseSitemap(plain, repo, env)).toBe(plain);
+      expect(releaseSitemap(plain, shallow, { ...env, VERCEL_ENV: 'preview' })).toBe(plain);
+      expect(releaseSitemap(plain, shallow, { ...env, VERCEL_GIT_COMMIT_SHA: 'b'.repeat(40) })).toBe(plain);
+      const moved = plain.replace('/example/', '/renamed/');
+      expect(releaseSitemap(moved, shallow, env)).toBe(moved);
+      fs.appendFileSync(path.join(shallow, 'package.json'), '\n');
+      expect(releaseSitemap(plain, shallow, env)).toBe(plain);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('does not advertise a build or repository date as every page last modification', () => {
     const xml = generateSitemapXml({ baseUrl: 'https://example.com', paths: ['/', '/core/', '/skill/example/'] });
     expect(xml).not.toContain('<lastmod>');
