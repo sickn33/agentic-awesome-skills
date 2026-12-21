@@ -242,7 +242,7 @@ Attendance % is `100 * Attended Count / RSVP Count` for this template; leave it 
 | 12 | Currency | `text` | `VARCHAR(255)` | `string` | Text | `INR` |
 | 13 | RSVP Count | `number` | `NUMERIC` | `number` | Number | `38` |
 | 14 | Attended Count | `number` | `NUMERIC` | `number` | Number | `38` |
-| 15 | Attendance % | `number` | `NUMERIC` | `number` | Number | `96` |
+| 15 | Attendance % | `number` | `NUMERIC` | `number` | Number | `100` |
 | 16 | Feedback Score | `number` | `NUMERIC` | `number` | Number | `4` |
 | 17 | Linked Calendar Entry | `relation` | `VARCHAR(255)` | `string` | Relation (link to the target database) | `CAL-2026-W03` |
 | 18 | Status | `select` | `VARCHAR(100)` | `string` | Select (add options after import) | `Held` |
