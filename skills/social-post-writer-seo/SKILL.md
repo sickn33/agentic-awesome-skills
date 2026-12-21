@@ -10,9 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [social-media, marketing, content-writing, seo, growth]
 tools: [claude, cursor, gemini]
 version: 1.0.1
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bc0fe89ebbe01aac07d158cfcb878cd864163054/skills/social-post-writer-seo/SKILL.md"
-license_attribution: "PR #526 submitted by WHOISABHISHEKADHIKARI. Confirm authorship and the terms covering this contribution before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bc0fe89ebbe01aac07d158cfcb878cd864163054/LICENSE-CONTENT"
+license_attribution: "Guide submitted by WHOISABHISHEKADHIKARI in PR #526. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Social Media Strategist and Content Writer

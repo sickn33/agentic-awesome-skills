@@ -6,9 +6,9 @@ source: community
 source_repo: scopeblind/scopeblind-gateway
 source_type: official
 date_added: "2026-04-05"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fb85908b5d22a3f0586b5ef21f666a8536024c00/skills/protect-mcp-governance/SKILL.md"
-license_attribution: "Source lead: scopeblind/scopeblind-gateway. Reconcile the guide and bundled files with their individual notices before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fb85908b5d22a3f0586b5ef21f666a8536024c00/LICENSE-CONTENT"
+license_attribution: "Guide submitted by tomjwxf in PR #458. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # MCP Agent Governance with protect-mcp

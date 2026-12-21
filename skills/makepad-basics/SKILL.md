@@ -8,9 +8,9 @@ description: |
 risk: critical
 source: "https://github.com/makepad/makepad"
 date_added: "2026-03-06"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/makepad-basics/SKILL.md"
-license_attribution: "Source lead: makepad/makepad. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: MIT
+license_source: "https://github.com/zhanghandong/makepad-skills/blob/187342353fd983ac24dc789645739f0e8d0766c6/LICENSE"
+license_attribution: "Adapted for AAS from Project Robius, zhanghandong/makepad-skills (skills/makepad-basics/SKILL.md). Retain the original notice in LICENSE."
 ---
 ## Supporting material availability
 

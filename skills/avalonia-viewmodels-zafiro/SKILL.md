@@ -4,9 +4,9 @@ description: "Optimal ViewModel and Wizard creation patterns for Avalonia using 
 risk: none
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c6df6cee4c65632533e33316552e8425d9d7af6a/skills/avalonia-viewmodels-zafiro/SKILL.md"
-license_attribution: "Historical entry for avalonia-viewmodels-zafiro. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c6df6cee4c65632533e33316552e8425d9d7af6a/LICENSE"
+license_attribution: "Guide submitted by SuperJMN in PR #20. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Avalonia ViewModels with Zafiro

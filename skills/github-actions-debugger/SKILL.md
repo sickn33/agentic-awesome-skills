@@ -9,9 +9,9 @@ date_added: "2026-06-25"
 author: Owais
 tags: [github-actions, ci-cd, devops, debugging, workflows]
 tools: [claude, cursor, gemini, antigravity]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/00c5981a5e68ccdf2f93cddddba2ced8d346db7c/skills/github-actions-debugger/SKILL.md"
-license_attribution: "PR #750 submitted by GeekLuffy. Confirm authorship and the terms covering this contribution before reuse."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/00c5981a5e68ccdf2f93cddddba2ced8d346db7c/LICENSE-CONTENT"
+license_attribution: "Guide submitted by GeekLuffy in PR #750. Credited to Owais. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # GitHub Actions Pipeline Debugger

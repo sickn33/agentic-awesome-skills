@@ -4,9 +4,9 @@ description: "Terraform module creation for AWS — reusable modules, state mana
 risk: critical
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a709a253e5d960b2f305f869cd2feff61cba528e/skills/terraform-aws-modules/SKILL.md"
-license_attribution: "Historical entry for terraform-aws-modules. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/65fb92c56756ab3075f972f8d4eb1d5a45db59c9/LICENSE"
+license_attribution: "Guide submitted by ssumanbiswas in PR #124. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 You are an expert in Terraform for AWS specializing in reusable module design, state management, and production-grade HCL patterns.
 

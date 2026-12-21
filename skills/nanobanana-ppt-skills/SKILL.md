@@ -4,9 +4,9 @@ description: "AI-powered PPT generation with document analysis and styled images
 risk: critical
 source: "https://github.com/op7418/NanoBanana-PPT-Skills"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/nanobanana-ppt-skills/SKILL.md"
-license_attribution: "Source lead: op7418/nanobanana-ppt-skills. Locate the license or author grant covering this guide at the imported revision."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0bcf882d89316b924ed2416dd42eb4b1099ea53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1926. The original directory entry pointed to op7418/nanobanana-ppt-skills. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Nanobanana Ppt Skills

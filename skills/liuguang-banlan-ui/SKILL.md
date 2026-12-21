@@ -9,9 +9,9 @@ date_added: "2026-08-15"
 author: 3516027002att-ui
 tags: [ui, frontend, oklch, webgl, accessibility]
 tools: [codex, claude, cursor, gemini]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3ff3635944bfe705a36726a2a89522ebf3038359/skills/liuguang-banlan-ui/SKILL.md"
-license_attribution: "PR #1169 submitted by sickn33. Confirm authorship and the terms covering this contribution before reuse. Check bundled files separately."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3ff3635944bfe705a36726a2a89522ebf3038359/LICENSE-CONTENT"
+license_attribution: "Guide submitted by 3516027002att-ui in PR #1154. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # 流光斑斓 UI 工坊

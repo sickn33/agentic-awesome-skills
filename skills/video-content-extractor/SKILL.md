@@ -10,9 +10,9 @@ date_added: "2026-06-06"
 author: 274326424
 tags: [video, ocr, ffmpeg, tesseract, frame-extraction, media]
 tools: [codex]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/68093d2cff872ca0967b1d19b178c9457775f8c6/skills/video-content-extractor/SKILL.md"
-license_attribution: "Source lead: 274326424/video-content-extractor. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/59da6ecaac32dbfdf8c89b178252841344e90420/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2842. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Video Content Extractor

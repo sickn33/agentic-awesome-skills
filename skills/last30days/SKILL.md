@@ -5,8 +5,8 @@ risk: critical
 source: community
 date_added: "2026-02-27"
 license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c7f7f23bd7ecce8a78ebb19cab04fc1569d5e01b/skills/last30days/SKILL.md"
-license_attribution: "Historical entry for last30days. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license_source: "https://github.com/mvanhorn/last30days-skill/blob/3a4a727f4bd50cac012bbaab9b5d4df0ea791ebc/SKILL.md"
+license_attribution: "The original import predates the MIT notice at 5e5d586f7d0616742a3b354accecd6faf4bcb44a. Retain LICENSE for matching files. Confirm scope for the earlier guide and other files."
 ---
 
 # Research the last 30 days

@@ -10,9 +10,9 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/favicon/SKILL.md"
-license_attribution: "Historical entry for favicon. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (favicon/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 Generate a complete set of favicons from the source image at `$1` and update the project's HTML with the appropriate link tags.

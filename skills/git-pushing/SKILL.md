@@ -4,9 +4,9 @@ description: "Safely stage, commit, and push intended git changes with conventio
 risk: critical
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7f46ed8ca119949ad3b406bc85e727db84ee6ece/skills/git-pushing/SKILL.md"
-license_attribution: "Historical entry for git-pushing. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license: Apache-2.0
+license_source: "https://github.com/mhattingpete/claude-skills-marketplace/blob/7a2818b5550d83ac4fa80f5f12fc94434e2c86b3/LICENSE"
+license_attribution: "Adapted for AAS from mhattingpete/claude-skills-marketplace (engineering-workflow-plugin/skills/git-pushing/SKILL.md). Modified documentation. Retain LICENSE. The local helper is a separate implementation."
 ---
 
 # Git Push Workflow

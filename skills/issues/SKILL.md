@@ -8,9 +8,9 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/issues/SKILL.md"
-license_attribution: "Historical entry for issues. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (issues/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 Interact with GitHub issues - create, list, and view issues.

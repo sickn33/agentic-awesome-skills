@@ -4,9 +4,9 @@ description: Guide for creating templates for the Obsidian Web Clipper. Use when
 risk: safe
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c69b033ada4960b3965b393fe77423bfe4fa67db/skills/obsidian-clipper-template-creator/SKILL.md"
-license_attribution: "Historical entry for obsidian-clipper-template-creator. Trace the original author and obtain terms for the guide before reuse. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c29f87c2a9643bb5f7dcdd0812eeac5ccce5a8b7/LICENSE"
+license_attribution: "Guide submitted by GuppyTheCat in PR #27. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Obsidian Web Clipper Template Creator

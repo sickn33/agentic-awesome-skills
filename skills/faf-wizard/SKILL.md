@@ -10,9 +10,9 @@ date_added: "2026-04-07"
 author: wolfejam
 tags: [faf, automation, project-setup, ai-context, productivity]
 tools: [claude, cursor, gemini, windsurf, any-ai]
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e6761845b12aeeacdbb7f615bc5b43f076136641/skills/faf-wizard/SKILL.md"
-license_attribution: "Source lead: wolfe-jam/faf-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e6761845b12aeeacdbb7f615bc5b43f076136641/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Wolfe-Jam in PR #477. Credited to wolfejam. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # FAF Wizard - One-Click AI Intelligence

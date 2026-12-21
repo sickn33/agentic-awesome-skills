@@ -14,9 +14,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/573d78ad654178e0001f5c839720004826192306/skills/bilig-workpaper/SKILL.md"
-license_attribution: "Source lead: proompteng/bilig. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c89b93213ff9030f4399be98590b956b38d4b41d/LICENSE-CONTENT"
+license_attribution: "Guide submitted by gregkonush in PR #605. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Bilig WorkPaper

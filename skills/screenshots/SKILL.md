@@ -4,9 +4,9 @@ description: "Generate marketing screenshots of your app using Playwright. Use w
 risk: critical
 source: "https://github.com/Shpigford/skills/tree/main/screenshots"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/screenshots/SKILL.md"
-license_attribution: "Source lead: shpigford/skills. Recover the original files and a matching license or author grant before reuse."
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/bdd6f84e38e460246079dd44755c587522ddf60e/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (screenshots/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 # Screenshots

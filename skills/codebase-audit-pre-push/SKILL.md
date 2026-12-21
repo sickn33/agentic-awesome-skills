@@ -5,9 +5,9 @@ category: development
 risk: safe
 source: community
 date_added: "2026-03-05"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f358ad2c4dacfdcf54bee0dede7e3cddbe50c433/skills/codebase-audit-pre-push/SKILL.md"
-license_attribution: "Historical entry for codebase-audit-pre-push. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f358ad2c4dacfdcf54bee0dede7e3cddbe50c433/LICENSE"
+license_attribution: "Guide contributed by AAS maintainers in f358ad2c4dac. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Pre-Push Codebase Audit

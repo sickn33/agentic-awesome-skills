@@ -16,9 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/skills/instagram/SKILL.md"
-license_attribution: "PR #217 credits renat. Confirm the author grant and the scope of any supporting material."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dda521de21f2cbcba0d8b8476e13f106fd7c3bdd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2097. The prior submission by ProgramadorBrasil in PR #217 credits renat. Keep its MIT notice in LICENSE. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Instagram Graph API toolkit

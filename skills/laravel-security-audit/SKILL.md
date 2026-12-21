@@ -4,9 +4,9 @@ description: "Security auditor for Laravel applications. Analyzes code for vulne
 risk: safe
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/602bd61852a197337b37cb530d50828f8e8f6aa9/skills/laravel-security-audit/SKILL.md"
-license_attribution: "PR #86 submitted by Musayrlsms. Confirm authorship and the terms covering this contribution before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/602bd61852a197337b37cb530d50828f8e8f6aa9/LICENSE"
+license_attribution: "Guide submitted by Musayrlsms in PR #86. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Laravel Security Audit

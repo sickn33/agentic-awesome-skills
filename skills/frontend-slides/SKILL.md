@@ -4,9 +4,9 @@ description: Create stunning, animation-rich HTML presentations from scratch or 
 risk: safe
 source: https://github.com/zarazhangrui/frontend-slides
 date_added: "2026-03-07"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/frontend-slides/SKILL.md"
-license_attribution: "Source lead: zarazhangrui/frontend-slides. Verify the exact source revision and terms for this guide. The project license alone does not establish a match. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/zarazhangrui/frontend-slides/blob/84d16176ed4b14caf312eb504404032bc3286034/LICENSE"
+license_attribution: "Adapted for AAS from Zara Zhang, zarazhangrui/frontend-slides (SKILL.md). Retain LICENSE for the imported text. AAS revisions and external assets have separate terms."
 ---
 
 # Frontend Slides

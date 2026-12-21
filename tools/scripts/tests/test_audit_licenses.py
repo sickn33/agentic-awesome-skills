@@ -47,6 +47,40 @@ class LicenseInventoryTests(unittest.TestCase):
         self.assertIn("LICENSE", workflow["notices"])
         self.assertEqual(rows["skills/game-development/engine-selection"]["license"], "CC-BY-4.0")
 
+    def test_contributions_and_preserved_sources_keep_distinct_terms(self):
+        root = Path(__file__).resolve().parents[3]
+        rows = {r["path"]: r for r in audit(root)["skills"]}
+        for sid, terms, credit in (
+            ("007", "MIT", "renat"),
+            ("agent-squad", "CC-BY-4.0", "Prince-1652"),
+            ("planning-with-files", "MIT", "Ahmad Adi"),
+            ("makepad-deployment", "MIT", "Project Robius"),
+            ("chat-widget", "MIT", "Josh Pigford"),
+            ("git-pushing", "Apache-2.0", "mhattingpete"),
+            ("kaizen", "GPL-3.0-only", "NeoLabHQ"),
+        ):
+            with self.subTest(sid=sid):
+                row = rows["skills/" + sid]
+                self.assertEqual(row["license"], terms)
+                self.assertIn(credit, row["license_attribution"])
+                self.assertRegex(row["license_source"], r"/blob/[0-9a-f]{40}/LICENSE(?:-CONTENT)?$")
+                if terms != "CC-BY-4.0":
+                    self.assertIn("LICENSE", row["notices"])
+        self.assertIn("UPSTREAM-NOTICE.md", rows["skills/kaizen"]["notices"])
+        self.assertIn("ProgramadorBrasil", rows["skills/007"]["license_attribution"])
+        self.assertIn("Project Robius", (root / "skills/makepad-deployment/LICENSE").read_text())
+
+    def test_later_notice_does_not_clear_an_earlier_import(self):
+        rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}
+        original = rows["skills/last30days"]
+        self.assertEqual(original["license"], "NOASSERTION")
+        self.assertIn("LICENSE", original["notices"])
+        self.assertIn("predates", original["license_attribution"])
+        for sid in ("remotion-create", "claude-d3js-skill", "doc-coauthoring"):
+            row = rows["skills/" + sid]
+            self.assertEqual(row["status"], "unresolved")
+            self.assertIn("issue #", row["license_attribution"])
+
     def test_sharealike_attributions_retain_scope(self):
         rows = {r["path"]: r for r in audit(Path(__file__).resolve().parents[3])["skills"]}
         for sid in ("active-directory-attacks", "cloud-penetration-testing"):

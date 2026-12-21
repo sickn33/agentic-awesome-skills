@@ -4,9 +4,9 @@ description: Extensive icon library and AI-driven icon generation skill for prem
 risk: safe
 source: community
 date_added: "2026-03-07"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e00397cb5cb0e9e8ebb085b9c5f320d1fadcd48a/skills/iconsax-library/SKILL.md"
-license_attribution: "Historical entry for iconsax-library. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c894a48654ecdc6a43fff17f6e9069ed4c2d2/LICENSE"
+license_attribution: "Guide submitted by ziuus in PR #224. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Iconsax Library Skill

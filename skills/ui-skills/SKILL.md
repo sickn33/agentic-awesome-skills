@@ -4,9 +4,9 @@ description: "Opinionated, evolving constraints to guide agents when building in
 risk: safe
 source: "https://github.com/ibelick/ui-skills"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/ui-skills/SKILL.md"
-license_attribution: "Source lead: ibelick/ui-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dee7acce0658c35cb276154892700811affcfdb2/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2069. The original directory entry pointed to ibelick/ui-skills. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Ui Skills

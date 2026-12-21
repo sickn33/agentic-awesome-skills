@@ -12,9 +12,9 @@ tags:
   - academic
   - style-transfer
 date_added: "2026-04-03"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bb2304a34fc10730dde2f222a8403ff399a8d335/skills/humanize-chinese/SKILL.md"
-license_attribution: "Historical entry for humanize-chinese. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/yukinotech/humanize-chinese/blob/efdefaa0ead85cfde3fe36450a06cbe995792bda/README.md"
+license_attribution: "The original guide credits the voidborne-d/humanize-chinese CLI workflow. The linked fork preserves its MIT declaration. AAS explanatory text and external tools have separate terms."
 ---
 
 # Humanize Chinese

@@ -4,9 +4,9 @@ description: "Orchestrate autonomous AI development pipelines through your Kanba
 risk: critical
 source: community
 date_added: "2026-04-02"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9001fd90a73d291a67bb2242dbb30234413d2b37/skills/agentflow/SKILL.md"
-license_attribution: "Source lead: urrhb/agentflow. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9001fd90a73d291a67bb2242dbb30234413d2b37/LICENSE-CONTENT"
+license_attribution: "Guide submitted by UrRhb in PR #438. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # AgentFlow

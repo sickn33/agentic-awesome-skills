@@ -4,9 +4,9 @@ description: "Create 3D scenes, interactive experiences, and visual effects usin
 risk: safe
 source: "https://github.com/CloudAI-X/threejs-skills"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/threejs-skills/SKILL.md"
-license_attribution: "Source lead: cloudai-x/threejs-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match. Check bundled files separately."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5ac9d8b9b72d60884a52d208ced94a6e352ce89b/LICENSE"
+license_attribution: "Replacement submitted by Krishna-Modi12 in PR #78. Keep the MIT notice in LICENSE. The earlier CloudAI-X directory entry and later updates, including PR #408, have separate terms."
 ---
 
 # Three.js Skills

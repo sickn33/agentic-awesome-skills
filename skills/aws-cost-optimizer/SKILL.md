@@ -4,9 +4,9 @@ description: "Comprehensive AWS cost analysis and optimization recommendations u
 risk: critical
 source: community
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7216699381441060f194b59ecf4f2a59bca09607/skills/aws-cost-optimizer/SKILL.md"
-license_attribution: "Historical entry for aws-cost-optimizer. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7216699381441060f194b59ecf4f2a59bca09607/LICENSE"
+license_attribution: "Guide submitted by ssumanbiswas in PR #107. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # AWS Cost Optimizer

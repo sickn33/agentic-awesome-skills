@@ -4,9 +4,9 @@ description: "Web fuzzing with ffuf"
 risk: offensive
 source: "https://github.com/jthack/ffuf_claude_skill"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/ffuf-claude-skill/SKILL.md"
-license_attribution: "Source lead: jthack/ffuf_claude_skill. Locate the license or author grant covering this guide at the imported revision."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0bcf882d89316b924ed2416dd42eb4b1099ea53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1926. The original directory entry pointed to jthack/ffuf_claude_skill. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Ffuf Claude Skill

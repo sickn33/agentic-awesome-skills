@@ -4,9 +4,9 @@ description: "Plan and review AWS architecture and infrastructure changes using 
 risk: safe
 source: "https://github.com/zxkane/aws-skills"
 date_added: "2026-02-27"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dde0467e420523ac7225ebe25a85f95ee5f88d8a/skills/aws-skills/SKILL.md"
-license_attribution: "Source lead: zxkane/aws-skills. Verify the exact source revision and terms for this guide. The project license alone does not establish a match."
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/177869f0f476325c7e4da7b6a0ed60fbe0ec4782/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1912. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # AWS Skill Collection Workflow

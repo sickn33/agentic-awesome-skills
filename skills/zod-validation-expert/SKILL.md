@@ -4,9 +4,9 @@ description: "Expert in Zod — TypeScript-first schema validation. Covers parsi
 risk: safe
 source: community
 date_added: "2026-03-05"
-license: NOASSERTION
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf35f490f5e7c4aad7d46b80391d6b51ac6cc0c2/skills/zod-validation-expert/SKILL.md"
-license_attribution: "Historical entry for zod-validation-expert. Trace the original author and obtain terms for the guide before reuse."
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c718550334cc1650c4ed3671cf8a715e8c7b42bb/LICENSE"
+license_attribution: "Guide submitted by sx4im in PR #207. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Zod Validation Expert
