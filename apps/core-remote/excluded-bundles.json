@@ -11,6 +11,18 @@
     "fingerprint": "sha256-ae03c2348906c1bf20b4f75c34cd4f2c489060d9707381e44468dc1d6fb2870c",
     "reason": "The tracker loads alongside the existing tracker without checking visitor consent."
   },
+  "accesslint-audit": {
+    "fingerprint": "sha256-bc99cf43ccfd476cfe9a13ff12e9e32fc8eda93d5e653482641b7e34104848ba",
+    "reason": "The AccessLint audit instructions have an upstream MIT declaration but lack a complete redistribution notice."
+  },
+  "accesslint-diff": {
+    "fingerprint": "sha256-6ca90096a4832557d34532cd008b34bc7c71cdf7db8108a3b4c9d7d86b3313ea",
+    "reason": "The accessibility diff guide identifies MIT terms without supplying a complete notice for the copied instructions."
+  },
+  "accesslint-scan": {
+    "fingerprint": "sha256-21cb26b991be4d5e281caef61827abb0e5f0da7bfdf5b89f9911fee291126eee",
+    "reason": "The live accessibility scan guide has a README grant but lacks the full upstream MIT notice."
+  },
   "active-directory-attacks": {
     "fingerprint": "sha256-dfb8b344570dddd5433d1c451d3ea9c4c1f2a2abd0b39ffb98314b073b52c5d8",
     "reason": "Attribution to both HackTricks and an imported guide leaves rights to the attack reference unresolved."
@@ -22,6 +34,10 @@
   "agentapigate-web-data-mcp": {
     "fingerprint": "sha256-82402dcf0fb68e26941628735c1bd2305381b951967de68742cbd14c1098354d",
     "reason": "Metered data queries expose search terms and include a cryptocurrency payment option unsuitable for the public teen endpoint."
+  },
+  "agentphone": {
+    "fingerprint": "sha256-8c98ebdd5d58c28d36f4a9a0691f39283dfd664527178d1be605fb55839c6e29",
+    "reason": "The AgentPhone guide contains substantial copied telephony references without a complete MIT notice."
   },
   "agentschat-bots": {
     "fingerprint": "sha256-95180a4cffb5c51964d3595866dcfc9168502943fc1d998163ea1d8fd1d2f5e6",
@@ -288,7 +304,7 @@
     "reason": "The guide optimizes prediction market and derivatives bots ahead of live trading and tests a Polymarket strategy."
   },
   "ffuf-web-fuzzing": {
-    "fingerprint": "sha256-4ca2527ee74452b68d0f5c0464b20ef53e8abd86b5b9cd88b54c80ae4201f30d",
+    "fingerprint": "sha256-f655cc61ebbbbb1c6c6c6efec8725e6c9cf01d8ef8c15e2ac2e822f0c365dd46",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
   "file-path-traversal": {
@@ -759,6 +775,10 @@
     "fingerprint": "sha256-995d0eb655ceaad65b278bbc9bc4109380c32172b0aca41a185232ee6dc9526c",
     "reason": "Delegated test runs can change project databases and services and persist reviewer memory across sessions."
   },
+  "linear-claude-skill": {
+    "fingerprint": "sha256-596b6940def4f937235f58079817b57a418c7c0d654cfc88bd913d9680cd590f",
+    "reason": "Verified the original MIT text omits the holder and the Linear reference relies on scripts absent from this bundle."
+  },
   "linux-privilege-escalation": {
     "fingerprint": "sha256-014f1b210e951565958e2d301e481a120a3dbfef82e95b295311c861d32a75d3",
     "reason": "The privilege escalation guide contains operational exploit and shell instructions."
@@ -882,6 +902,10 @@
   "okta-attack": {
     "fingerprint": "sha256-cd753922cc2a8415378b97880a14c47bfbfc03d8b87ba334bc30e4431990bf9b",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "openclaw-github-repo-commander": {
+    "fingerprint": "sha256-97aea7371284bb10d5c13337f1f52a2e1aa33fbe2fdbec711f1611cd63405f2d",
+    "reason": "The guide declares MIT but the accompanying repository audit script has no clear notice establishing its scope."
   },
   "openshorts-local-clip-pipeline": {
     "fingerprint": "sha256-e5e6208458f259093cb15e049657563d5ebb4d590a377003728383bbef9fca5f",
@@ -1094,6 +1118,10 @@
   "silicon-cafe": {
     "fingerprint": "sha256-e784a2f7555b921388ce9535cbc299020d62dd3faca9fd0768e2e9286b1888d2",
     "reason": "Recurring instructions from 1VR can change remotely while credentials persist and installation and social actions remain available."
+  },
+  "skill-rails-upgrade": {
+    "fingerprint": "sha256-de4d949115bc57e54df099adbbe01209fc61db28bc7f2e7365e53590702f2f1a",
+    "reason": "The Rails upgrade guide cites MIT without a complete copyright and permission notice in the source revision."
   },
   "skill-scanner": {
     "fingerprint": "sha256-3294099665667875c5d9948c3a73ffb51628a1d86f09d0cfe135d3ee305e28b3",
@@ -1318,6 +1346,10 @@
   "wrapped-video": {
     "fingerprint": "sha256-a2601a495343f47742368d302fa9030c0ddcc198d837a4f27b451c1f989aacb5",
     "reason": "Bulk production of shareable personal summaries includes identifiers in filenames and logs."
+  },
+  "writing-guidelines": {
+    "fingerprint": "sha256-cb4403b2db523e9508fae36b536df4d63b6edc3f117ef3864f7e500ecc1b56be",
+    "reason": "The imported writing rules have an MIT declaration but no complete notice for redistribution."
   },
   "x-apikey": {
     "fingerprint": "sha256-21f5e0d1ed408e99a0984603efd02a6cb3805f28462533bc92044996e40b13d7",
