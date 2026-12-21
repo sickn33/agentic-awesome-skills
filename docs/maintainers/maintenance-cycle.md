@@ -405,6 +405,13 @@ diff, then include the entry in the final planned source PR. If a rehearsal
 already produced a private candidate, use the candidate promotion procedure in
 the maintenance contract after revalidating its inputs.
 
+Before pushing the release PR, audit the draft entry against the range it
+describes with `npm run check:changelog-coverage -- --version X.Y.Z`. The report
+lists user-facing pull requests the entry never links and added skills it never
+names, excluding release, consolidation and changelog bookkeeping. Resolve every
+entry it reports or state why the change is intentionally described in a group;
+counts alone do not prove coverage.
+
 If finalization stopped during a dispatch, use
 `npm run release:finalize -- reconcile X.Y.Z /absolute/private/finalization`.
 This reads GitHub and records a unique matching run in the private journal.

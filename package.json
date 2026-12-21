@@ -99,6 +99,7 @@
     "monitor:upstream": "python3 -I tools/scripts/upstream_monitor.py",
     "check:source-credits": "npm run sync:source-credits -- --check",
     "release:plan": "node tools/scripts/release_inspect.cjs plan",
+    "check:changelog-coverage": "node tools/scripts/changelog_coverage.cjs",
     "release:verify": "node tools/scripts/release_inspect.cjs verify",
     "maintainer:dossier": "node tools/scripts/maintainer_dossier.cjs",
     "maintenance:validate": "node tools/scripts/maintenance_validate.cjs",
