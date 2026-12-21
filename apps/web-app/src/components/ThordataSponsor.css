@@ -1,0 +1,30 @@
+.thordata-sponsor {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  grid-column: 1 / -1;
+  border-top: 1px solid #444;
+  padding-top: 24px;
+}
+.home-supporters .thordata-sponsor {
+  border-top: 0;
+  padding: 24px 0;
+  border-bottom: 1px solid #383838;
+}
+.thordata-sponsor img { display: block; }
+.thordata-sponsor strong { font: 600 26px/1.2 Outfit, sans-serif; color: #fff; }
+.thordata-sponsor span { display: block; font-size: 19px; color: #ccc; margin-top: 6px; }
+.thordata-sponsor small { display: block; font-size: 16px; color: #65eee7; margin-bottom: 6px; }
+.thordata-sponsor a { flex: none; }
+.thordata-sponsor a:last-child {
+  margin-left: auto;
+  font: 500 18px Outfit, sans-serif;
+  color: #65eee7;
+  text-decoration: none;
+}
+.thordata-sponsor a:hover { text-decoration: underline; }
+@media (max-width: 740px) {
+  .thordata-sponsor { flex-direction: column; text-align: center; gap: 14px; }
+  .thordata-sponsor a:last-child { margin-left: 0; }
+  .thordata-sponsor strong { font-size: 22px; }
+}

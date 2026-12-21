@@ -113,6 +113,18 @@ If a skill saved you time, you can help us review new submissions, test the tool
 
 <table>
   <tr>
+    <td width="27%" align="center">
+      <a href="https://www.thordata.com/?ls=AAS&amp;lk=AAS-GitHub-README"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/thordata-dark.svg"><img src="assets/thordata-light.svg" width="100" alt="Thordata"></picture></a>
+    </td>
+    <td width="73%">
+      <strong>Thordata - Web Data APIs for AI Agents</strong><br>
+      Give your AI agents access to live web data and search results with Thordata's Web Scraper API, SERP API, and MCP Server. <a href="https://www.thordata.com/?ls=AAS&amp;lk=AAS-GitHub-README">Explore&nbsp;Thordata&nbsp;→</a>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
     <td colspan="2" width="300" height="46" align="center"><a href="https://learn.chatgpt.com/community/codex-for-oss"><img src="https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png?w=250&amp;q=80&amp;fm=webp" height="24" align="middle" alt="">&nbsp;<strong>Codex&nbsp;for&nbsp;OSS</strong></a></td>
     <td colspan="2" width="300" height="46" align="center"><a href="https://vercel.com/open-source-program"><img src="https://vercel.com/oss/program-badge-2026.svg" height="22" align="middle" alt="Vercel OSS Program"></a></td>
     <td colspan="2" width="300" height="46" align="center"><a href="https://neon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/neon-logo-dark.svg"><img src="assets/neon-logo-light.svg" height="24" align="middle" alt="Sponsored by Neon"></picture></a></td>
