@@ -2,7 +2,7 @@
 name: siever-ci
 description: Periodic GitHub Actions CI and test-trustworthiness audit combining objective job/step snapshots, actionlint/zizmor static checks, fake-green test triage, and 3x Red-Green fault-injection hardening.
 category: development
-risk: safe
+risk: critical
 source: https://github.com/LeonEvo1103/siever
 source_repo: LeonEvo1103/siever
 source_type: community
@@ -40,11 +40,17 @@ tags: [testing, ci-cd, github-actions, verification, flaky-tests]
 
 ## Workflow
 
-1. **Collect objective snapshot (read-only):** Run `skills/siever-ci/scripts/ci_snapshot.py --repo-dir . --days 7 --out /tmp/ci_snapshot.json` from [LeonEvo1103/siever](https://github.com/LeonEvo1103/siever) (or invoke the bundled 3-tool stdio MCP server `mcp/siever_mcp.py`). Inspect `actions_telemetry.job_sampling`, `reconciliation`, `actionlint`, and `zizmor` fields.
+1. **Collect objective snapshot (read-only):** Prefer a saved snapshot. For live access, obtain approval and review [the external Siever checkout](https://github.com/LeonEvo1103/siever/tree/435cd7c0f0fc30fddc90713eb86ebdba4e8675e7) first. Its external script `skills/siever-ci/scripts/ci_snapshot.py` accepts `--repo-dir`, `--days` and `--out`. Use a read-only token and a private output directory. Never run untrusted project code with credentials. Inspect `actions_telemetry.job_sampling`, `reconciliation`, `actionlint`, and `zizmor` fields.
 2. **Attribute completed jobs:** Classify each reconciled job's steps into six fixed buckets (`e2e`, `integration`, `unit`, `build_release`, `static_policy`, `other`) and report unreconciled jobs separately.
 3. **Propose PR 1 (Workflows only):** Verify every smell in source, reject false positives (such as intentional runner cleanup `chmod ... || true`), fix mutable checkout refs / swallowed errors / missing timeouts, and add safe path scoping or PR concurrency.
 4. **Triage fake-greens & harden hotspots (PR 2 — Tests only):** Inspect `skipped_samples`, `hardcoded_sleep_samples`, and recent `fix:` commits in a disposable checkout. Prove 3–5 high-churn invariants with 3× Green on clean code and 3× Red on controlled fault injection (handing off AI-agent E2E to `surfaceloom-verify` or native E2E runners).
 5. **Deliver one concise digest:** Sampled CI coverage & subtotals, verified PR 1 items + rejected false positives, `file:line` fake-green/dead-test table for human review, and PR 2 proof logs.
+
+## Examples
+
+Request: Review the last week of CI using a saved snapshot without changing workflows.
+
+If only 30 of 50 jobs were sampled, report 60% coverage. Flag skipped tests for inspection and leave billing estimates and unobserved jobs unresolved. Do not start fault injection or change files without separate approval.
 
 ## Limitations
 
