@@ -380,6 +380,21 @@ jobs:
         run: |
           jq -er '"test=\(.dedicatedChecks | index("test") != null)\nweb=\(.dedicatedChecks | index("web") != null)"' \
             .tmp/pr-source/component-validation.json >> "$GITHUB_OUTPUT"
+          jq -er '"worker=\(any(.paths[];
+            startswith("tools/lib/aas-v1/") or startswith("schemas/aas-v1/") or
+            startswith("apps/core-remote/") or startswith("data/aas-v1/") or
+            . == "tools/scripts/build-aas-v1-offline-catalog.js" or
+            . == "package.json" or . == "package-lock.json" or
+            . == ".github/workflows/ci.yml" or . == ".github/workflows/pr-metadata.yml"
+          ))"' .tmp/pr-source/component-validation.json >> "$GITHUB_OUTPUT"
+
+      - name: Build and test the compiled AAS Core Worker against the fresh preview
+        if: steps.plan.outputs.worker == 'true'
+        working-directory: apps/core-remote
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm test
 
       - name: Verify README source credits for changed skills
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'

@@ -44,6 +44,7 @@ from _common import (  # noqa: E402
     resolve_topic_out_dir,
     slugify_topic,
     to_ascii_slug as _to_ascii_slug,
+    url_host_is,
     write_text as _write_text,
 )
 from _venue_rank import VALID_RANKS, conference_ranking, is_valid_rank, rank_venue  # noqa: E402
@@ -422,7 +423,7 @@ def parse_openalex_json(payload: dict[str, Any], abstract_chars: int = 0) -> lis
         ids = item.get("ids") or {}
         arxiv_id = ""
         landing_url = primary_loc.get("landing_page_url") or ""
-        if "arxiv.org" in landing_url.lower():
+        if url_host_is(landing_url, "arxiv.org"):
             arxiv_id = normalize_arxiv_id(landing_url)
         elif isinstance(ids.get("arxiv"), str):
             arxiv_id = normalize_arxiv_id(ids.get("arxiv"))
@@ -709,7 +710,7 @@ def parse_openreview_json(payload: dict[str, Any], abstract_chars: int = 0) -> l
         else:
             pdf_url = raw_pdf
 
-        arxiv_id = normalize_arxiv_id(pdf_url) if "arxiv.org" in pdf_url.lower() else ""
+        arxiv_id = normalize_arxiv_id(pdf_url) if url_host_is(pdf_url, "arxiv.org") else ""
         doi = normalize_doi(str(_unwrap_openreview_value(content.get("doi")) or ""))
         v_low = venue.lower()
         conf_tokens = (

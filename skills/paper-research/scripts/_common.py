@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import unicodedata
+from urllib.parse import urlsplit
 
 USER_AGENT_BASE = "paper-research/1.0 (+https://github.com/justluan1/paper-research)"
 DEFAULT_OUT_DIR = "paper-research"
@@ -170,3 +171,21 @@ def build_user_agent() -> str:
     if email:
         return f"{USER_AGENT_BASE} (mailto:{email})"
     return USER_AGENT_BASE
+
+
+def url_host_is(url: str | None, domain: str) -> bool:
+    """Return True when the URL host is exactly ``domain`` or one of its subdomains.
+
+    Compares parsed hostnames instead of substring-matching the whole URL, so
+    ``https://arxiv.org.evil.test/`` does not pass as ``arxiv.org``.
+    """
+    if not isinstance(url, str) or not url.strip():
+        return False
+    try:
+        host = (urlsplit(url.strip()).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    target = (domain or "").strip().lower().rstrip(".")
+    if not host or not target:
+        return False
+    return host == target or host.endswith("." + target)

@@ -38,9 +38,9 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
-## [23.0.0] - 2026-12-21 - "Fourteen new skills and honest failure modes"
+## [23.0.0] - 2026-12-21 - "Seventeen new skills, restored licensing and a sharper Core"
 
-Fourteen new skills bring the catalog from 3,780 to 3,794. The batch adds local video dubbing alignment, iOS build and test evidence, multi-cloud logging coverage, legal citation research for South and Southeast Asia, a paper and BibTeX research pipeline, browser and test-quality gates, hosted-part lookups, and refreshes the draw.io toolkit to v1.2.2. Maintainer review also tightened the failure modes these skills document: irreversible infrastructure examples now require explicit approval, hosted services disclose their egress, account and billing boundaries, and every bundled installer is pinned.
+Seventeen new skills, a catalog-wide license restoration and a rebuilt Core and site experience bring the catalog from 3,882 to 3,899. The batch adds local video dubbing alignment, iOS build and test evidence, multi-cloud logging coverage, legal citation research for South and Southeast Asia, a paper and BibTeX research pipeline, browser and test-quality gates, hosted part lookups, assembly and projection-mapping recipes, and refreshes the draw.io toolkit to v1.2.2. Review also tightened the failure modes these skills document: irreversible infrastructure examples now require explicit approval, hosted services disclose egress, account and billing boundaries, and every bundled installer is pinned. Alongside the skills, 1,692 skill licenses and 356 guide licenses were restored, per-skill rights are now explicit, and Core gained faster guide loading, a search-outcome classifier and release-time catalog verification.
 
 ### New skills
 
@@ -54,6 +54,8 @@ Fourteen new skills bring the catalog from 3,780 to 3,794. The batch adds local 
 - Build and test Xcode projects against Simulators and collect screenshot evidence with `ios-build-and-test` ([#3428](https://github.com/sickn33/agentic-awesome-skills/pull/3428)).
 - Drive a persistent hosted Chrome profile over MCP, REST or single-use CDP tickets with `staticbox` ([#3442](https://github.com/sickn33/agentic-awesome-skills/pull/3442)).
 - Look up what used PC parts actually sell for from real eBay sold prices with `pc-parts-sold-prices`, and resolve purchased or standard CAD parts with `partspec` ([#3456](https://github.com/sickn33/agentic-awesome-skills/pull/3456), [#3423](https://github.com/sickn33/agentic-awesome-skills/pull/3423)).
+- Plan flat-pack assembly tasks and print IKEA-style step manuals with `assembly-instructions` and `ikea-style-manual` ([#3429](https://github.com/sickn33/agentic-awesome-skills/pull/3429)).
+- Project synchronized video onto physical objects with `mapshroom` ([#3453](https://github.com/sickn33/agentic-awesome-skills/pull/3453)).
 - Turn a phone app into a script-free personal coaching loop with `anyapp-to-personalagents` ([#3445](https://github.com/sickn33/agentic-awesome-skills/pull/3445)).
 
 ### Improvements
@@ -61,13 +63,23 @@ Fourteen new skills bring the catalog from 3,780 to 3,794. The batch adds local 
 - Refresh `drawio-diagrams` to upstream v1.2.2, adding the notation helpers, DDL import, export automation and preset support ([#3393](https://github.com/sickn33/agentic-awesome-skills/pull/3393)).
 - Correct the `piloterr-mcp` per-call credit costs to the vendor's current 100/200/300 credits ([#3451](https://github.com/sickn33/agentic-awesome-skills/pull/3451)).
 - List ReMynd MCP and orca-starter in the README Additional Sources section with their license, privacy and affiliation disclosures ([#3462](https://github.com/sickn33/agentic-awesome-skills/pull/3462), [#3443](https://github.com/sickn33/agentic-awesome-skills/pull/3443)).
+- Overlap guide downloads and reject invalid tool inputs earlier in Core, so the first call of a session waits less ([#3422](https://github.com/sickn33/agentic-awesome-skills/pull/3422)).
 - Classify successful Core searches by outcome, scope, query shape and transport in the existing daily counters, so hits, empty searches and discovery-only matches are separable without new storage or extra lookups ([#3464](https://github.com/sickn33/agentic-awesome-skills/pull/3464)).
+- Refresh discovery data and verify the live catalog on every release, so the published discovery files match production instead of drifting ([#3457](https://github.com/sickn33/agentic-awesome-skills/pull/3457)).
+- Rebuild the site and Core entry points: README introduction on the homepage, an AAS Core film and catalog research, Core-first navigation with agent logos that open installed clients, discovery links that reach the right Core, skill or pack action, and AAS Research citing the exact web catalog it read ([#3438](https://github.com/sickn33/agentic-awesome-skills/pull/3438), [#3440](https://github.com/sickn33/agentic-awesome-skills/pull/3440), [#3444](https://github.com/sickn33/agentic-awesome-skills/pull/3444), [#3448](https://github.com/sickn33/agentic-awesome-skills/pull/3448), [#3449](https://github.com/sickn33/agentic-awesome-skills/pull/3449), [#3452](https://github.com/sickn33/agentic-awesome-skills/pull/3452)).
+- Distinguish Core and catalog search results and verify page titles on every build, align the Core privacy copy with remote storage and clarify the AAS comparisons ([#3461](https://github.com/sickn33/agentic-awesome-skills/pull/3461), [#3455](https://github.com/sickn33/agentic-awesome-skills/pull/3455)).
+- Replace the README introduction with the Cinetic film, invite readers to AAS Discussions and feature Thordata in the sponsor sections ([#3432](https://github.com/sickn33/agentic-awesome-skills/pull/3432), [#3427](https://github.com/sickn33/agentic-awesome-skills/pull/3427), [#3446](https://github.com/sickn33/agentic-awesome-skills/pull/3446)).
+- Explain the missing Ajv dependency in the Python schema checks instead of failing with an opaque error ([#3460](https://github.com/sickn33/agentic-awesome-skills/pull/3460)).
 
 ### Security and distribution
 
+- Restore 1,692 skill license declarations and complete per-skill license metadata, recording unresolved rights explicitly instead of declaring a default license ([#3437](https://github.com/sickn33/agentic-awesome-skills/pull/3437), [#3441](https://github.com/sickn33/agentic-awesome-skills/pull/3441)).
+- Recover 356 guide licenses and verify the remaining Core distribution limits ([#3447](https://github.com/sickn33/agentic-awesome-skills/pull/3447)).
+- Restore the MCP setup documentation, guard the PyPI install guidance and clarify license and install metadata ([#3436](https://github.com/sickn33/agentic-awesome-skills/pull/3436)).
 - Pin the `mocktrap` installer to a released tag, keep the reviewed-download path and record the upstream dual license; the skill no longer documents a mutable pipe-to-shell install.
 - Require explicit approval before applying irreversible retention and object-lock settings in `defend-and-log`, fix the Kubernetes log filter that silently kept health-check noise, and replace an auto-installing `npx` call with an already-installed CLI.
 - Disclose egress, account creation, trial-to-paid conversion and live-view link handling in the hosted-browser and hosted-MCP skills (`staticbox`, `claude-motion-mcp`, `pc-parts-sold-prices`), and correct risk labels where a skill writes local state or re-runs CI.
+- Compare parsed URL hosts instead of substrings in the bundled `paper-research` scripts, so lookalike domains such as `arxiv.org.example` no longer match.
 
 ### Contributors
 
@@ -93,6 +105,8 @@ Nine new skills bring the catalog from 3,873 to 3,882. Drive Rex and Lusor phone
 
 - Sync `lusor-phone` to upstream v1.3.0, adding connection checks, search, fill and direct actions plus the 19/26 tool split ([#3389](https://github.com/sickn33/agentic-awesome-skills/pull/3389)).
 - Count unspaced CJK characters when regenerating usage summaries, and keep non-Latin words when matching descriptions ([#3410](https://github.com/sickn33/agentic-awesome-skills/pull/3410)).
+- Link directly to catalog and plugin options from the user guides and to recommended skills from catalog instructions ([#3411](https://github.com/sickn33/agentic-awesome-skills/pull/3411), [#3413](https://github.com/sickn33/agentic-awesome-skills/pull/3413)).
+- Show global and Python GitHub Trending peaks side by side and refresh linked community badges at release time ([#3404](https://github.com/sickn33/agentic-awesome-skills/pull/3404), [#3405](https://github.com/sickn33/agentic-awesome-skills/pull/3405)).
 
 ### Security and distribution
 
@@ -121,11 +135,20 @@ Fifteen new skills bring the catalog from 3,858 to 3,873. Audit agent skills and
 
 - Fix unreachable HIGH verdicts and minimize invoice fields sent to Apify in `romania-supplier-due-diligence` ([#3375](https://github.com/sickn33/agentic-awesome-skills/pull/3375)).
 - Add a source-library link to the `visual-diff-gate-lite` footer and list Firmkit among the README Additional Sources ([#3345](https://github.com/sickn33/agentic-awesome-skills/pull/3345), [#3351](https://github.com/sickn33/agentic-awesome-skills/pull/3351)).
+- Refine Core searches, reuse earlier results and read several verified guides at once while the agent chooses which skills to use ([#3373](https://github.com/sickn33/agentic-awesome-skills/pull/3373), [#3380](https://github.com/sickn33/agentic-awesome-skills/pull/3380), [#3385](https://github.com/sickn33/agentic-awesome-skills/pull/3385)).
+- Index hosted searches and load only the topic rows and catalog records a query needs ([#3353](https://github.com/sickn33/agentic-awesome-skills/pull/3353), [#3360](https://github.com/sickn33/agentic-awesome-skills/pull/3360), [#3361](https://github.com/sickn33/agentic-awesome-skills/pull/3361), [#3365](https://github.com/sickn33/agentic-awesome-skills/pull/3365)).
+- Support stateless MCP requests and reuse verified content across Core reads ([#3350](https://github.com/sickn33/agentic-awesome-skills/pull/3350)).
+- Feature AAS Core and plugin setup under “Start here” and fit the Core card and subtitle to their display limits ([#3367](https://github.com/sickn33/agentic-awesome-skills/pull/3367), [#3368](https://github.com/sickn33/agentic-awesome-skills/pull/3368), [#3369](https://github.com/sickn33/agentic-awesome-skills/pull/3369)).
+- Show skills.sh installs beside GitHub CLI in a single row of README badges that adapts to light and dark themes ([#3370](https://github.com/sickn33/agentic-awesome-skills/pull/3370), [#3371](https://github.com/sickn33/agentic-awesome-skills/pull/3371)).
 
 ### Security and distribution
 
 - Apply maintainer repairs while consolidating the batch: pin upstream license references, make install and checksum steps portable, remove unverified vendor pricing and a paid-connector advertorial, correct PeopleSearch credit costs, and restore the Magic UI workflow structure ([#3344](https://github.com/sickn33/agentic-awesome-skills/pull/3344), [#3362](https://github.com/sickn33/agentic-awesome-skills/pull/3362), [#3364](https://github.com/sickn33/agentic-awesome-skills/pull/3364), [#3378](https://github.com/sickn33/agentic-awesome-skills/pull/3378), [#3381](https://github.com/sickn33/agentic-awesome-skills/pull/3381), [#3382](https://github.com/sickn33/agentic-awesome-skills/pull/3382), [#3383](https://github.com/sickn33/agentic-awesome-skills/pull/3383)).
 - Record Core review decisions for all 15 new skills, resolving every pending Core review ahead of `v22.8.0`.
+- Reduce database writes for Core rate limits, shrink stored sessions and keep discovery calls from using the allowance for new sessions and selections ([#3348](https://github.com/sickn33/agentic-awesome-skills/pull/3348), [#3354](https://github.com/sickn33/agentic-awesome-skills/pull/3354), [#3363](https://github.com/sickn33/agentic-awesome-skills/pull/3363)).
+- Verify the deployed Core Worker bundle before skipping a deployment ([#3349](https://github.com/sickn33/agentic-awesome-skills/pull/3349)).
+- Track imported skills in a register and run read-only checks of their upstream sources on Sunday mornings, Rome time ([#3366](https://github.com/sickn33/agentic-awesome-skills/pull/3366), [#3374](https://github.com/sickn33/agentic-awesome-skills/pull/3374), [#3372](https://github.com/sickn33/agentic-awesome-skills/pull/3372), [#3376](https://github.com/sickn33/agentic-awesome-skills/pull/3376)).
+- Sample production site performance with Vercel Speed Insights ([#3391](https://github.com/sickn33/agentic-awesome-skills/pull/3391)).
 
 ### Contributors
 
@@ -234,6 +257,7 @@ Thirteen new skills bring the catalog from 3,810 to 3,823. Turn a two-person pod
 
 - Release validation checks that every catalog skill has a current Core decision ([#3267](https://github.com/sickn33/agentic-awesome-skills/pull/3267)).
 - Patch semver in Core, the catalog app and four bundled projects. Keep the Remotion dependencies in the rendering kits and migration fixtures on the same patch version.
+- Check remote PR branches against the verified maintenance cycle before and after cleanup, including bot branches and superseded submissions ([#3228](https://github.com/sickn33/agentic-awesome-skills/pull/3228)).
 
 ### Contributors
 
@@ -263,13 +287,18 @@ The catalog grows from 3,778 to 3,810 skills with 32 additions. New guides cover
 
 - Review interactive React interfaces, canvas transforms and video exports with AffectUI, Motion, Konva, gifenc and eight focused Remotion guides. The animation collection includes 18 new skills ([#3204](https://github.com/sickn33/agentic-awesome-skills/pull/3204)).
 - Extract documents with ReadAnyDoc, plan clips in OpenShorts, track backlinks, query WikiVectors, run authorized TinyFish sessions and verify agent handoffs ([#3205](https://github.com/sickn33/agentic-awesome-skills/pull/3205)).
-- Search Moroccan procurement notices, compare bare-metal offers with Infracircle, check fund holding periods against supplied terms, plan parallel workstreams, build SlideMuse decks and review btai workflows.
+- Search Moroccan procurement notices, compare bare-metal offers with Infracircle, check fund holding periods against supplied terms, plan parallel workstreams, build SlideMuse decks and review btai workflows ([#3212](https://github.com/sickn33/agentic-awesome-skills/pull/3212)).
 - Explore decisions with Council's 18 profiles and turn stretch goals into measurable prompts with Dan McAteer's be-delusional ([#3167](https://github.com/sickn33/agentic-awesome-skills/pull/3167), [#3157](https://github.com/sickn33/agentic-awesome-skills/pull/3157)).
 
 ### Improvements
 
 - LintLang checks conflicts across named files. YIR Media accepts successful jobs with a null error. Infracircle covers current hosting offers. Datacircle now reads local historical snapshots only.
 - Align Remotion packages at 4.0.546 in the Cinetic kit, motion template and three conversion fixtures. Keep StageShow’s optional Portless dependency pinned at 0.18.1. Improve validation and clean up temporary previews after preflight ([#3166](https://github.com/sickn33/agentic-awesome-skills/pull/3166), [#3171](https://github.com/sickn33/agentic-awesome-skills/pull/3171)).
+- Watch the Blender-produced introduction to AAS and AAS Core in the README ([#3170](https://github.com/sickn33/agentic-awesome-skills/pull/3170)).
+
+### Security and distribution
+
+- Check for obsolete worktrees and branches after every maintenance cycle ([#3155](https://github.com/sickn33/agentic-awesome-skills/pull/3155)).
 
 ### Contributors
 
@@ -282,23 +311,30 @@ The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and r
 
 ### New skills
 
-- Explore 288 game and animation guides covering topics such as Bevy systems, character behavior, Blender scenes, accessible motion and frame timing.
+- Explore 288 game and animation guides covering topics such as Bevy systems, character behavior, Blender scenes, accessible motion and frame timing ([#3115](https://github.com/sickn33/agentic-awesome-skills/pull/3115)).
 - Plan narrated science explainers with `3d-science-shorts` and prepare local narration with VoxCPM2 using an authorized voice.
 - Check both ends of a Git rename, preserve PowerShell arguments and timestamps, and test that previews leave files untouched and failures reach CI.
-- Check file placement with Layer Guard, audit commission assumptions in MT5 reports, review potential YouTube sponsors and proof USPS mail before approving a send.
-- Estimate parcel costs with explicit assumptions, review English edits with ClearProse, compare Kickinpon workflows and check MCP directory entries for duplicates.
+- Check file placement with Layer Guard, audit commission assumptions in MT5 reports, review potential YouTube sponsors and proof USPS mail before approving a send ([#3149](https://github.com/sickn33/agentic-awesome-skills/pull/3149)).
+- Estimate parcel costs with explicit assumptions, review English edits with ClearProse, compare Kickinpon workflows and check MCP directory entries for duplicates ([#3150](https://github.com/sickn33/agentic-awesome-skills/pull/3150)).
 
 ### Improvements
 
 - Align the Remotion runtime and CLI at 4.0.545 across all three rendering examples.
-- Search the catalog faster and check offline content reads. The README now includes a short introduction to AAS and AAS Core.
-- Follow worked examples for choosing between related skills, checking thesis evidence and editing prose while preserving meaning.
+- Search the catalog faster and check offline content reads ([#3100](https://github.com/sickn33/agentic-awesome-skills/pull/3100)). The README now includes a short introduction to AAS and AAS Core ([#3088](https://github.com/sickn33/agentic-awesome-skills/pull/3088)).
+- Follow worked examples for choosing between related skills, checking thesis evidence and editing prose while preserving meaning ([#3084](https://github.com/sickn33/agentic-awesome-skills/pull/3084), [#3086](https://github.com/sickn33/agentic-awesome-skills/pull/3086), [#3087](https://github.com/sickn33/agentic-awesome-skills/pull/3087)).
 - Switch from WebRouter research to browser interaction for authorized dynamic pages and distinguish LintLang input errors from findings.
+- Keep checklist actions intact and correct examples across 19 skills, with clearer guidance on choosing between similar workflows ([#3082](https://github.com/sickn33/agentic-awesome-skills/pull/3082), [#3083](https://github.com/sickn33/agentic-awesome-skills/pull/3083)).
+- Honor the sources selected for `last30days` research and move demo media out of installed skill bundles ([#3090](https://github.com/sickn33/agentic-awesome-skills/pull/3090)).
+- The changes to 41 engineering guides in [#3101](https://github.com/sickn33/agentic-awesome-skills/pull/3101) were reverted in [#3102](https://github.com/sickn33/agentic-awesome-skills/pull/3102), restoring the original guides and supporting files.
 
 ### Security and distribution
 
 - Keep recovery files private on POSIX with Hermes Blind 0.4.1 and keep private or signed URLs out of hosted extraction.
-- Isolate skill memory, narrow Core content access and require fresh review for files moved across skill boundaries.
+- Isolate skill memory, narrow Core content access and require fresh review for files moved across skill boundaries ([#3089](https://github.com/sickn33/agentic-awesome-skills/pull/3089), [#3094](https://github.com/sickn33/agentic-awesome-skills/pull/3094), [#3091](https://github.com/sickn33/agentic-awesome-skills/pull/3091), [#3092](https://github.com/sickn33/agentic-awesome-skills/pull/3092)).
+- Archive local edits during directory updates, protect Git checkouts from accidental migration and diagnose installation failures offline ([#3078](https://github.com/sickn33/agentic-awesome-skills/pull/3078), [#3079](https://github.com/sickn33/agentic-awesome-skills/pull/3079), [#3080](https://github.com/sickn33/agentic-awesome-skills/pull/3080)).
+- Protect diary entries and disk data during sync and cleanup ([#3081](https://github.com/sickn33/agentic-awesome-skills/pull/3081)).
+- Handle large generated diffs when validating changes on `main` ([#3085](https://github.com/sickn33/agentic-awesome-skills/pull/3085)).
+- Tie the hosted science renderer to the exact source tree reviewed for `3d-science-shorts` ([#3114](https://github.com/sickn33/agentic-awesome-skills/pull/3114)).
 
 ### Contributors
 
@@ -324,8 +360,8 @@ AAS adds 41 skills, bringing the catalog to 3,475. This release covers Tencent R
 
 ### New skills
 
-- Choose among 14 Tencent RTC guides for calls, chat, conferencing, push notifications, voice assistants and SDK log analysis. The guides distinguish local documentation from the separately installed runtime.
-- Check time-zone boundaries in DuckDB, handle SQLite transactions and write conflicts, and calculate running totals when rows share a sort key. Five SQL guides include verification examples.
+- Choose among 14 Tencent RTC guides for calls, chat, conferencing, push notifications, voice assistants and SDK log analysis. The guides distinguish local documentation from the separately installed runtime ([#3069](https://github.com/sickn33/agentic-awesome-skills/pull/3069)).
+- Check time-zone boundaries in DuckDB, handle SQLite transactions and write conflicts, and calculate running totals when rows share a sort key. Five SQL guides include verification examples ([#3071](https://github.com/sickn33/agentic-awesome-skills/pull/3071)).
 - Plan, build and independently verify an increment with the four three-session skills. Save evidence with `task-archive`, evaluate work with `hermes-rubric-assessment-gate` and inspect MCP results with `surfaceloom-verify`.
 - Annotate frames, align speaker captions, review timelines and edit hosted video with `video-annotator`, `whisperx-diarized-captions`, `vidnavigator-watch` and `vidmoat-editing`. Check public clip metrics with `cutline-drops`.
 - Create editable draw.io diagrams, plan a GreatPages landing page and design bilingual interfaces with `suzhe-ui`. Inventory WordPress ACF fields and review web accessibility and consent signals.
@@ -334,12 +370,13 @@ AAS adds 41 skills, bringing the catalog to 3,475. This release covers Tencent R
 ### Improvements
 
 - Validate the checksum before comparing modern and legacy Nano addresses. Keep the approved request and idempotency key together when retrying a YIR media job.
-- Preview a pinned skill by name when GitHub CLI cannot find its directory. Discover ten additional community resources in the README.
+- Preview a pinned skill by name when GitHub CLI cannot find its directory. Discover ten additional community resources in the README ([#3070](https://github.com/sickn33/agentic-awesome-skills/pull/3070)).
 
 ### Security and distribution
 
-- Raise the compressed runtime package limit from 64 to 80 MiB for the larger catalog. The 192 MiB extraction limit and integrity checks remain in place.
+- Raise the compressed runtime package limit from 64 to 80 MiB for the larger catalog. The 192 MiB extraction limit and integrity checks remain in place ([#3072](https://github.com/sickn33/agentic-awesome-skills/pull/3072)).
 - Bundle the Apache-2.0 license with `lintlang-audit`. Keep RTC signing keys on the server and limit VidNavigator requests to its documented endpoint. The bundled video helper refuses to overwrite an existing output.
+- Check the live homepage description against the updated AAS Core introduction ([#3040](https://github.com/sickn33/agentic-awesome-skills/pull/3040)).
 
 ### Contributors
 
@@ -395,16 +432,18 @@ AAS adds 22 skills, bringing the catalog to 3,434. The additions cover agent mem
 
 ### Improvements
 
-- Harden the prose audit script and the evidence review shared by `antislop-prose-supreme`, `compilative-thesis-supreme`, and `experimental-thesis-supreme`, and align the experimental thesis power, pre-registration, and delivery guidance with the new split.
+- Harden the prose audit script and the evidence review shared by `antislop-prose-supreme`, `compilative-thesis-supreme`, and `experimental-thesis-supreme`, and align the experimental thesis power, pre-registration, and delivery guidance with the new split ([#2995](https://github.com/sickn33/agentic-awesome-skills/pull/2995)).
 - Correct `taskade-automation` plan guidance: every Taskade plan, Free included, reaches the hosted MCP server, with per-person daily call limits of 100 on Free through 10,000 on Max and Enterprise.
 - Correct `structmint-automation` MCP arguments and configuration, add a recorded one-image sample capped at $0.01 per Actor event, and recover from a read-only run instead of repeating a billed launch.
 - Point the install snippets in `brooks-lint`, `linkedin-content-generator`, and `logic-lens` at the GitHub release checkout instead of npm.
 - Add OpenShortForm and DESIGN:OS CLI to the README Additional Sources, including their licensing, paid-call, and hosted-API boundaries.
+- Keep the agent setup guides in sync with the released runtime and test the update against a fixed example ([#3034](https://github.com/sickn33/agentic-awesome-skills/pull/3034), [#3035](https://github.com/sickn33/agentic-awesome-skills/pull/3035)).
 
 ### Security and distribution
 
 - Retire npm distribution for good: the publish workflow is removed, AAS Core is set up from a local GitHub release checkout, and GitHub Releases plus Pages are the only distribution channels ([#3002](https://github.com/sickn33/agentic-awesome-skills/pull/3002)).
 - Give the Windows Core preview fixture private ownership so a local verification run cannot expose it to another account ([#3003](https://github.com/sickn33/agentic-awesome-skills/pull/3003)).
+- The final npm packaging changes declared the catalog’s dual-use content and included a disclosure ([#2977](https://github.com/sickn33/agentic-awesome-skills/pull/2977)).
 
 ### Contributors
 
@@ -431,16 +470,16 @@ AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release c
 
 ### New skills
 
-- Verify OpenType variable fonts, GeoPackage offline maps, Flatpak and Linux desktop releases, and BagIt and OCFL preservation handoffs with forty focused checks.
+- Verify OpenType variable fonts, GeoPackage offline maps, Flatpak and Linux desktop releases, and BagIt and OCFL preservation handoffs with forty focused checks ([#2972](https://github.com/sickn33/agentic-awesome-skills/pull/2972)).
 - Research design references, analyze creator posts and sales performance, and prepare evidence for EU and UK GMP inspections.
 - Master voiceovers in FFmpeg, edit footage in ChatCut, search an authorized photo collection, and integrate MoveKit exercise animations.
 - Work with local browser and desktop history, Lusor phones, Taskade projects, AgentsChat bots, StructMint document tools, and Floo deployments.
-- Add an experimental thesis workflow and an authorized OSINT exposure and operational security audit.
+- Add an experimental thesis workflow and an authorized OSINT exposure and operational security audit ([#2948](https://github.com/sickn33/agentic-awesome-skills/pull/2948), [#2945](https://github.com/sickn33/agentic-awesome-skills/pull/2945)).
 
 ### Improvements
 
 - Audit named Cursor rules with LintLang 0.9.0 and compare additional go-to-market API plans with Datacircle.
-- Improve hosted AAS Core query handling and runtime detection. Add a guide for using AAS Core in ChatGPT and restore reviewed bundle availability in Codex.
+- Improve hosted AAS Core query handling and runtime detection ([#2927](https://github.com/sickn33/agentic-awesome-skills/pull/2927), [#2929](https://github.com/sickn33/agentic-awesome-skills/pull/2929)). Add a guide for using AAS Core in ChatGPT and restore reviewed bundle availability in Codex ([#2930](https://github.com/sickn33/agentic-awesome-skills/pull/2930), [#2915](https://github.com/sickn33/agentic-awesome-skills/pull/2915), [#2916](https://github.com/sickn33/agentic-awesome-skills/pull/2916), [#2917](https://github.com/sickn33/agentic-awesome-skills/pull/2917)).
 - Add external source links for course packaging, educational role-play, product tours, media generation, and agent setup sharing.
 
 ### Security and distribution
@@ -448,6 +487,8 @@ AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release c
 - AAS v22 is distributed through GitHub Releases. npm publication is permanently disabled. A fresh managed AAS Core MCP installation is unavailable.
 - Align both Remotion dependencies across all three canonical fixture projects and update the optional StageShow preview dependency and lockfile.
 - Keep registry catalog updates, isolated runtime installs, and distribution verification working as the packaged catalog grows by sharing a bounded expanded-size limit for the verified npm archive.
+- Include the Core runtime and schemas when deploying the hosted Worker from a release tag ([#2928](https://github.com/sickn33/agentic-awesome-skills/pull/2928)).
+- The original v22 packaging changes used the npm name `aas_core` and kept older pinned releases compatible ([#2975](https://github.com/sickn33/agentic-awesome-skills/pull/2975)).
 
 ### Contributors
 
@@ -487,6 +528,15 @@ AAS Core now supports domain-agnostic topic discovery across descriptions, tags,
 - **AAS Core topic discovery**: Added `matchMode: "topic"` with caller-supplied `relatedTopics` and structural `matchedFields` (`metadata`, `headings`, `body`, `repeated`) across local and hosted MCP, plus symmetric regular-plural, hyphen/space, fullwidth NFKC, and invisible-Unicode normalization ([#2902](https://github.com/sickn33/agentic-awesome-skills/pull/2902), [#2903](https://github.com/sickn33/agentic-awesome-skills/pull/2903), [#2904](https://github.com/sickn33/agentic-awesome-skills/pull/2904), [#2907](https://github.com/sickn33/agentic-awesome-skills/pull/2907)).
 - **Catalog skills**: Updated `gridpin` with Czechia coverage and engine requirements ([#2905](https://github.com/sickn33/agentic-awesome-skills/pull/2905)) and expanded `typescript-expert` discovery triggers for compiler diagnostics, migration, strict mode, and monorepo references ([#2887](https://github.com/sickn33/agentic-awesome-skills/pull/2887)).
 - **Workbench**: Modeled explicit review states for presentation and interactions ([#2888](https://github.com/sickn33/agentic-awesome-skills/pull/2888)).
+- Added a GitHub Trending badge alongside Star History in the README ([#2877](https://github.com/sickn33/agentic-awesome-skills/pull/2877)).
+
+### Security and distribution
+
+- Find a Python interpreter with PyYAML installed, tighten type checks and retire obsolete maintenance scripts ([#2876](https://github.com/sickn33/agentic-awesome-skills/pull/2876), [#2896](https://github.com/sickn33/agentic-awesome-skills/pull/2896), [#2889](https://github.com/sickn33/agentic-awesome-skills/pull/2889)).
+- Simplify the maintainer guides and lint commands, close consolidated PRs only at their reviewed commits and align the legacy release checks with the documented procedure ([#2878](https://github.com/sickn33/agentic-awesome-skills/pull/2878), [#2880](https://github.com/sickn33/agentic-awesome-skills/pull/2880), [#2882](https://github.com/sickn33/agentic-awesome-skills/pull/2882)).
+- Limit Vercel production builds to releases and keep release detection working on hosted builds ([#2879](https://github.com/sickn33/agentic-awesome-skills/pull/2879), [#2881](https://github.com/sickn33/agentic-awesome-skills/pull/2881)).
+- Match Ubuntu runners to the release cache and split release, script and web checks across runners ([#2897](https://github.com/sickn33/agentic-awesome-skills/pull/2897), [#2899](https://github.com/sickn33/agentic-awesome-skills/pull/2899), [#2901](https://github.com/sickn33/agentic-awesome-skills/pull/2901)).
+- Run the artifact preview even when optional checks are skipped ([#2906](https://github.com/sickn33/agentic-awesome-skills/pull/2906)).
 
 ### Contributors
 

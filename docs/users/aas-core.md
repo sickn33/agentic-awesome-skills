@@ -45,7 +45,7 @@ your project
   -> compose_stack validates and returns the manifest in memory
   -> client or CLI persists aas-stack.json and optional evidence sidecar
   -> you review the artifacts
-  -> aas stack validate
+  -> aas stack validate (structure only) or aas stack validate --catalog (also checks the pinned catalog and IDs)
   -> aas stack plan (preview; no skill changes)
   -> aas stack audit (optional cross-artifact consistency check)
 ```
@@ -89,7 +89,7 @@ During preview, AAS checks the ownership of the configuration parent directory (
 2. Give Codex or Claude the project outcome, target, constraints, and the selection prompt below.
 3. Let the agent search and inspect candidates, choose exact IDs, and call `compose_stack`; review the returned manifest before persisting it.
 4. Persist the selection as `aas-stack.json`, optionally with the separate evidence sidecar for an audit-enabled flow.
-5. Run `aas stack validate`, then `aas stack plan` with explicit absolute paths and integrity inputs.
+5. Run `aas stack validate` for structure or [`aas stack validate --catalog`](#validate-and-preview-the-plan) for imports, then `aas stack plan` with explicit absolute paths and integrity inputs.
 6. Review the immutable plan. For actual skill use, follow the supported [direct distribution handoff](#use-the-reviewed-selection); Core apply and recovery remain experimental opt-in paths.
 
 ## Ask the agent to choose the stack
@@ -168,7 +168,7 @@ The local MCP exposes these read-only tools:
 - `read_skill_file` — read one inventoried UTF-8 file locally as inert, untrusted text after verifying its size and digest;
 - `compose_stack` — validate the agent-selected IDs and return the stack manifest in memory without writing it;
 - `inspect_stack` — validate and explain a proposed manifest;
-- `diff_stack` — compare manifests using verified local catalogs.
+- `diff_stack` — compare the stack's pinned source catalog with a verified destination identified by `toCatalogDigest`. Both catalogs must resolve. The source package, version, digest and selected IDs must match. A skill present only at the destination cannot be part of the original stack. A selected skill missing at the destination appears in `selectedSkills.removed`.
 - `export_selection_evidence` — combine the server-recorded session trace with an agent-declared capability ledger and an already composed and inspected manifest;
 - `inspect_selection_evidence` — validate the sidecar's structure, digests, catalog identity, manifest binding, and factual cross-references without judging skill suitability.
 
@@ -459,6 +459,12 @@ The manifest pins catalog identity, targets, the project profile, and exact agen
 
 The trace records effective search query/cursor/limit values, explicitly supplied match modes and filters, and returned IDs, opened skill IDs, exact compose IDs, inspect outcomes, safe error codes, deterministic retry attempts, and canonical input/output byte counts. Monotonic call durations are recorded separately outside the evidence digest. Client name and version come from MCP initialization when valid and available; model identity is omitted unless a trusted protocol surface supplies it.
 
+Pass **both** `evidence` and its `manifest` to `inspect_selection_evidence`. Omitting the manifest or passing `null` returns `AAS_MCP_ARGUMENTS_INVALID`. A successful read must name the requested skill. Each successful search page must agree with its limit, cursor, total and next cursor. Failed attempts, retries, direct reads and partial searches are allowed. A search can include discovery-only IDs unless it requested `availableOnly: true`.
+
+Workbench checks the recorded calls offline without fetching a catalog. To check IDs against verified catalog data, use `inspect_selection_evidence` or run `stack audit` with the matching catalog. These checks do not repeat the search or judge how well the results fit the query.
+
+The exporting session knows which IDs it can read. An imported v1 trace identifies the catalog but omits the endpoint. A candidate previously opened on `/mcp/full` can therefore appear in a trace inspected on `/mcp`, even if it is now visible only in search. Historical IDs must exist in the pinned catalog. The final selection must still be readable on the inspecting endpoint.
+
 The sidecar does not prove that a capability is correctly interpreted, that a selected skill is best, or that semantic coverage is sufficient. Repository evidence references are relative and contain no file contents or absolute paths. Search queries are recorded verbatim as factual trace data, so do not put secrets, credentials, private source text, or personal data in `search_skills` queries. Runtime observations that are not deterministic are not part of the canonical evidence digest.
 
 The digest makes later edits detectable but is not a signature or cross-session identity attestation. The non-falsification guarantee is narrower: callers cannot inject or replace historical tool calls through `export_selection_evidence`; a standalone inspector can verify structure and digests, not who produced the file.
@@ -476,6 +482,27 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack create \
 The destination must not already exist. The CLI validates both artifacts, writes private staged files named `aas-stack.json` and `aas-selection-evidence.json`, synchronizes them, and publishes the complete directory with one rename. The original `stack create --selection ... --out ...` manifest-only path remains supported.
 
 ## Validate and preview the plan
+
+By default, `stack validate` checks the manifest structure, including skill ID syntax and duplicates. A made-up ID can pass this check. On success the CLI returns `status: "valid"`, `validationScope: "structure"` and `catalogChecked: false`.
+
+**Before accepting an imported or edited stack**, verify the catalog package, version, digest and every selected ID. Both validation modes are read-only and work offline.
+
+```bash
+node "$AAS_SOURCE/tools/bin/aas.js" stack validate --catalog --manifest /absolute/path/to/aas-stack.json
+```
+
+The CLI uses the bundled catalog when its digest matches. Add `--cache-root "$AAS_CACHE"` to allow a verified local copy of the pinned catalog. Success returns `validationScope: "catalog"` and `catalogChecked: true`. Stop on a nonzero exit and read the JSON error on stderr.
+
+| Error | What to check |
+| --- | --- |
+| `AAS_STACK_MANIFEST_INVALID` | Correct the fields in `details.issues` before checking the catalog. |
+| `AAS_CACHE_CATALOG_NOT_VERIFIED` | Use a matching checkout or provide the verified catalog in the explicit cache. |
+| `AAS_STACK_CATALOG_MISMATCH` | Compare the package and version with the catalog identified by the digest. |
+| `AAS_SKILL_NOT_FOUND` | Search the pinned catalog for the exact ID and review the selection again. |
+
+On unreleased `main`, an unknown ID in the resolved catalog returns `AAS_SKILL_NOT_FOUND` with exit code **2** (invalid input) across `stack create`, `stack validate --catalog`, `stack plan`, `stack install-preview` and `stack audit`. Scripts that previously handled code 5 for this input should handle code 2. Planning checks IDs before resolving a runtime or reading the target. Structural validation alone still accepts any well-formed ID.
+
+On v23.0.0, use MCP `inspect_stack` with the matching catalog for this check. That release lacks the `--catalog` flag and the two scope fields. Check `stack validate --help` for support.
 
 Set `AAS_INTEGRITY` to the `runtime.integrity` from your approved MCP configuration. Use absolute paths in automation and review the JSON result from each command:
 
@@ -496,7 +523,7 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack audit \
   --plan /absolute/path/to/plan.json
 ```
 
-`stack validate` is read-only. `stack plan` writes only the requested plan artifact and does not materialize skills or AAS managed state in the target. The immutable plan binds the manifest, runtime, catalog, target identity, current managed state, and exact logical operations.
+`stack plan` writes only the requested plan artifact and does not materialize skills or AAS managed state in the target. The immutable plan binds the manifest, runtime, catalog, target identity, current managed state, and exact logical operations.
 
 Use an existing target directory. On `main`, missing paths, wrong file/directory
 types and denied access return bounded `AAS_CLI_*` filesystem errors; correct the
@@ -507,7 +534,9 @@ From 16.8.0, `--target` is inferred only when the validated manifest has one tar
 
 On unreleased `main`, the CLI can resolve the runtime when exactly one fully verified cached runtime exists for the manifest version. It reads only the explicit cache, never downloads, and rejects ambiguity. Supply `--runtime-integrity` to select an exact runtime when needed; published 16.8.0 still requires it. Use the `runtime.integrity` returned by the approved MCP configuration.
 
-`stack audit` is also read-only. It validates all three artifacts independently, resolves the manifest's pinned verified catalog, and reports whether their manifest digests, catalog identities, target, and selected skill IDs remain consistent. A structurally invalid or unverifiable artifact fails closed; a valid but differently bound artifact returns `status: "inconsistent"` with stable reason codes.
+`stack audit` is read-only. It validates all three artifacts, resolves the manifest's pinned catalog and compares manifest digests, catalog identities, target, project profile and selected skill IDs. Evidence must preserve the order of the manifest's IDs. The plan stores desired skills alphabetically.
+
+In automation, check **both the exit code and the JSON status**. An invalid artifact or unverifiable catalog causes a nonzero exit. A completed comparison exits with zero. Require `status: "consistent"` before proceeding. For `status: "inconsistent"`, read `reasonCodes`. A changed profile returns `AAS_AUDIT_PROFILE_MISMATCH` and reordered evidence returns `AAS_AUDIT_SKILLS_MISMATCH`.
 
 Stop after reviewing the plan unless you are deliberately participating in controlled preview development. `stack apply` and `stack recover` remain experimental and require explicit opt-in.
 
