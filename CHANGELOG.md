@@ -38,6 +38,47 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.1.0] - 2026-12-22 - "Fourteen new skills and remote Core for editors"
+
+The catalog grows from 3,899 to 3,913 skills. Turn a CSV into an SVG chart, polish a screen recording, or trace a blocked PostgreSQL session. Editors can now connect to the hosted Core MCP server.
+
+### New skills
+
+- Create charts and HTML reports with `pressplot`, zoom into screen recordings with `ffmpeg-screen-recording-zoom-polish`, and choose from 20 offline cards with `textured-gradients` ([#3469](https://github.com/sickn33/agentic-awesome-skills/pull/3469), [#3480](https://github.com/sickn33/agentic-awesome-skills/pull/3480), [#3477](https://github.com/sickn33/agentic-awesome-skills/pull/3477), [#3478](https://github.com/sickn33/agentic-awesome-skills/pull/3478)).
+- Diagnose PostgreSQL incidents with `pg-incident`, audit CI with `siever-ci`, review agent configurations with `riglint`, check staged changes with `soloknuckle`, and investigate stale email waits offline with `humanless-wait-contract` ([#3479](https://github.com/sickn33/agentic-awesome-skills/pull/3479), [#3488](https://github.com/sickn33/agentic-awesome-skills/pull/3488), [#3485](https://github.com/sickn33/agentic-awesome-skills/pull/3485), [#3471](https://github.com/sickn33/agentic-awesome-skills/pull/3471), [#3496](https://github.com/sickn33/agentic-awesome-skills/pull/3496)).
+- Research public sources with `agent-reach`, compare responses with `compare-ai-chats`, check dated claims with `outdated-advice-check`, and explore pay and jobs with `bebee-jobs-salaries` ([#3503](https://github.com/sickn33/agentic-awesome-skills/pull/3503), [#3502](https://github.com/sickn33/agentic-awesome-skills/pull/3502), [#3483](https://github.com/sickn33/agentic-awesome-skills/pull/3483), [#3476](https://github.com/sickn33/agentic-awesome-skills/pull/3476)).
+- Adapt writing samples to a new audience with `portable-writing-profile` and organize project context with `didyouread` ([#3481](https://github.com/sickn33/agentic-awesome-skills/pull/3481), [#3500](https://github.com/sickn33/agentic-awesome-skills/pull/3500)).
+
+### Improvements
+
+- Connect editors to remote Core, find its official MCP listing, inspect workflow stacks and distinguish structural validation from catalog checks ([#3498](https://github.com/sickn33/agentic-awesome-skills/pull/3498), [#3497](https://github.com/sickn33/agentic-awesome-skills/pull/3497), [#3491](https://github.com/sickn33/agentic-awesome-skills/pull/3491), [#3489](https://github.com/sickn33/agentic-awesome-skills/pull/3489)).
+- Supply the required use case in Glasser searches and discover four more community projects in Additional Sources ([#3484](https://github.com/sickn33/agentic-awesome-skills/pull/3484), [#3490](https://github.com/sickn33/agentic-awesome-skills/pull/3490), [#3495](https://github.com/sickn33/agentic-awesome-skills/pull/3495), [#3499](https://github.com/sickn33/agentic-awesome-skills/pull/3499), [#3501](https://github.com/sickn33/agentic-awesome-skills/pull/3501)).
+- Document both GitHub Trending peaks, correct historical catalog totals, and audit release notes against merged changes ([#3467](https://github.com/sickn33/agentic-awesome-skills/pull/3467), [#3470](https://github.com/sickn33/agentic-awesome-skills/pull/3470), [#3473](https://github.com/sickn33/agentic-awesome-skills/pull/3473), [#3474](https://github.com/sickn33/agentic-awesome-skills/pull/3474), [#3475](https://github.com/sickn33/agentic-awesome-skills/pull/3475)).
+
+### Security and distribution
+
+- Check parsed URL hosts in paper research, document dataset licensing and clarify when external tools receive data ([#3472](https://github.com/sickn33/agentic-awesome-skills/pull/3472), [#3487](https://github.com/sickn33/agentic-awesome-skills/pull/3487)).
+
+### Contributors
+
+- @Panniantong ([#3503](https://github.com/sickn33/agentic-awesome-skills/pull/3503))
+- @maaduukaar ([#3502](https://github.com/sickn33/agentic-awesome-skills/pull/3502))
+- @AlphaMao1 ([#3501](https://github.com/sickn33/agentic-awesome-skills/pull/3501))
+- @moneysuperai ([#3500](https://github.com/sickn33/agentic-awesome-skills/pull/3500))
+- @wanikua ([#3499](https://github.com/sickn33/agentic-awesome-skills/pull/3499))
+- @xnachiket ([#3496](https://github.com/sickn33/agentic-awesome-skills/pull/3496))
+- @Veer376 ([#3495](https://github.com/sickn33/agentic-awesome-skills/pull/3495))
+- @mrbizarro ([#3490](https://github.com/sickn33/agentic-awesome-skills/pull/3490))
+- @LeonEvo1103 ([#3488](https://github.com/sickn33/agentic-awesome-skills/pull/3488))
+- @tony-sha ([#3485](https://github.com/sickn33/agentic-awesome-skills/pull/3485), [#3469](https://github.com/sickn33/agentic-awesome-skills/pull/3469))
+- @glasserai ([#3484](https://github.com/sickn33/agentic-awesome-skills/pull/3484))
+- @adamsebti ([#3483](https://github.com/sickn33/agentic-awesome-skills/pull/3483))
+- @HopLittleBunny ([#3481](https://github.com/sickn33/agentic-awesome-skills/pull/3481))
+- @rhinorescuejason-cpu ([#3480](https://github.com/sickn33/agentic-awesome-skills/pull/3480))
+- @a-lafon ([#3479](https://github.com/sickn33/agentic-awesome-skills/pull/3479))
+- @jcamara-oink ([#3476](https://github.com/sickn33/agentic-awesome-skills/pull/3476))
+- @z99wE ([#3471](https://github.com/sickn33/agentic-awesome-skills/pull/3471))
+
 ## [23.0.0] - 2026-12-21 - "Seventeen new skills, restored licensing and a sharper Core"
 
 Seventeen new skills, a catalog-wide license restoration and a rebuilt Core and site experience bring the catalog from 3,882 to 3,899. The batch adds local video dubbing alignment, iOS build and test evidence, multi-cloud logging coverage, legal citation research for South and Southeast Asia, a paper and BibTeX research pipeline, browser and test-quality gates, hosted part lookups, assembly and projection-mapping recipes, and refreshes the draw.io toolkit to v1.2.2. Review also tightened the failure modes these skills document: irreversible infrastructure examples now require explicit approval, hosted services disclose egress, account and billing boundaries, and every bundled installer is pinned. Alongside the skills, 1,692 skill licenses and 356 guide licenses were restored, per-skill rights are now explicit, and Core gained faster guide loading, a search-outcome classifier and release-time catalog verification.

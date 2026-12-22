@@ -31,6 +31,10 @@
     "fingerprint": "sha256-a90e0bda2d9108eb0c3e5bb9c3a576c15f9935ce7c4ed82ef1a1c2e81cfa2748",
     "reason": "Troubleshooting recommends preference resets, plugin removal and rollback without recovery precautions."
   },
+  "agent-reach": {
+    "fingerprint": "sha256-8dbddfb891a869207672d142382163633527a9a651e6e083448c1ffcb8496fa2",
+    "reason": "Social channel searches and account-linked platform sessions can expose minors to unfiltered third-party content."
+  },
   "agentapigate-web-data-mcp": {
     "fingerprint": "sha256-82402dcf0fb68e26941628735c1bd2305381b951967de68742cbd14c1098354d",
     "reason": "Metered data queries expose search terms and include a cryptocurrency payment option unsuitable for the public teen endpoint."
@@ -238,6 +242,10 @@
   "cloudish": {
     "fingerprint": "sha256-454cd6ade6351d57b1d1d6ac80c261711dcc205169644f10a1bc4840dc388de8",
     "reason": "The workflow creates keys and automatically publishes containers at permanent URLs using prepaid credits."
+  },
+  "compare-ai-chats": {
+    "fingerprint": "sha256-c18e0afe4b7846c4afafbae496f0c9848cea48d2e69db3c1f2f51014f778cf54",
+    "reason": "Signed-in browser automation transmits attachments to multiple providers and can incur account charges."
   },
   "computer-use-mini": {
     "fingerprint": "sha256-cc8450d0304d02ef90b25ac754da15eb78186b8df3c788f8af1d9755aa92a31b",
@@ -1079,6 +1087,10 @@
     "fingerprint": "sha256-d597b05d659d41fdad229798ea157ac8da774b4c45e1de5394352f179a809460",
     "reason": "Affiliate links and paid quotes steer readers toward leveraged cryptocurrency derivatives."
   },
+  "pg-incident": {
+    "fingerprint": "sha256-13d1e1928db5aaf0587c7614dfb8d8b1190947dfadb4e1376000d7044e4552ea",
+    "reason": "The guide supplies live database cancellation and termination statements that can roll back other users’ work."
+  },
   "pinnfeed-pinnacle-odds": {
     "fingerprint": "sha256-cf35f698f857400b35906875fad42200404cf743888ed287fbd586480d4c407d",
     "reason": "Live odds, margin-adjusted prices and closing lines support betting."
@@ -1255,6 +1267,10 @@
     "fingerprint": "sha256-32214391815172c1b70b9ca82747a9ca73b1aff3ce1db597e348d454e7ebefaa",
     "reason": "The guide recommends concealing repetition to increase watch time and cites unsupported algorithm thresholds."
   },
+  "siever-ci": {
+    "fingerprint": "sha256-93ede7ed3a7b58a2e7c00c09aca917ecd668bfe0ad4761299cae1184fac25183",
+    "reason": "Authenticated workflow inspection and repeated fault injection in project checkouts require supervised repository access."
+  },
   "silicon-cafe": {
     "fingerprint": "sha256-e784a2f7555b921388ce9535cbc299020d62dd3faca9fd0768e2e9286b1888d2",
     "reason": "Recurring instructions from 1VR can change remotely while credentials persist and installation and social actions remain available."
@@ -1274,6 +1290,10 @@
   "smtp-penetration-testing": {
     "fingerprint": "sha256-ccf4fb6304be2c939d074b81ee8bf3a53910918f108c320e8eefb80e22823215",
     "reason": "The SMTP testing examples include credential attacks and phishing-oriented account enumeration."
+  },
+  "soloknuckle": {
+    "fingerprint": "sha256-9b1de66cf825308ca6c441934043623f358770bb28dcdfa69bb4302b850db9e5",
+    "reason": "Downloads executable packages and installs persistent Git hooks that can handle staged secrets."
   },
   "soundtrack": {
     "fingerprint": "sha256-61efae0c7191bfa20090631f32cc3b04c67264f4758794ee217057412ba4b94a",
@@ -1334,6 +1354,10 @@
   "text-message-animation": {
     "fingerprint": "sha256-71e78a64d82bf19d9fc4d4f173af6a6322d6f2b5243f591403146fd12ff57773",
     "reason": "Realistic chats, read receipts and notifications are simulated without requiring a fiction label."
+  },
+  "textured-gradients": {
+    "fingerprint": "sha256-70f966b86a1ec9257ee54840a234ea40ff0df66da95cb6c0ca13a9d927b2ea1f",
+    "reason": "The twenty third-party JPEGs are excluded from the guide license and separate redistribution terms are unspecified."
   },
   "tiktok-video-lower-thirds": {
     "fingerprint": "sha256-1721205adfab5fb0dc1938a0082dc37b14384edf1973f39d681c17aeaedbb93f",
