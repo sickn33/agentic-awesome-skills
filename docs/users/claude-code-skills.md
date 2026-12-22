@@ -121,7 +121,9 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack plan \
 ```
 <!-- /aas-agent-setup -->
 
-Run validation first and stop if it fails. Expect `valid`, then `planned`. Review `aas-plan.json`, or import it together with the manifest into [Workbench](https://aaskills.tech/workbench/). Planning writes only the requested plan artifact and leaves target skills unchanged. Core apply and recovery remain experimental.
+A `valid` result confirms the manifest structure. For an imported or edited stack, [check the pinned catalog and every skill ID](aas-core.md#validate-and-preview-the-plan) before planning. Use `stack validate --catalog` when available or MCP `inspect_stack` on v23.0.0. Stop if either check fails.
+
+After `stack plan` returns `planned`, review `aas-plan.json`, or import it together with the manifest into [Workbench](https://aaskills.tech/workbench/). Planning writes only the requested plan artifact and leaves target skills unchanged. Core apply and recovery remain experimental.
 
 ## 6. Use the reviewed skills
 

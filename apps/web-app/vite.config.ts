@@ -27,9 +27,12 @@ const base = process.env.VITE_BASE_PATH ?? '/';
 
 export default defineConfig({
   base,
-  // Prebundle the same CommonJS tokenizer used by the CLI and MCP in dev too.
-  resolve: { alias: { 'aas-search-text': fileURLToPath(new URL('../../tools/lib/aas-v1/normalize.js', import.meta.url)) } },
-  optimizeDeps: { include: ['aas-search-text'] },
+  // Prebundle the same CommonJS modules used by the CLI and MCP in dev too.
+  resolve: { alias: {
+    'aas-search-text': fileURLToPath(new URL('../../tools/lib/aas-v1/normalize.js', import.meta.url)),
+    'aas-evidence-trace': fileURLToPath(new URL('../../tools/lib/aas-v1/evidence-trace.js', import.meta.url)),
+  } },
+  optimizeDeps: { include: ['aas-search-text', 'aas-evidence-trace'] },
   define: {
     __CATALOG_COUNT__: skills.length,
     __AAS_WEB_SKILLS__: JSON.stringify(webSkillSources(skills, version)),
