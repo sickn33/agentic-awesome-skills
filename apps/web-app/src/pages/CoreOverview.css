@@ -121,6 +121,26 @@
 .core-compare th { font-weight: 500; }
 .core-compare td { color: var(--core-secondary); }
 .core-compare a { color: #64eee7; text-decoration: underline; text-underline-offset: 4px; }
+.core-mcp {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 24px 48px;
+  padding: 24px 0; margin-bottom: 20px; border-bottom: 1px solid #414141; scroll-margin-top: 88px;
+}
+.core-mcp-editors, .core-mcp-url { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.core-mcp-editors { margin-top: 18px; }
+.core-mcp-editors a, .core-mcp-url button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  border: 1px solid #64eee7; border-radius: 6px; padding: 8px 14px; cursor: pointer;
+  color: #64eee7; background: transparent; text-decoration: none; font-size: 15px; font-weight: 500;
+}
+.core-mcp :is(a,button):is(:hover,:focus-visible) { background: #64eee7; color: #141414; }
+.core-mcp-url { padding: 12px; border: 1px solid #515151; border-radius: 8px; }
+.core-mcp code { display: block; overflow-wrap: anywhere; user-select: all; font-size: 14px; line-height: 1.6; }
+.core-mcp-url code { flex: 1 1 30ch; min-width: 0; }
+.core-mcp [role=status] { color: #64eee7; font-size: 14px; }
+.core-mcp summary { padding: 16px 0; cursor: pointer; }
+.core-mcp h4 { margin: 16px 0 6px; font-weight: 500; }
+.core-mcp details code { margin-bottom: 16px; }
+@media(max-width:850px) { .core-mcp { grid-template-columns: minmax(0, 1fr); } }
 .core-compare .core-registry-badge {
   display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 16px;
   padding: 6px 12px; border: 1px solid currentColor; border-radius: 6px;

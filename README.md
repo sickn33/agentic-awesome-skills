@@ -24,7 +24,7 @@ Agentic Awesome Skills is a library of 3,899+ installable skills for AI coding a
 - [**Browse the catalog**](https://aaskills.tech/core/) by topic or explore the [full index on GitHub](CATALOG.md).
 - [**Install individual skills**](#install-selected-skills-directly) with GitHub CLI and pin them to a release.
 - [**Choose skills for a project**](https://aaskills.tech/docs/choosing-agent-skills/) or [compare writing and marketing workflows](https://aaskills.tech/docs/marketing-skills/).
-- **Connect a remote MCP client** via the [![Official MCP Registry – AAS Core](https://img.shields.io/badge/MCP_Registry-AAS_Core-087F78)](https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core) for read-only access to the full catalog.
+- [**Connect a remote MCP client**](https://aaskills.tech/aas-core/#remote) in Cursor, VS Code, Claude Code or Codex for read-only access to the full catalog. [![Official MCP Registry – AAS Core](https://img.shields.io/badge/MCP_Registry-AAS_Core-087F78)](https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core)
 - [**Run AAS Core locally**](https://aaskills.tech/aas-core/#connect) with [Codex](https://aaskills.tech/docs/codex-cli-skills/) or [Claude Code](https://aaskills.tech/docs/claude-code-skills/).
 
 💬&nbsp;[**Join&nbsp;AAS&nbsp;Discussions**](https://github.com/sickn33/agentic-awesome-skills/discussions)&nbsp;· [Introduce&nbsp;yourself](https://github.com/sickn33/agentic-awesome-skills/discussions/3424)&nbsp;· [Ask&nbsp;a&nbsp;question](https://github.com/sickn33/agentic-awesome-skills/discussions/categories/q-a)&nbsp;· [Share&nbsp;your&nbsp;project](https://github.com/sickn33/agentic-awesome-skills/discussions/3425)

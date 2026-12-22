@@ -1,10 +1,10 @@
-import { createElement as h } from 'react';
+import { createElement as h, useState } from 'react';
 
 // Shared by the browser and the initial HTML so the access limits cannot drift.
 const paths = [
   ['/core/', 'Web catalog', 'Browse and read a skill yourself', 'Public skill pages and source links', 'Open a setup guide'],
   ['/plugins/aas-core/', 'Codex and ChatGPT plugin', 'Ask your agent to compare candidates', 'Search all IDs. Read files from reviewed bundles only', 'Check the proposed selection in chat'],
-  ['/plugins/aas-core/#section-2', 'Remote MCP for other clients', 'Read full catalog files over Streamable HTTP', 'Public files across the catalog, with session and usage limits', 'Connect to the separate full-catalog endpoint'],
+  ['/aas-core/#remote', 'Remote MCP for other clients', 'Read full catalog files over Streamable HTTP', 'Public files across the catalog, with session and usage limits', 'Add the full-catalog server to your client'],
   ['/docs/aas-core/', 'Local MCP and CLI', 'Review a stack for your project', 'Full release catalog and supported bundle files', 'Validate the manifest and preview a local plan'],
 ];
 export const coreQuestions = [
@@ -17,7 +17,45 @@ export const coreQuestions = [
   ['Is AAS Core free?', 'Yes. The hosted preview has usage limits and sessions last up to 20 minutes. Your AI client and third-party services used by individual skills may charge separately.'],
 ];
 
-export function CoreComparison({ base }) {
+const endpoint = 'https://aas-core.aas-core-remote.workers.dev/mcp/full';
+const name = 'aas-core-full';
+const cursor = 'cursor://anysphere.cursor-deeplink/mcp/install?name=' + name +
+  '&config=' + encodeURIComponent(btoa(JSON.stringify({ url: endpoint })));
+const vscode = 'vscode:mcp/install?' + encodeURIComponent(JSON.stringify({ name, type: 'http', url: endpoint }));
+
+function RemoteSetup({ interactive }) {
+  const [message, setMessage] = useState('');
+  async function copyUrl() {
+    try {
+      await navigator.clipboard.writeText(endpoint);
+      setMessage('URL copied');
+    } catch {
+      setMessage('Select the URL and copy it manually.');
+    }
+  }
+  return h('section', { id: 'remote', className: 'core-mcp', 'aria-labelledby': 'remote-title' },
+    h('div', null,
+      h('h3', { id: 'remote-title' }, 'Connect the full catalog'),
+      h('p', null, 'Read public skill files over Streamable HTTP. No API key required. Review the server in your editor before adding it.'),
+      h('div', { className: 'core-mcp-editors' },
+        h('a', { href: cursor }, 'Add to Cursor'),
+        h('a', { href: vscode }, 'Add to VS Code'))),
+    h('div', null,
+      h('div', { className: 'core-mcp-url' },
+        h('code', null, endpoint),
+        interactive && h('button', { type: 'button', onClick: copyUrl }, 'Copy URL')),
+      h('span', { role: 'status' }, message),
+      h('details', null,
+        h('summary', null, 'Codex CLI and Claude Code'),
+        h('p', null, 'Use one command. Skip this step if you already connected the full server.'),
+        h('h4', null, 'Codex CLI · user settings'),
+        h('code', null, 'codex mcp add ' + name + ' --url ' + endpoint),
+        h('h4', null, 'Claude Code · private to this project'),
+        h('code', null, 'claude mcp add --transport http --scope local ' + name + ' ' + endpoint),
+        h('p', null, 'Start a new session and check /mcp. Keep private code and secrets out of requests.'))));
+}
+
+export function CoreComparison({ base, interactive = false }) {
   const root = base.replace(/\/+$/, '');
   return h('section', { className: 'core-compare brand-wrap', id: 'compare', 'aria-labelledby': 'compare-title' },
     h('h2', { id: 'compare-title' }, 'Which setup fits your task?'),
@@ -27,6 +65,7 @@ export function CoreComparison({ base }) {
         h('tbody', null, ...paths.map(([url, name, ...cells]) =>
           h('tr', { key: url }, h('th', { scope: 'row' }, h('a', { href: root + url }, name)),
             ...cells.map(text => h('td', { key: text }, text))))))),
+    h(RemoteSetup, { interactive }),
     h('a', { className: 'core-registry-badge', href: 'https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core' },
       'Official MCP Registry ', h('span', null, 'AAS Core'), h('span', { 'aria-hidden': true }, '↗')),
     h('p', null, 'The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately. ',
