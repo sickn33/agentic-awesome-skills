@@ -307,6 +307,16 @@ async function catalogFor(options, expectedDigest) {
   return catalog;
 }
 
+async function catalogForManifest(options, manifest, mismatchCode = "AAS_STACK_CATALOG_MISMATCH") {
+  const catalog = await catalogFor(options, manifest.catalog.integrity);
+  const check = core.stack.validateManifestCatalog(catalog, manifest);
+  if (!check.ok) {
+    const code = check.code === "AAS_STACK_CATALOG_MISMATCH" ? mismatchCode : check.code;
+    throw cliError(code, check.category, check.details);
+  }
+  return catalog;
+}
+
 async function verifiedRuntimeFor(options, expected, dependencies = {}) {
   if (typeof dependencies.resolveVerifiedRuntime === "function") return dependencies.resolveVerifiedRuntime({ options, expected });
   const cacheRoot = requireAbsoluteOption(options, "cache-root");
@@ -460,10 +470,7 @@ async function stackPlan(options, dependencies = {}) {
   const manifest = readJsonFile(requireOption(options, "manifest"));
   const validation = core.stack.validateManifest(manifest);
   if (!validation.ok) throw cliError(validation.code, validation.category, validation.details);
-  const catalog = await catalogFor(options, manifest.catalog.integrity);
-  if (manifest.catalog.package !== catalog.package || manifest.catalog.version !== catalog.version || manifest.catalog.integrity !== catalog.digest) {
-    throw cliError("AAS_PLAN_CATALOG_MISMATCH", "integrity", {});
-  }
+  const catalog = await catalogForManifest(options, manifest, "AAS_PLAN_CATALOG_MISMATCH");
   const targetBase = selectTarget(manifest, options.target);
   const runtimeVersion = catalog.catalogRelease
     ? requireOption(options, "runtime-version") : manifest.catalog.version;
@@ -475,9 +482,6 @@ async function stackPlan(options, dependencies = {}) {
   const layout = inspectLayout(adapter, targetBase);
   const target = { ...targetBase, adapterVersion: ADAPTER_VERSION, identityDigest: adapter.computeTargetIdentity(layout, targetBase) };
   const observed = buildOperations({ manifest, target, adapter, allowManagedDrift: options["override-managed-drift"] === true });
-  for (const desired of manifest.skills) {
-    core.getSkill(catalog, desired.id);
-  }
   const plan = core.stack.buildPlanEnvelope({
     manifest,
     handshake: {
@@ -513,10 +517,7 @@ async function stackInstallPreview(options) {
   const manifest = readJsonFile(requireOption(options, "manifest"));
   const validation = core.stack.validateManifest(manifest);
   if (!validation.ok) throw cliError(validation.code, validation.category, validation.details);
-  const catalog = await catalogFor(options, manifest.catalog.integrity);
-  if (manifest.catalog.package !== catalog.package || manifest.catalog.version !== catalog.version
-    || manifest.catalog.integrity !== catalog.digest) throw cliError("AAS_PLAN_CATALOG_MISMATCH", "integrity");
-  for (const skill of manifest.skills) core.getSkill(catalog, skill.id);
+  const catalog = await catalogForManifest(options, manifest, "AAS_PLAN_CATALOG_MISMATCH");
   if (catalog.catalogRelease) throw cliError("AAS_CATALOG_RELEASE_REQUIRES_STACK_PLAN", "invalidInput", {
     message: "Use stack plan with an explicit compatible cached runtime; direct installers require a matching GitHub runtime release tag.",
   });
@@ -536,36 +537,37 @@ async function stackAudit(options) {
   if (!manifestValidation.ok) {
     throw cliError(manifestValidation.code, manifestValidation.category, manifestValidation.details);
   }
-  const catalog = await catalogFor(options, manifest.catalog.integrity);
-  if (manifest.catalog.package !== catalog.package
-    || manifest.catalog.version !== catalog.version
-    || manifest.catalog.integrity !== catalog.digest) {
-    throw cliError("AAS_AUDIT_CATALOG_NOT_VERIFIED", "integrity", {});
-  }
-  for (const skill of manifest.skills) core.getSkill(catalog, skill.id);
+  const catalog = await catalogForManifest(options, manifest, "AAS_AUDIT_CATALOG_NOT_VERIFIED");
 
   const evidence = readJsonFile(requireOption(options, "evidence"));
-  const evidenceValidation = core.validateSelectionEvidence(evidence);
+  // A different pin is a cross-artifact mismatch. Only check trace membership
+  // against the catalog that actually produced the evidence.
+  const pin = evidence?.payload?.catalog;
+  const sameCatalog = pin?.package === catalog.package && pin.version === catalog.version && pin.integrity === catalog.digest;
+  const evidenceValidation = core.validateSelectionEvidence(evidence, sameCatalog ? { catalog } : {});
   const plan = readJsonFile(requireOption(options, "plan"));
   core.stack.validatePlanEnvelope(plan);
 
   const manifestCatalog = manifest.catalog;
-  const manifestSkills = manifest.skills.map((skill) => skill.id).sort();
+  const manifestSkills = manifest.skills.map((skill) => skill.id);
   const manifestTargets = new Set(manifest.targets.map(targetKey));
   const checks = {
     evidenceManifest: evidence.payload.manifestDigest === manifestValidation.manifestDigest ? "match" : "mismatch",
     planManifest: plan.payload.manifestDigest === manifestValidation.manifestDigest ? "match" : "mismatch",
-    catalog: core.canonicalJson(evidence.payload.catalog) === core.canonicalJson(manifestCatalog)
+    catalog: sameCatalog
       && core.canonicalJson(plan.payload.catalog) === core.canonicalJson(manifestCatalog) ? "match" : "mismatch",
     target: manifestTargets.has(targetKey(plan.payload.target)) ? "match" : "mismatch",
-    skills: core.canonicalJson([...evidence.payload.selectedSkillIds].sort()) === core.canonicalJson(manifestSkills)
-      && core.canonicalJson([...plan.payload.desiredSkills].sort()) === core.canonicalJson(manifestSkills) ? "match" : "mismatch",
+    profile: core.canonicalJson(plan.payload.profile) === core.canonicalJson(manifest.profile) ? "match" : "mismatch",
+    // Composition records agent order. The plan stores sorted desired state.
+    skills: core.canonicalJson(evidence.payload.selectedSkillIds) === core.canonicalJson(manifestSkills)
+      && core.canonicalJson([...plan.payload.desiredSkills].sort()) === core.canonicalJson([...manifestSkills].sort()) ? "match" : "mismatch",
   };
   const reasonCodeByCheck = {
     evidenceManifest: "AAS_AUDIT_EVIDENCE_MANIFEST_MISMATCH",
     planManifest: "AAS_AUDIT_PLAN_MANIFEST_MISMATCH",
     catalog: "AAS_AUDIT_CATALOG_MISMATCH",
     target: "AAS_AUDIT_TARGET_MISMATCH",
+    profile: "AAS_AUDIT_PROFILE_MISMATCH",
     skills: "AAS_AUDIT_SKILLS_MISMATCH",
   };
   const reasonCodes = Object.entries(checks)
@@ -589,7 +591,7 @@ function help() {
     ok: true,
     status: "help",
     commands: [
-      "catalog status [--cache-root <absolute> --version <semver> --digest <sha256> --integrity <npm-sri>]",
+      "catalog status [--cache-root <absolute> --version <semver> --digest <sha256> [--integrity <npm-sri>]]",
       "catalog update --cache-root <absolute> --version <semver>",
       "catalog update --cache-root <absolute> --revision <catalog-semver> --integrity <release-sri> [--archive <absolute.tgz>]",
       "mcp configure --host codex|claude --scope user|project --config <absolute> --cache-root <absolute> [--source-root <absolute>] [--version <semver>] [--runtime-integrity <sri> --runtime-closure-digest <sha256>] [--backup-dir <absolute>] [--approve <digest>] (defaults to the local checkout)",
@@ -757,7 +759,7 @@ async function execute(argv, dependencies = {}) {
   if (root === "catalog" && command === "status") {
     const catalog = core.loadBundledCatalog({ lockSkillIds: true });
     const result = { ok: true, status: "complete", bundled: { package: catalog.package, version: catalog.version, digest: catalog.digest } };
-    if (options["cache-root"] || options.version || options.digest) {
+    if (options["cache-root"] || options.version || options.digest || options.integrity) {
       result.cached = await core.cache.catalogStatus({
         cacheRoot: requireAbsoluteOption(options, "cache-root"),
         packageVersion: requireOption(options, "version"),
@@ -794,9 +796,7 @@ async function execute(argv, dependencies = {}) {
     if (!validation.ok) throw cliError(validation.code, validation.category, validation.details);
     if (!options.catalog) return { ...validation, validationScope: "structure", catalogChecked: false };
 
-    const catalog = await catalogFor(options, manifest.catalog.integrity);
-    const check = core.stack.validateManifestCatalog(catalog, manifest);
-    if (!check.ok) throw cliError(check.code, check.category, check.details);
+    await catalogForManifest(options, manifest);
     return { ...validation, validationScope: "catalog", catalogChecked: true };
   }
   if (command === "plan") return stackPlan(options, dependencies);
@@ -878,6 +878,9 @@ async function main(argv = process.argv.slice(2), io = {}) {
     // Native I/O errors are not AAS result codes and may contain private paths.
     // Preserve structured domain failures; normalize unexpected errors at the boundary.
     const structured = typeof error?.code === "string" && /^AAS_[A-Z0-9_]+$/.test(error.code);
+    // Composition can return a lookup error directly, without a CLI category.
+    const fallbackCategory = error?.code === "AAS_SKILL_NOT_FOUND" || error?.code === "AAS_INPUT_SKILL_ID_INVALID"
+      ? "invalidInput" : "execution";
     const nativeCodes = {
       ENOENT: "AAS_CLI_PATH_NOT_FOUND",
       EISDIR: "AAS_CLI_EXPECTED_FILE",
@@ -895,7 +898,7 @@ async function main(argv = process.argv.slice(2), io = {}) {
       coreVersion: core.coreVersion,
       catalogSchemaVersion: core.catalogSchemaVersion,
       code: structured ? error.code : (nativeCode || "AAS_CLI_EXECUTION_FAILED"),
-      category: structured ? (error.category || "execution") : (nativeCode ? "filesystem" : "execution"),
+      category: structured ? (error.category || fallbackCategory) : (nativeCode ? "filesystem" : "execution"),
       details: structured ? (error.details || {}) : {},
     };
     const guidance = {

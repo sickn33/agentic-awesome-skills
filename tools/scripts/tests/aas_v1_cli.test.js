@@ -38,7 +38,7 @@ function fixture() {
 function selectionEvidenceFor(catalog, manifest) {
   const manifestDigest = core.stack.validateManifest(manifest).manifestDigest;
   const fileDigest = core.sha256("package fixture");
-  const skillId = manifest.skills[0].id;
+  const selectedSkillIds = manifest.skills.map((skill) => skill.id);
   const capabilityId = "runtime-design";
   return core.createSelectionEvidence({
     catalog,
@@ -57,7 +57,7 @@ function selectionEvidenceFor(catalog, manifest) {
       dimensionId: "architecture-runtime",
       status: "covered",
       evidence: [{ path: "package.json", sha256: fileDigest }],
-      selectedSkillIds: [skillId],
+      selectedSkillIds,
     }],
     processTrace: {
       schemaVersion: 1,
@@ -65,8 +65,8 @@ function selectionEvidenceFor(catalog, manifest) {
         sequence: 1,
         tool: "compose_stack",
         attempt: 1,
-        input: { skillIds: [skillId] },
-        output: { ok: true, manifestDigest, selectedSkillIds: [skillId] },
+        input: { skillIds: selectedSkillIds },
+        output: { ok: true, manifestDigest, selectedSkillIds },
         canonicalInputBytes: 25,
         canonicalOutputBytes: 140,
       }, {
@@ -74,7 +74,7 @@ function selectionEvidenceFor(catalog, manifest) {
         tool: "inspect_stack",
         attempt: 1,
         input: { manifestDigest },
-        output: { ok: true, status: "valid", manifestDigest, selectedSkillIds: [skillId] },
+        output: { ok: true, status: "valid", manifestDigest, selectedSkillIds },
         canonicalInputBytes: 96,
         canonicalOutputBytes: 160,
       }],
@@ -233,6 +233,71 @@ test("CLI stack audit verifies a bound manifest, selection evidence, and immutab
   assert.deepEqual(fs.readdirSync(item.root).sort(), before, "audit must not write files");
 });
 
+test("CLI audit preserves evidence order, compares plan membership and binds the profile", async (context) => {
+  const item = fixture();
+  context.after(() => fs.rmSync(item.root, { recursive: true, force: true }));
+  const catalog = core.loadBundledCatalog({ root: ROOT });
+  const { manifest } = core.composeStack(catalog, {
+    profile: { goals: ["review"], languages: [], frameworks: [], constraints: [] },
+    targets: [{ host: "codex", scope: "project" }],
+    skillIds: ["python-pro", "ai-agents-architect"],
+  });
+  const manifestPath = path.join(item.root, "stack.json");
+  const planPath = path.join(item.root, "plan.json");
+  const evidencePath = path.join(item.root, "evidence.json");
+  fs.writeFileSync(manifestPath, core.canonicalJson(manifest));
+  await execute(["stack", "plan", "--manifest", manifestPath, "--target", "codex:project",
+    "--target-root", item.root, "--out", planPath], item.dependencies);
+  const plan = JSON.parse(fs.readFileSync(planPath, "utf8"));
+  const evidence = selectionEvidenceFor(catalog, manifest);
+  assert.deepEqual(plan.payload.desiredSkills, [...evidence.payload.selectedSkillIds].reverse());
+  const audit = async (sidecar, envelope) => {
+    for (const [file, value] of [[evidencePath, sidecar], [planPath, envelope]]) {
+      value.digest = core.sha256(core.canonicalJson(value.payload));
+      fs.writeFileSync(file, core.canonicalJson(value));
+    }
+    let stdout = "";
+    let stderr = "";
+    const exit = await main(["stack", "audit", "--manifest", manifestPath, "--evidence", evidencePath, "--plan", planPath], {
+      stdout: { write: (value) => { stdout += value; } },
+      stderr: { write: (value) => { stderr += value; } },
+    });
+    return { exit, ...JSON.parse(stdout || stderr) };
+  };
+  const valid = await audit(evidence, plan);
+  assert.equal(valid.exit, 0);
+  assert.equal(valid.status, "consistent");
+  const changed = structuredClone(plan);
+  changed.payload.profile.goals = ["different goal"];
+  const reversed = structuredClone(evidence);
+  reversed.payload.selectedSkillIds.reverse();
+  for (const { input, output } of reversed.payload.processTrace.calls) {
+    input.skillIds?.reverse();
+    output.selectedSkillIds.reverse();
+  }
+  const otherCatalog = structuredClone(evidence);
+  otherCatalog.payload.catalog.version = "0.0.1";
+  for (const [sidecar, envelope, code] of [
+    [evidence, changed, "AAS_AUDIT_PROFILE_MISMATCH"],
+    [reversed, plan, "AAS_AUDIT_SKILLS_MISMATCH"],
+    [otherCatalog, plan, "AAS_AUDIT_CATALOG_MISMATCH"],
+  ]) {
+    const result = await audit(sidecar, envelope);
+    assert.equal(result.exit, 0);
+    assert.equal(result.status, "inconsistent");
+    assert.deepEqual(result.reasonCodes, [code]);
+  }
+  const unknown = structuredClone(evidence);
+  unknown.payload.processTrace.calls.push({
+    sequence: 3, attempt: 1, tool: "get_skill",
+    input: { id: "unknown-fixture-skill", includeContent: false },
+    output: { ok: true, openedSkillId: "unknown-fixture-skill" }, canonicalInputBytes: 40, canonicalOutputBytes: 40,
+  });
+  const invalid = await audit(unknown, plan);
+  assert.equal(invalid.exit, 3);
+  assert.equal(invalid.code, "AAS_SELECTION_EVIDENCE_INVALID");
+});
+
 test("CLI stack audit reports a valid plan bound to another manifest with stable reason codes", async (context) => {
   const item = fixture();
   context.after(() => fs.rmSync(item.root, { recursive: true, force: true }));
@@ -268,8 +333,26 @@ test("CLI stack audit reports a valid plan bound to another manifest with stable
     planManifest: "mismatch",
     catalog: "match",
     target: "match",
+    profile: "match",
     skills: "match",
   });
+});
+
+test("catalog status requires a full cache identity for integrity checks", async (context) => {
+  const item = fixture();
+  context.after(() => fs.rmSync(item.root, { recursive: true, force: true }));
+  const command = ["catalog", "status"];
+  const bundled = await execute(command);
+  assert.equal(bundled.status, "complete");
+  assert.equal(Object.hasOwn(bundled, "cached"), false);
+  const sri = ["--integrity", item.runtime.integrity];
+  await assert.rejects(execute([...command, ...sri]), {
+    code: "AAS_CLI_OPTION_REQUIRED", details: { option: "cache-root" },
+  });
+  const cache = ["--cache-root", item.root, "--version", bundled.bundled.version, "--digest", bundled.bundled.digest];
+  for (const args of [cache, [...cache, ...sri]]) {
+    assert.equal((await execute([...command, ...args])).cached.status, "missing");
+  }
 });
 
 test("CLI exits stably on missing approval and never prints a stack trace", async () => {
@@ -464,6 +547,41 @@ test("stack validate distinguishes structure from pinned catalog membership on i
   const malformed = { ...unavailable, skills: [{ id: "bad id" }] };
   for (const flags of [[], ["--catalog"]]) {
     assert.equal((await validate(malformed, 2, ...flags)).code, "AAS_STACK_MANIFEST_INVALID");
+  }
+});
+
+test("strict stack commands reject unknown IDs before runtime lookup or writing artifacts", async (context) => {
+  const { root } = fixture();
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const catalog = core.loadBundledCatalog({ root: ROOT });
+  const selection = { profile: { goals: ["check IDs"] }, skillIds: ["python-pro"] };
+  const { manifest } = core.composeStack(catalog, selection);
+  const input = path.join(root, "input.json");
+  const out = path.join(root, "output.json");
+  const invalid = "unknown-skill-cli-fixture";
+  manifest.skills.push({ id: invalid });
+  selection.skillIds.push(invalid);
+  const plan = ["stack", "plan", "--manifest", input, "--target-root", root, "--out", out];
+  fs.writeFileSync(input, core.canonicalJson(manifest));
+  await assert.rejects(execute(plan, {
+    resolveVerifiedRuntime: async () => assert.fail("runtime queried before catalog validation"),
+  }), { code: "AAS_SKILL_NOT_FOUND", category: "invalidInput" });
+  for (const args of [
+    plan,
+    ["stack", "validate", "--manifest", input, "--catalog"],
+    ["stack", "install-preview", "--manifest", input, "--destination", root],
+    ["stack", "audit", "--manifest", input, "--evidence", out, "--plan", out],
+    ["stack", "create", "--selection", input, "--out", out],
+  ]) {
+    fs.writeFileSync(input, core.canonicalJson(args[1] === "create" ? selection : manifest));
+    let stderr = "";
+    const exit = await main(args, {
+      stdout: { write: () => assert.fail("invalid input must not produce a successful result") },
+      stderr: { write: (value) => { stderr += value; } },
+    });
+    assert.equal(exit, 2, args[1]);
+    assert.equal(JSON.parse(stderr).code, "AAS_SKILL_NOT_FOUND", args[1]);
+    assert.deepEqual(fs.readdirSync(root), ["input.json"]);
   }
 });
 

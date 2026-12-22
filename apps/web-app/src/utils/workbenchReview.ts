@@ -1,4 +1,5 @@
 import Ajv2020 from 'ajv/dist/2020';
+import evidenceTrace from 'aas-evidence-trace';
 import evidenceSchema from '../../../../schemas/aas-v1/selection-evidence.schema.json';
 
 export const WORKBENCH_MAX_IMPORT_BYTES = 256 * 1024;
@@ -517,7 +518,8 @@ export async function verifySelectionEvidence(evidence: SelectionEvidenceReview)
   }
   if (canonicalWorkbenchJson([...mappedSkills].sort()) !== canonicalWorkbenchJson([...payload.selectedSkillIds].sort())) fail('Evidence skill mappings disagree with its selected IDs.');
   const calls = payload.processTrace.calls;
-  if (calls.some((call, index) => index > 0 && call.sequence <= calls[index - 1].sequence)) fail('Evidence trace sequences must be increasing.');
+  const invalidCall = evidenceTrace.traceIssue(payload.processTrace);
+  if (invalidCall) fail(`Evidence trace is inconsistent (${invalidCall.code}).`);
   const composed = calls.find((call) => call.tool === 'compose_stack' && call.output.ok === true
     && call.output.manifestDigest === payload.manifestDigest
     && canonicalWorkbenchJson(call.input.skillIds) === canonicalWorkbenchJson(payload.selectedSkillIds)
