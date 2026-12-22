@@ -39,6 +39,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       AAS_PRESERVE_CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.preserve_catalog }}
+    outputs:
+      deployed: ${{ steps.stable.outputs.deploy }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -111,3 +113,39 @@ jobs:
           if [[ "$BIND_ADMISSION" == true ]]; then test -n "$AAS_QUOTA"; fi
           cd "$RUNNER_TEMP/aas-core-candidate/apps/core-remote"
           node deploy.cjs
+
+  registry:
+    needs: catalog
+    if: github.repository == 'sickn33/agentic-awesome-skills' && needs.catalog.outputs.deployed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - name: Compare live MCP identity with the official registry
+        id: listing
+        working-directory: apps/core-remote
+        run: node registry.cjs --prepare
+      - name: Publish a new MCP implementation version
+        if: steps.listing.outputs.publish == 'true'
+        working-directory: apps/core-remote
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl --proto '=https' --proto-redir '=https' -fsSL --max-time 60 \
+            "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/$archive" -o "$archive"
+          echo "19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  $archive" | sha256sum -c -
+          tar -xzf "$archive" mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          trap './mcp-publisher logout' EXIT
+          ./mcp-publisher publish --retry-timeout 0s server.json
+          node registry.cjs
