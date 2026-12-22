@@ -121,6 +121,23 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
   return { r, data: r.status === 202 ? null : await r.json() };
 }
 
+test("the public Glama claim is scoped to the production full endpoint", async () => {
+  const origin = "https://aas-core.aas-core-remote.workers.dev";
+  const route = "/mcp/full/.well-known/glama.json";
+  const res = await worker.fetch(new Request(origin + route), {});
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "application/json");
+  const record = await res.json();
+  assert.equal(record.$schema, "https://glama.ai/mcp/schemas/connector.json");
+  assert.match(record.claim, /^glama_claim_[A-Za-z0-9_-]{32}$/);
+  assert.deepEqual(Object.keys(record).sort(), ["$schema", "claim"]);
+  for (const path of ["", "/mcp", "/mcp/v1"]) {
+    assert.equal((await worker.fetch(new Request(origin + path + "/.well-known/glama.json"), {})).status, 404);
+  }
+  assert.equal((await worker.fetch(new Request("https://example.net" + route), {})).status, 404);
+  assert.equal((await worker.fetch(new Request(origin + route, { method: "POST" }), {})).status, 404);
+});
+
 test("health reports the hosted Worker version", async () => {
   const response = await worker.fetch(new Request("https://test/health"), env);
   assert.equal(response.status, 200);
@@ -160,6 +177,16 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
     assert.match(initialized.instructions, /multiword label.*"all".*distinctive tool.*"any"/);
     await invoke("notifications/initialized", {}, true);
     contract.assertToolContract((await invoke("tools/list", {})).tools, endpoint !== "/mcp/v1");
+    const route = { "/mcp": "R", "/mcp/full": "F", "/mcp/v1": "L" }[endpoint];
+    const countReads = () => env.GUARD.get("quota").sql.exec(
+      "SELECT coalesce(sum(calls),0) AS n FROM daily_tools WHERE tool='get_skill' AND outcome='success' AND code=?",
+      "AAS_T1_" + route + "_OK",
+    ).toArray()[0].n;
+    const before = countReads();
+    const read = await invoke("tools/call", { name: "get_skill", arguments: { id: "python-pro" } });
+    assert.equal(read.isError, false);
+    assert.doesNotMatch(JSON.stringify(read), /AAS_T1_/);
+    assert.equal(countReads(), before + 1);
     const browse = await invoke("tools/call", {
       name: "search_skills", arguments: { availableOnly: true, limit: 1 },
     });
@@ -1485,7 +1512,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   assert.equal(observations[0].params[2], "search_skills");
   assert.match(observations[0].params[1], /^[a-f0-9]{64}$/);
   assert.equal(storage.alarmAt, (day + 1) * 86400000 + 1);
-  assert.equal(guard.deferred.get(day + "/search_skills/throttled/429"), 1);
+  assert.equal(guard.deferred.get(day + "/search_skills/throttled/AAS_T1_R_429"), 1);
   for (let i = 0; i < 3; i++) {
     const result = await call();
     assert.equal(result.response.status, 503);
@@ -1794,7 +1821,7 @@ test("search metrics classify only successful pages in the existing private stat
     [{ ...topic, relatedTopics: ["python"] }, "success", "AAS_S1_R_BATCH_READ_A_HIT_M"],
     [{ ...topic, requiredTerms: ["python"] }, "empty", "AAS_S1_R_TOPIC_FILTER_A_CONSTRAINED_M"],
     [{ cursor: 1 }, "success", "AAS_S1_R_PAGE_M"],
-    [{ query: "?" }, "error", "AAS_INPUT_QUERY_INVALID"],
+    [{ query: "?" }, "error", "AAS_T1_R_AAS_INPUT_QUERY_INVALID"],
   ]) {
     const before = writes.length;
     const { response, data } = await modern("tools/call", { name: "search_skills", arguments: args }, { env: local });
@@ -1806,5 +1833,16 @@ test("search metrics classify only successful pages in the existing private stat
     assert.deepEqual(writes.at(-1).slice(2, 5), ["search_skills", outcome, code]);
     assert.doesNotMatch(JSON.stringify(writes.at(-1)), /canary|python/);
     if (outcome !== "error") assert.equal(data.result.structuredContent.totalMatches === 0, outcome === "empty");
+  }
+  for (const [path, route] of [["/mcp/full", "F"], ["/mcp", "R"]]) {
+    const before = writes.length;
+    const { data } = await modern("tools/call", {
+      name: "get_skill", arguments: { id: "python-pro" },
+    }, { path, env: local, edit(headers) { headers.set("x-profile", "legacy"); } });
+    assert.equal(data.result.isError, false);
+    assert.doesNotMatch(JSON.stringify(data), /AAS_T1_/);
+    assert.equal(writes.length, before + 1);
+    assert.deepEqual(writes.at(-1).slice(2, 5), ["get_skill", "success", "AAS_T1_" + route + "_OK"]);
+    assert.equal(admissions, writes.length);
   }
 });
