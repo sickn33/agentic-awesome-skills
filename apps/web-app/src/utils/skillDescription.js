@@ -1,6 +1,10 @@
+import { skillSnippets } from '../data/skillSnippets.js';
+
 // Keep the first useful information in snippets; do not prepend dates or boilerplate.
 export function buildSkillDescription(skill) {
   const description = String(skill.description || '').replace(/\s+/gu, ' ').trim();
+  const editorial = skillSnippets[skill.id];
+  if (editorial && editorial.source === description) return editorial.snippet;
   const name = String(skill.name || skill.id || 'this skill').replace(/\s+/gu, ' ').trim() || 'this skill';
   let text = description || `Explore ${name}: reusable instructions for AI coding agents.`;
   if (description && skill.id && Array.from(description).length < 100) {

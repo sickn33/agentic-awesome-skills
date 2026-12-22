@@ -93,7 +93,7 @@
     "slug": "specialized-plugin-roadmap",
     "title": "Plugin roadmap",
     "group": "Workflows and plugins",
-    "description": "See how AAS groups related skills into specialized plugins, which packs share a workflow, and what maintainers check before expanding the collection."
+    "description": "Compare specialized AAS plugins by task, see which skills each pack includes and learn how maintainers check compatibility before adding workflows to a pack."
   },
   {
     "slug": "codex-cli-skills",

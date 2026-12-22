@@ -1,3 +1,4 @@
+import { buildSkillDescription } from '../src/utils/skillDescription.js';
 import { catalogMetadata, guideTitle, informationMetadata } from '../src/utils/pageMetadata.js';
 import { analyzeSitemap, assertPageTitles } from './verify-seo-assets.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
@@ -17,8 +18,12 @@ const expectedTitles = new Map([
   ...data('docs.json').map(doc => [`/docs/${doc.slug}/`, guideTitle(doc)]),
   ...data('informationPages.json').map(page => [page.path, informationMetadata(page).title]),
 ]);
-const titleCount = assertPageTitles(sitemap, path.join(root, 'dist'), expectedTitles);
-console.log(`Discovery verified: ${titleCount} distinct page titles and ${expectedTitles.size} matching app and social titles.`);
+const expectedDescriptions = new Map([
+  ...skills.map(skill => [`/skill/${encodeURIComponent(skill.id)}/`, buildSkillDescription(skill)]),
+  ...data('docs.json').map(doc => [`/docs/${doc.slug}/`, doc.description]),
+]);
+const titleCount = assertPageTitles(sitemap, path.join(root, 'dist'), expectedTitles, expectedDescriptions);
+console.log(`Discovery verified: ${titleCount} distinct page titles and ${expectedTitles.size} matching app and social titles, plus ${expectedDescriptions.size} matching descriptions.`);
 const sitemapSkillIds = sitemap.skillUrls.map(url => decodeURIComponent(new URL(url).pathname.split('/').at(-2)));
 assert.deepEqual(sitemapSkillIds.sort(), skills.map(skill => skill.id).sort(),
   'Sitemap must list every active catalog skill exactly once and exclude retired entries');
