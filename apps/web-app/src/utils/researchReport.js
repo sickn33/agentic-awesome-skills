@@ -2,6 +2,7 @@
 import { createElement as h } from 'react';
 
 const repo = 'https://github.com/sickn33/agentic-awesome-skills';
+const datasetLicense = 'https://creativecommons.org/licenses/by/4.0/';
 const number = value => value.toLocaleString('en-US');
 const percent = (count, total) => (count / total).toLocaleString('en-US', { style: 'percent', minimumFractionDigits: 1 });
 const countOf = (rows, label) => rows.find(row => row.label === label)?.count ?? 0;
@@ -24,6 +25,7 @@ export function researchMeta(data) {
       name, url, description,
       mainEntity: {
         '@type': 'Dataset',
+        license: datasetLicense,
         name, url, description, version: data.datasetVersion,
         creator: { '@type': 'Organization', '@id': `${repo}#organization`, name: 'Agentic Awesome Skills', url: repo },
         isBasedOn: new URL(data.sourcePath, url).href,
@@ -121,7 +123,9 @@ export function ResearchReport({ data, base }) {
       h('h3', null, 'Cite this snapshot'),
       h('p', null, 'The web catalog can change between releases. Save the report and ',
         h('a', { href: `${base}/skills.json`, download: `aas-index-${data.sourceSha256.slice(0, 12)}.json` }, 'download the source index'),
-        '. Cite Agentic Awesome Skills contributors, the date you accessed the catalog and the checksum below. Credit the original skill authors and check their licenses.'),
+        '. Cite Agentic Awesome Skills contributors, the date you accessed the catalog and the checksum below.'),
+      h('p', null, 'The aggregate statistics are available under ', link(datasetLicense, 'CC BY 4.0'),
+        '. Credit the original skill authors and check their licenses.'),
       h('p', { className: 'research-hash' }, 'Source index · SHA-256', h('code', null, data.sourceSha256)),
       h('p', null, 'For a study of the packaged release, use the ',
         link(`${repo}/blob/v${version}/skills_index.json`, `v${version} release index`), '.',

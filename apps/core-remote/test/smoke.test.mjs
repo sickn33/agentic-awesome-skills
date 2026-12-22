@@ -121,6 +121,23 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
   return { r, data: r.status === 202 ? null : await r.json() };
 }
 
+test("the public Glama claim is scoped to the production full endpoint", async () => {
+  const origin = "https://aas-core.aas-core-remote.workers.dev";
+  const route = "/mcp/full/.well-known/glama.json";
+  const res = await worker.fetch(new Request(origin + route), {});
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "application/json");
+  const record = await res.json();
+  assert.equal(record.$schema, "https://glama.ai/mcp/schemas/connector.json");
+  assert.match(record.claim, /^glama_claim_[A-Za-z0-9_-]{32}$/);
+  assert.deepEqual(Object.keys(record).sort(), ["$schema", "claim"]);
+  for (const path of ["", "/mcp", "/mcp/v1"]) {
+    assert.equal((await worker.fetch(new Request(origin + path + "/.well-known/glama.json"), {})).status, 404);
+  }
+  assert.equal((await worker.fetch(new Request("https://example.net" + route), {})).status, 404);
+  assert.equal((await worker.fetch(new Request(origin + route, { method: "POST" }), {})).status, 404);
+});
+
 test("health reports the hosted Worker version", async () => {
   const response = await worker.fetch(new Request("https://test/health"), env);
   assert.equal(response.status, 200);
@@ -160,6 +177,16 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
     assert.match(initialized.instructions, /multiword label.*"all".*distinctive tool.*"any"/);
     await invoke("notifications/initialized", {}, true);
     contract.assertToolContract((await invoke("tools/list", {})).tools, endpoint !== "/mcp/v1");
+    const route = { "/mcp": "R", "/mcp/full": "F", "/mcp/v1": "L" }[endpoint];
+    const countReads = () => env.GUARD.get("quota").sql.exec(
+      "SELECT coalesce(sum(calls),0) AS n FROM daily_tools WHERE tool='get_skill' AND outcome='success' AND code=?",
+      "AAS_T1_" + route + "_OK",
+    ).toArray()[0].n;
+    const before = countReads();
+    const read = await invoke("tools/call", { name: "get_skill", arguments: { id: "python-pro" } });
+    assert.equal(read.isError, false);
+    assert.doesNotMatch(JSON.stringify(read), /AAS_T1_/);
+    assert.equal(countReads(), before + 1);
     const browse = await invoke("tools/call", {
       name: "search_skills", arguments: { availableOnly: true, limit: 1 },
     });
@@ -547,6 +574,24 @@ function recoveries() {
   ).toArray()[0].calls;
 }
 
+function pythonEvidence(manifestDigest) {
+  const file = { path: "package.json", size: 2, sha256: localCore.sha256(Buffer.from("{}")) };
+  const descriptor = { schemaVersion: 1, files: [file] };
+  return {
+    manifestDigest,
+    project: { ...descriptor, fingerprint: localCore.sha256(localCore.canonicalJson(descriptor)) },
+    dimensions: localCore.evidence.DIMENSION_IDS.map((id) => ({
+      id,
+      status: id === "architecture-runtime" ? "applicable" : "not-applicable",
+      capabilityIds: id === "architecture-runtime" ? ["api-runtime"] : [],
+    })),
+    capabilities: [{
+      id: "api-runtime", dimensionId: "architecture-runtime", status: "covered",
+      evidence: [{ path: file.path, sha256: file.sha256 }], selectedSkillIds: ["python-pro"],
+    }],
+  };
+}
+
 test("audited selection survives eviction between every operation, with usage guidance and operational cards", { skip: !durableSessions }, async () => {
   const client = await connectProduct("192.0.2.141");
   assert.match(client.instructions, /availableOnly: true/);
@@ -610,25 +655,24 @@ test("audited selection survives eviction between every operation, with usage gu
   assert.equal(guide.declaredPrerequisites.verification, "author-declared");
   assert.deepEqual(guide.declaredPrerequisites.runtimes, skill.operationalCard.runtimes ?? []);
 
-  const file = { path: "package.json", size: 2, sha256: localCore.sha256(Buffer.from("{}")) };
-  const descriptor = { schemaVersion: 1, files: [file] };
-  const exported = await audited("export_selection_evidence", {
-    manifestDigest: composed.manifestDigest,
-    project: { ...descriptor, fingerprint: localCore.sha256(localCore.canonicalJson(descriptor)) },
-    dimensions: localCore.evidence.DIMENSION_IDS.map((id) => ({
-      id,
-      status: id === "architecture-runtime" ? "applicable" : "not-applicable",
-      capabilityIds: id === "architecture-runtime" ? ["api-runtime"] : [],
-    })),
-    capabilities: [{
-      id: "api-runtime", dimensionId: "architecture-runtime", status: "covered",
-      evidence: [{ path: file.path, sha256: file.sha256 }], selectedSkillIds: ["python-pro"],
-    }],
-  });
+  const exported = await audited("export_selection_evidence", pythonEvidence(composed.manifestDigest));
   assert.deepEqual(exported.evidence.payload.processTrace.calls.map(({ tool }) => tool), [
     "search_skills", "get_skill", "get_skill", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
   ]);
   assert.equal(recoveries() - before, 12);
+  const { evidence } = exported;
+  const inspectEvidence = (args) => client.tool("inspect_selection_evidence", args);
+  assert.equal(successfulPayload(await inspectEvidence({ evidence, manifest: composed.manifest })).status, "valid");
+  for (const args of [{ evidence }, { evidence, manifest: null }]) {
+    const { data } = await inspectEvidence(args);
+    assert.equal(data.result.isError, true);
+    assert.equal(data.result.structuredContent.code, "AAS_MCP_ARGUMENTS_INVALID");
+  }
+  const altered = structuredClone(evidence);
+  altered.payload.processTrace.calls[0].output.totalMatches = 0;
+  altered.digest = localCore.sha256(localCore.canonicalJson(altered.payload));
+  const invalid = await inspectEvidence({ evidence: altered, manifest: composed.manifest });
+  assert.equal(invalid.data.result.structuredContent.code, "AAS_SELECTION_EVIDENCE_INVALID");
 });
 
 test("large SQLite snapshots retain all manifest sessions across eviction", { skip: !durableSessions }, async () => {
@@ -1063,9 +1107,49 @@ test("hosted stack diffs require both catalogs to resolve before the identity sh
   assert.equal(diff.left.digest, toCatalogDigest);
   assert.deepEqual(diff, { left: diff.left, right: diff.left, added: [], removed: [], changed: [] });
   assert.deepEqual(selectedSkills, { removed: [], changed: [] });
+  for (const [changes, code] of [
+    [{ catalog: { ...stack.catalog, version: "0.0.1" } }, "AAS_STACK_CATALOG_MISMATCH"],
+    [{ skills: [{ id: "zz-aas-nonexistent-fixture-20261029" }] }, "AAS_SKILL_NOT_FOUND"],
+  ]) {
+    const manifest = { ...stack, ...changes };
+    for (const [name, args] of [["inspect_stack", { manifest }], ["diff_stack", { stack: manifest, toCatalogDigest }]]) {
+      const { data } = await call(name, args);
+      assert.equal(data.result.isError, true);
+      assert.equal(data.result.structuredContent.code, code);
+    }
+  }
   const { data } = await call("diff_stack", { stack, toCatalogDigest: "sha256-" + "0".repeat(64) });
   assert.equal(data.result.isError, true);
   assert.equal(data.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+});
+
+test("imported evidence can mention full-only candidates without enabling them on the reviewed endpoint", { skip: !durableSessions }, async () => {
+  const tool = (path, name, args) => modern("tools/call", { name, arguments: args }, { ip: "192.0.2.199", path });
+  const id = "nsfw-ai-spicyapi";
+  const search = { availableOnly: true, limit: 1 };
+  const full = successfulPayload(await tool("/mcp/full", "search_skills", { ...search, startSelection: true }));
+  const reviewed = successfulPayload(await tool("/mcp", "search_skills", search));
+  assert.equal(full.catalogDigest, reviewed.catalogDigest);
+  assert.ok(full.totalMatches > reviewed.totalMatches);
+  const audited = async (name, args) => successfulPayload(await tool("/mcp/full", name, {
+    ...args, selectionHandle: full.selectionHandle,
+  }));
+  await audited("get_skill", { id });
+  const { manifest, manifestDigest } = await audited("compose_stack", {
+    profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"],
+  });
+  await audited("inspect_stack", { manifest });
+  const { evidence } = await audited("export_selection_evidence", pythonEvidence(manifestDigest));
+  const imported = await tool("/mcp", "inspect_selection_evidence", { evidence, manifest });
+  assert.equal(successfulPayload(imported).status, "valid");
+  for (const [name, args] of [
+    ["get_skill", { id }],
+    ["compose_stack", { profile: manifest.profile, skillIds: [id] }],
+    ["diff_stack", { stack: { ...manifest, skills: [{ id }] }, toCatalogDigest: full.catalogDigest }],
+  ]) {
+    const { data } = await tool("/mcp", name, args);
+    assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
+  }
 });
 
 test("modern discovery, listings and normal calls use no session storage", async () => {
@@ -1428,7 +1512,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   assert.equal(observations[0].params[2], "search_skills");
   assert.match(observations[0].params[1], /^[a-f0-9]{64}$/);
   assert.equal(storage.alarmAt, (day + 1) * 86400000 + 1);
-  assert.equal(guard.deferred.get(day + "/search_skills/throttled/429"), 1);
+  assert.equal(guard.deferred.get(day + "/search_skills/throttled/AAS_T1_R_429"), 1);
   for (let i = 0; i < 3; i++) {
     const result = await call();
     assert.equal(result.response.status, 503);
@@ -1737,7 +1821,7 @@ test("search metrics classify only successful pages in the existing private stat
     [{ ...topic, relatedTopics: ["python"] }, "success", "AAS_S1_R_BATCH_READ_A_HIT_M"],
     [{ ...topic, requiredTerms: ["python"] }, "empty", "AAS_S1_R_TOPIC_FILTER_A_CONSTRAINED_M"],
     [{ cursor: 1 }, "success", "AAS_S1_R_PAGE_M"],
-    [{ query: "?" }, "error", "AAS_INPUT_QUERY_INVALID"],
+    [{ query: "?" }, "error", "AAS_T1_R_AAS_INPUT_QUERY_INVALID"],
   ]) {
     const before = writes.length;
     const { response, data } = await modern("tools/call", { name: "search_skills", arguments: args }, { env: local });
@@ -1749,5 +1833,16 @@ test("search metrics classify only successful pages in the existing private stat
     assert.deepEqual(writes.at(-1).slice(2, 5), ["search_skills", outcome, code]);
     assert.doesNotMatch(JSON.stringify(writes.at(-1)), /canary|python/);
     if (outcome !== "error") assert.equal(data.result.structuredContent.totalMatches === 0, outcome === "empty");
+  }
+  for (const [path, route] of [["/mcp/full", "F"], ["/mcp", "R"]]) {
+    const before = writes.length;
+    const { data } = await modern("tools/call", {
+      name: "get_skill", arguments: { id: "python-pro" },
+    }, { path, env: local, edit(headers) { headers.set("x-profile", "legacy"); } });
+    assert.equal(data.result.isError, false);
+    assert.doesNotMatch(JSON.stringify(data), /AAS_T1_/);
+    assert.equal(writes.length, before + 1);
+    assert.deepEqual(writes.at(-1).slice(2, 5), ["get_skill", "success", "AAS_T1_" + route + "_OK"]);
+    assert.equal(admissions, writes.length);
   }
 });

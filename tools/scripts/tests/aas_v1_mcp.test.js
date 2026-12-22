@@ -528,6 +528,40 @@ test("search, get, resource read, explicit composition, inspection, and unavaila
   assert.equal(diff.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
 });
 
+test("diff_stack checks the resolved source identity and selection, preserving real removals", async () => {
+  const source = core.syntheticCatalog([{ id: "removed" }, { id: "changed", name: "before" }]);
+  const target = core.syntheticCatalog([{ id: "added" }, { id: "changed", name: "after" }], { version: "2.0.0" });
+  const server = await initializedServer({
+    catalog: target,
+    catalogResolver: async (digest) => [source, target].find((catalog) => catalog.digest === digest),
+  });
+  const { manifest } = core.composeStack(source, {
+    profile: { goals: ["check updates"], languages: [], frameworks: [], constraints: [] },
+    skillIds: ["removed", "changed"],
+  });
+  const diff = async (stack, toCatalogDigest = target.digest) => (await server.handle({
+    jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: { name: "diff_stack", arguments: { stack, toCatalogDigest } },
+  })).result;
+  const valid = await diff(manifest);
+  assert.equal(valid.isError, false);
+  assert.deepEqual(valid.structuredContent.selectedSkills, { removed: ["removed"], changed: ["changed"] });
+  const unavailable = await diff({ ...manifest, skills: [{ id: "unknown" }] }, core.sha256("unavailable"));
+  assert.equal(unavailable.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+  for (const [changes, code] of [
+    [{ catalog: { ...manifest.catalog, package: "different" } }, "AAS_STACK_CATALOG_MISMATCH"],
+    [{ catalog: { ...manifest.catalog, version: "9.0.0" } }, "AAS_STACK_CATALOG_MISMATCH"],
+    [{ skills: [{ id: "added" }] }, "AAS_SKILL_NOT_FOUND"],
+    [{ skills: [{ id: "unknown" }] }, "AAS_SKILL_NOT_FOUND"],
+  ]) {
+    for (const destination of [target.digest, source.digest]) {
+      const result = await diff({ ...manifest, ...changes }, destination);
+      assert.equal(result.isError, true, code);
+      assert.equal(result.structuredContent.code, code);
+    }
+  }
+});
+
 test("MCP exports server-owned selection trace and structurally inspects its canonical sidecar", async () => {
   const server = await initializedServer();
   const catalog = bundledCatalog;
@@ -662,6 +696,30 @@ test("MCP exports server-owned selection trace and structurally inspects its can
   assert.equal(evidenceInspection.result.isError, false);
   assert.equal(evidenceInspection.result.structuredContent.status, "valid");
   assert.deepEqual(evidenceInspection.result.structuredContent.selectedSkillIds, skillIds);
+  for (const value of [undefined, null, false, 0, "", []]) {
+    const args = value === undefined ? { evidence } : { evidence, manifest: value };
+    const invalid = await restored.handle({
+      jsonrpc: "2.0", id: 211, method: "tools/call",
+      params: { name: "inspect_selection_evidence", arguments: args },
+    });
+    assert.equal(invalid.result.isError, true);
+    assert.equal(invalid.result.structuredContent.code, "AAS_MCP_ARGUMENTS_INVALID");
+  }
+  for (const mutate of [
+    (calls) => { calls[1].output.openedSkillId = skillIds[1]; },
+    (calls) => { calls[0].output.totalMatches = 0; },
+    (calls) => { calls[0].output.returnedSkillIds[0] = "unknown-search-skill"; },
+  ]) {
+    const altered = structuredClone(evidence);
+    mutate(altered.payload.processTrace.calls);
+    altered.digest = core.sha256(core.canonicalJson(altered.payload));
+    const invalid = await restored.handle({
+      jsonrpc: "2.0", id: 212, method: "tools/call",
+      params: { name: "inspect_selection_evidence", arguments: { evidence: altered, manifest } },
+    });
+    assert.equal(invalid.result.isError, true);
+    assert.equal(invalid.result.structuredContent.code, "AAS_SELECTION_EVIDENCE_INVALID");
+  }
 });
 
 test("MCP rejects malformed session state atomically and preserves the initialization handshake", async () => {

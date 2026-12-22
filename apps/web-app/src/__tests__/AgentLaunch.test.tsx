@@ -39,6 +39,7 @@ it.each(destinations)('opens a draft for %s on Core and the home page', (name, d
   expect(link).toHaveAttribute('aria-current', 'true');
   const prompt = (core.getByLabelText('Selection request') as HTMLTextAreaElement).value;
   expect(prompt).toContain(`AAS Core is connected in ${name}`);
+  expect(prompt).toContain('https://aaskills.tech/aas-core/#remote');
   expect(prompt).toContain('Do not install or apply anything.');
   expect(href).toBe(destination + encodeURIComponent(prompt));
   expect(core.getByRole('link', { name: `Open ${name}` })).toHaveAttribute('href', href);
@@ -59,6 +60,8 @@ it('keeps copying explicit and offers a manual prompt for other agents', async (
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   render(<MemoryRouter><CoreOverview/></MemoryRouter>);
   expect(document.title).toBe('AAS Core | Find and Compare Skills with Your AI Agent');
+  expect(screen.getByRole('link', { name: 'Official MCP Registry AAS Core' }))
+    .toHaveAttribute('href', 'https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core');
   expect(screen.getByRole('link', { name: /what remote Core stores/ })).toHaveAttribute('href', '/plugins/aas-core/privacy/');
   const core = within(screen.getByRole('region', { name: 'Start in your agent' }));
   clickLogo(core.getByRole('link', { name: /Open T3 Code with/ }));
@@ -78,6 +81,24 @@ it('keeps copying explicit and offers a manual prompt for other agents', async (
   expect(field.closest('details')).toHaveAttribute('open');
   expect(field).toHaveFocus();
   expect(field.selectionEnd - field.selectionStart).toBe(field.value.length);
+});
+
+it('offers explicit full server setup and keeps the URL available if copying fails', async () => {
+  const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  render(<MemoryRouter><CoreOverview/></MemoryRouter>);
+  const setup = within(screen.getByRole('region', { name: 'Connect the full catalog' }));
+  const url = 'https://aas-core.aas-core-remote.workers.dev/mcp/full';
+  expect(setup.getByRole('link', { name: 'Add to Cursor' }).getAttribute('href')).toContain('/mcp/install?');
+  expect(setup.getByRole('link', { name: 'Add to VS Code' }).getAttribute('href')).toMatch(/^vscode:mcp\/install/);
+  expect(writeText).not.toHaveBeenCalled();
+  const copy = setup.getByRole('button', { name: 'Copy URL' });
+  fireEvent.click(copy);
+  expect(await setup.findByText('URL copied')).toBeInTheDocument();
+  expect(writeText).toHaveBeenCalledWith(url);
+  fireEvent.click(copy);
+  expect(await setup.findByText(/copy it manually/)).toBeInTheDocument();
+  expect(setup.getByText(url)).toBeVisible();
 });
 
 it('encodes a draft as a single parameter without extra client actions', () => {
