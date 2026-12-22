@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { buildLandingFallback, buildPluginsFallback, buildWorkbenchFallback, buildSkillMeta } from './prerender-routes.js';
 import { buildSkillDescription, exampleForSkill } from '../src/utils/skillDescription.js';
+import { skillSnippets } from '../src/data/skillSnippets.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
 
 const base = 'https://example.com/catalog/';
@@ -55,8 +56,23 @@ describe('skill snippets', () => {
     expect(meta.jsonLd.description).toBe(meta.description);
     expect(meta.description).not.toContain('Added');
   });
+  it('uses distinct editorial summaries only while their source descriptions match', () => {
+    const seen = new Set();
+    for (const [id, { source, snippet }] of Object.entries(skillSnippets)) {
+      const skill = { id, name: id, description: source };
+      const meta = buildSkillMeta({ skill, canonicalUrl: `${base}skill/${id}/`, imageUrl: `${base}social-card.png` });
+      expect(meta.description).toBe(snippet);
+      expect(meta.ogDescription).toBe(snippet);
+      expect(meta.jsonLd.description).toBe(snippet);
+      expect(Array.from(snippet).length).toBeGreaterThanOrEqual(150);
+      expect(Array.from(snippet).length).toBeLessThanOrEqual(160);
+      expect(seen.has(snippet)).toBe(false);
+      seen.add(snippet);
+      expect(buildSkillDescription({ id, description: 'Updated instructions.' })).toMatch(/^Updated instructions\./);
+    }
+  });
   it('gives short catalog descriptions a concrete next step without losing the source text', () => {
-    const skill = { id: 'ui-a11y', description: 'Audit a component or page for accessibility issues and fix them' };
+    const skill = { id: 'ui-a11y', description: 'Audit a component for accessibility issues' };
     const text = buildSkillDescription(skill);
     expect(text.startsWith(skill.description + '. ')).toBe(true);
     expect(text).toContain('@ui-a11y');

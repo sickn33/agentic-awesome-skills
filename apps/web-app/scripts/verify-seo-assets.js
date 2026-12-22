@@ -703,9 +703,9 @@ function assertExactMetaContent(htmlText, selectorType, selectorValue, expectedV
 
 // Read only the generated head. Embedded skill examples and SVG titles are
 // body content, not document titles. The HTML parser decodes named and numeric entities.
-export function assertPageTitles({ locations, normalizedRootPath }, distDir, expected = new Map()) {
+export function assertPageTitles({ locations, normalizedRootPath }, distDir, expected = new Map(), descriptions = new Map()) {
   const owners = new Map();
-  const remaining = new Set(expected.keys());
+  const remaining = new Set([...expected.keys(), ...descriptions.keys()]);
   for (const location of locations) {
     const pathname = new URL(location).pathname;
     const route = pathname.slice(normalizedRootPath.length);
@@ -725,8 +725,15 @@ export function assertPageTitles({ locations, normalizedRootPath }, distDir, exp
       assert(title === expected.get(route), `Title differs from the app on ${route}: ${title}`);
       assertExactMetaContent(head, 'property', 'og:title', title, route);
       assertExactMetaContent(head, 'name', 'twitter:title', title, route);
-      remaining.delete(route);
     }
+    if (descriptions.has(route)) {
+      const description = descriptions.get(route);
+      assert(description?.trim(), `Empty description on ${route}`);
+      assertExactMetaContent(head, 'name', 'description', description, route);
+      assertExactMetaContent(head, 'property', 'og:description', description, route);
+      assertExactMetaContent(head, 'name', 'twitter:description', description, route);
+    }
+    remaining.delete(route);
   }
   assert(!remaining.size, `Expected routes missing from sitemap: ${[...remaining].join(', ')}`);
   return owners.size;

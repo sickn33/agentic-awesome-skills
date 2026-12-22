@@ -35,7 +35,7 @@ Prepare a GitHub release checkout and run ${CORE_CHECKOUT_COMMAND}.
 https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout`;
 
 describe('sitemap titles', () => {
-  function check(first, second, expected = new Map()) {
+  function check(first, second, expected = new Map(), descriptions) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-titles-'));
     const routes = ['docs/', 'skill/documentation/'];
     try {
@@ -47,7 +47,7 @@ describe('sitemap titles', () => {
       return assertPageTitles({
         locations: routes.map(route => FIXTURE_ROOT_URL + route),
         normalizedRootPath: '/repo',
-      }, dir, expected);
+      }, dir, expected, descriptions);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -58,6 +58,15 @@ describe('sitemap titles', () => {
 
   it('uses the document head under a nested deployment base and decodes entities', () => {
     expect(check(guide, skill, expected)).toBe(2);
+  });
+  it('checks one matching description in the document and both social cards', () => {
+    const descriptions = new Map([['/skill/documentation/', 'Write & edit guides.']]);
+    const meta = '<meta name="description" content="Write &amp; edit guides.">';
+    const page = skill + meta + meta.replace('name="', 'property="og:') + meta.replace('name="', 'name="twitter:');
+    expect(check(guide, page, expected, descriptions)).toBe(2);
+    for (const invalid of [page + meta, page.replace('Write', 'Read'), page.replace('og:', ''), page.replace('twitter:', '')]) {
+      expect(() => check(guide, invalid, expected, descriptions)).toThrow('description');
+    }
   });
   it('reports both routes even for a collision with a skill or differently encoded text', () => {
     expect(() => check('<title>Documentation</title>', skill)).toThrow('Duplicate title on /docs/ and /skill/documentation/');
