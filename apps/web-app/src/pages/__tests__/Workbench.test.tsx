@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithRouter } from '../../utils/testUtils';
 import { Workbench } from '../Workbench';
 import { canonicalWorkbenchJson } from '../../utils/workbenchReview';
-import { selectionFixture } from '../../utils/__tests__/selectionEvidenceFixture';
+import { hash, selectionFixture } from '../../utils/__tests__/selectionEvidenceFixture';
 
 const D1 = `sha256-${'1'.repeat(64)}`;
 const D2 = `sha256-${'2'.repeat(64)}`;
@@ -119,6 +119,51 @@ describe('Workbench review UI', () => {
     expect(screen.getByRole('heading', { name: 'Single-target change review' })).toBeInTheDocument();
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
+  it('withholds success and installation until a new evidence draft is reviewed or discarded', async () => {
+    renderWithRouter(<Workbench />, { useProvider: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Load recorded example' }));
+    await screen.findByText('All bindings match');
+    const { evidence } = selectionFixture();
+    evidence.payload.processTrace.calls.push({
+      sequence: 3, attempt: 1, tool: 'get_skill', input: { id: 'one', includeContent: false },
+      output: { ok: true, openedSkillId: 'two' }, canonicalInputBytes: 35, canonicalOutputBytes: 33,
+    });
+    evidence.digest = hash(evidence.payload);
+    paste('Paste JSON', evidence, 2);
+    const expectBlocked = () => {
+      expect(screen.queryByText('Artifact consistency')).not.toBeInTheDocument();
+      expect(screen.queryByText('All bindings match')).not.toBeInTheDocument();
+      expect(screen.queryByText('Prepare installation preview')).not.toBeInTheDocument();
+    };
+    expectBlocked();
+    fireEvent.click(screen.getByRole('button', { name: 'Review pasted evidence' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('AAS_EVIDENCE_TRACE_READ_MISMATCH');
+    expectBlocked();
+    expect(screen.getByRole('heading', { name: 'Single-target change review' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear evidence' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard evidence input' }));
+    await screen.findByText('All bindings match');
+    expect(screen.getByText('Prepare installation preview')).toBeInTheDocument();
+  });
+
+  it('blocks preparation while reading a file and ignores a late read after clearing it', async () => {
+    renderWithRouter(<Workbench />, { useProvider: false });
+    paste('Paste JSON', stackFixture());
+    fireEvent.click(screen.getByRole('button', { name: 'Review pasted stack' }));
+    const file = new File(['{}'], 'plan.json', { type: 'application/json' });
+    let finishRead!: (value: ArrayBuffer) => void;
+    const read = new Promise<ArrayBuffer>((resolve) => { finishRead = resolve; });
+    Object.defineProperty(file, 'arrayBuffer', { value: () => read });
+    fireEvent.change(screen.getByLabelText('Choose plan JSON'), { target: { files: [file] } });
+    expect(screen.queryByText('Prepare installation preview')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear plan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard plan input' }));
+    finishRead(new TextEncoder().encode('{}').buffer);
+    await read;
+    expect(await screen.findByText('Prepare installation preview')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('reviews evidence in memory and replaces stale consistency results when the manifest changes', async () => {
     const { stack, evidence } = selectionFixture();
     const fetchSpy = vi.mocked(globalThis.fetch);
