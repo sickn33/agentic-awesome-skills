@@ -29,10 +29,10 @@ AI 代理（如 **Claude Code**、**Gemini**、**Cursor**）非常智能，但�
 **选项 A — 使用 GitHub 源码安装器：**
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0
 ```
 
-默认情况下，这会克隆到 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0 --help` 查看详细信息。
+默认情况下，这会克隆到 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --help` 查看详细信息。
 
 **选项 B — git clone：**
 
@@ -113,7 +113,7 @@ git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
 >
 > ```bash
 > gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md
-> gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent github-copilot --scope user --pin v23.0.0
+> gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent github-copilot --scope user --pin v23.1.0
 > ```
 
 ---

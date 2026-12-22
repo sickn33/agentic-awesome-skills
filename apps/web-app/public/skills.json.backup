@@ -2078,6 +2078,43 @@
     ]
   },
   {
+    "id": "agent-reach",
+    "path": "skills/agent-reach",
+    "category": "research",
+    "name": "agent-reach",
+    "description": "Read-only CLI and MCP skill for searching and reading YouTube transcripts, Reddit threads, GitHub issues, X/Twitter posts, podcasts, and web pages.",
+    "risk": "critical",
+    "source": "https://github.com/Panniantong/Agent-Reach",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Panniantong/Agent-Reach",
+    "license": "MIT",
+    "license_source": "https://github.com/Panniantong/Agent-Reach/blob/1571cbd75eab08709e5ae3781d9e14a2b0ffd893/LICENSE",
+    "tags": [
+      "research",
+      "youtube",
+      "reddit",
+      "github",
+      "podcasts",
+      "social",
+      "mcp",
+      "read-only",
+      "cli"
+    ]
+  },
+  {
     "id": "agent-reels",
     "path": "skills/agent-reels",
     "category": "design",
@@ -14567,6 +14604,41 @@
     "license_source": "https://github.com/shadowpr0/beautiful_prose/blob/bf44efb7f9706f8f563af3b6913a3784c7c52a12/SKILL.md"
   },
   {
+    "id": "bebee-jobs-salaries",
+    "path": "skills/bebee-jobs-salaries",
+    "category": "mcp",
+    "name": "bebee-jobs-salaries",
+    "description": "Query read-only salary benchmarks, city purchasing power, skill premiums, take-home models, and job links across 99 countries via beBee remote MCP",
+    "risk": "critical",
+    "source": "https://github.com/jcamara-oink/bebee-mcp-docs",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "jcamara-oink/bebee-mcp-docs",
+    "license": "MIT",
+    "license_source": "https://github.com/jcamara-oink/bebee-mcp-docs/blob/7282ee1/LICENSE",
+    "tags": [
+      "mcp",
+      "jobs",
+      "salaries",
+      "cost-of-living",
+      "career",
+      "skills",
+      "labor-market"
+    ]
+  },
+  {
     "id": "before-you-build",
     "path": "skills/before-you-build",
     "category": "product",
@@ -25553,6 +25625,39 @@
     ]
   },
   {
+    "id": "compare-ai-chats",
+    "path": "skills/compare-ai-chats",
+    "category": "development",
+    "name": "compare-ai-chats",
+    "description": "Compare the same prompt and files across signed-in AI web chats with OpenCLI, or check saved answers offline. Use for browser-level comparisons, not direct model API benchmarks.",
+    "risk": "critical",
+    "source": "https://github.com/maaduukaar/opencli-ai-chats/tree/bbd160313efd1e5d9f357f4d05ea152ecefd473a/skills/compare-ai-chats",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "maaduukaar/opencli-ai-chats",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/maaduukaar/opencli-ai-chats/blob/bbd160313efd1e5d9f357f4d05ea152ecefd473a/LICENSE",
+    "tags": [
+      "opencli",
+      "web-chat",
+      "evaluation",
+      "browser-automation",
+      "benchmarking"
+    ]
+  },
+  {
     "id": "competency-matrix",
     "path": "skills/competency-matrix",
     "category": "business",
@@ -33270,6 +33375,38 @@
     "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/diary/LICENSE"
   },
   {
+    "id": "didyouread",
+    "path": "skills/didyouread",
+    "category": "productivity",
+    "name": "didyouread",
+    "description": "Use when the user types 'didyouread' or asks to set up or refresh a START HERE file so the AI reads and follows all project context every session.",
+    "risk": "critical",
+    "source": "https://github.com/moneysuperai/didyouread",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "moneysuperai/didyouread",
+    "license": "MIT",
+    "license_source": "https://github.com/moneysuperai/didyouread/blob/e932630b2c9c8bb002f79d0e2139baefc4aba3b4/LICENSE",
+    "tags": [
+      "claude-projects",
+      "project-context",
+      "instructions",
+      "onboarding"
+    ]
+  },
+  {
     "id": "diff-marketing",
     "path": "skills/diff-marketing",
     "category": "marketing",
@@ -39631,6 +39768,43 @@
       "youtube-shorts",
       "podcast",
       "mastering"
+    ]
+  },
+  {
+    "id": "ffmpeg-screen-recording-zoom-polish",
+    "path": "skills/ffmpeg-screen-recording-zoom-polish",
+    "category": "media",
+    "name": "ffmpeg-screen-recording-zoom-polish",
+    "description": "Polish raw OBS or QuickTime screen recordings locally with FFmpeg: slate framing, timed 1.35x UI zoom punch-ins, silence detection, -14 LUFS audio, 16:9 and 9:16 exports, and -n writes.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/c107adc11f706711fafdbc393473787505cfa948/LICENSE",
+    "tags": [
+      "ffmpeg",
+      "ffprobe",
+      "screen-recording",
+      "demo",
+      "zoom",
+      "lanczos",
+      "lufs",
+      "h264",
+      "vertical-video"
     ]
   },
   {
@@ -50165,6 +50339,35 @@
       "aigc",
       "academic",
       "style-transfer"
+    ]
+  },
+  {
+    "id": "humanless-wait-contract",
+    "path": "skills/humanless-wait-contract",
+    "category": "testing",
+    "name": "humanless-wait-contract",
+    "description": "Diagnose intermittent Humanless email test timeouts by checking wait ordering, millisecond timestamps and message reuse against an offline fixture.",
+    "risk": "none",
+    "source": "self",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "testing",
+      "email",
+      "humanless"
     ]
   },
   {
@@ -72651,6 +72854,37 @@
     ]
   },
   {
+    "id": "outdated-advice-check",
+    "path": "skills/outdated-advice-check",
+    "category": "research",
+    "name": "outdated-advice-check",
+    "description": "Check a marketing, design, product or engineering plan for advice that has gone out of date, using dated specialist sources. Use before acting on a plan or publishing a draft.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "fact-checking",
+      "review",
+      "planning",
+      "marketing",
+      "mcp"
+    ]
+  },
+  {
     "id": "outlier-research",
     "path": "skills/outlier-research",
     "category": "marketing",
@@ -74575,6 +74809,40 @@
     ]
   },
   {
+    "id": "pg-incident",
+    "path": "skills/pg-incident",
+    "category": "data",
+    "name": "pg-incident",
+    "description": "Diagnose a PostgreSQL database that is slow, blocked or out of connections right now: find the root session and the action for a person to take. Needs a PostgreSQL MCP server.",
+    "risk": "critical",
+    "source": "https://github.com/a-lafon/postgres-steward-mcp/tree/main/skills/pg-incident",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "a-lafon/postgres-steward-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/a-lafon/postgres-steward-mcp/blob/main/LICENSE",
+    "tags": [
+      "postgres",
+      "postgresql",
+      "incident",
+      "locks",
+      "dba",
+      "mcp"
+    ]
+  },
+  {
     "id": "phase-gated-debugging",
     "path": "skills/phase-gated-debugging",
     "category": "debugging",
@@ -76001,6 +76269,37 @@
     "license_source": "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
   },
   {
+    "id": "portable-writing-profile",
+    "path": "skills/portable-writing-profile",
+    "category": "writing",
+    "name": "portable-writing-profile",
+    "description": "Turn your own samples into a short, reusable style guide. Test it in a fresh chat so a joke, a date or someone else\u2019s experience stays in its original context.",
+    "risk": "none",
+    "source": "https://github.com/HopLittleBunny/write-like-me/tree/0d07aa99fbb4a21662abad46c17fa54357021b3d/skills/write-like-me",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "HopLittleBunny/write-like-me",
+    "license": "MIT",
+    "license_source": "https://github.com/HopLittleBunny/write-like-me/blob/0d07aa99fbb4a21662abad46c17fa54357021b3d/LICENSE",
+    "tags": [
+      "writing",
+      "editing",
+      "email"
+    ]
+  },
+  {
     "id": "posix-shell-pro",
     "path": "skills/posix-shell-pro",
     "category": "development",
@@ -77051,6 +77350,40 @@
     "source_repo": "iart-ai/data-animation-skills",
     "license": "MIT",
     "license_source": "https://github.com/iart-ai/data-animation-skills/blob/49b0d47ab08621292daaf61ef4074f8532b5535f/LICENSE"
+  },
+  {
+    "id": "pressplot",
+    "path": "skills/pressplot",
+    "category": "data",
+    "name": "pressplot",
+    "description": "Create deterministic SVG charts and multi-chart HTML reports (17 chart types x 9 themes) with the zero-dependency PressPlot CLI, MCP server, or plugin.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "tony-sha/pressplot",
+    "license": "MIT",
+    "license_source": "https://github.com/tony-sha/pressplot/blob/611fbd887e84ea9703bcbe0ccbc81a3683c25021/LICENSE",
+    "tags": [
+      "charts",
+      "svg",
+      "data-visualization",
+      "infographics",
+      "html-report",
+      "mcp"
+    ]
   },
   {
     "id": "price-psychology-strategist",
@@ -83837,6 +84170,40 @@
       "ads",
       "ecommerce",
       "api-integration"
+    ]
+  },
+  {
+    "id": "riglint",
+    "path": "skills/riglint",
+    "category": "development",
+    "name": "riglint",
+    "description": "Audit AI coding agent rigs (CLAUDE.md, AGENTS.md, Cursor, Gemini, MCP configs, SKILL.md) for Context Tax, EN+CJK trigger collisions, rule contradictions, dead refs, and cross-agent drift.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "tony-sha/riglint",
+    "license": "MIT",
+    "license_source": "https://github.com/tony-sha/riglint/blob/ddfa25c7a636f96205997ff734041266cd38e89f/LICENSE",
+    "tags": [
+      "ai-agents",
+      "context-tax",
+      "linting",
+      "mcp",
+      "claude-code",
+      "sarif"
     ]
   },
   {
@@ -91053,6 +91420,39 @@
     ]
   },
   {
+    "id": "siever-ci",
+    "path": "skills/siever-ci",
+    "category": "development",
+    "name": "siever-ci",
+    "description": "Periodic GitHub Actions CI and test-trustworthiness audit combining objective job/step snapshots, actionlint/zizmor static checks, fake-green test triage, and 3x Red-Green fault-injection hardening.",
+    "risk": "critical",
+    "source": "https://github.com/LeonEvo1103/siever",
+    "date_added": "2026-12-22",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "LeonEvo1103/siever",
+    "license": "MIT",
+    "license_source": "https://github.com/LeonEvo1103/siever/blob/435cd7c0f0fc30fddc90713eb86ebdba4e8675e7/LICENSE",
+    "tags": [
+      "testing",
+      "ci-cd",
+      "github-actions",
+      "verification",
+      "flaky-tests"
+    ]
+  },
+  {
     "id": "signup-flow-cro",
     "path": "skills/signup-flow-cro",
     "category": "marketing",
@@ -92863,6 +93263,38 @@
       "incidents",
       "status-page",
       "devops"
+    ]
+  },
+  {
+    "id": "soloknuckle",
+    "path": "skills/soloknuckle",
+    "category": "security",
+    "name": "soloknuckle",
+    "description": "Run Soloknuckle hygiene checks to find leaked secrets, risky code patterns, and missing quality gates in staged changes before push.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "security",
+      "secrets",
+      "pre-commit",
+      "mcp",
+      "devsecops",
+      "static-analysis"
     ]
   },
   {
@@ -98491,6 +98923,32 @@
       "remote-control",
       "automation"
     ]
+  },
+  {
+    "id": "textured-gradients",
+    "path": "skills/textured-gradients",
+    "category": "uncategorized",
+    "name": "textured-gradients",
+    "description": "Choose one of Damir's 20 textured gradients for a product brand identity and translate it into color tokens, texture settings, placement and legibility checks.",
+    "risk": "none",
+    "source": "self",
+    "date_added": "2026-12-21",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "CC-BY-4.0",
+    "license_attribution": "Original guidance by sickn33 only. Gradient references by Damir (@heydamir), https://x.com/heydamir/status/2127852614994075657. Third-party artwork excluded.",
+    "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/2edab04506b86e982a4f4d5ce1e3b49342d8a8eb/LICENSE-CONTENT"
   },
   {
     "id": "the-honoured-one",

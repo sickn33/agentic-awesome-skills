@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T16:55:45.000Z",
+  "generatedAt": "2026-12-22T18:16:44.000Z",
   "bundles": {
     "core-dev": {
       "description": "Core development skills across languages, frameworks, and backend/frontend fundamentals.",
@@ -207,6 +207,7 @@
         "codebase-to-wordpress-converter",
         "cohesivity",
         "comfyui-gateway",
+        "compare-ai-chats",
         "computer-use-mini",
         "convex",
         "convex-backend",
@@ -1020,6 +1021,7 @@
         "snowflake-development",
         "soc2-compliance",
         "solidity-security",
+        "soloknuckle",
         "soroban-contract-audit",
         "soroban-oracle-data-feed-audit",
         "spec-to-code-compliance",
@@ -1480,6 +1482,7 @@
         "people-directory",
         "performance-management",
         "petty-cash-management",
+        "pg-incident",
         "php-pro",
         "planetscale",
         "polars",
@@ -1787,6 +1790,7 @@
         "opentofu-migration",
         "pci-dss-compliance",
         "performance-engineer",
+        "pg-incident",
         "pipedrive-automation",
         "postman-newman-automation",
         "postmortem-writing",
@@ -2002,6 +2006,7 @@
         "faf-wizard",
         "fal-workflow",
         "famulor-skill",
+        "ffmpeg-screen-recording-zoom-polish",
         "figma-automation",
         "finite-batch-job",
         "firmware-pentest",
