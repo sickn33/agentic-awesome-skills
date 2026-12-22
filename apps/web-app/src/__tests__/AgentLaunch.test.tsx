@@ -59,6 +59,8 @@ it('keeps copying explicit and offers a manual prompt for other agents', async (
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   render(<MemoryRouter><CoreOverview/></MemoryRouter>);
   expect(document.title).toBe('AAS Core | Find and Compare Skills with Your AI Agent');
+  expect(screen.getByRole('link', { name: 'Official MCP Registry AAS Core' }))
+    .toHaveAttribute('href', 'https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core');
   expect(screen.getByRole('link', { name: /what remote Core stores/ })).toHaveAttribute('href', '/plugins/aas-core/privacy/');
   const core = within(screen.getByRole('region', { name: 'Start in your agent' }));
   clickLogo(core.getByRole('link', { name: /Open T3 Code with/ }));

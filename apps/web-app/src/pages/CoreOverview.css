@@ -121,6 +121,13 @@
 .core-compare th { font-weight: 500; }
 .core-compare td { color: var(--core-secondary); }
 .core-compare a { color: #64eee7; text-decoration: underline; text-underline-offset: 4px; }
+.core-compare .core-registry-badge {
+  display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 16px;
+  padding: 6px 12px; border: 1px solid currentColor; border-radius: 6px;
+  font-size: 14px; font-weight: 500; text-decoration: none;
+}
+.core-registry-badge span:first-child { border-left: 1px solid currentColor; padding-left: 10px; }
+.core-compare .core-registry-badge:is(:hover, :focus-visible) { background: #64eee7; color: #141414; }
 .core-answers { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-top: 56px; }
 .core-answers details { border-bottom: 1px solid #414141; }
 .core-answers summary { cursor: pointer; padding: 18px 0; font-size: 19px; }
