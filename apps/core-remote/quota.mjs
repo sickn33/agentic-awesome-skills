@@ -62,8 +62,8 @@ export function quotaConfig(env) {
 export function quotaClass({ modern, initialize, discovery, tool, audit, startSelection }) {
   // Same bit positions as quota.sql. Only admitted operation classes travel
   // with the daily tag. Invalid handles still count against the budget.
-  return Number(modern) + 2 * Number(initialize) + 4 * Number(discovery) +
-    8 * Number(Boolean(tool)) + 16 * Number(audit) + 32 * Number(startSelection);
+  return Number(Boolean(modern)) + 2 * Number(Boolean(initialize)) + 4 * Number(Boolean(discovery)) +
+    8 * Number(Boolean(tool)) + 16 * Number(Boolean(audit)) + 32 * Number(Boolean(startSelection));
 }
 
 // Only the first deployment needs a read-only check from inside the Worker.
