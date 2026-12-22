@@ -81,14 +81,26 @@ describe('Core setup comparison', () => {
     const { renderToStaticMarkup } = await import('react-dom/server');
     const document = new JSDOM(renderToStaticMarkup(createElement(CoreComparison, { base }))).window.document;
     expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
-    expect(document.querySelector('a[href$="/plugins/aas-core/#section-2"]').closest('tr').textContent).toContain('Streamable HTTP');
+    expect(document.querySelector('a[href$="/aas-core/#remote"]').closest('tr').textContent).toContain('Streamable HTTP');
     expect(document.querySelectorAll('thead th[scope="col"]')).toHaveLength(4);
     expect(document.querySelector('a[href$="/plugins/aas-core/"]').closest('tr').textContent).toContain('reviewed bundles only');
     expect(document.querySelector('a[href$="/docs/aas-core/"]').closest('tr').textContent).toContain('local plan');
-    expect(document.querySelectorAll('details')).toHaveLength(coreQuestions.length);
+    expect(document.querySelectorAll('.core-answers details')).toHaveLength(coreQuestions.length);
     for (const route of ['plugins/aas-core/privacy/', 'docs/aas-vs-skills-sh/', 'docs/choosing-agent-skills/#how-do-i-compare-two-candidates']) {
       expect(document.querySelector(`a[href="${base}${route}"]`)).not.toBeNull();
     }
-    for (const link of document.links) expect(link.href.startsWith(base)).toBe(true);
+    const external = Array.from(document.links, link => link.href).filter(href => !href.startsWith(base));
+    const url = 'https://aas-core.aas-core-remote.workers.dev/mcp/full';
+    const [cursor, vscode, registry] = external;
+    expect(external).toHaveLength(3);
+    expect(cursor).toMatch(/^cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=aas-core-full&config=/);
+    expect(JSON.parse(atob(new URL(cursor).searchParams.get('config')))).toEqual({ url });
+    expect(vscode).toMatch(/^vscode:mcp\/install\?/);
+    expect(JSON.parse(decodeURIComponent(new URL(vscode).search.slice(1)))).toEqual({ name: 'aas-core-full', type: 'http', url });
+    expect(registry).toBe('https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core');
+    expect(Array.from(document.querySelectorAll('#remote code'), el => el.textContent)).toEqual([
+      url, 'codex mcp add aas-core-full --url ' + url, 'claude mcp add --transport http --scope local aas-core-full ' + url,
+    ]);
+    expect(document.querySelector('#remote button')).toBeNull();
   });
 });
