@@ -45,7 +45,7 @@ your project
   -> compose_stack validates and returns the manifest in memory
   -> client or CLI persists aas-stack.json and optional evidence sidecar
   -> you review the artifacts
-  -> aas stack validate
+  -> aas stack validate (structure only) or aas stack validate --catalog (also checks the pinned catalog and IDs)
   -> aas stack plan (preview; no skill changes)
   -> aas stack audit (optional cross-artifact consistency check)
 ```
@@ -89,7 +89,7 @@ During preview, AAS checks the ownership of the configuration parent directory (
 2. Give Codex or Claude the project outcome, target, constraints, and the selection prompt below.
 3. Let the agent search and inspect candidates, choose exact IDs, and call `compose_stack`; review the returned manifest before persisting it.
 4. Persist the selection as `aas-stack.json`, optionally with the separate evidence sidecar for an audit-enabled flow.
-5. Run `aas stack validate`, then `aas stack plan` with explicit absolute paths and integrity inputs.
+5. Run `aas stack validate` for structure or [`aas stack validate --catalog`](#validate-and-preview-the-plan) for imports, then `aas stack plan` with explicit absolute paths and integrity inputs.
 6. Review the immutable plan. For actual skill use, follow the supported [direct distribution handoff](#use-the-reviewed-selection); Core apply and recovery remain experimental opt-in paths.
 
 ## Ask the agent to choose the stack
@@ -477,6 +477,25 @@ The destination must not already exist. The CLI validates both artifacts, writes
 
 ## Validate and preview the plan
 
+By default, `stack validate` checks the manifest structure, including skill ID syntax and duplicates. A made-up ID can pass this check. On success the CLI returns `status: "valid"`, `validationScope: "structure"` and `catalogChecked: false`.
+
+**Before accepting an imported or edited stack**, verify the catalog package, version, digest and every selected ID. Both validation modes are read-only and work offline.
+
+```bash
+node "$AAS_SOURCE/tools/bin/aas.js" stack validate --catalog --manifest /absolute/path/to/aas-stack.json
+```
+
+The CLI uses the bundled catalog when its digest matches. Add `--cache-root "$AAS_CACHE"` to allow a verified local copy of the pinned catalog. Success returns `validationScope: "catalog"` and `catalogChecked: true`. Stop on a nonzero exit and read the JSON error on stderr.
+
+| Error | What to check |
+| --- | --- |
+| `AAS_STACK_MANIFEST_INVALID` | Correct the fields in `details.issues` before checking the catalog. |
+| `AAS_CACHE_CATALOG_NOT_VERIFIED` | Use a matching checkout or provide the verified catalog in the explicit cache. |
+| `AAS_STACK_CATALOG_MISMATCH` | Compare the package and version with the catalog identified by the digest. |
+| `AAS_SKILL_NOT_FOUND` | Search the pinned catalog for the exact ID and review the selection again. |
+
+On v23.0.0, use MCP `inspect_stack` with the matching catalog for this check. That release lacks the `--catalog` flag and the two scope fields. Check `stack validate --help` for support.
+
 Set `AAS_INTEGRITY` to the `runtime.integrity` from your approved MCP configuration. Use absolute paths in automation and review the JSON result from each command:
 
 ```bash
@@ -496,7 +515,7 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack audit \
   --plan /absolute/path/to/plan.json
 ```
 
-`stack validate` is read-only. `stack plan` writes only the requested plan artifact and does not materialize skills or AAS managed state in the target. The immutable plan binds the manifest, runtime, catalog, target identity, current managed state, and exact logical operations.
+`stack plan` writes only the requested plan artifact and does not materialize skills or AAS managed state in the target. The immutable plan binds the manifest, runtime, catalog, target identity, current managed state, and exact logical operations.
 
 Use an existing target directory. On `main`, missing paths, wrong file/directory
 types and denied access return bounded `AAS_CLI_*` filesystem errors; correct the

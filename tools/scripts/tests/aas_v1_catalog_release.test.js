@@ -10,6 +10,8 @@ const { canonicalJson, sha256 } = require("../../lib/aas-v1/canonical-json");
 const { compatible, updateCatalogRelease, fetchReleaseBytes } = require("../../lib/aas-v1/cache/catalog-release");
 const { createVerifiedCatalogResolver } = require("../../lib/aas-v1/cache/resolver");
 const { loadBundledCatalog } = require("../../lib/aas-v1/catalog");
+const { execute } = require("../../lib/aas-v1/cli/main");
+const { composeStack } = require("../../lib/aas-v1/selection");
 const { parseArgs } = require("../../bin/aas-mcp");
 const release = { schemaVersion:1,sourceCommit:"a".repeat(40),runtimeMajor:19,minimumRuntime:"19.10.0" };
 test("independent catalog requires a compatible runtime and exact offline startup pin",async()=>{
@@ -66,6 +68,13 @@ test("catalog import is verified, rollback-addressable, inert and rejects incomp
   assert.equal(resolved.version,"2026.10.18");assert.equal(resolved.catalogRelease.minimumRuntime,"19.10.0");
   assert.ok(resolved.sourceRoot);assert.equal(JSON.stringify(resolved).includes(cacheRoot),false);
   assert.equal(loadBundledCatalog({root:resolved.sourceRoot}).skills[0].id,"example");
+  const { manifest } = composeStack(resolved, { profile: { goals: ["Test cached catalog"] }, skillIds: ["example"] });
+  const file = path.join(root, "stack.json");
+  fs.writeFileSync(file, canonicalJson(manifest));
+  const validate = ["stack", "validate", "--catalog", "--manifest", file];
+  await assert.rejects(execute(validate), { code: "AAS_CACHE_CATALOG_NOT_VERIFIED" });
+  await assert.rejects(execute([...validate, "--cache-root", "relative"]), { code: "AAS_CLI_ABSOLUTE_PATH_REQUIRED" });
+  assert.equal((await execute([...validate, "--cache-root", cacheRoot])).catalogChecked, true);
   fs.appendFileSync(f.archive,"tampered");
   await assert.rejects(updateCatalogRelease(options),/integrity/);
 });
