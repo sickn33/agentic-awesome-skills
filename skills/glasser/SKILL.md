@@ -170,6 +170,8 @@ The agent returns a provider comparison without making a paid run.
 
 ## Limitations
 
+Minimize the use case sent to the service. Remove private details and confirm disclosure before searching.
+
 - Glasser is a paid service. Endpoint availability, prices, and provider terms
   can change.
 - Data quality and coverage depend on the selected third-party provider.

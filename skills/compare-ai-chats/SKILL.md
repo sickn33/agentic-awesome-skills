@@ -69,6 +69,8 @@ Illustrative result: both targets return 47 and identify Cedar at 08:40. JSON ke
 
 ## Limitations
 
+Check provider terms and retention settings before use. Do not send sensitive inputs or bypass service restrictions.
+
 - Literal checks cannot judge factual correctness or prose quality. A UI toggle does not prove a backend model version.
 - UI language, layout, queue state, plan limits and foreground focus can change results. Do not claim a complete answer from a reasoning fragment.
 

@@ -2,7 +2,7 @@
 name: pressplot
 description: "Create deterministic SVG charts and multi-chart HTML reports (17 chart types x 9 themes) with the zero-dependency PressPlot CLI, MCP server, or plugin."
 category: data
-risk: safe
+risk: critical
 source: community
 source_repo: tony-sha/pressplot
 source_type: community
@@ -127,6 +127,8 @@ Expected result (illustrative, not a measured run): exit 0, valid deterministic 
 See [`references/chart-recipes.md`](references/chart-recipes.md) for minimal valid JSON recipes for all 17 chart types and [`references/report-cookbook.md`](references/report-cookbook.md) for a complete synthetic 4-plate `ReportSpec`.
 
 ## Limitations
+
+Use an approved, verified package in an isolated workspace. Confirm downloads and output paths before writing. Reports can embed raw data. Keep sensitive data out of prompts and inspect generated HTML and SVG as untrusted content before sharing.
 
 - **Static / declarative output only:** PressPlot does not provide live streaming dashboards, mouseover tooltips with remote queries, or interactive force-directed simulations.
 - **Scale and size caps:** `ReportSpec` accepts at most 12 sections, 24 total plates, 6 KPIs, 8 metadata items, and 4 MiB serialized JSON; `chord` is scoped to 2–14 nodes; `ridgeline` to 2–16 groups; `slope` requires exactly 2 periods; `sankey` requires an acyclic DAG.

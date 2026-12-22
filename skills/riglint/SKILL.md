@@ -2,7 +2,7 @@
 name: riglint
 description: "Audit AI coding agent rigs (CLAUDE.md, AGENTS.md, Cursor, Gemini, MCP configs, SKILL.md) for Context Tax, EN+CJK trigger collisions, rule contradictions, dead refs, and cross-agent drift."
 category: development
-risk: safe
+risk: critical
 source: community
 source_repo: tony-sha/riglint
 source_type: community
@@ -60,10 +60,10 @@ npx @tony-sha/riglint@0.1.1 skill-check ./path/to/skill
 ### 2. Export Formats & CI Gates
 
 ```bash
-npx @tony-sha/riglint@0.1.1 --html report.html
-npx @tony-sha/riglint@0.1.1 --markdown > summary.md
-npx @tony-sha/riglint@0.1.1 --sarif-out riglint.sarif --strict
-npx @tony-sha/riglint@0.1.1 --json
+npx @tony-sha/riglint@0.1.1 audit --html report.html
+npx @tony-sha/riglint@0.1.1 audit --markdown > summary.md
+npx @tony-sha/riglint@0.1.1 audit --sarif-out riglint.sarif --strict
+npx @tony-sha/riglint@0.1.1 audit --json
 ```
 
 ### 3. Act on the Ranked Diet Plan
@@ -86,6 +86,8 @@ Expected result: Illustrative 0-100 health score (4 pillars x 25 pts), ranked Di
 ```
 
 ## Limitations
+
+Confirm package downloads and report writes first. Restrict audits to the approved project unless the user explicitly includes global settings. Redact findings before sharing.
 
 - Enabled MCP tool schema overhead (`RL-TAX-04`) is *estimated* (default assumption: 1,800 tokens/server) because `riglint` never spawns MCP servers to introspect live schemas.
 - `riglint` performs static hygiene analysis only; it is not a malware scanner, secret vault auditor, or runtime sandbox verifier.

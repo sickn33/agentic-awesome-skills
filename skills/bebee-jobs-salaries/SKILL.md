@@ -2,7 +2,7 @@
 name: bebee-jobs-salaries
 description: "Query read-only salary benchmarks, city purchasing power, skill premiums, take-home models, and job links across 99 countries via beBee remote MCP"
 category: mcp
-risk: safe
+risk: critical
 source: "https://github.com/jcamara-oink/bebee-mcp-docs"
 source_repo: jcamara-oink/bebee-mcp-docs
 source_type: community
@@ -90,6 +90,8 @@ Illustrative result: Returns local-currency annual percentiles (p10-p90), USD eq
 ```
 
 ## Limitations
+
+Use only approved, non-identifying search parameters. Avoid sending personal compensation records to the hosted service.
 
 - Salary benchmarks and purchasing power multipliers are aggregated market estimates, not employer-specific offers or statutory wage schedules.
 - `calculate_take_home_salary` is an illustrative model, not tax, legal, accounting, or payroll advice.
