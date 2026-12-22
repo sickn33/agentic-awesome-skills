@@ -81,7 +81,7 @@
 
 从这里开始:
 
-- 安装: `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0`
+- 安装: `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0`
 - 选择您的工具: `README.md#choose-your-tool`
 - 按工具分类的最佳技能: `README.md#best-skills-by-tool`
 - 捆绑包: `docs/users/bundles.md`

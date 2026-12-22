@@ -1339,6 +1339,25 @@
       "runtime_files": []
     },
     {
+      "id": "agent-reach",
+      "path": "skills/agent-reach",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "agent-reels",
       "path": "skills/agent-reels",
       "targets": {
@@ -9977,6 +9996,25 @@
       "runtime_files": []
     },
     {
+      "id": "bebee-jobs-salaries",
+      "path": "skills/bebee-jobs-salaries",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "before-you-build",
       "path": "skills/before-you-build",
       "targets": {
@@ -17445,6 +17483,25 @@
       "runtime_files": []
     },
     {
+      "id": "compare-ai-chats",
+      "path": "skills/compare-ai-chats",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "competency-matrix",
       "path": "skills/competency-matrix",
       "targets": {
@@ -23402,6 +23459,25 @@
       ]
     },
     {
+      "id": "didyouread",
+      "path": "skills/didyouread",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "diff-marketing",
       "path": "skills/diff-marketing",
       "targets": {
@@ -27569,6 +27645,25 @@
     {
       "id": "ffmpeg-lufs-voiceover-mastering",
       "path": "skills/ffmpeg-lufs-voiceover-mastering",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ffmpeg-screen-recording-zoom-polish",
+      "path": "skills/ffmpeg-screen-recording-zoom-polish",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -34676,6 +34771,25 @@
     {
       "id": "humanize-chinese",
       "path": "skills/humanize-chinese",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "humanless-wait-contract",
+      "path": "skills/humanless-wait-contract",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -49629,6 +49743,25 @@
       "runtime_files": []
     },
     {
+      "id": "outdated-advice-check",
+      "path": "skills/outdated-advice-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "outlier-research",
       "path": "skills/outlier-research",
       "targets": {
@@ -50845,6 +50978,25 @@
       "runtime_files": []
     },
     {
+      "id": "pg-incident",
+      "path": "skills/pg-incident",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "phase-gated-debugging",
       "path": "skills/phase-gated-debugging",
       "targets": {
@@ -51784,6 +51936,25 @@
       "runtime_files": []
     },
     {
+      "id": "portable-writing-profile",
+      "path": "skills/portable-writing-profile",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "posix-shell-pro",
       "path": "skills/posix-shell-pro",
       "targets": {
@@ -52440,6 +52611,25 @@
     {
       "id": "presentation-video",
       "path": "skills/presentation-video",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "pressplot",
+      "path": "skills/pressplot",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -56893,6 +57083,25 @@
         "type": "manual",
         "summary": "Use an authorized Riffkit account session through its login flow; hosted rendering requires a reviewed price and explicit approval.",
         "docs": "SKILL.md"
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "riglint",
+      "path": "skills/riglint",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
       },
       "reasons": [],
       "blocked_reasons": {
@@ -61704,6 +61913,25 @@
       "runtime_files": []
     },
     {
+      "id": "siever-ci",
+      "path": "skills/siever-ci",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "signup-flow-cro",
       "path": "skills/signup-flow-cro",
       "targets": {
@@ -62861,6 +63089,25 @@
     {
       "id": "solidping",
       "path": "skills/solidping",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "soloknuckle",
+      "path": "skills/soloknuckle",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -66733,6 +66980,25 @@
     {
       "id": "text-translator",
       "path": "skills/text-translator",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "textured-gradients",
+      "path": "skills/textured-gradients",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -74634,10 +74900,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3899,
+    "total_skills": 3913,
     "supported": {
-      "codex": 3804,
-      "claude": 3829
+      "codex": 3818,
+      "claude": 3843
     },
     "blocked": {
       "codex": 95,

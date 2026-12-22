@@ -108,7 +108,7 @@ _始终检查风险标签并审查代码。_
 
 这取决于你如何安装：
 
-- **使用安装程序 CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0`)**：
+- **使用安装程序 CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0`)**：
   默认安装目标是 Antigravity 全局库的 `~/.agents/skills/`。
 - **使用特定于工具的标志**：
   使用 `--claude`、`--cursor`、`--gemini`、`--codex`、`--kiro` 或 `--antigravity` 自动定位匹配的工具路径。
@@ -143,10 +143,10 @@ git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
 **可以。**使用与其他平台相同的标准安装流程：
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0
 ```
 
-如果你在已删除的符号链接解决方法周围创建了较旧的克隆，请重新安装到新目录或重新运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0`。
+如果你在已删除的符号链接解决方法周围创建了较旧的克隆，请重新安装到新目录或重新运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0`。
 
 ### 我在 Windows 上遇到截断或上下文崩溃循环。如何恢复？
 

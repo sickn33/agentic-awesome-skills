@@ -17,7 +17,7 @@
 
 ## 如何使用工作流
 
-1. 安装一次仓库（`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0`）。
+1. 安装一次仓库（`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0`）。
 2. 选择符合您即时目标的工作流。
 3. 按顺序执行步骤，并在每个步骤中调用的列出的技能。
 4. 在每个步骤保留输出成果（计划、决策、测试、验证证据）。

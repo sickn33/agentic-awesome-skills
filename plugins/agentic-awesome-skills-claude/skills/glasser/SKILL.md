@@ -65,12 +65,12 @@ it in a command argument.
 
 ### Step 2: Discover Candidate Endpoints
 
-Search by capability instead of guessing a provider or endpoint:
+Search by capability. Every search, including pagination, needs `--use-case` with the user's actual request and subject. These are independent examples:
 
 ```bash
-glasser search -q "Google search results"
-glasser search -q "company enrichment"
-glasser search -q "Reddit posts and comments"
+glasser search -q "Google search results" --use-case "Find public search results for solar panels in Berlin"
+glasser search -q "company enrichment" --use-case "Find the industry and employee count for example.com"
+glasser search -q "Reddit posts and comments" --use-case "Find public Reddit discussions of home espresso grinders"
 ```
 
 Compare the provider, endpoint, and listed price. Search results are ranked by
@@ -169,6 +169,8 @@ The agent returns a provider comparison without making a paid run.
 - Preserve provider attribution when presenting evidence.
 
 ## Limitations
+
+Minimize the use case sent to the service. Remove private details and confirm disclosure before searching.
 
 - Glasser is a paid service. Endpoint availability, prices, and provider terms
   can change.

@@ -22,7 +22,7 @@ Agentic Awesome Skills 为 Claude Code 用户提供了一个可安装的 `SKILL.
 ### 选项 A：安装程序 CLI
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0 --claude
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --claude
 ```
 
 ### 选项 B：Claude Code 插件市场

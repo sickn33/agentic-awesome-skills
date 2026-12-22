@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T16:55:45.000Z",
-  "total": 3899,
+  "generatedAt": "2026-12-22T18:16:44.000Z",
+  "total": 3913,
   "skills": [
     {
       "id": "00-andruia-consultant",
@@ -2251,6 +2251,45 @@
         "logs"
       ],
       "path": "skills/agent-qa-result-triage/SKILL.md"
+    },
+    {
+      "id": "agent-reach",
+      "canonical_id": "agent-reach",
+      "name": "agent-reach",
+      "description": "Read-only CLI and MCP skill for searching and reading YouTube transcripts, Reddit threads, GitHub issues, X/Twitter posts, podcasts, and web pages.",
+      "category": "research",
+      "risk": "critical",
+      "source": "https://github.com/Panniantong/Agent-Reach",
+      "source_type": "community",
+      "source_repo": "Panniantong/Agent-Reach",
+      "license": "MIT",
+      "license_source": "https://github.com/Panniantong/Agent-Reach/blob/1571cbd75eab08709e5ae3781d9e14a2b0ffd893/LICENSE",
+      "tags": [
+        "research",
+        "youtube",
+        "reddit",
+        "github",
+        "podcasts",
+        "social",
+        "mcp",
+        "read-only",
+        "cli"
+      ],
+      "triggers": [
+        "research",
+        "youtube",
+        "reddit",
+        "github",
+        "podcasts",
+        "social",
+        "mcp",
+        "read-only",
+        "cli",
+        "agent",
+        "reach",
+        "read"
+      ],
+      "path": "skills/agent-reach/SKILL.md"
     },
     {
       "id": "agent-reels",
@@ -16526,6 +16565,43 @@
       "path": "skills/beautiful-prose/SKILL.md"
     },
     {
+      "id": "bebee-jobs-salaries",
+      "canonical_id": "bebee-jobs-salaries",
+      "name": "bebee-jobs-salaries",
+      "description": "Query read-only salary benchmarks, city purchasing power, skill premiums, take-home models, and job links across 99 countries via beBee remote MCP",
+      "category": "mcp",
+      "risk": "critical",
+      "source": "https://github.com/jcamara-oink/bebee-mcp-docs",
+      "source_type": "community",
+      "source_repo": "jcamara-oink/bebee-mcp-docs",
+      "license": "MIT",
+      "license_source": "https://github.com/jcamara-oink/bebee-mcp-docs/blob/7282ee1/LICENSE",
+      "tags": [
+        "mcp",
+        "jobs",
+        "salaries",
+        "cost-of-living",
+        "career",
+        "skills",
+        "labor-market"
+      ],
+      "triggers": [
+        "mcp",
+        "jobs",
+        "salaries",
+        "cost-of-living",
+        "career",
+        "skills",
+        "labor-market",
+        "bebee",
+        "query",
+        "read",
+        "salary",
+        "benchmarks"
+      ],
+      "path": "skills/bebee-jobs-salaries/SKILL.md"
+    },
+    {
       "id": "before-you-build",
       "canonical_id": "before-you-build",
       "name": "before-you-build",
@@ -29181,6 +29257,41 @@
       "path": "skills/company-email-accounts/SKILL.md"
     },
     {
+      "id": "compare-ai-chats",
+      "canonical_id": "compare-ai-chats",
+      "name": "compare-ai-chats",
+      "description": "Compare the same prompt and files across signed-in AI web chats with OpenCLI, or check saved answers offline. Use for browser-level comparisons, not direct model API benchmarks.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/maaduukaar/opencli-ai-chats/tree/bbd160313efd1e5d9f357f4d05ea152ecefd473a/skills/compare-ai-chats",
+      "source_type": "community",
+      "source_repo": "maaduukaar/opencli-ai-chats",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/maaduukaar/opencli-ai-chats/blob/bbd160313efd1e5d9f357f4d05ea152ecefd473a/LICENSE",
+      "tags": [
+        "opencli",
+        "web-chat",
+        "evaluation",
+        "browser-automation",
+        "benchmarking"
+      ],
+      "triggers": [
+        "opencli",
+        "web-chat",
+        "evaluation",
+        "browser-automation",
+        "benchmarking",
+        "compare",
+        "ai",
+        "chats",
+        "same",
+        "prompt",
+        "files",
+        "signed"
+      ],
+      "path": "skills/compare-ai-chats/SKILL.md"
+    },
+    {
       "id": "competency-matrix",
       "canonical_id": "competency-matrix",
       "name": "competency-matrix",
@@ -38964,6 +39075,40 @@
       "path": "skills/diary/SKILL.md"
     },
     {
+      "id": "didyouread",
+      "canonical_id": "didyouread",
+      "name": "didyouread",
+      "description": "Use when the user types 'didyouread' or asks to set up or refresh a START HERE file so the AI reads and follows all project context every session.",
+      "category": "productivity",
+      "risk": "critical",
+      "source": "https://github.com/moneysuperai/didyouread",
+      "source_type": "community",
+      "source_repo": "moneysuperai/didyouread",
+      "license": "MIT",
+      "license_source": "https://github.com/moneysuperai/didyouread/blob/e932630b2c9c8bb002f79d0e2139baefc4aba3b4/LICENSE",
+      "tags": [
+        "claude-projects",
+        "project-context",
+        "instructions",
+        "onboarding"
+      ],
+      "triggers": [
+        "claude-projects",
+        "project-context",
+        "instructions",
+        "onboarding",
+        "didyouread",
+        "user",
+        "types",
+        "asks",
+        "set",
+        "up",
+        "refresh",
+        "start"
+      ],
+      "path": "skills/didyouread/SKILL.md"
+    },
+    {
       "id": "diff-marketing",
       "canonical_id": "diff-marketing",
       "name": "diff-marketing",
@@ -45922,6 +46067,45 @@
         "14"
       ],
       "path": "skills/ffmpeg-lufs-voiceover-mastering/SKILL.md"
+    },
+    {
+      "id": "ffmpeg-screen-recording-zoom-polish",
+      "canonical_id": "ffmpeg-screen-recording-zoom-polish",
+      "name": "ffmpeg-screen-recording-zoom-polish",
+      "description": "Polish raw OBS or QuickTime screen recordings locally with FFmpeg: slate framing, timed 1.35x UI zoom punch-ins, silence detection, -14 LUFS audio, 16:9 and 9:16 exports, and -n writes.",
+      "category": "media",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/c107adc11f706711fafdbc393473787505cfa948/LICENSE",
+      "tags": [
+        "ffmpeg",
+        "ffprobe",
+        "screen-recording",
+        "demo",
+        "zoom",
+        "lanczos",
+        "lufs",
+        "h264",
+        "vertical-video"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "ffprobe",
+        "screen-recording",
+        "demo",
+        "zoom",
+        "lanczos",
+        "lufs",
+        "h264",
+        "vertical-video",
+        "screen",
+        "recording",
+        "polish"
+      ],
+      "path": "skills/ffmpeg-screen-recording-zoom-polish/SKILL.md"
     },
     {
       "id": "ffuf-claude-skill",
@@ -57694,6 +57878,37 @@
         "text"
       ],
       "path": "skills/humanize-chinese/SKILL.md"
+    },
+    {
+      "id": "humanless-wait-contract",
+      "canonical_id": "humanless-wait-contract",
+      "name": "humanless-wait-contract",
+      "description": "Diagnose intermittent Humanless email test timeouts by checking wait ordering, millisecond timestamps and message reuse against an offline fixture.",
+      "category": "testing",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "tags": [
+        "testing",
+        "email",
+        "humanless"
+      ],
+      "triggers": [
+        "testing",
+        "email",
+        "humanless",
+        "wait",
+        "contract",
+        "diagnose",
+        "intermittent",
+        "test",
+        "timeouts",
+        "checking",
+        "ordering",
+        "millisecond"
+      ],
+      "path": "skills/humanless-wait-contract/SKILL.md"
     },
     {
       "id": "hunt-api-misconfig",
@@ -82401,6 +82616,39 @@
       "path": "skills/oursmeme-bnb-perp-mcp/SKILL.md"
     },
     {
+      "id": "outdated-advice-check",
+      "canonical_id": "outdated-advice-check",
+      "name": "outdated-advice-check",
+      "description": "Check a marketing, design, product or engineering plan for advice that has gone out of date, using dated specialist sources. Use before acting on a plan or publishing a draft.",
+      "category": "research",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "tags": [
+        "fact-checking",
+        "review",
+        "planning",
+        "marketing",
+        "mcp"
+      ],
+      "triggers": [
+        "fact-checking",
+        "review",
+        "planning",
+        "marketing",
+        "mcp",
+        "outdated",
+        "advice",
+        "check",
+        "product",
+        "engineering",
+        "plan",
+        "gone"
+      ],
+      "path": "skills/outdated-advice-check/SKILL.md"
+    },
+    {
       "id": "outlier-research",
       "canonical_id": "outlier-research",
       "name": "outlier-research",
@@ -84500,6 +84748,42 @@
       "path": "skills/petty-cash-management/SKILL.md"
     },
     {
+      "id": "pg-incident",
+      "canonical_id": "pg-incident",
+      "name": "pg-incident",
+      "description": "Diagnose a PostgreSQL database that is slow, blocked or out of connections right now: find the root session and the action for a person to take. Needs a PostgreSQL MCP server.",
+      "category": "data",
+      "risk": "critical",
+      "source": "https://github.com/a-lafon/postgres-steward-mcp/tree/main/skills/pg-incident",
+      "source_type": "community",
+      "source_repo": "a-lafon/postgres-steward-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/a-lafon/postgres-steward-mcp/blob/main/LICENSE",
+      "tags": [
+        "postgres",
+        "postgresql",
+        "incident",
+        "locks",
+        "dba",
+        "mcp"
+      ],
+      "triggers": [
+        "postgres",
+        "postgresql",
+        "incident",
+        "locks",
+        "dba",
+        "mcp",
+        "pg",
+        "diagnose",
+        "database",
+        "slow",
+        "blocked",
+        "connections"
+      ],
+      "path": "skills/pg-incident/SKILL.md"
+    },
+    {
       "id": "phase-gated-debugging",
       "canonical_id": "phase-gated-debugging",
       "name": "phase-gated-debugging",
@@ -86092,6 +86376,39 @@
       "path": "skills/popup-cro/SKILL.md"
     },
     {
+      "id": "portable-writing-profile",
+      "canonical_id": "portable-writing-profile",
+      "name": "portable-writing-profile",
+      "description": "Turn your own samples into a short, reusable style guide. Test it in a fresh chat so a joke, a date or someone else’s experience stays in its original context.",
+      "category": "writing",
+      "risk": "none",
+      "source": "https://github.com/HopLittleBunny/write-like-me/tree/0d07aa99fbb4a21662abad46c17fa54357021b3d/skills/write-like-me",
+      "source_type": "community",
+      "source_repo": "HopLittleBunny/write-like-me",
+      "license": "MIT",
+      "license_source": "https://github.com/HopLittleBunny/write-like-me/blob/0d07aa99fbb4a21662abad46c17fa54357021b3d/LICENSE",
+      "tags": [
+        "writing",
+        "editing",
+        "email"
+      ],
+      "triggers": [
+        "writing",
+        "editing",
+        "email",
+        "portable",
+        "profile",
+        "turn",
+        "own",
+        "samples",
+        "short",
+        "reusable",
+        "style",
+        "test"
+      ],
+      "path": "skills/portable-writing-profile/SKILL.md"
+    },
+    {
       "id": "posix-shell-pro",
       "canonical_id": "posix-shell-pro",
       "name": "posix-shell-pro",
@@ -87229,6 +87546,42 @@
         "deck"
       ],
       "path": "skills/presentation-video/SKILL.md"
+    },
+    {
+      "id": "pressplot",
+      "canonical_id": "pressplot",
+      "name": "pressplot",
+      "description": "Create deterministic SVG charts and multi-chart HTML reports (17 chart types x 9 themes) with the zero-dependency PressPlot CLI, MCP server, or plugin.",
+      "category": "data",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "tony-sha/pressplot",
+      "license": "MIT",
+      "license_source": "https://github.com/tony-sha/pressplot/blob/611fbd887e84ea9703bcbe0ccbc81a3683c25021/LICENSE",
+      "tags": [
+        "charts",
+        "svg",
+        "data-visualization",
+        "infographics",
+        "html-report",
+        "mcp"
+      ],
+      "triggers": [
+        "charts",
+        "svg",
+        "data-visualization",
+        "infographics",
+        "html-report",
+        "mcp",
+        "pressplot",
+        "deterministic",
+        "multi",
+        "chart",
+        "html",
+        "reports"
+      ],
+      "path": "skills/pressplot/SKILL.md"
     },
     {
       "id": "price-psychology-strategist",
@@ -94580,6 +94933,42 @@
         "adapt"
       ],
       "path": "skills/riffkit/SKILL.md"
+    },
+    {
+      "id": "riglint",
+      "canonical_id": "riglint",
+      "name": "riglint",
+      "description": "Audit AI coding agent rigs (CLAUDE.md, AGENTS.md, Cursor, Gemini, MCP configs, SKILL.md) for Context Tax, EN+CJK trigger collisions, rule contradictions, dead refs, and cross-agent drift.",
+      "category": "development",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "tony-sha/riglint",
+      "license": "MIT",
+      "license_source": "https://github.com/tony-sha/riglint/blob/ddfa25c7a636f96205997ff734041266cd38e89f/LICENSE",
+      "tags": [
+        "ai-agents",
+        "context-tax",
+        "linting",
+        "mcp",
+        "claude-code",
+        "sarif"
+      ],
+      "triggers": [
+        "ai-agents",
+        "context-tax",
+        "linting",
+        "mcp",
+        "claude-code",
+        "sarif",
+        "riglint",
+        "audit",
+        "ai",
+        "coding",
+        "agent",
+        "rigs"
+      ],
+      "path": "skills/riglint/SKILL.md"
     },
     {
       "id": "risk-manager",
@@ -102632,6 +103021,41 @@
       "path": "skills/shuffle-social-calendar/SKILL.md"
     },
     {
+      "id": "siever-ci",
+      "canonical_id": "siever-ci",
+      "name": "siever-ci",
+      "description": "Periodic GitHub Actions CI and test-trustworthiness audit combining objective job/step snapshots, actionlint/zizmor static checks, fake-green test triage, and 3x Red-Green fault-injection hardening.",
+      "category": "development",
+      "risk": "critical",
+      "source": "https://github.com/LeonEvo1103/siever",
+      "source_type": "community",
+      "source_repo": "LeonEvo1103/siever",
+      "license": "MIT",
+      "license_source": "https://github.com/LeonEvo1103/siever/blob/435cd7c0f0fc30fddc90713eb86ebdba4e8675e7/LICENSE",
+      "tags": [
+        "testing",
+        "ci-cd",
+        "github-actions",
+        "verification",
+        "flaky-tests"
+      ],
+      "triggers": [
+        "testing",
+        "ci-cd",
+        "github-actions",
+        "verification",
+        "flaky-tests",
+        "siever",
+        "ci",
+        "periodic",
+        "github",
+        "actions",
+        "test",
+        "trustworthiness"
+      ],
+      "path": "skills/siever-ci/SKILL.md"
+    },
+    {
       "id": "signup-flow-cro",
       "canonical_id": "signup-flow-cro",
       "name": "signup-flow-cro",
@@ -104559,6 +104983,40 @@
         "list"
       ],
       "path": "skills/solidping/SKILL.md"
+    },
+    {
+      "id": "soloknuckle",
+      "canonical_id": "soloknuckle",
+      "name": "soloknuckle",
+      "description": "Run Soloknuckle hygiene checks to find leaked secrets, risky code patterns, and missing quality gates in staged changes before push.",
+      "category": "security",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "tags": [
+        "security",
+        "secrets",
+        "pre-commit",
+        "mcp",
+        "devsecops",
+        "static-analysis"
+      ],
+      "triggers": [
+        "security",
+        "secrets",
+        "pre-commit",
+        "mcp",
+        "devsecops",
+        "static-analysis",
+        "soloknuckle",
+        "run",
+        "hygiene",
+        "checks",
+        "find",
+        "leaked"
+      ],
+      "path": "skills/soloknuckle/SKILL.md"
     },
     {
       "id": "sop-company-wiki",
@@ -110884,6 +111342,37 @@
         "locale"
       ],
       "path": "skills/text-translator/SKILL.md"
+    },
+    {
+      "id": "textured-gradients",
+      "canonical_id": "textured-gradients",
+      "name": "textured-gradients",
+      "description": "Choose one of Damir's 20 textured gradients for a product brand identity and translate it into color tokens, texture settings, placement and legibility checks.",
+      "category": "uncategorized",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "license": "CC-BY-4.0",
+      "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/2edab04506b86e982a4f4d5ce1e3b49342d8a8eb/LICENSE-CONTENT",
+      "tags": [
+        "textured",
+        "gradients"
+      ],
+      "triggers": [
+        "textured",
+        "gradients",
+        "choose",
+        "one",
+        "damir",
+        "20",
+        "product",
+        "brand",
+        "identity",
+        "translate",
+        "color",
+        "tokens"
+      ],
+      "path": "skills/textured-gradients/SKILL.md"
     },
     {
       "id": "the-honoured-one",

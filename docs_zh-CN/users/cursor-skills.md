@@ -20,7 +20,7 @@ Agentic Awesome Skills 通过 `.cursor/skills/` 路径支持 Cursor，并保持�
 ## 安装 Cursor 技能
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.0.0 --cursor
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --cursor
 ```
 
 ### 验证安装
