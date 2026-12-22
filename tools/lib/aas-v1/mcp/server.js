@@ -516,12 +516,8 @@ function contentError(code) {
 function inspectStack(catalog, manifest) {
   const validation = validateManifest(manifest);
   if (!validation.ok) return validation;
-  if (manifest.catalog.package !== catalog.package
-    || manifest.catalog.version !== catalog.version
-    || manifest.catalog.integrity !== catalog.digest) {
-    return structuredError(catalog, "AAS_STACK_CATALOG_MISMATCH", "integrity");
-  }
-  for (const skill of manifest.skills) core.getSkill(catalog, skill.id);
+  const check = core.stack.validateManifestCatalog(catalog, manifest);
+  if (!check.ok) return structuredError(catalog, check.code, check.category, check.details, check);
   return {
     ...validation,
     selectionSource: "agent",

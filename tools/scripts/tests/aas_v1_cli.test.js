@@ -407,6 +407,76 @@ test("CLI JSON reads enforce the byte limit when a file grows after inspection",
   assert.throws(() => readJsonFile(input, 64), { code: "AAS_CLI_JSON_FILE_UNSAFE" });
 });
 
+test("stack validate distinguishes structure from pinned catalog membership on import", async (context) => {
+  const { root } = fixture();
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const { manifest } = core.composeStack(core.loadBundledCatalog({ root: ROOT }), {
+    profile: { goals: ["Audit keyboard navigation in a React checkout"] },
+    skillIds: ["accessibility-compliance-accessibility-audit"],
+  });
+  const file = path.join(root, "stack.json");
+  const argv = ["stack", "validate", "--manifest", file];
+  async function validate(input, expectedExit, ...flags) {
+    const bytes = core.canonicalJson(input);
+    fs.writeFileSync(file, bytes);
+    let stdout = "";
+    let stderr = "";
+    const exit = await main([...argv, ...flags], {
+      stdout: { write: (value) => { stdout += value; } },
+      stderr: { write: (value) => { stderr += value; } },
+    });
+    assert.equal(exit, expectedExit, stderr);
+    assert.equal(exit ? stdout : stderr, "");
+    assert.equal(fs.readFileSync(file, "utf8"), bytes);
+    assert.deepEqual(fs.readdirSync(root), ["stack.json"]);
+    return JSON.parse(stdout || stderr);
+  }
+
+  const structural = await validate(manifest, 0);
+  assert.equal(structural.status, "valid");
+  assert.equal(structural.validationScope, "structure");
+  assert.equal(structural.catalogChecked, false);
+  const checked = await validate(manifest, 0, "--catalog");
+  assert.equal(checked.status, "valid");
+  assert.equal(checked.validationScope, "catalog");
+  assert.equal(checked.catalogChecked, true);
+  assert.equal(checked.manifestDigest, structural.manifestDigest);
+  assert.deepEqual(checked.manifest, manifest);
+
+  const missing = { id: "nonexistent-keyboard-checkout-audit-20261222" };
+  for (const skills of [[missing], [...manifest.skills, missing]]) {
+    const imported = { ...manifest, skills };
+    assert.equal((await validate(imported, 0)).catalogChecked, false);
+    assert.equal((await validate(imported, 2, "--catalog")).code, "AAS_SKILL_NOT_FOUND");
+  }
+  for (const pin of [{ package: "other-package" }, { version: "0.0.1" }]) {
+    const imported = { ...manifest, catalog: { ...manifest.catalog, ...pin } };
+    assert.equal((await validate(imported, 0)).catalogChecked, false);
+    assert.equal((await validate(imported, 3, "--catalog")).code, "AAS_STACK_CATALOG_MISMATCH");
+  }
+  const unavailable = { ...manifest, catalog: { ...manifest.catalog, integrity: "sha256-" + "0".repeat(64) } };
+  assert.equal((await validate(unavailable, 0)).catalogChecked, false);
+  assert.equal((await validate(unavailable, 3, "--catalog", "--cache-root", path.join(root, "empty"))).code,
+    "AAS_CACHE_CATALOG_NOT_VERIFIED");
+  const legacyId = { ...manifest, skills: [{ id: "legacy/id" }] };
+  assert.equal((await validate(legacyId, 0)).catalogChecked, false);
+  assert.equal((await validate(legacyId, 2, "--catalog")).code, "AAS_INPUT_SKILL_ID_INVALID");
+  const malformed = { ...unavailable, skills: [{ id: "bad id" }] };
+  for (const flags of [[], ["--catalog"]]) {
+    assert.equal((await validate(malformed, 2, ...flags)).code, "AAS_STACK_MANIFEST_INVALID");
+  }
+});
+
+test("stack validate documents the default and requires explicit catalog options", async () => {
+  const help = await execute(["stack", "validate", "--help"]);
+  assert.ok(help.commands.some(line => line.includes("stack validate") && line.includes("structure only")
+    && line.includes("--catalog") && line.includes("--cache-root")));
+  const argv = ["stack", "validate"];
+  await assert.rejects(execute([...argv, "--cache-root", ROOT]), { code: "AAS_CLI_OPTION_REQUIRED", details: { option: "catalog" } });
+  await assert.rejects(execute([...argv, "--catalog", "--catalog"]), { code: "AAS_CLI_OPTION_DUPLICATE" });
+  await assert.rejects(execute(["stack", "plan", "--catalog"]), { code: "AAS_CLI_OPTION_UNKNOWN" });
+});
+
 test("CLI reports an invalid stack manifest as invalid input", async (context) => {
   const item = fixture();
   context.after(() => fs.rmSync(item.root, { recursive: true, force: true }));

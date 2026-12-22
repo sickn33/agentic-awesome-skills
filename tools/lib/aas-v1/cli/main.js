@@ -38,7 +38,7 @@ function parseOptions(argv) {
       continue;
     }
     const key = token.slice(2);
-    if (["help", "override-managed-drift", "experimental-apply", "experimental-recovery", "preview-windows-output", "require-evidence"].includes(key)) {
+    if (["help", "catalog", "override-managed-drift", "experimental-apply", "experimental-recovery", "preview-windows-output", "require-evidence"].includes(key)) {
       if (Object.hasOwn(options, key)) throw cliError("AAS_CLI_OPTION_DUPLICATE", "invalidInput", { option: key });
       options[key] = true;
       continue;
@@ -60,7 +60,7 @@ const COMMAND_OPTIONS = Object.freeze({
   "stack init": new Set(["goal", "catalog-digest", "cache-root", "host", "scope", "name", "out", "preview-windows-output", "help"]),
   "stack create": new Set(["selection", "evidence", "artifact-dir", "require-evidence", "catalog-digest", "cache-root", "out", "preview-windows-output", "help"]),
   "stack audit": new Set(["manifest", "evidence", "plan", "cache-root", "help"]),
-  "stack validate": new Set(["manifest", "help"]),
+  "stack validate": new Set(["manifest", "catalog", "cache-root", "help"]),
   "stack install-preview": new Set(["manifest", "destination", "shell", "cache-root", "help"]),
   "stack plan": new Set(["manifest", "target", "target-root", "cache-root", "runtime-version", "runtime-integrity", "out", "override-managed-drift", "preview-windows-output", "help"]),
   "stack apply": new Set(["plan", "target-root", "cache-root", "approve", "experimental-apply", "help"]),
@@ -598,7 +598,7 @@ function help() {
       "stack create --selection <json> --out <aas-stack.json> [--catalog-digest <sha256> --cache-root <absolute>]",
       "stack create --selection <json> --evidence <json> --artifact-dir <new-dir> --require-evidence [--catalog-digest <sha256> --cache-root <absolute>]",
       "stack audit --manifest <aas-stack.json> --evidence <aas-selection-evidence.json> --plan <plan.json> [--cache-root <absolute>]",
-      "stack validate --manifest <aas-stack.json>",
+      "stack validate --manifest <aas-stack.json> [--catalog [--cache-root <absolute>]] (structure only by default, --catalog also verifies the pinned catalog and every skill ID offline)",
       "stack plan --manifest <file> --target-root <dir> --cache-root <absolute> [--runtime-integrity <npm-sri>] --out <file> [--target <host:scope>] [--preview-windows-output] (target inferred only when the manifest has one)",
       "stack apply --experimental-apply --plan <file> --target-root <dir> --cache-root <absolute> --approve <plan-digest> (EXPERIMENTAL; NOT CERTIFIED)",
       "stack doctor --plan <file> --target-root <dir> --cache-root <absolute>",
@@ -788,9 +788,16 @@ async function execute(argv, dependencies = {}) {
   if (command === "create") return stackCreate(options);
   if (command === "audit") return stackAudit(options);
   if (command === "validate") {
-    const validation = core.stack.validateManifest(readJsonFile(requireOption(options, "manifest")));
+    if (options["cache-root"] !== undefined) requireOption(options, "catalog");
+    const manifest = readJsonFile(requireOption(options, "manifest"));
+    const validation = core.stack.validateManifest(manifest);
     if (!validation.ok) throw cliError(validation.code, validation.category, validation.details);
-    return validation;
+    if (!options.catalog) return { ...validation, validationScope: "structure", catalogChecked: false };
+
+    const catalog = await catalogFor(options, manifest.catalog.integrity);
+    const check = core.stack.validateManifestCatalog(catalog, manifest);
+    if (!check.ok) throw cliError(check.code, check.category, check.details);
+    return { ...validation, validationScope: "catalog", catalogChecked: true };
   }
   if (command === "plan") return stackPlan(options, dependencies);
   if (command === "install-preview") return stackInstallPreview(options);
@@ -900,6 +907,9 @@ async function main(argv = process.argv.slice(2), io = {}) {
       AAS_CLI_SELECTION_EMPTY: "The agent must choose exact skill IDs and create a non-empty manifest before preparing installation.",
       AAS_CLI_INSTALL_DESTINATION_INVALID: "Supply the actual skill directory with --destination. Expand ~ and remove control characters; PowerShell destinations must also avoid npm.cmd shell metacharacters.",
       AAS_CLI_PATH_NOT_FOUND: "Check that the input file, target directory and output parent exist, then retry. No path is created automatically.",
+      AAS_CACHE_CATALOG_NOT_VERIFIED: "Use the checkout matching the manifest or supply --cache-root with a verified copy of its pinned catalog.",
+      AAS_SKILL_NOT_FOUND: "Check each selected ID against search_skills in the pinned catalog and review the selection before retrying.",
+      AAS_STACK_CATALOG_MISMATCH: "Use the package and version recorded in the manifest or review a new selection against the intended catalog.",
       AAS_PLAN_CATALOG_MISMATCH: "Use the exact catalog recorded in the manifest, or ask the agent to review and compose a new selection against the intended catalog.",
       AAS_PLAN_RUNTIME_CATALOG_MISMATCH: "Use a verified runtime whose catalog matches the manifest. A matching version number alone is insufficient.",
     };
