@@ -81,6 +81,12 @@ When comparing guides, `operationalCard.provenance.declaredRisk` is the authorâ€
 
 Application throttles return HTTP 429 with `AAS_RATE_LIMITED`, `scope`, `retryable`, `retryAt`, `action` and `nextStep`. For `minute` and `init-minute`, retry after the next minute begins. For `ip-day`, `global-day` and `storage-day`, wait for the next UTC day. Both use the `Retry-After` delay in seconds. A `session` response directs the client to open a new session immediately and omits `Retry-After`. A temporary storage failure returns HTTP 503 with a retry delay. Do not retry in a tight loop.
 
+### Testing shared Core changes
+
+The Worker bundles a subset of the local Core API. A local MCP test can pass even when a helper is missing in that bundle. For changes to the Worker, shared Core modules, schemas or catalog build inputs, PR validation builds and tests the compiled Worker against the fresh preview in `source-prerequisites`. The same check runs in the metadata fallback when technical validation is needed.
+
+To reproduce it in a disposable checkout, run `npm ci --ignore-scripts` and `npm run chain` at the repository root. In `apps/core-remote`, run `npm ci --ignore-scripts`, `npm run build` and `npm test`. The tests use local bindings and require no deployment credentials.
+
 ### Reviewing availability before a release
 
 Run `npm run chain:generate` in a disposable candidate checkout, then run
@@ -106,8 +112,8 @@ combine this option with a ledger change. Normal release builds are unchanged.
 
 Group by outcome across all codes, including historical `ok`. One completed
 search still uses the same metric operation and daily upsert. Successful
-search RPCs use bounded status codes for hits and misses. Errors keep their
-existing codes. No new table, scheduled write or additional lookup is needed.
+search RPCs use bounded status codes for hits and misses. Other calls use
+the route and a bounded status label. No new table, scheduled write or additional lookup is needed.
 The number of daily groups can increase. Keep small groups internal.
 
 `AAS_S1_<profile>_<shape>_<scope>_<characters>_<detail>_<transport>`
@@ -115,6 +121,13 @@ uses R/F/L for reviewed/full/legacy and M/S for modern/session transport.
 The transport is the incoming protocol, including for audited calls.
 Noninitial cursors use only `AAS_S1_<profile>_PAGE_<transport>`.
 Separate these from first pages and unfiltered browsing when comparing rates.
+
+Other operations, including search errors and quota rejections, use
+`AAS_T1_<profile>_<status>` with the same R (`/mcp`), F (`/mcp/full`) and
+L (`/mcp/v1`) markers. The status preserves application codes, maps JSON-RPC
+errors to `RPC_<digits>` and uses `OK` or `UNKNOWN` for the other labels.
+Only private aggregates use these labels. Client errors keep their original codes.
+Traffic to an endpoint does not identify a particular app, directory, installation or person.
 
 - BROWSE, ANY, ALL, TOPIC, MULTI and BATCH distinguish blank literal queries,
   literal modes, single or multiple distinct topic tokens, and alternatives.
@@ -282,3 +295,42 @@ SELECT date '1970-01-01' + day AS utc_day, tool, outcome, code, calls,
        round(elapsed_ms::numeric / calls, 1) AS mean_ms
 FROM aas_quota_v2.daily_tools ORDER BY day DESC, tool, outcome;
 ```
+
+#### Daily usage by endpoint
+
+Run this read-only report against the active ledger. For Cloudflare SQLite,
+replace `aas_quota_v2.daily_tools` with `daily_tools`. The day is the UTC Unix
+day number. While Neon is active, read throttles separately from Cloudflare.
+Exclude session recovery and keep unlabelled history separate, including the
+period when only successful searches had endpoint labels.
+
+```sql
+WITH usage_by_route AS (
+  SELECT day, CASE WHEN substr(code, 1, 7) IN ('AAS_S1_', 'AAS_T1_')
+                     AND substr(code, 9, 1) = '_' THEN
+           CASE substr(code, 8, 1) WHEN 'R' THEN '/mcp' WHEN 'F' THEN '/mcp/full'
+                WHEN 'L' THEN '/mcp/v1' ELSE 'unclassified' END
+         ELSE 'unclassified' END AS endpoint,
+         outcome, calls, elapsed_ms
+  FROM aas_quota_v2.daily_tools WHERE tool <> '__session__'
+)
+SELECT day, endpoint,
+       sum(CASE WHEN outcome <> 'throttled' THEN calls ELSE 0 END) AS completed,
+       sum(CASE WHEN outcome IN ('error','http-error') THEN calls ELSE 0 END) AS errors,
+       sum(CASE WHEN outcome = 'throttled' THEN calls ELSE 0 END) AS throttled,
+       sum(CASE WHEN outcome <> 'throttled' THEN elapsed_ms ELSE 0 END) AS dispatch_ms
+FROM usage_by_route GROUP BY day, endpoint ORDER BY day DESC, endpoint
+```
+
+For each group, divide errors and total dispatch milliseconds by completed
+calls for the error fraction and mean dispatch time. Leave both blank for
+zero calls. Dispatch excludes admission and client network time. The report
+cannot measure failures before dispatch, lost metric writes or percentiles.
+
+### Official MCP Registry
+
+[io.github.sickn33/aas-core](https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core) points to the public, read-only `/mcp/full` service. Run `node apps/core-remote/registry.cjs` to compare its live identity and metadata with the latest active listing. This check needs network access and no credentials.
+
+After a successful production deployment, the registry job compares the server's reported version with `coreVersion` in `tools/lib/aas-v1/versions.js`. Only a newer matching implementation can publish. Catalog and plugin updates alone leave the listing unchanged. The job combines that version with `registry.json`, checks the pinned publisher, uses short-lived GitHub OIDC authentication and verifies the public record. Dry runs skip the job.
+
+Published records are immutable. Change metadata alongside a new Core implementation version. If publication fails or its outcome is unclear, inspect the public record and run the read-only check before retrying the registry job. A registry failure does not roll back a healthy Worker.

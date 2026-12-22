@@ -12,10 +12,12 @@ describe('catalog research page', () => {
     expect(screen.getByRole('link', { name: 'download the source index' })).toHaveAttribute('href', '/skills.json');
     expect(screen.getByRole('table', { name: 'Declared risk' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'How to reproduce the counts' })).toBeVisible();
+    const license = 'https://creativecommons.org/licenses/by/4.0/';
+    expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', license);
     const meta = document.querySelector('script[data-seo-jsonld="true"]');
     expect(JSON.parse(meta?.textContent ?? '{}')).toMatchObject({
       '@type': 'WebPage', url: `${window.location.origin}/research/`,
-      mainEntity: { '@type': 'Dataset', distribution: { contentUrl: `${window.location.origin}/research/catalog.json` } },
+      mainEntity: { '@type': 'Dataset', license, distribution: { contentUrl: `${window.location.origin}/research/catalog.json` } },
     });
   });
 });

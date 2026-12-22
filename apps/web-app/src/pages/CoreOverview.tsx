@@ -16,15 +16,15 @@ type CoreAgent = AgentName | 'Other agent';
 function corePrompt(host: CoreAgent) {
   const agent = host === 'Other agent' ? 'this coding agent' : host;
   const setup = host === 'Codex' || host === 'Claude Code'
-    ? 'If Core is missing, show me the local MCP setup steps from https://aaskills.tech/docs/aas-core/ and wait for my approval before making changes.'
-    : 'Identify the underlying agent and version. Check local stdio MCP support against https://aaskills.tech/docs/aas-core/. If unsupported, explain why and stop. Only Codex and Claude have built-in adapters. Do not invent a --host value or reuse settings from a different client. Show the proposed configuration and wait for approval before any changes.';
+    ? 'If Core is missing, show the remote setup at https://aaskills.tech/aas-core/#remote and the local option at https://aaskills.tech/docs/aas-core/. Wait for my approval before making changes.'
+    : 'If Core is missing, check Streamable HTTP support and show the setup at https://aaskills.tech/aas-core/#remote. If needed, check local stdio MCP support against https://aaskills.tech/docs/aas-core/. Only Codex and Claude have built-in adapters. Do not invent a --host value or reuse settings from a different client. Wait for my approval before making changes.';
   return `Check whether AAS Core is connected in ${agent}. ${setup} Once Core is connected, follow this request. ${selectionPrompt}`;
 }
 
 export function CoreOverview() {
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash === '#recorded-example' || hash === '#connect' || hash === '#compare') {
+    if (hash === '#recorded-example' || hash === '#connect' || hash === '#compare' || hash === '#remote') {
       document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
     }
   }, [hash]);
@@ -77,7 +77,7 @@ export function CoreOverview() {
       <p className="core-boundary">Core validates structure and references. Your agent judges which skills fit. The local MCP does not install skills or run their scripts.</p>
     </section>
     <CoreRecordedExample />
-    <CoreComparison base={import.meta.env.BASE_URL} />
+    <CoreComparison base={import.meta.env.BASE_URL} interactive />
     <section className="core-connect" id="connect" aria-labelledby="core-connect-title">
       <div className="brand-wrap">
         <header className="core-connect-heading">
@@ -103,9 +103,10 @@ export function CoreOverview() {
             <h3>{managedHost ? `Connect Core to ${host}` : 'Check MCP support'}</h3>
             <p>{managedHost
               ? 'The prompt checks your connection first. If you need to set up Core, review the steps before approving any changes.'
-              : `Check whether ${host === 'Other agent' ? 'your agent' : host} supports local stdio MCP before configuring Core.`}</p>
+              : `Check whether ${host === 'Other agent' ? 'your agent' : host} supports Streamable HTTP or local stdio MCP.`}</p>
             <div className="core-actions">
               {host !== 'Other agent' && <a className="brand-button" href={agentPromptUrl(host, prompt)}>Open {host}</a>}
+              <Link className="text-action" to="/aas-core/#remote">Set up remote MCP</Link>
               <Link className={host === 'Other agent' ? 'brand-button' : 'text-action'} to="/docs/aas-core/#configure-the-local-mcp">Core setup guide</Link>
             </div>
           </div>
