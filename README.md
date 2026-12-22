@@ -24,6 +24,7 @@ Agentic Awesome Skills is a library of 3,899+ installable skills for AI coding a
 - [**Browse the catalog**](https://aaskills.tech/core/) by topic or explore the [full index on GitHub](CATALOG.md).
 - [**Install individual skills**](#install-selected-skills-directly) with GitHub CLI and pin them to a release.
 - [**Choose skills for a project**](https://aaskills.tech/docs/choosing-agent-skills/) or [compare writing and marketing workflows](https://aaskills.tech/docs/marketing-skills/).
+- [**Connect a remote MCP client**](https://aaskills.tech/aas-core/#remote) in Cursor, VS Code, Claude Code or Codex for read-only access to the full catalog. [![Official MCP Registry – AAS Core](https://img.shields.io/badge/MCP_Registry-AAS_Core-087F78)](https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core)
 - [**Run AAS Core locally**](https://aaskills.tech/aas-core/#connect) with [Codex](https://aaskills.tech/docs/codex-cli-skills/) or [Claude Code](https://aaskills.tech/docs/claude-code-skills/).
 
 💬&nbsp;[**Join&nbsp;AAS&nbsp;Discussions**](https://github.com/sickn33/agentic-awesome-skills/discussions)&nbsp;· [Introduce&nbsp;yourself](https://github.com/sickn33/agentic-awesome-skills/discussions/3424)&nbsp;· [Ask&nbsp;a&nbsp;question](https://github.com/sickn33/agentic-awesome-skills/discussions/categories/q-a)&nbsp;· [Share&nbsp;your&nbsp;project](https://github.com/sickn33/agentic-awesome-skills/discussions/3425)
@@ -159,7 +160,7 @@ Your agent compares skills and explains its choices. Core does not rank or recom
 - **Hosted plugin.** [Install AAS Core for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3) to search the catalog and compare skills without a local setup. Some entries are available for discovery only. The [remote service](https://aaskills.tech/plugins/aas-core/) cannot read your local files or install skills.
 - **Local setup.** With [Codex](docs/users/codex-cli-skills.md) or [Claude Code](docs/users/claude-code-skills.md), every current catalog skill is individually searchable, readable, and available for agent selection. Your agent can inspect the project and choose exact skill IDs.
 
-In a local setup, the read-only `compose_stack` tool validates the selected IDs and structure in memory. A client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run `aas stack validate` to check the manifest and `aas stack plan` to preview changes before installation.
+In a local setup, the read-only `compose_stack` tool validates the selected IDs and structure in memory. A client or the `aas` CLI can persist `aas-stack.json` and optional selection evidence. Each manifest has a technical maximum of 128 skills. Run `aas stack validate` to check the manifest structure. For imports, [verify the pinned catalog and every skill ID](docs/users/aas-core.md#validate-and-preview-the-plan) with `aas stack validate --catalog` or MCP `inspect_stack`. Run `aas stack plan` to preview changes before installation.
 
 > [!IMPORTANT]
 > Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply. Apply and recovery require experimental opt-in and remain outside the supported preview.

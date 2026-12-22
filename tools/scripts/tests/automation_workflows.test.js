@@ -147,6 +147,21 @@ test("Core review gates only protected release PRs and precedes both kinds of di
   assert.match(commands(catalog.jobs.candidate), /npm run check:aas-v1-catalog\s+npm run core:review[\s\S]*catalog_distribution\.cjs/);
 });
 
+test("shared Core changes exercise the compiled Worker before source validation can pass", () => {
+  const { steps } = ci.jobs["source-prerequisites"];
+  const plan = steps.find((step) => step.id === "plan");
+  const worker = steps.find((step) => step["working-directory"] === "apps/core-remote");
+  for (const prefix of ["tools/lib/aas-v1/", "schemas/aas-v1/", "apps/core-remote/"]) {
+    assert.ok(plan.run.includes('startswith("' + prefix + '")'));
+  }
+  assert.match(plan.run, /worker=.*any\(\.paths\[\]/);
+  assert.ok(steps.findIndex((step) => step.run?.includes("--prerequisites")) < steps.indexOf(plan));
+  assert.ok(steps.indexOf(plan) < steps.indexOf(worker));
+  assert.equal(worker.if, "steps.plan.outputs.worker == 'true'");
+  assert.equal(worker["continue-on-error"], undefined);
+  assert.match(worker.run, /npm ci --ignore-scripts[^\n]*\n\s*npm run build\s+npm test/);
+});
+
 test("dedicated PR jobs use the generated exact-head preview and preserve the fast path", () => {
   const prerequisites = ci.jobs["source-prerequisites"];
   const { checkPlan, splitComponentChecks } = require("../../lib/maintenance-impact.js");
