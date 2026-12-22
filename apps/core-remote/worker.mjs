@@ -1,4 +1,4 @@
-import { searchCode } from "./search-code.mjs";
+import { searchCode, toolCode } from "./search-code.mjs";
 import { DurableObject } from "cloudflare:workers";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -210,13 +210,14 @@ export class QuotaGuard extends DurableObject {
     this.deferred.set(key, (this.deferred.get(key) || 0) + 1);
   }
 
-  recordThrottled(day, tool) {
+  recordThrottled(day, tool, profile) {
     this.flushDeferred(Math.floor(Date.now() / MINUTE_MS));
-    this.deferCount(day, tool, "throttled", "429");
+    // A previous Worker version may still call this object during rollout.
+    this.deferCount(day, tool, "throttled", profile ? toolCode(profile, "429") : "429");
   }
 
   async fetch(req) {
-    const { ip, initialize, tool, startSelection } = await req.json();
+    const { ip, initialize, tool, startSelection, profile } = await req.json();
     const now = Date.now(),
       day = Math.floor(now / DAY_MS),
       minute = Math.floor(now / MINUTE_MS);
@@ -243,7 +244,7 @@ export class QuotaGuard extends DurableObject {
     ];
     for (const [count, max, scope, reset] of windows) {
       if (count >= max) {
-        if (tool) this.recordThrottled(day, tool);
+        if (tool) this.recordThrottled(day, tool, profile);
         return rateLimited({
           scope,
           retryable: true,
@@ -697,6 +698,15 @@ async function metric(ctx, write) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Glama's public ownership record applies only to our full-catalog endpoint.
+    // Self-hosted copies and other MCP profiles must not inherit this claim.
+    if (request.method === "GET" && url.origin === "https://aas-core.aas-core-remote.workers.dev" &&
+        url.pathname === "/mcp/full/.well-known/glama.json") {
+      return json({
+        $schema: "https://glama.ai/mcp/schemas/connector.json",
+        claim: "glama_claim__Y_XClltF3taOXH_Js5OtqqO3WiCkS4h",
+      });
+    }
     if (
       url.pathname === "/.well-known/openai-apps-challenge" &&
       request.method === "GET"
@@ -794,6 +804,7 @@ export default {
         ? productTools.find((t) => t.name === body.params?.name)?.name ||
           "unknown"
         : null;
+    const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
     const admissionStart = Date.now();
     let guard, started, result, config, ticket;
     try {
@@ -807,19 +818,18 @@ export default {
         const flags = quotaClass({ modern, initialize, discovery, tool, audit, startSelection });
         const admission = await admitNeon(config, guard, hash, flags);
         if (admission.denial) {
-          if (tool) await metric(ctx, () => guard.recordThrottled(Math.floor(Date.now() / DAY_MS), tool));
+          if (tool) await metric(ctx, () => guard.recordThrottled(Math.floor(Date.now() / DAY_MS), tool, profile));
           return rateLimited(admission.denial);
         }
         ticket = admission.ticket;
       } else {
         const admission = await guard.fetch(new Request("https://guard.internal/", {
           method: "POST",
-          body: JSON.stringify({ ip: hash, initialize, tool, startSelection }),
+          body: JSON.stringify({ ip: hash, initialize, tool, startSelection, profile }),
         }));
         if (admission.status !== 204) return admission;
       }
 
-      const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
       started = Date.now();
       result = modern ? await serveStateless(env, body, profile) : await env.SESSIONS.get(
         env.SESSIONS.idFromName(profile + ":" + sid),
@@ -847,6 +857,7 @@ export default {
       // Include the outer transport even for requests forwarded to an audit session.
       if (tool === "search_skills" && observation.code.startsWith("AAS_S1_"))
         observation.code += modern ? "_M" : "_S";
+      else observation.code = toolCode(profile, observation.code);
       await metric(ctx, () => ticket
         ? recordNeonTool(config, ticket, observation)
         : guard.recordTool(observation));
