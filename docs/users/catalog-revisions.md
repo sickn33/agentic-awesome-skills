@@ -16,6 +16,16 @@ Replace both uppercase placeholders with published values. This imports catalog 
 
 For an archive already downloaded from the release, add `--archive /absolute/catalog.tgz`; the same integrity and compatibility checks apply. Once cached, the catalog is available offline.
 
+## Check the cached catalog
+
+`aas catalog status` alone reports the bundled catalog. To check a cached copy, supply its cache root, revision and catalog digest from the import. Optionally add the expected archive integrity from the release descriptor.
+
+```sh
+aas catalog status --cache-root /absolute/aas-cache --version CATALOG_REVISION --digest 'EXACT_CATALOG_DIGEST' --integrity 'EXACT_SHA512_SRI'
+```
+
+Read `cached.status` for the outcome (`verified`, `missing` or `invalid`). Passing only `--integrity` leaves the cache entry unspecified and produces a CLI usage error.
+
 ## Pin the local MCP
 
 Preview a configuration patch using the catalog digest returned by the import:
