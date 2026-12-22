@@ -9,7 +9,7 @@ const core = require("../../lib/aas-v1");
 const FILE_DIGEST = core.sha256("package fixture");
 const SKILL_ID = "skill-one";
 
-function fixture() {
+function fixture(extraSkills = []) {
   const catalog = core.syntheticCatalog([{
     id: SKILL_ID,
     name: "Skill One",
@@ -17,7 +17,7 @@ function fixture() {
     category: "testing",
     tags: [],
     triggers: [],
-  }]);
+  }, ...extraSkills]);
   const manifest = {
     schemaVersion: 2,
     name: "evidence-stack",
@@ -96,6 +96,91 @@ test("selection evidence is canonical, deterministic, and excludes runtime timin
   assert.deepEqual(first.payload.project.files.map((entry) => entry.path), ["package.json", "src/index.js"]);
   assert.deepEqual(first.payload.selectedSkillIds, [SKILL_ID]);
   assert.equal(core.validateSelectionEvidence(first, { catalog: input.catalog, manifest: input.manifest }).status, "valid");
+});
+
+function withTrace(...calls) {
+  const input = fixture();
+  const evidence = core.createSelectionEvidence(input);
+  calls.forEach((call, index) => evidence.payload.processTrace.calls.push({
+    sequence: index + 3, attempt: 1, ...call,
+    canonicalInputBytes: Buffer.byteLength(core.canonicalJson(call.input)),
+    canonicalOutputBytes: Buffer.byteLength(core.canonicalJson(call.output)),
+  }));
+  evidence.digest = core.sha256(core.canonicalJson(evidence.payload));
+  return evidence;
+}
+
+function searchPage(ids, totalMatches, nextCursor, options = {}) {
+  return {
+    tool: "search_skills", input: { query: "", cursor: 0, limit: 5, ...options },
+    output: { ok: true, returnedSkillIds: ids, totalMatches, nextCursor },
+  };
+}
+
+function opened(id, openedSkillId = id) {
+  return { tool: "get_skill", input: { id, includeContent: false }, output: { ok: true, openedSkillId } };
+}
+
+test("rehashed evidence still needs consistent read IDs, result counts and pagination", () => {
+  for (const [call, code] of [
+    [opened(SKILL_ID, "another"), "AAS_EVIDENCE_TRACE_READ_MISMATCH"],
+    [{ ...opened(SKILL_ID), input: { inputValid: false } }, "AAS_EVIDENCE_TRACE_INPUT_INVALID"],
+    [searchPage([SKILL_ID], 0, null), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [searchPage([SKILL_ID], 2, null, { cursor: 2 }), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [searchPage([SKILL_ID, "another"], 2, null, { limit: 1 }), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [searchPage([SKILL_ID], 2, null), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [searchPage([SKILL_ID], 2, 0), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [searchPage([SKILL_ID], 1, 1), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [searchPage([], 1, 0), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+    [{ tool: "compose_stack", input: { skillIds: [SKILL_ID] },
+      output: { ok: true, manifestDigest: core.sha256("other"), selectedSkillIds: ["another"] } },
+    "AAS_EVIDENCE_TRACE_COMPOSE_MISMATCH"],
+    [{ tool: "inspect_stack", input: { manifestDigest: core.sha256("first") },
+      output: { ok: true, manifestDigest: core.sha256("second"), status: "valid", selectedSkillIds: [SKILL_ID] } },
+    "AAS_EVIDENCE_TRACE_INSPECT_MISMATCH"],
+  ]) {
+    const evidence = withTrace(call);
+    assert.throws(() => core.validateSelectionEvidence(evidence), (error) =>
+      error.code === "AAS_SELECTION_EVIDENCE_INVALID" && error.details.issues.some((issue) => issue.code === code));
+  }
+});
+
+test("verified trace checks distinguish discovery, readable skills, failed calls and valid page boundaries", () => {
+  const { catalog } = fixture();
+  catalog.discoveryCatalog = core.syntheticCatalog([...catalog.skills, { id: "discovery-only" }]);
+  const failed = { ...opened("unknown"), output: { ok: false, code: "AAS_SKILL_NOT_FOUND", category: "invalidInput" } };
+  const valid = withTrace(failed, { ...failed, attempt: 2, retryOf: 3 }, opened(SKILL_ID),
+    searchPage(["discovery-only"], 2, 1), searchPage([SKILL_ID], 2, null, { cursor: 1 }),
+    searchPage([], 0, null), searchPage([], 1, null, { cursor: 2 }),
+    searchPage([SKILL_ID], 1, null, { availableOnly: true }));
+  assert.equal(core.validateSelectionEvidence(valid, { catalog }).status, "valid");
+  for (const call of [opened("unknown"), searchPage(["unknown"], 1, null)]) {
+    const evidence = withTrace(call);
+    assert.equal(core.validateSelectionEvidence(evidence).status, "valid");
+    assert.throws(() => core.validateSelectionEvidence(evidence, { catalog }), (error) =>
+      error.code === "AAS_SELECTION_EVIDENCE_INVALID" && error.details.issues.some((issue) => issue.code === "AAS_EVIDENCE_TRACE_SKILL_UNKNOWN"));
+  }
+});
+
+test("local export checks the producing endpoint, while imported v1 traces only pin the catalog", () => {
+  const input = fixture([{ id: "full-only" }]);
+  const full = input.catalog;
+  // Both endpoints share the same identity and the final selection is readable on both.
+  const reviewed = { ...full, skills: full.skills.filter((skill) => skill.id === SKILL_ID), discoveryCatalog: full };
+  for (const [call, issue] of [
+    [opened("full-only"), "AAS_EVIDENCE_TRACE_SKILL_UNAVAILABLE"],
+    [searchPage(["full-only"], 1, null, { availableOnly: true }), "AAS_EVIDENCE_TRACE_SKILL_UNAVAILABLE"],
+    [searchPage([SKILL_ID], 2, 1, { availableOnly: true }), "AAS_EVIDENCE_TRACE_PAGE_INVALID"],
+  ]) {
+    input.processTrace.calls[2] = { ...call, sequence: 3, attempt: 1, canonicalInputBytes: 40, canonicalOutputBytes: 50 };
+    const evidence = core.createSelectionEvidence(input);
+    assert.equal(core.validateSelectionEvidence(evidence, { catalog: reviewed, manifest: input.manifest }).status, "valid");
+    assert.throws(() => core.createSelectionEvidence({ ...input, catalog: reviewed }), (error) =>
+      error.code === "AAS_SELECTION_EVIDENCE_INVALID" && error.details.issues.some((entry) => entry.code === issue));
+    const unavailable = { ...reviewed, skills: [] };
+    assert.throws(() => core.validateSelectionEvidence(evidence, { catalog: unavailable }), (error) =>
+      error.details.issues.some((entry) => entry.code === "AAS_EVIDENCE_SKILL_UNKNOWN"));
+  }
 });
 
 test("selection evidence enforces strict repository-relative paths and project fingerprints", () => {
