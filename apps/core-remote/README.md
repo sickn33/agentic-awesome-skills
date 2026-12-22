@@ -81,6 +81,12 @@ When comparing guides, `operationalCard.provenance.declaredRisk` is the authorâ€
 
 Application throttles return HTTP 429 with `AAS_RATE_LIMITED`, `scope`, `retryable`, `retryAt`, `action` and `nextStep`. For `minute` and `init-minute`, retry after the next minute begins. For `ip-day`, `global-day` and `storage-day`, wait for the next UTC day. Both use the `Retry-After` delay in seconds. A `session` response directs the client to open a new session immediately and omits `Retry-After`. A temporary storage failure returns HTTP 503 with a retry delay. Do not retry in a tight loop.
 
+### Testing shared Core changes
+
+The Worker bundles a subset of the local Core API. A local MCP test can pass even when a helper is missing in that bundle. For changes to the Worker, shared Core modules, schemas or catalog build inputs, PR validation builds and tests the compiled Worker against the fresh preview in `source-prerequisites`. The same check runs in the metadata fallback when technical validation is needed.
+
+To reproduce it in a disposable checkout, run `npm ci --ignore-scripts` and `npm run chain` at the repository root. In `apps/core-remote`, run `npm ci --ignore-scripts`, `npm run build` and `npm test`. The tests use local bindings and require no deployment credentials.
+
 ### Reviewing availability before a release
 
 Run `npm run chain:generate` in a disposable candidate checkout, then run

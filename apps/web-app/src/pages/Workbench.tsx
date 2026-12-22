@@ -318,7 +318,7 @@ function EvidenceReview({ evidence }: { evidence: SelectionEvidenceReview }): Re
   return (
     <article className="workbench-review" aria-labelledby="evidence-review-title">
       <header className="workbench-review__heading"><div><p>Schema, digests and references checked</p><h2 id="evidence-review-title">Selection evidence</h2></div></header>
-      <p className="workbench-review__note">The capability ledger is the agent's declaration. These checks do not authenticate its author, prove skill suitability, or certify project coverage. Use Core's inspect_selection_evidence for the full trace contract. Runtime timings are outside the evidence digest.</p>
+      <p className="workbench-review__note">The capability ledger is the agent's declaration. These checks do not authenticate its author, prove skill suitability, or certify project coverage. Workbench checks the recorded calls offline. Use Core's <code>inspect_selection_evidence</code> with the manifest to verify IDs against the pinned catalog. Runtime timings are outside the evidence digest.</p>
       <DefinitionList entries={[
         ['Evidence digest', <code title={evidence.digest}>{shortDigest(evidence.digest)}</code>],
         ['Project fingerprint', <code title={payload.project.fingerprint}>{shortDigest(payload.project.fingerprint)}</code>],

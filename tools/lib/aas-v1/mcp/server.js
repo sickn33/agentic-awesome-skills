@@ -3,6 +3,7 @@
 const path = require("node:path");
 const core = require("..");
 const { validateManifest } = require("../stack");
+const { validateManifestCatalog } = require("../stack/catalog");
 const { sanitizeValidationDetails } = require("../schema-validator");
 const { MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
 const { normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
@@ -516,7 +517,7 @@ function contentError(code) {
 function inspectStack(catalog, manifest) {
   const validation = validateManifest(manifest);
   if (!validation.ok) return validation;
-  const check = core.stack.validateManifestCatalog(catalog, manifest);
+  const check = validateManifestCatalog(catalog, manifest);
   if (!check.ok) return structuredError(catalog, check.code, check.category, check.details, check);
   return {
     ...validation,
@@ -940,8 +941,12 @@ class McpServer {
             this.catalogResolver(fromDigest),
             this.catalogResolver(args.toCatalogDigest),
           ]);
-          if (!fromCatalog || !toCatalog) {
+          const resolved = fromCatalog && toCatalog && toCatalog.digest === args.toCatalogDigest;
+          const check = resolved && validateManifestCatalog(fromCatalog, args.stack);
+          if (!resolved) {
             payload = structuredError(this.catalog, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE", "unavailable");
+          } else if (!check.ok) {
+            payload = structuredError(fromCatalog, check.code, check.category, check.details, check);
           } else {
             const diff = core.diffCatalogs(fromCatalog, toCatalog);
             const selected = new Set(args.stack.skills.map((skill) => skill.id));
@@ -997,6 +1002,10 @@ class McpServer {
         };
       } else {
         assertExactKeys(args, ["evidence", "manifest"]);
+        if (!isPlainObject(args.manifest)) {
+          throw validationError("AAS_MCP_ARGUMENTS_INVALID", "manifest", "type", "object",
+            "Pass the stack manifest object alongside its selection evidence.");
+        }
         const validation = core.validateSelectionEvidence(args.evidence, {
           catalog: this.catalog,
           manifest: args.manifest,

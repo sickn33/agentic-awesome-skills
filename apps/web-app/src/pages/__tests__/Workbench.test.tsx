@@ -131,6 +131,7 @@ describe('Workbench review UI', () => {
     await screen.findByText('All bindings match');
     expect(screen.getAllByText('Match')).toHaveLength(3);
     expect(screen.getByText(/do not authenticate its author/)).toBeInTheDocument();
+    expect(screen.getByText(/verify IDs against the pinned catalog/)).toBeInTheDocument();
     paste('Paste JSON', { ...stack, name: 'a different stack' }, 0);
     fireEvent.click(screen.getByRole('button', { name: 'Review pasted stack' }));
     expect(screen.queryByText('All bindings match')).not.toBeInTheDocument();
