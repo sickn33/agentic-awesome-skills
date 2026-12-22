@@ -89,6 +89,7 @@ describe('Core setup comparison', () => {
     for (const route of ['plugins/aas-core/privacy/', 'docs/aas-vs-skills-sh/', 'docs/choosing-agent-skills/#how-do-i-compare-two-candidates']) {
       expect(document.querySelector(`a[href="${base}${route}"]`)).not.toBeNull();
     }
-    for (const link of document.links) expect(link.href.startsWith(base)).toBe(true);
+    const external = Array.from(document.links, link => link.href).filter(href => !href.startsWith(base));
+    expect(external).toEqual(['https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core']);
   });
 });

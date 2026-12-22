@@ -27,6 +27,8 @@ export function CoreComparison({ base }) {
         h('tbody', null, ...paths.map(([url, name, ...cells]) =>
           h('tr', { key: url }, h('th', { scope: 'row' }, h('a', { href: root + url }, name)),
             ...cells.map(text => h('td', { key: text }, text))))))),
+    h('a', { className: 'core-registry-badge', href: 'https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core' },
+      'Official MCP Registry ', h('span', null, 'AAS Core'), h('span', { 'aria-hidden': true }, '↗')),
     h('p', null, 'The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately. ',
       h('a', { href: root + '/plugins/aas-core/privacy/' }, 'See what remote Core stores and for how long'), '.'),
     h('div', { className: 'core-answers' },

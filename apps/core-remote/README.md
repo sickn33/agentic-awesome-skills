@@ -288,3 +288,11 @@ SELECT date '1970-01-01' + day AS utc_day, tool, outcome, code, calls,
        round(elapsed_ms::numeric / calls, 1) AS mean_ms
 FROM aas_quota_v2.daily_tools ORDER BY day DESC, tool, outcome;
 ```
+
+### Official MCP Registry
+
+[io.github.sickn33/aas-core](https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core) points to the public, read-only `/mcp/full` service. Run `node apps/core-remote/registry.cjs` to compare its live identity and metadata with the latest active listing. This check needs network access and no credentials.
+
+After a successful production deployment, the registry job compares the server's reported version with `coreVersion` in `tools/lib/aas-v1/versions.js`. Only a newer matching implementation can publish. Catalog and plugin updates alone leave the listing unchanged. The job combines that version with `registry.json`, checks the pinned publisher, uses short-lived GitHub OIDC authentication and verifies the public record. Dry runs skip the job.
+
+Published records are immutable. Change metadata alongside a new Core implementation version. If publication fails or its outcome is unclear, inspect the public record and run the read-only check before retrying the registry job. A registry failure does not roll back a healthy Worker.
