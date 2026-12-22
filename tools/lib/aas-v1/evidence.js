@@ -4,6 +4,7 @@ const path = require("node:path");
 const { canonicalJson, sha256 } = require("./canonical-json");
 const { validateInstance } = require("./schema-validator");
 const { validateManifest } = require("./stack");
+const { traceIssue } = require("./evidence-trace");
 
 const DIMENSION_IDS = Object.freeze([
   "architecture-runtime",
@@ -140,55 +141,31 @@ function normalizeDimensions(dimensions) {
   return DIMENSION_IDS.map((id) => byId.get(id));
 }
 
-function traceShapeIssues(processTrace) {
-  const issues = [];
-  let previous = -1;
-  const sequences = new Set();
-  for (const call of processTrace.calls) {
-    if (call.sequence <= previous || sequences.has(call.sequence)) {
-      issues.push(issue("processTrace.calls[].sequence", "AAS_EVIDENCE_TRACE_SEQUENCE_INVALID", "uniqueItems"));
-      break;
+function traceCatalogIssue(calls, catalog, readable, recordedHere) {
+  const discovery = catalog.discoveryCatalog
+    ? new Set(catalog.discoveryCatalog.skills.map((skill) => skill.id)) : readable;
+  for (const { tool, input, output } of calls) {
+    if (!output.ok) continue;
+    const search = tool === "search_skills";
+    const ids = search ? output.returnedSkillIds : tool === "get_skill" ? [output.openedSkillId] : output.selectedSkillIds;
+    if (ids.some((id) => !discovery.has(id))) {
+      return issue("processTrace.calls[].output", "AAS_EVIDENCE_TRACE_SKILL_UNKNOWN", "enum");
     }
-    previous = call.sequence;
-    sequences.add(call.sequence);
-    if (call.retryOf !== undefined && (!sequences.has(call.retryOf) || call.retryOf === call.sequence || call.attempt < 2)) {
-      issues.push(issue("processTrace.calls[].retryOf", "AAS_EVIDENCE_TRACE_RETRY_INVALID", "minimum", 0));
-      break;
+    // Imported v1 traces identify the catalog, but not the producing endpoint.
+    // Only session export can attest which visibility rules applied at the time.
+    const requireReadable = recordedHere && (!search || input.availableOnly);
+    if (requireReadable && ids.some((id) => !readable.has(id))) {
+      return issue("processTrace.calls[].output", "AAS_EVIDENCE_TRACE_SKILL_UNAVAILABLE", "enum");
     }
-    const inputKeys = Object.keys(call.input);
-    const valid = call.input.inputValid !== false;
-    if (!valid && (inputKeys.length !== 1 || inputKeys[0] !== "inputValid")) {
-      issues.push(issue("processTrace.calls[].input", "AAS_EVIDENCE_TRACE_INPUT_INVALID", "additionalProperties", false));
-      break;
-    }
-    if (valid) {
-      const expected = call.tool === "search_skills" ? ["query", "cursor", "limit"]
-        : call.tool === "get_skill" ? ["id", "includeContent"]
-          : call.tool === "compose_stack" ? ["skillIds"] : ["manifestDigest"];
-      if (expected.some((key) => !Object.hasOwn(call.input, key))) {
-        issues.push(issue("processTrace.calls[].input", "AAS_EVIDENCE_TRACE_INPUT_INVALID", "required"));
-        break;
-      }
-    }
-    if (call.output.ok === false && (!call.output.code || !call.output.category)) {
-      issues.push(issue("processTrace.calls[].output", "AAS_EVIDENCE_TRACE_ERROR_INVALID", "required"));
-      break;
-    }
-    if (call.output.ok === true) {
-      const expectedOutput = call.tool === "search_skills" ? ["returnedSkillIds", "nextCursor", "totalMatches"]
-        : call.tool === "get_skill" ? ["openedSkillId"]
-          : call.tool === "compose_stack" ? ["manifestDigest", "selectedSkillIds"]
-            : ["status", "manifestDigest", "selectedSkillIds"];
-      if (expectedOutput.some((key) => !Object.hasOwn(call.output, key))) {
-        issues.push(issue("processTrace.calls[].output", "AAS_EVIDENCE_TRACE_OUTPUT_INVALID", "required"));
-        break;
-      }
+    const maximum = requireReadable ? readable.size : discovery.size;
+    if (search && (output.totalMatches > maximum || input.cursor > discovery.size)) {
+      return issue("processTrace.calls[].output", "AAS_EVIDENCE_TRACE_PAGE_INVALID", "const");
     }
   }
-  return issues;
+  return null;
 }
 
-function crossFieldIssues(evidence, { catalog, manifest } = {}) {
+function crossFieldIssues(evidence, { catalog, manifest, recordedHere }) {
   const { payload } = evidence;
   const issues = [];
   const descriptor = projectDescriptor(payload.project);
@@ -268,7 +245,8 @@ function crossFieldIssues(evidence, { catalog, manifest } = {}) {
   if (selectedSet.size !== mappedSkills.size || [...selectedSet].some((id) => !mappedSkills.has(id))) {
     issues.push(issue("selectedSkillIds", "AAS_EVIDENCE_SKILL_MAPPING_MISMATCH", "const"));
   }
-  issues.push(...traceShapeIssues(payload.processTrace));
+  const invalidCall = traceIssue(payload.processTrace);
+  if (invalidCall) return [...issues, invalidCall];
   const successfulComposition = payload.processTrace.calls.find((call) => call.tool === "compose_stack"
     && call.output.ok === true
     && call.output.manifestDigest === payload.manifestDigest
@@ -315,21 +293,23 @@ function crossFieldIssues(evidence, { catalog, manifest } = {}) {
     if (Array.isArray(catalog.skills)) {
       const known = new Set(catalog.skills.map((skill) => skill.id));
       if (payload.selectedSkillIds.some((id) => !known.has(id))) issues.push(issue("selectedSkillIds", "AAS_EVIDENCE_SKILL_UNKNOWN", "enum"));
+      const invalidTrace = traceCatalogIssue(payload.processTrace.calls, catalog, known, recordedHere);
+      if (invalidTrace) issues.push(invalidTrace);
     }
   }
   return issues;
 }
 
 function validateSelectionEvidence(evidence, { catalog, manifest } = {}) {
-  try {
-    validateInstance("selection-evidence.schema.json", evidence, "AAS_SELECTION_EVIDENCE_INVALID", "integrity");
-  } catch (error) {
-    throw error;
-  }
+  return validateEvidence(evidence, { catalog, manifest, recordedHere: false });
+}
+
+function validateEvidence(evidence, context) {
+  validateInstance("selection-evidence.schema.json", evidence, "AAS_SELECTION_EVIDENCE_INVALID", "integrity");
   if (evidence.digest !== sha256(canonicalJson(evidence.payload))) {
     evidenceError([issue("digest", "AAS_EVIDENCE_DIGEST_MISMATCH", "const")]);
   }
-  const issues = crossFieldIssues(evidence, { catalog, manifest });
+  const issues = crossFieldIssues(evidence, context);
   if (issues.length) evidenceError(issues);
   return {
     ok: true,
@@ -379,7 +359,7 @@ function createSelectionEvidence(input) {
     payload,
     ...(input.runtimeObservations === undefined ? {} : { runtimeObservations: cloneCanonical(input.runtimeObservations) }),
   };
-  validateSelectionEvidence(evidence, { catalog: input.catalog, manifest: input.manifest });
+  validateEvidence(evidence, { catalog: input.catalog, manifest: input.manifest, recordedHere: true });
   return evidence;
 }
 

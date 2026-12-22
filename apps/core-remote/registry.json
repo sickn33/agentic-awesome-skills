@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sickn33/aas-core",
+  "title": "AAS Core - Agentic Awesome Skills",
+  "description": "Search and compare AI agent skills, read SKILL.md files and validate skill stacks before installing.",
+  "websiteUrl": "https://aaskills.tech/aas-core/",
+  "repository": {
+    "url": "https://github.com/sickn33/agentic-awesome-skills",
+    "source": "github",
+    "id": "1134426800",
+    "subfolder": "apps/core-remote"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/sickn33/agentic-awesome-skills/v23.0.0/apps/core-remote/plugin/assets/aas-logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "1024x1024"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://aas-core.aas-core-remote.workers.dev/mcp/full"
+    }
+  ]
+}
