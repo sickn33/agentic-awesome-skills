@@ -374,12 +374,10 @@ In that case:
 
 ### How do I update skills?
 
-Navigate to your skills directory and pull the latest changes:
-
-```bash
-cd .agent/skills
-git pull origin main
-```
+For installer-managed skills, [verify the new release](getting-started.md#install-and-update-without-npm)
+and preview all IDs you want to keep. Check replacements and removals, then use
+the same tag, full commit SHA and selection for the approved installation.
+Keep a source checkout separate from the active skills directory.
 
 ---
 
@@ -405,11 +403,12 @@ Use them in one of these two ways:
 - install the dedicated Claude Code or Codex bundle plugin if you want a marketplace-scoped subset
 - use the activation scripts if you want only that bundle's skills active in Antigravity
 
-Examples:
+Preview one bundle at a time with the [activation helper](agent-overload-recovery.md) that supports `--dry-run`.
+The `--clear` option archives the entire active directory when applied.
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ### Can I use multiple skills at once?

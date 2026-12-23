@@ -1,6 +1,8 @@
 # ❓ Câu hỏi thường gặp (FAQ)
 
 > AAS Core và danh mục được phân phối qua GitHub Releases. Việc phát hành `aas_core` qua npm đã dừng vĩnh viễn. Để dùng danh mục đầy đủ, hãy [chuẩn bị bản sao của bản phát hành](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout), rồi làm theo hướng dẫn cho [Codex](https://aaskills.tech/docs/codex-cli-skills/) hoặc [Claude Code](https://aaskills.tech/docs/claude-code-skills/) để xem trước và phê duyệt cấu hình MCP, kiểm tra kết nối, duyệt các kỹ năng đã chọn và xem trước kế hoạch. Có thể cài trực tiếp khi đã biết kỹ năng cần dùng.
+>
+> Các ví dụ `--dry-run` chỉ xem trước. Hãy chọn đầy đủ các kỹ năng cần giữ, kiểm tra thư mục đích và các mục sẽ bị thay thế hoặc gỡ bỏ. [Cách xác minh bản phát hành](GETTING_STARTED.vi.md).
 
 **Bạn có thắc mắc?** Bạn không hề cô đơn! Dưới đây là câu trả lời cho những câu hỏi thường gặp nhất về Agentic Awesome Skills.
 
@@ -76,7 +78,7 @@ _Luôn kiểm tra nhãn rủi ro và xem xét mã nguồn trước khi dùng._
 Đường dẫn mặc định của installer là `~/.agents/skills/` cho Antigravity global:
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run
 ```
 
 **Các đường dẫn cụ thể cho từng công cụ:**
@@ -93,25 +95,17 @@ node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 
 ### Repo này có hoạt động trên Windows không?
 
-**Có.** Hãy dùng lệnh cài đặt chuẩn:
+**Có.** Hãy xem trước các thay đổi rồi [xác minh và cài đặt](GETTING_STARTED.vi.md).
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run
 ```
 
 Không còn cần workaround cũ `core.symlinks=true` hoặc bật Developer Mode chỉ để cài repository này.
 
 ### Làm thế nào để cập nhật các kỹ năng?
 
-Chạy lại installer để lấy phiên bản mới nhất, hoặc nếu bạn cài bằng git clone thì pull trong thư mục đã clone:
-
-```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
-
-# hoặc, nếu bạn tự clone repository:
-cd ~/.agents/skills
-git pull origin main
-```
+Chọn thẻ mới và xác minh SHA của bản phát hành. [Xem trước danh sách đầy đủ các kỹ năng cần giữ](GETTING_STARTED.vi.md) rồi kiểm tra những mục sẽ bị thay thế hoặc gỡ bỏ trước khi cài đặt.
 
 ---
 
