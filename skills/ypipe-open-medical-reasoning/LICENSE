@@ -1,0 +1,54 @@
+# Risk & Liability: Automated neuro-symbolic symbolization provided "AS IS" FOR USE AT YOUR OWN RISK without warranty; may contain symbolization errors or omissions. Not medical, legal, financial, or professional advice — verify against the authoritative primary source with a qualified professional.
+# SPDX-FileCopyrightText: YPipe KnowledgeModules Contributors and Attributed Source Authors
+# SPDX-License-Identifier: CC-BY-4.0
+
+YPipe KnowledgeModules Repository — Multi-License Umbrella Notice
+=================================================================
+
+1. Repository Wrapper Metadata
+   The outer repository wrapper files (README.md, LICENSE, NOTICE, catalog.jsonld,
+   and optional licenses/registry.ypipe) are licensed under CC-BY-4.0
+   (see ./LICENSES/CC-BY-4.0.txt).
+
+   Individual KnowledgeModule directories (<slug>/) inside this repository are
+   independently versioned and licensed under CC-BY-4.0, CC-BY-SA-4.0, CC0-1.0,
+   Apache-2.0, MIT, BSD-3-Clause, OGL-UK-3.0, LicenseRef-Public-Domain-Statute,
+   custom LicenseRef-* author/publisher grants, and other module-specific licenses
+   as declared in each module's own <slug>/LICENSE and <slug>/NOTICE files.
+
+2. Standalone Legal Completeness of Individual Module Directories (<slug>/)
+   Every KnowledgeModule directory (<slug>/) is legally self-contained:
+   - <slug>/LICENSE                  Full verbatim license text governing that module
+   - <slug>/NOTICE                   Required source attribution, copyright, modifications,
+                                     no-endorsement, and risk/warranty disclaimer
+   - <slug>/<slug>.provenance.ypipe  Machine-readable citation, license & source provenance
+   - <slug>/structureddetails.md     Structured index of thresholds, diagnoses & rules
+   - <slug>/LICENSE-CUSTOM.txt       Optional study-specific written permission grant
+   - <slug>/*.ypipe                  SPDX-License-Identifier, copyright, modifications & risk header
+
+   Standard SPDX and LicenseRef-* license texts reside in ./LICENSES/<SPDX-ID>.txt,
+   and reusable custom grants reside in ./licenses/<LicenseRef-ID>.txt.
+
+3. ShareAlike Preservation
+   Any KnowledgeModule derived from a CC-BY-SA-4.0 source is licensed under
+   CC-BY-SA-4.0 in compliance with ShareAlike terms.
+
+4. Modifications & No Endorsement
+   KnowledgeModules contain structured symbolic rules, ontology triples,
+   deterministic formulas, and parameter specifications derived from attributed
+   sources. Attribution credits the original source(s) only; no endorsement
+   of YPipe or any derived KnowledgeModule by original authors, societies,
+   standards bodies, or publishers is implied.
+
+5. Use at Your Own Risk, Automated Symbolization & No Professional Advice
+   All KnowledgeModules, symbolic rules, ontology triples, and deterministic
+   formulas in this repository are automated and/or editor-assisted
+   neuro-symbolic symbolizations provided "AS IS" AND "AS AVAILABLE" WITHOUT
+   WARRANTY OF ANY KIND, express or implied (including warranties of accuracy,
+   completeness, merchantability, or fitness for a particular purpose).
+   Automated extraction and symbolization may contain errors, omissions,
+   simplifications, or outdated thresholds. Nothing in this repository
+   constitutes medical advice, clinical diagnosis, treatment recommendation,
+   legal counsel, financial or tax advice, or certified engineering sign-off.
+   Always verify rules and thresholds against the authoritative primary source
+   with a qualified professional; use is strictly at your own risk.
