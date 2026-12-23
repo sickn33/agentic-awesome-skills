@@ -13,7 +13,7 @@ author: JularDepick
 tags: [userthoughts, documentation, project-management, mdbase]
 tools: [claude, cursor, gemini]
 risk: critical
-allowed-tools: read write bash
+allowed-tools: read, write
 metadata:
   author: JularDepick
   category: productivity

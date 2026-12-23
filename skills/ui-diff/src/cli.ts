@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
-import { resolveBrowser } from './capture.js';
+import { resolveBrowser, setupCommand } from './capture.js';
 import { CHECK_EXIT, checkSummary } from './check.js';
 import { openOutputs } from './open.js';
 import { CONFIG_FILENAME, loadConfig, type ResolvedConfig } from './config.js';
@@ -28,7 +28,7 @@ Usage: ui-diff <command> [options]
 
 Commands
   init        Write a starter ui-diff.config.json for this repository
-  doctor      Check git, gh, Playwright and the config
+  doctor      Check git, gh, Playwright and the config (reads only; installs nothing)
   detect      List changed UI files and the routes they affect
   run         Capture base and head, diff them and write .ui-diff/report.json
   check       Diff your working tree against the merge base locally; prints a summary, posts nothing
@@ -37,6 +37,13 @@ Commands
   render      Render the PR comment locally (with your summary) without uploading anything
   publish     Upload images to the private assets branch and create/update the sticky PR comment
   prune       Remove images of closed (or given) PRs from the assets branch
+  setup       Install what a run needs (explicit; handled by bin/ui-diff.mjs, works before the CLI is built)
+              setup              List what is missing and the command that fixes it; runs nothing
+              setup --wrapper    Locked install (npm ci) of this skill's dependencies, then build the CLI
+              setup --browser    Download Playwright's Chromium (--with-deps adds the Linux libraries)
+
+Nothing is installed, built, downloaded or fetched unless you run the setup or flag for it: a command
+that finds a requirement missing stops with the exact command to run (exit 3 from the wrapper).
 
 Common options
   --config <file>        ui-diff.config.json to use (default: nearest one)
@@ -60,6 +67,8 @@ detect / run
                          (comma-separated; "auto" finds them)
   --a11y                 Accessibility delta: new and fixed axe issues, focus order
   --keep-worktrees       Keep the temporary worktrees for inspection
+  --install-deps         Allow the lockfile's install command in the temporary worktrees (npm ci,
+                         pnpm/yarn/bun --frozen-lockfile); nothing is installed without it
   --no-cache             Capture base again instead of reusing it from the base cache (.ui-diff/cache)
 
 check (also takes the run options except --pr, --head and the preview URLs)
@@ -121,6 +130,7 @@ export function parse(argv: string[]): { command: string; values: Values } {
       tokens: { type: 'string' },
       a11y: { type: 'boolean' },
       'keep-worktrees': { type: 'boolean' },
+      'install-deps': { type: 'boolean' },
       summary: { type: 'string' },
       'dry-run': { type: 'boolean' },
       'no-upload': { type: 'boolean' },
@@ -199,6 +209,7 @@ async function cmdCheck(values: Values): Promise<number> {
     tokens: list(values.tokens),
     a11y: Boolean(values.a11y),
     keepWorktrees: Boolean(values['keep-worktrees']),
+    installDeps: Boolean(values['install-deps']),
     cache: !values['no-cache'],
   });
   const summary = checkSummary(outcome.report, outDir);
@@ -255,6 +266,7 @@ async function cmdRun(values: Values): Promise<void> {
     tokens: list(values.tokens),
     a11y: Boolean(values.a11y),
     keepWorktrees: Boolean(values['keep-worktrees']),
+    installDeps: Boolean(values['install-deps']),
     cache: !values['no-cache'],
   });
   const r = outcome.report;
@@ -578,7 +590,7 @@ export interface DoctorCheck {
   check: string;
   ok: boolean;
   detail: string;
-  /** Problems the tool fixes on its own (e.g. Chromium is downloaded on first run): WARN, not FAIL. */
+  /** A problem that only blocks part of the work (e.g. no gh login, which only publishing needs): WARN, not FAIL. */
   optional?: boolean;
 }
 
@@ -635,7 +647,12 @@ async function cmdDoctor(values: Values): Promise<void> {
   const choice = resolveBrowser(configChannel);
   const custom = choice.executablePath ? `custom: ${choice.executablePath}` : choice.channel ? `channel: ${choice.channel} (installed browser, nothing to download)` : undefined;
   const installed = existsSync(chromium.executablePath());
-  add('browser', Boolean(custom) || installed, custom ?? (installed ? chromium.executablePath() : 'Playwright Chromium not installed yet (downloaded automatically on the first run)'), !custom);
+  // A missing browser now stops a run, so this is a FAIL with the one command that fixes it.
+  add(
+    'browser',
+    Boolean(custom) || installed,
+    custom ?? (installed ? chromium.executablePath() : `Playwright Chromium not installed; run \`${setupCommand('--browser')}\` or set browser.channel`),
+  );
   for (const c of checks) log.info(doctorLine(c));
   print({ ok: doctorOk(checks), checks });
 }
@@ -659,6 +676,11 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     if (command === 'version') {
       process.stdout.write(`${VERSION}\n`);
       return 0;
+    }
+    if (command === 'setup') {
+      // The wrapper answers `setup` before the CLI is loaded, because setup must work when the CLI is
+      // not built and its dependencies are not installed. Reaching this means the CLI ran directly.
+      throw new UiDiffError('`setup` is run by bin/ui-diff.mjs, not by the CLI', { hint: `node "${fileURLToPath(new URL('../bin/ui-diff.mjs', import.meta.url))}" setup` });
     }
     const fn = (commands() as Record<string, ((v: Values) => Promise<void | number>) | undefined>)[command];
     if (!fn) throw new UiDiffError(`Unknown command "${command}"`, { hint: 'Run `ui-diff help`.' });

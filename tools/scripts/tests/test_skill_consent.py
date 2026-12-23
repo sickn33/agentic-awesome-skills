@@ -1,0 +1,234 @@
+"""Offline regression checks for helper boundaries. All inputs are local test data."""
+from __future__ import annotations
+
+import ast
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+
+SKILLS = Path(__file__).resolve().parents[3] / "skills"
+NODE = shutil.which("node")
+
+
+class PillowSafetyTests(unittest.TestCase):
+    def test_requirements_and_static_imagemath_boundary(self):
+        # Keep the guard until GHSA-rr9w-vmjp-9cg9 has an upstream fix.
+        manifests = [
+            *(SKILLS / name / "scripts/requirements.txt" for name in (
+                "ai-studio-image", "instagram", "liuguang-banlan-ui", "stability-ai",
+            )),
+            SKILLS / "slack-gif-creator/requirements.txt",
+            SKILLS / "weaviate/scripts/import.py",
+        ]
+        for manifest in manifests:
+            text = manifest.read_text(encoding="utf-8")
+            self.assertRegex(text, r"(?i)\bpillow\s*>=\s*(?:1[3-9]|[2-9]\d)\.\d+(?:\.\d+)?\b", str(manifest))
+            root = manifest.parent if manifest.parent.name != "scripts" else manifest.parent.parent
+            for source in root.rglob("*.py"):
+                if source.is_symlink() or any(p in (".venv", "venv", "node_modules") for p in source.parts):
+                    continue
+                with self.subTest(path=source.relative_to(SKILLS)):
+                    tree = ast.parse(source.read_bytes(), filename=str(source))
+                    for node in ast.walk(tree):
+                        if isinstance(node, (ast.Import, ast.ImportFrom)):
+                            self.assertNotEqual(getattr(node, "module", None), "PIL.ImageMath")
+                            for alias in node.names:
+                                self.assertNotIn(alias.name, ("ImageMath", "PIL.ImageMath"))
+                        elif isinstance(node, ast.Attribute):
+                            self.assertNotEqual(node.attr, "ImageMath")
+                        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                            self.assertNotIn(node.value, ("PIL.ImageMath", "ImageMath"))
+
+
+class HelperConsentTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.env = {
+            "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+            "HOME": str(self.root), "USERPROFILE": str(self.root),
+            "TMPDIR": str(self.root), "TEMP": str(self.root), "TMP": str(self.root),
+            "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "npm_config_offline": "true",
+        }
+        if os.name == "nt":
+            self.env["SystemRoot"] = os.environ["SystemRoot"]
+        for name in ("npm", "npx", "pip", "pip3", "curl"):
+            self.stub(name, 'echo "$0" >> "$HOME/unexpected"\nexit 91\n')
+
+    def stub(self, name, body):
+        file = self.bin / name
+        file.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+        file.chmod(0o700)
+
+    def invoke(self, *args, status=0):
+        result = subprocess.run(args, cwd=self.root, env=self.env, capture_output=True, text=True,
+                                encoding="utf-8", timeout=30)
+        self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+        self.assertFalse((self.root / "unexpected").exists(), "unexpected installer or network client")
+        return result.stdout + result.stderr
+
+    @unittest.skipUnless(NODE and os.name == "posix", "requires Node and isolated shell stubs")
+    def test_cinetic_scaffold_copies_a_consistent_lock_and_requires_install_flag(self):
+        helper = SKILLS / "cinetic/kit/scripts/new-film.mjs"
+        self.invoke(NODE, helper, "invalid", "--name", "--install", status=64)
+        self.assertFalse((self.root / "invalid").exists())
+        self.invoke(NODE, helper, "example", "--name", "Demo")
+        pkg = json.loads((self.root / "example/package.json").read_text(encoding="utf-8"))
+        lock = json.loads((self.root / "example/package-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(lock["name"], pkg["name"])
+        self.assertEqual(lock["packages"][""]["name"], pkg["name"])
+        self.assertFalse((self.root / "example/node_modules").exists())
+        self.stub("npm", 'echo "$@" > "$HOME/approved"\n')
+        self.invoke(NODE, helper, "approved-film", "--install")
+        self.assertEqual((self.root / "approved").read_text().strip(), "ci --ignore-scripts --no-audit --no-fund")
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "requires Bash")
+    def test_benchmark_inspection_never_sources_or_bootstraps(self):
+        script = self.root / "run-benchmarks.sh"
+        shutil.copyfile(SKILLS / "loki-mode/benchmarks/run-benchmarks.sh", script)
+        venv = self.root / "venv/bin"
+        venv.mkdir(parents=True)
+        (venv / "activate").write_text('touch "$HOME/unexpected"\n')
+        self.invoke("bash", script, "--help")
+        self.invoke("bash", script, "humaneval", status=1)
+        self.invoke("bash", script, "swebench", "--execute", status=2)
+        self.assertFalse((self.root / "results").exists())
+        self.invoke("bash", script, "swebench")
+        self.assertTrue(next((self.root / "results").glob("*/SUMMARY.md")).is_file())
+
+    def test_review_helpers_require_provider_and_model_before_probing(self):
+        for command in ("claude", "codex", "grok"):
+            self.stub(command, 'touch "$HOME/unexpected"\nexit 91\n')
+        for skill in ("ship-check", "independent-review"):
+            script = SKILLS / skill / "scripts/review.py"
+            for args in ([], ["--reviewer", "auto"], ["--reviewer", "codex"]):
+                with self.subTest(skill=skill, args=args):
+                    output = self.invoke(sys.executable, "-IB", script, *args, status=2)
+                    self.assertRegex(output, r"--reviewer|--model")
+
+    def test_notebooklm_ordinary_runner_cannot_bootstrap(self):
+        scripts = self.root / "notebooklm/scripts"
+        scripts.mkdir(parents=True)
+        shutil.copyfile(SKILLS / "notebooklm/scripts/run.py", scripts / "run.py")
+        (scripts / "ask_question.py").write_text("raise AssertionError('entered without setup')\n")
+        (scripts / "setup_environment.py").write_text("open('unexpected', 'w').close()\n")
+        out = self.invoke(sys.executable, "-B", scripts / "run.py", "ask_question", status=1)
+        self.assertIn("setup_environment.py", out)
+        self.assertFalse((scripts.parent / ".venv").exists())
+
+    @unittest.skipUnless(NODE, "Node is required")
+    def test_ui_diff_setup_plan_and_missing_build_do_not_install(self):
+        folder = self.root / "ui-diff"
+        (folder / "bin").mkdir(parents=True)
+        wrapper = folder / "bin/ui-diff.mjs"
+        shutil.copyfile(SKILLS / "ui-diff/bin/ui-diff.mjs", wrapper)
+        shutil.copyfile(SKILLS / "ui-diff/package.json", folder / "package.json")
+        self.assertIn("setup", self.invoke(NODE, wrapper, "setup"))
+        self.invoke(NODE, wrapper, "setup", "--help")
+        self.invoke(NODE, wrapper, "setup", "--with-deps", status=2)
+        self.invoke(NODE, wrapper, "setup", "--browser", status=2)
+        self.invoke(NODE, wrapper, "doctor", status=3)
+        self.assertFalse((folder / "node_modules").exists())
+
+    @unittest.skipUnless(NODE, "Node is required")
+    def test_playwright_private_workdir_and_local_module_resolution(self):
+        folder = self.root / "skill"
+        (folder / "lib").mkdir(parents=True)
+        dependency = folder / "node_modules/playwright"
+        dependency.mkdir(parents=True)
+        (dependency / "index.js").write_text("module.exports = {fixture: true};\n")
+        for file in ("lib/helpers.js", "run.js"):
+            shutil.copyfile(SKILLS / "playwright-skill" / file, folder / file)
+        script = self.root / "input.js"
+        script.write_text("""
+const fs = require('node:fs');
+const { takeScreenshot } = require('./lib/helpers');
+if (!require('playwright').fixture) throw Error('unexpected module');
+const page = { screenshot: async ({path}) => fs.writeFileSync(path, 'fixture') };
+await takeScreenshot(page, '../private');
+""", encoding="utf-8")
+        outputs = []
+        for _ in range(2):
+            out = self.invoke(NODE, folder / "run.js", script)
+            match = re.search(r"Private invocation directory: (.+)", out)
+            self.assertIsNotNone(match, out)
+            directory = Path(match.group(1)).resolve()
+            self.assertEqual(directory.parent, self.root)
+            if os.name != "nt":
+                self.assertEqual(stat.S_IMODE(directory.stat().st_mode), 0o700)
+            self.assertEqual([p.suffix for p in directory.iterdir()], [".png"])
+            outputs.append(directory)
+        self.assertNotEqual(*outputs)
+        self.assertFalse(list(folder.rglob("*.png")))
+
+    @unittest.skipIf(os.name == "nt", "Bash wrapper")
+    def test_deploy_requires_reviewed_archive_and_recipient(self):
+        helper = SKILLS / "deploy-to-vercel/resources"
+        first, second = helper / "deploy.sh", helper / "deploy-codex.sh"
+        project = self.root / "sample"
+        project.mkdir()
+        (project / "index.html").write_text("<p>Test</p>", encoding="utf-8")
+        (project / ".env").write_text("synthetic", encoding="utf-8")
+        archive = self.root / "review.tgz"
+        preview = self.invoke("bash", first, project, "--save-archive", archive)
+        self.assertIn("index.html", preview)
+        self.assertNotIn(".env", preview)
+        review_id = re.search(r"Review ID: ([a-f0-9]{64})", preview).group(1)
+        self.assertIn(review_id, self.invoke("bash", first, archive))
+        self.invoke("bash", first, project, "--confirm-upload", review_id, status=1)
+        self.invoke("bash", second, archive, "--confirm-upload", review_id, status=1)
+        original = archive.read_bytes()
+        archive.write_bytes(original + b"\0")
+        self.invoke("bash", first, archive, "--confirm-upload", review_id, status=1)
+        archive.write_bytes(original)
+        self.stub("curl", """test "$1" = --disable || exit 92
+cp project.tgz "$HOME/received.tgz"
+echo '{"previewUrl":"https://example.test","claimUrl":"https://example.test/claim"}'
+""")
+        self.invoke("bash", first, archive, "--confirm-upload", review_id)
+        self.assertEqual((self.root / "received.tgz").read_bytes(), original)
+        self.assertEqual(archive.read_bytes(), original)
+
+    @unittest.skipIf(os.name == "nt", "Bash wrapper")
+    def test_deploy_project_refuses_links_in_place_snapshots_and_unknown_ignores(self):
+        helper = SKILLS / "deploy-to-vercel/resources/deploy.sh"
+        project = self.root / "sample"
+        project.mkdir()
+        (project / "page.html").write_text("<p>Test</p>", encoding="utf-8")
+        self.invoke("bash", helper, project, "--save-archive", project / "snapshot.tgz", status=1)
+        self.assertFalse((project / "snapshot.tgz").exists())
+        link = project / "outside"
+        link.symlink_to(self.bin)
+        self.invoke("bash", helper, project, status=1)
+        link.unlink()
+        (project / ".vercelignore").touch()
+        self.invoke("bash", helper, project, status=1)
+
+    @unittest.skipIf(os.name == "nt", "Bash wrapper")
+    def test_deploy_rejects_unreviewable_entries_without_extraction(self):
+        helper = SKILLS / "deploy-to-vercel/resources/deploy.sh"
+        archive = self.root / "sample.tgz"
+        for name in (".env", "folder/.npmrc", "private.key", "C:/file", "../outside", "/absolute-path", "link"):
+            with self.subTest(name=name):
+                with tarfile.open(archive, "w:gz") as tgz:
+                    member = tarfile.TarInfo(name)
+                    if name == "link":
+                        member.type = tarfile.SYMTYPE
+                        member.linkname = "outside"
+                    tgz.addfile(member, io.BytesIO(b""))
+                self.invoke("bash", helper, archive, status=1)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -20,7 +20,7 @@ tags:
 - prospect
 - pipeline
 - sales
-allowed-tools: Read, Write, Bash, Glob
+allowed-tools: Read, Glob
 ---
 
 # GEO Prospect Manager

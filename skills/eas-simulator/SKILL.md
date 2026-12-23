@@ -3,7 +3,6 @@ description: "Run and interact with a remote iOS simulator or Android emulator o
 name: eas-simulator
 version: 1.0.0
 license: MIT
-allowed-tools: "Bash(npx *eas-cli@*), Bash(npx *agent-device@*), Bash(npx expo *),  Bash(eas *), Bash(expo *), Bash(xcodebuild*), Bash(pod*), Bash(argent *), Bash(ffmpeg*)"
 
 source_repo: expo/skills
 source_type: official
@@ -20,6 +19,8 @@ EAS Simulator runs a remote iOS simulator or Android emulator on EAS infrastruct
 The `simulator:*` commands are **experimental and hidden**, and need a recent eas-cli (≥ 20.3.0 as of writing) — which is why this skill runs everything via `npx --yes eas-cli@latest`. Flags and verbs may change; **the relevant subcommand's `--help` output is authoritative.**
 
 ## When to Use
+
+Use reviewed local tools. If a package, simulator or runtime is missing, describe the download and wait for approval before installing it. A read-only check must not start setup.
 The frontmatter `description` carries the trigger phrases. In short: use this to get a user's app onto a **cloud** simulator and interact with it — especially from a Mac-less or cloud/sandbox agent. **Not** for local sims (`expo run:ios`, Xcode, Android Studio), store builds/signing (that's EAS Build), or physical devices. For the macOS case, see *Cloud vs local* next.
 
 ## Cloud vs local: decide this first

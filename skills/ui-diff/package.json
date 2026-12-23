@@ -27,7 +27,7 @@
     "test:integration": "node --import tsx --test --test-reporter=spec --test-concurrency=1 test/integration/*.test.ts",
     "test:all": "npm run test && npm run test:integration",
     "schema": "tsx scripts/build-schema.ts",
-    "setup": "npm install && playwright install chromium",
+    "setup": "node bin/ui-diff.mjs setup",
     "ui-diff": "node bin/ui-diff.mjs"
   },
   "dependencies": {

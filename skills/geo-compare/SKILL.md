@@ -21,7 +21,7 @@ tags:
 - reporting
 - client
 - progress
-allowed-tools: Read, Write, Bash, Glob
+allowed-tools: Read, Write, Glob
 ---
 
 # GEO Monthly Delta Report Generator

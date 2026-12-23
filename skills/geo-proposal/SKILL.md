@@ -21,7 +21,7 @@ tags:
 - sales
 - pricing
 - client
-allowed-tools: Read, Write, Bash, Glob, WebFetch
+allowed-tools: Read, Write, Glob, WebFetch
 ---
 
 # GEO Proposal Generator

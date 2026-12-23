@@ -49,6 +49,8 @@ export interface RunOptions {
   tokens?: string[];
   a11y?: boolean;
   keepWorktrees?: boolean;
+  /** Allow the lockfile's install command to run in the temporary worktrees (--install-deps; default false). */
+  installDeps?: boolean;
   /** Internal: record computed styles of every capture even without the token audit (which always records them). */
   collectStyles?: boolean;
   /** Reuse base captures from the base cache when the key matches (default true; --no-cache sets false). */
@@ -317,7 +319,7 @@ async function runStaged(opts: RunOptions, finalDir: string): Promise<RunOutcome
     return writeOutputs(report, outDir, true);
   }
 
-  const sides = new SideManager(cfg, { outDir: finalDir, keepWorktrees: opts.keepWorktrees });
+  const sides = new SideManager(cfg, { outDir: finalDir, keepWorktrees: opts.keepWorktrees, installDeps: opts.installDeps });
   const onSignal = () => {
     killAllServers();
     sides.cleanupSync();

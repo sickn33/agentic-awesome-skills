@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Environment Setup for NotebookLM Skill
-Manages virtual environment and dependencies automatically
+Explicitly creates the virtual environment and installs dependencies.
+Browser installation requires the separate --browser flag.
 """
 
 import os
@@ -28,13 +29,16 @@ class SkillEnvironment:
             self.venv_python = self.venv_dir / "bin" / "python"
             self.venv_pip = self.venv_dir / "bin" / "pip"
 
-    def ensure_venv(self) -> bool:
-        """Ensure virtual environment exists and is set up"""
+    def ensure_venv(self, *, install_browser: bool = False) -> bool:
+        """Ensure the virtual environment and Python dependencies exist.
+
+        Chrome is installed only when install_browser is explicitly requested.
+        """
 
         # Check if we're already in the correct venv
         if self.is_in_skill_venv():
             print("✅ Already running in skill virtual environment")
-            return True
+            return self.install_browser() if install_browser else True
 
         # Create venv if it doesn't exist
         if not self.venv_dir.exists():
@@ -50,41 +54,45 @@ class SkillEnvironment:
         if self.requirements_file.exists():
             print("📦 Installing dependencies...")
             try:
-                # Install requirements
-                result = subprocess.run(
+                subprocess.run(
                     [str(self.venv_pip), "install", "-r", str(self.requirements_file)],
                     check=True,
                     capture_output=True,
                     text=True
                 )
                 print("✅ Dependencies installed")
-
-                # Install Chrome for Patchright (not Chromium!)
-                # Using real Chrome ensures cross-platform reliability and consistent browser fingerprinting
-                # See: https://github.com/Kaliiiiiiiiii-Vinyzu/patchright-python#anti-detection
-                print("🌐 Installing Google Chrome for Patchright...")
-                try:
-                    subprocess.run(
-                        [str(self.venv_python), "-m", "patchright", "install", "chrome"],
-                        check=True,
-                        capture_output=True,
-                        text=True
-                    )
-                    print("✅ Chrome installed")
-                except subprocess.CalledProcessError as e:
-                    print(f"⚠️ Warning: Failed to install Chrome: {e}")
-                    print("   You may need to run manually: python -m patchright install chrome")
-                    print("   Chrome is required by the configured browser channel.")
-                    return False
-
-                return True
             except subprocess.CalledProcessError as e:
                 print(f"❌ Failed to install dependencies: {e}")
-                print(f"   Output: {e.output if hasattr(e, 'output') else 'No output'}")
+                detail = e.stderr or e.stdout or "No output"
+                print(f"   Output: {detail}")
                 return False
         else:
             print("⚠️ No requirements.txt found, skipping dependency installation")
+
+        if install_browser:
+            return self.install_browser()
+        return True
+
+    def install_browser(self) -> bool:
+        """Install Google Chrome for Patchright (explicit browser consent)."""
+        # Install Chrome for Patchright (not Chromium!)
+        # Using real Chrome ensures cross-platform reliability and consistent browser fingerprinting
+        # See: https://github.com/Kaliiiiiiiiii-Vinyzu/patchright-python#anti-detection
+        print("🌐 Installing Google Chrome for Patchright...")
+        try:
+            subprocess.run(
+                [str(self.venv_python), "-m", "patchright", "install", "chrome"],
+                check=True,
+                capture_output=True,
+                text=True
+            )
+            print("✅ Chrome installed")
             return True
+        except subprocess.CalledProcessError as e:
+            print(f"⚠️ Warning: Failed to install Chrome: {e}")
+            print("   You may need to run manually: python -m patchright install chrome")
+            print("   Chrome is required by the configured browser channel.")
+            return False
 
     def is_in_skill_venv(self) -> bool:
         """Check if we're already running in the skill's venv"""
@@ -101,7 +109,7 @@ class SkillEnvironment:
         return sys.executable
 
     def run_script(self, script_name: str, args: list = None) -> int:
-        """Run a script with the virtual environment"""
+        """Run a script with the existing virtual environment (no installation)."""
         from run import ALLOWED_SCRIPTS
         if script_name not in ALLOWED_SCRIPTS:
             print("Unsupported script name")
@@ -112,9 +120,10 @@ class SkillEnvironment:
             print(f"❌ Script not found: {script_path}")
             return 1
 
-        # Ensure venv is set up
-        if not self.ensure_venv():
-            print("❌ Failed to set up environment")
+        if not self.venv_python.exists():
+            print("❌ Virtual environment not found")
+            print("   Run explicit setup first: python3 scripts/setup_environment.py")
+            print("   Install Chrome only when authorized: python3 scripts/setup_environment.py --browser")
             return 1
 
         # Build command
@@ -157,8 +166,15 @@ def main():
     )
 
     parser.add_argument(
+        '--browser', '--install-browser',
+        dest='install_browser',
+        action='store_true',
+        help='Also install the configured Google Chrome channel (separate browser download consent)'
+    )
+
+    parser.add_argument(
         '--run',
-        help='Run a script with the venv (e.g., --run ask_question.py)'
+        help='Run a script with the existing venv (e.g., --run ask_question.py)'
     )
 
     parser.add_argument(
@@ -178,18 +194,23 @@ def main():
             print(f"   To activate manually: {env.activate_instructions()}")
         else:
             print(f"❌ No virtual environment found")
-            print(f"   Run setup_environment.py to create it")
+            print(f"   Run setup_environment.py to create it explicitly")
         return
 
     if args.run:
         # Run a script with venv
         return env.run_script(args.run, args.args)
 
-    # Default: ensure environment is set up
-    if env.ensure_venv():
+    # Default: explicit setup of venv and Python dependencies only
+    if env.ensure_venv(install_browser=args.install_browser):
         print("\n✅ Environment ready!")
         print(f"   Virtual env: {env.venv_dir}")
         print(f"   Python: {env.get_python_executable()}")
+        if args.install_browser:
+            print("   Browser: configured Google Chrome channel requested")
+        else:
+            print("   Browser: not installed by this step; install Chrome separately when authorized:")
+            print("     python3 scripts/setup_environment.py --browser")
         print(f"\nTo activate manually: {env.activate_instructions()}")
         print(f"Or run scripts directly: python setup_environment.py --run script_name.py")
     else:

@@ -42,6 +42,8 @@ npm run setup
 
 The following test-runner examples require `@playwright/test` in a separate test project; `axe-playwright` is also needed for that optional accessibility example. This skill’s setup installs only `playwright`. Authentication states and traces require private storage. Treat example imports, baseURL, scripts and project files as prerequisites, not bundled functionality.
 
+Before running generated scripts, create a private unique workspace with `mktemp -d` (mode 0700) instead of fixed `/tmp/playwright-test-*.js` names. `run.js` executes each invocation from its own private 0700 directory, prints that path, and exports `PW_OUTPUT_DIR`/`PW_INVOCATION_DIR`; relative screenshots stay there, while explicit absolute paths or a caller-supplied `PW_OUTPUT_DIR` are preserved. Module resolution still uses this skill’s `node_modules` and relative `./lib/helpers` imports resolve from the skill directory.
+
 ### Basic Configuration
 
 Create `playwright.config.ts`:
@@ -438,15 +440,15 @@ Do not use context-wide headers for secrets when pages can request other origins
 ### Screenshots
 
 ```javascript
-// Full page screenshot
+// Full page screenshot (private per-invocation output directory; or use an explicit absolute path)
 await page.screenshot({
-  path: 'screenshot.png',
+  path: `${process.env.PW_OUTPUT_DIR}/screenshot.png`,
   fullPage: true
 });
 
 // Element screenshot
 await page.locator('.chart').screenshot({
-  path: 'chart.png'
+  path: `${process.env.PW_OUTPUT_DIR}/chart.png`
 });
 
 // Visual comparison

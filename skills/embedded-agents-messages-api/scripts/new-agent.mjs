@@ -43,7 +43,7 @@ if (args.includes('--knowledge')) {
 if (args.includes('--mcp')) {
   writeFileSync(join(dir, '.mcp.json'), `${JSON.stringify({
     mcpServers: {
-      '<server>': { type: 'stdio', command: 'npx', args: ['-y', '<package>'], env: { '<KEY>': '${<KEY>}' }, allowedTools: [] },
+      '<server>': { type: 'stdio', command: '/absolute/path/to/reviewed/server', args: [], env: { '<KEY>': '${<KEY>}' }, allowedTools: [] },
     },
   }, null, 2)}\n`);
   made.push('.mcp.json');

@@ -13,7 +13,6 @@ allowed-tools:
   - Read
   - Grep
   - Glob
-  - Bash
   - WebFetch
   - Write
 license: MIT

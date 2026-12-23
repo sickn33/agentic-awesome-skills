@@ -27,7 +27,7 @@ function runScript(engine, cliEngine) {
     delete env.HYPERFRAMES_PARAKEET;
     const out = execFileSync(
       process.execPath,
-      [script, "--input", input, "--engine", engine, "--json"],
+      [script, "--input", input, "--allow-model-download", "--engine", engine, "--json"],
       {
         encoding: "utf8",
         env: { ...env, HYPERFRAMES_MEDIA_HOME: join(root, "home"), HYPERFRAMES_NO_TELEMETRY: "1" },
@@ -44,6 +44,7 @@ test(
   { skip: process.platform === "win32" },
   () => {
     const { result, args } = runScript("whisper", "whisper");
+    assert.match(args, /^--no-install hyperframes@0\.8\.226 transcribe /);
     assert.match(args, /--engine whisper --json/);
     assert.equal(result.words, 2);
     assert.equal(result.engine, "whisper");
@@ -90,7 +91,7 @@ test(
       const script = fileURLToPath(new URL("./transcribe.mjs", import.meta.url));
       const res = spawnSync(
         process.execPath,
-        [script, "--input", input, "--engine", "parakeet", "--json"],
+        [script, "--input", input, "--allow-model-download", "--engine", "parakeet", "--json"],
         {
           encoding: "utf8",
           env: {
@@ -110,3 +111,15 @@ test(
     }
   },
 );
+
+test("unapproved CLI setup stops before invoking npx", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "media-use-no-install-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const input = join(root, "in.wav");
+  writeFileSync(input, "");
+  const res = spawnSync(process.execPath, [
+    fileURLToPath(new URL("./transcribe.mjs", import.meta.url)), "--input", input, "--engine", "whisper", "--json",
+  ], { encoding: "utf8", env: { PATH: root, HOME: root, USERPROFILE: root } });
+  assert.equal(res.status, 1);
+  assert.match(JSON.parse(res.stdout.trim()).error, /allow-model-download/);
+});

@@ -126,7 +126,6 @@ back to the stronger model, don't keep burning local retries.
 ## Validate
 
 ```bash
-npx @anthropics/skills-ref validate .   # or: skills-ref validate ./cline-pilot
 python3 -m py_compile scripts/session_report.py
 python3 scripts/session_report.py 5 /path/to/repo
 ```

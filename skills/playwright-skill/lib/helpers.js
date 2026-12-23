@@ -167,14 +167,12 @@ async function extractTexts(page, selector) {
  */
 async function takeScreenshot(page, name, options = {}) {
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filename = `${name}-${timestamp}.png`;
-  
-  await page.screenshot({
-    path: filename,
-    fullPage: options.fullPage !== false,
-    ...options
-  });
-  
+  const path = require('node:path');
+  const fs = require('node:fs');
+  const safeName = String(name).replace(/[^a-zA-Z0-9._-]/g, '_') || 'screenshot';
+  const base = process.env.PW_OUTPUT_DIR || fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'pw-shot-'));
+  const filename = options.path || path.join(base, `${safeName}-${timestamp}-${require('node:crypto').randomUUID()}.png`);
+  await page.screenshot({ fullPage: true, ...options, path: filename });
   console.log(`Screenshot saved: ${filename}`);
   return filename;
 }
