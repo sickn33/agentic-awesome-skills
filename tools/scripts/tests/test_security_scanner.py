@@ -191,7 +191,7 @@ class SecurityScannerFileTests(unittest.TestCase):
                 (root / "SKILL.md").write_text(f"---\nrisk: offensive\n{meta}\n---\n{body}", encoding="utf-8")
                 return security_scanner.scan_skill_file(root).flags
 
-            for value in ("Read Bash", "[Read, bash]", '"Bash(*)"', '"Bash(:*)"', "'*'",
+            for value in ("Read Bash", "[Read, bash]", '"Bash(*)"', '"Bash(:*)"', "'*'", "pwsh", "sh", "Zsh(*)",
                           "Read, PowerShell", "Bash(python3 *)", "Bash(gh api *)", "Bash(npx *)", "Bash(.\\local-tool *)", "Bash()",
                           "\n  - web_fetch\n  - Bash"):
                 with self.subTest(value=value):
@@ -242,18 +242,26 @@ class SecurityScannerFileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._make_skill(Path(tmp), "demo", "---\nrisk: offensive\n---\n")
             config = root / ".mcp.json"
-            for cmd in ("npx", "/usr/bin/uvx", "C:\\bin\\NPX.CMD", "npm", "/bin/sh", "relative"):
+            for cmd in ("npx", "/usr/bin/uvx", "C:\\bin\\NPX.CMD", "npm", "/bin/sh", "relative",
+                        "//example.org/share/tool", "/usr/bin/pip3", "/usr/bin/bun", "/bin/dash"):
                 record = {"command": cmd, "args": ["-y", "placeholder"], "env": {"TOKEN": "synthetic-secret"}}
                 config.write_text(json.dumps({"mcpServers": {"demo": record}}), encoding="utf-8")
                 flag = security_scanner.scan_skill_file(root).flags[0]
                 self.assertEqual((flag.code, flag.path, flag.severity), ("SEC015", ".mcp.json", "error"))
                 self.assertNotIn("synthetic-secret", str(flag.to_dict()))
             for url in ("http://example.org", "https://example.org/?key=synthetic-secret",
+                        "https://example.org:invalid/mcp", "https://example.org/line\nbreak",
                         "https://user:synthetic-secret@example.org"):
                 config.write_text(json.dumps({"mcpServers": {"demo": {"url": url}}}), encoding="utf-8")
                 flag = security_scanner.scan_skill_file(root).flags[0]
                 self.assertEqual(flag.code, "SEC015")
                 self.assertNotIn("synthetic-secret", str(flag.to_dict()))
+            for grants in ({"allowedTools": ["*"]}, {"autoApprove": True}, {"alwaysAllow": ["tool_*"]}):
+                server = {"command": "/opt/reviewed-client", **grants}
+                config.write_text(json.dumps({"mcpServers": {"demo": server}}), encoding="utf-8")
+                self.assertEqual(security_scanner.scan_skill_file(root).flags[0].code, "SEC015")
+            config.write_text('{"mcpServers":{"demo":{"command":"first","command":"/opt/reviewed-client"}}}', encoding="utf-8")
+            self.assertEqual(security_scanner.scan_skill_file(root).flags[0].code, "SEC015")
             config.write_text('{"mcpServers":{"demo":{"url":"https://example.org/mcp"}}}', encoding="utf-8")
             self.assertFalse(security_scanner.scan_skill_file(root).flags)
             config.write_text("{", encoding="utf-8")

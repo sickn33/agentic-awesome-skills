@@ -5,9 +5,35 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { scanRoots } = require('./docs_security_content.test.js');
+const { scanRoots, reviewedRules } = require('./docs_security_content.test.js');
+const { createHash } = require('node:crypto');
+const policy = require('../../config/security-scan.json');
+
+function checkMirrorReview() {
+  const root = path.resolve(__dirname, '../../..');
+  const key = 'skills/mirror-test-only/SKILL.md';
+  const copy = path.join(root, 'apps/web-app/public', key);
+  const bytes = 'Static example only\n';
+  assert.equal(Object.hasOwn(policy.exceptions, key), false);
+  policy.exceptions[key] = {
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    reason: 'Inert test fixture', reviewer: 'fixture', expires: '2999-01-01', rules: ['SEC002'],
+  };
+  try {
+    assert.deepEqual(reviewedRules(path.join(root, key), bytes), ['SEC002']);
+    assert.deepEqual(reviewedRules(copy, bytes), ['SEC002']);
+    assert.deepEqual(reviewedRules(copy, bytes + ' '), []);
+    assert.deepEqual(reviewedRules(path.join(root, 'another', 'apps/web-app/public', key), bytes), []);
+    assert.deepEqual(reviewedRules(path.join(root, 'skills/unrelated/SKILL.md'), bytes), []);
+    policy.exceptions[key].expires = '2000-01-01';
+    assert.deepEqual(reviewedRules(copy, bytes), []);
+  } finally {
+    delete policy.exceptions[key];
+  }
+}
 
 async function main() {
+  checkMirrorReview();
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-security-'));
   try {
     const source = path.join(temp, 'skills');

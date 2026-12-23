@@ -278,10 +278,13 @@ def _reviewed_rules(path: Path, raw: bytes, skills_root: Path) -> frozenset[str]
 # Support CSV, whitespace and YAML list forms. A shell wildcard can authorize
 # a script or executable controlled by the local project.
 _BROAD_GRANT = re.compile(
-    r"(?:^|[,\s])(?:\*|(?:bash|powershell|shell|cmd)(?:\(\s*(?:[^)]*\*[^)]*)?\s*\))?)(?=$|[,\s])", re.I
+    r"(?:^|[,\s])(?:\*|(?:bash|sh|zsh|powershell|pwsh|shell|cmd)(?:\(\s*(?:[^)]*\*[^)]*)?\s*\))?)(?=$|[,\s])", re.I
 )
 _SHELL_DIRECTIVE = re.compile(r"(?m)^[ \t]*!`")
-_FETCH_RUNNERS = {"npx", "npm", "pnpm", "yarn", "bunx", "uvx", "pipx", "uv", "sh", "bash", "zsh", "pwsh", "powershell", "cmd", "env"}
+_FETCH_RUNNERS = {
+    "npx", "npm", "pnpm", "pnpx", "yarn", "yarnpkg", "bun", "bunx", "uvx", "pip", "pip3", "pipx", "uv",
+    "sh", "bash", "zsh", "dash", "fish", "pwsh", "powershell", "cmd", "env",
+}
 
 
 def _metadata_flags(content: str, metadata: dict) -> Iterator[SecurityFlag]:
@@ -307,18 +310,34 @@ def _metadata_flags(content: str, metadata: dict) -> Iterator[SecurityFlag]:
 
 def _mcp_flags(content: str) -> Iterator[SecurityFlag]:
     """Inspect configuration as data. Never print environment values or arguments."""
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError
+            result[key] = value
+        return result
+
     try:
-        config = json.loads(content)
+        config = json.loads(content, object_pairs_hook=unique_keys)
         servers = config.get("mcpServers") if isinstance(config, dict) else None
         if not isinstance(servers, dict):
             raise ValueError
         for server in servers.values():
             if not isinstance(server, dict):
                 raise ValueError
+            for key in ("allowedTools", "autoApprove", "alwaysAllow"):
+                grants = server.get(key, [])
+                if not isinstance(grants, list) or any(
+                    not isinstance(grant, str) or not grant.strip() or "*" in grant for grant in grants
+                ):
+                    raise ValueError
             if "command" not in server and isinstance(server.get("url"), str):
+                if re.search(r"[\s\\\x00-\x1f\x7f]", server["url"]):
+                    raise ValueError
                 url = urlsplit(server["url"])
                 if (url.scheme != "https" or not url.hostname or url.username is not None
-                        or url.password is not None or url.query or url.fragment):
+                        or url.password is not None or url.query or url.fragment or url.port == 0):
                     raise ValueError
                 continue
             command = server.get("command")
@@ -329,7 +348,7 @@ def _mcp_flags(content: str) -> Iterator[SecurityFlag]:
                 raise ValueError
             executable = re.split(r"[/\\]", command.strip())[-1].split()[0].casefold()
             executable = re.sub(r"\.(?:exe|cmd|bat)$", "", executable)
-            if executable in _FETCH_RUNNERS or not re.match(r"^(?:/|[A-Za-z]:[/\\])", command):
+            if executable in _FETCH_RUNNERS or not re.match(r"^(?:/[^/\\]|[A-Za-z]:[/\\])", command):
                 yield SecurityFlag("SEC015", "error", "MCP requires a reviewed local executable, without a package or shell launcher",
                                    1, "command", "mcpServers.command")
     except (ValueError, IndexError, RecursionError):

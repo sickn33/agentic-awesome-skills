@@ -30,6 +30,17 @@ function create(dir, id) {
 try {
   create(active, "personal");
   for (const id of ["demo", "demo/child", "other", "category/sub"]) create(repo, id);
+  const tainted = run("--clear", "bad\u001b[0m\nforged\u202e");
+  assert.notEqual(tainted.status, 0);
+  assert.doesNotMatch(tainted.stderr, /[\u001b\u202e]|\nforged/);
+  assert.match(tainted.stderr, /\\u001b/);
+  const linkType = process.platform === "win32" ? "junction" : "dir";
+  fs.symlinkSync(path.join(repo, "absent"), path.join(repo, "retired"), linkType);
+  const retired = run("--clear", "retired");
+  assert.notEqual(retired.status, 0);
+  assert.match(retired.stderr, /Unresolved skill entry: retired/);
+  assert.deepEqual(fs.readdirSync(base), ["skills"]);
+  assert.deepEqual(fs.readdirSync(active), ["personal"]);
   for (const args of [[], ["--clear"], ["--clear", "../outside"], ["--clear", "demo", "missing"],
     ["--clear", "bad&name"], ["--unknown"], ["--clear", "demo/.."], ["--clear", "Essent"]]) {
     const blocked = run(...args);

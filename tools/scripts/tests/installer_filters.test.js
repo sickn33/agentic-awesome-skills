@@ -5,6 +5,31 @@ const path = require("path");
 
 const installer = require(path.resolve(__dirname, "..", "..", "bin", "install.js"));
 
+// Neither the local manifest nor the checkout can insert a new terminal line
+// or a formatting directive into the plan that a user reviews.
+{
+  const unsafe = "item\u001b[0m\nforged\u009b\u202e";
+  assert.throws(() => installer.normalizeInstallEntry(unsafe), /Unsafe install entry/);
+  const output = [];
+  const log = console.log;
+  try {
+    console.log = (line) => output.push(line);
+    installer.printDryRunPlan({
+      ref: "v1.0.0", skills: ["example"],
+      targets: [{ name: "Custom", path: "target", installOrUpdate: [], remove: [],
+        ignoredUnsafeManifestEntries: [unsafe] }],
+    });
+    installer.printAuditReport([{
+      skill: "example", findings: [{ file: unsafe, line: 42, categories: ["network"] }],
+    }], "v1.0.0");
+  } finally {
+    console.log = log;
+  }
+  assert.doesNotMatch(output.join("\n"), /[\u001b\u009b\u202e]|\nforged/);
+  assert.match(output.join("\n"), /ignored unsafe manifest entry: item\\u001b/);
+  assert.match(output.join("\n"), /\\u202e":42/);
+}
+
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "installer-filters-"));
   try {

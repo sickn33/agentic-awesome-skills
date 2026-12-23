@@ -35,7 +35,10 @@ const reviewedCodes = new Map([
 
 function reviewedRules(file, content) {
   const relative = path.relative(repoRoot, file).split(path.sep).join('/');
-  const record = policy.exceptions[relative];
+  // Only the generated web copy can inherit the same path's review. It must
+  // still match the exact bytes and expiry checked below.
+  const canonical = relative.replace(/^apps\/web-app\/public\/skills\//, 'skills/');
+  const record = policy.exceptions[canonical];
   if (!record || !record.reason?.trim() || !(record.reviewer ?? policy.reviewer)?.trim()) return [];
   const expiry = Date.parse(record.expires ?? policy.expires);
   if (!(Date.now() < expiry) || createHash('sha256').update(content).digest('hex') !== record.sha256) return [];
@@ -787,5 +790,5 @@ if (!isMainThread) {
     process.exitCode = 1;
   });
 } else {
-  module.exports = { scanRoots };
+  module.exports = { scanRoots, reviewedRules };
 }

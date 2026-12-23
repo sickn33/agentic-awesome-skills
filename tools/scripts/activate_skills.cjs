@@ -7,6 +7,7 @@ const path = require("node:path");
 const os = require("node:os");
 const { randomUUID } = require("node:crypto");
 const { assertSafeInstallAncestors, resolveSafeRealPath } = require("../lib/symlink-safety");
+const { terminalText } = require("../lib/terminal-text");
 
 const stat = (p) => fs.lstatSync(p, { throwIfNoEntry: false });
 const base = path.resolve(process.env.AG_BASE_DIR || path.join(os.homedir(), ".agents"));
@@ -67,8 +68,14 @@ function sourceFor(id) {
   for (const root of [repo, library, active]) {
     const entry = path.join(root, id);
     if (!stat(entry)) continue;
-    // The catalog has internal aliases such as pdf. Never copy a link itself.
-    const real = resolveSafeRealPath(root, entry);
+    // Never copy a link itself or silently substitute a different source.
+    let real;
+    try {
+      real = resolveSafeRealPath(root, entry);
+    } catch (error) {
+      if (error.code !== "ENOENT" && error.code !== "ELOOP") throw error;
+      throw new Error("Unresolved skill entry: " + id + ". Choose an existing skill ID.");
+    }
     if (!real || !stat(real)?.isDirectory()) throw new Error("Unsafe source: " + id);
     if (stat(path.join(real, "SKILL.md"))?.isFile()) return real;
   }
@@ -115,10 +122,10 @@ function main(args) {
     return { id, source, target, cache, addCache: !stat(cache), activate: clear || !stat(target) };
   });
   const archive = clear && stat(active) ? prefix + "_" + Date.now() + "_" + randomUUID() : null;
-  if (archive) console.log(`Archive entire active directory: ${active} -> ${archive}`);
+  if (archive) console.log(`Archive entire active directory: ${terminalText(active)} -> ${terminalText(archive)}`);
   for (const item of plan) {
-    if (item.addCache) console.log("Add to library: " + item.cache);
-    console.log(`${item.activate ? "Activate" : "Keep existing"}: ${item.target}`);
+    if (item.addCache) console.log("Add to library: " + terminalText(item.cache));
+    console.log(`${item.activate ? "Activate" : "Keep existing"}: ${terminalText(item.target)}`);
   }
   if (dryRun) return console.log("Dry run complete. No files changed.");
 
@@ -149,6 +156,6 @@ function main(args) {
 try {
   main(process.argv.slice(2));
 } catch (error) {
-  console.error("Activation stopped: " + error.message);
+  console.error("Activation stopped: " + terminalText(error.message));
   process.exitCode = 1;
 }

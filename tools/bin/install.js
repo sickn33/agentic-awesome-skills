@@ -6,6 +6,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const sanitizeFilename = require("sanitize-filename");
+const { terminalText } = require("../lib/terminal-text");
 const { assertSafeInstallAncestors, getRealPath, isPathInside, resolveSafeRealPath } = require("../lib/symlink-safety");
 const { listSkillIdsRecursive, readSkill } = require("../lib/skill-utils");
 const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
@@ -468,7 +469,7 @@ function copyRecursiveSync(
     : src;
 
   if (!resolvedSource) {
-    console.warn(`  Skipping symlink outside cloned skills root: ${src}`);
+    console.warn(`  Skipping symlink outside cloned skills root: ${terminalText(src)}`);
     return;
   }
 
@@ -708,7 +709,7 @@ function printAuditReport(report, ref) {
   console.log("\nStatic pre-install audit. No skill content was executed or installed.");
   console.log(`Ref: ${ref || "default release"}`);
   for (const skill of report) {
-    console.log(`\n${skill.skill}: ${skill.findings.length} review signal(s)`);
+    console.log(`\n${terminalText(skill.skill)}: ${skill.findings.length} review signal(s)`);
     if (skill.findings.length === 0) {
       console.log("  No command, network, credential, filesystem, privilege, binary, or symlink signals found.");
       continue;
@@ -716,8 +717,8 @@ function printAuditReport(report, ref) {
     for (const finding of skill.findings) {
       const file = JSON.stringify(finding.file);
       const location = finding.line ? `${file}:${finding.line}` : file;
-      console.log(`  [${finding.categories.join(", ")}] ${location}`);
-      if (finding.text) console.log(`    ${finding.text}`);
+      console.log(`  [${finding.categories.join(", ")}] ${terminalText(location)}`);
+      if (finding.text) console.log(`    ${terminalText(finding.text)}`);
     }
   }
   console.log("\nReview every signal and every external source before installation. This static report is not a guarantee of safety.");
@@ -756,7 +757,7 @@ function normalizeInstallEntry(entry) {
   }
   const parts = normalized.split(/[\\/]+/);
   if (
-    path.isAbsolute(normalized) ||
+    path.isAbsolute(normalized) || terminalText(normalized) !== normalized ||
     /[\\/]{2,}/.test(normalized) ||
     parts.some((part) => !part || part === "." || part === "..")
   ) {
@@ -774,7 +775,7 @@ function normalizeSourceEntry(entry) {
   }
   const parts = entry.split(/[\\/]+/);
   if (
-    path.isAbsolute(entry) ||
+    path.isAbsolute(entry) || terminalText(entry) !== entry ||
     /[\\/]{2,}/.test(entry) ||
     parts.some((part) => !part || part === "." || part === "..")
   ) {
@@ -839,7 +840,7 @@ function readInstallManifest(targetPath, strict = false) {
     return parsed.entries.filter((entry) => typeof entry === "string");
   } catch (error) {
     if (strict) throw new Error("Cannot safely update with an unreadable manifest", { cause: error });
-    console.warn(`  Ignoring invalid install manifest at ${manifestPath}`);
+    console.warn(`  Ignoring invalid install manifest at ${terminalText(manifestPath)}`);
     return [];
   } finally {
     if (fd !== null) {
@@ -884,7 +885,7 @@ function writeInstallManifest(targetPath, installEntries) {
     fs.renameSync(stagedManifest, manifestPath);
   } finally {
     try { fs.rmSync(stageRoot, { recursive: true, force: true }); }
-    catch (error) { console.warn("Manifest staging cleanup failed at " + stageRoot + ": " + error.message); }
+    catch (error) { console.warn("Manifest staging cleanup failed at " + terminalText(stageRoot) + ": " + terminalText(error.message)); }
   }
 }
 
@@ -915,7 +916,7 @@ function pruneRemovedEntries(targetPath, previousEntries, installEntries) {
   }
   const normalizedPrevious = normalizeManifestEntries(previousEntries);
   for (const entry of normalizedPrevious.invalid) {
-    console.warn(`  Skipping unsafe managed entry path from manifest: ${entry}`);
+    console.warn(`  Skipping unsafe managed entry path from manifest: ${terminalText(entry)}`);
   }
   for (const normalizedEntry of normalizedPrevious.entries) {
     if (next.has(normalizedEntry)) {
@@ -923,12 +924,12 @@ function pruneRemovedEntries(targetPath, previousEntries, installEntries) {
     }
     const candidate = resolveManagedPath(targetPath, normalizedEntry);
     if (!candidate) {
-      console.warn(`  Skipping unsafe managed entry path from manifest: ${normalizedEntry}`);
+      console.warn(`  Skipping unsafe managed entry path from manifest: ${terminalText(normalizedEntry)}`);
       continue;
     }
     assertSafeDestinationPath(candidate, targetPath);
     removeExceptSelected(targetPath, normalizedEntry, next, parents);
-    console.log(`  Removed stale managed entry: ${normalizedEntry}`);
+    console.log(`  Removed stale managed entry: ${terminalText(normalizedEntry)}`);
   }
 }
 
@@ -1220,9 +1221,9 @@ function updateLockedTarget(target, tempDir, resolvedInstallEntries, lock, state
   }
   try {
     for (const [file, hash] of expected) {
-      if (fileSeal(target, file) !== hash) console.warn("File changed during update; kept current bytes: " + file);
+      if (fileSeal(target, file) !== hash) console.warn("File changed during update; kept current bytes: " + terminalText(file));
     }
-  } catch (error) { console.warn("Committed; verify changed files: " + error.message); }
+  } catch (error) { console.warn("Committed; verify changed files: " + terminalText(error.message)); }
 }
 
 function installForTarget(tempDir, target, selectors = buildInstallSelectors({}), installEntries = null, requestedSkills = []) {
@@ -1249,7 +1250,7 @@ function installForTarget(tempDir, target, selectors = buildInstallSelectors({})
       if (!gitMarker.isDirectory()) throw new Error("Cannot migrate a linked Git checkout");
       if (target.migrateClone !== true) throw new Error("Git checkout protected. Review --dry-run, then use --path with --migrate-clone.");
       fs.renameSync(root, clone);
-      console.warn("Previous repository moved to " + clone);
+      console.warn("Previous repository moved to " + terminalText(clone));
     }
     try {
       fs.mkdirSync(root, { recursive: true });
@@ -1263,18 +1264,18 @@ function installForTarget(tempDir, target, selectors = buildInstallSelectors({})
       }
       throw error;
     }
-    console.log(`  ✓ Installed to ${root}`);
+    console.log(`  ✓ Installed to ${terminalText(root)}`);
   } finally {
     if (state.restoring) {
-      console.warn("Restore incomplete; target locked for recovery at " + lock);
+      console.warn("Restore incomplete; target locked for recovery at " + terminalText(lock));
     } else if (["originals", "interrupted", "previous-clone", "partial-clone"].some(
       name => fs.existsSync(path.join(lock, name)),
     )) {
       // Retain original inodes, including writes through an already open editor.
-      console.warn("Recovery files retained in " + lock);
+      console.warn("Recovery files retained in " + terminalText(lock));
       const archive = fs.mkdtempSync(root + ".aas-history-");
       fs.renameSync(lock, path.join(archive, "recovery"));
-      console.warn("Recovery directory moved to " + archive);
+      console.warn("Recovery directory moved to " + terminalText(archive));
     } else {
       fs.rmSync(lock, { recursive: true, force: true });
     }
@@ -1394,11 +1395,11 @@ function printDryRunPlan(plan) {
   console.log(`Ref: ${plan.ref}`);
   console.log(`Exact skill set (${plan.skills.length}):`);
   for (const skill of plan.skills) {
-    console.log(`  ${skill}`);
+    console.log(`  ${terminalText(skill)}`);
   }
   console.log("Target mutation plans:");
   for (const target of plan.targets) {
-    console.log(`  ${target.name}: ${target.path}`);
+    console.log(`  ${terminalText(target.name)}: ${terminalText(target.path)}`);
     console.log(`    target: ${target.targetExists ? "existing directory" : "will be created"}`);
     if (target.replacesRepositoryClone) {
       console.log("    migration: moving a repository requires --path and --migrate-clone");
@@ -1409,18 +1410,18 @@ function printDryRunPlan(plan) {
     const replacements = target.replacements || [];
     console.log(`      additions (${additions.length}):`);
     for (const entry of additions) {
-      console.log(`        ${entry}`);
+      console.log(`        ${terminalText(entry)}`);
     }
     console.log(`      replacements (${replacements.length}):`);
     for (const entry of replacements) {
-      console.log(`        ${entry}`);
+      console.log(`        ${terminalText(entry)}`);
     }
     console.log(`    remove stale managed entries (${target.remove.length}) (managed removals):`);
     for (const entry of target.remove) {
-      console.log(`      ${entry}`);
+      console.log(`      ${terminalText(entry)}`);
     }
     for (const entry of target.ignoredUnsafeManifestEntries) {
-      console.log(`    ignored unsafe manifest entry: ${entry}`);
+      console.log(`    ignored unsafe manifest entry: ${terminalText(entry)}`);
     }
   }
 }
@@ -1430,7 +1431,7 @@ function main() {
   try {
     opts = parseArgs();
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1439,7 +1440,7 @@ function main() {
   try {
     requestedSkills = parseExactSkillArg(opts.skillsArg);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1452,7 +1453,7 @@ function main() {
     ref = resolveInstallRef(opts);
     releaseVersion = resolveInstallVersion(opts);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1479,7 +1480,7 @@ function main() {
   try {
     targets = opts.auditOnly ? [] : getTargets(opts);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
     return;
   }
@@ -1499,7 +1500,7 @@ function main() {
       console.log(`Resolving npm release identity for ${releaseVersion}…`);
       expectedGitHead = resolvePublishedGitHead(releaseVersion);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${terminalText(error.message)}`);
       process.exitCode = 1;
       return;
     }
@@ -1535,7 +1536,7 @@ function main() {
         assertClonedReleaseIdentity(clonedGitHead, expectedGitHead, ref);
         console.log(`Verified release commit ${clonedGitHead}.`);
       } catch (error) {
-        console.error(`Error: ${error.message}`);
+        console.error(`Error: ${terminalText(error.message)}`);
         process.exitCode = 1;
         return;
       }
@@ -1555,14 +1556,14 @@ function main() {
     try {
       installEntries = getInstallEntries(tempDir, selectors, requestedSkills);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${terminalText(error.message)}`);
       process.exitCode = 1;
       return;
     }
 
     if (opts.installAll) {
       const risks = buildRiskSummary(tempDir, installEntries);
-      console.warn("Full catalog risk summary: " + Object.entries(risks).map(([risk, count]) => risk + "=" + count).join(", "));
+      console.warn("Full catalog risk summary: " + Object.entries(risks).map(([risk, count]) => terminalText(risk) + "=" + count).join(", "));
     }
 
     if (opts.auditOnly) {
@@ -1576,7 +1577,7 @@ function main() {
     try {
       dryRunPlan = buildDryRunPlan(ref, targets, installEntries);
     } catch (error) {
-      console.error(`Error: ${error.message}`);
+      console.error(`Error: ${terminalText(error.message)}`);
       process.exitCode = 1;
       return;
     }
@@ -1591,7 +1592,7 @@ function main() {
     }
     console.log(`\nInstalling for ${targets.length} target(s):`);
     for (const target of targets) {
-      console.log(`\n${target.name}:`);
+      console.log(`\n${terminalText(target.name)}:`);
       installForTarget(tempDir, target, selectors, installEntries);
     }
 
@@ -1599,7 +1600,7 @@ function main() {
       console.log(`\n${message}`);
     }
   } catch (error) {
-    console.error(`Error: ${error.message}`);
+    console.error(`Error: ${terminalText(error.message)}`);
     process.exitCode = 1;
   } finally {
     try {
