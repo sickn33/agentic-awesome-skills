@@ -35,7 +35,7 @@ Before using this skill, ensure Playwright is available:
 # Check if Playwright is installed
 npm list playwright 2>/dev/null || echo "Playwright not installed"
 
-# Install (if needed)
+# Only after separate approval of the dependency install and Chromium download
 cd "$SKILL_DIR"
 npm run setup
 ```
@@ -476,13 +476,13 @@ const context = await browser.newContext({
 
 ```bash
 # Run with inspector
-npx playwright test --debug
+./node_modules/.bin/playwright test --debug
 
 # Headed mode
-npx playwright test --headed
+./node_modules/.bin/playwright test --headed
 
 # Slow motion
-npx playwright test --headed # Configure launchOptions.slowMo in playwright.config.ts
+./node_modules/.bin/playwright test --headed # Configure launchOptions.slowMo in playwright.config.ts
 ```
 
 ### In-Code Debugging
@@ -568,12 +568,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+      # This job assumes an approved, isolated runner and a reviewed lockfile.
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Install approved Chromium build
+        run: ./node_modules/.bin/playwright install chromium
       - name: Run tests
-        run: npx playwright test
+        run: ./node_modules/.bin/playwright test
 ```
 
 ## Best Practices
@@ -635,19 +636,19 @@ async function scrollToBottom(page) {
 
 ```bash
 # Run tests
-npx playwright test
+./node_modules/.bin/playwright test
 
 # Run in headed mode
-npx playwright test --headed
+./node_modules/.bin/playwright test --headed
 
 # Debug tests
-npx playwright test --debug
+./node_modules/.bin/playwright test --debug
 
 # Generate code
-npx playwright codegen https://example.com
+./node_modules/.bin/playwright codegen https://example.com
 
 # Show report
-npx playwright show-report
+./node_modules/.bin/playwright show-report
 ```
 
 ## Additional Resources

@@ -64,7 +64,7 @@ class HelperConsentTests(unittest.TestCase):
         }
         if os.name == "nt":
             self.env["SystemRoot"] = os.environ["SystemRoot"]
-        for name in ("npm", "npx", "pip", "pip3", "curl"):
+        for name in ("npm", "npx", "pip", "pip3", "curl", "browse"):
             self.stub(name, 'echo "$0" >> "$HOME/unexpected"\nexit 91\n')
 
     def stub(self, name, body):
@@ -78,6 +78,31 @@ class HelperConsentTests(unittest.TestCase):
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
         self.assertFalse((self.root / "unexpected").exists(), "unexpected installer or network client")
         return result.stdout + result.stderr
+
+    def test_examples_do_not_bootstrap_tools_or_send_feedback_after_a_failure(self):
+        for name in ("eas-simulator", "hyperframes", "hyperframes-cli", "hyperframes-registry", "playwright-skill"):
+            for guide in (SKILLS / name).rglob("*.md"):
+                with self.subTest(path=guide.relative_to(SKILLS)):
+                    self.assertNotRegex(guide.read_text(encoding="utf-8"),
+                                        r"\bnpx\s+(?:--yes\s+)?(?:eas-cli|expo|agent-device|submit-expo-feedback|hyperframes|playwright)\b")
+        for name in ("geo-compare", "geo-proposal", "seo-programmatic", "seo-schema", "image-generator"):
+            with self.subTest(skill=name):
+                frontmatter = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+                self.assertNotRegex(frontmatter, r"(?im)^(?:allowed-tools:.*|\s*-\s*)(?:Write|Edit|Bash)\b")
+
+    @unittest.skipUnless(NODE and os.name == "posix", "requires Node and isolated shell stubs")
+    def test_capture_requires_both_consent_and_an_explicit_provider_mode(self):
+        script = SKILLS / "competitor-analysis/scripts/capture_screenshots.mjs"
+        research = self.root / "research"
+        research.mkdir()
+        for args, reason in [
+                (("--allow-browser",), "Choose exactly one --mode"),
+                (("--mode", "local", "--mode", "remote", "--allow-browser"), "Choose exactly one --mode"),
+                (("--mode", "remote"), "Explicit --allow-browser"),
+                (("--mode", "local"), "Explicit --allow-browser")]:
+            with self.subTest(args=args):
+                self.assertIn(reason, self.invoke(NODE, script, research, *args, status=1))
+                self.assertFalse(list(research.iterdir()))
 
     @unittest.skipUnless(NODE and os.name == "posix", "requires Node and isolated shell stubs")
     def test_cinetic_scaffold_copies_a_consistent_lock_and_requires_install_flag(self):

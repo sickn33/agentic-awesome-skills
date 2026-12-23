@@ -142,10 +142,7 @@ The CLI is working but the project isn't linked yet. This is the opportunity to 
 
 The Vercel CLI isn't set up at all.
 
-1. **Install the CLI (if not already installed):**
-   ```bash
-   npm install -g vercel
-   ```
+1. **Check the CLI.** If the reviewed Vercel CLI is missing, stop and present the proposed source, exact version and installation scope. Continue only after the user has authorized installation. A deploy request alone gives no permission to change global software.
 
 2. **Authenticate:**
    ```bash
