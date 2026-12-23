@@ -3,6 +3,7 @@ import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { getCuratedSkillsForSeoLandingPage, getSeoLandingPage, seoLandingPages } from '../data/seoLandingPages';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { categoryLabel } from '../utils/catalogCategories';
 import { buildTopicLandingFallbackMeta, buildTopicLandingMeta, toIndexableRoutePath } from '../utils/seo';
 
 export function TopicLanding(): React.ReactElement {
@@ -131,7 +132,7 @@ export function TopicLanding(): React.ReactElement {
                 <Link to={toIndexableRoutePath(`/skill/${encodeURIComponent(skill.id)}`)}>@{skill.name}</Link>
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{skill.description}</p>
-              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">{skill.category}</p>
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">{categoryLabel(skill.category)}</p>
             </article>
           ))}
         </div>

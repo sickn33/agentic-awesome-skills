@@ -49,4 +49,20 @@ describe('skills index validation', () => {
     expect(isSkillsIndex([{ ...valid, tags: [{}] }])).toBe(false);
     expect(isSkillsIndex([{ ...valid, plugin: { targets: {}, setup: {}, reasons: [] } }])).toBe(false);
   });
+
+  it('accepts optional technology slugs and a historical filter without changing old indexes', () => {
+    expect(isSkillsIndex([valid])).toBe(true);
+    expect(isSkillsIndex([{ ...valid, technologies: ['react', 'next-js'], former_category: 'web-development' }])).toBe(true);
+    expect(isSkillsIndex([{ ...valid, technologies: ['3ds-max'], former_category: 'data&analytics' }])).toBe(true);
+    expect(isSkillsIndex([{ ...valid, technologies: ['x'.repeat(59)], former_category: 'x'.repeat(64) }])).toBe(true);
+  });
+
+  it('rejects malformed or repeated facets before they reach the filters', () => {
+    for (const technologies of [null, 'react', [{}], [42], ['React'], ['react', 'react'], [''], ['../vue'], ['vue--js'], ['x'.repeat(60)]]) {
+      expect(isSkillsIndex([{ ...valid, technologies }])).toBe(false);
+    }
+    for (const former_category of [null, 1, [], '', '-invalid', 'React', 'old/path', 'x'.repeat(65)]) {
+      expect(isSkillsIndex([{ ...valid, former_category }])).toBe(false);
+    }
+  });
 });

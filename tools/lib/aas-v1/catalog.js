@@ -4,7 +4,7 @@ const { lockSkillIds } = require("./skill-index");
 const path = require("node:path");
 const versions = require("./versions");
 const { canonicalJson, sha256 } = require("./canonical-json");
-const { compareStrings, sortedUnique, catalogTokensV1 } = require("./normalize");
+const { compareStrings, sortedUnique, catalogTokensV1, technologyKey } = require("./normalize");
 const { compileTopicLookup, indexTopicFields } = require("./topic-index");
 const { validateInstance } = require("./schema-validator");
 const { readSkillFileBytes, validateSkillFilePath } = require("./skill-files");
@@ -104,7 +104,30 @@ function loadBundledCatalog(options = {}) {
   if (!Array.isArray(raw?.skills) || raw.skills.length !== offline.manifest.skillCount) {
     throw new Error("Offline catalog skill count mismatch");
   }
+  // Build once per verified catalog, including the compact remote header.
+  // Do not turn technology names into synonyms for free-text searches.
+  const labels = raw.technologyLabels ?? {};
+  if (typeof labels !== "object" || Array.isArray(labels)) throw new Error("Invalid offline technology labels");
+  const names = Object.create(null);
+  for (const [id, label] of Object.entries(labels)) {
+    if (id.length > 59 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ||
+        typeof label !== "string" || label.length > 96 || !technologyKey(label)) {
+      throw new Error("Invalid offline technology label");
+    }
+    for (const key of [id, technologyKey(label)]) {
+      if (Object.hasOwn(names, key) && names[key] !== id) throw new Error("Ambiguous offline technology name");
+      names[key] = id;
+    }
+  }
+  const aliases = raw.technologyAliases ?? {};
+  if (typeof aliases !== "object" || Array.isArray(aliases) ||
+      Object.entries(aliases).some(([alias, id]) => alias.length > 96 ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(alias) || typeof id !== "string" ||
+        !Object.hasOwn(labels, id) || (Object.hasOwn(names, alias) && names[alias] !== id))) {
+    throw new Error("Invalid offline technology alias");
+  }
   const sourceIds = new Map();
+  const topicTags = new Map();
   const skills = raw.skills.map((entry) => {
     const canonicalId = entry?.canonical_id || entry?.id;
     if (typeof canonicalId !== "string" || !canonicalId || sourceIds.has(canonicalId)
@@ -128,12 +151,26 @@ function loadBundledCatalog(options = {}) {
         previous = file.path;
       }
     }
+    // Keep filter IDs out of prose tokenization. Otherwise "tech" alone
+    // would match every technology. Index both the slug and names like C#.
+    const technologyTags = [];
+    const terms = [...(entry.tags || [])];
+    if (entry.former_category) terms.push(entry.former_category);
+    for (const id of entry.technologies ?? []) {
+      if (typeof id !== "string" || !Object.hasOwn(labels, id)) {
+        throw new Error(`Invalid offline technology for ${canonicalId}`);
+      }
+      terms.push(id, labels[id]);
+      technologyTags.push(`tech-${id}`);
+    }
+    if (technologyTags.length || entry.former_category) topicTags.set(canonicalId, sortedUnique(terms));
     return {
       id: canonicalId,
       name: entry.name || canonicalId,
       description: entry.description || "",
       category: entry.category || "unknown",
-      tags: sortedUnique(entry.tags || []),
+      ...(entry.former_category && { formerCategory: entry.former_category }),
+      tags: sortedUnique([...(entry.tags || []), ...technologyTags]),
       triggers: sortedUnique(entry.triggers || []),
       searchTokens: sortedUnique(catalogTokensV1([
         canonicalId,
@@ -141,7 +178,7 @@ function loadBundledCatalog(options = {}) {
         entry.name,
         entry.description,
         entry.category,
-        ...(entry.tags || []),
+        ...terms,
         ...(entry.triggers || []),
       ])),
       untrustedContentPath: entry.path || null,
@@ -165,6 +202,8 @@ function loadBundledCatalog(options = {}) {
     package: offline.manifest.package,
     version: offline.manifest.packageVersion,
     digest: offline.digest,
+    ...(Object.keys(names).length && { technologyNames: Object.freeze(names) }),
+    ...(Object.keys(aliases).length && { technologyAliases: Object.freeze(aliases) }),
     skills,
     ...(offline.manifest.catalogRelease ? { catalogRelease: offline.manifest.catalogRelease } : {}),
   };
@@ -182,7 +221,7 @@ function loadBundledCatalog(options = {}) {
       }
       yield {
         metadata: [skill.id, sourceIds.get(skill.id), skill.name,
-          skill.description, skill.category, ...skill.tags, ...skill.triggers],
+          skill.description, skill.category, ...(topicTags.get(skill.id) ?? skill.tags), ...skill.triggers],
         text: record.text,
       };
     }

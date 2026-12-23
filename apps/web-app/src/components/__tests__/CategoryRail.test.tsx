@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { CategoryRail, categoryGroups } from '../CategoryRail';
+import { CategoryRail } from '../CategoryRail';
+import { categoryGroups } from '../../utils/catalogCategories';
 
 describe('category navigation', () => {
   it('preserves every canonical category exactly once, including unfamiliar categories', () => {

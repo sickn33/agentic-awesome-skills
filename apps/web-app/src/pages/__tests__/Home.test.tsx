@@ -385,6 +385,118 @@ describe('Home', () => {
       expect(screen.getByRole('button', { name: /^Remove from shortlist · / })).toBeVisible();
     });
 
+    it('intersects technologies and primary categories without duplicating skills or losing the URL', async () => {
+      const skills = [
+        createMockSkill({ id: 'one', name: 'Walk cycles', category: 'animation', technologies: ['blender', 'unity'] }),
+        createMockSkill({ id: 'two', name: 'Rigging', category: 'animation', technologies: ['blender'] }),
+        createMockSkill({ id: 'three', name: 'Sculpting', category: '3d-modeling', technologies: ['blender'] }),
+        createMockSkill({ id: 'four', name: 'Motion theory', category: 'animation' }),
+      ];
+      renderCatalog(['/?category=animation', '/?technology=blender&technology=unity'], 0, skills);
+      const picker = screen.getByRole('combobox', { name: 'Filter by technology' });
+      fireEvent.focus(picker);
+      fireEvent.keyDown(picker, { key: 'ArrowDown' });
+      expect(screen.getByRole('option', { name: 'Unity (1)' })).toHaveAttribute('aria-selected', 'true');
+      fireEvent.change(picker, { target: { value: 'blen' } });
+      expect(screen.queryByRole('option', { name: 'Unity (1)' })).toBeNull();
+      fireEvent.click(screen.getByRole('option', { name: 'Blender (2)' }));
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('category=animation&technology=blender'));
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(2);
+      expect(screen.getByRole('button', { name: 'All categories, 3 skills' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: '3D modeling & rendering (1)' })).toBeInTheDocument();
+      fireEvent.change(picker, { target: { value: 'absent' } });
+      expect(screen.getByText('No matching technologies')).toBeVisible();
+      fireEvent.keyDown(picker, { key: 'Escape' });
+      expect(picker).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.change(picker, { target: { value: 'unity' } });
+      fireEvent.keyDown(picker, { key: 'Enter' });
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('technology=blender&technology=unity'));
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+      expect(screen.getByText('@Walk cycles')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Remove Technology: Unity' }));
+      await waitFor(() => expect(screen.getAllByTestId('skill-item')).toHaveLength(2));
+      fireEvent.click(screen.getByRole('button', { name: 'go forward' }));
+      await waitFor(() => expect(screen.getAllByTestId('skill-item')).toHaveLength(1));
+      expect(screen.getByLabelText('Filter by category')).toHaveValue('all');
+      fireEvent.click(screen.getByRole('button', { name: 'go back' }));
+      await waitFor(() => expect(screen.getAllByTestId('skill-item')).toHaveLength(2));
+      fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+      await waitFor(() => expect(screen.getAllByTestId('skill-item')).toHaveLength(4));
+      expect(screen.getByTestId('location')).not.toHaveTextContent('technology=');
+    });
+
+    it('resolves technology aliases in links and keeps a single canonical filter', async () => {
+      const skills = [
+        createMockSkill({ id: 'one', name: 'Cluster setup', technologies: ['kubernetes'] }),
+        createMockSkill({ id: 'two', name: 'Build game', technologies: ['unity'] }),
+      ];
+      renderCatalog(['/?technology=K8s&technology=kubernetes'], 0, skills);
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/?technology=kubernetes'));
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+      expect(screen.getByText('@Cluster setup')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Remove Technology: Kubernetes' })).toHaveLength(1);
+    });
+
+    it('drops stale technology links after loading and respects active filters on navigation', async () => {
+      const skills = [
+        createMockSkill({ id: 'one', name: 'Walk cycles', category: 'animation', technologies: ['blender'] }),
+        createMockSkill({ id: 'two', name: 'Build game', category: 'game-development', technologies: ['unity'] }),
+      ];
+      renderCatalog(['/?technology=gone&technology=BLENDER&technology=blender', '/?technology=removed'], 0, skills);
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/?technology=blender'));
+      expect(screen.getByText('@Walk cycles')).toBeInTheDocument();
+      expect(screen.getByLabelText('Filter by technology')).toBeDisabled();
+      expect(screen.getByLabelText('Filter by category').querySelector('[label="Design & media"]')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'go forward' }));
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/'));
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(2);
+      fireEvent.click(screen.getByRole('button', { name: 'go back' }));
+      await waitFor(() => expect(screen.getAllByTestId('skill-item')).toHaveLength(1));
+      expect(screen.getByText('@Walk cycles')).toBeInTheDocument();
+    });
+
+    it('restores a retired filter without double counting its members in the category rail', () => {
+      const skills = [
+        createMockSkill({ id: 'one', name: 'Walk cycles', category: 'animation', former_category: 'media' }),
+        createMockSkill({ id: 'two', name: 'Sound mixing', category: 'audio' }),
+      ];
+      renderCatalog(['/?category=media'], 0, skills);
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+      expect(screen.getByText('@Walk cycles')).toBeInTheDocument();
+      expect(screen.getByLabelText('Filter by category')).toHaveValue('media');
+      expect(screen.getByLabelText('Design & media, 2 skills')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(2);
+      expect(screen.queryByRole('option', { name: /Previous category/ })).toBeNull();
+    });
+
+    it('selects an exact technology ahead of partial names when pressing Enter', async () => {
+      const skills = [
+        createMockSkill({ id: 'one', name: 'Sequences', technologies: ['biopython'] }),
+        createMockSkill({ id: 'two', name: 'Sequences again', technologies: ['biopython'] }),
+        createMockSkill({ id: 'three', name: 'Slides', technologies: ['python-pptx'] }),
+        createMockSkill({ id: 'four', name: 'Decorators', technologies: ['python'] }),
+      ];
+      renderCatalog(['/'], 0, skills);
+      const picker = screen.getByRole('combobox', { name: 'Filter by technology' });
+      fireEvent.change(picker, { target: { value: 'PYTHON' } });
+      expect(screen.getByRole('option', { name: 'Python (1)' })).toHaveAttribute('aria-selected', 'true');
+      fireEvent.keyDown(picker, { key: 'Enter' });
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('technology=python'));
+      expect(screen.getByText('@Decorators')).toBeInTheDocument();
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+    });
+
+    it('searches curated technology names independently of free-form tags', () => {
+      const skills = [
+        createMockSkill({ id: 'one', name: 'Walk cycles', category: 'animation', technologies: ['blender'] }),
+        createMockSkill({ id: 'two', name: 'Timing', category: 'animation' }),
+      ];
+      renderCatalog(['/?q=blender'], 0, skills);
+      expect(screen.getAllByTestId('skill-item')).toHaveLength(1);
+      expect(screen.getByText('@Walk cycles')).toBeInTheDocument();
+    });
+
     it('counts matches before the category filter and can recover without losing any other filters', async () => {
       localStorage.setItem('aas_skill_shortlist', JSON.stringify(['current', 'other', 'stale']));
       const skills = [
@@ -396,9 +508,9 @@ describe('Home', () => {
       renderCatalog(['/?q=data&required=migration&scope=shortlist&source=official&category=design&sort=az'], 0, skills);
       expect(screen.getByText('No skills found')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'All categories, 1 skill' })).toBeInTheDocument();
-      expect(screen.getByRole('option', { name: 'Database (1)' })).toBeInTheDocument();
-      expect(screen.getByRole('option', { name: 'Design (0)' })).toBeInTheDocument();
-      expect(screen.getByLabelText('Build & test, 1 skill')).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Databases (1)' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'UI & UX design (0)' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Data & research, 1 skill')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Search all categories (1)' }));
       await waitFor(() => expect(screen.getByTestId('location')).not.toHaveTextContent('category='));
       for (const filter of ['q=data', 'required=migration', 'scope=shortlist', 'source=official', 'sort=az']) {
@@ -449,6 +561,19 @@ describe('Home', () => {
       expect(screen.getByRole('button', { name: /^Remove from shortlist · / })).toBeInTheDocument();
     });
 
+    it('keeps the full category list and selected deep link beyond the mobile shortcuts', async () => {
+      const categories = ['frontend', 'backend', 'testing', 'mobile', 'design', 'sales', 'animation', 'video'];
+      renderCatalog(['/?category=animation'], 0, categories.map((category, index) =>
+        createMockSkill({ id: `example-${index}`, name: `Example ${index}`, category })));
+      const filter = screen.getByLabelText('Filter by category');
+      expect(document.querySelectorAll('.catalog-mobile-categories button')).toHaveLength(6);
+      expect(within(filter).getAllByRole('option')).toHaveLength(categories.length + 1);
+      expect(filter).toHaveValue('animation');
+      fireEvent.change(filter, { target: { value: 'video' } });
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('category=video'));
+      expect(filter).toHaveValue('video');
+    });
+
     it('announces settled search results and mobile category selection', async () => {
       renderCatalog(['/'], 0, [createMockSkill({ name: 'React', category: 'frontend' }), createMockSkill({ id: 'python', name: 'Python', category: 'backend' })]);
       const input = screen.getByLabelText('Search skills');
@@ -494,7 +619,7 @@ describe('Home', () => {
       await waitFor(() => expect(screen.getByText('@Migration')).toBeInTheDocument());
       expect(screen.getByLabelText('Filter by category')).toHaveValue('database');
       expect(screen.getByLabelText('Search matching')).toHaveValue('any');
-      expect(screen.getByRole('option', { name: 'Database (2)' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Databases (2)' })).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'go forward' }));
       await waitFor(() => expect(screen.queryByText('@Migration')).not.toBeInTheDocument());
       expect(screen.getByText('@Postgres')).toBeInTheDocument();

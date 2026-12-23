@@ -5,6 +5,7 @@ import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
+import { categoryLabel, technologyLabel } from '../utils/catalogCategories';
 import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, toIndexableRoutePath } from '../utils/seo';
 import { remarkSkillReferences, reviewedTargets } from '../utils/skillReferences.js';
 import { getSkillMarkdownCandidateUrls } from '../utils/publicAssetUrls';
@@ -15,6 +16,7 @@ import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigat
 import { buildSimilarSkills, relatedTask } from '../utils/similarSkills.js';
 import { exampleForSkill } from '../utils/skillDescription.js';
 import { SkillRequirements } from '../components/SkillRequirements';
+import { RepositoryInstall } from '../components/RepositoryInstall';
 import remarkGfm from 'remark-gfm';
 import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
 
@@ -327,6 +329,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
         <Icon name="alertTriangle" size={48} className="mx-auto mb-4 h-12 w-12 text-red-500" />
         <h2 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">Failed to Load Content</h2>
         <p className="text-slate-500 mt-2">{error || 'Skill details could not be loaded.'}</p>
+        {skill && <RepositoryInstall skill={skill} />}
         <button
           onClick={() => setRetryToken((value) => value + 1)}
           className="mt-6 inline-flex items-center justify-center rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
@@ -355,9 +358,15 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
         <div className="skill-detail__summary">
           <div className="flex-1">
             <div className="skill-detail__meta">
-              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
-                {skill.category}
-              </span>
+              <Link to={`/core/?category=${encodeURIComponent(skill.category)}`}
+                className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 hover:underline dark:bg-teal-900/50 dark:text-teal-300">
+                {categoryLabel(skill.category)}
+              </Link>
+              {skill.technologies?.map((technology) => (
+                <Link key={technology} className="text-xs underline underline-offset-4" to={`/core/?technology=${encodeURIComponent(technology)}`}>
+                  {technologyLabel(technology)}
+                </Link>
+              ))}
               {skill.source && (
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {skill.source}
@@ -422,7 +431,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
               Canonical skill ID
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Give this ID to your agent to include the skill in an <Link className="underline underline-offset-4" to="/aas-core/#connect">AAS Core selection</Link>. Workbench reviews completed stack and plan artifacts; it does not compose or install them.
+              Give this ID to your agent for an <Link className="underline underline-offset-4" to="/aas-core/#connect">AAS Core selection</Link>. If the official plugin only lists the skill, review its GitHub files separately. Workbench reviews completed stack and plan artifacts.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <code className="inline-block border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-sm text-slate-50">
@@ -437,6 +446,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
             </div>
           </div>
 
+          <RepositoryInstall skill={skill} />
           {shortlistIds.includes(skill.id) && <Link className="mb-4 inline-block underline underline-offset-4" to="/core/?scope=shortlist#shortlist-review">
             Review my shortlist ({shortlistIds.length})
           </Link>}
@@ -527,7 +537,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
           ) : <p>Skill documentation</p>}
           <dl>
             <div><dt>Canonical ID</dt><dd>{skill.id}</dd></div>
-            <div><dt>Category</dt><dd>{skill.category}</dd></div>
+            <div><dt>Category</dt><dd>{categoryLabel(skill.category)}</dd></div>
             <div><dt>Risk</dt><dd>{skill.risk || 'unknown'}</dd></div>
             {skill.source && <div><dt>Source</dt><dd>{skill.source}</dd></div>}
             {skill.date_added && <div><dt>Added</dt><dd>{skill.date_added}</dd></div>}
@@ -585,7 +595,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
           <div className="mt-5 grid gap-3 md:grid-cols-3">
             {recommendedSkills.map((recommended) => (
               <Link key={recommended.id} to={toIndexableRoutePath(`/skill/${recommended.id}`)} state={catalogNavigationState(location)} className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-950 dark:to-slate-900 dark:hover:border-slate-600">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{recommended.category}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{categoryLabel(recommended.category)}</p>
                 <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100">@{recommended.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{recommended.description}</p>
               </Link>

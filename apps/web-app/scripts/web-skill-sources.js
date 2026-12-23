@@ -6,6 +6,29 @@ import { skillSourcePath } from '../src/utils/releaseLinks.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
+// A selected parent keeps its own support files. A nested skill has its
+// own selection boundary, just as it does in the repository installer.
+function nestedSkills(roots) {
+  const children = {};
+  for (const dir of roots) {
+    let parent = path.posix.dirname(dir);
+    while (parent.startsWith('skills/')) {
+      if (roots.has(parent)) {
+        (children[parent] ??= []).push(dir);
+        break;
+      }
+      parent = path.posix.dirname(parent);
+    }
+  }
+  return children;
+}
+
+function nestedSources(current, released = current) {
+  const nested = nestedSkills(current);
+  const releaseNested = current === released ? nested : nestedSkills(released);
+  return Object.keys(nested).length || Object.keys(releaseNested).length ? { nested, releaseNested } : {};
+}
+
 // The web build can regenerate its index between releases. Keep the tag for
 // unchanged trees. A file added to an existing bundle also needs a source
 // link that matches the actual build, even if its ID was already released.
@@ -13,7 +36,7 @@ export function webSkillSources(skills, version, cwd = root) {
   // A source archive has no commit to verify. Keep the release default
   // and avoid resolving an unrelated enclosing checkout.
   const none = { commit: '', updated: [], pending: [] };
-  if (!existsSync(path.join(cwd, '.git'))) return none;
+  if (!existsSync(path.join(cwd, '.git'))) return { ...none, ...nestedSources(new Set(skills.map(skill => skill.path))) };
   function git(...args) {
     return execFileSync('git', args, {
       cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
@@ -37,5 +60,8 @@ export function webSkillSources(skills, version, cwd = root) {
       if (roots.has(dir)) updated.add(dir);
     }
   }
-  return { commit, updated: [...updated], pending };
+  // Pin installation to the tagged commit when the build can verify it.
+  // A documentation build's HEAD may already be ahead of that release.
+  return { commit, updated: [...updated], pending, ...nestedSources(roots, released),
+    ...(ref !== commit && { releaseCommit: git('rev-parse', '--verify', ref + '^{commit}') }) };
 }

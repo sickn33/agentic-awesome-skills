@@ -17,6 +17,12 @@ These are editorial examples. A project using Next.js may also need a [review of
 
 ## How do I compare two candidates?
 
+Use a category for the outcome and add a technology when the implementation
+depends on it. If the stale list is in a React web app, start with
+**Frontend** and **React**. If the failure is in cache invalidation on the
+server, clear the frontend filter before searching for the cause. See
+[worked Core searches](aas-core.md#search-examples-for-ambiguous-requests).
+
 Read each [catalog entry](https://aaskills.tech/core/), then inspect the source folder for the exact revision you plan to use. Check which inputs the skill expects, what tools it would use, and what it says to do when evidence is missing. Review [scripts, permissions and licenses](security-and-antivirus.md) before enabling either candidate.
 
 Try this request in a test project with a reproducible issue.

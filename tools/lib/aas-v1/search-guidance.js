@@ -1,7 +1,39 @@
 "use strict";
 
 const { FIELD_METADATA, FIELD_HEADING, FIELD_BODY, FIELD_REPEATED, formatMatchedFields } = require("./topic-index");
-const { compareStrings, normalizeCategory, sortedUnique } = require("./normalize");
+const { compareStrings, normalizeCategory, sortedUnique, technologyKey } = require("./normalize");
+
+// "Go" can be a verb. Suggest an optional filter for a whole product name
+// without expanding any term, reordering results or guessing from fragments.
+function technologyFilter(input, { technologyNames, technologyAliases }, page, canRetry, results) {
+  if (!technologyNames && !technologyAliases) return;
+  const lookup = (table, key) => table && Object.hasOwn(table, key) ? table[key] : undefined;
+  const resolve = key => lookup(technologyAliases, key) ?? lookup(technologyNames, key);
+  const query = technologyKey(input.query);
+  const targets = [resolve(query), ...(input.relatedTopics ?? []).map(name => resolve(technologyKey(name)))];
+  // Only offer to replace a misspelled filter when the original lookup missed.
+  // A real author tag, or another technology in the request, takes precedence.
+  const replace = [];
+  if (!page.catalogTotalMatches) {
+    for (const tag of input.tags) {
+      if (!tag.startsWith("tech-")) continue;
+      const key = tag.slice(5);
+      const target = resolve(key);
+      if (target && target !== key) {
+        targets.push(target);
+        replace.push(tag);
+      }
+    }
+  }
+  const unique = new Set(targets.filter(Boolean));
+  if (unique.size !== 1) return;
+  const [id] = unique;
+  const tag = "tech-" + id;
+  if (input.tags.includes(tag)) return;
+  if (lookup(technologyNames, query) === id && !page.nextCursor &&
+      results.length && results.every(row => row.tags.includes(tag))) return;
+  if (canRetry(tag, replace)) return tag;
+}
 
 // Explain only the indexes and filters the caller used. Never issue another
 // query, fetch skill text, or move an entry ahead of its catalog position.
@@ -12,19 +44,29 @@ function nextStep(input, page, topics) {
     return "This cursor is past the last match. Restart at cursor 0 or use nextCursor from the preceding page with unchanged inputs.";
   }
   if (page.cursor) return;
-  if (page.catalogTotalMatches && !page.availableMatches) {
-    return "Only discovery entries matched. Try a different query with availableOnly: true before calling get_skill on this endpoint.";
-  }
   const empty = !page.totalMatches;
   const filtered = requiredTerms.length || tags.length || categories.length;
   const parts = [];
+  const discoveryOnly = page.catalogTotalMatches && !page.availableMatches;
+  if (discoveryOnly) {
+    parts.push("Only discovery entries matched. Try a different query with availableOnly: true before calling get_skill on this endpoint.");
+  }
+  if (page.technologyFilter) {
+    parts.push(`If targeting this technology, use tag ${page.technologyFilter} instead of its name or alias. Keep other constraints. For filters alone, omit query, relatedTopics and matchMode.`);
+  }
+  if (discoveryOnly) return parts.join(" ");
   if (empty && queryTokens.length) {
     parts.push("Batch short alternatives for the underlying work in topic mode with relatedTopics. Omit optional format terms. For categories, use browseCategories if present, then browse with no query.");
   }
-  if (!empty && (matchMode === "topic" || page.resultCount > 1)) {
+  if (page.exactIdMatch?.contentAvailable && page.exactIdMatch.cursor >= page.resultCount) {
+    parts.push("The exact ID is on a later page. Pass exactIdMatch.cursor as cursor with the same filters to inspect it.");
+  } else if (!empty && (matchMode === "topic" || page.resultCount > 1)) {
     parts.push("Compare plausible candidates. Verify action and outcome with get_skill and includeContent: true. For gaps, batch alternatives in topic mode via relatedTopics.");
   }
   if (empty && filtered) parts.push("Check filters and requiredTerms. Keep the constraints your task needs.");
+  if (empty && !page.technologyFilter && tags.some((tag) => tag.startsWith("tech-"))) {
+    parts.push("Search the software name without filters and copy the exact tech- value from a readable result's tags, e.g. tech-csharp or tech-nextjs.");
+  }
   if (empty && matchMode === "topic" && queryTokens.some(term => /\p{Script=Han}{5}/u.test(term))) {
     parts.push("Inside unspaced Han text, try a contiguous sequence of 2 to 4 characters.");
   } else if (empty && queryTokens.some(term => /[^\x00-\x7f]/u.test(term))) {
@@ -80,7 +122,7 @@ function categoryCounts(rawCounts) {
 // Budget complete sections, never a partial list that could bias a choice.
 function addCounts(page, fields) {
   let remaining = 3072 - Buffer.byteLength(JSON.stringify({
-    exactIdMatch: page.exactIdMatch, nextStep: page.nextStep,
+    exactIdMatch: page.exactIdMatch, technologyFilter: page.technologyFilter, nextStep: page.nextStep,
   }));
   for (const [key, rows] of Object.entries(fields)) {
     if (!rows) continue;
@@ -124,7 +166,7 @@ function countMatches(rows, mask, cursor, laterId) {
   }
 }
 
-function searchGuidance(input, topicPositions, literal) {
+function searchGuidance(input, topicPositions, literal, catalog) {
   const { topicGroups = [], relatedTopics = [], lookupTerms, queryTokens, requiredTerms } = input;
   const keys = lookupTerms || sortedUnique([...queryTokens, ...requiredTerms]);
   const terms = keys.length <= 32 ? keys.map(term => ({
@@ -175,8 +217,10 @@ function searchGuidance(input, topicPositions, literal) {
         }
       }
     },
-    finish(page, readableSkills) {
+    finish(page, readableSkills, results, canRetry) {
       const browsing = !keys.length && !input.tags.length && !input.categories.length;
+      const filter = technologyFilter(input, catalog, page, canRetry, results);
+      if (filter) page.technologyFilter = filter;
       const advice = nextStep(input, page, topics);
       if (advice) page.nextStep = advice;
       for (const { row, cursors } of [...groups, ...fields]) {

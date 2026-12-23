@@ -2,11 +2,17 @@ import { version } from '../../../../package.json';
 
 import { releaseFileUrl as resolveReleaseFileUrl, skillSourcePath } from './releaseLinks.js';
 export const catalogVersion = version;
+export const releaseCommit = __AAS_WEB_SKILLS__.releaseCommit;
 export { skillSourcePath };
 
 const { commit, updated, pending } = __AAS_WEB_SKILLS__;
 const webFiles = new Set(updated.map(skillSourcePath));
 const webOnly = new Set(pending.map(skillSourcePath));
+
+export function nestedSkillPaths(path: string, useWebCommit: boolean): string[] {
+  const children = useWebCommit ? __AAS_WEB_SKILLS__.nested : __AAS_WEB_SKILLS__.releaseNested;
+  return children?.[skillSourcePath(path).replace(/\/SKILL\.md$/, '')] ?? [];
+}
 
 export function isWebOnly(path: string): boolean {
   return webOnly.has(skillSourcePath(path));

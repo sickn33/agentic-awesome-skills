@@ -1,5 +1,6 @@
 import searchText from 'aas-search-text';
 import type { CategoryStats, Skill } from '../types';
+import { technologyLabel } from './catalogCategories';
 
 const { normalizeSearchText, normalizeToken, tokenize } = searchText;
 export const categoryFacet = searchText.normalizeCategory;
@@ -19,15 +20,17 @@ type CatalogFilters = {
   risk: string;
   source: string;
   shortlist: ReadonlySet<string> | null;
+  technologies?: readonly string[];
 };
 
 /** Leave category out so each option predicts the size of that result set. */
-export function filterCatalogScope(skills: readonly Skill[], { risk, source, shortlist }: CatalogFilters) {
-  if (risk === 'all' && source === 'all' && !shortlist) return skills;
+export function filterCatalogScope(skills: readonly Skill[], { risk, source, shortlist, technologies = [] }: CatalogFilters) {
+  if (risk === 'all' && source === 'all' && !shortlist && !technologies.length) return skills;
   return skills.filter((skill) => (
     (risk === 'all' || (skill.risk || 'unknown') === risk)
     && (source === 'all' || (skill.source_type || 'community') === source)
     && (!shortlist || shortlist.has(skill.id))
+    && technologies.every((id) => skill.technologies?.includes(id))
   ));
 }
 
@@ -37,7 +40,9 @@ export function searchMode(value: string | null): SearchMode {
 }
 
 function fields(skill: Skill): string[] {
-  return [skill.id, skill.name, skill.description, skill.category, ...(skill.tags || [])];
+  return [skill.id, skill.name, skill.description, skill.category, ...(skill.former_category ? [skill.former_category] : []),
+    ...(skill.tags || []),
+    ...(skill.technologies || []).flatMap((id) => [id, technologyLabel(id)])];
 }
 
 function terms(value: string): string[] {

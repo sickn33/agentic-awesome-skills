@@ -28,6 +28,11 @@ function normalizeCategory(value) {
   return Object.hasOwn(ontology.categoryAliases, category) ? ontology.categoryAliases[category] : category;
 }
 
+// For navigation only. Keep the punctuation in C, C++, C#, .NET and Next.js.
+function technologyKey(value) {
+  return normalizeSearchText(value).trim().toLowerCase().replace(/[\s_]+/g, "-");
+}
+
 function splitTokens(value, token, boundaries) {
   const values = Array.isArray(value) ? value : [value];
   const tokens = [];
@@ -70,6 +75,7 @@ function sortedUnique(values) {
 
 module.exports = {
   normalizeSearchText,
+  technologyKey,
   normalizeToken,
   normalizeCategory,
   compareStrings,

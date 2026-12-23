@@ -67,7 +67,7 @@ def broken_links(path):
 
 
 def missing_npm_scripts(text, scripts):
-    commands = set(re.findall(r'\bnpm[ \t]+run[ \t]+([\w:-]+)', text))
+    commands = set(re.findall(r'\bnpm[ \t]+run[ \t]+(?:--silent[ \t]+)?([\w:-]+)', text))
     return sorted(commands - scripts)
 
 
@@ -156,6 +156,11 @@ class DocumentationConsistency(unittest.TestCase):
     def test_command_lint_rejects_nonexistent_script_in_code_block(self):
         guide = 'Run `npm run validate`.\n\n```sh\nnpm run missing-script:check -- --flag\n```\n'
         self.assertEqual(missing_npm_scripts(guide, {'validate'}), ['missing-script:check'])
+
+    def test_silent_template_command_still_checks_the_actual_script(self):
+        guide = "npm run --silent maintenance:categories -- --template > decisions.json"
+        self.assertEqual(missing_npm_scripts(guide, {'maintenance:categories'}), [])
+        self.assertEqual(missing_npm_scripts(guide, set()), ['maintenance:categories'])
 
     def test_maintainer_ci_sequence_matches_workflows(self):
         skill = (ROOT / 'skills/antigravity-maintainer-batch-release/references/maintenance-contract.md').read_text() + (ROOT / 'skills/antigravity-maintainer-batch-release/references/skillspector.md').read_text()

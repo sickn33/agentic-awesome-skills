@@ -9,6 +9,8 @@ const sanitizeFilename = require("sanitize-filename");
 const { terminalText } = require("../lib/terminal-text");
 const { assertSafeInstallAncestors, getRealPath, isPathInside, resolveSafeRealPath } = require("../lib/symlink-safety");
 const { listSkillIdsRecursive, readSkill } = require("../lib/skill-utils");
+const { normalizeCategory } = require("../lib/aas-v1/normalize");
+const { readSkillFileBytes } = require("../lib/aas-v1/skill-files");
 const { npmPackageForVersion } = require("../lib/aas-v1/npm-package");
 const packageMetadata = require("../../package.json");
 
@@ -222,8 +224,9 @@ Options:
   --agy          Install to ~/.gemini/antigravity-cli/skills (Antigravity CLI slash commands)
   --path <dir>   Install to <dir> (default: ~/.agents/skills)
   --risk <csv>     Install only skills matching these risk labels
-  --category <csv> Install only skills matching these categories
-  --tags <csv>     Install only skills matching these tags
+  --category <csv> Filter by category IDs from the selected release's catalog
+  --tags <csv>     Match any included tag. Technology filters like tech-blender
+                   require a release index with technology assignments
   --skills <csv>   Set exact managed skill names, ids, or nested skill paths
   --all            Explicitly select the complete catalog, including offensive/unknown skills
   --migrate-clone  Allow moving an existing Git checkout at an explicit --path into recovery
@@ -258,7 +261,7 @@ function uniqueValues(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
-function parseSelectorArg(raw) {
+function parseSelectorArg(raw, normalize = normalizeFilterValue) {
   const include = [];
   const exclude = [];
 
@@ -269,16 +272,19 @@ function parseSelectorArg(raw) {
   for (const token of raw.split(",")) {
     const normalized = normalizeFilterValue(token);
     if (!normalized) continue;
-    if (normalized.endsWith("-") && normalized.length > 1) {
-      exclude.push(normalized.slice(0, -1));
-      continue;
-    }
-    include.push(normalized);
+    const negated = normalized.endsWith("-") && normalized.length > 1;
+    const value = normalize(negated ? normalized.slice(0, -1) : normalized);
+    if (!value) throw new Error("Empty filter value after normalization.");
+    (negated ? exclude : include).push(value);
   }
 
   const excludeValues = uniqueValues(exclude);
+  const includeValues = uniqueValues(include);
+  const allowed = includeValues.filter((value) => !excludeValues.includes(value));
   return {
-    include: uniqueValues(include).filter((value) => !excludeValues.includes(value)),
+    // Keep an unsatisfiable positive restriction if every requested value was
+    // excluded. An empty include list would select everything else.
+    include: allowed.length ? allowed : includeValues,
     exclude: excludeValues,
   };
 }
@@ -303,7 +309,7 @@ function hasActiveSelector(selector) {
 function buildInstallSelectors(opts) {
   return {
     risk: parseSelectorArg(opts.riskArg),
-    category: parseSelectorArg(opts.categoryArg),
+    category: parseSelectorArg(opts.categoryArg, normalizeCategory),
     tags: parseSelectorArg(opts.tagsArg),
   };
 }
@@ -344,8 +350,9 @@ function assertExplicitInstallSelection(opts, selectors, requestedSkills) {
   // Never turn a cancelled positive selection into an exclusion-only request.
   for (const [name, selector] of Object.entries(selectors)) {
     const raw = opts[name + "Arg"];
-    if (raw != null && (!selector.include.length && (!selector.exclude.length
-      || raw.split(",").some((token) => !token.trim().endsWith("-"))))) {
+    const hasPositive = raw?.split(",").some((token) => !token.trim().endsWith("-"));
+    const effectivePositive = selector.include.some((value) => !selector.exclude.includes(value));
+    if (raw != null && (!hasActiveSelector(selector) || (hasPositive && !effectivePositive))) {
       throw new Error("An explicit skill selection is required. Check empty or conflicting --" + name + " filters.");
     }
   }
@@ -421,7 +428,7 @@ function matchesArraySelector(values, selector) {
 function matchesInstallSelectors(skill, selectors) {
   return (
     matchesScalarSelector(skill.risk, selectors.risk) &&
-    matchesScalarSelector(skill.category, selectors.category) &&
+    matchesArraySelector([skill.category && normalizeCategory(skill.category), skill.formerCategory], selectors.category) &&
     matchesArraySelector(skill.tags, selectors.tags)
   );
 }
@@ -613,6 +620,44 @@ function resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills =
   return resolvedEntries;
 }
 
+// A cone checkout includes the release's root index. Use only its editorial
+// facets, keyed by directory. Inventory, risk and author tags still come
+// from the selected skill tree, including nested skills and older releases.
+function readInstallFacets(root) {
+  const categories = new Map();
+  const file = "skills_index.json";
+  if (!fs.lstatSync(path.join(root, file), { throwIfNoEntry: false })) return categories;
+  const rows = JSON.parse(readSkillFileBytes(root, file, 32 * 1024 * 1024));
+  if (!Array.isArray(rows)) throw new Error("Invalid skills_index.json");
+  for (const row of rows) {
+    if (typeof row?.path !== "string" || !row.path.startsWith("skills/") || categories.has(row.path)) {
+      throw new Error("Invalid or duplicate category entry in skills_index.json");
+    }
+    // Older indexes list only paths, names and descriptions. Keep the
+    // directory reserved for duplicate detection and use its frontmatter.
+    if (row.category == null && row.former_category === undefined && row.technologies === undefined) {
+      categories.set(row.path, null);
+      continue;
+    }
+    if (typeof row.category !== "string" || !row.category.trim()) {
+      throw new Error("Invalid or duplicate category entry in skills_index.json");
+    }
+    if (row.former_category !== undefined && (typeof row.former_category !== "string" ||
+        !/^[a-z0-9][a-z0-9&-]{0,63}$/.test(row.former_category))) {
+      throw new Error("Invalid retired category in skills_index.json");
+    }
+    if (row.technologies !== undefined && (!Array.isArray(row.technologies) ||
+        row.technologies.some((id) => typeof id !== "string" || id.length > 59 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) ||
+        new Set(row.technologies).size !== row.technologies.length)) {
+      throw new Error("Invalid technology entry in skills_index.json");
+    }
+    categories.set(row.path, {
+      category: row.category, formerCategory: row.former_category, tags: (row.technologies ?? []).map((id) => `tech-${id}`),
+    });
+  }
+  return categories;
+}
+
 function getInstallEntries(tempDir, selectors = buildInstallSelectors({}), requestedSkills = []) {
   const repoSkills = path.join(tempDir, "skills");
   if (!fs.existsSync(repoSkills)) {
@@ -623,13 +668,23 @@ function getInstallEntries(tempDir, selectors = buildInstallSelectors({}), reque
   const hasFilters = hasInstallSelectors(selectors);
   const selectedMetadata = hasFilters && requestedSkills.length ? new Map() : null;
   const selectedEntries = resolveExactSkillSelections(repoSkills, skillEntries, requestedSkills, selectedMetadata);
-  const filteredEntries = skillEntries.filter((skillId) => (
-    (!selectedEntries || selectedEntries.has(skillId)) &&
-    (!hasFilters || matchesInstallSelectors(selectedMetadata?.get(skillId) ?? readSkill(repoSkills, skillId), selectors))
-  ));
+  const technologyFilter = [...selectors.tags.include, ...selectors.tags.exclude].some((tag) => tag.startsWith("tech-"));
+  const needsFacets = hasActiveSelector(selectors.category) || technologyFilter;
+  const facets = needsFacets ? readInstallFacets(tempDir) : null;
+  const filteredEntries = skillEntries.filter((skillId) => {
+    if (selectedEntries && !selectedEntries.has(skillId)) return false;
+    if (!hasFilters) return true;
+    const skill = selectedMetadata?.get(skillId) ?? readSkill(repoSkills, skillId);
+    const entry = facets?.get(`skills/${skillId}`);
+    return matchesInstallSelectors(entry ? {
+      ...skill, ...entry, tags: [...(skill.tags || []), ...entry.tags],
+    } : skill, selectors);
+  });
 
   if ((selectedEntries || hasFilters) && filteredEntries.length === 0) {
-    throw new Error("No skills matched the requested --skills/--risk/--category/--tags selection.");
+    const hint = technologyFilter && !Array.from(facets.values()).some(entry => entry?.tags.length)
+      ? " This release index has no technology assignments. Preview exact IDs with --skills and --dry-run." : "";
+    throw new Error("No skills matched the requested --skills/--risk/--category/--tags selection." + hint);
   }
 
   if (!selectedEntries && hasFilters && filteredEntries.length === skillEntries.length

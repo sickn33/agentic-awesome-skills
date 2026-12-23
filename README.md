@@ -167,9 +167,13 @@ In a local setup, the read-only `compose_stack` tool validates the selected IDs 
 
 Open a stack and its plan in the [Workbench](https://aaskills.tech/workbench/) to review the files you select in browser memory. See the [Core guide](docs/users/aas-core.md) for tool contracts, capability coverage, and limits.
 
+To find a skill for a specific tool, combine the outcome with the technology. For example, choose **Animation & motion** and **Blender** in the [catalog](https://aaskills.tech/core/?category=animation&technology=blender). In Core, ask your agent to try [the same two filters](docs/users/aas-core.md#narrow-a-search-explicitly). If the tool is optional, start with the outcome alone.
+
 ## Installation
 
 ### From selection to use
+
+If the official AAS Core plugin lists a skill but cannot open its files, ask for its [catalog link and matching release](docs/users/aas-core.md#when-core-lists-a-skill-but-cannot-open-it). Choose **Install from GitHub** on that skill's page to review the full folder and copy the Codex project commands.
 
 If you already know which skill you want, [install it directly](#install-selected-skills-directly). To review a set selected by your agent, [prepare a release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) and follow the [Core guide](docs/users/aas-core.md). Review the IDs in `aas-stack.json`, validate the manifest and preview the plan. Use `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview` with that manifest to see what the installer would change.
 

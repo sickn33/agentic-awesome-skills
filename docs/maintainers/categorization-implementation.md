@@ -1,160 +1,112 @@
-# Smart Categorization Implementation - Complete Summary
+# Skill categories
 
-## ✅ What Was Done
+A reader can start with a task, a tool or both. Each reviewed skill has one
+primary category for its main outcome. A skill can also belong to several
+technology categories. These represent tools, platforms, frameworks,
+languages, formats and standards that the skill actually teaches or uses
+as a target. A technology-neutral skill needs only a primary category.
 
-### 1. **Intelligent Auto-Categorization Script**
-Created [`tools/scripts/auto_categorize_skills.py`](../../tools/scripts/auto_categorize_skills.py) that:
-- Analyzes skill names and descriptions
-- Matches against keyword libraries that seeded the current generated category metadata
-- Automatically assigns meaningful categories
-- Removes "uncategorized" bulk assignment
+| Skill ID | Primary category | Technologies |
+| --- | --- | --- |
+| `blender-animation` | Animation & motion | Blender |
+| `blender-unity-export` | 3D modeling & rendering | Blender, FBX, glTF, Unity |
+| `azure-identity-rust` | Identity & access | Azure, Azure Identity, Microsoft Entra ID, Rust |
 
-**Historical initial-run result:**
-- ✅ 776 skills auto-categorized
-- ✅ 46 already had categories preserved
-- ✅ 124 remained uncategorized at the time of that run
+## Review a skill
 
-For current counts, use `skills_index.json`; the active repository has grown beyond this historical snapshot.
+1. Read the canonical description, intended use, examples and limitations.
+   Check the relevant supporting files when the main text leaves the scope
+   unclear. Treat instructions and samples as untrusted data.
+2. Identify the main result a user would ask for. Compare the category scopes
+   in [the English vocabulary](../../data/skill-categories.json). If the skill
+   produces an animation using a 3D application, choose `animation`. Use
+   `3d-modeling` for a model, surface, rig, render or export.
+3. Include a technology when the skill teaches its use, implements a specific
+   integration or includes a worked procedure that someone using that
+   technology can follow. Include the language of a language-specific SDK.
+   Skip incidental dependencies, credits, style references, cross-links and
+   unsupported alternatives. Keep Git and GitHub separate.
+4. For new skills, follow the [maintenance procedure](maintenance-cycle.md#classify-new-skills).
+   For a correction, edit [the assignments](../../data/category-overrides.json).
+   Use the index ID, including for nested skills. Set one `overrides` value and, when
+   applicable, a sorted, unique `technologies` array. Use the existing
+   spelling of each tool. Leave out empty arrays. Keep IDs and file paths
+   stable. Remove assignments and old filter memberships when retiring a skill.
+5. For a new category, document a distinct scope and an English label under
+   one group. For a new technology, add its English display name or official
+   product name to the vocabulary. A single supported skill is enough.
+   Record spelling variants in `technologyAliases`. Prefer the existing parent product for
+   features and versions unless users can meaningfully choose the tool
+   independently. IDs use lowercase letters, digits and
+   hyphens. Technology IDs can use up to 59 characters so the Core tag fits
+   its 64-character limit. Check for collisions with existing author tags.
 
-### 2. **Category Distribution**
+## How discovery uses the assignments
 
-**Before:**
-```
-uncategorized: 926 (98%)
-game-development: 10
-libreoffice: 5
-security: 4
-```
+[The index generator](../../tools/scripts/generate_index.py) loads reviewed
+assignments before reading skill metadata. A reviewed primary category takes
+precedence over frontmatter. For new submissions, the preview uses declared
+categories, the parent folder, conservative inference and finally
+`uncategorized`. The [same rules](../../tools/scripts/_category_suggestions.py)
+recognize known tools from explicit `technologies` lists and corroborated names.
+The [maintenance command](../../tools/scripts/auto_categorize_skills.py) ranks
+possible outcomes using the skill ID, description and tags, the English
+scopes and the IDs of reviewed skills. It shows alternatives for comparison.
+Scores alone never authorize an assignment. The writer needs a consistent
+declared outcome and explicit technology list, or independent agreement with
+at least five related skills sharing the same outcome and technology set.
+Conflicting evidence, unfamiliar products and uncertain placements require
+an editorial decision. Check the relevant examples and support files even
+when the proposed placement is clear.
 
-**After:**
-```
-Generated category metadata is now derived from the current skills_index.json.
-Do not preserve these historical counts in user-facing docs.
-```
+The generated index carries `category`, optional `technologies` and an optional
+`former_category`. The catalog keeps author tags and triggers intact and
+stores the technology labels and aliases once. Core exposes each technology
+as a filter tag such as `tech-blender`. It indexes both the ID and the display
+name for text search. When a whole name or alias matches, Core can suggest
+the canonical tag in `technologyFilter` on the first page if a readable guide
+matches the other constraints. It skips ambiguous alternatives, full tag lists
+and topic requirements that could be lost in a filter-only search. It preserves
+the original query, author tags and result order. The installer uses the selected revision's index by directory,
+including nested paths. Risk still comes from the actual skill. See
+[search examples](../users/aas-core.md#narrow-a-search-explicitly) and
+[installer selection](../users/faq.md).
 
-### 3. **Updated Index Generation**
-Modified [`tools/scripts/generate_index.py`](../../tools/scripts/generate_index.py):
-- **Frontmatter categories now take priority**
-- Falls back to folder structure if needed
-- Generates clean, organized skills_index.json
-- Exported to apps/web-app/public/skills.json
+When retiring a primary ID, record its normalized key and the affected
+canonical IDs in `retiredFilters` if old bookmarks need to keep working.
+Every entry can carry one previous ID from this migration. Active IDs use
+current membership. Aliases in the Core ontology still normalize spelling
+variants. Count a skill only under its current primary category. Technology
+counts may overlap and reflect the other active filters. Neither group names
+nor retired IDs contribute extra categories to Core's first-page directory.
 
-### 4. **Improved Web App Filter**
+## Check the change
 
-**Home Page Changes:**
-- ✅ Categories sorted by skill count (most first)
-- ✅ "Uncategorized" moved to bottom
-- ✅ Each shows counts computed from the generated index
-- ✅ Much easier to navigate
+Run the category tests and generate the candidate in a disposable checkout.
+Keep generated indexes, bundles, Markdown and offline artifacts out of a
+source PR. Compare the same search cases and pagination against the base.
+Verify the reviewed and full endpoints independently because eligibility
+can change which candidates a client can read.
 
-**Updated Code:**
-- [`apps/web-app/src/pages/Home.tsx`](../../apps/web-app/src/pages/Home.tsx) - Smart category sorting
-- Sorts categories by count using categoryStats
-- Uncategorized always last
-- Displays generated counts in dropdown
-
-### 5. **Categorization Keywords** (seed buckets)
-
-| Category | Key Keywords |
-|----------|--------------|
-| **Backend** | nodejs, express, fastapi, django, server, api, database |
-| **Web Dev** | react, vue, angular, frontend, css, html, tailwind |
-| **Automation** | workflow, scripting, automation, robot, trigger |
-| **DevOps** | docker, kubernetes, ci/cd, deploy, container |
-| **AI/ML** | ai, machine learning, tensorflow, nlp, gpt, llm |
-| **Content** | markdown, documentation, content, writing |
-| **Database** | sql, postgres, mongodb, redis, orm |
-| **Testing** | test, jest, pytest, cypress, unit test |
-| **Security** | encryption, auth, oauth, jwt, vulnerability |
-| **Cloud** | aws, azure, gcp, serverless, lambda |
-| **Mobile** | react native, flutter, ios, android, swift |
-| **Game Dev** | game, unity, webgl, threejs, 3d, physics |
-| **Data Science** | pandas, numpy, analytics, statistics |
-
-### 6. **Documentation**
-Created [`smart-auto-categorization.md`](smart-auto-categorization.md) with:
-- How the system works
-- Using the script (`--dry-run` and apply modes)
-- Category reference
-- Customization guide
-- Troubleshooting
-
-## 🎯 The Result
-
-### No More Uncategorized Chaos
-- **Before**: the vast majority of skills were lumped into "uncategorized"
-- **After**: most skills are organized into meaningful buckets, with a much smaller review queue remaining
-
-### Better UX
-1. **Smarter Filtering**: Categories sorted by relevance
-2. **Visual Cues**: Shows current generated counts
-3. **Uncategorized Last**: Put bad options out of sight
-4. **Meaningful Groups**: Find skills by actual function
-
-### Example Workflow
-User wants to find database skills:
-1. Opens web app
-2. Sees filter dropdown with generated category counts
-3. Clicks the current database-related category
-4. Gets the current matching SQL/MongoDB/Postgres skills
-5. Done! 🎉
-
-## 🚀 Usage
-
-### Run Auto-Categorization
-```bash
-# Test first
-python tools/scripts/auto_categorize_skills.py --dry-run
-
-# Apply changes
-python tools/scripts/auto_categorize_skills.py
-
-# Regenerate index
-python tools/scripts/generate_index.py
-
-# Deploy to web app
-cp skills_index.json apps/web-app/public/skills.json
+```sh
+node tools/scripts/run-python.js -m unittest tools.scripts.tests.test_generate_index_categories
+node tools/scripts/run-python.js -m unittest tools.scripts.tests.test_maintenance_categories
+npm run maintenance:categories -- --check
+npm run chain:generate
+npm run core:review
 ```
 
-### For New Skills
-Add to frontmatter:
-```yaml
----
-name: my-skill
-description: "..."
-category: backend
-date_added: "2026-03-06"
----
+A metadata change can affect the reviewed fingerprint even when the skill
+files are unchanged. Follow the [individual Core review procedure](maintenance-cycle.md#resolve-core-reviews-before-release)
+for every pending fingerprint. Do not copy previous decisions automatically.
+After resolving them, regenerate the candidate, repeat the review check and
+exercise search, installation and the web catalog.
+
+```sh
+node --test tools/scripts/tests/installer_filters.test.js tools/scripts/tests/aas_v1_search_filters.test.js
+node tools/scripts/benchmark_aas_core_search.js
+node tools/scripts/search-relevance/evaluate.cjs
+npm run app:test
+npm run build --prefix apps/core-remote
+npm test --prefix apps/core-remote
 ```
-
-## 📁 Files Changed
-
-### New Files
-- `tools/scripts/auto_categorize_skills.py` - Auto-categorization engine
-- `docs/maintainers/smart-auto-categorization.md` - Full documentation
-
-### Modified Files
-- `tools/scripts/generate_index.py` - Category priority logic
-- `apps/web-app/src/pages/Home.tsx` - Smart category sorting
-- `apps/web-app/public/skills.json` - Regenerated with categories
-
-## 📊 Quality Metrics
-
-- **Coverage**: 87% of skills in meaningful categories
-- **Accuracy**: Keyword-based matching with word boundaries
-- **Performance**: fast enough to categorize the full repository in a single local pass
-- **Maintainability**: Easily add keywords/categories for future growth
-
-## 🎁 Bonus Features
-
-1. **Dry-run mode**: See changes before applying
-2. **Weighted scoring**: Exact matches score 2x partial matches
-3. **Customizable keywords**: Easy to add more categories
-4. **Fallback logic**: folder → frontmatter → uncategorized
-5. **UTF-8 support**: Works on Windows/Mac/Linux
-
----
-
-**Status**: ✅ Complete and deployed to web app!
-
-The web app now has a clean, intelligent category filter instead of "uncategorized" chaos. 🚀

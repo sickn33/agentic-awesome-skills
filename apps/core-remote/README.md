@@ -36,6 +36,15 @@ Codex uses the registered `/mcp` URL. Search indexes every ID in the tagged cata
 
 For a task, the calling agent infers the goal and searches for the work involved. It can compare two to six IDs in its own order. The `operationalCard.scope` field in comparison and lookup responses contains untrusted excerpts from explicit usage and exclusion sections when present. Each excerpt carries its heading and a truncation flag. Missing declarations are null. The build extracts these alongside limitations from the same verified guide. Search never reads or scores these excerpts. The agent checks the full instructions, prerequisites and constraints before recommending a skill.
 
+On the reviewed endpoint, a search page containing discovery-only IDs
+can include `repositoryFallback`. It links those public IDs to their
+catalog pages, the matching GitHub release and the single-skill guide.
+Unavailable lookups and partial comparisons preserve their errors and can
+return the same links. The service never fetches a withheld file, executes
+an installer or treats a link as a read. No link is constructed from a
+caller-supplied path, an unknown ID or private selection arguments.
+With `availableOnly: true`, hidden entries remain outside the page.
+
 For a metadata comparison, pass only `ids`. To read several finalists together,
 use `compare_skills` with `includeContent: true`. The hosted product endpoints
 return each verified guide as `untrustedContent.text` in the supplied order.

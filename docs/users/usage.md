@@ -238,7 +238,16 @@ Let's actually use a skill right now. Follow these steps:
 
 Don't try to use all 3,913+ skills at once. Here's a sensible approach:
 
-If you want a tool-specific starting point before choosing skills, use:
+In the [catalog](https://aaskills.tech/core/), choose a category for the
+outcome. Use **Find technology** for a required program, language or framework.
+Each additional technology must be present in the same skill. For a workflow
+with separate steps, search for each step on its own. For example, a video
+editor and an audio mastering tool can be separate skills.
+
+See the [Core examples](aas-core.md#search-examples-for-ambiguous-requests)
+to try the same searches with your agent.
+
+For host-specific setup, use the relevant guide below.
 
 - [Claude Code skills](claude-code-skills.md)
 - [Cursor skills](cursor-skills.md)

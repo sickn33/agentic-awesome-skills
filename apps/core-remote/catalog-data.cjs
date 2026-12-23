@@ -10,13 +10,13 @@ function packCatalog({ skills, ...catalog }, payloads) {
     return bytes.length;
   }
   const seen = new Set();
-  const rows = skills.map(({ id, category, tags, name, description, triggers, ...inventory }) => {
+  const rows = skills.map(({ id, category, tags, name, description, triggers, formerCategory, ...inventory }) => {
     if (seen.has(id) || !Object.hasOwn(payloads, id)) throw Error("Invalid catalog row");
     seen.add(id);
     return [id, category, tags,
       append(summaries, { ...(name !== id && { name }), description, triggers }),
       append(inventories, inventory),
-      append(cards, payloads[id])];
+      append(cards, payloads[id]), ...(formerCategory ? [formerCategory] : [])];
   });
   const size = column => column.reduce((n, bytes) => n + bytes.length, 0);
   const header = { format: 1, catalog, rows, summaries: size(summaries), inventories: size(inventories) };
@@ -37,14 +37,16 @@ function openCatalog(data) {
   // Only release data is cached. Keep offsets and decoded records out of the
   // public metadata, including when a skill is spread or serialized.
   class Skill {
+    #formerCategory;
     #summaryStart; #summaryEnd; #summary;
     #inventoryStart; #inventoryEnd; #inventory;
     #cardStart; #cardEnd; #card;
 
-    constructor([id, category, tags, textSize, inventorySize, cardSize]) {
+    constructor([id, category, tags, textSize, inventorySize, cardSize, formerCategory]) {
       if (!(textSize > 0 && inventorySize > 0 && cardSize > 0)) throw Error("Invalid catalog row length");
       this.id = id;
       this.category = category;
+      this.#formerCategory = formerCategory;
       this.tags = tags;
       this.#summaryStart = summary;
       summary += textSize;
@@ -60,6 +62,7 @@ function openCatalog(data) {
     get #text() { return this.#summary ??= read(this.#summaryStart, this.#summaryEnd); }
     get #files() { return this.#inventory ??= read(this.#inventoryStart, this.#inventoryEnd); }
     get name() { return this.#text.name ?? this.id; }
+    get formerCategory() { return this.#formerCategory; }
     get description() { return this.#text.description; }
     get triggers() { return this.#text.triggers; }
     get untrustedContentPath() { return this.#files.untrustedContentPath; }
@@ -68,7 +71,9 @@ function openCatalog(data) {
     get card() { return this.#card ??= read(this.#cardStart, this.#cardEnd); }
 
     record() {
-      return { id: this.id, name: this.name, category: this.category, tags: this.tags, ...this.#text, ...this.#files };
+      return { id: this.id, name: this.name, category: this.category,
+        ...(this.#formerCategory && { formerCategory: this.#formerCategory }),
+        tags: this.tags, ...this.#text, ...this.#files };
     }
   }
 

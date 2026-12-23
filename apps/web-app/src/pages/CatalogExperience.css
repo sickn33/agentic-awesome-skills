@@ -76,6 +76,25 @@
 .catalog-layout .catalog-content { padding-inline: 0; }
 .catalog-hero .catalog-search { margin-top: 18px; min-height: 56px; max-width: none; }
 .catalog-hero > .catalog-toolbar { margin-top: 8px; padding-bottom: 0; }
+.technology-filter { position: relative; min-width: 0; }
+.technology-filter input {
+  width: 100%; height: 44px; padding: 0 12px; font-size: .875rem;
+  color: var(--text-primary); background: var(--surface-card);
+  border: 1px solid var(--stroke-subtle); border-radius: var(--radius-sm);
+}
+.technology-filter input::placeholder { color: var(--text-secondary); }
+.technology-filter ul {
+  position: absolute; inset: calc(100% + 4px) auto auto 0; z-index: 20;
+  width: max(100%, 16rem); max-width: calc(100vw - 48px); max-height: min(45vh, 20rem);
+  margin: 0; padding: 4px; background: var(--surface-card); color: var(--text-primary);
+  border: 1px solid var(--stroke-strong); border-radius: var(--radius-sm);
+  overflow-y: auto; overscroll-behavior: contain; list-style: none;
+}
+.technology-filter li { padding: .65rem; cursor: pointer; font-size: .875rem; overflow-wrap: anywhere; }
+.technology-filter li[aria-selected="true"], .technology-filter li:hover { background: var(--surface-elevated); color: var(--accent-solid); }
+.technology-filter li[aria-disabled] { color: var(--text-muted); cursor: default; }
+.catalog-layout .skill-row__meta { flex-wrap: wrap; row-gap: 4px; }
+.skill-row__technologies { color: var(--text-secondary); overflow-wrap: anywhere; }
 .catalog-layout .catalog-toolbar select { padding-right: 8px; }
 .catalog-content .catalog-results > header { margin-top: 24px; }
 .catalog-results .skill-row__open { gap: 4px; padding-inline: 10px; }
@@ -99,7 +118,8 @@
   .catalog-hero .catalog-mobile-categories { margin: 0; padding: 0 0 4px; font-size: 14px; }
   .catalog-hero .catalog-mobile-categories button { min-height: 44px; }
   .catalog-hero > .catalog-toolbar > div { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .catalog-hero > .catalog-toolbar label:first-child { grid-column: 1 / -1; }
+  .catalog-hero > .catalog-toolbar label:first-child, .technology-filter { grid-column: 1 / -1; }
+  .technology-filter input { font-size: 16px; }
   .catalog-hero .catalog-toolbar select { padding-inline: 8px; }
   .catalog-content .catalog-results > header { margin-top: 16px; padding-bottom: 10px; }
   .catalog-content .catalog-empty { min-height: 0; padding: 20px 0; }

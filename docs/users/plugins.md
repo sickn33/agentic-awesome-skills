@@ -21,7 +21,18 @@ for a failing CSV import. Show the difference in their first steps and
 flag any instructions you could not read.
 ```
 
-AAS Core can search and compare skills. Some entries expose only their descriptions. The hosted service cannot install files in your project. To use the skills together, review the [available packs](https://aaskills.tech/plugins/).
+AAS Core can search and compare skills. The hosted service cannot install files in your project. If it can only show a listing, ask for the [catalog link and matching GitHub release](aas-core.md#when-core-lists-a-skill-but-cannot-open-it). Review the files under **Install from GitHub** before deciding whether to install the skill locally. To use several skills together, review the [available packs](https://aaskills.tech/plugins/).
+
+When a name has several meanings, give the agent the task as well.
+
+```text
+Use AAS Core to find readable skills about concurrency in the Go programming
+language. Check which guides cover goroutines and channels. Do not install anything.
+```
+
+On catalogs with technology filters, `tech-go` limits the search to Go
+skills even when the word “go” occurs in unrelated prose. Ask the agent to
+check the guide before choosing. See [Core search examples](aas-core.md#search-examples-for-ambiguous-requests).
 
 ### Install the Essentials pack in Codex CLI
 

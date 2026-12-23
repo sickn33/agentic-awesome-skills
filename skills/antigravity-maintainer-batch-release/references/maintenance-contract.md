@@ -75,6 +75,15 @@ Deleted top-level alias symlinks are evidence-bound only when their canonical ta
 
 ## Guided complete cycle
 
+Review the automatically proposed [skill categories](maintenance-cycle.md#classify-new-skills)
+at intake. Record new IDs on an owner source topic branch using `npm run maintenance:categories -- --write`.
+Review the resulting diff before attestation. Keep one English outcome per skill and
+zero or more specific technologies. Confirm new product names and aliases explicitly.
+Cycle verification reports outstanding placements on the exact protected main
+commit. Keep shared metadata edits out of contributor forks and include pending
+placements in the next owner source batch. Release preparation requires complete
+coverage. A category assignment grants no Core access.
+
 Follow [the complete cycle](maintenance-cycle.md) for source PR batches from timed start through final exact-main verification. Complete that no-release cycle before preparing a release, and keep a separate overall timer for combined publication work. Record blockers once and continue independent PRs; no repeated history investigation without changed evidence. Reuse the supplied host verifier, never ad-hoc MCP scripts.
 
 For maintenance sweeps and the source stage of releases on `strict: true` main,

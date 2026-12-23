@@ -119,6 +119,9 @@ try {
     ['--claude', '--codex'], ['--path', target], ['--path', target, '--migrate-clone'],
     ['--codex', '--tags', ','], ['--codex', '--category', ' , '],
     ['--codex', '--risk', 'safe,safe-'],
+    ['--codex', '--risk', ',safe-'],
+    ['--codex', '--category', 'front-end,frontend-'],
+    ['--codex', '--tags', 'tech-blender,tech-blender-'],
   ];
   for (const args of cases) {
     for (const preview of [[], ['--dry-run']]) {
