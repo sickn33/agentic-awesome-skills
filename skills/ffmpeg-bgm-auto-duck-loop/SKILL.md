@@ -1,10 +1,12 @@
 ---
 name: ffmpeg-bgm-auto-duck-loop
 description: "Loop any short background music track to match voiceover duration locally with FFmpeg: fade-in/fade-out, speech-triggered sidechaincompress auto-ducking, -14 LUFS loudness, and -n writes."
-category: media
+category: audio
+technologies: [aac, ffmpeg, ffprobe, wav]
 risk: critical
-source: community
+source: https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/tree/c107adc11f706711fafdbc393473787505cfa948/skills/ffmpeg-bgm-auto-duck-loop
 source_repo: rhinorescuejason-cpu/ai-video-agent-skills
+upstream_commit: c107adc11f706711fafdbc393473787505cfa948
 source_type: community
 date_added: "2026-12-22"
 author: rhinorescuejason-cpu
@@ -32,7 +34,7 @@ Use this deterministic local FFmpeg workflow when placing a shorter background m
 command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && ffmpeg -version | head -n 1
 ```
 - Local input files `voiceover.wav` and `bgm_loop.wav` in the working directory (or replace filenames with the user's actual paths).
-- Confirmation that the user holds rights or royalty-free permission to use the background music loop.
+- Confirm permission to use both local recordings and write the agreed new outputs. Work in a fresh directory, keep existing files untouched and stop on missing tools or an invalid duration.
 
 ## How It Works
 
@@ -42,24 +44,27 @@ Measure `voiceover.wav` duration with `ffprobe` and compute a 2.0-second trailin
 
 ```bash
 VO_DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 voiceover.wav)
+LC_ALL=C; export LC_ALL
+awk -v d="$VO_DUR" 'BEGIN { exit !(d ~ /^[0-9]+([.][0-9]+)?$/ && d > 0) }' || exit 1
+FADE_LEN=$(awk -v d="$VO_DUR" 'BEGIN { print (d < 2 ? d : 2) }')
 FADE_START=$(awk -v d="$VO_DUR" 'BEGIN { s = d - 2.0; if (s < 0) s = 0; printf "%.3f", s }')
 echo "Voiceover duration: ${VO_DUR}s | BGM fade-out starts at: ${FADE_START}s"
 ```
 
 ### Step 2: Loop BGM, Sidechain-Duck Under Speech, Fade Out & Master Toward `-14 LUFS`
 
-Loop `bgm_loop.wav` with `-stream_loop -1`, trim to exact `${VO_DUR}`, apply `0.6s` fade-in and `2.0s` fade-out, trigger `sidechaincompress` from the high-passed speech track (`highpass=f=80`), mix with `normalize=0`, and write non-destructively (`-n`) into `./audio_mix/`:
+Loop `bgm_loop.wav` with `-stream_loop -1`, trim to exact `${VO_DUR}`, apply `0.6s` fade-in and `2.0s` fade-out, trigger `sidechaincompress` from the high-passed speech track (`highpass=f=80`), mix with `normalize=0`, and write a new stereo file (`-ac 2 -n`) into `./audio_mix/`:
 
 ```bash
-mkdir -p audio_mix
+mkdir audio_mix || exit 1
 ffmpeg -n -i voiceover.wav -stream_loop -1 -i bgm_loop.wav \
   -filter_complex "
     [0:a]aresample=48000,highpass=f=80,asplit=2[vo_mix][vo_sc];
-    [1:a]aresample=48000,atrim=0:${VO_DUR},asetpts=PTS-STARTPTS,volume=0.28,afade=t=in:st=0:d=0.6,afade=t=out:st=${FADE_START}:d=2.0[bgm_trimmed];
+    [1:a]aresample=48000,atrim=0:${VO_DUR},asetpts=PTS-STARTPTS,volume=0.28,afade=t=in:st=0:d=0.6,afade=t=out:st=${FADE_START}:d=${FADE_LEN}[bgm_trimmed];
     [bgm_trimmed][vo_sc]sidechaincompress=threshold=0.03:ratio=6:attack=25:release=320:makeup=1[bgm_ducked];
     [vo_mix][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=11[out]
   " \
-  -map "[out]" -c:a aac -b:a 192k -ar 48000 audio_mix/final_mix_lufs14.m4a
+  -map "[out]" -c:a aac -b:a 192k -ac 2 -ar 48000 audio_mix/final_mix_lufs14.m4a
 ```
 
 *(Optional video mux: to attach the finished mix onto an existing MP4 without re-encoding video frames, add `-i video.mp4` as input `2`, pass `-map 2:v:0 -map "[out]" -c:v copy -shortest -movflags +faststart`, and write `audio_mix/final_video_lufs14.mp4`.)*
@@ -92,7 +97,7 @@ Confirm:
 ## Safety and Side Effects
 
 - **Local only:** Uses only local `ffmpeg`, `ffprobe`, and `awk`; no network calls, external APIs, or accounts are used.
-- **Non-destructive writes:** `risk: critical` because FFmpeg writes local audio files. Step 2 creates `./audio_mix/` and writes `final_mix_lufs14.m4a` with `-n` (no-clobber); input stems are never modified.
+- **Non-destructive writes:** `risk: critical` because FFmpeg writes local audio files. Step 2 requires a fresh working directory, creates `./audio_mix/` and writes `final_mix_lufs14.m4a` with `-n` (no-clobber); input stems are never modified.
 
 ## Sources and Related Skills
 

@@ -1,5 +1,7 @@
 # DroidXRay MCP Tool Cheatsheet (All 14 Built-In Tools)
 
+AAS adaptation, December 23, 2026. This is a parameter reference for the authorized local debug workflow in the parent guide. Use synthetic fixtures only. Skip secrets and real user records. No schema or response authorizes side effects. Confirm the exact change and its cleanup first.
+
 Compact parameter reference locked to DroidXRay `0.1.1` (`docs/06-Domain-Contracts-Spec.md`). Every tool returns a compact JSON string inside MCP `CallToolResult.content[0].text`, strictly bounded to `<= 32_768` UTF-8 bytes by `McpOutputGuard` (with `truncated: true` and pagination hints when exceeded).
 
 ## Quick Index

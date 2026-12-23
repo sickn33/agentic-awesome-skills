@@ -1,7 +1,8 @@
 ---
 name: packshot
 description: "Turn a 3D model file (.glb, .stl, .3mf, .obj, .ply) into a studio product photo or turntable video with one local command."
-category: design
+category: 3d-modeling
+technologies: [3mf, glb, gltf, obj, packshot, ply, stl]
 risk: critical
 source: self
 source_type: self
@@ -19,6 +20,8 @@ license_source: "LICENSE"
 Packshot takes a finished 3D file and writes a photo-like picture of it: framed, lit with soft boxes, on a clean backdrop with a real shadow. It is a small path tracer that runs in the Chrome or Edge already installed, out of sight, on the user's own computer. The model is not uploaded.
 
 Distinction from related skills: `blender-rendering` and `blenderapi-cycles-render` drive Blender and give full control over scenes. Packshot needs no Blender and no scene setup, and does only one thing: a single product on a plain backdrop. Canonical project: https://github.com/ayu2310/packshot.
+
+Supported inputs include GLB, self-contained glTF, STL, 3MF, OBJ and PLY. See the [pinned project guide](https://github.com/ayu2310/packshot/blob/8633e2aeaa8d648f0d87c927bc80fdfd93aeba3b/README.md) for format limits.
 
 ## When to Use
 
@@ -40,13 +43,13 @@ Use the model file the user named. Prefer `.glb`: it is the only one of these fo
 
 ### 2. Take the photo
 
-Tell the user that this downloads and runs the package, then:
+Confirm the model, output path and browser with the user. Get permission before downloading the pinned revision into a temporary directory. Review the package, dependencies, hooks and browser launch settings there. Obtain approval for installation, execution and local writes before using the command below. The `-y` flag skips a package prompt and cannot provide that approval. Prefer an already reviewed local copy.
 
 ```bash
 npx -y github:ayu2310/packshot#8633e2aeaa8d648f0d87c927bc80fdfd93aeba3b model.glb -o photo.png
 ```
 
-An existing `photo.png` is replaced, so choose a new name if the old picture matters. The command refuses to write over the model.
+Choose an unused output path. An existing `photo.png` is replaced, so require explicit permission before overwriting it. The command refuses to write over the model.
 
 ### 3. Look at the picture and correct it
 
