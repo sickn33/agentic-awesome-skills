@@ -66,6 +66,9 @@ try {
     assert.notEqual(turboEnvironment({ PATH: process.env.PATH }).AAS_WEB_TOOLCHAIN, env.AAS_WEB_TOOLCHAIN);
   } finally { process.report.getReport = originalReport; }
   const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../turbo.json'), 'utf8'));
+  // Strict mode must honor a local worker cap and hash it only for tests.
+  assert(config.tasks['app:ci:test'].env.includes('VITEST_MAX_WORKERS'));
+  assert(!config.tasks['app:ci:compile'].env.includes('VITEST_MAX_WORKERS'));
   for (const task of Object.values(config.tasks)) {
     assert(task.inputs.includes('apps/web-app/**'), 'ignored generated public bytes must be inputs');
     assert(task.inputs.includes('tools/lib/**'));

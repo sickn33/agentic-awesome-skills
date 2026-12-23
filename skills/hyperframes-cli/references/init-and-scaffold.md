@@ -7,13 +7,13 @@ Scaffolding commands. Use these instead of creating files by hand — they set u
 ## init
 
 ```bash
-npx hyperframes init my-video --skip-skills                      # centered blank (TTY: wizard)
-npx hyperframes init my-video --skip-skills --example warm-grain # pick an example
-npx hyperframes init my-video --skip-skills --resolution portrait
-npx hyperframes init my-video --skip-skills --video clip.mp4     # with video file
-npx hyperframes init my-video --skip-skills --audio track.mp3    # with audio file
-npx hyperframes init my-video --skip-skills --tailwind           # Tailwind v4 browser runtime
-npx hyperframes init my-video --skip-skills --non-interactive    # CI — flag-only, same blank
+hyperframes init my-video --skip-skills                      # centered blank (TTY: wizard)
+hyperframes init my-video --skip-skills --example warm-grain # pick an example
+hyperframes init my-video --skip-skills --resolution portrait
+hyperframes init my-video --skip-skills --video clip.mp4     # with video file
+hyperframes init my-video --skip-skills --audio track.mp3    # with audio file
+hyperframes init my-video --skip-skills --tailwind           # Tailwind v4 browser runtime
+hyperframes init my-video --skip-skills --non-interactive    # CI — flag-only, same blank
 ```
 
 **Default depends on TTY**: in a terminal, the CLI prompts for example/options (default: centered blank). Outside a TTY (CI, agents, piped output) it auto-switches to non-interactive and scaffolds that blank. Pass `--example` only to start from a named example. Pass `--non-interactive` to force flag-only mode on a TTY.
@@ -24,7 +24,7 @@ Other useful flags:
 
 - `--resolution` — preset: `landscape` (1920×1080), `portrait` (1080×1920), `landscape-4k`, `portrait-4k`, `square` (1080×1080), `square-4k`. Aliases: `1080p`, `4k`, `uhd`, `1080p-square`, `4k-square`.
 - `--skill=<slug>` — record the owning skill (e.g. `hyperframes`) in `hyperframes.json`, so every later render of this project — re-renders, `npm run render`, `--batch` — is attributed to it on usage telemetry without re-passing the flag. You rarely pass it by hand.
-- `--skip-skills` — leave AI coding skills alone: `init` does not install the core set. `HYPERFRAMES_SKIP_SKILLS=1` does the same. Always pass it: without it `init` installs any missing core skill, and installing skills is the person's step. When a core skill is missing, tell the person they can install it with `npx hyperframes skills update`.
+- `--skip-skills` — leave AI coding skills alone: `init` does not install the core set. `HYPERFRAMES_SKIP_SKILLS=1` does the same. Always pass it: without it `init` installs any missing core skill, and installing skills is the person's step. When a core skill is missing, tell the person they can install it with `hyperframes skills update`.
 - `--skip-transcribe` — don't auto-transcribe `--audio` / `--video` with Whisper.
 - `--model`, `--language` — Whisper model / language for the auto-transcription.
 
@@ -40,15 +40,15 @@ When `--audio` or `--video` is supplied, `init` transcribes the file with Whispe
 ## capture
 
 ```bash
-npx hyperframes capture https://stripe.com                  # scaffold from a website
-npx hyperframes capture https://linear.app -o linear-video  # custom output directory
-npx hyperframes capture https://example.com --json          # JSON output for agents
-npx hyperframes capture https://example.com --skip-assets   # skip image/SVG download
-npx hyperframes capture https://example.com --skip-vision   # skip optional AI captions
-npx hyperframes capture https://example.com --max-screenshots 12
-npx hyperframes capture https://example.com --timeout 60000 # page-load timeout in ms
-npx hyperframes capture https://example.com --capture-budget 90000 # post-navigation budget
-HYPERFRAMES_CAPTURE_PROXY=http://127.0.0.1:3128 npx hyperframes capture https://example.com # behind an egress proxy
+hyperframes capture https://stripe.com                  # scaffold from a website
+hyperframes capture https://linear.app -o linear-video  # custom output directory
+hyperframes capture https://example.com --json          # JSON output for agents
+hyperframes capture https://example.com --skip-assets   # skip image/SVG download
+hyperframes capture https://example.com --skip-vision   # skip optional AI captions
+hyperframes capture https://example.com --max-screenshots 12
+hyperframes capture https://example.com --timeout 60000 # page-load timeout in ms
+hyperframes capture https://example.com --capture-budget 90000 # post-navigation budget
+HYPERFRAMES_CAPTURE_PROXY=http://127.0.0.1:3128 hyperframes capture https://example.com # behind an egress proxy
 ```
 
 Captures a live URL as an editable HyperFrames project: screenshots become layered scenes, assets are downloaded locally, and the result is a normal project you can `lint` / `preview` / `render`. Use this when the user supplies a URL as the starting point for a video.
@@ -72,4 +72,4 @@ into a fresh output directory; never merge or reuse a blocked attempt's partial 
 
 ## skills
 
-`npx hyperframes skills` is the person's one-time setup: it adds the HyperFrames skill pack (/hyperframes with its references, /hyperframes-cli, /hyperframes-registry, /media-use, /figma, /slideshow, /remotion-to-hyperframes, /reverse-any-video, /style-sampling) to the local AI coding environment so agents follow the framework conventions. Skills are versioned with the CLI; after a HyperFrames upgrade the person can refresh them with `npx hyperframes skills update`. Tell them when that applies; do not run it yourself.
+`hyperframes skills` is the person's one-time setup: it adds the HyperFrames skill pack (/hyperframes with its references, /hyperframes-cli, /hyperframes-registry, /media-use, /figma, /slideshow, /remotion-to-hyperframes, /reverse-any-video, /style-sampling) to the local AI coding environment so agents follow the framework conventions. Skills are versioned with the CLI; after a HyperFrames upgrade the person can refresh them with `hyperframes skills update`. Tell them when that applies; do not run it yourself.

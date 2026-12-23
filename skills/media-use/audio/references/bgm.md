@@ -1,23 +1,25 @@
 # Background music (BGM)
 
-One music bed per composition, produced by the shared audio engine (`scripts/audio.mjs` → `scripts/lib/bgm.mjs`). Two routes, chosen by the engine's one switch — whether a HeyGen credential is present:
+One music bed per composition, produced by the shared audio engine (`scripts/audio.mjs` → `scripts/lib/bgm.mjs`). Two routes:
 
-- **HeyGen retrieval — the default when credentialed.** Search HeyGen's music catalog by mood, download the top track. No generation; same isolated HyperFrames credential or explicit API key as TTS.
-- **Local generation (Lyria → MusicGen) — the fallback when there is no credential** (or when asked for explicitly). Generate a WAV from a mood prompt. There is **no `npx hyperframes bgm` command**; the engine spawns `scripts/lyria-recipe.py` or an inline MusicGen script directly.
+- **HeyGen retrieval — requires `--bgm-mode retrieve`, even when signed in.** Search HeyGen's music catalog by mood, download the top track. No generation; same isolated HyperFrames credential or explicit API key as TTS.
+- **Local generation — select `--bgm-mode generate`.** **Local MusicGen is the default generator; Google Lyria is used only when explicitly selected with `--bgm-provider lyria`.** Generate a WAV from a mood prompt. There is **no `hyperframes bgm` command**; the engine spawns `scripts/lyria-recipe.py` or an inline MusicGen script directly. No automatic `pip install`: dependencies must be preinstalled in a separate approved Python environment (`HYPERFRAMES_PYTHON`). Model downloads happen only with explicit opt-in (`MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` or `--allow-model-download`); otherwise MusicGen uses a cached model (`local_files_only`).
 
-> **Run the Preflight first — no credential is not a green light to silently generate locally.** Before generating, complete the sign-in **Preflight** (see `../../SKILL.md` → Preflight): run `npx hyperframes auth status`, recommend signing in, and **STOP for the user's choice** (sign in for HeyGen's music library, or continue offline with local generation). This applies to a one-off "generate a BGM" request just as much as inside a full workflow.
+> Confirm the chosen route before contacting a service. Local generation needs no HeyGen login. Missing credentials or a failed lookup never authorize another provider.
 
 ## Driving it from the request
 
-`audio_request.json` → `bgm: { mode?, query?, prompt? }`:
+`audio_request.json` → `bgm: { mode?, provider?, query?, prompt? }`:
 
-- **`mode`** — `retrieve | generate | none`. Omit for **auto** (retrieve when credentialed, else generate). An **explicit** `retrieve` is strict: no credential ⇒ skip, never a detached generate (so a caller with no `wait-bgm` step can't get a pending job it won't await).
+- **`mode`** — omit for no music. Use `generate` for local generation or `none` to disable music. A request to retrieve from HeyGen requires `--bgm-mode retrieve` and never falls back to generation.
+- **`provider`** — local `musicgen` by default for generation. Lyria always requires `--bgm-provider lyria` after approval for costs and disclosure of the prompt.
+- The model stays offline unless the caller passes `--allow-model-download` or sets `MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1`. A request file cannot set this permission.
 - **`query`** — the mood, used for retrieval and as a fallback prompt seed (e.g. a storyboard's `music:` field, falling back to `message` → `arc` → `"calm cinematic underscore"`).
 - **`prompt`** — an explicit full prompt for generation; omit and the engine infers one (see Mood inference). Optional `blob` / `archetype` / `arc` feed that inference.
 
 Both routes keep a file of yours already at the output name: the engine writes the next free name (`track-2.mp3`), reports it as an anomaly, and `bgm.path` carries the real path.
 
-## HeyGen retrieval (default)
+## HeyGen retrieval (explicit only)
 
 `searchSounds(query, "music", { limit: 5 })` → `GET /audio/sounds?query=<mood>&type=music&limit=5`. Take the top result (ranked by `score`), download its presigned `audio_url` → `assets/bgm/track.mp3`. Synchronous. No match → skip (BGM is optional; never fail the render over it). Cue written to `audio_meta.json`:
 
@@ -35,16 +37,16 @@ Both routes keep a file of yours already at the output name: the engine writes t
 
 For short launch videos, do not assume the beginning of the retrieved file is the best edit point. Check the opening against later five-second sections. If the track starts with a quiet build but a later section has a stronger, clean musical entrance, trim from that section and apply a short fade-in and longer fade-out. Repeat this check whenever the composition duration changes; the final music file must cover the full cut without a silent tail.
 
-## Local generation (fallback) — Lyria → MusicGen
+## Local generation (fallback) — MusicGen default, Lyria explicit
 
 Spawned **detached** so voice work isn't blocked; `audio_meta.bgm_pending: true` and `bgm_pid` / `bgm_log` are set until it finishes. **Run `scripts/wait-bgm.mjs` before assembling** — it polls the output file / process / log, detects crashes, and writes `bgm_status.json` (`status: ready | failed | timeout | disabled`). A failed/absent track is simply omitted; it never blocks voice/SFX.
 
 | Order | Provider                             | Env / deps                                                                            | Speed                                   | Quality                     |
 | ----- | ------------------------------------ | ------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------- |
-| 1     | Google Lyria RealTime                | `$GEMINI_API_KEY` or `$GOOGLE_API_KEY` + `google-genai` (auto-installed on demand)    | Real-time stream (≈ requested duration) | Production-grade            |
-| 2     | MusicGen (`facebook/musicgen-small`) | Python `transformers + torch + soundfile + numpy` (~300 MB first run; auto-installed) | Slow on CPU; fast on Apple MPS / CUDA   | Decent; prompt-only control |
+| 1     | MusicGen (`facebook/musicgen-small`) | Python `transformers + torch + soundfile + numpy` (~300 MB model; preinstall deps)    | Slow on CPU; fast on Apple MPS / CUDA   | Decent; prompt-only control |
+| 2     | Google Lyria RealTime (explicit)     | `$GEMINI_API_KEY` or `$GOOGLE_API_KEY` + preinstalled `google-genai python-dotenv`    | Real-time stream (≈ requested duration) | Production-grade            |
 
-Output → `assets/bgm/track.wav`, target = total voice duration. MusicGen generates **one** seed clip (≤28–30s, under the decoder's positional limit) then crossfade-loops it up to the target (or trims down if shorter), avoiding per-segment seams. Backend selection is by what can actually **run**: Lyria only when `import google.genai` succeeds, else MusicGen; if neither can be made to run, BGM is skipped (voice + SFX still render).
+Output → `assets/bgm/track.wav`, target = total voice duration. MusicGen generates **one** seed clip (≤28–30s, under the decoder's positional limit) then crossfade-loops it up to the target (or trims down if shorter), avoiding per-segment seams. Dependencies must be installed beforehand into a separate approved Python environment named by `HYPERFRAMES_PYTHON`; the engine never runs `pip` automatically and stops gracefully with setup guidance. Backend selection is explicit: only `--bgm-provider lyria` (key + recipe + importable `google.genai`) runs Lyria; otherwise MusicGen (`import transformers, soundfile, torch, numpy`). If the selected backend's dependencies are missing, BGM is disabled with guidance (voice + SFX still render). MusicGen model download requires explicit opt-in; otherwise `local_files_only` is used and an uncached model fails gracefully with guidance.
 
 ## Mood inference (the generate prompt)
 
@@ -68,8 +70,10 @@ The engine bakes BPM / scale into the **prompt text** (via the inference above) 
 | Failure                                       | Behavior                                                                                 |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | No music match (retrieve)                     | `bgm: null`, anomaly logged. Render proceeds without BGM.                                |
-| Explicit `retrieve`, no credential            | Skipped (no silent generate fallback). Use `mode: generate` or omit `mode` for auto.     |
-| Neither Lyria nor MusicGen can run (generate) | `bgm` disabled with a `pip install …` hint. Voice + SFX still render.                    |
+| Explicit `retrieve`, no credential            | Skipped (no silent generate fallback). Use `--bgm-mode generate` only after approval for local generation.     |
+| Selected generator deps missing (generate)    | `bgm` disabled with separate approved Python environment + `uv pip install …` guidance; no automatic `pip`. Voice + SFX still render. |
+| Lyria key present but provider omitted        | Local MusicGen is used; Lyria is never chosen merely because a key exists.               |
+| MusicGen model not cached, no download opt-in | Detached script fails fast (`local_files_only`) with guidance; set `MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` / `--allow-model-download`. |
 | Generate still rendering at assemble time     | `bgm_pending: true`; `wait-bgm.mjs` waits/checks and writes `bgm_status.json` first.     |
 | Generate crashed                              | `wait-bgm.mjs` → `bgm_status.json { status: "failed" }`; the `<audio>` track is omitted. |
 

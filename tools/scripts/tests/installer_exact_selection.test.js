@@ -157,6 +157,12 @@ try {
     }),
     "utf8",
   );
+  // Actual entries, not stale manifest claims, decide additions and replacements.
+  for (const entry of ["docs", "frontend-design", "legacy-skill"]) {
+    fs.mkdirSync(path.join(existingTarget, entry));
+  }
+  const missing = installer.buildDryRunTargetPlan({ path: existingTarget }, ["shared-one"]);
+  assert.deepStrictEqual(missing.additions, ["shared-one"]);
   const plan = installer.buildDryRunPlan(
     pinnedRef,
     [
@@ -165,9 +171,14 @@ try {
     ],
     ["game-development/2d-games", "frontend-design", "docs"],
   );
+  assert.deepStrictEqual(plan.targets[0].additions, ["game-development/2d-games"]);
+  assert.deepStrictEqual(plan.targets[0].replacements, ["docs", "frontend-design"]);
+  assert.deepStrictEqual(plan.targets[0].installOrUpdate, ["docs", "frontend-design", "game-development/2d-games"]);
   assert.deepStrictEqual(plan.targets[0].remove, ["legacy-skill"]);
   assert.deepStrictEqual(plan.targets[0].ignoredUnsafeManifestEntries, ["../outside"]);
   assert.strictEqual(plan.targets[1].targetExists, false);
+  assert.deepStrictEqual(plan.targets[1].additions, ["docs", "frontend-design", "game-development/2d-games"]);
+  assert.deepStrictEqual(plan.targets[1].replacements, []);
   const output = [];
   const originalLog = console.log;
   console.log = (message) => output.push(String(message));
@@ -182,38 +193,34 @@ try {
   assert.match(output.join("\n"), new RegExp(existingTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(output.join("\n"), /Exact skill set \(2\):/);
   assert.match(output.join("\n"), /frontend-design/);
-  assert.match(output.join("\n"), /remove stale managed entries \(1\)/i);
+  assert.match(output.join("\n"), /additions \(1\):/);
+  assert.match(output.join("\n"), /replacements \(2\):/);
+  assert.match(output.join("\n"), /remove stale managed entries \(1\) \(managed removals\)/i);
   assert.match(output.join("\n"), /legacy-skill/);
   assert.match(output.join("\n"), /ignored unsafe manifest entry: \.\.\/outside/i);
 
   // Exercise the real CLI boundary with a deterministic fake git clone. This
   // proves --dry-run returns before installForTarget can mutate either an
   // existing target or a missing one.
-  const fakeBin = path.join(tmpRoot, "fake-bin");
-  fs.mkdirSync(fakeBin, { recursive: true });
-  const fakeGit = path.join(fakeBin, "git");
-  fs.writeFileSync(
-    fakeGit,
-    `#!/usr/bin/env node
-const fs = require("fs");
-const args = process.argv.slice(2);
-if (args[0] === "clone") {
-  const destination = args[args.length - 1];
-  fs.appendFileSync(process.env.FAKE_GIT_LOG, JSON.stringify(args) + "\\n");
-  fs.cpSync(process.env.FAKE_GIT_SOURCE, destination, { recursive: true, force: true });
-} else if (args[0] === "-C" && args[2] === "rev-parse" && args[3] === "HEAD") {
-  process.stdout.write(process.env.FAKE_GIT_HEAD + "\\n");
-} else if (args[0] === "-C" && args.slice(2).join(" ") === "sparse-checkout set --cone skills") {
-  fs.appendFileSync(process.env.FAKE_GIT_LOG, JSON.stringify(args) + "\\n");
-  if (process.env.FAKE_SPARSE_FAILURE === "1") process.exitCode = 2;
-} else {
-  process.exitCode = 1;
-}
-`,
-    "utf8",
-  );
-  fs.chmodSync(fakeGit, 0o755);
-
+  const fakeGit = path.join(tmpRoot, "fake-git.cjs");
+  fs.writeFileSync(fakeGit, "(" + function installGitFixture() {
+    const file = require("node:fs");
+    require("node:child_process").spawnSync = (cmd, args) => {
+      if (cmd !== "git") throw new Error("Unexpected executable " + cmd);
+      if (args[0] === "-C" && args.slice(2).join(" ") === "rev-parse HEAD") {
+        return { status: 0, stdout: process.env.FAKE_GIT_HEAD };
+      }
+      file.appendFileSync(process.env.FAKE_GIT_LOG, JSON.stringify(args) + "\n");
+      if (args[0] === "clone") {
+        file.cpSync(process.env.FAKE_GIT_SOURCE, args.at(-1), { recursive: true, force: true });
+      } else if (args[0] === "-C" && args.slice(2).join(" ") === "sparse-checkout set --cone skills") {
+        if (process.env.FAKE_SPARSE_FAILURE === "1") return { status: 2 };
+      } else {
+        throw new Error("Unexpected git invocation");
+      }
+      return { status: 0 };
+    };
+  }.toString() + ")();");
   const fakeGitLog = path.join(tmpRoot, "fake-git-log.jsonl");
   const fakeReleaseHead = "1111111111111111111111111111111111111111";
   const cliEnv = {
@@ -221,11 +228,21 @@ if (args[0] === "clone") {
     FAKE_GIT_SOURCE: repoRoot,
     FAKE_GIT_LOG: fakeGitLog,
     FAKE_GIT_HEAD: fakeReleaseHead,
-    PATH: `${fakeBin}${path.delimiter}${process.env.PATH || ""}`,
+    NODE_OPTIONS: "--require " + JSON.stringify(fakeGit),
   };
   const installerPath = path.resolve(__dirname, "..", "..", "bin", "install.js");
   const releasePin = ["--tag", pinnedRef, "--commit", fakeReleaseHead];
   const beforeDryRunEntries = fs.readdirSync(existingTarget).sort();
+  // The release may be edited. A tag alone may discover a SHA but cannot authorize a copy.
+  const unpinned = spawnSync(process.execPath, [
+    installerPath, "--path", existingTarget, "--tag", pinnedRef, "--skills", "frontend-design",
+  ], { encoding: "utf8", env: cliEnv });
+  assert.strictEqual(unpinned.status, 1);
+  assert.match(unpinned.stderr, /requires --commit/);
+  assert.strictEqual(fs.existsSync(fakeGitLog), false);
+  assert.deepStrictEqual(fs.readdirSync(existingTarget).sort(), beforeDryRunEntries);
+  assert.throws(() => installer.getInstallEntries(repoRoot, installer.buildInstallSelectors({ tagsArg: "absent-" })),
+    /Exclusions matched no skills/);
   const dryRun = spawnSync(
     process.execPath,
     [installerPath, "--path", existingTarget, ...releasePin, "--skills", "frontend-design", "--dry-run"],
@@ -304,6 +321,21 @@ if (args[0] === "clone") {
     assert.deepStrictEqual(fs.readdirSync(firstTarget), ["first-sentinel.txt"]);
     assert.strictEqual(fs.readFileSync(firstSentinel, "utf8"), "first stays");
   }
+  for (const [selection, expected] of [[["--all"], 5], [["--tags", "shared-"], 3]]) {
+    const preview = spawnSync(process.execPath,
+      [installerPath, "--path", absentTarget, "--tag", pinnedRef, "--dry-run", ...selection],
+      { encoding: "utf8", env: cliEnv });
+    assert.strictEqual(preview.status, 0, preview.stderr);
+    assert.ok(preview.stdout.includes("Exact skill set (" + expected + ")"));
+    assert.ok(preview.stdout.includes("--commit " + fakeReleaseHead));
+    assert.strictEqual(fs.existsSync(absentTarget), false);
+  }
+  const moved = spawnSync(process.execPath,
+    [installerPath, "--path", absentTarget, ...releasePin, "--skills", "frontend-design"],
+    { encoding: "utf8", env: { ...cliEnv, FAKE_GIT_HEAD: "2".repeat(40) } });
+  assert.strictEqual(moved.status, 1);
+  assert.match(moved.stderr, /Release identity mismatch/);
+  assert.strictEqual(fs.existsSync(absentTarget), false);
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

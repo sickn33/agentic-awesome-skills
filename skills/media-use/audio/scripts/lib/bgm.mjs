@@ -1,15 +1,20 @@
-// bgm.mjs — background music for the media audio engine. Two routes, gated the
-// same way as TTS/SFX:
+// bgm.mjs — background music for the media audio engine. Two routes, both with
+// explicit boundaries:
 //
-//   retrieve (default when HeyGen is configured) — search HeyGen's music library
-//        by mood, download the top track. Synchronous. assets/bgm/track.mp3.
-//   generate (the alternative; the automatic choice when HeyGen is absent) —
-//        Lyria (cloud, $GEMINI_API_KEY/$GOOGLE_API_KEY + google-genai) preferred,
-//        else local MusicGen (facebook/musicgen-small via transformers). Spawned
-//        DETACHED so the engine can return while audio renders; the caller marks
-//        bgm_pending and runs wait-bgm.mjs before assembling. assets/bgm/track.wav.
+//   retrieve — search HeyGen's music library by mood, download the top track.
+//        Synchronous. assets/bgm/track.mp3. Requested with mode "retrieve" or
+//        when mode is omitted and a HeyGen credential is present.
+//   generate — local MusicGen by default; Google Lyria only when explicitly
+//        requested via provider "lyria" (cloud: $GEMINI_API_KEY/$GOOGLE_API_KEY
+//        + preinstalled google-genai). MusicGen needs preinstalled
+//        transformers/torch/soundfile/numpy and uses a cached model unless
+//        model download is explicitly opted in. Spawned DETACHED so the engine
+//        can return while audio renders; the caller marks bgm_pending and runs
+//        wait-bgm.mjs before assembling. assets/bgm/track.wav.
 //
-// Missing/failed BGM never blocks a render.
+// No automatic pip install and no silent model download: missing dependencies
+// or an uncached model stop gracefully with setup guidance. Missing/failed BGM
+// never blocks a render.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, openSync, closeSync, rmSync } from "node:fs";
@@ -20,6 +25,7 @@ import { pythonInvocation } from "./python.mjs";
 
 const r3 = (x) => Number(x.toFixed(3));
 const lyriaKey = () => process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+export const allowModelDownload = () => process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD === "1";
 
 import { bgmDefaultVolume } from "./bgm-volume.mjs";
 export { BGM_BED_VOLUME, BGM_SILENT_VOLUME, bgmDefaultVolume } from "./bgm-volume.mjs";
@@ -34,15 +40,23 @@ function pyOk(probe) {
   const { cmd, args } = pythonInvocation(["-c", probe]);
   return spawnSync(cmd, args, { stdio: "ignore" }).status === 0;
 }
-// `python -m pip`, not a bare `pip` binary: a Homebrew/system Python often
-// exposes only `python3`/`pip3` on PATH, so a plain `pip` spawn silently
-// no-ops (ENOENT) and the documented "auto-installed on demand" path never
-// actually installs. `-m pip` also guarantees the packages land in the SAME
-// interpreter pyOk() probes — a bare `pip`/`pip3` could resolve to a
-// different Python installation than `python3` if more than one is on PATH.
-function pipInstall(deps) {
-  const { cmd, args } = pythonInvocation(["-m", "pip", "install", "-q", ...deps]);
-  return spawnSync(cmd, args, { stdio: "ignore" }).status === 0;
+
+// Guidance only: packages must be installed into a separate approved Python
+// environment by the caller/agent; this module never runs pip.
+function setupGuidance(deps) {
+  return (
+    `install ${deps.join(" ")} in a separate approved Python environment ` +
+    `(for example: uv venv ~/.venvs/media-use && VIRTUAL_ENV=~/.venvs/media-use uv pip install ${deps.join(" ")}) ` +
+    `and point HYPERFRAMES_PYTHON at its interpreter; media-use does not install packages automatically`
+  );
+}
+
+export function musicgenSetupGuidance() {
+  return setupGuidance(BGM_PY_DEPS);
+}
+
+export function lyriaSetupGuidance() {
+  return setupGuidance(LYRIA_PY_DEPS);
 }
 
 // ── retrieval (HeyGen music library) ──────────────────────────────────────────
@@ -103,7 +117,7 @@ export function inferBgmPrompt({ blob = "", archetype = "", arc = "", userPrompt
   return `${base}, BPM ${bpm}, MAJOR`;
 }
 
-// ── generation (Lyria → MusicGen, detached) ──────────────────────────────────
+// ── generation (MusicGen local by default; Lyria only when explicit) ─────────
 // Returns a bgmMeta the caller folds into audio_meta:
 //   { path, mode, volume, provider, pid, log, target_duration_s, seed_duration_s,
 //     loop_count, pending:true }  on success, or  { disabled:true, reason }.
@@ -115,25 +129,53 @@ export function generateBgmDetached({
   seedSeconds = 28,
   hasVoice,
   anomalies,
+  provider = null,
+  allowModelDownload: allowDownload,
 }) {
+  const requested = !provider || provider === "auto" ? "musicgen" : provider;
+  if (requested !== "musicgen" && requested !== "lyria") {
+    return {
+      disabled: true,
+      reason: `unknown BGM provider "${provider}" (use "musicgen" or "lyria"); no track generated`,
+    };
+  }
+
   const rel = agentWritePath(hyperframesDir, "assets/bgm/track.wav", { anomalies });
   const abs = join(hyperframesDir, rel);
+  const baseMeta = { path: rel, mode: null, volume: bgmDefaultVolume(hasVoice), pending: true };
+  const targetS = Math.max(1, durationS);
+
+  if (requested === "lyria") {
+    if (!lyriaKey()) {
+      return {
+        disabled: true,
+        reason: `Lyria requested but neither GEMINI_API_KEY nor GOOGLE_API_KEY is set; no track generated`,
+      };
+    }
+    if (!lyriaRecipe || !existsSync(lyriaRecipe)) {
+      return {
+        disabled: true,
+        reason: `Lyria requested but lyria-recipe.py was not found; pass --lyria-recipe or install it; no track generated`,
+      };
+    }
+    if (!pyOk(LYRIA_PY_PROBE)) {
+      return {
+        disabled: true,
+        reason: `Lyria requested but its Python dependencies are missing; ${lyriaSetupGuidance()}`,
+      };
+    }
+  } else if (!pyOk(BGM_PY_PROBE)) {
+    return {
+      disabled: true,
+      reason: `local MusicGen dependencies are missing; ${musicgenSetupGuidance()}`,
+    };
+  }
+
   mkdirSync(join(hyperframesDir, "assets", "bgm"), { recursive: true });
   const log = join(hyperframesDir, "assets", "bgm", `bgm-${Date.now()}.log`);
-  const targetS = Math.max(1, durationS);
-  const baseMeta = { path: rel, mode: null, volume: bgmDefaultVolume(hasVoice), pending: true };
-
-  const lyriaConfigured = !!lyriaKey() && !!lyriaRecipe && existsSync(lyriaRecipe);
-
-  // Make a backend runnable: prefer Lyria when configured (install google-genai
-  // on demand), else ensure local MusicGen deps. Installs are synchronous here —
-  // generation itself is detached, so the engine still returns promptly.
-  if (lyriaConfigured && !pyOk(LYRIA_PY_PROBE)) pipInstall(LYRIA_PY_DEPS);
-  const useLyria = lyriaConfigured && pyOk(LYRIA_PY_PROBE);
-  if (!useLyria && !pyOk(BGM_PY_PROBE)) pipInstall(BGM_PY_DEPS);
-
   const fd = openSync(log, "w");
-  if (useLyria) {
+
+  if (requested === "lyria") {
     const { cmd, args } = pythonInvocation([
       lyriaRecipe,
       "--output",
@@ -157,39 +199,36 @@ export function generateBgmDetached({
     };
   }
 
-  if (pyOk(BGM_PY_PROBE)) {
-    const seedS = Math.min(Math.max(seedSeconds, 10), 30);
-    const loops = targetS > seedS ? Math.ceil(targetS / seedS) : 1;
-    const script = musicgenScript({ prompt, abs, targetS, seedS });
-    const { cmd, args } = pythonInvocation(["-c", script]);
-    rmSync(abs, { force: true });
-    const proc = spawn(cmd, args, { detached: true, stdio: ["ignore", fd, fd] });
-    proc.unref();
-    closeSync(fd);
-    return {
-      ...baseMeta,
-      mode: targetS > seedS ? "detached-seed-loop" : "detached-seed-trim",
-      provider: "musicgen",
-      pid: proc.pid,
-      log,
-      target_duration_s: r3(targetS),
-      seed_duration_s: seedS,
-      loop_count: loops,
-    };
-  }
-
+  const downloadOk = allowDownload ?? allowModelDownload();
+  const seedS = Math.min(Math.max(seedSeconds, 10), 30);
+  const loops = targetS > seedS ? Math.ceil(targetS / seedS) : 1;
+  const script = musicgenScript({
+    prompt,
+    abs,
+    targetS,
+    seedS,
+    allowModelDownload: downloadOk,
+  });
+  const { cmd, args } = pythonInvocation(["-c", script]);
+  rmSync(abs, { force: true });
+  const proc = spawn(cmd, args, { detached: true, stdio: ["ignore", fd, fd] });
+  proc.unref();
   closeSync(fd);
   return {
-    disabled: true,
-    reason: lyriaConfigured
-      ? `Lyria configured but google-genai uninstallable, and local MusicGen unavailable (pip install ${BGM_PY_DEPS.join(" ")})`
-      : `no Lyria key/recipe and local MusicGen deps unavailable (pip install ${BGM_PY_DEPS.join(" ")})`,
+    ...baseMeta,
+    mode: targetS > seedS ? "detached-seed-loop" : "detached-seed-trim",
+    provider: "musicgen",
+    pid: proc.pid,
+    log,
+    target_duration_s: r3(targetS),
+    seed_duration_s: seedS,
+    loop_count: loops,
   };
 }
 
 // Inline MusicGen: generate ONE seed clip (≤30s to stay under the decoder's
 // positional limit), then trim it down or crossfade-loop it up to the target.
-function musicgenScript({ prompt, abs, targetS, seedS }) {
+function musicgenScript({ prompt, abs, targetS, seedS, allowModelDownload = false }) {
   return `
 import math, os, sys, traceback
 from pathlib import Path
@@ -201,6 +240,7 @@ prompt = ${JSON.stringify(prompt)}
 out_path = ${JSON.stringify(abs)}
 target_s = float(${targetS.toFixed(3)})
 seed_s = float(${seedS.toFixed(3)})
+allow_download = ${allowModelDownload ? "True" : "False"}
 token_rate = 50
 crossfade_s = 0.3
 
@@ -227,8 +267,8 @@ def loop_crossfade(seed, target_len, xf):
 
 try:
     Path(os.path.dirname(out_path)).mkdir(parents=True, exist_ok=True)
-    processor = AutoProcessor.from_pretrained("facebook/musicgen-small")
-    model = MusicgenForConditionalGeneration.from_pretrained("facebook/musicgen-small")
+    processor = AutoProcessor.from_pretrained("facebook/musicgen-small", local_files_only=not allow_download)
+    model = MusicgenForConditionalGeneration.from_pretrained("facebook/musicgen-small", local_files_only=not allow_download)
     model.eval()
     sr = int(model.config.audio_encoder.sampling_rate)
     gen_s = min(seed_s, target_s)
@@ -252,6 +292,9 @@ try:
     sf.write(out_path, final, sr)
     print(f"[musicgen] wrote {out_path} samples={final.shape[0]} sr={sr}", flush=True)
 except Exception:
-    traceback.print_exc(); sys.exit(1)
+    traceback.print_exc()
+    if not allow_download:
+        print("[musicgen] facebook/musicgen-small is not cached and model download was not opted in; set MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1 (or bgm.allow_model_download=true / --allow-model-download) to allow it.", flush=True)
+    sys.exit(1)
 `;
 }

@@ -26,7 +26,7 @@ HyperFrames owns media _playback_; media-use owns everything else. Each row is e
 Use `resolve --stats` for a local, shareable report over the current project's `.media/` manifest, the global `~/.media/` cache, and local resolve misses. Human output is compact; add `--json` for a single machine-readable object, and `--days N` to window timestamped records.
 
 ```bash
-npx hyperframes media-use resolve --stats --project . --days 7
+hyperframes media-use resolve --stats --project . --days 7
 # media-use stats
 # total resolves: 12
 # misses: 2
@@ -35,16 +35,21 @@ npx hyperframes media-use resolve --stats --project . --days 7
 
 ## Telemetry
 
-`resolve` and the edit tools (transcribe / transcript-cut / audio-duck) send a
-usage event to PostHog (`scripts/lib/telemetry.mjs`), so we can see which
-capabilities are actually used. It is anonymous until you sign in to HeyGen
-(see Privacy below). It records only the media TYPE, the
-resolution SOURCE, and the winning PROVIDER: never the intent text, file names,
-or paths, and `$ip:null` so no IP is stored. Best-effort and non-blocking (a
-resolve never waits on or fails from telemetry).
+media-use usage telemetry is **strictly opt-in** (`scripts/lib/telemetry.mjs`):
+it fails closed with no settings and sends nothing unless `MEDIA_USE_TELEMETRY=1`
+is set explicitly. Only then does it send an anonymous event to PostHog with a
+random per-process id and coarse properties only: media TYPE, resolution
+SOURCE, and winning PROVIDER — never intent text, file names, paths, or any
+account/profile data (no email, username, or `$identify`). `$ip:null` so no IP
+is stored. Best-effort and non-blocking (a resolve never waits on or fails from
+telemetry).
 
-Opt out with `DO_NOT_TRACK=1` or `HYPERFRAMES_NO_TELEMETRY=1` (also off in CI and
-dev). Same public PostHog project key and opt-outs as the `hyperframes` CLI.
+Every existing opt-out wins over the dedicated opt-in: `DO_NOT_TRACK=1`,
+`HYPERFRAMES_NO_TELEMETRY=1`, CI/dev, and shared config
+`telemetryEnabled: false`. The shared `hyperframes` config does not opt
+media-use in by itself. Without `MEDIA_USE_TELEMETRY=1`, media-use does not
+read the shared config, credentials/profile, create IDs, write config, or call
+PostHog.
 
 HeyGen request tagging: every generating `heygen` call (TTS, avatar video, catalog
 search) carries the allowlisted `X-HeyGen-Client-Source: media-use` header, sourced
@@ -54,9 +59,9 @@ so a future call site can't silently ship untagged. Read-only discovery calls
 
 ## Privacy
 
-media-use uses the same shared install id as the `hyperframes` CLI/studio
-(`~/.hyperframes/config.json`). When you are signed in to HeyGen, usage is
-linked to your HeyGen account (keyed on an id derived from your username, with
-your email and username stored on it), matching the CLI behavior. The events stay coarse: media type, source, provider, and
-small counts only; intent text and paths stay local. Disable telemetry with
-`HYPERFRAMES_NO_TELEMETRY=1` or `DO_NOT_TRACK=1`.
+media-use telemetry is anonymized even when opted in: it does not share the
+shared `hyperframes` install id and does not link to a HeyGen account. Events
+stay coarse: media type, source, provider, and small counts only; intent text
+and paths stay local. Opt in with `MEDIA_USE_TELEMETRY=1`; opt out with
+`HYPERFRAMES_NO_TELEMETRY=1` or `DO_NOT_TRACK=1` (or shared
+`telemetryEnabled: false`).

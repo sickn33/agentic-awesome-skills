@@ -136,12 +136,12 @@ If a skill saved you time, you can help us review new submissions, test the tool
     <td colspan="2" width="300" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
   </tr>
   <tr>
-    <td colspan="3" height="46" align="center"><a href="https://bf16.ai"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
+    <td colspan="3" height="46" align="center"><a href="https://bf16.ai/?ref=waktwvfb"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
     <td colspan="3" height="46" align="center"><a href="https://leaflow.net"><picture><source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/sponsored-en-light.svg"><img src="https://leaflow.net/badges/sponsored-en-dark.svg" height="36" align="middle" alt="Sponsored by Leaflow"></picture></a></td>
   </tr>
 </table>
 
-*Inference supported by [bf16.ai](https://bf16.ai) (1M-context uncensored LLM API · Zero Data Retention)*
+*Inference supported by [bf16.ai](https://bf16.ai/?ref=waktwvfb) (1M-context uncensored LLM API · Zero Data Retention)*
 
 *[Leaflow](https://leaflow.net) supports cross-model and defensive testing of AAS skills with API credits and Cyber models.*
 

@@ -28,6 +28,7 @@
       ],
       "env": [
         "VITE_*",
+        "VITEST_MAX_WORKERS",
         "SEO_*",
         "SITEMAP_*",
         "NODE_ENV",

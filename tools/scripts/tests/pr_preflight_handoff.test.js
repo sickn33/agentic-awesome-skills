@@ -189,7 +189,29 @@ test("CI workflows reuse trusted preflight safely while merge_batch continues to
       `${name} must export preflight_digest from pr-policy`,
     );
     const evidenceRun = workflow.jobs["pr-evidence"].steps.map((s) => s.run || "").join("\n");
-    assert.match(evidenceRun, /helper="\$RUNNER_TEMP\/intake-base\/tools\/scripts\/pr_preflight_handoff\.cjs"/);
+    const evidence = workflow.jobs["pr-evidence"];
+    const checkouts = evidence.steps.filter((step) => (step.uses || "").startsWith("actions/checkout@"));
+    assert.equal(checkouts.length, 1);
+    assert.equal(checkouts[0].with.ref, "${{ github.event.pull_request.base.sha }}");
+    assert.equal(checkouts[0].with["persist-credentials"], false);
+    assert.equal(evidence.env.PR_HEAD_SHA, "${{ github.event.pull_request.head.sha }}");
+    assert.equal(evidence.env.PR_BASE_SHA, checkouts[0].with.ref);
+    const fetch = evidence.steps.find((step) => step.name === "Fetch base branch");
+    assert.match(fetch.if, /github\.event_name == 'pull_request'/);
+    assert.equal(evidence.env.PR_NUMBER, undefined);
+    assert.ok(fetch.run.includes('git fetch --no-tags origin "$GITHUB_SHA"'));
+    assert.ok(fetch.run.includes('test "$(git rev-parse FETCH_HEAD^2)" = "$PR_HEAD_SHA"'));
+    for (const step of evidence.steps.filter((step) => step.uses?.startsWith("actions/setup-"))) {
+      assert.equal(step.with.cache, undefined);
+      if (step.uses.startsWith("actions/setup-node@")) assert.equal(step.with["package-manager-cache"], false);
+    }
+    assert.match(evidenceRun, /git cat-file -e "\$PR_HEAD_SHA\^\{commit\}"/);
+    assert.match(evidenceRun, /helper="\$GITHUB_WORKSPACE\/tools\/scripts\/pr_preflight_handoff\.cjs"/);
+    const changed = evidence.steps.find((step) => step.id === "changed_skill_evidence").run;
+    assert.ok(changed.includes('--base "$EVIDENCE_BASE"'));
+    assert.ok(changed.includes('--policy-ref "$PR_BASE_SHA"'));
+    assert.ok(changed.includes('--head "$PR_HEAD_SHA"'));
+    assert.doesNotMatch(evidenceRun, /git (?:checkout|switch|worktree add)|--head HEAD/);
     assert.match(evidenceRun, /node "\$helper" verify/);
     assert.match(evidenceRun, /--allow-base-drift/);
     assert.match(evidenceRun, /if \[ "\$status" -eq 10 \]/);

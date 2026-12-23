@@ -550,14 +550,14 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview \
   --destination /absolute/path/to/project/.agents/skills
 ```
 
-For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. Use a GitHub release tag matching the catalog version in your manifest. The returned command uses the installer in the same GitHub release checkout. Review the preview before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
+For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. Use a GitHub release tag matching the catalog version in your manifest. The returned command uses the installer in the same GitHub release checkout. Release tags can move. Verify the full commit against the release, add `--commit <full-sha>` if missing and repeat the preview with this pin before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
 
 **Prepare installation preview** in shortlist comparison or Workbench generates a copyable direct-installer command. Enter the actual skill directory and choose bash/zsh or PowerShell. The command preserves the selected IDs and exact catalog release and always includes `--dry-run`. It stays in page memory and is never executed by the browser. Workbench hides preparation while supplied artifacts are invalid or inconsistent; browser checks still do not prove semantic suitability or catalog integrity.
 
 For supported installation, use the direct installer with the same exact IDs,
 release version and intended skill directory. Follow [From selection to use](../../README.md#from-selection-to-use):
-review its `--dry-run` output and repeat without that flag when installation is
-authorized. The direct installer has its own destination checks and ownership
+review its `--dry-run` output and keep the verified tag and commit when removing
+that flag after approval. The direct installer has its own destination checks and ownership
 manifest; it does not consume the Core plan. Review any updated skill bytes or
 prerequisites before replacing an existing selection.
 

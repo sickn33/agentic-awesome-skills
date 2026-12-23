@@ -235,7 +235,7 @@ export interface Timings {
   detectMs: number;
   /** Base and head are prepared at the same time; wallMs is how long that took. */
   prepare?: { wallMs: number; base: SideTiming; head: SideTiming };
-  /** Making sure Chromium is installed (a download on the first run) and launching it. */
+  /** Checking for the installed Chromium (a command never downloads it) and launching it. */
   browserMs?: number;
   capture?: { ms: number; count: number; slowest?: { id: string; side: 'base' | 'head'; ms: number } };
   diffMs?: number;

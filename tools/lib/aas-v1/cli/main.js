@@ -527,7 +527,7 @@ async function stackInstallPreview(options) {
     manifestDigest: validation.manifestDigest, selectedSkillIds: manifest.skills.map((skill) => skill.id),
     catalog: manifest.catalog, destination: options.destination, shell: options.shell || "posix",
     executes: false, appliesCorePlan: false, preview,
-    message: "Run the direct-installer preview, review its changes, then remove --dry-run only when installation is authorized. Confirm that the GitHub release tag matches the catalog. When an expected commit is available in this package, the installer also verifies the cloned commit.",
+    message: "Run the direct-installer preview and confirm the GitHub release matches your catalog. Verify the full SHA against that release. If missing, add --commit <full-sha> and preview again. Keep the same tag and commit and remove --dry-run only when installation is authorized.",
   };
 }
 

@@ -18,7 +18,7 @@ If bundles are your toolbox, workflows are your execution playbook.
 ## How to Use Workflows
 
 1. Pick a workflow matching your immediate goal and review the listed skills and their setup instructions.
-2. Install only your selected skills. For example, preview a Codex install with `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex --skills concise-planning,verification-before-completion --dry-run`, review the destination and file list, then repeat without `--dry-run` to install. Replace the example IDs with your selection; a bare install requires an explicit selection.
+2. Install only your selected skills. For example, preview a Codex install with `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex --skills concise-planning,verification-before-completion --dry-run`, verify the commit against the release and preview with `--commit <full-sha>`. Review the destination and file list. Keep the same commit when removing `--dry-run` after approval. Replace the example IDs with your selection; a bare install requires an explicit selection.
 3. Execute steps in order and invoke the listed skills in each step.
 4. Keep output artifacts at each step (plan, decisions, tests, validation evidence).
 
