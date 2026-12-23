@@ -61,6 +61,66 @@ assert.deepStrictEqual(
   "parseSelectorArg should let excludes win over duplicate includes",
 );
 
+withTempDir((root) => {
+  const index = path.join(root, "skills_index.json");
+  const filter = (categoryArg, opts, ids) => installer.getInstallEntries(
+    root, installer.buildInstallSelectors({ categoryArg, ...opts }), ids,
+  );
+  writeSkill(root, "group/demo", "name: example\ncategory: legacy\nrisk: safe\ntags: [client]");
+  writeSkill(root, "other/demo", "name: different\ncategory: legacy\nrisk: unknown");
+  writeSkill(root, "fallback", "name: fallback\ncategory: backend\nrisk: safe");
+  const rows = [
+    { path: "skills/group/demo", id: "demo", category: "frontend", former_category: "web-development", technologies: ["react", "typescript"], risk: "unknown" },
+    { path: "skills/other/demo", id: "another", category: "testing", risk: "safe" },
+    { path: "skills/removed", id: "removed", category: "frontend" },
+  ];
+  assert.deepStrictEqual(filter("back-end"), ["fallback"]);
+  // Releases such as v2.15.0 index paths but omit category entirely.
+  const legacy = { path: "skills/group/demo", id: "demo" };
+  fs.writeFileSync(index, JSON.stringify([legacy, { ...rows[1], category: null }]));
+  assert.deepStrictEqual(filter("legacy"), ["group/demo", "other/demo"]);
+  assert.deepStrictEqual(filter(undefined, { tagsArg: "client,tech-react" }), ["group/demo"]);
+  assert.throws(() => filter(undefined, { tagsArg: "tech-react" }), /No skills matched.*release index/);
+  fs.writeFileSync(index, JSON.stringify([legacy, rows[0]]));
+  assert.throws(() => filter("legacy"), /duplicate category/);
+  for (const bad of [{ category: false }, { category: "" }, { category: " " },
+    { technologies: ["react"] }, { former_category: "web-development" }]) {
+    fs.writeFileSync(index, JSON.stringify([{ ...legacy, ...bad }]));
+    assert.throws(() => filter("legacy"), /Invalid or duplicate category/);
+  }
+  fs.writeFileSync(index, JSON.stringify([legacy, rows[1]]));
+  assert.deepStrictEqual(filter("legacy"), ["group/demo"]);
+  assert.deepStrictEqual(filter("testing"), ["other/demo"]);
+  fs.writeFileSync(index, JSON.stringify(rows));
+  assert.deepStrictEqual(filter(undefined, { tagsArg: "tech-react" }), ["group/demo"]);
+  assert.deepStrictEqual(filter("web-development"), ["group/demo"]);
+  assert.throws(() => filter("frontend,web-development-"), /No skills matched/);
+  assert.deepStrictEqual(filter("frontend", { tagsArg: "tech-typescript" }), ["group/demo"]);
+  assert.throws(() => filter("testing", { tagsArg: "tech-react" }), /No skills matched/);
+  assert.throws(() => filter("frontend", { tagsArg: "client,tech-react-" }), /No skills matched/);
+  assert.throws(() => filter("frontend", { tagsArg: "tech-react", riskArg: "unknown" }), /No skills matched/);
+  assert.deepStrictEqual(filter("front_end", { riskArg: "safe", tagsArg: "client" }), ["group/demo"]);
+  assert.deepStrictEqual(filter("frontend", {}, ["group/demo"]), ["group/demo"]);
+  assert.deepStrictEqual(filter("testing,front-end-"), ["other/demo"]);
+  assert.deepStrictEqual(filter("backend"), ["fallback"]);
+  assert.throws(() => filter("legacy"), /No skills matched/);
+  assert.throws(() => filter("testing", { riskArg: "safe" }), /No skills matched/);
+  assert.throws(() => filter("frontend,front-end-"), /No skills matched/);
+  assert.throws(() => filter("\u200B"), /Empty filter value/);
+  fs.writeFileSync(index, JSON.stringify([...rows, rows[0]]));
+  assert.throws(() => filter("frontend"), /duplicate category/);
+  assert.deepStrictEqual(filter(undefined, { tagsArg: "client" }), ["group/demo"]);
+  for (const technologies of [["bad value"], ["react", "react"], ["a".repeat(60)], {}]) {
+    fs.writeFileSync(index, JSON.stringify([{ ...rows[0], technologies }]));
+    assert.throws(() => filter(undefined, { tagsArg: "tech-react" }), /Invalid technology/);
+  }
+  fs.writeFileSync(index, JSON.stringify([{ ...rows[0], former_category: ["frontend"] }]));
+  assert.throws(() => filter("frontend"), /Invalid retired category/);
+  fs.unlinkSync(index);
+  fs.mkdirSync(index);
+  assert.throws(() => filter("frontend"), /AAS_SKILL_FILE_UNSAFE/);
+});
+
 assert.strictEqual(
   installer.isOpenCodeStylePath(path.join("/tmp", ".agents", "skills")),
   true,

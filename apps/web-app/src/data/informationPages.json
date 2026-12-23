@@ -210,8 +210,12 @@
       },
       {
         "title": "Catalog access and limits",
-        "body": "You can search for any skill ID. Only reviewed bundles expose their files through the plugin. Other entries are available for discovery only. For the complete catalog, connect a generic MCP client to https://aas-core.aas-core-remote.workers.dev/mcp/full using Streamable HTTP. Sessions last up to 20 minutes and usage limits apply. The service may become unavailable when its free allowance is exhausted.",
+        "body": "You can search for any skill ID. Only reviewed bundles expose their files through the plugin. Other entries are available for discovery only. Ask for the catalog link and matching GitHub release. On the skill page, open Install from GitHub to review the source files and copy a command for your project. For the complete catalog, connect a generic MCP client to https://aas-core.aas-core-remote.workers.dev/mcp/full using Streamable HTTP. Sessions last up to 20 minutes and usage limits apply. The service may become unavailable when its free allowance is exhausted.",
         "links": [
+          {
+            "label": "Install one skill from GitHub",
+            "href": "/docs/getting-started/#install-one-skill-from-github"
+          },
           {
             "label": "Support",
             "href": "/plugins/aas-core/support/"

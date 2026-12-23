@@ -6,13 +6,17 @@ For counts by category and declared risk, see the [catalog research report](http
 
 ## How the library is organized
 
-The catalog combines each skill's folder path with metadata from its `SKILL.md` file. Some fields are optional.
+The catalog combines the folder path, metadata from `SKILL.md` and
+[reviewed category assignments](../../data/category-overrides.json).
+The category in the index can differ from a contributor's original label.
 
 | Field | Purpose |
 | --- | --- |
 | `name` | Name declared by the skill. Use the catalog `id` for selection. |
 | `description` | Short purpose and trigger summary shown in search surfaces |
-| `category` | A broad grouping for browsing related entries |
+| `category` | One primary outcome, counted once in the catalog |
+| `technologies` | Optional list of programs, languages, platforms and frameworks the skill works with |
+| `former_category` | Optional retired filter for saved searches, excluded from category counts |
 | `tags` | Free-form keywords for search |
 | `risk` | One of `none`, `safe`, `critical`, `offensive`, or `unknown` |
 | `source` / `source_type` | Provenance of the skill content |
@@ -26,7 +30,10 @@ Use the files from the same release when comparing catalog records.
 
 ## Capability areas
 
-A skill can support more than one task even if the catalog files it under a single category. Try a search for the result you need, then check the candidate's instructions and requirements.
+Start with the result you need. Add a technology only when it matters.
+For example, FFmpeg is relevant to both video editing and audio mastering.
+Use [the category and technology filters](aas-core.md#search-examples-for-ambiguous-requests)
+to separate those tasks. A guide that works across tools may have no technology label.
 
 | What you want to do | Where to start |
 | --- | --- |
@@ -55,7 +62,7 @@ Read [`SECURITY_GUARDRAILS.md`](../../docs/SECURITY_GUARDRAILS.md) and the [`sec
 ## How to find the right skill
 
 1. **Search the full catalog** — with AAS Core running, use `search_skills`/`get_skill`; see the [usage guide](usage.md).
-2. **Browse the generated catalog** — [`CATALOG.md`](../../CATALOG.md) lists every skill by category with description, risk, source, and tags.
+2. **Browse the generated catalog** — [`CATALOG.md`](../../CATALOG.md) groups skills by their primary outcome. In releases with technology filters, combine the outcome with one or more tools. For example, choose *Animation & motion* and *Blender* to find Blender animation guides.
 3. **Use bundles as editorial shortlists** — see [bundles](bundles.md) for curated packs like the Web Wizard.
 4. **Use the tool-specific guides** — [Claude Code](claude-code-skills.md), [Codex CLI](codex-cli-skills.md), [Cursor](cursor-skills.md), and [Gemini CLI](gemini-cli-skills.md) include starter picks.
 

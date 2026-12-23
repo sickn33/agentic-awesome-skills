@@ -9,6 +9,31 @@ import { renderSkillBody } from './render-skill-body.js';
 import { releaseFileUrl } from '../src/utils/releaseLinks.js';
 
 describe('sources for skills added between releases', () => {
+  it('tracks separate nested skills using the selected release or source tree', () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-web-nested-'));
+    const git = (...args) => execFileSync('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', ...args], { cwd });
+    const parent = { path: 'skills/main-guide' };
+    const child = { path: parent.path + '/group/child' };
+    const grandchild = { path: child.path + '/separate' };
+    const skills = [parent, child, grandchild];
+    try {
+      const current = { [parent.path]: [child.path], [child.path]: [grandchild.path] };
+      expect(webSkillSources(skills, '1.0.0', cwd)).toMatchObject({ nested: current, releaseNested: current });
+      git('init', '--quiet');
+      fs.writeFileSync(path.join(cwd, 'skills_index.json'), JSON.stringify([parent]));
+      for (const { path: folder } of skills) {
+        fs.mkdirSync(path.join(cwd, folder), { recursive: true });
+        fs.writeFileSync(path.join(cwd, folder, 'SKILL.md'), 'Guide');
+        git('add', 'skills_index.json', 'skills');
+        git('commit', '-qm', 'Add guide');
+        if (folder === parent.path) git('tag', 'v1.0.0');
+      }
+      expect(webSkillSources(skills, '1.0.0', cwd)).toMatchObject({ nested: current, releaseNested: {} });
+    } finally {
+      fs.rmSync(cwd, { force: true, recursive: true });
+    }
+  });
+
   it('pins web-only content to HEAD without changing release links, even without local tags', () => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-web-sources-'));
     const git = (...args) => execFileSync('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' }).trim();
@@ -32,7 +57,7 @@ describe('sources for skills added between releases', () => {
       const expected = { commit, updated: [recent.path], pending: [recent.path] };
       expect(webSkillSources(skills, '1.0.0', cwd)).toEqual(expected);
       git('tag', 'v1.0.0', 'HEAD~1');
-      expect(webSkillSources(skills, '1.0.0', cwd)).toEqual(expected);
+      expect(webSkillSources(skills, '1.0.0', cwd)).toEqual({ ...expected, releaseCommit: git('rev-parse', 'HEAD~1') });
       expect(releaseFileUrl('note.md', recent.path + '/SKILL.md', false, commit)).toContain('/blob/' + commit + '/skills/new-skill/note.md');
       expect(releaseFileUrl('note.md', released.path + '/SKILL.md', false, '1.0.0')).toContain('/blob/v1.0.0/skills/released/note.md');
       expect(renderSkillBody('[Notes](note.md)', recent.path, 'https://example.com/skill/new-skill/', new Set(), commit)).toContain('/blob/' + commit + '/skills/new-skill/note.md');

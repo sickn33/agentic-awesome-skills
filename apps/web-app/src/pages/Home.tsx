@@ -6,7 +6,9 @@ import {
   MAX_QUERY_LENGTH, MAX_REQUIRED_LENGTH, searchMode, type SearchMode,
 } from '../utils/catalogSearch';
 import { CatalogNavigation } from '../components/CatalogNavigation';
-import { CategoryRail, categoryLabel } from '../components/CategoryRail';
+import { CategoryRail } from '../components/CategoryRail';
+import { TechnologyFilter } from '../components/TechnologyFilter';
+import { categoryGroups, categoryLabel, technologyId, technologyLabel } from '../utils/catalogCategories';
 import { GuidedDiscovery } from '../components/GuidedDiscovery';
 import { SkillCollections } from '../components/SkillCollections';
 import './CatalogExperience.css';
@@ -18,7 +20,7 @@ import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
-import type { SyncMessage } from '../types';
+import type { Skill, SyncMessage } from '../types';
 import { seoLandingPages } from '../data/seoLandingPages';
 import { buildHomeMeta, getHomeFaqItems, toIndexableRoutePath } from '../utils/seo';
 
@@ -36,14 +38,23 @@ function getInitialFilter(searchParams: URLSearchParams, key: string, fallback: 
   return searchParams.get(key)?.trim() || fallback;
 }
 
+function getTechnologies(params: URLSearchParams, known: ReadonlySet<string> | null): string[] {
+  const ids = params.getAll('technology').map(technologyId);
+  return [...new Set(ids.filter((id) => id && (!known || known.has(id))))];
+}
+
 function getAllowedFilter(searchParams: URLSearchParams, key: string, allowed: ReadonlySet<string>, fallback: string): string {
   const value = getInitialFilter(searchParams, key, fallback);
   return allowed.has(value) ? value : fallback;
 }
 
-function getCategoryFilter(searchParams: URLSearchParams, categories: string[], hasCatalog: boolean): string {
+function getCategoryFilter(searchParams: URLSearchParams, categories: string[], skills: Skill[]): string {
   const value = categoryFacet(getInitialFilter(searchParams, 'category', 'all'));
-  return !hasCatalog || value === 'all' || categories.includes(value) ? value : 'all';
+  return !skills.length || categories.includes(value) || skills.some((s) => s.former_category === value) ? value : 'all';
+}
+
+function inCategory(skill: Skill, value: string) {
+  return categoryFacet(skill.category) === value || skill.former_category === value;
 }
 
 /** Keep a ref pointing at the latest committed value without writing during render. */
@@ -78,7 +89,11 @@ export function Home(): React.ReactElement {
   const [view, setView] = useState(() => getAllowedFilter(searchParams, 'view', VIEW_OPTIONS, 'skills'));
   const [search, setSearch] = useState(() => getInitialFilter(searchParams, 'q', ''));
   const [debouncedSearch, setDebouncedSearch] = useState(() => getInitialFilter(searchParams, 'q', ''));
-  const [categoryFilter, setCategoryFilter] = useState(() => getCategoryFilter(searchParams, categories, skills.length > 0));
+  const [categoryFilter, setCategoryFilter] = useState(() => getCategoryFilter(searchParams, categories, skills));
+  // Keep the deep link intact until the selected catalog has loaded.
+  const knownTechnologies = useMemo(() => skills.length
+    ? new Set(skills.flatMap((skill) => skill.technologies ?? [])) : null, [skills]);
+  const [technologies, setTechnologies] = useState(() => getTechnologies(searchParams, knownTechnologies));
   const [matchMode, setMatchMode] = useState<SearchMode>(() => searchMode(searchParams.get('match')));
   const [requiredTerms, setRequiredTerms] = useState(() => getInitialFilter(searchParams, 'required', ''));
   const [riskFilter, setRiskFilter] = useState(() => getAllowedFilter(searchParams, 'risk', RISK_FILTERS, 'all'));
@@ -152,6 +167,7 @@ export function Home(): React.ReactElement {
     if (matchMode !== 'all') next.set('match', matchMode);
     if (requiredTerms) next.set('required', requiredTerms);
     if (categoryFilter !== 'all') next.set('category', categoryFilter);
+    for (const id of technologies) next.append('technology', id);
     if (riskFilter !== 'all') next.set('risk', riskFilter);
     if (sourceFilter !== 'all') next.set('source', sourceFilter);
     if (scopeFilter !== 'all') next.set('scope', scopeFilter);
@@ -161,7 +177,7 @@ export function Home(): React.ReactElement {
       skipNextUrlSyncRef.current = true;
       setSearchParamsRef.current(next, { replace: true });
     }
-  }, [categoryFilter, matchMode, requiredTerms, riskFilter, scopeFilter, search, searchParamsRef, setSearchParamsRef, sortBy, sourceFilter, view]);
+  }, [categoryFilter, technologies, matchMode, requiredTerms, riskFilter, scopeFilter, search, searchParamsRef, setSearchParamsRef, sortBy, sourceFilter, view]);
 
   // URL -> State: restore filters after browser back/forward navigation or a
   // manual address-bar edit. Without this, the state->URL effect would
@@ -176,14 +192,15 @@ export function Home(): React.ReactElement {
     const nextSearch = getInitialFilter(searchParams, 'q', '');
     setSearch(nextSearch);
     setDebouncedSearch(nextSearch); // avoid an unfiltered flash on load/nav
-    setCategoryFilter(getCategoryFilter(searchParams, categories, skills.length > 0));
+    setCategoryFilter(getCategoryFilter(searchParams, categories, skills));
+    setTechnologies(getTechnologies(searchParams, knownTechnologies));
     setMatchMode(searchMode(searchParams.get('match')));
     setRequiredTerms(getInitialFilter(searchParams, 'required', ''));
     setRiskFilter(getAllowedFilter(searchParams, 'risk', RISK_FILTERS, 'all'));
     setSourceFilter(getAllowedFilter(searchParams, 'source', SOURCE_FILTERS, 'all'));
     setScopeFilter(getAllowedFilter(searchParams, 'scope', SCOPE_FILTERS, 'all'));
     setSortBy(getAllowedFilter(searchParams, 'sort', SORT_OPTIONS, 'default'));
-  }, [categories, searchParams, skills.length]);
+  }, [categories, knownTechnologies, searchParams, skills]);
 
   const searchCatalog = useMemo(() => createCatalogSearch(skills), [skills]);
   const searchMatches = useMemo(() => searchCatalog(debouncedSearch, matchMode, requiredTerms),
@@ -193,8 +210,9 @@ export function Home(): React.ReactElement {
   const scope = useMemo(() => ({
     risk: riskFilter,
     source: sourceFilter,
+    technologies,
     shortlist: scopeFilter === 'shortlist' ? selectedIds : null,
-  }), [riskFilter, sourceFilter, scopeFilter, selectedIds]);
+  }), [riskFilter, sourceFilter, technologies, scopeFilter, selectedIds]);
   const scopedSkills = useMemo(() => filterCatalogScope(searchMatches.skills, scope), [searchMatches, scope]);
   const categoryStats = useMemo(() => scopedSkills === skills ? allCategoryStats : categoryCounts(scopedSkills),
     [allCategoryStats, scopedSkills, skills]);
@@ -204,19 +222,32 @@ export function Home(): React.ReactElement {
   const filteredSkills = useMemo(() => {
     const result = categoryFilter === 'all'
       ? [...scopedSkills]
-      : scopedSkills.filter((skill) => categoryFacet(skill.category) === categoryFilter);
+      : scopedSkills.filter((skill) => inCategory(skill, categoryFilter));
     if (sortBy === 'stars') result.sort((a, b) => (stars[b.id] || 0) - (stars[a.id] || 0));
     if (sortBy === 'newest') result.sort((a, b) => (b.date_added || '').localeCompare(a.date_added || ''));
     if (sortBy === 'az') result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
   }, [categoryFilter, scopedSkills, sortBy, stars]);
 
+  // Only offer intersections that keep at least one result. A skill can use
+  // several technologies, and still contributes to just one primary category.
+  const technologyOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const skill of filteredSkills) {
+      for (const id of skill.technologies || []) {
+        if (!technologies.includes(id)) counts.set(id, (counts.get(id) || 0) + 1);
+      }
+    }
+    return [...counts].sort(([a, left], [b, right]) =>
+      right - left || technologyLabel(a).localeCompare(technologyLabel(b), 'en'));
+  }, [filteredSkills, technologies]);
+
   // Offer only changes that lead to results. Never broaden a search implicitly.
   const anyWordCount = useMemo(() => {
     if (filteredSkills.length || matchMode !== 'all' || !/\S\s+\S/u.test(debouncedSearch)) return 0;
     const matches = searchCatalog(debouncedSearch, 'any', requiredTerms);
     const candidates = filterCatalogScope(matches.skills, scope);
-    return categoryFilter === 'all' ? candidates.length : categoryCounts(candidates)[categoryFilter] || 0;
+    return categoryFilter === 'all' ? candidates.length : candidates.filter((skill) => inCategory(skill, categoryFilter)).length;
   }, [categoryFilter, debouncedSearch, filteredSkills.length, matchMode, requiredTerms, scope, searchCatalog]);
 
   const shortlistSkills = useMemo(() => skills.filter((skill) => selectedIds.has(skill.id)), [selectedIds, skills]);
@@ -242,6 +273,7 @@ export function Home(): React.ReactElement {
     setRequiredTerms('');
     setMatchMode('all');
     setCategoryFilter('all');
+    setTechnologies([]);
     setRiskFilter('all');
     setSourceFilter('all');
     setScopeFilter('all');
@@ -253,6 +285,10 @@ export function Home(): React.ReactElement {
   if (matchMode !== 'all') activeFilters.push({ key: 'match', label: `Match: ${matchMode === 'any' ? 'Any word' : 'Approximate'}`, remove: () => setMatchMode('all') });
   if (requiredTerms) activeFilters.push({ key: 'required', label: `Required: ${requiredTerms}`, remove: () => setRequiredTerms('') });
   if (categoryFilter !== 'all') activeFilters.push({ key: 'category', label: `Category: ${categoryLabel(categoryFilter)}`, remove: () => setCategoryFilter('all') });
+  for (const id of technologies) activeFilters.push({
+    key: `technology-${id}`, label: `Technology: ${technologyLabel(id)}`,
+    remove: () => setTechnologies(technologies.filter((value) => value !== id)),
+  });
   if (riskFilter !== 'all') activeFilters.push({ key: 'risk', label: `Risk: ${riskFilter}`, remove: () => setRiskFilter('all') });
   if (sourceFilter !== 'all') activeFilters.push({ key: 'source', label: `Source: ${sourceFilter}`, remove: () => setSourceFilter('all') });
   if (scopeFilter !== 'all') activeFilters.push({ key: 'scope', label: 'My shortlist', remove: () => setScopeFilter('all') });
@@ -336,7 +372,7 @@ export function Home(): React.ReactElement {
               <input aria-label="Required search terms" type="text" value={requiredTerms} maxLength={MAX_REQUIRED_LENGTH} placeholder="e.g. postgres" onChange={(event) => setRequiredTerms(event.target.value)} />
             </label>
           </div>
-          <p className="catalog-note">{matchMode === 'fuzzy' ? 'Approximate matching allows gaps between letters. Required terms still match whole words.' : 'Match whole words and known aliases across names, descriptions, categories, and tags.'} Results keep catalog order unless you choose another sort.</p>
+          <p className="catalog-note">{matchMode === 'fuzzy' ? 'Approximate matching allows gaps between letters. Required terms still match whole words.' : 'Match whole words and known aliases across names, descriptions, categories, technologies and tags.'} Results keep catalog order unless you choose another sort.</p>
 
 <div className="catalog-toolbar">              <label>
                 <span className="sr-only">Filter by risk</span>
@@ -380,13 +416,25 @@ export function Home(): React.ReactElement {
               <label>
                 <span className="sr-only">Filter by category</span>
                 <select aria-label="Filter by category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {categoryLabel(category)}{category === 'all' ? '' : ` (${categoryStats[category] || 0})`}
-                    </option>
+                  {!categories.includes(categoryFilter) && (
+                    <option value={categoryFilter}>Previous category · {categoryLabel(categoryFilter)} ({filteredSkills.length})</option>
+                  )}
+                  <option value="all">{categoryLabel('all')}</option>
+                  {categoryGroups(categories).map((group) => (
+                    <optgroup key={group.name} label={group.name}>
+                      {group.categories.map((category) => (
+                        <option key={category} value={category}>
+                          {categoryLabel(category)} ({categoryStats[category] || 0})
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </label>
+              {(technologyOptions.length > 0 || technologies.length > 0) && (
+                <TechnologyFilter options={technologyOptions} adding={technologies.length > 0}
+                  onSelect={(id) => setTechnologies([...technologies, id])} />
+              )}
               <label>
                 <span className="sr-only">Filter by shortlist</span>
                 <select aria-label="Filter by shortlist" value={scopeFilter} onChange={(event) => setScopeFilter(event.target.value)}>

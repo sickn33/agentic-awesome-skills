@@ -98,6 +98,8 @@ provides immutable file inventories. `skills` describes current trees;
 and old rename paths. Inspect both as needed; no entry grants approval. Advisory
 Jev priorities never exempt other changed skills from semantic review.
 
+Check the proposed [categories](#classify-new-skills) as part of this review.
+
 After actual review, use the full SHA and describe the reviewed evidence:
 
 ```sh
@@ -132,6 +134,65 @@ The report includes original start, elapsed wall time, blocked attempts, explici
 branch updates and raw final job timings. Keep agent review gaps and retries in
 elapsed time. A no-release source batch is not comparable to a full release.
 
+## Classify new skills
+
+Intake checks guide paths changed since each prepared PR's merge base.
+It reads the exact Git blobs with trusted tooling and the vocabulary on
+main. The private report lists new IDs, proposed outcomes, alternatives,
+known technologies, possible new names and removed IDs. It flags edits
+to the shared vocabulary and assignments for separate review. It never
+runs contributor code or edits a fork.
+
+1. Read the goal, examples, limitations and relevant support files. Pick the
+   main result using the scopes in `data/skill-categories.json`. Include each
+   program, framework, platform, language or format that the skill teaches
+   or targets. Skip incidental dependencies and unsupported alternatives.
+2. Run `npm run maintenance:categories` in the assembled owner checkout.
+   This checks the entire branch, including earlier additions from forks.
+   Review proposed assignments and any vocabulary changes already supplied.
+   Run `npm run maintenance:categories -- --write` to apply clear placements
+   together. It leaves reviewed placements and canonical guides alone.
+3. If any entry needs review, generate a draft in the private cycle directory
+   with `npm run --silent maintenance:categories -- --template > "$STATE_DIR/categories.json"`.
+   Check every entry against the current guides. Resolve missing or conflicting
+   outcomes, new names and retirements. Include every target technology for
+   each skill, using an empty list for technology-neutral work. Apply the
+   reviewed batch with `npm run maintenance:categories -- --write --decisions "$STATE_DIR/categories.json"`.
+   The following example illustrates a new rendering tool and an alias.
+
+   ```json
+   {
+     "skills": {
+       "example-render": {"category": "3d-modeling", "technologies": ["example-studio", "gltf"]}
+     },
+     "technologies": {"example-studio": "Example Studio"},
+     "aliases": {"exstudio": "example-studio"}
+   }
+   ```
+
+4. Reuse an existing ID for spelling variants. For a distinct product, check
+   the official name and add its English display name even if just one skill
+   uses it. Check existing skills for other genuine users of that product.
+   Review their assignments separately. A new primary category needs a
+   distinct outcome, an English scope and an explicit vocabulary edit.
+   For a deletion or rename, confirm the complete list of obsolete IDs
+   in `retire`. Inspect any removed saved filters, unused tools and aliases.
+5. Review the editorial diff and run `npm run maintenance:categories -- --check`
+   before preflight on the owner branch. Include the changes in that source
+   batch and review its resulting head. Leave shared files out of contributor
+   forks. For standalone forks without an owner batch, review the proposal
+   at intake and include the remaining placements in the next owner source
+   PR, alongside Core decisions or the changelog if applicable.
+
+In a disposable checkout, run `npm run chain:generate` and `npm run core:review`.
+Follow the [individual review procedure](#resolve-core-reviews-before-release).
+Verify the new IDs and filters in the index, web catalog, installer, Core and
+the server used by the Codex plugin. Keep generated files out of the source PR.
+Cycle verification reports any outstanding placements on exact main as
+`categoryFollowUp`. Report these to the owner even when source CI passes.
+Resolve all placements before release preparation. The release sync blocks
+incomplete coverage.
+
 ## Consolidate three or more reviewed PRs
 
 On `strict: true` main, consolidation is the standard source path for three or
@@ -153,12 +214,14 @@ npm run pr:consolidate -- --prs 123,124,125 --reviewed-head 123=SHA_123,124=SHA_
 
 The preview reports the base, integrated head, tree and PR body from a
 disposable worktree. Both modes check the original heads against GitHub and stop
-on drift or conflicts. For a sweep with no changelog edit, repeat the command
+on drift or conflicts. For a sweep with no category or changelog edits, repeat the command
 with `--create-pr` to push the integration branch and open one same-repository
 draft.
 
-For an authorized release, create a local topic branch in an isolated worktree
-at the preview's integrated head. Commit the reviewed target `CHANGELOG.md`
+For a batch with new skills or an authorized release, create a local topic
+branch in an isolated worktree at the preview's integrated head. Apply the
+[reviewed category decisions](#classify-new-skills) there. For an authorized
+release, also commit the reviewed target `CHANGELOG.md`
 entry there, preserving changelog edits from the original PRs. Keep version
 changes and generated distribution files in the separate protected release PR.
 Review and run preflight on that assembled head. Repeat the dry-run to

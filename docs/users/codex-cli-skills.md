@@ -9,6 +9,12 @@ Codex skills give your agent a repeatable procedure for tasks such as planning a
 
 ## Direct install and plugins
 
+For a discovery-only result in the official AAS Core plugin, open the
+skill's catalog link and expand **Install from GitHub**. The page uses
+the skill's source folder and release to prepare commands for your project.
+If GitHub CLI cannot find that folder, use the
+[Git or ZIP option](getting-started.md#if-github-cli-cannot-find-a-skill).
+
 Start in a Git repository with [GitHub CLI](https://cli.github.com/) installed and signed in. Preview the instructions for [concise-planning](https://aaskills.tech/skill/concise-planning/), a skill that turns a feature request into a checklist.
 
 ```bash
@@ -111,6 +117,19 @@ version. Do not install anything or change project files.
 ```
 
 You should receive actual tool results and the skill content. A directory existing on disk is not enough.
+
+For a focused search, tell Codex which parts of your stack are required.
+This also works with the hosted plugin on catalogs with technology filters.
+
+```text
+Use AAS Core to find a guide for authentication with the Azure SDK in Rust.
+Keep both Azure and Rust as required technologies. Compare the readable
+guides and show which one covers credentials for my app. Do not install anything.
+```
+
+In the tool call, look for `"tags":["tech-azure","tech-rust"]`. Adding
+`"categories":["identity-access"]` narrows the task. If the SDK is optional,
+ask Codex to [broaden the search](aas-core.md#narrow-a-search-explicitly).
 
 ## 4. Get your first project selection
 

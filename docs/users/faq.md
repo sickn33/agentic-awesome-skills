@@ -331,6 +331,18 @@ The filter rules are:
 - `--skills` accepts exact names, ids, or nested paths; unknown or ambiguous values fail closed
 - exact selection and metadata filters combine with AND
 
+For a release with technology filters, add `--category animation --tags tech-blender`
+to a dry run to preview animation skills for Blender. Use `--tags tech-blender`
+alone to span all categories. The installer reads category and technology
+memberships from the selected release's index. On migrated releases,
+`--category web-development` still selects members of that retired category
+through their `former_category` value. When a legacy index omits categories,
+the installer reads the skill's own category. An index without technology
+memberships still supports exact selection with `--skills`. Preview the IDs
+with `--dry-run` before installing. The installer accepts
+any included tag in a comma-separated list. [Core search](aas-core.md#narrow-a-search-explicitly)
+requires every tag in its array.
+
 This keeps the installed skill set smaller and reduces the chance of context overload in OpenCode-style runtimes.
 
 ### OpenCode on Windows crashes with Bun or enters repeated compaction loops after adding many skills. What should I do?

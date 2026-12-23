@@ -228,6 +228,17 @@ function topicMembership(size, input, postings, prepared) {
   return { membership, fields, positions };
 }
 
+function matchesFacets(skill, categories, tags, topicMode) {
+  if (categories.length && !categories.includes(normalizeCategory(skill.category))
+      && !categories.includes(skill.formerCategory)) return false;
+  // Discovery rows expose technology filters in every mode without returning
+  // their tags. Legacy author tags keep their existing visibility.
+  return !tags.length || tags.every(tag => {
+    const values = topicMode || tag.startsWith("tech-") ? skill.topicFilterTags ?? skill.tags : skill.tags;
+    return values?.some(value => normalizeToken(value) === tag);
+  });
+}
+
 function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const searchCatalog = catalog.discoveryCatalog || catalog;
   const enabledIds = catalog.discoveryCatalog
@@ -256,7 +267,8 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const literal = !topicMode && prepared?.prepare(searchCatalog.skills.length, queryTokens, requiredTerms, unicode);
   // Count every match but only build explanations and snippets for this page.
   // Empty-query pagination needs no token or tag lookups.
-  const guidance = cursor === 0 ? searchGuidance(normalized, topicPositions, literal) : null;
+  const guidance = cursor === 0
+    ? searchGuidance(normalized, topicPositions, literal, searchCatalog) : null;
   let exactIdMatch;
   const results = [];
   let catalogTotalMatches = 0;
@@ -279,11 +291,7 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
       } else if (!(matchMode === "all" ? queryTokens.every(has) : queryTokens.some(has))) continue;
     }
     if (requiredTerms.length && (literal ? literal.required[position] !== requiredTerms.length : !requiredTerms.every(has))) continue;
-    if (categories.length && !categories.includes(normalizeCategory(skill.category))) continue;
-    if (tags.length) {
-      const filterTags = topicMode ? skill.topicFilterTags ?? skill.tags : skill.tags;
-      if (!tags.every((tag) => filterTags?.some((value) => normalizeToken(value) === tag))) continue;
-    }
+    if (!matchesFacets(skill, categories, tags, topicMode)) continue;
     catalogTotalMatches++;
     const enabled = !enabledIds || enabledIds.has(skill.id);
     if (enabled) availableMatches++;
@@ -329,7 +337,22 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
   const page = { queryTokens, matchMode, requiredTerms, filters: { categories, tags }, totalMatches,
     availableMatches, catalogTotalMatches, cursor, nextCursor, resultCount: results.length };
   if (exactIdMatch) page.exactIdMatch = exactIdMatch;
-  if (guidance) guidance.finish(page, catalog.skills);
+  // A filter-only retry must still yield a readable guide. Topic requirements
+  // can match body text, so never suggest dropping that mode when they apply.
+  function canRetry(tag, replace) {
+    if (topicMode && requiredTerms.length) return false;
+    const remaining = tags.filter(t => !replace.includes(t));
+    if (remaining.length >= 16) return false;
+    return searchCatalog.skills.some((skill, position) => {
+      if (!skill.tags?.includes(tag) || (enabledIds && !enabledIds.has(skill.id))) return false;
+      if (!matchesFacets(skill, categories, remaining, false)) return false;
+      if (!requiredTerms.length) return true;
+      if (literal) return literal.required[position] === requiredTerms.length;
+      const extra = unicode && additionalSearchTokens(skill);
+      return requiredTerms.every(t => skill.searchTokens?.includes(t) || (extra && extra.includes(t)));
+    });
+  }
+  if (guidance) guidance.finish(page, catalog.skills, results, canRetry);
   else if (!results.length) page.nextStep = nextStep(normalized, page);
   // Keep the navigation visible even when a client clips the result text.
   page.results = results;

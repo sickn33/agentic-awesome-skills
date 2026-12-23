@@ -45,6 +45,19 @@ def _create_fixture_repo(root: pathlib.Path) -> None:
     )
     (root / "README.md").write_text("# Fixture Repo\n", encoding="utf-8")
     (root / "data").mkdir(parents=True, exist_ok=True)
+    (root / "data/skill-categories.json").write_text(json.dumps({
+        "schemaVersion": 1,
+        "groups": [{"name": "Build", "categories": [
+            {"id": "testing", "label": "Testing", "scope": "Test applications."},
+            {"id": "development", "label": "Development", "scope": "Develop software."},
+        ]}],
+        "technologies": {"vitest": "Vitest"},
+    }), encoding="utf-8")
+    (root / "data/category-overrides.json").write_text(json.dumps({
+        "schemaVersion": 1,
+        "overrides": {"alpha-skill": "testing"},
+        "technologies": {"alpha-skill": ["vitest"]},
+    }), encoding="utf-8")
     (root / "data" / "editorial-bundles.json").write_text(
         json.dumps(
             {
@@ -167,6 +180,10 @@ class PreviewTests(unittest.TestCase):
                 registry.preview(unified_root)
 
             self.assertEqual(_snapshot_tree(unified_root), _snapshot_tree(standalone_root))
+            by_id = {row["id"]: row for row in json.loads((unified_root / "skills_index.json").read_text())}
+            self.assertEqual(by_id["alpha-skill"]["category"], "testing")
+            self.assertEqual(by_id["alpha-skill"]["technologies"], ["vitest"])
+            self.assertEqual(by_id["beta-skill"]["category"], "development")
 
 
 if __name__ == '__main__':

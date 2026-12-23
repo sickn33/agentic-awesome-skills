@@ -85,6 +85,7 @@ for (const workflow of [ci,hygiene,candidate,pages,catalog]) {
 }
 const pkg=JSON.parse(read("package.json"));
 assert.match(pkg.scripts.prepack,/distribution_snapshot/);
+assert.match(pkg.scripts["sync:release-state"],/npm run maintenance:categories -- --check/);
 assert.equal(pkg.scripts.chain, "npm run validate && npm run chain:generate");
 assert.doesNotMatch(pkg.scripts["chain:generate"], /validate|check:warning-budget/);
 for (const name of ["sync:release-state", "sync:repo-state"]) {

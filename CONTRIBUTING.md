@@ -35,6 +35,13 @@ For a new skill, copy the one canonical [skill template](docs/contributors/skill
 
 ## Files to include
 
+Choose a `category` for the main outcome from the [English vocabulary](data/skill-categories.json).
+You can optionally suggest specific programs, languages, platforms or formats
+in frontmatter, for example `technologies: [Blender, Unity, glTF]`. Include
+only tools the skill teaches or targets. Use `technologies: []` if the skill
+works independently of any technology. Describe any new tool in the guide.
+Maintainers handle the shared vocabulary and assignments during intake.
+
 Keep the contribution source-only and focused on `skills/<skill-id>/`. Preserve upstream authorship and notices. Original work uses `source: self` and `source_type: self`; external imports identify `source_repo`, `source_type`, `license` and `license_source`. New external skill additions/copies must declare `license` and an HTTPS `license_source`, and include a nonempty bounded root `LICENSE`; removing an existing root notice is blocked. Existing legacy imports are not forced through a blanket migration for a small edit. A license URL does not replace a required retained notice: include the upstream `LICENSE` and applicable attribution/NOTICE material with the bundle. If the right to redistribute is unclear or no license is present, ask before importing; an absent license is not permission.
 
 The normal fork intake accepts regular non-executable `SKILL.md` files, supported reference/resource/asset files, and bounded text `skills/<skill-id>/LICENSE` files. Exact supported paths, types and limits are enforced by the current preflight. **Scripts, executable files, symlinks, workflow changes and other restricted files need a maintainer review path.** Describe the complete bundle and its purpose in [Discussions Ideas](https://github.com/sickn33/agentic-awesome-skills/discussions/new?category=ideas) before submitting it. Maintainers decide whether to sponsor a protected owner PR or decline the bundle; the ordinary fork check cannot authorize it. Do not rename scripts as data to bypass intake.

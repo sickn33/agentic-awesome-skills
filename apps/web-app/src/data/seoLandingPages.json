@@ -26,12 +26,12 @@
       "workflow"
     ],
     "relatedCategories": [
-      "ai-agents",
+      "agent-tooling",
       "agent-orchestration",
-      "coding",
+      "ai-agents",
+      "automation",
       "development",
-      "developer-tools",
-      "workflow"
+      "developer-tools"
     ],
     "featuredSkillIds": [
       "antigravity-agent-manager",
@@ -98,13 +98,12 @@
       "coding assistant"
     ],
     "relatedCategories": [
-      "code",
       "code-quality",
-      "coding",
       "development",
       "developer-tools",
-      "github",
-      "tool-quality"
+      "devops",
+      "skill-authoring",
+      "version-control"
     ],
     "featuredSkillIds": [
       "address-github-comments",
@@ -176,16 +175,16 @@
       "web app"
     ],
     "relatedCategories": [
+      "analytics",
       "backend",
-      "data",
+      "data-engineering",
       "devops",
       "document-processing",
       "frontend",
       "mobile",
       "security",
       "test-automation",
-      "testing",
-      "web-development"
+      "testing"
     ],
     "featuredSkillIds": [
       "design-taste-frontend",
@@ -252,12 +251,12 @@
       "assistant"
     ],
     "relatedCategories": [
-      "andruia",
-      "business-strategy",
-      "content",
+      "business",
       "education",
-      "leiloeiro",
+      "finance",
+      "legal",
       "marketing",
+      "project-management",
       "research",
       "writing"
     ],

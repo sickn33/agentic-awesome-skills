@@ -89,8 +89,10 @@ export function ResearchReport({ data, base }) {
 
     section('categories', 'Which categories have the most skills?', [
       h('p', null, 'The largest group is ', h('strong', null, categories[0].label ?? 'Unspecified'),
-        ` with ${number(categories[0].count)} entries. At the other end, ${number(singletons)} groups contain just one skill each.`),
-      h('p', null, 'These are the labels in the index. Related categories such as “frontend” and “front-end” stay separate. A skill can cover several tasks even though it has one category.'),
+        ` with ${number(categories[0].count)} entries.`,
+        singletons === 1 ? ' One category contains a single skill.'
+          : singletons > 1 ? ` ${number(singletons)} categories contain one skill each.` : ''),
+      h('p', null, 'Each skill counts once under its primary category in the index. A skill can also match several technologies without increasing these totals.'),
       link(`${base}/core/`, 'Browse the catalog'),
     ], [
       table(`Top ${leading.length} categories`, 'Category', leading, total),

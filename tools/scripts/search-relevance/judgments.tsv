@@ -53,7 +53,7 @@ playwright	browser-testing-with-devtools	exclude	skills/browser-testing-with-dev
 playwright	e2e	exclude	skills/e2e/SKILL.md	For Playwright-only suites	Uses its own runtime and routes Playwright-only work elsewhere.
 playwright	ghost-record	exclude	skills/ghost-record/SKILL.md	The project needs the package and Playwright	Recorder runtime dependency.
 playwright	mock-hunter	exclude	skills/mock-hunter/SKILL.md	All Playwright actions happen	The QA workflow assumes a Playwright MCP browser and adds no Playwright-specific test guidance.
-playwright	skill-router	exclude	skills/skill-router/SKILL.md	For Playwright/browser tests	Referral to a specialized skill.
+playwright	skill-router	exclude	skills/skill-router/SKILL.md	Compare available instructions	Guide selection only. No worked browser test.
 playwright	tabretake	exclude	skills/tabretake/SKILL.md	local Chrome/Edge	A recorder workflow with Playwright as an implementation detail.
 playwright	uiverify-triage-visual-changes	exclude	skills/uiverify-triage-visual-changes/SKILL.md	whose CI uploads builds	Reviews vendor-hosted results from multiple producers and does not teach using Playwright.
 postgresql	aws-rds	include	skills/aws-rds/SKILL.md	Create a PostgreSQL 16 Multi-AZ instance	Managed PostgreSQL deployment and operation.
@@ -125,7 +125,7 @@ postgresql	sshepherd	include	skills/sshepherd/SKILL.md	Postgres introspection	Op
 postgresql	stripe-supabase-billing-guard	include	skills/stripe-supabase-billing-guard/SKILL.md	Postgres/Supabase billing migrations	Database migrations, RLS, and RPC for billing.
 postgresql	supabase	include	skills/supabase/SKILL.md	Row Level Security	Database mutations and database authorization.
 postgresql	supabase-automation	include	skills/supabase-automation/SKILL.md	Supabase database queries	Database queries, tables, and SQL through Supabase.
-postgresql	supabase-postgres-best-practices	include	skills/supabase-postgres-best-practices/SKILL.md	Postgres performance optimization	Postgres query tuning for Supabase.
+postgresql	supabase-postgres-best-practices	include	skills/supabase-postgres-best-practices/SKILL.md	Implementing indexes or query optimization	Postgres query tuning for Supabase.
 postgresql	supabase-production	include	skills/supabase-production/SKILL.md	A Supabase query, RPC or migration	Production database access, migrations, and RLS.
 postgresql	test-harness	include	skills/test-harness/SKILL.md	the development Postgres	Concrete PostgreSQL schema and RLS integration checks.
 postgresql	transactional-email	include	skills/transactional-email/SKILL.md	against a real Postgres with every migration	Database execution and integration tests for email delivery.

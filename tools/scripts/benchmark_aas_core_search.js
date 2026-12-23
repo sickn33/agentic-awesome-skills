@@ -2,7 +2,7 @@
 
 const { loadBundledCatalog, searchSkills } = require("../lib/aas-v1");
 const { normalizeSearchInput } = require("../lib/aas-v1/search");
-const { reviewedView } = require("../../apps/core-remote/reviewed.cjs");
+const { discoverySkill, reviewedView } = require("../../apps/core-remote/reviewed.cjs");
 const reviewedBundles = require("../../apps/core-remote/reviewed-bundles.json");
 
 const LIMIT = 20;
@@ -69,19 +69,7 @@ const DISAMBIGUATION = {
 function reviewedCatalog(catalog, ids) {
   const enabled = new Set(ids);
   // Match the worker's public metadata for discovery-only entries.
-  const discoverySkills = catalog.skills.map((skill) => {
-    if (enabled.has(skill.id)) return skill;
-    return {
-      id: skill.id,
-      name: skill.id,
-      category: skill.category,
-      description: "Catalog entry. Bundle content is unavailable on this endpoint.",
-      searchTokens: skill.searchTokens,
-      topicFilterTags: skill.tags,
-      tags: [],
-      triggers: [],
-    };
-  });
+  const discoverySkills = catalog.skills.map((skill) => discoverySkill(skill, enabled));
   return {
     ...catalog,
     skills: catalog.skills.filter((skill) => enabled.has(skill.id)),

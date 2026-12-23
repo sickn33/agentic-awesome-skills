@@ -4,6 +4,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -18,6 +19,9 @@ def load_module(module_path: str, module_name: str):
 
 
 generate_index = load_module("tools/scripts/generate_index.py", "generate_index_categories")
+SAMPLE_GROUP = {"name": "Build", "categories": [
+    {"id": "testing", "label": "Testing", "scope": "Software tests."}
+]}
 
 
 class GenerateIndexCategoryTests(unittest.TestCase):
@@ -48,7 +52,7 @@ class GenerateIndexCategoryTests(unittest.TestCase):
             "Apify Market Research",
             "Research markets using Apify actors.",
         )
-        self.assertEqual(inferred, "automation")
+        self.assertEqual(inferred, "web-scraping")
 
     def test_infer_category_maps_workflow_family_prefixes(self):
         inferred = generate_index.infer_category(
@@ -56,7 +60,7 @@ class GenerateIndexCategoryTests(unittest.TestCase):
             "GitHub Actions Templates",
             "Production-ready workflow patterns for GitHub automation.",
         )
-        self.assertEqual(inferred, "workflow")
+        self.assertEqual(inferred, "devops")
 
     def test_infer_category_maps_development_family_prefixes(self):
         inferred = generate_index.infer_category(
@@ -64,7 +68,7 @@ class GenerateIndexCategoryTests(unittest.TestCase):
             "JavaScript Mastery",
             "Essential JavaScript concepts for developers.",
         )
-        self.assertEqual(inferred, "development")
+        self.assertEqual(inferred, "programming-languages")
 
     def test_generate_index_applies_reviewed_category_overrides(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -74,25 +78,78 @@ class GenerateIndexCategoryTests(unittest.TestCase):
             skill_dir = skills_dir / "override-demo"
             skill_dir.mkdir(parents=True)
             (skill_dir / "SKILL.md").write_text(
-                "---\nname: override-demo\ndescription: Example\n---\nbody\n",
+                "---\nname: override-demo\ncategory: old\ndescription: Example\n---\nbody\n",
                 encoding="utf-8",
             )
-            original_find_repo_root = generate_index.find_repo_root
-            try:
-                generate_index.find_repo_root = lambda _path: REPO_ROOT
-                overrides_path = REPO_ROOT / "data" / "category-overrides.json"
-                original = overrides_path.read_text(encoding="utf-8")
-                try:
-                    overrides_path.write_text(
-                        '{"schemaVersion": 1, "overrides": {"override-demo": "testing"}}\n',
-                        encoding="utf-8",
-                    )
-                    skills = generate_index.generate_index(str(skills_dir), str(output_file))
-                finally:
-                    overrides_path.write_text(original, encoding="utf-8")
-            finally:
-                generate_index.find_repo_root = original_find_repo_root
+            data = base / "data"
+            data.mkdir()
+            (data / "skill-categories.json").write_text(json.dumps({
+                "schemaVersion": 1,
+                "groups": [SAMPLE_GROUP],
+                "technologies": {"java": "Java", "junit": "JUnit"},
+            }), encoding="utf-8")
+            (data / "category-overrides.json").write_text(json.dumps({
+                "schemaVersion": 1,
+                "overrides": {"override-demo": "testing"},
+                "technologies": {"override-demo": ["java", "junit"]},
+                "retiredFilters": {"test-suites": ["override-demo"]},
+            }), encoding="utf-8")
+            with patch.object(generate_index, "find_repo_root", return_value=base):
+                skills = generate_index.generate_index(str(skills_dir), str(output_file))
             self.assertEqual(skills[0]["category"], "testing")
+            self.assertEqual(skills[0]["technologies"], ["java", "junit"])
+            self.assertEqual(skills[0]["former_category"], "test-suites")
+
+    def test_duplicate_and_unknown_facets_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = pathlib.Path(temp_dir)
+            data = base / "data"
+            data.mkdir()
+            definitions = {"schemaVersion": 1, "groups": [SAMPLE_GROUP],
+                           "technologies": {"java": "Java"}}
+            (data / "skill-categories.json").write_text(json.dumps(definitions), encoding="utf-8")
+            with patch.object(generate_index, "find_repo_root", return_value=base):
+                for invalid in (
+                    '{"overrides":{"a":"testing","a":"testing"}}',
+                    '{"overrides":{"a":"unknown"}}',
+                    '{"overrides":{"a":"testing"," a":"testing"}}',
+                    '{"overrides":{"a":"testing"},"technologies":{"b":["java"]}}',
+                    '{"overrides":{"a":"testing"},"technologies":{"a":["java","java"]}}',
+                    '{"overrides":{"a":"testing"},"technologies":{"a":["fake"]}}',
+                    '{"overrides":{"a":"testing"},"retiredFilters":{"testing":["a"]}}',
+                    '{"overrides":{"a":"testing"},"retiredFilters":{"old":["a","a"]}}',
+                    '{"overrides":{"a":"testing"},"retiredFilters":{"old":["b"]}}',
+                ):
+                    with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                        (data / "category-overrides.json").write_text(
+                            '{"schemaVersion":1,' + invalid[1:], encoding="utf-8")
+                        generate_index.load_category_assignments()
+
+    def test_reviewed_facets_and_inference_rules_use_the_published_vocabulary(self):
+        primary, technologies, former = generate_index.load_category_assignments()
+        self.assertFalse(set(former.values()) & set(primary.values()))
+        definitions = json.loads((REPO_ROOT / "data" / "skill-categories.json").read_text(encoding="utf-8"))
+        allowed = {item["id"] for group in definitions["groups"] for item in group["categories"]}
+        self.assertEqual(set(primary.values()), allowed)
+        self.assertLessEqual({rule["name"] for rule in generate_index.CATEGORY_RULES}, allowed)
+        self.assertLessEqual({category for _, category in generate_index.FAMILY_CATEGORY_RULES}, allowed)
+        self.assertEqual(set(definitions.get("technologies", {})), {t for ids in technologies.values() for t in ids})
+
+    def test_definitions_have_distinct_labels_and_filterable_ids(self):
+        payload = {"schemaVersion": 1, "overrides": {"demo": "testing"}}
+        definitions = {"schemaVersion": 1, "groups": [SAMPLE_GROUP]}
+        for invalid in (
+            {"groups": [SAMPLE_GROUP, SAMPLE_GROUP]},
+            {"groups": [{"name": "Test", "categories": [{"id": "testing"}]}]},
+            {"groups": [{"name": "", "categories": SAMPLE_GROUP["categories"]}]},
+            {"technologies": {"java": "Java", "jvm": "JAVA"}},
+            {"technologies": {"test-kit": "testing"}},
+            {"technologies": {"a" * 60: "Too long"}},
+        ):
+            with self.subTest(invalid=invalid), patch.object(
+                generate_index, "_taxonomy_file", side_effect=[{**definitions, **invalid}, payload]
+            ), self.assertRaises(ValueError):
+                generate_index.load_category_assignments()
 
     def test_generate_index_prefers_frontmatter_then_parent_then_inference(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -270,11 +327,11 @@ class GenerateIndexCategoryTests(unittest.TestCase):
             output_file = base / "skills_index.json"
 
             fixtures = {
-                "commit": "workflow",
+                "commit": "version-control",
                 "activecampaign-automation": "marketing",
                 "datadog-automation": "reliability",
-                "business-analyst": "business",
-                "zod-validation-expert": "framework",
+                "business-analyst": "analytics",
+                "zod-validation-expert": "programming-languages",
                 "architect-review": "architecture",
                 "family-health-analyzer": "health",
                 "astropy": "science",

@@ -30,6 +30,9 @@ test("an exact ID is an address in the filtered sequence, never a reorder or an 
     assert.deepEqual(first.results.map(row => row.id), ["b"]);
     assert.equal(first.nextCursor, 1);
     assert.deepEqual(first.exactIdMatch, { id: "react", cursor: 1, contentAvailable: true });
+    assert.match(first.nextStep, /exactIdMatch\.cursor/);
+    const visible = searchSkills(catalog, { ...input, limit: 2 });
+    assert.doesNotMatch(visible.nextStep || "", /exactIdMatch\.cursor/);
     const target = searchSkills(catalog, { ...input, cursor: first.exactIdMatch.cursor });
     assert.equal(target.results[0].id, "react");
     assert.equal(target.exactIdMatch, undefined);
@@ -40,6 +43,112 @@ test("an exact ID is an address in the filtered sequence, never a reorder or an 
   assert.equal(searchSkills(catalog, { query: "a", availableOnly: true }).exactIdMatch, undefined);
   assert.equal(searchSkills(catalog, { query: "a" }).exactIdMatch.contentAvailable, false);
   assert.equal(searchSkills(catalog, { query: "rea" }).exactIdMatch, undefined);
+  const hidden = searchSkills({ ...catalog, skills: catalog.skills.slice(0, 2) }, { query: "react", limit: 1 });
+  assert.equal(hidden.exactIdMatch.contentAvailable, false);
+  assert.doesNotMatch(hidden.nextStep || "", /exactIdMatch\.cursor/);
+});
+
+test("a whole technology alias offers a filter without rewriting queries or overriding author tags", () => {
+  const catalog = fixture();
+  const aliases = { reactjs: "react", ui: "web-ui", "react-query": "tanstack-query" };
+  catalog.discoveryCatalog.skills[1].tags.push("tech-react", "tech-reactjs", "tech-web-ui", "tech-tanstack-query");
+  const withNames = { ...catalog, discoveryCatalog: { ...catalog.discoveryCatalog, technologyAliases: aliases } };
+  for (const matchMode of ["any", "all", "topic"]) {
+    for (const [query, tag] of [["ReactJS", "tech-react"], ["UI", "tech-web-ui"], ["React Query", "tech-tanstack-query"]]) {
+      const request = { query, matchMode, availableOnly: true, limit: 1 };
+      const before = searchSkills(catalog, request);
+      const after = searchSkills(withNames, request);
+      assert.equal(after.technologyFilter, tag);
+      assert.ok(after.nextStep.includes(tag));
+      for (const field of ["queryTokens", "totalMatches", "availableMatches", "results", "nextCursor", "filters"]) {
+        assert.deepEqual(after[field], before[field]);
+      }
+      assert.equal(searchSkills(withNames, { ...request, cursor: 1 }).technologyFilter, undefined);
+    }
+  }
+  for (const request of [{ query: "reactjs migration" }, { requiredTerms: ["reactjs"] },
+    { query: "constructor" }, { query: "reactjs", tags: ["tech-react"] }]) {
+    assert.equal(searchSkills(withNames, request).technologyFilter, undefined);
+  }
+  const related = searchSkills(withNames, { query: "performance", matchMode: "topic", relatedTopics: ["reactjs"] });
+  assert.equal(related.technologyFilter, "tech-react");
+  const author = searchSkills(withNames, { tags: ["tech-reactjs"] });
+  assert.deepEqual(author.results.map(row => row.id), ["b"]);
+  assert.equal(author.technologyFilter, undefined);
+  const missed = searchSkills(withNames, { tags: ["tech-react-query"] });
+  assert.equal(missed.totalMatches, 0);
+  assert.equal(missed.technologyFilter, "tech-tanstack-query");
+  assert.deepEqual(missed.filters.tags, ["tech-react-query"]);
+});
+
+test("only suggest a technology that has a readable member, even with prose matches", () => {
+  const catalog = fixture();
+  const directory = catalog.discoveryCatalog;
+  directory.technologyNames = { react: "react", performance: "performance", ui: "web-ui" };
+  directory.technologyAliases = { reactjs: "react" };
+  directory.skills[0].tags.push("tech-react"); // Discovery-only, while other guides mention React.
+  for (const matchMode of ["any", "all", "topic"]) {
+    for (const query of ["React", "reactjs"]) {
+      const page = searchSkills(catalog, { query, matchMode, availableOnly: true });
+      assert.equal(page.technologyFilter, undefined);
+      assert.doesNotMatch(page.nextStep ?? "", /tech-react/);
+    }
+  }
+  directory.skills[3].tags.push("tech-react", "tech-performance");
+  directory.skills[1].tags.push("tech-web-ui");
+  const first = searchSkills(catalog, { query: "React", limit: 1, matchMode: "topic", availableOnly: true });
+  assert.equal(first.technologyFilter, "tech-react");
+  assert.equal(first.results[0].id, "b");
+  assert.ok(!first.results[0].tags.includes(first.technologyFilter));
+  assert.deepEqual(searchSkills(catalog, { tags: [first.technologyFilter], availableOnly: true })
+    .results.map(row => row.id), ["react"]);
+  const related = relatedTopics => searchSkills(catalog, { query: "unrelated", relatedTopics, matchMode: "topic" });
+  assert.equal(related(["react", "reactjs"]).technologyFilter, "tech-react");
+  assert.equal(related(["react", "performance"]).technologyFilter, undefined);
+  assert.equal(related(["performance", "react"]).technologyFilter, undefined);
+  assert.equal(searchSkills(catalog, { query: "UI" }).technologyFilter, undefined); // Already all tagged.
+  assert.equal(searchSkills(catalog, { query: "React", tags: ["tech-react"] }).technologyFilter, undefined);
+  assert.equal(searchSkills(catalog, { query: "React performance" }).technologyFilter, undefined);
+});
+
+test("technology hints respect the other filters, aliases and readable scope of the retry", () => {
+  const catalog = fixture();
+  const directory = catalog.discoveryCatalog;
+  directory.technologyNames = { react: "react", vue: "vue", "c#": "csharp", ".net": "dotnet", "next.js": "nextjs" };
+  directory.technologyAliases = { reactjs: "react", vuejs: "vue" };
+  directory.skills[1].tags.push("tech-react", "tech-csharp", "tech-dotnet", "tech-nextjs");
+  directory.skills[1].formerCategory = "legacy";
+  directory.skills[4].tags.push("tech-vue");
+  const hint = request => searchSkills(catalog, request).technologyFilter;
+  for (const matchMode of ["any", "all", "topic"]) {
+    const request = { query: "ReactJS", availableOnly: true, matchMode };
+    assert.equal(hint({ ...request, categories: ["database"] }), undefined);
+    assert.equal(hint({ ...request, tags: ["tech-vue"] }), undefined);
+    assert.equal(hint({ ...request, requiredTerms: ["keyboard"] }), undefined);
+    assert.equal(hint({ ...request, categories: ["legacy"], tags: ["app"] }), "tech-react");
+    assert.equal(hint({ ...request, categories: ["front-end"] }), "tech-react");
+    assert.equal(hint({ ...request, tags: ["tech-reactjs", "tech-vuejs"] }), undefined);
+  }
+  assert.equal(hint({ query: "ReactJS", requiredTerms: ["ui"] }), "tech-react");
+  assert.equal(hint({ query: "React", relatedTopics: ["Vue"], matchMode: "topic" }), undefined);
+  assert.equal(hint({ query: "React", relatedTopics: ["reactjs"], matchMode: "topic" }), "tech-react");
+  assert.equal(hint({ tags: ["app", "tech-reactjs"], categories: ["database"] }), undefined);
+  for (const [label, tag] of [["c#", "csharp"], [".net", "dotnet"], ["next.js", "nextjs"]]) {
+    assert.equal(hint({ tags: ["app", "tech-" + label] }), "tech-" + tag);
+  }
+  const full = Array.from({ length: 16 }, (_, i) => "facet" + i);
+  directory.skills[1].tags.push(...full);
+  assert.equal(hint({ query: "ReactJS", tags: full }), undefined);
+  // Only a hidden result matches the literal, but a separate readable guide has this technology.
+  directory.skills[0].searchTokens.push("reactjs");
+  for (const availableOnly of [true, false]) {
+    const page = searchSkills(catalog, { query: "reactjs", availableOnly });
+    assert.equal(page.catalogTotalMatches, 1);
+    assert.equal(page.availableMatches, 0);
+    assert.equal(page.technologyFilter, "tech-react");
+    assert.match(page.nextStep, /Only discovery entries.*tech-react/);
+    assert.equal(hint({ query: "reactjs", availableOnly, tags: ["no-such-tag"] }), undefined);
+  }
 });
 
 test("adjacency remains strict and the agent can choose an explicit metadata retry", () => {
@@ -159,8 +268,8 @@ test("the seventeenth topic survives a full union and diagnostics fit in three K
     assert.equal(page.topicCounts.find(row => row.topic === "topic16").firstCursor, 16);
     assert.deepEqual(results.map(r => r.id), ["topic0"]);
     const broad = searchSkills({ skills }, { ...args, relatedTopics: args.relatedTopics.map((t, i) => "字".repeat(60) + i) }, index, prepared);
-    for (const { nextStep, exactIdMatch, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors, offPageMetadataIds, offPageTopicIds } of [page, broad]) {
-      const diagnostic = { nextStep, exactIdMatch, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors, offPageMetadataIds, offPageTopicIds };
+    for (const { nextStep, exactIdMatch, technologyFilter, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors, offPageMetadataIds, offPageTopicIds } of [page, broad]) {
+      const diagnostic = { nextStep, exactIdMatch, technologyFilter, fieldCounts, topicCounts, catalogTermCounts, categoryCounts, idInitialCursors, offPageMetadataIds, offPageTopicIds };
       assert.ok(Buffer.byteLength(JSON.stringify(diagnostic)) <= 3072);
       if (topicCounts) assert.equal(topicCounts.length, 17);
       if (catalogTermCounts) assert.equal(catalogTermCounts.length, 17);

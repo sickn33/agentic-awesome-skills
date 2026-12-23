@@ -8,6 +8,29 @@ With the AAS Core app connected, ask ChatGPT to use it for the task you want to 
 
 Ask ChatGPT to search with `search_skills`. Use `availableOnly: true` when you need bundles that the ChatGPT endpoint can open. Ask it to compare plausible candidates with `compare_skills` and review their operational cards for prerequisites, side effects, and limitations. Have it read the full instructions with `get_skill` and use `list_skill_files` and `read_skill_file` to inspect relevant bundle files. ChatGPT can follow the steps supported by the tools available in your chat.
 
+### When Core lists a skill but cannot open it
+
+The official plugin is read-only. A discovery-only result confirms an ID
+exists. The plugin cannot supply its files, include it in a stack or install
+it. For example, try asking:
+
+> Look up the exact ID `cinetic` in AAS Core. If it is discovery only,
+> give me its catalog link and matching GitHub release for local review.
+
+For a named skill, search with `availableOnly: false`. On the reviewed
+endpoint, `repositoryFallback.entries` pairs each discovery-only ID on
+the current page with its `catalogUrl`. The same links can accompany a
+denied lookup or a partial comparison. Check `releaseTag` and open
+**Install from GitHub**. Review the folder and its license terms before
+copying a command. An older client can use the
+[single-skill instructions](getting-started.md#install-one-skill-from-github)
+with the matching release and the exact folder path.
+
+If GitHub CLI misses the folder, use **Fetch it with Git** on the skill page.
+Keep this separate from the plugin's selection and evidence. A link does
+not mean the agent read or approved the guide. For a recommendation from
+files the plugin can read, use `availableOnly: true`.
+
 ### Prepare a stack for Codex or Claude
 
 Describe the project, target, goal, and constraints. After reviewing the candidates, ChatGPT can compose a manifest from the exact skill IDs with `compose_stack` and validate it with `inspect_stack`. Save the returned manifest as `aas-stack.json`. In your local development environment, use the GitHub release `v<catalogVersion>` linked in `usageGuidance.releaseUrl`. Validate against that catalog and [install the reviewed skill folders](getting-started.md#install-and-update-without-npm) for your target from the same tag.
@@ -205,6 +228,39 @@ the original metadata and all skill IDs. Filters apply only when supplied by the
 caller; empty query and empty filters still reach the complete catalog through
 pagination.
 
+On catalogs with technology filters, choose a primary category for the
+outcome and use `tech-` tags for the software. To find readable animation
+skills that use Blender, pass these arguments to `search_skills` in local
+Core or the official Codex plugin.
+
+```json
+{"categories":["animation"],"tags":["tech-blender"],"availableOnly":true}
+```
+
+Omit `categories` to see Blender across all tasks. To narrow by two
+technologies, use `"tags":["tech-azure","tech-rust"]`. A skill appears once
+even when it matches several filters. Search results show the exact filter
+tags for readable skills. Search the software name first and copy its tag.
+For example, C#, .NET and Next.js use `tech-csharp`, `tech-dotnet` and
+`tech-nextjs`. Older releases may have only author tags. In all search
+modes, technology filters count matching discovery entries in
+`catalogTotalMatches`. Their tags and content stay hidden on the reviewed
+endpoint. Use `availableOnly: true` to return only readable skills.
+
+When the query names a technology or a known alias, the first page may
+include `technologyFilter`. For example, `Go` also matches ordinary prose.
+To browse the language, search again with `{"tags":["tech-go"]}` and omit
+the query. The same hint can map `reactjs` to `tech-react`. Keep any other
+constraints you need. Core suggests a tag only if a readable guide can
+match the remaining filters. It skips competing technology names and leaves
+the current results unchanged.
+
+Technology names can broaden a keyword search. For example, a search for
+`postgresql` can return many guides before the skill with that exact ID.
+If you already know the ID, use `get_skill` directly. To see the matching
+row in a filtered search, pass the first page's `exactIdMatch.cursor` as
+`cursor` with the same inputs. Use `nextCursor` for a complete inventory.
+
 Results expose `matchedTokens`, `matchedRequiredTerms`, `matchReason`, and the
 normalized `categoryFacet`. These explain retrieval, not suitability. Explicit
 search options are retained in the exported factual session trace.
@@ -215,6 +271,39 @@ and non-Latin scripts retain their spelling. For example, `accessibilità` and
 `Node.js.` also finds `Node.js`. This normalization does not translate queries.
 If the catalog uses another language, try its terms or supply alternative names
 in topic mode.
+
+### Search examples for ambiguous requests
+
+Tell the agent what you want to change, which tools are required and what
+success looks like. The agent can turn a question in any language into a
+short search. Send plain search terms to `search_skills`. Omit punctuation
+such as a trailing question mark. The tool does not translate text.
+
+| What the user needs | Arguments for `search_skills` | What to check in the guide |
+| --- | --- | --- |
+| Learn concurrency in Go | `{"categories":["programming-languages"],"tags":["tech-go"],"availableOnly":true}` | Look for goroutines and channels. The word “go” alone occurs in unrelated prose. |
+| Fix a loading spinner in a React web app | `{"query":"spinner","matchMode":"topic","categories":["frontend"],"tags":["tech-react"],"availableOnly":true}` | Does the pattern cover a refresh with data already visible? |
+| Migrate PostgreSQL data | `{"query":"migration","categories":["database"],"tags":["tech-postgresql"],"availableOnly":true}` | Check whether the guide migrates data, monitors a migration or creates a test branch. |
+| Manage identity in Rust on Azure | `{"categories":["identity-access"],"tags":["tech-azure","tech-rust"],"availableOnly":true}` | Distinguish application credentials from key or certificate management. |
+| Cut pauses from a video with FFmpeg | `{"query":"silence","matchMode":"topic","categories":["video"],"tags":["tech-ffmpeg"],"availableOnly":true}` | Check whether the guide cuts footage or only changes the sound. Use `audio` for mastering. |
+| Make a site keyboard accessible | `{"query":"keyboard","matchMode":"topic","categories":["accessibility"],"availableOnly":true}` | Check which controls and interactions the procedure actually tests. |
+
+If the results look wrong, change one assumption at a time.
+
+- **A tool serves several goals.** For a cache lookup, a backend filter
+  can exclude Redis guides filed under databases. Try `{"tags":["tech-redis"]}`
+  if Redis is required, then inspect the returned categories.
+- **The task spans several fields.** Search for keyboard access and search
+  visibility separately when improving a site. Combining categories returns
+  either goal, so check that the final selection covers both.
+- **The phrase is too specific.** For a slide deck you want to turn into a
+  film, try `presentation` in topic mode with `categories: ["video"]`.
+  If a category alone finds good candidates, read the guides before adding
+  more constraints.
+
+An empty result can mean that the connected catalog predates technology
+filters. Inspect a known skill's tags and the catalog version. On older
+catalogs use topic search or an exact skill ID.
 
 ### Discover skills about a topic
 
@@ -356,6 +445,7 @@ On the first page, optional details help the agent plan its next call.
 | `offPageMetadataIds` | With `availableOnly: true` in topic mode, all IDs on subsequent pages flagged `metadata`, in catalog order. Use these addresses with `get_skill` or hosted `compare_skills`. The list is omitted above 96 IDs or if it exceeds the remaining budget. It excludes matches found only in headings or body text. A direct lookup does not count as reading a search page. |
 | `offPageTopicIds` | With `availableOnly: true` and `relatedTopics` in topic mode, check later IDs for topics with at most 32 matches each. Each entry lists all subsequent IDs for that topic in catalog order, including heading and body matches. IDs may belong to multiple topics. When space is tight, the directory may cover only topics with fewer later matches. For omitted topics, use `topicCounts` or follow `nextCursor`. |
 | `exactIdMatch` | If the normalized query is a matching ID, `cursor` addresses it within the filtered results. Check `contentAvailable` before reading. |
+| `technologyFilter` | An optional tag for a technology name or alias with readable guides. It only applies when you pass it in `tags` on a new search. |
 | `catalogTermCounts` | Counts for up to 32 indexed tokens or adjacent pairs before filters, availability and intersections. These counts exclude ID prefix matching. |
 | `categoryCounts` | A map from normalized category to the number of active matches across all pages. |
 | `topicCounts` | Counts for the query and each distinct alternative after filtering. `relatedTopicIndexes` contains zero-based positions in the original array. Equivalent spellings such as `a11y` and `accessibility` share a row. A single term can match the query and an alias, giving `matchedBy: "both"`. |
@@ -386,12 +476,18 @@ their singular forms.
 
 The web catalog defaults to **All words**, offers **Any word** and explicit
 **Approximate** matching, and supports additional required words. Mode, query,
-required words, and category travel in the URL. Approximate matching is a browser
+required words, category and selected technologies travel in the URL. Approximate matching is a browser
 convenience and is not part of MCP. Both surfaces retain catalog order unless a
 web user explicitly chooses another sort. The web searches displayed catalog
 fields; Core also has indexed trigger metadata, so result sets can differ.
 
-Category counts reflect the words, risk, source and shortlist filters already
+Choose **Find technology** to filter by a program, language or framework.
+Each additional technology narrows the results. For example,
+`/core/?category=animation&technology=blender` combines a goal with a
+program. Use `/core/?technology=azure&technology=rust` for their intersection.
+Removing one filter leaves the other filters in place.
+
+Category counts reflect the words, technologies, risk, source and shortlist filters already
 in effect. Each count shows how many results you would see in that category.
 On an empty results page, **Search all categories** and **Match any word**
 appear only when that change alone would find something. Applying either

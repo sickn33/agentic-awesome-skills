@@ -39,6 +39,7 @@ const reviewedCatalog = {
 // to unreviewed content. Core builds each profile's map on repeated use.
 skillIndex.lockSkillIds(fullCatalog.skills);
 skillIndex.lockSkillIds(reviewedCatalog.skills);
+skillIndex.lockSkillIds(discoverySkills);
 const { McpServer } = server;
 const topicLookup = topicIndex.openTopics(topicBytes, topicDirectory);
 const MAX_BODY = 262144;

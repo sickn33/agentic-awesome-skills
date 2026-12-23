@@ -1,5 +1,8 @@
 # Smart Auto-Categorization Guide
 
+> Historical prototype. For the current catalog and maintenance commands,
+> use the [category guide](../../../docs/maintainers/categorization-implementation.md).
+
 ## Overview
 
 The skill collection now uses intelligent auto-categorization to eliminate "uncategorized" and organize skills into meaningful categories based on their content.
