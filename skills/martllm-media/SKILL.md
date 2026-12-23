@@ -103,7 +103,7 @@ The installer saves the key to a file only the user can read (`~/.uberllm/key`, 
 for one project; mode 600) and writes `ANTHROPIC_BASE_URL` plus `"apiKeyHelper": "cat <that file>"` into the
 settings file, backing up the old file. The key is never written into a settings file. It then verifies a live
 call. If you already linked a key in step 1, pass it instead:
-`curl -fsSL https://martllm.com/install/claude-code.sh | UBERLLM_API_KEY="<key>" sh`. Then tell the user to restart
+`curl -fsSL https://martllm.com/install/claude-code.sh | UBERLLM_API_KEY=<key> sh`. Then tell the user to restart
 Claude Code (quit, run `claude` again). Undo: the same command with `sh -s -- --uninstall` (add `--project` for
 a project install). Full guide: https://martllm.com/docs/claude-code
 
