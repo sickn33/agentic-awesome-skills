@@ -25,9 +25,9 @@ describe('sponsors page', () => {
       'https://snyk.io/open-source/',
       'https://www.atlascloud.ai/oss-program',
       'https://www.browserstack.com/open-source',
-      'https://bf16.ai',
+      'https://bf16.ai/?ref=waktwvfb',
     ];
-    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai');
+    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai/?ref=waktwvfb');
     sponsors.forEach((article, index) => {
       expect(within(article).getByRole('link')).toHaveAttribute('href', urls[index]);
       expect(within(article).getByRole('img').getAttribute('src')).toMatch(/^\/sponsors\//);

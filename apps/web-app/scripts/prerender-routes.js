@@ -318,7 +318,7 @@ export function buildLandingFallback({ siteBaseUrl, catalogCount }) {
     { href: routeToUrl('/core', siteBaseUrl), label: 'Explore the skill catalog' },
     { href: routeToUrl('/docs/aas-core', siteBaseUrl), label: 'Core, CLI and MCP reference' },
     { href: routeToUrl('/contribute', siteBaseUrl), label: 'Support and contribute' },
-    { href: 'https://bf16.ai', label: 'Inference supported by bf16.ai' },
+    { href: 'https://bf16.ai/?ref=waktwvfb', label: 'Inference supported by bf16.ai' },
     { href: routeToUrl('/changelog', siteBaseUrl), label: 'Changelog' },
   ];
   const identityLinks = projectIdentity.links.map((link) => ({
