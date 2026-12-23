@@ -30,7 +30,7 @@ license: MIT
 
 One API key for chat, image, video and music models. Each request is sent to an available third-party provider
 for the requested model. If the provider fails before it starts answering, the request is retried, and requests
-that still fail are not billed. A request costs what its provider charged for it. No MartLLM fee on requests. Adding credit by card costs 5.5% + $0.50. For a hard limit, send `provider.max_price` (chat) or `"max_cost"` (media). Each request is listed with its cost in Dashboard > Activity. Credit is prepaid.
+that still fail are not billed. A request costs the price of the offer that served it. No fee on top of the price shown. Adding credit by card costs 5.5% + $0.50. For a hard limit, send `provider.max_price` (chat) or `"max_cost"` (media). Each request is listed with its cost in Dashboard > Activity. Credit is prepaid.
 
 - OpenAI-compatible base URL: `https://api.martllm.com/v1`
 - Anthropic-compatible base URL (Claude Code, Anthropic SDK): `https://api.martllm.com`
@@ -241,7 +241,7 @@ comes back as a `https://api.martllm.com/v1/files/file_…/content` link instead
    model that needs a picture answers `400 image_required` without one)
    → HTTP 202 `{"id": "<job id>", "status": "queued", "max_cost_usdc": "...", "poll_url": "/v1/video/generations/<job id>"}`.
    `max_cost_usdc` (millionths of a dollar) is held from the balance while it runs and is the most the job is billed;
-   you pay what the provider charged for it. Sending the
+   you pay the price of the offer that made it. Sending the
    same request again with the same `Idempotency-Key` (24 h) returns the same job, never a second charge.
 2. `GET https://api.martllm.com/v1/video/generations/<job id>` every 5–10 seconds, or skip polling with `"callback_url"` (below). HTTP 202 while
    `queued` / `running` (with `progress` 0–1); HTTP 200 once it ends: `succeeded`, `failed`, `canceled` or
@@ -264,7 +264,7 @@ A model sent to the wrong path answers 400 `wrong_endpoint` and names the right 
 job needs.
 
 - **Get a quote:** `POST https://api.martllm.com/v1/quote` with the same body → `quote_id` and `cost_usd`. Send the same
-  request with `"quote_id"` within 15 minutes and it is billed what the provider charged, at most its `max_cost_usd`. One quote starts one request; other
+  request with `"quote_id"` within 15 minutes and it is billed the price of the offer that served it, at most its `max_cost_usd`. One quote starts one request; other
   settings answer `400 quote_mismatch`.
 - **Upload a picture once:** `curl -F file=@photo.png https://api.martllm.com/v1/files` → `{"id": "file_…", "url": …}`; put
   the id or url anywhere a source picture goes. Kept 24 hours, 10 MB max.
