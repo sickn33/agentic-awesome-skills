@@ -1,351 +1,361 @@
 ---
 name: martllm-media
-description: "Generate images and videos through MartLLM's media API with live model discovery, a free price quote, a hard cost cap and bounded job polling."
-category: media
+description: "Set up and use MartLLM, one OpenAI- and Anthropic-compatible key for chat plus image, video, music and speech models, with each paid media call quoted and capped before it runs."
+category: api-integration
 risk: critical
 source: self
 source_type: self
-date_added: "2026-11-28"
-author: al-global-tech
-tags: [martllm, image-generation, video-generation, media-api]
-tools: [claude, codex, cursor, gemini]
-license: CC-BY-4.0
-license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a67088591acdc14d7c4a31b8e2e2463a961cafdf/LICENSE-CONTENT"
-license_attribution: "Original AAS prose contributed in PR #2600. Code and third-party material have separate terms."
+date_added: "2026-12-23"
+author: AL-Global-Org
+tags: [media-generation, image-generation, video-generation, text-to-speech, api-integration, mcp, openai-compatible]
+tools: [claude, codex, gemini, cursor]
+plugin:
+  setup:
+    type: manual
+    summary: "Add the hosted MCP server (https://api.martllm.com/mcp) or the CLI, then set a MartLLM API key. Calls are paid."
+    docs: SKILL.md
+license: MIT
 ---
 
-# MartLLM Media
+# MartLLM
 
-## Overview
+> This copy is kept in step with https://martllm.com/SKILL.md, which is the
+> latest version. If the two differ, follow the one on the site.
+>
+> Installed as a plugin (Claude Code or Codex)? The plugin already adds the
+> MartLLM MCP server. It needs the user's key: in Claude Code the plugin asks
+> for it (change it later with `claude plugin configure uberllm`); in Codex,
+> set `UBERLLM_API_KEY` in the environment Codex starts from. Without a key,
+> get one with step 1 below.
 
-Use MartLLM's media API to generate an image or a video from a prompt, or a
-video from a first-frame picture. MartLLM is one API key for image and video
-models from many makers. This source-only skill describes model discovery,
-schema reading, a free price quote, a capped paid request, bounded polling and
-safe download; it does not bundle an SDK, executable or hosted runtime.
+One API key for chat, image, video and music models. Each request is sent to an available third-party provider
+for the requested model. If the provider fails before it starts answering, the request is retried, and requests
+that still fail are not billed. A request costs what its provider charged for it. No MartLLM fee on requests. Adding credit by card costs 5.5% + $0.50. For a hard limit, send `provider.max_price` (chat) or `"max_cost"` (media). Each request is listed with its cost in Dashboard > Activity. Credit is prepaid.
 
-The distinction from other media skills is the quote step: every MartLLM media
-request accepts `"validate": true`, which returns the exact price without
-making or charging anything, and `max_cost`, which makes the paid request fail
-at no charge if it could cost more.
+- OpenAI-compatible base URL: `https://api.martllm.com/v1`
+- Anthropic-compatible base URL (Claude Code, Anthropic SDK): `https://api.martllm.com`
+- Keys look like `ull_…`. Treat a key like a password: never print it in full, never commit it, store it in
+  the user's environment or the tool's own settings file.
 
-## When to Use This Skill
+## When to Use
 
-- Use when the user explicitly asks to generate an image or video with MartLLM.
-- Use when a workflow already has a `MARTLLM_API_KEY` and needs a picture or a
-  short clip made from a prompt or a first frame.
-- Use when the user wants the price of an image or video request before paying.
-- Do not use this skill for chat or text completion; MartLLM serves those on
-  `POST /v1/chat/completions` with a different contract.
-
-## Preconditions
-
-1. Confirm the user is authorized to send the prompt and any reference picture
-   to a third-party service.
-2. Explain that generation is paid and get approval for the quoted
-   `max_cost_usd` ceiling before the paid request in step 4.
-3. Require `MARTLLM_API_KEY` in the environment (keys are created at
-   `https://martllm.com/dashboard/keys`). Never ask the user to paste it into
-   chat, source files, command history or logs.
-4. Confirm the output directory and whether the user wants an image or a video.
-5. Requires `curl` and `jq`.
-
-## API Contract
-
-| Operation | Method and endpoint | Key |
-| --- | --- | --- |
-| List image models | `GET https://api.martllm.com/v1/models?type=image` | no |
-| List video models | `GET https://api.martllm.com/v1/models?type=video` | no |
-| Read one model's options | `GET https://api.martllm.com/v1/models/{id}` | no |
-| Hold a reusable quote | `POST https://api.martllm.com/v1/quote` | yes |
-| Quote or make an image | `POST https://api.martllm.com/v1/images/generations` | yes |
-| Quote or start a video | `POST https://api.martllm.com/v1/video/generations` | yes |
-| Poll a video job | `GET https://api.martllm.com/v1/video/generations/{id}` | yes |
-| Ask to stop a video job | `DELETE https://api.martllm.com/v1/video/generations/{id}` | yes |
-| Download a result | `GET https://api.martllm.com/v1/media/artifacts/{id}/{n}` | yes |
-
-Each model entry has `id`, `available`, `endpoints`, `input_modalities`,
-`pricing` and `nsfw`. `GET /v1/models/{id}` adds `parameters`, a JSON Schema
-of the request (for example `aspect_ratio`, `resolution`, `duration_seconds`,
-`image_url`). Send only fields that schema lists, with values it allows.
-
-## Workflow
-
-### 0. Create a Private Per-Run Workspace
-
-Run the remaining snippets in the same shell session.
-
-```bash
-umask 077
-mm_tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/martllm-media.XXXXXXXX") || exit 1
-chmod 700 -- "$mm_tmp_dir"
-trap 'rm -rf -- "$mm_tmp_dir"' EXIT
-test -n "${MARTLLM_API_KEY:-}" || { echo "MARTLLM_API_KEY is not set" >&2; exit 1; }
-```
-
-### 1. Discover a Model
-
-The catalog changes daily, so never write a model id from memory. List the
-models that are available now (no key needed):
-
-```bash
-curl --fail --silent --show-error --connect-timeout 10 --max-time 60 \
-  "https://api.martllm.com/v1/models?type=video" \
-  --output "${mm_tmp_dir:?run workspace setup first}/models.json"
-
-jq -r '.data[] | select(.available and (.nsfw | not))
-  | [.id, (.input_modalities | join("+")), "\(.pricing.usd)/\(.pricing.unit)"] | @tsv' \
-  "$mm_tmp_dir/models.json"
-```
-
-Use `type=image` for pictures. A video model whose `input_modalities` includes
-`image` can start from a first frame. When the user names no model, the ids
-`best-price:image`, `best-price:text-to-video` and `best-price:image-to-video`
-pick the cheapest model that can take the request now; the quote in step 3
-names the model that was picked.
-
-Read the chosen model's options before building a request:
-
-```bash
-model_id="<id from the list>"
-curl --fail --silent --show-error --connect-timeout 10 --max-time 60 \
-  "https://api.martllm.com/v1/models/$model_id" \
-  | jq '.parameters.properties, .pricing'
-```
-
-### 2. Build the Request Body
-
-Build the body in a file so quoting is deterministic and the request can be
-reviewed without exposing the key.
-
-Video from a prompt:
-
-```bash
-jq -n --arg model "$model_id" \
-  --arg prompt "A small paper boat crossing a calm pond, locked camera" \
-  '{model: $model, prompt: $prompt, duration_seconds: 5}' \
-  > "${mm_tmp_dir:?run workspace setup first}/request.json"
-media_url="https://api.martllm.com/v1/video/generations"
-```
-
-Image from a prompt (`n` is 1 to 10):
-
-```bash
-jq -n --arg model "$model_id" \
-  --arg prompt "A paper-cut city map in blue and white, clean editorial style" \
-  '{model: $model, prompt: $prompt, n: 1}' \
-  > "${mm_tmp_dir:?run workspace setup first}/request.json"
-media_url="https://api.martllm.com/v1/images/generations"
-```
-
-For image to video, add `image_url` with a public `https://` link to the first
-frame, and only if the model's schema lists it.
-
-### 3. Get and Hold the Price (Free)
-
-Send the same body with `"validate": true` for an uncharged preview, or use
-`POST /v1/quote` when the user is ready to approve a price. A quote is free,
-lasts 15 minutes and is consumed by one matching request. Its `quote_id`
-prevents the price from moving between approval and submission.
-
-```bash
-jq '. + {validate: true}' "$mm_tmp_dir/request.json" > "$mm_tmp_dir/quote-request.json"
-
-curl --silent --show-error --connect-timeout 10 --max-time 60 \
-  --request POST "$media_url" \
-  --header @- \
-  --header "Content-Type: application/json" \
-  --data @"$mm_tmp_dir/quote-request.json" \
-  --output "$mm_tmp_dir/quote.json" <<EOF
-Authorization: Bearer ${MARTLLM_API_KEY}
-EOF
-
-jq '{valid, id, quote_id, model, cost_usd, max_cost_usd, expires_at, defaults_applied, error}' "$mm_tmp_dir/quote.json"
-```
-
-Show the user the model, the settings (`defaults_applied` lists settings that
-were filled in), `cost_usd` (the listed price) and `max_cost_usd` (the most the
-request can be billed and the amount held). Show `expires_at`, and stop unless
-the user approves that ceiling before the quote expires.
-
-### 4. Submit One Paid Request
-
-Pin the model and `quote_id` the quote named. Send `max_cost` equal to the
-approved `max_cost_usd` as a second ceiling. Do not change the quoted model,
-prompt, image or settings; a mismatch is refused as `quote_mismatch`.
-For a video, send an `Idempotency-Key` and keep it: the same request sent again
-with the same key within 24 hours returns the same job instead of a second one.
-Image requests do not take a key; an image request that failed was not charged.
-
-```bash
-jq --slurpfile q "$mm_tmp_dir/quote.json" \
-  '. + {model: $q[0].model, quote_id: $q[0].quote_id, max_cost: $q[0].max_cost_usd}' \
-  "$mm_tmp_dir/request.json" > "$mm_tmp_dir/paid-request.json"
-idem_args=()
-case "$media_url" in
-  */video/generations)
-    idem_key=$(uuidgen 2>/dev/null || od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
-    idem_args=(--header "Idempotency-Key: $idem_key") ;;
-esac
-
-http_code=$(curl --silent --show-error --connect-timeout 10 --max-time 300 \
-  --request POST "$media_url" \
-  --header @- \
-  --header "Content-Type: application/json" \
-  "${idem_args[@]}" \
-  --data @"$mm_tmp_dir/paid-request.json" \
-  --output "$mm_tmp_dir/submit.json" --write-out '%{http_code}' <<EOF
-Authorization: Bearer ${MARTLLM_API_KEY}
-EOF
-)
-echo "$http_code"
-```
-
-- Image: HTTP 200 returns `data[].url` and `usage.cost_usd` (or
-  `usage.cost_pending: true`). Go to step 6.
-- Video: HTTP 202 returns `{"id": "<job id>", "status": "queued", ...}`.
-  Report the job id and `poll_url`, then go to step 5.
-- Any other code: show `jq -r .error.message "$mm_tmp_dir/submit.json"` and
-  see Failure Handling. Do not resend a video with a new idempotency key.
-
-### 5. Poll the Video Job with a Deadline
-
-Poll every 10 seconds with a 15-minute wall-clock deadline. Statuses are
-`queued`, `running`, `succeeded`, `failed`, `canceled` and `expired`.
-
-```bash
-job_id=$(jq -er '.id | select(type == "string" and length > 0)' \
-  "${mm_tmp_dir:?run workspace setup first}/submit.json")
-poll_url=$(jq -er '.poll_url | select(type == "string" and startswith("/v1/video/generations/"))' \
-  "$mm_tmp_dir/submit.json")
-deadline=$(( $(date +%s) + 900 ))
-while :; do
-  curl --silent --show-error --connect-timeout 10 --max-time 60 \
-    "https://api.martllm.com$poll_url" \
-    --header @- --output "$mm_tmp_dir/job.json" <<EOF
-Authorization: Bearer ${MARTLLM_API_KEY}
-EOF
-  status=$(jq -r '.status // "unknown"' "$mm_tmp_dir/job.json")
-  case "$status" in succeeded|failed|canceled|expired) break ;; esac
-  [ "$(date +%s)" -ge "$deadline" ] && break
-  sleep 10
-done
-echo "$status"
-```
-
-- `failed`, `canceled`, `expired`: report
-  `jq -r .error.message "$mm_tmp_dir/job.json"` and the job id. The documented
-  contract says these terminal states cost nothing, but a cancel is only a
-  request: if the provider already made the clip, the job can still succeed
-  and be billed.
-- Still `queued` or `running` at the deadline: the job may still finish and be
-  billed. Give the user the job id and ask whether to keep waiting or to send
-  `DELETE` to the job URL. Never start a second job because the first is slow.
-  The provider may complete and bill the job even if nobody polls it.
-
-### 6. Download and Verify the Output
-
-Result links are on `api.martllm.com` and need the same key. Image links are
-kept about 15 minutes and video files about 3 hours, so download promptly.
-Refuse any result URL that is not on `https://api.martllm.com/` so the key is
-never sent to another host.
-
-```bash
-result_file="$mm_tmp_dir/submit.json"; result_path='.data[0].url'
-[ -f "$mm_tmp_dir/job.json" ] && { result_file="$mm_tmp_dir/job.json"; result_path='.results[0].url'; }
-output_url=$(jq -er "$result_path" "$result_file")
-case "$output_url" in https://api.martllm.com/*) ;; *) echo "unexpected result host" >&2; exit 1 ;; esac
-
-curl --fail --silent --show-error --connect-timeout 10 --max-time 300 \
-  --proto =https --location --max-redirs 3 --proto-redir =https \
-  "$output_url" --header @- --output "$mm_tmp_dir/output.bin" <<EOF
-Authorization: Bearer ${MARTLLM_API_KEY}
-EOF
-
-test -s "$mm_tmp_dir/output.bin"
-file "$mm_tmp_dir/output.bin"
-```
-
-Copy the file into the user-approved directory under a name that does not
-already exist, and pick the extension from the detected type (`.png`, `.jpg`,
-`.webp`, `.mp4`). With `n` above 1, download every entry of `data`.
-
-### 7. Report the Result
-
-Report the local path, the model that made it (`model` on the answer or job),
-the cost (`usage.cost_usd`) and the request or job id. Right after a video job
-succeeds, `usage.cost_usd` can be `null` with `"cost_pending": true` for a few
-seconds; poll the job once more, or report `estimated_cost_usd` and that the
-final cost is at most `max_cost_usd`. Every request is also listed at
-`https://martllm.com/dashboard/logs`.
-
-## Examples
-
-```text
-User request: Make a 5-second video of a paper boat on a pond with MartLLM.
-Inputs: MARTLLM_API_KEY set, output directory ./out
-Expected result (illustrative): the agent lists available video models, quotes
-"best-price:text-to-video" for 5 seconds, shows the model and price, waits for
-approval, starts one job capped at the quoted max_cost_usd, polls it, and saves
-./out/paper-boat.mp4 with the model, cost and job id reported.
-```
-
-## Failure Handling
-
-| HTTP | `error.code` | What to do |
-| --- | --- | --- |
-| 401 | `invalid_api_key`, `missing_api_key` | Stop and ask the user to check the key. Do not print it. |
-| 402 | `insufficient_credits` | The balance cannot cover the request. The user adds credit at `https://martllm.com/dashboard/credits`. |
-| 400 | `max_cost_too_low` | It could cost more than `max_cost`; nothing was charged. Quote again and get approval for the new price. |
-| 400 | `quote_mismatch` | The paid request differs from the quote. Restore the quoted body or obtain a new quote and approval. |
-| 400 | `quote_expired` | The 15-minute hold expired. Obtain a new quote and approval. |
-| 400 | `invalid_request` | The message lists what the model accepts. Rebuild the body from the model's `parameters`. |
-| 400 | `image_required` | The model needs a first frame: add `image_url` or pick a text-to-video model. |
-| 400 | `wrong_endpoint` | The model is not served on that route; the message names the right one. |
-| 404 | `model_not_found` | Pick an id from the live list in step 1. |
-| 409 | `idempotency_key_reused` | That key was used for a different request; use a new key only for a new request. |
-| 409 | `quote_used` | That quote already started a request. Do not reuse it; a new request needs a new quote. |
-| 429 | `rate_limited` | Wait the seconds in `Retry-After`, then send the same request (a video with the same idempotency key). |
-| 503 | `no_available_provider` | No seller can take it now. Try later or pick another model. |
-
-A network timeout on a video submit in step 4 is not proof the request failed:
-resend it with the same `Idempotency-Key`, never a new one, so an accepted job
-is returned rather than started twice.
+- The user wants to generate or edit an image, video, music or speech file and has chosen MartLLM, or asks which model to use for one.
+- The user wants one key and one balance for chat and media models instead of a separate account per provider.
+- The user is wiring MartLLM into Claude Code, Codex, Gemini CLI, Cursor or an OpenAI- or Anthropic-compatible client and needs the MCP server, the CLI or the base URL.
+- Use a plain provider SDK skill instead when the work is text only and a direct provider key is already configured; this skill exists for the media tools and the single key.
 
 ## Limitations
 
-- This source-only skill provides operational instructions, not an installed
-  client, bundled script, queue worker or retry service.
-- Models, schemas, prices and retention times change; the live catalog and the
-  quote are authoritative.
-- A model being listed does not guarantee a prompt or reference picture is
-  accepted by the seller that makes it.
-- Video jobs are asynchronous and can take several minutes; long or 4K clips
-  take longer.
-- Basic file checks do not replace human review of quality, rights or safety.
-- The account is prepaid; a request fails with `402` when the balance is too low.
+- No free tier. Every media call needs prepaid credit, so a fresh account fails until it is topped up. A card is the only public rail.
+- Capacity is seller-sourced: each request goes to a third-party seller's offer served through that seller's own provider account. Model fidelity and billing are not independently verified, and a seller may be able to read requests in its provider logs.
+- `quote` and `max_cost` bound one call. They do not cap a total; per-key spend limits do that.
+- Video and music are asynchronous jobs. Nothing streams back, and the download link expires (about 3 hours for video and music, 15 minutes for image links).
+- Sells only models a seller offers. A model missing from `list_models` cannot be generated with.
 
-## Security & Safety Notes
+## 1. Get a key, the user approves in their browser
 
-- Prompts and reference pictures are sent to MartLLM and to the third-party
-  seller that makes the result; get user consent and leave out personal or
-  confidential data that is not needed.
-- Keep the key in `MARTLLM_API_KEY` or an approved secret manager. The snippets
-  pass it on standard input (`--header @-`) so it is not in the process list.
-- Send the key only to `https://api.martllm.com/`; refuse result URLs on other
-  hosts.
-- Redact authorization headers from logs and bug reports.
-- Never execute downloaded media as code.
-- Follow applicable laws, the content rules of the model's maker and
-  intellectual-property rights. Leave out models marked `"nsfw": true` unless
-  the user asked for one.
+Do not ask the user for a password; MartLLM has none. Link a key with one browser approval:
 
-## Related Skills
+1. `POST https://api.martllm.com/api/v1/cli/link/start` with JSON `{"client_name": "<your agent name>", "client_platform": "<os>"}`.
+   The answer has `link_code`, `device_code` (secret, keep it to yourself), `verification_url`,
+   `expires_in` (seconds) and `interval` (seconds).
+2. Tell the user, in plain words: "Open <verification_url>, sign in (Google, or an emailed 6-digit code, it
+   creates the account if they have none), check the code says <link_code>, and press Approve."
+3. Every `interval` seconds: `POST https://api.martllm.com/api/v1/cli/link/poll` with `{"device_code": "<device_code>"}`.
+   Wait in the FOREGROUND (one blocking loop, up to `expires_in`), not as a background job, so you carry on
+   the moment they approve.
+   - `{"status":"pending"}` → keep waiting.
+   - `{"status":"approved","api_key":"ull_…","base_url":"…"}` → done; the key is shown exactly once.
+   - `denied` or `expired` → stop and tell the user; start over if they want.
+   - HTTP 429 `slow_down` → you polled faster than `interval`; wait and continue.
 
-- `@atlas-cloud-media` - Another hosted media API with a schema-first workflow.
-- `@video-router` - Decide whether a request should use generated video before
-  submitting a billable task.
-- `@image-studio` - Plan and review image-production work around generated
-  assets.
+The user does not create or copy a key; this link is the whole key setup. (Developers who want a key for
+another tool can make one at https://martllm.com/dashboard/keys.)
 
-Docs: `https://martllm.com/docs/media`
+## 2. Make sure there is credit
+
+New accounts start at $0. Check with a 1-token call (step 4). If it answers HTTP 402 `insufficient_credits`,
+ask the user to add credit at https://martllm.com/dashboard/credits, then try again. Usage and spend:
+https://martllm.com/dashboard/logs.
+
+## 3. Set up the tool
+
+**Claude Code, by hand (nothing is downloaded or run).** With the key from step 1: save it to `~/.uberllm/key`
+(`mkdir -p ~/.uberllm && chmod 700 ~/.uberllm`, write the key, `chmod 600`), then merge
+`"apiKeyHelper": "cat ~/.uberllm/key"` and `"env": {"ANTHROPIC_BASE_URL": "https://api.martllm.com"}` into
+`~/.claude/settings.json` (all projects) or `<project>/.claude/settings.local.json` (one project), keeping
+everything else in the file. For one terminal only, `export ANTHROPIC_BASE_URL=https://api.martllm.com` and
+`export ANTHROPIC_AUTH_TOKEN=<key>` are enough. Full settings example below.
+
+**Claude Code, with the installer** (the user may prefer it: it does the browser connection itself, so you
+can skip step 1). It is plain text at https://martllm.com/install/claude-code.sh; SHA-256
+`34646d5a83e25a1c19057a6bca6aeaaf0118e0e43704d5dbb01e49ab15eb625f` (PowerShell `claude-code.ps1`:
+`5caaa5f15f3e846c535e6668687fe9e0bdcf1e4f9a8a370af09a5137005f44b4`). Run it in the foreground and show the user the link it
+prints. Ask the user which they want:
+
+- Every project on this computer: `curl -fsSL https://martllm.com/install/claude-code.sh | sh` <!-- security-allowlist: curl-pipe-bash -->
+- Only the current project (others stay on their Anthropic plan):
+  `curl -fsSL https://martllm.com/install/claude-code.sh | sh -s -- --project` (run it inside the project, or put the <!-- security-allowlist: curl-pipe-bash -->
+  folder after `--project`). It writes `<project>/.claude/settings.local.json`. On a computer where Claude Code
+  has never been set up, use the every-project install: a project's settings apply only once the folder is trusted.
+
+The installer saves the key to a file only the user can read (`~/.uberllm/key`, or `~/.uberllm/key-<folder>-<n>`
+for one project; mode 600) and writes `ANTHROPIC_BASE_URL` plus `"apiKeyHelper": "cat <that file>"` into the
+settings file, backing up the old file. The key is never written into a settings file. It then verifies a live
+call. If you already linked a key in step 1, pass it instead:
+`curl -fsSL https://martllm.com/install/claude-code.sh | UBERLLM_API_KEY="<key>" sh`. Then tell the user to restart
+Claude Code (quit, run `claude` again). Undo: the same command with `sh -s -- --uninstall` (add `--project` for
+a project install). Full guide: https://martllm.com/docs/claude-code
+
+Setting by hand, `.claude/settings.local.json` (one project) or `~/.claude/settings.json` (all projects):
+
+```json
+{
+  "apiKeyHelper": "cat ~/.uberllm/key",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.martllm.com",
+    "ANTHROPIC_MODEL": "deepseek/deepseek-v4-pro",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek/deepseek-v4-pro",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek/deepseek-v4-pro",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek/deepseek-v4-flash",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek/deepseek-v4-pro"
+  }
+}
+```
+
+- **Models.** With no model variables, Claude Code asks for its own Claude names (`opus`, `sonnet`, `haiku`,
+  `claude-opus-5-5`…) and MartLLM serves those Claude models. To run any other model, map every slot as above:
+  `ANTHROPIC_DEFAULT_OPUS_MODEL`, `_SONNET_`, `_HAIKU_` (also used for background work), `CLAUDE_CODE_SUBAGENT_MODEL`
+  and `ANTHROPIC_MODEL` (the starting model). A slot left unset still asks for Claude, at Claude prices.
+- **Which setting wins**: `claude --settings` > `.claude/settings.local.json` > `.claude/settings.json` >
+  `~/.claude/settings.json`; a settings `env` value beats the same shell variable in most sessions. The key:
+  `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, then `apiKeyHelper`. The model: `/model` > `--model` >
+  `ANTHROPIC_MODEL` > the `model` setting. So have the user remove every `ANTHROPIC_*` variable from their shell
+  and shell profile.
+- **Context and compaction.** Claude Code assumes 200,000 tokens for any non-Claude model. If the model really has
+  1M (its page at https://martllm.com/models/<id> shows the context), add `[1m]` to the id, e.g.
+  `"ANTHROPIC_MODEL": "deepseek/deepseek-v4-pro[1m]"`; for another size set `CLAUDE_CODE_MAX_CONTEXT_TOKENS`. When it
+  compacts: the `autoCompactWindow` setting (100000–1000000 tokens) or `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (1–100).
+- **What changes.** The claude.ai login is not used, so claude.ai connectors, `/schedule` and Remote Control are
+  unavailable in these sessions. The cost Claude Code shows is its own list-price estimate, not the bill: spend is
+  at https://martllm.com/dashboard/logs. For the balance under the prompt:
+  `curl -fsSL https://martllm.com/install/statusline.sh | sh -s -- --install` (reads `GET /v1/balance`). <!-- security-allowlist: curl-pipe-bash -->
+- **Data.** Everything the session reads is sent to third-party model providers. Tell the user not to use it in a
+  repository that holds secrets, credentials or customer data.
+
+**Any OpenAI-compatible tool or SDK** (OpenAI SDK, Cursor, Cline, Continue, OpenCode, Aider, LangChain, LiteLLM…):
+base URL `https://api.martllm.com/v1`, API key = the `ull_` key, model = an id from step 4.
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="https://api.martllm.com/v1", api_key=os.environ["UBERLLM_API_KEY"])
+client.chat.completions.create(model="deepseek/deepseek-v4-flash", messages=[{"role": "user", "content": "hi"}])
+```
+
+**Anthropic SDK**: `Anthropic(base_url="https://api.martllm.com", api_key=<key>)`.
+
+## 4. Pick a model
+
+`GET https://api.martllm.com/v1/models` (header `Authorization: Bearer <key>`) lists the chat models that can be served right
+now; `?type=image`, `video`, `music` or `all` lists other kinds. Each entry has `type`, `endpoints` (where
+to send it) and `pricing`; a chat model also has `context_length`, `input_modalities`, `supports_tools`,
+`supports_reasoning` and `supported_parameters`. `GET https://api.martllm.com/v1/models/<id>` gives one
+model; for a media model its `parameters` is a JSON Schema of the request body (clip lengths, resolutions, aspect
+ratios, sizes, and which source picture it needs). Read it before a media request. Ids are `vendor/model`.
+Each model also says `available` (false = nobody serves it right now, so a call gets `no_available_provider`),
+`input_modalities` (`"image"` = it takes a picture) and `nsfw` (true = an adult or uncensored model; skip it for
+business work).
+Good defaults:
+
+- Strongest for coding and agents: `anthropic/claude-opus-5.5`
+- Balanced: `anthropic/claude-sonnet-5`
+- Cheap and fast: `deepseek/deepseek-v4-flash`, `z-ai/glm-5.3`
+
+Live prices per model: https://martllm.com/#models (each model has a page at https://martllm.com/models/<id>). A 1-token test:
+`curl https://api.martllm.com/v1/chat/completions -H "Authorization: Bearer <key>" -H 'content-type: application/json' -d '{"model":"deepseek/deepseek-v4-flash","max_tokens":1,"messages":[{"role":"user","content":"."}]}'`
+
+Balance: `GET https://api.martllm.com/v1/balance` → `{"balance_usd", "held_usd", "available_usd"}` (held = set aside for
+requests still running).
+
+On any request (chat, image, video, music, speech):
+
+- `"models": ["<id>", "<id>"]` = fallback models, tried in order only when the one before cannot be served right
+  now; a bad request or a money refusal is answered at once. At most 5 in `model` + `models`. The reply's
+  `model` names the one that answered.
+- `"model": "best-price:<job>"` or `"fastest:<job>"` (job = `chat`, `image`, `image-edit`, `text-to-video`,
+  `image-to-video`, `music`, `speech`, `transcription`) lets MartLLM pick the cheapest, or quickest measured, model
+  that is available right now; on a media route a pick that turns out to have nobody serving it moves on to the
+  next one (up to 3). When none is, the answer is `503 no_available_provider`.
+  `GET https://api.martllm.com/v1/models/aliases` shows what each stands for now.
+- `"metadata": {"project": "x"}` (up to 16 text values) tags the request in Activity and the CSV export;
+  filter with `?tag=project:x`. It is never sent to a model.
+- Chat: `"provider": {"max_price": {"prompt": 1, "completion": 3}}` (US dollars per million tokens, what
+  you are billed at) is a hard ceiling; `"provider": {"sort": "latency"}`, `"deny": ["<provider>"]`, `"allow"`, `"order"`
+  also work. An option that cannot be applied answers `400 unsupported_routing_option`.
+- Chat replies say what they cost: `usage.cost_usd` (US dollars, what you are billed) in the answer, in the last
+  usage chunk of a stream (`message_delta` on `/v1/messages`), and in the `X-UberLLM-Cost-USD` header of an
+  answer that is not streamed. One exception: a slow answer that is not streamed starts with spaces to keep the
+  connection open, and then only the body field carries the cost.
+- An image, video, music, speech or transcription model sent to `/v1/chat/completions` or `/v1/messages` (or a
+  chat model sent to a media route) answers `400 wrong_endpoint` naming the right route. Nothing is charged.
+
+## 5. Make an image, a video, music or speech
+
+Same key, same balance. Image, video, music and speech models are listed at https://martllm.com/?type=video#models (and
+`?type=image`, `?type=music`, `?type=audio`) with their price per picture, second, track, 1K characters or minute.
+Which route, and which field carries a source picture:
+
+| You want | POST | Source picture |
+|---|---|---|
+| New image | `/v1/images/generations` | none |
+| Edited picture (model id usually ends in `-edit`) | `/v1/images/edits` | `image` (also `image_url`, `input_images: [...]`, `images: [{"image_url": ...}]`, or multipart `image` file) |
+| Video from a prompt | `/v1/video/generations` | none |
+| Video from a picture (`…-image-to-video`) | `/v1/video/generations` | `image_url` = first frame (`end_image_url` = last frame, where offered) |
+| Video from reference pictures (`…-reference-to-video`) | `/v1/video/generations` | `input_images: [{"url": ..., "role": "reference"}]` |
+| Text about a picture | `/v1/chat/completions` | an `image_url` part in `messages[].content` |
+| Speech from text | `/v1/audio/speech` | none (text in `input`) |
+| Text from a recording | `/v1/audio/transcriptions` | none (multipart `file`) |
+
+A picture is an `https://` link, a `data:image/png;base64,…` URI, or plain base64 (PNG, JPEG, WebP); at most 8;
+keep the request under 10 MB or send links.
+
+**Image**, one call, the picture comes back in the answer:
+
+```sh
+curl https://api.martllm.com/v1/images/generations -H "Authorization: Bearer $UBERLLM_API_KEY" -H 'content-type: application/json' \
+  -d '{"model": "<image model id>", "prompt": "a red apple on a white table", "n": 1, "size": "1024x1024"}'
+curl https://api.martllm.com/v1/images/edits -H "Authorization: Bearer $UBERLLM_API_KEY" -H 'content-type: application/json' \
+  -d '{"model": "<edit model id>", "prompt": "make the sky a sunset", "image": "https://example.com/photo.png"}'
+```
+
+The answer is `{"data": [{"url": "https://api.martllm.com/v1/media/artifacts/<id>/0"}], "usage": {"cost_usd": …}}` on both
+routes: `response_format` defaults to `url`; send `"response_format": "b64_json"` to get the picture inline.
+Download the url with the same `Authorization` header within about 15 minutes (a picture the model sent inline
+comes back as a `https://api.martllm.com/v1/files/file_…/content` link instead, kept 24 hours, which also works as an edit source).
+
+**Video** (and **music**: the same steps with `/v1/music/generations`), start a job, check on it, download:
+
+1. `POST https://api.martllm.com/v1/video/generations` with header `Idempotency-Key: <a new UUID>` and
+   `{"model": "<video model id>", "prompt": "...", "duration_seconds": 5}` (plus `"image_url": "https://…"` for an
+   image-to-video model, or `"input_images"` for a reference model; `"aspect_ratio"` defaults to `16:9` there, and a
+   model that needs a picture answers `400 image_required` without one)
+   → HTTP 202 `{"id": "<job id>", "status": "queued", "max_cost_usdc": "...", "poll_url": "/v1/video/generations/<job id>"}`.
+   `max_cost_usdc` (millionths of a dollar) is held from the balance while it runs and is the most the job is billed;
+   you pay what the provider charged for it. Sending the
+   same request again with the same `Idempotency-Key` (24 h) returns the same job, never a second charge.
+2. `GET https://api.martllm.com/v1/video/generations/<job id>` every 5–10 seconds, or skip polling with `"callback_url"` (below). HTTP 202 while
+   `queued` / `running` (with `progress` 0–1); HTTP 200 once it ends: `succeeded`, `failed`, `canceled` or
+   `expired`. Those six are the only statuses. A video usually takes 1–5 minutes.
+3. On `succeeded`: download `results[0].url` (`https://api.martllm.com/v1/media/artifacts/<job id>/0`) with the key within
+   about 3 hours; after that it answers 404 `artifact_expired`.
+
+The job's `estimated_cost_usd` is the listed price, the same as `validate` and `/v1/quote` give.
+You pay the real cost when it is done (`usage.cost_usd` on the finished job and the `X-UberLLM-Cost-USD` header;
+also in https://martllm.com/dashboard/logs), and the rest of the hold comes back. Right after `succeeded` the job may
+show `"usage": {"cost_pending": true, "cost_usd": null}` for a few seconds while the charge comes in (usually under
+30 s; after 30 minutes without it the job is billed at its listed price). `failed`, `canceled` and `expired`
+cost nothing; on `failed`, `error.retryable` says whether trying again can work. Ask to stop a job:
+`DELETE https://api.martllm.com/v1/video/generations/<job id>`. It is best effort: a job the provider had already made ends
+`succeeded` and is billed.
+
+Before spending: add `"validate": true` to any media request to check it and get `cost_usd` (the listed price:
+the model's price × seconds or units) and `max_cost_usd` (what is held, the most it is billed) without being charged, and `"max_cost": 0.50` (US dollars) to refuse anything that can cost more (`400 max_cost_too_low`).
+A model sent to the wrong path answers 400 `wrong_endpoint` and names the right one; a 402 says how much credit the
+job needs.
+
+- **Get a quote:** `POST https://api.martllm.com/v1/quote` with the same body → `quote_id` and `cost_usd`. Send the same
+  request with `"quote_id"` within 15 minutes and it is billed what the provider charged, at most its `max_cost_usd`. One quote starts one request; other
+  settings answer `400 quote_mismatch`.
+- **Upload a picture once:** `curl -F file=@photo.png https://api.martllm.com/v1/files` → `{"id": "file_…", "url": …}`; put
+  the id or url anywhere a source picture goes. Kept 24 hours, 10 MB max.
+- **Price cap per unit:** `"provider": {"max_price": 0.05}` (US dollars per image / second / megapixel / request).
+- **Your own storage:** `"output_upload_url": "<https presigned PUT link>"` on a video or music job; MartLLM uploads
+  the finished file there and the job shows `output_upload.status` (`pending`, `delivered`, `failed`).
+- **Get told when it ends:** `"callback_url": "<https link>"` on a video or music job; once it ends and its cost is
+  final (never while `cost_pending`), MartLLM POSTs, once, the same JSON as the GET, signed with `UberLLM-Signature: t=…,v1=<hex HMAC-SHA256 of "t.body">`
+  using the account's webhook secret (https://martllm.com/dashboard/keys), with `UberLLM-Event-Id: <job id>:<status>`.
+  Non-2xx answers are retried after 30 s, 2, 10, 30 min and 2 h. The job shows `callback.status`.
+
+Guide: https://martllm.com/docs/media
+
+**MCP**, the same image, video, quote, model and balance calls are MCP tools at `https://api.martllm.com/mcp` (Streamable
+HTTP, the same key). Claude Code:
+`claude mcp add --transport http uberllm https://api.martllm.com/mcp --header "Authorization: Bearer $KEY"` (KEY = the user's
+key). Tools: list_models, get_model, quote, generate_image, edit_image, start_video, get_job, wait_job (waits up to
+50 s per call), balance. Guide: https://martllm.com/docs/mcp
+
+**Speech** (text to speech): one call, the audio file comes back as the answer:
+
+```sh
+curl https://api.martllm.com/v1/audio/speech -H "Authorization: Bearer $UBERLLM_API_KEY" -H 'content-type: application/json' \
+  -d '{"model": "x-ai/tts-xai-v1", "input": "Hello from MartLLM."}' -o speech.mp3
+```
+
+Optional: `voice`, `response_format` (e.g. `mp3`, `wav`), `speed`. Billed per started 1K characters of `input`.
+
+**Transcription** (speech to text): send the recording as a multipart form, the text comes back:
+
+```sh
+curl https://api.martllm.com/v1/audio/transcriptions -H "Authorization: Bearer $UBERLLM_API_KEY" \
+  -F model=venice/whisper-large-v3 -F file=@talk.mp3
+```
+
+→ `{"text": "...", "duration": 4.2, "usage": {"cost_usd": …}}`. Optional: `language`, `prompt`, `temperature`,
+`response_format` (`json`, or `text` / `srt` / `vtt` for plain text). Billed per minute of audio. Files up to 40 MB.
+Our own fields go in the form too and never reach the model: `-F max_cost=0.10`, `-F "metadata[project]=x"`, `-F validate=true`.
+
+Both work with the OpenAI SDK (`client.audio.speech.create`, `client.audio.transcriptions.create`) with
+base_url https://api.martllm.com/v1. Every answer carries what it cost in the `X-UberLLM-Cost-USD` header and its id in
+`X-Request-Id` (also listed in https://martllm.com/dashboard/logs). `"validate": true`, `max_cost`, `metadata` and
+`provider.max_price` work as on images. A failed request costs nothing.
+
+## 6. Errors and what to do
+
+| HTTP | code | meaning | do |
+|---|---|---|---|
+| 401 | `invalid_api_key` / `missing_api_key` | key wrong or revoked | link a new key (step 1) |
+| 402 | `insufficient_credits` | balance is lower than the request can cost | user adds credit at https://martllm.com/dashboard/credits, or send a smaller `max_tokens` |
+| 402 | `key_spend_cap_exceeded` | this key reached its spending or daily limit | raise it at https://martllm.com/dashboard/keys, or wait for the reset |
+| 400 | `max_price_exceeded` | nothing sells it within your `provider.max_price` | raise it, or name other `models` |
+| 400 | `invalid_request` | the request itself is wrong (message says why) | fix the request; do not retry as-is |
+| 404 | `model_not_found` | that model id is not available | pick one from `/v1/models` |
+| 429 | `rate_limited` | too many requests | wait `Retry-After` seconds, then retry; `X-RateLimit-Remaining` / `-Reset` are on every answer |
+| 503 | `no_available_provider` | no provider can serve that model right now; MartLLM already retried | retry in a minute or pick another model |
+| 503 | `service_unavailable` | temporary problem on our side | retry in a few minutes |
+
+Streaming (`"stream": true`) is supported on both APIs. Once a stream has started, a failure is not retried
+automatically, retry the request yourself.
+
+## 7. Sell capacity (list the user's provider key)
+
+If the user wants to *sell* inference capacity on a provider key (Together, OpenRouter, DeepSeek, Venice…), use the
+same `ull_…` key from step 1 against `https://api.martllm.com/v1/seller`. Only providers on MartLLM's list can be used, not
+the user's own server or any other address; to add a provider the user writes to founder@uberllm.dev. Only list
+capacity the user may resell, never a key for OpenAI, Anthropic or Google. Ask the user to confirm the models and
+the discount before listing; nothing goes live until you call `offers/bulk`.
+
+1. Once: `POST /v1/seller/register` `{}` (or `{"display_name": "<name buyers see>"}`; left out, a neutral "Seller XXXX" name is used).
+2. `GET /v1/seller/providers` gives each provider's `base_url` (use it as is) and `trusted` (verified: buyers reach
+   it by default; other providers only reach buyers who allow unverified providers on their key).
+3. `POST /v1/seller/discover` `{"base_url": "...", "api_key": "<their provider key>"}` lists the models that key can
+   serve, matched to ours (`model_id`; absent = not the same model as any of ours, so it can't be listed). It uses no
+   provider quota. Send each model's `server_model` as `upstream_model` as is; never make one up.
+4. `POST /v1/seller/offers/bulk` `{"endpoint_url": "...", "api_key": "...", "save_config": true, "offers": [{"model_id":
+   "...", "upstream_model": "<server_model>", "match_best": true}]}`. Price is a discount off the list price:
+   `"discount_pct": 40` or `"match_best": true` (the deepest live discount). Per-token prices are refused. Each
+   model gets one small test request; one that fails comes back with `error` and is not listed. At most 50 per call.
+5. Watch it: `GET /v1/seller/offers` (price, health, rank), `GET /v1/seller/health-log`,
+   `GET /v1/seller/earnings?range=30d`, `GET /v1/seller/payouts` (available / on hold / on the way / paid; earnings
+   are held 14 days for new sellers, 7 after; then a payout starts once $5 is available or after 72 hours, one at a time).
+   Ask the user where to get paid and set it: `PUT /v1/seller/payout-method` `{"method": "paypal", "address":
+   "<their PayPal email>"}` or `{"method": "usdc_base", "address": "<their 0x… wallet on Base>"}`. Our team sends each
+   payout there, usually within 2 business days.
+6. Change it: `PATCH /v1/seller/offers/{id}` `{"discount_pct": 45}` or `{"status": "paused"}`;
+   `POST /v1/seller/offers/{id}/reset-health` after a fix; `DELETE /v1/seller/offers/{id}` removes it and erases the
+   stored key. If the provider refuses the key three times in a row the offer is paused (health-log `key_rejected`):
+   fix the key (`POST /v1/seller/offers/{id}/rotate-credential`), then `{"status": "active"}` re-tests it. An offer
+   with `provider_listed: false` is on an address not on the list: it can't be turned on; list the model again from a
+   listed provider.
+
+A `409 duplicate_offer_for_credential` means that key already serves that model at that address, update the
+existing offer instead. Never print the user's provider key.
