@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="216" height="64" viewBox="0 0 216 64" fill="none">
-  <title>COMMUNITY 720+ Contributors</title>
+  <title>COMMUNITY 730+ Contributors</title>
   <defs>
     <linearGradient id="card" x2="100%" y2="100%">
       <stop stop-color="#fff"/>
@@ -11,6 +11,6 @@
   <g fill="#08796c"><g transform="translate(4 4.5) scale(.86)"><circle cx="28" cy="23" r="7"/><circle cx="14" cy="26" r="5"/><circle cx="42" cy="26" r="5"/><path d="M16 46v-3a12 11 0 0 1 24 0v3zM6 43v-3q0-9 12-7-5 4-5 10zM50 43v-3q0-9-12-7 5 4 5 10z"/></g></g>
   <g font-family="Arial, Helvetica, sans-serif">
     <text x="58" y="24" font-size="8.5" font-weight="600" letter-spacing="1.45" fill="#08796c">COMMUNITY</text>
-    <text x="58" y="46" font-size="15" font-weight="bold" fill="#1f2328">720+ Contributors</text>
+    <text x="58" y="46" font-size="15" font-weight="bold" fill="#1f2328">730+ Contributors</text>
   </g>
 </svg>

@@ -54,7 +54,7 @@ Before writing any code, check the existing project files to determine the frame
 | Vanilla HTML/JS                | `<spline-viewer>` web component OR `@splinetool/runtime` |
 | React / Vite                   | `@splinetool/react-spline`                               |
 | Next.js                        | `@splinetool/react-spline/next`                          |
-| Vue                            | `@splinetool/vue-spline`                                 |
+| Vue                            | [Review the integration options](guides/REACT_INTEGRATION.md#vue) before choosing a dependency. No wrapper is verified here. |
 | iframe (Webflow, Notion, etc.) | Public URL iframe                                        |
 
 ---

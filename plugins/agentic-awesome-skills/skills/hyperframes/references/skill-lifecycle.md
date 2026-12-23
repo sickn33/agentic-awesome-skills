@@ -7,11 +7,11 @@ Read this reference when the person asks about installing or updating skills, wh
 For a plugin installation, follow [plugin execution rules](plugin-installation.md); the plugin manager owns updates and every skill is bundled. The commands below apply only to standalone skills.
 
 - **Core set:** `/hyperframes`, `/hyperframes-cli`, `/hyperframes-registry` and `/media-use`.
-- **On demand:** `/figma`, `/slideshow`, `/remotion-to-hyperframes`, `/reverse-any-video` and `/style-sampling`, which the person installs with `npx hyperframes skills update <name>`.
+- **On demand:** `/figma`, `/slideshow`, `/remotion-to-hyperframes`, `/reverse-any-video` and `/style-sampling`, which the person installs with `hyperframes skills update <name>`.
 
 ## What `init` does
 
-`npx hyperframes init` installs the core set when it is missing and leaves every skill that is already installed as it is: it never refreshes, replaces or removes one. Standalone updates are user-managed; never run the upstream updater against AAS-owned trees. Offline or rate-limited checks degrade gracefully and do not fail project scaffolding.
+`hyperframes init` installs the core set when it is missing and leaves every skill that is already installed as it is: it never refreshes, replaces or removes one. Standalone updates are user-managed; never run the upstream updater against AAS-owned trees. Offline or rate-limited checks degrade gracefully and do not fail project scaffolding.
 
 `--skip-skills` makes `init` leave skills alone. `HYPERFRAMES_SKIP_SKILLS=1` does the same for CI and tests.
 
@@ -24,16 +24,16 @@ After `render`, `lint` and `validate`, the CLI prints `N HyperFrames skills out 
 ## Diagnose, and what the person can run
 
 ```bash
-npx hyperframes skills check
-npx hyperframes skills check --json
+hyperframes skills check
+hyperframes skills check --json
 ```
 
 The person's install and update commands, to name when you relay a stale result:
 
 ```bash
-npx hyperframes skills update           # the person runs this
-npx hyperframes skills update <name>    # the person runs this
-npx hyperframes skills                  # the person runs this
+hyperframes skills update           # the person runs this
+hyperframes skills update <name>    # the person runs this
+hyperframes skills                  # the person runs this
 ```
 
 - `skills check` exits non-zero when an installed skill is stale or the core set is incomplete. Skills available on demand but not installed are not failures.
@@ -41,7 +41,7 @@ npx hyperframes skills                  # the person runs this
 - Named `skills update <name...>` also installs those named skills.
 - Bare `skills` installs the full published set explicitly.
 
-If the HyperFrames CLI is unavailable, the person can install with `npx skills add heygen-com/hyperframes --skill <name>` for one skill or `npx skills add heygen-com/hyperframes --all` for the full published set.
+If the CLI or a skill is missing, stop and identify the missing component. The user can authorize a separate review and installation through their chosen manager.
 
 The CLI may print a one-line stale-skill reminder during `render`, `lint`, or `check`. Relay it to the person and keep working from the installed skills; do not continue from a remembered skill.
 

@@ -5,12 +5,10 @@
 //
 //   node <MEDIA_DIR>/scripts/audio.mjs --request ./audio_request.json --hyperframes . --out ./audio_meta.json
 //
-// TTS and BGM degrade on ONE switch — whether HeyGen is configured (credential
-// present, NOT the CLI). SFX needs no credential. This mirrors ../SKILL.md:
-//
-//   TTS : HeyGen REST → ElevenLabs → Kokoro (CLI)
-//   BGM : HeyGen retrieve  → (no credential) Lyria/MusicGen generate
-//   SFX : Openverse (CC0 / CC BY) → (offline, rate limited, no match) bundled library
+// A request cannot authorize external services. Use --provider for remote TTS,
+// --bgm-mode retrieve for HeyGen music, --bgm-provider lyria for paid generation,
+// and --allow-openverse for external effects. Otherwise use the bundled effects
+// and no music by default. Local CLI model setup requires --allow-model-download.
 //
 // ── audio_request.json (input) ────────────────────────────────────────────────
 //   {
@@ -19,7 +17,8 @@
 //     "lines": [                   // one TTS unit each; id joins back to the caller's model
 //       { "id": "01", "text": "...", "sfx": ["whoosh", "ui click"] }
 //     ],
-//     "bgm": { "mode": "retrieve", // retrieve|generate|none (override: --bgm-mode / --no-bgm)
+//     "bgm": { "mode": "none",     // retrieve|generate|none (override: --bgm-mode / --no-bgm)
+//              "provider": null,   // musicgen|lyria (override: --bgm-provider); Lyria is explicit
 //              "query": "calm cinematic underscore",   // mood for retrieval
 //              "prompt": null,      // full prompt for generation (else inferred)
 //              "blob": "...", "archetype": "...", "arc": "..." }  // optional mood-inference hints
@@ -93,11 +92,14 @@ const only = new Set(
 );
 const providerOverride = flag("provider", null);
 const bgmModeOverride = flag("bgm-mode", null);
+const bgmProviderOverride = flag("bgm-provider", null);
 const noBgm = has("no-bgm");
 const voiceOverride = flag("voice", null);
 const speedOverride = flag("speed", null);
 const langOverride = flag("lang", null);
 const seedSeconds = Number(flag("seed-seconds", "28")) || 28;
+const allowModelDownload = has("allow-model-download") || process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD === "1";
+if (has("allow-package-fetch")) process.env.MEDIA_USE_ALLOW_NPX_FETCH = "1";
 
 if (!existsSync(requestPath)) die(`audio_request.json not found at ${requestPath}`);
 let request;
@@ -107,15 +109,36 @@ try {
   die(`audio_request.json parse: ${e.message}`);
 }
 const lines = Array.isArray(request.lines) ? request.lines : [];
+// A request file can come from an untrusted project. It describes content,
+// never installation authority, credentials or consent to contact a provider.
+if (request.allow_package_fetch === true && process.env.MEDIA_USE_ALLOW_NPX_FETCH !== "1")
+  die("A request file cannot authorize npm downloads. Review --allow-package-fetch separately.");
+if (!allowModelDownload && [request.allow_model_download, request.bgm?.allow_model_download, request.tts?.allow_model_download].includes(true))
+  die("A request file cannot authorize model downloads. Review --allow-model-download separately.");
+const wantsTts = only.has("tts") && lines.length > 0;
+const wantsBgm = only.has("bgm") && !noBgm;
+const requestedTts = providerOverride || request.provider || "auto";
+if (wantsTts && !providerOverride && !["auto", "kokoro"].includes(requestedTts))
+  die("A request file cannot authorize a remote voice provider. Review the destination and select --provider explicitly.");
+const bgmProvider = bgmProviderOverride || request.bgm?.provider || "musicgen";
+const bgmMode = wantsBgm
+  ? bgmModeOverride || (bgmProviderOverride ? "generate" : request.bgm?.mode) || "none"
+  : "none";
+if (!["retrieve", "generate", "none"].includes(bgmMode)) die("Invalid --bgm-mode.");
+if (bgmMode === "retrieve" && bgmModeOverride !== "retrieve")
+  die("A request file cannot authorize HeyGen retrieval. Review --bgm-mode retrieve separately.");
+if (bgmMode === "generate" && bgmProvider === "lyria" && bgmProviderOverride !== "lyria")
+  die("A request file cannot authorize Lyria. Review --bgm-provider lyria separately.");
 const lang = langOverride || request.lang || "en";
 const speedInput = speedOverride ?? request.speed ?? 1;
 const speed = Number(speedInput);
 if (!(speed > 0 && speed <= 3))
   die(`speed must be above 0 and at most 3, got ${JSON.stringify(speedInput)}`);
 
-// ── env + HeyGen availability (the single switch) ─────────────────────────────
-loadEnvFromDir(hyperframesDir);
-const heygenOK = heygenCredential() !== null;
+if ((wantsTts && ["heygen", "gemini", "elevenlabs"].includes(providerOverride))
+    || bgmMode === "retrieve" || (bgmMode === "generate" && bgmProvider === "lyria")) {
+  loadEnvFromDir(hyperframesDir);
+}
 
 // ── merge base: preserve sections not selected by --only ──────────────────────
 const audioMeta = openAudioMeta(outPath);
@@ -126,11 +149,11 @@ const anomalies = [];
 let voices = prev.voices ?? [];
 let ttsProvider = prev.tts_provider ?? null;
 let voiceId = prev.voice_id ?? null;
-if (only.has("tts") && lines.length) {
+if (wantsTts) {
   try {
-    ttsProvider = pickProvider(
-      providerOverride || (request.provider === "auto" ? null : request.provider),
-    );
+    ttsProvider = pickProvider(requestedTts === "auto" ? null : requestedTts);
+    if (ttsProvider === "kokoro" && !allowModelDownload)
+      die("Kokoro can download its model on first use. Review --allow-model-download before launching the CLI.");
   } catch (e) {
     die(e.message);
   }
@@ -160,13 +183,22 @@ if (only.has("tts") && lines.length) {
       style: flag("style", line.style ?? request.style),
       wavAbs: abs,
       hyperframesDir,
+      allowModelDownload,
     });
     if (!ok) {
       anomalies.push(`line ${id}: TTS failed — omitted${error ? ` (${error})` : ""}`);
       return null;
     }
     let wordArr = words; // heygen: native; else transcribe
-    if (!wordArr) wordArr = await transcribeWav({ wavRel: rel, lang, hyperframesDir });
+    if (!wordArr && !allowModelDownload)
+      anomalies.push(`line ${id}: external transcription helper skipped (requires --allow-model-download)`);
+    if (!wordArr && allowModelDownload)
+      wordArr = await transcribeWav({
+        wavRel: rel,
+        lang,
+        hyperframesDir,
+        allowModelDownload,
+      });
     const dur = ffprobeDuration(abs);
     if (!isFinite(dur) || dur <= 0) {
       anomalies.push(`line ${id}: bad voice duration — omitted`);
@@ -197,14 +229,8 @@ const bgmFields = {
 if (only.has("bgm")) {
   bgm = null;
   Object.keys(bgmFields).forEach((k) => (bgmFields[k] = k === "bgm_pending" ? false : null));
-  // Mode resolution. An EXPLICIT mode (flag or request.bgm.mode) is strict:
-  // "retrieve" means retrieve-or-nothing — it never silently starts a detached
-  // generate (a caller with no wait-bgm step must not get a pending job it
-  // can't await). Only the UNSET/auto default picks generate
-  // when HeyGen is absent.
-  const explicitMode = bgmModeOverride || request.bgm?.mode || null;
-  let mode = noBgm ? "none" : explicitMode || (heygenOK ? "retrieve" : "generate");
-  if (mode === "retrieve" && !heygenOK) {
+  let mode = bgmMode;
+  if (mode === "retrieve" && !heygenCredential()) {
     anomalies.push(
       "bgm: retrieve requires a HeyGen credential — skipped (no generate fallback for an explicit retrieve)",
     );
@@ -248,6 +274,8 @@ if (only.has("bgm")) {
       seedSeconds,
       hasVoice,
       anomalies,
+      provider: bgmProvider,
+      allowModelDownload,
     });
     if (gen.disabled) {
       anomalies.push(`bgm: ${gen.reason}`);
@@ -274,7 +302,7 @@ if (only.has("sfx")) {
       .map((name) => ({ id: String(l.id), name: String(name).trim() }))
       .filter((c) => c.name),
   );
-  const res = await resolveSfx({ cues, hyperframesDir, sfxLibDir });
+  const res = await resolveSfx({ cues, hyperframesDir, sfxLibDir, allowOpenverse: has("allow-openverse") });
   sfx = res.sfx;
   anomalies.push(...res.anomalies);
   const openverse = sfx.filter((s) => s.source === "openverse").length;
@@ -299,7 +327,7 @@ const written = writtenAssets({ only, lines, voices, ttsProvider, bgm, bgmFields
 anomalies.push(...recordInManifest(hyperframesDir, written));
 
 console.log(`✓ audio engine → ${outPath}`);
-console.log(`  heygen: ${heygenOK ? "yes" : "no"}  ·  ran: ${[...only].join(",")}`);
+console.log(`  ran: ${[...only].join(",")}`);
 console.log(
   `  voices: ${voices.length}  ·  bgm: ${bgm ? `${bgmFields.bgm_provider}${bgmFields.bgm_pending ? " (pending)" : ""}` : "none"}  ·  sfx: ${sfx.length}`,
 );

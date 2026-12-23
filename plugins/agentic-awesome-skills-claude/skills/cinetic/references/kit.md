@@ -396,7 +396,7 @@ scripts/library-docs.mjs  writes the library's section tables from the catalogue
 scripts/library-props.mjs --props <Name>: a piece's props from its types (frames.mjs library --show prints them);
                           --check: every prop a usage line in the library's docs names exists on the piece
 scripts/sfx.mjs           roles | list | get | pick | shortlist | music | analyze | fit | credits   (music/analyze/fit decode audio: light, seconds)
-scripts/logos.mjs         search | get | list | check | verify   scripts/new-film.mjs  start a project
+scripts/logos.mjs         search | get | list | check | verify   scripts/new-film.mjs  start a project (copies only by default; --install runs npm install; --no-install accepted)
 ```
 
 **What the film exports for the scripts** (beside `T`, in `src/films/main/Film.tsx`):

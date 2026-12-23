@@ -46,12 +46,9 @@ def _check_dependencies():
         print("  DEPENDENCIA FALTANDO: google-genai")
         print("=" * 60)
         print()
-        print("  Instale com:")
-        print("    pip install google-genai Pillow python-dotenv")
-        print()
-        print("  Ou use o requirements.txt:")
+        print("  Revise os requisitos e autorize a instalação em um ambiente Python 3.11+ isolado:")
         scripts_dir = Path(__file__).parent
-        print(f"    pip install -r {scripts_dir / 'requirements.txt'}")
+        print(f'    python -m pip install -r "{scripts_dir / "requirements.txt"}"')
         print()
         sys.exit(1)
 

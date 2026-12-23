@@ -1,17 +1,22 @@
 # Transcription
 
-Create normalized word-level timestamps. **Always specify `--model` explicitly** — `npx hyperframes transcribe` uses `small.en` as its default whisper model, which silently translates non-English audio into English.
+Use a reviewed, installed CLI only after approval for possible model downloads and a Whisper build. The media-use wrapper requires `--allow-model-download` for that CLI. Create normalized word-level timestamps. **Always specify `--model` explicitly** — `hyperframes transcribe` uses `small.en` as its default whisper model, which silently translates non-English audio into English.
 
 ```bash
-npx hyperframes transcribe audio.mp3  --model small.en             # known English
-npx hyperframes transcribe video.mp4  --model small --language es  # known Spanish
-npx hyperframes transcribe audio.mp3  --model small                # unknown language (auto-detect)
-npx hyperframes transcribe subtitles.srt                           # import existing
-npx hyperframes transcribe subtitles.vtt
-npx hyperframes transcribe openai-response.json
+hyperframes transcribe audio.mp3  --model small.en             # known English
+hyperframes transcribe video.mp4  --model small --language es  # known Spanish
+hyperframes transcribe audio.mp3  --model small                # unknown language (auto-detect)
+hyperframes transcribe subtitles.srt                           # import existing
+hyperframes transcribe subtitles.vtt
+hyperframes transcribe openai-response.json
 ```
 
 ## Language Rule (Non-Negotiable)
+
+`scripts/transcribe.mjs` uses `npx --no-install` and offline-by-default models
+(`--allow-model-download` / `--allow-package-fetch`, or the corresponding
+`MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` / `MEDIA_USE_ALLOW_NPX_FETCH=1` env flags,
+opt in to downloads/fetching).
 
 `.en` models (`tiny.en` / `base.en` / `small.en` / `medium.en`) **translate** non-English audio into English. This silently destroys the original language.
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { appendRecord } from "../../../scripts/lib/manifest.mjs";
@@ -70,5 +70,80 @@ test(
 
     assert.equal(gen.path, "assets/bgm/track.wav");
     assert.equal(existsSync(join(dir, "assets/bgm/track.wav")), false);
+  },
+);
+
+function fakePython(t, dir, { status = 0, log = null } = {}) {
+  const bin = join(dir, "bin");
+  mkdirSync(bin, { recursive: true });
+  const script = log
+    ? `#!/bin/sh\nprintf '%s\\n' "$*" >> "${log}"\nexit ${status}\n`
+    : `#!/bin/sh\nexit ${status}\n`;
+  for (const name of ["python3", "python"]) writeFileSync(join(bin, name), script, { mode: 0o755 });
+  const saved = { PATH: process.env.PATH, GEMINI_API_KEY: process.env.GEMINI_API_KEY, GOOGLE_API_KEY: process.env.GOOGLE_API_KEY };
+  process.env.PATH = `${bin}:${saved.PATH}`;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.GOOGLE_API_KEY;
+  delete process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD;
+  t.after(() => {
+    process.env.PATH = saved.PATH;
+    if (saved.GEMINI_API_KEY === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = saved.GEMINI_API_KEY;
+    if (saved.GOOGLE_API_KEY === undefined) delete process.env.GOOGLE_API_KEY;
+    else process.env.GOOGLE_API_KEY = saved.GOOGLE_API_KEY;
+    delete process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD;
+  });
+}
+
+test(
+  "missing MusicGen dependencies stop gracefully with setup guidance and never run pip",
+  { skip: process.platform === "win32" && "the fake python is a shell script" },
+  (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "hf-bgm-missing-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const log = join(dir, "python.log");
+    fakePython(t, dir, { status: 1, log });
+    const gen = generateBgmDetached({
+      prompt: "calm",
+      durationS: 5,
+      hyperframesDir: dir,
+      anomalies: [],
+    });
+    assert.equal(gen.disabled, true);
+    assert.match(gen.reason, /separate approved Python environment/);
+    assert.match(gen.reason, /uv pip install transformers torch soundfile numpy/);
+    const calls = readFileSync(log, "utf8");
+    assert.ok(calls.trim().length > 0);
+    assert.doesNotMatch(calls, /-m pip/);
+  },
+);
+
+test(
+  "Lyria is not chosen merely because a key is present; explicit provider is required",
+  { skip: process.platform === "win32" && "the fake python is a shell script" },
+  (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "hf-bgm-lyria-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    fakePython(t, dir, { status: 0 });
+    process.env.GEMINI_API_KEY = "fixture-key";
+    const recipe = join(dir, "lyria-recipe.py");
+    writeFileSync(recipe, "# fixture\n");
+    const auto = generateBgmDetached({
+      prompt: "calm",
+      durationS: 5,
+      hyperframesDir: dir,
+      lyriaRecipe: recipe,
+      anomalies: [],
+    });
+    assert.equal(auto.provider, "musicgen");
+    const explicit = generateBgmDetached({
+      prompt: "calm",
+      durationS: 5,
+      hyperframesDir: dir,
+      lyriaRecipe: recipe,
+      anomalies: [],
+      provider: "lyria",
+    });
+    assert.equal(explicit.provider, "lyria");
   },
 );

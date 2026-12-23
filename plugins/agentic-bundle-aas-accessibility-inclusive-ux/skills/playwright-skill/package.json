@@ -5,8 +5,8 @@
   "author": "lackeyjb",
   "main": "run.js",
   "scripts": {
-    "setup": "npm install && npx playwright install chromium",
-    "install-all-browsers": "npx playwright install chromium firefox webkit"
+    "setup": "npm ci --ignore-scripts && playwright install chromium",
+    "install-all-browsers": "playwright install chromium firefox webkit"
   },
   "keywords": [
     "playwright",
@@ -17,7 +17,7 @@
     "general-purpose"
   ],
   "dependencies": {
-    "playwright": "^1.57.0"
+    "playwright": "1.66.1"
   },
   "engines": {
     "node": ">=22.0.0"

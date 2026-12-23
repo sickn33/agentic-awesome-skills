@@ -5171,6 +5171,25 @@
       "runtime_files": []
     },
     {
+      "id": "approved-job-receipt",
+      "path": "skills/approved-job-receipt",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "appstream-desktop-launchable-audit",
       "path": "skills/appstream-desktop-launchable-audit",
       "targets": {
@@ -24619,6 +24638,25 @@
       "runtime_files": []
     },
     {
+      "id": "droidxray-debug",
+      "path": "skills/droidxray-debug",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "dropbox-automation",
       "path": "skills/dropbox-automation",
       "targets": {
@@ -27643,6 +27681,25 @@
       "runtime_files": []
     },
     {
+      "id": "ffmpeg-bgm-auto-duck-loop",
+      "path": "skills/ffmpeg-bgm-auto-duck-loop",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ffmpeg-lufs-voiceover-mastering",
       "path": "skills/ffmpeg-lufs-voiceover-mastering",
       "targets": {
@@ -28405,6 +28462,25 @@
     {
       "id": "folder-specific-claude-and-agents-md",
       "path": "skills/folder-specific-claude-and-agents-md",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "foliyo",
+      "path": "skills/foliyo",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -31179,6 +31255,25 @@
     {
       "id": "git-commit-message",
       "path": "skills/git-commit-message",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "git-evidence-cv",
+      "path": "skills/git-evidence-cv",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -37923,6 +38018,25 @@
       "runtime_files": []
     },
     {
+      "id": "jarbird-cost-guard",
+      "path": "skills/jarbird-cost-guard",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "java-pro",
       "path": "skills/java-pro",
       "targets": {
@@ -38423,6 +38537,25 @@
     {
       "id": "kaizen",
       "path": "skills/kaizen",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "kdp-latex-book-typesetting",
+      "path": "skills/kdp-latex-book-typesetting",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -49914,6 +50047,25 @@
       "runtime_files": []
     },
     {
+      "id": "packshot",
+      "path": "skills/packshot",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "page-cro",
       "path": "skills/page-cro",
       "targets": {
@@ -50315,6 +50467,25 @@
     {
       "id": "party-planning",
       "path": "skills/party-planning",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "passkey-webauthn-implementation",
+      "path": "skills/passkey-webauthn-implementation",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -65125,6 +65296,25 @@
       "runtime_files": []
     },
     {
+      "id": "suprsonic-watch-video",
+      "path": "skills/suprsonic-watch-video",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "suprsonic-web-data",
       "path": "skills/suprsonic-web-data",
       "targets": {
@@ -71245,6 +71435,25 @@
       "runtime_files": []
     },
     {
+      "id": "vibe-game-publishing",
+      "path": "skills/vibe-game-publishing",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "vibe-security-guard",
       "path": "skills/vibe-security-guard",
       "targets": {
@@ -74614,6 +74823,25 @@
       "runtime_files": []
     },
     {
+      "id": "ypipe-open-medical-reasoning",
+      "path": "skills/ypipe-open-medical-reasoning",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "zambo",
       "path": "skills/zambo",
       "targets": {
@@ -74900,10 +75128,10 @@
     }
   ],
   "summary": {
-    "total_skills": 3913,
+    "total_skills": 3925,
     "supported": {
-      "codex": 3818,
-      "claude": 3843
+      "codex": 3830,
+      "claude": 3855
     },
     "blocked": {
       "codex": 95,
