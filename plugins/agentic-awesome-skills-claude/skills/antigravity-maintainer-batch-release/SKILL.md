@@ -29,6 +29,19 @@ For every verified source cycle, run `npm run maintenance:cleanup -- --verify-or
 
 Use `maintenance:doctor` before triage. Follow the [cycle guide](references/maintenance-cycle.md) for private signed receipts, guarded branch alignment and bounded read retries. Re-fetch PR state and protection on resume. Never steal an active state lock or reuse stale CI evidence. The coordinator uses the existing protected merge gate when a fork workflow awaits approval.
 
+## Classify new skills
+
+Review the intake plan for each new or removed skill. Follow the
+[category procedure](references/maintenance-cycle.md#classify-new-skills) on the
+assembled owner branch before preflight. Run `npm run maintenance:categories -- --write`
+and verify the diff with `npm run maintenance:categories -- --check`. Select one
+English outcome and all relevant technologies. Check aliases before adding a
+product, even when only one skill uses it. Resolve ambiguous cases using
+the private `--template` and `--decisions` workflow. Keep shared files out
+of forks. Include outstanding placements in the next owner source batch
+and report them until resolved. Release preparation requires full coverage.
+Regenerate previews separately and review any changed Core fingerprints individually.
+
 ## Mandatory release cycle barrier
 
 Every stable release and prerelease requires **zero pending Core reviews**. In a disposable checkout of the candidate, run `npm run chain:generate` then `npm run core:review`. Follow the [Core review procedure](references/maintenance-cycle.md#resolve-core-reviews-before-release) for each pending fingerprint. Never approve in bulk. The release workflow blocks unresolved reviews.

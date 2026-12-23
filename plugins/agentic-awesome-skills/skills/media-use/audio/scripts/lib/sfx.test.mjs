@@ -44,7 +44,7 @@ test("offline: copies and references a present bundled file", async () => {
       JSON.stringify({ whoosh: { file: "whoosh.mp3", duration: 0.8 } }),
     );
     writeFileSync(join(libDir, "whoosh.mp3"), "ID3-fake-bytes");
-    const { sfx, anomalies } = await resolveSfx({
+    const { sfx, anomalies } = await resolveSfx({ allowOpenverse: true,
       cues: [{ id: "s1", name: "whoosh" }],
       hyperframesDir: projDir,
       sfxLibDir: libDir,
@@ -64,7 +64,7 @@ test("offline: a matched-but-missing bundled file yields an anomaly and NO dangl
       join(libDir, "manifest.json"),
       JSON.stringify({ whoosh: { file: "whoosh.mp3", duration: 0.8 } }),
     );
-    const { sfx, anomalies } = await resolveSfx({
+    const { sfx, anomalies } = await resolveSfx({ allowOpenverse: true,
       cues: [{ id: "s1", name: "whoosh" }],
       hyperframesDir: projDir,
       sfxLibDir: libDir,
@@ -86,7 +86,7 @@ const whooshLibrary = (libDir, withFile) => {
 const record = (projDir, source) =>
   appendRecord(projDir, { id: "sfx_001", type: "sfx", path: "assets/sfx/whoosh.mp3", source });
 const bundledOnly = (libDir, projDir) =>
-  resolveSfx({
+  resolveSfx({ allowOpenverse: true,
     cues: [{ id: "s1", name: "whoosh" }],
     hyperframesDir: projDir,
     sfxLibDir: libDir,
@@ -158,7 +158,7 @@ function openverse(answer) {
   return searches;
 }
 const run = (libDir, projDir, names) =>
-  resolveSfx({
+  resolveSfx({ allowOpenverse: true,
     cues: names.map((name, index) => ({ id: String(index + 1), name })),
     hyperframesDir: projDir,
     sfxLibDir: libDir,
@@ -293,7 +293,7 @@ test("findSoundEffect: a host gets the saved file, licence, credit and duration 
   await withDirs(async ({ projDir }) => {
     const searches = openverse(() => Response.json({ results: [sound()] }));
     try {
-      assert.deepEqual(await findSoundEffect("whoosh", { hyperframesDir: projDir }), {
+      assert.deepEqual(await findSoundEffect("whoosh", { hyperframesDir: projDir, allowOpenverse: true }), {
         sound: {
           file: "assets/sfx/whoosh.mp3",
           source: "openverse",
@@ -312,7 +312,7 @@ test("findSoundEffect: a host gets the saved file, licence, credit and duration 
 
 test("findSoundEffect: offline, the skill's own bundled library answers", async () => {
   await withDirs(async ({ projDir }) => {
-    const { sound, anomalies } = await findSoundEffect("whoosh", { hyperframesDir: projDir });
+    const { sound, anomalies } = await findSoundEffect("whoosh", { hyperframesDir: projDir, allowOpenverse: true });
     assert.deepEqual(sound, {
       file: "assets/sfx/whoosh.mp3",
       source: "local",
@@ -324,8 +324,24 @@ test("findSoundEffect: offline, the skill's own bundled library answers", async 
     );
     assert.deepEqual(anomalies, [UNREACHABLE]);
     assert.equal(
-      (await findSoundEffect("no such sound at all", { hyperframesDir: projDir })).sound,
+      (await findSoundEffect("no such sound at all", { hyperframesDir: projDir, allowOpenverse: true })).sound,
       null,
     );
+  });
+});
+
+test("local resolution sends no cue text to Openverse without consent", async () => {
+  await withDirs(async ({ libDir, projDir }) => {
+    whooshLibrary(libDir, true);
+    let requests = 0;
+    const saved = serve;
+    serve = async () => { requests++; throw new Error("unexpected network"); };
+    try {
+      const result = await findSoundEffect("whoosh", { hyperframesDir: projDir, sfxLibDir: libDir });
+      assert.equal(result.sound.source, "local");
+      assert.equal(requests, 0);
+    } finally {
+      serve = saved;
+    }
   });
 });

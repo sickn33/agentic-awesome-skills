@@ -108,37 +108,7 @@ export default function Page() {
 
 ## Vue
 
-Install:
-```bash
-npm install @splinetool/vue-spline
-```
-
-```vue
-<template>
-  <Spline
-    scene="https://prod.spline.design/REPLACE_ME/scene.splinecode"
-    @spline-loaded="onLoaded"
-    @mouseDown="onClick"
-  />
-</template>
-
-<script>
-import Spline from '@splinetool/vue-spline';
-
-export default {
-  components: { Spline },
-  methods: {
-    onLoaded(spline) {
-      const obj = spline.findObjectByName('Cube');
-      obj.position.x += 10; // NOTE: radians for rotation, not degrees
-    },
-    onClick(e) {
-      console.log('Clicked:', e.target.name);
-    }
-  }
-}
-</script>
-```
+This guide does not give a Vue install command or component example. The wrapper it previously recommended could not be verified in a package registry, so the choice of dependency is left to you: review a fixed source, its licence and its dependencies before installing anything, and do not reuse an unverified package name from an older copy of this guide. The scene loading, object lookup and event patterns shown in the React sections above apply unchanged once a Vue wrapper is in place.
 
 ---
 

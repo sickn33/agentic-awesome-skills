@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # /// script
+# requires-python = ">=3.11"
 # dependencies = [
 #   "weaviate-client==4.19.2",
 #   "typer==0.21.0",
 #   "pdf2image>=1.17.0",
-#   "pillow>=10.0.0",
+#   "pillow>=13.0.0",
 # ]
 # ///
 """

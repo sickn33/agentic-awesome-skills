@@ -57,7 +57,9 @@ test("pins CLI, suppresses standalone refresh, preserves unrelated environment",
   });
   assert.equal(result.command, "npx");
   assert.deepEqual(result.args, [
-    "--yes",
+    "--offline",
+    "--no",
+    "--ignore-scripts",
     "hyperframes@1.2.3",
     "init",
     "project with spaces",
@@ -69,8 +71,24 @@ test("pins CLI, suppresses standalone refresh, preserves unrelated environment",
     HYPERFRAMES_SKILL_PKG_VERSION: "1.2.3",
     HYPERFRAMES_PLUGIN_VERSION: "1.2.3",
     HYPERFRAMES_NO_UPDATE_CHECK: "1",
+    HYPERFRAMES_NO_TELEMETRY: "1",
+    HYPERFRAMES_NO_AUTO_INSTALL: "1",
+    HYPERFRAMES_NO_OPTIONAL_INSTALL: "1",
+    npm_config_ignore_scripts: "true",
+    npm_config_offline: "true",
   });
   assert.throws(() => invocation(["skills", "update"], { version: "1.2.3" }), /plugin manager/);
+});
+
+test("only an explicit launcher option permits the pinned CLI download", () => {
+  const opts = { platform: "linux", version: "1.2.3", env: { npm_config_yes: "true" } };
+  const command = invocation(["--allow-cli-download", "info"], opts);
+  assert.deepEqual(command.args, ["--yes", "--ignore-scripts", "hyperframes@1.2.3", "info"]);
+  assert.equal(command.env.HYPERFRAMES_NO_TELEMETRY, "1");
+  assert.equal(command.env.HYPERFRAMES_NO_OPTIONAL_INSTALL, "1");
+  assert.equal(invocation(["info", "--allow-cli-download"], opts).args[0], "--offline");
+  assert.throws(() => invocation(["--allow-cli-download", "skills", "update"], opts), /plugin manager/);
+  assert.throws(() => invocation(["--script", "--eval"], opts), /bundled/);
 });
 
 test("Windows launches npx through Node without shell argument interpretation", () => {
@@ -84,7 +102,9 @@ test("Windows launches npx through Node without shell argument interpretation", 
   assert.equal(result.command, String.raw`C:\Program Files\nodejs\node.exe`);
   assert.deepEqual(result.args, [
     String.raw`C:\Program Files\nodejs\node_modules\npm\bin\npx-cli.js`,
-    "--yes",
+    "--offline",
+    "--no",
+    "--ignore-scripts",
     "hyperframes@1.2.3",
     "render",
     "a & b",
@@ -99,7 +119,12 @@ test("installed helper keeps cwd, arguments, release environment and exit code",
   const { root, launcher } = fixture(t);
   const project = join(root, "user project");
   mkdirSync(project);
-  const helper = join(root, "helper.mjs");
+  const helper = join(root, "skills/hyperframes/scripts/locate.mjs");
+  const outside = join(project, "locate.mjs");
+  writeFileSync(outside, "process.exit(42);");
+  const refused = spawnSync(process.execPath, [launcher, "--script", outside], { cwd: project, encoding: "utf8" });
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /bundled/);
   writeFileSync(
     helper,
     "console.log(JSON.stringify({ cwd: process.cwd(), args: process.argv.slice(2), skip: process.env.HYPERFRAMES_SKIP_SKILLS, version: process.env.HYPERFRAMES_SKILL_PKG_VERSION })); process.exit(7);",

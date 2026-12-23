@@ -6,9 +6,10 @@ Usage:
 
 Requires:
     $GOOGLE_API_KEY or $GEMINI_API_KEY environment variable (treated as aliases).
-    pip install google-genai python-dotenv. audio.mjs Step 4b installs these on
-    demand when a key is set but google.genai is not importable; if that install
-    fails it falls back to local MusicGen rather than leaving the video with no BGM.
+    Install google-genai and python-dotenv into a separate approved Python
+    environment and point HYPERFRAMES_PYTHON at it. media-use never installs
+    packages automatically; if dependencies are missing it stops gracefully with
+    setup guidance instead of falling back silently.
 """
 
 from __future__ import annotations

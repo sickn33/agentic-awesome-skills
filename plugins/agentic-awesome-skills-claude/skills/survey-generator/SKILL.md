@@ -1,7 +1,7 @@
 ---
 name: survey-generator
 description: "Generate source-backed AI/ML survey paper artifacts with curated bibliographies and Fireworks/Kimi HTML rendering."
-allowed-tools: Read, Write, Bash, WebFetch, AskUserQuestion
+allowed-tools: Read, WebFetch, AskUserQuestion
 category: "research"
 risk: "critical"
 source: "official"

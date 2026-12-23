@@ -86,7 +86,7 @@ node <SKILL_DIR>/scripts/dither.mjs \
   --palette '#0f380f,#306230,#8bac0f,#9bbc0f' \
   --point-size 3
 
-npx hyperframes media-use resolve \
+hyperframes media-use resolve \
   --from source.atkinson.mp4 --type video --project .
 ```
 
@@ -120,9 +120,15 @@ engine directly.
 node <SKILL_DIR>/scripts/transcribe.mjs --input talk.mp4 --out talk.transcribe.json
 
 # the hyperframes CLI runs Parakeet on macOS, Linux and Windows once it is installed:
-npx hyperframes models install parakeet                 # once, ~640 MB, ask the user first
-npx hyperframes transcribe talk.mp4 --engine parakeet   # or --engine auto (default)
+hyperframes models install parakeet                 # once, ~640 MB, ask the user first
+hyperframes transcribe talk.mp4 --engine parakeet   # or --engine auto (default)
 ```
+
+`transcribe.mjs` never fetches a missing `hyperframes` package by default
+(`npx --no-install`; opt in with `--allow-package-fetch` or
+`MEDIA_USE_ALLOW_NPX_FETCH=1`) and keeps models offline unless downloads are
+opted in with `--allow-model-download` or `MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1`
+(preinstalled/cached models still work).
 
 VERIFIED on 24GB: accurate, ~3s (cached) for 8s audio. Parakeet covers 25
 European languages, English included. For other languages, or when parakeet-mlx is not

@@ -36,7 +36,7 @@ General-purpose browser automation skill. I'll write custom Playwright code for 
    - If **multiple servers found**: Ask user which one to test
    - If **no servers found**: Ask for URL or offer to help start dev server
 
-2. **Write scripts to /tmp** - NEVER write test files to skill directory; always use `/tmp/playwright-test-*.js`
+2. **Prepare a private workspace** - create a unique private directory (for example `PW_WORK="$(mktemp -d "${TMPDIR:-/tmp}/playwright-skill.XXXXXX")" && chmod 700 "$PW_WORK"`) and write the script inside it with a unique name; never write test files or screenshots to the skill directory by default
 
 3. **Use visible browser by default** - Always use `headless: false` unless user specifically requests headless mode
 
@@ -50,19 +50,32 @@ The executor runs arbitrary Node code with the current account’s filesystem, e
 
 1. You describe what you want to test/automate
 2. I auto-detect running dev servers (or ask for URL if testing external site)
-3. I write custom Playwright code in `/tmp/playwright-test-*.js` (won't clutter your project)
-4. I execute it via: `cd "$SKILL_DIR" && node run.js /tmp/playwright-test-*.js`
-5. Results displayed in real-time, browser window visible for debugging
-6. Remove your script, screenshots and any saved sessions after review; OS temporary-file cleanup is not a retention guarantee.
+3. I create a unique private workspace with `mktemp -d` (mode 0700) and write the custom script there, not in the skill directory
+4. I execute it via: `cd "$SKILL_DIR" && node run.js "$PW_WORK/script.js"`
+5. `run.js` creates its own private 0700 per-invocation directory for temporary code and relative outputs, prints it, and exposes it as `PW_OUTPUT_DIR`; explicit absolute output paths and a caller-provided `PW_OUTPUT_DIR` are preserved
+6. Results display in real time; browser window is visible for debugging
+7. Remove your script, screenshots and any saved sessions after review; OS temporary-file cleanup is not a retention guarantee.
 
-## Setup (First Time)
+## Setup and preparation (first time)
+
+Requires Node 22 or later. Review `package.json` and `package-lock.json` before authorizing setup. It runs `npm ci --ignore-scripts` and downloads Chromium. Run only the first command if Chromium is already available. Run it explicitly and repeat browser installation when the installed Playwright version requires it:
 
 ```bash
 cd "$SKILL_DIR"
 npm run setup
 ```
 
-Requires Node 22 or later. Review package installation first: setup downloads dependencies and a browser, and can run package lifecycle code. Repeat browser installation when the installed Playwright version requires it. The executor does not silently install missing packages.
+The executor does not silently install missing packages.
+
+Before each task, create a private unique workspace rather than reusing fixed temp names:
+
+```bash
+PW_WORK="$(mktemp -d "${TMPDIR:-/tmp}/playwright-skill.XXXXXX")"
+chmod 700 "$PW_WORK"
+# write the generated script as "$PW_WORK/script.js" (unique per invocation)
+```
+
+For outputs, use `process.env.PW_OUTPUT_DIR` (the runner's private per-invocation directory, or a value you pass explicitly), an absolute path, or a relative path that should stay in that private directory. Do not hard-code `/tmp/screenshot.png` or `/tmp/playwright-test-*.js`.
 
 ## Execution Pattern
 
@@ -72,10 +85,10 @@ Requires Node 22 or later. Review package installation first: setup downloads de
 cd "$SKILL_DIR" && node -e "require('./lib/helpers').detectDevServers().then(s => console.log(JSON.stringify(s)))"
 ```
 
-**Step 2: Write test script to /tmp with URL parameter**
+**Step 2: Write test script into the private workspace with URL parameter**
 
 ```javascript
-// /tmp/playwright-test-page.js
+// $PW_WORK/page.js (unique private workspace)
 const { chromium } = require('playwright');
 
 // Parameterized URL (detected or user-provided)
@@ -88,8 +101,8 @@ const TARGET_URL = 'http://localhost:3001'; // <-- Auto-detected or from user
   await page.goto(TARGET_URL);
   console.log('Page loaded:', await page.title());
 
-  await page.screenshot({ path: '/tmp/screenshot.png', fullPage: true });
-  console.log('📸 Screenshot saved to /tmp/screenshot.png');
+  await page.screenshot({ path: `${process.env.PW_OUTPUT_DIR}/screenshot.png`, fullPage: true });
+  console.log(`📸 Screenshot saved to ${process.env.PW_OUTPUT_DIR}/screenshot.png`);
 
   await browser.close();
 })();
@@ -98,7 +111,7 @@ const TARGET_URL = 'http://localhost:3001'; // <-- Auto-detected or from user
 **Step 3: Execute from skill directory**
 
 ```bash
-cd "$SKILL_DIR" && node run.js /tmp/playwright-test-page.js
+cd "$SKILL_DIR" && node run.js "$PW_WORK/page.js"
 ```
 
 ## Common Patterns
@@ -106,7 +119,7 @@ cd "$SKILL_DIR" && node run.js /tmp/playwright-test-page.js
 ### Test a Page (Multiple Viewports)
 
 ```javascript
-// /tmp/playwright-test-responsive.js
+// $PW_WORK/responsive.js
 const { chromium } = require('playwright');
 
 const TARGET_URL = 'http://localhost:3001'; // Auto-detected
@@ -119,11 +132,11 @@ const TARGET_URL = 'http://localhost:3001'; // Auto-detected
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(TARGET_URL);
   console.log('Desktop - Title:', await page.title());
-  await page.screenshot({ path: '/tmp/desktop.png', fullPage: true });
+  await page.screenshot({ path: `${process.env.PW_OUTPUT_DIR}/desktop.png`, fullPage: true });
 
   // Mobile test
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.screenshot({ path: '/tmp/mobile.png', fullPage: true });
+  await page.screenshot({ path: `${process.env.PW_OUTPUT_DIR}/mobile.png`, fullPage: true });
 
   await browser.close();
 })();
@@ -132,7 +145,7 @@ const TARGET_URL = 'http://localhost:3001'; // Auto-detected
 ### Test Login Flow
 
 ```javascript
-// /tmp/playwright-test-login.js
+// $PW_WORK/login.js
 const { chromium } = require('playwright');
 
 const TARGET_URL = 'http://localhost:3001'; // Auto-detected
@@ -158,7 +171,7 @@ const TARGET_URL = 'http://localhost:3001'; // Auto-detected
 ### Fill and Submit Form
 
 ```javascript
-// /tmp/playwright-test-form.js
+// $PW_WORK/form.js
 const { chromium } = require('playwright');
 
 const TARGET_URL = 'http://localhost:3001'; // Auto-detected
@@ -233,11 +246,11 @@ const { chromium } = require('playwright');
     });
 
     await page.screenshot({
-      path: '/tmp/screenshot.png',
+      path: `${process.env.PW_OUTPUT_DIR}/screenshot.png`,
       fullPage: true,
     });
 
-    console.log('📸 Screenshot saved to /tmp/screenshot.png');
+    console.log(`📸 Screenshot saved to ${process.env.PW_OUTPUT_DIR}/screenshot.png`);
   } catch (error) {
     console.error('❌ Error:', error.message);
   } finally {
@@ -249,7 +262,7 @@ const { chromium } = require('playwright');
 ### Test Responsive Design
 
 ```javascript
-// /tmp/playwright-test-responsive-full.js
+// $PW_WORK/responsive-full.js
 const { chromium } = require('playwright');
 
 const TARGET_URL = 'http://localhost:3001'; // Auto-detected
@@ -278,7 +291,7 @@ const TARGET_URL = 'http://localhost:3001'; // Auto-detected
     await page.waitForTimeout(1000);
 
     await page.screenshot({
-      path: `/tmp/${viewport.name.toLowerCase()}.png`,
+      path: `${process.env.PW_OUTPUT_DIR}/${viewport.name.toLowerCase()}.png`,
       fullPage: true,
     });
   }
@@ -293,12 +306,12 @@ const TARGET_URL = 'http://localhost:3001'; // Auto-detected
 For quick one-off tasks, you can execute code inline without creating files:
 
 ```bash
-# Take a quick screenshot
+# Take a quick screenshot (relative outputs stay in the runner's private directory)
 cd "$SKILL_DIR" && node run.js "
 const browser = await chromium.launch({ headless: false });
 const page = await browser.newPage();
 await page.goto('http://localhost:3001');
-await page.screenshot({ path: '/tmp/quick-screenshot.png', fullPage: true });
+await page.screenshot({ path: \`\${process.env.PW_OUTPUT_DIR}/quick-screenshot.png\`, fullPage: true });
 console.log('Screenshot saved');
 await browser.close();
 "
@@ -352,14 +365,14 @@ Configure custom headers for all HTTP requests via environment variables. Useful
 
 ```bash
 cd "$SKILL_DIR" && PW_HEADER_NAME=X-Automated-By PW_HEADER_VALUE=playwright-skill \
-  node run.js /tmp/my-script.js
+  node run.js "$PW_WORK/my-script.js"
 ```
 
 **Multiple headers (JSON format):**
 
 ```bash
 cd "$SKILL_DIR" && PW_EXTRA_HEADERS='{"X-Automated-By":"playwright-skill","X-Debug":"true"}' \
-  node run.js /tmp/my-script.js
+  node run.js "$PW_WORK/my-script.js"
 ```
 
 ### Scope and data boundaries
@@ -401,7 +414,8 @@ For comprehensive Playwright API documentation, see [API_REFERENCE.md](API_REFER
 
 - **CRITICAL: Detect servers FIRST** - Always run `detectDevServers()` before writing test code for localhost testing
 - **Custom headers** - Use `PW_HEADER_NAME`/`PW_HEADER_VALUE` env vars to identify automated traffic to your backend
-- **Use /tmp for test files** - Write to `/tmp/playwright-test-*.js`, never to skill directory or user's project
+- **Use a private unique workspace** - Create it with `mktemp -d` (mode 0700) and write scripts there; never use fixed `/tmp/playwright-test-*.js` names or write to the skill directory or user's project by default
+- **Choose output destinations explicitly** - use `PW_OUTPUT_DIR` (runner-private by default, or a path you set), an absolute path, or a relative path intentionally kept in the private invocation directory
 - **Parameterize URLs** - Put detected/provided URL in a `TARGET_URL` constant at the top of every script
 - **DEFAULT: Visible browser** - Always use `headless: false` unless user explicitly asks for headless mode
 - **Headless mode** - Only use `headless: true` when user specifically requests "headless" or "background" execution
@@ -437,9 +451,9 @@ Claude: I'll test the marketing page across multiple viewports. Let me first det
 [Output: Found server on port 3001]
 I found your dev server running on http://localhost:3001
 
-[Writes custom automation script to /tmp/playwright-test-marketing.js with URL parameterized]
-[Runs: cd "$SKILL_DIR" && node run.js /tmp/playwright-test-marketing.js]
-[Shows results with screenshots from /tmp/]
+[Creates a private unique workspace with mktemp -d and writes the script there with URL parameterized]
+[Runs: cd "$SKILL_DIR" && node run.js "$PW_WORK/marketing.js"]
+[Shows results with screenshots from the runner's printed private output directory]
 ```
 
 ```
@@ -454,8 +468,8 @@ I found 2 dev servers. Which one should I test?
 
 User: "Use 3001"
 
-[Writes login automation to /tmp/playwright-test-login.js]
-[Runs: cd "$SKILL_DIR" && node run.js /tmp/playwright-test-login.js]
+[Writes login automation into a private unique workspace]
+[Runs: cd "$SKILL_DIR" && node run.js "$PW_WORK/login.js"]
 [Reports: ✅ Login successful, redirected to /dashboard]
 ```
 
@@ -465,7 +479,7 @@ User: "Use 3001"
 - Automation is constrained by authorization, available browser support, site behavior and installed dependencies
 - Auto-detects running dev servers to eliminate hardcoded URLs
 - Use a private unique temporary directory and explicitly remove sensitive artifacts
-- The executor copies CommonJS code into a private-mode unique file in the skill directory for dependency resolution; relative imports resolve there, not beside the input script. It removes only that invocation’s file on normal exit; crashes can leave it behind.
+- The executor copies CommonJS code into a unique file in a private 0700 per-invocation directory outside the skill directory; the invocation directory is the cwd (so relative screenshots avoid the skill directory) and is printed as `PW_OUTPUT_DIR`/`PW_INVOCATION_DIR` unless you set `PW_OUTPUT_DIR` explicitly. Module resolution still uses the skill’s `node_modules`, and relative `./lib/helpers` imports resolve from the skill directory. It removes only that invocation’s temporary code file on normal exit and removes the directory only if empty; created outputs and crash leftovers remain until you remove them.
 - Progressive disclosure - API_REFERENCE.md loaded only when advanced features needed
 
 ## When to Use
