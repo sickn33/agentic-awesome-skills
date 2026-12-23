@@ -12,7 +12,7 @@ tags: [agents-md, project-conventions, developer-tools, codebase-analysis, ai-ag
 tools: [claude, cursor, copilot, opencode, codex, gemini]
 license: MIT
 license_source: https://github.com/OJPalenzuela/agents-generator/blob/7a3201208a01bd25e69ad11e665efc1392f5356a/LICENSE
-allowed-tools: Read, Write, Edit, Grep, Glob, WebFetch
+allowed-tools: Read, Grep, Glob
 metadata:
   author: OJPalenzuela
   version: "1.2.3"

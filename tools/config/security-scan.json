@@ -318,7 +318,7 @@
       "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
     },
     "skills/semgrep-rule-creator/SKILL.md": {
-      "sha256": "364fdccb97860cfa31dff3ab121817780527ca1bb573288bdc87f0e39b2f138e",
+      "sha256": "57dae5d12ba1a49681060607d5eb8c473720bf0e50632e7b5d6f74f8beee4c27",
       "rules": [
         "SEC007"
       ],

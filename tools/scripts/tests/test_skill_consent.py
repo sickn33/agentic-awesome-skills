@@ -15,6 +15,8 @@ import tarfile
 import tempfile
 import unittest
 
+import yaml
+
 SKILLS = Path(__file__).resolve().parents[3] / "skills"
 NODE = shutil.which("node")
 
@@ -92,10 +94,19 @@ class HelperConsentTests(unittest.TestCase):
                 with self.subTest(path=guide.relative_to(SKILLS)):
                     self.assertNotRegex(guide.read_text(encoding="utf-8"),
                                         r"\bnpx\s+(?:--yes\s+)?(?:eas-cli|expo|agent-device|submit-expo-feedback|hyperframes|playwright)\b")
-        for name in ("geo-compare", "geo-proposal", "seo-programmatic", "seo-schema", "image-generator"):
+
+    def test_external_inputs_do_not_preapprove_shell_or_writes(self):
+        for name in (
+            "geo-audit", "geo-compare", "geo-proposal", "seo-programmatic", "seo-schema", "image-generator",
+            "agents-generator", "semgrep-rule-creator", "seo-dataforseo", "seo-plan", "seo-sitemap",
+        ):
             with self.subTest(skill=name):
                 frontmatter = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
-                self.assertNotRegex(frontmatter, r"(?im)^(?:allowed-tools:.*|\s*-\s*)(?:Write|Edit|Bash)\b")
+                metadata = yaml.safe_load(frontmatter)
+                for key in ("allowed-tools", "allowed_tools", "allowedTools"):
+                    granted = metadata.get(key, [])
+                    tools = granted if isinstance(granted, str) else " ".join(granted)
+                    self.assertNotRegex(tools, r"(?i)\b(?:Write|Edit|MultiEdit|Bash|PowerShell|pwsh)\b")
 
     @unittest.skipUnless(NODE and os.name == "posix", "requires Node and isolated shell stubs")
     def test_capture_requires_both_consent_and_an_explicit_provider_mode(self):
