@@ -15,6 +15,7 @@ describe('initial discovery content', () => {
     const document = new JSDOM(html).window.document;
     expect(document.querySelector('nav[aria-label="Project and installation"] a').href).toBe('https://github.com/sickn33/agentic-awesome-skills');
     expect(document.body.textContent).toContain('42 reusable SKILL.md playbooks');
+    expect(document.querySelector('a[href="https://bf16.ai/?ref=waktwvfb"]')?.textContent).toBe('Inference supported by bf16.ai');
     const start = document.querySelector('#get-started a');
     expect(start.textContent).toBe('Get started with AAS Core');
     expect(start.href).toBe(new URL('aas-core/', siteBaseUrl).href);

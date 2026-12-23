@@ -9,6 +9,11 @@ import projectIdentity from '../../data/projectIdentity.json';
 
 const mount = () => render(<MemoryRouter><CoreRecordedExample /></MemoryRouter>);
 describe('Core product homepage', () => {
+  it('keeps the bf16.ai referral on the inference attribution', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai/?ref=waktwvfb');
+  });
+
   it('links both Thordata controls to the Homepage campaign', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Homepage';
