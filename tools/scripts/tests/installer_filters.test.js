@@ -215,13 +215,15 @@ withTempDir((root) => {
   );
   fs.appendFileSync(
     path.join(repoRoot, "skills", "audited-skill", "SKILL.md"),
-    "\n```bash\ngit clone https://example.com/tool.git /tmp/tool\nrm -rf /tmp/tool\n```\n",
+    "\n```bash\ngit clone https://example.com/tool.git /tmp/tool\nrm -rf /tmp/tool\n```\nAPI_KEY=synthetic-test-secret\n",
   );
   const report = installer.auditSkillEntries(repoRoot, ["audited-skill", "docs"]);
   assert.strictEqual(report.length, 1);
   assert.strictEqual(report[0].skill, "audited-skill");
   assert.ok(report[0].findings.some((finding) => finding.categories.includes("external-install")));
   assert.ok(report[0].findings.some((finding) => finding.categories.includes("destructive-or-irreversible")));
+  assert.ok(report[0].findings.some((finding) => finding.categories.includes("credential")));
+  assert.doesNotMatch(JSON.stringify(report), /synthetic-test-secret|git clone|rm -rf/);
   assert.deepStrictEqual(
     installer.buildRiskSummary(repoRoot, ["audited-skill", "docs"]),
     { unknown: 1 },

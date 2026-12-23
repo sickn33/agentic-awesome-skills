@@ -169,11 +169,11 @@ Prepare the [GitHub release checkout](getting-started.md#prepare-the-github-rele
 
 It depends on how you install:
 
-- **Using the installer CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`)**:
+- **Using the installer CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run`)**:
   The default target is `~/.agents/skills/` for Antigravity's global library.
-  Because Antigravity may overload when the complete catalog is present, the
-  installer requires `--skills`, a metadata filter, or explicit `--all` consent
-  before cloning or changing that target.
+  On current `main` every destination requires `--skills`, a metadata filter or
+  explicit `--all` consent before cloning. Pin the verified release commit with
+  `--commit <full-sha>` for the final preview and installation.
 - **Using a tool-specific flag**:
   Use `--claude`, `--cursor`, `--gemini`, `--codex`, `--kiro`, or `--antigravity` to target the matching tool path automatically.
 - **Using a manual clone or custom workspace path**:
@@ -194,7 +194,7 @@ For Antigravity, ask a Codex or Claude agent with the read-only AAS Core MCP
 configured to inspect the project and choose exact IDs, then preview the selected
 set with `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --skills <ids> --dry-run`.
 The agent chooses the IDs; AAS MCP validates them without installing. The complete catalog
-requires the explicit `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --all` override
+requires the explicit `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --antigravity --all --dry-run` preview
 because it can exhaust context or trigger a truncation crash loop.
 
 **Tool-specific paths:**
@@ -302,13 +302,13 @@ That guide shows how to run `scripts/activate-skills.sh` from a cloned copy of t
 Usually no. For OpenCode and other hosts that read from `.agents/skills`, start with a reduced install instead of copying the full library:
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none --dry-run
 ```
 
 You can narrow further with `--tags` or exclude values with a trailing `-`:
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --tags debugging,typescript-
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --tags debugging,typescript- --dry-run
 ```
 
 To manage a reproducible exact set and inspect every install, update, or removal without writing:
@@ -319,7 +319,7 @@ node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --sk
 
 Compare the tag and commit with GitHub Releases before approving installation.
 
-Remove `--dry-run` only after reviewing the plan.
+Add `--commit <full-sha>` and preview again. Keep the commit when you remove `--dry-run` after review.
 
 To review a Core stack manifest or immutable plan visually, use the hosted [Skill Workbench](https://aaskills.tech/workbench). It imports the JSON in browser memory and checks the supported artifact structure; it does not assemble a stack, generate install commands, access the filesystem, or install skills.
 
@@ -345,7 +345,7 @@ Practical mitigation:
 1. Start with a reduced install in `.agents/skills`:
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --path .agents/skills --category development,backend --risk safe,none --dry-run
 ```
 
 2. Avoid loading large autonomy/conductor-style skills until the base flow is stable.

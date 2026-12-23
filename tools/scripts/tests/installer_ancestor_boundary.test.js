@@ -21,3 +21,25 @@ test("preview and apply reject a project ancestor link before touching a separat
   assert.equal(fs.readFileSync(path.join(actual, "keep.txt"), "utf8"), "unchanged");
   assert.equal(fs.existsSync(path.join(actual, "demo")), false);
 });
+
+test("dangling destination links fail before a preview, copy or update can follow them", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aas-dangling-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const src = path.join(root, "source");
+  const file = path.join(src, "skills", "group", "demo", "SKILL.md");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, "# Demo\n");
+  for (const [index, suffix] of ["", "group", "group/demo"].entries()) {
+    const target = { name: "Test", path: path.join(root, "target-" + index) };
+    const link = path.join(target.path, suffix);
+    const missing = path.join(root, "absent-" + index);
+    fs.mkdirSync(path.dirname(link), { recursive: true });
+    fs.symlinkSync(missing, link, process.platform === "win32" ? "junction" : "dir");
+    const entries = ["group/demo"];
+    assert.throws(() => installer.buildDryRunTargetPlan(target, entries), /symlink/i);
+    assert.throws(() => installer.installForTarget(src, target, undefined, entries), /symlink/i);
+    assert.throws(() => installer.copyRecursiveSync(file, link, src, true, target.path), /symlink/i);
+    assert.equal(fs.existsSync(missing), false);
+    assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+  }
+});
