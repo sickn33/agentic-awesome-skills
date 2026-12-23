@@ -38,6 +38,48 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.2.0] - 2026-12-23 - "Twelve new skills and search by task and technology"
+
+The catalog grows from 3,913 to 3,925 skills. Search by what you want to do, then narrow the results by the tool or language you use. For example, choose Animation and Blender to find motion guides, or choose Blender alone to explore every related task.
+
+### New skills
+
+- Render product photos from 3D models with `packshot`, lower background music during speech with `ffmpeg-bgm-auto-duck-loop` and transcribe a linked video with `suprsonic-watch-video` ([#3528](https://github.com/sickn33/agentic-awesome-skills/pull/3528), [#3509](https://github.com/sickn33/agentic-awesome-skills/pull/3509), [#3507](https://github.com/sickn33/agentic-awesome-skills/pull/3507)).
+- Prepare a paperback with `kdp-latex-book-typesetting`, turn a client document into a branded page with `foliyo` and plan a game launch with `vibe-game-publishing` ([#3531](https://github.com/sickn33/agentic-awesome-skills/pull/3531), [#3525](https://github.com/sickn33/agentic-awesome-skills/pull/3525), [#3510](https://github.com/sickn33/agentic-awesome-skills/pull/3510)).
+- Recover an approved background job after a lost reply with `approved-job-receipt`, inspect an Android debug build with `droidxray-debug` and review sign-in flows with `passkey-webauthn-implementation` ([#3522](https://github.com/sickn33/agentic-awesome-skills/pull/3522), [#3506](https://github.com/sickn33/agentic-awesome-skills/pull/3506), [#3534](https://github.com/sickn33/agentic-awesome-skills/pull/3534)).
+- Compare model prices with `jarbird-cost-guard`, ground résumé claims in Git history with `git-evidence-cv` and examine clinical reasoning on synthetic examples with `ypipe-open-medical-reasoning` ([#3529](https://github.com/sickn33/agentic-awesome-skills/pull/3529), [#3533](https://github.com/sickn33/agentic-awesome-skills/pull/3533), [#3526](https://github.com/sickn33/agentic-awesome-skills/pull/3526)).
+
+### Improvements
+
+- Combine 82 task categories with 1,715 technology filters in the catalog, Core and the official Codex plugin. Each matching skill appears once. If Core can only list a skill, follow its [GitHub installation guide](https://github.com/sickn33/agentic-awesome-skills/blob/v23.2.0/docs/users/aas-core.md#when-core-lists-a-skill-but-cannot-open-it) to review the matching release ([#3535](https://github.com/sickn33/agentic-awesome-skills/pull/3535)).
+- Read clearer skill and plugin summaries, prepare demos with TabRetake 0.7.4 and check a MartLLM price quote before approving a paid request ([#3508](https://github.com/sickn33/agentic-awesome-skills/pull/3508), [#3518](https://github.com/sickn33/agentic-awesome-skills/pull/3518), [#3520](https://github.com/sickn33/agentic-awesome-skills/pull/3520)).
+- Find Tidy Byte Tools, LUT from reference and Technology Mapping in Additional Sources. The bf16.ai sponsor links now use the project referral URL ([#3524](https://github.com/sickn33/agentic-awesome-skills/pull/3524), [#3530](https://github.com/sickn33/agentic-awesome-skills/pull/3530), [#3537](https://github.com/sickn33/agentic-awesome-skills/pull/3537), [#3523](https://github.com/sickn33/agentic-awesome-skills/pull/3523)).
+
+### Security and distribution
+
+- Require explicit skill selection and consent before installation, file changes or data sharing. Isolated reviews now include the protected scanner policy ([#3532](https://github.com/sickn33/agentic-awesome-skills/pull/3532), [#3536](https://github.com/sickn33/agentic-awesome-skills/pull/3536)).
+- Align the motion template and conversion examples on Remotion 4.0.551 and update the UI comparison tool to Playwright 1.65.2 ([#3511](https://github.com/sickn33/agentic-awesome-skills/pull/3511), [#3512](https://github.com/sickn33/agentic-awesome-skills/pull/3512), [#3513](https://github.com/sickn33/agentic-awesome-skills/pull/3513), [#3514](https://github.com/sickn33/agentic-awesome-skills/pull/3514), [#3515](https://github.com/sickn33/agentic-awesome-skills/pull/3515), [#3516](https://github.com/sickn33/agentic-awesome-skills/pull/3516), [#3517](https://github.com/sickn33/agentic-awesome-skills/pull/3517)).
+
+### Contributors
+
+- @AlphaMao1 ([#3537](https://github.com/sickn33/agentic-awesome-skills/pull/3537))
+- @adharshgowda ([#3534](https://github.com/sickn33/agentic-awesome-skills/pull/3534))
+- @mohammadowais3701 ([#3533](https://github.com/sickn33/agentic-awesome-skills/pull/3533))
+- @xyou2425 ([#3531](https://github.com/sickn33/agentic-awesome-skills/pull/3531))
+- @Yangl-dev ([#3530](https://github.com/sickn33/agentic-awesome-skills/pull/3530))
+- @jarbird-router-ops ([#3529](https://github.com/sickn33/agentic-awesome-skills/pull/3529))
+- @ayu2310 ([#3528](https://github.com/sickn33/agentic-awesome-skills/pull/3528))
+- @schmichri ([#3526](https://github.com/sickn33/agentic-awesome-skills/pull/3526))
+- @jooliperbush ([#3525](https://github.com/sickn33/agentic-awesome-skills/pull/3525))
+- @tidybytetools ([#3524](https://github.com/sickn33/agentic-awesome-skills/pull/3524))
+- @h-gunasekara ([#3522](https://github.com/sickn33/agentic-awesome-skills/pull/3522))
+- @al-global-tech ([#3520](https://github.com/sickn33/agentic-awesome-skills/pull/3520))
+- @gnawbit ([#3518](https://github.com/sickn33/agentic-awesome-skills/pull/3518))
+- @Go1c ([#3510](https://github.com/sickn33/agentic-awesome-skills/pull/3510))
+- @rhinorescuejason-cpu ([#3509](https://github.com/sickn33/agentic-awesome-skills/pull/3509))
+- @founden-bot ([#3507](https://github.com/sickn33/agentic-awesome-skills/pull/3507))
+- @XueHua-s ([#3506](https://github.com/sickn33/agentic-awesome-skills/pull/3506))
+
 ## [23.1.0] - 2026-12-22 - "Fourteen new skills and remote Core for editors"
 
 The catalog grows from 3,899 to 3,913 skills. Turn a CSV into an SVG chart, polish a screen recording, or trace a blocked PostgreSQL session. Editors can now connect to the hosted Core MCP server.

@@ -267,6 +267,7 @@
     "apple-notes-search": "knowledge-management",
     "application-performance-performance-optimization": "debugging",
     "applicationinsights-web-ts": "reliability",
+    "approved-job-receipt": "backend",
     "appstream-desktop-launchable-audit": "desktop",
     "architect-review": "architecture",
     "architecture": "architecture",
@@ -1262,6 +1263,7 @@
     "drawio-diagrams": "graphic-design",
     "drizzle-migration-conflict": "database",
     "drizzle-orm-expert": "database",
+    "droidxray-debug": "debugging",
     "dropbox-automation": "productivity",
     "dropthehassle-publish": "devops",
     "dsh-deepread": "research",
@@ -1425,6 +1427,7 @@
     "fedora-hyprland-installer": "operations",
     "fedramp-compliance": "privacy-compliance",
     "feraterra-arena-trading": "finance",
+    "ffmpeg-bgm-auto-duck-loop": "audio",
     "ffmpeg-lufs-voiceover-mastering": "audio",
     "ffmpeg-screen-recording-zoom-polish": "video",
     "ffuf-claude-skill": "security",
@@ -1469,6 +1472,7 @@
     "flowhunt-skill": "automation",
     "flutter-expert": "mobile",
     "folder-specific-claude-and-agents-md": "agent-tooling",
+    "foliyo": "document-processing",
     "food-database-query": "health",
     "footval-follow-matches-and-tables": "lifestyle",
     "footval-scout-and-rank-players": "lifestyle",
@@ -1606,6 +1610,7 @@
     "git-archive-attribute-verification": "version-control",
     "git-brief": "project-management",
     "git-commit-message": "version-control",
+    "git-evidence-cv": "career-jobs",
     "git-hooks-automation": "version-control",
     "git-lfs-pointer-payload-audit": "version-control",
     "git-name-status-path-parsing": "version-control",
@@ -1966,6 +1971,7 @@
     "itch-publish": "game-development",
     "iterate-pr": "version-control",
     "itil-expert": "operations",
+    "jarbird-cost-guard": "llm-development",
     "java": "programming-languages",
     "java-pro": "programming-languages",
     "javascript-animation": "animation",
@@ -1994,6 +2000,7 @@
     "k8s-manifest-generator": "containers",
     "k8s-security-policies": "security",
     "kaizen": "code-quality",
+    "kdp-latex-book-typesetting": "document-processing",
     "keenable-search-mcp": "research",
     "keepmacawake": "operations",
     "kernel-prompt": "llm-development",
@@ -2598,6 +2605,7 @@
     "outreachgenie-list-audit": "sales",
     "overleaf-collaboration": "writing",
     "packopt": "supply-chain",
+    "packshot": "3d-modeling",
     "page-cro": "conversion-optimization",
     "page-speed-score-simulator": "debugging",
     "page-transition-animation": "animation",
@@ -2620,6 +2628,7 @@
     "partspec": "3d-modeling",
     "party-ledger-reconciliation": "accounting",
     "party-planning": "lifestyle",
+    "passkey-webauthn-implementation": "identity-access",
     "patch-diff-exploit": "security-operations",
     "patterns": "architecture",
     "payment-accounting": "accounting",
@@ -3387,6 +3396,7 @@
     "supply-chain-attack-response": "security-operations",
     "supply-chain-risk-auditor": "application-security",
     "supply-chain-security": "application-security",
+    "suprsonic-watch-video": "video",
     "suprsonic-web-data": "web-scraping",
     "surfaceloom-verify": "testing",
     "survey-generator": "research",
@@ -3717,6 +3727,7 @@
     "vibe-code-auditor": "code-quality",
     "vibe-code-cleanup": "code-quality",
     "vibe-delegate": "agent-orchestration",
+    "vibe-game-publishing": "game-development",
     "vibe-security-guard": "application-security",
     "vibe-shield": "application-security",
     "vibecode-launch-audit": "application-security",
@@ -3900,6 +3911,7 @@
     "youtube-summarizer": "research",
     "youtube-transcript": "web-scraping",
     "youtube-transcript-skills": "web-scraping",
+    "ypipe-open-medical-reasoning": "health",
     "zambo": "mcp",
     "zapier-make-patterns": "automation",
     "zcode-delegate": "agent-orchestration",
@@ -5519,6 +5531,11 @@
       "azure-application-insights",
       "javascript",
       "typescript"
+    ],
+    "approved-job-receipt": [
+      "sqlite",
+      "typescript",
+      "vercel-ai-sdk"
     ],
     "appstream-desktop-launchable-audit": [
       "appstream",
@@ -8038,6 +8055,11 @@
     "design-how-build-design-system": [
       "playwright"
     ],
+    "design-how-make-motion": [
+      "react",
+      "remotion",
+      "typescript"
+    ],
     "design-md": [
       "google-stitch"
     ],
@@ -8245,6 +8267,19 @@
       "drizzle-orm",
       "postgresql",
       "typescript"
+    ],
+    "droidxray-debug": [
+      "adb",
+      "android",
+      "droidxray",
+      "jetpack-compose",
+      "jetpack-datastore",
+      "mcp",
+      "mmkv",
+      "okhttp",
+      "room",
+      "sqlcipher",
+      "sqlite"
     ],
     "dropbox-automation": [
       "composio",
@@ -8655,6 +8690,12 @@
       "polymarket",
       "python"
     ],
+    "ffmpeg-bgm-auto-duck-loop": [
+      "aac",
+      "ffmpeg",
+      "ffprobe",
+      "wav"
+    ],
     "ffmpeg-lufs-voiceover-mastering": [
       "ffmpeg"
     ],
@@ -8754,6 +8795,11 @@
     "flutter-expert": [
       "dart",
       "flutter"
+    ],
+    "foliyo": [
+      "foliyo",
+      "html",
+      "mcp"
     ],
     "footval-follow-matches-and-tables": [
       "footval"
@@ -9124,6 +9170,9 @@
       "git"
     ],
     "git-commit-message": [
+      "git"
+    ],
+    "git-evidence-cv": [
       "git"
     ],
     "git-hooks-automation": [
@@ -10004,6 +10053,11 @@
     "iterate-pr": [
       "github"
     ],
+    "jarbird-cost-guard": [
+      "csv",
+      "jarbird",
+      "openrouter"
+    ],
     "java": [
       "java"
     ],
@@ -10102,6 +10156,15 @@
     ],
     "k8s-security-policies": [
       "kubernetes"
+    ],
+    "kdp-latex-book-typesetting": [
+      "amazon-kdp",
+      "booktemplatespro",
+      "docx",
+      "latex",
+      "markdown",
+      "pdf",
+      "xelatex"
     ],
     "keenable-search-mcp": [
       "keenable"
@@ -11735,6 +11798,15 @@
       "latex",
       "overleaf"
     ],
+    "packshot": [
+      "3mf",
+      "glb",
+      "gltf",
+      "obj",
+      "packshot",
+      "ply",
+      "stl"
+    ],
     "page-transition-animation": [
       "framer-motion",
       "nextjs",
@@ -11802,6 +11874,11 @@
     ],
     "party-planning": [
       "hostpartyplay"
+    ],
+    "passkey-webauthn-implementation": [
+      "fido2",
+      "passkeys",
+      "webauthn"
     ],
     "payment-integration": [
       "paypal",
@@ -13871,6 +13948,14 @@
       "syft",
       "trivy"
     ],
+    "suprsonic-watch-video": [
+      "instagram",
+      "mcp",
+      "suprsonic",
+      "tiktok",
+      "x-twitter",
+      "youtube"
+    ],
     "suprsonic-web-data": [
       "google-maps",
       "google-news",
@@ -13979,6 +14064,9 @@
     "tabretake": [
       "ffmpeg",
       "gif",
+      "json",
+      "mp4",
+      "playwright",
       "tabretake"
     ],
     "tailwind-design-system": [
@@ -14496,6 +14584,7 @@
       "tailwindcss"
     ],
     "ui-diff": [
+      "playwright",
       "ui-diff"
     ],
     "ui-from-screenshot": [
@@ -14835,6 +14924,13 @@
     ],
     "vibe-delegate": [
       "mistral-vibe"
+    ],
+    "vibe-game-publishing": [
+      "app-store",
+      "google-play",
+      "html5",
+      "itch-io",
+      "steamworks"
     ],
     "vibe-security-guard": [
       "nextjs",
@@ -15441,6 +15537,10 @@
     "youtube-transcript-skills": [
       "getyoutubetranscript",
       "youtube"
+    ],
+    "ypipe-open-medical-reasoning": [
+      "mcp",
+      "ypipe"
     ],
     "zambo": [
       "mcp",

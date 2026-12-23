@@ -34,7 +34,7 @@
     "axe-core": "^4.14.1",
     "gifenc": "^1.0.3",
     "pixelmatch": "^8.0.0",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
     "zod": "^4.6.7"
   },
