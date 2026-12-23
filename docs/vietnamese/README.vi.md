@@ -1,6 +1,8 @@
 # AAS Core — Agentic Awesome Skills
 
 > AAS Core và danh mục được phân phối qua GitHub Releases. Việc phát hành `aas_core` qua npm đã dừng vĩnh viễn. Để dùng danh mục đầy đủ, hãy [chuẩn bị bản sao của bản phát hành](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout), rồi làm theo hướng dẫn cho [Codex](https://aaskills.tech/docs/codex-cli-skills/) hoặc [Claude Code](https://aaskills.tech/docs/claude-code-skills/) để xem trước và phê duyệt cấu hình MCP, kiểm tra kết nối, duyệt các kỹ năng đã chọn và xem trước kế hoạch. Có thể cài trực tiếp khi đã biết kỹ năng cần dùng.
+>
+> Các ví dụ `--dry-run` chỉ xem trước. Hãy chọn đầy đủ các kỹ năng cần giữ, kiểm tra thư mục đích và các mục sẽ bị thay thế hoặc gỡ bỏ. [Cách xác minh bản phát hành](GETTING_STARTED.vi.md).
 
 > **Ghép stack kỹ năng cục bộ, xác định cho coding agent: từ hồ sơ dự án tường minh đến kế hoạch có thể xem lại trước mọi thay đổi trên target.**
 
@@ -69,18 +71,18 @@ Chúng tôi đã chuyển danh sách đầy đủ các kỹ năng sang một dan
 
 ## Cài đặt
 
-Để sử dụng các kỹ năng này với **Claude Code**, **Gemini CLI**, **Codex CLI**, **Cursor**, **Antigravity**, **Kiro**, **OpenCode** hoặc **AdaL**, hãy dùng installer CLI:
+Để sử dụng các kỹ năng này với **Claude Code**, **Gemini CLI**, **Codex CLI**, **Cursor**, **Antigravity**, **Kiro**, **OpenCode** hoặc **AdaL**, hãy xem trước theo công cụ rồi [xác minh và cài đặt](GETTING_STARTED.vi.md).
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run
 
 # Ví dụ theo công cụ:
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --gemini
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --cursor
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --agy
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --gemini --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --codex --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --cursor --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --agy --skills brainstorming --dry-run
 ```
 
 ---

@@ -1,6 +1,8 @@
 # Agentic Awesome Skills 入门指南
 
 > AAS Core 及其目录通过 GitHub Releases 分发，`aas_core` 的 npm 发布已永久停用。要搜索完整目录并预览项目技能计划，请先[准备发布版检出](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout)，再按[Codex 设置指南](https://aaskills.tech/docs/codex-cli-skills/)或 [Claude Code 设置指南](https://aaskills.tech/docs/claude-code-skills/)预览并批准本地 MCP 配置、验证连接、审查技能 ID 和安装预览。已知所需技能时，可使用下面的直接安装方式。
+>
+> `--dry-run` 只预览。将 `AAS_SOURCE` 指向已核实的源码目录，用逗号分隔的技能 ID 替换 `brainstorming`，包括所有要保留的托管技能。核对目标路径、替换项和移除项。从可信的发布记录核实完整提交 SHA，使用支持 `--commit` 的安装器加上 `--commit` 和该 SHA 再次预览。确认无误后只去掉 `--dry-run`，保持标签、SHA 和选择不变。
 
 **新手入门？本指南将在 5 分钟内帮助您增强 AI 代理的能力。**
 
@@ -24,22 +26,17 @@ AI 代理（如 **Claude Code**、**Gemini**、**Cursor**）非常智能，但�
 
 您可以从 GitHub 安装所需的技能。入门包是按角色策划的列表，可帮助您选择技能（例如 Web Wizard、Hacker Pack）。
 
-### 1. 安装仓库
+### 1. 预览并安装所选技能
 
-**选项 A — 使用 GitHub 源码安装器：**
-
-```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0
-```
-
-默认情况下，这会克隆到 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --help` 查看详细信息。
-
-**选项 B — git clone：**
+**使用 GitHub 源码安装器预览**
 
 ```bash
-# 通用（适用于大多数代理）
-git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --skills brainstorming --dry-run
 ```
+
+默认目标目录为 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --help` 查看详细信息。
+
+请将源码检出放在代理自动加载的技能目录之外，避免让代理一次性加载整个仓库。
 
 ### 2. 选择您的角色
 

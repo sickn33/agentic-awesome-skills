@@ -1,6 +1,8 @@
 # 📦 Gói Kỹ năng Antigravity (Skill Bundles)
 
 > Việc phát hành qua npm đã dừng vĩnh viễn. Xem [hướng dẫn cài từ GitHub](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm). Trước khi chạy các ví dụ bên dưới, hãy [chuẩn bị bản sao mã nguồn](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout).
+>
+> Các ví dụ `--dry-run` chỉ xem trước. Hãy chọn đầy đủ các kỹ năng cần giữ, kiểm tra thư mục đích và các mục sẽ bị thay thế hoặc gỡ bỏ. [Cách xác minh bản phát hành](GETTING_STARTED.vi.md).
 
 Bạn không biết bắt đầu từ đâu? Hãy chọn một gói dưới đây để sỡ hữu bộ kỹ năng được tuyển chọn phù hợp cho vai trò của bạn.
 
@@ -123,4 +125,4 @@ _Để tạo ra những trải nghiệm hoàn hảo đến từng pixel._
 
 ---
 
-_Để sử dụng một gói kỹ năng, hãy cài repository một lần bằng `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`, rồi yêu cầu trợ lý AI sử dụng các skill được liệt kê trong gói._
+_Để sử dụng một gói kỹ năng, hãy chọn các ID cần dùng và xem trước bằng `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run`, rồi [xác minh và cài các kỹ năng đã chọn](GETTING_STARTED.vi.md) trước khi yêu cầu trợ lý sử dụng._

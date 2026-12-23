@@ -31,8 +31,11 @@ for (const removed of ["docx-official", "pptx-official"]) {
 }
 
 const vercel = read("skills/deploy-to-vercel/resources/deploy.sh");
-assert.match(vercel, /\.vercelignore is present/);
-assert.ok(vercel.indexOf(".vercelignore is present") < vercel.indexOf("tar -C \"$PROJECT_PATH\""));
+const ignoreGuard = vercel.indexOf('os.path.lexists(root / ".vercelignore")');
+const snapshot = vercel.indexOf('tarfile.open(archive, "x:gz"');
+assert.ok(ignoreGuard >= 0 && snapshot > ignoreGuard, "Refuse unknown ignore rules before snapshotting");
+assert.doesNotMatch(vercel, /tar -C|\.extractall\(/);
+assert.match(vercel, /"\$CONFIRM" != "\$REVIEW_ID"/);
 
 const loki = read("skills/loki-mode/autonomy/run.sh");
 assert.match(loki, /ENABLE_DASHBOARD=\$\{LOKI_DASHBOARD:-false\}/);

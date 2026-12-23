@@ -1,6 +1,8 @@
 # Kiro CLI 集成指南
 
 > npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+>
+> `--dry-run` 只预览。请选齐要保留的技能，核对目标路径、替换项和移除项，再按[安装指南](getting-started.md)校验发布提交并安装。
 
 ## 概述
 
@@ -30,18 +32,11 @@ Kiro 的代理能力通过以下技能得到增强：
 ### 快速安装
 
 ```bash
-# 安装到 Kiro 的默认技能目录
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --kiro
+# 预览 Kiro 默认目录中的变更
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --kiro --skills brainstorming --dry-run
 ```
 
-这将把技能安装到 `~/.kiro/skills/`
-
-### 手动安装
-
-```bash
-# 直接克隆到 Kiro 的技能目录
-git clone https://github.com/sickn33/agentic-awesome-skills.git ~/.kiro/skills
-```
+目标目录是 `~/.kiro/skills/`。核对预览后按[安装指南](getting-started.md)安装所选技能。
 
 ### 验证
 
@@ -216,9 +211,8 @@ Kiro 维护深度上下文。在复杂工作流中引用多个技能：
 # 检查安装路径
 ls -la ~/.kiro/skills/
 
-# 如需要则重新安装
-rm -rf ~/.kiro/skills
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --kiro
+# 保留现有目录并检查预览中的变更
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --kiro --skills brainstorming --dry-run
 ```
 
 ### 技能未找到

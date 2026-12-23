@@ -54,7 +54,7 @@ project -> agent -> full local catalog -> agent selection -> compose_stack -> aa
         -> human review -> validate -> plan preview
 ```
 
-Start with the canonical [AAS Core guide](aas-core.md) to configure the MCP and run that flow. Then follow [From selection to use](../../README.md#from-selection-to-use) to preview direct installation of those exact IDs. A Core plan is a review artifact; the direct installer provides its own preview before it copies files. The direct installer, plugins, bundles, and manual skill invocation described below remain useful alternatives, especially for hosts without a native AAS MCP adapter.
+Start with the canonical [AAS Core guide](aas-core.md) to configure the MCP and run that flow. Then follow [From selection to use](../../README.md#from-selection-to-use) to preview direct installation of those exact IDs. For every destination, specify exact skill IDs, a filter, or an intentional full install with `--all`. Add `--dry-run` to review additions, replacements and removals from the previous managed selection. Omitting that flag applies the selection immediately. The direct installer, plugins, bundles, and manual skill invocation described below remain useful alternatives, especially for hosts without a native AAS MCP adapter.
 
 > **Need more examples after setup?** Continue with the [Complete Usage Guide](usage.md).
 
@@ -135,7 +135,7 @@ For filtered, multi-skill installs, [prepare the GitHub release checkout](#prepa
 node "$AAS_SOURCE/tools/bin/install.js" --tag v23.1.0 --codex --skills brainstorming --dry-run
 ```
 
-Keep `AAS_SOURCE` set in the terminal when using other installer examples. Compare the tag and commit with the corresponding GitHub Release. The installer fetches the Git tag directly, so review the selected files and destination before repeating the command without `--dry-run`.
+Keep `AAS_SOURCE` set in the terminal when using other installer examples. Compare the tag and commit with the corresponding GitHub Release. A tag can move. Check the full commit printed by the preview against the release you trust. On current `main`, a tag alone is sufficient for an audit or preview. Installation requires an expected commit, supplied with `--commit` or pinned in the installer package. Older releases may only warn. Use the same `--tag` and `--commit <full-sha>` for the reviewed preview and for the install without `--dry-run`. A mismatch stops the install before it writes to a destination.
 
 #### Recover files after a directory update
 

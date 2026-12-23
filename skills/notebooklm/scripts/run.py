@@ -7,7 +7,6 @@ Ensures all scripts run with the correct virtual environment
 import os
 import re
 import sys
-import subprocess
 from pathlib import Path
 
 ALLOWED_SCRIPTS = {
@@ -32,26 +31,18 @@ def get_venv_python():
     return venv_python
 
 
-def ensure_venv():
-    """Ensure virtual environment exists"""
-    skill_dir = Path(__file__).parent.parent
-    venv_dir = skill_dir / ".venv"
-    setup_script = skill_dir / "scripts" / "setup_environment.py"
-
-    # Check if venv exists
-    if not get_venv_python().is_file():
-        print("🔧 First-time setup: Creating virtual environment...")
-        print("   This may take a minute...")
-
-        # Run setup with system Python
-        result = subprocess.run([sys.executable, str(setup_script)])
-        if result.returncode != 0:
-            print("❌ Failed to set up environment")
-            sys.exit(1)
-
-        print("✅ Environment ready!")
-
-    return get_venv_python()
+def require_venv():
+    """Use the existing virtual environment without installing anything."""
+    venv_python = get_venv_python()
+    if not venv_python.is_file():
+        print(f"❌ Virtual environment not found: {venv_python}")
+        print("   Run explicit setup first (review downloads before authorizing):")
+        print("     python3 scripts/setup_environment.py")
+        print("   Install the configured Google Chrome channel separately when authorized:")
+        print("     python3 scripts/setup_environment.py --browser")
+        print("   Normal commands never run pip or install Chrome automatically.")
+        sys.exit(1)
+    return venv_python
 
 
 def main():
@@ -97,8 +88,8 @@ def main():
         print(f"   Looked for: {script_path}")
         sys.exit(1)
 
-    # Ensure venv exists and get Python executable
-    venv_python = ensure_venv()
+    # Use the existing venv; normal commands never install dependencies or Chrome.
+    venv_python = require_venv()
 
     # Replace this runner with the selected venv Python process.
     try:

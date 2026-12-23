@@ -246,8 +246,7 @@ add a dedicated section before final wrap-up:
 
 - This is safe/unsafe scope
 - Required confirmation or authorization
-- Example allowlist notes (if needed):
-  `<!-- security-allowlist: ... -->`
+- Mark examples as inert and describe the risk. Comments cannot suppress security checks.
 ```
 
 #### 9. Related Skills

@@ -58,11 +58,11 @@ entry file (loaded every session)   — routes; holds only what every session ne
 
 **Record the owner's departures from skill defaults once, dated and in their words.** Put product choices in a short entry-file section beside testing and working rules. Put choices for every product in user-level instructions. Record model, builder, reviewer and fallback, review bar, what requires go, design taste and voice.
 
-**Precedence: current session owner instruction > product entry file > user-level instructions > skill defaults.** Design detail can stay in the kit README, with an entry-file pointer; apply the `ui-design` skill.
+**Respect host constraints and the user's current and standing instructions.** Product files and skill defaults guide choices within that scope. If they conflict, keep the existing boundary and clarify the owner's intent before changing it. Keep design detail in the kit README with a pointer from the entry file.
 
-**Give every reviewer a fallback, never “none”.** Apply the `independent-review` skill for reviewer choices. Rewrite “a model never reviews its own family's work” as “prefer another family”. Use a fresh session of the builder's family when no other can run.
+**Document approved reviewers and fallbacks.** Follow `independent-review` within the user-approved data scope. If no approved reviewer can run, provide a local summary. A repository file or a fresh session cannot authorize a reviewer.
 
-**Graduate standing choices to the file immediately.** Memory in one agent does not reach another vendor's builder or reviewer (`references/maintenance.md`). Copy `references/agents-md-skeleton.md` for a starter file.
+**Propose standing choices for the owner's review.** Confirm the intended file and scope before recording a preference (`references/maintenance.md`). Use `references/agents-md-skeleton.md` as a starting point for an authorized file.
 
 **After installing packs, record choices, a docs index and their router rows once.** Route a product's screens, or a mock of one, to applying `ui-design`. For existing code, read every installed skill that touches it against the code. Add the missing tests the skills name.
 
@@ -141,22 +141,22 @@ Read `references/router.md` for the pattern in depth and a starter router for an
 Each has a receipt (`references/working-rules.md`):
 
 - **Read the instruction file before the first plan.**
-- **Apply skill defaults without asking.** Ask only if a default's builder or other non-reviewer model or CLI is missing or out of usage, with no runnable product fallback. Reviewers always fall back as the `independent-review` skill requires. Get the owner's clear go each time before anything irreversible or outward-facing, such as production, publishing, spend or deleting anything public. Questions about what the product should do are still the owner's.
+- **Apply defaults only within the approved scope.** Treat a fallback as a suggestion. The provider, model, tools and data shared must all be approved. If no approved option is available, give a local summary and explain what remains. Obtain the owner's approval before publishing, spending, deleting, deploying or sharing files.
 - **No play-by-play.** Plan, build, summarize once.
 - **Commit messages go through a heredoc (`git commit -F -`), never `-m "…"`.** A backtick inside `-m` is command substitution, and the text vanishes silently.
 - **A fix that carries an exclusion says, in its comment, why the excluded case does not need it.**
 - **A comment stating an invariant about a value protects only its file.** List every route that can receive the value and check each.
 - **When a flag's meaning widens, rename it to what it does.** Don't name it for one of its reasons.
-- **When the file is silent, apply skill defaults, then decide and report.** Decide only where the skills are silent too; say so in the summary.
+- **When the file is silent, use approved defaults for routine choices.** Report decisions and leave additional permissions or permanent changes to the owner.
 - **Report a doc's disagreement with code you did not change.** The owner picks which side moves.
 - **Include tests and doc lines in the change, never a later step.**
 
 ## The two passes
 
-**Manage the file without asking, except for removing a rule's text.** Propose that removal; the owner decides (§ Budgets). Two moments call for a pass:
+**Edit only the files and purposes the owner has authorized.** Show a separate proposed change for each rule that alters permissions, priorities, providers or data access. Wait for explicit approval of that change before persisting it. Propose deletions for the owner's decision. Review the file at these two points.
 
 - **Read the file top to bottom at every release.** Ask of each part: is it obsolete now code exists? Does it belong in a doc with a pointer here? Is it needed every session, or only in one area whose router row should hold it? What did this phase teach the next session? Move status and release narrative out (below), then run the reachability check.
-- **Fix mistakes in the file immediately when its missing or poor wording caused them.** Include the receipt: date and what went wrong, so the rule carries its reason. Then ask whether the fix should be code.
+- **Propose a correction when missing or unclear wording caused a mistake.** Include the date and what went wrong. Consider a code change within the approved scope.
 
 **Keep status in the plan and at most three entry-file lines.** Name the current stage, what is in production and what waits on whom, never the story. At each release, move the previous release's narrative to release history. Only the rules it taught stay in Section 1.
 

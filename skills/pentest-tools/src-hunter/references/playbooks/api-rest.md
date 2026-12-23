@@ -639,10 +639,6 @@ graphql-cli introspect http://target.com/graphql
 # InQL扫描
 pip install inql
 inql -t http://target.com/graphql
-
-# GraphQL Cop
-npm install -g graphql-cop
-graphql-cop -t http://target.com/graphql
 ```
 
 **WAF/EDR 绕过变体：**

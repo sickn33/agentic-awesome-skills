@@ -17,7 +17,7 @@ export function InstallationHandoff({ ids, version, packageName }: Props): React
     <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide installation preview' : 'Prepare installation preview'}</button>
     {open ? <div>
       <p>Prepare <a href="https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout">a GitHub source checkout</a> in <code>.aas-source</code> under your project. Use the tag <code>v{version}</code>.</p>
-      <p>This command previews {ids.length} selected skills from the GitHub release tag. Run the preview in your project, inspect the changes, and remove <code>--dry-run</code> only when you approve installation.</p>
+      <p>This command previews {ids.length} selected skills from the GitHub release tag. Check the full commit against the release. Preview again with <code>--commit &lt;full-sha&gt;</code> and keep that pin. Remove <code>--dry-run</code> only when you approve installation.</p>
       <p>The direct installer produces its own preview; it does not apply a Core plan. Confirm the directory your agent uses and any prerequisites before proceeding.</p>
       <label htmlFor={`${id}-directory`}>Skill directory<input id={`${id}-directory`} value={destination} placeholder="For example: .agents/skills or .claude/skills" onChange={(event) => { setDestination(event.target.value); setMessage(''); }} /></label>
       <label htmlFor={`${id}-shell`}>Terminal<select id={`${id}-shell`} value={shell} onChange={(event) => { setShell(event.target.value as CommandShell); setMessage(''); }}><option value="posix">macOS / Linux · bash or zsh</option><option value="powershell">Windows · PowerShell</option></select></label>

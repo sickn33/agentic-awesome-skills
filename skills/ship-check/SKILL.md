@@ -98,15 +98,15 @@ Run authority reconciliation: a requested value still drives state where the aut
 
 #### Run the independent review
 
-**Use a fresh, read-only reviewer that can prove it read the subject.** Every reviewer, a named one included, is a new session, never a resume, fork or subagent of the build. It gets read-only tools, no MCP servers or connectors, memory off and high effort or above; a sandbox flag alone does not make tools read-only. Prefer the repository's qualifying named reviewer or recorded fallback, then use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when no other family can. Use the carried wrapper for a supported CLI:
+**Use a fresh, read-only reviewer that can prove it read the subject.** Every reviewer, a named one included, is a new session, never a resume, fork or subagent of the build. It gets read-only tools, no MCP servers or connectors, memory off and high effort or above; a sandbox flag alone does not make tools read-only. Select a reviewer and model approved by the user for this data scope. If none can run, provide a local summary and mark the review pending. Use the carried wrapper for a supported CLI:
 
 ```
-python <skill dir>/scripts/review.py --brief <scratch>/brief.md --cwd <repo> --subject <range> --out <scratch>/round-N.md --model <review model> < /dev/null
+python <skill dir>/scripts/review.py --reviewer <approved-cli> --brief <scratch>/brief.md --cwd <repo> --subject <range> --out <scratch>/round-N.md --model <review model> < /dev/null
 ```
 
 Use `--reviewer` to select a CLI explicitly. Record the actual reviewer in the packet, why it ran and whatever it could not switch off. Keep the brief, report and Codex's `<out>.events.jsonl` outside the repository. When the wrapper warns about untracked files, keep every file that belongs to the change, including step 2's edits, and step 1's docs as context. For other files, delete only what this session generated. Otherwise gitignore them or ask the owner.
 
-**A failed round leaves the packet waiting.** Exit 2 means failure, including insufficient read evidence, missing Codex events or failed isolation checks. For exit 3, use the qualifying fallback or the printed next reviewer without asking. For a manual round, require successful reads and a report naming what was read. Accept fewer than 1,500 characters only when saved events show commands that printed the subject's content and the report names what was read.
+**A failed round leaves the packet waiting.** Exit 2 means failure, including insufficient read evidence, missing Codex events or failed isolation checks. Exit 3 leaves the review pending. Only retry with a user-approved provider and model for this scope. For a manual round, require successful reads and a report naming what was read. Accept fewer than 1,500 characters only when saved events show commands that printed the subject's content and the report names what was read.
 
 #### Compute the subject from releases and the working tree
 
@@ -133,7 +133,7 @@ Name the docs step 1 wrote, for reading as claims about code, not as the change.
 
 When reviewing released code, say it is already live: findings in it are PRE-EXISTING. Findings in step 2's agent-instruction edits are INTRODUCED and block like any other. Before any release, say nothing is live yet, so every code finding is INTRODUCED.
 
-**Use `--subject-only` when none of the supported CLIs is available.** Give the resulting prompt to a fresh, separate process in the checkout under review. Use read-only tools and high effort or above, with memory, MCP servers and connectors off. Switch off project and personal instructions where the CLI allows. A resumed session, fork or builder subagent cannot serve. If no fresh session can start, stop and hand the owner the prompt path. Delete the prompt and subject files when the round ends.
+**Use `--subject-only` when none of the supported CLIs is available.** Keep the resulting prompt local until the user has authorized the recipient, model and data scope. Use read-only tools and high effort or above, with memory, MCP servers and connectors off. Switch off project and personal instructions where the CLI allows. A resumed session, fork or builder subagent cannot serve. If no fresh session can start, stop and hand the owner the prompt path. Delete the prompt and subject files when the round ends.
 
 **Give every reviewer the brief and subject without priming it.** Keep earlier findings, checklists and design arguments out of the round.
 

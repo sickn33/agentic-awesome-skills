@@ -4,13 +4,13 @@
 // Reads per-competitor markdown files, extracts `website` from frontmatter, navigates
 // via `browse`, and writes one PNG per competitor to `{OUTPUT_DIR}/screenshots/`.
 //
-// Requires: `browse` CLI (`npm install -g browse`), either local Chrome (--mode local)
-// or a Browserbase remote session (--mode remote, the default).
+// Requires: reviewed local `browse` CLI, either local Chrome (--mode local)
+// or a Browserbase remote session (--mode remote, separately authorized).
 //
 // The browser mode is selected per `browse` command via the --remote / --local flag,
 // so there is no separate environment-config step — see SKILL.md Step 6 for setup notes.
 //
-// Usage: node capture_screenshots.mjs <research-dir> [--mode remote|local] [--concurrency 2]
+// Usage: node capture_screenshots.mjs <research-dir> --mode remote|local --allow-browser [--concurrency 2]
 
 import { checkedPath, insidePath, publicURL } from './md_utils.mjs';
 import { readdirSync, readFileSync, mkdirSync, existsSync, unlinkSync } from 'fs';
@@ -33,8 +33,9 @@ homepage. Writes one PNG per competitor as {slug}-hero.png.
 Output goes to <research-dir>/screenshots/.
 
 Options:
-  --mode <remote|local>  Which browse session to use (default: remote).
+  --mode <remote|local>  Required. Select the authorized browser session.
                          Passed as --remote / --local on each browse command.
+  --allow-browser        Confirm approved provider, targets and cost.
   --concurrency <n>      How many competitors to capture in parallel (default: 1)
                          (screenshot takes ~3s; serial is usually fine)
   --skip-existing        Skip competitors that already have screenshots
@@ -44,7 +45,8 @@ Options:
 
 const dir = safeCliPath(args[0]);
 const modeIdx = args.indexOf('--mode');
-const browseMode = modeIdx !== -1 ? args[modeIdx + 1] : 'remote';
+if (modeIdx < 0 || modeIdx !== args.lastIndexOf('--mode')) throw new Error('Choose exactly one --mode local or --mode remote');
+const browseMode = args[modeIdx + 1];
 if (!['local','remote'].includes(browseMode)) throw new Error('Invalid browser mode');
 if (!args.includes('--allow-browser')) throw new Error('Explicit --allow-browser is required after authorization of provider cost and page access');
 const modeFlag = browseMode === 'local' ? '--local' : '--remote';

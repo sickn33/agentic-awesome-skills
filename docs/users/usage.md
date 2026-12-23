@@ -87,11 +87,14 @@ The key distinction is:
 
 See [plugins.md](plugins.md) for the canonical explanation.
 
-If you want only one bundle active at a time in Antigravity, use the activation scripts instead of trying to invoke the bundle name directly:
+To keep one bundle active in Antigravity, use a checkout with the
+[activation helper](agent-overload-recovery.md) that supports `--dry-run`.
+Preview one of these alternatives. Applying `--clear` archives the entire
+active directory, including skills shared with other clients.
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ---
@@ -360,7 +363,7 @@ Usually no, but if your AI doesn't recognize a skill:
 
 1. Try restarting your IDE/CLI
 2. Check the installation path matches your tool
-3. Try the explicit path: `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude` (or `--cursor`, `--gemini`, etc.)
+3. Try the explicit path: `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude --skills brainstorming --dry-run` (or `--cursor`, `--gemini`, etc.)
 
 ### "Can I load all skills into the model at once?"
 
