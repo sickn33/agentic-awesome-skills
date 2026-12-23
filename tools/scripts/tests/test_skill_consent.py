@@ -79,6 +79,13 @@ class HelperConsentTests(unittest.TestCase):
         self.assertFalse((self.root / "unexpected").exists(), "unexpected installer or network client")
         return result.stdout + result.stderr
 
+    def test_spline_does_not_recommend_an_unverified_wrapper(self):
+        # A wrapper withdrawn from the install guide must not remain a
+        # recommendation in the framework selection table.
+        root = SKILLS / "spline-3d-integration"
+        for guide in (root / "SKILL.md", root / "guides" / "REACT_INTEGRATION.md"):
+            self.assertNotIn("@splinetool/vue-spline", guide.read_text(encoding="utf-8"))
+
     def test_examples_do_not_bootstrap_tools_or_send_feedback_after_a_failure(self):
         for name in ("eas-simulator", "hyperframes", "hyperframes-cli", "hyperframes-registry", "playwright-skill"):
             for guide in (SKILLS / name).rglob("*.md"):
