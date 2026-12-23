@@ -1,6 +1,6 @@
 ---
 name: foliyo
-description: Create, brand, publish, update, find, and report on Foliyo pages. Use when the user says “create me a Foliyo”, wants a Foliyo proposal, report, deck, client handover or project update, asks to share finished HTML as a Foliyo link, or asks about an existing Foliyo link or its readers.
+description: "Create or update a Foliyo proposal, report or client handover, publish approved HTML with access controls or check a shared page’s readership."
 compatibility: Requires the hosted Foliyo MCP connection at https://foliyo.io/mcp; local files require client file access or the optional Foliyo CLI bridge.
 category: document-processing
 technologies: [foliyo, html, mcp]

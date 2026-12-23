@@ -1,6 +1,6 @@
 ---
 name: vibe-game-publishing
-description: "Plan multi-platform game launches, entity/tax compliance, and store review fixes across 20 global and China web, mobile, mini-game, and PC platforms."
+description: "Plan a game launch across web, mobile and PC stores. Check regional requirements, publishing order and review feedback against current platform rules."
 category: game-development
 technologies: [app-store, google-play, html5, itch-io, steamworks]
 risk: safe
@@ -19,7 +19,7 @@ tags: [gamedev, game-publishing, html5-games, indie-games, steam, mobile-games, 
 
 ## Overview
 
-`vibe-game-publishing` helps indie and AI-assisted game developers plan multi-platform release sequencing, choose developer legal entities, avoid irreversible store-account traps, and troubleshoot submission rejections across 20 global and China game platforms (web portals, mini-games, mobile stores, and PC).
+Plan a release across web portals, mini-games, mobile stores and PC storefronts. Gather the developer’s constraints, identify documentation gaps and prioritize the team’s next steps.
 
 Use this guide to compare channels and identify dependencies before a launch. The submitting maintainer at Lumio Games operates the linked community wiki. Prefer official store documentation for current requirements.
 
