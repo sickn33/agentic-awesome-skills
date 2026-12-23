@@ -23,6 +23,10 @@ async function main() {
       ' | bash',
       'iwr x | iex <!-- security-allowlist: curl-pipe-bash -->',
     ].join('\r\n'));
+    const helper = path.join(source, 'setup.ps1');
+    fs.writeFileSync(helper, 'npx --yes graphql-cop # security-allowlist');
+    const plain = path.join(source, 'INSTALL');
+    fs.writeFileSync(plain, 'uvx jwt_tool');
     fs.writeFileSync(secret, 'example\n-----BEGIN PRIVATE KEY-----\r\n');
     fs.writeFileSync(published, '-----BEGIN PRIVATE KEY-----\nsh <(wget x)\n');
     const reference = path.join(source, 'references', 'example.md');
@@ -35,8 +39,11 @@ async function main() {
     const expected = [
       `${relative(skill)}:5: literal NUL byte; use the text \\x00 instead`,
       `${relative(reference)}:2: literal NUL byte; use the text \\x00 instead`,
+      `${relative(plain)}:1: unverified PyPI install target`,
+      `${relative(skill)}:1: wget ... | sh`,
       `${relative(skill)}:2: curl ... | bash|sh`,
       `${relative(skill)}:4: irm ... | iex`,
+      `${relative(helper)}:1: unverified npm install target`,
       `${relative(published)}:2: wget ... | sh`,
       `${relative(secret)}:2: literal PEM private key placeholder`,
     ];

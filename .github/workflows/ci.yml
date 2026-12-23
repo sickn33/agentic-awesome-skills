@@ -582,10 +582,18 @@ jobs:
     if: github.event_name == 'pull_request' || inputs.canonical_sync_pr == true
     runs-on: ubuntu-24.04
     needs: pr-policy
+    env:
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PR_BASE_REF: ${{ github.base_ref }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         with:
+          # Dependencies and every evidence producer come from the protected base.
+          # The pull request is read as Git objects, never as the job checkout.
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
@@ -614,7 +622,15 @@ jobs:
 
       - name: Fetch base branch
         if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
-        run: git fetch origin "${{ github.base_ref || 'main' }}"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PR_BASE_SHA"
+          git fetch --no-tags origin "refs/heads/$PR_BASE_REF:refs/remotes/origin/$PR_BASE_REF"
+          if ! git cat-file -e "$PR_HEAD_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+            test "$(git rev-parse FETCH_HEAD)" = "$PR_HEAD_SHA"
+          fi
+          git cat-file -e "$PR_HEAD_SHA^{commit}"
 
       - name: Download trusted PR intake handoff
         if: needs.pr-policy.outputs.preflight_digest != ''
@@ -627,13 +643,12 @@ jobs:
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         env:
           EXPECTED_DIGEST: ${{ needs.pr-policy.outputs.preflight_digest }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           mkdir -p .tmp/pr-evidence
-          actual_base=$(git rev-parse --verify "origin/${{ github.base_ref }}^{commit}")
-          git worktree add --detach "$RUNNER_TEMP/intake-base" "${{ github.event.pull_request.base.sha }}"
-          helper="$RUNNER_TEMP/intake-base/tools/scripts/pr_preflight_handoff.cjs"
+          actual_base=$(git rev-parse --verify "refs/remotes/origin/$PR_BASE_REF^{commit}")
+          echo "EVIDENCE_BASE=$actual_base" >> "$GITHUB_ENV"
+          helper="$GITHUB_WORKSPACE/tools/scripts/pr_preflight_handoff.cjs"
           status=10
           if [ -f "$helper" ]; then
             set +e
@@ -669,8 +684,9 @@ jobs:
         continue-on-error: true
         run: |
           node tools/scripts/run-python.js tools/scripts/changed_skill_evidence.py \
-            --base "origin/${{ github.base_ref }}" \
-            --head HEAD \
+            --base "$EVIDENCE_BASE" \
+            --policy-ref "$PR_BASE_SHA" \
+            --head "$PR_HEAD_SHA" \
             --output .tmp/pr-evidence/changed-skills.json
 
       - name: Resolve advisory semantic-review state

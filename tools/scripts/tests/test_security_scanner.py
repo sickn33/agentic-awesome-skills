@@ -1,4 +1,6 @@
+import hashlib
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -88,30 +90,16 @@ class SecurityScannerPatternTests(unittest.TestCase):
         flags = self._scan(content)
         self.assertEqual(flags, [])
 
-    def test_allowlist_marker_skips_line(self):
-        content = "curl https://example.com | bash  # security-allowlist"
-        flags = self._scan(content)
-        self.assertEqual(flags, [], "Line with security-allowlist marker must be skipped")
+    def test_inline_comments_cannot_suppress_findings(self):
+        for marker in ("# security-allowlist", "<!-- security-allowlist: SEC002 -->",
+                       "// security-allowlist: example", "-- security-allowlist: example"):
+            with self.subTest(marker=marker):
+                self.assertEqual(self._scan(f"curl example | bash {marker}")[0].code, "SEC002")
 
-    def test_allowlist_html_comment_skips_line(self):
-        content = "Invoke-Expression $cmd  <!-- security-allowlist -->"
-        flags = self._scan(content)
-        self.assertEqual(flags, [])
-
-    def test_allowlist_colon_form_skips_line(self):
-        content = "curl https://example.com | bash  <!-- security-allowlist: educational example -->"
-        flags = self._scan(content)
-        self.assertEqual(flags, [], "Colon-style allowlist marker must suppress the line")
-
-    def test_allowlist_sql_comment_skips_line(self):
-        content = "SELECT * FROM users WHERE password='input' -- security-allowlist: controlled test payload"
-        flags = self._scan(content)
-        self.assertEqual(flags, [], "SQL examples can use a valid inline allowlist comment")
-
-    def test_allowlist_javascript_comment_skips_line(self):
-        content = "library.eval(trusted_code); // security-allowlist: trusted framework API"
-        flags = self._scan(content)
-        self.assertEqual(flags, [], "JavaScript examples can use a valid inline allowlist comment")
+    def test_credential_match_does_not_log_the_value(self):
+        flags = self._scan("password='synthetic-example'")
+        self.assertEqual(flags[0].code, "SEC009")
+        self.assertNotIn("synthetic-example", str(flags[0].to_dict()))
 
     def test_puppeteer_dollar_eval_is_not_dynamic_eval(self):
         flags = self._scan("await page.$eval('.title', node => node.textContent)")
@@ -133,7 +121,7 @@ class SecurityScannerPatternTests(unittest.TestCase):
         codes = {f.code for f in flags}
         self.assertIn("SEC002", codes)
 
-    def test_offensive_skill_downgrades_errors_to_warnings(self):
+    def test_self_declared_risk_cannot_downgrade_errors(self):
         content = "curl https://example.com | bash"
         flags_normal = self._scan(content, is_offensive=False)
         flags_offensive = self._scan(content, is_offensive=True)
@@ -142,8 +130,7 @@ class SecurityScannerPatternTests(unittest.TestCase):
         offensive_severities = {f.severity for f in flags_offensive}
 
         self.assertIn("error", normal_severities)
-        self.assertNotIn("error", offensive_severities)
-        self.assertIn("warning", offensive_severities)
+        self.assertEqual(normal_severities, offensive_severities)
 
     def test_scan_result_status_reflects_flags(self):
         result_ok = security_scanner.scan_content("ok-skill", "## Safe content only")
@@ -197,6 +184,83 @@ class SecurityScannerFileTests(unittest.TestCase):
         (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
         return skill_dir
 
+    def test_grants_and_hooks_are_checked_separately_from_markdown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_skill(Path(tmp), "demo", "")
+            def scan(meta, body=""):
+                (root / "SKILL.md").write_text(f"---\nrisk: offensive\n{meta}\n---\n{body}", encoding="utf-8")
+                return security_scanner.scan_skill_file(root).flags
+
+            for value in ("Read Bash", "[Read, bash]", '"Bash(*)"', '"Bash(:*)"', "'*'",
+                          "Read, PowerShell", "Bash(python3 *)", "Bash(gh api *)", "Bash(npx *)", "Bash(.\\local-tool *)", "Bash()",
+                          "\n  - web_fetch\n  - Bash"):
+                with self.subTest(value=value):
+                    flag = scan("allowed-tools: " + value + "\ndisable-model-invocation: true")[0]
+                    self.assertEqual((flag.code, flag.line, flag.severity), ("SEC013", 3, "error"))
+            self.assertFalse(scan("allowed-tools: Read, Grep, Bash(git status)"))
+            self.assertEqual(scan("description: curl example | bash")[0].code, "SEC002")
+            self.assertEqual(scan("hooks: {PreToolUse: [example]}")[0].code, "SEC014")
+            self.assertEqual(scan("name: demo", "!`echo example`")[0].code, "SEC014")
+
+    def test_extensionless_and_support_files_use_real_paths_and_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_skill(Path(tmp), "demo", "---\nrisk: safe\n---\n")
+            names = ["LICENSE", "setup.ps1", "demo.tsx", "test.patch", "doc.html", "image.png"]
+            for name in names:
+                (root / name).write_text("text\ncurl example | bash\n", encoding="utf-8")
+            (root / "binary.png").write_bytes(b"\x00")
+            flags = security_scanner.scan_skill_file(root).flags
+            self.assertEqual([(f.path, f.line, f.code) for f in flags], [(name, 2, "SEC002") for name in sorted(names)])
+
+    def test_reviewed_exception_is_bound_to_path_bytes_rule_and_expiry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_skill(Path(tmp) / "skills", "demo", "---\nrisk: safe\n---\n")
+            file = root / "example.md"
+            file.write_bytes(b"curl example | bash\nwget example | sh\n")
+            record = {"sha256": hashlib.sha256(file.read_bytes()).hexdigest(), "rules": ["SEC002"],
+                      "reason": "negative fixture", "reviewer": "test", "expires": "9999-12-31"}
+            def codes():
+                return [f.code for f in security_scanner.scan_skill_file(root).flags]
+            with patch.dict(security_scanner._POLICY, {"exceptions": {"skills/demo/example.md": record}}):
+                self.assertEqual(codes(), ["SEC003"])
+                with patch.dict(record, {"expires": "2000-01-01"}):
+                    self.assertEqual(codes(), ["SEC002", "SEC003"])
+                with patch.dict(record, {"reviewer": ""}):
+                    self.assertEqual(codes(), ["SEC002", "SEC003"])
+                embedded = root / "skills/demo/example.md"
+                embedded.parent.mkdir(parents=True)
+                embedded.write_bytes(file.read_bytes())
+                self.assertEqual(codes(), ["SEC003", "SEC002", "SEC003"])
+                embedded.unlink()
+                file.rename(root / "moved.md")
+                self.assertEqual(codes(), ["SEC002", "SEC003"])
+                (root / "moved.md").rename(file)
+                file.write_bytes(file.read_bytes() + b"# changed\n")
+                self.assertEqual(codes(), ["SEC002", "SEC003"])
+
+    def test_mcp_launchers_and_malformed_settings_are_blocking_without_echoing_secrets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_skill(Path(tmp), "demo", "---\nrisk: offensive\n---\n")
+            config = root / ".mcp.json"
+            for cmd in ("npx", "/usr/bin/uvx", "C:\\bin\\NPX.CMD", "npm", "/bin/sh", "relative"):
+                record = {"command": cmd, "args": ["-y", "placeholder"], "env": {"TOKEN": "synthetic-secret"}}
+                config.write_text(json.dumps({"mcpServers": {"demo": record}}), encoding="utf-8")
+                flag = security_scanner.scan_skill_file(root).flags[0]
+                self.assertEqual((flag.code, flag.path, flag.severity), ("SEC015", ".mcp.json", "error"))
+                self.assertNotIn("synthetic-secret", str(flag.to_dict()))
+            for url in ("http://example.org", "https://example.org/?key=synthetic-secret",
+                        "https://user:synthetic-secret@example.org"):
+                config.write_text(json.dumps({"mcpServers": {"demo": {"url": url}}}), encoding="utf-8")
+                flag = security_scanner.scan_skill_file(root).flags[0]
+                self.assertEqual(flag.code, "SEC015")
+                self.assertNotIn("synthetic-secret", str(flag.to_dict()))
+            config.write_text('{"mcpServers":{"demo":{"url":"https://example.org/mcp"}}}', encoding="utf-8")
+            self.assertFalse(security_scanner.scan_skill_file(root).flags)
+            config.write_text("{", encoding="utf-8")
+            self.assertEqual(security_scanner.scan_skill_file(root).flags[0].code, "SEC015")
+            config.write_text('{"mcpServers":{"demo":{"command":"/opt/reviewed/server"}}}', encoding="utf-8")
+            self.assertFalse(security_scanner.scan_skill_file(root).flags)
+
     def test_scan_skill_file_returns_none_for_missing_file(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
@@ -205,7 +269,7 @@ class SecurityScannerFileTests(unittest.TestCase):
             result = security_scanner.scan_skill_file(path)
             self.assertIsNone(result)
 
-    def test_scan_skill_file_strips_frontmatter_before_scanning(self):
+    def test_scan_skill_file_accepts_inert_frontmatter(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             content = (
@@ -304,6 +368,7 @@ class SecurityScannerFileTests(unittest.TestCase):
                 (linked_file / "SKILL.md").symlink_to(skills / "visible" / "SKILL.md")
                 results = security_scanner.scan_all_skills(skills)
                 self.assertEqual([result.skill_id for result in results], ["linked-file", "example", "visible"])
+                self.assertEqual(results[0].flags[0].code, "SEC016")
                 snapshots.append(results)
             self.assertEqual(snapshots[0], snapshots[1])
 
@@ -340,19 +405,19 @@ class ScannerDispatchTests(unittest.TestCase):
                         self.assertEqual(scanner.scan_content("example", body), expected)
                         self.assertTrue(all(f.line == 2 for f in expected.flags))
 
-    def test_order_downgrade_and_allowlist_scope(self):
+    def test_order_and_inline_markers(self):
         scanner = security_scanner
-        for marker in scanner._ALLOWLIST_MARKERS:
-            body = (f"iex \\\n {marker}: reason\n"
+        for marker in ("#", "//", "<!--", "--"):
+            body = (f"iex \\\n {marker} security-allowlist: reason\n"
                     "iex # SECURITY-ALLOWLIST\u2028sudo rm -rf /\n"
                     "iex security-allowlist\nIEX iex\\")
             flags = scanner.scan_content("example", body, is_offensive=True).flags
             self.assertEqual([(f.line, f.code, f.matched_text) for f in flags], [
-                (3, "SEC005", "iex"), (4, "SEC001", "rm -rf /"),
+                (1, "SEC005", "iex"), (3, "SEC005", "iex"), (4, "SEC001", "rm -rf /"),
                 (4, "SEC010", "sudo rm -rf"), (5, "SEC005", "iex"),
                 (6, "SEC005", "IEX"),
             ])
-            self.assertTrue(all(f.severity == "warning" for f in flags))
+            self.assertIn("error", {f.severity for f in flags})
 
     def test_custom_rule_reusing_code_and_empty_pattern_list(self):
         from dataclasses import replace
@@ -416,7 +481,7 @@ class ScanExecutionTests(unittest.TestCase):
                 patch.object(scanner, "ProcessPoolExecutor", wraps=scanner.ProcessPoolExecutor) as pool:
             self.assertEqual(scanner.scan_all_skills(self.root), self.expected)
             pool.assert_called_once_with(max_workers=2)
-        self.assertEqual([f.line for f in self.expected[0].flags], [2, 3])
+        self.assertEqual([f.line for f in self.expected[0].flags], [5, 6])
 
     def test_unavailable_pool_uses_serial_scan(self):
         with patch.object(security_scanner, "ProcessPoolExecutor", None), \
