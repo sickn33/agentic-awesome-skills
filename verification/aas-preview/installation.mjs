@@ -154,12 +154,22 @@ if (args[0] === 'clone') {
     const result = cli(['stack', 'install-preview', '--manifest', manifestPath, '--destination', target, '--shell', windows ? 'powershell' : 'posix']);
     assert.equal(result.status, 0, result.stderr);
     const parsed = JSON.parse(result.stdout);
-    if (packageHead) assert.ok(parsed.preview.args.includes(packageHead));
+    if (packageHead) {
+      assert.ok(parsed.preview.args.includes(packageHead));
+    } else {
+      // Unsealed candidates cannot supply a release identity. Bind both
+      // the preview and the subsequent write to the known local fixture.
+      assert.match(head, /^[a-f0-9]{40}$/);
+      assert.ok(!parsed.preview.args.includes('--commit'));
+      assert.ok(parsed.preview.command.endsWith(' --dry-run'));
+      parsed.preview.command = parsed.preview.command.slice(0, -' --dry-run'.length)
+        + ` --commit ${head} --dry-run`;
+    }
     return parsed;
   };
   const execute = (command, extraEnv = {}) => {
     const expected = extraEnv.AAS_FIXTURE_CLONED_HEAD || head;
-    if (windows && packageHead) command = command.replace(`--commit ${packageHead}`, `--commit ${expected}`);
+    if (windows) command = command.replace(`--commit ${packageHead || head}`, `--commit ${expected}`);
     return spawnSync(windows ? windowsShell : '/bin/sh', windows ? ['-NoProfile', '-NonInteractive', '-Command', command + '; exit $LASTEXITCODE'] : ['-c', command], { cwd: root, env: { ...env, ...extraEnv }, encoding: 'utf8', timeout: 60000 });
   };
   const handoff = preview();
@@ -182,10 +192,7 @@ if (args[0] === 'clone') {
   for (const id of ids) assert.equal(snapshotTree(path.join(target, id)), snapshotTree(path.join(packageRoot, 'skills', id)));
   assert.equal(fs.readFileSync(path.join(target, 'user-note.txt'), 'utf8'), 'preserve this file');
   const beforeFailure = snapshotTree(target);
-  // The unsealed preview candidate has no embedded commit. Explicitly pin
-  // its fixture commit to keep the mismatch check for that build as well.
-  const pinnedCommand = packageHead ? installCommand : installCommand + ` --commit ${head}`;
-  const movedRelease = execute(windows && !packageHead ? pinnedCommand.replace(`--commit ${head}`, `--commit ${'f'.repeat(40)}`) : pinnedCommand, { AAS_FIXTURE_CLONED_HEAD: 'f'.repeat(40) });
+  const movedRelease = execute(installCommand, { AAS_FIXTURE_CLONED_HEAD: 'f'.repeat(40) });
   assert.notEqual(movedRelease.status, 0);
   assert.match(movedRelease.stderr, /release identity mismatch/i);
   assert.equal(snapshotTree(target), beforeFailure);

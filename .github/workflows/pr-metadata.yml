@@ -176,10 +176,9 @@ jobs:
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       PR_BASE_REF: ${{ github.base_ref }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && github.event_name == 'pull_request'
         with:
           # Dependencies and every evidence producer come from the protected base.
           # The pull request is read as Git objects, never as the job checkout.
@@ -188,33 +187,32 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - name: Set up Python
-        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && github.event_name == 'pull_request'
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.10"
-          cache: pip
-          cache-dependency-path: tools/requirements.txt
       - name: Set up Node
-        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && github.event_name == 'pull_request'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: package-lock.json
+          package-manager-cache: false
       - name: Install trusted dependencies
-        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && github.event_name == 'pull_request'
         run: |
           pip install -r tools/requirements.txt
           npm ci --ignore-scripts --audit=false
       - name: Fetch base branch
-        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && github.event_name == 'pull_request'
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PR_BASE_SHA"
           git fetch --no-tags origin "refs/heads/$PR_BASE_REF:refs/remotes/origin/$PR_BASE_REF"
           if ! git cat-file -e "$PR_HEAD_SHA^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
-            test "$(git rev-parse FETCH_HEAD)" = "$PR_HEAD_SHA"
+            # The event's merge commit includes the exact proposed tree as
+            # its second parent. Never check it out or resolve a mutable PR ref.
+            git fetch --no-tags origin "$GITHUB_SHA"
+            test "$(git rev-parse FETCH_HEAD^2)" = "$PR_HEAD_SHA"
           fi
           git cat-file -e "$PR_HEAD_SHA^{commit}"
       - name: Download trusted PR intake handoff

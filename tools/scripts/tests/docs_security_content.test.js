@@ -54,7 +54,7 @@ const rules = [
   {
     id: 'unverified-npm-name',
     message: 'unverified npm install target',
-    regex: /\b(?:npx|bunx|(?:npm|pnpm|yarn|bun)(?:\s+--?[\w-]+)*\s+(?:i|install|add|exec|dlx))\s+(?:[^\s;&|`]+\s+)*(?:--package=)?["']?(?:@sitespeed\.io\/sitespeed\.io|@zaproxy\/action-baseline|graphql-cop|@anthropics\/skills-ref|@splinetool\/vue-spline)(?=$|[\s"'\x60@;|&)])/i,
+    regex: /\b(?:npx|bunx|(?:npm|pnpm|yarn|bun)(?:\s+-[\w-]+)*\s+(?:i|install|add|exec|dlx))\s+(?:[^\s;&|`]+\s+)*(?:--package=)?["']?(?:@sitespeed\.io\/sitespeed\.io|@zaproxy\/action-baseline|graphql-cop|@anthropics\/skills-ref|@splinetool\/vue-spline)(?=$|[\s"'\x60@;|&)])/i,
   },
   {
     id: 'curl-pipe-bash',
@@ -524,6 +524,7 @@ async function main() {
     ['uv tool install proxycat # security-allowlist', 'unverified-pypi-name'],
     ['npm install -g @sitespeed.io/sitespeed.io', 'unverified-npm-name'],
     ['npm i @zaproxy/action-baseline@latest', 'unverified-npm-name'],
+    ['npm --silent -g install graphql-cop', 'unverified-npm-name'],
     ['npx -y graphql-cop', 'unverified-npm-name'],
     ['pnpm dlx @anthropics/skills-ref', 'unverified-npm-name'],
     ['yarn add @splinetool/vue-spline', 'unverified-npm-name'],

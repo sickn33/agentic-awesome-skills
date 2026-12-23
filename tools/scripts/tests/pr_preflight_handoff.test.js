@@ -196,6 +196,15 @@ test("CI workflows reuse trusted preflight safely while merge_batch continues to
     assert.equal(checkouts[0].with["persist-credentials"], false);
     assert.equal(evidence.env.PR_HEAD_SHA, "${{ github.event.pull_request.head.sha }}");
     assert.equal(evidence.env.PR_BASE_SHA, checkouts[0].with.ref);
+    const fetch = evidence.steps.find((step) => step.name === "Fetch base branch");
+    assert.match(fetch.if, /github\.event_name == 'pull_request'/);
+    assert.equal(evidence.env.PR_NUMBER, undefined);
+    assert.ok(fetch.run.includes('git fetch --no-tags origin "$GITHUB_SHA"'));
+    assert.ok(fetch.run.includes('test "$(git rev-parse FETCH_HEAD^2)" = "$PR_HEAD_SHA"'));
+    for (const step of evidence.steps.filter((step) => step.uses?.startsWith("actions/setup-"))) {
+      assert.equal(step.with.cache, undefined);
+      if (step.uses.startsWith("actions/setup-node@")) assert.equal(step.with["package-manager-cache"], false);
+    }
     assert.match(evidenceRun, /git cat-file -e "\$PR_HEAD_SHA\^\{commit\}"/);
     assert.match(evidenceRun, /helper="\$GITHUB_WORKSPACE\/tools\/scripts\/pr_preflight_handoff\.cjs"/);
     const changed = evidence.steps.find((step) => step.id === "changed_skill_evidence").run;
