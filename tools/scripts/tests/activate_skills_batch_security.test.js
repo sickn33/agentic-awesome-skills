@@ -68,6 +68,32 @@ try {
   fs.symlinkSync(base, path.join(library, "other"), process.platform === "win32" ? "junction" : "dir");
   assert.notEqual(run("--clear", "other").status, 0);
   assert.equal(fs.readFileSync(path.join(active, "demo", "user.txt"), "utf8"), "keep");
+  fs.unlinkSync(path.join(library, "other"));
+
+  // These single-skill IDs are also historical bundle aliases. Make the
+  // entire bundles available so an unwanted expansion would actually succeed.
+  const { bundles } = require("../../../data/editorial-bundles.json");
+  const overlapping = ["python-pro", "business-analyst", "mobile-developer"];
+  for (const id of overlapping) {
+    const bundle = bundles.find(({ aliases }) => aliases?.includes(id));
+    assert.ok(bundle, id);
+    for (const entry of bundle.skills) create(repo, typeof entry === "string" ? entry : entry.id);
+    const full = run("--dry-run", "--clear", bundle.id);
+    assert.equal(full.status, 0, full.stderr);
+    assert.equal(full.stdout.match(/^Activate: /gm)?.length, bundle.skills.length);
+    const single = run("--dry-run", "--clear", id);
+    assert.equal(single.status, 0, single.stderr);
+    assert.deepEqual(single.stdout.split("\n").filter((line) => line.startsWith("Activate: ")),
+      ["Activate: " + path.join(active, id)]);
+  }
+  const selected = run("--clear", ...overlapping);
+  assert.equal(selected.status, 0, selected.stderr);
+  assert.deepEqual(fs.readdirSync(active).sort(), [...overlapping].sort());
+  assert.deepEqual(fs.readdirSync(library).sort(), ["category", "demo", ...overlapping].sort());
+  create(active, "web-wizard");
+  const local = run("--dry-run", "web-wizard");
+  assert.equal(local.status, 0, local.stderr);
+  assert.match(local.stdout, /Keep existing: .*web-wizard/);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

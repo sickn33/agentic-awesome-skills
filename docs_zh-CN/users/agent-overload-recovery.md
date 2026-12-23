@@ -22,6 +22,8 @@
 ./scripts/activate-skills.sh --dry-run --clear systematic-debugging
 ```
 
+如果本地技能 ID 与技能包别名相同，脚本会优先选择该技能。例如，`python-pro` 只选择一个技能。要预览完整的 Python 技能包，请运行 `./scripts/activate-skills.sh --dry-run aas-python-api-builder`。
+
 脚本的作用：
 
 - 确认后去掉 `--dry-run` 才会写入。脚本只向 `~/.agents/skills_library` 补充所选技能中缺少的项目。

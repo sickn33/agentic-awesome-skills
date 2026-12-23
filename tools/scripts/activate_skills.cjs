@@ -16,18 +16,26 @@ const library = path.resolve(process.env.AG_LIBRARY_DIR || path.join(base, "skil
 const repo = path.resolve(process.env.AG_REPO_SKILLS_DIR || path.join(__dirname, "../../skills"));
 const prefix = path.resolve(process.env.AG_ARCHIVE_PREFIX || path.join(base, "skills_archive"));
 
+function validId(id) {
+  return typeof id === "string" && id.split("/").every((part) => /^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(part)
+    && !part.endsWith(".") && !/^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part));
+}
+
 function selectedIds(queries) {
   const { bundles } = require("../../data/editorial-bundles.json");
   const ids = new Set();
   for (const query of queries) {
     const matches = bundles.filter(({ id, name, aliases = [] }) =>
       [id, name, ...aliases].some((value) => value.toLowerCase() === query.toLowerCase()));
-    if (matches.length > 1) throw new Error("Ambiguous bundle: " + query);
-    const entries = matches.length ? matches[0].skills : [query];
+    // Some bundle aliases are also exact skill IDs (e.g. python-pro).
+    // Keep an existing entry narrow, even when it is a broken local link.
+    const single = matches.length > 0 && validId(query) && [repo, library, active].some((root) =>
+      stat(path.join(root, query)) || stat(path.join(root, query.toLowerCase())));
+    if (!single && matches.length > 1) throw new Error("Ambiguous bundle: " + query);
+    const entries = single || !matches.length ? [query] : matches[0].skills;
     for (const entry of entries) {
       const id = typeof entry === "string" ? entry : entry.id;
-      if (typeof id !== "string" || !id.split("/").every((part) => /^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(part)
-          && !part.endsWith(".") && !/^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(part))) {
+      if (!validId(id)) {
         throw new Error("Invalid skill ID or unknown bundle: " + query);
       }
       ids.add(id);
@@ -110,8 +118,8 @@ function copyMissing(source, dest) {
 function main(args) {
   const clear = args.includes("--clear");
   const dryRun = args.includes("--dry-run");
-  const ids = selectedIds(args.filter((arg) => !["--clear", "--dry-run"].includes(arg)));
   checkRoots(clear);
+  const ids = selectedIds(args.filter((arg) => !["--clear", "--dry-run"].includes(arg)));
   const plan = ids.map((id) => {
     const source = sourceFor(id);
     checkTree(source);

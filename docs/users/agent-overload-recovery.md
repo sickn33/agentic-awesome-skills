@@ -20,6 +20,8 @@ The [Antigravity activation script](../../scripts/activate-skills.sh) manages a 
 ./scripts/activate-skills.sh --dry-run --clear systematic-debugging
 ```
 
+An exact local skill ID takes precedence over a bundle alias. For example, `python-pro` selects one skill. To preview the full Python bundle, use `./scripts/activate-skills.sh --dry-run aas-python-api-builder`.
+
 After approving the archive and selection, remove only `--dry-run`. The helper copies only missing selected skills to `~/.agents/skills_library`. It archives the whole active directory before replacing it with the requested selection. A missing skill stops activation before any archive or library copy. Existing library entries stay intact. The helper uses the reviewed checkout first, then the library or active copy when a skill is missing from the checkout. Check the script's output and the files it activated. Restart Antigravity and repeat the original short task.
 
 If you use a custom path, check the script's `AG_BASE_DIR`, `AG_SKILLS_DIR`, `AG_LIBRARY_DIR` and `AG_REPO_SKILLS_DIR` settings before running it.
