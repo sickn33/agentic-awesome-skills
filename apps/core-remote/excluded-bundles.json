@@ -316,7 +316,7 @@
     "reason": "Defold verification requires an external check_defold_project.py script before building with Bob."
   },
   "design-how-make-motion": {
-    "fingerprint": "sha256-fd9d38186d40620d91cc9fad4b640b5bdb25825b767e591999cef67b2314862f",
+    "fingerprint": "sha256-4805041f7b1dc4263a972e662e10dc310268dee9ee01cb07baa571d9f07df67e",
     "reason": "The rendering template launches local tools and downloads fonts from remote sources."
   },
   "devcontainers-nix": {
@@ -346,6 +346,10 @@
   "dotnet-reverse": {
     "fingerprint": "sha256-8b793c86a660e7cf5f1496a8a9fbe2d165111fa72502ebcd6c74c5e250048260",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "droidxray-debug": {
+    "fingerprint": "sha256-92b42baa7f8a68e72661d4a734770d0b8413673631640d03f2ad13cdf99aae78",
+    "reason": "The Android debugging bridge can inspect private app stores and change live state, even though the examples use a synthetic debug build."
   },
   "dsl-vm-reverse": {
     "fingerprint": "sha256-896859815171fb7bdab05b93a629927a2b107e50239428e4c3e4d475761cd9af",
@@ -402,6 +406,10 @@
   "fix-review": {
     "fingerprint": "sha256-987c07700387bf4fd314e6dac770f4c807178750b1d31d109a36537f3b6a403f",
     "reason": "The local review guide differs from the cited Trail of Bits material. Confirm the scope of its ShareAlike obligations before distribution."
+  },
+  "foliyo": {
+    "fingerprint": "sha256-aec12c793e713be7be7c8b4d09416e319b48020ee44f8f9683cfbdb2759bc57a",
+    "reason": "Publishing a client document to Foliyo transfers its contents to a third party and can expose personal links and reader activity."
   },
   "fps-shooter": {
     "fingerprint": "sha256-69ea0db69aad2ab3eb1d9ce0ddfa1e0992e913d0f6fac2cc55ff98bf29f0f459",
@@ -984,8 +992,8 @@
     "reason": "The workflow can capture a private scene, share a photo crop with a hosted service and drive live projection through a paired workspace."
   },
   "martllm-media": {
-    "fingerprint": "sha256-3d85f59fbb20859bfd3e2bad8568a11552af748ab3ea1eb4a3504c8481595bc6",
-    "reason": "The guide promotes credit top-ups for paid calls and allows NSFW models on request."
+    "fingerprint": "sha256-a5139e561f64b95187cc97344c5d3d277caf6918e49c26bd3db4c523c69383e1",
+    "reason": "The guide covers paid media generation with prepaid credits and allows models marked NSFW on explicit request."
   },
   "maxia": {
     "fingerprint": "sha256-e2c4243aacbbeeca4423edcc75e1a7f556ec4c20df23fe03845f00bf2fbcb529",
@@ -1256,7 +1264,7 @@
     "reason": "The Remotion rendering references and bundled icon have no confirmed redistribution terms under issue 31."
   },
   "remotion-to-hyperframes": {
-    "fingerprint": "sha256-b1a3cc8d68b16373dbab6721a52b57ab0d19f24ec20947b0814982f8b28823a7",
+    "fingerprint": "sha256-bf3cc062e0e23251ab0485e192475c8ef7317d0a8b81c975be49ab2aad9614cf",
     "reason": "The migration corpus runs package-backed render tests and recursively removes the temporary results directory."
   },
   "report-writing": {
@@ -1415,6 +1423,10 @@
     "fingerprint": "sha256-f0c6e4d82fc958de106afe57bd5e28b0ccbba5cab33142e9f0f992dee18ed495",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
+  "suprsonic-watch-video": {
+    "fingerprint": "sha256-b4afe0885143a990f6c69129bb0da92986af16b4cc87f8cd97da160de776ecfa",
+    "reason": "The transcription workflow submits social video links to a third party for metered processing of the audio."
+  },
   "suprsonic-web-data": {
     "fingerprint": "sha256-8592f714b8c041e74feb72e120ae5024b750eff14dffe343f8d4f4bf86497673",
     "reason": "Profile enrichment retrieves and verifies individual professional contact details."
@@ -1532,7 +1544,7 @@
     "reason": "The voice workflow prepares credential files and installs an external project unverifiable from this bundle."
   },
   "ui-diff": {
-    "fingerprint": "sha256-05d25a3db93e220aaa25d0526b9f42c6eeb93a45cba4bfdba206f1687c614d85",
+    "fingerprint": "sha256-c88d6adbb39dd8d104760ade979919764f173d2d744d91d76694ca88f93681bf",
     "reason": "The screenshot tool can run project scripts with inherited credentials. Its authentication code accepts HTTP while the guide requires HTTPS, and using a custom upload remote calls for separate review."
   },
   "uniprot-database": {
@@ -1662,6 +1674,10 @@
   "youtube-sponsor-discovery": {
     "fingerprint": "sha256-b17240d079ba76f786fee7faba6cc11c2df1f6260c1dfe0a73c1c152962bf20c",
     "reason": "The curl examples expand the API key into process arguments and each lookup consumes account credits."
+  },
+  "ypipe-open-medical-reasoning": {
+    "fingerprint": "sha256-a64e052b3a2208c569803a8065e5bf47ee74116e7c79b861f7b9535711713b74",
+    "reason": "The workflow invokes clinical reasoning rules through a configured MCP server. Interpreting the results requires qualified oversight even with synthetic examples."
   },
   "zambo": {
     "fingerprint": "sha256-c92e49cbc1fe5845de956eaf7b3a7ca9482f3c826a23e5121afbe43a20ac8941",
