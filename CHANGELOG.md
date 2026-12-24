@@ -85,8 +85,6 @@ Plan a short film, turn a rough cut into an editable timeline and place captions
 - @nileshkr9919 ([#3541](https://github.com/sickn33/agentic-awesome-skills/pull/3541))
 - @ben-windmill ([#3540](https://github.com/sickn33/agentic-awesome-skills/pull/3540))
 
----
-
 ## [23.2.0] - 2026-12-23 - "Twelve new skills and search by task and technology"
 
 The catalog grows from 3,913 to 3,925 skills. Search by what you want to do, then narrow the results by the tool or language you use. For example, choose Animation and Blender to find motion guides, or choose Blender alone to explore every related task.
