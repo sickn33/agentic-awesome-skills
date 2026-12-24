@@ -17,7 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "build:plugin-ui": "vite build --config vite.plugin.config.ts && node scripts/inline-single-file.js ../../.tmp/aas-plugin/workbench.html",
-    "build:finalize": "node scripts/docs-runtime.js && npm run prerender:seo && npm run verify:docs && node scripts/verify-discovery.js && node scripts/docs-runtime.js verify && node scripts/indexnow.js build dist",
+    "build:finalize": "node scripts/docs-runtime.js && npm run prerender:seo && npm run verify:docs && node scripts/verify-discovery.js && node scripts/docs-runtime.js verify && node ../../tools/scripts/generate-pages-updates.js dist && node scripts/indexnow.js build dist",
     "ci:compile": "npm run typecheck && vite build"
   },
   "dependencies": {
