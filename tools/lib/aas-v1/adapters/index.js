@@ -59,10 +59,15 @@ async function inspectHostConfig({ host, scope, configPath }) {
   return publicInspection(host, scope, snapshot, inspection);
 }
 
-async function buildPatch({ host, scope, configPath, server }) {
+async function buildPatch({ host, scope, configPath, server, expectedSnapshot }) {
   validateHostScope(host, scope);
   const desired = normalizeServer(host, server);
   const snapshot = await inspectRegularFile(configPath);
+  if (expectedSnapshot && (snapshot.digest !== expectedSnapshot.digest
+    || !sameIdentity(snapshot.identity, expectedSnapshot.identity)
+    || !sameIdentity(parentIdentity(snapshot.parent), parentIdentity(expectedSnapshot.parent)))) {
+    throw hostConfigError("AAS_ADAPTER_CONFIG_CHANGED", "conflict");
+  }
   const built = host === "codex" ? buildCodexText(snapshot.bytes, desired) : buildClaudeText(snapshot.bytes, desired);
   const nextBytes = Buffer.from(built.text, "utf8");
   const nextDigest = digest(nextBytes);
@@ -198,7 +203,7 @@ async function assertSnapshotUnchanged(patch, internal) {
   return current;
 }
 
-async function applyHostConfigPatch({ patch, approved = false, backupDirectory, retention = 5, now } = {}) {
+async function applyHostConfigPatch({ patch, approved = false, backupDirectory, retention = 5, now, verify } = {}) {
   const internal = PRIVATE.get(patch);
   if (!internal) throw hostConfigError("AAS_ADAPTER_PATCH_INVALID", "invalidInput");
   if (!approved) throw hostConfigError("AAS_ADAPTER_APPROVAL_REQUIRED", "policy");
@@ -213,31 +218,59 @@ async function applyHostConfigPatch({ patch, approved = false, backupDirectory, 
   try {
     let current = await assertSnapshotUnchanged(patch, internal);
     const backup = current.exists ? await createBackup({ patch, snapshot: current, backupDirectory, retention, now }) : null;
-    stagePath = path.join(directory, `.${path.basename(patch.configPath)}.aas-stage-${process.pid}-${crypto.randomBytes(12).toString("hex")}`);
-    const targetMode = current.exists ? current.identity.mode : 0o600;
-    const handle = await fsp.open(stagePath, "wx", targetMode);
-    try {
-      // A newly created Windows file inherits its parent DACL regardless of
-      // the POSIX mode. Install the approved target ACL while the stage is
-      // still empty, before writing configuration bytes.
-      if (process.platform === "win32") {
-        if (current.exists) copyWindowsAcl(patch.configPath, stagePath);
-        else hardenWindowsPrivatePath(stagePath, false);
+    let renamed = false, stagedIdentity;
+    async function replace(expected, internal) {
+      stagePath = path.join(directory, `.${path.basename(patch.configPath)}.aas-stage-${process.pid}-${crypto.randomBytes(12).toString("hex")}`);
+      const targetMode = current.exists ? current.identity.mode : 0o600;
+      const handle = await fsp.open(stagePath, "wx", targetMode);
+      try {
+        // A newly created Windows file inherits its parent DACL regardless of
+        // the POSIX mode. Install the approved target ACL while the stage is
+        // still empty, before writing configuration bytes.
+        if (process.platform === "win32") {
+          if (current.exists) copyWindowsAcl(patch.configPath, stagePath);
+          else hardenWindowsPrivatePath(stagePath, false);
+        }
+        await handle.writeFile(internal.nextBytes);
+        await handle.chmod(targetMode);
+        if (current.exists && currentUid() !== null) await handle.chown(current.identity.uid, current.identity.gid);
+        await handle.sync();
+      } finally {
+        await handle.close();
       }
-      await handle.writeFile(internal.nextBytes);
-      await handle.chmod(targetMode);
-      if (current.exists && currentUid() !== null) await handle.chown(current.identity.uid, current.identity.gid);
-      await handle.sync();
-    } finally {
-      await handle.close();
+      if (verify) stagedIdentity = (await inspectRegularFile(stagePath)).identity;
+      await assertSnapshotUnchanged(expected, internal);
+      await fsp.rename(stagePath, patch.configPath);
+      renamed = true;
+      stagePath = null;
+      await fsyncDirectory(directory);
+      const written = await inspectRegularFile(patch.configPath, { allowMissing: false });
+      if (written.digest !== expected.nextDigest || (process.platform !== "win32" && written.identity.mode !== targetMode)) {
+        throw hostConfigError("AAS_ADAPTER_WRITE_VERIFICATION_FAILED", "execution");
+      }
+      return written;
     }
-    current = await assertSnapshotUnchanged(patch, internal);
-    await fsp.rename(stagePath, patch.configPath);
-    stagePath = null;
-    await fsyncDirectory(directory);
-    const written = await inspectRegularFile(patch.configPath, { allowMissing: false });
-    if (written.digest !== patch.nextDigest || (process.platform !== "win32" && written.identity.mode !== targetMode)) {
-      throw hostConfigError("AAS_ADAPTER_WRITE_VERIFICATION_FAILED", "execution");
+
+    let written;
+    try {
+      written = await replace(patch, internal);
+      if (verify) {
+        await verify();
+        await assertSnapshotUnchanged({ ...patch, currentDigest: patch.nextDigest },
+          { ...internal, identity: written.identity });
+      }
+    } catch (error) {
+      if (!verify || !backup || !renamed) throw error;
+      // Hold the original adapter lock through smoke and rollback. Never
+      // overwrite an intervening edit, even if it replaced the same path.
+      try {
+        await replace(
+          { ...patch, currentDigest: patch.nextDigest, nextDigest: patch.currentDigest },
+          { ...internal, nextBytes: internal.currentBytes, identity: written?.identity || stagedIdentity });
+      } catch {
+        throw hostConfigError("AAS_UPDATE_MANUAL_RECOVERY", "recovery", { backupPath: backup.backupPath });
+      }
+      throw hostConfigError("AAS_UPDATE_ROLLED_BACK", "execution", { backupPath: backup.backupPath });
     }
     return Object.freeze({ status: "applied", configDigest: written.digest, backup });
   } finally {
