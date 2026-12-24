@@ -18,16 +18,36 @@ function requireManaged(ok) {
   if (!ok) throw hostConfigError("AAS_UPDATE_MANAGED_HOST_REQUIRED", "policy");
 }
 
+function managedServer(host, text) {
+  if (host === "codex") {
+    const parsed = parseCodexText(text);
+    requireManaged(parsed.present && parsed.unknownKeys.length === 0 && parsed.values.enabled === true);
+    return parsed.values;
+  }
+
+  // Inspect the JSON nodes so even keys such as "__proto__" count as
+  // overrides and inherited values cannot stand in for an explicit entry.
+  function field(node, key) {
+    requireManaged(node?.type === "object");
+    return node.properties.find(property => property.key === key)?.valueNode;
+  }
+  const server = field(field(parseJsonAst(text), "mcpServers"), "aas");
+  const env = field(server, "env");
+  requireManaged(server.properties.length === 3 && field(server, "command")?.type === "string"
+    && field(server, "args")?.type === "array" && env?.type === "object" && env.properties.length === 0);
+  return server.value;
+}
+
 async function managedHost({ host, scope, configPath, cacheRoot }) {
   requireManaged(["codex", "claude"].includes(host) && ["project", "user"].includes(scope));
   const snapshot = await inspectRegularFile(configPath, { allowMissing: false });
   const text = new TextDecoder("utf-8", { fatal: true }).decode(snapshot.bytes);
-  const server = host === "codex" ? parseCodexText(text).values : parseJsonAst(text).value.mcpServers?.aas;
+  const server = managedServer(host, text);
   // Accept only the launch shape emitted by mcp configure. Custom commands,
   // disabled entries, environment overrides and explicit catalog pins stay put.
-  requireManaged(server?.command === process.execPath && Array.isArray(server.args)
-    && server.args.length === 3 && server.args[1] === "--cache-root" && server.args[2] === cacheRoot
-    && (host === "codex" ? server.enabled === true : server.env && !Object.keys(server.env).length));
+  requireManaged(server.command === process.execPath && Array.isArray(server.args)
+    && server.args.length === 3 && typeof server.args[0] === "string"
+    && server.args[1] === "--cache-root" && server.args[2] === cacheRoot);
   const [version, key] = path.relative(path.join(cacheRoot, "runtimes"), server.args[0]).split(path.sep);
   requireManaged(/^\d+\.\d+\.\d+$/.test(version) && /^sha(256|384|512)-[\w-]+$/.test(key));
   const algorithm = key.slice(0, 6);

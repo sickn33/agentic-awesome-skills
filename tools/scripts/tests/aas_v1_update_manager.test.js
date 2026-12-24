@@ -283,3 +283,36 @@ test("direct installs require an explicit migration with backup and fresh approv
   assert.equal(await fs.readFile(legacy, "utf8"), "legacy runtime");
   assert.equal((await execute(args, dependencies)).status, "upToDate");
 });
+
+for (const host of ["codex", "claude"]) test(host + " rejects nonstandard entries before fetching or writing", async t => {
+  const { root, config, original, args, dependencies } = await fixture(t, host);
+  const variants = [];
+  if (host === "codex") {
+    variants.push(original.replace("[mcp_servers.aas]", "[mcp_servers.other]"),
+      original.replace("enabled = true", "enabled = false"),
+      original + 'cwd = "/tmp"\n', original + 'env = { MODE = "custom" }\n',
+      original + "startup_timeout_sec = 10\n");
+  } else {
+    const standard = JSON.parse(original).mcpServers.aas;
+    const entry = aas => JSON.stringify({ mcpServers: { aas } });
+    for (const value of [[], true, false, 1, "", "custom", null, undefined]) {
+      variants.push(entry(value), entry({ ...standard, env: value }));
+    }
+    variants.push(entry({ ...standard, disabled: true }), entry({ ...standard, disabled: false }),
+      entry({ ...standard, cwd: "/tmp" }), entry({ ...standard, env: { MODE: "custom" } }),
+      entry({ ...standard, ["__proto__"]: false }), entry({ ...standard, env: { ["__proto__"]: false } }));
+  }
+  let requests = 0;
+  dependencies.checkLatest = async () => { requests++; throw new Error("unexpected request"); };
+  const inventory = async () => (await fs.readdir(root, { recursive: true })).sort();
+  const before = await inventory();
+  for (const text of variants) {
+    await fs.writeFile(config, text);
+    const stat = await fs.stat(config);
+    await assert.rejects(execute(args, dependencies), { code: "AAS_UPDATE_MANAGED_HOST_REQUIRED" });
+    assert.equal(requests, 0);
+    assert.deepEqual(await inventory(), before);
+    assert.equal(await fs.readFile(config, "utf8"), text);
+    assert.equal((await fs.stat(config)).ino, stat.ino);
+  }
+});

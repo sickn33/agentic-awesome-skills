@@ -109,12 +109,16 @@ not poll, and no search triggers a check. The only notice request
 is a GET to `https://aaskills.tech/updates/latest.json` with fixed headers,
 no query, local version, project, search text or identifier. The site sees
 normal network information such as your IP. Offline failures are silent.
-Settings, attempt time and cached results live in `~/.aas/updates`.
-The CLI reports a cached update once per version and severity on stderr.
-The MCP server only reads the cache at startup. Clients may show or deduplicate
+With notifications enabled, the launcher starts a separate network checker
+when a check is due. The checker records the attempt and updates the cache
+in `~/.aas/updates`. The CLI reports a cached update once per version and
+severity on stderr.
+
+The MCP server reads the notice cache at startup. Its protocol handlers
+neither contact the network nor write files. Clients may show or deduplicate
 the optional `initialize` result field `_meta["aaskills.tech/update"]` by
-version and level. MCP never checks the network or changes files. Turning
-notifications off hides cached notices on the next launch.
+version and level. Turning notifications off hides cached notices on the
+next launch.
 
 ### Preview and approve one host
 
