@@ -5,7 +5,7 @@
 // - `checkLatest()` performs one explicit, bounded HTTPS GET against the pinned
 //   notice endpoint. It never follows redirects, never sends query data and
 //   never returns anything except the five strictly validated fields below.
-// - `periodicCheck()` is the CLI-only opt-in refresh. It is silent, rate
+// - `periodicCheck()` is the opt-in refresh for CLI and MCP launchers. It is silent, rate
 //   limited per user (once per 24h across processes, including failures) and
 //   is a no-op until the user calls `setEnabled(true)`.
 // - `readNotice()` is the MCP read path: synchronous, read-only, no network,
@@ -483,7 +483,7 @@ function acquireLock(directory) {
   return null;
 }
 
-// CLI-only opt-in refresh. Silence is intentional: a notice check never turns
+// Launcher-only opt-in refresh. Silence is intentional: a notice check never turns
 // into CLI noise or an error boundary for the invoked command.
 async function periodicCheck(currentVersion, options = {}) {
   if (!parseStableVersion(currentVersion)) {
@@ -608,12 +608,20 @@ function isEnabled() {
   return directory !== null && readEnabled(directory);
 }
 
+function refreshDue() {
+  const directory = existingStateDirectory(resolveHome());
+  if (!directory || !readEnabled(directory)) return false;
+  const { lastAttemptAt } = readState(directory);
+  return lastAttemptAt === null || Date.now() - lastAttemptAt >= NOTICE_LIMITS.throttleMs;
+}
+
 if (require.main === module) {
   periodicCheck(require("../../../../package.json").version).catch(() => {});
 }
 
 module.exports = {
   isEnabled,
+  refreshDue,
   LEVELS,
   NOTICE_LIMITS,
   NOTICE_URL,

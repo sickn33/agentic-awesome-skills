@@ -40,6 +40,22 @@ async function managedHost({ host, scope, configPath, cacheRoot }) {
   return { server, previous: previous.runtimeIdentity, snapshot };
 }
 
+function probeOptions(entry) {
+  return {
+    timeout: 20000, maxBuffer: 1024 * 1024, killSignal: "SIGKILL",
+    cwd: path.dirname(entry), env: { ...process.env, NODE_OPTIONS: "", NODE_PATH: "", AAS_UPDATE_PROBE: "1" },
+  };
+}
+
+async function supportsUpdates(cli) {
+  const { stdout } = await require("node:util").promisify(execFile)(process.execPath, [cli, "--help"], probeOptions(cli));
+  const help = JSON.parse(stdout);
+  if (!help.ok || help.status !== "help" || !Array.isArray(help.commands)) {
+    throw hostConfigError("AAS_UPDATE_CLI_INVALID", "execution");
+  }
+  return help.commands.includes("update --check") && help.commands.some(command => command.startsWith("update ") && command.includes("--approve"));
+}
+
 async function smoke(args) {
   const request = (method, params, id) => JSON.stringify({ jsonrpc: "2.0", method, params, id });
   const input = [
@@ -48,10 +64,7 @@ async function smoke(args) {
     request("tools/list", {}, 2),
   ].join("\n") + "\n";
   const output = await new Promise((resolve, reject) => {
-    const child = execFile(process.execPath, args, {
-      timeout: 20000, maxBuffer: 1024 * 1024, killSignal: "SIGKILL",
-      cwd: path.dirname(args[0]), env: { ...process.env, NODE_OPTIONS: "", NODE_PATH: "" },
-    }, (error, stdout) => error ? reject(error) : resolve(stdout));
+    const child = execFile(process.execPath, args, probeOptions(args[0]), (error, stdout) => error ? reject(error) : resolve(stdout));
     child.stdin.on("error", reject);
     child.stdin.end(input);
   });
@@ -108,11 +121,17 @@ async function update(options, dependencies = {}) {
       expectedIntegrity: identity.integrity, expectedClosureDigest: identity.closureDigest });
   });
   const args = [runtime.runtimeMcpPath({ cacheRoot, packageVersion: version, integrity: next.runtimeIdentity.integrity }), ...server.args.slice(1)];
+  const runtimeCli = path.join(path.dirname(args[0]), "aas.js");
+  // Early releases have a working CLI but no update command. Preserve the
+  // invoking manager for the next upgrade without modifying their bytes.
+  const runtimeCanUpdate = await supportsUpdates(runtimeCli);
+  const cli = runtimeCanUpdate ? runtimeCli : require.resolve("../../../bin/aas.js");
   const patch = await buildPatch({ ...destination, expectedSnapshot: snapshot, server: { ...server, args } });
   const applied = await applyHostConfigPatch({ patch, approved: true, backupDirectory,
     verify: () => (dependencies.smoke || smoke)(args) });
   return { ok: true, status: "updated", commit, runtime: next.runtimeIdentity, backupPath: applied.backup.backupPath,
-    cli: path.join(path.dirname(args[0]), "aas.js"), message: "Restart the MCP host to load the updated runtime." };
+    cli, runtimeCli, runtimeCanUpdate, message: "Restart the MCP host to load the updated runtime."
+      + (runtimeCanUpdate ? "" : " Keep the invoking CLI for future updates. This release predates the update manager.") };
 }
 
 module.exports = { update, smoke };

@@ -21,6 +21,7 @@ function parseArgs(argv) {
 async function main() {
   const root = path.resolve(__dirname, "../..");
   const { cacheRoot, catalogDigest } = parseArgs(process.argv.slice(2));
+  if (require.main === module) require("../lib/aas-v1/cli/notice-launcher").launchNotices();
   const updateNotice = require("../lib/aas-v1/updates/notices").readNotice(require("../../package.json").version);
   const catalogResolver = createVerifiedCatalogResolver({ cacheRoot, bundledRoot: root });
   if (!catalogDigest) return runStdio(new McpServer({ updateNotice, root, catalogResolver }));
