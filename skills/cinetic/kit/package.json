@@ -21,7 +21,7 @@
     "@remotion/layout-utils": "4.0.547",
     "@remotion/motion-blur": "4.0.547",
     "@remotion/noise": "4.0.547",
-    "@remotion/paths": "4.0.547",
+    "@remotion/paths": "4.0.548",
     "@remotion/shapes": "4.0.547",
     "@remotion/three": "4.0.547",
     "lucide-react": "1.83.0",
