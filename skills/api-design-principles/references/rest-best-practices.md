@@ -343,15 +343,17 @@ If duplicate request:
 
 ## CORS Configuration
 
+Allow only the frontend origins, methods and headers needed by the browser client. This example assumes a JSON client without cookies. If cookie authentication is required, review the exact trusted origins and CSRF protections before enabling credentials. Enforce authorization in the API regardless of CORS.
+
 ```python
 from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://example.com"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 ```
 
