@@ -22,6 +22,10 @@ The same renderer is also offered as plugins for SketchUp, Revit, Rhino, Archica
 
 It differs from local 3D skills: nothing is modelled or rendered on the user's machine. The picture goes to 3Dstudio.co, which keeps the source geometry and camera and returns a photoreal image. Use the connected server's tool schemas for exact arguments; this guide explains which tool fits which request and where to stop for the user.
 
+## Operational boundaries
+
+Before each upload or paid action, confirm the destination, rights, files, storage and maximum spend with the user, including when a call can incur charges without returning a quote. Stop on unknown cost or ambiguous job status.
+
 ## When to Use
 
 - The user wants a photoreal render from a screenshot or exported view of a SketchUp, Revit, Rhino, Archicad or 3ds Max model.

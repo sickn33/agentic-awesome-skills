@@ -1,7 +1,7 @@
 ---
 name: kling-cli
 description: "Use when creating or managing Kling AI images, 3-45s videos (4.5 Preview/4.0), Omni-Ref elements, motion control, or audio via the official Kling CLI and dual-region Remote MCP."
-risk: safe
+risk: critical
 source: "klingai-tech/skills (MIT)"
 source_repo: klingai-tech/skills
 source_type: official

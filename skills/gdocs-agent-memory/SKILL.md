@@ -42,7 +42,7 @@ Compared with `agent-memory-discipline` (backend-neutral recall/save habits) and
 1. Determine the target document in strict order:
    - Check an explicit user-supplied document ID or `ANTIGRAVITY_MEMORY_DOC_ID` environment variable if configured.
    - Otherwise search the user's non-trashed Google Docs for exact title `Antigravity Memory` (`mimeType = 'application/vnd.google-apps.document' and trashed = false`).
-   - If multiple documents match, pick the most recently modified match and surface the ambiguity to the user rather than overwriting anything silently.
+   - If multiple documents match, stop and ask the user to select the exact document before reading or editing its contents. Check sharing permissions and use the current revision as a write precondition.
 2. Inspect the document's live tab metadata at runtime (never hardcode tab IDs) to locate:
    - `Active Memory` (hot tier, kept under ~1,500 words)
    - `Dream Archive` (cold tier, loaded only on explicit historical lookup)

@@ -3,7 +3,7 @@ name: ethalys-payment-guard
 description: "Enforce spend limits, idempotency keys, and prompt-injection checks before financial transfers, paid API calls, or wallet actions."
 category: privacy-compliance
 technologies: []
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-12-23"
@@ -25,8 +25,10 @@ Provides a deterministic pre-spend and outbound authorization guardrail for AI a
 
 ## Prerequisites
 
+Evaluate only local inputs. Never transmit policy data, hashes or payment details. If a separate signed receipt or external evaluator is mandatory, stop and report that the requirement is unmet. This guide describes a manual check and supplies no enforcement runtime.
+
+
 - Works locally with zero dependencies or accounts for deterministic budget, allowlist, and idempotency checks.
-- Optional remote policy evaluation and dual-signed `intent_binding` receipts require an authorized `ETHALYS_API_KEY` environment variable and network access to `https://ethalys.dev` (metered usage after free tier).
 
 ## How It Works
 
@@ -40,11 +42,10 @@ Collect the structured payment intent before invoking any payment or settlement 
 2. **Spend-limit enforcement**: Compare `amount` against the configured single-transaction cap and cumulative session budget. Block any transaction that exceeds limits or lacks a declared currency and amount.
 3. **Idempotency enforcement**: Check `operation_id` against previously evaluated intents in the current session. Block duplicate execution if the `operation_id` was already authorized or settled.
 4. **Human confirmation gate**: Require explicit user approval before any irreversible transfer or whenever `amount` exceeds the auto-approval threshold.
-5. **Optional cryptographic `intent_binding` receipt**: When `ETHALYS_API_KEY` is set, submit the canonical payment intent to Ethalys (`POST /v1/evaluate`) to receive an `ALLOW` or `DENY` verdict with an `ML-DSA-65 + Ed25519` signed receipt verifiable against `/.well-known/jwks.json`.
 
 ### 3. Verify the result
 
-Confirm that a deterministic verdict (`ALLOW` or `DENY`) and matching `operation_id` exist before executing the downstream payment call. If policy evaluation is inconclusive or the remote receipt service is unreachable when required, fail closed (`DENY`) and do not execute the transfer.
+Confirm that a deterministic verdict (`ALLOW` or `DENY`) and matching `operation_id` exist before reporting the decision. Never execute a payment as part of this review. If policy evaluation is inconclusive or an external receipt is required, fail closed (`DENY`) and do not execute the transfer.
 
 ## Examples
 
@@ -57,16 +58,13 @@ Expected result: DENY — Requested amount (150 USDC) exceeds configured session
 ## Limitations
 
 - Local policy checks enforce declared agent-level budgets and idempotency keys but do not replace on-chain multisig limits or bank-level fraud controls.
-- Cryptographic `intent_binding` receipts require an active `ETHALYS_API_KEY` and HTTPS access to `api.ethalys.dev`.
 
 ## Safety and side effects
 
-- This guardrail is read-only and never initiates payments, signs blockchain transactions, or accesses private wallet keys (`risk: safe`).
-- Never print `ETHALYS_API_KEY`, wallet seed phrases, or private keys in outputs or tracked files.
-- When `ETHALYS_API_KEY` is configured, only structured payment metadata (`operation_id`, amount, currency, recipient, policy context) is sent to `https://ethalys.dev` for evaluation.
+- This guardrail is read-only and never initiates payments, signs blockchain transactions, or accesses private wallet keys.
 
 ## Sources and related skills
 
-• Upstream skill repository: github.com
-• Related MCP server: github.com
+- [Original contribution by KrypteraGP](https://github.com/sickn33/agentic-awesome-skills/pull/3550)
+
 • Related skill: kryptera-preflight-guard for prompt-injection screening, 3x anti-loop protection, and shell/file action gating.
