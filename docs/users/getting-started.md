@@ -4,6 +4,8 @@
 
 For example, ask your agent to investigate a failing test, explain the cause, propose a fix and rerun the relevant checks. Follow [Codex setup](codex-cli-skills.md) or [Claude Code setup](claude-code-skills.md) to connect Core first. If you use Cursor, start with its [direct installation guide](cursor-skills.md).
 
+Still deciding what to try? [Compare development skills](choosing-agent-skills.md), [work through a marketing example](marketing-skills.md) or [explore the hosted plugin for Codex and ChatGPT](https://aaskills.tech/plugins/aas-core/).
+
 > **Product boundary:** Codex or Claude owns skill selection. AAS Core provides complete local catalog access, reproducible composition, validation, and plan preview; apply and recovery remain experimental.
 
 > [!IMPORTANT]
@@ -24,11 +26,22 @@ If you are evaluating skills with colleagues, [run a small team pilot](https://a
 
 Keep the runtime integrity returned during configuration. Stop at any failed check and resolve its reported error before continuing; a copied configuration is not proof of a working connection.
 
+### Find a skill before installing it
+
+Open the [catalog](https://aaskills.tech/core/) and choose the result you need.
+For example, select **Animation & motion**, then type **Blender** in
+**Find technology**. Clear the category to see other Blender tasks. The URL
+keeps your filters so you can share the same search.
+
+If you prefer Codex, ask it to [search through Core](aas-core.md#narrow-a-search-explicitly)
+and read the matching guides. A catalog entry can be visible even when the
+hosted plugin cannot open the full guide.
+
 ## Prepare the GitHub release checkout
 
 Use Git 2.25+ and Node.js 22+. Run this once in the terminal you will use for setup. If you already have a checkout containing local runtime setup, set `AAS_SOURCE` to its absolute path and run the dependency command there.
 
-The published `v22.0.0` tag predates checkout-based runtime setup. The checkout of `main` below provides that setup with the bundled release catalog. Record the checkout commit before configuring your client. Once a GitHub release includes this setup, you can clone its tag and use its matching version in the MCP commands.
+For a reproducible setup, choose a [GitHub release](https://github.com/sickn33/agentic-awesome-skills/releases) with the checkout-based runtime and use its tag in place of `main` below. Keeping `main` gives you the latest accepted source with the bundled release catalog. Record the checkout commit, check it against the revision you intended to use and review the files before installing dependencies. Use the version in that checkout's `package.json` for MCP configuration.
 
 ```bash
 AAS_SOURCE="$HOME/.local/share/aas-source"
@@ -43,7 +56,7 @@ npm --prefix "$AAS_SOURCE" ci --omit=dev --ignore-scripts
 
 For a complete setup through your first skill selection and installation preview, follow [Codex setup](codex-cli-skills.md) or [Claude Code setup](claude-code-skills.md).
 
-In release 22.9.0, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
+In release 23.2.0, `node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview --manifest <file> --destination <skill-directory>` prepares a direct-installer dry run from the agent-selected IDs. It does not execute installation or choose skills; destination names must satisfy the installer's filename restrictions. See [the manifest handoff](aas-core.md#use-the-reviewed-selection).
 
 For a local AAS Core setup, Codex or Claude inspects your project, searches and reads the complete catalog through the local read-only AAS MCP, chooses the exact skill IDs, and uses `compose_stack` to propose an `aas-stack.json`. You review those IDs before using the `aas` CLI to validate the manifest and preview a plan.
 
@@ -52,7 +65,7 @@ project -> agent -> full local catalog -> agent selection -> compose_stack -> aa
         -> human review -> validate -> plan preview
 ```
 
-Start with the canonical [AAS Core guide](aas-core.md) to configure the MCP and run that flow. Then follow [From selection to use](../../README.md#from-selection-to-use) to preview direct installation of those exact IDs. A Core plan is a review artifact; the direct installer provides its own preview before it copies files. The direct installer, plugins, bundles, and manual skill invocation described below remain useful alternatives, especially for hosts without a native AAS MCP adapter.
+Start with the canonical [AAS Core guide](aas-core.md) to configure the MCP and run that flow. Then follow [From selection to use](../../README.md#from-selection-to-use) to preview direct installation of those exact IDs. For every destination, specify exact skill IDs, a filter, or an intentional full install with `--all`. Add `--dry-run` to review additions, replacements and removals from the previous managed selection. Omitting that flag applies the selection immediately. The direct installer, plugins, bundles, and manual skill invocation described below remain useful alternatives, especially for hosts without a native AAS MCP adapter.
 
 > **Need more examples after setup?** Continue with the [Complete Usage Guide](usage.md).
 
@@ -80,16 +93,35 @@ If you prefer a packaged install for **Claude Code**, **Codex**, or another Agen
 
 #### Install one skill from GitHub
 
+If the official AAS Core plugin lists a skill without its files, open the
+catalog link in `repositoryFallback`. Choose **Install from GitHub** to
+review the complete source folder, including nested paths and supporting
+files. Check the release and commit. The website can copy a preview and
+a project-level Codex command. No command runs in the plugin or website.
+The example below installs at user scope instead.
+
 Install [GitHub CLI](https://cli.github.com/) and sign in with `gh auth login`. Use a version with `gh skill install` available. These commands preview and install the `brainstorming` skill for Codex:
 
 ```sh
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v22.9.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v22.9.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v23.2.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v23.2.0
 ```
 
 Use the exact path to the skill's `SKILL.md` on GitHub. Review its instructions and supporting files before activating it. Change `--agent` to your host, such as `claude-code`, `cursor`, or `gemini-cli`. Run `gh skill install --help` for the complete list. Use `--scope project` from your project for a project-level install, or `--dir <directory>` for a custom path. With Antigravity, start with a small selection to avoid context overload.
 
 #### If GitHub CLI cannot find a skill
+
+On the skill page, expand **Install from GitHub**. Under **Fetch it with
+Git**, copy the command into bash, zsh or PowerShell 7
+from your project. It creates a new review checkout and restores just the
+selected folder. Use a fresh directory if that checkout already exists.
+For a parent such as `game-development`, the Git command excludes nested
+skills such as `2d-games`. With a ZIP, leave out any subfolder containing
+its own `SKILL.md` unless you also chose and reviewed that skill.
+Review the entire folder, scripts, setup and licenses. Check for an existing
+copy before installing. Copy the whole skill folder into `.agents/skills/`
+or use the displayed local install command. Open a new Codex session to
+check the result. A local copy does not track future releases.
 
 A skill can exist at the selected tag even when an exact path reports a missing directory. The [repository contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) lists at most 1,000 entries per directory. Searching by name can also fail with “repository tree … is too large for full discovery”.
 
@@ -130,10 +162,15 @@ Review the changes before copying updated skill folders into your agent's direct
 For filtered, multi-skill installs, [prepare the GitHub release checkout](#prepare-the-github-release-checkout) and run the installer:
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0 --codex --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.2.0 --codex --skills brainstorming --dry-run
 ```
 
-Keep `AAS_SOURCE` set in the terminal when using other installer examples. Compare the tag and commit with the corresponding GitHub Release. The installer fetches the Git tag directly, so review the selected files and destination before repeating the command without `--dry-run`.
+Keep `AAS_SOURCE` set in the terminal when using other installer examples. Compare the tag and commit with the corresponding GitHub Release. A tag can move. Check the full commit printed by the preview against the release you trust. On current `main`, a tag alone is sufficient for an audit or preview. Installation requires an expected commit, supplied with `--commit` or pinned in the installer package. Older releases may only warn. Use the same `--tag` and `--commit <full-sha>` for the reviewed preview and for the install without `--dry-run`. A mismatch stops the install before it writes to a destination.
+
+On a release that includes technology filters, you can replace
+`--skills brainstorming` with `--category animation --tags tech-blender`
+in the preview. Use a matching installer and catalog revision. If the selected
+release has no technology tags, preview the exact skill IDs instead.
 
 #### Recover files after a directory update
 

@@ -1,6 +1,8 @@
 # 使用指南：如何实际使用这些技能
 
 > npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+>
+> `--dry-run` 只预览。请选齐要保留的技能，核对目标路径、替换项和移除项，再按[安装指南](getting-started.md)校验发布提交并安装。
 
 > **安装后感到困惑？**本指南将一步步指导你接下来该做什么。
 
@@ -12,13 +14,7 @@
 
 ### 你刚刚做了什么
 
-当你运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0` 或克隆仓库时，你：
-
-✅ **下载了 1,936+ 个技能文件**到你的计算机（默认路径：`~/.agents/skills/`；如果你使用了 `--path`，则是自定义路径如 `~/.agent/skills/`）
-✅ **使它们对你的 AI 助手可用**
-❌ **并未自动启用所有技能**（它们只是在那里等待使用）
-
-把它想象成安装一个工具箱。你现在拥有所有工具，但你需要为每项工作**选择使用哪些工具**。
+`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.2.0 --skills brainstorming --dry-run` 只预览所选技能的变更。请按[安装指南](getting-started.md)核对发布提交和目标目录，确认后再安装。安装完成后，助手可以找到所选技能。安装本身不会执行技能脚本。
 
 ---
 
@@ -54,13 +50,13 @@
 - `tailwind-patterns`
 - 等等
 
-这些是关于 Web 开发人员应该首先尝试哪些技能的**推荐**。它们已经安装了——你只需要**在你的提示词中使用它们**。
+这些是给 Web 开发人员的**推荐**。请先确认所需技能已经安装，再在提示词中使用。
 
-如果你想在 Antigravity 中一次只激活一个捆绑包，请使用激活脚本，而不是尝试直接调用捆绑包名称：
+如果你想在 Antigravity 中一次只激活一个捆绑包，请按[激活指南](agent-overload-recovery.md)分别预览。实际执行 `--clear` 时会归档整个活动目录。
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ---
@@ -331,7 +327,7 @@ AI: [创建测试，设置 CI/CD，部署到 Vercel]
 
 1. 尝试重启你的 IDE/CLI
 2. 检查安装路径是否与你的工具匹配
-3. 尝试显式路径：`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0 --claude`（或 `--cursor`、`--gemini` 等）
+3. 预览工具对应的路径：`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.2.0 --claude --skills brainstorming --dry-run`（或 `--cursor`、`--gemini` 等）
 
 ### "我可以一次将所有技能加载到模型中吗？"
 

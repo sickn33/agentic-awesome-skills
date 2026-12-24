@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T16:24:55.000Z",
+  "generatedAt": "2026-12-23T16:22:55.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -212,6 +212,7 @@
     "fda-medtech-auditor": "fda-medtech-compliance-auditor",
     "featured-tool-generator": "featured-tool-schema-generator",
     "ffmpeg-lufs-mastering": "ffmpeg-lufs-voiceover-mastering",
+    "ffmpeg-screen-polish": "ffmpeg-screen-recording-zoom-polish",
     "finishing-a-branch": "finishing-a-development-branch",
     "flatpak-exported-audit": "flatpak-exported-desktop-artifact-audit",
     "flatpak-sandbox-review": "flatpak-sandbox-permission-delta-review",
@@ -306,6 +307,7 @@
     "llm-application-assistant": "llm-application-dev-ai-assistant",
     "llm-application-agent": "llm-application-dev-langchain-agent",
     "llm-application-optimize": "llm-application-dev-prompt-optimize",
+    "local-video-sync": "local-video-multilang-dub-sync",
     "location-based-generator": "location-based-content-idea-generator",
     "mac-api-diagnostics": "mac-api-connection-diagnostics",
     "machine-learning-pipeline": "machine-learning-ops-ml-pipeline",
@@ -496,6 +498,7 @@
     "xdg-mime-testing": "xdg-mime-default-handler-resolution-testing",
     "xlsx-formula-verification": "xlsx-formula-cache-verification",
     "youtube-shorts-audit": "youtube-shorts-originality-firstframe-audit",
+    "ypipe-open-reasoning": "ypipe-open-medical-reasoning",
     "zk-proof-pipeline": "zk-proof-verification-pipeline",
     "shopify—development": "shopify-development"
   }

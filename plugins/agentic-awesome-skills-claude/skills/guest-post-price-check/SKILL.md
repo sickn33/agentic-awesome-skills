@@ -9,6 +9,9 @@ source_type: self
 date_added: "2026-11-29"
 author: WeCookFlow
 tags: [seo, backlinks, guest-posts, link-building, pricing, marketplaces, mcp]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1667e5720766bbec005086cf6442ed7e3e3ffea0/LICENSE-CONTENT"
+license_attribution: "Original guide by WeCookHub in PR #2612, integrated in PR #2636. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Guest Post Price Check

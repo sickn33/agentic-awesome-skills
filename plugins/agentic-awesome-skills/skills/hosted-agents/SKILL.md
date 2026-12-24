@@ -4,6 +4,9 @@ description: Build background agents in sandboxed environments. Use for hosted c
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/muratcankoylan/agent-skills-for-context-engineering/blob/be637bc39f1b1ffeaf91e9981bc884084a01aa6b/LICENSE"
+license_attribution: "Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/hosted-agents/SKILL.md)."
 ---
 
 # Hosted Agent Infrastructure

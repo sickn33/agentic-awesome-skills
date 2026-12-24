@@ -1,10 +1,13 @@
 ---
 name: webapp-testing
 description: To test local web applications, write native Python Playwright scripts.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/webapp-testing/LICENSE.txt
+  aas-license-attribution: Adapted for AAS. See LICENSE.txt for the original terms.
 ---
 
 # Web Application Testing

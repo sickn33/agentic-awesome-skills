@@ -4,6 +4,9 @@ description: "Build production-ready gRPC services in Go with mTLS, streaming, a
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3e0c2fc3f28289943f8086358d1526a6f8d6511b/LICENSE"
+license_attribution: "Original guide by HuynhNhatKhanh in PR #135 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # gRPC Golang (gRPC-Go)

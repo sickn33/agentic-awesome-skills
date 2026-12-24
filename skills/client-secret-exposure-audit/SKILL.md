@@ -9,6 +9,9 @@ date_added: "2026-09-10"
 author: siddanta-ar1
 tags: [security, secrets, owasp, reconnaissance, web, headers]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6f369937a581d84f89c9666c896135f2f5c00cce/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1422. Code and third-party material have separate terms."
 ---
 
 # Client-Side Secret & Sensitive-File Exposure Audit

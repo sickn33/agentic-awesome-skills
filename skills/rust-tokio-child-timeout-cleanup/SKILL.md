@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-03"
 author: ShianMike
 tags: [rust, tokio, child-process, timeout, cancellation]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8473c8cb559a530b2ce2455c5ebc232a44c2517f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2772. Code and third-party material have separate terms."
 ---
 
 # Rust Tokio child timeout cleanup

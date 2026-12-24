@@ -4,6 +4,9 @@ description: "This skill enforces Sentry's blog writing standards across every p
 risk: critical
 source: community
 date_added: '2026-03-06'
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/blog-writing-guide/SKILL.md)."
 ---
 
 # Sentry Blog Writing Skill

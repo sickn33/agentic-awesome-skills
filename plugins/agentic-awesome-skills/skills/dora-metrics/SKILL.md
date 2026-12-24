@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-16"
 author: abhishekpathakk
 tags: [dora, devops, ci-cd, delivery-metrics, sre]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/3277"
 ---
 
 # DORA Metrics

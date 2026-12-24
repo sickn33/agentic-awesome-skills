@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest';
 import Sponsors from '../Sponsors';
 
 describe('sponsors page', () => {
+  it('links both Thordata controls to the Sponsors campaign', () => {
+    render(<Sponsors />);
+    const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Sponsors';
+    for (const name of ['Thordata', 'Explore Thordata →']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
   it('recognizes all six OSS programs with official links and locally served marks', () => {
     render(<Sponsors />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sponsors & Supporters');
@@ -15,9 +25,9 @@ describe('sponsors page', () => {
       'https://snyk.io/open-source/',
       'https://www.atlascloud.ai/oss-program',
       'https://www.browserstack.com/open-source',
-      'https://bf16.ai',
+      'https://bf16.ai/?ref=waktwvfb',
     ];
-    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai');
+    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai/?ref=waktwvfb');
     sponsors.forEach((article, index) => {
       expect(within(article).getByRole('link')).toHaveAttribute('href', urls[index]);
       expect(within(article).getByRole('img').getAttribute('src')).toMatch(/^\/sponsors\//);

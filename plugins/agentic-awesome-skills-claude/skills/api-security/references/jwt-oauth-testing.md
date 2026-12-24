@@ -104,7 +104,7 @@ new_token = jwt.encode(payload, 'lab-secret', algorithm='HS256')
 
 ```bash
 # JWT 测试
-pip install jwt-tool pyjwt
+# 使用已审阅、预先安装好的 jwt_tool 与 PyJWT；发行渠道未经验证，本参考不提供安装命令
 
 # OAuth 测试
 # Burp Suite + OAuth Scanner 扩展

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [rust, tree-sitter, ast, queries, syntax-analysis, utf-8]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cedcdc4f7d98581a0f406bead9f5d15e392b43ca/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2700. Code and third-party material have separate terms."
 ---
 
 # Rust Tree-sitter Queries

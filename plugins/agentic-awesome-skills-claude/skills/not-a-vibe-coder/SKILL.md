@@ -4,6 +4,9 @@ description: Turns vague prompts into 8 structured planning files for brand new 
 source: community
 date_added: "2026-06-12"
 risk: critical
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b0fc3b9790ff32cd6953f2b3cb7efcf2bd900fd9/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #673. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Not-a-Vibe-Coder

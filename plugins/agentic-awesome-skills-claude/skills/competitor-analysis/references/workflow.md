@@ -395,7 +395,7 @@ Capture homepage hero screenshot for each competitor:
 ```bash
 node {SKILL_DIR}/scripts/capture_screenshots.mjs {OUTPUT_DIR} --mode remote --allow-browser --concurrency 1
 ```
-Requires the `browse` CLI (`npm install -g browse`). `--mode remote` drives a Browserbase session (the script passes `--remote` on each `browse` command); use `--mode local` for local Chrome. Writes one PNG per competitor to `{OUTPUT_DIR}/screenshots/{slug}-hero.png`. `compile_report.mjs` auto-embeds the hero in the per-competitor HTML page when present.
+Use the separately verified local Browserbase `browse` CLI. Never install a package based on the executable name alone. Confirm the provider, public targets and cost before remote capture. `--mode remote` drives a Browserbase session (the script passes `--remote` on each `browse` command); use `--mode local` for local Chrome. Writes one PNG per competitor to `{OUTPUT_DIR}/screenshots/{slug}-hero.png`. `compile_report.mjs` auto-embeds the hero in the per-competitor HTML page when present.
 
 Cost: ~10-20s per competitor (serial). Total for 5 competitors ≈ 60s.
 

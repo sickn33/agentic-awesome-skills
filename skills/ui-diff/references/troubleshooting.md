@@ -22,7 +22,9 @@ Symptoms seen when running ui-diff on real apps, and what to do. Logs are in `.u
 - Turbopack does not accept symlinked `node_modules`, so worktrees get hard-linked copies of an
   existing install instead: install your checkout's dependencies first (CI does) and a worktree
   whose lockfile matches needs no install of its own. Hard links need the worktrees (system temp
-  directory) on the same file system as the checkout; otherwise the files are copied.
+  directory) on the same file system as the checkout; otherwise the files are copied. When the
+  lockfile differs from your checkout, the worktree needs an install: pass `--install-deps` (or
+  install the dependencies yourself first).
 
 ## "No UI changes" or files listed as `unmatched`
 
@@ -54,9 +56,21 @@ Pages taller than `capture.maxHeight` (4000 px) are cut; the report and the comm
 
 ## Chromium
 
-- First run downloads Chromium (~150 MB). Offline or behind a proxy: set `HTTPS_PROXY`, or a mirror
-  with `PLAYWRIGHT_DOWNLOAD_HOST`, or use an installed Chrome with `UI_DIFF_BROWSER_CHANNEL=chrome`.
-- Linux without browser libraries: `npx --prefix <skill folder> playwright install --with-deps chromium`.
+- ui-diff never downloads Chromium during a command: a run whose browser is missing stops with the
+  command that installs it. Run `node "<skill folder>/bin/ui-diff.mjs" setup --browser` once (~150 MB).
+  Offline or behind a proxy: set `HTTPS_PROXY`, or a mirror with `PLAYWRIGHT_DOWNLOAD_HOST`.
+- Linux without browser libraries: `node "<skill folder>/bin/ui-diff.mjs" setup --browser --with-deps`.
+- No download at all: use an installed browser with `UI_DIFF_BROWSER_CHANNEL=chrome` (or
+  `browser.channel`), or point `UI_DIFF_CHROMIUM_PATH` at a Chromium build.
+
+## Dependencies
+
+- A worktree that has to install the app's dependencies stops before installing and names the
+  command, unless the run is started with `--install-deps` for a reviewed lockfile.
+  Without one, prepare dependencies separately and set `"install": false`. Install your checkout's dependencies first and a worktree
+  whose lockfile matches reuses them without installing anything.
+- The skill's own dependencies are installed only by `setup --wrapper` (locked `npm ci`, then build);
+  the wrapper never installs them on its own.
 
 ## Publishing
 

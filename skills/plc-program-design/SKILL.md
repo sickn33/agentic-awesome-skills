@@ -4,6 +4,8 @@ description: "Use when designing a PLC program or verifying AI-written PLC code:
 risk: none
 source: self
 date_added: 2026-11-26
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2605"
 ---
 
 # PLC Program Design: five gated stages

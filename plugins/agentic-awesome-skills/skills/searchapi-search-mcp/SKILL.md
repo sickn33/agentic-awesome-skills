@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-25"
 author: gabsferreira
 tags: [mcp, web-search, serp, news, scholar, research, citations]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/9a45122b77b84d6bf125fbe89dbcdba2b7dfbfad/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2504. Code and third-party material have separate terms."
 ---
 
 # SearchApi Search MCP

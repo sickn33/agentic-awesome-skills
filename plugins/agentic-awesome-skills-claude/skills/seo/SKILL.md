@@ -6,6 +6,9 @@ source: "https://github.com/AgriciDaniel/claude-seo"
 date_added: "2026-03-21"
 user-invokable: true
 argument-hint: "[command] [url]"
+license: MIT
+license_source: "https://github.com/agricidaniel/claude-seo/blob/eba939c1a390fca5551bf5b1daa269206bde00f7/LICENSE"
+license_attribution: "Adapted for AAS from agricidaniel/claude-seo (seo/SKILL.md)."
 ---
 
 # SEO: Universal SEO Analysis Skill

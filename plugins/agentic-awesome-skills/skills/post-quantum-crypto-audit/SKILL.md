@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-03"
 author: ShianMike
 tags: [security, cryptography, post-quantum, nist, migration, tls]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5c25dcc23ce21286c814469723bb1a909534b5b2/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2774. Code and third-party material have separate terms."
 ---
 
 # Post-quantum cryptography audit and migration

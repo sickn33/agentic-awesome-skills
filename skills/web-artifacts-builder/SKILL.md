@@ -4,6 +4,9 @@ description: "Create React frontend artifacts and bundle a reviewed project into
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/web-artifacts-builder/LICENSE.txt"
+license_attribution: "Adapted for AAS. The bundled component archive may have separate terms."
 ---
 
 # Web Artifacts Builder

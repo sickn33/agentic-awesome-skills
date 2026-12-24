@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: Koushik-Katkam
 tags: [unicode, forms, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ff2314c136b7035a1d0988e0bf31a3a8440be0b8/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2834. Code and third-party material have separate terms."
 ---
 
 # Unicode Grapheme Limit Testing

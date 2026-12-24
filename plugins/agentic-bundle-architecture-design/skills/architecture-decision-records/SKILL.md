@@ -1,10 +1,13 @@
 ---
 name: architecture-decision-records
 description: Comprehensive patterns for creating, maintaining, and managing Architecture Decision Records (ADRs) that capture the context and rationale behind significant technical decisions.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/architecture-decision-records/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 # Architecture Decision Records

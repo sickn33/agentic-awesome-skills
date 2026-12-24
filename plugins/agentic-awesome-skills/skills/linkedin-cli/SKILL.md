@@ -4,6 +4,8 @@ description: "Use when automating LinkedIn via CLI: fetch profiles, search peopl
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/131"
 ---
 
 ## Detailed Guide

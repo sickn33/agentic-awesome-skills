@@ -1,6 +1,8 @@
 # Claude Code 技能
 
 > AAS Core 及其目录通过 GitHub Releases 分发，`aas_core` 的 npm 发布已永久停用。要搜索完整目录并预览项目技能计划，请先[准备发布版检出](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout)，再按[Claude Code 完整设置指南](https://aaskills.tech/docs/claude-code-skills/)预览并批准本地 MCP 配置、验证连接、审查技能 ID 和安装预览。已知所需技能时，可使用下面的直接安装方式。
+>
+> `--dry-run` 只预览。请选齐要保留的技能，核对目标路径、替换项和移除项，再按[安装指南](getting-started.md)校验发布提交并安装。
 
 如果您正在寻找可以从 GitHub 安装的 **Claude Code 技能**，此仓库旨在帮助您从首次克隆到快速上手第一个有用的提示词。
 
@@ -22,7 +24,7 @@ Agentic Awesome Skills 为 Claude Code 用户提供了一个可安装的 `SKILL.
 ### 选项 A：安装程序 CLI
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.9.0 --claude
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.2.0 --claude --skills brainstorming --dry-run
 ```
 
 ### 选项 B：Claude Code 插件市场

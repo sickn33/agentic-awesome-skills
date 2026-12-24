@@ -4,6 +4,9 @@ description: "Modo Elite Coder + UX Pixel-Perfect otimizado especificamente para
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/be8d2847341575172aaf5f42c91776325a595893/LICENSE"
+license_attribution: "Guide submitted by fernandorych in PR #109. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # @nerdzao-elite-gemini-high

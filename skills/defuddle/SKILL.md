@@ -4,6 +4,9 @@ description: Extract clean markdown content from web pages using Defuddle CLI, r
 risk: critical
 source: "https://github.com/kepano/obsidian-skills"
 date_added: "2026-03-21"
+license: MIT
+license_source: "https://github.com/obsidianmd/obsidian-skills/blob/bb9ec95e1b59c3471bd6fd77a78a4042430bfac3/LICENSE"
+license_attribution: "Guide adapted for AAS from obsidianmd/obsidian-skills. Original: https://github.com/obsidianmd/obsidian-skills/blob/bb9ec95e1b59c3471bd6fd77a78a4042430bfac3/skills/defuddle/SKILL.md. See LICENSE."
 ---
 
 # Defuddle

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [netcdf, cf-conventions, xarray, cftime, climate, time-coordinates]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2d650025b49ca417566d7a00f654ac2b04bda9a5/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2688. Code and third-party material have separate terms."
 ---
 
 # NetCDF CF Time Audit

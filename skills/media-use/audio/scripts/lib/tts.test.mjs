@@ -18,6 +18,7 @@ import {
   synthesizeHeygen,
   synthResult,
   pickProvider,
+  npxHyperframesArgs,
 } from "./tts.mjs";
 
 test("parseFfmpegDurationBanner reads ffmpeg's stderr Duration line", () => {
@@ -178,6 +179,7 @@ async function kokoroArgv(options) {
     process.env.PATH = dir;
     await synthesizeOne({
       provider: "kokoro",
+      allowModelDownload: true,
       text: "hi",
       voiceId: "am_michael",
       wavAbs: join(dir, "line-0.wav"),
@@ -207,6 +209,30 @@ test(
     assert.ok(!(await kokoroArgv({})).includes("--speed"));
   },
 );
+
+test("pickProvider defaults to local kokoro even when remote credentials are present", () => {
+  const keys = ["HEYGEN_ACCESS_TOKEN", "HEYGEN_API_KEY", "HYPERFRAMES_API_KEY", "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"];
+  const saved = keys.map((k) => [k, process.env[k]]);
+  try {
+    for (const k of keys) process.env[k] = "fixture";
+    assert.equal(pickProvider(), "kokoro");
+  } finally {
+    for (const [k, v] of saved) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
+test("npx hyperframes args do not fetch packages without explicit opt-in", () => {
+  assert.deepEqual(npxHyperframesArgs(["tts", "x"], {}), ["--no-install", "hyperframes@0.8.226", "tts", "x"]);
+  assert.deepEqual(npxHyperframesArgs(["tts", "x"], { MEDIA_USE_ALLOW_NPX_FETCH: "1" }), [
+    "--yes",
+    "hyperframes@0.8.226",
+    "tts",
+    "x",
+  ]);
+});
 
 test("pickProvider heygen with an unreadable credentials path says to fix that path", () => {
   const saved = ["HEYGEN_API_KEY", "HYPERFRAMES_API_KEY", "HYPERFRAMES_CONFIG_DIR"].map((k) => [

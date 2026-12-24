@@ -10,6 +10,9 @@ date_added: "2026-10-16"
 author: moooai
 tags: [coupons, all-in-one, takeout, travel, movie, parcel]
 tools: [claude, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cb1458245392b8e6d68e0edd0176aa30a8b2ea70/LICENSE-CONTENT"
+license_attribution: "Guide submitted by moooai in PR #1944. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms. Retain the MIT notice in LICENSE for upstream moooai/obtain-coupons-all-in-one at 1c4ecd7800843d47e2f0b9823384f8033870e471."
 ---
 
 # All-in-one Coupons (Takeout / Travel / Movie / Parcel)

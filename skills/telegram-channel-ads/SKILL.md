@@ -9,6 +9,9 @@ date_added: "2026-10-07"
 author: Courier-Britva
 tags: [telegram, advertising, influencer-marketing, media-buying, cpm, marketing]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2b0707b1a7d54364f5bd67f1dc61f4c20154bd3e/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1825. Code and third-party material have separate terms."
 ---
 
 # Telegram Channel Ads

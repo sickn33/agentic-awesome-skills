@@ -2,18 +2,20 @@
 
 Reproducible definition of the media-use usage dashboard. The dashboard answers
 "how much is media-use used, for what, is reuse working, and what can't it
-satisfy" from the telemetry `scripts/lib/telemetry.mjs` already emits. Build it
+satisfy" from events emitted only after opt-in by `scripts/lib/telemetry.mjs`. Build it
 in an authorized HyperFrames analytics project; this doc is the source of truth
 so it can be recreated. Local complement: `resolve --stats` (same questions,
 from `.media/` + `~/.media`, no dashboard access needed).
 
 ## Identity (see `scripts/lib/telemetry.mjs`)
 
-Events attribute to the **same person as the hyperframes CLI and studio**
-— the shared install id in `~/.hyperframes/config.json` (`anonymousId`), stitched
-to the HeyGen account (`$identify`, `distinct_id` = email/username) on sign-in.
-Not fully anonymous by design; pseudonymous before sign-in, account-linked after.
-`$ip:null`. Opt-out: `HYPERFRAMES_NO_TELEMETRY=1` / `DO_NOT_TRACK=1` (also CI, dev).
+Telemetry is **opt-in** (`MEDIA_USE_TELEMETRY=1`) and anonymized: each process
+uses a random ephemeral id, never the shared `~/.hyperframes/config.json`
+install id, and never calls `$identify` or looks up HeyGen account/profile data.
+The helper sends no email or username. Network connections still expose the client address to the recipient. Without the opt-in, nothing is read,
+created, written, or sent. Opt-out (all win over opt-in):
+`HYPERFRAMES_NO_TELEMETRY=1` / `DO_NOT_TRACK=1` (also CI, dev, shared
+`telemetryEnabled: false`).
 
 ## Event catalog (verified present in-project)
 

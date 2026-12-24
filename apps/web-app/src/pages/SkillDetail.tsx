@@ -5,14 +5,18 @@ import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
+import { categoryLabel, technologyLabel } from '../utils/catalogCategories';
 import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, toIndexableRoutePath } from '../utils/seo';
 import { remarkSkillReferences, reviewedTargets } from '../utils/skillReferences.js';
 import { getSkillMarkdownCandidateUrls } from '../utils/publicAssetUrls';
 import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
 import { getSkillNavigation, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
-import { catalogVersion, skillBundleUrl } from '../utils/catalogRelease';
+import { catalogVersion, skillBundleUrl, webSkillCommit } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
+import { buildSimilarSkills, relatedTask } from '../utils/similarSkills.js';
+import { exampleForSkill } from '../utils/skillDescription.js';
 import { SkillRequirements } from '../components/SkillRequirements';
+import { RepositoryInstall } from '../components/RepositoryInstall';
 import remarkGfm from 'remark-gfm';
 import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
 
@@ -88,6 +92,23 @@ interface RouteParams {
 
 export function SkillDetail(): React.ReactElement {
   const { id } = useParams<RouteParams>();
+  return <SkillContent key={id} id={id} />;
+}
+
+// A direct link can load before the lazy Markdown renderer is ready.
+// Mount alongside the resolved text so the section exists before scrolling.
+function SkillSectionJump() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    try {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView?.();
+    } catch { /* An invalid URL fragment has no in-page target. */ }
+  }, [hash]);
+  return null;
+}
+
+function SkillContent({ id }: { id?: string }): React.ReactElement {
   const location = useLocation();
   const backToCatalog = catalogReturnTo(location.state);
   const { skills, stars, loading: contextLoading, error: catalogError, refreshSkills } = useSkills();
@@ -97,7 +118,14 @@ export function SkillDetail(): React.ReactElement {
   const [copiedFull, setCopiedFull] = useState(false);
   const copyTimers = useRef<Partial<Record<'prompt' | 'full', ReturnType<typeof setTimeout>>>>({});
   const mounted = useRef(false);
-  const [copyError, setCopyError] = useState('');
+  const [copyFallback, setCopyFallback] = useState('');
+  const manualCopy = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (copyFallback) {
+      manualCopy.current?.focus();
+      manualCopy.current?.select();
+    }
+  }, [copyFallback]);
   const [error, setError] = useState<string | null>(null);
   const [customContext, setCustomContext] = useState('');
   const [retryToken, setRetryToken] = useState(0);
@@ -124,11 +152,12 @@ export function SkillDetail(): React.ReactElement {
   const communityCount = useMemo(() => (id ? stars[id] || 0 : 0), [stars, id]);
   const { frontmatter, body: markdownBody } = useMemo(() => splitFrontmatter(content), [content]);
   const frontmatterRows = useMemo(() => parseFrontmatterRows(frontmatter), [frontmatter]);
+  const catalogIds = useMemo(() => new Set(skills.map(entry => entry.id)), [skills]);
   const references = useMemo(() => ({
     source: skill?.id || '',
-    catalog: reviewedTargets(skill?.id || '', new Set(skills.map(entry => entry.id))),
+    catalog: reviewedTargets(skill?.id || '', catalogIds),
     base: new URL('skill/', document.querySelector('base')?.href || new URL(import.meta.env.BASE_URL, window.location.origin)).href,
-  }), [skill, skills]);
+  }), [skill, catalogIds]);
   const { headings: headingLinks, linked } = useMemo(
     () => getSkillNavigation(markdownBody, references), [markdownBody, references],
   );
@@ -136,21 +165,12 @@ export function SkillDetail(): React.ReactElement {
     () => skill ? getRelatedSeoLandingPagesForSkill(skill) : [],
     [skill],
   );
-  const recommendedSkills = useMemo(() => {
-    if (!skill) return [];
-    const tags = new Set(skill.tags || []);
-    return skills
-      .filter((candidate) => candidate.id !== skill.id && !linked.has(candidate.id))
-      .map((candidate) => ({
-        skill: candidate,
-        score: (candidate.category === skill.category ? 2 : 0)
-          + (candidate.tags || []).filter((tag) => tags.has(tag)).length,
-      }))
-      .filter((candidate) => candidate.score > 0)
-      .sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name))
-      .slice(0, 3)
-      .map((candidate) => candidate.skill);
-  }, [skill, skills, linked]);
+  const findSimilar = useMemo(() => buildSimilarSkills(skills), [skills]);
+  const recommendedSkills = useMemo(
+    () => skill ? findSimilar(skill.id, linked) : [], [skill, linked, findSimilar],
+  );
+  const alternative = skill && relatedTask(skill.id, catalogIds);
+  const example = skill && exampleForSkill(skill.id);
 
   useEffect(() => {
     if (contextLoading || !skill) return;
@@ -214,13 +234,13 @@ export function SkillDetail(): React.ReactElement {
   }, []);
 
   const copyText = async (text: string, markCopied: (value: boolean) => void, kind: 'prompt' | 'full') => {
-    setCopyError('');
+    setCopyFallback('');
     markCopied(false);
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       if (mounted.current) {
-        setCopyError('Clipboard unavailable. Select and copy the text directly from this page.');
+        setCopyFallback(text);
       }
       return;
     }
@@ -252,12 +272,30 @@ export function SkillDetail(): React.ReactElement {
   };
 
   if (!contextLoading && !skill) {
+    // Removed Office bundles have no equivalent replacement. Offer a
+    // search for the format, while keeping the original URL a real 404.
+    const format = !catalogError && (id === 'pptx-official' || id === 'docx-official')
+      ? id.slice(0, 4)
+      : '';
     return (
       <div className="relative flex min-h-[55vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_52%)] dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_55%)]" />
         <div className="relative">
-          <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">Error Loading Skill</h2>
-          <p className="text-slate-600 dark:text-slate-400">{catalogError ? 'The catalog could not be loaded. Please try again.' : 'Skill not found in registry.'}</p>
+          <h1 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">
+            {catalogError ? 'Error Loading Skill' : 'Skill not found'}
+          </h1>
+          {format ? (
+            <p className="text-slate-600 dark:text-slate-400">
+              This skill was removed from the catalog.{' '}
+              <Link className="underline underline-offset-4" to={`/core/?q=${format}`}>
+                Find other {format.toUpperCase()} skills
+              </Link>
+            </p>
+          ) : (
+            <p className="text-slate-600 dark:text-slate-400">
+              {catalogError ? 'The catalog could not be loaded. Please try again.' : 'Check the skill ID or search the catalog for a similar task.'}
+            </p>
+          )}
           {catalogError && (
             <button type="button" onClick={() => void refreshSkills()} className="mt-5 inline-flex rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white">
               Retry loading catalog
@@ -291,6 +329,7 @@ export function SkillDetail(): React.ReactElement {
         <Icon name="alertTriangle" size={48} className="mx-auto mb-4 h-12 w-12 text-red-500" />
         <h2 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">Failed to Load Content</h2>
         <p className="text-slate-500 mt-2">{error || 'Skill details could not be loaded.'}</p>
+        {skill && <RepositoryInstall skill={skill} />}
         <button
           onClick={() => setRetryToken((value) => value + 1)}
           className="mt-6 inline-flex items-center justify-center rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
@@ -319,9 +358,15 @@ export function SkillDetail(): React.ReactElement {
         <div className="skill-detail__summary">
           <div className="flex-1">
             <div className="skill-detail__meta">
-              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
-                {skill.category}
-              </span>
+              <Link to={`/core/?category=${encodeURIComponent(skill.category)}`}
+                className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 hover:underline dark:bg-teal-900/50 dark:text-teal-300">
+                {categoryLabel(skill.category)}
+              </Link>
+              {skill.technologies?.map((technology) => (
+                <Link key={technology} className="text-xs underline underline-offset-4" to={`/core/?technology=${encodeURIComponent(technology)}`}>
+                  {technologyLabel(technology)}
+                </Link>
+              ))}
               {skill.source && (
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {skill.source}
@@ -342,6 +387,10 @@ export function SkillDetail(): React.ReactElement {
             <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
               {skill.description}
             </p>
+            {alternative && <p><Link className="mt-3 inline-block underline underline-offset-4" to={`/skill/${alternative.id}/`} state={catalogNavigationState(location)}>{alternative.label}</Link></p>}
+            {example && (
+              <Link className="mt-3 inline-block underline underline-offset-4" to={example.path}>{example.label}</Link>
+            )}
           </div>
 
           <div className="skill-detail__actions">
@@ -352,7 +401,7 @@ export function SkillDetail(): React.ReactElement {
               className="flex min-w-[148px] items-center justify-center space-x-2 rounded-full border border-teal-700 px-4 py-2.5 font-medium text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-400 dark:text-teal-200 dark:hover:bg-teal-950/40"
             >
               <Icon name="check" size={16} />
-              <span>{skill && shortlistIds.includes(skill.id) ? 'In Shortlist' : 'Add to Shortlist'}</span>
+              <span>{skill && shortlistIds.includes(skill.id) ? 'Remove from shortlist' : 'Add to Shortlist'}</span>
             </button>
             <button
               onClick={copyToClipboard}
@@ -361,7 +410,7 @@ export function SkillDetail(): React.ReactElement {
               {copied
                 ? <Icon name="check" size={16} className="h-4 w-4 text-green-600 dark:text-green-400" />
                 : <Icon name="copy" size={16} className="h-4 w-4" />}
-              <span>{copied ? 'Copied!' : 'Copy @Skill'}</span>
+              <span aria-live="polite">{copied ? 'Copied!' : 'Copy prompt'}</span>
             </button>
             <button
               onClick={copyFullToClipboard}
@@ -370,7 +419,7 @@ export function SkillDetail(): React.ReactElement {
               {copiedFull
                 ? <Icon name="check" size={16} className="h-4 w-4 text-green-400" />
                 : <Icon name="fileCode" size={16} className="h-4 w-4" />}
-              <span>{copiedFull ? 'Copied SKILL.md!' : 'Copy SKILL.md'}</span>
+              <span aria-live="polite">{copiedFull ? 'Copied SKILL.md!' : 'Copy SKILL.md'}</span>
             </button>
           </div>
         </div>
@@ -382,7 +431,7 @@ export function SkillDetail(): React.ReactElement {
               Canonical skill ID
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Give this exact ID to your agent when it selects an AAS Core stack, or use it when reviewing a proposed stack. Workbench reviews completed stack and plan artifacts; it does not compose or install them.
+              Give this ID to your agent for an <Link className="underline underline-offset-4" to="/aas-core/#connect">AAS Core selection</Link>. If the official plugin only lists the skill, review its GitHub files separately. Workbench reviews completed stack and plan artifacts.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <code className="inline-block border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-sm text-slate-50">
@@ -392,17 +441,24 @@ export function SkillDetail(): React.ReactElement {
                 to={toIndexableRoutePath('/workbench')}
                 className="inline-flex items-center border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50 dark:border-teal-400 dark:text-teal-200 dark:hover:bg-teal-950/40"
               >
-                Review Core artifacts
+                Review a stack in Workbench
               </Link>
             </div>
           </div>
 
-          {copyError ? <p role="alert">{copyError}</p> : null}
+          <RepositoryInstall skill={skill} />
+          {shortlistIds.includes(skill.id) && <Link className="mb-4 inline-block underline underline-offset-4" to="/core/?scope=shortlist#shortlist-review">
+            Review my shortlist ({shortlistIds.length})
+          </Link>}
+          {copyFallback && <div>
+            <p role="alert">Clipboard unavailable. Select and copy the text below.</p>
+            <textarea className="w-full" aria-label="Text to copy" rows={4} readOnly ref={manualCopy} value={copyFallback} />
+          </div>}
           <label htmlFor="context" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
             Interactive Prompt Builder (Optional)
           </label>
           <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-            Add specific details below (e.g. &quot;Use React 19 and Tailwind&quot;). Copy @Skill attaches your context. Copy SKILL.md copies the original file only.
+            Add specific details below (e.g. &quot;Use React 19 and Tailwind&quot;). Copy prompt includes your task and the skill name. Copy SKILL.md copies the original file only.
           </p>
           <textarea
             id="context"
@@ -410,13 +466,13 @@ export function SkillDetail(): React.ReactElement {
             className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             placeholder="Type your specific task requirements here..."
             value={customContext}
-            onChange={(e) => setCustomContext(e.target.value)}
+            onChange={(e) => { setCustomContext(e.target.value); setCopied(false); setCopyFallback(''); }}
           />
           <section className="skill-requirements-panel" aria-label="Setup and provenance">
             <h2>Before you use this skill</h2>
             <SkillRequirements skill={skill} />
-            <a href={skillBundleUrl(skill.path)}>Browse all skill files · v{catalogVersion}</a>
-            <p>Copy SKILL.md includes the original file only, without your optional prompt context. Linked scripts, templates, and references open in the same repository release.</p>
+            <a href={skillBundleUrl(skill.path)}>Browse all skill files · {webSkillCommit(skill.path)?.slice(0, 7) ?? 'v' + catalogVersion}</a>
+            <p>Copy SKILL.md includes the original file only, without your optional prompt context. Bundled files open at the source revision shown above.</p>
           </section>
         </div>
       </div>
@@ -468,6 +524,7 @@ export function SkillDetail(): React.ReactElement {
               >
                 {markdownBody}
               </Markdown>
+              <SkillSectionJump />
             </Suspense>
           </div>
         </article>
@@ -480,7 +537,7 @@ export function SkillDetail(): React.ReactElement {
           ) : <p>Skill documentation</p>}
           <dl>
             <div><dt>Canonical ID</dt><dd>{skill.id}</dd></div>
-            <div><dt>Category</dt><dd>{skill.category}</dd></div>
+            <div><dt>Category</dt><dd>{categoryLabel(skill.category)}</dd></div>
             <div><dt>Risk</dt><dd>{skill.risk || 'unknown'}</dd></div>
             {skill.source && <div><dt>Source</dt><dd>{skill.source}</dd></div>}
             {skill.date_added && <div><dt>Added</dt><dd>{skill.date_added}</dd></div>}
@@ -498,14 +555,14 @@ export function SkillDetail(): React.ReactElement {
                 Place @{skill.name} in the larger AAS catalog
               </h2>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                These entry points connect this skill to installable agentic skills, the GitHub repository, and focused plugin packs.
+                Check the project source, compare packs or find another skill for the same task.
               </p>
             </div>
             <Link
-              to={toIndexableRoutePath('/topics/github-ai-skills-repository')}
+              to="/plugins/"
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              GitHub skills guide
+              Browse packs
             </Link>
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -538,7 +595,7 @@ export function SkillDetail(): React.ReactElement {
           <div className="mt-5 grid gap-3 md:grid-cols-3">
             {recommendedSkills.map((recommended) => (
               <Link key={recommended.id} to={toIndexableRoutePath(`/skill/${recommended.id}`)} state={catalogNavigationState(location)} className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-950 dark:to-slate-900 dark:hover:border-slate-600">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{recommended.category}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{categoryLabel(recommended.category)}</p>
                 <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100">@{recommended.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{recommended.description}</p>
               </Link>

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-16"
 author: josselinlbe
 tags: [mcp, amazon, price-tracking, price-history, ecommerce, alerts]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d8953a1aa9b5cbfdaef510d697395db80fd56e9a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by josselinlbe in PR #2362. Code, cited works and third-party material have separate terms."
 ---
 
 # Asin MCP

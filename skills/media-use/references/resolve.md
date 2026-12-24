@@ -3,7 +3,7 @@
 # Resolve — command, flags, reuse, adopt, inventory
 
 ```bash
-npx hyperframes media-use resolve --type <type> --intent "<description>" --project <dir>
+hyperframes media-use resolve --type <type> --intent "<description>" --project <dir>
 ```
 
 Returns one line: `resolved <id> → <path> (<type>, <metadata>)`
@@ -27,31 +27,31 @@ A weak match is still returned, with a `media-use: low-confidence match` line on
 
 ```bash
 # Background music
-npx hyperframes media-use resolve --type bgm --intent "upbeat tech launch" --project .
+hyperframes media-use resolve --type bgm --intent "upbeat tech launch" --project .
 # → resolved bgm_001 → .media/audio/bgm/bgm_001.mp3 (bgm, 25s)
 
 # Sound effect
-npx hyperframes media-use resolve --type sfx --intent "whoosh" --project .
+hyperframes media-use resolve --type sfx --intent "whoosh" --project .
 # → resolved sfx_001 → .media/audio/sfx/sfx_001.mp3 (sfx, 0.57s)
 
 # Image
-npx hyperframes media-use resolve --type image --intent "gradient tech background" --project .
+hyperframes media-use resolve --type image --intent "gradient tech background" --project .
 # → resolved image_001 → .media/images/image_001.jpg (image)
 
 # Icon
-npx hyperframes media-use resolve --type icon --intent "rocket" --project .
+hyperframes media-use resolve --type icon --intent "rocket" --project .
 # → resolved icon_001 → .media/images/icon_001.png (icon, transparent)
 
 # Brand logo (official mark — never redrawn by hand)
-npx hyperframes media-use resolve --type logo --entity linkedin --intent "LinkedIn logo" --project .
+hyperframes media-use resolve --type logo --entity linkedin --intent "LinkedIn logo" --project .
 # → resolved logo_001 → .media/images/logo_001.svg (logo, official mark)
 
 # Color grade block
-npx hyperframes media-use resolve --type grade --intent "warm daylight" --project . --json
+hyperframes media-use resolve --type grade --intent "warm daylight" --project . --json
 # → {"ok":true,"preset":"warm-daylight","grading":{"preset":"warm-daylight","intensity":1},...}
 
 # LUT file
-npx hyperframes media-use resolve --type lut --intent "teal orange blockbuster" --project .
+hyperframes media-use resolve --type lut --intent "teal orange blockbuster" --project .
 # → resolved lut_001 → .media/luts/lut_001.cube (lut)
 ```
 
@@ -80,7 +80,7 @@ npx hyperframes media-use resolve --type lut --intent "teal orange blockbuster" 
 Before resolving bgm/sfx/image/icon/logo/grade/lut, **check what already exists and reuse it when it fits.** media-use does not semantically match for you — you are the judge. It surfaces candidates; you decide.
 
 ```bash
-npx hyperframes media-use resolve --type bgm --intent "upbeat tech launch" --candidates --project .
+hyperframes media-use resolve --type bgm --intent "upbeat tech launch" --candidates --project .
 #   [project] upbeat tech launch (25s, heygen.audio.sounds)
 #           .media/audio/bgm/bgm_001.wav
 #   [global]  energetic tech intro (22s, heygen.audio.sounds)
@@ -93,13 +93,13 @@ Read the list and judge semantic fit yourself — "upbeat tech launch" ≈ "ener
 - **A global candidate fits** → `resolve --type bgm --reuse <sha>` copies it into this project (self-contained render) and records it.
 - **Nothing fits** → resolve fresh (`--type ... --intent ...`).
 
-**Trust guardrail — when unsure, resolve fresh.** A redundant download is cheap; shipping the wrong asset is not. Judge fit from description + prompt + type + duration/dims. For **brand/entity** assets, reuse a _global_ candidate only when the entity matches exactly — the global cache aggregates every project you have worked on, so a `--candidates` list can surface another client's brand mark and its prompt text. Never reuse a cross-project brand asset on a loose match.
+**When unsure, check the candidate before reuse.** Confirm the provider, data shared, destination and cost before a new download. Judge fit from description + prompt + type + duration/dims. For **brand/entity** assets, reuse a _global_ candidate only when the entity matches exactly — the global cache aggregates every project you have worked on, so a `--candidates` list can surface another client's brand mark and its prompt text. Never reuse a cross-project brand asset on a loose match.
 
 The deterministic floor still runs automatically: an identical (case/whitespace-insensitive) repeat auto-reuses with no `--candidates` step. `--candidates` is only for the semantic layer above that floor — and a fuzzy match is **never** auto-applied; reuse is always your explicit call. On a resolve that misses the floor and is about to fetch, media-use prints a one-line stderr hint when similar cached assets exist, pointing you back here.
 
 ## How it works
 
-`resolve` runs an automatic floor, then falls through to fetching:
+Before invoking `resolve`, confirm the provider, project and global cache writes. If a fetch is outside the approved scope, restrict inspection to local files. The external resolver can perform the following steps.
 
 1. Check project `.media/manifest.jsonl` for a prompt match (case- and whitespace-insensitive) — auto-reuse
 2. Scan existing `assets/` directory for unregistered files that share a word with the need
@@ -125,7 +125,7 @@ tracks today.
 Most HyperFrames projects already have assets in `assets/`. media-use adopts them:
 
 ```bash
-npx hyperframes media-use resolve --adopt --project .
+hyperframes media-use resolve --adopt --project .
 # → adopted 9 assets from assets/
 #   bgm_001 → assets/bgm/mango-fizz.mp3 (bgm, 146.6s)
 #   image_001 → assets/images/avatar.jpg (image, 400×400)

@@ -4,6 +4,8 @@ description: "Compatibility alias of brand-guidelines-anthropic. Apply the local
 risk: none
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "LICENSE.txt"
 ---
 
 ## Compatibility and maintenance

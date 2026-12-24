@@ -9,6 +9,9 @@ date_added: "2026-09-25"
 author: ShianMike
 tags: [weather, nexrad, mosaic, multi-radar, quality-weighting, coverage, overlap-resolution]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0ce13c103d6d520beba6651806da77b9e1d8fe89/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1602. Code and third-party material have separate terms."
 ---
 
 # NEXRAD Mosaic Construction

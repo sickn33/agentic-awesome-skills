@@ -54,7 +54,20 @@ Automated checks are necessary, but they do **not** replace manual reviewer judg
 
 - command pipelines like `curl ... | bash`, `wget ... | sh`, `irm ... | iex`,
 - inline token/secret-style command examples,
-- deliberate allowlisted high-risk documentation commands via `<!-- security-allowlist: ... -->`.
+- previously unverified PyPI and npm installation targets in Markdown, code, templates and other text files, including extensionless files.
+
+`npm run security:scan:strict` checks frontmatter tool grants, hooks, inline shell directives, MCP launchers and bundled text. Risk labels never lower a finding's severity. A `security-allowlist` comment is a note for the reviewer and cannot clear a finding. Remove unsafe examples first. For an unavoidable inert fixture, request a separate protected policy review of the exact relative path, file SHA-256, rule, rationale, reviewer and UTC expiry date in `tools/config/security-scan.json`. A changed file or expired review reopens the finding. New grants, launchers, unverified package targets and raw secrets cannot be authorized by inline comments.
+
+For new package names, verify the registry record, released files, exact version, publisher and upstream source. If a registry is unavailable, record the check as incomplete and withhold the installation recommendation. A published name alone never proves provenance.
+
+For a public package, maintainers can optionally compare a pin from a trusted source with registry metadata. The helper sends the package name and version to the selected registry. Never pass private names or credentials. Supply the reviewed upstream repository URL and the exact npm integrity value or PyPI artifact SHA-256.
+
+```sh
+python3 tools/scripts/check_package_source.py npm "$PACKAGE" "$VERSION" --source "$SOURCE" --digest "$INTEGRITY"
+python3 tools/scripts/check_package_source.py pypi "$PACKAGE" "$VERSION" --source "$SOURCE" --digest "$SHA256"
+```
+
+Exit 0 means the supplied fields match registry metadata. Check upstream ownership and verify the actual artifact independently. Exit 1 means unverified and exit 2 means incomplete. Either outcome blocks recommending the package until resolved. This helper never downloads distributions or runs installers. Routine repository checks stay offline.
 
 ### Additional Maintainer Audit
 

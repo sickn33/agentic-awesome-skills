@@ -17,7 +17,7 @@ Each manifest entry includes:
 
 - `id` – skill identifier (same as `@skill-id`).
 - `path` – relative skill folder, e.g. `skills/brainstorming`.
-- `category` – grouping used by UI/search surfaces.
+- `category` – primary category ID for the outcome of the skill.
 - `name` – display name.
 - `description` – short purpose/trigger summary.
 - `risk` – one of repo risk labels.
@@ -25,6 +25,19 @@ Each manifest entry includes:
 - `date_added` – ISO date string or `null`.
 
 Additional fields are allowed, and `plugin` metadata is optional.
+
+## Optional category filters
+
+On catalogs with technology filters, `technologies` lists the programs,
+platforms, frameworks, languages or formats the skill targets. Treat an absent
+list as empty. Use the [English vocabulary](../../data/skill-categories.json)
+from the same revision for display labels. For a saved category search, match
+either `category` or `former_category` if present. Group and count entries by
+`category` only. A retired filter preserves its previous membership.
+
+To find animation guides for Blender, match `category` to `animation` and
+look for `blender` in `technologies`. In [Core](aas-core.md#narrow-a-search-explicitly)
+the equivalent filter uses `categories: ["animation"]` and `tags: ["tech-blender"]`.
 
 ## Recommended host behavior
 
@@ -46,13 +59,14 @@ This is the main prevention for context truncation and trajectory conversion err
 
 ```json
 {
-  "id": "brainstorming",
-  "path": "skills/brainstorming",
-  "category": "planning",
-  "name": "brainstorming",
-  "description": "Use before any creative or constructive work.",
-  "risk": "safe",
-  "source": "official",
+  "id": "example-animation",
+  "path": "skills/example-animation",
+  "category": "animation",
+  "technologies": ["blender"],
+  "name": "example-animation",
+  "description": "Plan a walk cycle in Blender.",
+  "risk": "none",
+  "source": "self",
   "date_added": "2026-02-27"
 }
 ```

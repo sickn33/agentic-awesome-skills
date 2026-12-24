@@ -10,6 +10,9 @@ date_added: "2026-05-13"
 author: yundu-ai
 tags: [mcp, ai-agent, tool-development, typescript, python, llm, model-context-protocol]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/66b7acb4dce0b3dfa532e8ebadd1a4917b527ddb/LICENSE-CONTENT"
+license_attribution: "Guide submitted by demo112 in PR #589. Credited to yundu-ai. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # MCP Tool Developer

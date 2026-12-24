@@ -4,6 +4,9 @@ description: "Expert AI auditor for FDA Food Safety (FSMA), HACCP, and PCQI comp
 risk: critical
 source: community
 date_added: "2026-03-04"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c2616f5bd431137fe246d2c6c8fd984034ecacee/LICENSE"
+license_attribution: "Original guide by RamonRiosJr in PR #195 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # FDA Food Safety Auditor

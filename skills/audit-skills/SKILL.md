@@ -8,6 +8,9 @@ date_added: "2026-03-07"
 author: MAIOStudio
 tags: [security, audit, skills, bundles, cross-platform]
 tools: [claude, gemini, gpt, llama, mistral, etc]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/40fbfdaebbcdbf1e51c2c9d01eb65f6c268d3fce/LICENSE"
+license_attribution: "Guide submitted by MAIOStudio in PR #236. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Audit Skills (Premium Universal Security)

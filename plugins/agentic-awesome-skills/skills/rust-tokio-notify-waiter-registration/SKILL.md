@@ -8,6 +8,9 @@ source_type: self
 author: ShianMike
 date_added: "2026-12-03"
 tags: [rust, tokio, notify, concurrency, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a6190422a70f7cdb7e84813ad3326812f9764d46/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3033. Code and third-party material have separate terms."
 ---
 
 # Rust Tokio Notify waiter registration

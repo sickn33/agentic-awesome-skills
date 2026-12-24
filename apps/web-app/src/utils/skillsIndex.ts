@@ -46,6 +46,11 @@ export function isSkillsIndex(value: unknown): value is Skill[] {
     if (skill.risk !== undefined && (typeof skill.risk !== 'string' || !RISK_LEVELS.has(skill.risk))) return false;
     if (skill.source_type !== undefined && (typeof skill.source_type !== 'string' || !SOURCE_TYPES.has(skill.source_type))) return false;
     if (skill.tags !== undefined && !isStringArray(skill.tags)) return false;
+    if (skill.former_category !== undefined && (typeof skill.former_category !== 'string'
+      || !/^[a-z0-9][a-z0-9&-]{0,63}$/.test(skill.former_category))) return false;
+    if (skill.technologies !== undefined && (!isStringArray(skill.technologies)
+      || skill.technologies.some((value) => value.length > 59 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value))
+      || new Set(skill.technologies).size !== skill.technologies.length)) return false;
     if (skill.plugin !== undefined && !hasValidPluginMetadata(skill.plugin)) return false;
     return true;
   });

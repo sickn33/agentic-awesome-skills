@@ -4,6 +4,9 @@ description: "Job search automation, auto apply, resume generation, application 
 risk: critical
 source: community
 date_added: "2026-03-23"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d1139bc95cd442b48fea651ea465f81a0bbd2478/LICENSE-CONTENT"
+license_attribution: "Guide submitted by captainjackrana in PR #388. The maintainers integrated the submission with edits. Tool and service terms are separate. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # JobGPT - Job Search Automation

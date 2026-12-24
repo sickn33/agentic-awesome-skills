@@ -4,6 +4,9 @@ description: "Build evaluation frameworks for agent systems. Use when testing ag
 risk: safe
 source: "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/main/skills/evaluation"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/muratcankoylan/agent-skills-for-context-engineering/blob/1bda9bd46e28d344dc260f476258423e7c06ccf3/LICENSE"
+license_attribution: "Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/evaluation/SKILL.md)."
 ---
 
 ## When to Use This Skill

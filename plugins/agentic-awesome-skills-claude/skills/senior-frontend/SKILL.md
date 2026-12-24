@@ -4,10 +4,12 @@ description: Frontend development skill for React, Next.js, TypeScript, and Tail
 risk: critical
 source: https://github.com/alirezarezvani/claude-skills
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/alirezarezvani/claude-skills/blob/176afc5c46781571323826cb22c257fca3a6f735/LICENSE"
+license_attribution: "Guide adapted for AAS from alirezarezvani/claude-skills. Original: https://github.com/alirezarezvani/claude-skills/blob/176afc5c46781571323826cb22c257fca3a6f735/engineering-team/senior-frontend/SKILL.md. See LICENSE."
 ---
 
 # Senior Frontend
-
 Frontend development patterns, performance optimization, and automation tools for React/Next.js applications.
 
 ## When to Use

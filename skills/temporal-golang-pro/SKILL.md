@@ -4,6 +4,9 @@ description: "Use when building durable distributed systems with Temporal Go SDK
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d8f67c250eb5e1ffb966511f3e4c794154c2f858/LICENSE"
+license_attribution: "Original guide by HuynhNhatKhanh in PR #148 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Temporal Go SDK (temporal-golang-pro)

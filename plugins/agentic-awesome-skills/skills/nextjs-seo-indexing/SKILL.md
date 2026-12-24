@@ -10,6 +10,9 @@ author: Whoisabhishekadhikari
 tags: [seo, indexing, nextjs, search-console, crawl-budget, canonical, sitemap]
 tools: [claude, cursor, gemini, claude-code]
 version: 1.0.0
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2533547eb0ea1f4f3bfee0489a50b406245c81b0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #638. Code and third-party material have separate terms."
 ---
 
 # Next.js SEO Indexing & Crawl Budget Skill

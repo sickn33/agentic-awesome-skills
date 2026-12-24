@@ -24,7 +24,7 @@ Compare approved frontend changes across trusted local revisions or authorized d
 
 ## Operational boundaries
 
-Local capture can execute the checked-out app and its install, build and start scripts with the current process environment. Run only trusted revisions and review configuration and scripts on both sides. Use a disposable environment without credentials for local comparisons. Do not run a fork's code on a privileged runner or pass secrets to a fork. Review the locked dependency install before launching the wrapper, which can install dependencies, build the CLI and download Chromium.
+Local capture can execute the checked-out app and its install, build and start scripts with the current process environment. Run only trusted revisions and review configuration and scripts on both sides. Use a disposable environment without credentials for local comparisons. Do not run a fork's code on a privileged runner or pass secrets to a fork. The wrapper never installs, builds, downloads or fetches anything by itself: only the explicit setup commands below do (`setup --wrapper` for the skill's locked install and build, `setup --browser` for Chromium), and the app's own dependencies are installed in the temporary worktrees only with `--install-deps`. Review the skill's `package-lock.json` before `setup --wrapper` and the app's install scripts before `--install-deps`; nothing in `ui-diff.config.json` authorizes either.
 
 Use demo data. Review screenshots, logs and reports for sensitive information before sharing. Preview credentials require explicit authorization, trusted HTTPS previews and reviewed redirect and cookie behavior. Use dedicated test accounts. Confirm the destination, audience and scope before publishing a comment, pushing assets or pruning old assets. Prefer local output when visibility or consent is uncertain.
 
@@ -44,9 +44,33 @@ mean for users, and whether it is OK to post.
 node "$SKILL/bin/ui-diff.mjs" <command> [options]
 ```
 
-The first run installs dependencies and builds (about a minute); the first capture downloads
-Playwright's Chromium. Every command prints JSON on stdout and progress on stderr. Output goes
-to `.ui-diff/` at the repo root, which is added to `.git/info/exclude` automatically.
+Every command prints JSON on stdout and progress on stderr. Output goes to `.ui-diff/` at the repo
+root, which is added to `.git/info/exclude` automatically.
+
+## Setup (once, explicit)
+
+No command installs, builds, downloads or fetches anything on its own. When a requirement is
+missing the command stops before doing any work, names it, and prints the setup command that fixes
+it (the wrapper exits 3 for that). Setup is scoped, so grant only what you need and only after
+reviewing what it installs:
+
+```bash
+node "$SKILL/bin/ui-diff.mjs" setup              # what is missing and how to fix it; runs nothing
+node "$SKILL/bin/ui-diff.mjs" setup --wrapper    # npm ci from the skill's package-lock.json, then build the CLI
+node "$SKILL/bin/ui-diff.mjs" setup --browser    # Playwright's Chromium (~150 MB; --with-deps for Linux libraries)
+```
+
+- `setup --wrapper` uses the bundled lockfile (`npm ci --include=dev`); it refuses to run when that
+  lockfile is missing rather than falling back to an unlocked install. `--install` forces it when
+  `node_modules` already exists. Nothing in `ui-diff.config.json` can trigger it.
+- `setup --browser` downloads into Playwright's cache. Behind a proxy set `HTTPS_PROXY`, or a mirror
+  with `PLAYWRIGHT_DOWNLOAD_HOST`. An installed browser avoids the download entirely
+  (`browser.channel`, `UI_DIFF_BROWSER_CHANNEL`, or `UI_DIFF_CHROMIUM_PATH`).
+- Local `run` and `check` reuse your checkout's `node_modules` when the lockfile matches (no install).
+  A worktree that must install dependencies stops with the exact command and the flag unless you
+  pass `--install-deps`, which allows the lockfile's locked command there (and the retry with a clean
+  install when linked dependencies break the app). Automatic installation requires a reviewed lockfile.
+  Prepare dependencies separately and set `"install": false` when the app has no lockfile.
 
 ## Privacy rules (always)
 
@@ -67,8 +91,9 @@ git status --short
 
 - Look for `ui-diff.config.json` (repo root or the app's directory). If there is none, run
   `node "$SKILL/bin/ui-diff.mjs" init`, check the suggested `startCommand` and `routes`, and offer
-  to commit the file. `doctor` checks git, gh, the browser, the config and repo visibility: FAIL
-  blocks a run; WARN (no gh login, no remote) only matters for publishing or `--pr`.
+  to commit the file. `doctor` checks git, gh, the browser, the config and repo visibility (it reads
+  only and installs nothing): FAIL blocks a run; WARN (no gh login, no remote) only matters for
+  publishing or `--pr`.
 - **Posting to a PR:** pass `--pr <n>` so head is the pushed commit. Mention uncommitted or unpushed
   work, because it will not appear.
 - **Checking work in progress:** `node "$SKILL/bin/ui-diff.mjs" check` diffs the working tree
@@ -112,11 +137,12 @@ an all-clear.
 
 ```bash
 node "$SKILL/bin/ui-diff.mjs" run --pr <n> [--routes "/,/pricing"] [--viewports desktop,mobile] [--themes light,dark] \
-  [--variants hero=1..4] [--motion | --motion-all] [--tokens path/to/tokens.json | auto] [--a11y]
+  [--variants hero=1..4] [--motion | --motion-all] [--tokens path/to/tokens.json | auto] [--a11y] [--install-deps]
 ```
 
-In one go it creates git worktrees for base (the merge base) and head, links or installs
-dependencies, starts each app on a free port in its own process group, captures every
+In one go it creates git worktrees for base (the merge base) and head, links your installed
+dependencies (or, with `--install-deps`, installs them in the worktrees from the lockfile), starts
+each app on a free port in its own process group, captures every
 route × viewport × theme, diffs with pixelmatch, writes per changed area a still `base | head`
 pair with the changed boxes outlined, a blink GIF and a `before | after | diff` crop (plus the full
 page), runs the enabled extras, and cleans up. Captures are
@@ -131,7 +157,8 @@ The JSON result has `stats`, `changed` (with image paths), `flows`, `components`
 `report.json` has the numbers), `warnings`, `notCaptured` and `unmatchedFiles`. Add `--themes light,dark` when colors or tokens
 changed. If it fails, the error names the step and the log in `.ui-diff/logs/` (common causes and
 fixes: `references/troubleshooting.md`); fix the cause
-(missing env var, wrong `startCommand`, auth) and rerun. Never post a one-sided result. A capture
+(missing env var, wrong `startCommand`, auth, a missing browser or dependency install — the error
+names the setup command) and rerun. Never post a one-sided result. A capture
 whose page returns HTTP 4xx/5xx is reported as failed, not as "unchanged".
 A failed run keeps the previous report in `.ui-diff/` (`render` and `publish` warn that it is from
 an earlier run): do not publish until a rerun succeeds.

@@ -9,6 +9,9 @@ date_added: "2026-12-14"
 author: keithzhai
 tags: [browser-automation, web-agent, hosted-browser, cdp, playwright, api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/35fe2bfecb87df3dcc1ee4f88f280377883be8a4/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3205. Code and third-party material have separate terms."
 ---
 
 # TinyFish Web Agent

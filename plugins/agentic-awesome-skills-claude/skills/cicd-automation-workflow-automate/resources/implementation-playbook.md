@@ -409,16 +409,18 @@ jobs:
           CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
 
       - name: Performance test
-        run: |
-          npm install -g @sitespeed.io/sitespeed.io
-          sitespeed.io https://${{ matrix.environment }}.example.com \
-            --budget.configPath=.sitespeed.io/budget.json \
-            --plugins.add=@sitespeed.io/plugin-lighthouse
+        # Placeholder: run a reviewed, pinned performance checker that is
+        # provisioned in the runner image. This scaffold deliberately installs
+        # nothing at run time; verify the tool, its version and its plugin set
+        # before making this step operational.
+        run: echo "performance check not configured"
 
       - name: Security scan
-        run: |
-          npm install -g @zaproxy/action-baseline
-          zaproxy/action-baseline -t https://${{ matrix.environment }}.example.com
+        # Placeholder: a baseline scan needs a reviewed, pinned action or a
+        # scanner already provisioned in the runner. `npm install -g` of a
+        # GitHub-only action does not provide this scanner, so no command is
+        # given here; confirm the action, its version and its config first.
+        run: echo "baseline security scan not configured"
 ```
 
 ### 3. Release Automation

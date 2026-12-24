@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, presentation, deck, pitch, slides, storytelling, speaker-notes, data-source, brand-kit, csv, sql, notion]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/953f92a7f4b41bda97b57f954bd885c8028c3dff/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1695. Code and third-party material have separate terms."
 ---
 
 # Presentation Deck

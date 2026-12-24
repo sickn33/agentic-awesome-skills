@@ -1,10 +1,13 @@
 ---
 name: prompt-engineering
 description: Expert guide on prompt engineering patterns, best practices, and optimization techniques. Use when user wants to improve prompts, learn prompting strategies, or debug agent behavior.
+license: GPL-3.0-only
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/NeoLabHQ/context-engineering-kit/blob/49be11a06d5e2a8c31e924ef55a771d9229fbca2/LICENSE
+  aas-license-attribution: Adapted for AAS from NeoLabHQ/context-engineering-kit (plugins/customaize-agent/skills/prompt-engineering/SKILL.md). Modified for the AAS catalog. Preserve the GPLv3 terms in LICENSE and the change history in UPSTREAM-NOTICE.md.
 ---
 
 # Prompt Engineering Patterns

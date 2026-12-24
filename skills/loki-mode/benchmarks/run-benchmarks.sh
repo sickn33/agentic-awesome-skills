@@ -1,30 +1,10 @@
 #!/bin/bash
 #===============================================================================
 # Loki Mode Benchmark Runner
-# Run HumanEval and SWE-bench benchmarks to validate multi-agent performance
-#
-# Usage:
-#   ./benchmarks/run-benchmarks.sh [benchmark] [options]
-#   ./benchmarks/run-benchmarks.sh humaneval              # Setup only
-#   ./benchmarks/run-benchmarks.sh humaneval --execute    # Direct Claude (baseline)
-#   ./benchmarks/run-benchmarks.sh humaneval --execute --loki  # Multi-agent Loki Mode
-#   ./benchmarks/run-benchmarks.sh humaneval --execute --limit 10  # First 10 problems
-#   ./benchmarks/run-benchmarks.sh swebench --execute     # Run SWE-bench
-#   ./benchmarks/run-benchmarks.sh all --execute          # Run all benchmarks
-#
-# Options:
-#   --execute       Actually run problems through Claude (vs just setup)
-#   --loki          Use Loki Mode multi-agent system (Architect->Engineer->QA->Reviewer)
-#   --limit N       Only run first N problems (useful for testing)
-#   --parallel N    Run N problems in parallel (default: 1)
-#   --model MODEL   Claude model to use (default: sonnet)
-#   --timeout N     Timeout per problem in seconds (default: 120)
-#   --retries N     Max RARV retry attempts for --loki mode (default: 3)
-#
-# Prerequisites:
-#   - Python 3.8+
-#   - Claude Code CLI
-#   - Git
+# Inspect the bundled HumanEval and SWE-bench metadata in a disposable copy.
+# Usage: ./benchmarks/run-benchmarks.sh [humaneval|swebench|all]
+# The setup report needs only Python 3.8+ and the local dataset.
+# Legacy execution remains disabled. No packages, datasets or models are fetched.
 #
 # Results are saved to:
 #   ./benchmarks/results/YYYY-MM-DD-HH-MM-SS/
@@ -97,6 +77,10 @@ parse_args() {
                 MAX_RETRIES="$2"
                 shift 2
                 ;;
+            --help|-h)
+                echo "Usage: $0 [humaneval|swebench|all] (local setup report only)"
+                exit 0
+                ;;
             -*)
                 log_error "Unknown option: $1"
                 exit 1
@@ -118,58 +102,23 @@ parse_args() {
 #===============================================================================
 
 setup_environment() {
-    log_info "Setting up benchmark environment..."
-
-    mkdir -p "$RESULTS_DIR"
-    mkdir -p "$SCRIPT_DIR/datasets"
-    mkdir -p "$SCRIPT_DIR/workspaces"
-
-    # Check prerequisites
     if ! command -v python3 &> /dev/null; then
         log_error "Python 3 is required"
         exit 1
     fi
-
-    if ! command -v claude &> /dev/null; then
-        log_error "Claude Code CLI is required"
+    if [ "$BENCHMARK" != swebench ] && [ ! -f "$SCRIPT_DIR/datasets/humaneval.jsonl" ]; then
+        log_error "Local HumanEval dataset missing. Restore the reviewed bundled dataset before generating a report."
         exit 1
     fi
-
-    # Install benchmark dependencies if needed
-    if [ ! -d "$SCRIPT_DIR/venv" ]; then
-        log_info "Creating virtual environment..."
-        python3 -m venv "$SCRIPT_DIR/venv"
-    fi
-
-    source "$SCRIPT_DIR/venv/bin/activate"
-    pip install -q requests tqdm
-
-    log_success "Environment ready"
+    mkdir -p "$RESULTS_DIR" "$SCRIPT_DIR/datasets" "$SCRIPT_DIR/workspaces" || exit 1
 }
 
 #===============================================================================
 # HumanEval Benchmark
 #===============================================================================
 
-download_humaneval() {
-    local dataset_file="$SCRIPT_DIR/datasets/humaneval.jsonl"
-
-    if [ -f "$dataset_file" ]; then
-        log_info "HumanEval dataset already downloaded"
-        return
-    fi
-
-    log_info "Downloading HumanEval dataset..."
-    curl -sL "https://github.com/openai/human-eval/raw/master/data/HumanEval.jsonl.gz" | \
-        gunzip > "$dataset_file"
-
-    log_success "HumanEval dataset downloaded (164 problems)"
-}
-
 run_humaneval() {
     log_info "Running HumanEval benchmark..."
-
-    download_humaneval
 
     if [ "$EXECUTE_MODE" = true ]; then
         if [ "$LOKI_MODE" = true ]; then
@@ -186,7 +135,7 @@ run_humaneval_setup() {
     local dataset_file="$SCRIPT_DIR/datasets/humaneval.jsonl"
     local results_file="$RESULTS_DIR/humaneval-results.json"
 
-    python3 << 'HUMANEVAL_SETUP'
+    python3 -I << 'HUMANEVAL_SETUP'
 import json
 import os
 from datetime import datetime
@@ -240,7 +189,7 @@ run_humaneval_execute() {
     # Export variables for Python
     export PROBLEM_LIMIT PROBLEM_TIMEOUT CLAUDE_MODEL
 
-    python3 << 'HUMANEVAL_EXECUTE'
+    python3 -I << 'HUMANEVAL_EXECUTE'
 import json
 import subprocess
 import os
@@ -518,7 +467,7 @@ run_humaneval_loki() {
     # Export variables for Python
     export PROBLEM_LIMIT PROBLEM_TIMEOUT CLAUDE_MODEL MAX_RETRIES
 
-    python3 << 'HUMANEVAL_LOKI'
+    python3 -I << 'HUMANEVAL_LOKI'
 import json
 import subprocess
 import os
@@ -927,7 +876,7 @@ download_swebench() {
 
     log_info "Downloading SWE-bench Lite dataset..."
 
-    python3 << 'SWEBENCH_DOWNLOAD'
+    python3 -I << 'SWEBENCH_DOWNLOAD'
 import json
 import os
 
@@ -941,7 +890,7 @@ dataset = {
     "source": "https://github.com/SWE-bench/SWE-bench",
     "problems": 300,
     "status": "PLACEHOLDER",
-    "install_command": "pip install swebench",
+    "setup": "Use a reviewed, isolated evaluation environment.",
     "run_command": "python -m swebench.harness.run_evaluation"
 }
 
@@ -973,7 +922,7 @@ run_swebench() {
 run_swebench_setup() {
     local results_file="$RESULTS_DIR/swebench-results.json"
 
-    python3 << 'SWEBENCH_SETUP'
+    python3 -I << 'SWEBENCH_SETUP'
 import json
 import os
 from datetime import datetime
@@ -987,7 +936,7 @@ results = {
     "total_problems": 300,
     "status": "INFRASTRUCTURE_READY",
     "note": "Install swebench package for full evaluation.",
-    "install": "pip install swebench",
+    "setup": "Use a reviewed, isolated evaluation environment.",
     "evaluation": "python -m swebench.harness.run_evaluation --predictions predictions.json"
 }
 
@@ -1004,15 +953,10 @@ SWEBENCH_SETUP
 run_swebench_execute() {
     log_info "Executing SWE-bench Lite benchmark..."
 
-    # Check if swebench is installed
-    if ! python3 -c "import swebench" 2>/dev/null; then
-        log_warning "SWE-bench package not installed. Installing..."
-        pip install -q swebench datasets
-    fi
 
     export PROBLEM_LIMIT PROBLEM_TIMEOUT CLAUDE_MODEL
 
-    python3 << 'SWEBENCH_EXECUTE'
+    python3 -I << 'SWEBENCH_EXECUTE'
 import json
 import subprocess
 import os
@@ -1025,10 +969,9 @@ from datetime import datetime
 try:
     from datasets import load_dataset
     from swebench.harness.constants import MAP_REPO_TO_TEST_FRAMEWORK
-except ImportError:
-    print("Installing SWE-bench dependencies...")
-    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'swebench', 'datasets'])
-    from datasets import load_dataset
+except ImportError as e:
+    print(f"Missing Python dependency: {e}. Use a reviewed, isolated benchmark harness.")
+    sys.exit(1)
 
 SCRIPT_DIR = os.environ.get('SCRIPT_DIR', '.')
 RESULTS_DIR = os.environ.get('RESULTS_DIR', './results')
@@ -1216,15 +1159,10 @@ run_swebench_loki() {
     log_info "Agents: Architect -> Engineer -> QA -> Reviewer (RARV cycle)"
     log_info "Trajectory logging: ENABLED (for official submission)"
 
-    # Check if swebench is installed
-    if ! python3 -c "import swebench" 2>/dev/null; then
-        log_warning "SWE-bench package not installed. Installing..."
-        pip install -q swebench datasets
-    fi
 
     export PROBLEM_LIMIT PROBLEM_TIMEOUT CLAUDE_MODEL MAX_RETRIES
 
-    python3 << 'SWEBENCH_LOKI'
+    python3 -I << 'SWEBENCH_LOKI'
 import json
 import subprocess
 import os
@@ -1235,9 +1173,9 @@ from datetime import datetime
 
 try:
     from datasets import load_dataset
-except ImportError:
-    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'swebench', 'datasets'])
-    from datasets import load_dataset
+except ImportError as e:
+    print(f"Missing Python dependency: {e}. Use a reviewed, isolated benchmark harness.")
+    sys.exit(1)
 
 SCRIPT_DIR = os.environ.get('SCRIPT_DIR', '.')
 RESULTS_DIR = os.environ.get('RESULTS_DIR', './results')
@@ -1777,7 +1715,7 @@ generate_summary() {
     local humaneval_results="$RESULTS_DIR/humaneval-results.json"
     local swebench_results="$RESULTS_DIR/swebench-results.json"
 
-    python3 << SUMMARY_GEN
+    python3 -I << SUMMARY_GEN
 import json
 import os
 from datetime import datetime
@@ -1877,7 +1815,10 @@ This mirrors real-world software development more accurately than single-agent a
 ## Running Benchmarks
 
 \`\`\`bash
-# Setup only (download datasets)
+# Local setup report only
+./benchmarks/run-benchmarks.sh all
+
+# Explicitly authorize dependency setup when needed
 ./benchmarks/run-benchmarks.sh all
 
 # Execute with Claude
@@ -1906,6 +1847,10 @@ SUMMARY_GEN
 main() {
     parse_args "$@"
 
+    case "$BENCHMARK" in
+        humaneval|swebench|all) ;;
+        *) log_error "Unknown benchmark"; return 2 ;;
+    esac
     # Generated Python currently executes on the host in the legacy helpers.
     # A timeout is not isolation; do not offer an opt-out environment switch.
     if [ "$EXECUTE_MODE" = true ]; then
@@ -1945,7 +1890,7 @@ main() {
             ;;
         *)
             log_error "Unknown benchmark: $BENCHMARK"
-            echo "Usage: $0 [humaneval|swebench|all] [--execute] [--limit N]"
+            echo "Usage: $0 [humaneval|swebench|all]"
             exit 1
             ;;
     esac

@@ -6,6 +6,9 @@ source_type: official
 source: huggingface
 date_added: '2026-09-21'
 risk: critical
+license: Apache-2.0
+license_source: "https://github.com/huggingface/skills/blob/abc20ae526d8b4c0e4dff89f904adce28a4a0eb6/LICENSE"
+license_attribution: "Adapted for AAS from huggingface/skills (skills/huggingface-community-evals/SKILL.md)."
 ---
 ## When to Use
 - Use for an existing Inspect task. Select local inference for private prompts and obtain approval before any provider call. Inspect task code and resource requirements before running it.

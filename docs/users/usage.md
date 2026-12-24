@@ -41,7 +41,7 @@ If you came in through a **Claude Code** or **Codex** plugin instead of AAS Core
 
 When you installed skills from GitHub or cloned the repository, you:
 
-✅ **Downloaded 3,882+ skill files** to your computer (default: `~/.agents/skills/`; or a custom path like `~/.agent/skills/` if you used `--path`)
+✅ **Downloaded 3,925+ skill files** to your computer (default: `~/.agents/skills/`; or a custom path like `~/.agent/skills/` if you used `--path`)
 ✅ **Made them available** to your AI assistant
 ❌ **Did NOT enable them all automatically** (they're just sitting there, waiting)
 
@@ -87,11 +87,14 @@ The key distinction is:
 
 See [plugins.md](plugins.md) for the canonical explanation.
 
-If you want only one bundle active at a time in Antigravity, use the activation scripts instead of trying to invoke the bundle name directly:
+To keep one bundle active in Antigravity, use a checkout with the
+[activation helper](agent-overload-recovery.md) that supports `--dry-run`.
+Preview one of these alternatives. Applying `--clear` archives the entire
+active directory, including skills shared with other clients.
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ---
@@ -233,9 +236,18 @@ Let's actually use a skill right now. Follow these steps:
 
 ## Direct-install Step 5: Pick Skills Manually
 
-Don't try to use all 3,882+ skills at once. Here's a sensible approach:
+Don't try to use all 3,925+ skills at once. Here's a sensible approach:
 
-If you want a tool-specific starting point before choosing skills, use:
+In the [catalog](https://aaskills.tech/core/), choose a category for the
+outcome. Use **Find technology** for a required program, language or framework.
+Each additional technology must be present in the same skill. For a workflow
+with separate steps, search for each step on its own. For example, a video
+editor and an audio mastering tool can be separate skills.
+
+See the [Core examples](aas-core.md#search-examples-for-ambiguous-requests)
+to try the same searches with your agent.
+
+For host-specific setup, use the relevant guide below.
 
 - [Claude Code skills](claude-code-skills.md)
 - [Cursor skills](cursor-skills.md)
@@ -360,11 +372,11 @@ Usually no, but if your AI doesn't recognize a skill:
 
 1. Try restarting your IDE/CLI
 2. Check the installation path matches your tool
-3. Try the explicit path: `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude` (or `--cursor`, `--gemini`, etc.)
+3. Try the explicit path: `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --claude --skills brainstorming --dry-run` (or `--cursor`, `--gemini`, etc.)
 
 ### "Can I load all skills into the model at once?"
 
-No. Even though you have 3,882+ skills installed locally, you should **not** concatenate every `SKILL.md` into a single system prompt or context block.
+No. Even though you have 3,925+ skills installed locally, you should **not** concatenate every `SKILL.md` into a single system prompt or context block.
 
 The intended pattern is:
 

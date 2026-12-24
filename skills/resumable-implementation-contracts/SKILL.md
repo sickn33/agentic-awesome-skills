@@ -9,6 +9,9 @@ date_added: "2026-09-19"
 author: ShianMike
 tags: [project-management, execution-contracts, checkpoints, verification, agent-workflows]
 tools: [claude, cursor, gemini, codex, antigravity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/07958089c9ab237736d92458d95bbb8870a1cc0d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1498. Code and third-party material have separate terms."
 ---
 
 # Resumable Implementation Contracts

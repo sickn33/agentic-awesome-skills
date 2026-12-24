@@ -4,6 +4,9 @@ description: "When agent sessions generate millions of tokens of conversation hi
 risk: none
 source: community
 date_added: "2026-01-30"
+license: MIT
+license_source: "https://github.com/muratcankoylan/agent-skills-for-context-engineering/blob/1bda9bd46e28d344dc260f476258423e7c06ccf3/LICENSE"
+license_attribution: "Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/context-compression/SKILL.md)."
 ---
 
 # Context Compression Strategies

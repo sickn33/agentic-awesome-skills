@@ -4,6 +4,9 @@ description: "This skill should be used when the user asks to convert an academi
 risk: safe
 source: community
 date_added: "2026-03-14"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/94d66a204c8903f14165b04921f9e4ec196ab58f/LICENSE"
+license_attribution: "Guide submitted by MArbeeGit in PR #296. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # LaTeX Paper Conversion

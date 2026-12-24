@@ -7,8 +7,8 @@ const release = `https://github.com/sickn33/agentic-awesome-skills/blob/v${catal
 
 describe('release-pinned documentation URLs', () => {
   it('resolves nested skill support files and repository-relative documentation', () => {
-    expect(skillBundleUrl('skills/game-development/2d-games')).toBe(release.replace('/blob/', '/tree/') + 'skills/game-development/2d-games');
-    expect(skillBundleUrl('skills/android_ui_verification')).toBe(release.replace('/blob/', '/tree/') + 'skills/android_ui_verification');
+    expect(skillBundleUrl('skills/examples/2d-games')).toBe(release.replace('/blob/', '/tree/') + 'skills/examples/2d-games');
+    expect(skillBundleUrl('skills/example_with_underscores')).toBe(release.replace('/blob/', '/tree/') + 'skills/example_with_underscores');
     expect(releaseFileUrl('../../docs/guide.md', 'skills/example/SKILL.md')).toBe(release + 'docs/guide.md');
     expect(releaseFileUrl('guide.md?raw=true#example', 'skills/example/SKILL.md')).toBe(release + 'skills/example/guide.md#example');
     expect(skillMarkdownUrl('images/demo.png', 'src', 'skills/example', 'https://catalog.test/skill/example/')).toBe(`https://raw.githubusercontent.com/sickn33/agentic-awesome-skills/v${catalogVersion}/skills/example/images/demo.png`);

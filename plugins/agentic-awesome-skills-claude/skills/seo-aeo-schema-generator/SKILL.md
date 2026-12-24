@@ -4,6 +4,9 @@ description: "Generates and validates implementation-ready JSON-LD structured da
 risk: safe
 source: community
 date_added: "2026-04-01"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8ceef051c68554766b135d7d51675f033f203bd3/LICENSE-CONTENT"
+license_attribution: "Guide submitted by prewsh in PR #1460. Covers the replacement guide only. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Schema Generator Skill

@@ -4,6 +4,9 @@ description: "Completely delete and rewrite a file or module from scratch when s
 risk: critical
 source: community
 date_added: "2026-06-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1d8e9257cc240fc0d507ff9928420d2ecfff4af4/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #760. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # re-create — Controlled Erasure & Rebuild Protocol

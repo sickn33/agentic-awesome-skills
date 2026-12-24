@@ -4,6 +4,9 @@ description: Write copy following Sentry brand guidelines. Use when writing UI t
 risk: none
 source: community
 date_added: "2026-01-14"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills. Original: https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/plugins/sentry-skills/skills/brand-guidelines/SKILL.md."
 ---
 
 # Brand Guidelines

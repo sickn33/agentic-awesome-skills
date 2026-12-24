@@ -9,7 +9,8 @@ const ttsUrl = new URL("./tts.mjs", import.meta.url).href;
 const stub = `#!${process.execPath}
 const fs = require("node:fs");
 const path = require("node:path");
-const args = process.argv.slice(2);
+const allArgs = process.argv.slice(2);
+const args = allArgs[0] === "--no-install" ? allArgs.slice(1) : allArgs;
 if (args[0] === "--version") {
   console.log("Python 3.12.0");
   process.exit(0);
@@ -68,7 +69,7 @@ const project = join(root, "project");
 const wavAbs = join(project, "line.wav");
 const request = (chosen = provider, text = "synthetic café", output = wavAbs) =>
   synthesizeOne({ provider: chosen, text, voiceId: "synthetic-voice", lang: "es",
-    speed: 0.8, wavAbs: output, hyperframesDir: project });
+    speed: 0.8, allowModelDownload: true, wavAbs: output, hyperframesDir: project });
 const owned = () => fs.readdirSync(temp).filter(name => name !== "hf-txt-preexisting");
 if (["allocation", "write", "spawn-throw"].includes(mode)) {
   await assert.rejects(request(), error => error === injected);

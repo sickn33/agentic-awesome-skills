@@ -6,6 +6,9 @@ source: community
 date_added: "2026-03-06"
 metadata:
     skill-author: K-Dense Inc.
+license: NOASSERTION
+license_source: "https://github.com/k-dense-ai/scientific-agent-skills/blob/2c7ffbbf6d9f0a5236c1cbdb1faf87bc28338654/scientific-skills/alpha-vantage/SKILL.md"
+license_attribution: "K-Dense Inc. declares Unknown for this specific guide. Its metadata takes precedence over the collection license. Obtain guide-specific permission."
 ---
 
 # Alpha Vantage — Financial Market Data

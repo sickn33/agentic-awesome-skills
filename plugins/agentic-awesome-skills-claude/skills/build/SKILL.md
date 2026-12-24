@@ -8,6 +8,9 @@ description: "Use when developing a major feature: research the project, create 
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (build/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 

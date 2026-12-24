@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [design-tokens, dtcg, json-pointer, aliases, validation, design-systems]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/77737fe72d59756bb96ce0345e69a23f96074030/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2691. Code and third-party material have separate terms."
 ---
 
 # Design Token Alias Validation

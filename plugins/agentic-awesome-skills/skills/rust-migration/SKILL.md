@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [rust, migration, compatibility, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d46044e6a3a4bc87233afcd42865c76d42c414b1/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2640. Code and third-party material have separate terms."
 ---
 
 # Rust Migration

@@ -78,6 +78,15 @@ or PR-controlled ledger is authorized.
 
 ### Maintainer state and attribution
 
+Review the category plan in maintenance intake. On the assembled owner branch run
+`npm run maintenance:categories -- --write` for new skills, then
+`npm run maintenance:categories -- --check`. Resolve uncertain placements and new
+technology names using [the category procedure](docs/maintainers/maintenance-cycle.md#classify-new-skills).
+Keep one English primary category per skill and every supported technology.
+Leave shared metadata out of forks. Report pending placements, record them in
+the next owner source batch and verify complete coverage before release.
+Regenerate previews separately and review any changed Core fingerprints individually.
+
 Use private external review receipts and batch journals as described in the maintenance contract. They never replace current protection or exact-head evidence. Update code, rules, canonical skill, installed skill and negative regressions together when the user requests a workflow change.
 
 Follow the [maintenance cycle](docs/maintainers/maintenance-cycle.md) for private state, measured source batches, bounded continuation and exact-run recovery. Continue independent PRs after recording blockers. Stop on uncertain writes and reconcile their outcome before resuming.

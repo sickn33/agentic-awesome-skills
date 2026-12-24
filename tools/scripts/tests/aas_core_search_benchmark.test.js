@@ -1,12 +1,36 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const test = require("node:test");
 const { runSearchBenchmark } = require("../benchmark_aas_core_search");
+const { loadBundledCatalog, searchSkills } = require("../../lib/aas-v1");
 
 const benchmark = runSearchBenchmark();
 const { summary, scenarios } = benchmark;
 const modes = ["full", "reviewedDiscovery", "reviewedAvailable"];
+
+// Keep the published examples separate from the fixed before/after benchmark.
+test("the Core guide's ambiguous requests find the intended task on page one", () => {
+  const catalog = loadBundledCatalog();
+  const guide = fs.readFileSync(path.resolve(__dirname, "../../../docs/users/aas-core.md"), "utf8");
+  const examples = guide.split("### Search examples for ambiguous requests")[1].split("\n### ")[0];
+  const inputs = [...examples.matchAll(/^\|[^|]+\| `(\{.*?\})` \|/gm)].map(match => JSON.parse(match[1]));
+  const expected = [
+    "go-concurrency-patterns", "code-showcase-react-ui-patterns", "database-migration",
+    "azure-identity-rust", "faster-whisper-karaoke-silence-cutter", "fixing-accessibility",
+  ];
+  assert.equal(inputs.length, expected.length);
+  for (const [i, input] of inputs.entries()) {
+    const page = searchSkills(catalog, { ...input, limit: 20 });
+    assert.ok(page.results.some(row => row.id === expected[i]), JSON.stringify(input));
+    for (const row of page.results) {
+      assert.ok(input.categories.includes(row.categoryFacet), row.id);
+      assert.ok((input.tags ?? []).every(tag => row.tags.includes(tag)), row.id);
+    }
+  }
+});
 
 test("bundled search benchmark runs each curated scenario deterministically", () => {
   assert.ok(scenarios.length >= 24 && scenarios.length <= 30);

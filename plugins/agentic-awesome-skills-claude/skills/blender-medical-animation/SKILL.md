@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-16"
 author: sickn33
 tags: [blender, anatomy, medical-animation, python, ffmpeg]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2819eb0e7273bf8f72f8e6beef4b74c4d23faa8a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3292. Code and third-party material have separate terms."
 ---
 
 # Blender Medical Animation

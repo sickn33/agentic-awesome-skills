@@ -19,6 +19,9 @@ tags:
 - router
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8045e613dd0eb4fcad17f430cb348ce93e27fae9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1688. Code and third-party material have separate terms."
 ---
 
 # Accounting & Audit System Builder

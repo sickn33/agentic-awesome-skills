@@ -1,10 +1,13 @@
 ---
 name: lint-and-validate
 description: Run configured lint and type checks, distinguish failures from checks that did not run, and report concrete validation results.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE
+  aas-license-attribution: Adapted for AAS from vudovn/ag-kit (.agent/skills/lint-and-validate/SKILL.md).
 ---
 
 # Lint and Validate

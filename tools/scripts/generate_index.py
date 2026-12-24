@@ -9,6 +9,7 @@ from datetime import date, datetime
 from typing import TypedDict
 
 import yaml
+from _category_suggestions import CategoryVocabulary
 from _corpus_inventory import CorpusInventory
 from _project_paths import find_repo_root
 from _yaml_loader import safe_load
@@ -94,7 +95,7 @@ CATEGORY_RULES = [
         ],
     },
     {
-        "name": "web-development",
+        "name": "frontend",
         "keywords": [
             "web", "frontend", "react", "nextjs", "vue", "angular", "svelte",
             "tailwind", "css", "html", "browser", "extension", "component",
@@ -116,7 +117,7 @@ CATEGORY_RULES = [
         ],
     },
     {
-        "name": "content",
+        "name": "writing",
         "keywords": [
             "content", "copy", "copywriting", "writing", "documentation",
             "transcription", "transcribe", "seo", "blog", "markdown",
@@ -150,20 +151,22 @@ FAMILY_CATEGORY_RULES = [
     ("azure-", "cloud"),
     ("aws-", "cloud"),
     ("gcp-", "cloud"),
-    ("apify-", "automation"),
+    ("apify-", "web-scraping"),
     ("google-", "automation"),
     ("n8n-", "automation"),
-    ("makepad-", "development"),
-    ("robius-", "development"),
-    ("avalonia-", "development"),
-    ("hig-", "development"),
-    ("fp-", "development"),
-    ("fp-ts-", "development"),
-    ("threejs-", "web-development"),
-    ("react-", "web-development"),
-    ("vue-", "web-development"),
-    ("angular-", "web-development"),
-    ("browser-", "web-development"),
+    ("makepad-", "desktop"),
+    ("robius-", "desktop"),
+    ("avalonia-", "desktop"),
+    ("hig-", "design"),
+    ("fp-", "programming-languages"),
+    ("fp-ts-", "programming-languages"),
+    ("blender-", "3d-modeling"),
+    ("ldraw-", "3d-modeling"),
+    ("threejs-", "3d-modeling"),
+    ("react-", "frontend"),
+    ("vue-", "frontend"),
+    ("angular-", "frontend"),
+    ("browser-", "frontend"),
     ("expo-", "mobile"),
     ("swiftui-", "mobile"),
     ("android-", "mobile"),
@@ -173,592 +176,53 @@ FAMILY_CATEGORY_RULES = [
     ("agents-", "ai-ml"),
     ("ai-", "ai-ml"),
     ("claude-", "ai-ml"),
-    ("context-", "ai-ml"),
+    ("context-", "memory"),
     ("fal-", "ai-ml"),
     ("yann-", "ai-ml"),
-    ("llm-", "ai-ml"),
-    ("rag-", "ai-ml"),
-    ("embedding-", "ai-ml"),
+    ("llm-", "llm-development"),
+    ("rag-", "llm-development"),
+    ("embedding-", "llm-development"),
     ("odoo-", "business"),
-    ("product-", "business"),
+    ("product-", "product"),
     ("data-", "data-science"),
-    ("wiki-", "content"),
-    ("documentation-", "content"),
-    ("copy", "content"),
-    ("audio-", "content"),
-    ("video-", "content"),
+    ("wiki-", "knowledge-management"),
+    ("documentation-", "documentation"),
+    ("copy", "writing"),
+    ("audio-", "audio"),
+    ("video-", "video"),
     ("api-", "backend"),
     ("django-", "backend"),
     ("fastapi-", "backend"),
     ("backend-", "backend"),
-    ("python-", "development"),
-    ("bash-", "development"),
+    ("python-", "programming-languages"),
+    ("bash-", "programming-languages"),
     ("code-", "development"),
     ("codebase-", "development"),
-    ("error-", "development"),
+    ("error-", "debugging"),
     ("framework-", "development"),
-    ("debugging-", "development"),
-    ("javascript-", "development"),
-    ("go-", "development"),
-    ("performance-", "development"),
-    ("dbos-", "development"),
-    ("conductor-", "workflow"),
-    ("workflow-", "workflow"),
-    ("create-", "workflow"),
-    ("git-", "workflow"),
-    ("github-", "workflow"),
-    ("gitlab-", "workflow"),
-    ("skill-", "meta"),
-    ("cc-skill-", "meta"),
+    ("debugging-", "debugging"),
+    ("javascript-", "programming-languages"),
+    ("go-", "programming-languages"),
+    ("performance-", "debugging"),
+    ("dbos-", "backend"),
+    ("conductor-", "project-management"),
+    ("workflow-", "automation"),
+    ("git-", "version-control"),
+    ("github-actions-", "devops"),
+    ("github-", "version-control"),
+    ("gitlab-ci", "devops"),
+    ("gitlab-", "version-control"),
+    ("skill-", "skill-authoring"),
+    ("cc-skill-", "agent-tooling"),
     ("tdd-", "testing"),
     ("test-", "testing"),
     ("security-", "security"),
     ("database-", "database"),
     ("c4-", "architecture"),
     ("deployment-", "devops"),
-    ("incident-", "devops"),
-    ("terraform-", "devops"),
+    ("incident-", "reliability"),
+    ("terraform-", "cloud"),
 ]
-
-CURATED_CATEGORY_OVERRIDES = {
-    "ai-agents-architect": "ai-agents",
-    "agent-evaluation": "ai-agents",
-    "agent-manager-skill": "ai-agents",
-    "langgraph": "ai-agents",
-    "multi-agent-patterns": "ai-agents",
-    "pydantic-ai": "ai-agents",
-    "plaid-fintech": "api-integration",
-    "stripe-integration": "api-integration",
-    "paypal-integration": "api-integration",
-    "hubspot-integration": "api-integration",
-    "twilio-communications": "api-integration",
-    "pakistan-payments-stack": "api-integration",
-    "javascript-typescript-typescript-scaffold": "app-builder",
-    "fastapi-templates": "app-builder",
-    "frontend-mobile-development-component-scaffold": "app-builder",
-    "templates": "app-builder",
-    "blockchain-developer": "blockchain",
-    "crypto-bd-agent": "blockchain",
-    "defi-protocol-templates": "blockchain",
-    "goldrush-api": "blockchain",
-    "lightning-architecture-review": "blockchain",
-    "lightning-channel-factories": "blockchain",
-    "lightning-factory-explainer": "blockchain",
-    "web3-testing": "blockchain",
-    "javascript-pro": "code",
-    "python-pro": "code",
-    "typescript-pro": "code",
-    "golang-pro": "code",
-    "rust-pro": "code",
-    "uncle-bob-craft": "code-quality",
-    "clean-code": "code-quality",
-    "kaizen": "code-quality",
-    "code-review-checklist": "code-quality",
-    "codebase-cleanup-tech-debt": "code-quality",
-    "code-refactoring-refactor-clean": "code-quality",
-    "comprehensive-review-full-review": "code-quality",
-    "comprehensive-review-pr-enhance": "code-quality",
-    "data-engineer": "data",
-    "dbt-transformation-patterns": "data",
-    "analytics-tracking": "data",
-    "sql-pro": "data",
-    "web-scraper": "data",
-    "x-twitter-scraper": "data",
-    "ai-engineering-toolkit": "data-ai",
-    "embedding-strategies": "data-ai",
-    "llm-app-patterns": "data-ai",
-    "local-llm-expert": "data-ai",
-    "rag-engineer": "data-ai",
-    "seek-and-analyze-video": "data-ai",
-    "vector-database-engineer": "data-ai",
-    "database-admin": "database-processing",
-    "database-architect": "database-processing",
-    "database-design": "database-processing",
-    "database-optimizer": "database-processing",
-    "base": "database-processing",
-    "using-neon": "database-processing",
-    "bug-hunter": "development-and-testing",
-    "debugging-strategies": "development-and-testing",
-    "openclaw-github-repo-commander": "development-and-testing",
-    "systematic-debugging": "development-and-testing",
-    "test-fixing": "development-and-testing",
-    "antigravity-design-expert": "design",
-    "design-md": "design",
-    "design-orchestration": "design",
-    "design-spells": "design",
-    "stitch-ui-design": "design",
-    "web-design-guidelines": "design",
-    "docx-official": "document-processing",
-    "doc-coauthoring": "document-processing",
-    "pdf": "document-processing",
-    "pdf-official": "document-processing",
-    "writer": "document-processing",
-    "landing-page-generator": "front-end",
-    "frontend-design": "front-end",
-    "frontend-developer": "front-end",
-    "frontend-dev-guidelines": "front-end",
-    "ui-ux-pro-max": "front-end",
-    "astro": "frontend",
-    "nextjs-best-practices": "frontend",
-    "react-patterns": "frontend",
-    "sveltekit": "frontend",
-    "tailwind-patterns": "frontend",
-    "django-pro": "framework",
-    "fastapi-pro": "framework",
-    "nestjs-expert": "framework",
-    "nextjs-app-router-patterns": "framework",
-    "trpc-fullstack": "framework",
-    "typescript-expert": "framework",
-    "algorithmic-art": "graphics-processing",
-    "canvas-design": "graphics-processing",
-    "draw": "graphics-processing",
-    "image-studio": "graphics-processing",
-    "imagen": "graphics-processing",
-    "laravel-expert": "framework",
-    "laravel-security-audit": "security",
-    "advogado-criminal": "legal",
-    "advogado-especialista": "legal",
-    "customs-trade-compliance": "legal",
-    "employment-contract-templates": "legal",
-    "legal-advisor": "legal",
-    "lex": "legal",
-    "app-store-optimization": "marketing",
-    "brand-guidelines": "marketing",
-    "brand-guidelines-anthropic": "marketing",
-    "brand-guidelines-community": "marketing",
-    "content-creator": "marketing",
-    "copy-editing": "marketing",
-    "copywriting": "marketing",
-    "email-sequence": "marketing",
-    "free-tool-strategy": "marketing",
-    "growth-engine": "marketing",
-    "instagram": "marketing",
-    "instagram-automation": "marketing",
-    "launch-strategy": "marketing",
-    "linkedin-automation": "marketing",
-    "linkedin-cli": "marketing",
-    "marketing-ideas": "marketing",
-    "marketing-psychology": "marketing",
-    "programmatic-seo": "marketing",
-    "social-content": "marketing",
-    "social-orchestrator": "marketing",
-    "remotion-best-practices": "media",
-    "sora": "media",
-    "videodb": "media",
-    "videodb-skills": "media",
-    "agent-memory-systems": "memory",
-    "context-window-management": "memory",
-    "conversation-memory": "memory",
-    "hierarchical-agent-memory": "memory",
-    "memory-systems": "memory",
-    "recallmax": "memory",
-    "memory-forensics": "security",
-    "memory-safety-patterns": "development",
-    "m365-agents-dotnet": "ai-agents",
-    "m365-agents-ts": "ai-agents",
-    "hosted-agents": "ai-agents",
-    "hosted-agents-v2-py": "ai-agents",
-    "multi-advisor": "ai-agents",
-    "multi-platform-apps-multi-platform": "development",
-    "mobile-design": "mobile",
-    "mobile-security-coder": "mobile",
-    "blueprint": "planning",
-    "concise-planning": "planning",
-    "planning-with-files": "planning",
-    "track-management": "planning",
-    "google-slides-automation": "presentation-processing",
-    "frontend-slides": "presentation-processing",
-    "impress": "presentation-processing",
-    "pptx-official": "presentation-processing",
-    "file-organizer": "productivity",
-    "google-calendar-automation": "productivity",
-    "interview-coach": "productivity",
-    "office-productivity": "productivity",
-    "risk-manager": "business",
-    "risk-metrics-calculation": "business",
-    "github-issue-creator": "project-management",
-    "linear-claude-skill": "project-management",
-    "progressive-estimation": "project-management",
-    "team-collaboration-issue": "project-management",
-    "team-collaboration-standup-notes": "project-management",
-    "freshservice-automation": "project-management",
-    "wrike-automation": "project-management",
-    "distributed-debugging-debug-trace": "reliability",
-    "distributed-tracing": "reliability",
-    "incident-responder": "reliability",
-    "observability-engineer": "reliability",
-    "postmortem-writing": "reliability",
-    "slo-implementation": "reliability",
-    "tool-use-guardian": "reliability",
-    "calc": "spreadsheet-processing",
-    "google-sheets-automation": "spreadsheet-processing",
-    "googlesheets-automation": "spreadsheet-processing",
-    "xlsx-official": "spreadsheet-processing",
-    "awt-e2e-testing": "test-automation",
-    "browser-automation": "test-automation",
-    "e2e-testing-patterns": "test-automation",
-    "go-playwright": "test-automation",
-    "playwright-java": "test-automation",
-    "playwright-skill": "test-automation",
-    "test-automator": "test-automation",
-    "webapp-testing": "test-automation",
-    "ffuf-claude-skill": "security",
-    "ffuf-web-fuzzing": "security",
-    "file-path-traversal": "security",
-    "file-uploads": "security",
-    "semgrep-rule-creator": "security",
-    "semgrep-rule-variant-creator": "security",
-    "seo-audit": "content",
-    "seo-forensic-incident-response": "content",
-    "fixing-accessibility": "front-end",
-    "fixing-metadata": "front-end",
-    "fixing-motion-performance": "front-end",
-    "internal-comms-anthropic": "content",
-    "internal-comms-community": "content",
-    "leiloeiro-avaliacao": "leiloeiro",
-    "leiloeiro-edital": "leiloeiro",
-    "leiloeiro-ia": "leiloeiro",
-    "leiloeiro-juridico": "leiloeiro",
-    "leiloeiro-mercado": "leiloeiro",
-    "leiloeiro-risco": "leiloeiro",
-    "linux-privilege-escalation": "security",
-    "linux-shell-scripting": "development",
-    "mcp-builder": "ai-agents",
-    "mcp-builder-ms": "ai-agents",
-    "monorepo-architect": "development",
-    "monorepo-management": "development",
-    "pentest-checklist": "security",
-    "pentest-commands": "security",
-    "salesforce-automation": "api-integration",
-    "salesforce-development": "api-integration",
-    "segment-automation": "data",
-    "segment-cdp": "data",
-    "senior-architect": "development",
-    "senior-fullstack": "development",
-    "shopify-apps": "api-integration",
-    "shopify-development": "api-integration",
-    "sred-project-organizer": "project-management",
-    "sred-work-summary": "project-management",
-    "startup-business-analyst-financial-projections": "business",
-    "startup-financial-modeling": "business",
-    "telegram-automation": "api-integration",
-    "telegram-bot-builder": "api-integration",
-    "temporal-golang-pro": "workflow",
-    "temporal-python-pro": "workflow",
-    "using-git-worktrees": "development",
-    "using-superpowers": "meta",
-    "varlock": "security",
-    "varlock-claude-skill": "security",
-    "vexor": "development",
-    "vexor-cli": "development",
-    "audio-transcriber": "voice-agents",
-    "fal-audio": "voice-agents",
-    "pipecat-friday-agent": "voice-agents",
-    "3d-web-experience": "design",
-    "ab-test-setup": "marketing",
-    "acceptance-orchestrator": "workflow",
-    "accessibility-compliance-accessibility-audit": "design",
-    "active-directory-attacks": "security",
-    "activecampaign-automation": "marketing",
-    "alpha-vantage": "data",
-    "amplitude-automation": "data",
-    "analytics-product": "data",
-    "analyze-project": "meta",
-    "antigravity-workflows": "workflow",
-    "anti-reversing-techniques": "security",
-    "arm-cortex-expert": "development",
-    "asana-automation": "project-management",
-    "ask-questions-if-underspecified": "workflow",
-    "audit-context-building": "meta",
-    "basecamp-automation": "project-management",
-    "bazel-build-optimization": "development",
-    "behavioral-modes": "meta",
-    "bitbucket-automation": "workflow",
-    "blog-writing-guide": "content",
-    "box-automation": "productivity",
-    "brevo-automation": "marketing",
-    "broken-authentication": "security",
-    "building-native-ui": "mobile",
-    "bullmq-specialist": "framework",
-    "burp-suite-testing": "security",
-    "business-analyst": "business",
-    "busybox-on-windows": "development",
-    "c-pro": "code",
-    "cal-com-automation": "productivity",
-    "calendly-automation": "productivity",
-    "canva-automation": "design",
-    "carrier-relationship-management": "business",
-    "changelog-automation": "workflow",
-    "cloudflare-workers-expert": "framework",
-    "closed-loop-delivery": "workflow",
-    "commit": "workflow",
-    "confluence-automation": "project-management",
-    "constant-time-analysis": "security",
-    "context7-auto-research": "meta",
-    "convex": "framework",
-    "convertkit-automation": "marketing",
-    "cpp-pro": "code",
-    "cred-omega": "security",
-    "csharp-pro": "code",
-    "cv-generator": "content",
-    "datadog-automation": "reliability",
-    "dependency-upgrade": "development",
-    "differential-review": "security",
-    "discord-automation": "api-integration",
-    "docusign-automation": "productivity",
-    "dotnet-architect": "development",
-    "dropbox-automation": "productivity",
-    "dx-optimizer": "development",
-    "elixir-pro": "code",
-    "electron-development": "development",
-    "energy-procurement": "business",
-    "environment-setup-guide": "development",
-    "ethical-hacking-methodology": "security",
-    "executing-plans": "workflow",
-    "fda-food-safety-auditor": "legal",
-    "fda-medtech-compliance-auditor": "legal",
-    "figma-automation": "design",
-    "filesystem-context": "meta",
-    "flutter-expert": "mobile",
-    "gha-security-review": "security",
-    "gh-review-requests": "workflow",
-    "gmail-automation": "productivity",
-    "haskell-pro": "code",
-    "hr-pro": "business",
-    "inngest": "workflow",
-    "inventory-demand-planning": "business",
-    "iterate-pr": "workflow",
-    "java-pro": "code",
-    "jira-automation": "project-management",
-    "klaviyo-automation": "marketing",
-    "linear-automation": "project-management",
-    "mailchimp-automation": "marketing",
-    "microsoft-teams-automation": "api-integration",
-    "miro-automation": "project-management",
-    "mixpanel-automation": "data",
-    "ml-pipeline-workflow": "workflow",
-    "monday-automation": "project-management",
-    "on-call-handoff-patterns": "reliability",
-    "one-drive-automation": "productivity",
-    "pagerduty-automation": "reliability",
-    "php-pro": "code",
-    "pipedrive-automation": "business",
-    "plan-writing": "planning",
-    "postmark-automation": "api-integration",
-    "posthog-automation": "data",
-    "pr-writer": "workflow",
-    "privacy-by-design": "security",
-    "receiving-code-review": "workflow",
-    "reddit-automation": "marketing",
-    "requesting-code-review": "workflow",
-    "ruby-pro": "code",
-    "scala-pro": "code",
-    "sentry-automation": "reliability",
-    "service-mesh-expert": "reliability",
-    "shadcn": "framework",
-    "square-automation": "api-integration",
-    "subagent-driven-development": "workflow",
-    "tanstack-query-expert": "framework",
-    "tiktok-automation": "marketing",
-    "todoist-automation": "project-management",
-    "trello-automation": "project-management",
-    "trigger-dev": "workflow",
-    "twitter-automation": "marketing",
-    "ui-visual-validator": "design",
-    "unreal-engine-cpp-pro": "code",
-    "uv-package-manager": "development",
-    "webflow-automation": "design",
-    "whatsapp-automation": "api-integration",
-    "writing-plans": "planning",
-    "youtube-automation": "marketing",
-    "zod-validation-expert": "framework",
-    "zoho-crm-automation": "business",
-    "address-github-comments": "workflow",
-    "airflow-dag-patterns": "workflow",
-    "algolia-search": "api-integration",
-    "android_ui_verification": "test-automation",
-    "application-performance-performance-optimization": "reliability",
-    "architect-review": "architecture",
-    "astropy": "science",
-    "async-python-patterns": "development",
-    "binary-analysis-patterns": "security",
-    "biopython": "science",
-    "build": "workflow",
-    "burpsuite-project-parser": "security",
-    "cdk-patterns": "cloud",
-    "chat-widget": "front-end",
-    "chrome-extension-developer": "front-end",
-    "cirq": "science",
-    "citation-management": "content",
-    "cloudformation-best-practices": "cloud",
-    "computer-vision-expert": "ai-ml",
-    "cqrs-implementation": "architecture",
-    "ddd-strategic-design": "architecture",
-    "deep-research": "ai-ml",
-    "dispatching-parallel-agents": "ai-agents",
-    "emergency-card": "health",
-    "evaluation": "ai-ml",
-    "event-store-design": "architecture",
-    "exa-search": "data-ai",
-    "examprep-ai": "education",
-    "explain-like-socrates": "content",
-    "family-health-analyzer": "health",
-    "find-bugs": "code-quality",
-    "finishing-a-development-branch": "workflow",
-    "firebase": "cloud",
-    "firmware-analyst": "security",
-    "fitness-analyzer": "health",
-    "fix-review": "code-quality",
-    "food-database-query": "health",
-    "freshdesk-automation": "automation",
-    "form-cro": "marketing",
-    "full-stack-orchestration-full-stack-feature": "workflow",
-    "game-development": "game-development",
-    "gdpr-data-handling": "security",
-    "gemini-api-dev": "ai-ml",
-    "geo-fundamentals": "marketing",
-    "goal-analyzer": "health",
-    "graphql-architect": "architecture",
-    "health-trend-analyzer": "health",
-    "helpdesk-automation": "automation",
-    "html-injection-testing": "security",
-    "hybrid-cloud-networking": "cloud",
-    "i18n-localization": "development",
-    "idor-testing": "security",
-    "interactive-portfolio": "front-end",
-    "intercom-automation": "automation",
-    "issues": "workflow",
-    "keyword-extractor": "marketing",
-    "legacy-modernizer": "development",
-    "lint-and-validate": "workflow",
-    "local-legal-seo-audit": "marketing",
-    "malware-analyst": "security",
-    "mental-health-analyzer": "health",
-    "metasploit-framework": "security",
-    "micro-saas-launcher": "business",
-    "modern-javascript-patterns": "development",
-    "monetization": "business",
-    "mtls-configuration": "security",
-    "native-data-fetching": "development",
-    "networkx": "science",
-    "notion-template-business": "business",
-    "nutrition-analyzer": "health",
-    "nx-workspace-patterns": "development",
-    "onboarding-cro": "marketing",
-    "occupational-health-analyzer": "health",
-    "openapi-spec-generation": "api-integration",
-    "oral-health-analyzer": "health",
-    "page-cro": "marketing",
-    "paid-ads": "marketing",
-    "parallel-agents": "ai-agents",
-    "payment-integration": "api-integration",
-    "paywall-upgrade-cro": "marketing",
-    "popup-cro": "marketing",
-    "privilege-escalation-methods": "security",
-    "production-scheduling": "business",
-    "professional-proofreader": "content",
-    "progressive-web-app": "front-end",
-    "projection-patterns": "architecture",
-    "protocol-reverse-engineering": "security",
-    "pydantic-models-py": "development",
-    "pypict-skill": "testing",
-    "qiskit": "science",
-    "quality-nonconformance": "business",
-    "readme": "content",
-    "red-team-tactics": "security",
-    "reference-builder": "content",
-    "referral-program": "marketing",
-    "rehabilitation-analyzer": "health",
-    "render-automation": "automation",
-    "returns-reverse-logistics": "business",
-    "reverse-engineer": "security",
-    "rust-async-patterns": "development",
-    "saas-mvp-launcher": "business",
-    "sast-configuration": "security",
-    "scanpy": "science",
-    "schema-markup": "marketing",
-    "scientific-writing": "content",
-    "screen-reader-testing": "testing",
-    "screenshots": "marketing",
-    "scroll-experience": "front-end",
-    "search-specialist": "content",
-    "seaborn": "science",
-    "secrets-management": "security",
-    "shodan-reconnaissance": "security",
-    "signup-flow-cro": "marketing",
-    "similarity-search-patterns": "data-ai",
-    "skin-health-analyzer": "health",
-    "sleep-analyzer": "health",
-    "spec-to-code-compliance": "code-quality",
-    "sql-injection-testing": "security",
-    "ssh-penetration-testing": "security",
-    "systems-programming-rust-project": "development",
-    "tcm-constitution-analyzer": "health",
-    "team-composition-analysis": "business",
-    "travel-health-analyzer": "health",
-    "vibe-code-auditor": "code-quality",
-    "vibers-code-review": "code-quality",
-    "voice-ai-development": "voice-agents",
-    "weightloss-analyzer": "health",
-    "windows-privilege-escalation": "security",
-    "wordpress-penetration-testing": "security",
-    "xss-html-injection": "security",
-    "backtesting-frameworks": "business",
-    "bamboohr-automation": "business",
-    "beautiful-prose": "content",
-    "clarity-gate": "data-ai",
-    "codex-review": "code-quality",
-    "customer-support": "business",
-    "debugger": "development-and-testing",
-    "devcontainer-setup": "development",
-    "diary": "meta",
-    "dwarf-expert": "development",
-    "firecrawl-scraper": "data",
-    "godot-4-migration": "game-development",
-    "grpc-golang": "development",
-    "istio-traffic-management": "cloud",
-    "julia-pro": "code",
-    "kotlin-coroutines-expert": "development",
-    "matplotlib": "science",
-    "mermaid-expert": "content",
-    "minecraft-bukkit-pro": "game-development",
-    "moodle-external-api-development": "api-integration",
-    "nanobanana-ppt-skills": "presentation-processing",
-    "notebooklm": "data-ai",
-    "prompt-library": "content",
-    "quant-analyst": "business",
-    "remotion": "media",
-    "server-management": "reliability",
-    "sexual-health-analyzer": "health",
-    "shellcheck-configuration": "code-quality",
-    "slack-bot-builder": "api-integration",
-    "software-architecture": "architecture",
-    "spark-optimization": "data",
-    "statsmodels": "science",
-    "stability-ai": "media",
-    "sympy": "science",
-    "task-intelligence": "workflow",
-    "tavily-web": "data-ai",
-    "theme-factory": "design",
-    "turborepo-caching": "development",
-    "tutorial-engineer": "content",
-    "typescript-advanced-types": "code",
-    "unity-ecs-patterns": "game-development",
-    "unsplash-integration": "api-integration",
-    "upgrading-expo": "mobile",
-    "upstash-qstash": "workflow",
-    "vector-index-tuning": "data-ai",
-    "verification-before-completion": "workflow",
-    "viral-generator-builder": "marketing",
-    "vizcom": "design",
-    "wcag-audit-patterns": "design",
-    "web-performance-optimization": "front-end",
-    "wireshark-analysis": "security",
-    "x-article-publisher-skill": "marketing",
-    "zeroize-audit": "security",
-    "zustand-store-ts": "frontend",
-}
-
 
 def tokenize(text):
     return re.findall(r"[a-z0-9]+", text.lower())
@@ -885,30 +349,102 @@ def parse_frontmatter(content: str, *, inventory=None) -> dict[str, object]:
         print(f"⚠️ YAML parsing error: {e}")
         return {}
 
-def load_category_overrides() -> dict[str, str]:
-    """Load maintainer-reviewed category assignments kept outside generated indexes."""
-    root = pathlib.Path(find_repo_root(__file__))
-    overrides_path = root / "data" / "category-overrides.json"
-    if not overrides_path.is_file():
-        return {}
+def _unique_keys(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f"Duplicate taxonomy key: {key!r}")
+        result[key] = value
+    return result
+
+
+def _taxonomy_file(path):
     try:
-        with overrides_path.open("r", encoding="utf-8") as handle:
-            payload = json.load(handle)
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Invalid category overrides file: {overrides_path}: {exc}") from exc
-    overrides = payload.get("overrides", payload) if isinstance(payload, Mapping) else None
-    if not isinstance(overrides, Mapping):
-        raise ValueError(f"Category overrides must contain an object at {overrides_path}")
-    normalized: dict[str, str] = {}
-    for skill_id, category in overrides.items():
-        if not isinstance(skill_id, str) or not isinstance(category, str):
-            raise ValueError(f"Category overrides must map string IDs to string categories: {skill_id!r}")
-        skill_id = skill_id.strip()
-        category = normalize_category(category)
-        if not skill_id or not category:
-            raise ValueError("Category overrides cannot contain empty IDs or categories")
-        normalized[skill_id] = category
-    return normalized
+        with path.open(encoding="utf-8") as handle:
+            return json.load(handle, object_pairs_hook=_unique_keys)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Invalid taxonomy file {path}: {exc}") from exc
+
+
+def load_category_files(data):
+    definitions = _taxonomy_file(data / "skill-categories.json")
+    payload = _taxonomy_file(data / "category-overrides.json")
+    return definitions, payload
+
+
+def load_category_assignments():
+    """Load reviewed facets once, independently of generated release snapshots."""
+    data = pathlib.Path(find_repo_root(__file__)) / "data"
+    return validate_category_assignments(*load_category_files(data))
+
+
+def validate_category_assignments(definitions, payload):
+    if not all(isinstance(obj, dict) and obj.get("schemaVersion") == 1 for obj in (definitions, payload)):
+        raise ValueError("Unsupported category schema version")
+    groups = definitions.get("groups")
+    if not isinstance(groups, list) or not groups:
+        raise ValueError("Missing category groups")
+    groups_seen = set()
+    categories = []
+    labels = set()
+    for group in groups:
+        if (not isinstance(group, dict) or not isinstance(group.get("name"), str)
+                or not group["name"].strip() or group["name"].casefold() in groups_seen
+                or not isinstance(group.get("categories"), list) or not group["categories"]):
+            raise ValueError("Invalid category group")
+        groups_seen.add(group["name"].casefold())
+        for item in group["categories"]:
+            if (not isinstance(item, dict)
+                    or any(not isinstance(item.get(k), str) or not item[k].strip() for k in ("id", "label", "scope"))
+                    or item["label"].casefold() in labels):
+                raise ValueError("Invalid category definition")
+            categories.append(item["id"])
+            labels.add(item["label"].casefold())
+    allowed = set(categories)
+    technologies = definitions.get("technologies", {})
+    if len(allowed) != len(categories) or not allowed or not isinstance(technologies, dict):
+        raise ValueError("Categories must be unique across groups")
+    for key in [*categories, *technologies]:
+        if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) or len(key) > 64
+                or key in ("all", "uncategorized")):
+            raise ValueError(f"Invalid facet ID: {key!r}")
+    for key, label in technologies.items():
+        # Core accepts at most 64 characters, including the "tech-" prefix.
+        if (len(key) > 59 or not isinstance(label, str) or not label.strip()
+                or label != label.strip() or len(label) > 96 or not label.isprintable()
+                or any(c in label for c in "<>|`")
+                or label.casefold() in labels):
+            raise ValueError(f"Invalid technology definition: {key!r}")
+        labels.add(label.casefold())
+    CategoryVocabulary(definitions)  # Reject ambiguous names and alias collisions before writing.
+
+    primary = payload.get("overrides")
+    secondary = payload.get("technologies", {})
+    if not isinstance(primary, dict) or not isinstance(secondary, dict):
+        raise ValueError("Category assignments must be objects keyed by skill ID")
+    for skill_id, category in primary.items():
+        if (not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", skill_id)
+                or not isinstance(category, str) or category not in allowed):
+            raise ValueError(f"Invalid primary category for {skill_id!r}: {category!r}")
+    for skill_id, values in secondary.items():
+        if (skill_id not in primary or not isinstance(values, list) or not values
+                or any(not isinstance(item, str) or item not in technologies for item in values)
+                or len(set(values)) != len(values)):
+            raise ValueError(f"Invalid technology assignments for {skill_id!r}: {values!r}")
+    # These are saved-search aliases only. They never contribute to counts.
+    retired = payload.get("retiredFilters", {})
+    if not isinstance(retired, dict):
+        raise ValueError("Retired filters must be an object")
+    former = {}
+    for key, ids in retired.items():
+        if (key in allowed or key in ("uncategorized", "all") or len(key) > 64
+                or not re.fullmatch(r"[a-z0-9][a-z0-9&-]*", key) or not isinstance(ids, list) or not ids):
+            raise ValueError(f"Invalid retired filter: {key!r}")
+        for skill_id in ids:
+            if not isinstance(skill_id, str) or skill_id not in primary or skill_id in former:
+                raise ValueError(f"Invalid retired filter membership: {skill_id!r}")
+            former[skill_id] = key
+    return primary, secondary, former
 
 
 class PluginInfo(TypedDict):
@@ -924,6 +460,8 @@ class OptionalSkillMetadata(TypedDict, total=False):
     license_source: str
     license_attribution: str
     tags: list[str]
+    technologies: list[str]
+    former_category: str
 
 
 class IndexedSkill(OptionalSkillMetadata):
@@ -941,7 +479,9 @@ class IndexedSkill(OptionalSkillMetadata):
 def generate_index(skills_dir, output_file, compatibility_report=None, inventory=None):
     print(f"🏗️ Generating index from: {skills_dir}")
     skills: list[IndexedSkill] = []
-    category_overrides = load_category_overrides()
+    definitions, assignments = load_category_files(pathlib.Path(find_repo_root(__file__)) / "data")
+    category_overrides, technologies, former = validate_category_assignments(definitions, assignments)
+    vocabulary = CategoryVocabulary(definitions, assignments)
     if inventory is None:
         inventory = CorpusInventory(skills_dir)
     skill_files = inventory.skill_files(skills_dir)
@@ -1003,7 +543,6 @@ def generate_index(skills_dir, output_file, compatibility_report=None, inventory
         license_value = coerce_metadata_text(metadata.get("license"))
         license_source = coerce_metadata_text(metadata.get("license_source"))
         date_added = coerce_metadata_text(metadata.get("date_added"))
-        category = coerce_metadata_text(metadata.get("category"))
         tags_value = metadata.get("tags")
         nested_metadata = metadata.get("metadata")
         if tags_value is None and isinstance(nested_metadata, Mapping):
@@ -1034,20 +573,19 @@ def generate_index(skills_dir, output_file, compatibility_report=None, inventory
         if tags:
             skill_info["tags"] = tags
 
-        # Category: prefer frontmatter, then folder structure, then conservative inference
-        if category is not None:
-            skill_info["category"] = category
-        elif skill_info["category"] is None:
-            inferred_category = infer_category(
-                skill_info["id"],
-                skill_info["name"],
-                skill_info["description"],
-            )
-            skill_info["category"] = inferred_category or "uncategorized"
-        if skill_info["id"] in CURATED_CATEGORY_OVERRIDES:
-            skill_info["category"] = CURATED_CATEGORY_OVERRIDES[skill_info["id"]]
+        # A reviewed technology-neutral entry stays neutral. Only new skills use hints.
         if skill_info["id"] in category_overrides:
             skill_info["category"] = category_overrides[skill_info["id"]]
+            assigned = technologies.get(dir_name)
+        else:
+            suggestion = vocabulary.suggest(dir_name, parent_dir, metadata, infer_category)
+            # Keep custom contributor labels visible in previews until placement is resolved.
+            skill_info["category"] = suggestion["previewCategory"]
+            assigned = suggestion["technologies"]
+        if assigned:
+            skill_info["technologies"] = assigned
+        if skill_info["id"] in former:
+            skill_info["former_category"] = former[skill_info["id"]]
         skill_info["category"] = normalize_category(skill_info["category"])
 
         plugin_info = compatibility_lookup.get(skill_info["path"])

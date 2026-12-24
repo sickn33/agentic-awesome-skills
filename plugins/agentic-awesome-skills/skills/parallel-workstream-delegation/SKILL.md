@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-14"
 author: LittleChenLiya
 tags: [orchestration, multi-agent, task-planning, verification]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b23efd46bb62b50d5864b0ea14c47d9c7b0a750d/LICENSE-CONTENT"
+license_attribution: "Original guide by LittleChenLiya in PR #3168, integrated in PR #3212. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Parallel Workstream Delegation

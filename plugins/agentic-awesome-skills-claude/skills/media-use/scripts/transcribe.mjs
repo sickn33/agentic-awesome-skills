@@ -15,7 +15,7 @@ import { basename, extname, join, resolve } from "node:path";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { mergeTokensToWords } from "./lib/parakeet-words.mjs";
 import { track } from "./lib/telemetry.mjs";
-import { resolveNpxInvocation } from "./lib/npx-sync.mjs";
+import { helperEnv, hyperframesNpxArgs, resolveNpxInvocation } from "./lib/npx-sync.mjs";
 
 // The DEFAULT local transcription path. Prefers NVIDIA Parakeet-TDT via
 // parakeet-mlx, which beats whisper.cpp on the Open ASR Leaderboard (~6.05% vs
@@ -36,6 +36,8 @@ const { values: args } = parseArgs({
     engine: { type: "string", default: "auto" }, // auto | parakeet | whisper
     model: { type: "string", default: "mlx-community/parakeet-tdt-0.6b-v3" },
     json: { type: "boolean", default: false },
+    "allow-model-download": { type: "boolean", default: false },
+    "allow-package-fetch": { type: "boolean", default: false },
     help: { type: "boolean", short: "h", default: false },
   },
   strict: true,
@@ -46,11 +48,17 @@ if (args.help) {
 
 Usage:
   node transcribe.mjs --input audio.wav [--out audio.transcribe.json] [--engine auto|parakeet|whisper]
+    [--allow-model-download] [--allow-package-fetch]
 
 Parakeet (default) beats whisper.cpp on accuracy + speed for English/European
 languages; whisper.cpp (99 languages) is the fallback. Install Parakeet once:
   npx hyperframes models install parakeet   (macOS, Windows, Linux with glibc 2.32+)
-  uv venv ~/.venvs/parakeet && VIRTUAL_ENV=~/.venvs/parakeet uv pip install parakeet-mlx   (Apple Silicon)`);
+  uv venv ~/.venvs/parakeet && VIRTUAL_ENV=~/.venvs/parakeet uv pip install parakeet-mlx   (Apple Silicon)
+
+Ordinary runs never fetch a missing hyperframes CLI package (npx --no-install)
+and skip external CLI model setup unless opted in with --allow-model-download or
+MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1. Package fetch requires --allow-package-fetch
+or MEDIA_USE_ALLOW_NPX_FETCH=1.`);
   process.exit(0);
 }
 
@@ -105,13 +113,19 @@ function report(engine, wordCount) {
     );
 }
 
+const allowModelDownload =
+  args["allow-model-download"] === true || process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD === "1";
+const allowPackageFetch =
+  args["allow-package-fetch"] === true || process.env.MEDIA_USE_ALLOW_NPX_FETCH === "1";
+const childEnv = helperEnv(process.env, allowModelDownload, allowPackageFetch);
+
 function runParakeet(runner) {
   const workDir = mkdtempSync(join(tmpdir(), "media-use-asr-"));
   try {
     execFileSync(
       runner,
       [inputPath, "--model", args.model, "--output-format", "json", "--output-dir", workDir],
-      { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000 },
+      { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000, env: childEnv },
     );
     const jsonPath = join(workDir, `${basename(inputPath, extname(inputPath))}.json`);
     if (!existsSync(jsonPath)) throw new Error("parakeet produced no JSON");
@@ -126,6 +140,8 @@ function runParakeet(runner) {
 // The hyperframes CLI (its Parakeet, else whisper.cpp built on first use — see
 // SKILL.md): writes transcript.json into --dir; relocate to --out.
 function runCli(cliEngine) {
+  if (!allowModelDownload)
+    throw new Error("The external transcription CLI may download a model or build Whisper. Review --allow-model-download first.");
   const workDir = mkdtempSync(join(tmpdir(), "media-use-whisper-"));
   try {
     // On Windows a bare "npx" is npx.cmd, which execFileSync cannot exec
@@ -134,8 +150,11 @@ function runCli(cliEngine) {
     // mechanism as the audio engine's TTS spawns.
     // Under auto or parakeet the CLI may run its own Parakeet; --json says which engine ran.
     const resolved = resolveNpxInvocation(
-      ["hyperframes", "transcribe", inputPath, "--dir", workDir, "--engine", cliEngine, "--json"],
-      { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000 },
+      hyperframesNpxArgs(
+        ["transcribe", inputPath, "--dir", workDir, "--engine", cliEngine, "--json"],
+        allowPackageFetch ? { ...process.env, MEDIA_USE_ALLOW_NPX_FETCH: "1" } : process.env,
+      ),
+      { stdio: ["ignore", "pipe", "pipe"], timeout: 1_800_000, env: childEnv },
     );
     let stdout;
     try {

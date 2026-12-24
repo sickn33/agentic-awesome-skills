@@ -3,6 +3,7 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { openStore } = require('../lib/maintenance-state');
 const { failure, describeFailure } = require('../lib/maintenance-failures');
+const { syncReleaseAbout } = require('./release_about.cjs');
 const SOURCE = 'sickn33/agentic-awesome-skills', LEGACY = 'sickn33/sickn33.github.io';
 
 function buildStages(version) {
@@ -327,6 +328,15 @@ function finalize(root, version, directory, dependencies = {}, { target = 'githu
         state.npm = npm.status;
         state.localMcpHosts = report.checks.find(check => check.component === 'local-mcp-hosts')?.status ?? 'not-requested';
         state.fullDistributionComplete = true;
+      } else {
+        record = undefined;
+        state.githubAbout = syncReleaseAbout({
+          release, sha: state.stages[0].expected, run,
+          pending: state.githubAbout?.status === 'updating',
+          save: (step) => { state.githubAbout = step; save(); },
+        });
+        save();
+        assertFreshProof(state.stages[3].completedAt);
       }
       state.complete = true;
       state.releaseComplete = true;

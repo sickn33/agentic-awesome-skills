@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [http, rfc9110, range-requests, partial-content, testing, api]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d2558336b90da2eee88ffda932a2b12de5195da8/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2683. Code and third-party material have separate terms."
 ---
 
 # HTTP Range Response Testing

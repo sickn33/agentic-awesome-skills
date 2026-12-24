@@ -4,6 +4,9 @@ description: "Audit deployed Vercel apps for cost and performance issues using m
 risk: critical
 source: "https://github.com/vercel-labs/agent-skills"
 date_added: "2026-06-02"
+license: MIT
+license_source: "https://github.com/vercel-labs/agent-skills/blob/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/README.md"
+license_attribution: "Adapted from vercel-labs/agent-skills (skills/vercel-optimize/SKILL.md). License declared in the upstream README."
 ---
 
 # Vercel Optimize

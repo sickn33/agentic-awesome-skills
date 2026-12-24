@@ -10,6 +10,9 @@ date_added: "2026-04-06"
 author: pumanitro
 tags: [mcp, ai-agents, agent-discovery, agents-txt, a2a, developer-tools]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b3084a4a3338fb546f4e0e6bab8fa5f366eb9cb7/LICENSE-CONTENT"
+license_attribution: "Guide submitted by globalchatapp in PR #463. Credited to pumanitro. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Global Chat Agent Discovery

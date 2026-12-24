@@ -4,6 +4,8 @@ description: Convert narrative technical documents into grounded Mathematical Pr
 risk: safe
 source: community
 date_added: "2026-05-31"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/doc2math/SKILL.md"
 ---
 
 # DOC2MATH — Document-to-Mathematics Problem Specification

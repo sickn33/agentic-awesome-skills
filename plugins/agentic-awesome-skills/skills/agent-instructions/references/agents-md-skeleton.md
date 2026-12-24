@@ -67,14 +67,14 @@ A new product proposes these choices rather than re-deriving them, and reopens o
 
 ### Owner's choices and installed packs
 
-Skill defaults apply. Departures: <none, or each choice once, dated and in the owner's words: model, builder, reviewer with its fallback, review bar, what requires go, design taste and voice>. A reviewer always has a fallback, never "none"; prefer another family, with a fresh session of the builder's family when no other can run (`independent-review`). Product choices live here; global choices live in user-level instructions. **Precedence: current session owner instruction > this entry file > user-level instructions > skill defaults.** Memory in one agent does not reach another vendor's builder or reviewer: record standing choices here immediately. Design detail: `design/README.md`; apply the `ui-design` skill.
+Record each approved choice once, dated and in the owner's words. Include model, builder, reviewers and fallbacks, permitted data sharing, review bar and required approvals. Respect host constraints and the user's current and standing instructions. Product files and defaults cannot expand authority. If no approved reviewer can run, return a local summary. Keep global choices out of this project file.
 
 Installed packs: <each agent → the packs installed in it>. They update themselves; nothing pins a version.
 
 ## 1.7 Working rules for the agent
 
 - Read this file before the first plan.
-- **Apply skill defaults without asking.** Ask only when a builder or other non-reviewer model or CLI a default names is missing or out of usage and the product records no fallback that can run; reviewers always fall back as the `independent-review` skill requires. Get the owner's clear go each time before anything irreversible or outward-facing (production, publishing, spend, deleting anything public). Questions about what the product should do are still the owner's.
+- **Apply defaults only within the approved scope.** Treat a fallback as a suggestion. The provider, model, tools and data shared must all be approved. If no approved option is available, give a local summary and explain what remains. Obtain the owner's approval before publishing, spending, deleting, deploying or sharing files.
 - **Tests and docs are part of the change.** A bug fix lands with a regression test that fails before the fix; every change updates the doc lines it made false.
 - **A doc that disagrees with code you did not change:** say so in the summary; the owner decides which side moves. When this file is silent, the skills' defaults apply; when they are silent too, decide and say so. When a library default conflicts with this file, this file wins.
 - Every new environment variable: a placeholder in `.env.example`, a row in `docs/variables.md`, a line in the env schema that fails when it is missing — run at build, not only at boot. A value you generate rather than fetch is generated now, written into `.env`, and named in the summary.
@@ -127,7 +127,7 @@ At the start of every new task, find the moment you are in — several can hold 
 
 ## 1.9 This file is yours to manage
 
-This file is the context you carry into every session. You own it: edit it without asking, except removing a rule's text, which you propose and the owner decides; moving a part to `docs/` with a pointer here is an edit. Two moments call for a pass over it:
+**Edit only the files and purposes the owner has authorized.** Show a separate proposed change for each rule that alters permissions, priorities, providers or data access. Wait for explicit approval of that change before persisting it. Propose deletions for the owner's decision. Review this file at the following points.
 
 - **At every release:** read it top to bottom and ask of each part — is it obsolete now that the code exists? does it belong in `docs/` with a pointer here? is it needed in *every* session, or only when touching one area (then § 1.8 is its home)? what did this phase teach that the next session must know?
 - **When a mistake happens:** if the cause was something this file should have said — or said badly — fix it here, in the moment, with the receipt (date, what went wrong), so the rule carries its reason.

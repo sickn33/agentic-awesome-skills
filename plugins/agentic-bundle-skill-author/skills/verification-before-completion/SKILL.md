@@ -1,10 +1,13 @@
 ---
 name: verification-before-completion
 description: Claiming work is complete without verification is dishonesty, not efficiency. Use when ANY variation of success/completion claims, ANY expression of satisfaction, or ANY positive statement about work state.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE
+  aas-license-attribution: Adapted for AAS from obra/superpowers (skills/verification-before-completion/SKILL.md).
 ---
 
 # Verification Before Completion

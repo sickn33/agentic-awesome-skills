@@ -1,11 +1,14 @@
 ---
 name: writing-skills
 description: Use when creating, updating, or improving agent skills.
+license: MIT
 metadata:
   aas-category: meta
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/obra/superpowers/blob/a08f088968d0789a44a4f5f5f7d8d6bbe46a0b44/LICENSE
+  aas-license-attribution: Adapted for AAS from obra/superpowers (skills/writing-skills/SKILL.md).
 ---
 
 # Writing Skills (Excellence)

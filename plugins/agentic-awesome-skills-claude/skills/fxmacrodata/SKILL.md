@@ -9,6 +9,9 @@ date_added: "2026-10-04"
 author: fxmacrodata
 tags: [macroeconomics, forex, central-banks, economic-calendar, cot, rest-api]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ed360b1b8b6a14cd48d90e96a9d7ffdcd3384947/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1786. Code and third-party material have separate terms."
 ---
 
 # FXMacroData: Macro and FX Data

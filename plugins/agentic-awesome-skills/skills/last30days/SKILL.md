@@ -4,6 +4,9 @@ description: "Use for recent news, trending discussions, recommendations or tool
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/mvanhorn/last30days-skill/blob/3a4a727f4bd50cac012bbaab9b5d4df0ea791ebc/SKILL.md"
+license_attribution: "The original import predates the MIT notice at 5e5d586f7d0616742a3b354accecd6faf4bcb44a. Retain LICENSE for matching files. Confirm scope for the earlier guide and other files."
 ---
 
 # Research the last 30 days

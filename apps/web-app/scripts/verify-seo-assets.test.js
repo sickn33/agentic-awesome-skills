@@ -6,6 +6,7 @@ import path from 'node:path';
 import {
   GITHUB_RELEASES_URL,
   assertManifest,
+  assertPageTitles,
   assertIndexDiscoveryMeta,
   assertCoreCatalogDiscoveryMeta,
   assertStaticIndexShell,
@@ -32,6 +33,55 @@ const CORE_CHECKOUT_COMMAND = 'node "$AAS_SOURCE/tools/bin/aas.js" mcp configure
 const CORE_CHECKOUT_GUIDANCE = `npm publication is permanently disabled.
 Prepare a GitHub release checkout and run ${CORE_CHECKOUT_COMMAND}.
 https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout`;
+
+describe('sitemap titles', () => {
+  function check(first, second, expected = new Map(), descriptions) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-titles-'));
+    const routes = ['docs/', 'skill/documentation/'];
+    try {
+      for (const [index, route] of routes.entries()) {
+        fs.mkdirSync(path.join(dir, route), { recursive: true });
+        fs.writeFileSync(path.join(dir, route, 'index.html'),
+          `<head>${[first, second][index]}</head><body><svg><title>Icon</title></svg></body>`);
+      }
+      return assertPageTitles({
+        locations: routes.map(route => FIXTURE_ROOT_URL + route),
+        normalizedRootPath: '/repo',
+      }, dir, expected, descriptions);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  const guide = '<title>Setup &amp; Guides</title><meta property="og:title" content="Setup &amp; Guides"><meta name="twitter:title" content="Setup &amp; Guides">';
+  const skill = '<title>documentation</title>';
+  const expected = new Map([['/docs/', 'Setup & Guides']]);
+
+  it('uses the document head under a nested deployment base and decodes entities', () => {
+    expect(check(guide, skill, expected)).toBe(2);
+  });
+  it('checks one matching description in the document and both social cards', () => {
+    const descriptions = new Map([['/skill/documentation/', 'Write & edit guides.']]);
+    const meta = '<meta name="description" content="Write &amp; edit guides.">';
+    const page = skill + meta + meta.replace('name="', 'property="og:') + meta.replace('name="', 'name="twitter:');
+    expect(check(guide, page, expected, descriptions)).toBe(2);
+    for (const invalid of [page + meta, page.replace('Write', 'Read'), page.replace('og:', ''), page.replace('twitter:', '')]) {
+      expect(() => check(guide, invalid, expected, descriptions)).toThrow('description');
+    }
+  });
+  it('reports both routes even for a collision with a skill or differently encoded text', () => {
+    expect(() => check('<title>Documentation</title>', skill)).toThrow('Duplicate title on /docs/ and /skill/documentation/');
+    expect(() => check(guide, '<title>  SETUP &#38;   Guides </title>')).toThrow('Duplicate title');
+  });
+  it.each([['', 'Expected one title'], [skill + skill, 'Expected one title'], ['<title>&nbsp;</title>', 'Empty title']])(
+    'rejects a malformed head %s', (head, reason) => expect(() => check(guide, head)).toThrow(reason),
+  );
+  it('rejects drift in the app, social cards or the sitemap', () => {
+    expect(() => check(guide, skill, new Map([['/docs/', 'Old label']]))).toThrow('differs from the app');
+    expect(() => check(guide.replace('og:title', 'og:other'), skill, expected)).toThrow('og:title');
+    expect(() => check(guide.replace('twitter:title', 'twitter:other'), skill, expected)).toThrow('twitter:title');
+    expect(() => check(guide, skill, new Map([['/aas-core/', 'Core']]))).toThrow('missing from sitemap');
+  });
+});
 
 describe('Bing Webmaster Tools verification metadata', () => {
   it('requires the current verification token', () => {

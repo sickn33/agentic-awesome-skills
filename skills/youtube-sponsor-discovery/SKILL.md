@@ -9,6 +9,9 @@ date_added: "2026-12-12"
 author: slurpsyrup
 tags: [youtube, sponsors, influencer-marketing, brand-deals, competitor-research, rest-api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1e2ac1f04d1c9a1b04d5e1b4ffa33ed82069636f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3149. External tools and code have separate terms."
 ---
 
 # YouTube Sponsor Discovery

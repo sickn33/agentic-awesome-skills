@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1f68c30869aeb1fdcc9ab6583af9053240219052/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by Prajeeth-12 in PR #1699. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # changelog-entry

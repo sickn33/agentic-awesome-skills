@@ -7,17 +7,18 @@
  * - Inline code: node run.js 'await page.goto("...")'
  * - Stdin: cat script.js | node run.js
  *
- * Ensures proper module resolution by running from skill directory.
+ * Runs each invocation in a private temporary directory while preserving
+ * module resolution from the skill directory.
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { randomUUID } = require('crypto');
-const invocationDir = process.cwd();
-process.chdir(__dirname);
+const callerDir = process.cwd();
 
 function inputFile(pathValue) {
-  const target = path.resolve(invocationDir, pathValue);
+  const target = path.resolve(callerDir, pathValue);
   const stat = fs.lstatSync(target);
   if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Script must be a regular file');
   return target;
@@ -42,7 +43,7 @@ function getCodeToExecute() {
   const args = process.argv.slice(2);
 
   // Case 1: File path provided
-  if (args.length > 0 && fs.existsSync(path.resolve(invocationDir, args[0]))) {
+  if (args.length > 0 && fs.existsSync(path.resolve(callerDir, args[0]))) {
     const filePath = inputFile(args[0]);
     console.log(`📄 Executing file: ${filePath}`);
     return fs.readFileSync(filePath, 'utf8');
@@ -86,7 +87,7 @@ function wrapCodeIfNeeded(code) {
   if (!hasRequire) {
     return `
 const { chromium, firefox, webkit, devices } = require('playwright');
-const helpers = require('./lib/helpers');
+const helpers = require(${JSON.stringify(path.join(__dirname, 'lib', 'helpers'))});
 
 // Extra headers from environment variables (if configured)
 const __extraHeaders = helpers.getExtraHeadersFromEnv();
@@ -157,20 +158,42 @@ async function main() {
   const rawCode = getCodeToExecute();
   const code = wrapCodeIfNeeded(rawCode);
 
-  // Create temporary file for execution
-  const tempFile = path.join(__dirname, `.temp-execution-${randomUUID()}.js`);
+  // Private per-invocation workspace: code, relative screenshots and other
+  // default outputs stay outside the skill directory and never use fixed names.
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'playwright-skill-'));
+  fs.chmodSync(runDir, 0o700);
+  const tempFile = path.join(runDir, `.temp-execution-${randomUUID()}.js`);
+
+  // Scope module lookup to this invocation. Do not patch Node's global loader
+  // or let packages next to the temporary directory shadow the reviewed skill.
+  const source = `require = require("node:module").createRequire(${JSON.stringify(__filename)});\n${code}`;
+
+  const cleanup = () => {
+    try { fs.unlinkSync(tempFile); } catch (_) {}
+    try {
+      if (fs.readdirSync(runDir).length === 0) fs.rmdirSync(runDir);
+    } catch (_) {}
+  };
+  process.once('exit', cleanup);
 
   try {
-    // Write code to temp file
-    fs.writeFileSync(tempFile, code, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    process.once('exit', () => { try { fs.unlinkSync(tempFile); } catch (_) {} });
+    // Write code to the private temporary file
+    fs.writeFileSync(tempFile, source, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
 
-    // Execute the code
+    // Run with the private invocation directory as cwd; explicit absolute
+    // output destinations in scripts are unaffected.
+    process.chdir(runDir);
+    process.env.PW_INVOCATION_DIR = runDir;
+    process.env.PW_OUTPUT_DIR = process.env.PW_OUTPUT_DIR
+      ? path.resolve(callerDir, process.env.PW_OUTPUT_DIR)
+      : runDir;
+    process.env.PW_SKILL_DIR = __dirname;
+    console.log(`📁 Private invocation directory: ${runDir}`);
+    console.log(`   Output directory (PW_OUTPUT_DIR): ${process.env.PW_OUTPUT_DIR}`);
+
+    // Execute only the reviewed input script.
     console.log('🚀 Starting automation...\n');
     require(tempFile);
-
-    // Remove only this invocation’s file on normal process exit
-    // This allows long-running async operations to complete safely
 
   } catch (error) {
     console.error('❌ Execution failed:', error.message);

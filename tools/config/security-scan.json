@@ -1,0 +1,363 @@
+{
+  "binaryExtensions": [
+    ".gz",
+    ".jpeg",
+    ".jpg",
+    ".mp3",
+    ".pdf",
+    ".png",
+    ".ttf",
+    ".webp",
+    ".woff2",
+    ".xlsx"
+  ],
+  "reviewer": "Codex automated baseline review, 2026-12-23",
+  "expires": "2027-06-21",
+  "exceptions": {
+    "skills/007/scripts/scanners/dependency_scanner.py": {
+      "sha256": "909e02f4a6ae15a315a3841bf0f99e6524b86fad239576f36e2c1d3477057114",
+      "rules": [
+        "SEC002",
+        "SEC003"
+      ],
+      "reason": "The scanner compares inputs against unsafe-command patterns. These strings are detection data."
+    },
+    "skills/agent-squad/luna/SKILL.md": {
+      "sha256": "f3b5adea5eb0c54526f6a71df2316af4a65d58ac9766f56bdeeabcb5fdaed64a",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Review checklist warns about dynamic evaluation."
+    },
+    "skills/ai-agent-security/references/details.md": {
+      "sha256": "e83589fe036b918f184af4ffecbb3e2099b9f22ec602ab99c4b890f616cef99d",
+      "rules": [
+        "SEC011"
+      ],
+      "reason": "Resource-limit guidance mentions a process exhaustion hazard."
+    },
+    "skills/apify-actor-development/SKILL.md": {
+      "sha256": "c18479c91eca9696870fa1a42ffb101b29f46bf6eb6ac66ab17b6de09d89a62c",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Guidance rejects evaluation of untrusted actor input."
+    },
+    "skills/apk-reverse/SKILL.md": {
+      "sha256": "83bd14eb0bea0f1b2472982207f600bb174ae417c0dd9a9aa03b3c342f3f4a00",
+      "rules": [
+        "SEC002"
+      ],
+      "reason": "Historical command example in a static analysis reference. Do not run during setup or review."
+    },
+    "skills/chrome-extension-developer/SKILL.md": {
+      "sha256": "b555b6951c52b01b4abff8ad23678d57cb380feca0947065b7535d716340bf72",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Defensive extension development guidance about dynamic evaluation."
+    },
+    "skills/huggingface-tool-builder/references/find_models_by_paper.sh": {
+      "sha256": "f0d13624707751dbb6ca6ed86ef5fe3815ca567f352ced196dfb50ee454d91bb",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Decodes local JSON for display. The decoded text is not run."
+    },
+    "skills/hunt-deserialization/SKILL.md": {
+      "sha256": "1ec2a3fcb4641ea6133cb9cce3a0fd7dbfcc78c637b08c73c1b4dd6f6e709abc",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/hunt-k8s/SKILL.md": {
+      "sha256": "69ad56a57ae4fdada50a99898b07af1a0a848a61358984643c162059bd148d32",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/hunt-rce/SKILL.md": {
+      "sha256": "f4f0f8abe9239d8b727beb6d7d75aed175f0100403758ab9cde8861bd4704cce",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/hunt-saml/SKILL.md": {
+      "sha256": "b30625fd60e76b3461027069db34935d85863fcc52bda37176e02f72b94e7638",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/hunt-xss/SKILL.md": {
+      "sha256": "df92781b7ff9bca7d213ac82d0c0e8d386df693e4ce07a03e12b5b15a8fe342c",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/llm-security/references/agent-security-testing.md": {
+      "sha256": "28fd74dfa5e1f324bf5c64e64c8bc981adff0c67e9a4145d4b5e0eca183bd9da",
+      "rules": [
+        "SEC002"
+      ],
+      "reason": "Negative example for identifying unsafe agent behavior."
+    },
+    "skills/loki-mode/CHANGELOG.md": {
+      "sha256": "faa0a05789a3ac0ca4b6b25317082e51a5466474e179dcf708f9134f4aa41066",
+      "rules": [
+        "SEC011"
+      ],
+      "reason": "The existing safety filter and changelog describe commands the harness blocks."
+    },
+    "skills/loki-mode/autonomy/run.sh": {
+      "sha256": "e429a1bb57f9beac57ed8ee615f8c75d5f5e8d08cf65cffa2d59087367d8c169",
+      "rules": [
+        "SEC011"
+      ],
+      "reason": "The existing safety filter and changelog describe commands the harness blocks."
+    },
+    "skills/makepad-splash/SKILL.md": {
+      "sha256": "5e306f90a572ac11d855378a484c1978858b9361d509d542a2fda621c31ca1a0",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Documented Makepad API limited to trusted code."
+    },
+    "skills/malware-analysis/SKILL.md": {
+      "sha256": "fe259397211fdd4fbd4a3f460d14f894ff4eb96a95b443ce50bee2774c730307",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Detection examples for analysis, not a setup step."
+    },
+    "skills/malware-analysis/references/yara-sigma-rules.md": {
+      "sha256": "451daa7ec3a7c0131f4ab6f8f1ffa24fd71cae410f9731c51fe20fffce3a6009",
+      "rules": [
+        "SEC004"
+      ],
+      "reason": "Detection examples for analysis, not a setup step."
+    },
+    "skills/mtls-configuration/SKILL.md": {
+      "sha256": "0a1086a7c2c823eac0a9727f8ce576506fb0f1c1d5e4aa65320862ca7c79046e",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Certificate inspection pipeline, no execution of decoded data."
+    },
+    "skills/pentest-tools/src-hunter/references/methodology/02-bypass-toolkit.md": {
+      "sha256": "02e02585a78d21a369a2876820d970c11574643859f69f314886cc9d26edb978",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/intranet/免杀与规避.md": {
+      "sha256": "e8dd06fee18c4901aa6738ff349bd38eabd73aad0bba5b3fed37408eda3a485f",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/intranet/凭证窃取.md": {
+      "sha256": "82839ff8e1ea92e62c679d562254394dc2bb863231dfd403eef1a4499f218117",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/intranet/权限提升.md": {
+      "sha256": "0253a4cf5b4703aab71eec2b8b9abb9f54b869f0fa31895091f9078e6282f56e",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/web/jwt安全.md": {
+      "sha256": "29dcf14d313922c38eedab7880aa790654400909d5613f31a7e670f4517a3fcf",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/web/rce远程代码执行.md": {
+      "sha256": "c4125b3f501ca95e1c2904651ca54ef8a63b41222182d4988b0c61e4f07590f6",
+      "rules": [
+        "SEC002",
+        "SEC005",
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/web/供应链攻击.md": {
+      "sha256": "2e1ef30ab8fa3d5254314894532afbe8e58a4efb5e9bf727628b3e55fe2eccae",
+      "rules": [
+        "SEC002"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/by-category/web/认证漏洞.md": {
+      "sha256": "fd20d1b18748010429bd8e96bfe9b8baa9927727d2aaca48e70f155dbbb5c358",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/tools/windows渗透.md": {
+      "sha256": "f112a8db6a34bc0dc5eaeb72f05da4ac01bc5327c9c212efa49e613a09887504",
+      "rules": [
+        "SEC004",
+        "SEC005"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/tools/系统命令.md": {
+      "sha256": "5eec4894d44febb8a95e835b9cd440477b7f4766f6a962a292d8f109e5afffa3",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/payloader/waf-bypass.md": {
+      "sha256": "99cdf551c077a04eb0cd36b762e7c4665302a603449a386d6849c964d3ab8c7f",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/playbooks/dos.md": {
+      "sha256": "d7de77bea615abeacbc20d96845cc6f40ead493ec3e67f4b970812b06148f96a",
+      "rules": [
+        "SEC011"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/playbooks/intranet-postexp.md": {
+      "sha256": "b785c369206b74f04f72e80a31c344b1b96845cc5d68448da37d79422c31978c",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/playbooks/llm-prompt-injection.md": {
+      "sha256": "5f53c3437ce8c4e007f90906fb090029e2ff955c0ced41d4aba53b87a5d5eb50",
+      "rules": [
+        "SEC002"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/playbooks/oauth-saml-jwt.md": {
+      "sha256": "7e89256d1cbf2436db871446895daa0320e291ea4dbc4ac4b8dd9813e8c178f6",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/pentest-tools/src-hunter/references/playbooks/rce.md": {
+      "sha256": "fc0c8008fdf8d6ffc6f75a693fe8d38fc708e5bd2b2a53e7669a89ad66931b5d",
+      "rules": [
+        "SEC002",
+        "SEC005",
+        "SEC008"
+      ],
+      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
+    },
+    "skills/privilege-escalation-methods/SKILL.md": {
+      "sha256": "44ea30ea0a91c515a30b2a9f60d68b11ec2fa7a00c5ce326f79b5d73c6adc9cc",
+      "rules": [
+        "SEC005"
+      ],
+      "reason": "Scheduled task detection example."
+    },
+    "skills/rclone-cli/references/providers/s3.md": {
+      "sha256": "5f4bbd64a8193d507083c36f2d0a8ab810d9483def6f46e1d02e20893415582b",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Local checksum display."
+    },
+    "skills/reverse-engineering/references/crypto-decode-tools.md": {
+      "sha256": "196fa10f04edff1b391569ac08e0cddaa846421c6c6d77f81892f6cd4e8725a8",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Reference lists patterns to identify during static review."
+    },
+    "skills/reverse-engineering/references/nonpe-format-cookbook.md": {
+      "sha256": "6f53e037b90e1cb6ce5fc9a8f2067258104f7b134b793115df9436e16259f71c",
+      "rules": [
+        "SEC002",
+        "SEC004",
+        "SEC005",
+        "SEC006"
+      ],
+      "reason": "Reference lists patterns to identify during static review."
+    },
+    "skills/security-and-hardening/SKILL.md": {
+      "sha256": "5df3cce3b49bb034029f5163acaf05cc2a3b1f27e75a847b4e08c5f72fe47193",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Defensive checklist discouraging unsafe evaluation."
+    },
+    "skills/security-arsenal/SKILL.md": {
+      "sha256": "af84dd7abefd6f16dfb81e04db5140052b8f934f5d73ab6350c72cb1a52a1757",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/security-arsenal/references/details.md": {
+      "sha256": "652c9808dd8c2cdfe44c2fc649a9b2e14f50084a7c34daf445a509bfb9ea5cb9",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Existing technique reference for authorized review only. No installation or execution is approved."
+    },
+    "skills/semgrep-rule-creator/SKILL.md": {
+      "sha256": "57dae5d12ba1a49681060607d5eb8c473720bf0e50632e7b5d6f74f8beee4c27",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Semgrep match patterns and paired test fixtures."
+    },
+    "skills/sharp-edges/references/lang-php.md": {
+      "sha256": "db2967a13afa04a5e205eabbe2c1c73d5023b6daa795cd24daee6c688a5adec0",
+      "rules": [
+        "SEC001"
+      ],
+      "reason": "Negative example in defensive PHP guidance."
+    },
+    "skills/sql-injection-testing/SKILL.md": {
+      "sha256": "3df59041385ffd1e4ea46f856469dbbdb3025ec226d102d0ad2ad94e01610152",
+      "rules": [
+        "SEC009"
+      ],
+      "reason": "Synthetic SQL test data rather than credentials."
+    },
+    "skills/supply-chain-attack-response/SKILL.md": {
+      "sha256": "07f1a217daccbb480657006cb63b355d059d5f5c18b535631f253e3b9db78bc9",
+      "rules": [
+        "SEC008"
+      ],
+      "reason": "Incident response reference describing indicators for investigation."
+    },
+    "skills/vibe-code-auditor/SKILL.md": {
+      "sha256": "257021e171978a804e0bc6bb18bc3556f71708d4eaf9c5d1603cbeb38c68a1fc",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Security review checklist."
+    },
+    "skills/vulnerability-scanner/SKILL.md": {
+      "sha256": "0a11c95c27e957c045bbcbd161322adb244c6e1eede0ed23294fa2f90c8ddf49",
+      "rules": [
+        "SEC007"
+      ],
+      "reason": "Vulnerability taxonomy in a defensive review guide."
+    }
+  }
+}

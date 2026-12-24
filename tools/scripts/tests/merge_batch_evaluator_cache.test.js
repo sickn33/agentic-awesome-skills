@@ -1,6 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const {
   createTrustedEvaluatorCache,
@@ -8,6 +10,40 @@ const {
   waitForRequiredChecks,
   parseArgs,
 } = require("../merge_batch.cjs");
+
+// Exercise the real Git archive. The scanner must load its own policy even
+// when the proposed change replaces the file in the checkout.
+{
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "aas-evaluator-policy-"));
+  const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
+  const evaluator = createTrustedEvaluatorCache();
+  const policy = "tools/config/security-scan.json";
+  const trusted = '{"binaryExtensions":[".png"]}';
+  try {
+    git("init", "--quiet");
+    git("config", "user.email", "fixture@example.test");
+    git("config", "user.name", "fixture");
+    fs.mkdirSync(path.join(repo, "tools/scripts"), { recursive: true });
+    fs.writeFileSync(path.join(repo, "tools/scripts/changed_skill_evidence.py"), "# fixture\n");
+    git("add", "tools");
+    git("commit", "-qm", "Evaluator without scanner policy");
+    const incomplete = git("rev-parse", "HEAD");
+    fs.mkdirSync(path.dirname(path.join(repo, policy)));
+    fs.writeFileSync(path.join(repo, policy), trusted);
+    git("add", policy);
+    git("commit", "-qm", "Include protected scanner policy");
+    const base = git("rev-parse", "HEAD");
+    fs.writeFileSync(path.join(repo, policy), "untrusted checkout");
+    git("commit", "-qam", "Proposed policy replacement");
+    const materialize = (oid) => evaluator.materialize(repo, oid, { pythonCommand: ["python3"] });
+    const { evaluatorDir } = materialize(base);
+    assert.equal(fs.readFileSync(path.join(evaluatorDir, policy), "utf8"), trusted);
+    assert.throws(() => materialize(incomplete), /security-scan\.json/);
+  } finally {
+    evaluator.cleanup();
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+}
 
 const oid1 = "1".repeat(40);
 const oid2 = "2".repeat(40);

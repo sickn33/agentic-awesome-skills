@@ -9,6 +9,9 @@ date_added: "2026-09-18"
 author: ShianMike
 tags: [weather, grib2, aws-s3, herbie, noaa, nwp]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/aae9646e6803eb77e1238590ef32f356d4355d81/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1488. Code and third-party material have separate terms."
 ---
 
 # Weather Model Data Fetching

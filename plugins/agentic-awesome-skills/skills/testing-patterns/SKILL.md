@@ -4,6 +4,9 @@ description: "Jest testing patterns, factory functions, mocking strategies, and 
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/chriswiles/claude-code-showcase/blob/a95518f0cb67e86230119da40429169bc4c35a6f/README.md"
+license_attribution: "Adapted from chriswiles/claude-code-showcase (.claude/skills/testing-patterns/SKILL.md). License declared in the upstream README."
 ---
 
 # Testing Patterns and Utilities

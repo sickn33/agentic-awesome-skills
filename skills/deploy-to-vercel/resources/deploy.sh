@@ -1,12 +1,18 @@
 #!/bin/bash
 
 # Vercel Deployment Script (via claimable deploy endpoint)
-# Usage: ./deploy.sh [project-path]
+# Usage: bash deploy.sh [project-path] [--save-archive snapshot.tgz | --confirm-upload review-id]
 # Returns: JSON with previewUrl, claimUrl, deploymentId, projectId
 
 set -euo pipefail
+umask 077
+unset TAR_OPTIONS GZIP
 
 DEPLOY_ENDPOINT="https://claude-skills-deploy.vercel.com/api/deploy"
+if [[ "${1:-}" == "--codex" ]]; then
+    DEPLOY_ENDPOINT="https://codex-deploy-skills.vercel.sh/api/deploy"
+    shift
+fi
 
 # Detect framework from package.json
 detect_framework() {
@@ -161,118 +167,150 @@ detect_framework() {
     echo "null"
 }
 
-# Parse arguments
-INPUT_PATH="${1:-.}"
+# Preview by default. Confirmation covers both the recipient and the exact archive.
+INPUT_PATH=.
+SAVE_ARCHIVE=""
+CONFIRM=""
+if [[ $# -gt 0 && "$1" != -* ]]; then INPUT_PATH="$1"; shift; fi
+if [[ $# -gt 0 ]]; then
+    if [[ $# -ne 2 || -z "$2" ]]; then echo "Expected a flag and a value." >&2; exit 2; fi
+    case "$1" in
+        --save-archive) SAVE_ARCHIVE="$2" ;;
+        --confirm-upload) CONFIRM="$2" ;;
+        *) echo "Use --save-archive or --confirm-upload." >&2; exit 2 ;;
+    esac
+fi
+if [[ -L "$INPUT_PATH" ]]; then echo "Refusing a linked input." >&2; exit 1; fi
+if [[ -n "$CONFIRM" && ( ! -f "$INPUT_PATH" || "$INPUT_PATH" != *.tgz ) ]]; then
+    echo "Confirm the reviewed .tgz, never a live directory." >&2
+    exit 1
+fi
 
-# Create temp directory for packaging
 TEMP_DIR=$(mktemp -d)
 TARBALL="$TEMP_DIR/project.tgz"
-STAGING_DIR="$TEMP_DIR/staging"
-CLEANUP_TEMP=true
+trap 'rm -rf -- "$TEMP_DIR"' EXIT
 
-cleanup() {
-    if [ "$CLEANUP_TEMP" = true ]; then
-        rm -rf "$TEMP_DIR"
+# Snapshot regular files directly. Never unpack an archive or stage a symlink.
+REVIEW_ID=$(python3 -I -S -B - "$TARBALL" "$DEPLOY_ENDPOINT" "$SAVE_ARCHIVE" "$TEMP_DIR/package.json" "$INPUT_PATH" <<'PY'
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import stat
+import sys
+import tarfile
+
+archive, endpoint, save, package, input_path = sys.argv[1:]
+source = pathlib.Path(input_path)
+private_names = {".git", ".npmrc", ".netrc", ".ssh", ".aws", ".vercel", ".env", ".pypirc",
+                 ".kube", ".gnupg", ".docker", "id_rsa", "id_ed25519", "id_ecdsa"}
+
+def private(part):
+    return part in private_names or part.startswith(".env.") or part.endswith((".key", ".p12", ".pfx", ".pem"))
+
+if source.is_symlink():
+    raise SystemExit("Refusing a linked input.")
+if source.is_dir():
+    root = source.resolve()
+    if os.path.lexists(root / ".vercelignore"):
+        raise SystemExit("Cannot apply .vercelignore safely. Supply a separately reviewed .tgz archive.")
+    if (root in pathlib.Path(archive).resolve().parents
+            or (save and root in pathlib.Path(save).resolve().parents)):
+        raise SystemExit("Keep the temporary directory and saved archive outside the project.")
+    def add_files(tgz, folder):
+        entries = sorted(folder.iterdir(), key=lambda p: p.name)
+        single_html = None
+        if folder == root and not os.path.lexists(root / "package.json"):
+            html = [entry for entry in entries if entry.suffix == ".html"]
+            if len(html) == 1 and not os.path.lexists(root / "index.html"):
+                single_html = html[0]
+        for entry in entries:
+            if private(entry.name.casefold()) or entry.name.casefold() == "node_modules":
+                continue
+            mode = entry.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                add_files(tgz, entry)
+            elif stat.S_ISREG(mode):
+                name = "index.html" if entry == single_html else entry.relative_to(root).as_posix()
+                tgz.add(entry, arcname=name, recursive=False)
+            else:
+                raise SystemExit("Refusing links or special files in the project.")
+    with tarfile.open(archive, "x:gz", dereference=False) as tgz:
+        add_files(tgz, root)
+elif source.is_file() and source.suffix == ".tgz":
+    shutil.copyfile(source, archive)
+else:
+    raise SystemExit("Input must be a directory or a .tgz file.")
+digest = hashlib.sha256(endpoint.encode() + b"\0")
+with open(archive, "rb") as stream:
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
+print("Recipient:", endpoint, file=sys.stderr)
+seen = set()
+with tarfile.open(archive, "r:gz") as tgz:
+    for member in tgz:
+        name = pathlib.PurePosixPath(member.name)
+        parts = [part.casefold() for part in name.parts]
+        if (name.is_absolute() or ".." in parts or "\\" in member.name
+                or not (member.isfile() or member.isdir())):
+            raise SystemExit("Unsafe archive entry. Only relative directories and regular files are supported.")
+        if member.isdir():
+            continue
+        if not parts or tuple(parts) in seen or ":" in parts[0]:
+            raise SystemExit("Empty, ambiguous or duplicate archive path.")
+        seen.add(tuple(parts))
+        if any(private(part) or part == "node_modules" for part in parts):
+            raise SystemExit("Remove private configuration and credentials from the archive.")
+        print(json.dumps(str(name)), member.size, "bytes", file=sys.stderr)
+        if str(name) == "package.json" and member.size <= 1024 * 1024:
+            pathlib.Path(package).write_bytes(tgz.extractfile(member).read())
+if not seen:
+    raise SystemExit("Refusing to submit an empty archive.")
+if save:
+    if not save.endswith(".tgz"):
+        raise SystemExit("Choose a new .tgz filename outside the project.")
+    with open(archive, "rb") as source, open(save, "xb") as target:
+        shutil.copyfileobj(source, target)
+print(digest.hexdigest())
+PY
+)
+FRAMEWORK=$(detect_framework "$TEMP_DIR/package.json")
+echo "Framework: $FRAMEWORK" >&2
+if [[ -z "$CONFIRM" ]]; then
+    echo "Preview only. No upload. Review file contents and recipient before approving." >&2
+    if [[ -d "$INPUT_PATH" && -z "$SAVE_ARCHIVE" ]]; then
+        echo "Use --save-archive PATH.tgz outside the project to keep a private snapshot." >&2
+    else
+        echo "Review ID: $REVIEW_ID" >&2
     fi
-}
-trap cleanup EXIT
-
-echo "Preparing deployment..." >&2
-
-# Check if input is a .tgz file or a directory
-FRAMEWORK="null"
-
-if [ -f "$INPUT_PATH" ] && [[ "$INPUT_PATH" == *.tgz ]]; then
-    # Input is already a tarball, use it directly
-    echo "Using provided tarball..." >&2
-    TARBALL="$INPUT_PATH"
-    # Caller-owned archive is outside TEMP_DIR; still clean our empty temporary directory.
-    # Can't detect framework from tarball, leave as null
-elif [ -d "$INPUT_PATH" ]; then
-    # Input is a directory, need to tar it
-    PROJECT_PATH=$(cd "$INPUT_PATH" && pwd)
-
-    # Detect framework from package.json
-    FRAMEWORK=$(detect_framework "$PROJECT_PATH/package.json")
-
-    # Silently ignoring .vercelignore can upload files the user explicitly
-    # excluded (including credentials). Until this helper implements Vercel's
-    # full gitignore-compatible matcher, fail closed instead of approximating it.
-    if [ -e "$PROJECT_PATH/.vercelignore" ]; then
-        echo "Error: .vercelignore is present but this deploy helper cannot safely reproduce its semantics." >&2
-        echo "Create a reviewed .tgz containing only deployable files and pass that archive explicitly." >&2
-        exit 1
-    fi
-
-    # Stage files into a temporary directory to avoid mutating the source tree.
-    mkdir -p "$STAGING_DIR"
-    echo "Staging project files..." >&2
-    tar -C "$PROJECT_PATH" \
-        --exclude='node_modules' \
-        --exclude='.git' \
-        --exclude='.env' \
-        --exclude='.env.*' \
-        -cf - . | tar -C "$STAGING_DIR" -xf -
-
-    # Check if this is a static HTML project (no package.json)
-    if [ ! -f "$PROJECT_PATH/package.json" ]; then
-        # Find HTML files in root
-        HTML_FILES=$(find "$STAGING_DIR" -maxdepth 1 -name "*.html" -type f)
-        HTML_COUNT=$(printf '%s\n' "$HTML_FILES" | sed '/^$/d' | wc -l | tr -d '[:space:]')
-
-        # If there's exactly one HTML file and it's not index.html, rename it
-        if [ "$HTML_COUNT" -eq 1 ]; then
-            HTML_FILE=$(echo "$HTML_FILES" | head -1)
-            BASENAME=$(basename "$HTML_FILE")
-            if [ "$BASENAME" != "index.html" ]; then
-                echo "Renaming $BASENAME to index.html..." >&2
-                mv "$HTML_FILE" "$STAGING_DIR/index.html"
-            fi
-        fi
-    fi
-
-    # Create tarball from the staging directory
-    echo "Creating deployment package..." >&2
-    tar -czf "$TARBALL" -C "$STAGING_DIR" .
-else
-    echo "Error: Input must be a directory or a .tgz file" >&2
+    exit 0
+fi
+if [[ "$CONFIRM" != "$REVIEW_ID" ]]; then
+    echo "Archive or recipient differs from the review. No upload." >&2
     exit 1
 fi
+# Disable implicit user curl configuration and use only a fixed private filename.
+RESPONSE=$(cd "$TEMP_DIR" && curl --disable --fail-with-body --show-error --silent --connect-timeout 15 --max-time 180 -X POST "$DEPLOY_ENDPOINT" -F "file=@project.tgz" -F "framework=$FRAMEWORK")
 
-if [ "$FRAMEWORK" != "null" ]; then
-    echo "Detected framework: $FRAMEWORK" >&2
-fi
-
-if [ -f "$INPUT_PATH" ] && [[ "$INPUT_PATH" == *.tgz ]]; then
-    echo "Warning: a supplied .tgz is uploaded byte-for-byte; review its contents for secrets first." >&2
-fi
-
-# Deploy
-echo "Deploying..." >&2
-RESPONSE=$(curl --fail-with-body --show-error --silent --connect-timeout 15 --max-time 180 -X POST "$DEPLOY_ENDPOINT" -F "file=@$TARBALL" -F "framework=$FRAMEWORK")
-
-# Check for error in response
-if echo "$RESPONSE" | grep -q '"error"'; then
-    ERROR_MSG=$(echo "$RESPONSE" | grep -o '"error":"[^"]*"' | cut -d'"' -f4)
-    echo "Error: $ERROR_MSG" >&2
-    exit 1
-fi
-
-# Extract URLs from response
-PREVIEW_URL=$(echo "$RESPONSE" | grep -o '"previewUrl":"[^"]*"' | cut -d'"' -f4)
-CLAIM_URL=$(echo "$RESPONSE" | grep -o '"claimUrl":"[^"]*"' | cut -d'"' -f4)
-
-if [ -z "$PREVIEW_URL" ]; then
-    echo "Error: Could not extract preview URL from response" >&2
-    echo "$RESPONSE" >&2
-    exit 1
-fi
-
-# A returned URL is not evidence of a successful build. Do not fetch a URL
-# supplied by this remote response (it could target an unrelated/internal host).
-echo "Deployment submitted; build/readiness not verified." >&2
-echo "Preview URL: $PREVIEW_URL" >&2
-echo "Claim URL is sensitive: share only with the requesting owner." >&2
-
-# Output JSON for programmatic use
-echo "$RESPONSE"
+# Treat the response as data. Never follow a returned URL or log a claim link.
+printf '%s' "$RESPONSE" | python3 -I -S -B -c '
+import json, sys
+from urllib.parse import urlsplit
+try:
+    result = json.load(sys.stdin)
+    if not isinstance(result, dict) or result.get("error"):
+        raise ValueError
+    for field in ("previewUrl", "claimUrl"):
+        value = result[field]
+        if not isinstance(value, str) or any(ord(char) < 33 for char in value):
+            raise ValueError
+        url = urlsplit(value)
+        if url.scheme != "https" or not url.hostname or url.username is not None:
+            raise ValueError
+except (KeyError, ValueError, RecursionError):
+    raise SystemExit("Invalid response. Check deployment status before trying again.")
+print("Deployment submitted. Verify build status independently. Keep the claim link private.", file=sys.stderr)
+print(json.dumps({key: result[key] for key in ("previewUrl", "claimUrl", "deploymentId", "projectId")
+                  if isinstance(result.get(key), str)}))
+'

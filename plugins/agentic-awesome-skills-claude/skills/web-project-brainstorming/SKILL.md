@@ -9,6 +9,9 @@ date_added: "2026-06-26"
 author: Rsmiyani
 tags: [brainstorming, project-planning, web-development, product-scoping, design-system, architecture]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5565c8d7c91cd253df483d42714e28a5cab3f3fb/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #756. Code and third-party material have separate terms."
 ---
 
 # Web Project Brainstorming

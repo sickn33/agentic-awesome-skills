@@ -363,6 +363,8 @@ export function analyzeSitemap(urlText, { minSkillUrls = 1, requireHostedUrl = f
     ]),
   );
   const allowedExtraPathVariants = new Set([
+    `${normalizedRoot}/research/`,
+    `${normalizedRoot}/directory/`,
     ...pluginPathVariants,
     ...workbenchPathVariants,
     ...corePathVariants,
@@ -697,6 +699,44 @@ function assertExactMetaContent(htmlText, selectorType, selectorValue, expectedV
     actualValue === expectedValue,
     `${routeUrl} must set ${selectorType}="${selectorValue}" to exactly ${expectedValue}; got ${actualValue || 'missing'}.`,
   );
+}
+
+// Read only the generated head. Embedded skill examples and SVG titles are
+// body content, not document titles. The HTML parser decodes named and numeric entities.
+export function assertPageTitles({ locations, normalizedRootPath }, distDir, expected = new Map(), descriptions = new Map()) {
+  const owners = new Map();
+  const remaining = new Set([...expected.keys(), ...descriptions.keys()]);
+  for (const location of locations) {
+    const pathname = new URL(location).pathname;
+    const route = pathname.slice(normalizedRootPath.length);
+    const file = routePathToDistFile(pathname, normalizedRootPath);
+    const html = readFile(file, distDir);
+    const end = html.search(/<\/head\s*>/i);
+    assert(end !== -1, `Missing HTML head on ${route}`);
+    const head = JSDOM.fragment(html.slice(0, end));
+    const titles = head.querySelectorAll('title');
+    assert(titles.length === 1, `Expected one title on ${route}, found ${titles.length}`);
+    const title = titles[0].textContent.replace(/\s+/gu, ' ').trim();
+    assert(title, `Empty title on ${route}`);
+    const key = title.normalize('NFC').toLowerCase();
+    assert(!owners.has(key), `Duplicate title on ${owners.get(key)} and ${route}: ${title}`);
+    owners.set(key, route);
+    if (expected.has(route)) {
+      assert(title === expected.get(route), `Title differs from the app on ${route}: ${title}`);
+      assertExactMetaContent(head, 'property', 'og:title', title, route);
+      assertExactMetaContent(head, 'name', 'twitter:title', title, route);
+    }
+    if (descriptions.has(route)) {
+      const description = descriptions.get(route);
+      assert(description?.trim(), `Empty description on ${route}`);
+      assertExactMetaContent(head, 'name', 'description', description, route);
+      assertExactMetaContent(head, 'property', 'og:description', description, route);
+      assertExactMetaContent(head, 'name', 'twitter:description', description, route);
+    }
+    remaining.delete(route);
+  }
+  assert(!remaining.size, `Expected routes missing from sitemap: ${[...remaining].join(', ')}`);
+  return owners.size;
 }
 
 export function assertPrerenderedRouteIdentities(routeUrls, distDir = 'dist', normalizedRootPath = '', rootUrl = '') {

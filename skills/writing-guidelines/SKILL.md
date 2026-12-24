@@ -10,6 +10,9 @@ source_type: official
 source: vercel-labs
 date_added: '2026-09-21'
 risk: unknown
+license: MIT
+license_source: "https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/skills/writing-guidelines/SKILL.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 ## When to Use
 - Use for a file-level editorial review. If the upstream rules cannot be fetched, distinguish baseline writing issues from unverified requirements.

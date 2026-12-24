@@ -4,6 +4,9 @@ description: "Computer vision pipeline design and evaluation. Specialized in YOL
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eca46228ed88d600bbca3ef43626e6d860db0b7a/LICENSE"
+license_attribution: "Original guide by PabloSMD in PR #58 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Computer Vision Pipeline Review

@@ -5,6 +5,9 @@ risk: critical
 source: community
 author: Champbreed
 date_added: "2026-03-24"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/19271cdcc5b1b82db91cb891f4daae2926cf7729/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Champbreed in PR #390. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # /aegisops-ai — Autonomous Governance Orchestrator

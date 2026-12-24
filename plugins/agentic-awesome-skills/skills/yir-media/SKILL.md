@@ -9,6 +9,9 @@ date_added: "2026-12-09"
 author: GargantuaX
 tags: [yir, image-generation, video-generation, audio-generation, media-api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a6190422a70f7cdb7e84813ad3326812f9764d46/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3033. External tools and code have separate terms."
 ---
 
 # Yir Media Generation

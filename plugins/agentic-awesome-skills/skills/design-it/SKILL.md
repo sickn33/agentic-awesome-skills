@@ -9,6 +9,9 @@ date_added: "2026-06-17"
 author: community
 tags: [design, ui, frontend]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #717. Code and third-party material have separate terms."
 ---
 
 # Design-It: Sophisticated UI Style Router

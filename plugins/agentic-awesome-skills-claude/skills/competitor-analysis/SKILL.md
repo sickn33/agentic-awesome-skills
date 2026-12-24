@@ -3,7 +3,7 @@ name: competitor-analysis
 description: "Research competitors with Browserbase discovery, enrichment lanes, screenshots, matrices, and HTML reports."
 license: MIT
 compatibility: Requires Node.js, the separately approved upstream browse CLI, and a Browserbase account for remote research
-allowed-tools: Bash Agent AskUserQuestion
+allowed-tools: Agent, AskUserQuestion
 metadata:
   author: browserbase
   version: "0.2.0"

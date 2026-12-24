@@ -4,7 +4,7 @@ import { SkillDetail } from '../SkillDetail';
 import { renderWithRouter } from '../../utils/testUtils';
 import { createMockSkill } from '../../factories/skill';
 import { useSkills } from '../../context/SkillContext';
-import { catalogVersion } from '../../utils/catalogRelease';
+import { catalogVersion, webSkillCommit } from '../../utils/catalogRelease';
 
 vi.mock('../../context/SkillContext', async (importOriginal) => ({
   ...await importOriginal<object>(), useSkills: vi.fn(),
@@ -48,7 +48,10 @@ describe('SkillDetail rendered documentation links', () => {
 
   it('keeps reviewed links under the site base and avoids repeating them in suggestions', async () => {
     const skills = ['cloudflare-workers', 'cloudflare-pages', 'example'].map(id =>
-      createMockSkill({ id, name: id, path: `skills/${id}` }));
+      createMockSkill({
+        id, name: id, path: `skills/${id}`,
+        description: id === 'cloudflare-pages' ? 'Deploy static sites' : 'Deploy Cloudflare worker scripts at the edge',
+      }));
     vi.mocked(useSkills).mockReturnValue({ skills, stars: {}, loading: false, error: null, refreshSkills: vi.fn() });
     vi.mocked(fetch).mockResolvedValue({
       ok: true, text: async () => '## Related Skills\n\n- @cloudflare-pages - Frontend deployments\n- @example - Unreviewed',
@@ -56,20 +59,22 @@ describe('SkillDetail rendered documentation links', () => {
     const { container } = renderWithRouter(<SkillDetail />, {
       route: '/skill/cloudflare-workers/', path: '/skill/:id', useProvider: false,
     });
-    const link = await screen.findByRole('link', { name: '@cloudflare-pages' });
+    const article = await screen.findByRole('article');
+    const link = await within(article).findByRole('link', { name: '@cloudflare-pages' });
     expect(link).toHaveAttribute('href', `${window.location.origin}/agentic-awesome-skills/skill/cloudflare-pages/`);
     expect(container.querySelectorAll('a[href$="/skill/cloudflare-pages/"]')).toHaveLength(1);
     expect(container.querySelector('.markdown-body a[href$="/skill/example/"]')).toBeNull();
     expect(container.querySelector('a[href$="/skill/example/"]')).toBeInTheDocument();
   });
 
-  it('keeps fragments on the skill route and sends bundled files to the pinned release', async () => {
+  it('keeps fragments on the skill route and sends bundled files to the pinned source revision', async () => {
     const { container } = renderWithRouter(<SkillDetail />, { route: '/skill/pptx-official/', path: '/skill/:id', useProvider: false });
     const guide = await screen.findByRole('link', { name: 'Read the guide' }, { timeout: 5000 });
-    expect(guide).toHaveAttribute('href', `https://github.com/sickn33/agentic-awesome-skills/blob/v${catalogVersion}/skills/pptx-official/html2pptx.md`);
-    expect(screen.getByRole('link', { name: 'Read the script' })).toHaveAttribute('href', `https://github.com/sickn33/agentic-awesome-skills/blob/v${catalogVersion}/skills/pptx-official/scripts/html2pptx.js`);
+    const revision = webSkillCommit('skills/pptx-official') ?? 'v' + catalogVersion;
+    expect(guide).toHaveAttribute('href', `https://github.com/sickn33/agentic-awesome-skills/blob/${revision}/skills/pptx-official/html2pptx.md`);
+    expect(screen.getByRole('link', { name: 'Read the script' })).toHaveAttribute('href', `https://github.com/sickn33/agentic-awesome-skills/blob/${revision}/skills/pptx-official/scripts/html2pptx.js`);
     expect(screen.getByRole('link', { name: 'Go to creation' })).toHaveAttribute('href', `${window.location.href}#create-without-a-template`);
-    expect(screen.getByRole('link', { name: /Browse all skill files/ })).toHaveAttribute('href', `https://github.com/sickn33/agentic-awesome-skills/tree/v${catalogVersion}/skills/pptx-official`);
+    expect(screen.getByRole('link', { name: /Browse all skill files/ })).toHaveAttribute('href', `https://github.com/sickn33/agentic-awesome-skills/tree/${revision}/skills/pptx-official`);
 
     const toc = within(screen.getByRole('complementary', { name: 'On this page' }));
     const links = toc.getAllByRole('link');

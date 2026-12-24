@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-11"
 author: GreatSoftwares
 tags: [landing-page, greatpages, mcp, seo, lead-capture]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/greatpages-landing-page/LICENSE"
 ---
 
 

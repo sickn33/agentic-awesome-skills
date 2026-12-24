@@ -9,7 +9,9 @@ when --strict-warnings is set.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -239,6 +241,244 @@ def _rect_intersects(
     return (ax + aw - tol > bx) and (bx + bw - tol > ax) and (ay + ah - tol > by) and (by + bh - tol > ay)
 
 
+@dataclass(frozen=True)
+class _RoutedEdge:
+    """Reconstructed piecewise-linear polyline for one edge cell."""
+
+    cid: str
+    source: str | None
+    target: str | None
+    pts: tuple[tuple[float, float], ...]
+    segments: tuple[tuple[tuple[float, float], tuple[float, float]], ...]
+    style_map: dict[str, str]
+    plain_label: str
+    is_lifeline: bool
+    is_divider: bool
+
+
+def _rect_center(rect: tuple[float, float, float, float]) -> tuple[float, float]:
+    x, y, w, h = rect
+    return (x + w / 2.0, y + h / 2.0)
+
+
+def _point_in_rect(pt: tuple[float, float], rect: tuple[float, float, float, float]) -> bool:
+    x, y, w, h = rect
+    return x <= pt[0] <= x + w and y <= pt[1] <= y + h
+
+
+def _point_within_rect(pt: tuple[float, float], rect: tuple[float, float, float, float], pad: float) -> bool:
+    x, y, w, h = rect
+    return (x - pad) <= pt[0] <= (x + w + pad) and (y - pad) <= pt[1] <= (y + h + pad)
+
+
+def _dist_point_to_segment(pt: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    px, py = pt
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    seg_sq = dx * dx + dy * dy
+    if seg_sq < 1e-12:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg_sq))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def _dist_segment_to_segment(
+    a1: tuple[float, float], a2: tuple[float, float], b1: tuple[float, float], b2: tuple[float, float]
+) -> float:
+    """Exact minimum Euclidean distance between two line segments."""
+    if _segments_properly_cross(a1, a2, b1, b2, eps=0.0):
+        return 0.0
+    return min(
+        _dist_point_to_segment(a1, b1, b2),
+        _dist_point_to_segment(a2, b1, b2),
+        _dist_point_to_segment(b1, a1, a2),
+        _dist_point_to_segment(b2, a1, a2),
+    )
+
+
+def _dist_rect_to_segment(
+    rect: tuple[float, float, float, float], a: tuple[float, float], b: tuple[float, float]
+) -> float:
+    """Exact minimum Euclidean distance between an axis-aligned rectangle and segment a-b."""
+    rx, ry, rw, rh = rect
+    if _point_in_rect(a, rect) or _point_in_rect(b, rect):
+        return 0.0
+    if _segment_intersects_rect_interior(a, b, rect, margin=0.0):
+        return 0.0
+    tl, tr, br, bl = (rx, ry), (rx + rw, ry), (rx + rw, ry + rh), (rx, ry + rh)
+    return min(
+        _dist_segment_to_segment(a, b, tl, tr),
+        _dist_segment_to_segment(a, b, tr, br),
+        _dist_segment_to_segment(a, b, br, bl),
+        _dist_segment_to_segment(a, b, bl, tl),
+    )
+
+
+def _segments_properly_cross(
+    a1: tuple[float, float],
+    a2: tuple[float, float],
+    b1: tuple[float, float],
+    b2: tuple[float, float],
+    eps: float = 1.5,
+) -> bool:
+    """Return True when two segments intersect strictly in the interior of both segments."""
+    ax, ay = a1
+    bx, by = a2
+    cx, cy = b1
+    dx, dy = b2
+    denom = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+    if abs(denom) < 1e-9:
+        return False
+    t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / denom
+    u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / denom
+    if not (0.0 < t < 1.0 and 0.0 < u < 1.0):
+        return False
+    px, py = ax + t * (bx - ax), ay + t * (by - ay)
+    eps_sq = eps * eps
+    return all((px - qx) ** 2 + (py - qy) ** 2 >= eps_sq for qx, qy in ((ax, ay), (bx, by), (cx, cy), (dx, dy)))
+
+
+def _segment_intersects_rect_interior(
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    rect: tuple[float, float, float, float],
+    margin: float = 2.0,
+) -> bool:
+    """Liang-Barsky clipping of segment p1-p2 against rect shrunk by margin."""
+    rx, ry, rw, rh = rect
+    if rw <= 2 * margin + 2 or rh <= 2 * margin + 2:
+        return False
+    x_lo, y_lo = rx + margin, ry + margin
+    x_hi, y_hi = rx + rw - margin, ry + rh - margin
+    px, py = p1
+    dx, dy = p2[0] - px, p2[1] - py
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, px - x_lo), (dx, x_hi - px), (-dy, py - y_lo), (dy, y_hi - py)):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return t0 < t1
+
+
+def _anchor_on_rect(
+    rect: tuple[float, float, float, float],
+    fx: float | None,
+    fy: float | None,
+    ref: tuple[float, float],
+) -> tuple[float, float]:
+    """Return anchor point on rect using exit/entry fractions, or side midpoint facing ref."""
+    x, y, w, h = rect
+    cx, cy = x + w / 2.0, y + h / 2.0
+    if fx is not None and fy is not None:
+        return (x + fx * w, y + fy * h)
+    rx, ry = ref
+    dx, dy = rx - cx, ry - cy
+    if abs(dx) >= abs(dy):
+        return (x + w, cy) if dx >= 0 else (x, cy)
+    return (cx, y) if dy < 0 else (cx, y + h)
+
+
+def _named_geo_point(geo: ET.Element, name: str) -> tuple[float, float] | None:
+    for point in geo.findall("mxPoint"):
+        if point.get("as") == name:
+            px = _try_float(point.get("x"))
+            py = _try_float(point.get("y"))
+            if px is not None and py is not None:
+                return (px, py)
+    return None
+
+
+def _reconstruct_polyline(
+    source: str | None,
+    target: str | None,
+    geo: ET.Element | None,
+    style_map: dict[str, str],
+    vertex_rects: dict[str, tuple[float, float, float, float]],
+) -> tuple[tuple[float, float], ...] | None:
+    """Reconstruct piecewise-linear polyline for one edge, or None if unresolvable."""
+    if geo is None:
+        return None
+
+    intermediate: list[tuple[float, float]] = []
+    for arr in geo.findall("Array"):
+        if arr.get("as") == "points":
+            for mp in arr.findall("mxPoint"):
+                mx = _try_float(mp.get("x"))
+                my = _try_float(mp.get("y"))
+                if mx is not None and my is not None:
+                    intermediate.append((mx, my))
+
+    if source is not None and source in vertex_rects:
+        rect = vertex_rects[source]
+        ex = _try_float(style_map.get("exitX"))
+        ey = _try_float(style_map.get("exitY"))
+        ref = (
+            intermediate[0]
+            if intermediate
+            else (_rect_center(vertex_rects[target]) if target in vertex_rects else None)
+        )
+        if ref is None:
+            ref = _named_geo_point(geo, "sourcePoint") or _rect_center(rect)
+        start = _anchor_on_rect(rect, ex, ey, ref)
+    else:
+        start = _named_geo_point(geo, "sourcePoint")
+    if start is None:
+        return None
+
+    if target is not None and target in vertex_rects:
+        rect = vertex_rects[target]
+        ix = _try_float(style_map.get("entryX"))
+        iy = _try_float(style_map.get("entryY"))
+        ref = intermediate[-1] if intermediate else start
+        end = _anchor_on_rect(rect, ix, iy, ref)
+    else:
+        end = _named_geo_point(geo, "targetPoint")
+    if end is None:
+        return None
+
+    pts = [start, *intermediate, end]
+    if len(pts) == 2:
+        dx = pts[1][0] - pts[0][0]
+        dy = pts[1][1] - pts[0][1]
+        if style_map.get("edgeStyle") == "orthogonalEdgeStyle" and abs(dx) > 1.0 and abs(dy) > 1.0:
+            ex = _try_float(style_map.get("exitX"))
+            ey = _try_float(style_map.get("exitY"))
+            ix = _try_float(style_map.get("entryX"))
+            iy = _try_float(style_map.get("entryY"))
+            x0, y0 = pts[0]
+            x1, y1 = pts[1]
+            exit_h = ex in (0.0, 1.0)
+            exit_v = ey in (0.0, 1.0)
+            entry_h = ix in (0.0, 1.0)
+            entry_v = iy in (0.0, 1.0)
+            if exit_h and entry_v and not exit_v and not entry_h:
+                pts = [pts[0], (x1, y0), pts[1]]
+            elif exit_v and entry_h and not exit_h and not entry_v:
+                pts = [pts[0], (x0, y1), pts[1]]
+            elif exit_h:
+                mid = (x0 + x1) / 2.0
+                pts = [pts[0], (mid, y0), (mid, y1), pts[1]]
+            elif exit_v:
+                mid = (y0 + y1) / 2.0
+                pts = [pts[0], (x0, mid), (x1, mid), pts[1]]
+            elif abs(dx) >= abs(dy):
+                mid = (x0 + x1) / 2.0
+                pts = [pts[0], (mid, y0), (mid, y1), pts[1]]
+            else:
+                mid = (y0 + y1) / 2.0
+                pts = [pts[0], (x0, mid), (x1, mid), pts[1]]
+    return tuple(pts)
+
+
 def _is_background_or_zone(
     style_map: dict[str, str],
     rect: tuple[float, float, float, float],
@@ -260,8 +500,43 @@ def _is_background_or_zone(
     return rect[2] <= 4 or rect[3] <= 4
 
 
-def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]:
+def _hex_to_rgb(color: str) -> tuple[float, float, float] | None:
+    s = color.strip().lstrip("#")
+    if len(s) == 3 and re.fullmatch(r"[0-9a-fA-F]{3}", s):
+        s = "".join(ch * 2 for ch in s)
+    if len(s) != 6 or not re.fullmatch(r"[0-9a-fA-F]{6}", s):
+        return None
+    return (int(s[0:2], 16) / 255.0, int(s[2:4], 16) / 255.0, int(s[4:6], 16) / 255.0)
+
+
+def _rel_luminance(rgb: tuple[float, float, float]) -> float:
+    def _lin(c: float) -> float:
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (_lin(v) for v in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast_ratio(c1: str, c2: str) -> float | None:
+    rgb1, rgb2 = _hex_to_rgb(c1), _hex_to_rgb(c2)
+    if rgb1 is None or rgb2 is None:
+        return None
+    l1, l2 = _rel_luminance(rgb1), _rel_luminance(rgb2)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def validate_file(
+    path: Path | str,
+    *,
+    check_no_yo: bool = False,
+    notation: str | None = None,
+    routing_checks: bool = True,
+    check_z_order: bool | None = None,
+    check_contrast: bool = False,
+) -> list[Issue]:
     """Validate a .drawio file and return a list of Issue findings."""
+    eff_z_order = routing_checks if check_z_order is None else check_z_order
     target = Path(path)
     issues: list[Issue] = []
     if not target.is_file():
@@ -356,6 +631,7 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
             continue
 
         page_enabled = model.get("page") == "1"
+        page_bg = model.get("background") or "#FFFFFF"
         raw_pw = model.get("pageWidth")
         raw_ph = model.get("pageHeight")
         page_w = _try_float(raw_pw) if page_enabled and raw_pw else None
@@ -367,8 +643,13 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
 
         seen_ids: set[str] = set()
         vertex_ids: set[str] = set()
-        edges: list[tuple[str, ET.Element]] = []
+        edges: list[tuple[str, str, ET.Element]] = []
         solid_nodes: list[tuple[str, str, tuple[float, float, float, float], str]] = []
+        all_vertex_rects: dict[str, tuple[float, float, float, float]] = {}
+        container_cells: list[tuple[str, tuple[float, float, float, float], bool]] = []
+        container_fills: list[tuple[str, tuple[float, float, float, float], bool, str]] = []
+        label_cells: list[tuple[str, tuple[float, float, float, float], str]] = []
+        z_cells: list[tuple[str, str]] = []
         synthetic_ids = 0
 
         # Walk both direct mxCell and UserObject/object wrappers.
@@ -469,6 +750,19 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
                     continue
 
                 parent = cell.get("parent", "1")
+                if parent == "1":
+                    all_vertex_rects[cid] = (x, y, w, h)
+                if style_map.get("text") == "1" and plain_val.strip():
+                    # Exclude large page headers, framed fragment badges, and zone titles from edge-label matching.
+                    lbl_fs = _try_float(style_map.get("fontSize"), 12.0) or 12.0
+                    has_border = style_map.get("strokeColor", "none") not in ("none", "")
+                    if lbl_fs < 18.0 and not has_border:
+                        label_cells.append((cid, (x, y, w, h), plain_val.strip()))
+                if style_map.get("container") == "1":
+                    container_cells.append((cid, (x, y, w, h), style_map.get("dashed") == "1"))
+                    c_fill = style_map.get("fillColor", "")
+                    if c_fill not in ("", "none"):
+                        container_fills.append((cid, (x, y, w, h), style_map.get("dashed") == "1", c_fill))
                 if (
                     page_enabled
                     and page_w is not None
@@ -489,11 +783,58 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
                 # Track solid non-background, non-zone, non-empty-frame nodes for overlap checking.
                 has_text = bool(plain_val.strip())
                 is_empty_frame = (not has_text) and style_map.get("fillColor", "") in ("none", "")
-                if (
-                    not _is_background_or_zone(style_map, (x, y, w, h), page_w, page_h, has_text=has_text)
-                    and not is_empty_frame
-                ):
+                is_narrow_bar = (not has_text) and style_map.get("rounded") == "0" and w <= 16.0 and h >= 16.0
+                is_activation_bar = notation == "sequence" and is_narrow_bar
+                is_bg = _is_background_or_zone(style_map, (x, y, w, h), page_w, page_h, has_text=has_text)
+                if not is_bg and not is_empty_frame and not is_activation_bar:
                     solid_nodes.append((cid, parent, (x, y, w, h), plain_val.strip()[:30]))
+                if parent == "1" and cid not in ("0", "1") and style_map.get("text") != "1":
+                    z_cells.append((cid, "bg" if (is_bg or is_empty_frame) else "node"))
+
+                # Check dark-card fallback fontColor (HTML spans hide missing/black fontColor in style).
+                v_fill = style_map.get("fillColor", "")
+                if has_text and v_fill not in ("", "none") and style_map.get("text") != "1":
+                    rgb_fill = _hex_to_rgb(v_fill)
+                    if rgb_fill is not None and _rel_luminance(rgb_fill) < 0.20:
+                        raw_fc = style_map.get("fontColor", "#000000")
+                        fc_cr = _contrast_ratio(raw_fc, v_fill)
+                        if fc_cr is not None and fc_cr < 3.0:
+                            issues.append(
+                                Issue(
+                                    "WARNING",
+                                    "DARK_FALLBACK_FONT_COLOR",
+                                    d_name,
+                                    cid,
+                                    f"Dark vertex fillColor={v_fill} has low-contrast style fontColor={raw_fc} "
+                                    f"({fc_cr:.2f}:1); set an explicit light fontColor in style.",
+                                )
+                            )
+
+                if check_contrast:
+                    v_stroke = style_map.get("strokeColor", "")
+                    if v_stroke not in ("", "none") and (not is_bg or style_map.get("container") == "1"):
+                        # Check WCAG 1.4.11 against the enclosing zone fill (if any), else page background.
+                        adj_bg = page_bg
+                        if style_map.get("container") != "1":
+                            cx_v, cy_v = x + w / 2.0, y + h / 2.0
+                            best_a: float | None = None
+                            for _ccid, crect, _cdashed, cfill in container_fills:
+                                if crect[0] <= cx_v <= crect[0] + crect[2] and crect[1] <= cy_v <= crect[1] + crect[3]:
+                                    area = crect[2] * crect[3]
+                                    if best_a is None or area < best_a:
+                                        best_a = area
+                                        adj_bg = cfill
+                        stroke_cr = _contrast_ratio(v_stroke, adj_bg)
+                        if stroke_cr is not None and stroke_cr < 3.0:
+                            issues.append(
+                                Issue(
+                                    "WARNING",
+                                    "LOW_NONTEXT_CONTRAST",
+                                    d_name,
+                                    cid,
+                                    f"Vertex strokeColor={v_stroke} vs background={adj_bg} is {stroke_cr:.2f}:1 (< 3.0:1 WCAG 1.4.11).",
+                                )
+                            )
 
                 # Text fit estimation on non-text-only boxes with positive dimensions.
                 if has_text and w > 0 and h > 0 and style_map.get("text") != "1":
@@ -576,7 +917,9 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
                             )
 
             elif cell.get("edge") == "1":
-                edges.append((cid, cell))
+                edges.append((cid, val, cell))
+                if cell.get("parent", "1") == "1":
+                    z_cells.append((cid, "edge"))
 
         if synthetic_ids > 0:
             issues.append(
@@ -590,7 +933,7 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
             )
 
         # Validate edge endpoints
-        for cid, cell in edges:
+        for cid, _val, cell in edges:
             src = cell.get("source")
             tgt = cell.get("target")
             geo = cell.find("mxGeometry")
@@ -627,6 +970,286 @@ def validate_file(path: Path | str, *, check_no_yo: bool = False) -> list[Issue]
                         )
                     )
 
+        # Geometric routing linter (edge crossings, edge-through-node, z-order)
+        routed_edges: list[_RoutedEdge] = []
+        for cid, val, cell in edges:
+            style_map = _parse_style(cell.get("style", ""))
+            plain_label = unescape(re.sub(r"<[^>]+>", " ", val)).strip()
+            if check_contrast:
+                e_stroke = style_map.get("strokeColor", "")
+                if e_stroke not in ("", "none"):
+                    ecr = _contrast_ratio(e_stroke, page_bg)
+                    if ecr is not None and ecr < 3.0:
+                        issues.append(
+                            Issue(
+                                "WARNING",
+                                "LOW_NONTEXT_CONTRAST",
+                                d_name,
+                                cid,
+                                f"Edge strokeColor={e_stroke} vs background={page_bg} is {ecr:.2f}:1 (< 3.0:1 WCAG 1.4.11).",
+                            )
+                        )
+
+            pts = _reconstruct_polyline(
+                cell.get("source"), cell.get("target"), cell.find("mxGeometry"), style_map, all_vertex_rects
+            )
+            if pts is None or len(pts) < 2:
+                continue
+            segs = tuple(itertools.pairwise(pts))
+            arrowless_dashed = (
+                style_map.get("dashed") == "1"
+                and style_map.get("startArrow", "none") == "none"
+                and style_map.get("endArrow", "none") == "none"
+            )
+            is_lifeline = (
+                arrowless_dashed
+                and cell.get("source") is None
+                and cell.get("target") is None
+                and all(abs(b[0] - a[0]) <= 1.0 for a, b in segs)
+            )
+            is_divider = (
+                arrowless_dashed
+                and cell.get("source") is None
+                and cell.get("target") is None
+                and all(abs(b[1] - a[1]) <= 1.0 for a, b in segs)
+            )
+            routed_edges.append(
+                _RoutedEdge(
+                    cid=cid,
+                    source=cell.get("source"),
+                    target=cell.get("target"),
+                    pts=pts,
+                    segments=segs,
+                    style_map=style_map,
+                    plain_label=plain_label,
+                    is_lifeline=is_lifeline,
+                    is_divider=is_divider,
+                )
+            )
+
+        solid_frame_rects = [
+            rect for _cid, rect, dashed in container_cells if not dashed and rect[2] >= 60.0 and rect[3] >= 40.0
+        ]
+        legend_edge_ids: set[str] = set()
+        legend_rects: list[tuple[float, float, float, float]] = []
+        for e in routed_edges:
+            if e.source is not None or e.target is not None or len(e.pts) != 2:
+                continue
+            p0, p1 = e.pts[0], e.pts[-1]
+            mid = ((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0)
+            span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+            # Legend sample arrows are short horizontal free-point arrows inside a solid legend frame.
+            if abs(p1[1] - p0[1]) < 1.0 and span <= 70.0:
+                matched_rects = [r for r in solid_frame_rects if _point_in_rect(mid, r)]
+                if matched_rects:
+                    legend_edge_ids.add(e.cid)
+                    for r in matched_rects:
+                        if r not in legend_rects:
+                            legend_rects.append(r)
+
+        # Also filter out legend text, zone titles, and sequence fragment headers from edge-label candidates.
+        edge_label_cells = [
+            (l_cid, l_rect, l_txt)
+            for l_cid, l_rect, l_txt in label_cells
+            if not any(_point_in_rect(_rect_center(l_rect), r) for r in legend_rects)
+            and not any(
+                abs(l_rect[1] - (c_rect[1] + 6.0)) <= 6.0 and _point_in_rect(_rect_center(l_rect), c_rect)
+                for _c_cid, c_rect, c_dashed in container_cells
+                if c_dashed
+            )
+            and not (notation == "sequence" and l_txt.lower().startswith(("alt ", "opt ", "loop ", "par ", "else ")))
+        ]
+
+        lifeline_xs = [e.pts[0][0] for e in routed_edges if e.is_lifeline]
+        activation_bar_ids: set[str] = set()
+        if lifeline_xs:
+            for nid, _nparent, nrect, nlbl in solid_nodes:
+                if not nlbl and nrect[2] <= 16.0 and nrect[3] >= 16.0:
+                    cx = nrect[0] + nrect[2] / 2.0
+                    if any(abs(cx - lx) <= 2.0 for lx in lifeline_xs):
+                        activation_bar_ids.add(nid)
+
+        routing_edges = [
+            e
+            for e in routed_edges
+            if not e.is_lifeline and not e.is_divider and e.cid not in legend_edge_ids and len(e.pts) >= 2
+        ]
+
+        if routing_checks:
+            # Flag standalone edge labels that overlap the vertical or horizontal border of a dashed zone.
+            dashed_zones = [(ccid, crect) for ccid, crect, cdashed in container_cells if cdashed]
+            for l_cid, l_rect, l_txt in edge_label_cells:
+                lx0, ly0, lw, lh = l_rect
+                lx1, ly1 = lx0 + lw, ly0 + lh
+                for z_cid, (zx, zy, zw, zh) in dashed_zones:
+                    zx1, zy1 = zx + zw, zy + zh
+                    hits_v = (ly0 < zy1 and ly1 > zy) and ((lx0 < zx < lx1) or (lx0 < zx1 < lx1))
+                    hits_h = (lx0 < zx1 and lx1 > zx) and ((ly0 < zy < ly1) or (ly0 < zy1 < ly1))
+                    if hits_v or hits_h:
+                        issues.append(
+                            Issue(
+                                "WARNING",
+                                "LABEL_ON_ZONE_BORDER",
+                                d_name,
+                                l_cid,
+                                f"Label '{l_txt[:28]}' overlaps border of zone '{z_cid}'.",
+                            )
+                        )
+                        break
+
+            for i in range(len(routing_edges)):
+                for j in range(i + 1, len(routing_edges)):
+                    e_i, e_j = routing_edges[i], routing_edges[j]
+                    if (
+                        e_i.source is not None
+                        and e_i.target is not None
+                        and e_i.source == e_j.source
+                        and e_i.target == e_j.target
+                    ):
+                        continue
+                    if any(
+                        _segments_properly_cross(a1, a2, b1, b2) for a1, a2 in e_i.segments for b1, b2 in e_j.segments
+                    ):
+                        issues.append(
+                            Issue(
+                                "WARNING",
+                                "EDGE_CROSSING",
+                                d_name,
+                                e_i.cid,
+                                f"Edge '{e_i.cid}' ({e_i.plain_label[:24] or 'unlabeled'}) crosses "
+                                f"edge '{e_j.cid}' ({e_j.plain_label[:24] or 'unlabeled'}).",
+                            )
+                        )
+
+            for e in routing_edges:
+                p_first, p_last = e.pts[0], e.pts[-1]
+                for nid, nparent, nrect, nlbl in solid_nodes:
+                    if nparent != "1" or nid == e.source or nid == e.target or nid in activation_bar_ids:
+                        continue
+                    # Only treat a node as an implicit endpoint when that edge end is unattached (source/target is None).
+                    if (e.source is None and _point_within_rect(p_first, nrect, 3.0)) or (
+                        e.target is None and _point_within_rect(p_last, nrect, 3.0)
+                    ):
+                        continue
+                    if any(_segment_intersects_rect_interior(a, b, nrect, margin=2.0) for a, b in e.segments):
+                        issues.append(
+                            Issue(
+                                "WARNING",
+                                "EDGE_THROUGH_NODE",
+                                d_name,
+                                e.cid,
+                                f"Edge '{e.cid}' passes through node '{nlbl}' ({nid}).",
+                            )
+                        )
+
+        if eff_z_order:
+            seen_node = seen_edge = False
+            last_node_id = ""
+            for z_cid, kind in z_cells:
+                if kind == "bg" and (seen_edge or seen_node):
+                    issues.append(
+                        Issue(
+                            "WARNING",
+                            "Z_ORDER_VIOLATION",
+                            d_name,
+                            z_cid,
+                            f"Background/zone frame '{z_cid}' is drawn after edges or nodes.",
+                        )
+                    )
+                elif kind == "edge" and seen_node:
+                    issues.append(
+                        Issue(
+                            "WARNING",
+                            "Z_ORDER_VIOLATION",
+                            d_name,
+                            z_cid,
+                            f"Edge '{z_cid}' is drawn after node '{last_node_id}'.",
+                        )
+                    )
+                if kind == "node":
+                    seen_node = True
+                    last_node_id = z_cid
+                elif kind == "edge":
+                    seen_edge = True
+
+        # Notation-specific checks
+        if notation == "c4":
+            claimed_c4: set[str] = set()
+            for e in routing_edges:
+                if e.plain_label:
+                    continue
+                best: tuple[float, str] | None = None
+                for l_cid, l_rect, _l_text in edge_label_cells:
+                    if l_cid in claimed_c4:
+                        continue
+                    dist = min(_dist_rect_to_segment(l_rect, a, b) for a, b in e.segments)
+                    if dist <= 40.0 and (best is None or dist < best[0]):
+                        best = (dist, l_cid)
+                if best is not None:
+                    claimed_c4.add(best[1])
+                else:
+                    issues.append(
+                        Issue(
+                            "WARNING",
+                            "C4_UNLABELED_RELATIONSHIP",
+                            d_name,
+                            e.cid,
+                            f"Relationship edge '{e.cid}' has no inline or nearby label.",
+                        )
+                    )
+
+        if notation == "sequence":
+            claimed_seq: set[str] = set()
+            prev_y: float | None = None
+            for e in routing_edges:
+                if not e.plain_label:
+                    best = None
+                    for l_cid, l_rect, _l_text in edge_label_cells:
+                        if l_cid in claimed_seq:
+                            continue
+                        dist = min(_dist_rect_to_segment(l_rect, a, b) for a, b in e.segments)
+                        if dist <= 32.0 and (best is None or dist < best[0]):
+                            best = (dist, l_cid)
+                    if best is not None:
+                        claimed_seq.add(best[1])
+                    else:
+                        issues.append(
+                            Issue(
+                                "WARNING",
+                                "SEQ_UNLABELED_MESSAGE",
+                                d_name,
+                                e.cid,
+                                f"Sequence message edge '{e.cid}' has no inline or nearby label.",
+                            )
+                        )
+                cur_y = min(e.pts[0][1], e.pts[-1][1])
+                if prev_y is not None and cur_y < prev_y - 2.0:
+                    issues.append(
+                        Issue(
+                            "WARNING",
+                            "SEQ_NON_MONOTONIC_Y",
+                            d_name,
+                            e.cid,
+                            f"Sequence message '{e.cid}' moves upward (y={cur_y:.0f} < {prev_y:.0f}).",
+                        )
+                    )
+                prev_y = cur_y
+
+        if notation == "er":
+            for e in routing_edges:
+                start_arrow = e.style_map.get("startArrow", "none")
+                end_arrow = e.style_map.get("endArrow", "none")
+                if not start_arrow.startswith("ER") and not end_arrow.startswith("ER"):
+                    issues.append(
+                        Issue(
+                            "WARNING",
+                            "ER_MISSING_CARDINALITY",
+                            d_name,
+                            e.cid,
+                            f"ER edge '{e.cid}' has no ER cardinality arrow (ERone/ERmany).",
+                        )
+                    )
+
     return issues
 
 
@@ -635,6 +1258,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("files", nargs="+", type=Path, help="One or more .drawio files to validate.")
     parser.add_argument("--strict-warnings", action="store_true", help="Treat WARNING findings as errors.")
     parser.add_argument("--check-no-yo", action="store_true", help="Fail with ERROR if Russian 'ё'/'Ё' appears.")
+    parser.add_argument(
+        "--notation",
+        choices=("c4", "sequence", "er"),
+        default=None,
+        help="Enable notation-specific checks (c4, sequence, or er).",
+    )
+    parser.add_argument(
+        "--no-routing-checks",
+        action="store_true",
+        help="Skip geometric routing warnings (EDGE_CROSSING, EDGE_THROUGH_NODE, Z_ORDER_VIOLATION).",
+    )
+    parser.add_argument(
+        "--check-contrast",
+        action="store_true",
+        help="Warn on non-text strokes below WCAG 1.4.11 (3.0:1) against page background.",
+    )
     parser.add_argument("--json", action="store_true", help="Emit findings as JSON.")
     args = parser.parse_args(argv)
 
@@ -642,7 +1281,13 @@ def main(argv: list[str] | None = None) -> int:
     failed = False
 
     for file_path in args.files:
-        issues = validate_file(file_path, check_no_yo=args.check_no_yo)
+        issues = validate_file(
+            file_path,
+            check_no_yo=args.check_no_yo,
+            notation=args.notation,
+            routing_checks=not args.no_routing_checks,
+            check_contrast=args.check_contrast,
+        )
         all_results[str(file_path)] = [
             {"severity": i.severity, "code": i.code, "diagram": i.diagram, "cell_id": i.cell_id, "message": i.message}
             for i in issues

@@ -2,6 +2,10 @@
 
 Agentic Awesome Skills (AAS) was previously called **Antigravity Awesome Skills**. Search for both repository names when tracing a skill. A mention of Google Antigravity alone does not identify this collection.
 
+## Cite the web catalog
+
+For current category, risk and plugin counts, use the [catalog statistics and counting method](https://aaskills.tech/research/#methods). Save the [data report](https://aaskills.tech/research/catalog.json) and the [source index](https://aaskills.tech/skills.json) together. Record the access date and verify that the index file’s SHA-256 matches `sourceSha256` in the report. The live catalog can change between releases.
+
 ## Reproduce a selection
 
 Start with a [release](https://github.com/sickn33/agentic-awesome-skills/releases). This example reads one entry at a fixed revision without installing or running any skill.

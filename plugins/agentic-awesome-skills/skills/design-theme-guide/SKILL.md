@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, brand, design-system, design-tokens, theme, colour, typography, spacing, wcag, accessibility, contrast, css, csv, sql, notion]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d2446ac9762f52828dd3608b1a48d83c71715f8b/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1691. Code and third-party material have separate terms."
 ---
 
 # Design Theme Guide

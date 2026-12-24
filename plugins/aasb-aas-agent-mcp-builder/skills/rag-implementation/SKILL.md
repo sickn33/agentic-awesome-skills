@@ -1,11 +1,14 @@
 ---
 name: rag-implementation
 description: RAG (Retrieval-Augmented Generation) implementation workflow covering embedding selection, vector database setup, chunking strategies, and retrieval optimization.
+license: MIT
 metadata:
   aas-category: granular-workflow-bundle
   aas-risk: safe
   aas-source: personal
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE
+  aas-license-attribution: 'Guide submitted by nikolasdehor in PR #121. Covers the replacement guide only. The earlier Vibeship import cited Apache-2.0. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms.'
 ---
 
 # RAG Implementation Workflow

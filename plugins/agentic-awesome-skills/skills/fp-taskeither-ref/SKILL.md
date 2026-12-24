@@ -6,6 +6,9 @@ source: community
 date_added: "2026-03-06"
 version: 1.0.0
 tags: [fp-ts, taskeither, async, promise, error-handling, quick-reference]
+license: MIT
+license_source: "https://github.com/whatiskadudoing/fp-ts-skills/blob/b1c9eb70fc48aec470a98b3436d5fda4b338df3c/README.md"
+license_attribution: "Adapted from whatiskadudoing/fp-ts-skills (skills/quick-ref/fp-taskeither-ref/SKILL.md). License declared in the upstream README."
 ---
 
 # TaskEither Quick Reference

@@ -4,6 +4,9 @@ description: "Use when reviewing Django or DRF access control: trace authorizati
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE"
+license_attribution: "AAS adaptation of getsentry/skills. Reference material based on the OWASP Cheat Sheet Series is separately attributed under CC-BY-SA-4.0. Review both before reuse."
 ---
 
 

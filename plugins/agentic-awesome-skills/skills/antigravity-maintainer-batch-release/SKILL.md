@@ -4,6 +4,9 @@ description: "Run protected AAS maintainer sweeps, PR merge batches, resumable r
 risk: critical
 source: self
 date_added: "2026-07-18"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e48ae9651bdec11463113b02f4167844e2612f19/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by sickn33 in PR #914. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Antigravity Maintainer Batch Release
@@ -26,15 +29,32 @@ For every verified source cycle, run `npm run maintenance:cleanup -- --verify-or
 
 Use `maintenance:doctor` before triage. Follow the [cycle guide](references/maintenance-cycle.md) for private signed receipts, guarded branch alignment and bounded read retries. Re-fetch PR state and protection on resume. Never steal an active state lock or reuse stale CI evidence. The coordinator uses the existing protected merge gate when a fork workflow awaits approval.
 
+## Classify new skills
+
+Review the intake plan for each new or removed skill. Follow the
+[category procedure](references/maintenance-cycle.md#classify-new-skills) on the
+assembled owner branch before preflight. Run `npm run maintenance:categories -- --write`
+and verify the diff with `npm run maintenance:categories -- --check`. Select one
+English outcome and all relevant technologies. Check aliases before adding a
+product, even when only one skill uses it. Resolve ambiguous cases using
+the private `--template` and `--decisions` workflow. Keep shared files out
+of forks. Include outstanding placements in the next owner source batch
+and report them until resolved. Release preparation requires full coverage.
+Regenerate previews separately and review any changed Core fingerprints individually.
+
 ## Mandatory release cycle barrier
 
 Every stable release and prerelease requires **zero pending Core reviews**. In a disposable checkout of the candidate, run `npm run chain:generate` then `npm run core:review`. Follow the [Core review procedure](references/maintenance-cycle.md#resolve-core-reviews-before-release) for each pending fingerprint. Never approve in bulk. The release workflow blocks unresolved reviews.
 
 Before authorized `release:prepare`, verify the full recorded cycle on exact current main. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Record a release-only cycle explicitly with `--prs none`. Follow the [barrier proof requirements](references/maintenance-contract.md#mandatory-release-cycle-barrier) and the contract's isolated `release:rehearse` and candidate promotion procedures.
 
-Use the changelog release template and merge the prepared release PR through protection. Publish from its immutable merged commit after exact CI/CodeQL and a successful complete candidate. GitHub Release and Pages are the public release target. npm publication is permanently disabled. Run `release:publish` and the [resumable release finalizer](references/release-finalization.md) for Pages, both legacy passes and hosted verification. Default `github-site` verification reports npm and registry-backed local hosts as `not-requested`.
+Use the changelog release template and merge the prepared release PR through protection. Audit the draft entry against the range it describes with `npm run check:changelog-coverage -- --version X.Y.Z` before pushing the release PR; named skill counts alone do not prove that non-skill changes are covered. Publish from its immutable merged commit after exact CI/CodeQL and a successful complete candidate. GitHub Release and Pages are the public release target. npm publication is permanently disabled. Run `release:publish` and the [resumable release finalizer](references/release-finalization.md) for Pages, both legacy passes and hosted verification. Default `github-site` verification reports npm and registry-backed local hosts as `not-requested`.
 
 Complete the full-release-alignment gate against the immutable commit and its actual public bytes, even if main advances. Report authorized MCP configuration changes and actual session reload separately. Use the contract's independent pinned revision and SRI workflow for compatible catalog-only updates.
+
+For each release use the existing finalizer to verify the web index, Research, Core privacy and crawler files. Report the Pages IndexNow receipt separately from actual indexing. The local finalizer refreshes only the managed GitHub About count for the latest stable release. Report preserved custom copy, topic or homepage drift, and unresolved writes. Follow [release finalization](references/release-finalization.md) before resuming. Keep manual exports, third-party access and editorial outreach separate.
+
+The web build checks that sitemap titles are unique and that catalog, guide and information page titles match the app and social cards. Keep the catalog, Core product and setup guide distinct. For metadata changes, compare initial and loaded titles in a browser. During finalization check the live route fingerprints and report mismatches by path. Follow [search titles and links](references/release-finalization.md#search-titles-and-links) for relevant release-note links and the limits of these checks.
 
 Before publication, follow the contract's complete local rehearsal and private candidate promotion path. Preparation packs the committed sealed tree, tests that candidate and pushes only after success. The tag pipeline must validate the exact commit and produce the immutable artifact consumed by Pages. Rehearsal has no publication authority.
 

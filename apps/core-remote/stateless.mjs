@@ -65,7 +65,7 @@ export async function statelessRequest(runtime, body, reviewed, dispatch) {
     params: { protocolVersion: VERSION, clientInfo: params._meta[CLIENT] },
   };
   const init = method === "server/discover"
-    ? await productRequest(runtime, handshake)
+    ? await productRequest(runtime, handshake, runtime.catalog)
     : await runtime.handle(handshake);
   const { serverInfo, capabilities, protocolVersion } = init.result;
   await runtime.handle({ jsonrpc: "2.0", method: "notifications/initialized" });

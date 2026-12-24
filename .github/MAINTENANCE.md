@@ -20,6 +20,15 @@ Warning limits remain in `tools/config/validation-budget.json`; never raise the 
 
 ## Source batches
 
+Review the intake plan for new and removed skill IDs. Follow the
+[category procedure](../docs/maintainers/maintenance-cycle.md#classify-new-skills)
+on the assembled owner branch before preflight. Run
+`npm run maintenance:categories -- --write` and check its diff. Reuse English
+technology labels and aliases, or record a new product when it is a real
+target. Cycle verification reports unresolved placements. Record them in
+the next owner source batch. Keep shared files out of forks. Release
+preparation requires complete coverage.
+
 Follow the [maintenance cycle](../docs/maintainers/maintenance-cycle.md) for measured intake, protected merges, exact-main verification and bounded continuation. Use `npm run pr:consolidate` for three or more independent, conflict-free PRs after intake and exact-head review. Review the assembled head and use `merge:batch` to land it. Stop on uncertain writes and reconcile their outcome before resuming.
 
 Canonical skill-tree PRs require evidence admission in `pr-policy` and current-body revalidation in `merge:batch`. Body/draft drift stops the attempt. Follow [contribution intake](../docs/maintainers/contribution-intake.md) for author corrections and evidence.
@@ -37,3 +46,7 @@ Every stable release and prerelease requires **zero pending Core reviews**. In a
 Verify the full recorded cycle on exact current main before preparation. Each PR must be merged through protection or closed with a substantive owner rationale posted before closure and bound to its exact head. Blocked or reopened PRs prevent release. Record `--prs none` explicitly for a release-only cycle and follow the [barrier proof requirements](../docs/maintainers/maintenance-contract.md#mandatory-release-cycle-barrier).
 
 GitHub Release and Pages are the public release target. npm publication is permanently disabled. Follow [release finalization](../docs/maintainers/release-finalization.md) for Pages, both legacy passes and immutable public verification. Follow the maintenance contract for isolated rehearsal and candidate promotion.
+
+Use the existing finalizer to refresh discovery data. Report the verified web catalog, Research and crawler files, IndexNow receipt and GitHub About result separately. Preserve custom repository copy and historical measurements. Search rankings and third-party listings require separate evidence.
+
+Follow [search titles and links](../docs/maintainers/release-finalization.md#search-titles-and-links) for sitemap title uniqueness, browser checks after metadata changes and live verification of the catalog, Core and guides. Preserve distinct URLs when correcting a title collision.

@@ -4,6 +4,9 @@ description: "Thesis-driven equity analysis from public SEC EDGAR and market dat
 risk: critical
 source: community
 date_added: "2026-03-23"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/xvary-stock-research/LICENSE"
+license_attribution: "Adapted for AAS. Review image rights separately and retain the attribution footer in the guide."
 ---
 
 # XVARY Stock Research Skill

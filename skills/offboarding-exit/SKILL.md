@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, exit]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/db1237944bc0d5f1486b70f2261949cd03b67ca3/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1694. Code and third-party material have separate terms."
 ---
 
 # Offboarding & Exit

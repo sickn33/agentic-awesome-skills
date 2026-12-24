@@ -8,6 +8,9 @@ date_added: "2026-03-17"
 author: suhaibjanjua
 tags: [typescript, trpc, api, fullstack, nextjs, react, type-safety]
 tools: [claude, cursor, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d45edcb674182d269b1189f86aa8334d628ef390/LICENSE"
+license_attribution: "Original guide by suhaibjanjua in PR #329 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # tRPC Full-Stack

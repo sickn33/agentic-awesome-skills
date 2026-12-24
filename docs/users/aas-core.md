@@ -8,6 +8,29 @@ With the AAS Core app connected, ask ChatGPT to use it for the task you want to 
 
 Ask ChatGPT to search with `search_skills`. Use `availableOnly: true` when you need bundles that the ChatGPT endpoint can open. Ask it to compare plausible candidates with `compare_skills` and review their operational cards for prerequisites, side effects, and limitations. Have it read the full instructions with `get_skill` and use `list_skill_files` and `read_skill_file` to inspect relevant bundle files. ChatGPT can follow the steps supported by the tools available in your chat.
 
+### When Core lists a skill but cannot open it
+
+The official plugin is read-only. A discovery-only result confirms an ID
+exists. The plugin cannot supply its files, include it in a stack or install
+it. For example, try asking:
+
+> Look up the exact ID `cinetic` in AAS Core. If it is discovery only,
+> give me its catalog link and matching GitHub release for local review.
+
+For a named skill, search with `availableOnly: false`. On the reviewed
+endpoint, `repositoryFallback.entries` pairs each discovery-only ID on
+the current page with its `catalogUrl`. The same links can accompany a
+denied lookup or a partial comparison. Check `releaseTag` and open
+**Install from GitHub**. Review the folder and its license terms before
+copying a command. An older client can use the
+[single-skill instructions](getting-started.md#install-one-skill-from-github)
+with the matching release and the exact folder path.
+
+If GitHub CLI misses the folder, use **Fetch it with Git** on the skill page.
+Keep this separate from the plugin's selection and evidence. A link does
+not mean the agent read or approved the guide. For a recommendation from
+files the plugin can read, use `availableOnly: true`.
+
 ### Prepare a stack for Codex or Claude
 
 Describe the project, target, goal, and constraints. After reviewing the candidates, ChatGPT can compose a manifest from the exact skill IDs with `compose_stack` and validate it with `inspect_stack`. Save the returned manifest as `aas-stack.json`. In your local development environment, use the GitHub release `v<catalogVersion>` linked in `usageGuidance.releaseUrl`. Validate against that catalog and [install the reviewed skill folders](getting-started.md#install-and-update-without-npm) for your target from the same tag.
@@ -45,7 +68,7 @@ your project
   -> compose_stack validates and returns the manifest in memory
   -> client or CLI persists aas-stack.json and optional evidence sidecar
   -> you review the artifacts
-  -> aas stack validate
+  -> aas stack validate (structure only) or aas stack validate --catalog (also checks the pinned catalog and IDs)
   -> aas stack plan (preview; no skill changes)
   -> aas stack audit (optional cross-artifact consistency check)
 ```
@@ -56,6 +79,128 @@ AAS MCP does not scan the repository and does not decide which skills are best. 
 > Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply.
 
 For independent catalog updates, explicit offline pins and rollback, see [catalog revisions](catalog-revisions.md).
+
+## Update local Core
+
+Older installations cannot announce this feature. Watch **Releases** on
+[GitHub](https://github.com/sickn33/agentic-awesome-skills/releases) or check
+the README. If `aas update` is missing, [prepare a new release checkout](getting-started.md#prepare-the-github-release-checkout)
+alongside your current one. Run `node tools/bin/aas.js` from that checkout
+where the examples use `aas`. Keep your old checkout and runtime for recovery.
+
+```sh
+aas update --check
+aas update --notifications on
+aas update --notifications off
+```
+
+The explicit check compares the running CLI package with the latest stable
+release. It works with notifications off. Bare `aas update` also explains how
+to preview a specific host. Neither installs anything. A catalog revision,
+a stack pin and the MCP protocol version are separate from the package version.
+
+Notifications are off by default. Enable them once under the same user
+and home as the local host. Each new local MCP launch and successful CLI
+run can start a short-lived checker, at most once per 24 hours per home
+including failed attempts. No daily CLI command or daemon is needed.
+The launcher never waits for the network. A newly fetched notice is
+visible at the next initialization. A continuously running session does
+not poll, and no search triggers a check. The only notice request
+is a GET to `https://aaskills.tech/updates/latest.json` with fixed headers,
+no query, local version, project, search text or identifier. The site sees
+normal network information such as your IP. Offline failures are silent.
+With notifications enabled, the launcher starts a separate network checker
+when a check is due. The checker records the attempt and updates the cache
+in `~/.aas/updates`. The CLI reports a cached update once per version and
+severity on stderr.
+
+The MCP server reads the notice cache at startup. Its protocol handlers
+neither contact the network nor write files. Clients may show or deduplicate
+the optional `initialize` result field `_meta["aaskills.tech/update"]` by
+version and level. Turning notifications off hides cached notices on the
+next launch.
+
+### Preview and approve one host
+
+Use Node 22+, Git and npm. Choose the exact existing entry created by
+`aas mcp configure`. Supply the same Node executable and cache path, and
+a private backup directory. For Claude use `--host claude` with its JSON
+configuration. Use `--scope project` for a project configuration.
+
+```sh
+aas update --host codex --scope user --config "$HOME/.codex/config.toml" \
+  --cache-root "$HOME/.cache/aas" --backup-dir "$HOME/.aas/backups"
+```
+
+Review the previous runtime, target version, GitHub commit and paths.
+Repeat that command with `--approve` followed by the returned
+`approvalDigest` only if you intend to move that exact runtime pin.
+Changed plans require a fresh preview. Custom launches, disabled entries,
+explicit catalog pins and downgrades are excluded. Review a pinned catalog
+separately before using the existing configure workflow.
+
+Preview queries GitHub for the stable release and tag. Approval downloads a
+shallow Git checkout, checks its commit and tree, and installs lockfile-pinned
+dependencies from the npm registry with lifecycle scripts disabled. The AAS
+package itself comes from GitHub. Trust depends on the official repository
+and HTTPS. No independent publisher signature is claimed. The installer
+checks the runtime files and promotes a separate immutable cache entry.
+It backs up the config, changes only the selected AAS entry and probes MCP
+initialization and tool discovery. Restart the host and verify the tools in
+a new session. Run `node "$CLI" update --check` with `CLI` set to the
+returned `cli` path. Use the same CLI for the next preview and approval.
+`runtimeCli` identifies the installed release's own CLI. If
+`runtimeCanUpdate` is false (for example, release 23.2.0), keep the invoking
+checkout. Its CLI remains the returned updater. A legacy MCP launcher
+also needs the migration below to refresh notices on its own.
+The original checkout, global commands and other hosts remain unchanged.
+
+On a failed probe the updater restores the previous bytes unless the file
+changed concurrently. For manual recovery, quit the host, compare the
+returned `backupPath` with the current configuration and preserve any newer
+edits. Restore the prior AAS command and arguments from that private backup,
+or restore the whole file if nothing else changed. Restart the host.
+Keep backups private because they may include unrelated credentials.
+
+### Migrate a direct local installation
+
+If the host starts a path such as
+`~/.local/share/aas-mcp/VERSION/tools/bin/aas-mcp.js`, the update command
+refuses to rewrite it. Leave that directory intact. Quit the host and
+inspect the existing `aas` entry. Record its command, arguments and
+version. Stop if it uses custom environment variables, a disabled server,
+a catalog pin or another wrapper that the standard configuration would
+replace. Keep those settings until you can review a compatible migration.
+
+Prepare an official stable checkout that includes the update manager,
+at least as recent as your installation. Set `AAS_SOURCE` to that checkout.
+For a standard Codex user entry, preview a separate managed installation
+with a new private backup directory. For Claude, substitute `claude`
+and the actual Claude configuration path in both commands.
+
+```bash
+AAS_CONFIG="$HOME/.codex/config.toml"
+AAS_CACHE="$HOME/.cache/aas"
+AAS_BACKUP="$(mktemp -d "$HOME/.aas-migration.XXXXXXXX")"
+node "$AAS_SOURCE/tools/bin/aas.js" mcp configure --host codex --scope user \
+  --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" --backup-dir "$AAS_BACKUP"
+```
+
+Check the proposed runtime version, the exact host and the redacted
+changed paths. Expect an existing entry and only the intended AAS changes.
+If the preview matches, set `AAS_APPROVAL` to its approval digest and run
+
+```bash
+node "$AAS_SOURCE/tools/bin/aas.js" mcp configure --host codex --scope user \
+  --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" --backup-dir "$AAS_BACKUP" \
+  --approve "$AAS_APPROVAL"
+```
+
+Confirm `config.backupCreated`, keep the private backup and restart the
+host. Verify a search and a skill read before enabling notices. If the
+host fails, quit it, compare its configuration with the saved `.bak` file
+and restore the original entry without discarding unrelated edits.
+Use the same cache and configuration paths for later updates.
 
 ## Configure the local MCP
 
@@ -68,7 +213,7 @@ AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 22.9.0 \
+  --host codex --scope user --version 23.2.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -89,7 +234,7 @@ During preview, AAS checks the ownership of the configuration parent directory (
 2. Give Codex or Claude the project outcome, target, constraints, and the selection prompt below.
 3. Let the agent search and inspect candidates, choose exact IDs, and call `compose_stack`; review the returned manifest before persisting it.
 4. Persist the selection as `aas-stack.json`, optionally with the separate evidence sidecar for an audit-enabled flow.
-5. Run `aas stack validate`, then `aas stack plan` with explicit absolute paths and integrity inputs.
+5. Run `aas stack validate` for structure or [`aas stack validate --catalog`](#validate-and-preview-the-plan) for imports, then `aas stack plan` with explicit absolute paths and integrity inputs.
 6. Review the immutable plan. For actual skill use, follow the supported [direct distribution handoff](#use-the-reviewed-selection); Core apply and recovery remain experimental opt-in paths.
 
 ## Ask the agent to choose the stack
@@ -168,7 +313,7 @@ The local MCP exposes these read-only tools:
 - `read_skill_file` — read one inventoried UTF-8 file locally as inert, untrusted text after verifying its size and digest;
 - `compose_stack` — validate the agent-selected IDs and return the stack manifest in memory without writing it;
 - `inspect_stack` — validate and explain a proposed manifest;
-- `diff_stack` — compare manifests using verified local catalogs.
+- `diff_stack` — compare the stack's pinned source catalog with a verified destination identified by `toCatalogDigest`. Both catalogs must resolve. The source package, version, digest and selected IDs must match. A skill present only at the destination cannot be part of the original stack. A selected skill missing at the destination appears in `selectedSkills.removed`.
 - `export_selection_evidence` — combine the server-recorded session trace with an agent-declared capability ledger and an already composed and inspected manifest;
 - `inspect_selection_evidence` — validate the sidecar's structure, digests, catalog identity, manifest binding, and factual cross-references without judging skill suitability.
 
@@ -205,6 +350,39 @@ the original metadata and all skill IDs. Filters apply only when supplied by the
 caller; empty query and empty filters still reach the complete catalog through
 pagination.
 
+On catalogs with technology filters, choose a primary category for the
+outcome and use `tech-` tags for the software. To find readable animation
+skills that use Blender, pass these arguments to `search_skills` in local
+Core or the official Codex plugin.
+
+```json
+{"categories":["animation"],"tags":["tech-blender"],"availableOnly":true}
+```
+
+Omit `categories` to see Blender across all tasks. To narrow by two
+technologies, use `"tags":["tech-azure","tech-rust"]`. A skill appears once
+even when it matches several filters. Search results show the exact filter
+tags for readable skills. Search the software name first and copy its tag.
+For example, C#, .NET and Next.js use `tech-csharp`, `tech-dotnet` and
+`tech-nextjs`. Older releases may have only author tags. In all search
+modes, technology filters count matching discovery entries in
+`catalogTotalMatches`. Their tags and content stay hidden on the reviewed
+endpoint. Use `availableOnly: true` to return only readable skills.
+
+When the query names a technology or a known alias, the first page may
+include `technologyFilter`. For example, `Go` also matches ordinary prose.
+To browse the language, search again with `{"tags":["tech-go"]}` and omit
+the query. The same hint can map `reactjs` to `tech-react`. Keep any other
+constraints you need. Core suggests a tag only if a readable guide can
+match the remaining filters. It skips competing technology names and leaves
+the current results unchanged.
+
+Technology names can broaden a keyword search. For example, a search for
+`postgresql` can return many guides before the skill with that exact ID.
+If you already know the ID, use `get_skill` directly. To see the matching
+row in a filtered search, pass the first page's `exactIdMatch.cursor` as
+`cursor` with the same inputs. Use `nextCursor` for a complete inventory.
+
 Results expose `matchedTokens`, `matchedRequiredTerms`, `matchReason`, and the
 normalized `categoryFacet`. These explain retrieval, not suitability. Explicit
 search options are retained in the exported factual session trace.
@@ -215,6 +393,39 @@ and non-Latin scripts retain their spelling. For example, `accessibilità` and
 `Node.js.` also finds `Node.js`. This normalization does not translate queries.
 If the catalog uses another language, try its terms or supply alternative names
 in topic mode.
+
+### Search examples for ambiguous requests
+
+Tell the agent what you want to change, which tools are required and what
+success looks like. The agent can turn a question in any language into a
+short search. Send plain search terms to `search_skills`. Omit punctuation
+such as a trailing question mark. The tool does not translate text.
+
+| What the user needs | Arguments for `search_skills` | What to check in the guide |
+| --- | --- | --- |
+| Learn concurrency in Go | `{"categories":["programming-languages"],"tags":["tech-go"],"availableOnly":true}` | Look for goroutines and channels. The word “go” alone occurs in unrelated prose. |
+| Fix a loading spinner in a React web app | `{"query":"spinner","matchMode":"topic","categories":["frontend"],"tags":["tech-react"],"availableOnly":true}` | Does the pattern cover a refresh with data already visible? |
+| Migrate PostgreSQL data | `{"query":"migration","categories":["database"],"tags":["tech-postgresql"],"availableOnly":true}` | Check whether the guide migrates data, monitors a migration or creates a test branch. |
+| Manage identity in Rust on Azure | `{"categories":["identity-access"],"tags":["tech-azure","tech-rust"],"availableOnly":true}` | Distinguish application credentials from key or certificate management. |
+| Cut pauses from a video with FFmpeg | `{"query":"silence","matchMode":"topic","categories":["video"],"tags":["tech-ffmpeg"],"availableOnly":true}` | Check whether the guide cuts footage or only changes the sound. Use `audio` for mastering. |
+| Make a site keyboard accessible | `{"query":"keyboard","matchMode":"topic","categories":["accessibility"],"availableOnly":true}` | Check which controls and interactions the procedure actually tests. |
+
+If the results look wrong, change one assumption at a time.
+
+- **A tool serves several goals.** For a cache lookup, a backend filter
+  can exclude Redis guides filed under databases. Try `{"tags":["tech-redis"]}`
+  if Redis is required, then inspect the returned categories.
+- **The task spans several fields.** Search for keyboard access and search
+  visibility separately when improving a site. Combining categories returns
+  either goal, so check that the final selection covers both.
+- **The phrase is too specific.** For a slide deck you want to turn into a
+  film, try `presentation` in topic mode with `categories: ["video"]`.
+  If a category alone finds good candidates, read the guides before adding
+  more constraints.
+
+An empty result can mean that the connected catalog predates technology
+filters. Inspect a known skill's tags and the catalog version. On older
+catalogs use topic search or an exact skill ID.
 
 ### Discover skills about a topic
 
@@ -356,6 +567,7 @@ On the first page, optional details help the agent plan its next call.
 | `offPageMetadataIds` | With `availableOnly: true` in topic mode, all IDs on subsequent pages flagged `metadata`, in catalog order. Use these addresses with `get_skill` or hosted `compare_skills`. The list is omitted above 96 IDs or if it exceeds the remaining budget. It excludes matches found only in headings or body text. A direct lookup does not count as reading a search page. |
 | `offPageTopicIds` | With `availableOnly: true` and `relatedTopics` in topic mode, check later IDs for topics with at most 32 matches each. Each entry lists all subsequent IDs for that topic in catalog order, including heading and body matches. IDs may belong to multiple topics. When space is tight, the directory may cover only topics with fewer later matches. For omitted topics, use `topicCounts` or follow `nextCursor`. |
 | `exactIdMatch` | If the normalized query is a matching ID, `cursor` addresses it within the filtered results. Check `contentAvailable` before reading. |
+| `technologyFilter` | An optional tag for a technology name or alias with readable guides. It only applies when you pass it in `tags` on a new search. |
 | `catalogTermCounts` | Counts for up to 32 indexed tokens or adjacent pairs before filters, availability and intersections. These counts exclude ID prefix matching. |
 | `categoryCounts` | A map from normalized category to the number of active matches across all pages. |
 | `topicCounts` | Counts for the query and each distinct alternative after filtering. `relatedTopicIndexes` contains zero-based positions in the original array. Equivalent spellings such as `a11y` and `accessibility` share a row. A single term can match the query and an alias, giving `matchedBy: "both"`. |
@@ -386,12 +598,18 @@ their singular forms.
 
 The web catalog defaults to **All words**, offers **Any word** and explicit
 **Approximate** matching, and supports additional required words. Mode, query,
-required words, and category travel in the URL. Approximate matching is a browser
+required words, category and selected technologies travel in the URL. Approximate matching is a browser
 convenience and is not part of MCP. Both surfaces retain catalog order unless a
 web user explicitly chooses another sort. The web searches displayed catalog
 fields; Core also has indexed trigger metadata, so result sets can differ.
 
-Category counts reflect the words, risk, source and shortlist filters already
+Choose **Find technology** to filter by a program, language or framework.
+Each additional technology narrows the results. For example,
+`/core/?category=animation&technology=blender` combines a goal with a
+program. Use `/core/?technology=azure&technology=rust` for their intersection.
+Removing one filter leaves the other filters in place.
+
+Category counts reflect the words, technologies, risk, source and shortlist filters already
 in effect. Each count shows how many results you would see in that category.
 On an empty results page, **Search all categories** and **Match any word**
 appear only when that change alone would find something. Applying either
@@ -459,6 +677,12 @@ The manifest pins catalog identity, targets, the project profile, and exact agen
 
 The trace records effective search query/cursor/limit values, explicitly supplied match modes and filters, and returned IDs, opened skill IDs, exact compose IDs, inspect outcomes, safe error codes, deterministic retry attempts, and canonical input/output byte counts. Monotonic call durations are recorded separately outside the evidence digest. Client name and version come from MCP initialization when valid and available; model identity is omitted unless a trusted protocol surface supplies it.
 
+Pass **both** `evidence` and its `manifest` to `inspect_selection_evidence`. Omitting the manifest or passing `null` returns `AAS_MCP_ARGUMENTS_INVALID`. A successful read must name the requested skill. Each successful search page must agree with its limit, cursor, total and next cursor. Failed attempts, retries, direct reads and partial searches are allowed. A search can include discovery-only IDs unless it requested `availableOnly: true`.
+
+Workbench checks the recorded calls offline without fetching a catalog. To check IDs against verified catalog data, use `inspect_selection_evidence` or run `stack audit` with the matching catalog. These checks do not repeat the search or judge how well the results fit the query.
+
+The exporting session knows which IDs it can read. An imported v1 trace identifies the catalog but omits the endpoint. A candidate previously opened on `/mcp/full` can therefore appear in a trace inspected on `/mcp`, even if it is now visible only in search. Historical IDs must exist in the pinned catalog. The final selection must still be readable on the inspecting endpoint.
+
 The sidecar does not prove that a capability is correctly interpreted, that a selected skill is best, or that semantic coverage is sufficient. Repository evidence references are relative and contain no file contents or absolute paths. Search queries are recorded verbatim as factual trace data, so do not put secrets, credentials, private source text, or personal data in `search_skills` queries. Runtime observations that are not deterministic are not part of the canonical evidence digest.
 
 The digest makes later edits detectable but is not a signature or cross-session identity attestation. The non-falsification guarantee is narrower: callers cannot inject or replace historical tool calls through `export_selection_evidence`; a standalone inspector can verify structure and digests, not who produced the file.
@@ -476,6 +700,27 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack create \
 The destination must not already exist. The CLI validates both artifacts, writes private staged files named `aas-stack.json` and `aas-selection-evidence.json`, synchronizes them, and publishes the complete directory with one rename. The original `stack create --selection ... --out ...` manifest-only path remains supported.
 
 ## Validate and preview the plan
+
+By default, `stack validate` checks the manifest structure, including skill ID syntax and duplicates. A made-up ID can pass this check. On success the CLI returns `status: "valid"`, `validationScope: "structure"` and `catalogChecked: false`.
+
+**Before accepting an imported or edited stack**, verify the catalog package, version, digest and every selected ID. Both validation modes are read-only and work offline.
+
+```bash
+node "$AAS_SOURCE/tools/bin/aas.js" stack validate --catalog --manifest /absolute/path/to/aas-stack.json
+```
+
+The CLI uses the bundled catalog when its digest matches. Add `--cache-root "$AAS_CACHE"` to allow a verified local copy of the pinned catalog. Success returns `validationScope: "catalog"` and `catalogChecked: true`. Stop on a nonzero exit and read the JSON error on stderr.
+
+| Error | What to check |
+| --- | --- |
+| `AAS_STACK_MANIFEST_INVALID` | Correct the fields in `details.issues` before checking the catalog. |
+| `AAS_CACHE_CATALOG_NOT_VERIFIED` | Use a matching checkout or provide the verified catalog in the explicit cache. |
+| `AAS_STACK_CATALOG_MISMATCH` | Compare the package and version with the catalog identified by the digest. |
+| `AAS_SKILL_NOT_FOUND` | Search the pinned catalog for the exact ID and review the selection again. |
+
+On unreleased `main`, an unknown ID in the resolved catalog returns `AAS_SKILL_NOT_FOUND` with exit code **2** (invalid input) across `stack create`, `stack validate --catalog`, `stack plan`, `stack install-preview` and `stack audit`. Scripts that previously handled code 5 for this input should handle code 2. Planning checks IDs before resolving a runtime or reading the target. Structural validation alone still accepts any well-formed ID.
+
+On v23.0.0, use MCP `inspect_stack` with the matching catalog for this check. That release lacks the `--catalog` flag and the two scope fields. Check `stack validate --help` for support.
 
 Set `AAS_INTEGRITY` to the `runtime.integrity` from your approved MCP configuration. Use absolute paths in automation and review the JSON result from each command:
 
@@ -496,7 +741,7 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack audit \
   --plan /absolute/path/to/plan.json
 ```
 
-`stack validate` is read-only. `stack plan` writes only the requested plan artifact and does not materialize skills or AAS managed state in the target. The immutable plan binds the manifest, runtime, catalog, target identity, current managed state, and exact logical operations.
+`stack plan` writes only the requested plan artifact and does not materialize skills or AAS managed state in the target. The immutable plan binds the manifest, runtime, catalog, target identity, current managed state, and exact logical operations.
 
 Use an existing target directory. On `main`, missing paths, wrong file/directory
 types and denied access return bounded `AAS_CLI_*` filesystem errors; correct the
@@ -507,7 +752,9 @@ From 16.8.0, `--target` is inferred only when the validated manifest has one tar
 
 On unreleased `main`, the CLI can resolve the runtime when exactly one fully verified cached runtime exists for the manifest version. It reads only the explicit cache, never downloads, and rejects ambiguity. Supply `--runtime-integrity` to select an exact runtime when needed; published 16.8.0 still requires it. Use the `runtime.integrity` returned by the approved MCP configuration.
 
-`stack audit` is also read-only. It validates all three artifacts independently, resolves the manifest's pinned verified catalog, and reports whether their manifest digests, catalog identities, target, and selected skill IDs remain consistent. A structurally invalid or unverifiable artifact fails closed; a valid but differently bound artifact returns `status: "inconsistent"` with stable reason codes.
+`stack audit` is read-only. It validates all three artifacts, resolves the manifest's pinned catalog and compares manifest digests, catalog identities, target, project profile and selected skill IDs. Evidence must preserve the order of the manifest's IDs. The plan stores desired skills alphabetically.
+
+In automation, check **both the exit code and the JSON status**. An invalid artifact or unverifiable catalog causes a nonzero exit. A completed comparison exits with zero. Require `status: "consistent"` before proceeding. For `status: "inconsistent"`, read `reasonCodes`. A changed profile returns `AAS_AUDIT_PROFILE_MISMATCH` and reordered evidence returns `AAS_AUDIT_SKILLS_MISMATCH`.
 
 Stop after reviewing the plan unless you are deliberately participating in controlled preview development. `stack apply` and `stack recover` remain experimental and require explicit opt-in.
 
@@ -521,14 +768,14 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview \
   --destination /absolute/path/to/project/.agents/skills
 ```
 
-For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. Use a GitHub release tag matching the catalog version in your manifest. The returned command uses the installer in the same GitHub release checkout. Review the preview before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
+For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. Use a GitHub release tag matching the catalog version in your manifest. The returned command uses the installer in the same GitHub release checkout. Release tags can move. Verify the full commit against the release, add `--commit <full-sha>` if missing and repeat the preview with this pin before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
 
 **Prepare installation preview** in shortlist comparison or Workbench generates a copyable direct-installer command. Enter the actual skill directory and choose bash/zsh or PowerShell. The command preserves the selected IDs and exact catalog release and always includes `--dry-run`. It stays in page memory and is never executed by the browser. Workbench hides preparation while supplied artifacts are invalid or inconsistent; browser checks still do not prove semantic suitability or catalog integrity.
 
 For supported installation, use the direct installer with the same exact IDs,
 release version and intended skill directory. Follow [From selection to use](../../README.md#from-selection-to-use):
-review its `--dry-run` output and repeat without that flag when installation is
-authorized. The direct installer has its own destination checks and ownership
+review its `--dry-run` output and keep the verified tag and commit when removing
+that flag after approval. The direct installer has its own destination checks and ownership
 manifest; it does not consume the Core plan. Review any updated skill bytes or
 prerequisites before replacing an existing selection.
 

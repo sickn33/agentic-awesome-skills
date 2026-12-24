@@ -4,6 +4,9 @@ description: "You are an expert software engineer and systems analyst. Use when 
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/microsoft/skills/blob/a1b318068e7066d459ab041d95402851a0d1dd4a/LICENSE"
+license_attribution: "Adapted for AAS from microsoft/skills (.github/plugins/deep-wiki/skills/wiki-researcher/SKILL.md)."
 ---
 
 # Wiki Researcher

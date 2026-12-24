@@ -30,10 +30,10 @@ Use Cinetic for a short film or animated product demo when the requested output 
 
 ## Prerequisites and boundaries
 
-- Review `kit/package.json` and `kit/package-lock.json` before installing the scaffold. Use `--no-install` for a source-only preview. Check lifecycle scripts and downloads in an isolated project before allowing execution.
+- The scaffold copies files only by default; it does not run package installation. Review `kit/package.json` and `kit/package-lock.json` before any install; pass `--install` only when dependency installation is authorized, or run `npm ci --ignore-scripts` yourself in the new project. `--no-install` remains accepted and forces no install. Check lifecycle scripts and downloads in an isolated project before allowing execution.
 
 - Node 22 or later, ffmpeg 6 or later with ffprobe, and Chromium for rendering. Remotion may download its browser on the first render. Check Remotion's separate license before use.
-- Scaffold into a new, user-authorized project folder. Start with `--no-install` when dependency setup is outside the task. Rendering writes local output files, and asset lookups can send search terms to external providers. Use public or non-sensitive queries. Keep optional provider keys in the environment and omit paid services unless the user's request authorizes them.
+- Scaffold into a new, user-authorized project folder. Default scaffold is source-only; install dependencies only with an explicit `--install` or `npm ci --ignore-scripts` after review when setup is authorized. Rendering writes local output files, and asset lookups can send search terms to external providers. Use public or non-sensitive queries. Keep optional provider keys in the environment and omit paid services unless the user's request authorizes them.
 - Use the kit and rendering tools only with trusted film projects. The preview and analysis tools can evaluate project source, including expressions in film constants. For an existing video from another source, keep it outside unfamiliar project trees and run any analysis from a trusted workspace.
 - Use user-authorized brand, product and media material and fictional demo data where needed. Retain per-asset credits and license terms. Obtain cleared marks for the project when the kit has no suitable mark. No audio or video files are included.
 
@@ -92,7 +92,7 @@ A launch film runs 30-45 s by default and may run 60 s; shorter only when the us
 storyboard.
 
 **1. Project.** `node <skill>/kit/scripts/new-film.mjs <folder> --name "<Product>"` creates a Remotion project with the
-kit, a blank film in `src/films/main/Film.tsx`, and the scripts. Work inside that folder from then on.
+kit, a blank film in `src/films/main/Film.tsx`, and the scripts. It does not install packages by default: if dependency setup is authorized, review the manifest/lockfile and pass `--install` (or run `npm ci --ignore-scripts` in the folder). Work inside that folder from then on.
 
 **2. Brief (write `BRIEF.md`, 10 lines).** The product in one sentence; who it is for; the one promise the film makes;
 what the product *does* as input -> output; 3-5 features worth a beat; the format (launch, feature, update, loop, sting,

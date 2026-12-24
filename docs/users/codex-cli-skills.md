@@ -5,19 +5,26 @@ Codex skills give your agent a repeatable procedure for tasks such as planning a
 - **Know which skill you need?** [Install one skill](#direct-install-and-plugins) and try it on a small task.
 - **Want a set of related skills?** [Compare Codex plugins](plugins.md) and pick a pack.
 - **Want Codex to choose skills for your codebase?** [Set up local AAS Core](#aas-core-with-codex) to review its selection before installing anything.
+- **Still comparing skills?** [Match a starter skill to your task](#best-starter-skills-for-codex-cli).
 
 ## Direct install and plugins
+
+For a discovery-only result in the official AAS Core plugin, open the
+skill's catalog link and expand **Install from GitHub**. The page uses
+the skill's source folder and release to prepare commands for your project.
+If GitHub CLI cannot find that folder, use the
+[Git or ZIP option](getting-started.md#if-github-cli-cannot-find-a-skill).
 
 Start in a Git repository with [GitHub CLI](https://cli.github.com/) installed and signed in. Preview the instructions for [concise-planning](https://aaskills.tech/skill/concise-planning/), a skill that turns a feature request into a checklist.
 
 ```bash
-gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v22.9.0
+gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v23.2.0
 ```
 
 Review the files and any scripts first. If you approve, install the same release for this project.
 
 ```bash
-gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v22.9.0
+gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v23.2.0
 ```
 
 ### Verify the install
@@ -36,7 +43,7 @@ In the Codex app, ask Codex to use the concise-planning skill with the same requ
 For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). The [AAS Core plugin guide](https://aaskills.tech/plugins/aas-core/) includes a sample prompt and explains why some skills are available for discovery only. The steps below configure the complete local catalog.
 
 > [!IMPORTANT]
-> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v22.9.0`. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v23.2.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -70,7 +77,7 @@ AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 22.9.0 \
+  --host codex --scope user --version 23.2.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -86,7 +93,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 22.9.0 \
+  --host codex --scope user --version 23.2.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
   --approve "$AAS_APPROVAL"
@@ -110,6 +117,19 @@ version. Do not install anything or change project files.
 ```
 
 You should receive actual tool results and the skill content. A directory existing on disk is not enough.
+
+For a focused search, tell Codex which parts of your stack are required.
+This also works with the hosted plugin on catalogs with technology filters.
+
+```text
+Use AAS Core to find a guide for authentication with the Azure SDK in Rust.
+Keep both Azure and Rust as required technologies. Compare the readable
+guides and show which one covers credentials for my app. Do not install anything.
+```
+
+In the tool call, look for `"tags":["tech-azure","tech-rust"]`. Adding
+`"categories":["identity-access"]` narrows the task. If the SDK is optional,
+ask Codex to [broaden the search](aas-core.md#narrow-a-search-explicitly).
 
 ## 4. Get your first project selection
 
@@ -152,7 +172,9 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack plan \
 ```
 <!-- /aas-agent-setup -->
 
-Run validation first and stop if it fails. Expect `valid`, then `planned`. Review `aas-plan.json`, or import it together with the manifest into [Workbench](https://aaskills.tech/workbench/). Planning writes only the requested plan artifact and leaves target skills unchanged. Core apply and recovery remain experimental.
+A `valid` result confirms the manifest structure. For an imported or edited stack, [check the pinned catalog and every skill ID](aas-core.md#validate-and-preview-the-plan) before planning. Use `stack validate --catalog` when available or MCP `inspect_stack` on v23.0.0. Stop if either check fails.
+
+After `stack plan` returns `planned`, review `aas-plan.json`, or import it together with the manifest into [Workbench](https://aaskills.tech/workbench/). Planning writes only the requested plan artifact and leaves target skills unchanged. Core apply and recovery remain experimental.
 
 ## 6. Use the reviewed skills
 
@@ -166,7 +188,7 @@ node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview \
 ```
 <!-- /aas-agent-setup -->
 
-This command returns an installation command; it does not execute it. Run the returned command with `--dry-run`, review the destination, release and selected IDs, then remove only `--dry-run` if you approve installation. The destination is this project's `.agents/skills` directory. Keep the generated destination or choose the actual skill directory your client reads. The direct installer distributes complete skill bundles; it does not apply the Core plan.
+This command returns an installation command; it does not execute it. Run the returned command with `--dry-run`, review the destination and selected IDs, and check the commit against the release. If missing, add `--commit <full-sha>` and preview again. Keep that pin when removing `--dry-run` after approval. The destination is this project's `.agents/skills` directory. Keep the generated destination or choose the actual skill directory your client reads. The direct installer distributes complete skill bundles; it does not apply the Core plan.
 
 Reopen the client if needed and ask it to use a selected skill on your original task. Check the resulting test, review or artifact. That is your first useful use, beyond merely producing a valid manifest.
 
@@ -174,11 +196,16 @@ The [Core reference](aas-core.md) explains evidence exports, advanced configurat
 
 ## Best starter skills for Codex CLI
 
-- [`brainstorming`](../../skills/brainstorming/): clarify requirements before touching code.
-- [`concise-planning`](../../skills/concise-planning/): turn ambiguous work into an atomic execution plan.
-- [`test-driven-development`](../../skills/test-driven-development/): structure changes around red-green-refactor.
-- [`lint-and-validate`](../../skills/lint-and-validate/): keep quality checks close to the implementation loop.
-- [`create-pr`](../../skills/create-pr/): wrap up work cleanly once implementation is done.
+Choose the Codex skill that addresses the next decision in your project. For the CSV example above, a useful plan and a passing test answer different questions.
+
+| What you need | Skill to inspect | How to check its work |
+| --- | --- | --- |
+| Clarify the export requirements | [brainstorming](https://aaskills.tech/skill/brainstorming/) | Confirm who opens the CSV, in which program and with which delimiter. |
+| Plan an agreed feature | [concise-planning](https://aaskills.tech/skill/concise-planning/) | Check that the plan covers quoting, compatibility and tests. |
+| Protect the expected behavior | [test-driven-development](https://aaskills.tech/skill/test-driven-development/) | Verify a round trip preserves `Rome, Italy` as one field. |
+| Check the patch locally | [lint-and-validate](https://aaskills.tech/skill/lint-and-validate/) | Ask for the actual check commands, exit results and any skipped checks. |
+
+If existing exports already lose data, start with [a debugging comparison](choosing-agent-skills.md) to isolate the failure. Once the checks pass, [pr-writer](https://aaskills.tech/skill/pr-writer/) can help prepare a pull request using the GitHub CLI. Approve publication separately.
 
 ## Example Codex CLI prompts
 
@@ -199,7 +226,7 @@ Use $test-driven-development to add tests before changing this parser.
 ```
 
 ```text
-Use $create-pr once everything is passing and summarize the user-facing changes.
+Use $pr-writer to draft a pull request summary and checklist. Do not publish it.
 ```
 
 ## What to do next

@@ -4,6 +4,9 @@ description: "Use when a supervisor, swarm, graph, planner-worker system, or par
 risk: safe
 source: self
 date_added: "2026-08-19"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d50704cd93fca9e5ebe38b03a526570979ac2d75/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by Whxuan0701 in PR #1193. Code, cited works and third-party material have separate terms."
 ---
 
 # Review Multi-Agent Orchestration

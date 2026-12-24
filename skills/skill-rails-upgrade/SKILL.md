@@ -4,6 +4,9 @@ description: "Analyze Rails apps and provide upgrade assessments"
 risk: critical
 source: "https://github.com/robzolkos/skill-rails-upgrade"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/robzolkos/skill-rails-upgrade/blob/d9a3432b19efa898692c4cff16e4c74b700dcf93/README.md"
+license_attribution: "MIT applies to the upstream guide adapted for AAS from https://github.com/robzolkos/skill-rails-upgrade/blob/d9a3432b19efa898692c4cff16e4c74b700dcf93/SKILL.md. The README declares MIT. No separate license file was present in that revision. Verify notice requirements before redistribution. Later AAS prose has separate terms."
 ---
 
 ## When to Use This Skill

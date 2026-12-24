@@ -9,6 +9,9 @@ date_added: "2026-08-12"
 author: binyangzhu000-sudo
 tags: [atlas-cloud, image-generation, video-generation, media-api]
 tools: [claude, codex, cursor, gemini]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/docs/sources/sources.md"
+license_attribution: "The official Atlas Cloud guide is listed under MIT in the AAS source credits."
 ---
 
 # Atlas Cloud Media

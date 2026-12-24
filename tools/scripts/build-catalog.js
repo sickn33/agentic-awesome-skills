@@ -372,7 +372,9 @@ const BUNDLE_RULES = {
   },
   "security-core": {
     description: "Security, privacy, and compliance essentials.",
-    excludeCategories: new Set(["business", "product"]),
+    // Financial risk, employment compliance and procurement checks are
+    // business concerns even when their category is more specific.
+    excludeCategories: new Set(["business", "product", "finance", "accounting", "human-resources", "supply-chain"]),
     keywords: [
       "security",
       "sast",
@@ -718,17 +720,19 @@ function renderCatalogMarkdown(catalog) {
     );
     lines.push(`## ${category} (${grouped.length})`);
     lines.push("");
-    lines.push("| Skill | Description | Risk | Source | Tags | Triggers |");
-    lines.push("| --- | --- | --- | --- | --- | --- |");
+    lines.push("| Skill | Description | Technologies | Risk | Source | Tags | Triggers |");
+    lines.push("| --- | --- | --- | --- | --- | --- | --- |");
 
     for (const skill of grouped) {
       const description = escapeMarkdownTableCell(truncate(skill.description, 160));
+      const technologies = escapeMarkdownTableCell((skill.technologies ?? [])
+        .map((id) => catalog.technologyLabels[id]).join(", "));
       const tags = escapeMarkdownTableCell(skill.tags.join(", "));
       const triggers = escapeMarkdownTableCell(skill.triggers.join(", "));
       const risk = escapeMarkdownTableCell(skill.risk || "unknown");
       const source = escapeMarkdownTableCell(skill.source_repo || skill.source || "unknown");
       lines.push(
-        `| \`${skill.id}\` | ${description} | ${risk} | ${source} | ${tags} | ${triggers} |`,
+        `| \`${skill.id}\` | ${description} | ${technologies} | ${risk} | ${source} | ${tags} | ${triggers} |`,
       );
     }
 
@@ -769,6 +773,9 @@ function readCatalogGeneratedAt() {
 function buildCatalog() {
   const skillRelPaths = listSkillIdsRecursive(SKILLS_DIR);
   const canonicalIndex = readCanonicalIndex();
+  const { technologies: technologyLabels, technologyAliases = {} } = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "data", "skill-categories.json"), "utf8"),
+  );
   const catalogSkills = [];
 
   for (const relPath of skillRelPaths) {
@@ -791,6 +798,8 @@ function buildCatalog() {
       source_repo: canonical?.source_repo || skill.sourceRepo || undefined,
       license: canonical?.license || skill.license || undefined,
       license_source: canonical?.license_source || skill.licenseSource || undefined,
+      technologies: canonical?.technologies,
+      former_category: canonical?.former_category,
       tags,
       triggers,
       path: `${skillDir}/SKILL.md`,
@@ -800,6 +809,8 @@ function buildCatalog() {
   const catalog = {
     generatedAt: readCatalogGeneratedAt(),
     total: catalogSkills.length,
+    technologyLabels,
+    technologyAliases,
     skills: catalogSkills.sort((a, b) =>
       a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
     ),

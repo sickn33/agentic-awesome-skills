@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [rust, sqlx, sqlite, connection-pool, transactions, rollback]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf8dd109dd37daad6ca388521c7992a2f53be627/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2697. Code and third-party material have separate terms."
 ---
 
 # SQLx SQLite Transactions

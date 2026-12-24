@@ -4,6 +4,9 @@ description: "Design short-term, long-term, and graph-based memory architectures
 risk: critical
 source: "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/main/skills/memory-systems"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/muratcankoylan/agent-skills-for-context-engineering/blob/1bda9bd46e28d344dc260f476258423e7c06ccf3/LICENSE"
+license_attribution: "Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/memory-systems/SKILL.md)."
 ---
 
 ## When to Use This Skill

@@ -9,6 +9,9 @@ date_added: "2026-08-15"
 author: 3516027002att-ui
 tags: [ui, frontend, oklch, webgl, accessibility]
 tools: [codex, claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3ff3635944bfe705a36726a2a89522ebf3038359/LICENSE-CONTENT"
+license_attribution: "Guide submitted by 3516027002att-ui in PR #1154. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # 流光斑斓 UI 工坊
@@ -105,7 +108,7 @@ Maintain a serializable manifest with these top-level fields:
 
 - WebGL is optional. The starter switches to a CSS spectral fallback when a WebGL context cannot be created or shader/program setup fails; fallback rendering is parameterized but is not pixel-identical to the shader.
 - Native image inspection and browser screenshot capture are runtime capabilities, not guaranteed by this skill. If either is unavailable, keep the result visual-unverified and report the missing capability explicitly.
-- The deterministic measurement helper requires the optional Python packages listed in scripts/requirements.txt. Without them it exits with an unavailable-capability message instead of producing a misleading report.
+- The deterministic measurement helper uses Python 3.11+ with the optional dependencies in `scripts/requirements.txt`, including Pillow 13+. Use trusted preview images and keep image data out of ImageMath expressions. Without them it exits with an unavailable-capability message instead of producing a misleading report.
 - Manifests may contain 3 to 12 colors. The renderer uploads every configured entry up to that validated limit, while the shader ignores only unused capacity slots.
 - Configured values, fallback values, and measured pixel attribution describe different things; do not treat measured per-color coverage as an exact decomposition of shader energy.
 

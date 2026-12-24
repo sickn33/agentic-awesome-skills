@@ -178,7 +178,12 @@ export function planInstall(cfg: ResolvedConfig, worktreeRoot: string): InstallP
   const pkgDir = findUp(appDir, worktreeRoot, (d) => existsSync(path.join(d, 'package.json')));
   if (!pkgDir) return { kind: 'none', reason: 'no package.json' };
   const lockDir = findUp(pkgDir, worktreeRoot, (d) => LOCKFILES.some((l) => existsSync(path.join(d, l.file))));
-  if (!lockDir) return { kind: 'command', command: 'npm install --no-audit --no-fund', dir: pkgDir, reason: 'no lockfile' };
+  if (!lockDir) {
+    if (!declaresDependencies(pkgDir)) return { kind: 'none', reason: 'no declared dependencies' };
+    throw new UiDiffError('No lockfile for automatic dependency installation', {
+      hint: 'Use a reviewed lockfile or prepare the dependencies separately and set "install": false.',
+    });
+  }
   const lock = LOCKFILES.find((l) => existsSync(path.join(lockDir, l.file)))!;
   if (!lockfileHasPackages(path.join(lockDir, lock.file)) && !declaresDependencies(pkgDir)) return { kind: 'none', reason: `${lock.file} lists no packages, so there is nothing to install` };
   const rel = path.relative(worktreeRoot, lockDir);
@@ -278,7 +283,7 @@ export class SideManager {
 
   constructor(
     private readonly cfg: ResolvedConfig,
-    private readonly opts: { outDir: string; keepWorktrees?: boolean },
+    private readonly opts: { outDir: string; keepWorktrees?: boolean; installDeps?: boolean },
   ) {}
 
   private tmp(): string {
@@ -367,6 +372,11 @@ export class SideManager {
     } else if (plan.kind === 'none') {
       log.step(`${request.name}: no dependency install (${plan.reason})`);
     } else if (plan.kind === 'command') {
+      if (!this.opts.installDeps) {
+        throw new UiDiffError(`${request.name}: its worktree needs a dependency install (${plan.reason})`, {
+          hint: `ui-diff never installs project dependencies on its own. Rerun with --install-deps to run \`${plan.command}\` in that worktree, or install the dependencies yourself and set "install": false in ui-diff.config.json.`,
+        });
+      }
       const install = async () => {
         log.step(`${request.name}: installing dependencies (${plan.reason}): ${plan.command}`);
         await runLogged(plan.command!, { cwd: plan.dir!, env, logFile: path.join(logDir, `install-${request.name}.log`), label: `${request.name} install` });
@@ -413,13 +423,20 @@ export class SideManager {
       server = await start(linked);
     } catch (error) {
       if (!linked || (error instanceof ServerStartError && error.reason === 'unreachable')) throw error;
+      if (!this.opts.installDeps) {
+        // A clean install might fix this, but only the person running the comparison may allow one.
+        const hint = 'Linked dependencies may not fit this worktree; rerun with --install-deps to allow the clean install that can fix it.';
+        throw error instanceof UiDiffError ? new UiDiffError(error.message, { hint: [error.hint, hint].filter(Boolean).join(' '), exitCode: error.exitCode }) : error;
+      }
       log.warn(`${request.name}: server failed with linked dependencies, retrying with a clean install`);
       failedBootMs = since(bootStart);
       unlinkAll(dir, cfg, plan.dir!);
       const retryStart = performance.now();
       const fallback = planInstall({ ...cfg, install: 'auto' }, dir);
       const lock = LOCKFILES.find((l) => existsSync(path.join(plan.dir!, l.file)));
-      await runLogged(lock?.command ?? fallback.command ?? 'npm install', {
+      const command = lock?.command ?? (fallback.kind === 'command' ? fallback.command : undefined);
+      if (!command) throw new UiDiffError(`${request.name}: linked dependencies failed and no locked install command is available to retry`, { hint: 'Install the app dependencies in your checkout, or rerun without --install-deps and fix the start error.' });
+      await runLogged(command, {
         cwd: plan.dir!,
         env,
         logFile: path.join(logDir, `install-${request.name}.log`),

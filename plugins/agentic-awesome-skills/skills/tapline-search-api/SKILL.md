@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: bibbycodes
 tags: [web-search, brave-search, google-maps, youtube, subtitles, api, citations]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/25be665065957e48441b0602666b18849fc02b00/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2650. Code and third-party material have separate terms."
 ---
 
 # Tapline Search API

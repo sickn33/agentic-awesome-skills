@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [dotlottie, lottie, animation, zip-validation, manifest, jsonschema]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d1c7aecea6cc48d11c89c0164ad07f347ee5103a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2693. Code and third-party material have separate terms."
 ---
 
 # dotLottie Bundle Validation

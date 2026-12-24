@@ -121,6 +121,23 @@ async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
   return { r, data: r.status === 202 ? null : await r.json() };
 }
 
+test("the public Glama claim is scoped to the production full endpoint", async () => {
+  const origin = "https://aas-core.aas-core-remote.workers.dev";
+  const route = "/mcp/full/.well-known/glama.json";
+  const res = await worker.fetch(new Request(origin + route), {});
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "application/json");
+  const record = await res.json();
+  assert.equal(record.$schema, "https://glama.ai/mcp/schemas/connector.json");
+  assert.match(record.claim, /^glama_claim_[A-Za-z0-9_-]{32}$/);
+  assert.deepEqual(Object.keys(record).sort(), ["$schema", "claim"]);
+  for (const path of ["", "/mcp", "/mcp/v1"]) {
+    assert.equal((await worker.fetch(new Request(origin + path + "/.well-known/glama.json"), {})).status, 404);
+  }
+  assert.equal((await worker.fetch(new Request("https://example.net" + route), {})).status, 404);
+  assert.equal((await worker.fetch(new Request(origin + route, { method: "POST" }), {})).status, 404);
+});
+
 test("health reports the hosted Worker version", async () => {
   const response = await worker.fetch(new Request("https://test/health"), env);
   assert.equal(response.status, 200);
@@ -160,6 +177,16 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
     assert.match(initialized.instructions, /multiword label.*"all".*distinctive tool.*"any"/);
     await invoke("notifications/initialized", {}, true);
     contract.assertToolContract((await invoke("tools/list", {})).tools, endpoint !== "/mcp/v1");
+    const route = { "/mcp": "R", "/mcp/full": "F", "/mcp/v1": "L" }[endpoint];
+    const countReads = () => env.GUARD.get("quota").sql.exec(
+      "SELECT coalesce(sum(calls),0) AS n FROM daily_tools WHERE tool='get_skill' AND outcome='success' AND code=?",
+      "AAS_T1_" + route + "_OK",
+    ).toArray()[0].n;
+    const before = countReads();
+    const read = await invoke("tools/call", { name: "get_skill", arguments: { id: "python-pro" } });
+    assert.equal(read.isError, false);
+    assert.doesNotMatch(JSON.stringify(read), /AAS_T1_/);
+    assert.equal(countReads(), before + 1);
     const browse = await invoke("tools/call", {
       name: "search_skills", arguments: { availableOnly: true, limit: 1 },
     });
@@ -176,6 +203,69 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
       name: "search_skills", arguments: { categories: [category], availableOnly: true, limit: 1 },
     });
     assert.equal(scoped.structuredContent.totalMatches, directory.categoryCounts[category]);
+    // Older releases have no reviewed technology tags. Rehearsals can use
+    // either release, and must preserve the same published tool contract.
+    const blender = catalog.skills.find((skill) => skill.id === "blender-animation");
+    if (blender?.tags.includes("tech-blender")) {
+      assert.match(initialized.instructions, /tags such as tech-blender or tech-python/);
+      if (catalog.technologyAliases?.reactjs === "react") {
+        for (const [query, tag] of [
+          ["reactjs", "tech-react"], ["postgres", "tech-postgresql"], ["Go", "tech-go"], ["C#", "tech-csharp"],
+        ]) {
+          const input = { query, limit: 1 };
+          const expected = localCore.searchSkills(catalog, input);
+          const { structuredContent: actual } = await invoke("tools/call", { name: "search_skills", arguments: input });
+          assert.equal(actual.technologyFilter, tag);
+          assert.ok(actual.nextStep.includes(tag));
+          assert.equal(actual.totalMatches, expected.totalMatches);
+          assert.deepEqual(actual.filters.tags, []);
+        }
+        for (const [filters, expected] of [
+          [{ query: "k8s", categories: ["animation"] }, undefined],
+          [{ query: "k8s", tags: ["tech-blender"] }, undefined],
+          [{ query: "reactjs", requiredTerms: ["react"] }, "tech-react"],
+          [{ query: "React", matchMode: "topic", relatedTopics: ["Vue"] }, undefined],
+          [{ tags: ["tech-c#"] }, "tech-csharp"],
+        ]) {
+          const input = { ...filters, availableOnly: true, limit: 1 };
+          const { structuredContent: actual } = await invoke("tools/call", { name: "search_skills", arguments: input });
+          assert.equal(actual.technologyFilter, expected, JSON.stringify(input));
+          assert.equal(actual.catalogTotalMatches, localCore.searchSkills(catalog, input).totalMatches);
+          assert.equal(actual.totalMatches, actual.availableMatches);
+        }
+      }
+      for (const input of [
+        { tags: ["tech-blender"] },
+        { tags: ["tech-blender"], availableOnly: true },
+        { tags: ["tech-azure", "tech-rust"], matchMode: "all" },
+        { categories: ["animation"], tags: ["tech-blender"], availableOnly: true },
+        { query: "Blender", matchMode: "topic", tags: ["tech-blender"] },
+        { categories: ["web-development"] },
+      ]) {
+        const request = { ...input, limit: 50 };
+        const expected = localCore.searchSkills(catalog, request);
+        const actual = await invoke("tools/call", { name: "search_skills", arguments: request });
+        assert.equal(actual.isError, false);
+        assert.ok(expected.totalMatches > 0);
+        assert.equal(actual.structuredContent.catalogDigest, catalog.digest);
+        assert.equal(actual.structuredContent.catalogTotalMatches, expected.totalMatches);
+        for (const row of actual.structuredContent.results) {
+          if (!row.availability.contentAvailable) {
+            assert.deepEqual(row.tags, []);
+            assert.deepEqual(row.triggers, []);
+            assert.equal(row.availability.selectableOnEndpoint, false);
+          }
+        }
+        if (!input.availableOnly || endpoint === "/mcp/full") {
+          assert.equal(actual.structuredContent.totalMatches, expected.totalMatches);
+          assert.deepEqual(actual.structuredContent.results.map(row => row.id), expected.results.map(row => row.id));
+        } else {
+          assert.equal(actual.structuredContent.totalMatches, actual.structuredContent.availableMatches);
+          assert.ok(actual.structuredContent.results.every(row => row.availability.contentAvailable));
+          assert.ok(actual.structuredContent.results.some(row => row.id === "blender-animation"));
+        }
+      }
+    }
     let cursor = 0;
     do {
       const arguments_ = { ...args, cursor };
@@ -547,6 +637,24 @@ function recoveries() {
   ).toArray()[0].calls;
 }
 
+function pythonEvidence(manifestDigest) {
+  const file = { path: "package.json", size: 2, sha256: localCore.sha256(Buffer.from("{}")) };
+  const descriptor = { schemaVersion: 1, files: [file] };
+  return {
+    manifestDigest,
+    project: { ...descriptor, fingerprint: localCore.sha256(localCore.canonicalJson(descriptor)) },
+    dimensions: localCore.evidence.DIMENSION_IDS.map((id) => ({
+      id,
+      status: id === "architecture-runtime" ? "applicable" : "not-applicable",
+      capabilityIds: id === "architecture-runtime" ? ["api-runtime"] : [],
+    })),
+    capabilities: [{
+      id: "api-runtime", dimensionId: "architecture-runtime", status: "covered",
+      evidence: [{ path: file.path, sha256: file.sha256 }], selectedSkillIds: ["python-pro"],
+    }],
+  };
+}
+
 test("audited selection survives eviction between every operation, with usage guidance and operational cards", { skip: !durableSessions }, async () => {
   const client = await connectProduct("192.0.2.141");
   assert.match(client.instructions, /availableOnly: true/);
@@ -610,25 +718,24 @@ test("audited selection survives eviction between every operation, with usage gu
   assert.equal(guide.declaredPrerequisites.verification, "author-declared");
   assert.deepEqual(guide.declaredPrerequisites.runtimes, skill.operationalCard.runtimes ?? []);
 
-  const file = { path: "package.json", size: 2, sha256: localCore.sha256(Buffer.from("{}")) };
-  const descriptor = { schemaVersion: 1, files: [file] };
-  const exported = await audited("export_selection_evidence", {
-    manifestDigest: composed.manifestDigest,
-    project: { ...descriptor, fingerprint: localCore.sha256(localCore.canonicalJson(descriptor)) },
-    dimensions: localCore.evidence.DIMENSION_IDS.map((id) => ({
-      id,
-      status: id === "architecture-runtime" ? "applicable" : "not-applicable",
-      capabilityIds: id === "architecture-runtime" ? ["api-runtime"] : [],
-    })),
-    capabilities: [{
-      id: "api-runtime", dimensionId: "architecture-runtime", status: "covered",
-      evidence: [{ path: file.path, sha256: file.sha256 }], selectedSkillIds: ["python-pro"],
-    }],
-  });
+  const exported = await audited("export_selection_evidence", pythonEvidence(composed.manifestDigest));
   assert.deepEqual(exported.evidence.payload.processTrace.calls.map(({ tool }) => tool), [
     "search_skills", "get_skill", "get_skill", "get_skill", "get_skill", "get_skill", "compose_stack", "inspect_stack",
   ]);
   assert.equal(recoveries() - before, 12);
+  const { evidence } = exported;
+  const inspectEvidence = (args) => client.tool("inspect_selection_evidence", args);
+  assert.equal(successfulPayload(await inspectEvidence({ evidence, manifest: composed.manifest })).status, "valid");
+  for (const args of [{ evidence }, { evidence, manifest: null }]) {
+    const { data } = await inspectEvidence(args);
+    assert.equal(data.result.isError, true);
+    assert.equal(data.result.structuredContent.code, "AAS_MCP_ARGUMENTS_INVALID");
+  }
+  const altered = structuredClone(evidence);
+  altered.payload.processTrace.calls[0].output.totalMatches = 0;
+  altered.digest = localCore.sha256(localCore.canonicalJson(altered.payload));
+  const invalid = await inspectEvidence({ evidence: altered, manifest: composed.manifest });
+  assert.equal(invalid.data.result.structuredContent.code, "AAS_SELECTION_EVIDENCE_INVALID");
 });
 
 test("large SQLite snapshots retain all manifest sessions across eviction", { skip: !durableSessions }, async () => {
@@ -835,6 +942,56 @@ test("rate limit scopes and exact reset delays distinguish quota windows from a 
   assertLimit(await client.invoke("ping"), "session", false, null, "open-new-session", null);
 });
 
+test("discovery hands off verified IDs for manual review without opening or selecting them", { skip: !durableSessions }, async () => {
+  const client = await connectProduct("192.0.2.147");
+  const id = "cinetic";
+  const page = successfulPayload(await client.tool("search_skills", { query: id, availableOnly: false }));
+  const row = page.results.find(entry => entry.id === id);
+  // Runtime overlays can run against a tag from before this skill joined.
+  if (!row || row.availability.selectableOnEndpoint) return;
+  const releaseTag = "v" + page.catalog.version;
+  const expected = {
+    releaseTag, entries: [{ id, catalogUrl: `https://aaskills.tech/skill/cinetic/?release=${releaseTag}#aas-install` }],
+    releaseUrl: "https://github.com/sickn33/agentic-awesome-skills/releases/tag/" + releaseTag,
+    docsUrl: "https://aaskills.tech/docs/getting-started/#install-one-skill-from-github",
+  };
+  assert.deepEqual(page.repositoryFallback, expected);
+  assert.match(page.nextStep, /repositoryFallback/);
+  assert.deepEqual(row.tags, []);
+  assert.deepEqual(row.triggers, []);
+  const filtered = successfulPayload(await client.tool("search_skills", { query: id, availableOnly: true }));
+  assert.equal(filtered.repositoryFallback, undefined);
+  assert.match(filtered.nextStep, /availableOnly: false/);
+  const readable = successfulPayload(await client.tool("search_skills", { query: "python", availableOnly: true }));
+  assert.equal(readable.repositoryFallback, undefined);
+  for (const [name, args] of [
+    ["get_skill", { id, includeContent: true }],
+    ["list_skill_files", { id }],
+    ["read_skill_file", { id, path: "SKILL.md" }],
+    ["compare_skills", { ids: ["zz-no-such-skill-961", "python-pro", id], includeContent: true }],
+  ]) {
+    const { data } = await client.tool(name, args);
+    const result = data.result.structuredContent;
+    assert.equal(data.result.isError, true);
+    assert.deepEqual(result.repositoryFallback, expected, name);
+    assert.match(result.nextStep, /repositoryFallback/);
+    assert.doesNotMatch(JSON.stringify(result), /zz-no-such-skill-961|Leonxlnx|kit\/|\/mcp\/full/);
+    assert.deepEqual(JSON.parse(data.result.content[0].text), result);
+    if (name === "compare_skills") {
+      assert.deepEqual(result.skippedIndexes, [0, 2]);
+      assert.deepEqual(result.partialResults.map(item => item.id), ["python-pro"]);
+    } else {
+      assert.equal(result.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
+      assert.equal(result.availability.selectableOnEndpoint, false);
+    }
+  }
+  for (const bad of ["../cinetic", "unknown-fake-493", "cinetic;echo", "https://invalid.test"]) {
+    const { data } = await client.tool("get_skill", { id: bad });
+    assert.equal(data.result?.structuredContent?.repositoryFallback, undefined);
+    assert.ok(!JSON.stringify(data).includes(bad));
+  }
+});
+
 test("reviewed search distinguishes discovery from endpoint-readable results and exact reads", { skip: !durableSessions }, async () => {
   const client = await connectProduct("192.0.2.145");
   const id = "nsfw-ai-spicyapi";
@@ -846,10 +1003,12 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
     availabilityReason: "not-enabled-on-endpoint",
   });
   assert.equal(result.availableMatches, 0);
+  assert.deepEqual(result.repositoryFallback.entries.map(row => row.id), [id]);
   assert.match(result.nextStep, /availableOnly: true/);
   assert.deepEqual(result.exactIdMatch, { id, cursor: 0, contentAvailable: false });
   const filteredDiscovery = successfulPayload(await client.tool("search_skills", { ...query, availableOnly: true }));
   assert.equal(filteredDiscovery.exactIdMatch, undefined);
+  assert.equal(filteredDiscovery.repositoryFallback, undefined);
   assert.equal(filteredDiscovery.totalMatches, 0);
   assert.match(filteredDiscovery.nextStep, /discovery/);
   for (const [tool, args, expected] of [
@@ -888,6 +1047,7 @@ test("reviewed search distinguishes discovery from endpoint-readable results and
   assert.equal(data.result.isError, true);
   assert.equal(partial.code, "AAS_SKILL_NOT_FOUND");
   assert.deepEqual(partial.skippedIndexes, [0, 2]);
+  assert.deepEqual(partial.repositoryFallback.entries.map(entry => entry.id), [id]);
   const complete = successfulPayload(await client.tool("compare_skills", { ids: [ids[1], ids[3]] }));
   assert.deepEqual(partial.partialResults, complete.results);
   assert.deepEqual(JSON.parse(data.result.content[0].text), partial);
@@ -1063,9 +1223,49 @@ test("hosted stack diffs require both catalogs to resolve before the identity sh
   assert.equal(diff.left.digest, toCatalogDigest);
   assert.deepEqual(diff, { left: diff.left, right: diff.left, added: [], removed: [], changed: [] });
   assert.deepEqual(selectedSkills, { removed: [], changed: [] });
+  for (const [changes, code] of [
+    [{ catalog: { ...stack.catalog, version: "0.0.1" } }, "AAS_STACK_CATALOG_MISMATCH"],
+    [{ skills: [{ id: "zz-aas-nonexistent-fixture-20261029" }] }, "AAS_SKILL_NOT_FOUND"],
+  ]) {
+    const manifest = { ...stack, ...changes };
+    for (const [name, args] of [["inspect_stack", { manifest }], ["diff_stack", { stack: manifest, toCatalogDigest }]]) {
+      const { data } = await call(name, args);
+      assert.equal(data.result.isError, true);
+      assert.equal(data.result.structuredContent.code, code);
+    }
+  }
   const { data } = await call("diff_stack", { stack, toCatalogDigest: "sha256-" + "0".repeat(64) });
   assert.equal(data.result.isError, true);
   assert.equal(data.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+});
+
+test("imported evidence can mention full-only candidates without enabling them on the reviewed endpoint", { skip: !durableSessions }, async () => {
+  const tool = (path, name, args) => modern("tools/call", { name, arguments: args }, { ip: "192.0.2.199", path });
+  const id = "nsfw-ai-spicyapi";
+  const search = { availableOnly: true, limit: 1 };
+  const full = successfulPayload(await tool("/mcp/full", "search_skills", { ...search, startSelection: true }));
+  const reviewed = successfulPayload(await tool("/mcp", "search_skills", search));
+  assert.equal(full.catalogDigest, reviewed.catalogDigest);
+  assert.ok(full.totalMatches > reviewed.totalMatches);
+  const audited = async (name, args) => successfulPayload(await tool("/mcp/full", name, {
+    ...args, selectionHandle: full.selectionHandle,
+  }));
+  await audited("get_skill", { id });
+  const { manifest, manifestDigest } = await audited("compose_stack", {
+    profile: { goals: ["Build a Python API"] }, skillIds: ["python-pro"],
+  });
+  await audited("inspect_stack", { manifest });
+  const { evidence } = await audited("export_selection_evidence", pythonEvidence(manifestDigest));
+  const imported = await tool("/mcp", "inspect_selection_evidence", { evidence, manifest });
+  assert.equal(successfulPayload(imported).status, "valid");
+  for (const [name, args] of [
+    ["get_skill", { id }],
+    ["compose_stack", { profile: manifest.profile, skillIds: [id] }],
+    ["diff_stack", { stack: { ...manifest, skills: [{ id }] }, toCatalogDigest: full.catalogDigest }],
+  ]) {
+    const { data } = await tool("/mcp", name, args);
+    assert.equal(data.result.structuredContent.code, "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT");
+  }
 });
 
 test("modern discovery, listings and normal calls use no session storage", async () => {
@@ -1107,6 +1307,7 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   const client = await connectProduct("192.0.2.177");
   const discover = (await modern("server/discover")).data.result;
   for (const instructions of [discover.instructions, client.instructions]) {
+    assert.match(instructions, /availableOnly: false.*repositoryFallback/);
     assert.match(instructions, /clear fit.*includeContent: true.*compare_skills before opening full guides/);
     assert.match(instructions, /planning estimate, never a limit/);
     assert.match(instructions, /specific unanswered question that could change the choice/);
@@ -1130,6 +1331,9 @@ test("agent-directed search can jump and refine the same catalog across MCP tran
   assert.equal(page.exactIdMatch.id, query.query);
   assert.equal(page.exactIdMatch.contentAvailable, true);
   assert.ok(page.exactIdMatch.cursor > 0);
+  if (client.instructions.includes("tech-blender")) {
+    assert.match(page.nextStep, /exactIdMatch\.cursor/);
+  }
   assert.equal(page.nextCursor, 1);
   assert.notEqual(page.results[0].id, query.query);
   const target = await stateless({ ...query, cursor: page.exactIdMatch.cursor });
@@ -1428,7 +1632,7 @@ test("the optional ledger carries both quota layouts once and fails closed on am
   assert.equal(observations[0].params[2], "search_skills");
   assert.match(observations[0].params[1], /^[a-f0-9]{64}$/);
   assert.equal(storage.alarmAt, (day + 1) * 86400000 + 1);
-  assert.equal(guard.deferred.get(day + "/search_skills/throttled/429"), 1);
+  assert.equal(guard.deferred.get(day + "/search_skills/throttled/AAS_T1_R_429"), 1);
   for (let i = 0; i < 3; i++) {
     const result = await call();
     assert.equal(result.response.status, 503);
@@ -1712,5 +1916,53 @@ test("the product gives actionable file and profile corrections without echoing 
     assert.doesNotMatch(JSON.stringify(data), /canary/);
     assert.equal(response.headers.has("x-asset-ms"), false);
     assert.match(response.headers.get("server-timing"), /assets;dur=0$/);
+  }
+});
+
+test("search metrics classify only successful pages in the existing private status code", async t => {
+  const local = { ...env, AAS_QUOTA: JSON.stringify({
+    connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",
+    key: "9".repeat(64), enableAt: Date.UTC(2026, 0, 1),
+  }) };
+  const writes = [];
+  let admissions = 0;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const { query, params } = JSON.parse(init.body);
+    const metric = query.includes("record_tool");
+    if (metric) writes.push(params);
+    else admissions++;
+    return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [[metric ? "1" : "0"]] });
+  });
+  const missing = "zzcanaryabsentzz";
+  const topic = { query: missing, matchMode: "topic", availableOnly: true };
+  for (const [args, outcome, code] of [
+    [topic, "empty", "AAS_S1_R_TOPIC_READ_A_MISSING_KEY_M"],
+    [{ ...topic, query: "zzcanaryabsentzzé" }, "empty", "AAS_S1_R_TOPIC_READ_U_MISSING_KEY_M"],
+    [{ ...topic, relatedTopics: ["python"] }, "success", "AAS_S1_R_BATCH_READ_A_HIT_M"],
+    [{ ...topic, requiredTerms: ["python"] }, "empty", "AAS_S1_R_TOPIC_FILTER_A_CONSTRAINED_M"],
+    [{ cursor: 1 }, "success", "AAS_S1_R_PAGE_M"],
+    [{ query: "?" }, "error", "AAS_T1_R_AAS_INPUT_QUERY_INVALID"],
+  ]) {
+    const before = writes.length;
+    const { response, data } = await modern("tools/call", { name: "search_skills", arguments: args }, { env: local });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.has("x-code"), false);
+    assert.doesNotMatch(JSON.stringify(data), /AAS_S1_/);
+    assert.equal(writes.length, before + 1);
+    assert.equal(admissions, writes.length);
+    assert.deepEqual(writes.at(-1).slice(2, 5), ["search_skills", outcome, code]);
+    assert.doesNotMatch(JSON.stringify(writes.at(-1)), /canary|python/);
+    if (outcome !== "error") assert.equal(data.result.structuredContent.totalMatches === 0, outcome === "empty");
+  }
+  for (const [path, route] of [["/mcp/full", "F"], ["/mcp", "R"]]) {
+    const before = writes.length;
+    const { data } = await modern("tools/call", {
+      name: "get_skill", arguments: { id: "python-pro" },
+    }, { path, env: local, edit(headers) { headers.set("x-profile", "legacy"); } });
+    assert.equal(data.result.isError, false);
+    assert.doesNotMatch(JSON.stringify(data), /AAS_T1_/);
+    assert.equal(writes.length, before + 1);
+    assert.deepEqual(writes.at(-1).slice(2, 5), ["get_skill", "success", "AAS_T1_" + route + "_OK"]);
+    assert.equal(admissions, writes.length);
   }
 });

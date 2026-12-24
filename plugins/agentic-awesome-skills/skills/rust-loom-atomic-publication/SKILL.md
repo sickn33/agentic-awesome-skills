@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, loom, atomics, concurrency, memory-ordering, testing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/68c4c31de2b6617e08c7094dcc97bc9163e910de/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2818. Code and third-party material have separate terms."
 ---
 
 # Rust Loom Atomic Publication

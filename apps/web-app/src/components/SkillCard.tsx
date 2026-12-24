@@ -1,4 +1,5 @@
 import { catalogNavigationState } from '../utils/catalogNavigation';
+import { categoryLabel, technologyLabel } from '../utils/catalogCategories';
 import React from 'react';
 import { Link, useLocation } from 'react-router';
 import { SkillStarButton } from './SkillStarButton';
@@ -30,11 +31,15 @@ export const SkillCard = React.memo(({ skill, starCount, matchExplanation, short
         <div className="skill-row__content">
           <div className="skill-row__titleline">
             <h3>@{skill.name}</h3>
-            <span>{skill.category || 'Uncategorized'}</span>
+            <span>{categoryLabel(skill.category || 'uncategorized')}</span>
           </div>
           <p>{skill.description}</p>
           {matchExplanation && <p className="skill-row__match">{matchExplanation}</p>}
           <div className="skill-row__meta">
+            {!!skill.technologies?.length && <span className="skill-row__technologies">
+              {skill.technologies.slice(0, 3).map(technologyLabel).join(' · ')}
+              {skill.technologies.length > 3 && ` +${skill.technologies.length - 3}`}
+            </span>}
             <span>Risk: <strong>{skill.risk || 'unknown'}</strong></span>
             {skill.date_added && <span>Added {skill.date_added}</span>}
           </div>
@@ -50,10 +55,10 @@ export const SkillCard = React.memo(({ skill, starCount, matchExplanation, short
             type="button"
             className={`skill-row__shortlist ${shortlisted ? 'is-active' : ''}`}
             aria-pressed={shortlisted}
-            aria-label={shortlisted ? 'In shortlist' : 'Add to shortlist'}
+            aria-label={shortlisted ? `Remove from shortlist · ${skill.name}` : `Add to shortlist · ${skill.name}`}
             onClick={() => onToggleShortlist(skill.id)}
           >
-            <span>{shortlisted ? 'In shortlist' : 'Add to shortlist'}</span>
+            <span>{shortlisted ? 'Remove from shortlist' : 'Add to shortlist'}</span>
           </button>
         )}
         <SkillStarButton

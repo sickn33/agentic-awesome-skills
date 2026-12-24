@@ -4,6 +4,9 @@ description: "Scoped CLAUDE.md memory system that reduces context token spend. C
 risk: safe
 source: "https://github.com/kromahlusenii-ops/ham"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf154a555031e4a3e851afb731ff30899b45a334/LICENSE"
+license_attribution: "Guide submitted by kromahlusenii-ops in PR #160. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Hierarchical Agent Memory (HAM)

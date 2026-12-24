@@ -17,6 +17,9 @@ tools:
   - cursor
   - gemini
   - codex
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c081431c35012cd5411d0f1c22faa83a4bb40a3a/LICENSE-CONTENT"
+license_attribution: "Guide submitted by tejasashinde in PR #541. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Bulletmind

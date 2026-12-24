@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [pyarrow, parquet, hive-partitioning, schema-evolution, data-engineering]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7d2e339e8f8ce8b1a829794c02ff60f32011579c/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2817. Code and third-party material have separate terms."
 ---
 
 # PyArrow Parquet Datasets

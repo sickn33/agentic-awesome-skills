@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // new-film.mjs: start a film project from the kit.
 //
-//   node <skill>/kit/scripts/new-film.mjs <folder> [--name "Product"] [--no-install]
+//   node <skill>/kit/scripts/new-film.mjs <folder> [--name "Product"] [--install] [--no-install]
 //
 // Copies the kit (src/kit, scripts, configs), a blank film (src/films/main) and the motion library's reels
 // (src/films/library: --film library-type, library-turns, library-fx, library-camera, library-ui, library-hosts,
-// library-objects, library-grounds, library-designs) into <folder>, then installs the packages (skip with --no-install, e.g. when a node_modules folder
-// sits in a parent folder already).
+// library-objects, library-grounds, library-designs) into <folder>. It copies files only by default;
+// pass --install to run a locked npm ci explicitly after copying. --no-install remains accepted and forces no install.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,13 +15,26 @@ import { stampKit } from './kit-version.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const dest = args.find((a) => !a.startsWith('--'));
+let dest, projectName;
+let install = false;
+let noInstall = false;
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === '--install') install = true;
+  else if (arg === '--no-install') noInstall = true;
+  else if (arg === '--name' && !projectName && args[i + 1]?.trim() && !args[i + 1].startsWith('--')) projectName = args[++i];
+  else if (!dest && !arg.startsWith('-')) dest = arg;
+  else {
+    console.error('Unexpected argument or missing project name');
+    process.exit(64);
+  }
+}
 if (!dest) {
-  console.log('usage: node new-film.mjs <folder> [--name "Product"] [--no-install]');
+  console.log('usage: node new-film.mjs <folder> [--name "Product"] [--install] [--no-install]');
   process.exit(64);
 }
 const out = path.resolve(dest);
-if (fs.existsSync(out) && fs.readdirSync(out).length) {
+if (fs.lstatSync(out, { throwIfNoEntry: false })?.isSymbolicLink() || (fs.existsSync(out) && fs.readdirSync(out).length)) {
   console.error(`${out} is not empty`);
   process.exit(1);
 }
@@ -31,7 +44,7 @@ const copy = (rel, filter = () => true) => {
   fs.cpSync(from, path.join(out, rel), { recursive: true, filter: (p) => !/node_modules|[\\/]out[\\/]?|[\\/]public[\\/](sfx|music)/.test(p.slice(kit.length)) && filter(p) });
 };
 fs.mkdirSync(out, { recursive: true });
-for (const f of ['package.json', 'tsconfig.json', 'remotion.config.ts', '.gitignore']) copy(f);
+for (const f of ['package.json', 'package-lock.json', 'tsconfig.json', 'remotion.config.ts', '.gitignore']) copy(f);
 // library-docs.mjs writes the skill's own reference docs: a kit tool, not a film project's
 copy('scripts', (p) => !p.endsWith('new-film.mjs') && !p.endsWith('library-docs.mjs'));
 copy('src/kit');
@@ -79,20 +92,30 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(out, 'src', 'sfx.ts'), '// Written by scripts/sfx.mjs get (empty until you fetch sounds).\nexport const sfx = {} as const;\n');
 fs.mkdirSync(path.join(out, 'public'), { recursive: true });
-const name = (() => {
-  const i = args.indexOf('--name');
-  return i >= 0 ? args[i + 1] : path.basename(out);
-})();
+const name = projectName || path.basename(out);
 const pkg = JSON.parse(fs.readFileSync(path.join(out, 'package.json'), 'utf8'));
 pkg.name = name.toLowerCase().replace(/[^a-z0-9-]+/g, '-') + '-film';
 fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
+const lockfile = path.join(out, 'package-lock.json');
+if (fs.existsSync(lockfile)) {
+  const lock = JSON.parse(fs.readFileSync(lockfile, 'utf8'));
+  lock.name = pkg.name;
+  lock.packages[''].name = pkg.name;
+  fs.writeFileSync(lockfile, JSON.stringify(lock, null, 2) + '\n');
+}
 // the kit's version, so `frames.mjs check` can say when the skill's kit has moved on since this copy
 const kv = stampKit(kit, out);
 console.log(`film project: ${out} (kit ${kv.version}, ${kv.date})`);
-if (!args.includes('--no-install')) {
+if (install && !noInstall) {
+  if (!fs.existsSync(lockfile)) {
+    console.error('Cannot install dependencies without the kit lockfile.');
+    process.exit(1);
+  }
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const r = spawnSync(npm, ['install', '--no-audit', '--no-fund'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+  const r = spawnSync(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
   if (r.status !== 0) process.exit(r.status ?? 1);
+} else {
+  console.log('dependencies: not installed by default (review package.json/package-lock.json, then run npm ci --ignore-scripts in the project or pass --install when authorized)');
 }
 console.log('first: find in the library (node scripts/frames.mjs library [--category turn] [--purpose join]; --show <Name> gives its props, --strip <Name> its frames; render --film library-<type|turns|fx|camera|ui|hosts|objects|grounds|designs> to see a reel move)');
 console.log('next: BRIEF.md, BEATS.md (one row per beat, tagged by composition), then src/films/main/Film.tsx and: node scripts/frames.mjs sheet');

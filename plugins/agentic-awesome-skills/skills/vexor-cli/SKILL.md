@@ -4,6 +4,9 @@ description: Semantic file discovery via `vexor`. Use whenever locating where so
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/scarletkc/vexor/blob/8e57d3397b39a457d183a95923ec723421a41319/LICENSE"
+license_attribution: "Adapted for AAS from scarletkc/vexor (plugins/vexor/skills/vexor-cli/SKILL.md)."
 ---
 ## Supporting material availability
 

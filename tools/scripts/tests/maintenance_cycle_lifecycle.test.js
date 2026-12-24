@@ -4,7 +4,8 @@ const sha = 'a'.repeat(40);
 let saved, pending = false, trusted = true, rerun = false, newRun = false, collected = false, alignment = false, writes = 0, incomplete = false, validation = "success";
 const store = {readBatch: () => saved && structuredClone(saved), writeBatch: (_, state) => {saved=structuredClone(state);}};
 const dependencies = {
-  openStore: () => store, readVersion: () => '19.11.0', run: () => '',
+  openStore: () => store, readVersion: () => '19.11.0',
+  run: cmd => cmd === process.execPath ? '{"count":8,"new":{},"removed":[]}' : '',
   batch: {
     parsePrList: require('../merge_batch.cjs').parsePrList,
     readRepositorySlug: () => 'sickn33/agentic-awesome-skills',
@@ -76,6 +77,25 @@ const dependencies = {
       assert.equal(saved.attempts.at(-1).success,false);
     }
     validation='success';
+    const newSkill = {count:9,new:{demo:{category:'testing',technologies:['python']}},removed:[]};
+    await main(['verify','--state-dir','/unused'],{...dependencies,run:()=>JSON.stringify(newSkill)});
+    assert.ok(saved.completedAt,'a standalone fork does not require an extra PR just to verify source CI');
+    assert.deepEqual(saved.attempts.at(-1).categories,newSkill);
+    assert.match(saved.attempts.at(-1).categoryFollowUp,/before release/);
+    const intakeBatch = {...dependencies.batch,runBatch:async()=>[
+      {prNumber:1,headSha:sha,prepared:true},
+    ]};
+    await main(['intake','--state-dir','/unused'],{...dependencies,batch:intakeBatch,
+      run:(cmd,args)=>{
+        if(cmd==='git') return 'b'.repeat(40);
+        assert.equal(cmd,process.execPath);
+        assert.deepEqual(args,['tools/scripts/run-python.js','tools/scripts/auto_categorize_skills.py','--head',sha,'--base','b'.repeat(40)]);
+        return JSON.stringify(newSkill);
+      }});
+    const result = saved.attempts.at(-1).results[0];
+    assert.deepEqual(result.categories,newSkill);
+    assert.match(result.nextAction,/maintenance:categories/);
+    assert.equal(result.reviewAttested,undefined);
     alignment=true;
     await main(['align','--state-dir','/unused','--prs','1','--expected-head',sha],dependencies);
     assert.equal(saved.attempts.at(-1).failureCode,'WRITE_UNCERTAIN');

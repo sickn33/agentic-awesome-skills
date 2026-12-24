@@ -17,6 +17,9 @@ tools:
   - cursor
   - gemini
   - codex
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/22eba23ca79a8932ccedcc4ef4cc5ba732c2dd8e/LICENSE-CONTENT"
+license_attribution: "Guide submitted by avij1109 in PR #545. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Frontend API Integration Patterns

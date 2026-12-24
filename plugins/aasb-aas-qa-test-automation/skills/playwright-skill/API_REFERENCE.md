@@ -35,12 +35,14 @@ Before using this skill, ensure Playwright is available:
 # Check if Playwright is installed
 npm list playwright 2>/dev/null || echo "Playwright not installed"
 
-# Install (if needed)
+# Only after separate approval of the dependency install and Chromium download
 cd "$SKILL_DIR"
 npm run setup
 ```
 
 The following test-runner examples require `@playwright/test` in a separate test project; `axe-playwright` is also needed for that optional accessibility example. This skill’s setup installs only `playwright`. Authentication states and traces require private storage. Treat example imports, baseURL, scripts and project files as prerequisites, not bundled functionality.
+
+Before running generated scripts, create a private unique workspace with `mktemp -d` (mode 0700) instead of fixed `/tmp/playwright-test-*.js` names. `run.js` executes each invocation from its own private 0700 directory, prints that path, and exports `PW_OUTPUT_DIR`/`PW_INVOCATION_DIR`; relative screenshots stay there, while explicit absolute paths or a caller-supplied `PW_OUTPUT_DIR` are preserved. Module resolution still uses this skill’s `node_modules` and relative `./lib/helpers` imports resolve from the skill directory.
 
 ### Basic Configuration
 
@@ -438,15 +440,15 @@ Do not use context-wide headers for secrets when pages can request other origins
 ### Screenshots
 
 ```javascript
-// Full page screenshot
+// Full page screenshot (private per-invocation output directory; or use an explicit absolute path)
 await page.screenshot({
-  path: 'screenshot.png',
+  path: `${process.env.PW_OUTPUT_DIR}/screenshot.png`,
   fullPage: true
 });
 
 // Element screenshot
 await page.locator('.chart').screenshot({
-  path: 'chart.png'
+  path: `${process.env.PW_OUTPUT_DIR}/chart.png`
 });
 
 // Visual comparison
@@ -474,13 +476,13 @@ const context = await browser.newContext({
 
 ```bash
 # Run with inspector
-npx playwright test --debug
+./node_modules/.bin/playwright test --debug
 
 # Headed mode
-npx playwright test --headed
+./node_modules/.bin/playwright test --headed
 
 # Slow motion
-npx playwright test --headed # Configure launchOptions.slowMo in playwright.config.ts
+./node_modules/.bin/playwright test --headed # Configure launchOptions.slowMo in playwright.config.ts
 ```
 
 ### In-Code Debugging
@@ -566,12 +568,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+      # This job assumes an approved, isolated runner and a reviewed lockfile.
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Install approved Chromium build
+        run: ./node_modules/.bin/playwright install chromium
       - name: Run tests
-        run: npx playwright test
+        run: ./node_modules/.bin/playwright test
 ```
 
 ## Best Practices
@@ -633,19 +636,19 @@ async function scrollToBottom(page) {
 
 ```bash
 # Run tests
-npx playwright test
+./node_modules/.bin/playwright test
 
 # Run in headed mode
-npx playwright test --headed
+./node_modules/.bin/playwright test --headed
 
 # Debug tests
-npx playwright test --debug
+./node_modules/.bin/playwright test --debug
 
 # Generate code
-npx playwright codegen https://example.com
+./node_modules/.bin/playwright codegen https://example.com
 
 # Show report
-npx playwright show-report
+./node_modules/.bin/playwright show-report
 ```
 
 ## Additional Resources

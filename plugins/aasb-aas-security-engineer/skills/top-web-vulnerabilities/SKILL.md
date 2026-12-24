@@ -1,11 +1,14 @@
 ---
 name: top-web-vulnerabilities
 description: Provide an illustrative, overlapping reference for common web application vulnerability patterns organized by category. This skill enables systematic vulnerability identification, impact assessment, and remediation guidance across the full spectrum of web security threats.
+license: MIT
 metadata:
   aas-risk: offensive
   aas-source: community
   aas-author: zebbern
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/zebbern/claude-code-guide/blob/6973429eb503a412a54314c11722671659facdb4/LICENSE
+  aas-license-attribution: Adapted for AAS from zebbern/claude-code-guide (skills/top-web-vulnerabilities/SKILL.md).
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

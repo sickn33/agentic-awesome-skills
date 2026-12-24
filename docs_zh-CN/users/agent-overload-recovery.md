@@ -10,32 +10,31 @@
 
 ## Linux 和 macOS 快速路径
 
-使用激活脚本保持完整库归档，同时在实时 Antigravity 目录中仅暴露您需要的包或技能。
+默认的 `~/.agents/skills` 可能与其他客户端共用。请先核对活动目录和后备库，把个人技能备份到这两个目录之外。
 
 1. 完全关闭 Antigravity。
-2. 如果您还没有克隆此仓库，请在本地某处克隆。
-3. 从克隆的仓库运行激活脚本。
+2. 打开已核实的源码目录，检查脚本和要启用的技能。
+3. 使用 Node.js 22 或更高版本。先确认脚本调用 `tools/scripts/activate_skills.cjs` 并支持 `--dry-run`，旧脚本可能直接修改文件。先预览目标目录、归档位置和所选技能。
 
 示例：
 
 ```bash
-./scripts/activate-skills.sh "Web Wizard" "Integration & APIs"
-./scripts/activate-skills.sh --clear
-./scripts/activate-skills.sh brainstorming systematic-debugging
+./scripts/activate-skills.sh --dry-run --clear systematic-debugging
 ```
+
+如果本地技能 ID 与技能包别名相同，脚本会优先选择该技能。例如，`python-pro` 只选择一个技能。要预览完整的 Python 技能包，请运行 `./scripts/activate-skills.sh --dry-run aas-python-api-builder`。
 
 脚本的作用：
 
-- 将仓库 `skills/` 树同步到 `~/.agents/skills_library`
-- 在后备存储中保留您的完整库
-- 仅将请求的包或技能 ID 激活到 `~/.agents/skills`
-- `--clear` 首先归档当前活动目录，然后恢复选定的集合
+- 确认后去掉 `--dry-run` 才会写入。脚本只向 `~/.agents/skills_library` 补充所选技能中缺少的项目。
+- `--clear` 会归档整个活动目录，再启用所选技能。若要保留当前集合，请省略 `--clear` 并重新预览。
+- 必须指定技能 ID 或捆绑包名称。找不到技能时，脚本会在归档或复制前停止。
 
 可选的环境覆盖：
 
 ```bash
-AG_BASE_DIR=/custom/antigravity ./scripts/activate-skills.sh --clear Essentials
-AG_REPO_SKILLS_DIR=/path/to/repo/skills ./scripts/activate-skills.sh brainstorming
+AG_BASE_DIR=/custom/antigravity ./scripts/activate-skills.sh --dry-run --clear Essentials
+AG_REPO_SKILLS_DIR=/path/to/repo/skills ./scripts/activate-skills.sh --dry-run brainstorming
 ```
 
 ## Windows 恢复

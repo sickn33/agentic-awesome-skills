@@ -92,6 +92,34 @@ function nextAction(result) {
   if(/conflict/i.test(result.reason)) return 'Resolve the source branch conflict and review the resulting diff.';
   return 'Inspect the exact failure once; repair its cause before repeating this stage.';
 }
+// Use trusted main's vocabulary and interpreter for fetched PR blobs. Never run PR code.
+function categoryPlan(head, run = moduleRun, base) {
+  batch.assertFullSha(head, 'Category inventory');
+  if (base !== undefined) batch.assertFullSha(base, 'Category diff base');
+  const report = JSON.parse(run(process.execPath, [
+    'tools/scripts/run-python.js', 'tools/scripts/auto_categorize_skills.py', '--head', head,
+    ...(base ? ['--base',base] : []),
+  ]));
+  if (!Number.isSafeInteger(report?.count) || report.count < 1 ||
+      !report.new || typeof report.new !== 'object' || Array.isArray(report.new) ||
+      !Array.isArray(report.removed)) throw Error('Invalid category inventory');
+  return report;
+}
+
+function withCategories(result, read) {
+  if (!result.prepared || result.status === 'blocked') return result;
+  try {
+    const categories = read(result.headSha);
+    if (!Object.keys(categories.new).length && !categories.removed.length && !categories.editorialChanges?.length) return result;
+    const action = categories.editorialChanges?.length
+      ? 'Check the proposed editorial changes against the guides and run npm run maintenance:categories -- --check on the reviewed branch.'
+      : 'Review placements and run npm run maintenance:categories -- --write in the owner source batch. Keep shared metadata out of forks.';
+    return {...result, categories, nextAction: result.nextAction + ' ' + action};
+  } catch (error) {
+    return {...result, prepared:false, status:'blocked', reason:error.message,
+      nextAction:'Inspect the new skill metadata and repeat intake for this exact head.'};
+  }
+}
 function proofForRuns(runs, sha, waiting=false) {
   const workflows=['.github/workflows/ci.yml','.github/workflows/codeql.yml'];
   const latestRuns = workflows.map(workflow=>{
@@ -359,8 +387,11 @@ async function mainUnlocked(argv, dependencies = {}) {
   try {
     if(o.command==='intake' || o.command==='merge') {
       const results=await batch.runBatch(ROOT,o.prs?batch.parsePrList(o.prs):state.prs,{stateDir:o['state-dir'],prepareOnly:o.command==='intake',dryRun:o.command==='intake',reviewedHeads:o.reviewedHeads,reviewer:o.reviewer,reviewEvidence:o['review-evidence'],approvalOnly:Boolean(dependencies.expectedApproval),expectedApproval:dependencies.expectedApproval});
-      attempt.results=results.map(result=>({...result,nextAction:nextAction(result)}));
-      attempt.success=results.every(r=>r.status!=='blocked');
+      attempt.results=results.map(result=>{
+        const row={...result,nextAction:nextAction(result)};
+        return o.command==='intake' ? withCategories(row, head=>categoryPlan(head,run,run('git',['rev-parse','HEAD']))) : row;
+      });
+      attempt.success=attempt.results.every(r=>r.status!=='blocked');
       if(!attempt.success) process.exitCode=1;
     } else if(o.command==='align') {
       const prs=batch.parsePrList(o.prs); if(prs.length!==1) throw Error('Align one exact PR deliberately');
@@ -401,6 +432,9 @@ async function mainUnlocked(argv, dependencies = {}) {
       const sha=batch.ensureTrustedMain(ROOT);batch.assertEffectiveMainProtection(ROOT, REPO);
       const version=readVersion();
       if(version!==state.baselineVersion) throw Error('Runtime version changed during no-release maintenance');
+      attempt.categories=categoryPlan(sha,run);
+      if(Object.keys(attempt.categories.new).length || attempt.categories.removed.length)
+        attempt.categoryFollowUp='Record remaining placements with the next owner source batch before release. Run npm run maintenance:categories -- --check before reviewing Core fingerprints.';
       const pulls=state.prs.map(n=>{const pr=gh(['api',`repos/${REPO}/pulls/${n}`]);if(pr.number!==n) throw Error('PR identity mismatch');return pr;});
       const resolvedPulls = pulls.map(pr => {
         return require('./release_cycle_gate.cjs').resolvedPull(pr, pr.merged ? [] : gh(['api','--paginate','--slurp',`repos/${REPO}/issues/${pr.number}/comments?per_page=100`]).flat(), merge => run('git',['merge-base','--is-ancestor',merge,sha]));
@@ -430,5 +464,5 @@ async function mainUnlocked(argv, dependencies = {}) {
   finally {attempt.completedAt=new Date().toISOString();attempt.elapsedMs=Date.parse(attempt.completedAt)-Date.parse(attempt.startedAt);store.writeBatch('cycle',state);console.log(JSON.stringify({startedAt:state.startedAt,completedAt:state.completedAt,elapsedMs:state.elapsedMs,attempt},null,2));}
   return attempt;
 }
-module.exports={parse,nextAction,proofForRuns,readGitHub,mapBounded,readSchedulingPulls,main};
+module.exports={parse,nextAction,proofForRuns,readGitHub,mapBounded,readSchedulingPulls,categoryPlan,withCategories,main};
 if(require.main===module)Promise.resolve().then(()=>{if(process.argv[2]==='start')require('./maintenance_doctor.cjs').doctor(ROOT);return main(process.argv.slice(2));}).catch(e=>{console.error(e.message);process.exitCode=1;});

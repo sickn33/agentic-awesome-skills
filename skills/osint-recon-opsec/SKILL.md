@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-08"
 author: sickn33
 tags: [osint, opsec, privacy, metadata]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/211cff221597d030ff84006f625b1be8ba52525f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2945. Code and third-party material have separate terms."
 ---
 
 # OSINT reconnaissance and exposure audit

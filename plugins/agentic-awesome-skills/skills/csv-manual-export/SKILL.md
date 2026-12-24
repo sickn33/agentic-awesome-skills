@@ -10,14 +10,15 @@ author: WHOISABHISHEKADHIKARI
 tags: [csv, export, import, template, operations, data, helper]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/fb55767bcfe36bea355d1b59956da72bbcab4082/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1690. Code and third-party material have separate terms."
 ---
 # CSV Manual Export
-
 **What it is:** a clean, empty CSV of a field list someone already confirmed - the
 transport format, with nothing invented and nothing hidden.
 
 ## Overview
-
 Produces a CSV representation of a confirmed business schema. Use it for CSV templates,
 import files, Excel-compatible CSV, a Notion import CSV, a database staging CSV, or a
 handoff file between systems.
@@ -44,7 +45,6 @@ Do not use it when the user asked only for a mapping, an explanation, or a diffe
 format. Then output only what was asked for.
 
 ## How It Works
-
 Follow the shared execution contract. The module-specific rules below define only domain fields, decisions, calculations, and safety constraints.
 
 ### Step 1 - Identify intent

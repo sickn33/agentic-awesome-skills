@@ -4,6 +4,9 @@ description: "Prepare or create commits using Sentry-style message conventions w
 risk: critical
 source: community
 date_added: "2026-01-30"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/commit/SKILL.md)."
 ---
 
 # Sentry Commit Messages
