@@ -38,7 +38,7 @@ function parseOptions(argv) {
       continue;
     }
     const key = token.slice(2);
-    if (["help", "catalog", "override-managed-drift", "experimental-apply", "experimental-recovery", "preview-windows-output", "require-evidence"].includes(key)) {
+    if (["help", "check", "catalog", "override-managed-drift", "experimental-apply", "experimental-recovery", "preview-windows-output", "require-evidence"].includes(key)) {
       if (Object.hasOwn(options, key)) throw cliError("AAS_CLI_OPTION_DUPLICATE", "invalidInput", { option: key });
       options[key] = true;
       continue;
@@ -53,6 +53,7 @@ function parseOptions(argv) {
 }
 
 const COMMAND_OPTIONS = Object.freeze({
+  update: new Set(["check", "notifications", "host", "scope", "config", "cache-root", "backup-dir", "approve", "help"]),
   "catalog status": new Set(["cache-root", "version", "digest", "integrity", "help"]),
   "catalog update": new Set(["cache-root", "version", "revision", "integrity", "archive", "help"]),
   "mcp configure": new Set(["host", "scope", "config", "cache-root", "catalog-digest", "source-root", "version", "runtime-integrity", "runtime-closure-digest", "backup-dir", "retention", "approve", "help"]),
@@ -76,7 +77,7 @@ function invocationKey(positional) {
 function validateInvocation(positional, options) {
   const key = invocationKey(positional);
   const allowed = COMMAND_OPTIONS[key];
-  const expectedLength = key === "mcp backups cleanup" ? 3 : 2;
+  const expectedLength = key === "update" ? 1 : key === "mcp backups cleanup" ? 3 : 2;
   if (!allowed || positional.length !== expectedLength) {
     throw cliError("AAS_CLI_COMMAND_UNKNOWN", "invalidInput", { command: positional.join(" ") });
   }
@@ -591,6 +592,9 @@ function help() {
     ok: true,
     status: "help",
     commands: [
+      "update --check",
+      "update --notifications on|off",
+      "update [--host codex|claude --scope user|project --config <absolute> --cache-root <absolute> --backup-dir <absolute> [--approve <digest>]]",
       "catalog status [--cache-root <absolute> --version <semver> --digest <sha256> [--integrity <npm-sri>]]",
       "catalog update --cache-root <absolute> --version <semver>",
       "catalog update --cache-root <absolute> --revision <catalog-semver> --integrity <release-sri> [--archive <absolute.tgz>]",
@@ -756,6 +760,7 @@ async function execute(argv, dependencies = {}) {
   validateInvocation(positional, options);
   if (options.help) return help();
   const [root, command] = positional;
+  if (root === "update") return require("../updates/manager").update(options, dependencies);
   if (root === "catalog" && command === "status") {
     const catalog = core.loadBundledCatalog({ lockSkillIds: true });
     const result = { ok: true, status: "complete", bundled: { package: catalog.package, version: catalog.version, digest: catalog.digest } };
