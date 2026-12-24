@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T16:22:55.000Z",
+  "generatedAt": "2026-12-24T15:46:43.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -35,6 +35,7 @@
     "application-performance-optimization": "application-performance-performance-optimization",
     "appstream-desktop-audit": "appstream-desktop-launchable-audit",
     "ask-questions-underspecified": "ask-questions-if-underspecified",
+    "astra-edl-premiere": "astra-edl-to-resolve-premiere",
     "astra-video-guard": "astra-video-rough-cut-budget-guard",
     "asyncapi-v3-testing": "asyncapi-v3-operation-contract-testing",
     "azure-ai-dotnet": "azure-ai-agents-persistent-dotnet",
@@ -56,6 +57,7 @@
     "azure-security-java": "azure-security-keyvault-keys-java",
     "azure-speech-py": "azure-speech-to-text-rest-py",
     "azure-storage-py": "azure-storage-file-datalake-py",
+    "b2b-lead-intel": "b2b-lead-github-hn-data-intel",
     "backend-development-feature": "backend-development-feature-development",
     "backlink-tracking-generator": "backlink-tracking-template-generator",
     "bagit-declaration-audit": "bagit-declaration-encoding-audit",
@@ -431,6 +433,7 @@
     "seo-aeo-generator": "seo-aeo-meta-description-generator",
     "seo-forensic-response": "seo-forensic-incident-response",
     "shacl-core-testing": "shacl-core-validation-regression-testing",
+    "shorts-safezone-engine": "shorts-safezone-ass-caption-engine",
     "site-comparison-generator": "site-comparison-report-generator",
     "smart-contract-verification": "smart-contract-formal-verification",
     "smart-contract-governance": "smart-contract-upgrade-governance",
