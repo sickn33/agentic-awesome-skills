@@ -1,6 +1,6 @@
 ---
 name: kickinpon
-description: "Compare public Kickinpon workflows by phase, check reported compatibility and prepare a local plan before optional saves or reports."
+description: "Helps agents improve how their users use AI: AI use review, tool library, ready-made workflows."
 category: mcp
 risk: critical
 source: https://github.com/Shomiko/Kick-inPon.skill/tree/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/skills/kickinpon
