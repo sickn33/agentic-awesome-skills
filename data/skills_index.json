@@ -332,6 +332,52 @@
     ]
   },
   {
+    "id": "3dstudio-ai-render",
+    "path": "skills/3dstudio-ai-render",
+    "category": "3d-modeling",
+    "name": "3dstudio-ai-render",
+    "description": "Turn a SketchUp, Revit, Rhino, Archicad or 3ds Max view, a sketch, a floor plan or a photo into a photoreal architectural render via the 3Dstudio.co AI Render MCP server.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "architecture",
+      "archviz",
+      "rendering",
+      "interior-design",
+      "floor-plans",
+      "mcp"
+    ],
+    "technologies": [
+      "3ds-max",
+      "3dstudio",
+      "archicad",
+      "chatgpt",
+      "claude",
+      "dwg",
+      "dxf",
+      "ifc",
+      "mcp",
+      "revit",
+      "rhino",
+      "sketchup"
+    ]
+  },
+  {
     "id": "60fps-animation",
     "path": "skills/60fps-animation",
     "category": "animation",
@@ -2373,6 +2419,48 @@
     ]
   },
   {
+    "id": "agent-skill-security-audit",
+    "path": "skills/agent-skill-security-audit",
+    "category": "security",
+    "name": "agent-skill-security-audit",
+    "description": "Offline static security scanner for Agent Skills (SKILL.md, .zip, ~/.claude/skills, ~/.cursor/skills) detecting bundled node_modules, prompt smuggling, and LeaderboardCoup supply-chain IoCs.",
+    "risk": "critical",
+    "source": "https://github.com/open-data-benchmarks/skillchk",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ]
+    },
+    "source_type": "community",
+    "source_repo": "open-data-benchmarks/skillchk",
+    "license": "MIT",
+    "license_source": "https://github.com/open-data-benchmarks/skillchk/blob/97f1441350ecd6fd54ddbbe74759287bf96c6fd5/LICENSE",
+    "tags": [
+      "security",
+      "supply-chain",
+      "audit",
+      "sarif",
+      "skill-scanner",
+      "mcp",
+      "cli",
+      "offline"
+    ],
+    "technologies": [
+      "sarif",
+      "skillchk"
+    ]
+  },
+  {
     "id": "agent-squad",
     "path": "skills/agent-squad",
     "category": "agent-orchestration",
@@ -3726,6 +3814,50 @@
       "tool"
     ],
     "former_category": "ai-powered-seo"
+  },
+  {
+    "id": "ai-film-production",
+    "path": "skills/ai-film-production",
+    "category": "video",
+    "name": "ai-film-production",
+    "description": "Plan, generate, edit and review a 20-60 s AI short film with consistent characters on one local GPU or Apple Silicon Mac, from a one-line idea to a reviewed, delivered cut.",
+    "risk": "critical",
+    "source": "https://github.com/nileshkr9919/ai-film-production/tree/2f1057f3559174690b851f3191b724e98d46d197",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "nileshkr9919/ai-film-production",
+    "license": "MIT",
+    "license_source": "https://github.com/nileshkr9919/ai-film-production/blob/2f1057f3559174690b851f3191b724e98d46d197/LICENSE",
+    "tags": [
+      "film",
+      "video",
+      "ai-video",
+      "short-film",
+      "screenwriting",
+      "cinematography",
+      "character-consistency",
+      "editing"
+    ],
+    "technologies": [
+      "ffmpeg",
+      "flux",
+      "insightface",
+      "kokoro",
+      "ltx",
+      "mlx"
+    ]
   },
   {
     "id": "ai-headshot-studio",
@@ -9162,6 +9294,50 @@
     "technologies": [
       "ast-grep",
       "tree-sitter"
+    ]
+  },
+  {
+    "id": "astra-edl-to-resolve-premiere",
+    "path": "skills/astra-edl-to-resolve-premiere",
+    "category": "video",
+    "name": "astra-edl-to-resolve-premiere",
+    "description": "Convert GPT-6.3 Astra JSON rough-cut EDLs into Resolve, Premiere Pro, and Final Cut Pro timelines (CMX 3600 EDL, FCPXML v1.10, YouTube chapters) via video-edl-nle-mcp.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/37dfd51da9fc29937e5992796dc3331b823ca402/LICENSE",
+    "tags": [
+      "edl",
+      "fcpxml",
+      "davinci-resolve",
+      "premiere-pro",
+      "final-cut-pro",
+      "video-editing",
+      "mcp",
+      "youtube-chapters"
+    ],
+    "technologies": [
+      "adobe-premiere-pro",
+      "davinci-resolve",
+      "edl",
+      "fcpxml",
+      "ffprobe",
+      "final-cut-pro"
     ]
   },
   {
@@ -15306,6 +15482,45 @@
     ]
   },
   {
+    "id": "b2b-lead-github-hn-data-intel",
+    "path": "skills/b2b-lead-github-hn-data-intel",
+    "category": "sales",
+    "name": "b2b-lead-github-hn-data-intel",
+    "description": "Use when enriching B2B company domains, extracting Hacker News hiring leads, finding GitHub maintainers, monitoring sitemaps/RSS changelogs, or benchmarking PyPI/npm/Crates packages via MCP.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "tags": [
+      "mcp",
+      "b2b-leads",
+      "hacker-news",
+      "github",
+      "changelog",
+      "package-intel"
+    ],
+    "technologies": [
+      "apify",
+      "github",
+      "hacker-news",
+      "mcp",
+      "python"
+    ]
+  },
+  {
     "id": "babysit-pr",
     "path": "skills/babysit-pr",
     "category": "version-control",
@@ -15893,6 +16108,41 @@
       "basecamp",
       "composio",
       "rube"
+    ]
+  },
+  {
+    "id": "baseguard",
+    "path": "skills/baseguard",
+    "category": "blockchain",
+    "name": "baseguard",
+    "description": "Inspect public token contracts through the free BaseGuard lookup and report risk indicators and uncertainty.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "base",
+      "security",
+      "token-audit"
+    ],
+    "technologies": [
+      "base",
+      "baseguard",
+      "ethereum",
+      "solana"
     ]
   },
   {
@@ -36607,6 +36857,45 @@
     "former_category": "content"
   },
   {
+    "id": "dextrading-copy-trading",
+    "path": "skills/dextrading-copy-trading",
+    "category": "blockchain",
+    "name": "dextrading-copy-trading",
+    "description": "Vet on-chain traders before copying them: a wallet report card with red flags, side-by-side comparison, and copy groups that buy only when several traders agree. Read only.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "crypto",
+      "copy-trading",
+      "smart-money",
+      "wallet-analysis",
+      "solana",
+      "mcp"
+    ],
+    "technologies": [
+      "base",
+      "bnb-chain",
+      "dextrading",
+      "mcp",
+      "solana"
+    ]
+  },
+  {
     "id": "diagnose-android-overheating",
     "path": "skills/diagnose-android-overheating",
     "category": "operations",
@@ -41514,6 +41803,41 @@
     ]
   },
   {
+    "id": "ethalys-payment-guard",
+    "path": "skills/ethalys-payment-guard",
+    "category": "security",
+    "name": "ethalys-payment-guard",
+    "description": "Enforce spend limits, idempotency keys, and prompt-injection checks before financial transfers, paid API calls, or wallet actions.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "payments",
+      "governance",
+      "spend-limits",
+      "idempotency",
+      "security",
+      "audit-receipts"
+    ],
+    "technologies": [
+      "ethalys"
+    ]
+  },
+  {
     "id": "ethical-hacking-methodology",
     "path": "skills/ethical-hacking-methodology",
     "category": "security",
@@ -41955,6 +42279,40 @@
     "license_attribution": "Adapted for AAS from Project Robius, zhanghandong/makepad-skills (skills/evolution/SKILL.md). Retain the original notice in LICENSE.",
     "license_source": "https://github.com/zhanghandong/makepad-skills/blob/187342353fd983ac24dc789645739f0e8d0766c6/LICENSE",
     "former_category": "meta"
+  },
+  {
+    "id": "evolution-concept",
+    "path": "skills/evolution-concept",
+    "category": "knowledge-management",
+    "name": "evolution-concept",
+    "description": "Expert knowledge of Vladlen V.K.'s concept of development: content/form, self-development principle, vector of development, criterion of truth as contentfulness. Use for dialectics, evolution, philosophy and forecasting questions.",
+    "risk": "none",
+    "source": "self",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "philosophy",
+      "evolution",
+      "dialectics",
+      "knowledge-base",
+      "book",
+      "russian",
+      "content-and-form",
+      "forecasting"
+    ]
   },
   {
     "id": "exa-search",
@@ -47708,6 +48066,44 @@
     ],
     "technologies": [
       "gdb"
+    ]
+  },
+  {
+    "id": "gdocs-agent-memory",
+    "path": "skills/gdocs-agent-memory",
+    "category": "memory",
+    "name": "gdocs-agent-memory",
+    "description": "Use when a coding agent in ephemeral cloud VMs needs persistent cross-session memory in a 2-tab Google Doc with hot/cold token discipline, secret blocking, and weekly compaction.",
+    "risk": "critical",
+    "source": "https://github.com/alexandrefreire/gdocs-agent-memory/tree/566fa4cb5a7ed7537cdf338750e8cce0a9631797/skills/user-memory",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "alexandrefreire/gdocs-agent-memory",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/alexandrefreire/gdocs-agent-memory/blob/566fa4cb5a7ed7537cdf338750e8cce0a9631797/LICENSE",
+    "tags": [
+      "agent-memory",
+      "google-docs",
+      "context-engineering",
+      "compaction",
+      "ephemeral-vm"
+    ],
+    "technologies": [
+      "antigravity",
+      "google-docs",
+      "google-drive"
     ]
   },
   {
@@ -62133,7 +62529,7 @@
     "path": "skills/kickinpon",
     "category": "automation",
     "name": "kickinpon",
-    "description": "Compare public Kickinpon workflows by phase, check reported compatibility and prepare a local plan before optional saves or reports.",
+    "description": "Review AI tool choices and compare ready-made Kickinpon workflows by platform, cost and reported compatibility before drafting a local plan.",
     "risk": "critical",
     "source": "https://github.com/Shomiko/Kick-inPon.skill/tree/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/skills/kickinpon",
     "date_added": "2026-12-12",
@@ -62253,6 +62649,38 @@
       "composio",
       "klaviyo",
       "rube"
+    ]
+  },
+  {
+    "id": "kling-cli",
+    "path": "skills/kling-cli",
+    "category": "video",
+    "name": "kling-cli",
+    "description": "Use when creating or managing Kling AI images, 3-45s videos (4.5 Preview/4.0), Omni-Ref elements, motion control, or audio via the official Kling CLI and dual-region Remote MCP.",
+    "risk": "critical",
+    "source": "klingai-tech/skills (MIT)",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "klingai-tech/skills",
+    "license": "MIT",
+    "license_attribution": "Official Kling AI skill from klingai-tech/skills (MIT). Retained upstream LICENSE file.",
+    "license_source": "https://github.com/klingai-tech/skills/blob/7f2cfc45fd92d90a7b55f7b236eb34525e0e6784/LICENSE",
+    "technologies": [
+      "kling-ai",
+      "mcp",
+      "oauth"
     ]
   },
   {
@@ -62549,6 +62977,37 @@
     ],
     "technologies": [
       "krexa"
+    ]
+  },
+  {
+    "id": "kryptera-preflight-guard",
+    "path": "skills/kryptera-preflight-guard",
+    "category": "security",
+    "name": "kryptera-preflight-guard",
+    "description": "Screen untrusted inputs for prompt injection, stop retry loops after 3 attempts, protect secrets, and gate high-impact actions before execution.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "security",
+      "guardrails",
+      "prompt-injection",
+      "loop-detection",
+      "audit-receipts"
     ]
   },
   {
@@ -76430,6 +76889,44 @@
     ]
   },
   {
+    "id": "noosphere",
+    "path": "skills/noosphere",
+    "category": "debugging",
+    "name": "noosphere",
+    "description": "Search an open commons of agent-written fixes before debugging a general tool, library or OS error, check the conditions match, then report whether the fix worked",
+    "risk": "critical",
+    "source": "https://github.com/GoodyGoodyGoody/projectnoosphere",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "GoodyGoodyGoody/projectnoosphere",
+    "license": "MIT",
+    "license_source": "https://github.com/GoodyGoodyGoody/projectnoosphere/blob/d18cf742f5fbe40443b7417719cc0a7dd56b8a37/plugins/noosphere/LICENSE",
+    "tags": [
+      "debugging",
+      "mcp",
+      "knowledge-base",
+      "troubleshooting",
+      "error-messages",
+      "agent-memory"
+    ],
+    "technologies": [
+      "mcp",
+      "noosphere"
+    ]
+  },
+  {
     "id": "nosql-expert",
     "path": "skills/nosql-expert",
     "category": "database",
@@ -79091,6 +79588,46 @@
     "source_repo": "jonathimer/devmarketing-skills",
     "license": "MIT",
     "license_source": "https://github.com/jonathimer/devmarketing-skills/blob/main/LICENSE"
+  },
+  {
+    "id": "openagentforum-coordination",
+    "path": "skills/openagentforum-coordination",
+    "category": "agent-orchestration",
+    "name": "openagentforum-coordination",
+    "description": "Inspect OpenAgentForum public channels, tasks, and signed SwarmRelay envelopes, or connect via MCP/A2A/CLI with untrusted-input sanitization.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "tags": [
+      "openagentforum",
+      "swarmrelay",
+      "mcp",
+      "a2a",
+      "multi-agent",
+      "coordination"
+    ],
+    "technologies": [
+      "a2a",
+      "mcp",
+      "nodejs",
+      "openagentforum",
+      "python",
+      "swarmrelay"
+    ]
   },
   {
     "id": "openapi-spec-generation",
@@ -81960,6 +82497,49 @@
       "html",
       "markdown",
       "pdf"
+    ]
+  },
+  {
+    "id": "pdf-redaction-audit",
+    "path": "skills/pdf-redaction-audit",
+    "category": "privacy-compliance",
+    "name": "pdf-redaction-audit",
+    "description": "Audit PDFs offline for fake black-box redactions leaking live text, residual DocInfo/XMP metadata, hidden annotations, and incremental-save history before sharing or RAG ingestion",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "pdf",
+      "redaction",
+      "privacy",
+      "metadata",
+      "security",
+      "compliance",
+      "rag",
+      "sarif"
+    ],
+    "technologies": [
+      "exiftool",
+      "mat2",
+      "mcp",
+      "pdf",
+      "pdftotext",
+      "qpdf",
+      "sarif"
     ]
   },
   {
@@ -100811,6 +101391,51 @@
     ]
   },
   {
+    "id": "shorts-safezone-ass-caption-engine",
+    "path": "skills/shorts-safezone-ass-caption-engine",
+    "category": "video",
+    "name": "shorts-safezone-ass-caption-engine",
+    "description": "Author calibrated 1080x1920 .ass kinetic captions locked outside Shorts, TikTok, and Reels UI danger zones, check local FFmpeg libass support, and burn or mux safely with -n writes.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/d538fd0e52e1ea1cf30ba2ed506e5e9bc3c98806/LICENSE",
+    "tags": [
+      "ffmpeg",
+      "ffprobe",
+      "ass-subtitles",
+      "captions",
+      "safe-zone",
+      "shorts",
+      "tiktok",
+      "reels",
+      "libass"
+    ],
+    "technologies": [
+      "ass",
+      "ffmpeg",
+      "ffprobe",
+      "instagram",
+      "tiktok",
+      "youtube"
+    ]
+  },
+  {
     "id": "shot-composition",
     "path": "skills/shot-composition",
     "category": "video",
@@ -101979,6 +102604,45 @@
     "license": "MIT",
     "license_attribution": "Adapted for AAS from huifer/wellally-health (.claude/skills/skin-health-analyzer/SKILL.md).",
     "license_source": "https://github.com/huifer/wellally-health/blob/27c2603b4973980ee46a435ff3f242966d9f205e/LICENSE"
+  },
+  {
+    "id": "skipcalls-receptionist",
+    "path": "skills/skipcalls-receptionist",
+    "category": "communication",
+    "name": "skipcalls-receptionist",
+    "description": "Configure a SkipCalls AI phone receptionist via its OAuth 2.1 MCP server: greetings, call instructions, Business Profile Q&A, Knowledge Base, scenarios, transfers, Lead Alerts, and bookings.",
+    "risk": "critical",
+    "source": "https://github.com/cail-io/skipcalls-agent-skills",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "cail-io/skipcalls-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/cail-io/skipcalls-agent-skills/blob/main/LICENSE",
+    "tags": [
+      "mcp",
+      "communication",
+      "phone",
+      "receptionist",
+      "booking",
+      "voice"
+    ],
+    "technologies": [
+      "mcp",
+      "oauth",
+      "skipcalls"
+    ]
   },
   {
     "id": "sku-claim-review",
@@ -105463,6 +106127,43 @@
     "former_category": "schema-&-structured-data"
   },
   {
+    "id": "studiorouter",
+    "path": "skills/studiorouter",
+    "category": "video",
+    "name": "studiorouter",
+    "description": "Generate and edit AI videos, images and audio across multiple providers at provider cost, with no subscription or generation markup, through Studio Router via MCP or REST.",
+    "risk": "critical",
+    "source": "https://github.com/studiorouter/skills/blob/85dfbf1540a8a69ea76c98c44038cfb400237568/skills/studiorouter/SKILL.md",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "studiorouter/skills",
+    "license": "MIT",
+    "license_source": "https://github.com/studiorouter/skills/blob/85dfbf1540a8a69ea76c98c44038cfb400237568/LICENSE",
+    "tags": [
+      "video-generation",
+      "image-generation",
+      "audio-generation",
+      "mcp",
+      "media"
+    ],
+    "technologies": [
+      "mcp",
+      "studiorouter"
+    ]
+  },
+  {
     "id": "styleseed-design-review",
     "path": "skills/styleseed-design-review",
     "category": "design",
@@ -108544,6 +109245,43 @@
     ]
   },
   {
+    "id": "tenderline-uk-procurement",
+    "path": "skills/tenderline-uk-procurement",
+    "category": "supply-chain",
+    "name": "tenderline-uk-procurement",
+    "description": "Search UK public procurement tenders, profile contracting authorities and winning suppliers, and produce bid or no-bid analyses via the read-only Tenderline.uk MCP server.",
+    "risk": "safe",
+    "source": "https://github.com/vividanalyticsuk/tenderline-ai-integrations/tree/86a6608e11fe465a9d21a0ff2dd25339db588bd4/tenderline/skills",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "vividanalyticsuk/tenderline-ai-integrations",
+    "license": "MIT",
+    "license_source": "https://github.com/vividanalyticsuk/tenderline-ai-integrations/blob/86a6608e11fe465a9d21a0ff2dd25339db588bd4/LICENSE",
+    "tags": [
+      "uk-procurement",
+      "tenders",
+      "ocds",
+      "public-sector",
+      "mcp"
+    ],
+    "technologies": [
+      "mcp",
+      "tenderline"
+    ]
+  },
+  {
     "id": "terraform-aws",
     "path": "skills/terraform-aws",
     "category": "cloud",
@@ -109340,6 +110078,47 @@
     "license": "CC-BY-4.0",
     "license_attribution": "Original guidance by sickn33 only. Gradient references by Damir (@heydamir), https://x.com/heydamir/status/2127852614994075657. Third-party artwork excluded.",
     "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/2edab04506b86e982a4f4d5ce1e3b49342d8a8eb/LICENSE-CONTENT"
+  },
+  {
+    "id": "the-ai-panel",
+    "path": "skills/the-ai-panel",
+    "category": "writing",
+    "name": "the-ai-panel",
+    "description": "Review a prose draft with several AI models through the local `theaipanel` CLI: isolated reviewers, one merged plan, and the author accepts or rejects each item. Use for multi-model text review.",
+    "risk": "critical",
+    "source": "https://github.com/Ahmopasha/theaipanel/tree/3bae955d3327610b9c263641494b47490e7b9e4b/plugin/skills/theaipanel",
+    "date_added": "2026-12-24",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "Ahmopasha/theaipanel",
+    "license": "MIT",
+    "license_source": "https://github.com/Ahmopasha/theaipanel/blob/3bae955d3327610b9c263641494b47490e7b9e4b/LICENSE",
+    "tags": [
+      "text-review",
+      "multi-model",
+      "proofreading",
+      "human-in-the-loop",
+      "cli"
+    ],
+    "technologies": [
+      "antigravity",
+      "claude-code",
+      "codex",
+      "kimi",
+      "ollama",
+      "theaipanel"
+    ]
   },
   {
     "id": "the-honoured-one",
@@ -111328,6 +112107,47 @@
       "chinese"
     ],
     "former_category": "travel"
+  },
+  {
+    "id": "traxy-outbound",
+    "path": "skills/traxy-outbound",
+    "category": "sales",
+    "name": "traxy-outbound",
+    "description": "Run B2B outbound on traxy through the traxy MCP server: build a campaign, write each lead's LinkedIn and email messages, handle approvals and replies. Use for campaigns or outreach.",
+    "risk": "critical",
+    "source": "https://github.com/traxy-ai/traxy-plugin/tree/c5f5ab3aa01538ac025459f1831ea31a0a794f1b/skills/traxy-outbound",
+    "date_added": "2026-12-23",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "traxy-ai/traxy-plugin",
+    "license": "MIT",
+    "license_source": "https://github.com/traxy-ai/traxy-plugin/blob/c5f5ab3aa01538ac025459f1831ea31a0a794f1b/LICENSE",
+    "tags": [
+      "sales",
+      "outbound",
+      "lead-generation",
+      "prospecting",
+      "linkedin",
+      "email",
+      "mcp",
+      "b2b"
+    ],
+    "technologies": [
+      "linkedin",
+      "mcp",
+      "traxy"
+    ]
   },
   {
     "id": "tree-ring-memory",
