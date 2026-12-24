@@ -129,7 +129,7 @@ configuration. Use `--scope project` for a project configuration.
 
 ```sh
 aas update --host codex --scope user --config "$HOME/.codex/config.toml" \
-  --cache-root "$HOME/.aas/cache" --backup-dir "$HOME/.aas/backups"
+  --cache-root "$HOME/.cache/aas" --backup-dir "$HOME/.aas/backups"
 ```
 
 Review the previous runtime, target version, GitHub commit and paths.
