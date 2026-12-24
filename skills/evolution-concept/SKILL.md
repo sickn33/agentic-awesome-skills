@@ -1,6 +1,6 @@
 ---
 name: evolution-concept
-description: "Expert knowledge of Vladlen V.K.'s concept of evolutionary development (content/form, self-development principle, vector of development, spiral-cyclic nature of the world, criterion of truth as contentfulness, world constants π, Φ, e). Use for questions on dialectics, evolution, philosophy of development and forecasting."
+description: "Expert knowledge of Vladlen V.K.'s concept of development: content/form, self-development principle, vector of development, criterion of truth as contentfulness. Use for dialectics, evolution, philosophy and forecasting questions."
 category: knowledge
 risk: none
 source: self
