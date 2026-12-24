@@ -21,12 +21,13 @@ function parseArgs(argv) {
 async function main() {
   const root = path.resolve(__dirname, "../..");
   const { cacheRoot, catalogDigest } = parseArgs(process.argv.slice(2));
+  const updateNotice = require("../lib/aas-v1/updates/notices").readNotice(require("../../package.json").version);
   const catalogResolver = createVerifiedCatalogResolver({ cacheRoot, bundledRoot: root });
-  if (!catalogDigest) return runStdio(new McpServer({ root, catalogResolver }));
+  if (!catalogDigest) return runStdio(new McpServer({ updateNotice, root, catalogResolver }));
   const catalog = await catalogResolver(catalogDigest);
   if (!catalog || (catalog.catalogRelease && !compatible(catalog.catalogRelease, require(path.join(root, "package.json")).version)))
     throw new Error("Pinned catalog unavailable or incompatible");
-  runStdio(new McpServer({ root: catalog.sourceRoot || root, catalog, catalogResolver }));
+  runStdio(new McpServer({ updateNotice, root: catalog.sourceRoot || root, catalog, catalogResolver }));
 }
 if (require.main === module) main().catch(() => {
   process.stderr.write("AAS MCP startup failed (details redacted)\n");

@@ -80,6 +80,75 @@ AAS MCP does not scan the repository and does not decide which skills are best. 
 
 For independent catalog updates, explicit offline pins and rollback, see [catalog revisions](catalog-revisions.md).
 
+## Update local Core
+
+Older installations cannot announce this feature. Watch **Releases** on
+[GitHub](https://github.com/sickn33/agentic-awesome-skills/releases) or check
+the README. If `aas update` is missing, [prepare a new release checkout](getting-started.md#prepare-the-github-release-checkout)
+alongside your current one. Run `node tools/bin/aas.js` from that checkout
+where the examples use `aas`. Keep your old checkout and runtime for recovery.
+
+```sh
+aas update --check
+aas update --notifications on
+aas update --notifications off
+```
+
+The explicit check compares the running CLI package with the latest stable
+release. It works with notifications off. Bare `aas update` also explains how
+to preview a specific host. Neither installs anything. A catalog revision,
+a stack pin and the MCP protocol version are separate from the package version.
+
+Notifications are off by default. Enabling them lets successful CLI runs
+start a background check at most once per 24 hours per home, including
+failed attempts. There is no scheduled service. The only notice request
+is a GET to `https://aaskills.tech/updates/latest.json` with fixed headers,
+no query, local version, project, search text or identifier. The site sees
+normal network information such as your IP. Offline failures are silent.
+Settings, attempt time and cached results live in `~/.aas/updates`.
+The CLI reports a cached update once per version and severity on stderr.
+Local MCP only reads the cache at startup. Clients may show or deduplicate
+the optional `initialize` result field `_meta["aaskills.tech/update"]` by
+version and level. MCP never checks the network or changes files. Turning
+notifications off hides cached notices on the next launch.
+
+### Preview and approve one host
+
+Use Node 22+, Git and npm. Choose the exact existing entry created by
+`aas mcp configure`. Supply the same Node executable and cache path, and
+a private backup directory. For Claude use `--host claude` with its JSON
+configuration. Use `--scope project` for a project configuration.
+
+```sh
+aas update --host codex --scope user --config "$HOME/.codex/config.toml" \
+  --cache-root "$HOME/.aas/cache" --backup-dir "$HOME/.aas/backups"
+```
+
+Review the previous runtime, target version, GitHub commit and paths.
+Repeat that command with `--approve` followed by the returned
+`approvalDigest` only if you intend to move that exact runtime pin.
+Changed plans require a fresh preview. Custom launches, disabled entries,
+explicit catalog pins and downgrades are excluded. Review a pinned catalog
+separately before using the existing configure workflow.
+
+Preview queries GitHub for the stable release and tag. Approval downloads a
+shallow Git checkout, checks its commit and tree, and installs lockfile-pinned
+dependencies from the npm registry with lifecycle scripts disabled. The AAS
+package itself comes from GitHub. Trust depends on the official repository
+and HTTPS. No independent publisher signature is claimed. The installer
+checks the runtime files and promotes a separate immutable cache entry.
+It backs up the config, changes only the selected AAS entry and probes MCP
+initialization and tool discovery. Restart the host and verify the tools in
+a new session. Use `node` with the returned `cli` path to run the new CLI.
+The original checkout, global commands and other hosts remain unchanged.
+
+On a failed probe the updater restores the previous bytes unless the file
+changed concurrently. For manual recovery, quit the host, compare the
+returned `backupPath` with the current configuration and preserve any newer
+edits. Restore the prior AAS command and arguments from that private backup,
+or restore the whole file if nothing else changed. Restart the host.
+Keep backups private because they may include unrelated credentials.
+
 ## Configure the local MCP
 
 [Prepare the GitHub release checkout](getting-started.md#prepare-the-github-release-checkout) and keep `AAS_SOURCE` set. In a bash or zsh terminal, preview configuration for Codex:
