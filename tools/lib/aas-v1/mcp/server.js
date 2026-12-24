@@ -700,6 +700,7 @@ class McpServer {
     this.root = options.root || path.resolve(__dirname, "../../../..");
     this.catalog = options.catalog || core.loadBundledCatalog({ lockSkillIds: true, root: this.root });
     this.topicLookup = options.topicLookup;
+    this.updateNotice = options.updateNotice;
     this.catalogResolver = options.catalogResolver || (async (digest) => (digest === this.catalog.digest ? this.catalog : null));
     this.initializeAccepted = false;
     this.initialized = false;
@@ -881,7 +882,8 @@ class McpServer {
       capabilities: { tools: {}, resources: {} },
       serverInfo: { name: "agentic-awesome-skills", version: core.coreVersion },
       instructions: `Local read-only AAS catalog. ${SEARCH_NAVIGATION} ${TOPIC_DISCOVERY_GUIDANCE}\n\nFor project stack composition only:\n${AGENT_SELECTION_CONTRACT} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
-      _meta: versionFields(this.catalog),
+      _meta: { ...versionFields(this.catalog),
+        ...(this.updateNotice ? { "aaskills.tech/update": this.updateNotice } : {}) },
     });
   }
 

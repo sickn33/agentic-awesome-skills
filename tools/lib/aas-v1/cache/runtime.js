@@ -40,7 +40,7 @@ const RUNTIME_ASSET_DIRECTORIES = Object.freeze(["tools/lib/aas-v1", "data/aas-v
 const CHECKOUT_SKILL_ALIASES = new Map([["skills/pdf", "pdf-official"], ["skills/xlsx", "xlsx-official"]]);
 
 function allowedRuntimeAsset(relativePath) {
-  return REQUIRED_RUNTIME_FILES.includes(relativePath)
+  return relativePath === "tools/bin/aas.js" || REQUIRED_RUNTIME_FILES.includes(relativePath)
     || RUNTIME_ASSET_DIRECTORIES.some((directory) => relativePath.startsWith(`${directory}/`))
     || relativePath.startsWith("node_modules/");
 }
@@ -373,7 +373,7 @@ async function inspectLocalRuntimeCheckout({ sourceRoot, version }) {
   if (metadata.version !== packageVersion) {
     throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime checkout package version does not match the requested version");
   }
-  for (const relative of REQUIRED_RUNTIME_FILES) {
+  for (const relative of [...REQUIRED_RUNTIME_FILES, "tools/bin/aas.js"]) {
     if (relative === "package.json" || RUNTIME_ASSET_DIRECTORIES.some((directory) => relative.startsWith(`${directory}/`))) continue;
     const stat = await assetStat(relative);
     if (stat) await readAsset(relative, stat);

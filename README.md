@@ -67,6 +67,8 @@ Agentic Awesome Skills is a library of 3,925+ installable skills for AI coding a
 
 [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases/latest) include AAS Core and its catalog. [Prepare a release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) to run Core locally. npm publication of `aas_core` is permanently disabled.
 
+**Already running Core locally?** Watch [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases) or run `aas update --check` with an update-capable CLI. [Preview an update or opt in to local notices](docs/users/aas-core.md#update-local-core). Automatic checks are off by default. Updates always require approval.
+
 This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unreleased) require a later release.
 
 </details>
