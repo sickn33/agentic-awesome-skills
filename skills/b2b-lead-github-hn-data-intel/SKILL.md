@@ -1,7 +1,7 @@
 ---
 name: b2b-lead-github-hn-data-intel
 description: "Use when enriching B2B company domains, extracting Hacker News hiring leads, finding GitHub maintainers, monitoring sitemaps/RSS changelogs, or benchmarking PyPI/npm/Crates packages via MCP."
-category: None
+category: automation
 technologies: [python, mcp, apify]
 risk: none
 source: self
