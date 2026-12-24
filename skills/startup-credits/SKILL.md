@@ -75,7 +75,11 @@ When the user wants everything they can get, or is still choosing a tool:
 
 ### 4. Answer
 
-One row per tool: what it gives, whether this company can have it, and the next step with the link to its page.
+One row per tool: what it gives, whether this company can have it, and the next step. Make the program's name a link to its page in the result, where the user can check the terms and the way to apply:
+
+```text
+| Sentry | [Sentry for Startups](https://startupperks.co/programs/sentry-for-startups): up to $5,000 in credits | Yes, under 2 years old and new to paying for Sentry | Apply |
+```
 
 - State the tier this company would reach, not the headline maximum.
 - When it does not qualify, say why (needs an investor, new customers only, too old, wrong country).
@@ -95,8 +99,8 @@ Observed on 24 December 2026, shortened:
 
 | Tool | What it gives | Can this company have it? |
 |---|---|---|
-| Sentry | Up to $5,000 in credits | Yes, any startup |
-| Neon | Up to $1,000 for self-funded teams | Yes. The $200,000 tier needs investors or an accelerator |
+| Sentry | Up to $5,000 in credits for 12 months | Yes, under 2 years old and under $5M raised |
+| Neon | Up to $1,000 in credits for 12 months | Yes, on the self-funded track |
 | Stripe | Startup program with fee waivers | No, it needs investors or an accelerator |
 
 ## Limitations
