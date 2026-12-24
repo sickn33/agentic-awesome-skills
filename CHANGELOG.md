@@ -38,6 +38,53 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.3.0] - 2026-12-24 - "From Storyboard to Final Cut"
+
+Plan a short film, turn a rough cut into an editable timeline and place captions where viewers can read them. This release adds 21 skills for a total of 3,946 and introduces optional update notices for local AAS Core.
+
+### New skills
+
+- Plan shots and dialogue with `ai-film-production`, generate clips with `kling-cli` or `studiorouter`, and render architectural views with `3dstudio-ai-render` ([#3541](https://github.com/sickn33/agentic-awesome-skills/pull/3541), [#3561](https://github.com/sickn33/agentic-awesome-skills/pull/3561), [#3551](https://github.com/sickn33/agentic-awesome-skills/pull/3551), [#3542](https://github.com/sickn33/agentic-awesome-skills/pull/3542)).
+- Bring rough cuts into an editor with `astra-edl-to-resolve-premiere` and keep captions clear of player controls with `shorts-safezone-ass-caption-engine` ([#3552](https://github.com/sickn33/agentic-awesome-skills/pull/3552), [#3549](https://github.com/sickn33/agentic-awesome-skills/pull/3549)).
+- Check redactions with `pdf-redaction-audit`, inspect skill bundles with `agent-skill-security-audit` and screen proposed actions with `kryptera-preflight-guard` ([#3559](https://github.com/sickn33/agentic-awesome-skills/pull/3559), [#3548](https://github.com/sickn33/agentic-awesome-skills/pull/3548), [#3550](https://github.com/sickn33/agentic-awesome-skills/pull/3550)).
+- Review payment limits with `ethalys-payment-guard`, inspect token risk signals with `baseguard` and compare historical wallet results with `dextrading-copy-trading` ([#3550](https://github.com/sickn33/agentic-awesome-skills/pull/3550), [#3562](https://github.com/sickn33/agentic-awesome-skills/pull/3562), [#3558](https://github.com/sickn33/agentic-awesome-skills/pull/3558)).
+- Compare draft feedback with `the-ai-panel`, organize notes with `gdocs-agent-memory` and explore a philosophical model of development with `evolution-concept` ([#3545](https://github.com/sickn33/agentic-awesome-skills/pull/3545), [#3546](https://github.com/sickn33/agentic-awesome-skills/pull/3546), [#3557](https://github.com/sickn33/agentic-awesome-skills/pull/3557)).
+- Find reported fixes with `noosphere` and inspect public tasks and message structure with `openagentforum-coordination` ([#3543](https://github.com/sickn33/agentic-awesome-skills/pull/3543), [#3556](https://github.com/sickn33/agentic-awesome-skills/pull/3556)).
+- Search UK tenders with `tenderline-uk-procurement`, research companies with `b2b-lead-github-hn-data-intel`, draft outreach with `traxy-outbound` and configure call handling with `skipcalls-receptionist` ([#3547](https://github.com/sickn33/agentic-awesome-skills/pull/3547), [#3555](https://github.com/sickn33/agentic-awesome-skills/pull/3555), [#3540](https://github.com/sickn33/agentic-awesome-skills/pull/3540), [#3544](https://github.com/sickn33/agentic-awesome-skills/pull/3544)).
+
+### Improvements
+
+- Check local AAS Core updates with `aas update --check`, preview changes and verify an upgrade before switching versions ([#3563](https://github.com/sickn33/agentic-awesome-skills/pull/3563)).
+- Find `kickinpon` when comparing ready-made workflows by platform and cost ([#3553](https://github.com/sickn33/agentic-awesome-skills/pull/3553)).
+
+### Security and distribution
+
+- Update Axios to 1.22.0 in the Node.js starter for `whatsapp-cloud-api` ([#3564](https://github.com/sickn33/agentic-awesome-skills/pull/3564)).
+- Browse 3,946 skills by task and technology. Hosted Core can open 3,512 of them. The other 434 have catalog listings with links to their source.
+
+### Contributors
+
+- @m-yusufuysal ([#3562](https://github.com/sickn33/agentic-awesome-skills/pull/3562))
+- @klingai-developer ([#3561](https://github.com/sickn33/agentic-awesome-skills/pull/3561))
+- @chatjesus ([#3559](https://github.com/sickn33/agentic-awesome-skills/pull/3559))
+- @harrywalkr ([#3558](https://github.com/sickn33/agentic-awesome-skills/pull/3558))
+- @wladlenvk-crypto ([#3557](https://github.com/sickn33/agentic-awesome-skills/pull/3557))
+- @bergvictor ([#3556](https://github.com/sickn33/agentic-awesome-skills/pull/3556))
+- @chenzhiwei951 ([#3555](https://github.com/sickn33/agentic-awesome-skills/pull/3555))
+- @Shomiko ([#3553](https://github.com/sickn33/agentic-awesome-skills/pull/3553))
+- @rhinorescuejason-cpu ([#3552](https://github.com/sickn33/agentic-awesome-skills/pull/3552), [#3549](https://github.com/sickn33/agentic-awesome-skills/pull/3549))
+- @r-sargento ([#3551](https://github.com/sickn33/agentic-awesome-skills/pull/3551))
+- @KrypteraGP ([#3550](https://github.com/sickn33/agentic-awesome-skills/pull/3550))
+- @odb-curator ([#3548](https://github.com/sickn33/agentic-awesome-skills/pull/3548))
+- @turmyshevd ([#3547](https://github.com/sickn33/agentic-awesome-skills/pull/3547))
+- @alexandrefreire ([#3546](https://github.com/sickn33/agentic-awesome-skills/pull/3546))
+- @Ahmopasha ([#3545](https://github.com/sickn33/agentic-awesome-skills/pull/3545))
+- @Hormold ([#3544](https://github.com/sickn33/agentic-awesome-skills/pull/3544))
+- @GoodyGoodyGoody ([#3543](https://github.com/sickn33/agentic-awesome-skills/pull/3543))
+- @samkostabi ([#3542](https://github.com/sickn33/agentic-awesome-skills/pull/3542))
+- @nileshkr9919 ([#3541](https://github.com/sickn33/agentic-awesome-skills/pull/3541))
+- @ben-windmill ([#3540](https://github.com/sickn33/agentic-awesome-skills/pull/3540))
+
 ## [23.2.0] - 2026-12-23 - "Twelve new skills and search by task and technology"
 
 The catalog grows from 3,913 to 3,925 skills. Search by what you want to do, then narrow the results by the tool or language you use. For example, choose Animation and Blender to find motion guides, or choose Blender alone to explore every related task.
