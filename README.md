@@ -124,6 +124,15 @@ If a skill saved you time, you can help us review new submissions, test the tool
       Give your AI agents access to live web data and search results with Thordata's Web Scraper API, SERP API, and MCP Server. <a href="https://www.thordata.com/?ls=AAS&amp;lk=AAS-GitHub-README">Explore&nbsp;Thordata&nbsp;→</a>
     </td>
   </tr>
+  <tr>
+    <td align="center">
+      <a href="https://crawlbase.com/?utm_source=agentic-awesome-skills&amp;utm_medium=sponsorship&amp;utm_campaign=aas_2026_12&amp;utm_content=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/crawlbase-dark.svg"><img src="assets/crawlbase-light.svg" width="142" alt="Crawlbase"></picture></a>
+    </td>
+    <td>
+      <strong>Crawlbase: Live web data for AI agents</strong><br>
+      Give Claude, Cursor and any MCP agent live web pages as clean markdown, with JavaScript rendering and anti-bot handling built in. 5,000 free requests, no credit card. <a href="https://crawlbase.com/?utm_source=agentic-awesome-skills&amp;utm_medium=sponsorship&amp;utm_campaign=aas_2026_12&amp;utm_content=readme">Start&nbsp;free&nbsp;→</a>
+    </td>
+  </tr>
 </table>
 
 <table>
