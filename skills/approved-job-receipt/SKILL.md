@@ -4,7 +4,7 @@ description: "Use when a TypeScript app needs a human-approved Vercel AI SDK too
 category: backend
 technologies: [sqlite, typescript, vercel-ai-sdk]
 risk: critical
-source: https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/skills/approved-job-receipt
+source: https://github.com/primitivesystemsdev/examples/tree/88a358863c51de473dd27d9909e90fe5edd42bec/skills/approved-job-receipt
 source_repo: primitivesystemsdev/examples
 upstream_commit: fceb35aa7c98e2a50b927c4b143e514a0c793ff1
 source_type: community
@@ -85,4 +85,4 @@ Use synthetic data by default. Confirm scope before migrations, installs or depl
 
 ## Sources and related skills
 
-Adapted from [Primitive Systems' approved-job-receipt](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/skills/approved-job-receipt) under the [MIT license](LICENSE). The [AI SDK 7 example](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/ai-sdk-worker) demonstrates the remote claim and read path. Use `bullmq-specialist` for BullMQ-specific queue handling.
+The original import is recorded in `source`. This revision follows [Primitive Systems' approved-job-receipt](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/skills/approved-job-receipt) under the [MIT license](LICENSE). The [AI SDK 7 example](https://github.com/primitivesystemsdev/examples/tree/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/ai-sdk-worker) demonstrates the remote claim and read path. Use `bullmq-specialist` for BullMQ-specific queue handling.
