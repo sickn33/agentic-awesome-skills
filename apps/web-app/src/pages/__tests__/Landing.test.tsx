@@ -14,6 +14,20 @@ describe('Core product homepage', () => {
     expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai/?ref=waktwvfb');
   });
 
+  it('uses the direct Crawlbase homepage link on the logo, title and CTA', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const url = 'https://crawlbase.com/?utm_source=aaskills.tech&utm_medium=sponsorship&utm_campaign=aas_2026_12&utm_content=homepage';
+    const links = [
+      screen.getByRole('link', { name: 'Crawlbase' }),
+      screen.getByRole('link', { name: 'Crawlbase: Live web data for AI agents. 5,000 free requests.' }),
+    ];
+    expect(screen.getByAltText('Crawlbase').closest('a')).toBe(links[0]);
+    for (const link of [...links, screen.getByRole('link', { name: 'Start free →' })]) {
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
   it('links both Thordata controls to the Homepage campaign', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Homepage';
