@@ -38,6 +38,52 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.4.0] - 2026-12-25 - "Before You Hit Send"
+
+Check a citation before submitting a paper, inspect a tool before connecting it and catch a bad splice before sharing a video. This release adds 21 skills for a total of 3,967.
+
+### New skills
+
+- Check references with `doi-bibtex-retraction-audit` and review how AI crawlers see a site with `ai-crawler-robots-audit`.
+- Screen MCP configurations with `mcp-security-check`, inspect public repositories with `verifeed-skillguard` and review local CLI usage with `ai-cli-doctor`.
+- Choose a name with `domain-name-finder`, look up benefits with `startup-credits` and compare historical snapshots with `timemoat`.
+- Review a commit with `git-sync-push`, deploy with `boxfor-deploy` and measure game bots with `asha-arena`.
+- Route image, video and audio requests through `kling-ai` and its three generation skills. Check rendered drafts with `astra-rendered-draft-av-review`.
+- Use brand fonts with `fontsona-brand-fonts`, prepare network-specific posts with `postey-social-media-manager` and explore personal styling with `facial-anthropometry-norms`.
+- Review booking safeguards with `ai-travel-booking-safety` and check quotes and confirmation steps with `silent-exchange-swap`.
+
+### Improvements
+
+- Parse tags consistently across 15 guides ([#3594](https://github.com/sickn33/agentic-awesome-skills/pull/3594)) and use placeholders for Nano settlement examples ([#3606](https://github.com/sickn33/agentic-awesome-skills/pull/3606)).
+- Keep Cinetic’s Remotion packages aligned and update StageShow’s optional local proxy ([#3613](https://github.com/sickn33/agentic-awesome-skills/pull/3613)).
+
+### Security and distribution
+
+- Restrict cross-origin access in the FastAPI examples ([#3569](https://github.com/sickn33/agentic-awesome-skills/pull/3569), [#3593](https://github.com/sickn33/agentic-awesome-skills/pull/3593)) and update React Router in the web catalog ([#3576](https://github.com/sickn33/agentic-awesome-skills/pull/3576)).
+- Add Crawlbase to the sponsor listings ([#3597](https://github.com/sickn33/agentic-awesome-skills/pull/3597)) and streamline validation scheduling ([#3604](https://github.com/sickn33/agentic-awesome-skills/pull/3604)).
+
+### Contributors
+
+- @gokhan-kurt ([#3611](https://github.com/sickn33/agentic-awesome-skills/pull/3611))
+- @NorthlineSystems ([#3610](https://github.com/sickn33/agentic-awesome-skills/pull/3610))
+- @lewis-hue ([#3609](https://github.com/sickn33/agentic-awesome-skills/pull/3609))
+- @lxsolutions ([#3608](https://github.com/sickn33/agentic-awesome-skills/pull/3608))
+- @ChiZhangcn ([#3607](https://github.com/sickn33/agentic-awesome-skills/pull/3607))
+- @dhyabi2 ([#3606](https://github.com/sickn33/agentic-awesome-skills/pull/3606))
+- @founden-bot ([#3605](https://github.com/sickn33/agentic-awesome-skills/pull/3605), [#3566](https://github.com/sickn33/agentic-awesome-skills/pull/3566))
+- @formtracklabs ([#3603](https://github.com/sickn33/agentic-awesome-skills/pull/3603))
+- @klingai-developer ([#3596](https://github.com/sickn33/agentic-awesome-skills/pull/3596))
+- @posteyai ([#3595](https://github.com/sickn33/agentic-awesome-skills/pull/3595))
+- @Bella-rab ([#3594](https://github.com/sickn33/agentic-awesome-skills/pull/3594), [#3593](https://github.com/sickn33/agentic-awesome-skills/pull/3593))
+- @wdc1209 ([#3592](https://github.com/sickn33/agentic-awesome-skills/pull/3592))
+- @bearcatty ([#3591](https://github.com/sickn33/agentic-awesome-skills/pull/3591))
+- @silentexchange ([#3590](https://github.com/sickn33/agentic-awesome-skills/pull/3590))
+- @ShuanggeAI ([#3589](https://github.com/sickn33/agentic-awesome-skills/pull/3589))
+- @rhinorescuejason-cpu ([#3588](https://github.com/sickn33/agentic-awesome-skills/pull/3588))
+- @boxforai ([#3587](https://github.com/sickn33/agentic-awesome-skills/pull/3587))
+- @fengweijun-code ([#3567](https://github.com/sickn33/agentic-awesome-skills/pull/3567))
+- @Pocketaigc ([#3323](https://github.com/sickn33/agentic-awesome-skills/pull/3323))
+
 ## [23.3.0] - 2026-12-24 - "From Storyboard to Final Cut"
 
 Plan a short film, turn a rough cut into an editable timeline and place captions where viewers can read them. This release adds 21 skills for a total of 3,946 and introduces optional update notices for local AAS Core.

@@ -112,6 +112,7 @@
     "ai-audiobook-narration": "audio",
     "ai-behavior-trees-utility-ai": "game-development",
     "ai-blog-intro-writer": "writing",
+    "ai-cli-doctor": "llm-development",
     "ai-code-generation-guardrails": "code-quality",
     "ai-code-review-triage": "code-quality",
     "ai-coding-agent-guardrails": "security",
@@ -119,6 +120,7 @@
     "ai-content-detector": "writing",
     "ai-content-improver": "writing",
     "ai-content-outline-generator": "writing",
+    "ai-crawler-robots-audit": "seo",
     "ai-dev-jobs-mcp": "career-jobs",
     "ai-engineer": "llm-development",
     "ai-engineering-toolkit": "llm-development",
@@ -154,6 +156,7 @@
     "ai-storyboard-generator": "video",
     "ai-studio-image": "images",
     "ai-text-check": "writing",
+    "ai-travel-booking-safety": "ai-agents",
     "ai-video-pricing": "video",
     "ai-wrapper-product": "product",
     "aiboom-ai-studio": "video",
@@ -287,6 +290,7 @@
     "artifact-yylo": "knowledge-management",
     "asana-automation": "project-management",
     "ascii-animation": "animation",
+    "asha-arena": "game-development",
     "asin-mcp": "lifestyle",
     "ask-copilot": "agent-tooling",
     "ask-human-expert": "research",
@@ -299,6 +303,7 @@
     "asset-it-management": "operations",
     "ast-grep-codemods": "code-quality",
     "astra-edl-to-resolve-premiere": "video",
+    "astra-rendered-draft-av-review": "video",
     "astra-video-rough-cut-budget-guard": "video",
     "astro": "frontend",
     "astropy": "science",
@@ -705,6 +710,7 @@
     "bounce-rate-estimator": "analytics",
     "bowmark": "web-scraping",
     "box-automation": "productivity",
+    "boxfor-deploy": "devops",
     "brain-to-docs": "documentation",
     "brainstorming": "product",
     "brand-growth-system-builder": "marketing",
@@ -1247,12 +1253,14 @@
     "documentation-generation-doc-generate": "documentation",
     "documentation-templates": "documentation",
     "docusign-automation": "document-processing",
+    "doi-bibtex-retraction-audit": "research",
     "dollar-bill-texture-shader-figma": "graphic-design",
     "domain-authority-simulator": "seo",
     "domain-comparison-report-tool": "seo",
     "domain-driven-design": "architecture",
     "domain-migration": "seo",
     "domain-modeling": "architecture",
+    "domain-name-finder": "business",
     "doom-pay": "blockchain",
     "doomsday-escrow": "blockchain",
     "dopamine-talk": "agent-tooling",
@@ -1404,6 +1412,7 @@
     "faber-language": "programming-languages",
     "fable-safe-prompt": "llm-development",
     "face-search": "images",
+    "facial-anthropometry-norms": "science",
     "fact-check-x-complete": "research",
     "fact-check-x-unified": "research",
     "faf-context": "agent-tooling",
@@ -1482,6 +1491,7 @@
     "flutter-expert": "mobile",
     "folder-specific-claude-and-agents-md": "agent-tooling",
     "foliyo": "document-processing",
+    "fontsona-brand-fonts": "graphic-design",
     "food-database-query": "health",
     "footval-follow-matches-and-tables": "lifestyle",
     "footval-scout-and-rank-players": "lifestyle",
@@ -1630,6 +1640,7 @@
     "git-pr-workflows-pr-enhance": "version-control",
     "git-pushing": "version-control",
     "git-submodule-release-archive-coverage": "version-control",
+    "git-sync-push": "version-control",
     "git-tree-path-portability-audit": "version-control",
     "git-workflow": "version-control",
     "git-workflow-and-versioning": "version-control",
@@ -2030,6 +2041,10 @@
     "kimi-delegate": "agent-orchestration",
     "kinetic-typography": "animation",
     "klaviyo-automation": "marketing",
+    "kling-ai": "video",
+    "kling-ai-generate-audio": "audio",
+    "kling-ai-generate-image": "images",
+    "kling-ai-generate-video": "video",
     "kling-cli": "video",
     "knowledge-base": "knowledge-management",
     "konva": "debugging",
@@ -2305,6 +2320,7 @@
     "mcp-dependency-drift-audit": "application-security",
     "mcp-ledger-blitz": "mcp",
     "mcp-registry-lint": "mcp",
+    "mcp-security-check": "security",
     "mcp-security-evidence-audit": "security",
     "mcp-server": "mcp",
     "mcp-server-security": "security",
@@ -2738,6 +2754,7 @@
     "postcapy": "social-media",
     "postel-writing": "social-media",
     "poster-design-studio": "graphic-design",
+    "postey-social-media-manager": "social-media",
     "postgres-best-practices": "database",
     "postgres-readonly-queries": "database",
     "postgresql": "database",
@@ -3259,6 +3276,7 @@
     "shuffle-social-calendar": "social-media",
     "siever-ci": "devops",
     "signup-flow-cro": "conversion-optimization",
+    "silent-exchange-swap": "blockchain",
     "silicon-cafe": "social-media",
     "similarity-search-patterns": "llm-development",
     "simplify-code": "code-quality",
@@ -3373,6 +3391,7 @@
     "startup-business-analyst-business-case": "business",
     "startup-business-analyst-financial-projections": "finance",
     "startup-business-analyst-market-opportunity": "market-research",
+    "startup-credits": "business",
     "startup-financial-modeling": "finance",
     "startup-it-troubleshooting": "operations",
     "startup-metrics-framework": "analytics",
@@ -3554,6 +3573,7 @@
     "time-ledger": "productivity",
     "time-machine-recovery": "operations",
     "time-tracking": "accounting",
+    "timemoat": "analytics",
     "tinyfish-web-agent": "browser-automation",
     "title-meta-length-counter": "seo",
     "tivrin-job-search": "career-jobs",
@@ -3739,6 +3759,7 @@
     "vercel-optimize": "cloud",
     "vercel-react-view-transitions": "animation",
     "vercel-vgpu": "3d-modeling",
+    "verifeed-skillguard": "security",
     "verification-before-completion": "agent-tooling",
     "verify-citations": "research",
     "verify-document": "document-processing",
@@ -5206,11 +5227,23 @@
     "ai-audiobook-narration": [
       "beatra"
     ],
+    "ai-cli-doctor": [
+      "claude-code",
+      "codex",
+      "gemini-cli",
+      "mcp",
+      "python"
+    ],
     "ai-coding-agent-guardrails": [
       "claude-code",
       "codex",
       "cursor",
       "github-copilot"
+    ],
+    "ai-crawler-robots-audit": [
+      "llms-txt",
+      "robots-txt",
+      "xml-sitemap"
     ],
     "ai-dev-jobs-mcp": [
       "ai-dev-jobs"
@@ -5624,6 +5657,11 @@
       "composio",
       "rube"
     ],
+    "asha-arena": [
+      "asha-arena",
+      "javascript",
+      "nodejs"
+    ],
     "asin-mcp": [
       "amazon",
       "asin"
@@ -5655,6 +5693,10 @@
       "fcpxml",
       "ffprobe",
       "final-cut-pro"
+    ],
+    "astra-rendered-draft-av-review": [
+      "ffmpeg",
+      "ffprobe"
     ],
     "astra-video-rough-cut-budget-guard": [
       "astra-video-guard",
@@ -7167,6 +7209,14 @@
       "composio",
       "rube"
     ],
+    "boxfor-deploy": [
+      "boxfor",
+      "docker",
+      "https",
+      "nodejs",
+      "python",
+      "sqlite"
+    ],
     "brand-guidelines-anthropic": [
       "anthropic"
     ],
@@ -8275,9 +8325,24 @@
       "docusign",
       "rube"
     ],
+    "doi-bibtex-retraction-audit": [
+      "bibtex",
+      "crossref",
+      "latex",
+      "markdown",
+      "mcp",
+      "openalex",
+      "python",
+      "quarto"
+    ],
     "dollar-bill-texture-shader-figma": [
       "figma",
       "wgsl"
+    ],
+    "domain-name-finder": [
+      "curl",
+      "findadomain",
+      "mcp"
     ],
     "doom-pay": [
       "doom-pay",
@@ -8879,6 +8944,12 @@
       "html",
       "mcp"
     ],
+    "fontsona-brand-fonts": [
+      "css",
+      "fontsona",
+      "html",
+      "mcp"
+    ],
     "footval-follow-matches-and-tables": [
       "footval"
     ],
@@ -9285,6 +9356,9 @@
       "git"
     ],
     "git-submodule-release-archive-coverage": [
+      "git"
+    ],
+    "git-sync-push": [
       "git"
     ],
     "git-tree-path-portability-audit": [
@@ -10273,6 +10347,22 @@
       "klaviyo",
       "rube"
     ],
+    "kling-ai": [
+      "kling-ai",
+      "mcp"
+    ],
+    "kling-ai-generate-audio": [
+      "kling-ai",
+      "mcp"
+    ],
+    "kling-ai-generate-image": [
+      "kling-ai",
+      "mcp"
+    ],
+    "kling-ai-generate-video": [
+      "kling-ai",
+      "mcp"
+    ],
     "kling-cli": [
       "kling-ai",
       "mcp",
@@ -10998,6 +11088,12 @@
       "mcp"
     ],
     "mcp-registry-lint": [
+      "mcp"
+    ],
+    "mcp-security-check": [
+      "claude-code",
+      "codex",
+      "cursor",
       "mcp"
     ],
     "mcp-security-evidence-audit": [
@@ -12239,6 +12335,11 @@
     ],
     "poster-design-studio": [
       "beatra"
+    ],
+    "postey-social-media-manager": [
+      "instagram",
+      "mcp",
+      "postey"
     ],
     "postgres-best-practices": [
       "postgresql",
@@ -13589,6 +13690,11 @@
       "github-actions",
       "zizmor"
     ],
+    "silent-exchange-swap": [
+      "https",
+      "json",
+      "silent-exchange"
+    ],
     "silicon-cafe": [
       "1vr",
       "silicon-cafe"
@@ -13936,6 +14042,11 @@
     ],
     "stageshow": [
       "react"
+    ],
+    "startup-credits": [
+      "curl",
+      "mcp",
+      "startup-perks"
     ],
     "startup-it-troubleshooting": [
       "gam",
@@ -14484,6 +14595,16 @@
       "apfs",
       "macos",
       "time-machine"
+    ],
+    "timemoat": [
+      "curl",
+      "homebrew",
+      "json",
+      "json-rpc",
+      "mcp",
+      "openrouter",
+      "statuspage",
+      "timemoat"
     ],
     "tinyfish-web-agent": [
       "playwright",
@@ -15043,6 +15164,13 @@
       "vgpu",
       "webgpu",
       "wgsl"
+    ],
+    "verifeed-skillguard": [
+      "claude-code",
+      "curl",
+      "github",
+      "mcp",
+      "verifeed-skillguard"
     ],
     "verify-citations": [
       "stipple"

@@ -4,7 +4,7 @@ description: "Comprehensive AWS security posture assessment using AWS CLI and se
 category: security
 risk: critical
 source: community
-tags: "[aws, security, audit, compliance, kiro-cli, security-assessment]"
+tags: [aws, security, audit, compliance, kiro-cli, security-assessment]
 date_added: "2026-02-27"
 license: MIT
 license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bbd6c51d0c7b7bf569d552c353ed2d9838a08b42/LICENSE"
