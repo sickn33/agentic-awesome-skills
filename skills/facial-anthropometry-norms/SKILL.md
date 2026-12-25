@@ -2,7 +2,7 @@
 name: facial-anthropometry-norms
 description: "Compute deterministic craniofacial ratios, classify 6 face shapes, describe canthal tilt and sample CIE Lab color for personal styling."
 category: science
-technologies: [MediaPipe, WebAssembly, MCP]
+technologies: []
 risk: safe
 source: self
 source_type: self
