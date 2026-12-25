@@ -156,12 +156,14 @@ app = FastAPI(
     openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
 )
 
+# Only the configured frontend origins need cross-origin access to these API routes.
+# Review ALLOWED_ORIGINS, methods and headers before deploying a different client.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)

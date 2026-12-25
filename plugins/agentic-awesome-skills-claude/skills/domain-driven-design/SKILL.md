@@ -3,7 +3,7 @@ name: domain-driven-design
 description: "Plan and route Domain-Driven Design work from strategic modeling to tactical implementation and evented architecture patterns."
 risk: safe
 source: self
-tags: "[ddd, domain, bounded-context, architecture]"
+tags: [ddd, domain, bounded-context, architecture]
 date_added: "2026-02-27"
 license: MIT
 license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/06ed188143e36eedde2d711f2fc0860a8e3a4ae7/LICENSE"

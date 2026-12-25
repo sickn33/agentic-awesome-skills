@@ -4,7 +4,7 @@ description: "Upload, stream, search, edit, transcribe, and generate AI video an
 category: media
 risk: critical
 source: community
-tags: "[video, editing, transcription, subtitles, search, streaming, ai-generation, media]"
+tags: [video, editing, transcription, subtitles, search, streaming, ai-generation, media]
 date_added: "2026-02-27"
 license: MIT
 license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c08ba90288dff96cbee3cbb1e46fe495c78f6eb8/LICENSE"

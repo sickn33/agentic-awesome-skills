@@ -2216,6 +2216,31 @@
       "runtime_files": []
     },
     {
+      "id": "ai-cli-doctor",
+      "path": "skills/ai-cli-doctor",
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ],
+      "blocked_reasons": {
+        "codex": [
+          "target_specific_home_path"
+        ],
+        "claude": [
+          "target_specific_home_path"
+        ]
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ai-code-generation-guardrails",
       "path": "skills/ai-code-generation-guardrails",
       "targets": {
@@ -2332,6 +2357,25 @@
     {
       "id": "ai-content-outline-generator",
       "path": "skills/ai-content-outline-generator",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ai-crawler-robots-audit",
+      "path": "skills/ai-crawler-robots-audit",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -2982,6 +3026,25 @@
     {
       "id": "ai-text-check",
       "path": "skills/ai-text-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "ai-travel-booking-safety",
+      "path": "skills/ai-travel-booking-safety",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -5538,6 +5601,25 @@
       "runtime_files": []
     },
     {
+      "id": "asha-arena",
+      "path": "skills/asha-arena",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "asin-mcp",
       "path": "skills/asin-mcp",
       "targets": {
@@ -5749,6 +5831,25 @@
     {
       "id": "astra-edl-to-resolve-premiere",
       "path": "skills/astra-edl-to-resolve-premiere",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "astra-rendered-draft-av-review",
+      "path": "skills/astra-rendered-draft-av-review",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -13347,6 +13448,25 @@
     {
       "id": "box-automation",
       "path": "skills/box-automation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "boxfor-deploy",
+      "path": "skills/boxfor-deploy",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -24349,6 +24469,25 @@
       "runtime_files": []
     },
     {
+      "id": "doi-bibtex-retraction-audit",
+      "path": "skills/doi-bibtex-retraction-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "dollar-bill-texture-shader-figma",
       "path": "skills/dollar-bill-texture-shader-figma",
       "targets": {
@@ -24446,6 +24585,25 @@
     {
       "id": "domain-modeling",
       "path": "skills/domain-modeling",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "domain-name-finder",
+      "path": "skills/domain-name-finder",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -27250,6 +27408,25 @@
       "runtime_files": []
     },
     {
+      "id": "facial-anthropometry-norms",
+      "path": "skills/facial-anthropometry-norms",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "fact-check-x-complete",
       "path": "skills/fact-check-x-complete",
       "targets": {
@@ -28658,6 +28835,25 @@
     {
       "id": "foliyo",
       "path": "skills/foliyo",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "fontsona-brand-fonts",
+      "path": "skills/fontsona-brand-fonts",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -31641,6 +31837,25 @@
     {
       "id": "git-submodule-release-archive-coverage",
       "path": "skills/git-submodule-release-archive-coverage",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "git-sync-push",
+      "path": "skills/git-sync-push",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -39130,6 +39345,82 @@
       "runtime_files": []
     },
     {
+      "id": "kling-ai",
+      "path": "skills/kling-ai",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "kling-ai-generate-audio",
+      "path": "skills/kling-ai-generate-audio",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "kling-ai-generate-image",
+      "path": "skills/kling-ai-generate-image",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "kling-ai-generate-video",
+      "path": "skills/kling-ai-generate-video",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "kling-cli",
       "path": "skills/kling-cli",
       "targets": {
@@ -44330,6 +44621,25 @@
     {
       "id": "mcp-registry-lint",
       "path": "skills/mcp-registry-lint",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mcp-security-check",
+      "path": "skills/mcp-security-check",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -52533,6 +52843,25 @@
     {
       "id": "poster-design-studio",
       "path": "skills/poster-design-studio",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "postey-social-media-manager",
+      "path": "skills/postey-social-media-manager",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -62432,6 +62761,25 @@
       "runtime_files": []
     },
     {
+      "id": "silent-exchange-swap",
+      "path": "skills/silent-exchange-swap",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "silicon-cafe",
       "path": "skills/silicon-cafe",
       "targets": {
@@ -64544,6 +64892,25 @@
     {
       "id": "startup-business-analyst-market-opportunity",
       "path": "skills/startup-business-analyst-market-opportunity",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "startup-credits",
+      "path": "skills/startup-credits",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -68181,6 +68548,25 @@
       "runtime_files": []
     },
     {
+      "id": "timemoat",
+      "path": "skills/timemoat",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "tinyfish-web-agent",
       "path": "skills/tinyfish-web-agent",
       "targets": {
@@ -71652,6 +72038,25 @@
     {
       "id": "vercel-vgpu",
       "path": "skills/vercel-vgpu",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "verifeed-skillguard",
+      "path": "skills/verifeed-skillguard",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -75533,14 +75938,14 @@
     }
   ],
   "summary": {
-    "total_skills": 3946,
+    "total_skills": 3967,
     "supported": {
-      "codex": 3850,
-      "claude": 3875
+      "codex": 3870,
+      "claude": 3895
     },
     "blocked": {
-      "codex": 96,
-      "claude": 71
+      "codex": 97,
+      "claude": 72
     },
     "manual_setup": 23
   }

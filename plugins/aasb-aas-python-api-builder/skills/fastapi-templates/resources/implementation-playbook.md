@@ -95,13 +95,14 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS middleware
+# Only the listed browser origin needs cross-origin access to these API routes.
+# Review the origin, methods and headers before deploying a different client.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://app.example.com"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # Include routers
