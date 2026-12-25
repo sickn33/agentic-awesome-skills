@@ -111,7 +111,7 @@ assert(catalogBootstrap.indexOf("npm ci --ignore-scripts") < catalogBootstrap.in
 for (const [name, job] of Object.entries(ci.jobs)) {
  for (const step of job.steps || []) {
   if (!(step.uses || '').startsWith('actions/checkout@')) continue;
-  if (step.with?.['fetch-depth'] === 0) assert.equal(step.with.filter, 'blob:none', name + ': retain full history without eager historical blobs');
+  if (step.with?.['fetch-depth'] === 0 && !step.with['sparse-checkout']) assert.equal(step.with.filter, 'blob:none', name + ': retain full history without eager historical blobs');
   if (step.with?.['sparse-checkout']) assert.equal(step.with.filter, undefined, 'filter must not override sparse checkout');
  }
 }
