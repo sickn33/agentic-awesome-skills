@@ -26,13 +26,14 @@ app.add_middleware(
     allowed_hosts=["localhost", "127.0.0.1", "testserver"] # TODO: Configure this in production, e.g. ["api.example.com"]
 )
 
-# CORS: Configures Cross-Origin Resource Sharing
+# Only the local demo frontend needs cross-origin access to these JSON routes.
+# Review the origin, methods and headers before deploying a different client.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"], # TODO: Update this with specific origins in production
-    allow_credentials=False, # TODO: Set to True if you need cookies/auth headers, but restrict origins
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 # Models

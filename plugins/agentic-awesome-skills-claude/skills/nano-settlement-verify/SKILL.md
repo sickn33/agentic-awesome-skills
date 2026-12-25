@@ -33,7 +33,7 @@ or spend Nano, use a wallet skill; this one is the seller side.
 ## Prerequisites
 
 Python 3 standard library and network access to one Nano node RPC. The script below is the whole tool; there is
-nothing to download. The only data sent is the block hash, to the node you choose (default `https://rpc.nano.to`).
+nothing to download. The only data sent is the block hash, to the node you choose (default `https://nanoslo.0x.no/proxy`, a keyless public node; pass your own as `RPC_URL`).
 
 ## How It Works
 
@@ -64,7 +64,7 @@ def _key(account):
     checksum = hashlib.blake2b(key, digest_size=5).digest()[::-1]
     return key if checksum == (value & ((1 << 40) - 1)).to_bytes(5, "big") else None
 
-def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
+def verdict(block, expect_raw, account, rpc="https://nanoslo.0x.no/proxy"):
     """Return (exit_code, dict). Integers only; 'could not ask' is never 'invalid'."""
     if not (len(block) == 64 and all(c in "0123456789abcdefABCDEF" for c in block)):
         return 3, {"settled": False, "verdict": "invalid_block"}
@@ -137,11 +137,15 @@ Only a `send` block settles anything: receive, open and change blocks are refuse
 ## Examples
 
 ```text
-User request: "A caller says they paid 0.0005 XNO for /api/summary, block hash B749B757EE750FC9AEA72F33CB429EACCD2ABEC9F2CCF59BF17AFAC304C9A58F. Serve it?"
-Inputs: expected raw 500000000000000000000000000 (0.0005 XNO) to nano_1yo6c1t64ahfjdw1dxizmbbnpdmbrckwhw9phbg5pdkeubrizga4qhnjmnx7
-Expected result (measured 2026-11-02 against rpc.nano.to): {"settled": true, "verdict": "settled", ...} and exit 0.
+User request: "A caller says they paid 0.0005 XNO for /api/summary, block hash BLOCK_HASH. Serve it?"
+Inputs: BLOCK_HASH, expected raw 500000000000000000000000000 (0.0005 XNO), to nano_... (your own receiving account)
+Expected result, when that block is a confirmed send of exactly this amount to your account:
+{"settled": true, "verdict": "settled", ...} and exit 0.
 Changing the last digit of the amount gives {"verdict": "mismatch"} and exit 3.
 ```
+
+Pass your own receiving account as `ACCOUNT`, the one you quoted to the buyer. Never copy an account from an example:
+a check against someone else's account says nothing about whether you were paid.
 
 ## Limitations
 

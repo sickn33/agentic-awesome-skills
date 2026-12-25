@@ -6,7 +6,7 @@ metadata:
   aas-category: meta
   aas-risk: critical
   aas-source: community
-  aas-tags: '[automation, scaffolding, skill-creation, meta-skill]'
+  aas-tags: '["automation","scaffolding","skill-creation","meta-skill"]'
   aas-date-added: '2026-02-27'
   aas-plugin: '{"targets":{"claude":"supported","codex":"supported"}}'
   aas-license-source: https://github.com/sickn33/agentic-awesome-skills/pull/62

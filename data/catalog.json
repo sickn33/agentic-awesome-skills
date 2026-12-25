@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T15:46:43.000Z",
-  "total": 3946,
+  "generatedAt": "2026-12-25T19:06:23.000Z",
+  "total": 3967,
   "technologyLabels": {
     "1human": "1human",
     "1vr": "1VR",
@@ -123,6 +123,7 @@
     "arrowspace": "ArrowSpace",
     "arxiv": "arXiv",
     "asana": "Asana",
+    "asha-arena": "Asha Arena",
     "ashby": "Ashby",
     "asin": "Asin",
     "aspnet": "ASP.NET",
@@ -257,6 +258,7 @@
     "boost-asio": "Boost.Asio",
     "bowmark": "Bowmark",
     "box": "Box",
+    "boxfor": "BoxFor",
     "bpftrace": "bpftrace",
     "bpy": "Blender Python API (bpy)",
     "brave-search": "Brave Search",
@@ -387,6 +389,7 @@
     "criterion": "Criterion",
     "cron": "cron",
     "crossplane": "Crossplane",
+    "crossref": "Crossref",
     "crunchbase": "Crunchbase",
     "csharp": "C#",
     "css": "CSS",
@@ -559,6 +562,7 @@
     "fido2": "FIDO2",
     "figma": "Figma",
     "final-cut-pro": "Final Cut Pro",
+    "findadomain": "Find a Domain",
     "findmate": "FindMate",
     "firebase": "Firebase",
     "firebird": "Firebird",
@@ -575,6 +579,7 @@
     "flux": "Flux",
     "fmod": "FMOD",
     "foliyo": "Foliyo",
+    "fontsona": "Fontsona",
     "footval": "FootVal",
     "foragent": "ForAgent",
     "formik": "Formik",
@@ -709,6 +714,7 @@
     "hls": "HLS",
     "hlsl": "HLSL",
     "hnsw": "HNSW",
+    "homebrew": "Homebrew",
     "hono": "Hono",
     "hostpartyplay": "HostPartyPlay",
     "hreflang": "hreflang",
@@ -1183,6 +1189,7 @@
     "posix": "POSIX",
     "postcapy": "Postcapy",
     "postel": "Postel",
+    "postey": "Postey",
     "postgresql": "PostgreSQL",
     "posthog": "PostHog",
     "postman": "Postman",
@@ -1234,6 +1241,7 @@
     "qr-code": "QR code",
     "qrx": "QRX",
     "qstash": "QStash",
+    "quarto": "Quarto",
     "qurl": "qURL",
     "qweb": "QWeb",
     "qwen": "Qwen",
@@ -1382,6 +1390,7 @@
     "sightradar": "SightRadar",
     "sigma": "Sigma",
     "sigstore": "Sigstore",
+    "silent-exchange": "Silent.Exchange",
     "silicon-cafe": "Silicon Café",
     "sketchup": "SketchUp",
     "skillchk": "skillchk",
@@ -1446,8 +1455,10 @@
     "stability-ai": "Stability AI",
     "stable-diffusion": "Stable Diffusion",
     "stac": "STAC",
+    "startup-perks": "StartupPerks",
     "staticbox": "StaticBox",
     "statsmodels": "statsmodels",
+    "statuspage": "Statuspage",
     "staygreen": "Staygreen",
     "steam": "Steam",
     "steamcmd": "SteamCMD",
@@ -1526,6 +1537,7 @@
     "tianji-ziwei": "Tianji Ziwei",
     "tiktok": "TikTok",
     "time-machine": "Time Machine",
+    "timemoat": "TimeMoat",
     "timpush": "TIMPush",
     "tinyfish": "TinyFish",
     "tivrin": "Tivrin",
@@ -1617,6 +1629,7 @@
     "veille": "Veille",
     "vercel": "Vercel",
     "vercel-ai-sdk": "Vercel AI SDK",
+    "verifeed-skillguard": "Verifeed SkillGuard",
     "vexor": "Vexor",
     "vgpu": "vgpu",
     "vibers": "Vibers",
@@ -5731,6 +5744,51 @@
       "path": "skills/ai-blog-intro-writer/SKILL.md"
     },
     {
+      "id": "ai-cli-doctor",
+      "canonical_id": "ai-cli-doctor",
+      "name": "ai-cli-doctor",
+      "description": "Audit local Claude Code, OpenAI Codex, and Gemini CLI .jsonl logs and configs offline for mid-thread prompt-cache drops, tool-output bloat, USD API waste, and static per-turn context tax.",
+      "category": "llm-development",
+      "risk": "safe",
+      "source": "https://github.com/wdc1209/ai-cli-doctor",
+      "source_type": "community",
+      "source_repo": "wdc1209/ai-cli-doctor",
+      "license": "MIT",
+      "license_source": "https://github.com/wdc1209/ai-cli-doctor/blob/322db3b9462315969331de8247ca5e2cd359c9e0/LICENSE",
+      "technologies": [
+        "claude-code",
+        "codex",
+        "gemini-cli",
+        "mcp",
+        "python"
+      ],
+      "tags": [
+        "claude-code",
+        "openai-codex",
+        "gemini-cli",
+        "prompt-caching",
+        "token-usage",
+        "context-engineering",
+        "mcp",
+        "offline"
+      ],
+      "triggers": [
+        "claude-code",
+        "openai-codex",
+        "gemini-cli",
+        "prompt-caching",
+        "token-usage",
+        "context-engineering",
+        "mcp",
+        "offline",
+        "ai",
+        "cli",
+        "doctor",
+        "audit"
+      ],
+      "path": "skills/ai-cli-doctor/SKILL.md"
+    },
+    {
       "id": "ai-code-generation-guardrails",
       "canonical_id": "ai-code-generation-guardrails",
       "name": "ai-code-generation-guardrails",
@@ -5958,6 +6016,45 @@
         "question"
       ],
       "path": "skills/ai-content-outline-generator/SKILL.md"
+    },
+    {
+      "id": "ai-crawler-robots-audit",
+      "canonical_id": "ai-crawler-robots-audit",
+      "name": "ai-crawler-robots-audit",
+      "description": "Audit a website's robots.txt, llms.txt, and sitemap.xml against major AI search and training crawlers to diagnose GEO and AEO crawl blockers.",
+      "category": "seo",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "llms-txt",
+        "robots-txt",
+        "xml-sitemap"
+      ],
+      "tags": [
+        "seo",
+        "geo",
+        "aeo",
+        "robots-txt",
+        "llms-txt",
+        "ai-crawlers"
+      ],
+      "triggers": [
+        "seo",
+        "geo",
+        "aeo",
+        "robots-txt",
+        "llms-txt",
+        "ai-crawlers",
+        "ai",
+        "crawler",
+        "robots",
+        "audit",
+        "website",
+        "txt"
+      ],
+      "path": "skills/ai-crawler-robots-audit/SKILL.md"
     },
     {
       "id": "ai-dev-jobs-mcp",
@@ -7159,6 +7256,42 @@
         "assetfeed"
       ],
       "path": "skills/ai-text-check/SKILL.md"
+    },
+    {
+      "id": "ai-travel-booking-safety",
+      "canonical_id": "ai-travel-booking-safety",
+      "name": "ai-travel-booking-safety",
+      "description": "Audit and design safety controls for AI travel booking agents: pre-commit price-drift revalidation, idempotency, server-side HITL gates, PII/PAN redaction and prompt-injection defense.",
+      "category": "ai-agents",
+      "risk": "none",
+      "source": "https://github.com/travelkitdev/skills/tree/b500ef6344c7cb47bbab48e39fa18bc2e8ddd7a0/skills/ai-travel-booking-safety",
+      "source_type": "official",
+      "source_repo": "travelkitdev/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/travelkitdev/skills/blob/b500ef6344c7cb47bbab48e39fa18bc2e8ddd7a0/LICENSE",
+      "tags": [
+        "travel",
+        "booking",
+        "ai-agents",
+        "hitl",
+        "idempotency",
+        "safety"
+      ],
+      "triggers": [
+        "travel",
+        "booking",
+        "ai-agents",
+        "hitl",
+        "idempotency",
+        "safety",
+        "ai",
+        "audit",
+        "controls",
+        "agents",
+        "pre",
+        "commit"
+      ],
+      "path": "skills/ai-travel-booking-safety/SKILL.md"
     },
     {
       "id": "ai-video-pricing",
@@ -11714,6 +11847,44 @@
       "path": "skills/ascii-animation/SKILL.md"
     },
     {
+      "id": "asha-arena",
+      "canonical_id": "asha-arena",
+      "name": "asha-arena",
+      "description": "Write a poker or Age of Empires II bot, rate it on this computer against bots written by GPT, Claude, Gemini and Grok, and improve it by measuring. Use when someone wants a game bot with a score.",
+      "category": "game-development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "asha-arena",
+        "javascript",
+        "nodejs"
+      ],
+      "tags": [
+        "game-bots",
+        "poker",
+        "age-of-empires",
+        "benchmark",
+        "self-improvement"
+      ],
+      "triggers": [
+        "game-bots",
+        "poker",
+        "age-of-empires",
+        "benchmark",
+        "self-improvement",
+        "asha",
+        "arena",
+        "write",
+        "age",
+        "empires",
+        "ii",
+        "bot"
+      ],
+      "path": "skills/asha-arena/SKILL.md"
+    },
+    {
       "id": "asin-mcp",
       "canonical_id": "asin-mcp",
       "name": "asin-mcp",
@@ -12160,6 +12331,48 @@
         "convert"
       ],
       "path": "skills/astra-edl-to-resolve-premiere/SKILL.md"
+    },
+    {
+      "id": "astra-rendered-draft-av-review",
+      "canonical_id": "astra-rendered-draft-av-review",
+      "name": "astra-rendered-draft-av-review",
+      "description": "Audit rendered v1 MP4 video drafts locally with FFprobe/FFmpeg for A/V duration drift, black splice frames, and trailing dead air, then render a capped pass-2 v2.mp4 at -14 LUFS with -n.",
+      "category": "video",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/37dfd51da9fc29937e5992796dc3331b823ca402/LICENSE",
+      "technologies": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "tags": [
+        "ffmpeg",
+        "ffprobe",
+        "av-sync",
+        "blackdetect",
+        "silencedetect",
+        "video-qc",
+        "lufs",
+        "shorts"
+      ],
+      "triggers": [
+        "ffmpeg",
+        "ffprobe",
+        "av-sync",
+        "blackdetect",
+        "silencedetect",
+        "video-qc",
+        "lufs",
+        "shorts",
+        "astra",
+        "rendered",
+        "draft",
+        "av"
+      ],
+      "path": "skills/astra-rendered-draft-av-review/SKILL.md"
     },
     {
       "id": "astra-video-rough-cut-budget-guard",
@@ -26436,6 +26649,47 @@
         "collaboration"
       ],
       "path": "skills/box-automation/SKILL.md"
+    },
+    {
+      "id": "boxfor-deploy",
+      "canonical_id": "boxfor-deploy",
+      "name": "boxfor-deploy",
+      "description": "Deploy Python, Node.js, SQLite, Docker, or open-source web apps to a public HTTPS URL via boxfor.ai when the user needs live hosting without cloud account setup.",
+      "category": "devops",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "boxfor",
+        "docker",
+        "https",
+        "nodejs",
+        "python",
+        "sqlite"
+      ],
+      "tags": [
+        "deployment",
+        "hosting",
+        "linux",
+        "https",
+        "mcp"
+      ],
+      "triggers": [
+        "deployment",
+        "hosting",
+        "linux",
+        "https",
+        "mcp",
+        "boxfor",
+        "deploy",
+        "python",
+        "node",
+        "js",
+        "sqlite",
+        "docker"
+      ],
+      "path": "skills/boxfor-deploy/SKILL.md"
     },
     {
       "id": "brain-to-docs",
@@ -45917,6 +46171,54 @@
       "path": "skills/docusign-automation/SKILL.md"
     },
     {
+      "id": "doi-bibtex-retraction-audit",
+      "canonical_id": "doi-bibtex-retraction-audit",
+      "name": "doi-bibtex-retraction-audit",
+      "description": "Verify academic DOIs, detect retracted papers, and audit BibTeX, LaTeX, Markdown, or Quarto citations against live Crossref and OpenAlex registries.",
+      "category": "research",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/lewis-hue/the-eye-citation-mcp/blob/main/LICENSE",
+      "technologies": [
+        "bibtex",
+        "crossref",
+        "latex",
+        "markdown",
+        "mcp",
+        "openalex",
+        "python",
+        "quarto"
+      ],
+      "tags": [
+        "research",
+        "citations",
+        "doi",
+        "bibtex",
+        "retraction",
+        "crossref",
+        "openalex",
+        "academic-writing",
+        "mcp"
+      ],
+      "triggers": [
+        "research",
+        "citations",
+        "doi",
+        "bibtex",
+        "retraction",
+        "crossref",
+        "openalex",
+        "academic-writing",
+        "mcp",
+        "audit",
+        "verify",
+        "academic"
+      ],
+      "path": "skills/doi-bibtex-retraction-audit/SKILL.md"
+    },
+    {
       "id": "dollar-bill-texture-shader-figma",
       "canonical_id": "dollar-bill-texture-shader-figma",
       "name": "dollar-bill-texture-shader-figma",
@@ -46113,6 +46415,47 @@
         "terminology"
       ],
       "path": "skills/domain-modeling/SKILL.md"
+    },
+    {
+      "id": "domain-name-finder",
+      "canonical_id": "domain-name-finder",
+      "name": "domain-name-finder",
+      "description": "Find a name whose domain can still be registered, checked live at the registries with first-year and renewal prices. Use when naming a project, app or business, or before suggesting any domain.",
+      "category": "business",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "founden-bot/domain-name-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/founden-bot/domain-name-skill/blob/main/LICENSE",
+      "technologies": [
+        "curl",
+        "findadomain",
+        "mcp"
+      ],
+      "tags": [
+        "domain",
+        "domain-name",
+        "naming",
+        "startup",
+        "branding",
+        "trademark"
+      ],
+      "triggers": [
+        "domain",
+        "domain-name",
+        "naming",
+        "startup",
+        "branding",
+        "trademark",
+        "name",
+        "finder",
+        "find",
+        "whose",
+        "still",
+        "registered"
+      ],
+      "path": "skills/domain-name-finder/SKILL.md"
     },
     {
       "id": "doom-pay",
@@ -51247,6 +51590,39 @@
       "path": "skills/face-search/SKILL.md"
     },
     {
+      "id": "facial-anthropometry-norms",
+      "canonical_id": "facial-anthropometry-norms",
+      "name": "facial-anthropometry-norms",
+      "description": "Compute deterministic craniofacial ratios, classify 6 face shapes, describe canthal tilt and sample CIE Lab color for personal styling.",
+      "category": "science",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "tags": [
+        "anthropometry",
+        "computer-vision",
+        "geometry",
+        "colorimetry",
+        "personal-styling"
+      ],
+      "triggers": [
+        "anthropometry",
+        "computer-vision",
+        "geometry",
+        "colorimetry",
+        "personal-styling",
+        "facial",
+        "norms",
+        "compute",
+        "deterministic",
+        "craniofacial",
+        "ratios",
+        "classify"
+      ],
+      "path": "skills/facial-anthropometry-norms/SKILL.md"
+    },
+    {
       "id": "fact-check-x-complete",
       "canonical_id": "fact-check-x-complete",
       "name": "fact-check-x-complete",
@@ -53807,6 +54183,46 @@
         "publish"
       ],
       "path": "skills/foliyo/SKILL.md"
+    },
+    {
+      "id": "fontsona-brand-fonts",
+      "canonical_id": "fontsona-brand-fonts",
+      "name": "fontsona-brand-fonts",
+      "description": "Set pages, slides and documents in the user's own brand fonts: read their saved type preset from Fontsona over MCP, apply its stylesheet and pass on font risks.",
+      "category": "graphic-design",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "technologies": [
+        "css",
+        "fontsona",
+        "html",
+        "mcp"
+      ],
+      "tags": [
+        "fonts",
+        "typography",
+        "brand",
+        "multilingual",
+        "css",
+        "mcp"
+      ],
+      "triggers": [
+        "fonts",
+        "typography",
+        "brand",
+        "multilingual",
+        "css",
+        "mcp",
+        "fontsona",
+        "set",
+        "pages",
+        "slides",
+        "documents",
+        "user"
+      ],
+      "path": "skills/fontsona-brand-fonts/SKILL.md"
     },
     {
       "id": "food-database-query",
@@ -59307,6 +59723,44 @@
         "inventory"
       ],
       "path": "skills/git-submodule-release-archive-coverage/SKILL.md"
+    },
+    {
+      "id": "git-sync-push",
+      "canonical_id": "git-sync-push",
+      "name": "git-sync-push",
+      "description": "Interactive Git review, commit, and push workflow with explicit human confirmation, secret screening, and notebook diff filtering. Only invoke when the user explicitly requests /git-sync-push.",
+      "category": "version-control",
+      "risk": "critical",
+      "source": "https://github.com/fengweijun-code/git-sync-push/tree/36223efc9e759a82538f9872cedadf18886d4276",
+      "source_type": "community",
+      "source_repo": "fengweijun-code/git-sync-push",
+      "license": "MIT",
+      "license_source": "https://github.com/fengweijun-code/git-sync-push/blob/36223efc9e759a82538f9872cedadf18886d4276/LICENSE",
+      "technologies": [
+        "git"
+      ],
+      "tags": [
+        "git",
+        "git-workflow",
+        "conventional-commits",
+        "jupyter-notebook",
+        "interactive"
+      ],
+      "triggers": [
+        "git",
+        "git-workflow",
+        "conventional-commits",
+        "jupyter-notebook",
+        "interactive",
+        "sync",
+        "push",
+        "review",
+        "commit",
+        "explicit",
+        "human",
+        "confirmation"
+      ],
+      "path": "skills/git-sync-push/SKILL.md"
     },
     {
       "id": "git-tree-path-portability-audit",
@@ -72380,6 +72834,156 @@
       "path": "skills/klaviyo-automation/SKILL.md"
     },
     {
+      "id": "kling-ai",
+      "canonical_id": "kling-ai",
+      "name": "kling-ai",
+      "description": "Use when routing Kling AI / 可灵 creative workflows, managing Elements, voices, motion library, uploads, credits, or polling query_tasks via the official Remote MCP.",
+      "category": "video",
+      "risk": "critical",
+      "source": "klingai-tech/claude-plugin (MIT)",
+      "source_type": "official",
+      "source_repo": "klingai-tech/claude-plugin",
+      "license": "MIT",
+      "license_source": "https://github.com/klingai-tech/claude-plugin/blob/82baf186a2b959091f2fc8c67a143107ffe98db4/LICENSE",
+      "technologies": [
+        "kling-ai",
+        "mcp"
+      ],
+      "tags": [
+        "kling",
+        "ai"
+      ],
+      "triggers": [
+        "kling",
+        "ai",
+        "routing",
+        "creative",
+        "managing",
+        "elements",
+        "voices",
+        "motion",
+        "library",
+        "uploads",
+        "credits",
+        "polling"
+      ],
+      "path": "skills/kling-ai/SKILL.md"
+    },
+    {
+      "id": "kling-ai-generate-audio",
+      "canonical_id": "kling-ai-generate-audio",
+      "name": "kling-ai-generate-audio",
+      "description": "Use when writing Kling AI / 可灵 audio prompts, preparing Audio 1.0 fast/pro voice bindings, or downloading MP3/WAV stem mixes.",
+      "category": "audio",
+      "risk": "safe",
+      "source": "klingai-tech/claude-plugin (MIT)",
+      "source_type": "official",
+      "source_repo": "klingai-tech/claude-plugin",
+      "license": "MIT",
+      "license_source": "https://github.com/klingai-tech/claude-plugin/blob/82baf186a2b959091f2fc8c67a143107ffe98db4/LICENSE",
+      "technologies": [
+        "kling-ai",
+        "mcp"
+      ],
+      "tags": [
+        "kling",
+        "ai",
+        "generate",
+        "audio"
+      ],
+      "triggers": [
+        "kling",
+        "ai",
+        "generate",
+        "audio",
+        "writing",
+        "prompts",
+        "preparing",
+        "fast",
+        "pro",
+        "voice",
+        "bindings",
+        "downloading"
+      ],
+      "path": "skills/kling-ai-generate-audio/SKILL.md"
+    },
+    {
+      "id": "kling-ai-generate-image",
+      "canonical_id": "kling-ai-generate-image",
+      "name": "kling-ai-generate-image",
+      "description": "Use when writing Kling AI / 可灵 image prompts, generating posters/product stills, or editing images via text_to_image and image_to_image.",
+      "category": "images",
+      "risk": "safe",
+      "source": "klingai-tech/claude-plugin (MIT)",
+      "source_type": "official",
+      "source_repo": "klingai-tech/claude-plugin",
+      "license": "MIT",
+      "license_source": "https://github.com/klingai-tech/claude-plugin/blob/82baf186a2b959091f2fc8c67a143107ffe98db4/LICENSE",
+      "technologies": [
+        "kling-ai",
+        "mcp"
+      ],
+      "tags": [
+        "kling",
+        "ai",
+        "generate",
+        "image"
+      ],
+      "triggers": [
+        "kling",
+        "ai",
+        "generate",
+        "image",
+        "writing",
+        "prompts",
+        "generating",
+        "posters",
+        "product",
+        "stills",
+        "editing",
+        "images"
+      ],
+      "path": "skills/kling-ai-generate-image/SKILL.md"
+    },
+    {
+      "id": "kling-ai-generate-video",
+      "canonical_id": "kling-ai-generate-video",
+      "name": "kling-ai-generate-video",
+      "description": "Use when writing Kling AI / 可灵 video prompts and storyboards or generating 3-45s videos (4.5 Preview/4.0, draft_to_final_video, omni_ref_video, motion_control).",
+      "category": "video",
+      "risk": "safe",
+      "source": "klingai-tech/claude-plugin (MIT)",
+      "source_type": "official",
+      "source_repo": "klingai-tech/claude-plugin",
+      "license": "MIT",
+      "license_source": "https://github.com/klingai-tech/claude-plugin/blob/82baf186a2b959091f2fc8c67a143107ffe98db4/LICENSE",
+      "technologies": [
+        "kling-ai",
+        "mcp"
+      ],
+      "tags": [
+        "kling",
+        "ai",
+        "generate",
+        "video"
+      ],
+      "triggers": [
+        "kling",
+        "ai",
+        "generate",
+        "video",
+        "writing",
+        "prompts",
+        "storyboards",
+        "generating",
+        "45s",
+        "videos",
+        "preview",
+        "draft"
+      ],
+      "path": "skills/kling-ai-generate-video/SKILL.md"
+    },
+    {
       "id": "kling-cli",
       "canonical_id": "kling-cli",
       "name": "kling-cli",
@@ -81965,6 +82569,48 @@
         "publication"
       ],
       "path": "skills/mcp-registry-lint/SKILL.md"
+    },
+    {
+      "id": "mcp-security-check",
+      "canonical_id": "mcp-security-check",
+      "name": "mcp-security-check",
+      "description": "Review third-party MCP server configs and external SKILL.md files before enabling them: flag download-and-execute launch commands, hidden instructions, and broad secrets or privileges.",
+      "category": "security",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "source_repo": "NorthlineSystems/agent-skills-lite",
+      "license": "MIT",
+      "license_source": "https://github.com/NorthlineSystems/agent-skills-lite/blob/9908022b6b4d0cc5e4a74de1b50cda56c8f446f2/LICENSE",
+      "technologies": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "mcp"
+      ],
+      "tags": [
+        "security",
+        "mcp",
+        "pre-install",
+        "prompt-injection",
+        "hidden-unicode",
+        "secrets"
+      ],
+      "triggers": [
+        "security",
+        "mcp",
+        "pre-install",
+        "prompt-injection",
+        "hidden-unicode",
+        "secrets",
+        "check",
+        "review",
+        "third",
+        "party",
+        "server",
+        "configs"
+      ],
+      "path": "skills/mcp-security-check/SKILL.md"
     },
     {
       "id": "mcp-security-evidence-audit",
@@ -97112,6 +97758,45 @@
         "package"
       ],
       "path": "skills/poster-design-studio/SKILL.md"
+    },
+    {
+      "id": "postey-social-media-manager",
+      "canonical_id": "postey-social-media-manager",
+      "name": "postey-social-media-manager",
+      "description": "Draft one post with its own text per network in Postey, publish or schedule it after a yes, DM a link to people who comment on Instagram or X, then check each network.",
+      "category": "social-media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "instagram",
+        "mcp",
+        "postey"
+      ],
+      "tags": [
+        "social-media",
+        "instagram",
+        "linkedin",
+        "x",
+        "comment-to-dm",
+        "mcp"
+      ],
+      "triggers": [
+        "social-media",
+        "instagram",
+        "linkedin",
+        "x",
+        "comment-to-dm",
+        "mcp",
+        "postey",
+        "social",
+        "media",
+        "manager",
+        "draft",
+        "one"
+      ],
+      "path": "skills/postey-social-media-manager/SKILL.md"
     },
     {
       "id": "postgres-best-practices",
@@ -115065,6 +115750,44 @@
       "path": "skills/signup-flow-cro/SKILL.md"
     },
     {
+      "id": "silent-exchange-swap",
+      "canonical_id": "silent-exchange-swap",
+      "name": "silent-exchange-swap",
+      "description": "Swap crypto for a user through the Silent.Exchange REST API: quote, confirm, create the swap, show deposit details and track status. Needs a free API key.",
+      "category": "blockchain",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "https",
+        "json",
+        "silent-exchange"
+      ],
+      "tags": [
+        "crypto",
+        "swap",
+        "rest-api",
+        "bitcoin",
+        "monero"
+      ],
+      "triggers": [
+        "crypto",
+        "swap",
+        "rest-api",
+        "bitcoin",
+        "monero",
+        "silent",
+        "exchange",
+        "user",
+        "through",
+        "rest",
+        "api",
+        "quote"
+      ],
+      "path": "skills/silent-exchange-swap/SKILL.md"
+    },
+    {
       "id": "silicon-cafe",
       "canonical_id": "silicon-cafe",
       "name": "silicon-cafe",
@@ -118989,6 +119712,45 @@
         "calculations"
       ],
       "path": "skills/startup-business-analyst-market-opportunity/SKILL.md"
+    },
+    {
+      "id": "startup-credits",
+      "canonical_id": "startup-credits",
+      "name": "startup-credits",
+      "description": "Find the startup credits, discounts and free plans a company can get for the tools its project already uses, and say which ones it does not qualify for and why.",
+      "category": "business",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "curl",
+        "mcp",
+        "startup-perks"
+      ],
+      "tags": [
+        "startup-credits",
+        "startups",
+        "cloud-credits",
+        "saas",
+        "cost",
+        "free-plan"
+      ],
+      "triggers": [
+        "startup-credits",
+        "startups",
+        "cloud-credits",
+        "saas",
+        "cost",
+        "free-plan",
+        "startup",
+        "credits",
+        "find",
+        "discounts",
+        "free",
+        "plans"
+      ],
+      "path": "skills/startup-credits/SKILL.md"
     },
     {
       "id": "startup-financial-modeling",
@@ -125522,6 +126284,51 @@
       "path": "skills/time-tracking/SKILL.md"
     },
     {
+      "id": "timemoat",
+      "canonical_id": "timemoat",
+      "name": "timemoat",
+      "description": "Query zero-login historical diffs and verified snapshots across 44 longitudinal datasets (developer supply-chain registries, LLM rates, cloud SLA edits, equipment/LiFePO4 prices, and OEM warranty PDFs) via the read-only TimeMoat MCP server or public JSON endpoints.",
+      "category": "analytics",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "technologies": [
+        "curl",
+        "homebrew",
+        "json",
+        "json-rpc",
+        "mcp",
+        "openrouter",
+        "statuspage",
+        "timemoat"
+      ],
+      "tags": [
+        "mcp",
+        "supply-chain",
+        "pricing",
+        "sla",
+        "warranty",
+        "open-data",
+        "monitoring"
+      ],
+      "triggers": [
+        "mcp",
+        "supply-chain",
+        "pricing",
+        "sla",
+        "warranty",
+        "open-data",
+        "monitoring",
+        "timemoat",
+        "query",
+        "zero",
+        "login",
+        "historical"
+      ],
+      "path": "skills/timemoat/SKILL.md"
+    },
+    {
       "id": "tinyfish-web-agent",
       "canonical_id": "tinyfish-web-agent",
       "name": "tinyfish-web-agent",
@@ -131928,6 +132735,48 @@
         "documentation"
       ],
       "path": "skills/vercel-vgpu/SKILL.md"
+    },
+    {
+      "id": "verifeed-skillguard",
+      "canonical_id": "verifeed-skillguard",
+      "name": "verifeed-skillguard",
+      "description": "Remote, zero-install pre-install static scan of a public GitHub repository, sub-folder, or pasted skill/rule file through the Verifeed SkillGuard API, returning PASS/WARN/FAIL with file and line evidence.",
+      "category": "security",
+      "risk": "safe",
+      "source": "https://github.com/formtracklabs/verifeed-apify-integrations/tree/main/skills/verifeed-skillguard",
+      "source_type": "community",
+      "source_repo": "formtracklabs/verifeed-apify-integrations",
+      "license": "MIT",
+      "license_source": "https://github.com/formtracklabs/verifeed-apify-integrations/blob/067bd0cef546716ab26f330c1a173a8f27785d7f/LICENSE",
+      "technologies": [
+        "claude-code",
+        "curl",
+        "github",
+        "mcp",
+        "verifeed-skillguard"
+      ],
+      "tags": [
+        "security",
+        "supply-chain",
+        "skill-scanner",
+        "mcp",
+        "pre-install"
+      ],
+      "triggers": [
+        "security",
+        "supply-chain",
+        "skill-scanner",
+        "mcp",
+        "pre-install",
+        "verifeed",
+        "skillguard",
+        "remote",
+        "zero",
+        "install",
+        "pre",
+        "static"
+      ],
+      "path": "skills/verifeed-skillguard/SKILL.md"
     },
     {
       "id": "verification-before-completion",

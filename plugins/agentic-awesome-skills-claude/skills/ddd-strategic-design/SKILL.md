@@ -3,7 +3,7 @@ name: ddd-strategic-design
 description: "Design DDD strategic artifacts including subdomains, bounded contexts, and ubiquitous language for complex business domains."
 risk: safe
 source: self
-tags: "[ddd, strategic-design, bounded-context, ubiquitous-language]"
+tags: [ddd, strategic-design, bounded-context, ubiquitous-language]
 date_added: "2026-02-27"
 license: MIT
 license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/06ed188143e36eedde2d711f2fc0860a8e3a4ae7/LICENSE"

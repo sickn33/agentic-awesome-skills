@@ -4,7 +4,7 @@ description: "Transforms user prompts into optimized prompts using frameworks (R
 category: automation
 risk: safe
 source: community
-tags: "[prompt-engineering, optimization, frameworks, ai-enhancement]"
+tags: [prompt-engineering, optimization, frameworks, ai-enhancement]
 date_added: "2026-02-27"
 license: MIT
 license_source: "https://github.com/ericgandrade/agentic-sdlc/blob/645cff8f5da764e5d2d966c9a302a1727ada17bc/LICENSE"

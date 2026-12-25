@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T15:46:43.000Z",
+  "generatedAt": "2026-12-25T19:06:23.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -36,6 +36,7 @@
     "appstream-desktop-audit": "appstream-desktop-launchable-audit",
     "ask-questions-underspecified": "ask-questions-if-underspecified",
     "astra-edl-premiere": "astra-edl-to-resolve-premiere",
+    "astra-rendered-review": "astra-rendered-draft-av-review",
     "astra-video-guard": "astra-video-rough-cut-budget-guard",
     "asyncapi-v3-testing": "asyncapi-v3-operation-contract-testing",
     "azure-ai-dotnet": "azure-ai-agents-persistent-dotnet",
