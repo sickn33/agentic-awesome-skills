@@ -65,11 +65,18 @@ jobs:
       - name: Intake PR change
         id: intake
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
+        env:
+          RELEASE_BRANCH: ${{ startsWith(github.head_ref, 'release/v') }}
         run: |
           trusted_root="$RUNNER_TEMP/pr-policy-main"
-          git worktree add --detach --no-checkout "$trusted_root" "${{ github.event.pull_request.base.sha }}"
-          git -C "$trusted_root" sparse-checkout set --cone tools
-          git -C "$trusted_root" checkout --detach "${{ github.event.pull_request.base.sha }}"
+          # The protected Core review helper imports apps/core-remote on releases.
+          if [ "$RELEASE_BRANCH" = true ]; then
+            git worktree add --detach "$trusted_root" "${{ github.event.pull_request.base.sha }}"
+          else
+            git worktree add --detach --no-checkout "$trusted_root" "${{ github.event.pull_request.base.sha }}"
+            git -C "$trusted_root" sparse-checkout set --cone tools
+            git -C "$trusted_root" checkout --detach "${{ github.event.pull_request.base.sha }}"
+          fi
           npm ci --ignore-scripts --prefix "$trusted_root" --audit=false
           NODE_PATH="$trusted_root/node_modules" node "$trusted_root/tools/scripts/pr_preflight.cjs" \
             --repo "$GITHUB_WORKSPACE" \

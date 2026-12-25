@@ -444,7 +444,9 @@ test("policy keeps complete history and isolates protected tooling from PR files
       assert.equal(step.with["fetch-depth"], 0);
       assert.equal(step.with["persist-credentials"], false);
     }
-    const intake = policy.steps.find(step => step.id === "intake").run;
+    const { run: intake, env } = policy.steps.find(step => step.id === "intake");
+    assert.equal(env.RELEASE_BRANCH, "${{ startsWith(github.head_ref, 'release/v') }}");
+    assert.match(intake, /if \[ "\$RELEASE_BRANCH" = true \]; then\s+git worktree add --detach "\$trusted_root" .*github.event.pull_request.base.sha.*\s+else/);
     assert.match(intake, /worktree add --detach --no-checkout .*github.event.pull_request.base.sha/);
     assert.match(intake, /sparse-checkout set --cone tools\s+git -C "\$trusted_root" checkout --detach .*github.event.pull_request.base.sha/);
   }
