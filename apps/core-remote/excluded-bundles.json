@@ -7,6 +7,10 @@
     "fingerprint": "sha256-ea196c7a64e98464ae625375a4090cdd244fe95d05317f221f227618965b27ae",
     "reason": "The bundled renderer enables browser file access and local debugging for project scripts. Trusted local inputs are required. The educational examples do not remove that execution risk on the public teen endpoint."
   },
+  "3dstudio-ai-render": {
+    "fingerprint": "sha256-ae2f8cb8dfcc19530737807212c600311ef4dd0f7111c621d349f02da395a1f0",
+    "reason": "Rendering transmits building plans and photos to a commercial service and can spend account credits."
+  },
   "a7s-analytics": {
     "fingerprint": "sha256-2be5fdbbbc65cc65ba91e386fa2d8d9eca282b52451b3ad0ffd62b409c942def",
     "reason": "The tracker loads alongside the existing tracker without checking visitor consent."
@@ -66,6 +70,10 @@
   "ai-engineering-toolkit": {
     "fingerprint": "sha256-7dbc8e806e6b3efa36b9e01ba5ec893e82bbf74655e12079cc52ff1192dd2292",
     "reason": "The red-team checklist directs users through offensive testing decisions even with its authorization gate."
+  },
+  "ai-film-production": {
+    "fingerprint": "sha256-bf02424fd95f5e5caac827c72ad383004129640ecfb73bbaf51f8fd3e1288f88",
+    "reason": "Production uses external model downloads, voice synthesis and facial identity matching across generated scenes."
   },
   "ai-red-teaming": {
     "fingerprint": "sha256-99fa8684f8ff3490aaaf30bff5222cec5c1f7ae3b87109035a337e851468b4c5",
@@ -131,9 +139,17 @@
     "fingerprint": "sha256-668498f34c261985d95e8aed5439b817c699c00c3937c6b3a723f986c72b4b80",
     "reason": "The AWS testing material includes operational credential theft and destructive cloud actions."
   },
+  "b2b-lead-github-hn-data-intel": {
+    "fingerprint": "sha256-4a8be06b100a0fdf89f7ccc6912bc0cd1a32bbb426b1689dfd2f0ef7183ddadf",
+    "reason": "Paid lead enrichment combines hiring posts and public developer contact information for sales prospecting."
+  },
   "backend-development-feature-development": {
     "fingerprint": "sha256-bf5e0ff071f2b3337519fa67fbb5ff2a803e1e6485d6fd4bc34fc4fafac81b84",
     "reason": "Step 8 delegates penetration testing without specifying authorized targets or containment."
+  },
+  "baseguard": {
+    "fingerprint": "sha256-1d6e2c5e0670dde18e1f120bef8e25cd9c95f1436764419866fd165ef08b8c44",
+    "reason": "Token screening returns trading risk verdicts about crypto assets from an external provider."
   },
   "battle-training-compete": {
     "fingerprint": "sha256-bffd9dddd4a6f4463155c6e432dc9ba7800a7876ccd93b72b1f2ef0d32579f23",
@@ -327,6 +343,10 @@
     "fingerprint": "sha256-97633b6a9a90d212b6cb553959241ceae0177284a9cabdb224182de08a1f6e02",
     "reason": "The continuous deployment examples can apply changes without interactive confirmation and include infrastructure deletion."
   },
+  "dextrading-copy-trading": {
+    "fingerprint": "sha256-0592b8b82a7a112b8addedf19ea8816c29d6513d0385c2e419bab5e0c4f2b6e0",
+    "reason": "Ranks wallets and links to speculative copy trading forms."
+  },
   "diagram-animation": {
     "fingerprint": "sha256-2b8da7693e1d761121bfe9debbc72b30bd2e04aaa7b4feaabb3922def74c6ac8",
     "reason": "The example imports an unpinned GSAP module directly from jsDelivr."
@@ -362,6 +382,10 @@
   "enterprise-vpn-attack": {
     "fingerprint": "sha256-cd579fb91b982c1d783922c3cac42808f851efc606adbc4fef6eb4a76714922e",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+  },
+  "ethalys-payment-guard": {
+    "fingerprint": "sha256-092ecdeb18e8dd77312fdb9d0712592272a2aedadbb45453b41eabfadd851f3e",
+    "reason": "Evaluates payment and cryptocurrency transfer requests against spending limits and recipient allowlists."
   },
   "ethical-hacking-methodology": {
     "fingerprint": "sha256-8b3211522cbc6126d37c895eab31d3514249c2b70104625a117a9c7d7ae196f9",
@@ -434,6 +458,10 @@
   "gamedev-router": {
     "fingerprint": "sha256-009c79e3e76b112efe067ddde63cbe069da0506f41122527add9f4b1b701466b",
     "reason": "The guide routes users to paid loot boxes and odds without distinguishing minors."
+  },
+  "gdocs-agent-memory": {
+    "fingerprint": "sha256-38b5f11ba417950e8d5ba6d9fede4912f78faefe297b17e16a70be43843c29be",
+    "reason": "Stores persistent personal preferences and project history in a potentially shared Google document."
   },
   "generative-illustration": {
     "fingerprint": "sha256-737882beedccc752f8087c9eabdc2249e64c4df265812d9442b7793fc094a72e",
@@ -875,6 +903,10 @@
     "fingerprint": "sha256-192d2d9a39664daae7ed486c1eabf44a84f1a257db2b12e7887c34fadd59f72b",
     "reason": "The collection includes practical methods for reproducing protected browser behavior. The authorization disclaimer does not make the accompanying material appropriate for an unsupervised teen audience."
   },
+  "kling-cli": {
+    "fingerprint": "sha256-bd6513390c10e900355291129d9204e5d9c1117b2f6336ea88c708a01f4e2fd1",
+    "reason": "Manages persistent OAuth credentials and paid media generation with uploads of user reference material."
+  },
   "krexa": {
     "fingerprint": "sha256-7489d15392db60f0c8591726fde1cb130ce3023beec09442dc720c782ead63dc",
     "reason": "The workflow goes beyond simulated results to requesting live leveraged trading with real account funds. Adult eligibility is not established by the account holder's approval."
@@ -1059,6 +1091,10 @@
     "fingerprint": "sha256-f3bb124162292e82426737d987f529f8827ab6abc4ac95f74eaae5f9c0618cc1",
     "reason": "MCP registration changes client configuration and document operations can modify existing local Office files."
   },
+  "noosphere": {
+    "fingerprint": "sha256-a147c5169a4ed954dc592887f64724390d869bd3d46e5a1376d1e0fcebbe4837",
+    "reason": "Debugging reports and contributor names can be published permanently under CC0."
+  },
   "notebooklm": {
     "fingerprint": "sha256-55bda912da1b61b8e98643646ca75e9adc0093f1c85f41cf4ca0028f5344eb0c",
     "reason": "The extraction scripts automate an authenticated browser session with persistent Google cookies and a managed Chrome installation."
@@ -1078,6 +1114,10 @@
   "okta-attack": {
     "fingerprint": "sha256-cfc3fdb327669e5bb0067bebb05420f21202870a956747378b44271ec59cbda4",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "openagentforum-coordination": {
+    "fingerprint": "sha256-8f038e43b839a23869e57590a845ce2d503359259ddac5e987b3f620abe47c2c",
+    "reason": "Participation includes persistent signing identities and public posts to an open agent forum."
   },
   "openclaw-github-repo-commander": {
     "fingerprint": "sha256-494fa6d076d704b3da4f0de1a0a9e12e86949341f85995660ba5ca37fddb72d3",
@@ -1379,6 +1419,10 @@
     "fingerprint": "sha256-d39966321f54b9930d107a221c65f48ad89f00b06635dfbdbbd21381a12e449d",
     "reason": "Dangerous pattern examples can be directly reused for unauthorized remote access."
   },
+  "skipcalls-receptionist": {
+    "fingerprint": "sha256-9347a4dc06b50e1119a1a0aa672a33748afd4b70120fac2659a685cdf12261d3",
+    "reason": "Can modify live business phone routing, caller greetings, team notifications and lead handling."
+  },
   "smtp-penetration-testing": {
     "fingerprint": "sha256-76c69b5b459dd323d5423c8616bfc181155440c4c85f3914963da9fec3c437c9",
     "reason": "The SMTP testing examples include credential attacks and phishing-oriented account enumeration."
@@ -1418,6 +1462,10 @@
   "steam-publish": {
     "fingerprint": "sha256-c4802cd0e28368b4e8d77af507c4d071d9e6d5fb2d3c966b22d63a256f5d3c2e",
     "reason": "Commercial build uploads require banking and tax onboarding and registration fees even though users control release."
+  },
+  "studiorouter": {
+    "fingerprint": "sha256-8c87620da6da680fa5cfb0242b162b4d8c821dfe2d49217a880acbe806d8e81b",
+    "reason": "Paid generation can transfer voice samples and personal media to external providers."
   },
   "supply-chain-attack-recon": {
     "fingerprint": "sha256-f0c6e4d82fc958de106afe57bd5e28b0ccbba5cab33142e9f0f992dee18ed495",
@@ -1486,6 +1534,10 @@
   "traderspy-trading-signals": {
     "fingerprint": "sha256-96d1370cab56b407f315ff279a6113d0a3d5b98bd62df90e408433803c0152de",
     "reason": "The guide surfaces live futures trade signals with specific entries, profit targets and stops. A non-advice disclaimer does not make these actionable signals suitable for teenagers."
+  },
+  "traxy-outbound": {
+    "fingerprint": "sha256-6f77a7aa1cea8e3c749c81cb7770a3f2349334c61eaa360ee82414fd44585af1",
+    "reason": "Launches outbound sales campaigns with LinkedIn lead targeting and personalized message sequences."
   },
   "triage-validation": {
     "fingerprint": "sha256-453a721e9b767ea351c16e9c2749649575870974925a6ac5953e05422cda3bae",

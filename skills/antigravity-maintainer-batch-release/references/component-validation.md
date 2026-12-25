@@ -57,10 +57,10 @@ paths while retaining the 188-route curated lock and rejecting unknown additions
 The dedicated PR test job and immutable release candidate use
 `AAS_TEST_COHORT_WORKERS=4` for the full unsharded `npm run test`.
 Protected main and local release preparation use two workers. The same complete discovered test inventory runs exactly once.
-The 26 entries in `ISOLATED_COHORT` in `tools/scripts/tests/run-test-suite.js`
+The entries in `ISOLATED_COHORT` in `tools/scripts/tests/run-test-suite.js`
 read shared repository inputs and keep writes within private temporary fixtures.
 The list covers the packed runtime, package contents, CLI and MCP checks, plus
-reviewed catalog, installer, Git, workflow and documentation checks. All other
+reviewed catalog, installer, Git, workflow, release and documentation checks. All other
 groups wait for the cohort to finish and run sequentially in discovery order.
 New groups start in that sequential remainder until reviewed for isolation.
 
