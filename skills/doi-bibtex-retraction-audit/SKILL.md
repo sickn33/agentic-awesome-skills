@@ -17,7 +17,7 @@ tags: [research, citations, doi, bibtex, retraction, crossref, openalex, academi
 
 ## Overview
 
-Verify academic citations in `.bib`, `.tex`, `.md`, `.qmd`, and `.rst` manuscripts against open scholarly registries (Crossref and OpenAlex) with zero API keys required. The workflow extracts every DOI and associated author/year metadata, resolves each identifier live, checks Crossref (`update-to`, `updated-by`, `relation.is-retracted-by`) and OpenAlex (`is_retracted`) retraction signals, and flags fabricated DOIs, retracted papers, and author or year metadata drift.
+Verify academic citations in `.bib`, `.tex`, `.md`, `.qmd`, and `.rst` manuscripts against open scholarly registries (Crossref and OpenAlex) with zero API keys required. The workflow extracts every DOI and associated author/year metadata, resolves each identifier live, checks Crossref (`update-to`/`updated-by` entries with `type == "retraction"` and `relation.is-retracted-by`) and OpenAlex (`is_retracted`) retraction signals, and flags fabricated DOIs, retracted papers, and author or year metadata drift.
 
 Unlike general web or tender fact-checking skills such as `verify-citations` (which rely on the proprietary Stipple API for prose claim scoring) or code-line verifiers such as `dialectic-citation-guard`, this skill targets scholarly bibliography integrity using only open, free academic registries and local BibTeX/LaTeX/Markdown parsing.
 
@@ -54,7 +54,7 @@ For each unique DOI (deduplicated per run so each DOI is fetched once):
 2. Fall back to or cross-check with OpenAlex (`GET https://api.openalex.org/works/https://doi.org/{urlencoded_doi}`) to confirm existence, open-access status, and `is_retracted`.
 3. Assign exactly one deterministic verdict per entry:
    - `VERIFIED`: DOI resolves and claimed author/year (if present) match registry metadata within a 1-year tolerance for online-first vs print dates.
-   - `RETRACTED`: Crossref `update-to`/`updated-by`/`relation.is-retracted-by` or OpenAlex `is_retracted: true` indicates retraction.
+   - `RETRACTED`: Crossref `update-to`/`updated-by` (where `type == "retraction"`) or `relation.is-retracted-by` or OpenAlex `is_retracted: true` indicates retraction.
    - `MISMATCH`: DOI resolves, but the claimed first-author surname does not appear in registry authors or the claimed year differs by more than 1 year.
    - `NOT_FOUND`: Neither Crossref nor OpenAlex resolves the DOI (high probability of a hallucinated or malformed DOI).
    - `LOOKUP_ERROR`: Network timeout or HTTP 5xx/429 prevented verification; never treat a lookup error as `VERIFIED`.
@@ -87,7 +87,7 @@ Summary: 3 checked | 1 VERIFIED | 0 RETRACTED | 1 MISMATCH | 1 NOT_FOUND | 0 LOO
 Optional CLI invocation using the companion MIT tool:
 
 ```bash
-pip install git+https://github.com/lewis-hue/eye-verify-citations.git
+pip install git+https://github.com/lewis-hue/eye-verify-citations.git@v0.1.0
 verify-citations references.bib --fail-on-retracted --fail-on-mismatch
 ```
 
