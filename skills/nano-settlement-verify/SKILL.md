@@ -33,7 +33,7 @@ or spend Nano, use a wallet skill; this one is the seller side.
 ## Prerequisites
 
 Python 3 standard library and network access to one Nano node RPC. The script below is the whole tool; there is
-nothing to download. The only data sent is the block hash, to the node you choose (default `https://rpc.nano.to`).
+nothing to download. The only data sent is the block hash, to the node you choose (default `https://nanoslo.0x.no/proxy`, a keyless public node; pass your own as `RPC_URL`).
 
 ## How It Works
 
@@ -64,7 +64,7 @@ def _key(account):
     checksum = hashlib.blake2b(key, digest_size=5).digest()[::-1]
     return key if checksum == (value & ((1 << 40) - 1)).to_bytes(5, "big") else None
 
-def verdict(block, expect_raw, account, rpc="https://rpc.nano.to"):
+def verdict(block, expect_raw, account, rpc="https://nanoslo.0x.no/proxy"):
     """Return (exit_code, dict). Integers only; 'could not ask' is never 'invalid'."""
     if not (len(block) == 64 and all(c in "0123456789abcdefABCDEF" for c in block)):
         return 3, {"settled": False, "verdict": "invalid_block"}
