@@ -167,3 +167,25 @@ test("aas-agent-first-preview workflow hands off Core preview via digest and pre
   assert.match(contractsRun, /npm run test:aas-v1/);
   assert.doesNotMatch(contractsRun, /plugin-compat:sync|npm run index|npm run catalog|build:aas-v1-catalog/);
 });
+
+test("only Core candidate and contracts omit the generated plugin replicas", () => {
+  const workflow = yaml.parse(fs.readFileSync(path.resolve(__dirname,
+    "../../../.github/workflows/aas-agent-first-preview.yml"), "utf8"));
+  for (const name of ["candidate", "contracts", "plan", "workbench"]) {
+    const checkout = workflow.jobs[name].steps.find(step => step.uses?.startsWith("actions/checkout@"));
+    assert.equal(checkout.with["persist-credentials"], false);
+    if (name === "plan" || name === "workbench") {
+      assert.equal(checkout.with["sparse-checkout"], undefined);
+      continue;
+    }
+    assert.equal(checkout.with["fetch-depth"], 0);
+    assert.equal(checkout.with.filter, undefined);
+    assert.equal(checkout.with["sparse-checkout-cone-mode"], false);
+    assert.equal(checkout.with["sparse-checkout"].trim(), "/*\n!/plugins/");
+  }
+  // Revisit checkout scope before extending the runtime package to another tree.
+  const { files } = require("../../../package.json");
+  for (const item of files.filter(item => !item.startsWith("!"))) {
+    assert.match(item, /^(?:DISCLOSURE|skills_index\.json|skills|(?:data|schemas|tools)\/.+)$/);
+  }
+});
