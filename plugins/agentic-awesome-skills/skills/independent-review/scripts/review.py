@@ -6,9 +6,10 @@ round is scoped to, the stopping rule, author != reviewer, how to triage what
 comes back) lives in ../SKILL.md: the independent-review skill's, or, for the copy ship-check carries,
 its Step 6. Read it before invoking this.
 
---reviewer auto (the default) uses a fresh Codex session, then fresh headless
-Claude Code, then Grok, in order of availability. All run read-only, with user
-MCP configuration and session memory excluded where the CLI allows.
+Select the approved provider and model explicitly with --reviewer and --model.
+The wrapper never chooses a provider based on an installed executable. Use
+--subject-only for a local handoff. Reviewers run with read-only tools and
+exclude MCP configuration and session memory where their CLI allows.
 Codex excludes user config, including its MCP servers and project trust, and
 execpolicy rules. Connected apps, plugins, tool suggestions, web search, image
 generation, memory and the saved session are off; hooks are disabled by flag.
@@ -47,15 +48,15 @@ raw stdout is saved at <out>.events.jsonl, including partial output on failure.
 Treat both files as private review artifacts; never commit them.
 
 Usage:
-    python review.py --brief BRIEF.md --cwd REPO --subject origin/PROD..HEAD
-    python review.py --brief BRIEF.md --cwd REPO --subject HEAD   # nothing released yet: every file and every removed line
-    python review.py --brief BRIEF.md --cwd REPO --subject abc123^! --out round2.md
+    python review.py --reviewer codex --model MODEL --brief BRIEF.md --cwd REPO --subject origin/PROD..HEAD
+    python review.py --reviewer codex --model MODEL --brief BRIEF.md --cwd REPO --subject HEAD   # nothing released yet: every file and every removed line
+    python review.py --reviewer codex --model MODEL --brief BRIEF.md --cwd REPO --subject abc123^! --out round2.md
   PROD is whatever the repository says was last released (a branch, a tag).
-    python review.py --check          # which reviewer, and its flags; run nothing
+    python review.py --reviewer codex --check          # which reviewer, and its flags; run nothing
     python review.py --brief BRIEF.md --cwd REPO --subject HEAD --subject-only
                                            # none of the three CLIs: write subject and prompt, print paths
-    python review.py --reviewer codex ...    # force a fresh Codex reviewer
-    python review.py --reviewer claude ...   # force a fresh Claude Code reviewer
+    python review.py --reviewer codex --model MODEL ...    # force a fresh Codex reviewer
+    python review.py --reviewer claude --model MODEL ...   # force a fresh Claude Code reviewer
 
 There is deliberately NO way to pass a prompt inline. The brief goes in a file
 (a command over ~10k chars is downgraded by the permission analyser, and a
@@ -78,7 +79,7 @@ Exit codes:
        outside MCP tool, searched the web, changed a file, or returned missing
        events, no agent_message, or a failed turn despite exit 0
     3  the reviewer answered that its account is out of usage: the round did
-       not run; the message gives the next installed reviewer or --subject-only
+       not run. Keep the handoff local with --subject-only until authorized.
     N  the reviewer's own non-zero exit, passed through
 """
 
@@ -275,20 +276,15 @@ def find_codex_bin() -> str | None:
 
 
 def pick_reviewer(choice: str) -> tuple[str, str]:
-    """(reviewer, binary). auto: first installed of Codex, Claude Code, Grok."""
-    for reviewer, finder in (("codex", find_codex_bin), ("claude", find_claude_bin), ("grok", find_grok_bin)):
-        if choice in ("auto", reviewer):
-            binary = finder()
-            if binary:
-                return reviewer, binary
-            if choice == reviewer:
-                sys.exit(f"[review.py] could not locate {reviewer}. Install its CLI, set "
-                         f"${reviewer.upper()}_BIN, or choose another --reviewer (auto, codex, claude, grok).")
-    sys.exit("[review.py] none of the Codex, Claude Code or Grok CLIs was found. The review is "
-             "still mandatory: run with --subject-only to write the subject and prompt files, then give "
-             "the prompt to a fresh read-only session of your agent, started as a separate process in the "
-             "checkout, never a subagent, fork or resumed session of this one (the independent-review skill, "
-             "'Running it'; ship-check, Step 6).")
+    """Resolve only the explicitly authorized CLI. Never probe other providers."""
+    finder = {"codex": find_codex_bin, "claude": find_claude_bin, "grok": find_grok_bin}.get(choice)
+    if not finder:
+        sys.exit("[review.py] specify an approved --reviewer or use --subject-only locally.")
+    binary = finder()
+    if not binary:
+        sys.exit(f"[review.py] could not locate {choice}. Check the approved CLI or use --subject-only "
+                 "for a local handoff. Do not switch providers based on availability.")
+    return choice, binary
 
 
 def supported_flags(binary: str, reviewer: str) -> set[str]:
@@ -938,46 +934,9 @@ def out_of_usage(reviewer: str, *texts: str) -> None:
         return
     sys.stderr.write(f"[review.py] {reviewer} answered that its account is out of usage "
                      f"({hit.group(0)!r}): the round did not run, so it is not a clean round.\n")
-    rest, skip = [], False
-    for a in sys.argv[1:]:
-        if skip:
-            skip = False
-            continue
-        key = a.split("=", 1)[0]
-        # Drop argparse's unambiguous abbreviations too; model names do not carry between CLIs.
-        if len(key) > 2 and ("--reviewer".startswith(key) or "--model".startswith(key)):
-            skip = "=" not in a
-            continue
-        rest.append(a)
-    candidates = {"grok": ("codex", "claude"), "codex": ("claude", "grok"), "claude": ("grok", "codex")}
-    finders = {"grok": find_grok_bin, "codex": find_codex_bin, "claude": find_claude_bin}
-    other = None
-    for candidate in candidates[reviewer]:
-        try:
-            binary = finders[candidate]()
-        except SystemExit as err:
-            sys.stderr.write(f"  Cannot use {candidate}: {err}\n")
-            continue
-        if binary:
-            other = candidate
-            break
-    rerun = ["python", sys.argv[0], *rest]
-    if other:
-        rerun += ["--reviewer", other]
-        next_step = f"Rerun the round with the next installed reviewer, {other}, in a fresh read-only session:"
-    else:
-        rerun += ["--subject-only"]
-        next_step = ("No next reviewer CLI is installed. Write the prompt with --subject-only "
-                     "(requires --brief, --cwd and --subject), then start a fresh read-only process:")
     sys.stderr.write(
-        f"  {next_step}\n"
-        f"    {shlex.join(rerun)} < /dev/null\n"
-        "  Add --model when the repository's instructions name the fallback's model. Run their recorded "
-        "fallback if it can, otherwise the next available reviewer or the --subject-only manual route, without asking. "
-        "A repository ranks its "
-        "reviewers; it cannot rule out a review. If no other family can run, use a fresh session of the "
-        "builder's own family, never the building session and never no review. Record the actual "
-        "reviewer and why in the round's report.\n"
+        "  No fallback selected. Keep a local summary or use --subject-only with the reviewed range. "
+        "Only retry with a provider and model the user approved for this data scope.\n"
     )
     sys.exit(3)
 
@@ -1003,7 +962,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         metavar="MODEL",
-        help="Override the model (default: the CLI's). Codex passes this as -m; user config, "
+        help="Approved model (required for a review). Codex passes this as -m; user config, "
         "including its model choice, is ignored, so pass the model the user confirmed. "
         "`grok models` lists Grok's.",
     )
@@ -1049,9 +1008,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--reviewer",
-        choices=["auto", "codex", "claude", "grok"],
-        default="auto",
-        help="auto (default): first installed of Codex, Claude Code, Grok; all fresh and read-only",
+        choices=["codex", "claude", "grok"],
+        help="The approved reviewer CLI. Required unless preparing a local subject.",
     )
     parser.add_argument("--check", action="store_true",
                         help="Say which reviewer a round would use and verify its flags "
@@ -1061,6 +1019,11 @@ def main() -> None:
                         help="Write the subject and the prompt, print their paths and run nothing, "
                         "for a round run by hand when none of the three CLIs is installed")
     args = parser.parse_args()
+    if not args.subject_only:
+        if not args.reviewer:
+            parser.error("Choose an authorized --reviewer or use --subject-only locally.")
+        if not args.check and not (args.model and args.model.strip()):
+            parser.error("Specify the approved --model for this review.")
     if args.subject is not None and (not args.subject.strip() or args.subject.startswith("..")):
         sys.exit(f"[review.py] --subject {args.subject!r} is empty, or has no start (which git "
                  "reads as HEAD), so it holds no commits: usually a substitution that came back empty, such as "

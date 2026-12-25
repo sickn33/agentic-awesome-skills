@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-16"
 author: sickn33
 tags: [svg, isometric, technical-illustration]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/391d6a3b1c3af3f6ec77ba18f22500ffc7f51049/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #3288. Code and third-party material have separate terms."
 ---
 
 # Isometric technical SVG

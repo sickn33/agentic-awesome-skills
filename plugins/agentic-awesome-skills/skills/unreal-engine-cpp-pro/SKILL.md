@@ -4,6 +4,9 @@ description: "Expert guide for Unreal Engine 5.x C++ development, covering UObje
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/01731166b519a1b99ee355150e58612071344e58/LICENSE"
+license_attribution: "Guide submitted by junited31 in PR #39. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Unreal Engine C++ Pro

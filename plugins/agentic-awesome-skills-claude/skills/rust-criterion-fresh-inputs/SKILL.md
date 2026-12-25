@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, criterion, benchmarking, performance]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/197436a6645a1e73837e8ac130fabd9b5d0666ca/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2822. Code and third-party material have separate terms."
 ---
 
 # Rust Criterion Fresh Inputs

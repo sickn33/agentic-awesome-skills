@@ -1,0 +1,26 @@
+{
+  "description": "{total_skills_label} reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins.",
+  "homepage": "https://aaskills.tech/",
+  "topics": [
+    "antigravity",
+    "antigravity-skills",
+    "claude-code",
+    "claude-code-skills",
+    "cursor",
+    "cursor-skills",
+    "codex-cli",
+    "codex-skills",
+    "gemini-cli",
+    "gemini-skills",
+    "kiro",
+    "ai-agents",
+    "ai-agent-skills",
+    "agent-skills",
+    "agentic-skills",
+    "developer-tools",
+    "skill-library",
+    "ai-workflows",
+    "ai-coding",
+    "mcp"
+  ]
+}

@@ -4,6 +4,9 @@ description: "Use the `gh` CLI for issues, pull requests, Actions runs, and GitH
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/05ba982bfeb0d77d3c97d4542b0ee15034d05f84/LICENSE"
+license_attribution: "Adapted from dimillian/skills for AAS. See LICENSE for the upstream notice."
 ---
 
 # GitHub Skill

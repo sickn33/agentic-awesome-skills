@@ -8,6 +8,9 @@ plugin:
   targets:
     codex: blocked
     claude: blocked
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6da7bcd64ea9c70a08642f585a9002351a43ac52/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #727. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Agent Creator

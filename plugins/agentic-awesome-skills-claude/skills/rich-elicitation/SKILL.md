@@ -9,6 +9,9 @@ date_added: "2026-05-07"
 author: abubakar
 tags: [elicitation, clarifying-questions, ambiguity, multi-round, prompt-engineering]
 tools: [antigravity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e286f8e35f57b2e7b8fd9c3f3ea5794fac981dfa/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by CyberZenithX in PR #577, credited to abubakar. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Rich Elicitation Skill

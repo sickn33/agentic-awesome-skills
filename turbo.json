@@ -20,6 +20,7 @@
         "skills_index.json",
         "CHANGELOG.md",
         "tools/scripts/release_changelog.cjs",
+        "tools/scripts/distribution_snapshot.cjs",
         "tools/lib/**",
         "tools/scripts/setup_web.js",
         "tools/scripts/seo-content.js",
@@ -27,6 +28,7 @@
       ],
       "env": [
         "VITE_*",
+        "VITEST_MAX_WORKERS",
         "SEO_*",
         "SITEMAP_*",
         "NODE_ENV",
@@ -62,6 +64,7 @@
         "skills_index.json",
         "CHANGELOG.md",
         "tools/scripts/release_changelog.cjs",
+        "tools/scripts/distribution_snapshot.cjs",
         "tools/lib/**",
         "tools/scripts/setup_web.js",
         "tools/scripts/seo-content.js",

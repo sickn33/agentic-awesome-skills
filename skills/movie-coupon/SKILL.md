@@ -10,6 +10,9 @@ date_added: "2026-10-16"
 author: moooai
 tags: [coupons, movie, cinema, entertainment]
 tools: [claude, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cb1458245392b8e6d68e0edd0176aa30a8b2ea70/LICENSE-CONTENT"
+license_attribution: "Guide submitted by moooai in PR #1944. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms. Retain the MIT notice in LICENSE for upstream moooai/movie-coupon at 1636113e8f5cb3f8ba6fe30adac170e64d0191fe."
 ---
 
 # Movie Ticket Coupons (Taopiaopiao / Maoyan)

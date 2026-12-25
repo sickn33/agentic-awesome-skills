@@ -5,6 +5,31 @@ const path = require("path");
 
 const installer = require(path.resolve(__dirname, "..", "..", "bin", "install.js"));
 
+// Neither the local manifest nor the checkout can insert a new terminal line
+// or a formatting directive into the plan that a user reviews.
+{
+  const unsafe = "item\u001b[0m\nforged\u009b\u202e";
+  assert.throws(() => installer.normalizeInstallEntry(unsafe), /Unsafe install entry/);
+  const output = [];
+  const log = console.log;
+  try {
+    console.log = (line) => output.push(line);
+    installer.printDryRunPlan({
+      ref: "v1.0.0", skills: ["example"],
+      targets: [{ name: "Custom", path: "target", installOrUpdate: [], remove: [],
+        ignoredUnsafeManifestEntries: [unsafe] }],
+    });
+    installer.printAuditReport([{
+      skill: "example", findings: [{ file: unsafe, line: 42, categories: ["network"] }],
+    }], "v1.0.0");
+  } finally {
+    console.log = log;
+  }
+  assert.doesNotMatch(output.join("\n"), /[\u001b\u009b\u202e]|\nforged/);
+  assert.match(output.join("\n"), /ignored unsafe manifest entry: item\\u001b/);
+  assert.match(output.join("\n"), /\\u202e":42/);
+}
+
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "installer-filters-"));
   try {
@@ -35,6 +60,66 @@ assert.deepStrictEqual(
   { include: ["none"], exclude: ["safe"] },
   "parseSelectorArg should let excludes win over duplicate includes",
 );
+
+withTempDir((root) => {
+  const index = path.join(root, "skills_index.json");
+  const filter = (categoryArg, opts, ids) => installer.getInstallEntries(
+    root, installer.buildInstallSelectors({ categoryArg, ...opts }), ids,
+  );
+  writeSkill(root, "group/demo", "name: example\ncategory: legacy\nrisk: safe\ntags: [client]");
+  writeSkill(root, "other/demo", "name: different\ncategory: legacy\nrisk: unknown");
+  writeSkill(root, "fallback", "name: fallback\ncategory: backend\nrisk: safe");
+  const rows = [
+    { path: "skills/group/demo", id: "demo", category: "frontend", former_category: "web-development", technologies: ["react", "typescript"], risk: "unknown" },
+    { path: "skills/other/demo", id: "another", category: "testing", risk: "safe" },
+    { path: "skills/removed", id: "removed", category: "frontend" },
+  ];
+  assert.deepStrictEqual(filter("back-end"), ["fallback"]);
+  // Releases such as v2.15.0 index paths but omit category entirely.
+  const legacy = { path: "skills/group/demo", id: "demo" };
+  fs.writeFileSync(index, JSON.stringify([legacy, { ...rows[1], category: null }]));
+  assert.deepStrictEqual(filter("legacy"), ["group/demo", "other/demo"]);
+  assert.deepStrictEqual(filter(undefined, { tagsArg: "client,tech-react" }), ["group/demo"]);
+  assert.throws(() => filter(undefined, { tagsArg: "tech-react" }), /No skills matched.*release index/);
+  fs.writeFileSync(index, JSON.stringify([legacy, rows[0]]));
+  assert.throws(() => filter("legacy"), /duplicate category/);
+  for (const bad of [{ category: false }, { category: "" }, { category: " " },
+    { technologies: ["react"] }, { former_category: "web-development" }]) {
+    fs.writeFileSync(index, JSON.stringify([{ ...legacy, ...bad }]));
+    assert.throws(() => filter("legacy"), /Invalid or duplicate category/);
+  }
+  fs.writeFileSync(index, JSON.stringify([legacy, rows[1]]));
+  assert.deepStrictEqual(filter("legacy"), ["group/demo"]);
+  assert.deepStrictEqual(filter("testing"), ["other/demo"]);
+  fs.writeFileSync(index, JSON.stringify(rows));
+  assert.deepStrictEqual(filter(undefined, { tagsArg: "tech-react" }), ["group/demo"]);
+  assert.deepStrictEqual(filter("web-development"), ["group/demo"]);
+  assert.throws(() => filter("frontend,web-development-"), /No skills matched/);
+  assert.deepStrictEqual(filter("frontend", { tagsArg: "tech-typescript" }), ["group/demo"]);
+  assert.throws(() => filter("testing", { tagsArg: "tech-react" }), /No skills matched/);
+  assert.throws(() => filter("frontend", { tagsArg: "client,tech-react-" }), /No skills matched/);
+  assert.throws(() => filter("frontend", { tagsArg: "tech-react", riskArg: "unknown" }), /No skills matched/);
+  assert.deepStrictEqual(filter("front_end", { riskArg: "safe", tagsArg: "client" }), ["group/demo"]);
+  assert.deepStrictEqual(filter("frontend", {}, ["group/demo"]), ["group/demo"]);
+  assert.deepStrictEqual(filter("testing,front-end-"), ["other/demo"]);
+  assert.deepStrictEqual(filter("backend"), ["fallback"]);
+  assert.throws(() => filter("legacy"), /No skills matched/);
+  assert.throws(() => filter("testing", { riskArg: "safe" }), /No skills matched/);
+  assert.throws(() => filter("frontend,front-end-"), /No skills matched/);
+  assert.throws(() => filter("\u200B"), /Empty filter value/);
+  fs.writeFileSync(index, JSON.stringify([...rows, rows[0]]));
+  assert.throws(() => filter("frontend"), /duplicate category/);
+  assert.deepStrictEqual(filter(undefined, { tagsArg: "client" }), ["group/demo"]);
+  for (const technologies of [["bad value"], ["react", "react"], ["a".repeat(60)], {}]) {
+    fs.writeFileSync(index, JSON.stringify([{ ...rows[0], technologies }]));
+    assert.throws(() => filter(undefined, { tagsArg: "tech-react" }), /Invalid technology/);
+  }
+  fs.writeFileSync(index, JSON.stringify([{ ...rows[0], former_category: ["frontend"] }]));
+  assert.throws(() => filter("frontend"), /Invalid retired category/);
+  fs.unlinkSync(index);
+  fs.mkdirSync(index);
+  assert.throws(() => filter("frontend"), /AAS_SKILL_FILE_UNSAFE/);
+});
 
 assert.strictEqual(
   installer.isOpenCodeStylePath(path.join("/tmp", ".agents", "skills")),
@@ -215,13 +300,15 @@ withTempDir((root) => {
   );
   fs.appendFileSync(
     path.join(repoRoot, "skills", "audited-skill", "SKILL.md"),
-    "\n```bash\ngit clone https://example.com/tool.git /tmp/tool\nrm -rf /tmp/tool\n```\n",
+    "\n```bash\ngit clone https://example.com/tool.git /tmp/tool\nrm -rf /tmp/tool\n```\nAPI_KEY=synthetic-test-secret\n",
   );
   const report = installer.auditSkillEntries(repoRoot, ["audited-skill", "docs"]);
   assert.strictEqual(report.length, 1);
   assert.strictEqual(report[0].skill, "audited-skill");
   assert.ok(report[0].findings.some((finding) => finding.categories.includes("external-install")));
   assert.ok(report[0].findings.some((finding) => finding.categories.includes("destructive-or-irreversible")));
+  assert.ok(report[0].findings.some((finding) => finding.categories.includes("credential")));
+  assert.doesNotMatch(JSON.stringify(report), /synthetic-test-secret|git clone|rm -rf/);
   assert.deepStrictEqual(
     installer.buildRiskSummary(repoRoot, ["audited-skill", "docs"]),
     { unknown: 1 },

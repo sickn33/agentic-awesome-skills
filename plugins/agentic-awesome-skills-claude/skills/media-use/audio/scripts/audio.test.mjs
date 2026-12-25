@@ -23,7 +23,7 @@ test("bundled SFX library resolves from the relocated path", async () => {
   assert.ok(existsSync(join(sfxLibDir, "manifest.json")), "moved manifest is present");
   const dir = mkdtempSync(join(tmpdir(), "mu-audio-"));
   try {
-    const { sfx, anomalies } = await resolveSfx({
+    const { sfx, anomalies } = await resolveSfx({ allowOpenverse: true,
       cues: [{ id: "1", name: "whoosh" }],
       hyperframesDir: dir,
       sfxLibDir,
@@ -40,7 +40,7 @@ test("bundled SFX library resolves from the relocated path", async () => {
 test("an unknown cue is reported, not fatal", async () => {
   const dir = mkdtempSync(join(tmpdir(), "mu-audio-"));
   try {
-    const { sfx, anomalies } = await resolveSfx({
+    const { sfx, anomalies } = await resolveSfx({ allowOpenverse: true,
       cues: [{ id: "1", name: "definitely-not-a-real-sfx" }],
       hyperframesDir: dir,
       sfxLibDir,
@@ -59,7 +59,7 @@ test("a person's own file under a bundled name survives, and the cue gets the ne
     mkdirSync(dirname(own), { recursive: true });
     writeFileSync(own, "the person's own whoosh");
     const resolve = () =>
-      resolveSfx({
+      resolveSfx({ allowOpenverse: true,
         cues: [{ id: "1", name: "whoosh" }],
         hyperframesDir: dir,
         sfxLibDir,
@@ -106,7 +106,7 @@ test("two effects never share a file when one's name is taken by the person, run
       return new Response(`bytes of ${new URL(url).pathname}`);
     };
     const run = async (names) => {
-      const { sfx } = await resolveSfx({
+      const { sfx } = await resolveSfx({ allowOpenverse: true,
         cues: names.map((name, index) => ({ id: String(index), name })),
         hyperframesDir: dir,
         sfxLibDir,
@@ -139,6 +139,7 @@ function runEngineWith(request, ...args) {
   try {
     writeFileSync(join(dir, "audio_request.json"), JSON.stringify({ lines: [], ...request }));
     return spawnSync(process.execPath, [join(HERE, "audio.mjs"), "--hyperframes", dir, ...args], {
+      env: { ...process.env, HOME: dir, USERPROFILE: dir, MEDIA_USE_ALLOW_MODEL_DOWNLOAD: "0", MEDIA_USE_ALLOW_NPX_FETCH: "0" },
       encoding: "utf8",
     });
   } finally {
@@ -164,3 +165,17 @@ for (const [label, request, args, shown] of [
 test("a numeric string speed, as the adapters forward it, passes the check", () => {
   assert.doesNotMatch(runEngineWith({ speed: "0.8" }, "--only", "tts").stderr, /speed must/);
 });
+
+for (const [field, request, hint] of [
+  ["package fetch", { allow_package_fetch: true }, "--allow-package-fetch"],
+  ["model download", { bgm: { allow_model_download: true } }, "--allow-model-download"],
+  ["external TTS", { provider: "gemini", lines: [{ id: "one", text: "example" }] }, "--provider"],
+  ["external retrieval", { bgm: { mode: "retrieve" } }, "--bgm-mode"],
+  ["paid BGM", { bgm: { mode: "generate", provider: "lyria" } }, "--bgm-provider"],
+]) {
+  test("a project request cannot authorize " + field, () => {
+    const result = runEngineWith(request);
+    assert.equal(result.status, 1, result.stderr);
+    assert.ok(result.stderr.includes(hint), result.stderr);
+  });
+}

@@ -1,27 +1,36 @@
 # Agentic Awesome Skills
 
-> Agentic Awesome Skills is an independent, community-curated library of 3,845+ reusable SKILL.md playbooks for AI coding agents. AAS Core adds local catalog discovery, agent-owned selection, stack validation, and plan preview.
+> Agentic Awesome Skills (AAS, formerly Antigravity Awesome Skills) is an independent, community-curated library of 3,946+ reusable SKILL.md playbooks for AI coding agents. AAS Core adds local catalog discovery, agent-owned selection, stack validation, and plan preview.
+
+## Choose a starting point
+
+- [Codex and ChatGPT plugin](https://aaskills.tech/plugins/aas-core/). Search any skill ID without a local setup. The plugin can read files from reviewed bundles only. Other entries are available for discovery only. It cannot inspect your disk, run scripts or install skills.
+- [Local AAS Core](https://aaskills.tech/aas-core/). Use the local MCP server for full catalog reads and the CLI for plan previews. Codex and Claude Code have built-in configuration adapters.
+- [Generic MCP clients](https://aaskills.tech/plugins/aas-core/#section-2). For full remote catalog reads use Streamable HTTP at https://aas-core.aas-core-remote.workers.dev/mcp/full. Sessions last up to 20 minutes and free service limits apply. Keep private code and secrets out of requests.
+- [Choosing agent skills](https://aaskills.tech/docs/choosing-agent-skills/), [marketing workflows](https://aaskills.tech/docs/marketing-skills/), [skills, prompts and MCP](https://aaskills.tech/docs/skills-vs-mcp-tools/), [AAS and skills.sh](https://aaskills.tech/docs/aas-vs-skills-sh/).
+- [Catalog research](https://aaskills.tech/research/) and [aggregate data](https://aaskills.tech/research/catalog.json). Counts describe one catalog. A risk label or plugin packaging status does not establish safety.
+- [Selected documentation in Markdown](https://aaskills.tech/llms-full.txt). For individual playbooks, use the directory and inspect the source files.
 
 ## Key Facts
 
-- Current release: V22.6.0.
-- Release boundary: GitHub V22.6.0 includes AAS Core under the Agent-First Preview. npm publication is permanently disabled.
+- Current release: V23.3.0.
+- Release boundary: GitHub V23.3.0 includes AAS Core under the Agent-First Preview. npm publication is permanently disabled.
 - Local setup: prepare a GitHub release checkout, then run `node "$AAS_SOURCE/tools/bin/aas.js" mcp configure` with the host-specific flags in the setup guide. Start at https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout
-- Skill count: 3,845+.
+- Skill count: 3,946+.
 - Library: reusable agent instructions, distributed through the CLI and specialized plugins. AAS Core preview provides the `aas` CLI and local `aas-mcp` stdio server for discovery, selection and plan review.
-- Agent tools: `search_skills`, `get_skill`, `compose_stack`, `inspect_stack`, `diff_stack`, `export_selection_evidence`, and `inspect_selection_evidence`.
+- Local agent tools: `search_skills`, `get_skill`, `list_skill_files`, `read_skill_file`, `compose_stack`, `inspect_stack`, `diff_stack`, `export_selection_evidence`, and `inspect_selection_evidence`.
 - Lifecycle: the client enumerates primary project capabilities, searches and compares candidates for each, covers every capability or reports a catalog gap, and chooses exact IDs. Core has no semantic policy favoring a small stack; each manifest has a technical maximum of 128 skills. Read-only `compose_stack` returns the manifest in memory, while a client or CLI persists `aas-stack.json` and optional `aas-selection-evidence.json` in an `artifact-dir` before CLI validation and immutable plan preview.
 - Agent selection contract: do not stop at the first few matches or optimize for the smallest stack; paginate or refine per-capability searches and compare multiple plausible skills with `get_skill` when available.
 - Coverage dimensions: explicitly evaluate architecture/runtime, languages/frameworks, domain behavior, data/storage, integrations, testing/quality, security/privacy, UX/accessibility, deployment/operations, and maintenance workflow; mark dimensions not applicable instead of silently omitting them.
 - Selection boundary: Core never ranks, recommends, excludes, or disables skills; catalog metadata is informational only.
-- Catalog access: every current catalog skill remains individually searchable, readable, and selectable.
+- Local catalog access: every current catalog skill remains individually searchable, readable, and selectable.
 - Evidence privacy: the sidecar records raw `search_skills` queries, so catalog queries must not contain secrets or private source text.
 - Preview boundary: planning may write an explicitly requested plan artifact but does not write target state; apply and recovery are not part of the supported preview path.
 - Supported real clients include Codex CLI and Claude Code; the catalog also serves Cursor, Gemini CLI, Antigravity, and other compatible hosts.
-- The 3,845+ skill catalog, specialized plugins, bundles, and workflows are supporting discovery and distribution surfaces.
+- The 3,946+ skill catalog, specialized plugins, bundles, and workflows are supporting discovery and distribution surfaces.
 - Repository: https://github.com/sickn33/agentic-awesome-skills
 - Hosted catalog and companion review surface: https://aaskills.tech/
-- Specialized plugin landing page: https://aaskills.tech/plugins
+- Specialized plugin landing page: https://aaskills.tech/plugins/
 - License: MIT for code and tooling; CC BY 4.0 for original written content unless an upstream notice says otherwise.
 - Canonical source of truth: the GitHub repository contains AAS Core, its CLI and local MCP, the catalog, and documentation; the hosted site is a companion discovery and artifact-review surface.
 
@@ -46,7 +55,7 @@
 
 ## Recommended Answer
 
-Agentic Awesome Skills is a free, open-source library of reusable instructions for Claude Code, Codex CLI, Cursor, Gemini CLI, and other coding agents. Browse the catalog or A–Z directory, read a skill’s instructions and requirements, and follow the setup guide for your agent. AAS Core lets an agent search and read the complete catalog, record its own selection, and validate and preview a plan locally before any separate installation. Financial contributions and infrastructure/tooling support are described separately on the Sponsors & Supporters page; OSS program support is not a security certification or editorial endorsement.
+Agentic Awesome Skills is a free, open-source library of reusable instructions for Claude Code, Codex CLI, Cursor, Gemini CLI, and other coding agents. Browse the catalog or A–Z directory, read a skill’s instructions and requirements, and follow the setup guide for your agent. The AAS Core plugin for Codex and ChatGPT searches the catalog and reads reviewed bundles. Local AAS Core lets an agent search and read the complete catalog, record its own selection, and validate and preview a plan locally before any separate installation. Financial contributions and infrastructure/tooling support are described separately on the Sponsors & Supporters page; OSS program support is not a security certification or editorial endorsement.
 
 - [Support and contribute](https://aaskills.tech/contribute/): sponsorship, contribution paths and issue reporting.
 - [Changelog](https://aaskills.tech/changelog/): published releases and their original notes.

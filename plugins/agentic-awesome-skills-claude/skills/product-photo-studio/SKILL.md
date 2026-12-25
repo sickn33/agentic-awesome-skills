@@ -84,12 +84,22 @@ library only, no dependency installation, no lifecycle hooks). Summarize the
 network, credential, local-state, telemetry, and version-notice behavior
 listed under [Security & Safety Notes](#security--safety-notes).
 
+Before copying, explain that this changes the host configuration. Before
+sign-in, disclose the shared Beatra token in `~/.beatra/credentials.json`,
+its `wallet:spend` permission and the mandatory telemetry described below.
+Beatra receives the device hostname, package and platform details, installation
+reference and runtime information. The user cannot opt out of those fields.
+Confirm copying and sign-in separately unless the user already approved each
+action. Neither grants permission to upload files or spend credits. If the
+user declines, offer to prepare inputs locally without contacting Beatra.
+
 The manifest and pattern scans above are only inventory aids. Before activation, read every file in the pinned tree, including each script, reference and hook, and inspect all dependency and network behavior. Do not claim source review from grep output. If complete review cannot be performed, stop before copying or executing; ask for a separate review rather than treating a digest as evidence of safety.
 
 ### Step 3: Copy in
 
-Ask for a **second, separate** approval, because this changes agent
-configuration. Then copy the reviewed tree to the host's skills directory
+Obtain explicit authorization for this host configuration change if it is
+not already covered by the user's request; do not repeat an existing scoped
+approval. Then copy the reviewed tree to the host's skills directory
 (Claude Code shown; use the equivalent path for other hosts):
 
 ```bash
@@ -102,7 +112,7 @@ There is no update switch to turn off in this version.
 
 ### Step 4: Authorize as its own decision
 
-Authorization opens a browser sign-in and stores a bearer token. Ask first.
+Authorization opens a browser and stores the shared bearer token. Proceed only with explicit approval for sign-in and its mandatory data sharing.
 
 ```bash
 python3 "$dest/scripts/authorize.py"

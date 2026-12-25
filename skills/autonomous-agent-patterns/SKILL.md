@@ -4,6 +4,9 @@ description: "Design patterns for building autonomous coding agents, inspired by
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8eaf7bd504adf0012fd55c020a2cd9777213898/LICENSE"
+license_attribution: "Guide contributed by AAS maintainers in f8eaf7bd504a. Original explanatory text only. The guide cites cline/cline, openai/codex as inspiration. Examples, prompts and other cited material require separate review. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # 🕹️ Autonomous Agent Patterns

@@ -5,11 +5,11 @@ If you recognize your work here and it is not properly attributed, please open a
 
 | Skill / Category            | Original Source                                                            | License        | Notes                         |
 | :-------------------------- | :------------------------------------------------------------------------- | :------------- | :---------------------------- |
-| `cloud-penetration-testing` | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Adapted for agentic use.      |
-| `active-directory-attacks`  | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Adapted for agentic use.      |
-| `owasp-top-10`              | [OWASP](https://owasp.org/)                                                | CC-BY-SA       | Methodology adapted.          |
-| `burp-suite-testing`        | [PortSwigger](https://portswigger.net/burp)                                | N/A            | Usage guide only (no binary). |
-| `crewai`                    | [CrewAI](https://github.com/joaomdmoura/crewAI)                            | MIT            | Framework guides.             |
+| `cloud-penetration-testing` | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Historical attribution. See [scope below](#license-metadata-for-sync-tools). |
+| `active-directory-attacks`  | [HackTricks](https://book.hacktricks.xyz/)                                 | MIT / CC-BY-SA | Historical attribution. See [scope below](#license-metadata-for-sync-tools). |
+| OWASP Top 10 (methodology)  | [OWASP](https://owasp.org/)                                                | CC-BY-SA       | Category reference only, no corresponding skill ID. |
+| `burp-suite-testing` | [zebbern](https://github.com/zebbern/claude-code-guide) | MIT | Guide only. [PortSwigger](https://portswigger.net/burp) software is separate. |
+| `crewai`, `langgraph` | [Vibeship](https://github.com/vibeforge1111/vibeship-spawner-skills) | Apache-2.0 | The [CrewAI](https://github.com/joaomdmoura/crewAI) and [LangGraph](https://github.com/langchain-ai/langgraph) frameworks have their own MIT terms. |
 | `atlas-cloud-media`         | [Atlas Cloud](https://atlascloud.ai/)                                      | MIT            | Official source for asynchronous image and video generation through the Atlas Cloud API. |
 | `hasdata`, `hasdata-cli`    | [HasData CLI](https://github.com/HasData/hasdata-cli)                      | MIT            | Official HasData API and CLI guidance. |
 | `runapi-cli`                | [RunAPI CLI Skill](https://github.com/runapi-ai/cli-skill)                 | Apache-2.0     | Official RunAPI CLI skill for generating AI images, videos, and music/audio, plus other model API jobs. |
@@ -17,8 +17,8 @@ If you recognize your work here and it is not properly attributed, please open a
 | `pre-release-review`, `drizzle-migration-conflict` | [chaunsin/agent-skills](https://github.com/chaunsin/agent-skills) | Apache-2.0 | Release-readiness and Drizzle Kit migration-conflict workflows. |
 | `frontend-lighthouse`       | [stareezy-1/frontend-architecture-skill](https://github.com/stareezy-1/frontend-architecture-skill) | MIT | Lighthouse CI Core Web Vitals gate adapted for the skill catalog. |
 | `browser-testing-with-devtools` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)  | MIT            | Chrome DevTools MCP browser verification and security-boundary guidance. |
-| `langgraph`                 | [LangGraph](https://github.com/langchain-ai/langgraph)                     | MIT            | Framework guides.             |
-| `react-patterns`            | [React Docs](https://react.dev/)                                           | CC-BY          | Official patterns.            |
+| `react-patterns` | [Antigravity Kit](https://github.com/vudovn/ag-kit) | MIT | Guide adapted from the kit. The historical CC-BY reference concerns [React documentation](https://react.dev/). |
+| `vscode-extension-guide-en` | [Lewis Wigmore](https://github.com/lewiswigmore/agent-skills) and [yamapan](https://github.com/aktsmm/agent-skills) | CC-BY-NC-SA-4.0 | See [the retained notice](../../skills/vscode-extension-guide-en/LICENSE) for translation credits, changes and exceptions. |
 | `apify-youtube-transcript-scraper` | [harshmaur/apify-youtube-transcript-scraper](https://github.com/harshmaur/apify-youtube-transcript-scraper) | MIT | Community skill by the Actor author for YouTube captions, timestamped quotations and transcript research. |
 | `apify-facebook-ads-library-scraper` | [harshmaur/apify-facebook-ads-library-scraper](https://github.com/harshmaur/apify-facebook-ads-library-scraper) | MIT | Community skill by the Actor author for Meta ad copy, creative and transparency research. |
 | `apify-tiktok-scraper` | [harshmaur/apify-tiktok-scraper](https://github.com/harshmaur/apify-tiktok-scraper) | MIT | Community skill by the Actor author for TikTok video, profile and comment research. |
@@ -216,6 +216,41 @@ The following 83 skills were adapted from [Claude-BugHunter](https://github.com/
 ## Skills from BagelHole/DevOps-Security-Agent-Skills: devops (39) — issue126-devsec-devops
 
 DevOps batch of [FrancoStino/opencode-skills-collection#126](https://github.com/FrancoStino/opencode-skills-collection/issues/126) from [DevOps-Security-Agent-Skills](https://github.com/BagelHole/DevOps-Security-Agent-Skills) (MIT): CI/CD, orchestration (Kubernetes/Helm/Kustomize/ArgoCD/OpenShift), observability (Prometheus/OTel/SRE), release practices, containers, and AI workload operations. All `risk: critical` (guidance executes against real environments). Docs-only import: helper scripts and templates not bundled.
+
+## License metadata for sync tools
+
+Use `npm run audit:licenses --silent` from the repository root for a read-only JSON inventory of the current source checkout. Each row uses the full skill path, including any parent skill. The published `skills_index.json` reflects the last distribution refresh. In the next generated index, every row includes `license`. Treat a missing value in older indexes and `NOASSERTION` as unresolved. Neither permits automatic import. Review each declared license against your own policy and check the bundled notices before copying content.
+
+The audit reports `license_in_frontmatter` as true when the source has a nonempty license field. Both an explicit `NOASSERTION` and a missing field produce `status: unresolved`. For an unresolved entry, `license_source` points to provenance evidence and `license_attribution` explains what needs verification. A link to an earlier revision does not grant permission to reuse it.
+
+The import register traces `active-directory-attacks` and `cloud-penetration-testing` to [zebbern/claude-code-guide](https://github.com/zebbern/claude-code-guide). The legacy HackTricks attribution above does not identify a ShareAlike version, scope or a choice of terms. Both skills carry `license: NOASSERTION` and retain the original wording in `license_attribution`. Review both before redistribution.
+
+### How to read recovered declarations
+
+- Read `license`, `license_source` and `license_attribution` together. They describe the guide. Bundled code, fonts, screenshots and reference material can have separate terms. Keep all notices, including files with names such as `UPSTREAM-LICENSE.txt` and `LICENSE.txt`.
+- For original prose, check the contribution and the [content terms](../../LICENSE-CONTENT) in effect when it was accepted. An explicit grant in the contribution can differ. The `source` label alone cannot establish authorship.
+- For imports, follow the cited revision or declaration. A matching historical file identifies the source version, but it does not establish that later additions share the same license. Check intervening replacements. An upstream monitoring revision is a comparison point, not necessarily the import commit.
+- Treat `Compatible` in historical tables as an editorial description. It does not identify a license. Treat missing evidence and conflicting grants as unresolved.
+
+For direct contributions, [GitHub's contribution terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#6-contributions-under-repository-license) provide evidence alongside the submitted files and the repository notices in force at the time. A separate agreement can supersede those terms. Check both the submitted revision and the accepted text. Preserve the author's credit even when the submitting account differs. This evidence covers only the contributor's own material. A pull request importing someone else's work cannot establish their permission.
+
+Some guide declarations cover revised AAS prose. Keep earlier notices with retained material. For example, the `cc-skill-continuous-learning` and `cc-skill-strategic-compact` guides cite the AAS revision, while their helpers retain the MIT notice from [ECC](https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/LICENSE). In `last30days`, the later MIT notice covers matching material. The scope of the earlier import remains unresolved.
+
+The original [Project Robius tree](https://github.com/zhanghandong/makepad-skills/tree/187342353fd983ac24dc789645739f0e8d0766c6/skills) and a [preserved Josh Pigford revision](https://github.com/MaTriXy/skills-shpigford/tree/142f6b206bf5d9000cebee9127718d7e7926cf14) identify MIT material even where paths changed. Use the original author's notice. The repository hosting a surviving copy may have a different owner.
+
+The `kaizen`, `prompt-engineering` and `software-architecture` guides contain material from [NeoLabHQ under GPL version 3](https://github.com/NeoLabHQ/context-engineering-kit/blob/49be11a06d5e2a8c31e924ef55a771d9229fbca2/LICENSE). See each guide's `LICENSE` and `UPSTREAM-NOTICE.md` before redistribution. The catalog's MIT and CC BY terms do not replace the GPL.
+
+For unresolved grants, check [Remotion #31](https://github.com/remotion-dev/skills/issues/31), [Anthropic #2274](https://github.com/anthropics/skills/issues/2274) and [D3 #6](https://github.com/chrisvoncsefalvay/claude-d3js-skill/issues/6) for updates. Check the actual grant and revision before changing a declaration.
+
+The guides `constant-time-analysis`, `devcontainer-setup` and `sharp-edges` match historical [Trail of Bits sources](https://github.com/trailofbits/skills/tree/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins) at their import or replacement. Their CC-BY-SA-4.0 notices also cover the helpers listed separately in each `UPSTREAM-NOTICE.md`. The legacy Vibeship label on `devcontainer-setup` is incorrect. See [the imported guide](https://github.com/sickn33/agentic-awesome-skills/blob/f313788985c5f88297e0a3b70bb3ea0755436d23/skills/devcontainer-setup/SKILL.md) and its matching [upstream text](https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md).
+
+The `varlock` source link identifies the tool. The [guide](https://github.com/wrsmith108/varlock-claude-skill) has its own MIT notice. The `skill-creator` guide was replaced in [PR #62](https://github.com/sickn33/agentic-awesome-skills/pull/62). Preserve both its MIT notice and the original Apache-2.0 notice for the retained files. The `django-access-review` guide also credits OWASP material under CC BY-SA 4.0.
+
+### Examples of historical evidence
+
+- The Composio automation guides arrived through [PR #64](https://github.com/sickn33/agentic-awesome-skills/pull/64). Their matching [upstream publication](https://github.com/ComposioHQ/awesome-claude-skills/tree/594368e801abaae38ced27706fb6d8387b08f98f) identifies Apache-2.0 and allows per-folder exceptions. The recovered declarations cover only guides with matching original text, no separate folder terms and continuity into the AAS version. The later rewrite of `github-automation` needs independent evidence.
+- The [Odoo submission](https://github.com/sickn33/agentic-awesome-skills/pull/197) identifies the author's own work. The original guides retain the [MIT notice in effect at acceptance](https://github.com/sickn33/agentic-awesome-skills/blob/3df2cec72754cb8a86bc5a11eefea4f7158bafba/LICENSE). AAS subsequently [separated original prose from code](https://github.com/sickn33/agentic-awesome-skills/commit/a1e0adbed068ef8cf24e819e5929314b19ce2f9b). Check later additions separately.
+- A guide about a service can have its own terms. For example, [the Cloro submission](https://github.com/sickn33/agentic-awesome-skills/pull/2293) identifies original prose written for this catalog. Monitoring the service repository does not transfer its software license to the guide.
 
 ## License Policy
 

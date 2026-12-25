@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, business, operations, database, csv, notion, sql, manage]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/979f366ec93ef9262e0b838b5b14fe8a25799842/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1698. Code and third-party material have separate terms."
 ---
 
 # Time Tracking

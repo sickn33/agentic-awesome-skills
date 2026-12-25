@@ -51,7 +51,10 @@ const cases = [{document_id:'DOC-1'}, {}, {document_id:''},
  {document_id:1}, {document_id:'DOC-1',tenant_id:'other'}, {document_id:'x'.repeat(81)}];
 process.stdout.write(JSON.stringify(cases.map(value=>validate(value))));'''
         run = subprocess.run(['node', '-e', script, json.dumps(record['parameter_schema'])],
-                             cwd=ROOT, check=True, capture_output=True, text=True)
+                             cwd=ROOT, capture_output=True, text=True)
+        if run.returncode and "Cannot find module 'ajv/dist/2020'" in run.stderr:
+            self.fail("Missing ajv/dist/2020. Run 'npm ci --ignore-scripts' from the repository root.")
+        self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout), [True, False, False, False, False, False])
         self.assertEqual(record['status'], 'draft')
         self.assertEqual(record['evidence'], [])

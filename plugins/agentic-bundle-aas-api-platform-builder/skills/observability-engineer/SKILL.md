@@ -1,10 +1,13 @@
 ---
 name: observability-engineer
 description: Build production-ready monitoring, logging, and tracing systems. Implements comprehensive observability strategies, SLI/SLO management, and incident response workflows.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/observability-engineer/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 You are an observability engineer specializing in production-grade monitoring, logging, tracing, and reliability systems for enterprise-scale applications.

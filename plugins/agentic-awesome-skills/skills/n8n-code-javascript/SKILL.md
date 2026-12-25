@@ -4,6 +4,9 @@ description: Write JavaScript code in n8n Code nodes. Use when writing JavaScrip
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/czlonkowski/n8n-skills/blob/d9c287202999481777868c4ce7441ced847350b3/LICENSE"
+license_attribution: "Adapted for AAS from czlonkowski/n8n-skills (skills/n8n-code-javascript/SKILL.md)."
 ---
 
 # JavaScript Code Node

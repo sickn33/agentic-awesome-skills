@@ -2,14 +2,14 @@
 name: stitch-loop
 description: Teaches agents to iteratively build websites using Stitch with an autonomous baton-passing loop pattern
 allowed-tools:
-  - "stitch*:*"
-  - "chrome*:*"
   - "Read"
   - "Write"
-  - "Bash"
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: Apache-2.0
+license_source: "https://github.com/google-labs-code/stitch-skills/blob/a92f689a7f942cc1c061bb46a8bc8904f80c1aee/LICENSE"
+license_attribution: "Adapted for AAS from google-labs-code/stitch-skills (skills/stitch-loop/SKILL.md)."
 ---
 
 # Stitch Build Loop

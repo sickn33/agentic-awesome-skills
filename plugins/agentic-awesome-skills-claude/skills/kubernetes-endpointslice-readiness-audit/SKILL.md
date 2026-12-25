@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: Koushik-Katkam
 tags: [kubernetes, endpointslice, readiness]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c249832dd04346a64bc97514e8e815e67283c4ed/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2835. Code and third-party material have separate terms."
 ---
 
 # Kubernetes EndpointSlice Readiness Audit

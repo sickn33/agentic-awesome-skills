@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-08"
 author: floo
 tags: [deployment, hosting, mcp, postgres, production]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ba1f53c01b92748068f2e2a2d2fd2efaef817392/LICENSE-CONTENT"
+license_attribution: "Original guide by pdonohoe02 in PR #2969, integrated in PR #2972. Applies to AAS prose. External services and software have separate terms."
 ---
 
 # Floo

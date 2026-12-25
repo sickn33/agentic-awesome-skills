@@ -1,3 +1,4 @@
+import { guideTitle } from '../utils/pageMetadata.js';
 import { GuideStart } from '../components/GuideStart';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
@@ -8,13 +9,16 @@ import DocsCodeBlock from '../components/DocsCodeBlock';
 import DocsSearch from '../components/DocsSearch';
 import { loadGuide } from '../utils/docsContent';
 import docs from '../data/docs.json';
+import guideActions from '../data/guideActions.json';
 import socialGuides from '../data/docs-social.json';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { docsUrl } from '../utils/docs';
-import { getSkillHeadings, remarkSkillHeadings } from '../utils/skillMarkdown';
+import { getSkillHeadings } from '../utils/skillMarkdown';
+import { remarkHeadings } from '../utils/markdownHeadings.js';
 import NotFound from './NotFound';
 import './Docs.css';
 
+const actions: Record<string, { label: string; href: string }> = guideActions;
 const groups = [...new Set(docs.map((doc) => doc.group))];
 
 export default function Docs() {
@@ -78,9 +82,10 @@ export default function Docs() {
     };
   }, [outline]);
   const index = docs.findIndex((entry) => entry.slug === slug);
+  const nextStep = doc && actions[doc.slug];
   const missing = Boolean(slug && !doc);
   usePageMeta({
-    title: `${missing ? 'Page not found' : doc?.title || 'Documentation'} | Agentic Awesome Skills`,
+    title: missing ? 'Page not found | Agentic Awesome Skills' : guideTitle(doc),
     description: doc ? doc.description : 'Find Agentic Awesome Skills setup guides, agent integrations, security guidance, and practical workflows. Learn how to discover, select, and use reusable skills.',
     canonicalPath: slug ? `/docs/${slug}/` : '/docs/',
     ogImage: doc && socialGuides.includes(doc.slug) ? `social/docs/${doc.slug}.png` : undefined,
@@ -148,9 +153,12 @@ export default function Docs() {
             : <p role="status">Loading guide…</p>)}
           {outline.length > 0 && <details className="docs-outline" open><summary>On this page</summary><nav aria-label="On this page">{outline.map((heading) => <a key={heading.id} href={`${pathname}#${heading.id}`} aria-current={activeHeading === heading.id ? 'location' : undefined}>{heading.label}</a>)}</nav></details>}
           <article className="markdown-body">
-            <Markdown remarkPlugins={[remarkGfm, remarkSkillHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
+            <Markdown remarkPlugins={[remarkGfm, remarkHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
           </article>
-          <section className="docs-related" aria-label="Related guides"><h2>Continue exploring</h2>{docs.filter((entry) => entry.group === doc.group && entry.slug !== doc.slug).slice(0, 3).map((entry) => <Link key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title} →</Link>)}</section>
+          {nextStep && <section className="docs-related" aria-label="Next step">
+            <h2>Next step</h2>
+            <Link to={nextStep.href}>{nextStep.label} <span aria-hidden="true">→</span></Link>
+          </section>}
           <nav className="docs-pagination" aria-label="Adjacent guides">
             {index > 0 && <Link to={`/docs/${docs[index - 1].slug}/`}>← {docs[index - 1].title}</Link>}
             {index < docs.length - 1 && <Link to={`/docs/${docs[index + 1].slug}/`}>{docs[index + 1].title} →</Link>}

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: ShianMike
 tags: [rust, tokio, async-io, cancellation, select, framing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4ffe863568239c99acd5600a7e3e01ca4552c2fd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2699. Code and third-party material have separate terms."
 ---
 
 # Rust Tokio Cancellation-Safe I/O

@@ -4,6 +4,9 @@ description: Iterate on a PR until CI passes. Use when you need to fix CI failur
 risk: critical
 source: community
 date_added: "2026-01-30"
+license: Apache-2.0
+license_source: "https://github.com/getsentry/skills/blob/d79895a764e63f88815589c9cccc32773f45ee3e/LICENSE"
+license_attribution: "Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/iterate-pr/SKILL.md)."
 ---
 ## Supporting material availability
 

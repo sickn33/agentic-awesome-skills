@@ -4,6 +4,9 @@ description: "Audit an explicitly scoped codebase for evidenced security, correc
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/590ea1e5b3c9ce00ff8c80b0a4be103e9104d88f/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #21. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Production Code Audit

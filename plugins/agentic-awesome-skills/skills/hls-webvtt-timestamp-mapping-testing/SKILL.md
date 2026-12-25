@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: Koushik-Katkam
 tags: [hls, webvtt, timing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/736812037e93f0671ac89af596f2ddd47f710065/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2833. Code and third-party material have separate terms."
 ---
 
 # HLS WebVTT Timestamp Mapping Testing

@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-15"
 author: stevedat
 tags: [office, docx, xlsx, pptx, pdf, mcp, local-first, spreadsheets, presentations]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # NidoOffice Local Document Automation

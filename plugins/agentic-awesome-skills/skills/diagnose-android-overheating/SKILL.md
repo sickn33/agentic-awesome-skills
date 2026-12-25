@@ -9,6 +9,9 @@ date_added: "2026-07-16"
 author: Antigravity Awesome Skills maintainers
 tags: [android, adb, overheating, thermal, battery, diagnostics]
 tools: [claude, cursor, gemini, antigravity, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/914c842624c8758bada957dd152e3b1510af9d7d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed by sickn33 in PR #854. Code, cited works and third-party material have separate terms."
 ---
 
 # Diagnose Android Overheating

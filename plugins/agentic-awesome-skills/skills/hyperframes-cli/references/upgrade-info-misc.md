@@ -5,31 +5,33 @@ Catch-all reference for commands that don't fit the main dev loop.
 ## info
 
 ```bash
-npx hyperframes info                   # project metadata
-npx hyperframes info ./my-video        # specific project
-npx hyperframes info --json
+hyperframes info                   # project metadata
+hyperframes info ./my-video        # specific project
+hyperframes info --json
 ```
 
 Prints **project** metadata: name, resolution, duration, element counts by type, track count, and total project size. Project-level — not environment. For environment health use `doctor`.
 
 ## upgrade
 
+Only check the registry or change dependency pins when the user has authorized that specific operation. A routine render uses the current approved version.
+
 ```bash
-npx hyperframes upgrade                # check + interactive prompt
-npx hyperframes upgrade --check        # check and exit, no prompt (agent-friendly)
-npx hyperframes upgrade --check --json # machine-readable: current / latest / updateAvailable
-npx hyperframes upgrade --yes          # print upgrade commands without prompting
+hyperframes upgrade                # check + interactive prompt
+hyperframes upgrade --check        # check and exit, no prompt (agent-friendly)
+hyperframes upgrade --check --json # machine-readable: current / latest / updateAvailable
+hyperframes upgrade --yes          # print upgrade commands without prompting
 ```
 
 Compares the installed CLI version against npm latest.
 
-`--project [dir]` bumps a **project's** pinned scripts instead of the global install: it rewrites every `npx …hyperframes@<version>…` in `<dir>/package.json` (default cwd) to npm-latest. Always invoke it unpinned (`npx hyperframes@latest upgrade --project`) — a project scaffolded on an old CLI stays frozen otherwise. `--project . --check` reports the delta without writing; add `--json` for `{ changed, from, to, path }`. Pass the dir explicitly whenever another flag follows `--project` — on older releases a bare `--project` consumes the next flag as its directory value.
+The `--project` option can rewrite dependency pins in the selected project. Review the target version, affected scripts and proposed changes with the user first. Never resolve a floating release to replace a working pin during an ordinary task.
 
 ## timeline
 
 ```bash
-npx hyperframes timeline [project-dir]          # tracks and clips as a table with bars
-npx hyperframes timeline [project-dir] --json
+hyperframes timeline [project-dir]          # tracks and clips as a table with bars
+hyperframes timeline [project-dir] --json
 ```
 
 Reach for `timeline` instead of opening `index.html` and each `data-composition-src` file when you need to know what is on the timeline: which clips exist, when they start and end, what they play, and how loud. It reads the project's files statically (no browser).
@@ -55,7 +57,7 @@ audio (1)
 ### Query one-liners (jq, node fallback if jq is absent)
 
 ```bash
-TL=$(npx hyperframes timeline --json)
+TL=$(hyperframes timeline --json)
 # 1. what plays at absolute time T=12.5
 jq --argjson t 12.5 '[.timeline.tracks[].rows[] | select(.absStart<=$t and .absEnd>$t)]' <<<"$TL"
 node -e 'const t=12.5,j=JSON.parse(require("fs").readFileSync(0,"utf8"));j.timeline.tracks.forEach(tr=>tr.rows.forEach(x=>{if(x.absStart<=t&&x.absEnd>t)console.log(x.id,x.file)}))' <<<"$TL"
@@ -76,10 +78,10 @@ node -e 'const k="video",n=2,j=JSON.parse(require("fs").readFileSync(0,"utf8"));
 ## compositions, docs
 
 ```bash
-npx hyperframes compositions           # list compositions in project
-npx hyperframes compositions --json
-npx hyperframes docs                   # list available topics
-npx hyperframes docs rendering         # print one topic inline in the terminal
+hyperframes compositions           # list compositions in project
+hyperframes compositions --json
+hyperframes docs                   # list available topics
+hyperframes docs rendering         # print one topic inline in the terminal
 ```
 
 `compositions` lists every `data-composition-id` in the project (including sub-comps) with duration, resolution, and element count.
@@ -89,10 +91,10 @@ npx hyperframes docs rendering         # print one topic inline in the terminal
 ## benchmark
 
 ```bash
-npx hyperframes benchmark              # run the preset matrix in current project
-npx hyperframes benchmark ./my-video   # specific project
-npx hyperframes benchmark --runs 5     # repeat each config N times (default 3)
-npx hyperframes benchmark --json
+hyperframes benchmark              # run the preset matrix in current project
+hyperframes benchmark ./my-video   # specific project
+hyperframes benchmark --runs 5     # repeat each config N times (default 3)
+hyperframes benchmark --json
 ```
 
 Renders the project with 5 preset configurations — `30fps draft 2w`, `30fps standard 2w`, `30fps high 2w`, `30fps standard 4w`, `60fps standard 4w` — and prints a comparison of render speed and output file size. Use it to find the fastest acceptable preset for your machine. Not a single-render-with-stage-breakdown.
@@ -100,12 +102,12 @@ Renders the project with 5 preset configurations — `30fps draft 2w`, `30fps st
 ## telemetry
 
 ```bash
-npx hyperframes telemetry status      # show telemetry state
-npx hyperframes telemetry disable     # disable usage telemetry
-npx hyperframes telemetry enable      # re-enable telemetry
+hyperframes telemetry status      # show telemetry state
+hyperframes telemetry disable     # disable usage telemetry
+hyperframes telemetry enable      # re-enable telemetry
 ```
 
-Telemetry is usage counters only. It is anonymous until the user signs in to HeyGen; after `auth login` it is linked to their HeyGen account (email and username), so don't tell a signed-in user it is anonymous. Disable globally with `HYPERFRAMES_NO_TELEMETRY=1` if env-var control is preferred over the subcommand.
+Telemetry is usage counters only. It is anonymous until the user signs in to HeyGen; after `auth login` it is linked to their HeyGen account (email and username), so don't tell a signed-in user it is anonymous. Disable globally with `HYPERFRAMES_NO_TELEMETRY=1` if env-var control is preferred over the subcommand. Telemetry state is independent of feedback and issue reports: neither enabling nor disabling it authorizes an external message.
 
 Events include two fingerprint properties used to distinguish managed-sandbox runs from real laptops — no PII, no env-var **values**, only existence checks:
 
@@ -116,9 +118,9 @@ Events include two fingerprint properties used to distinguish managed-sandbox ru
 ## Asset Preprocessing
 
 ```bash
-npx hyperframes tts
-npx hyperframes transcribe
-npx hyperframes remove-background
+hyperframes tts
+hyperframes transcribe
+hyperframes remove-background
 ```
 
 These produce assets (narration audio, word-level transcripts, transparent video) that get dropped into a composition. Each may download its own model on first run.
@@ -127,7 +129,7 @@ For voice selection, Whisper model rules, output format choice, and the TTS → 
 
 ## Remaining harness usage
 
-Run `npx hyperframes usage --json` at the start of a video workflow and again at milestones such as after drafting and before rendering. A fresh read at handoff can serve as the start read. Use `--harness claude-code`, `--harness codex`, or `--harness grok` to select explicitly.
+Run `hyperframes usage --json` at the start of a video workflow and again at milestones such as after drafting and before rendering. A fresh read at handoff can serve as the start read. Use `--harness claude-code`, `--harness codex`, or `--harness grok` to select explicitly.
 
 Known results contain `status: "known"`, `harness`, `planTier`, `session`, `weekly`, and `spend`. Each available window contains `usedPercent`, `remainingPercent`, and `resetsAt`; an unavailable window is `null`. `planTier` is the readable subscription tier when available, otherwise `null`. Claude Code reports its shared five-hour and weekly windows; a spend-metered plan (such as Enterprise) has neither and reports `spend`, the share of its billing-period spend limit already used, with `resetsAt: null`. Codex reports its shared session and weekly windows when available. Grok reports its included weekly allowance with `session: null`. Only Claude Code reports `spend`; it is `null` elsewhere. When no window is available the result is `status: "unknown"` with `reason: "no_usage_windows"`.
 

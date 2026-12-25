@@ -1,13 +1,12 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium, devices, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from 'playwright';
 import { collectFocusOrder, runAxe, type AxeViolation, type FocusStop } from './a11y.js';
 import { applyAuth, applyAuthHeaders, type ResolvedAuth } from './auth.js';
 import { matchMiss, type ComponentRunInfo } from './components.js';
 import type { ComponentState, ResolvedComponent, ResolvedConfig, ResolvedFlow, ResolvedRoute, ThemeConfig, ViewportConfig } from './config.js';
 import { DEV_OVERLAY_SELECTORS, fontState, freezeAnimations, hideCss, initScript, pageHeight, scrollThrough, settleFonts, waitForFontsAndImages, type FontState } from './determinism.js';
-import { exec } from './exec.js';
 import { runFlow, stopReason, type FlowRunInfo } from './flows.js';
 import type { Box } from './image.js';
 import { log, redact, UiDiffError } from './log.js';
@@ -225,11 +224,16 @@ export function contextOptions(viewport: ViewportConfig, theme: ThemeConfig | un
   };
 }
 
-const require = createRequire(import.meta.url);
+/** The wrapper's explicit, scoped setup command (the same one the error hints point at). */
+export function setupCommand(flags: string): string {
+  const wrapper = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'ui-diff.mjs');
+  return `node "${wrapper}" setup ${flags}`.trim();
+}
 
-/** Installs Playwright's Chromium on first use unless a system browser channel is configured. */
-const BROWSER_HINT =
-  'Run `npx --prefix <skill folder> playwright install chromium` once you are online (behind a proxy set HTTPS_PROXY, or PLAYWRIGHT_DOWNLOAD_HOST for a mirror), or use an installed Chrome with UI_DIFF_BROWSER_CHANNEL=chrome.';
+/** Chromium is installed by `setup --browser`; a command never downloads it. */
+function browserHint(): string {
+  return `Run \`${setupCommand('--browser')}\` once (behind a proxy set HTTPS_PROXY, or PLAYWRIGHT_DOWNLOAD_HOST for a mirror), or use an installed Chrome with UI_DIFF_BROWSER_CHANNEL=chrome.`;
+}
 
 /** Which browser captures run in: a browser channel (an installed Chrome), a custom executable, or Playwright's Chromium. */
 export interface BrowserChoice {
@@ -250,18 +254,11 @@ export function resolveBrowser(configChannel?: string, env: NodeJS.ProcessEnv = 
   return { label: 'chromium' };
 }
 
-/** Installs Playwright's Chromium on first use unless an installed browser was chosen. */
+/** Fails, without downloading anything, when Playwright's Chromium has not been installed by `setup --browser`. */
 export async function ensureBrowser(choice: BrowserChoice = resolveBrowser()): Promise<void> {
   if (choice.channel || choice.executablePath) return;
   if (existsSync(chromium.executablePath())) return;
-  log.step('installing Playwright Chromium (first run only)');
-  const cli = path.join(path.dirname(require.resolve('playwright/package.json')), 'cli.js');
-  try {
-    await exec(process.execPath, [cli, 'install', 'chromium'], { timeoutMs: 10 * 60 * 1000 });
-  } catch (error) {
-    const detail = (error as Error).message.split('\n').find((l) => /error|ECONN|ENOTFOUND|EAI_AGAIN|timed out|403|404/i.test(l)) ?? 'download failed';
-    throw new UiDiffError(`Chromium is not installed and could not be downloaded (${detail.trim()})`, { hint: BROWSER_HINT });
-  }
+  throw new UiDiffError('Playwright Chromium is not installed, and ui-diff never downloads it during a command', { hint: browserHint() });
 }
 
 export async function launchBrowser(choice: BrowserChoice = resolveBrowser()): Promise<Browser> {
@@ -278,7 +275,7 @@ export async function launchBrowser(choice: BrowserChoice = resolveBrowser()): P
     throw new UiDiffError(`Could not start ${choice.label === 'chromium' ? 'Chromium' : choice.label}: ${lines.slice(0, 6).join(' ').replace(/\s+/g, ' ').slice(0, 600)}`, {
       hint: choice.channel
         ? `Install that browser (channel "${choice.channel}"), or unset UI_DIFF_BROWSER_CHANNEL / browser.channel to use Playwright's Chromium.`
-        : 'On Linux install the system libraries with `npx --prefix <skill folder> playwright install --with-deps chromium`, or set UI_DIFF_BROWSER_CHANNEL=chrome to use an installed Chrome.',
+        : `On Linux install the system libraries Chromium needs (\`${setupCommand('--browser --with-deps')}\`), or set UI_DIFF_BROWSER_CHANNEL=chrome to use an installed Chrome.`,
     });
   }
 }

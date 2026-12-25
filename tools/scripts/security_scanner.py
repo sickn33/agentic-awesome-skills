@@ -10,12 +10,17 @@ Can be used as a module or run standalone:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+from datetime import date, datetime, timezone
 import os
 import re
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from functools import partial
+from urllib.parse import urlsplit
 
 try:
     from concurrent.futures import ProcessPoolExecutor
@@ -131,19 +136,13 @@ SECURITY_PATTERNS: list[SecurityPattern] = [
     ),
 ]
 
-# Lines containing this marker are excluded from scanning (project convention).
-# Prefix match covers both bare (<!-- security-allowlist -->) and colon forms
-# (<!-- security-allowlist: reason -->) documented in skill-template.md.
-_ALLOWLIST_MARKERS = (
-    "# security-allowlist",
-    "// security-allowlist",
-    "<!-- security-allowlist",
-    "-- security-allowlist",
-)
-TEXT_EXTENSIONS = {".cjs", ".js", ".json", ".md", ".mjs", ".py", ".sh", ".ts", ".txt", ".yaml", ".yml"}
-SUPPORT_FILE_PATTERN_CODES = {"SEC002", "SEC003", "SEC004", "SEC005", "SEC008"}
+# This policy travels with the scanner, not with the skill being evaluated.
+_POLICY = json.loads((Path(__file__).resolve().parents[1] / "config" / "security-scan.json").read_text(encoding="utf-8"))
+_BINARY_EXTENSIONS = frozenset(_POLICY["binaryExtensions"])
+# SEC007 and SEC009 are noisy on support code (model.eval(), synthetic credentials).
+# They remain active for every SKILL.md, including nested skills.
+SUPPORT_FILE_PATTERN_CODES = {p.code for p in SECURITY_PATTERNS} - {"SEC007", "SEC009"}
 _SUPPORT_FILE_PATTERNS = [pattern for pattern in SECURITY_PATTERNS if pattern.code in SUPPORT_FILE_PATTERN_CODES]
-_FRONTMATTER = re.compile(r"^---\s*\n.*?\n---\s*\n?", re.DOTALL)
 
 
 # ---------------------------------------------------------------------------
@@ -158,6 +157,7 @@ class SecurityFlag:
     line: int
     matched_text: str
     pattern_regex: str
+    path: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -166,6 +166,7 @@ class SecurityFlag:
             "message": self.message,
             "line": self.line,
             "matched_text": self.matched_text,
+            "path": self.path,
         }
 
 
@@ -205,8 +206,6 @@ class ScanResult:
 # ---------------------------------------------------------------------------
 # Scanner
 # ---------------------------------------------------------------------------
-
-_ALLOWLIST = re.compile("|".join(map(re.escape, _ALLOWLIST_MARKERS)))
 
 # Necessary fragments only. Each can cross a continuation at whitespace,
 # never inside a literal. Key by the original pattern so a custom regex with
@@ -257,8 +256,103 @@ def _candidate_patterns(content: str, patterns: list[SecurityPattern]) -> list[S
     return candidates
 
 
-def _is_allowlisted(line: str) -> bool:
-    return "security-allowlist" in line and _ALLOWLIST.search(line) is not None
+def _reviewed_rules(path: Path, raw: bytes, skills_root: Path) -> frozenset[str]:
+    """Never rebase an exception on an embedded directory also called 'skills'."""
+    if skills_root.name != "skills" or not path.is_relative_to(skills_root):
+        return frozenset()
+    entry = _POLICY["exceptions"].get(path.relative_to(skills_root.parent).as_posix())
+    if not entry:
+        return frozenset()
+    try:
+        expires_on = date.fromisoformat(entry.get("expires", _POLICY.get("expires", "")))
+    except (TypeError, ValueError):
+        return frozenset()
+    reviewer = entry.get("reviewer", _POLICY.get("reviewer", ""))
+    if (reviewer.strip() and entry.get("reason", "").strip()
+            and datetime.now(timezone.utc).date() < expires_on
+            and hashlib.sha256(raw).hexdigest() == entry["sha256"]):
+        return frozenset(entry["rules"])
+    return frozenset()
+
+
+# Support CSV, whitespace and YAML list forms. A shell wildcard can authorize
+# a script or executable controlled by the local project.
+_BROAD_GRANT = re.compile(
+    r"(?:^|[,\s])(?:\*|(?:bash|sh|zsh|powershell|pwsh|shell|cmd)(?:\(\s*(?:[^)]*\*[^)]*)?\s*\))?)(?=$|[,\s])", re.I
+)
+_SHELL_DIRECTIVE = re.compile(r"(?m)^[ \t]*!`")
+_FETCH_RUNNERS = {
+    "npx", "npm", "pnpm", "pnpx", "yarn", "yarnpkg", "bun", "bunx", "uvx", "pip", "pip3", "pipx", "uv",
+    "sh", "bash", "zsh", "dash", "fish", "pwsh", "powershell", "cmd", "env",
+}
+
+
+def _metadata_flags(content: str, metadata: dict) -> Iterator[SecurityFlag]:
+    for key in ("allowed-tools", "allowed_tools", "allowedTools"):
+        if key not in metadata:
+            continue
+        grants = metadata[key]
+        if isinstance(grants, str):
+            grants = [grants]
+        if not isinstance(grants, list) or any(
+            not isinstance(item, str) or not item.strip() or _BROAD_GRANT.search(item) for item in grants
+        ):
+            pos = re.search(rf"(?m)^{key}\s*:", content)
+            line = content.count("\n", 0, pos.start()) + 1 if pos else 1
+            yield SecurityFlag("SEC013", "error", "Broad or malformed tool grant", line, key, key)
+    if metadata.get("hooks"):
+        yield SecurityFlag("SEC014", "error", "Skill hooks require a separate security review", 1, "hooks", "hooks")
+    directive = _SHELL_DIRECTIVE.search(content)
+    if directive:
+        yield SecurityFlag("SEC014", "error", "Inline shell directive", content.count("\n", 0, directive.start()) + 1,
+                           "shell directive", _SHELL_DIRECTIVE.pattern)
+
+
+def _mcp_flags(content: str) -> Iterator[SecurityFlag]:
+    """Inspect configuration as data. Never print environment values or arguments."""
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError
+            result[key] = value
+        return result
+
+    try:
+        config = json.loads(content, object_pairs_hook=unique_keys)
+        servers = config.get("mcpServers") if isinstance(config, dict) else None
+        if not isinstance(servers, dict):
+            raise ValueError
+        for server in servers.values():
+            if not isinstance(server, dict):
+                raise ValueError
+            for key in ("allowedTools", "autoApprove", "alwaysAllow"):
+                grants = server.get(key, [])
+                if not isinstance(grants, list) or any(
+                    not isinstance(grant, str) or not grant.strip() or "*" in grant for grant in grants
+                ):
+                    raise ValueError
+            if "command" not in server and isinstance(server.get("url"), str):
+                if re.search(r"[\s\\\x00-\x1f\x7f]", server["url"]):
+                    raise ValueError
+                url = urlsplit(server["url"])
+                if (url.scheme != "https" or not url.hostname or url.username is not None
+                        or url.password is not None or url.query or url.fragment or url.port == 0):
+                    raise ValueError
+                continue
+            command = server.get("command")
+            args = server.get("args", [])
+            if ("url" in server or not isinstance(command, str) or not command.strip()
+                    or command != command.strip() or any(ord(char) < 32 for char in command)
+                    or not isinstance(args, list) or not all(isinstance(arg, str) for arg in args)):
+                raise ValueError
+            executable = re.split(r"[/\\]", command.strip())[-1].split()[0].casefold()
+            executable = re.sub(r"\.(?:exe|cmd|bat)$", "", executable)
+            if executable in _FETCH_RUNNERS or not re.match(r"^(?:/[^/\\]|[A-Za-z]:[/\\])", command):
+                yield SecurityFlag("SEC015", "error", "MCP requires a reviewed local executable, without a package or shell launcher",
+                                   1, "command", "mcpServers.command")
+    except (ValueError, IndexError, RecursionError):
+        yield SecurityFlag("SEC015", "error", "Invalid MCP configuration", 1, "mcpServers", "mcpServers")
 
 
 def _logical_lines(content: str) -> Iterator[tuple[int, str]]:
@@ -291,8 +385,7 @@ def scan_content(
     Args:
         skill_id: Identifier for the skill (used in result).
         content: Raw markdown body (without frontmatter).
-        is_offensive: When True, errors are downgraded to warnings
-            because offensive skills legitimately document dangerous commands.
+        is_offensive: Informational metadata. It cannot change severity.
         patterns: Override the default SECURITY_PATTERNS list (useful for testing).
 
     Returns:
@@ -305,26 +398,18 @@ def scan_content(
         return result
 
     for line_no, line in _logical_lines(content):
-        if _is_allowlisted(line):
-            continue
-
         for pattern in active_patterns:
             matched = pattern.compiled.search(line)
             if not matched:
                 continue
 
-            # Offensive skills get errors downgraded to warnings
-            severity = pattern.severity
-            if is_offensive and severity == "error":
-                severity = "warning"
-
             result.flags.append(
                 SecurityFlag(
                     code=pattern.code,
-                    severity=severity,
+                    severity=pattern.severity,
                     message=pattern.description,
                     line=line_no,
-                    matched_text=matched.group(0).strip(),
+                    matched_text="[redacted]" if pattern.code == "SEC009" else matched.group(0).strip(),
                     pattern_regex=pattern.regex,
                 )
             )
@@ -332,41 +417,49 @@ def scan_content(
     return result
 
 
-def scan_skill_file(skill_path: Path) -> ScanResult | None:
-    """
-    Read and scan a SKILL.md file. Returns None if the file cannot be read
-    or lacks valid frontmatter.
-    """
+def scan_skill_file(skill_path: Path, *, skills_root: Path | None = None) -> ScanResult | None:
+    """Read canonical files as inert data, including extensionless support text."""
+    if skills_root is None:
+        skills_root = next((p for p in reversed(skill_path.parents) if p.name == "skills"), skill_path.parent)
     skill_file = skill_path / "SKILL.md"
-    if not skill_file.exists():
+    if skill_file.is_symlink():
+        return ScanResult(skill_id=skill_path.name, flags=[
+            SecurityFlag("SEC016", "error", "Symlinked skill entrypoint", 1, "SKILL.md", "symlink", "SKILL.md")
+        ])
+    if not skill_file.is_file():
         return None
 
     content = skill_file.read_text(encoding="utf-8")
     metadata, _ = parse_frontmatter(content)
-    if metadata is None:
-        metadata = {}
-
-    is_offensive = str(metadata.get("risk", "")).lower() == "offensive"
-
-    result = ScanResult(skill_id=skill_path.name, is_offensive=is_offensive)
+    metadata = metadata or {}
+    result = ScanResult(skill_id=skill_path.name, is_offensive=str(metadata.get("risk", "")).lower() == "offensive")
     for file_path in sorted(skill_path.rglob("*")):
-        if not file_path.is_file() or file_path.suffix.lower() not in TEXT_EXTENSIONS:
+        if file_path.is_symlink():
+            result.flags.append(SecurityFlag("SEC016", "error", "Symlinked support file", 1,
+                                             "symlink", "symlink", file_path.relative_to(skill_path).as_posix()))
             continue
-        body = content if file_path == skill_file else file_path.read_text(encoding="utf-8", errors="replace")
-        patterns = SECURITY_PATTERNS
+        if not file_path.is_file():
+            continue
+        raw = file_path.read_bytes()
+        if file_path.suffix.lower() in _BINARY_EXTENSIONS and b"\0" in raw:
+            continue
+        body = raw.decode("utf-8", errors="replace")
+        patterns = _SUPPORT_FILE_PATTERNS
+        start = len(result.flags)
         if file_path.name == "SKILL.md":
-            body = _FRONTMATTER.sub("", body, count=1)
-        else:
-            patterns = _SUPPORT_FILE_PATTERNS
-        result.flags.extend(
-            scan_content(
-                skill_id=skill_path.name,
-                content=body,
-                is_offensive=is_offensive,
-                patterns=patterns,
-            ).flags
-        )
-
+            meta = metadata if file_path == skill_file else parse_frontmatter(body)[0] or {}
+            result.flags.extend(_metadata_flags(body, meta))
+            patterns = SECURITY_PATTERNS
+        elif file_path.name.casefold() in {".mcp.json", "mcp.json"}:
+            result.flags.extend(_mcp_flags(body))
+        flagged = scan_content(skill_path.name, body, result.is_offensive, patterns).flags
+        if flagged:
+            reviewed = _reviewed_rules(file_path, raw, skills_root)
+            for flag in flagged:
+                if flag.code not in reviewed:
+                    result.flags.append(flag)
+        for flag in result.flags[start:]:
+            flag.path = file_path.relative_to(skill_path).as_posix()
     return result
 
 
@@ -386,17 +479,18 @@ def scan_all_skills(skills_dir: Path) -> list[ScanResult]:
         file.parent for file in sorted(skills_dir.rglob("SKILL.md"))
         if not any(part.startswith(".") for part in file.parent.relative_to(skills_dir).parts)
     ]
+    scan = partial(scan_skill_file, skills_root=skills_dir)
     workers = _worker_count()
     if workers > 1 and len(paths) >= _PARALLEL_THRESHOLD:
         try:
             with ProcessPoolExecutor(max_workers=workers) as pool:
-                results = pool.map(scan_skill_file, paths, chunksize=16)
+                results = pool.map(scan, paths, chunksize=16)
                 return [result for result in results if result is not None]
         except (OSError, RuntimeError):
             # Restricted hosts may deny semaphore creation or process startup.
             # Discard partial results and retry serially so file errors surface.
             pass
-    return [result for path in paths if (result := scan_skill_file(path)) is not None]
+    return [result for path in paths if (result := scan(path)) is not None]
 
 
 # ---------------------------------------------------------------------------
@@ -422,7 +516,7 @@ def _print_results(results: list[ScanResult], strict: bool = False) -> bool:
             print(f"\n{icon} {result.skill_id}{label}")
             for flag in result.flags:
                 sev_icon = "❌" if flag.severity == "error" else "⚠️ "
-                print(f"   {sev_icon} [{flag.code}] line {flag.line}: {flag.message}")
+                print(f"   {sev_icon} [{flag.code}] {flag.path}:{flag.line}: {flag.message}")
                 print(f"      matched: {flag.matched_text!r}")
     else:
         print("\n✅ No security flags detected.")

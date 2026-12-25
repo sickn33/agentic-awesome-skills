@@ -5,6 +5,9 @@ risk: offensive
 source: community
 author: zebbern
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE"
+license_attribution: "Adapted for AAS from zebbern/claude-code-guide (skills/ssh-penetration-testing/SKILL.md)."
 ---
 > **⚠️ AUTHORIZED USE ONLY**
 > This skill is for educational purposes or authorized security assessments only.
@@ -32,7 +35,6 @@ Conduct comprehensive SSH security assessments including enumeration, credential
 - Linux command-line proficiency
 
 ## Outputs and Deliverables
-
 1. **SSH Enumeration Report** - Versions, algorithms, configurations
 2. **Credential Assessment** - Weak passwords, default credentials
 3. **Vulnerability Assessment** - Known CVEs, misconfigurations
@@ -41,7 +43,6 @@ Conduct comprehensive SSH security assessments including enumeration, credential
 ## Core Workflow
 
 ### Phase 1: SSH Service Discovery
-
 Identify SSH services on target networks:
 
 ```bash

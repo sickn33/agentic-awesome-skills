@@ -4,6 +4,8 @@ description: "Darwinian idea evolution engine — toss rough ideas onto an evolu
 risk: safe
 source: community
 date_added: "2026-04-07"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/469"
 ---
 
 # Idea Darwin Engine

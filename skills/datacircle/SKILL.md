@@ -9,6 +9,9 @@ date_added: "2026-10-10"
 author: datacircle
 tags: [b2b-data, linkedin, enrichment, gtm, api-pricing]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5e0e77a6cb4261e4b58b8d8dc70f5d103f7334a0/LICENSE-CONTENT"
+license_attribution: "Guide submitted by datacircle-wayne in PR #2009. Credited to datacircle. Covers the replacement guide only. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Datacircle

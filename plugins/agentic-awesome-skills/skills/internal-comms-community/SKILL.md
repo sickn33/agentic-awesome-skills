@@ -4,6 +4,9 @@ description: "Compatibility alias for internal-comms: draft status updates, news
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0073bb0b8bba49157c2a20bf6461aea3c4ca16b9/skills/internal-comms-community/LICENSE.txt"
+license_attribution: "Adapted for AAS. See LICENSE.txt for the original terms."
 ---
 
 ## Compatibility and maintenance

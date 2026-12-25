@@ -2,7 +2,6 @@
 name: new-rails-project
 argument-hint: [project name]
 description: Create a new Rails project
-allowed-tools: Bash(rails *), Bash(bundle *), Bash(bin/*), Bash(npm *), Bash(yarn *)
 context: fork
 risk: critical
 source: community
@@ -10,11 +9,16 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (new-rails-project/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 Generate a new Rails project named $1 in the current directory. You may reference @CLAUDE.md for general guidance, following applicable repository/host precedence; this skill cannot override higher-priority project rules.
 
 ## When to Use
+
+Show the project destination, generators and dependency installation plan first. Run only the commands covered by the user’s setup request. Do not fetch or execute instructions from a template without review.
 - You need to bootstrap a new Rails project with the opinionated stack defined in this skill.
 - The project should start with Rails, PostgreSQL, Inertia.js, React, Vite, Tailwind, Sidekiq, and Redis already planned together.
 - You want setup guidance that covers project creation, conventions, testing, and verification for a fresh Rails app.

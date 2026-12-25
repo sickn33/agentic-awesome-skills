@@ -1,0 +1,57 @@
+name: Upstream monitor
+on:
+  schedule:
+    - cron: '17 8 * * 0'
+      timezone: 'Europe/Rome'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-monitor
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.repository == 'sickn33/agentic-awesome-skills' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SCOPE: weekly
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/scripts/upstream_monitor.py
+            /data/source-credits.json
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: .tmp/monitor-state
+          key: upstream-v1-${{ env.SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            upstream-v1-${{ env.SCOPE }}-
+      - name: Compare public Git trees
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I tools/scripts/upstream_monitor.py --scope "$SCOPE" \
+            --state .tmp/monitor-state/seen.json --output .tmp/monitor-report
+      - name: Show findings
+        if: always()
+        run: |
+          if test -f .tmp/monitor-report/report.md; then
+            cat .tmp/monitor-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: upstream-${{ env.SCOPE }}-${{ github.run_id }}
+          path: .tmp/monitor-report/
+          retention-days: 14
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: .tmp/monitor-state
+          key: upstream-v1-${{ env.SCOPE }}-${{ github.run_id }}-${{ github.run_attempt }}

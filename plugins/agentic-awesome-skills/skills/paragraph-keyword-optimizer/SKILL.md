@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f730c58579aaf75ab46fd4bfbacc789c8a479799/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2120. Code and third-party material have separate terms."
 ---
 # Paragraph Keyword Optimizer
 

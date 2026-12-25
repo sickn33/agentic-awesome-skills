@@ -8,6 +8,9 @@ date_added: "2026-03-13"
 author: christopherlhammer11-ai
 tags: [memory, context, rag, summarization, compression, long-context, agent-infrastructure]
 tools: [claude, cursor, codex, gemini, copilot, windsurf, antigravity, grok]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bbfc66fe61e8b6ced7d38481c47600e8ac9b8eea/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #2089. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # RecallMax — Conversation Handoff

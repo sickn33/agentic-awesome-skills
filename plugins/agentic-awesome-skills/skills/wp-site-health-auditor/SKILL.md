@@ -9,6 +9,9 @@ date_added: "2026-07-03"
 author: whoisabhishekadhikari
 tags: [wordpress, site-health, wp-cli, seo, performance, security, hardening]
 tools: [claude, cursor, codex, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/ac8764e7ba9cb5d4492f0c6eecfeea0a8cd99a38/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #775. Code and third-party material have separate terms."
 ---
 
 # WP Site Health Auditor

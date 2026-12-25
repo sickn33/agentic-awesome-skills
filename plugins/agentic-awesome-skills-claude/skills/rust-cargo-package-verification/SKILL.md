@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, cargo, packaging, crates, include-str, release-verification]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/86bb61f061de6d20a26c233b4b30def14d2e5a18/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2814. Code and third-party material have separate terms."
 ---
 
 # Rust Cargo Package Verification

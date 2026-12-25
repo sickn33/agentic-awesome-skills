@@ -4,6 +4,9 @@ description: "Generate workflow JSON files for chaining AI models"
 risk: critical
 source: "https://github.com/fal-ai-community/skills/blob/main/skills/claude.ai/fal-workflow/SKILL.md"
 date_added: "2026-02-27"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0bcf882d89316b924ed2416dd42eb4b1099ea53/LICENSE-CONTENT"
+license_attribution: "Original AAS prose in the revised guide, PR #1926. The original directory entry pointed to fal-ai-community/skills. Earlier material, software and supporting files are outside this declaration."
 ---
 
 # Fal Workflow

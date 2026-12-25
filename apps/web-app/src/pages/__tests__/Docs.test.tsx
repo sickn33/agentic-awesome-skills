@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import Docs from '../Docs';
 import docs from '../../data/docs.json';
+import guideActions from '../../data/guideActions.json';
 import { docsUrl } from '../../utils/docs';
 import DocsCodeBlock from '../../components/DocsCodeBlock';
 import { searchGuides } from '../../utils/docsContent';
@@ -13,6 +14,24 @@ function open(path = '/docs/') {
 }
 
 describe('Documentation', () => {
+  it('gives every guide a specific next action without linking to itself', async () => {
+    expect(Object.keys(guideActions).sort()).toEqual(docs.map(doc => doc.slug).sort());
+    for (const [slug, action] of Object.entries(guideActions)) {
+      expect(action.href).toMatch(/^\/(core|aas-core|plugins|docs|research|workbench|trust)\//);
+      expect(action.href).not.toBe('/docs/' + slug + '/');
+    }
+    open('/docs/marketing-skills/');
+    const section = await screen.findByRole('region', { name: 'Next step' });
+    expect(within(section).getByRole('link')).toHaveAttribute('href', '/plugins/?pack=aas-marketing-seo-growth');
+  });
+
+  it('offers Core setup and pack selection from the guide hub', () => {
+    open();
+    expect(document.title).toBe('AI Agent Setup Guides | Agentic Awesome Skills');
+    expect(screen.getByRole('link', { name: /Connect AAS Core/ })).toHaveAttribute('href', '/aas-core/#connect');
+    expect(screen.getByRole('link', { name: /Choose a pack/ })).toHaveAttribute('href', '/plugins/');
+  });
+
   it.each([
     ['codex-cli-skills', 'Codex skills', '/docs/plugins/'],
     ['plugins', 'Codex plugins', 'https://aaskills.tech/plugins/aas-core/'],
@@ -53,6 +72,7 @@ describe('Documentation', () => {
 
     const article = within(screen.getByRole('article'));
     const section = await article.findByRole('heading', { name: 'Using AAS Core in ChatGPT', level: 2 });
+    expect(document.title).toBe('AAS Core Setup Guide | Local MCP Server and CLI');
     expect(section).toHaveAttribute('id', anchor);
     expect(article.getAllByRole('heading', { level: 2 })[0]).toBe(section);
     const outline = within(screen.getByRole('navigation', { name: 'On this page' }));
@@ -95,6 +115,10 @@ describe('Documentation', () => {
 
   it('resolves guides, anchors, images and external references safely', () => {
     expect(docsUrl('aas-core.md#use-the-reviewed-selection', 'getting-started')).toBe('/docs/aas-core/#use-the-reviewed-selection');
+    expect(docsUrl('../../skills/concise-planning/', 'bundles')).toBe('/skill/concise-planning/');
+    expect(docsUrl('../../skills/game-development/game-design/', 'bundles')).toBe('/skill/game-design/');
+    expect(docsUrl('../../skills/concise-planning/SKILL.md', 'bundles')).toContain('/blob/');
+    expect(docsUrl('../../plugins/aasb-essentials/', 'plugins')).toContain('/tree/');
     expect(docsUrl('#install', 'usage')).toBe('/docs/usage/#install');
     expect(docsUrl('../../README.md', 'usage')).toBe(`https://github.com/sickn33/agentic-awesome-skills/blob/${__DOCS_METADATA__.usage.commit}/README.md`);
     expect(docsUrl('../../assets/banner.png', 'usage', true)).toContain('raw.githubusercontent.com');

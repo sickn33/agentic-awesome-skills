@@ -9,6 +9,9 @@ date_added: "2026-05-08"
 author: Mann-Makhecha
 tags: [unity, game-development, ai-generation, asset-pipeline, scene-design, music-generation, game-design-document]
 tools: [claude, cursor, gemini, codex, antigravity]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e0d04d99f5cbf3e39b83f4df9c23a5323fe4986b/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Mann-Makhecha in PR #581. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Unity AI Game Creator

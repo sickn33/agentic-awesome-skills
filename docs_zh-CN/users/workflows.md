@@ -1,6 +1,8 @@
 # Antigravity 工作流
 
 > npm 发布已永久停用。请使用 [GitHub 安装指南](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm)。以下安装器示例需先[准备源代码检出](https://aaskills.tech/docs/getting-started/#use-the-installer-from-a-github-checkout)。
+>
+> `--dry-run` 只预览。请选齐要保留的技能，核对目标路径、替换项和移除项，再按[安装指南](getting-started.md)校验发布提交并安装。
 
 > 工作流手册，以更少的摩擦协调多个技能。
 
@@ -17,7 +19,7 @@
 
 ## 如何使用工作流
 
-1. 安装一次仓库（`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`）。
+1. 预览需要的技能，按[安装指南](getting-started.md)安装（`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.3.0 --skills brainstorming --dry-run`）。
 2. 选择符合您即时目标的工作流。
 3. 按顺序执行步骤，并在每个步骤中调用的列出的技能。
 4. 在每个步骤保留输出成果（计划、决策、测试、验证证据）。

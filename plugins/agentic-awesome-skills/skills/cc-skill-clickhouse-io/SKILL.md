@@ -4,6 +4,9 @@ description: "ClickHouse database patterns, query optimization, analytics, and d
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/LICENSE"
+license_attribution: "Adapted for AAS from affaan-m/ecc. Matching licensed revision: https://github.com/affaan-m/ecc/blob/01ad21b1d44b1b1cffd413d907e52a44c6c8efd4/skills/clickhouse-io/SKILL.md. See LICENSE."
 ---
 
 # ClickHouse Analytics Patterns

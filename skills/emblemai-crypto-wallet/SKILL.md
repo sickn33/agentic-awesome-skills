@@ -4,6 +4,8 @@ description: Inspect balances and portfolio holdings through a verified read-onl
 risk: critical
 source: "EmblemCompany/Agent-skills (MIT)"
 date_added: "2026-03-06"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/210"
 ---
 
 # EmblemAI Crypto Wallet

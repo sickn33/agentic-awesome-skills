@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [kubernetes, crd, storage-version, migration, validation, audit]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0f3fc695595faae4fcb8ef9d769da9fd040c741c/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2682. Code and third-party material have separate terms."
 ---
 
 # Kubernetes CRD Storage Version Audit

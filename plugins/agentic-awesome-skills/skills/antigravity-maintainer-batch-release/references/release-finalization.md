@@ -23,6 +23,28 @@ The final workflow runs the full GitHub/site release verifier, including candida
 
 Live audits default to at most three complete attempts, with bounded backoff for 429/502/503/504 or transport timeouts. Active workers drain before retry. Markup, manifest, webmaster and ordinary 404 failures never retry as a success. Every successful attempt checks all selected URLs; final verification always selects all. `AAS_LEGACY_CONCURRENCY=1..64` configures final-verifier transport parallelism without changing coverage. All attempts remain in the receipt or emitted failure diagnostics.
 
+## Catalog and search visibility
+
+The existing release commands own these updates. No separate deployment or indexing job is needed.
+
+1. Preparation refreshes release metadata, the README, source credits, pinned instructions and the tracked web snapshot. The Vercel build runs `npm run sync:metadata -- --web-only` after rebuilding its index in a disposable checkout. A site patch may have more skills than the latest tag. Keep the two counts separate. Shallow production builds can recover page dates only from an exact, clean, sealed release with matching routes.
+2. The web build generates the API, directory, Research data, Markdown reader, sitemap and IndexNow fingerprints. A change to the Core notice revision requires reviewing the hosted privacy summary. Never advance the notice date to satisfy a test without checking the actual service.
+3. During finalization, inspect the Pages summary for changed URLs and IndexNow response codes. Missing or uncertain receipts require checking Bing before another submission. The summary lists up to ten changed editorial pages for optional Search Console inspection. Submission carries no guarantee of indexing. Avoid duplicate requests.
+4. The hosted verifier compares the canonical site with the tested archive, including route fingerprints, crawler files, API, Research and a sample of live pages including Core privacy. It verifies independent catalog revisions against their own descriptor. A release preceding the introduction of IndexNow retains its original checks.
+5. After successful public verification the local finalizer checks GitHub About using the verified tag's index. Only the current stable release may update the count. The rest of the managed description must match `tools/config/github-about.json` exactly. Report `githubAbout.status`, `homepageMatches` and `topicsMatch` when present. Preserve custom copy. Homepage and topics remain manual settings. A write requires the local maintainer's existing repository permissions. Hosted CI has no metadata write step.
+
+If the journal reports an uncertain About update, read the current repository description and the latest stable release before resuming. The same journal accepts an already applied update without resending it. If the count is still wrong, reconcile the original write first. Do not retry with a fresh journal to bypass that check.
+
+Keep historical Research checkpoints and analytics exports dated. New Bing AI Performance exports, Search Console requests, directory changes and editorial posts stay outside the release. Never infer traffic or citations from an indexing receipt.
+
+### Search titles and links
+
+The web build runs `verify-discovery.js` before writing the IndexNow manifest. It checks every sitemap page for one nonempty, unique title, including individual skills. The comparison decodes HTML entities, normalizes Unicode and ignores case and repeated whitespace. For the catalog, guides and information pages it also checks the initial title and social titles against the metadata shared with React. Keep navigation labels short and edit search labels in `apps/web-app/src/utils/pageMetadata.js`. A collision report names both paths. Preserve their URLs and distinguish the tasks they serve. Rebuild and rerun the affected page tests after changes.
+
+The existing hosted verifier checks the actual HTML fingerprints of the catalog, Core, the guide index, the Core setup guide, Changelog and Contribute alongside the discovery pages. Report any mismatch with its route. A manifest match cannot prove that a browser rendered the right title or that a search engine used it. For changes to page metadata, check the affected routes in a browser after the app loads.
+
+When citing catalog counts, link to [Research and its method](https://aaskills.tech/research/#methods). When a release changes how users choose or install skills, link the relevant example or comparison in the release notes. Keep editorial links relevant to the change. Never automate outreach, request access to a third party or publish analytics data as part of this check.
+
 ## Performance decisions
 
 The measured candidate took seven minutes; runtime handoff already overlaps full suite/site and Linux/Windows installs. Preserve that dependency graph. The candidate's two Turbo misses were valid after catalog/site/version changes. Do not remove real inputs to manufacture hits. Existing two-worker isolated cohort remains the safe default: broader sharding or narrower dependency keys require measured complete inventory, negative invalidation tests and independent context/output-integrity proof before adoption. Do not claim these speculative changes as implemented speedups.

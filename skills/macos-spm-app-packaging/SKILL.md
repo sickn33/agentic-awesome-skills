@@ -4,6 +4,9 @@ description: Scaffold, build, sign, and package SwiftPM macOS apps without Xcode
 risk: critical
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (macos-spm-app-packaging/SKILL.md)."
 ---
 
 # macOS SwiftPM App Packaging (No Xcode)

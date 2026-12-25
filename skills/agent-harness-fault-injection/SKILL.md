@@ -9,6 +9,9 @@ date_added: "2026-08-19"
 author: Whxuan0701
 tags: [agent-harness, fault-injection, recovery, state-machine, mcp, multi-agent]
 tools: [claude, cursor, gemini, codex-cli]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6b7701823a2d8fc0faa3e4126d6226ceb9d212ce/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1189. Code and third-party material have separate terms."
 ---
 
 # Agent Harness Fault Injection

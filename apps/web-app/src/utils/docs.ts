@@ -1,3 +1,4 @@
+import { guideSkillId } from './releaseLinks.js';
 import docs from '../data/docs.json';
 import { catalogVersion, releaseFileUrl } from './catalogRelease';
 
@@ -9,6 +10,8 @@ export function docsUrl(url: string, source: string, image = false): string {
   const resolved = commit ? releaseUrl.replace(`/v${catalogVersion}/`, `/${commit}/`) : releaseUrl;
   if (!image && resolved) {
     const parsed = new URL(resolved);
+    const id = guideSkillId(parsed);
+    if (id) return `${import.meta.env.BASE_URL}skill/${id}/`;
     const match = parsed.pathname.match(/\/docs\/users\/([^/]+)\.md$/);
     if (match && docs.some((doc) => doc.slug === match[1])) {
       return `${import.meta.env.BASE_URL}docs/${match[1]}/${parsed.hash}`;

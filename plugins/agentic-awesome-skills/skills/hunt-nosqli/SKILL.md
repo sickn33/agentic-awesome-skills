@@ -138,12 +138,10 @@ done
 
 ### Phase 5 — Automation
 ```bash
-# nosqlmap
-pip3 install nosqlmap
-nosqlmap -u "https://$TARGET/api/login" --attack 1
-
-# nosqlmap data extraction
-nosqlmap -u "https://$TARGET/api/login" --attack 2
+# Automation adds no new primitive: the operator extraction above is the whole
+# technique. If automated tooling is used, it must be a reviewed build already
+# provisioned in the approved lab; this guide gives no registry install command
+# and no unpinned download, because the distribution channel is unverified.
 ```
 
 ### Phase 6 — Redis via SSRF
@@ -199,7 +197,7 @@ nosqlmap -u "https://$TARGET/api/login" --attack 2
 ## Limitations
 
 - Authorized scope only: the confirmation gate above is mandatory before any probing, exploitation, or credential-access command.
-- Docs-only import: upstream helper scripts, commands, engine, and research assets are not bundled; reinstall tooling from the source repo when needed.
+- Docs-only import: upstream helper scripts, commands, engine, and research assets are not bundled. This skill ships no install command: review a fixed source, its licence and its dependencies before any tooling is provisioned in an approved lab.
 - Validate every finding (see `triage-validation`) before reporting; report via `report-writing`. Prefer a sandbox, disposable VM, or controlled lab.
 
 ### Example

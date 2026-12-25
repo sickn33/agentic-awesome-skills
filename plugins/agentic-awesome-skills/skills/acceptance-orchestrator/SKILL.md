@@ -4,6 +4,9 @@ description: Use when a coding task should be driven end-to-end from issue intak
 risk: critical
 source: community
 date_added: "2026-03-12"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/bfdc54c25275aaad2940ccb5aaf953475c3013fb/LICENSE"
+license_attribution: "Guide submitted by shrk7x in PR #277. The submission also credits JX2E. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Acceptance Orchestrator
@@ -28,6 +31,12 @@ Core rule: **do not optimize for "code changed"; optimize for "DoD proven".**
 Deployment and PR monitoring are project-specific capabilities, not bundled sub-skills.
 Use the repository's actual deployment and review procedures; the legacy names
 `deploy-dev`, `pr-watch`, `pr-review-autopilot`, and `git-ship` are not available in AAS.
+
+During an orchestrated run, the issue gate, stop conditions, and human gates in this
+file take precedence over the sub-skills' own stop and continue rules:
+- a `draft` issue stops the run, including independent work that `create-issue-gate` would continue
+- missing user-provided acceptance criteria require human confirmation, even where `closed-loop-delivery` would propose a default and proceed
+- each pass through the `closed-loop-delivery` workflow that ends with the DoD still failing counts as one full round toward the limit of `2`
 
 ## Inputs
 

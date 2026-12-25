@@ -6,6 +6,9 @@ category: andruia
 risk: safe
 source: personal
 date_added: "2026-02-25"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2247db8930e296d7e86c52819922f847ded61e2a/LICENSE"
+license_attribution: "Original guide submitted by Andruia in PR #130. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # 🔨 Andru.ia Skill-Smith (The Forge)

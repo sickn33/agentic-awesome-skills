@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a08dbbc425c71d9676f162d1a7e18b426c1659b9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2125. Code and third-party material have separate terms."
 ---
 # Text Translator
 

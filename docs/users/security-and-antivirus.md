@@ -1,6 +1,6 @@
-# Security, Trust, and Antivirus Alerts
+# How to install agent skills safely and handle antivirus alerts
 
-> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
+Start with the exact source revision and a single skill you can inspect. Read the instructions, support files and license, then preview where the installer would put them. Keep permissions limited to the task. Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm) for distribution options.
 
 ## The trust boundary
 
@@ -17,11 +17,18 @@ review.
 
 ## Review before installation
 
-Use an exact selection and inspect it without execution:
+| Check | What to look for |
+| --- | --- |
+| Identity | The expected author, repository, release commit, folder and license |
+| Files | Commands in Markdown, scripts, linked files, dependencies and external destinations |
+| Permissions | Whether the task requires network access, account credentials or changes outside the project |
+| Destination | The exact skill directory and any existing files the installer might replace or remove |
+
+For example, [prepare a reviewed checkout](getting-started.md#prepare-the-github-release-checkout) and choose a tag from [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases). Set `AAS_TAG` to that tag and `AAS_COMMIT` to the corresponding full 40-character commit ID. These commands fetch the chosen revision, check its identity and inspect `concise-planning` without executing the downloaded skill. Run the second command only after reviewing the audit.
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 audit --skills <skill-id,skill-id>
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills <skill-id,skill-id> --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" audit --tag "${AAS_TAG:?}" --commit "${AAS_COMMIT:?}" --skills concise-planning
+node "$AAS_SOURCE/tools/bin/install.js" --tag "${AAS_TAG:?}" --commit "${AAS_COMMIT:?}" --skills concise-planning --path ./aas-review --dry-run
 ```
 
 The audit recursively reads the selected skill directories and reports command,
@@ -29,6 +36,8 @@ network, credential, filesystem, privileged, destructive, symlink, and binary
 signals. Read the files behind every finding and ask your agent to explain them.
 Static pattern matching can miss dangerous logic and can flag legitimate
 security examples, so a clean report does not prove safety.
+
+The preview targets a review folder relative to your current directory. For the actual installation, choose the [directory used by your agent](getting-started.md#use-the-installer-from-a-github-checkout), preview again with that destination, and back up any existing work before approving changes.
 
 For external sources, require a full commit pin or immutable release, download
 to a temporary review directory, inspect package scripts and every bundled file,

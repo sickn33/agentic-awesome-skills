@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import App from '../App';
 
@@ -15,9 +15,19 @@ it('renders the Core homepage without catalog requests', async () => {
   expect(globalThis.fetch).not.toHaveBeenCalled();
   expect(within(screen.getByRole('navigation', { name: 'Primary navigation' })).getByRole('link', { name: 'Catalog' })).toHaveAttribute('href', '/core/');
   const footer = within(screen.getByRole('navigation', { name: 'Footer navigation' }));
+  expect(footer.getByRole('link', { name: 'AAS Core' })).toHaveAttribute('href', '/aas-core/');
+  expect(footer.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '/docs/');
   expect(footer.getByRole('link', { name: 'Skill catalog' })).toHaveAttribute('href', '/core/');
   expect(footer.getByRole('link', { name: 'All skills A–Z' })).toHaveAttribute('href', '/directory/');
   const mobile = container.querySelector('details.mobile-nav')!;
   mobile.setAttribute('open', '');
-  expect(within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('link', { name: 'Catalog' })).toHaveAttribute('href', '/core/');
+  const links = within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getAllByRole('link');
+  expect(links[0]).toHaveAccessibleName('Core');
+  expect(links[0]).toHaveAttribute('href', '/aas-core/');
+  expect(links[1]).toHaveAccessibleName('Catalog');
+  expect(links[1]).toHaveAttribute('href', '/core/');
+  fireEvent.click(links[0]);
+  expect(mobile).not.toHaveAttribute('open');
+  await screen.findByRole('heading', { level: 1, name: 'AAS Core' }, { timeout: 4000 });
+  expect(links[0]).toHaveAttribute('aria-current', 'page');
 });

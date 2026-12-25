@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: ShianMike
 tags: [rust, clap, cli, configuration]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/a5cb0585de4a20c854776586f5ba5ee6d527949e/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2775. Code and third-party material have separate terms."
 ---
 
 # Rust Clap Configuration Precedence

@@ -1,10 +1,13 @@
 ---
 name: e2e-testing-patterns
 description: Build reliable, fast, and maintainable end-to-end test suites that provide confidence to ship code quickly and catch regressions before users do.
+license: MIT
 metadata:
   aas-risk: safe
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE
+  aas-license-attribution: Adapted for AAS from rmyndharis/antigravity-skills (skills/e2e-testing-patterns/SKILL.md). The bundled MIT notice includes the updated upstream credits.
 ---
 
 # E2E Testing Patterns

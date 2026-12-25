@@ -9,6 +9,9 @@ date_added: "2026-11-13"
 author: specstream
 tags: [browser-automation, cdp, playwright, puppeteer, hosted-browser, api]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/db19294454743ad52ee7cff03075032069218466/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2355. Code and third-party material have separate terms."
 ---
 
 # SpecStream Browser Sessions

@@ -11,10 +11,13 @@ description: 'CRITICAL: Use for Makepad packaging and deployment. Triggers on:
   GitHub Actions, CI, action, marketplace
 
   '
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/zhanghandong/makepad-skills/blob/187342353fd983ac24dc789645739f0e8d0766c6/LICENSE
+  aas-license-attribution: Adapted for AAS from Project Robius, zhanghandong/makepad-skills (skills/makepad-deployment/SKILL.md). Retain the original notice in LICENSE.
 ---
 
 ## Supporting material availability

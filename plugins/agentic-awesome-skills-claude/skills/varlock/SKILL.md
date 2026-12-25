@@ -5,6 +5,9 @@ risk: critical
 source: "https://github.com/dmno-dev/varlock"
 date_added: "2026-03-06"
 version: 1.0.0
+license: MIT
+license_source: "https://github.com/wrsmith108/varlock-claude-skill/blob/348a435345b7ddafb4d1002d41d9e2ef3f5b6992/LICENSE"
+license_attribution: "Adapted for AAS from wrsmith108/varlock-claude-skill. Original: https://github.com/wrsmith108/varlock-claude-skill/blob/348a435345b7ddafb4d1002d41d9e2ef3f5b6992/skills/varlock/SKILL.md. The source field points to the tool, not the guide."
 ---
 
 # Varlock Security Skill

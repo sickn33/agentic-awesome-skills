@@ -1,10 +1,12 @@
 ---
 name: frontend-design
 description: Design and implement a distinctive frontend within the product’s existing brand, accessibility, performance and framework constraints.
+license: Apache-2.0
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: LICENSE.txt
 ---
 
 # Frontend Design

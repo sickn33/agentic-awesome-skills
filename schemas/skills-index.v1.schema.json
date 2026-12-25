@@ -28,7 +28,23 @@
       },
       "category": {
         "type": "string",
+        "description": "Primary category ID for the main outcome.",
         "minLength": 1
+      },
+      "technologies": {
+        "description": "Distinct target technology IDs. Absent for neutral skills and older catalogs.",
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "maxLength": 59,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        }
+      },
+      "former_category": {
+        "description": "Retired filter ID for a saved search. Count only the primary category.",
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9&-]{0,63}$"
       },
       "name": {
         "type": "string",

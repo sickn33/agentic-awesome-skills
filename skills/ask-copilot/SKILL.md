@@ -10,6 +10,9 @@ date_added: "2026-07-08"
 author: cshara1
 tags: [copilot, github, cli, review, prompt]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4ae54f5c0553d9089e0404edc62ea8ffc82310c1/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by cshara1 in PR #792. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Ask Copilot

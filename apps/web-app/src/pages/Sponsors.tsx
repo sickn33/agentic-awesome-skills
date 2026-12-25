@@ -1,4 +1,7 @@
+import { informationMetadata } from '../utils/pageMetadata.js';
 import { useEffect } from 'react';
+import { ThordataSponsor } from '../components/ThordataSponsor';
+import { CrawlbaseSponsor } from '../components/CrawlbaseSponsor';
 import pages from '../data/informationPages.json';
 import { usePageMeta } from '../hooks/usePageMeta';
 import './Sponsors.css';
@@ -16,9 +19,7 @@ const identities = [
 export default function Sponsors(): React.ReactElement {
   useEffect(() => { window.scrollTo(0, 0); }, []);
   usePageMeta({
-    title: `${page.title} | Agentic Awesome Skills`,
-    description: page.description,
-    canonicalPath: page.path,
+    ...informationMetadata(page),
     robots: 'index, follow',
     jsonLd: (url) => [{ '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, description: page.description, url }],
   });
@@ -29,7 +30,7 @@ export default function Sponsors(): React.ReactElement {
       <h1>{page.intro}</h1>
       <div className="sponsors-intro__bottom">
         <p>{page.lede}</p>
-        <a className="sponsors-action" href={`${import.meta.env.BASE_URL}sponsors/#support-aas`}>Support AAS <span aria-hidden="true">↗</span></a>
+        <a className="sponsors-action" href={`${import.meta.env.BASE_URL}sponsors/#support-aas`}>Support AAS <span aria-hidden="true">↓</span></a>
       </div>
     </header>
     <section id="support-aas" className="sponsors-support" aria-labelledby="sponsors-support-title">
@@ -37,6 +38,8 @@ export default function Sponsors(): React.ReactElement {
       <div><p>{support.body}</p>
         <div className="sponsors-support__links">{support.links.map((link) => <a key={link.href} href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}</div>
       </div>
+      <ThordataSponsor placement="Sponsors" />
+      <CrawlbaseSponsor placement="Sponsors" />
     </section>
     <section aria-labelledby="sponsors-heading">
       <div className="sponsors-section-heading">

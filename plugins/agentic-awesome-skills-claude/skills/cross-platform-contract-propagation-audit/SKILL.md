@@ -9,6 +9,9 @@ date_added: "2026-08-18"
 author: Whxuan0701
 tags: [contract-audit, cross-platform, api, schema, feature-flags]
 tools: [claude, cursor, gemini, codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/64fbe0a5b553bdcb0fcdff3367f1749373d0587b/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1178. Code and third-party material have separate terms."
 ---
 
 # Cross-Platform Contract Propagation Audit

@@ -16,4 +16,14 @@ function reviewedView(skills, ledger) {
   return { ids, digest: digest(ids.map((id) => [id, ledger[id]])) };
 }
 
-module.exports = { fingerprint, reviewedView };
+function discoverySkill(skill, enabled) {
+  if (enabled.has(skill.id)) return skill;
+  return {
+    id: skill.id, name: skill.id, category: skill.category,
+    ...(skill.formerCategory && { formerCategory: skill.formerCategory }),
+    description: "Catalog entry. Bundle content is unavailable on this endpoint.",
+    searchTokens: skill.searchTokens, topicFilterTags: skill.tags, tags: [], triggers: [],
+  };
+}
+
+module.exports = { fingerprint, reviewedView, discoverySkill };

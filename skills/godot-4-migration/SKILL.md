@@ -4,6 +4,9 @@ description: "Specialized guide for migrating Godot 3.x projects to Godot 4 (GDS
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/6dd1307be6462397eff16f34aeff282eac93cbc3/LICENSE"
+license_attribution: "Guide submitted by nikolasdehor in PR #121. This guide is part of the game development addition. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Godot 4 Migration Guide

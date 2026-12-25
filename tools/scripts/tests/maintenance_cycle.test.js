@@ -5,6 +5,21 @@ assert.throws(()=>cycle.parse(['merge','--state-dir','/tmp/state','--admin','yes
 assert.throws(()=>cycle.parse(['release','--state-dir','/tmp/state']),/Use start/);
 assert.throws(()=>cycle.parse(['merge','--state-dir','/tmp/state','--reviewed-head','short']),/exact/);
 assert.match(cycle.nextAction({reason:'new_unapproved_path'}),/continue other PRs/);
+assert.throws(()=>cycle.categoryPlan('HEAD',()=>assert.fail('never run with a symbolic ref')),/exact/);
+assert.throws(()=>cycle.categoryPlan('a'.repeat(40),()=>'{}'),/Invalid category inventory/);
+assert.throws(()=>cycle.categoryPlan('a'.repeat(40),()=>'{"count":0,"new":{},"removed":[]}'),/Invalid/);
+const unavailable = {prepared:false,status:'blocked'};
+assert.equal(cycle.withCategories(unavailable,()=>assert.fail('blocked before analysis')),unavailable);
+const prepared = {prepared:true,headSha:'a'.repeat(40),nextAction:'Review.'};
+assert.equal(cycle.withCategories(prepared,()=>{throw Error('Missing blob');}).status,'blocked');
+assert.equal(cycle.withCategories(prepared,()=>({count:2,new:{},removed:[]})),prepared);
+assert.deepEqual(cycle.withCategories(prepared,()=>({count:2,new:{},removed:['gone']})).categories.removed,['gone']);
+const editorial = cycle.withCategories(prepared,()=>({
+  count:2,new:{},removed:[],editorialChanges:['data/category-overrides.json'],
+}));
+assert.match(editorial.nextAction,/--check/);
+assert.doesNotMatch(editorial.nextAction,/--write/);
+assert.throws(()=>cycle.categoryPlan(prepared.headSha,()=>assert.fail('never run'), 'HEAD'),/exact/);
 const sha='a'.repeat(40);
 const runs=['ci.yml','codeql.yml'].map((f,i)=>({id:i+1,path:'.github/workflows/'+f,head_sha:sha,head_branch:'main',event:'push',status:'completed',conclusion:'success'}));
 assert.equal(cycle.proofForRuns(runs,sha).length,2);

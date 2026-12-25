@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="64" viewBox="0 0 216 64" fill="none">
+  <title>GITHUB TOPIC Skill Library #1</title>
+  <defs>
+    <linearGradient id="card" x2="100%" y2="100%">
+      <stop stop-color="#303339"/>
+      <stop offset="1" stop-color="#0d0e10"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="214" height="62" rx="8" fill="url(#card)" stroke="#3d444d"/>
+  <rect x="5" y="5" width="206" height="54" rx="5" stroke="#f2bf57" stroke-opacity=".23"/>
+  <g fill="#f2bf57"><g transform="translate(4 4.5) scale(.86)"><path d="M17 13h22v5h7v4c0 7-5 12-12 13l-4 3v6h7v4H19v-4h7v-6l-4-3C15 34 10 29 10 22v-4h7zm0 9h-3q0 6 5 8zm22 0-2 8q5-2 5-8z" fill-rule="evenodd"/></g></g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="58" y="24" font-size="8.5" font-weight="600" letter-spacing="1.45" fill="#f2bf57">GITHUB TOPIC</text>
+    <text x="58" y="46" font-size="16" font-weight="bold" fill="#f0f3f6">Skill Library #1</text>
+  </g>
+</svg>

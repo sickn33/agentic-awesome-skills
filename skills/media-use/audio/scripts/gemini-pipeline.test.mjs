@@ -54,8 +54,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const args = process.argv.slice(2);
-assert.deepEqual(args.slice(0, 3), ['hyperframes', 'transcribe', '${voicePath}']);
-assert.ok(fs.existsSync(args[2]));
+assert.equal(args[0], '--no-install');
+assert.equal(args[1], 'hyperframes@0.8.226');
+assert.deepEqual(args.slice(2, 4), ['transcribe', '${voicePath}']);
+assert.ok(fs.existsSync(args[3]));
 assert.equal(args[args.indexOf('--model')+1], 'small.en');
 fs.writeFileSync(path.join(args[args.indexOf('--dir')+1], 'transcript.json'), JSON.stringify([
  {text:'Hello',start:0.1,end:0.4}, {text:'there.',start:0.5,end:0.9}
@@ -83,6 +85,7 @@ fs.writeFileSync(path.join(args[args.indexOf('--dir')+1], 'transcript.json'), JS
           new URL("./audio.mjs", import.meta.url).pathname,
           "--hyperframes",
           dir,
+          "--provider", "gemini", "--allow-model-download",
           "--only",
           only,
         ],

@@ -4,6 +4,9 @@ description: "Build accessible design systems with Radix UI primitives. Headless
 risk: safe
 source: self
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b2aa003d5787c78738e37068da2ab33bf1e82ab2/LICENSE"
+license_attribution: "Original guide by ckdwns9121 in PR #48 under the MIT terms in effect on acceptance. Retain LICENSE. Later AAS prose and third-party material have separate terms."
 ---
 
 # Radix UI Design System

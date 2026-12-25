@@ -2,11 +2,13 @@
 name: burpsuite-project-parser
 description: Searches and explores Burp Suite project files (.burp) from the command line. Use when searching response headers or bodies with regex patterns, extracting security audit findings, dumping proxy history or site map data, or analyzing HTTP traffic captured in a Burp project.
 allowed-tools:
-  - Bash
   - Read
 risk: critical
 source: community
 date_added: "2026-03-06"
+license: CC-BY-SA-4.0
+license_source: "https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/LICENSE"
+license_attribution: "Adapted for AAS from Trail of Bits. Original: https://github.com/trailofbits/skills/blob/c6097699e4553f0dda4db615330f4a5097c4ff99/plugins/burpsuite-project-parser/skills/burpsuite-project-parser/SKILL.md. See LICENSE for the ShareAlike terms."
 ---
 ## Supporting material availability
 

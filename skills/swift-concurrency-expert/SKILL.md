@@ -4,6 +4,9 @@ description: Review and fix Swift concurrency issues such as actor isolation and
 risk: safe
 source: "Dimillian/Skills (MIT)"
 date_added: "2026-03-25"
+license: MIT
+license_source: "https://github.com/dimillian/skills/blob/2bf48d74260dedf1ea24cbef9c779d70e22184c8/LICENSE"
+license_attribution: "Adapted for AAS from dimillian/skills (swift-concurrency-expert/SKILL.md)."
 ---
 
 # Swift Concurrency Expert

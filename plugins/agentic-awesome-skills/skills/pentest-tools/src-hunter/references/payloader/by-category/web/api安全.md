@@ -495,10 +495,6 @@ graphql-cli introspect https://target.example.invalid/graphql
 # InQL扫描
 pip install inql
 inql -t https://target.example.invalid/graphql
-
-# GraphQL Cop
-npm install -g graphql-cop
-graphql-cop -t https://target.example.invalid/graphql
 ```
 
 **WAF/EDR 绕过变体：**

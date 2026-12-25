@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-11"
 author: usernamap
 tags: [einvoicing, factur-x, peppol, xrechnung, en16931, sepa, vat, vies, europe, compliance]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/3062"
 ---
 
 # European B2B E-Invoicing (EN 16931) & SEPA Compliance

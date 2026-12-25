@@ -10,6 +10,9 @@ date_added: "2026-04-08"
 author: monte-carlo-data
 tags: [data-observability, validation, dbt, monte-carlo, sql-notebook]
 tools: [claude, cursor, codex]
+license: Apache-2.0
+license_source: "https://github.com/monte-carlo-data/mc-agent-toolkit/blob/930a745a6c1dff183a81986b35a00fa1aeebdaa7/LICENSE"
+license_attribution: "Adapted for AAS from monte-carlo-data/mc-agent-toolkit (skills/generate-validation-notebook/SKILL.md)."
 ---
 
 > **Tip:** This skill works well with Sonnet. Run `/model sonnet` before invoking for faster generation.

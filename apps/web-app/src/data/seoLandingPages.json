@@ -26,12 +26,12 @@
       "workflow"
     ],
     "relatedCategories": [
-      "ai-agents",
+      "agent-tooling",
       "agent-orchestration",
-      "coding",
+      "ai-agents",
+      "automation",
       "development",
-      "developer-tools",
-      "workflow"
+      "developer-tools"
     ],
     "featuredSkillIds": [
       "antigravity-agent-manager",
@@ -63,8 +63,8 @@
         "href": "https://github.com/sickn33/agentic-awesome-skills"
       },
       {
-        "label": "Read AAS Core usage",
-        "href": "/docs/usage/"
+        "label": "Connect your agent to AAS Core",
+        "to": "/aas-core"
       },
       {
         "label": "Compare specialized plugins",
@@ -98,13 +98,12 @@
       "coding assistant"
     ],
     "relatedCategories": [
-      "code",
       "code-quality",
-      "coding",
       "development",
       "developer-tools",
-      "github",
-      "tool-quality"
+      "devops",
+      "skill-authoring",
+      "version-control"
     ],
     "featuredSkillIds": [
       "address-github-comments",
@@ -136,8 +135,8 @@
         "href": "https://github.com/sickn33/agentic-awesome-skills"
       },
       {
-        "label": "Read the AAS Core guide",
-        "href": "/docs/aas-core/"
+        "label": "Explore AAS Core",
+        "to": "/aas-core"
       },
       {
         "label": "Browse all skills",
@@ -176,16 +175,16 @@
       "web app"
     ],
     "relatedCategories": [
+      "analytics",
       "backend",
-      "data",
+      "data-engineering",
       "devops",
       "document-processing",
       "frontend",
       "mobile",
       "security",
       "test-automation",
-      "testing",
-      "web-development"
+      "testing"
     ],
     "featuredSkillIds": [
       "design-taste-frontend",
@@ -222,7 +221,7 @@
       },
       {
         "label": "Read plugin docs",
-        "href": "/docs/plugins/"
+        "to": "/docs/plugins"
       }
     ]
   },
@@ -252,12 +251,12 @@
       "assistant"
     ],
     "relatedCategories": [
-      "andruia",
-      "business-strategy",
-      "content",
+      "business",
       "education",
-      "leiloeiro",
+      "finance",
+      "legal",
       "marketing",
+      "project-management",
       "research",
       "writing"
     ],

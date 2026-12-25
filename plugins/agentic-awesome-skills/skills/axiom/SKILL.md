@@ -4,6 +4,9 @@ description: "First-principles assumption auditor. Classifies each hidden assump
 risk: safe
 source: community
 date_added: "2026-04-13"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/5d148d560e1432ec6438f9fba1f146e65431511e/LICENSE-CONTENT"
+license_attribution: "Guide submitted by zhangyanxs in PR #508. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Axiom — First-Principles Assumption Auditor / 第一性原理拆解器

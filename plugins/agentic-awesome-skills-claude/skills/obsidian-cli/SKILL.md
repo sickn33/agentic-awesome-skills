@@ -4,6 +4,9 @@ description: "Use the Obsidian CLI to read, create, search, and manage vault con
 risk: critical
 source: "https://github.com/kepano/obsidian-skills"
 date_added: "2026-03-21"
+license: MIT
+license_source: "https://github.com/obsidianmd/obsidian-skills/blob/bb9ec95e1b59c3471bd6fd77a78a4042430bfac3/LICENSE"
+license_attribution: "Adapted for AAS from obsidianmd/obsidian-skills (skills/obsidian-cli/SKILL.md)."
 ---
 
 # Obsidian CLI

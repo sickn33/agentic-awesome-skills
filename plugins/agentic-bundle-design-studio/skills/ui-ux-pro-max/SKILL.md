@@ -1,10 +1,13 @@
 ---
 name: ui-ux-pro-max
 description: Comprehensive design guide for web and mobile applications. Use when designing new UI components or pages, choosing color palettes and typography, or reviewing code for UX issues.
+license: MIT
 metadata:
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/9149e5f2fa474325991958cff32ab9bea3394402/LICENSE
+  aas-license-attribution: Adapted for AAS from Next Level Builder, ui-ux-pro-max-skill (.claude/skills/ui-ux-pro-max). The import changed the guide and search helper. Retain LICENSE and review later data additions separately.
 ---
 
 # UI/UX Pro Max - Design Intelligence

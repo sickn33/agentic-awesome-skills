@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-07"
 author: yogev-nimble
 tags: [browser, extraction, playwright, python]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2919"
 ---
 
 # WebRouter Browser

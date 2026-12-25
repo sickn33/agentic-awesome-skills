@@ -6,6 +6,9 @@ source_type: official
 source: apify
 date_added: '2026-09-21'
 risk: critical
+license: Apache-2.0
+license_source: "https://github.com/apify/agent-skills/blob/64aa987a6c6d1609a09aa6ed717c5ba8687e1392/README.md"
+license_attribution: "Adapted from apify/agent-skills (skills/apify-integration-development/SKILL.md). See LICENSE for terms."
 ---
 ## When to Use
 - Choose this when a host application needs to start an Actor and consume its results. For an existing Actor's output metadata, see apify-generate-output-schema.

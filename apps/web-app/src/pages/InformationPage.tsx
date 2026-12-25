@@ -1,3 +1,4 @@
+import { informationMetadata } from '../utils/pageMetadata.js';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import pages from '../data/informationPages.json';
@@ -13,9 +14,7 @@ export default function InformationPage(): React.ReactElement {
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
   usePageMeta({
-    title: `${page.title} | Agentic Awesome Skills`,
-    description: page.description,
-    canonicalPath: page.path,
+    ...informationMetadata(page),
     robots: 'index, follow',
     jsonLd: (canonicalUrl) => [{
       '@context': 'https://schema.org',

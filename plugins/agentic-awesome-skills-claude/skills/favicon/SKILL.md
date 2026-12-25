@@ -2,7 +2,6 @@
 name: favicon
 argument-hint: [path to source image]
 description: Generate favicons from a source image
-allowed-tools: Bash(magick *), Bash(which *), Bash(cp *), Bash(mkdir *)
 context: fork
 risk: critical
 source: community
@@ -10,11 +9,16 @@ date_added: "2026-03-06"
 metadata:
   author: Shpigford
   version: "1.0"
+license: MIT
+license_source: "https://github.com/MaTriXy/skills-shpigford/blob/142f6b206bf5d9000cebee9127718d7e7926cf14/LICENSE"
+license_attribution: "Adapted for AAS from Josh Pigford, Shpigford/skills (favicon/SKILL.md). The linked fork preserves the original notice. Retain LICENSE."
 ---
 
 Generate a complete set of favicons from the source image at `$1` and update the project's HTML with the appropriate link tags.
 
 ## When to Use
+
+Use tools already available locally. Confirm the output directory before overwriting icons. If an image tool is missing, describe the dependency and wait for approval before installing it.
 - You need to generate a complete favicon set from a single source image.
 - The task includes placing the assets in the correct framework-specific static directory and updating HTML link tags.
 - You want one workflow that validates the source image, detects the project type, and writes the right favicon outputs.

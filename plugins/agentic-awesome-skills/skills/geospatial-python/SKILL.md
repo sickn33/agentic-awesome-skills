@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [geospatial, geopandas, shapely, pyproj, rasterio, gis, crs]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f9189e6e3315bc143f8d790a45e2bb612d6b1a9d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2656. Code and third-party material have separate terms."
 ---
 
 # Geospatial Python

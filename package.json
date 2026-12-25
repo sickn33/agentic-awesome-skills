@@ -1,12 +1,12 @@
 {
   "name": "aas_core",
   "private": true,
-  "version": "22.6.0",
+  "version": "23.3.0",
   "aasCore": {
     "includedFromMajor": 15,
     "status": "agent-first-preview"
   },
-  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,845+ agentic skills.",
+  "description": "AAS Core: complete local skill discovery, agent-owned selection, stack validation, and planning, backed by 3,946+ agentic skills.",
   "license": "MIT",
   "contentPolicy": {
     "class": "dual-use"
@@ -17,6 +17,7 @@
     "validate:with-budget": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --check-warning-budget",
     "validate:glossary": "bash scripts/validate-glossary.sh",
     "validate:strict": "node tools/scripts/run-python.js tools/scripts/validate_skills.py --strict",
+    "audit:licenses": "node tools/scripts/run-python.js tools/scripts/audit_licenses.py",
     "audit:skills": "node tools/scripts/run-python.js tools/scripts/audit_skills.py",
     "audit:skills:strict": "node tools/scripts/run-python.js tools/scripts/audit_skills.py --strict",
     "fix:missing-sections": "node tools/scripts/run-python.js tools/scripts/fix_missing_skill_sections.py",
@@ -38,7 +39,7 @@
     "chain": "npm run validate && npm run chain:generate",
     "chain:generate": "npm run registry:preview && npm run sync:metadata && npm run catalog && npm run build:aas-v1-catalog",
     "sync:all": "npm run chain",
-    "sync:release-state": "npm run validate:with-budget && npm run chain:generate && npm run sync:web-assets && npm run audit:consistency",
+    "sync:release-state": "npm run validate:with-budget && npm run chain:generate && npm run sync:web-assets && npm run maintenance:categories -- --check && npm run audit:consistency",
     "sync:repo-state": "npm run validate:with-budget && npm run chain:generate && npm run sync:web-assets && npm run sync:source-credits && npm run sync:contributors && npm run sync:top-contributors && npm run audit:consistency",
     "sync:repo-state:full": "npm run sync:repo-state && npm run sync:github-about && npm run audit:consistency:github",
     "catalog": "node tools/scripts/build-catalog.js",
@@ -95,8 +96,10 @@
     "plugin:build": "npm --prefix apps/web-app run build:plugin-ui",
     "plugin:package": "node apps/aas-plugin/scripts/package.mjs",
     "sync:source-credits": "node tools/scripts/run-python.js tools/scripts/sync_source_credits.py",
+    "monitor:upstream": "python3 -I tools/scripts/upstream_monitor.py",
     "check:source-credits": "npm run sync:source-credits -- --check",
     "release:plan": "node tools/scripts/release_inspect.cjs plan",
+    "check:changelog-coverage": "node tools/scripts/changelog_coverage.cjs",
     "release:verify": "node tools/scripts/release_inspect.cjs verify",
     "maintainer:dossier": "node tools/scripts/maintainer_dossier.cjs",
     "maintenance:validate": "node tools/scripts/maintenance_validate.cjs",
@@ -106,6 +109,7 @@
     "maintenance:doctor": "node tools/scripts/maintenance_doctor.cjs",
     "maintenance:cleanup": "node tools/scripts/maintenance_cleanup.cjs",
     "maintenance:cycle": "node tools/scripts/maintenance_cycle.cjs",
+    "maintenance:categories": "node tools/scripts/run-python.js tools/scripts/auto_categorize_skills.py",
     "app:ci": "node tools/scripts/web_ci.cjs",
     "app:ci:test": "node tools/scripts/web_ci.cjs cacheable test",
     "app:ci:compile": "node tools/scripts/web_ci.cjs cacheable compile",

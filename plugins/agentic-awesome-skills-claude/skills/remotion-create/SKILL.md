@@ -7,6 +7,9 @@ source_type: official
 source: remotion-dev
 date_added: '2026-09-21'
 risk: critical
+license: NOASSERTION
+license_source: "https://github.com/remotion-dev/skills/blob/bbb139d5ba3709b1ffeb27184e9579c681230a08/skills/remotion-create/SKILL.md"
+license_attribution: "The source is remotion-dev/skills. Upstream issue #31 requests license clarification. Verify redistribution rights for this guide and the bundled files separately from video creation rights."
 ---
 ## When to Use
 - Use to scaffold a new Remotion project after confirming the destination and package version. For an existing composition, start with its source.

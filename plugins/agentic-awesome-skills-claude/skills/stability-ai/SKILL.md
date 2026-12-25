@@ -16,6 +16,9 @@ tools:
 - cursor
 - gemini-cli
 - codex-cli
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/61ec71c5c7b9b9eaa12504452deda8da8677ba48/LICENSE"
+license_attribution: "Guide submitted by ProgramadorBrasil in PR #217. Credited to renat. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Stability AI — Gerador de Imagens Profissional
@@ -65,7 +68,7 @@ A API hospedada pode cobrar creditos. Licencas de pesos/modelos nao tornam a API
 1. Criar conta em **platform.stability.ai** (gratuito)
 2. Copiar API Key do dashboard
 3. Colar no `.env`: `STABILITY_API_KEY=sk-sua-chave-aqui`
-4. `pip install -r scripts/requirements.txt`
+4. Revise as dependências antes de autorizar a instalação em um ambiente isolado com Python 3.11+ e Pillow 13+. Evite expressões ImageMath com dados externos. Após a autorização, use `python -m pip install -r scripts/requirements.txt`.
 
 Detalhes completos em `references/setup-guide.md`.
 

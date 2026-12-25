@@ -1,3 +1,4 @@
+import { catalogMetadata } from './pageMetadata.js';
 import { buildSkillDescription } from './skillDescription.js';
 import { buildFaqItems } from './catalogFaq.js';
 import type { SeoJsonLdValue, SeoMeta, TwitterCard, Skill } from '../types';
@@ -382,9 +383,7 @@ export function buildLandingMeta(skillCount = 0): SeoMeta {
 
 export function buildHomeMeta(skillCount: number): SeoMeta {
   const visibleCount = Math.max(skillCount, 0);
-  const visibleCountLabel = visibleCount > 0 ? getCatalogCountLabel(visibleCount) : '';
-  const title = visibleCount > 0 ? `Skill Catalog | ${visibleCountLabel} reusable skills | AAS` : 'Skill Catalog | Agentic Awesome Skills';
-  const description = visibleCount > 0 ? `Explore ${visibleCountLabel} reusable agent skills. Search, inspect requirements and sources, compare candidates, and hand exact IDs to your coding agent.` : 'Explore reusable agent skills. Search, inspect requirements and sources, compare candidates, and hand exact IDs to your coding agent.';
+  const { title, description } = catalogMetadata(visibleCount);
   return {
     title,
     description,
@@ -397,7 +396,7 @@ export function buildHomeMeta(skillCount: number): SeoMeta {
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'AAS Core skill catalog',
+        name: 'Agentic Awesome Skills catalog',
         description,
         url: canonicalUrl,
         isPartOf: buildWebSiteSchema(canonicalUrl),
@@ -405,7 +404,7 @@ export function buildHomeMeta(skillCount: number): SeoMeta {
         about: buildSoftwareSourceCodeSchema(canonicalUrl, visibleCount),
         mainEntity: {
           '@type': 'ItemList',
-          name: 'AAS Core skill catalog',
+          name: 'Agentic Awesome Skills catalog',
         },
       },
       buildOrganizationSchema(),

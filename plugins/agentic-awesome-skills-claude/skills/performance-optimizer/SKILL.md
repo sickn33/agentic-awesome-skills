@@ -5,6 +5,9 @@ category: development
 risk: safe
 source: community
 date_added: "2026-03-05"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2ef3e5b6ceef13f07b66a56c2599f9da1bf2cfc4/LICENSE"
+license_attribution: "Guide submitted by Mohammad-Faiz-Cloud-Engineer in PR #205. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Performance Optimizer

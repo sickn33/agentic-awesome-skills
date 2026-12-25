@@ -88,41 +88,6 @@ assert.throws(
   /audit command requires --skills/i,
 );
 
-const antigravityTarget = [{ name: 'Antigravity', path: '/tmp/.agents/skills' }];
-assert.throws(
-  () => installer.assertAntigravityInstallSelection(
-    installer.parseArgs(['--antigravity']),
-    antigravityTarget,
-    installer.buildInstallSelectors({}),
-    [],
-  ),
-  /installation stopped before cloning or changing files/i,
-);
-assert.doesNotThrow(() => installer.assertAntigravityInstallSelection(
-  installer.parseArgs(['--antigravity', '--skills', 'frontend-design']),
-  antigravityTarget,
-  installer.buildInstallSelectors({}),
-  ['frontend-design'],
-));
-assert.doesNotThrow(() => installer.assertAntigravityInstallSelection(
-  installer.parseArgs(['--antigravity', '--category', 'development']),
-  antigravityTarget,
-  installer.buildInstallSelectors({ categoryArg: 'development' }),
-  [],
-));
-assert.doesNotThrow(() => installer.assertAntigravityInstallSelection(
-  installer.parseArgs(['--antigravity', '--all']),
-  antigravityTarget,
-  installer.buildInstallSelectors({}),
-  [],
-));
-assert.doesNotThrow(() => installer.assertAntigravityInstallSelection(
-  installer.parseArgs(['--codex']),
-  [{ name: 'Codex CLI', path: '/tmp/.codex/skills' }],
-  installer.buildInstallSelectors({}),
-  [],
-));
-
 const isolatedHome = fs.mkdtempSync(path.join(os.tmpdir(), 'installer-antigravity-block-'));
 try {
   for (const args of [[], ['--antigravity']]) {
@@ -142,4 +107,46 @@ try {
   assert.strictEqual(fs.existsSync(path.join(isolatedHome, '.agents')), false);
 } finally {
   fs.rmSync(isolatedHome, { recursive: true, force: true });
+}
+
+// A destination is never a skill selection. An empty PATH makes any attempted
+// download here fail locally, even if a future regression skips the guard.
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'installer-explicit-'));
+try {
+  const target = path.join(home, 'target');
+  const cases = [
+    ...['--cursor', '--claude', '--gemini', '--codex', '--kiro', '--agy'].map((flag) => [flag]),
+    ['--claude', '--codex'], ['--path', target], ['--path', target, '--migrate-clone'],
+    ['--codex', '--tags', ','], ['--codex', '--category', ' , '],
+    ['--codex', '--risk', 'safe,safe-'],
+    ['--codex', '--risk', ',safe-'],
+    ['--codex', '--category', 'front-end,frontend-'],
+    ['--codex', '--tags', 'tech-blender,tech-blender-'],
+  ];
+  for (const args of cases) {
+    for (const preview of [[], ['--dry-run']]) {
+      const result = spawnSync(process.execPath, [
+        installerPath, ...args, ...preview, '--tag', 'v' + packageVersion,
+      ], { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: home, PATH: home } });
+      assert.strictEqual(result.status, 1, args.join(' '));
+      assert.match(result.stderr, /explicit skill selection is required/i);
+      assert.doesNotMatch(result.stdout, /Cloning repository/i);
+    }
+  }
+  assert.deepStrictEqual(fs.readdirSync(home), []);
+} finally {
+  fs.rmSync(home, { recursive: true, force: true });
+}
+
+function checkSelection(args) {
+  const opts = installer.parseArgs(args);
+  installer.assertExplicitInstallSelection(opts, installer.buildInstallSelectors(opts), installer.parseExactSkillArg(opts.skillsArg));
+}
+for (const flag of ['--risk', '--category', '--tags', '--skills']) {
+  assert.throws(() => checkSelection(['--all', flag, 'value']), /--all cannot be combined/i);
+}
+assert.throws(() => checkSelection(['--codex', '--skills', ' ']), /non-empty exact skill/i);
+assert.throws(() => checkSelection(['--codex', '--antigravity']), /context.*crash loop/i);
+for (const args of [['--all'], ['--skills', 'demo'], ['--tags', 'ui-'], ['--category', 'dev'], ['--risk', 'safe']]) {
+  for (const flag of ['--codex', '--antigravity']) checkSelection([flag, ...args]);
 }

@@ -27,6 +27,19 @@ class GenerateIndexSecurityTests(unittest.TestCase):
         metadata = generate_index.parse_frontmatter("---\njust-a-string\n---\nbody\n")
         self.assertEqual(metadata, {})
 
+    def test_attributions_do_not_replace_declared_license(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            skill = root / "skills" / "mixed"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: mixed\nlicense: MIT\nlicense_attribution: CC-BY-SA-4.0 for references\n---\n",
+                encoding="utf-8",
+            )
+            rows = generate_index.generate_index(str(root / "skills"), str(root / "index.json"))
+            self.assertEqual(rows[0]["license"], "MIT")
+            self.assertEqual(rows[0]["license_attribution"], "CC-BY-SA-4.0 for references")
+
     def test_generate_index_skips_symlinked_skill_markdown(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             skills_dir = pathlib.Path(temp_dir) / "skills"
@@ -47,6 +60,7 @@ class GenerateIndexSecurityTests(unittest.TestCase):
             skills = generate_index.generate_index(str(skills_dir), str(output_file))
 
             self.assertEqual([skill["id"] for skill in skills], ["safe-skill"])
+            self.assertEqual(skills[0]["license"], "NOASSERTION")
             self.assertIn("plugin", skills[0])
             self.assertEqual(skills[0]["plugin"]["targets"]["codex"], "supported")
             written = json.loads(output_file.read_text(encoding="utf-8"))

@@ -1,0 +1,6 @@
+SPDX-License-Identifier: CC-BY-4.0
+License Name: Creative Commons Attribution 4.0 International
+Canonical License URL: https://creativecommons.org/licenses/by/4.0/
+SPDX Reference: https://spdx.org/licenses/CC-BY-4.0.html
+
+This repository references the canonical legal text published at the official URL above.

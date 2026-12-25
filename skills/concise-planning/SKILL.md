@@ -4,6 +4,9 @@ description: "Use when a user asks for a plan for a coding task, to generate a c
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3e46a495c942249808baf67a96c47401fc979ecc/LICENSE"
+license_attribution: "Guide contributed by AAS maintainers in 3e46a495c942. Covers the repository workflow text only. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Concise Planning

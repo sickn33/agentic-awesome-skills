@@ -1,7 +1,9 @@
 ---
 name: your-skill-name
 description: "Replace with the concrete task and when to invoke it, under 200 characters"
-category: development
+category: replace-with-primary-category-id
+# List only tools or languages the skill targets. Use [] for technology-neutral skills.
+technologies: [replace-with-target-technology]
 risk: none
 source: self
 source_type: self

@@ -4,6 +4,9 @@ description: "Language-specific super-code guidelines for swift."
 risk: safe
 source: community
 date_added: "2026-06-16"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/f8d9b97ed1caedb448e5f67bf1688b3c58bfb212/LICENSE-CONTENT"
+license_attribution: "Guide submitted by Prince-1652 in PR #701. Applies to original written content. Code and third-party material have separate terms."
 ---
 # Swift: Idiomatic Efficiency Reference
 

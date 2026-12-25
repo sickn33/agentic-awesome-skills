@@ -396,9 +396,11 @@ function createTrustedEvaluatorCache() {
     const spawn = dependencies.spawnSync || spawnSync;
     const evaluatorDir = fs.mkdtempSync(path.join(os.tmpdir(), "aas-trusted-evaluator-"));
     try {
+      // security_scanner.py reads this policy at import time. Pin it to the
+      // evaluator commit alongside the scripts, independent of the PR checkout.
       const archive = executeBuffer(
         "git",
-        ["archive", "--format=tar", evaluatorOid, "--", "tools/scripts"],
+        ["archive", "--format=tar", evaluatorOid, "--", "tools/scripts", "tools/config/security-scan.json"],
         projectRoot,
         { maxBuffer: 64 * 1024 * 1024 },
       );

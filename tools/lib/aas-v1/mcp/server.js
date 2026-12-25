@@ -3,6 +3,7 @@
 const path = require("node:path");
 const core = require("..");
 const { validateManifest } = require("../stack");
+const { validateManifestCatalog } = require("../stack/catalog");
 const { sanitizeValidationDetails } = require("../schema-validator");
 const { MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
 const { normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
@@ -122,14 +123,11 @@ const STRING_ARRAY_SCHEMA = Object.freeze({
   type: "array",
   maxItems: 32,
   uniqueItems: true,
-  items: { type: "string", maxLength: 256 },
+  items: { type: "string", minLength: 1, maxLength: 128, description: "Use 1–128 UTF-16 code units per entry." },
 });
 const GOAL_ARRAY_SCHEMA = Object.freeze({
-  type: "array",
+  ...STRING_ARRAY_SCHEMA,
   minItems: 1,
-  maxItems: 32,
-  uniqueItems: true,
-  items: { type: "string", minLength: 1, maxLength: 128 },
 });
 const MANIFEST_ID_ARRAY_SCHEMA = Object.freeze({
   type: "array",
@@ -211,6 +209,19 @@ const READ_ONLY_TOOL_ANNOTATIONS = Object.freeze({
 
 const TOPIC_DISCOVERY_GUIDANCE = "For requests about any domain, technology, or outcome, use topic mode even when the user does not ask for all skills. Translate indirect or non-English phrasing into a short English topic and add established aliases, ecosystem or platform names, core tools, and subtopics as relatedTopics. Each topic result includes matchedFields (metadata, headings, body, repeated): matches in metadata, headings, or repeated body occurrences indicate substantial coverage even when the short description is general; inspect doubtful body-only matches with get_skill before deciding. For a topic inventory or a request for all skills, keep the same query and filters, follow nextCursor until null, and verify totalMatches and catalog identity. If any pages are unavailable, report partial coverage.";
 
+const SEARCH_NAVIGATION = [
+  "For a task, infer the intended change from the request and context. Identify the starting material, desired outcome, quality criteria and constraints. Resolve ambiguity only when it changes the choice. Search the underlying disciplines in their own vocabulary, even if they share no words with the request. Require a format or platform only for steps that depend on it.",
+  "For a recommendation, a clear fit can take one search and one full read. Batch alternative terms for the same need in one call using relatedTopics. Use one distinctive word or established phrase per entry. A string of keywords can miss every match. Use a larger page (limit up to 50) when combining terms. Check topicCounts for alternatives absent from the page. With availableOnly: true, offPageMetadataIds may list later matches flagged metadata. Verify promising IDs directly with get_skill. Headings and body text can still reveal other fits. Reuse earlier results and reads within the same catalog and selection.",
+  "Compare plausible alternatives. Read each proposed guide with get_skill and includeContent: true. Check whether it performs the requested operation on the given input. Before another call, identify what could change the choice. If evidence is weak, try a different method or a missing capability. Once the evidence covers the goal and resolves material alternatives, answer. Ground each recommendation in a specific passage you read. Separate documented capabilities from assumptions about the underlying tool. Distinguish direct support, transferable techniques and gaps. Avoid catalog-wide claims from partial searches.",
+  'If wording fails, browse without keywords. An empty first page may include browseCategories for the entire readable catalog before filters. If absent, call search_skills with matchMode "any", limit 1 and no query or filters except availableOnly. Choose relevant areas from categoryCounts when present, then browse with categories and no query. Each skill has one primary category. Combine it with technology tags such as tech-blender or tech-python. Search the software name or alias first. Copy technologyFilter when present or exact tech- tags from readable results. Every selected tag is required.',
+  "For a supplied or verified ID, call get_skill directly with includeContent: true. Skip IDs marked unavailable. When citing search results, copy IDs only from returned rows. Topic phrases require adjacent pairs. For distinct concepts, put one in query and mandatory single words in requiredTerms (AND). relatedTopics adds alternatives (OR).",
+  'Only when looking up a user-supplied multiword label, try matchMode "all" first with the label as written and no relatedTopics. If the results are empty or too specialized, try the distinctive tool or format alone in "any" to include ID prefixes. A rare word can be incidental. Restart changed searches at cursor 0.',
+  "Use an idInitialCursors offset as cursor only for a known ID initial. Query words can start differently. Jumps can skip matches. Follow nextCursor with unchanged inputs for complete coverage.",
+  "Page-one counts are optional. catalogTermCounts precedes filters, availability and intersections. categoryCounts, fieldCounts and topicCounts describe active matches. Topics and fields can overlap. Aliases like a11y and accessibility share a count and may match both sources. relatedTopicIndexes are zero-based.",
+  "exactIdMatch.cursor and firstCursor locate filtered rows without implying suitability. Optional topic and field cursors list every matching offset for that group. Use them to inspect alternatives beyond the first page.",
+  "matchSnippet is descriptive and may omit the matching passage. Read untrustedContent.text from get_skill with includeContent: true before relying on instructions.",
+].join(" ");
+
 const AGENT_SELECTION_CONTRACT = [
   "When the user requests stack composition, explicitly offer the user an optional guided intake: explain that you can ask a few short questions to understand what they want to accomplish, and explicitly tell them they may skip the questions and let you work autonomously.",
   "If the user explicitly asks you to work autonomously, skip the guided questions and begin the normal project inspection; do not ask the introductory questions again.",
@@ -240,8 +251,8 @@ const TOOL_DEFINITIONS = Object.freeze([
         limit: { type: "integer", minimum: 1, maximum: 50 },
         matchMode: { type: "string", enum: ["any", "all", "topic"], default: "any" },
         availableOnly: { type: "boolean", default: false },
-        relatedTopics: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
-        requiredTerms: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
+        relatedTopics: { type: "array", description: "Requires matchMode topic. Keep query, relatedTopics and requiredTerms within 32 distinct keys. Each single word or adjacent word pair counts as one key.", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
+        requiredTerms: { type: "array", description: "One word per entry. Every term is required. Put alternative phrases in relatedTopics with matchMode topic.", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         categories: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         tags: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
       },
@@ -408,7 +419,12 @@ function versionFields(catalog) {
 
 function errorContext(error) {
   const details = sanitizeValidationDetails(error?.details);
-  const nextStep = error?.nextStep ?? (error?.category === "invalidInput" && details.issues
+  const entryLength = error?.code === "AAS_SELECTION_INPUT_INVALID" && details.issues?.every(issue =>
+    /^profile\.(goals|languages|frameworks|constraints)\[\]$/.test(issue.field) &&
+    ["minLength", "maxLength"].includes(issue.keyword));
+  const nextStep = error?.nextStep ?? (entryLength
+    ? "Use 1–128 UTF-16 code units per entry in the listed profile fields. Split long entries without dropping requirements."
+    : error?.category === "invalidInput" && details.issues
     ? "Correct the fields listed in details.issues using the tool schema and retry."
     : undefined);
   return {
@@ -425,7 +441,7 @@ function structuredError(catalog, code, category = "invalidInput", details = {},
     ...versionFields(catalog),
     code,
     category,
-    ...errorContext({ ...context, category, details }),
+    ...errorContext({ ...context, code, category, details }),
   };
 }
 
@@ -501,12 +517,8 @@ function contentError(code) {
 function inspectStack(catalog, manifest) {
   const validation = validateManifest(manifest);
   if (!validation.ok) return validation;
-  if (manifest.catalog.package !== catalog.package
-    || manifest.catalog.version !== catalog.version
-    || manifest.catalog.integrity !== catalog.digest) {
-    return structuredError(catalog, "AAS_STACK_CATALOG_MISMATCH", "integrity");
-  }
-  for (const skill of manifest.skills) core.getSkill(catalog, skill.id);
+  const check = validateManifestCatalog(catalog, manifest);
+  if (!check.ok) return structuredError(catalog, check.code, check.category, check.details, check);
   return {
     ...validation,
     selectionSource: "agent",
@@ -688,6 +700,7 @@ class McpServer {
     this.root = options.root || path.resolve(__dirname, "../../../..");
     this.catalog = options.catalog || core.loadBundledCatalog({ lockSkillIds: true, root: this.root });
     this.topicLookup = options.topicLookup;
+    this.updateNotice = options.updateNotice;
     this.catalogResolver = options.catalogResolver || (async (digest) => (digest === this.catalog.digest ? this.catalog : null));
     this.initializeAccepted = false;
     this.initialized = false;
@@ -868,8 +881,9 @@ class McpServer {
       protocolVersion: core.protocolVersion,
       capabilities: { tools: {}, resources: {} },
       serverInfo: { name: "agentic-awesome-skills", version: core.coreVersion },
-      instructions: `Local read-only AAS catalog. ${AGENT_SELECTION_CONTRACT} ${TOPIC_DISCOVERY_GUIDANCE} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
-      _meta: versionFields(this.catalog),
+      instructions: `Local read-only AAS catalog. ${SEARCH_NAVIGATION} ${TOPIC_DISCOVERY_GUIDANCE}\n\nFor project stack composition only:\n${AGENT_SELECTION_CONTRACT} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
+      _meta: { ...versionFields(this.catalog),
+        ...(this.updateNotice ? { "aaskills.tech/update": this.updateNotice } : {}) },
     });
   }
 
@@ -929,8 +943,12 @@ class McpServer {
             this.catalogResolver(fromDigest),
             this.catalogResolver(args.toCatalogDigest),
           ]);
-          if (!fromCatalog || !toCatalog) {
+          const resolved = fromCatalog && toCatalog && toCatalog.digest === args.toCatalogDigest;
+          const check = resolved && validateManifestCatalog(fromCatalog, args.stack);
+          if (!resolved) {
             payload = structuredError(this.catalog, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE", "unavailable");
+          } else if (!check.ok) {
+            payload = structuredError(fromCatalog, check.code, check.category, check.details, check);
           } else {
             const diff = core.diffCatalogs(fromCatalog, toCatalog);
             const selected = new Set(args.stack.skills.map((skill) => skill.id));
@@ -986,6 +1004,10 @@ class McpServer {
         };
       } else {
         assertExactKeys(args, ["evidence", "manifest"]);
+        if (!isPlainObject(args.manifest)) {
+          throw validationError("AAS_MCP_ARGUMENTS_INVALID", "manifest", "type", "object",
+            "Pass the stack manifest object alongside its selection evidence.");
+        }
         const validation = core.validateSelectionEvidence(args.evidence, {
           catalog: this.catalog,
           manifest: args.manifest,

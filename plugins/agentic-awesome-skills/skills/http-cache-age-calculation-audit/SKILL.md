@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-02"
 author: Koushik-Katkam
 tags: [http, cache, timing]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c7c3940582eff1288064b16db952ec9e1d709139/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2782. Code and third-party material have separate terms."
 ---
 
 # HTTP Cache Age Calculation Audit

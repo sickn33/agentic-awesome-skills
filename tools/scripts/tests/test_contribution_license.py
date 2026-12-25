@@ -23,6 +23,15 @@ class ContributionLicenseTests(unittest.TestCase):
         git(root, 'add', '.'); git(root, 'commit', '-m', 'drop notice')
         self.assertIn('imported:license_notice_removed', evidence.build_report(root, licensed, 'HEAD')['reasons'])
 
+    def test_unresolved_metadata_cannot_satisfy_new_imports(self):
+        for label in ("NOASSERTION", " noassertion ", "NONE"):
+            skill = {"provenance": {"source": "community"}, "license": {
+                "retained_notice": True, "declared": label, "source": "https://example.org/LICENSE",
+            }}
+            for change in ("added", "copied"):
+                self.assertIn("new:external_license_metadata_missing",
+                              evidence.license_reasons("new", change, None, skill))
+
     def test_existing_legacy_import_is_not_forced_to_migrate(self):
         before={'provenance':{'source':'https://github.com/owner/official'},'license':{'retained_notice':False}}
         self.assertEqual(evidence.license_reasons('legacy','modified',before,before),[])

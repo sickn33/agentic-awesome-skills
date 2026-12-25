@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [onnx, onnxruntime, opset, compatibility, ml-inference, verification]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/0a61fdbd4b1aca2fa495e67ca9acdb8a4f649426/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2689. Code and third-party material have separate terms."
 ---
 
 # ONNX Opset Compatibility Audit

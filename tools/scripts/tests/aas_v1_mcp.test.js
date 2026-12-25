@@ -323,6 +323,18 @@ test("MCP initialization imposes the agent-owned capability coverage contract", 
   assert.match(response.result.instructions, /how they will recognize success/i);
   assert.match(response.result.instructions, /additional focused questions only when/i);
   assert.match(response.result.instructions, /not as automatic skill selections/i);
+  assert.match(response.result.instructions, /Batch alternative terms.*relatedTopics/);
+  assert.match(response.result.instructions, /Reuse earlier results.*same catalog and selection/);
+  assert.match(response.result.instructions, /For project stack composition only:\nWhen the user requests stack composition/);
+  assert.match(response.result.instructions, /underlying disciplines.*share no words/);
+  assert.match(response.result.instructions, /categoryCounts.*categories and no query/);
+  assert.match(response.result.instructions, /intended change.*starting material.*desired outcome.*constraints/);
+  assert.match(response.result.instructions, /different method or a missing capability/);
+  assert.match(response.result.instructions, /specific passage you read.*assumptions about the underlying tool/);
+  assert.match(response.result.instructions, /direct support, transferable techniques and gaps/);
+  assert.match(response.result.instructions, /copy IDs only from returned rows/i);
+  assert.match(response.result.instructions, /multiword label.*"all".*distinctive tool.*"any"/i);
+  assert.match(response.result.instructions, /Jumps can skip matches.*nextCursor/i);
   assert.match(response.result.instructions, /enumerate its primary capability areas/i);
   for (const dimension of [
     "architecture and runtime",
@@ -516,6 +528,40 @@ test("search, get, resource read, explicit composition, inspection, and unavaila
   assert.equal(diff.result.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
 });
 
+test("diff_stack checks the resolved source identity and selection, preserving real removals", async () => {
+  const source = core.syntheticCatalog([{ id: "removed" }, { id: "changed", name: "before" }]);
+  const target = core.syntheticCatalog([{ id: "added" }, { id: "changed", name: "after" }], { version: "2.0.0" });
+  const server = await initializedServer({
+    catalog: target,
+    catalogResolver: async (digest) => [source, target].find((catalog) => catalog.digest === digest),
+  });
+  const { manifest } = core.composeStack(source, {
+    profile: { goals: ["check updates"], languages: [], frameworks: [], constraints: [] },
+    skillIds: ["removed", "changed"],
+  });
+  const diff = async (stack, toCatalogDigest = target.digest) => (await server.handle({
+    jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: { name: "diff_stack", arguments: { stack, toCatalogDigest } },
+  })).result;
+  const valid = await diff(manifest);
+  assert.equal(valid.isError, false);
+  assert.deepEqual(valid.structuredContent.selectedSkills, { removed: ["removed"], changed: ["changed"] });
+  const unavailable = await diff({ ...manifest, skills: [{ id: "unknown" }] }, core.sha256("unavailable"));
+  assert.equal(unavailable.structuredContent.code, "AAS_MCP_VERIFIED_CATALOG_NOT_AVAILABLE");
+  for (const [changes, code] of [
+    [{ catalog: { ...manifest.catalog, package: "different" } }, "AAS_STACK_CATALOG_MISMATCH"],
+    [{ catalog: { ...manifest.catalog, version: "9.0.0" } }, "AAS_STACK_CATALOG_MISMATCH"],
+    [{ skills: [{ id: "added" }] }, "AAS_SKILL_NOT_FOUND"],
+    [{ skills: [{ id: "unknown" }] }, "AAS_SKILL_NOT_FOUND"],
+  ]) {
+    for (const destination of [target.digest, source.digest]) {
+      const result = await diff({ ...manifest, ...changes }, destination);
+      assert.equal(result.isError, true, code);
+      assert.equal(result.structuredContent.code, code);
+    }
+  }
+});
+
 test("MCP exports server-owned selection trace and structurally inspects its canonical sidecar", async () => {
   const server = await initializedServer();
   const catalog = bundledCatalog;
@@ -650,6 +696,30 @@ test("MCP exports server-owned selection trace and structurally inspects its can
   assert.equal(evidenceInspection.result.isError, false);
   assert.equal(evidenceInspection.result.structuredContent.status, "valid");
   assert.deepEqual(evidenceInspection.result.structuredContent.selectedSkillIds, skillIds);
+  for (const value of [undefined, null, false, 0, "", []]) {
+    const args = value === undefined ? { evidence } : { evidence, manifest: value };
+    const invalid = await restored.handle({
+      jsonrpc: "2.0", id: 211, method: "tools/call",
+      params: { name: "inspect_selection_evidence", arguments: args },
+    });
+    assert.equal(invalid.result.isError, true);
+    assert.equal(invalid.result.structuredContent.code, "AAS_MCP_ARGUMENTS_INVALID");
+  }
+  for (const mutate of [
+    (calls) => { calls[1].output.openedSkillId = skillIds[1]; },
+    (calls) => { calls[0].output.totalMatches = 0; },
+    (calls) => { calls[0].output.returnedSkillIds[0] = "unknown-search-skill"; },
+  ]) {
+    const altered = structuredClone(evidence);
+    mutate(altered.payload.processTrace.calls);
+    altered.digest = core.sha256(core.canonicalJson(altered.payload));
+    const invalid = await restored.handle({
+      jsonrpc: "2.0", id: 212, method: "tools/call",
+      params: { name: "inspect_selection_evidence", arguments: { evidence: altered, manifest } },
+    });
+    assert.equal(invalid.result.isError, true);
+    assert.equal(invalid.result.structuredContent.code, "AAS_SELECTION_EVIDENCE_INVALID");
+  }
 });
 
 test("MCP rejects malformed session state atomically and preserves the initialization handshake", async () => {
@@ -805,11 +875,11 @@ test("MCP propagates structured path-safe profile validation diagnostics", async
   });
 
   assert.equal(response.result.isError, true);
-  assert.equal(response.result.structuredContent.code, "AAS_STACK_MANIFEST_INVALID");
+  assert.equal(response.result.structuredContent.code, "AAS_SELECTION_INPUT_INVALID");
+  assert.match(response.result.structuredContent.nextStep, /128 UTF-16/);
   assert.deepEqual(response.result.structuredContent.details.issues, [{
     field: "profile.frameworks[]",
     keyword: "maxLength",
-    code: "AAS_STACK_STRING_INVALID",
     limit: 128,
   }]);
   assert.deepEqual(
@@ -1101,4 +1171,60 @@ test("transport exceptions do not create replies to valid notifications", async 
   await runner.completed();
   assert.equal(Buffer.concat(chunks).toString(), "");
   assert.equal(diagnostics.read().toString(), "AAS MCP notification error (details redacted)\n");
+});
+
+test("compose_stack rejects invalid profile lengths before lookup and preserves valid Unicode", async () => {
+  const server = await initializedServer();
+  const { result: { tools } } = await server.handle({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+  const properties = tools.find(t => t.name === "compose_stack").inputSchema.properties.profile.properties;
+  const call = async (field, value, id) => (await server.handle({
+    jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: { name: "compose_stack", arguments: { profile: { goals: ["test"], [field]: [value] }, skillIds: [id] } },
+  })).result.structuredContent;
+  for (const field of ["goals", "languages", "frameworks", "constraints"]) {
+    assert.equal(properties[field].items.minLength, 1);
+    assert.equal(properties[field].items.maxLength, 128);
+    for (const valid of ["a", "x".repeat(128), "💡".repeat(64)]) {
+      const result = await call(field, valid, "python-pro");
+      assert.deepEqual(result.manifest.profile[field], [valid]);
+    }
+    for (const invalid of ["", "x".repeat(129), "💡".repeat(64) + "x"]) {
+      const result = await call(field, invalid, "unknown-skill-fixture");
+      assert.equal(result.code, "AAS_SELECTION_INPUT_INVALID");
+      assert.deepEqual(result.details.issues, [{
+        field: "profile." + field + "[]", keyword: invalid ? "maxLength" : "minLength", limit: invalid ? 128 : 1,
+      }]);
+      assert.match(result.nextStep, /128 UTF-16/);
+    }
+  }
+  for (const skillIds of [["python-pro"], []]) {
+    const profile = { goals: ["💡".repeat(65)], constraints: ["💡".repeat(65)] };
+    const { result } = await server.handle({
+      jsonrpc: "2.0", id: 3, method: "tools/call",
+      params: { name: "compose_stack", arguments: { profile, skillIds } },
+    });
+    const error = result.structuredContent;
+    assert.equal(error.code, "AAS_SELECTION_INPUT_INVALID");
+    assert.deepEqual(error.details.issues.map(i => i.field).sort(), [
+      "profile.constraints[]", "profile.goals[]", ...(skillIds.length ? [] : ["skillIds"]),
+    ]);
+    assert.match(error.nextStep, skillIds.length ? /128 UTF-16/ : /details.issues/);
+  }
+});
+
+test("topic guidance covers the key budget without dropping filters or alternatives", async () => {
+  const server = await initializedServer();
+  const call = async args => (await server.handle({
+    jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_skills", arguments: args },
+  })).result.structuredContent;
+  const relatedTopics = Array.from({ length: 16 }, (_, i) => "type" + i + " design layout" + i);
+  const input = { relatedTopics, matchMode: "topic", availableOnly: true };
+  const page = await call(input);
+  assert.equal(page.ok, true);
+  const overflow = await call({ ...input, requiredTerms: ["portable"] });
+  assert.equal(overflow.code, "AAS_INPUT_TOPIC_TERMS_INVALID");
+  assert.match(overflow.nextStep, /32 distinct.*requiredTerms/);
+  const wrongMode = await call({ relatedTopics });
+  assert.equal(wrongMode.code, "AAS_INPUT_SEARCH_FILTER_INVALID");
+  assert.match(wrongMode.nextStep, /matchMode.*topic/);
 });

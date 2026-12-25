@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-30"
 author: ShianMike
 tags: [ast-grep, tree-sitter, codemod, refactoring, static-analysis]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d43405ddf8659e59705f99228b2e05371eff276d/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2657. Code and third-party material have separate terms."
 ---
 
 # ast-grep Codemods

@@ -4,6 +4,9 @@ description: "Use when asked to build from a product spec or PRD with a multi-ag
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: NOASSERTION
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/8bd204708b66c1d1b2499fa65d416bae348dad57/skills/loki-mode/LICENSE"
+license_attribution: "Loki Mode Contributors, 2025. Retain the MIT license for the original guide. Bundled benchmark patches include GPL notices. Verify third-party terms before reusing this bundle."
 ---
 
 # Loki Mode
@@ -33,6 +36,7 @@ The two `package.json` files under `examples/todo-app-generated/backend` and `ex
 - `scripts/loki-wrapper.sh` starts a Claude Code process with retry behavior. Inspect its inputs, stop conditions and cost exposure before use. Keep normal permission prompts enabled.
 - `scripts/export-to-vibe-kanban.sh` exports task state to local files. Confirm the destination, redact sensitive fields and protect existing records.
 - `scripts/take-screenshots.js` uses Puppeteer to capture a local dashboard. It needs a separately prepared dashboard page and writes screenshots. Skip it when the page is absent.
+- `benchmarks/run-benchmarks.sh` is a historical reporting helper. Use a disposable copy to inspect the bundled data with Python 3. It writes local report files, requires no installs or downloads, and refuses legacy execution. Historical reports do not establish current performance.
 
 ## Scope and permissions
 - Follow the target project's dependency, compatibility and measured performance requirements.

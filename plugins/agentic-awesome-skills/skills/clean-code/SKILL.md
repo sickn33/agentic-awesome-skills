@@ -4,6 +4,9 @@ description: "This skill embodies the principles of \"Clean Code\" by Robert C. 
 risk: safe
 source: "ClawForge (https://github.com/jackjin1997/ClawForge)"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/dc6f3c51e587bccada7bd5eebe33b4d3482482e1/LICENSE"
+license_attribution: "Guide submitted by jackjin1997 in PR #69. Covers the replacement guide only. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Clean Code Skill

@@ -8,6 +8,9 @@ date_added: "2026-03-18"
 author: "alirezarezvani"
 tags: ["nextjs", "react", "tailwind", "landing-page", "marketing", "seo", "cro"]
 tools: ["claude", "cursor", "gemini"]
+license: MIT
+license_source: "https://github.com/alirezarezvani/claude-skills/blob/5adbfdce47c913d2bcffa8936b431e19d6ea177a/LICENSE"
+license_attribution: "Adapted for AAS from alirezarezvani/claude-skills (product-team/landing-page-generator/SKILL.md)."
 ---
 
 # Landing Page Generator

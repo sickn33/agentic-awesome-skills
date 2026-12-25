@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-16"
 author: codercor
 tags: [citation-verification, guardrail, rust, mcp, sarif]
+license: MIT
+license_source: "LICENSE"
 ---
 
 # takhrij

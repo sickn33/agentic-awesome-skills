@@ -13,6 +13,14 @@ on:
         description: Deploy after validation
         default: false
         type: boolean
+      preserve_catalog:
+        description: Runtime only. Require the active catalog and readable set from the stable tag
+        default: false
+        type: boolean
+      bind_admission:
+        description: Stage the first verified Free Extended admission ledger on this deployment
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -29,6 +37,10 @@ jobs:
       !github.event.release.draft && startsWith(github.ref, 'refs/tags/v')) ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-24.04
+    env:
+      AAS_PRESERVE_CATALOG: ${{ github.event_name == 'workflow_dispatch' && inputs.preserve_catalog }}
+    outputs:
+      deployed: ${{ steps.stable.outputs.deploy }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -55,6 +67,11 @@ jobs:
           candidate="$RUNNER_TEMP/aas-core-candidate"
           git worktree add --detach "$candidate" "$commit"
           git archive HEAD apps/core-remote tools/lib/aas-v1 schemas/aas-v1 | tar -x -C "$candidate"
+          # A runtime-only overlay must use approvals for the published bytes.
+          # Source main can already contain fingerprints for the next catalog.
+          if [[ "$AAS_PRESERVE_CATALOG" == true ]]; then
+            git -C "$candidate" restore --source="$commit" -- apps/core-remote/reviewed-bundles.json apps/core-remote/excluded-bundles.json
+          fi
           cd "$candidate"
           test "$(node -p 'require("./package.json").version')" = "${TAG#v}"
           npm ci --ignore-scripts --audit=false
@@ -64,22 +81,71 @@ jobs:
           npm test
           ./node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/aas-core-dry-run"
           cat dist/build-receipt.json
-      - name: Deploy only the current stable release to AAS Core Free
+      - name: Confirm the stable tag and dispatch revision
+        id: stable
         if: >-
           (github.event_name == 'release' && vars.AAS_CORE_AUTO_DEPLOY == 'true') ||
           (github.event_name == 'workflow_dispatch' && inputs.deploy)
         env:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
           GH_TOKEN: ${{ github.token }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.AAS_CORE_CLOUDFLARE_API_TOKEN }}
-          WRANGLER_SEND_METRICS: 'false'
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN"
           latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
           if [[ "$TAG" != "$latest" ]]; then
             echo "::notice::AAS Core deploy skipped: $TAG is no longer the latest stable release."
             exit 0
           fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy only the current stable release to AAS Core Free
+        if: steps.stable.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.AAS_CORE_CLOUDFLARE_API_TOKEN }}
+          BIND_ADMISSION: ${{ github.event_name == 'workflow_dispatch' && inputs.bind_admission }}
+          AAS_QUOTA: ${{ github.event_name == 'workflow_dispatch' && inputs.bind_admission && secrets.AAS_CORE_NEON_ADMISSION || '' }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          if [[ "$BIND_ADMISSION" == true ]]; then test -n "$AAS_QUOTA"; fi
           cd "$RUNNER_TEMP/aas-core-candidate/apps/core-remote"
           node deploy.cjs
+
+  registry:
+    needs: catalog
+    if: github.repository == 'sickn33/agentic-awesome-skills' && needs.catalog.outputs.deployed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - name: Compare live MCP identity with the official registry
+        id: listing
+        working-directory: apps/core-remote
+        run: node registry.cjs --prepare
+      - name: Publish a new MCP implementation version
+        if: steps.listing.outputs.publish == 'true'
+        working-directory: apps/core-remote
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl --proto '=https' --proto-redir '=https' -fsSL --max-time 60 \
+            "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/$archive" -o "$archive"
+          echo "19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  $archive" | sha256sum -c -
+          tar -xzf "$archive" mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          trap './mcp-publisher logout' EXIT
+          ./mcp-publisher publish --retry-timeout 0s server.json
+          node registry.cjs

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [oci, container-image, multi-arch, platform, digest, audit]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/49cf8e2f0c98f1d4a64bca65a3ff8140968caf70/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2684. Code and third-party material have separate terms."
 ---
 
 # OCI Image Platform Audit

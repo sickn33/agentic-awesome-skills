@@ -15,6 +15,9 @@ plugin:
     type: manual
     summary: "Install Python requirements and configure a 2slides API key before running generation scripts."
     docs: SKILL.md
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/50b1de6e6959b342a954bf8193f82b4fce81ba8b/LICENSE-CONTENT"
+license_attribution: "Guide submitted by 2slides in PR #656. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # 2slides Presentation Generation

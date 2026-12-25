@@ -69,10 +69,10 @@ date_added: "YYYY-MM-DD"
 - **Example:** `"Stripe payment integration patterns including checkout, subscriptions, and webhooks"`
 
 #### `category`
-- **What it is:** Primary grouping used by generated indexes and catalog surfaces
-- **Format:** Lowercase category label
-- **Example:** `category: development`
-- **Note:** Tooling can infer a category for legacy skills, but new skills should declare one explicitly.
+Choose one lowercase ID from the [English vocabulary](../../data/skill-categories.json)
+for the main result. A guide to a Stripe integration can use
+`category: api-integration`. During intake, maintainers check your suggestion
+and record the catalog assignment in the shared editorial files.
 
 #### `risk`
 - **What it is:** The safety classification of the skill
@@ -125,9 +125,16 @@ source_type: community
 date_added: "YYYY-MM-DD"
 author: "your-name-or-handle"
 tags: ["react", "typescript", "testing"]
+technologies: [React, TypeScript]
 tools: [claude, cursor, gemini]
 ---
 ```
+
+#### `technologies` *(optional)*
+List the programs, languages, platforms, frameworks or formats the skill
+targets. Choose `[]` for technology-neutral skills. A skill can target several
+technologies while retaining a single primary category. Use the product's
+official name if it is new to the catalog. Keep tags for general keywords.
 
 #### `license` *(optional)*
 - **What it is:** SPDX license identifier for the upstream source material
@@ -246,8 +253,7 @@ add a dedicated section before final wrap-up:
 
 - This is safe/unsafe scope
 - Required confirmation or authorization
-- Example allowlist notes (if needed):
-  `<!-- security-allowlist: ... -->`
+- Mark examples as inert and describe the risk. Comments cannot suppress security checks.
 ```
 
 #### 9. Related Skills

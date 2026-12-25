@@ -1,6 +1,6 @@
 // AAS modification (2026-11-01): offline audio is replaced by original CC0 procedural cues.
 
-// sfx.mjs — sound effects for the media audio engine. Each cue is searched on
+// sfx.mjs — sound effects for the media audio engine. Only with explicit opt-in, search
 // Openverse (CC0 / CC BY only, see openverse.mjs). A cue Openverse cannot answer,
 // and every cue after Openverse is unreachable or rate limited, resolves against
 // the bundled 19-cue procedural library (assets/sfx/manifest.json) instead.
@@ -57,7 +57,7 @@ function loadBundledLibrary(sfxLibDir) {
 
 // cues: [{ id, name }] (id = the line/frame/scene the cue fires in). Returns
 // { sfx: [{ id, name, file, source, offset_s, duration_s, volume, license?, credit? }], anomalies }.
-export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX_DIR }) {
+export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX_DIR, allowOpenverse = false }) {
   const sfx = [];
   const anomalies = [];
   const destDir = join(hyperframesDir, "assets", "sfx");
@@ -66,7 +66,7 @@ export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX
   const taken = () => new Set(fileFor.values());
   // One Openverse sound per effect name this run, so a repeated cue costs no second request.
   const openverseFor = new Map();
-  let openverseDown = false;
+  let openverseDown = !allowOpenverse;
   let library;
 
   // Dedupe identical (id,name) cues — the same effect named twice in one line
@@ -186,11 +186,12 @@ export async function resolveSfx({ cues, hyperframesDir, sfxLibDir = BUNDLED_SFX
  * One sound effect for `query`, saved under the project's assets/sfx/ (the entry point for hosts).
  * { sound: { file, source, duration_s, license?, credit? } | null, anomalies }.
  */
-export async function findSoundEffect(query, { hyperframesDir, sfxLibDir = BUNDLED_SFX_DIR }) {
+export async function findSoundEffect(query, { hyperframesDir, sfxLibDir = BUNDLED_SFX_DIR, allowOpenverse = false }) {
   const { sfx, anomalies } = await resolveSfx({
     cues: [{ id: "1", name: query }],
     hyperframesDir,
     sfxLibDir,
+    allowOpenverse,
   });
   if (!sfx.length) return { sound: null, anomalies };
   const { file, source, duration_s, license, credit } = sfx[0];

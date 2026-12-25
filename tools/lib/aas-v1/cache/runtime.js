@@ -22,6 +22,9 @@ const {
 } = require("./identity");
 const { REGISTRY_ORIGIN, fetchBytes, verifySri } = require("./update");
 
+// A local checkout counts directories as well as assets. Keep the existing
+// file, byte, identity and downloaded archive limits independent of that count.
+const MAX_CHECKOUT_PATHS = 40_000;
 const MAX_RUNTIME_IDENTITY_BYTES = 4 * 1024 * 1024;
 const REQUIRED_RUNTIME_FILES = Object.freeze([
   "package.json",
@@ -37,7 +40,7 @@ const RUNTIME_ASSET_DIRECTORIES = Object.freeze(["tools/lib/aas-v1", "data/aas-v
 const CHECKOUT_SKILL_ALIASES = new Map([["skills/pdf", "pdf-official"], ["skills/xlsx", "xlsx-official"]]);
 
 function allowedRuntimeAsset(relativePath) {
-  return REQUIRED_RUNTIME_FILES.includes(relativePath)
+  return relativePath === "tools/bin/aas.js" || REQUIRED_RUNTIME_FILES.includes(relativePath)
     || RUNTIME_ASSET_DIRECTORIES.some((directory) => relativePath.startsWith(`${directory}/`))
     || relativePath.startsWith("node_modules/");
 }
@@ -254,13 +257,16 @@ async function inspectLocalRuntimeCheckout({ sourceRoot, version }) {
     const key = collisionKey(relative);
     if (paths.has(key) && paths.get(key) !== relative) throw unsafeAsset(relative);
     paths.set(key, relative);
-    if (paths.size > RUNTIME_ARCHIVE_LIMITS.maxEntries) {
+    if (paths.size > MAX_CHECKOUT_PATHS) {
       throw cacheError("AAS_ARCHIVE_ENTRY_LIMIT", "checkout exceeds the runtime entry-count limit");
     }
   }
 
   async function readAsset(relative, stat) {
     register(relative);
+    if (entries.length >= RUNTIME_ARCHIVE_LIMITS.maxEntries) {
+      throw cacheError("AAS_ARCHIVE_ENTRY_LIMIT", "checkout exceeds the runtime file-count limit");
+    }
     if (!stat.isFile() || stat.nlink !== 1) throw unsafeAsset(relative);
     if (stat.size > maxFileBytesForPath(relative, RUNTIME_ARCHIVE_LIMITS.maxSingleFileBytes)) {
       throw cacheError("AAS_ARCHIVE_FILE_LIMIT", "checkout file exceeds the runtime size limit");
@@ -367,7 +373,7 @@ async function inspectLocalRuntimeCheckout({ sourceRoot, version }) {
   if (metadata.version !== packageVersion) {
     throw cacheError("AAS_RUNTIME_PACKAGE_INVALID", "runtime checkout package version does not match the requested version");
   }
-  for (const relative of REQUIRED_RUNTIME_FILES) {
+  for (const relative of [...REQUIRED_RUNTIME_FILES, "tools/bin/aas.js"]) {
     if (relative === "package.json" || RUNTIME_ASSET_DIRECTORIES.some((directory) => relative.startsWith(`${directory}/`))) continue;
     const stat = await assetStat(relative);
     if (stat) await readAsset(relative, stat);
@@ -678,6 +684,7 @@ function runtimeMcpPath({ cacheRoot, packageVersion, integrity }) {
 }
 
 module.exports = {
+  MAX_CHECKOUT_PATHS,
   MAX_RUNTIME_IDENTITY_BYTES,
   REQUIRED_RUNTIME_FILES,
   REQUIRED_BUNDLED_DEPENDENCIES,

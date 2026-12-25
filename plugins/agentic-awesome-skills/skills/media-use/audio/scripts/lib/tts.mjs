@@ -1,19 +1,27 @@
+import { helperEnv, hyperframesNpxArgs } from "../../../scripts/lib/npx-sync.mjs";
 import { fetchMedia } from "../../../scripts/lib/media-fetch.mjs";
 import { refuseUnderLimit } from "../../../scripts/lib/credit-limit.mjs";
-// tts.mjs — multi-provider TTS for the media audio engine. The provider chain,
-// auto-detected from env, is the one documented in ../SKILL.md:
+// tts.mjs — multi-provider TTS for the media audio engine. The provider chain
+// is documented in ../SKILL.md:
 //
-//   1. HeyGen (Starfish)  — $HEYGEN_API_KEY / $HYPERFRAMES_API_KEY / ~/.hyperframes.
-//        Direct v3 REST (NOT `hyperframes tts`, which in the published build is
-//        Kokoro-only and silently ignores a HeyGen key). Returns word_timestamps
-//        in the same call, so no separate transcribe pass.
-//   2. ElevenLabs         — $ELEVENLABS_API_KEY + `pip install elevenlabs`. No
-//        word timings → caller chains transcribeWav().
-//   3. Kokoro-82M (local) — always available, via the published `hyperframes tts`
-//        CLI. No word timings → caller chains transcribeWav().
+//   1. HeyGen (Starfish)  — explicit provider "heygen"; $HEYGEN_API_KEY /
+//        $HYPERFRAMES_API_KEY / ~/.hyperframes. Direct v3 REST (NOT
+//        `hyperframes tts`, which in the published build is Kokoro-only and
+//        silently ignores a HeyGen key). Returns word_timestamps in the same
+//        call, so no separate transcribe pass.
+//   2. ElevenLabs         — explicit provider "elevenlabs"; $ELEVENLABS_API_KEY
+//        + preinstalled `elevenlabs` Python package. No word timings → caller
+//        chains transcribeWav().
+//   3. Gemini             — explicit provider "gemini"; see gemini-tts.mjs.
+//   4. Kokoro-82M (local) — the default when no provider is specified, via the
+//        preinstalled `hyperframes` CLI. No word timings → caller chains
+//        transcribeWav().
 //
-// "HeyGen available" is decided by CREDENTIAL presence (heygenCredential), never
-// by the CLI — see the note above.
+// Paid remote providers are chosen only by explicit selection, never merely
+// because a credential is present. `npx` runs with --no-install by default so a
+// missing CLI never triggers a package fetch; opt in with
+// MEDIA_USE_ALLOW_NPX_FETCH=1. Model downloads by CLI helpers expect a cached
+// model unless MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1 (best-effort HF_HUB_OFFLINE).
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -37,7 +45,7 @@ export function elevenlabsAvailable() {
   return r.status === 0;
 }
 
-// First available provider wins; an explicit choice is honored (and validated).
+// Only an explicit provider choice can activate a remote service.
 export function pickProvider(userProvider) {
   if (userProvider) {
     if (!["heygen", "elevenlabs", "kokoro", "gemini"].includes(userProvider))
@@ -52,8 +60,11 @@ export function pickProvider(userProvider) {
       throw new Error("provider=elevenlabs but $ELEVENLABS_API_KEY is not set");
     return userProvider;
   }
-  return heygenAvailable() ? "heygen" : elevenlabsAvailable() ? "elevenlabs" : "kokoro";
+  // Unspecified/auto is local: paid remote providers require explicit selection.
+  return "kokoro";
 }
+
+export { hyperframesNpxArgs as npxHyperframesArgs };
 
 // ── voice resolution ──────────────────────────────────────────────────────────
 // HeyGen /v3/voices/speech only accepts STARFISH voice_ids; auto-pick the first
@@ -258,6 +269,7 @@ export async function synthesizeOne({
   style,
   wavAbs,
   hyperframesDir,
+  allowModelDownload,
 }) {
   if (provider === "heygen") return synthesizeHeygen({ text, voiceId, lang, speed, wavAbs });
   if (provider === "gemini")
@@ -281,13 +293,18 @@ export async function synthesizeOne({
       return synthResult(r, wavAbs, "elevenlabs (python)");
     });
   }
-  // kokoro — via the published CLI; --output is relative to the project dir.
+  if (allowModelDownload !== true && process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD !== "1")
+    return { ok: false, words: null, error: "Kokoro may download its model. Review --allow-model-download." };
+  // kokoro — via the preinstalled CLI; --output is relative to the project dir.
   const wavRel = relTo(hyperframesDir, wavAbs);
   return withTmpText(text, async (textPath) => {
-    const args = ["hyperframes", "tts", textPath, "--voice", voiceId, "--output", wavRel];
+    const args = [...hyperframesNpxArgs(["tts", textPath, "--voice", voiceId, "--output", wavRel])];
     if (lang !== "en") args.push("--lang", lang);
     if (speed !== 1) args.push("--speed", String(speed));
-    const r = await spawnP("npx", args, { cwd: hyperframesDir });
+    const r = await spawnP("npx", args, {
+      cwd: hyperframesDir,
+      env: helperEnv(process.env, true),
+    });
     return synthResult(r, wavAbs, "kokoro (npx hyperframes tts)");
   });
 }
@@ -357,12 +374,23 @@ export async function synthesizeHeygen({ text, voiceId, lang, speed, wavAbs }, d
 // ElevenLabs/Kokoro have no word timings — run Whisper over the wav. Returns the
 // flat [{id,text,start,end}] word array, or null. Each call uses a throwaway
 // --dir so parallel scenes don't collide on transcript.json.
-export async function transcribeWav({ wavRel, lang = "en", hyperframesDir }) {
+export async function transcribeWav({
+  wavRel,
+  lang = "en",
+  hyperframesDir,
+  allowModelDownload,
+}) {
+  if (allowModelDownload !== true && process.env.MEDIA_USE_ALLOW_MODEL_DOWNLOAD !== "1") return null;
   const model = lang === "en" ? "small.en" : "small";
   const td = mkdtempSync(join(tmpdir(), "hf-trans-"));
-  const args = ["hyperframes", "transcribe", wavRel, "--model", model, "--dir", td];
+  const args = [
+    ...hyperframesNpxArgs(["transcribe", wavRel, "--model", model, "--dir", td]),
+  ];
   if (lang !== "en") args.push("--language", lang);
-  const r = await spawnP("npx", args, { cwd: hyperframesDir });
+  const r = await spawnP("npx", args, {
+    cwd: hyperframesDir,
+    env: helperEnv(process.env, true),
+  });
   let words = null;
   if (r.status === 0) {
     const src = join(td, "transcript.json");

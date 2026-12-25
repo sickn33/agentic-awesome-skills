@@ -4,6 +4,9 @@ description: Operational guidance for quality control, non-conformance investiga
 risk: critical
 source: https://github.com/ai-evos/agent-skills
 date_added: '2026-02-27'
+license: Apache-2.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2534c2207a40758aa6f01ddcf57760bc1bb43102/skills/quality-nonconformance/SKILL.md"
+license_attribution: "Adapted for AAS from ai-evos/agent-skills. See the original skill declaration."
 ---
 
 # Quality and Non-Conformance Management

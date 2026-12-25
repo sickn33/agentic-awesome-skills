@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-12-01"
 author: Koushik-Katkam
 tags: [terraform, lockfile, providers, multi-platform, checksums, audit]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/aefc0d9786f72f4038f64e9e139b335a7f41d2b8/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2694. Code and third-party material have separate terms."
 ---
 
 # Terraform Provider Lock Platform Audit

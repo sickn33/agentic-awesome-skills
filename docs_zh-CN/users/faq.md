@@ -1,6 +1,8 @@
 # 常见问题解答 (FAQ)
 
 > AAS Core 及其目录通过 GitHub Releases 分发，`aas_core` 的 npm 发布已永久停用。要搜索完整目录并预览项目技能计划，请先[准备发布版检出](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout)，再按[Codex 设置指南](https://aaskills.tech/docs/codex-cli-skills/)或 [Claude Code 设置指南](https://aaskills.tech/docs/claude-code-skills/)预览并批准本地 MCP 配置、验证连接、审查技能 ID 和安装预览。已知所需技能时，可使用下面的直接安装方式。
+>
+> `--dry-run` 只预览。请选齐要保留的技能，核对目标路径、替换项和移除项，再按[安装指南](getting-started.md)校验发布提交并安装。
 
 **有问题？**你并不孤单！这里是关于 Agentic Awesome Skills 最常见问题的答案。
 
@@ -108,19 +110,11 @@ _始终检查风险标签并审查代码。_
 
 这取决于你如何安装：
 
-- **使用安装程序 CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`)**：
+- **使用安装程序 CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.3.0 --skills brainstorming --dry-run`)**：
   默认安装目标是 Antigravity 全局库的 `~/.agents/skills/`。
 - **使用特定于工具的标志**：
   使用 `--claude`、`--cursor`、`--gemini`、`--codex`、`--kiro` 或 `--antigravity` 自动定位匹配的工具路径。
-- **使用手动克隆或自定义工作区路径**：
-  `.agent/skills/` 对于 Antigravity/自定义设置仍然是一个很好的通用工作区约定。
-
-
-**使用 git clone：**
-
-```bash
-git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
-```
+- **使用自定义工作区路径**。可以用 `--path .agent/skills` 预览项目内的安装位置。请把完整源码检出放在技能目录之外。
 
 **特定于工具的路径：**
 
@@ -143,10 +137,10 @@ git clone https://github.com/sickn33/agentic-awesome-skills.git .agent/skills
 **可以。**使用与其他平台相同的标准安装流程：
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.3.0 --skills brainstorming --dry-run
 ```
 
-如果你在已删除的符号链接解决方法周围创建了较旧的克隆，请重新安装到新目录或重新运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0`。
+已有旧克隆时，请先保留原目录，用 `--path` 预览新目录中的安装计划。
 
 ### 我在 Windows 上遇到截断或上下文崩溃循环。如何恢复？
 
@@ -194,12 +188,7 @@ node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
 
 ### 如何更新技能？
 
-导航到你的技能目录并拉取最新更改：
-
-```bash
-cd .agent/skills
-git pull origin main
-```
+按[安装指南](getting-started.md)选定新版本并核实提交，预览要保留的完整技能列表，确认替换和移除项后再安装。
 
 ---
 
@@ -224,11 +213,11 @@ git pull origin main
 - 从捆绑包中选择单个技能并直接调用它们
 - 如果你只想在 Antigravity 中激活该捆绑包的技能，请使用激活脚本
 
-示例：
+请按[激活指南](agent-overload-recovery.md)分别预览两个方案。实际执行 `--clear` 时会归档整个活动目录。
 
 ```bash
-./scripts/activate-skills.sh --clear Essentials
-./scripts/activate-skills.sh --clear "Web Wizard"
+./scripts/activate-skills.sh --dry-run --clear Essentials
+./scripts/activate-skills.sh --dry-run --clear "Web Wizard"
 ```
 
 ### 我可以一次使用多个技能吗？

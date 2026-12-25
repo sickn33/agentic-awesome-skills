@@ -4,6 +4,9 @@ description: "Work like Manus: Use persistent markdown files as your \"working m
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/OthmanAdi/planning-with-files/blob/dcb92c0a64215bbfd55d8314fa04d69cccbcd05e/LICENSE"
+license_attribution: "Adapted for AAS from Ahmad Adi, OthmanAdi/planning-with-files (skills/planning-with-files). The original eight files match this revision. Retain LICENSE. Later modifications have separate terms."
 ---
 
 # Planning with Files

@@ -1,6 +1,8 @@
 # Hướng dẫn bắt đầu với Agentic Awesome Skills
 
 > AAS Core và danh mục được phân phối qua GitHub Releases. Việc phát hành `aas_core` qua npm đã dừng vĩnh viễn. Để dùng danh mục đầy đủ, hãy [chuẩn bị bản sao của bản phát hành](https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout), rồi làm theo hướng dẫn cho [Codex](https://aaskills.tech/docs/codex-cli-skills/) hoặc [Claude Code](https://aaskills.tech/docs/claude-code-skills/) để xem trước và phê duyệt cấu hình MCP, kiểm tra kết nối, duyệt các kỹ năng đã chọn và xem trước kế hoạch. Có thể cài trực tiếp khi đã biết kỹ năng cần dùng.
+>
+> `--dry-run` chỉ xem trước. Đặt `AAS_SOURCE` thành đường dẫn tới mã nguồn đã xác minh. Thay `brainstorming` bằng danh sách ID cần giữ, phân cách bằng dấu phẩy. Kiểm tra thư mục đích, các mục sẽ bị thay thế hoặc gỡ bỏ và SHA đầy đủ của bản phát hành. Trình cài đặt v22.0.0 chưa hỗ trợ `--commit`. Để cài đặt, hãy dùng [trình cài đặt có hỗ trợ xác minh](https://aaskills.tech/docs/getting-started/#install-and-update-without-npm), thêm `--commit` với SHA đã kiểm tra và xem trước lại. Chỉ bỏ `--dry-run` sau khi duyệt, giữ nguyên thẻ, SHA và danh sách ID.
 
 **Bạn mới đến đây? Hướng dẫn này sẽ giúp bạn tăng cường sức mạnh cho trợ lý trợ lý AI của mình chỉ trong 5 phút.**
 
@@ -22,10 +24,10 @@ Chúng tôi đã tuyển chọn các **Gói khởi đầu** để bạn có th�
 
 ### 1. Cài đặt Repository
 
-Khuyến nghị dùng installer CLI. Mặc định, lệnh này cài vào `~/.agents/skills` cho Antigravity global:
+Xem trước thay đổi trong thư mục mặc định `~/.agents/skills` của Antigravity. Lệnh này chưa ghi vào thư mục đích.
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --skills brainstorming --dry-run
 ```
 
 Bạn cũng có thể dùng cờ theo công cụ, ví dụ `--claude`, `--gemini`, `--codex`, `--cursor`, `--kiro`, `--antigravity`, `--agy`, hoặc `--path <dir>` để chọn thư mục đích.

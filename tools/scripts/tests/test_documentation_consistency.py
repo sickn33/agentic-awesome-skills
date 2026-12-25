@@ -3,6 +3,7 @@ import collections
 import json
 from pathlib import Path
 import re
+import shlex
 import unittest
 import unicodedata
 
@@ -66,11 +67,36 @@ def broken_links(path):
 
 
 def missing_npm_scripts(text, scripts):
-    commands = set(re.findall(r'\bnpm[ \t]+run[ \t]+([\w:-]+)', text))
+    commands = set(re.findall(r'\bnpm[ \t]+run[ \t]+(?:--silent[ \t]+)?([\w:-]+)', text))
     return sorted(commands - scripts)
 
 
 class DocumentationConsistency(unittest.TestCase):
+    def test_installer_examples_select_skills_and_never_write_from_an_unpinned_tag(self):
+        examples = re.compile(r'node "\$AAS_SOURCE/tools/bin/install\.js" --tag [^`\n|]+')
+        for folder in ('docs/users', 'docs/vietnamese', 'docs_zh-CN'):
+            seen = 0
+            for guide in (ROOT / folder).rglob('*.md'):
+                for example in examples.findall(guide.read_text(encoding='utf-8')):
+                    args = shlex.split(example)
+                    if '--help' in args:
+                        continue
+                    seen += 1
+                    with self.subTest(file=guide.relative_to(ROOT), example=example):
+                        self.assertTrue({'--skills', '--category', '--risk', '--tags', '--all'}.intersection(args))
+                        if '--dry-run' not in args:
+                            self.assertIn('--commit', args)
+                            self.assertTrue(args[args.index('--commit') + 1])
+            self.assertGreater(seen, 0, folder)
+        for folder in ('docs/users', 'docs_zh-CN/users'):
+            guide = (ROOT / folder / 'kiro-integration.md').read_text(encoding='utf-8')
+            self.assertNotIn('rm -rf ~/.kiro/skills', guide)
+            for name in ('agent-overload-recovery.md', 'faq.md', 'usage.md'):
+                content = (ROOT / folder / name).read_text(encoding='utf-8')
+                for line in content.splitlines():
+                    if './scripts/activate-skills.sh ' in line and '--clear' in line:
+                        self.assertIn('--dry-run', shlex.split(line), (folder, name, line))
+
     def test_onboarding_pins_match_the_github_release(self):
         github = json.loads((ROOT / "package.json").read_text())["version"]
         content = (ROOT / "docs/users/getting-started.md").read_text()
@@ -130,6 +156,11 @@ class DocumentationConsistency(unittest.TestCase):
     def test_command_lint_rejects_nonexistent_script_in_code_block(self):
         guide = 'Run `npm run validate`.\n\n```sh\nnpm run missing-script:check -- --flag\n```\n'
         self.assertEqual(missing_npm_scripts(guide, {'validate'}), ['missing-script:check'])
+
+    def test_silent_template_command_still_checks_the_actual_script(self):
+        guide = "npm run --silent maintenance:categories -- --template > decisions.json"
+        self.assertEqual(missing_npm_scripts(guide, {'maintenance:categories'}), [])
+        self.assertEqual(missing_npm_scripts(guide, set()), ['maintenance:categories'])
 
     def test_maintainer_ci_sequence_matches_workflows(self):
         skill = (ROOT / 'skills/antigravity-maintainer-batch-release/references/maintenance-contract.md').read_text() + (ROOT / 'skills/antigravity-maintainer-batch-release/references/skillspector.md').read_text()

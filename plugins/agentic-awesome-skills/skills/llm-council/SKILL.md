@@ -1,7 +1,7 @@
 ---
 name: llm-council
 description: "Run Fireworks-hosted open-weight model councils that compare responses and synthesize a final answer."
-allowed-tools: Read, Write, Bash, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 category: "ai-agents"
 risk: "critical"
 source: "official"

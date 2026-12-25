@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-11-26"
 author: FeraTerra
 tags: [crypto, trading, orderbook, polymarket, hyperliquid, backtesting, mcp, python]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/444980daee47b96633d39c8ac5e92dc6ff26789d/LICENSE-CONTENT"
+license_attribution: "Guide submitted by FeraTerra in PR #2864. Covers the replacement guide only. Applies to original written content. Code and third-party material have separate terms."
 ---
 
 # Fera Terra: C++23 L3 FIFO Order-Book Backtesting & Execution Audit

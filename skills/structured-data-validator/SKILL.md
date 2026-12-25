@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/b8d33c1e0a1d669b1479b711e876ff65a377c557/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2117. Code and third-party material have separate terms."
 ---
 # Structured Data Validator
 

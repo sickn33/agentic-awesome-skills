@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-11-27"
 author: salemalem
 tags: [npm, supply-chain, dependency-security, malware, provenance, typosquatting]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2559"
 ---
 
 # npm Supply-Chain Check

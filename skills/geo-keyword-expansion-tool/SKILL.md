@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2697af57c1f486eb404f4bf402e4372ad75a743a/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2129. Code and third-party material have separate terms."
 ---
 # Geo Keyword Expansion Tool
 

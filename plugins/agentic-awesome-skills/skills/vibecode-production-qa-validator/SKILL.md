@@ -10,6 +10,9 @@ author: Whoisabhishekadhikari
 tags: [qa, nextjs, production, deployment, seo, authentication, api, performance, favicon, cleanup, lighthouse, database, security, ui-ux]
 tools: [claude, cursor, gemini, claude-code, opencode]
 version: 2.0.0
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/2533547eb0ea1f4f3bfee0489a50b406245c81b0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #638. Code and third-party material have separate terms."
 ---
 
 # Production QA Validator

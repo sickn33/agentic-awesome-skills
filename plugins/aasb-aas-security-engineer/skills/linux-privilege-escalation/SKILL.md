@@ -1,11 +1,14 @@
 ---
 name: linux-privilege-escalation
 description: Execute systematic privilege escalation assessments on Linux systems to identify and exploit misconfigurations, vulnerable services, and security weaknesses that allow elevation from low-privilege user access to root-level control.
+license: MIT
 metadata:
   aas-risk: offensive
   aas-source: community
   aas-author: zebbern
   aas-date-added: '2026-02-27'
+  aas-license-source: https://github.com/zebbern/claude-code-guide/blob/2e18e72e9c159c8df2ae3846e271618d5e7db9c8/LICENSE
+  aas-license-attribution: Adapted for AAS from zebbern/claude-code-guide (skills/linux-privilege-escalation/SKILL.md).
 ---
 
 > **⚠️ AUTHORIZED USE ONLY**

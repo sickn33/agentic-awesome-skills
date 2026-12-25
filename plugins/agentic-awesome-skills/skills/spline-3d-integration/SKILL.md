@@ -4,6 +4,9 @@ description: "Use when adding interactive 3D scenes from Spline.design to web pr
 risk: safe
 source: community
 date_added: "2026-03-07"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/7c4c894a48654ecdc6a43fff17f6e9069ed4c2d2/LICENSE"
+license_attribution: "Guide submitted by ziuus in PR #224. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Spline 3D Integration Skill
@@ -51,7 +54,7 @@ Before writing any code, check the existing project files to determine the frame
 | Vanilla HTML/JS                | `<spline-viewer>` web component OR `@splinetool/runtime` |
 | React / Vite                   | `@splinetool/react-spline`                               |
 | Next.js                        | `@splinetool/react-spline/next`                          |
-| Vue                            | `@splinetool/vue-spline`                                 |
+| Vue                            | [Review the integration options](guides/REACT_INTEGRATION.md#vue) before choosing a dependency. No wrapper is verified here. |
 | iframe (Webflow, Notion, etc.) | Public URL iframe                                        |
 
 ---

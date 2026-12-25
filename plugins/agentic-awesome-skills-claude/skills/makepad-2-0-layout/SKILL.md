@@ -6,6 +6,9 @@ source_type: community
 source: community
 date_added: '2026-09-21'
 risk: unknown
+license: MIT
+license_source: "https://github.com/zhanghandong/makepad-skills/blob/6e16c8d5beefcb410d57e83a799014beb2957977/README.md"
+license_attribution: "Adapted from zhanghandong/makepad-skills (skills/makepad-2.0-layout/SKILL.md). License declared in the upstream README."
 ---
 ## Limitations
 - Verify against current Makepad 2.0 docs; upstream APIs change frequently.
@@ -69,7 +72,6 @@ View{
 ```
 
 ### CRITICAL: height: Fit on Containers
-
 **This is the number one layout bug in Makepad.**
 
 The default height is `Fill`. When your output renders inside a `Fit` container,
@@ -110,7 +112,6 @@ View{
 3. A ScrollYView needs a bounded viewport. `height: Fill` inside a known-height parent is one option; an explicit fixed/constrained height is also valid.
 
 ### margin
-
 Margin adds space around the outside of a widget.
 
 ```

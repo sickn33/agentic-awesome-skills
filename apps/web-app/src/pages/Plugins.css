@@ -51,10 +51,16 @@
 .packs-notes summary{font-size:16px;font-weight:500;cursor:pointer;min-height:24px}
 .packs-notes p{margin:16px 0 0;color:#bdbdbd}
 .packs-notes ul{padding-left:20px;color:#bdbdbd;font-size:16px;line-height:1.6;margin-bottom:0}
-.packs-install-info{padding-top:28px}
+#pack-install{padding-top:28px;scroll-margin-top:100px}
+#pack-install h3{margin:0 0 8px;overflow-wrap:anywhere}
+.packs-hosts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.packs-hosts button{min-height:44px;padding:8px 14px;border:1px solid #555;border-radius:8px;color:#ddd;background:#151515;cursor:pointer;font:inherit}
+.packs-hosts button[aria-pressed=true]{color:#111;background:#64eee7;border-color:#64eee7}
+.packs-install-info>a+a{margin-left:18px}
+@media(max-width:600px){.packs-install-info>a{display:flex;width:fit-content}.packs-install-info>a+a{margin-left:0}}
 .packs-install-info label{font-size:14px;color:#aaa;display:block;margin-bottom:8px}
 .packs-id-row{display:flex;align-items:center;gap:8px;background:#080808;padding:8px 12px;border-radius:6px}
-.packs-id-row input{font:400 14px/24px Outfit,sans-serif;background:transparent;border:0;min-width:0;flex:1;color:#bdbdbd}
+.packs-id-row textarea{resize:none;field-sizing:content;overflow-wrap:anywhere;font:400 14px/24px Outfit,sans-serif;background:transparent;border:0;min-width:0;flex:1;color:#bdbdbd}
 .packs-id-row button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:4px;background:#242424;color:#eee;cursor:pointer}
 .packs-page .packs-install-info>p{font-size:14px;min-height:22px;margin:8px 0}
 .packs-install-info>a{display:inline-flex;gap:8px;align-items:center;color:#bdbdbd;font-size:14px;min-height:44px;text-underline-offset:4px}

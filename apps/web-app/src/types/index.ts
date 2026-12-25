@@ -30,6 +30,8 @@ export interface Skill {
   license?: string;
   license_source?: string;
   tags?: string[];
+  technologies?: string[];
+  former_category?: string;
   date_added?: string;
   path: string;
   plugin?: SkillPluginMetadata;

@@ -5,6 +5,9 @@ description: >
 risk: safe
 source: original
 date_added: "2026-03-11"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/750960d2df722c9a7955bdedad1f3db4df8a109e/LICENSE"
+license_attribution: "Original guide submitted by tejasashinde in PR #270. Retain the MIT notice in LICENSE. Later AAS additions and referenced material have separate terms."
 ---
 
 # EXPLAIN LIKE SOCRATES

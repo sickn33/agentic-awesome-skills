@@ -61,6 +61,60 @@ function searchFixture(t, text) {
   return root;
 }
 
+test("technology filters preserve author tags and index human names without the filter prefix", t => {
+  const root = searchFixture(t, "Sample document");
+  const entry = {
+    id: "sample", description: "Test entry", path: "skills/sample/SKILL.md",
+    category: "animation", former_category: "media", tags: ["existing"],
+    technologies: ["blender", "csharp"],
+  };
+  const write = (technologyLabels, technologyAliases) => {
+    fs.writeFileSync(path.join(root, "data/catalog.json"), JSON.stringify({ technologyLabels, technologyAliases, skills: [entry] }));
+    updateArtifacts(root, buildArtifacts(root).generated, false);
+  };
+  write({ blender: "Blender", csharp: "C#" });
+  const catalog = loadBundledCatalog({ root });
+  const { searchSkills } = require("../../lib/aas-v1/search");
+  assert.deepEqual(catalog.skills[0].tags, ["existing", "tech-blender", "tech-csharp"]);
+  for (const matchMode of ["any", "all", "topic"]) {
+    const count = (query, filters = {}) => searchSkills(catalog, { matchMode, query, ...filters }).totalMatches;
+    assert.equal(count("C#", { categories: ["media"], tags: ["tech-blender"] }), 1);
+    assert.equal(count("Blender", { categories: ["animation"], tags: ["existing", "tech-csharp"] }), 1);
+    assert.equal(count("Blender", { tags: ["tech-python"] }), 0);
+    assert.equal(count("tech"), 0);
+  }
+  write({ blender: "Blender", csharp: "C#" }, { "c-sharp": "csharp" });
+  const updated = loadBundledCatalog({ root });
+  assert.notEqual(updated.digest, catalog.digest);
+  assert.deepEqual(updated.skills, catalog.skills);
+  for (const query of ["C#", "Ｃ＃", "csharp"]) {
+    const page = searchSkills(updated, { query, categories: ["missing"] });
+    assert.equal(page.technologyFilter, undefined);
+    assert.equal(page.totalMatches, 0);
+    assert.deepEqual(page.filters.categories, ["missing"]);
+    assert.equal(searchSkills(updated, { query, categories: ["animation"] }).totalMatches, 1);
+  }
+  for (const alias of ["tech-c#", "tech-Ｃ＃", "tech-c-sharp"]) {
+    const page = searchSkills(updated, { tags: [alias], categories: ["media"] });
+    assert.equal(page.totalMatches, 0);
+    assert.equal(page.technologyFilter, "tech-csharp");
+    assert.equal(searchSkills(updated, { tags: [page.technologyFilter], categories: ["media"] }).totalMatches, 1);
+  }
+  assert.equal(searchSkills(updated, { query: "C++" }).technologyFilter, undefined);
+  assert.equal(searchSkills(updated, { query: "C Sharp" }).technologyFilter, "tech-csharp");
+  assert.equal(searchSkills(catalog, { query: "C Sharp" }).technologyFilter, undefined);
+  for (const invalid of [[], "alias", { c: "missing" }, { "bad key": "blender" }, { blender: "csharp" }]) {
+    write({ blender: "Blender", csharp: "C#" }, invalid);
+    assert.throws(() => loadBundledCatalog({ root }), /Invalid offline technology alias/);
+  }
+  write({ blender: "Foo Bar", csharp: "Foo_Bar" });
+  assert.throws(() => loadBundledCatalog({ root }), /Ambiguous offline technology name/);
+  write({ blender: "Blender", csharp: "C#", "bad id": "Other" });
+  assert.throws(() => loadBundledCatalog({ root }), /Invalid offline technology label/);
+  write({ blender: "Blender" });
+  assert.throws(() => loadBundledCatalog({ root }), /Invalid offline technology/);
+});
+
 // Model internally inconsistent inputs with valid outer digests. A rejection
 // must come from the structural checks, not a stale checksum in the fixture.
 function rewriteCatalog(root, mutate) {

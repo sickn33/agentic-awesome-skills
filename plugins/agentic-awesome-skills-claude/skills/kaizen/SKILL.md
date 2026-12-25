@@ -4,6 +4,9 @@ description: "Guide for continuous improvement, error proofing, and standardizat
 risk: critical
 source: community
 date_added: "2026-02-27"
+license: GPL-3.0-only
+license_source: "https://github.com/NeoLabHQ/context-engineering-kit/blob/49be11a06d5e2a8c31e924ef55a771d9229fbca2/LICENSE"
+license_attribution: "Adapted for AAS from NeoLabHQ/context-engineering-kit (plugins/kaizen/skills/kaizen/SKILL.md). Modified for the AAS catalog. Preserve the GPLv3 terms in LICENSE and the change history in UPSTREAM-NOTICE.md."
 ---
 
 # Kaizen: Continuous Improvement

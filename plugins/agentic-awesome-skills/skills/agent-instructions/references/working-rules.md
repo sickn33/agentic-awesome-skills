@@ -12,7 +12,7 @@ Plan, build, summarize once. Narration spends the owner's attention on progress 
 
 ## Apply defaults; record the owner's choices
 
-Use the defaults without a questionnaire; unavailable builder or other non-reviewer models or CLIs without a usable product fallback and irreversible or outward-facing actions are the points that need the owner, as `SKILL.md` § The working rules says. Reviewers always fall back as the `independent-review` skill requires. Record standing departures once in the entry file or user-level instructions, so another agent can find them. (Owner, `2026-11-05`: "Don't want to overcomplicate that.")
+Use the defaults without a questionnaire; unavailable builder or other non-reviewer models or CLIs without a usable product fallback and irreversible or outward-facing actions are the points that need the owner, as `SKILL.md` § The working rules says. Reviewers fall back only among user-approved providers, models and data scope, as the `independent-review` skill requires; a new provider needs the owner's approval. Record standing departures once in the entry file or user-level instructions, so another agent can find them. (Owner, `2026-11-05`: "Don't want to overcomplicate that.")
 
 ## Commit messages go through a heredoc
 

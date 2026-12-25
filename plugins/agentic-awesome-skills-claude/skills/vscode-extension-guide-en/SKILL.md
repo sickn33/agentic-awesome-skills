@@ -10,6 +10,9 @@ date_added: "2026-04-12"
 author: lewiswigmore
 tags: [vscode, extension, ide, typescript, marketplace]
 tools: [claude, cursor, copilot, codex, gemini]
+license: CC-BY-NC-SA-4.0
+license_source: "https://github.com/lewiswigmore/agent-skills/blob/1310460eb5161f7e449cfa5c62ab3ec815d5c198/skills/vscode-extension-guide-en/LICENSE.txt"
+license_attribution: "AAS adaptation of the English translation by lewiswigmore from yamapan (aktsmm/agent-skills). See LICENSE for changes, original terms and special permissions."
 ---
 
 # VS Code Extension Guide (English)

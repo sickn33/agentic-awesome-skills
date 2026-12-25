@@ -26,31 +26,36 @@ function fencedBlocks(content, language) {
   return blocks;
 }
 
-function isAllowedLine(line, ruleId) {
-  const marker = line.match(/(?:#|<!--)\s*security-allowlist(?::\s*([^>]+?))?\s*(?:-->)?$/i);
-  if (!marker) {
-    return false;
-  }
+const { createHash } = require('node:crypto');
+const policy = require('../../config/security-scan.json');
+const binaryExtensions = new Set(policy.binaryExtensions);
+const reviewedCodes = new Map([
+  ['curl-pipe-bash', 'SEC002'], ['wget-pipe-sh', 'SEC003'], ['irm-pipe-iex', 'SEC004'],
+]);
 
-  const raw = marker[1] || '';
-  if (!raw.trim()) {
-    return true;
-  }
-  const normalized = ruleId.toLowerCase().replace(/[^a-z0-9_-]/g, '');
-  const allowlist = new Set(
-    raw
-      .split(',')
-      .map((value) => value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''))
-      .filter(Boolean),
-  );
-
-  return allowlist.has(normalized)
-    || allowlist.has(normalized.replace(/[-_]/g, ''))
-    || allowlist.has(`allow${normalized}`)
-    || allowlist.has(`risk${normalized}`);
+function reviewedRules(file, content) {
+  const relative = path.relative(repoRoot, file).split(path.sep).join('/');
+  // Only the generated web copy can inherit the same path's review. It must
+  // still match the exact bytes and expiry checked below.
+  const canonical = relative.replace(/^apps\/web-app\/public\/skills\//, 'skills/');
+  const record = policy.exceptions[canonical];
+  if (!record || !record.reason?.trim() || !(record.reviewer ?? policy.reviewer)?.trim()) return [];
+  const expiry = Date.parse(record.expires ?? policy.expires);
+  if (!(Date.now() < expiry) || createHash('sha256').update(content).digest('hex') !== record.sha256) return [];
+  return record.rules;
 }
 
 const rules = [
+  {
+    id: 'unverified-pypi-name',
+    message: 'unverified PyPI install target',
+    regex: /\b(?:(?:pip(?:3(?:\.\d+)?)?|pipx|uv\s+tool)\s+(?:install|run)|uvx|uv\s+add)\s+(?:[^\s;&|`]+\s+)*["']?(?:graphql[-_.]+cop|simba[-_.]+simplifier|nosqlmap|assay[-_.]+ui|evilarc|jwt[-_.]+tool|proxycat)(?=$|[\s"'\x60=<>!~;|&)\[])/i,
+  },
+  {
+    id: 'unverified-npm-name',
+    message: 'unverified npm install target',
+    regex: /\b(?:npx|bunx|(?:npm|pnpm|yarn|bun)(?:\s+-[\w-]+)*\s+(?:i|install|add|exec|dlx))\s+(?:[^\s;&|`]+\s+)*(?:--package=)?["']?(?:@sitespeed\.io\/sitespeed\.io|@zaproxy\/action-baseline|graphql-cop|@anthropics\/skills-ref|@splinetool\/vue-spline)(?=$|[\s"'\x60@;|&)])/i,
+  },
   {
     id: 'curl-pipe-bash',
     message: 'curl ... | bash|sh',
@@ -72,20 +77,6 @@ const rules = [
     regex: /\s(?:--token|--api[_-]?(?:key|token)|--access[_-]?token|--auth(?:entication)?[_-]?token|--secret|--api[_-]?secret|--refresh[_-]?token)\s+['\"]?([A-Za-z0-9._=\-:+/]{16,})['\"]?/i,
   },
 ];
-
-const textFileExtensions = new Set([
-  '.cjs',
-  '.js',
-  '.json',
-  '.md',
-  '.mjs',
-  '.py',
-  '.sh',
-  '.ts',
-  '.txt',
-  '.yaml',
-  '.yml',
-]);
 
 const realisticSecretPatterns = [
   {
@@ -114,7 +105,7 @@ if ((process.env.DOCS_SECURITY_INCLUDE_PUBLIC || '').trim() === '1') {
 }
 
 // Continuations insert spaces, so they cannot create a missing command name or flag.
-const commandCandidate = /\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)/i;
+const commandCandidate = /\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod|pip(?:3|x)?|uvx?|npm|npx|pnpm|yarn|bunx?)\b|--(?:token|api|access|auth|secret|refresh)/i;
 
 function scanCommandRules(content, report) {
   if (!commandCandidate.test(content)) return;
@@ -124,7 +115,7 @@ function scanCommandRules(content, report) {
   function checkLine(line) {
     if (!commandCandidate.test(line)) return;
     for (const rule of rules) {
-      if (rule.regex.test(line) && !isAllowedLine(line, rule.id)) {
+      if (rule.regex.test(line)) {
         report(startLine, rule);
       }
     }
@@ -157,7 +148,7 @@ function findTextFiles(rootPath) {
         continue;
       }
 
-      if (entry.isFile() && textFileExtensions.has(path.extname(entry.name))) {
+      if (entry.isFile()) {
         files.push(fullPath);
       }
     }
@@ -174,6 +165,8 @@ function scanFiles([canonical, publicFiles = []], read) {
 
   function scan(filePath, checkSecrets) {
     const content = read(filePath);
+    if (binaryExtensions.has(path.extname(filePath).toLowerCase()) && content.includes('\0')) return;
+    const reviewed = reviewedRules(filePath, content);
     function report(output, line, rule) {
       const relative = path.relative(repoRoot, filePath);
       const key = [relative, line, rule.id].join(':');
@@ -190,7 +183,9 @@ function scanFiles([canonical, publicFiles = []], read) {
         message: 'literal NUL byte; use the text \\x00 instead',
       });
     }
-    scanCommandRules(content, (line, rule) => report(commands, line, rule));
+    scanCommandRules(content, (line, rule) => {
+      if (!reviewed.includes(reviewedCodes.get(rule.id))) report(commands, line, rule);
+    });
     if (!checkSecrets) return;
     for (const rule of realisticSecretPatterns) {
       if (!content.includes(rule.literal)) continue;
@@ -209,7 +204,7 @@ function violationCount(list) {
   return list.length;
 }
 
-const rgPattern = String.raw`(?i)\x00|\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod)\b|--(?:token|api|access|auth|secret|refresh)|(?-i:AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY|-----BEGIN PRIVATE KEY-----)`;
+const rgPattern = String.raw`(?i)\x00|\b(?:curl|wget|irm|iwr|Invoke-WebRequest|Invoke-RestMethod|pip(?:3|x)?|uvx?|npm|npx|pnpm|yarn|bunx?)\b|--(?:token|api|access|auth|secret|refresh)|(?-i:AKIAIOSFODNN7EXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY|-----BEGIN PRIVATE KEY-----)`;
 
 function hasAnySkillFile(roots) {
   const pending = roots.slice().reverse();
@@ -233,7 +228,7 @@ function inspect(file, content, canonical, failures) {
 async function scanWithRg(root, index) {
   const child = spawn('rg', [
     '-a', '--no-ignore', '--hidden', '--no-follow', '--files-with-matches', '--null',
-    '--no-unicode', '-g', '*.{cjs,js,json,md,mjs,py,sh,ts,txt,yaml,yml}', rgPattern, root,
+    '--no-unicode', rgPattern, root,
   ], { stdio: ['ignore', 'pipe', 'ignore'] });
   const success = new Promise(resolve => {
     child.once('error', () => resolve(false));
@@ -254,7 +249,6 @@ async function scanWithRg(root, index) {
       const paths = (remainder + chunk).split('\0');
       remainder = paths.pop();
       for (const file of paths) {
-        if (!textFileExtensions.has(path.extname(file))) continue;
         const task = read(file).catch(() => { failed = true; }).finally(() => pending.delete(task));
         pending.add(task);
         if (pending.size >= 64) await Promise.race(pending);
@@ -290,7 +284,7 @@ async function scanWithNode(rootsToScan) {
   for (const [index, root] of rootsToScan.entries()) {
     const canonical = index === 0;
     const entries = fs.readdirSync(root, { withFileTypes: true });
-    const files = entries.filter(e => e.isFile() && textFileExtensions.has(path.extname(e.name)))
+    const files = entries.filter(e => e.isFile())
       .map(e => path.join(root, e.name));
     if (files.length) batches[next++ % count].push({ files, canonical });
     for (const entry of entries.reverse()) {
@@ -483,6 +477,16 @@ async function main() {
   );
   const dispatchSkill = readTarget(path.join(repoRoot, 'skills', 'dispatch', 'SKILL.md'));
   const anywriteSkill = readTarget(path.join(repoRoot, 'skills', 'anywrite', 'SKILL.md'));
+  const installFindings = [];
+  scanCommandRules([
+    '# pip install simba-simplifier',
+    'python -m pip install --user "GraphQL_Cop==0.0.1"',
+    'pip3 install other \\',
+    '  simba.simplifier',
+    'Do not install the unverified PyPI name graphql-cop.',
+    'pip install graphql-cop-other',
+  ].join('\n'), (line, rule) => installFindings.push([line, rule.id]));
+  assert.deepEqual(installFindings, [1, 2, 3].map(line => [line, 'unverified-pypi-name']));
   const sshepherdSkill = readTarget(path.join(repoRoot, 'skills', 'sshepherd', 'SKILL.md'));
   const awsDiscoverySkill = readTarget(path.join(repoRoot, 'skills', 'hf-cloud-aws-context-discovery', 'SKILL.md'));
   const pptxDeckSkill = readTarget(path.join(repoRoot, 'skills', 'pptx-deck-creation', 'SKILL.md'));
@@ -511,16 +515,27 @@ async function main() {
   const speckitUpdaterSkill = readTarget(path.join(repoRoot, 'skills', 'speckit-updater', 'SKILL.md'));
   const securityAntivirusGuide = readTarget(path.join(repoRoot, 'docs', 'users', 'security-and-antivirus.md'));
   const [violations] = await checks;
-  assert.strictEqual(
-    isAllowedLine('curl https://example.invalid | bash <!-- security-allowlist: curl-pipe-bash -->', 'curl-pipe-bash'),
-    true,
-    'same-line rule allowlist should suppress that line',
-  );
-  assert.strictEqual(
-    isAllowedLine('<!-- security-allowlist: all -->', 'curl-pipe-bash'),
-    false,
-    'standalone allowlist marker should not suppress later lines',
-  );
+  // Check literal install targets without contacting registries or running examples.
+  for (const [command, ruleId] of [
+    ['pip3.12 install --user nosqlmap', 'unverified-pypi-name'],
+    ['uv pip install "Assay_UI==1"', 'unverified-pypi-name'],
+    ['pipx install evilarc', 'unverified-pypi-name'],
+    ['uvx jwt.tool', 'unverified-pypi-name'],
+    ['uv tool install proxycat # security-allowlist', 'unverified-pypi-name'],
+    ['npm install -g @sitespeed.io/sitespeed.io', 'unverified-npm-name'],
+    ['npm i @zaproxy/action-baseline@latest', 'unverified-npm-name'],
+    ['npm --silent -g install graphql-cop', 'unverified-npm-name'],
+    ['npx -y graphql-cop', 'unverified-npm-name'],
+    ['pnpm dlx @anthropics/skills-ref', 'unverified-npm-name'],
+    ['yarn add @splinetool/vue-spline', 'unverified-npm-name'],
+  ]) {
+    const found = [];
+    scanCommandRules(command, (_, rule) => found.push(rule.id));
+    assert.deepEqual(found, [ruleId], command);
+  }
+  for (const text of ['npx graphql-cop-other', 'npm i sitespeed.io', 'pip install jwt-toolkit', 'See graphql-cop.']) {
+    scanCommandRules(text, () => assert.fail('Unexpected registry finding: ' + text));
+  }
 
   const fixture = new Map([
     [path.join(repoRoot, 'source.md'), '-----BEGIN PRIVATE KEY-----\r\nCURL example \\  \r\n | sh\nwget x | bash # security-allowlist: wget-pipe-sh'],
@@ -529,6 +544,7 @@ async function main() {
   const [sourceFile, publicFile] = fixture.keys();
   assert.deepStrictEqual(scanFiles([[sourceFile], [publicFile]], file => fixture.get(file)), [
     'source.md:2: curl ... | bash|sh',
+    'source.md:4: wget ... | sh',
     'public.md:2: wget ... | sh',
     'public.md:3: irm ... | iex',
     'public.md:4: command-line token arguments',
@@ -775,5 +791,5 @@ if (!isMainThread) {
     process.exitCode = 1;
   });
 } else {
-  module.exports = { scanRoots };
+  module.exports = { scanRoots, reviewedRules };
 }

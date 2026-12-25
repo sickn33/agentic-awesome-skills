@@ -133,6 +133,8 @@ Common errors:
 
 ## Execution boundary
 
+The import script requires Python 3.11+ and Pillow 13+. Review its inline dependencies before authorizing a download. Use approved local documents and keep document data out of ImageMath expressions.
+
 Confirm the exact instance, collection, tenant, selected data fields and external
 inference costs before writes or Query Agent calls. Creation/import/example CLIs
 require `--allow-write`; this flag records the operator's authorization, not a

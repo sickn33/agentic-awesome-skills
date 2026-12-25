@@ -9,6 +9,35 @@ import projectIdentity from '../../data/projectIdentity.json';
 
 const mount = () => render(<MemoryRouter><CoreRecordedExample /></MemoryRouter>);
 describe('Core product homepage', () => {
+  it('keeps the bf16.ai referral on the inference attribution', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Inference supported by bf16.ai' })).toHaveAttribute('href', 'https://bf16.ai/?ref=waktwvfb');
+  });
+
+  it('uses the direct Crawlbase homepage link on the logo, title and CTA', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const url = 'https://crawlbase.com/?utm_source=aaskills.tech&utm_medium=sponsorship&utm_campaign=aas_2026_12&utm_content=homepage';
+    const links = [
+      screen.getByRole('link', { name: 'Crawlbase' }),
+      screen.getByRole('link', { name: 'Crawlbase: Live web data for AI agents. 5,000 free requests.' }),
+    ];
+    expect(screen.getByAltText('Crawlbase').closest('a')).toBe(links[0]);
+    for (const link of [...links, screen.getByRole('link', { name: 'Start free →' })]) {
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
+  it('links both Thordata controls to the Homepage campaign', () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Homepage';
+    for (const name of ['Thordata', 'Explore Thordata →']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
   it('introduces the skill library with catalog and Core setup entry points', () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: /Your agent.*The right skills/i })).toBeInTheDocument();
@@ -16,7 +45,10 @@ describe('Core product homepage', () => {
     expect(screen.getByRole('link', { name: 'Codex skills' })).toHaveAttribute('href', '/docs/codex-cli-skills/');
     expect(screen.getByRole('link', { name: 'Codex plugins' })).toHaveAttribute('href', '/docs/plugins/');
     expect(screen.getByRole('link', { name: 'AI skills for coding agents' })).toHaveAttribute('href', '/docs/ai-agent-skills/');
-    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/docs/');
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/aas-core/');
+    expect(screen.getByRole('link', { name: 'See a Core example' })).toHaveAttribute('href', '/aas-core/#recorded-example');
+    expect(screen.getByRole('link', { name: 'Connect your agent' })).toHaveAttribute('href', '/aas-core/#connect');
+    expect(screen.getByRole('link', { name: 'Usage guide' })).toHaveAttribute('href', '/docs/usage/');
     expect(screen.getByRole('link', { name: 'Browse packs' })).toHaveAttribute('href', '/plugins/');
     expect(screen.getByRole('link', { name: 'Contribute to AAS' })).toHaveAttribute('href', '/contribute/');
     expect(screen.getByRole('link', { name: 'Browse skills' })).toHaveAttribute('href', '/core/');

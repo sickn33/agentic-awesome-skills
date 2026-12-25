@@ -4,6 +4,9 @@ description: "Give agents persistent structural memory of a codebase — navigat
 risk: safe
 source: "https://github.com/k-kolomeitsev/data-structure-protocol"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/56df37120c8d7e45e60eabe30f80818f92cef626/LICENSE"
+license_attribution: "Guide submitted by k-kolomeitsev in PR #114. This scope excludes the separate project or service. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms. The separate k-kolomeitsev/data-structure-protocol skill at ad9b1034c0bacfe05a2a580880efae4de5be564b carries Apache-2.0."
 ---
 
 # Data Structure Protocol (DSP)

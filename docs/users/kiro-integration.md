@@ -20,7 +20,7 @@ Kiro is AWS's agentic AI IDE that combines:
 
 Kiro's agentic capabilities are enhanced by skills that provide:
 
-- **Domain expertise** across 3,845+ specialized areas
+- **Domain expertise** across 3,946+ specialized areas
 - **Best practices** from Anthropic, OpenAI, Google, Microsoft, and AWS
 - **Workflow automation** for common development tasks
 - **AWS-specific patterns** for serverless, infrastructure, and cloud architecture
@@ -30,18 +30,15 @@ Kiro's agentic capabilities are enhanced by skills that provide:
 ### Quick Install
 
 ```bash
-# Install to Kiro's default skills directory
+# Preview changes to Kiro's default skills directory
 node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro --skills brainstorming --dry-run
 ```
 
-This installs skills to `~/.kiro/skills/`
-
-### Manual Installation
-
-```bash
-# Clone directly to Kiro's skills directory
-git clone https://github.com/sickn33/agentic-awesome-skills.git ~/.kiro/skills
-```
+This example previews changes to `~/.kiro/skills/`. Include every managed skill
+you want to keep. Check replacements and removals before installing.
+The v22 installer predates `--commit`. Follow the [installation guide](getting-started.md#install-and-update-without-npm)
+with a verified checkout that supports commit verification. Preview the selected
+tag and full SHA together, then remove only `--dry-run` after approval.
 
 ### Verification
 
@@ -216,8 +213,7 @@ See [bundles.md](bundles.md) for complete bundle listings.
 # Check installation path
 ls -la ~/.kiro/skills/
 
-# Reinstall if needed
-rm -rf ~/.kiro/skills
+# Keep existing skills in place while checking the proposed changes
 node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro --skills brainstorming --dry-run
 ```
 

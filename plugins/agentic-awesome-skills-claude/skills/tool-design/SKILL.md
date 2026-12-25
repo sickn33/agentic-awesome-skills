@@ -4,6 +4,9 @@ description: "Build tools that agents can use effectively, including architectur
 risk: safe
 source: "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/main/skills/tool-design"
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/muratcankoylan/agent-skills-for-context-engineering/blob/1bda9bd46e28d344dc260f476258423e7c06ccf3/LICENSE"
+license_attribution: "Adapted for AAS from muratcankoylan/agent-skills-for-context-engineering (skills/tool-design/SKILL.md)."
 ---
 
 ## When to Use This Skill

@@ -9,6 +9,9 @@ date_added: "2026-11-16"
 author: dineroenlamesa
 tags: [crypto, defi, perpetuals, perp-dex, funding-rates, trading-costs, market-data]
 tools: [claude, codex, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/97d7231914be945dccf2d55531789a312ef0e231/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2363. Code and third-party material have separate terms."
 ---
 
 # Perp DEX Costs: Pre-trade Cost and Funding Check

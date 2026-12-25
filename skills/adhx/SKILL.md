@@ -4,6 +4,9 @@ description: "Fetch any X/Twitter post as clean LLM-friendly JSON. Converts x.co
 risk: safe
 source: community
 date_added: "2026-03-25"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3a9897e48e52cfe6f9871d8ff67c570f3d9eab6c/LICENSE-CONTENT"
+license_attribution: "Guide submitted by conspirafi in PR #396. This scope excludes the separate project or service. Applies to original written content. Code and third-party material have separate terms. Keep the MIT notice in LICENSE for the material from itsmemeworks/adhx at 195ce0e8c882984e2cb11c15e8623d1d4cabbd4e."
 ---
 
 # ADHX - X/Twitter Post Reader

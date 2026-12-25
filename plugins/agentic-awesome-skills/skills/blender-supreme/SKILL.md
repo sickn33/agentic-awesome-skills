@@ -8,6 +8,8 @@ source_type: self
 date_added: "2026-12-16"
 author: sickn33
 tags: [blender, bpy, modeling, rendering]
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/3276"
 ---
 
 # Blender Supreme

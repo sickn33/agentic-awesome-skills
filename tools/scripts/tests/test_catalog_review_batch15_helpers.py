@@ -132,6 +132,30 @@ class ReviewedHelpers(unittest.TestCase):
             run(a, *add, success=False)
         self.assertEqual((scripts / 'memory.md').read_bytes(), original)
 
+    def test_api_template_limits_cross_origin_requests(self):
+        folder = ROOT / 'skills/api-design-principles'
+        template = (folder / 'assets/rest-api-template.py').read_text(encoding='utf-8')
+        guide = (folder / 'references/rest-best-practices.md').read_text(encoding='utf-8')
+        example = guide.split('## CORS Configuration', 1)[1].split('```python', 1)[1].split('```', 1)[0]
+        self.assert_cors_policy(template, 'http://localhost:3000')
+        self.assert_cors_policy(example, 'https://example.com')
+
+    def assert_cors_policy(self, source, origin):
+        tree = ast.parse(source)
+        calls = [
+            node for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == 'add_middleware' and node.args
+            and isinstance(node.args[0], ast.Name) and node.args[0].id == 'CORSMiddleware'
+        ]
+        self.assertEqual(len(calls), 1)
+        options = {kw.arg: ast.literal_eval(kw.value) for kw in calls[0].keywords}
+        self.assertEqual(options['allow_origins'], [origin])
+        self.assertIs(options['allow_credentials'], False)
+        self.assertCountEqual(options['allow_methods'], ['GET', 'POST', 'PATCH', 'DELETE'])
+        self.assertEqual(options['allow_headers'], ['Content-Type'])
+        self.assertNotIn('allow_origin_regex', options)
+
     def test_all_changed_python_scripts_parse_without_import(self):
         # The static parser catches syntax defects without executing bundled apps.
         for skill in ['claude-monitor', 'linkedin-content-generator', 'api-design-principles']:

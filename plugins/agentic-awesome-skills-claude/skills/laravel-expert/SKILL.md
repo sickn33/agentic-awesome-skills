@@ -4,6 +4,9 @@ description: "Senior Laravel Engineer role for production-grade, maintainable, a
 risk: safe
 source: community
 date_added: "2026-02-27"
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/d8ee68d619c87ca4fdfab1fe63659023eb1da3b9/LICENSE"
+license_attribution: "Guide submitted by Musayrlsms in PR #85. Retain LICENSE for the original contribution. Later AAS additions and third-party material have separate terms."
 ---
 
 # Laravel Expert

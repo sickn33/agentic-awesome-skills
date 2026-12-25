@@ -9,6 +9,9 @@ date_added: "2026-04-17"
 author: justmiroslav
 tags: [marketing, economics, strategy, kotler, pestel]
 tools: [claude, cursor]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/3ee3c8170ce99a810f806f4b672f14e081733dc9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #525. Code and third-party material have separate terms."
 ---
 
 # Kotler Macro-Environment Analyzer

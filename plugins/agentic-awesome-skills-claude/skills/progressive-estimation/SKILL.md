@@ -14,6 +14,8 @@ tags:
   - ai-agents
 tools:
   - claude
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/260"
 ---
 
 # Progressive Estimation

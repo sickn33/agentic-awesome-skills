@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/367ee799e3e7bcebbf4fb67f4a85d702b46dff2f/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2124. Code and third-party material have separate terms."
 ---
 # OG Tag Generator
 

@@ -9,6 +9,9 @@ date_added: "2026-06-25"
 author: Rsmiyani
 tags: [threejs, webgl, shaders, post-processing, creative-coding, premium-design]
 tools: [claude, cursor, gemini]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/e4d89c13b78c16d4b384fb38ef88e1826cb74aba/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #751. Code and third-party material have separate terms."
 ---
 
 # Premium 3D Website

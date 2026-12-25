@@ -15,6 +15,9 @@ metadata:
   docs: https://tweetapi.com/docs/getting-started/overview
   mcp-docs: https://tweetapi.com/mcp
   mcp-server: https://mcp.tweetapi.com/mcp
+license: MIT
+license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2203"
+license_attribution: "Upstream terms identified by the author in PR #2203. Applies to the source guide adapted from tweetapi/agent-skill. Original AAS additions have separate terms. Retain LICENSE from https://github.com/tweetapi/agent-skill/blob/4f8b1477cc5ea70ec6edce7813e64917e23321db/LICENSE."
 ---
 
 # TweetAPI Public Data Lookups

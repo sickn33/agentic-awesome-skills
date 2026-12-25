@@ -2,14 +2,15 @@ const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto");
 const esbuild = require("esbuild");
-const { gzipSync } = require("node:zlib");
 const root = path.resolve(__dirname, "../..");
 const { loadBundledCatalog } = require(
   path.join(root, "tools/lib/aas-v1/catalog"),
 );
 const { readSkillFileBytes, MAX_READ_BYTES } = require(path.join(root, "tools/lib/aas-v1/skill-files"));
-const topicShard = require("./topic-shard.cjs");
-const { extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
+const { packTopics } = require("./topic-shard.cjs");
+const { packCatalog } = require("./catalog-data.cjs");
+const { literalBlocks } = require("./literal-index.cjs");
+const { extractScope, extractLimitations, extractOperationalMetadata, markdownSections } = require("./operational-metadata.cjs");
 const catalog = loadBundledCatalog({ root });
 const out = path.join(__dirname, "dist");
 if (process.env.AAS_EXPECTED_VERSION && catalog.version !== process.env.AAS_EXPECTED_VERSION) {
@@ -52,13 +53,14 @@ for (const skill of catalog.skills) {
   const markdown = prose.slice(frontmatter?.[0].length ?? 0);
   const sections = markdownSections(markdown);
   const limitations = extractLimitations(markdown, 380, sections);
+  const scope = extractScope(sections);
   const op = extractOperationalMetadata(markdown, doc, sections);
+  asset(bytes);
   payloads[skill.id] = {
-    content: asset(bytes),
     ...(typeof source === "string" && source.trim() && { source: source.trim().slice(0, 400) }),
+    ...(scope && { scope }),
     ...(limitations && { limitations }),
     ...(Object.keys(op).length && { op }),
-    files: {},
   };
   for (const f of skill.untrustedFiles || []) {
     if (f.type !== "file" || f.size > MAX_READ_BYTES) continue;
@@ -68,30 +70,50 @@ for (const skill of catalog.skills) {
     if (bytes.length !== f.size || digest !== f.sha256) {
       throw Error("Support payload differs from the release inventory: " + relativePath);
     }
-    payloads[skill.id].files[f.path] = asset(bytes);
+    // The verified content record already contains exactly these bytes.
+    // Avoid a second upload and a second asset index in the Worker.
+    if (f.path === "SKILL.md") {
+      if (!bytes.equals(Buffer.from(prose))) throw Error("SKILL.md differs from the verified content record");
+    } else {
+      asset(bytes);
+    }
   }
 }
 const view = require("./reviewed.cjs").reviewedView(catalog.skills, require("./reviewed-bundles.json"));
 fs.writeFileSync(path.join(out, "reviewed.json"), JSON.stringify(view));
+const { discoverySkill } = require("./reviewed.cjs");
+const { additionalSearchTokens } = require("../../tools/lib/aas-v1/search");
+// Use the original release records for every digest and approval check above.
+// Only the embedded catalog can omit per-skill tokens after indexing them.
+const enabled = new Set(view.ids);
+const base = {}, full = {}, reviewed = {};
+function indexTokens(map, tokens, i) {
+  for (const token of tokens) (map["/" + token] ??= []).push(i);
+}
+catalog.skills.forEach((skill, i) => {
+  const extra = visible => [...new Set(additionalSearchTokens(visible))].filter(token => !skill.searchTokens.includes(token));
+  indexTokens(base, new Set(skill.searchTokens), i);
+  const more = extra(skill);
+  indexTokens(full, more, i);
+  indexTokens(reviewed, enabled.has(skill.id) ? more : extra(discoverySkill(skill, enabled)), i);
+});
+fs.writeFileSync(path.join(out, "literal-index.json"), JSON.stringify({ blocks: literalBlocks(base), full, reviewed }));
+const embedded = {
+  ...catalog, skills: catalog.skills.map(({ searchTokens, ...metadata }) => metadata),
+};
+const packed = packCatalog(embedded, payloads);
+fs.writeFileSync(path.join(out, "catalog.bin"), packed);
+fs.writeFileSync(path.join(out, "worker-catalog.json"), JSON.stringify(embedded));
 // Manual deployments can overlay this app on an older published Core runtime.
 const topicSearch = typeof catalog.topicIndex === "function";
 const { McpServer } = require(path.join(root, "tools/lib/aas-v1/mcp/server.js"));
 const durableSessions = typeof McpServer.prototype.exportState === "function"
   && typeof McpServer.prototype.restoreState === "function";
-let shardAssets = null;
-if (topicSearch) {
-  const topics = new Map();
-  for (const [term, positions] of catalog.topicIndex()) {
-    const shard = topicShard(term);
-    if (!topics.has(shard)) topics.set(shard, Object.create(null));
-    topics.get(shard)[term] = positions;
-  }
-  shardAssets = Object.fromEntries([...topics].map(([shard, postings]) => [
-    shard, asset(Buffer.from(JSON.stringify(postings))),
-  ]));
-}
-fs.writeFileSync(path.join(out, "topic-shards.json"), JSON.stringify(shardAssets));
-const assetCount = fs.readdirSync(path.join(out, "assets")).length;
+const topics = topicSearch ? packTopics(catalog.topicIndex()) : { bytes: Buffer.from([0]), directory: null };
+fs.writeFileSync(path.join(out, "topics.bin"), topics.bytes);
+fs.writeFileSync(path.join(out, "topic-directory.json"), JSON.stringify(topics.directory));
+const assetNames = fs.readdirSync(path.join(out, "assets")).sort();
+const assetCount = assetNames.length;
 if (assetCount > 20000) throw Error("Workers Free asset count exceeded");
 fs.writeFileSync(path.join(out, "catalog.json"), JSON.stringify(catalog));
 fs.writeFileSync(path.join(out, "bootstrap.json"), JSON.stringify(bootstrap));
@@ -165,7 +187,7 @@ esbuild
     format: "esm",
     platform: "node",
     target: "es2022",
-    external: ["node:*", "cloudflare:workers"],
+    external: ["node:*", "cloudflare:workers", path.join(out, "catalog.bin"), path.join(out, "topics.bin")],
     define: { __dirname: JSON.stringify("/aas/tools/lib/aas-v1") },
     plugins: [
       {
@@ -190,9 +212,28 @@ esbuild
     ],
   })
   .then(() => {
-    const bytes = fs.readFileSync(path.join(out, "worker.mjs"));
-    if (gzipSync(bytes).length > 3 * 1024 * 1024) {
-      throw Error("Workers Free compressed Worker size exceeded");
+    // Include routing and bindings as well as code. Catalog asset names are
+    // content hashes. The public demo is served at a stable URL.
+    const file = path.join(out, "worker.mjs");
+    const source = fs.readFileSync(file, "utf8");
+    const marker = '"__AAS_RUNTIME_SHA256__"';
+    if (source.split(marker).length !== 2) throw Error("Expected one runtime marker");
+    const identity = crypto.createHash("sha256")
+      .update(source).update("\0")
+      .update(packed).update("\0")
+      .update(topics.bytes).update("\0")
+      .update(fs.readFileSync(path.join(__dirname, "wrangler.jsonc"))).update("\0")
+      .update(JSON.stringify(assetNames)).update("\0");
+    if (assetNames.includes("demo")) identity.update(fs.readFileSync(demo));
+    const runtimeDigest = identity.digest("hex");
+    const bytes = Buffer.from(source.replace(marker, JSON.stringify(runtimeDigest)));
+    fs.writeFileSync(file, bytes);
+    const receipt = path.join(out, "build-receipt.json");
+    const metadata = JSON.parse(fs.readFileSync(receipt, "utf8"));
+    fs.writeFileSync(receipt, JSON.stringify({ ...metadata, runtimeDigest }) + "\n");
+    // The limit applies to the uncompressed program and its modules together.
+    if (bytes.length + packed.length + topics.bytes.length > 64 * 1024 * 1024) {
+      throw Error("Workers uncompressed bundle size exceeded");
     }
   })
   .catch((e) => {

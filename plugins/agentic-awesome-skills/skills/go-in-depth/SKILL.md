@@ -5,6 +5,9 @@ risk: safe
 source: self
 source_type: self
 date_added: "2026-07-07"
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/4d1bba141bd1fb612479dfe22ef104b8a6862696/LICENSE-CONTENT"
+license_attribution: "Original guide submitted by Prince-1652 in PR #786. Applies to original AAS prose. Code and third-party material have separate terms."
 ---
 
 # Go In Depth

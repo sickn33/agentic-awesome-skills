@@ -10,6 +10,9 @@ date_added: "2026-10-23"
 author: WHOISABHISHEKADHIKARI
 tags: [seo, tool]
 tools: [codex]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/c97a13bc3929e4eab418eab381fface2fcbf7fb0/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #2118. Code and third-party material have separate terms."
 ---
 # Long-Tail Keyword Generator
 

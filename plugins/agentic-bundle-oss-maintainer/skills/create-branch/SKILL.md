@@ -1,11 +1,14 @@
 ---
 name: create-branch
 description: Create a git branch following Sentry naming conventions. Use when asked to "create a branch", "new branch", "start a branch", "make a branch", "switch to a new branch", or when starting new work on the default branch.
+license: Apache-2.0
 metadata:
   aas-argument-hint: '[optional description of the work]'
   aas-risk: critical
   aas-source: community
   aas-date-added: '2026-03-06'
+  aas-license-source: https://github.com/getsentry/skills/blob/360070a6ed7a7530ff1df26adb285807f4483ffa/LICENSE
+  aas-license-attribution: Adapted for AAS from getsentry/skills (plugins/sentry-skills/skills/create-branch/SKILL.md).
 ---
 
 # Create Branch

@@ -8,6 +8,9 @@ source_type: self
 date_added: "2026-09-27"
 author: googio
 tags: [mcp, web-search, news, scholar, research, citations]
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/cf8d66cbde7aa8cac59bddd4564d1ca2cafc5ccd/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1655. Code and third-party material have separate terms."
 ---
 
 # Serply Search MCP

@@ -10,6 +10,9 @@ author: WHOISABHISHEKADHIKARI
 tags: [sme, social-media, facebook, linkedin, tiktok, facebook-page, content-calendar, profile, cadence, brand-voice, csv, sql, notion]
 tools: []
 source_repo: WHOISABHISHEKADHIKARI/sme-ops-system-builder
+license: CC-BY-4.0
+license_source: "https://github.com/sickn33/agentic-awesome-skills/blob/1bd58ddfe21f8a2f716146e23c5f02e7172561a9/LICENSE-CONTENT"
+license_attribution: "Original AAS prose contributed in PR #1697. Code and third-party material have separate terms."
 ---
 
 # Social Media Setup

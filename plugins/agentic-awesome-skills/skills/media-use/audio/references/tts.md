@@ -1,10 +1,12 @@
 # Text To Speech
 
-`npx hyperframes tts` synthesizes locally with Kokoro. It does not accept a
+The engine requires `--allow-model-download` before starting the external CLI, which can download its own model. Use `--provider` on the command line for a hosted provider. A request file cannot grant this approval.
+
+`hyperframes tts` synthesizes locally with Kokoro. It does not accept a
 `--provider` or `--words` flag. For HeyGen audio plus word timestamps, use the
 bundled `heygen-tts.mjs` script below.
 
-> **Run the Preflight first — no credential is not a green light to silently use the local voice.** Before generating a voiceover, complete the sign-in **Preflight** (see `../../SKILL.md` → Preflight): run `npx hyperframes auth status`, recommend signing in, and **STOP for the user's choice** (sign in for HeyGen voices, or continue offline with local Kokoro). This applies to a one-off "generate a voiceover" request just as much as inside a full workflow.
+> Confirm the selected voice and provider. Use the approved account for hosted speech. Local synthesis requires no HeyGen login. If a provider is unavailable, stop and present the alternatives without changing providers.
 
 ## Narrating a HyperFrames docs video
 
@@ -36,19 +38,22 @@ Use another voice only for a documented reason, and write the reason down.
 
 ## Available routes
 
-Gemini is an explicit alternative to the automatic provider order below. A
+Gemini is an explicit alternative to the local default below. A
 request to use Gemini already chooses the provider; do not redirect that user
 to HeyGen sign-in. Read the Gemini section for its credential requirement.
 
-| Order | Provider          | Env trigger                                                               | Voice IDs                                                                                  | Word timestamps                           | Audio format         |
+| Order | Provider          | Selection / env trigger                                                   | Voice IDs                                                                                  | Word timestamps                           | Audio format         |
 | ----- | ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------- |
-| 1     | HeyGen (Starfish) | `$HEYGEN_ACCESS_TOKEN` / `$HEYGEN_API_KEY` / `~/.hyperframes/credentials` | UUIDs from `GET /v3/voices?engine=starfish`, or your cloned voice ids (`heygen-voice.mjs`) | **Yes** (`word_timestamps[]` in response) | mp3 → wav via ffmpeg |
-| 2     | ElevenLabs        | `$ELEVENLABS_API_KEY`                                                     | UUIDs from elevenlabs.io dashboard                                                         | No                                        | mp3 → wav via ffmpeg |
-| 3     | Kokoro-82M        | always (local fallback)                                                   | `am_michael`, `af_heart`, … (54 voices)                                                    | No                                        | wav direct           |
+| 1     | Kokoro-82M        | default local when `provider` is omitted (preinstalled CLI)               | `am_michael`, `af_heart`, … (54 voices)                                                    | No                                        | wav direct           |
+| 2     | HeyGen (Starfish) | explicit `--provider heygen`; `$HEYGEN_ACCESS_TOKEN` / `$HEYGEN_API_KEY` / `~/.hyperframes/credentials` | UUIDs from `GET /v3/voices?engine=starfish`, or your cloned voice ids (`heygen-voice.mjs`) | **Yes** (`word_timestamps[]` in response) | mp3 → wav via ffmpeg |
+| 3     | ElevenLabs        | explicit `--provider elevenlabs`; `$ELEVENLABS_API_KEY`                  | UUIDs from elevenlabs.io dashboard                                                         | No                                        | mp3 → wav via ffmpeg |
+| 4     | Gemini            | explicit `--provider gemini` (see Gemini section)                        | prebuilt/custom per model                                                                  | No                                        | wav direct           |
+
+Paid remote providers are selected only explicitly — a key/credential in the environment never switches TTS away from local Kokoro on its own. Script helpers call `npx --no-install`; set `MEDIA_USE_ALLOW_NPX_FETCH=1` to allow package fetch, and `MEDIA_USE_ALLOW_MODEL_DOWNLOAD=1` to allow model downloads (otherwise a cached model is expected).
 
 ```bash
 # Local Kokoro CLI
-npx hyperframes tts "Welcome to HyperFrames" -o narration.wav
+hyperframes tts "Welcome to HyperFrames" -o narration.wav
 ```
 
 ## Self-contained HeyGen (no CLI) — `scripts/heygen-tts.mjs`
@@ -68,10 +73,10 @@ project `.env` (auto-loaded, walks up ≤5 dirs) → an API key saved in
 `X-HeyGen-Source: cli`. The server decides HyperFrames eligibility and charges;
 explicit API keys use API billing. An expired or foreign OAuth session gives way
 to an env key; without one it stops rather than selecting a saved API key, with
-a hint to run `npx hyperframes auth refresh`.
+a hint to run `hyperframes auth refresh`.
 
 ```bash
-# Only needed if you haven't run `npx hyperframes auth login`:
+# Only needed if you haven't run `hyperframes auth login`:
 export HEYGEN_API_KEY=...   # or put it in a project .env
 
 # Synthesize + capture word timestamps in one call (skips a Whisper pass)
@@ -203,7 +208,7 @@ Default `af_heart`. Curated picks:
 | Documentation     | `bf_emma`, `bm_george` |
 | Casual / social   | `af_heart`, `af_sky`   |
 
-Run `npx hyperframes tts --list` for the bundled set.
+Run `hyperframes tts --list` for the bundled set.
 
 ## Multilingual (Kokoro voice prefix → language)
 
@@ -222,8 +227,8 @@ The first letter of a Kokoro voice ID picks the phonemizer language; `--lang` ov
 | `z`    | Mandarin             |
 
 ```bash
-npx hyperframes tts "La reunión empieza a las nueve" --voice ef_dora
-npx hyperframes tts "Today is a nice day" --voice af_heart
+hyperframes tts "La reunión empieza a las nueve" --voice ef_dora
+hyperframes tts "Today is a nice day" --voice af_heart
 ```
 
 Valid `--lang` codes (only needed to override the voice's auto-detected language): `en-us`, `en-gb`, `es`, `fr-fr`, `hi`, `it`, `pt-br`, `ja`, `zh`.
@@ -255,4 +260,4 @@ When `--words <path>` is passed to a HeyGen call, the file is written in the sam
 ]
 ```
 
-For ElevenLabs / Kokoro, run `npx hyperframes transcribe narration.wav --model small.en` to get the same shape.
+For ElevenLabs / Kokoro, run `hyperframes transcribe narration.wav --model small.en` to get the same shape.

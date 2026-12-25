@@ -43,6 +43,19 @@ const catalog = { skills: [
   { id: "e-unknown", category: "uncategorized", searchTokens: [], tags: [], risk: "unknown" },
 ].map((skill) => ({ name: skill.id, description: "", triggers: [], ...skill })) };
 
+test("retired filters and intersecting technology tags keep a single primary category and result", () => {
+  const fixture = { skills: [
+    { ...catalog.skills[0], category: "animation", formerCategory: "media", tags: ["tech-blender", "tech-unity"] },
+    { ...catalog.skills[1], category: "audio", formerCategory: "media", tags: ["tech-unity"] },
+    { ...catalog.skills[2], category: "animation", tags: ["tech-blender"] },
+  ] };
+  assert.deepEqual(searchSkills(fixture, {}).categoryCounts, { animation: 2, audio: 1 });
+  assert.equal(searchSkills(fixture, { categories: ["media"] }).totalMatches, 2);
+  const result = searchSkills(fixture, { categories: ["animation", "media"], tags: ["tech-blender", "tech-unity"] });
+  assert.equal(result.totalMatches, 1);
+  assert.equal(result.results[0].categoryFacet, "animation");
+});
+
 test("any preserves broad retrieval; all requires separate query terms without a fabricated phrase token", () => {
   assert.deepEqual(searchSkills(catalog, { query: "postgres migration" }).results.map((s) => s.id), ["a-migration", "b-postgres", "d-database"]);
   const all = searchSkills(catalog, { query: "postgres migration", matchMode: "all" });
@@ -209,9 +222,21 @@ test("PostgreSQL topic alternatives discover body-only matches and exhaust deter
   assert.deepEqual(pages.map(withoutTopicPriority), reordered.map(withoutTopicPriority));
   assert.ok(pages.some(({ id }) => id === "azure-resource-manager-postgresql-dotnet"));
   assert.ok(pages.some(({ id }) => id === "database-migration"));
-  const legacy = new Set([input.query, ...input.relatedTopics].flatMap((query) =>
-    searchSkills(bundledCatalog, { query, matchMode: "all", limit: 50 }).results.map(({ id }) => id)));
-  assert.ok(!legacy.has("database-migration"));
+  const metadata = new Set();
+  for (const query of [input.query, ...input.relatedTopics]) {
+    let cursor = 0;
+    do {
+      const page = searchSkills(bundledCatalog, { query, matchMode: "all", limit: 50, cursor });
+      for (const row of page.results) metadata.add(row.id);
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+  }
+  // The ADR template uses PostgreSQL as an illustration. The migration
+  // guide targets PostgreSQL explicitly in catalogs with technology facets.
+  assert.ok(pages.some(({ id }) => id === "architecture-decision-records"));
+  assert.ok(!metadata.has("architecture-decision-records"));
+  const migration = pages.find(({ id }) => id === "database-migration");
+  assert.equal(metadata.has(migration.id), migration.tags.includes("tech-postgresql"));
   assert.ok(!pages.some(({ id }) => id === "css-custom-property-invalid-values"));
 });
 
@@ -411,6 +436,48 @@ test("discovery catalog results expose endpoint availability and paginate the ac
   assert.equal(searchSkills(catalog, input).availableMatches, 3);
   assert.throws(() => getSkill(endpoint, "b-postgres"), { code: "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT" });
   assert.throws(() => getSkill(endpoint, "missing"), { code: "AAS_SKILL_NOT_FOUND" });
+});
+
+test("technology counts include discovery entries without exposing their tags or changing author filters", () => {
+  const { discoverySkill } = require("../../../apps/core-remote/reviewed.cjs");
+  const { indexTopicFields } = require("../../lib/aas-v1/topic-index");
+  const enabled = new Set(["readable"]);
+  const rows = ["hidden", "readable"].map((id) => ({
+    id, name: id, category: "animation", description: "Blender",
+    tags: ["tech-blender", "tech-python", "studio"], triggers: ["motion"],
+    searchTokens: ["blender"],
+  }));
+  const index = new Map();
+  rows.forEach((row, i) => indexTopicFields(index, i, { metadata: [row.description] }));
+  const endpoint = {
+    skills: [rows[1]], discoveryCatalog: { skills: rows.map((row) => discoverySkill(row, enabled)) },
+  };
+  const filters = { categories: ["animation"], tags: ["tech-blender", "tech-python"] };
+  for (const options of [{}, ...["any", "all", "topic"].map((matchMode) => ({ matchMode, query: "Blender" }))]) {
+    const input = { ...filters, ...options };
+    const page = searchSkills(endpoint, input, index);
+    assert.equal(page.catalogTotalMatches, 2);
+    assert.equal(page.availableMatches, 1);
+    assert.deepEqual(page.results.map((r) => r.id), ["hidden", "readable"]);
+    assert.deepEqual(page.results[0].tags, []);
+    assert.deepEqual(page.results[0].triggers, []);
+    assert.equal(page.results[0].availability.contentAvailable, false);
+    assert.equal(Object.hasOwn(page.results[0], "topicFilterTags"), false);
+    const readable = searchSkills(endpoint, { ...input, availableOnly: true }, index);
+    assert.equal(readable.catalogTotalMatches, 2);
+    assert.equal(readable.totalMatches, 1);
+    assert.deepEqual(readable.results.map((r) => r.id), ["readable"]);
+  }
+  assert.equal(searchSkills(endpoint, { tags: ["studio"] }).totalMatches, 1);
+  assert.equal(searchSkills(endpoint, { tags: ["tech-blender", "studio"] }).totalMatches, 1);
+  assert.throws(() => getSkill(endpoint, "hidden"), { code: "AAS_SKILL_UNAVAILABLE_ON_ENDPOINT" });
+});
+
+test("a missed technology filter suggests how to find the exact slug", () => {
+  const page = searchSkills(catalog, { tags: ["tech-next-js"] });
+  assert.equal(page.totalMatches, 0);
+  assert.match(page.nextStep, /copy.*tech-.*tags/i);
+  assert.doesNotMatch(searchSkills(catalog, { tags: ["not-a-technology"] }).nextStep, /tech-/);
 });
 
 test("topic results identify query and alternative matches with normalized topic strings", () => {
