@@ -168,9 +168,10 @@ class DocumentationConsistency(unittest.TestCase):
         advisory = yaml.load((ROOT / '.github/workflows/skillspector-advisory.yml').read_text(), Loader=yaml.BaseLoader)
         expected = {
             'source-prerequisites': ['pr-policy'],
+            'source-worker': ['source-prerequisites'],
             'source-test': ['source-prerequisites'],
             'source-web': ['source-prerequisites'],
-            'source-validation': ['pr-policy', 'source-prerequisites', 'source-test', 'source-web'],
+            'source-validation': ['pr-policy', 'source-prerequisites', 'source-worker', 'source-test', 'source-web'],
             'pr-evidence': ['pr-policy'],
             'artifact-preview': ['pr-policy', 'source-validation'],
         }

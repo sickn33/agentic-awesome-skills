@@ -125,7 +125,7 @@ assert.equal(metadata.jobs["artifact-preview"].if,
   "metadata fallback must verify the artifact only for a needed and successful technical plan");
 assert.deepEqual(ci.on.pull_request.types, ["opened", "synchronize", "reopened"]);
 assert.deepEqual(metadata.on.pull_request.types, ["edited", "ready_for_review", "converted_to_draft"]);
-const technicalJobs = ["source-prerequisites", "source-test", "source-web", "source-validation", "artifact-preview"];
+const technicalJobs = ["source-prerequisites", "source-worker", "source-test", "source-web", "source-validation", "artifact-preview"];
 assert.deepEqual(Object.keys(metadata.jobs), ["pr-policy", "pr-evidence", "technical-plan", ...technicalJobs]);
 assert.equal(metadata.concurrency["cancel-in-progress"], false, "metadata corrections must not cancel first technical execution");
 for (const name of technicalJobs) {
@@ -158,7 +158,18 @@ test("shared Core changes exercise the compiled Worker before source validation 
   assert.match(plan.run, /worker=.*any\(\.paths\[\]/);
   assert.ok(steps.findIndex((step) => step.run?.includes("--prerequisites")) < steps.indexOf(plan));
   assert.ok(steps.indexOf(plan) < steps.indexOf(worker));
-  assert.equal(worker.if, "steps.plan.outputs.worker == 'true'");
+  assert.equal(worker.if, "steps.plan.outputs.worker == 'true' && steps.plan.outputs.test != 'true'");
+  for (const workflow of [ci, metadata]) {
+    const lane = workflow.jobs["source-worker"];
+    assert.equal(workflow.jobs["source-prerequisites"].outputs.worker, "${{ steps.plan.outputs.worker == 'true' && steps.plan.outputs.test == 'true' }}");
+    assert.equal(lane.needs, "source-prerequisites");
+    assert.equal(lane.if, "needs.source-prerequisites.outputs.worker == 'true'");
+    assert.ok(workflow.jobs["source-validation"].needs.includes("source-worker"));
+    assert.equal(lane.steps[0].with.ref, '${{ github.event.pull_request.head.sha }}');
+    assert.equal(lane.steps[0].with["persist-credentials"], false);
+    assert.match(commands(lane), /npm ci --ignore-scripts[\s\S]*ci_component_lanes\.cjs apply/);
+    assert.deepEqual(lane.steps.at(-1), Object.fromEntries(Object.entries(worker).filter(([key]) => key !== "if")));
+  }
   assert.equal(worker["continue-on-error"], undefined);
   assert.match(worker.run, /npm ci --ignore-scripts[^\n]*\n\s*npm run build\s+npm test/);
 });
@@ -192,11 +203,12 @@ test("dedicated PR jobs use the generated exact-head preview and preserve the fa
 test("source-validation accepts only passing required lanes and skipped unplanned lanes", () => {
   const job = ci.jobs["source-validation"];
   assert.match(job.if, /always\(\)/);
-  assert.deepEqual(job.needs, ["pr-policy", "source-prerequisites", "source-test", "source-web"]);
+  assert.deepEqual(job.needs, ["pr-policy", "source-prerequisites", "source-worker", "source-test", "source-web"]);
   const gate = job.steps[0];
   const full = {
     POLICY_RESULT: "success",
     PREREQUISITES_RESULT: "success",
+    WORKER_PLANNED: "true", WORKER_RESULT: "success",
     TEST_PLANNED: "true",
     TEST_RESULT: "success",
     WEB_PLANNED: "true",
@@ -210,13 +222,16 @@ test("source-validation accepts only passing required lanes and skipped unplanne
   assert.equal(evaluate({ TEST_PLANNED: "false", TEST_RESULT: "skipped" }), 0);
   assert.equal(evaluate({ TEST_PLANNED: "false", WEB_PLANNED: "false", TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
   assert.equal(evaluate({ IS_TRUSTED_CANONICAL_SYNC_PR: "true", TEST_PLANNED: "", WEB_PLANNED: "",
-    TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
+    WORKER_RESULT: "skipped", TEST_RESULT: "skipped", WEB_RESULT: "skipped" }), 0);
   for (const result of ["failure", "cancelled", "skipped", ""]) {
-    for (const key of ["POLICY_RESULT", "PREREQUISITES_RESULT", "TEST_RESULT", "WEB_RESULT"]) {
+    for (const key of ["POLICY_RESULT", "PREREQUISITES_RESULT", "WORKER_RESULT", "TEST_RESULT", "WEB_RESULT"]) {
       assert.equal(evaluate({ [key]: result }), 1, `${key}=${result}`);
     }
   }
   assert.equal(evaluate({ TEST_PLANNED: "false" }), 1);
+  assert.equal(evaluate({ WORKER_PLANNED: "false", WORKER_RESULT: "skipped" }), 0);
+  assert.equal(evaluate({ WORKER_PLANNED: "false" }), 1);
+  assert.equal(evaluate({ WORKER_PLANNED: "" }), 1);
   assert.equal(evaluate({ WEB_PLANNED: "" }), 1);
 });
 

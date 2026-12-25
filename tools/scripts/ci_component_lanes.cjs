@@ -39,7 +39,7 @@ function sealPreview(directory) {
   write(directory, "preview.json", { ...identity(), digest: patchDigest(directory) });
 }
 
-async function runLane(directory, lane, output) {
+function applyPreview(directory) {
   const preview = read(directory, "preview.json");
   requireIdentity(preview);
   if (preview.digest !== patchDigest(directory)) throw new Error("Component preview bytes changed");
@@ -48,7 +48,10 @@ async function runLane(directory, lane, output) {
   }
   const patch = path.join(directory, "preview.patch");
   if (fs.statSync(patch).size) execFileSync("git", ["apply", "--binary", "--whitespace=nowarn", patch], { stdio: "inherit" });
+}
 
+async function runLane(directory, lane, output) {
+  applyPreview(directory);
   const { executeCheckAsync } = require("./maintenance_validate.cjs");
   const result = await executeCheckAsync(process.cwd(), lane);
   fs.mkdirSync(output, { recursive: true });
@@ -82,6 +85,7 @@ function complete(directory) {
 if (require.main === module) {
   const [command, directory, output] = process.argv.slice(2);
   Promise.resolve().then(() => {
+    if (command === "apply") return applyPreview(directory);
     if (command === "seal") return sealPreview(directory);
     if (command === "complete") return complete(directory);
     if (command === "test" || command === "web") return runLane(directory, command, output);

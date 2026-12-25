@@ -187,6 +187,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: pr-policy
     outputs:
+      worker: ${{ steps.plan.outputs.worker == 'true' && steps.plan.outputs.test == 'true' }}
       test: ${{ steps.plan.outputs.test }}
       web: ${{ steps.plan.outputs.web }}
       preview_manifest_digest: ${{ steps.preview_manifest.outputs.manifest_digest }}
@@ -261,7 +262,7 @@ jobs:
           ))"' .tmp/pr-source/component-validation.json >> "$GITHUB_OUTPUT"
 
       - name: Build and test the compiled AAS Core Worker against the fresh preview
-        if: steps.plan.outputs.worker == 'true'
+        if: steps.plan.outputs.worker == 'true' && steps.plan.outputs.test != 'true'
         working-directory: apps/core-remote
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
@@ -335,6 +336,45 @@ jobs:
           path: ${{ runner.temp }}/pr-preview
           if-no-files-found: error
           retention-days: 1
+
+  source-worker:
+    needs: source-prerequisites
+    if: needs.source-prerequisites.outputs.worker == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install lane dependencies
+        run: npm ci --ignore-scripts --audit=false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: pr-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-preview
+
+      - name: Apply the verified preview
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/scripts/ci_component_lanes.cjs apply "$RUNNER_TEMP/pr-preview"
+
+      - name: Build and test the compiled AAS Core Worker against the fresh preview
+        working-directory: apps/core-remote
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm test
 
   source-test:
     needs: source-prerequisites
@@ -479,7 +519,7 @@ jobs:
   source-validation:
     if: always() && (github.event_name == 'pull_request' || inputs.canonical_sync_pr == true)
     runs-on: ubuntu-24.04
-    needs: [pr-policy, source-prerequisites, source-test, source-web]
+    needs: [pr-policy, source-prerequisites, source-worker, source-test, source-web]
     outputs:
       preview_manifest_digest: ${{ steps.preview_manifest.outputs.manifest_digest }}
     steps:
@@ -487,6 +527,8 @@ jobs:
         env:
           POLICY_RESULT: ${{ needs.pr-policy.result }}
           PREREQUISITES_RESULT: ${{ needs.source-prerequisites.result }}
+          WORKER_PLANNED: ${{ needs.source-prerequisites.outputs.worker }}
+          WORKER_RESULT: ${{ needs.source-worker.result }}
           TEST_PLANNED: ${{ needs.source-prerequisites.outputs.test }}
           WEB_PLANNED: ${{ needs.source-prerequisites.outputs.web }}
           TEST_RESULT: ${{ needs.source-test.result }}
@@ -496,8 +538,9 @@ jobs:
           test "$POLICY_RESULT" = success
           test "$PREREQUISITES_RESULT" = success
           if [ "$IS_TRUSTED_CANONICAL_SYNC_PR" = true ]; then
-            test "$TEST_RESULT:$WEB_RESULT" = skipped:skipped
+            test "$WORKER_RESULT:$TEST_RESULT:$WEB_RESULT" = skipped:skipped:skipped
           else
+            case "$WORKER_PLANNED:$WORKER_RESULT" in true:success|false:skipped) ;; *) exit 1 ;; esac
             case "$TEST_PLANNED:$TEST_RESULT" in true:success|false:skipped) ;; *) exit 1 ;; esac
             case "$WEB_PLANNED:$WEB_RESULT" in true:success|false:skipped) ;; *) exit 1 ;; esac
           fi
