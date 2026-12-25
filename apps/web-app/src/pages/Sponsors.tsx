@@ -1,6 +1,7 @@
 import { informationMetadata } from '../utils/pageMetadata.js';
 import { useEffect } from 'react';
 import { ThordataSponsor } from '../components/ThordataSponsor';
+import { CrawlbaseSponsor } from '../components/CrawlbaseSponsor';
 import pages from '../data/informationPages.json';
 import { usePageMeta } from '../hooks/usePageMeta';
 import './Sponsors.css';
@@ -38,6 +39,7 @@ export default function Sponsors(): React.ReactElement {
         <div className="sponsors-support__links">{support.links.map((link) => <a key={link.href} href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}</div>
       </div>
       <ThordataSponsor placement="Sponsors" />
+      <CrawlbaseSponsor placement="Sponsors" />
     </section>
     <section aria-labelledby="sponsors-heading">
       <div className="sponsors-section-heading">

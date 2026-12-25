@@ -194,6 +194,10 @@ test("CI workflows reuse trusted preflight safely while merge_batch continues to
     assert.equal(checkouts.length, 1);
     assert.equal(checkouts[0].with.ref, "${{ github.event.pull_request.base.sha }}");
     assert.equal(checkouts[0].with["persist-credentials"], false);
+    assert.equal(checkouts[0].with["fetch-depth"], 0);
+    assert.equal(checkouts[0].with["sparse-checkout-cone-mode"], false);
+    assert.equal(checkouts[0].with["sparse-checkout"].trim(), "/*\n!/plugins/");
+    assert.equal(checkouts[0].with.filter, undefined);
     assert.equal(evidence.env.PR_HEAD_SHA, "${{ github.event.pull_request.head.sha }}");
     assert.equal(evidence.env.PR_BASE_SHA, checkouts[0].with.ref);
     const fetch = evidence.steps.find((step) => step.name === "Fetch base branch");
