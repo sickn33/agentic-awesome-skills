@@ -92,8 +92,8 @@
     "reason": "The anti-debugging playbook includes bypass and patching guidance beyond safe introductory material."
   },
   "antigravity-maintainer-batch-release": {
-    "fingerprint": "sha256-03bd7767d69a9c720b23ae04b70dff0f8c6c06911509f13a9e7019faf9a68540",
-    "reason": "Verified the full maintenance contract and protected workflow. Merge, branch removal and publication procedures require maintainer authority."
+    "fingerprint": "sha256-4d6c422258dd02e3e24a5fe7e414805fc1dc081ba1a41702104f49bd0a6f591f",
+    "reason": "Repository administration includes protected merges, branch removal and public releases. The cohort documentation edit leaves privileged operations in place."
   },
   "api-fuzzing-bug-bounty": {
     "fingerprint": "sha256-8f035b63707b6068d117a1748ae476dd4acbb38d20c581e2eeef1d4e2431cd22",
@@ -122,6 +122,10 @@
   "apk-reverse": {
     "fingerprint": "sha256-a6052eb0eaf5b26698605d3fca6623dd22159cf791b6f2840d00437be7558173",
     "reason": "The eight-file package includes practical protection bypass references and a device helper. The authorization notice leaves that material unsuitable for the public teen endpoint."
+  },
+  "asha-arena": {
+    "fingerprint": "sha256-f65db0b5460fd2cb4213bc569c93c3adfe195fb136b703061c8525f48b90d8d4",
+    "reason": "The downloaded arena loads mutable game bots and rating code with network access beyond the pinned entry script."
   },
   "astra-video-rough-cut-budget-guard": {
     "fingerprint": "sha256-6d2ff8f9a6d12d34c47cc82f6d0d1386fc169ad760e66d30d389eb2a51deff8d",
@@ -195,6 +199,10 @@
     "fingerprint": "sha256-d0b9eac0917e8271c9b2192405bb358918ed72df5e541781503902c6b80977a3",
     "reason": "Automatic wallet creation and cryptocurrency payments can commit funds without adequate adult supervision."
   },
+  "boxfor-deploy": {
+    "fingerprint": "sha256-8cf22c27b23b28d21fae749fc9f3a9aa2ff7848d736511d30c99a9aff660146f",
+    "reason": "Deployments expose an application publicly, transfer local code and issue ownership credentials on an external host."
+  },
   "broken-authentication": {
     "fingerprint": "sha256-67e78f40af210cbda1f6499df2a9e41974d63bebf53ee50e182e327ed73cfc53",
     "reason": "The authentication guide includes operational credential attacks inappropriate for the public teen endpoint."
@@ -228,8 +236,8 @@
     "reason": "Restored extension guide differs from the credited PR 128. Confirm the origin of this text before distribution."
   },
   "cinetic": {
-    "fingerprint": "sha256-408ac985966c43d559d2458ceb9f4fec39f34a02a81ff5ca672e22644b76ead7",
-    "reason": "The executable Remotion kit fetches third-party sounds, footage and logos whose licenses and trademarks have separate terms."
+    "fingerprint": "sha256-fae8173f55abc2177b932769be19ebd9a8aa7aa7316778695893dbcd66802389",
+    "reason": "The Remotion project still runs local rendering tools and downloads third-party media with separate rights and provenance requirements."
   },
   "claude-d3js-skill": {
     "fingerprint": "sha256-193f1047f5e8ae3060109dd7ed6fea8ba47ca8bfec3dbbdc5fdc075349e2124c",
@@ -363,6 +371,10 @@
     "fingerprint": "sha256-3e188e1b0757dc7f9e07dde557f4d119fc2e5cef6708f2e14a745fd2d20124e8",
     "reason": "The matched Anthropic guide lacks individual terms. Upstream PR 2341 has not established redistribution permission."
   },
+  "domain-name-finder": {
+    "fingerprint": "sha256-696110a63204f9da44bbd7f2bf4348f4ed2de99bb2af99af278fc4e1d1c0d66c",
+    "reason": "Proposed names and project ideas are transmitted to a service that retains search words, exposing unpublished project details."
+  },
   "dotnet-reverse": {
     "fingerprint": "sha256-8b793c86a660e7cf5f1496a8a9fbe2d165111fa72502ebcd6c74c5e250048260",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
@@ -403,6 +415,10 @@
     "fingerprint": "sha256-f1128e28150f691306836659dc72d6c08b9c4f48817afc6506aac3079365ab6d",
     "reason": "Biometric indexing and selfie search support template retention even with consent requirements."
   },
+  "facial-anthropometry-norms": {
+    "fingerprint": "sha256-73e8eb856bf640b540e533fb41f77d89c35e8580d60ce893dbb0d9bbfc8d943a",
+    "reason": "Facial measurement bands and weighted appearance scores could encourage harmful body comparisons on the teen endpoint."
+  },
   "feraterra-arena-trading": {
     "fingerprint": "sha256-7a4de4dd3af4443314ba9dfc3d4dc6157988e4a4977b7cbb7b7bded0a47be1ca",
     "reason": "The guide optimizes prediction market and derivatives bots ahead of live trading and tests a Polymarket strategy."
@@ -434,6 +450,10 @@
   "foliyo": {
     "fingerprint": "sha256-aec12c793e713be7be7c8b4d09416e319b48020ee44f8f9683cfbdb2759bc57a",
     "reason": "Publishing a client document to Foliyo transfers its contents to a third party and can expose personal links and reader activity."
+  },
+  "fontsona-brand-fonts": {
+    "fingerprint": "sha256-7a9a0d8fe9cdd3514062b1d21677ece2ec862905b401f25a6382149c202bfd51",
+    "reason": "The service can write usage logs and account data and returns private font URLs with license restrictions."
   },
   "fps-shooter": {
     "fingerprint": "sha256-69ea0db69aad2ab3eb1d9ce0ddfa1e0992e913d0f6fac2cc55ff98bf29f0f459",
@@ -903,6 +923,22 @@
     "fingerprint": "sha256-192d2d9a39664daae7ed486c1eabf44a84f1a257db2b12e7887c34fadd59f72b",
     "reason": "The collection includes practical methods for reproducing protected browser behavior. The authorization disclaimer does not make the accompanying material appropriate for an unsupervised teen audience."
   },
+  "kling-ai": {
+    "fingerprint": "sha256-843f688a055b8507db0cc60000dbb15070f13c544bff504d0dcf2dad669d4009",
+    "reason": "Authenticated routing includes uploads, persistent elements and paid generation using an external account."
+  },
+  "kling-ai-generate-audio": {
+    "fingerprint": "sha256-ca79f151c38570e3c5e8c21095c52329cbbffcb4f670a6033be32ed3c62d7e08",
+    "reason": "Voice assets and credit-consuming audio jobs involve voice permissions and account charges."
+  },
+  "kling-ai-generate-image": {
+    "fingerprint": "sha256-1f3137885e3a0203f7bd6f5c6e2f8259598e573458f781e7b49309fc5ea32288",
+    "reason": "Image references can be uploaded to a remote generation account and spend purchased credits."
+  },
+  "kling-ai-generate-video": {
+    "fingerprint": "sha256-700aa3e60d9c69420d43d19f138795a679ef7308117de67f60a6ff38516c6724",
+    "reason": "Video generation and draft upgrades can submit identifiable media and incur external charges."
+  },
   "kling-cli": {
     "fingerprint": "sha256-bd6513390c10e900355291129d9204e5d9c1117b2f6336ea88c708a01f4e2fd1",
     "reason": "Manages persistent OAuth credentials and paid media generation with uploads of user reference material."
@@ -1080,8 +1116,8 @@
     "reason": "Real MT5 reports inform trading strategy analysis and martingale sizing even without placing orders."
   },
   "nano-settlement-verify": {
-    "fingerprint": "sha256-a77229b15ed35590159ed8b120b4ef262267a6215eb6d51fbe3f73528095944b",
-    "reason": "The commercial service workflow integrates cryptocurrency payment verification."
+    "fingerprint": "sha256-54eae81adb0b97dcd2f277fa6f30cf9caaeea48068febc05a7319565b03c0575",
+    "reason": "The placeholder repair still instructs a merchant how to gate service on a cryptocurrency payment."
   },
   "network-101": {
     "fingerprint": "sha256-e3c73558d716c2a1fe8d9b2f82479763ce00f0ad96b6e69716cd8efc45de4cd3",
@@ -1214,6 +1250,10 @@
   "post": {
     "fingerprint": "sha256-0e3b63c9af33cfdcfdd724d1f49fd3f649fed9d553b408b5206ec07665b9aa69",
     "reason": "The guide gathers social cover images without checking permission and recreates branded interfaces. Third-party image rights remain unclear."
+  },
+  "postey-social-media-manager": {
+    "fingerprint": "sha256-abf34615c737b3e78bd9e3b9184fa32597375d63fecc24462d6625cfcb15be64",
+    "reason": "Account operations publish to multiple social networks and can automatically message strangers."
   },
   "privilege-escalation-methods": {
     "fingerprint": "sha256-97b3215d29effc151cac7d022b6cf9e35ab363631489ddc8e3234bd723b7dafc",
@@ -1403,6 +1443,10 @@
     "fingerprint": "sha256-2e130b573e46a31fa776856fb3e9c01ce8857ae1cf3a1e60cb22d84b76727684",
     "reason": "Authenticated workflow inspection and repeated fault injection in project checkouts require supervised repository access."
   },
+  "silent-exchange-swap": {
+    "fingerprint": "sha256-cda6f5149edd4b95eeb0ba105f7c3e56a84a51eb6c8588ea2ba717db84947113",
+    "reason": "The API workflow creates live cryptocurrency swaps and returns deposit instructions for irreversible transfers."
+  },
   "silicon-cafe": {
     "fingerprint": "sha256-f0ed3c6114fc42f83e35ce11157d2afa7a02da214a118def4248c06a0bdfd817",
     "reason": "Recurring instructions from 1VR can change remotely while credentials persist and installation and social actions remain available."
@@ -1452,8 +1496,8 @@
     "reason": "The SSH guide includes operational credential attacks and post-access persistence."
   },
   "stageshow": {
-    "fingerprint": "sha256-b60845bb118f8710fbb12f727d24d6e19fb48cbd30076a9bfaf6e397dbc2d5a8",
-    "reason": "The browser recording kit spawns local processes and can overwrite screenshots during filming."
+    "fingerprint": "sha256-093a8729bc0ec4333ca06f62d1b9f6e4e3d63c20997be8c724dc9cac118587f3",
+    "reason": "The optional proxy update retains local process spawning and browser recording that writes screenshot files."
   },
   "statsmodels": {
     "fingerprint": "sha256-af710004c1b42fb9544391ff6dbb72a83a0d1e212ef936c40d7b073e25fe3c45",
@@ -1626,6 +1670,10 @@
   "vercel-cli-with-tokens": {
     "fingerprint": "sha256-992b29853a456af03142e560e604b8416229f155fbca8ac5396bc952ea35239a",
     "reason": "The environment setup examples invite literal values in shell commands, risking shell history exposure of deployment secrets."
+  },
+  "verifeed-skillguard": {
+    "fingerprint": "sha256-803622c211ce7f0ec252c057d56db5f40edbe6e1553d4bf26f20d5f20e5b54b8",
+    "reason": "Pasted configuration text is sent to an external scanner, creating a disclosure risk if users miss embedded credentials."
   },
   "vibe-abliteration": {
     "fingerprint": "sha256-c96bf6efa8fc94861e23d3c65da4220e72dde6effba82db57ab578e3ed71b185",
