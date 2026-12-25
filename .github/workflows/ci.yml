@@ -615,7 +615,12 @@ jobs:
           # The pull request is read as Git objects, never as the job checkout.
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
-          filter: blob:none
+          # Only omit generated plugin replicas. The checkout action applies
+          # blob filtering automatically when sparse checkout is enabled.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/plugins/
           persist-credentials: false
 
       - name: Set up Python
