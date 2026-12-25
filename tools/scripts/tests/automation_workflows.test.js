@@ -111,7 +111,7 @@ assert(catalogBootstrap.indexOf("npm ci --ignore-scripts") < catalogBootstrap.in
 for (const [name, job] of Object.entries(ci.jobs)) {
  for (const step of job.steps || []) {
   if (!(step.uses || '').startsWith('actions/checkout@')) continue;
-  if (step.with?.['fetch-depth'] === 0) assert.equal(step.with.filter, 'blob:none', name + ': retain full history without eager historical blobs');
+  if (step.with?.['fetch-depth'] === 0 && !step.with['sparse-checkout']) assert.equal(step.with.filter, 'blob:none', name + ': retain full history without eager historical blobs');
   if (step.with?.['sparse-checkout']) assert.equal(step.with.filter, undefined, 'filter must not override sparse checkout');
  }
 }
@@ -428,4 +428,24 @@ test("a failed, skipped or cancelled lane blocks publication", () => {
   assert.equal(trustedRun(run, expected), true);
   assert.equal(trustedRun({ ...run, conclusion: "failure" }, expected), false);
   assert.equal(trustedRun({ ...run, status: "in_progress", conclusion: null }, expected), false);
+});
+
+test("policy keeps complete history and isolates protected tooling from PR files", () => {
+  for (const workflow of [ci, metadata]) {
+    const policy = workflow.jobs["pr-policy"];
+    const checkouts = policy.steps.filter(step => step.uses?.startsWith("actions/checkout@"));
+    assert.equal(checkouts.length, 2);
+    const [full, sparse] = checkouts;
+    assert.equal(full.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true' || startsWith(github.head_ref, 'release/v')");
+    assert.equal(sparse.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && !startsWith(github.head_ref, 'release/v')");
+    assert.equal(full.with["sparse-checkout"], undefined);
+    assert.equal(sparse.with["sparse-checkout"], "tools\nskills\n");
+    for (const step of checkouts) {
+      assert.equal(step.with["fetch-depth"], 0);
+      assert.equal(step.with["persist-credentials"], false);
+    }
+    const intake = policy.steps.find(step => step.id === "intake").run;
+    assert.match(intake, /worktree add --detach --no-checkout .*github.event.pull_request.base.sha/);
+    assert.match(intake, /sparse-checkout set --cone tools\s+git -C "\$trusted_root" checkout --detach .*github.event.pull_request.base.sha/);
+  }
 });

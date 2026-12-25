@@ -38,10 +38,21 @@ jobs:
         run: |-
           echo "PR base changed: update the source branch to trigger fresh validation before merging."
           exit 1
+      # Release and canonical reproduction inspect the complete working tree.
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true' || startsWith(github.head_ref, 'release/v')
         with:
           fetch-depth: 0
           filter: blob:none
+          persist-credentials: false
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        if: env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && !startsWith(github.head_ref, 'release/v')
+        with:
+          fetch-depth: 0
+          # Cone mode includes root manifests. Intake reads other paths by Git object ID.
+          sparse-checkout: |
+            tools
+            skills
           persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
@@ -56,7 +67,9 @@ jobs:
         if: github.event_name == 'pull_request' && env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true'
         run: |
           trusted_root="$RUNNER_TEMP/pr-policy-main"
-          git worktree add --detach "$trusted_root" "${{ github.event.pull_request.base.sha }}"
+          git worktree add --detach --no-checkout "$trusted_root" "${{ github.event.pull_request.base.sha }}"
+          git -C "$trusted_root" sparse-checkout set --cone tools
+          git -C "$trusted_root" checkout --detach "${{ github.event.pull_request.base.sha }}"
           npm ci --ignore-scripts --prefix "$trusted_root" --audit=false
           NODE_PATH="$trusted_root/node_modules" node "$trusted_root/tools/scripts/pr_preflight.cjs" \
             --repo "$GITHUB_WORKSPACE" \
