@@ -10,6 +10,7 @@ const { ISOLATED_COHORT, RUN_PYTHON_SCRIPT, runIsolatedCohort, runNodeCommandAsy
 
 test("reviewed groups belong to the local inventory only", () => {
   const { local, network } = discoverTestCommands();
+  assert.equal(new Set(ISOLATED_COHORT).size, ISOLATED_COHORT.length, "each group gets one slot");
   for (const file of ISOLATED_COHORT) {
     assert(local.some(args => args.at(-1) === file));
     assert(!network.some(args => args.at(-1) === file));
