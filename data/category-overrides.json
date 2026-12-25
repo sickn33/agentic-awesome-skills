@@ -13,6 +13,7 @@
     "3d-science-shorts": "video",
     "3d-ui": "design",
     "3d-web-experience": "frontend",
+    "3dstudio-ai-render": "3d-modeling",
     "60fps-animation": "animation",
     "a2a": "graphic-design",
     "a2a-card-lint": "ai-agents",
@@ -79,6 +80,7 @@
     "agent-reels": "video",
     "agent-self-scheduling": "automation",
     "agent-skill-guard": "security",
+    "agent-skill-security-audit": "security",
     "agent-squad": "agent-orchestration",
     "agent-storefront-lint": "ecommerce",
     "agent-tool-builder": "ai-agents",
@@ -121,6 +123,7 @@
     "ai-engineer": "llm-development",
     "ai-engineering-toolkit": "llm-development",
     "ai-faq-creator": "writing",
+    "ai-film-production": "video",
     "ai-headshot-studio": "images",
     "ai-image-generation-studio": "images",
     "ai-image-realism": "images",
@@ -295,6 +298,7 @@
     "asset-inventory": "operations",
     "asset-it-management": "operations",
     "ast-grep-codemods": "code-quality",
+    "astra-edl-to-resolve-premiere": "video",
     "astra-video-rough-cut-budget-guard": "video",
     "astro": "frontend",
     "astropy": "science",
@@ -491,6 +495,7 @@
     "azure-vms": "cloud",
     "azure-web-pubsub-ts": "backend",
     "b2b-hiring-intent-radar": "sales",
+    "b2b-lead-github-hn-data-intel": "sales",
     "babysit-pr": "version-control",
     "backend-architect": "architecture",
     "backend-dev-guidelines": "backend",
@@ -510,6 +515,7 @@
     "bamboohr-automation": "human-resources",
     "base": "database",
     "basecamp-automation": "project-management",
+    "baseguard": "blockchain",
     "baseline-ui": "design",
     "bash": "programming-languages",
     "bash-defensive-patterns": "programming-languages",
@@ -1195,6 +1201,7 @@
     "devops-pipeline-builder": "devops",
     "devops-troubleshooter": "reliability",
     "devrel-content": "documentation",
+    "dextrading-copy-trading": "blockchain",
     "diagnose-android-overheating": "operations",
     "diagnosing-bugs": "debugging",
     "diagram-animation": "animation",
@@ -1353,6 +1360,7 @@
     "error-handling-patterns": "code-quality",
     "esl-price-sync": "ecommerce",
     "esop-equity-tracker": "finance",
+    "ethalys-payment-guard": "security",
     "ethical-hacking-methodology": "security",
     "etsy-search-listings": "ecommerce",
     "etsy-shop-sales-history": "ecommerce",
@@ -1367,6 +1375,7 @@
     "events-activities": "project-management",
     "evidence-hygiene": "security",
     "evolution": "skill-authoring",
+    "evolution-concept": "knowledge-management",
     "exa-search": "research",
     "examprep-ai": "education",
     "executing-plans": "development",
@@ -1550,6 +1559,7 @@
     "gcp-networking": "cloud",
     "gcp-secret-manager": "identity-access",
     "gdb-cli": "debugging",
+    "gdocs-agent-memory": "memory",
     "gdpr-compliance": "privacy-compliance",
     "gdpr-data-handling": "privacy-compliance",
     "gemini-agents": "agent-orchestration",
@@ -2020,6 +2030,7 @@
     "kimi-delegate": "agent-orchestration",
     "kinetic-typography": "animation",
     "klaviyo-automation": "marketing",
+    "kling-cli": "video",
     "knowledge-base": "knowledge-management",
     "konva": "debugging",
     "korean-text-qa": "writing",
@@ -2029,6 +2040,7 @@
     "kpi-dashboard-design": "analytics",
     "kpi-tracker": "analytics",
     "krexa": "finance",
+    "kryptera-preflight-guard": "security",
     "kubernetes-architect": "containers",
     "kubernetes-crd-storage-version-audit": "containers",
     "kubernetes-deployment": "containers",
@@ -2470,6 +2482,7 @@
     "noaa-radar-satellite-fetching": "geospatial",
     "nodejs-backend-patterns": "backend",
     "nodejs-best-practices": "programming-languages",
+    "noosphere": "debugging",
     "nosql-expert": "database",
     "not-a-vibe-coder": "product",
     "not-human-search-mcp": "mcp",
@@ -2555,6 +2568,7 @@
     "ontoly-software-graph": "architecture",
     "open-dynamic-workflows": "agent-orchestration",
     "open-source-marketing": "marketing",
+    "openagentforum-coordination": "agent-orchestration",
     "openapi-spec-generation": "documentation",
     "openapi-spec-generator": "documentation",
     "openclaw-deployment-hardening": "security",
@@ -2642,6 +2656,7 @@
     "pci-compliance": "privacy-compliance",
     "pci-dss-compliance": "privacy-compliance",
     "pdf-conversion-router": "document-processing",
+    "pdf-redaction-audit": "privacy-compliance",
     "penetration-testing": "security",
     "pennylane": "science",
     "pentest-checklist": "security",
@@ -3238,6 +3253,7 @@
     "shopify-review-triage": "product",
     "short": "writing",
     "short-form-video": "video",
+    "shorts-safezone-ass-caption-engine": "video",
     "shot-composition": "video",
     "show-the-change": "documentation",
     "shuffle-social-calendar": "social-media",
@@ -3274,6 +3290,7 @@
     "skill-suggester": "skill-authoring",
     "skill-writer": "skill-authoring",
     "skin-health-analyzer": "health",
+    "skipcalls-receptionist": "communication",
     "sku-claim-review": "ecommerce",
     "skyvern-browser-automation": "browser-automation",
     "slack-automation": "communication",
@@ -3379,6 +3396,7 @@
     "stripe-supabase-billing-guard": "application-security",
     "structmint-automation": "automation",
     "structured-data-validator": "seo",
+    "studiorouter": "video",
     "styleseed-design-review": "design",
     "subagent-driven-development": "agent-orchestration",
     "subagent-orchestrator": "agent-orchestration",
@@ -3476,6 +3494,7 @@
     "temporal-golang-pro": "backend",
     "temporal-python-pro": "backend",
     "temporal-python-testing": "testing",
+    "tenderline-uk-procurement": "supply-chain",
     "terraform-aws": "cloud",
     "terraform-aws-modules": "cloud",
     "terraform-azure": "cloud",
@@ -3502,6 +3521,7 @@
     "text-translator": "writing",
     "textme": "agent-tooling",
     "textured-gradients": "graphic-design",
+    "the-ai-panel": "writing",
     "the-honoured-one": "agent-tooling",
     "theme-factory": "presentation-processing",
     "thick-client": "security",
@@ -3565,6 +3585,7 @@
     "transformers-js": "ai-ml",
     "travel-health-analyzer": "health",
     "travel-planner": "lifestyle",
+    "traxy-outbound": "sales",
     "tree-ring-memory": "memory",
     "treg": "api-integration",
     "trello-automation": "project-management",
@@ -4955,6 +4976,20 @@
       "spline",
       "threejs"
     ],
+    "3dstudio-ai-render": [
+      "3ds-max",
+      "3dstudio",
+      "archicad",
+      "chatgpt",
+      "claude",
+      "dwg",
+      "dxf",
+      "ifc",
+      "mcp",
+      "revit",
+      "rhino",
+      "sketchup"
+    ],
     "60fps-animation": [
       "css"
     ],
@@ -5087,6 +5122,10 @@
     "agent-reels": [
       "1human"
     ],
+    "agent-skill-security-audit": [
+      "sarif",
+      "skillchk"
+    ],
     "agentapigate-web-data-mcp": [
       "agentapigate"
     ],
@@ -5175,6 +5214,14 @@
     ],
     "ai-dev-jobs-mcp": [
       "ai-dev-jobs"
+    ],
+    "ai-film-production": [
+      "ffmpeg",
+      "flux",
+      "insightface",
+      "kokoro",
+      "ltx",
+      "mlx"
     ],
     "ai-headshot-studio": [
       "beatra"
@@ -5600,6 +5647,14 @@
     "ast-grep-codemods": [
       "ast-grep",
       "tree-sitter"
+    ],
+    "astra-edl-to-resolve-premiere": [
+      "adobe-premiere-pro",
+      "davinci-resolve",
+      "edl",
+      "fcpxml",
+      "ffprobe",
+      "final-cut-pro"
     ],
     "astra-video-rough-cut-budget-guard": [
       "astra-video-guard",
@@ -6584,6 +6639,13 @@
       "teamtailor",
       "workable"
     ],
+    "b2b-lead-github-hn-data-intel": [
+      "apify",
+      "github",
+      "hacker-news",
+      "mcp",
+      "python"
+    ],
     "babysit-pr": [
       "git",
       "github",
@@ -6636,6 +6698,12 @@
       "basecamp",
       "composio",
       "rube"
+    ],
+    "baseguard": [
+      "base",
+      "baseguard",
+      "ethereum",
+      "solana"
     ],
     "baseline-ui": [
       "tailwindcss"
@@ -8105,6 +8173,13 @@
     "devops-pipeline-builder": [
       "docker"
     ],
+    "dextrading-copy-trading": [
+      "base",
+      "bnb-chain",
+      "dextrading",
+      "mcp",
+      "solana"
+    ],
     "diagnose-android-overheating": [
       "android"
     ],
@@ -8498,6 +8573,9 @@
       "ses-imagotag",
       "solum",
       "zkong"
+    ],
+    "ethalys-payment-guard": [
+      "ethalys"
     ],
     "etsy-search-listings": [
       "apify",
@@ -9009,6 +9087,11 @@
     ],
     "gdb-cli": [
       "gdb"
+    ],
+    "gdocs-agent-memory": [
+      "antigravity",
+      "google-docs",
+      "google-drive"
     ],
     "gemini-agents": [
       "antigravity",
@@ -10189,6 +10272,11 @@
       "composio",
       "klaviyo",
       "rube"
+    ],
+    "kling-cli": [
+      "kling-ai",
+      "mcp",
+      "oauth"
     ],
     "konva": [
       "konva"
@@ -11420,6 +11508,10 @@
     "nodejs-best-practices": [
       "nodejs"
     ],
+    "noosphere": [
+      "mcp",
+      "noosphere"
+    ],
     "nosql-expert": [
       "cassandra",
       "dynamodb",
@@ -11665,6 +11757,14 @@
     "open-dynamic-workflows": [
       "odw"
     ],
+    "openagentforum-coordination": [
+      "a2a",
+      "mcp",
+      "nodejs",
+      "openagentforum",
+      "python",
+      "swarmrelay"
+    ],
     "openapi-spec-generation": [
       "openapi"
     ],
@@ -11909,6 +12009,15 @@
       "html",
       "markdown",
       "pdf"
+    ],
+    "pdf-redaction-audit": [
+      "exiftool",
+      "mat2",
+      "mcp",
+      "pdf",
+      "pdftotext",
+      "qpdf",
+      "sarif"
     ],
     "pennylane": [
       "jax",
@@ -13463,6 +13572,14 @@
       "tiktok",
       "youtube"
     ],
+    "shorts-safezone-ass-caption-engine": [
+      "ass",
+      "ffmpeg",
+      "ffprobe",
+      "instagram",
+      "tiktok",
+      "youtube"
+    ],
     "shuffle-social-calendar": [
       "shuffle"
     ],
@@ -13561,6 +13678,11 @@
     ],
     "skill-writer": [
       "agent-skills"
+    ],
+    "skipcalls-receptionist": [
+      "mcp",
+      "oauth",
+      "skipcalls"
     ],
     "skyvern-browser-automation": [
       "skyvern"
@@ -13886,6 +14008,10 @@
       "microdata",
       "rdfa"
     ],
+    "studiorouter": [
+      "mcp",
+      "studiorouter"
+    ],
     "subagent-orchestrator": [
       "antigravity"
     ],
@@ -14178,6 +14304,10 @@
       "python",
       "temporal"
     ],
+    "tenderline-uk-procurement": [
+      "mcp",
+      "tenderline"
+    ],
     "terraform-aws": [
       "aws",
       "terraform"
@@ -14256,6 +14386,14 @@
       "imessage",
       "sendblue",
       "textme"
+    ],
+    "the-ai-panel": [
+      "antigravity",
+      "claude-code",
+      "codex",
+      "kimi",
+      "ollama",
+      "theaipanel"
     ],
     "threat-hunting": [
       "mitre-attack",
@@ -14413,6 +14551,11 @@
       "javascript",
       "transformers-js",
       "typescript"
+    ],
+    "traxy-outbound": [
+      "linkedin",
+      "mcp",
+      "traxy"
     ],
     "tree-ring-memory": [
       "tree-ring-memory"
