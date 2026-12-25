@@ -3,6 +3,19 @@ import { describe, expect, it } from 'vitest';
 import Sponsors from '../Sponsors';
 
 describe('sponsors page', () => {
+  it('uses the direct Crawlbase sponsors_page link on the logo, title and CTA', () => {
+    render(<Sponsors />);
+    const url = 'https://crawlbase.com/?utm_source=aaskills.tech&utm_medium=sponsorship&utm_campaign=aas_2026_12&utm_content=sponsors_page';
+    expect(screen.getByText('Live web pages as clean data for Claude, Cursor and any MCP agent. 5,000 free requests, no credit card.')).toBeVisible();
+    const links = screen.getAllByRole('link', { name: 'Crawlbase' });
+    expect(links).toHaveLength(2);
+    expect(screen.getByAltText('Crawlbase').closest('a')).toBe(links[0]);
+    for (const link of [...links, screen.getByRole('link', { name: 'Start free →' })]) {
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('rel', 'sponsored');
+    }
+  });
+
   it('links both Thordata controls to the Sponsors campaign', () => {
     render(<Sponsors />);
     const url = 'https://www.thordata.com/?ls=AAS&lk=AAS-Sponsors';
