@@ -4,7 +4,7 @@ description: "Create and review reusable skill drafts with bundled Python scaffo
 category: meta
 risk: critical
 source: community
-tags: "[automation, scaffolding, skill-creation, meta-skill]"
+tags: [automation, scaffolding, skill-creation, meta-skill]
 date_added: "2026-02-27"
 plugin:
   targets:
