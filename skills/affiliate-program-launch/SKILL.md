@@ -109,7 +109,7 @@ curl -s --max-time 180 -X POST https://bestaffiliateprograms.cc/v1/publishers \
 
 A new search takes up to two minutes and is kept, so repeat the same request if the client gives up first. It returns three websites, newsletters or channels: the page that shows the fit, `why`, a public way to reach them, and `opener`, a first line about their page. `gap: true` means the page covers competing products and does not mention this one.
 
-Open each page before recommending it. Drop one that is gone, out of date or a poor fit, and say why.
+Open and read each page before recommending it; that it loads is not enough. Drop one that is gone, out of date or a poor fit, and say why.
 
 `alsoFound` and `more` describe further publishers for a price. Mention them once with the price and the `payPage` link. Never buy, and never present them as needed: the user can find more by hand with searches such as "best [kind of product]", "[competitor] alternatives" and "[competitor] vs [competitor]", looking for pages from the past year that do not name the product.
 
