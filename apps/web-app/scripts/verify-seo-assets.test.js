@@ -1004,10 +1004,12 @@ describe('seo assets verification helpers', () => {
     const distDir = path.join(tmpDir, 'dist');
     const routeFile = path.join(distDir, 'skill', 'agent-a', 'index.html');
     fs.mkdirSync(path.dirname(routeFile), { recursive: true });
-    fs.writeFileSync(
-      routeFile,
-      '<html><body><div id="root"><main data-prerender-fallback="true"><a href="https://owner.github.io/repo/topics/antigravity-cli-skills">Antigravity CLI skills for agentic coding workflows</a></main></div></body></html>',
-    );
+    const catalog = path.join(distDir, 'skills.json');
+    fs.writeFileSync(catalog, JSON.stringify([{ id: 'agent-a', category: 'seo' }]));
+    const core = '<a href="https://owner.github.io/repo/aas-core/#connect">Core</a>';
+    const topic = '<a href="https://owner.github.io/repo/topics/seo-skills/">SEO skills</a>';
+    const render = links => fs.writeFileSync(routeFile, `<main data-prerender-fallback="true">${links}</main>`);
+    render(core + topic);
 
     const xml = `
       <urlset>
@@ -1017,7 +1019,16 @@ describe('seo assets verification helpers', () => {
     `;
 
     const report = analyzeSitemap(xml);
-    expect(() => assertPrerenderedSkillRoutes(report.skillUrls, distDir, report.normalizedRootPath)).not.toThrow();
+    const verify = () => assertPrerenderedSkillRoutes(report.skillUrls, distDir, report.normalizedRootPath);
+    expect(verify).not.toThrow();
+    render(core);
+    expect(verify).toThrow('Incorrect static related topic links');
+    fs.writeFileSync(catalog, JSON.stringify([{ id: 'agent-a', category: 'finance' }]));
+    expect(verify).not.toThrow();
+    render(core + topic);
+    expect(verify).toThrow('Incorrect static related topic links');
+    render('');
+    expect(verify).toThrow('Missing static Core navigation');
   });
 
   it('validates prerendered plugin route files when present', () => {

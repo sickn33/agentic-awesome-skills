@@ -1,3 +1,4 @@
+import { relatedTopics } from '../src/utils/topicLinks.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -1012,6 +1013,8 @@ function routePathToDistFile(routePath, normalizedRootPath) {
 }
 
 export function assertPrerenderedSkillRoutes(skillUrls, distDir = 'dist', normalizedRootPath = '') {
+  let catalog;
+  const pages = JSON.parse(fs.readFileSync(path.join(APP_ROOT_DIR, 'src/data/seoLandingPages.json'), 'utf8'));
   for (const skillUrl of skillUrls) {
     const parsed = new URL(skillUrl);
     const filePath = safeUserPath(routePathToDistFile(parsed.pathname, normalizedRootPath), distDir);
@@ -1019,7 +1022,19 @@ export function assertPrerenderedSkillRoutes(skillUrls, distDir = 'dist', normal
       fs.existsSync(filePath),
       `Missing prerendered page for skill route: ${parsed.pathname}. Expected ${filePath}.`,
     );
-    assertStaticRelatedTopicLinks(readFile(filePath, distDir), 'Skill');
+    catalog ??= new Map(JSON.parse(readFile(path.join(distDir, 'skills.json'), distDir)).map(skill => [skill.id, skill]));
+    const id = decodeURIComponent(parsed.pathname.split('/').filter(Boolean).pop());
+    const skill = catalog.get(id);
+    assert(skill, `Missing skill in published catalog: ${id}`);
+    const navigation = readFile(filePath, distDir).split('<article class="markdown-body">', 1)[0];
+    const root = new URL('../../', skillUrl.endsWith('/') ? skillUrl : skillUrl + '/');
+    const hrefs = Array.from(navigation.matchAll(/<a\s+href="([^"]+)"[^>]*>[^<]+<\/a>/gi), match => match[1]);
+    assert(navigation.includes('data-prerender-fallback="true"') && hrefs.includes(new URL('aas-core/#connect', root).href),
+      `Missing static Core navigation for ${id}`);
+    const expected = relatedTopics(pages, skill).map(page => new URL('topics/' + page.slug + '/', root).href);
+    const actual = hrefs.filter(href => href.includes('/topics/'));
+    assert(actual.length === expected.length && expected.every(href => actual.includes(href)),
+      `Incorrect static related topic links for ${id}`);
   }
 }
 
