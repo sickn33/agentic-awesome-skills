@@ -15,6 +15,11 @@ license_source: https://github.com/sickn33/OmniPDF/blob/9ea38492697523124aa47883
 tags: [pdf, typesetting, document-layout, ocr, publication-quality]
 metadata:
   version: "2.2.0"
+plugin:
+  setup:
+    type: manual
+    summary: "Use a trusted OmniPDF runtime, Python 3.11+ and the local tools for the selected operation."
+    docs: references/runtime.md
 ---
 
 # OmniPDF
@@ -53,7 +58,7 @@ For other inputs use the matching guide inside the runtime. Consult `references/
 
 | Goal | Procedure after inspection and rewrite preflight where applicable | Check on the saved file |
 | --- | --- | --- |
-| Merge with outlines | Run `"$OMNIPDF_PYTHON" "$OMNIPDF_HOME/scripts/merge_outlines.py" merged.pdf first.pdf second.pdf`. Check `references/operations.md` for feature limits. | Verify page totals, the join, nested bookmarks and their actual destinations. Check forms, tags, attachments and metadata separately. |
+| Merge with outlines | Check `references/operations.md` first. The outline merge drops document structure, language and title. If acceptable, run `"$OMNIPDF_PYTHON" "$OMNIPDF_HOME/scripts/merge_outlines.py" merged.pdf first.pdf second.pdf`. | Verify page totals, the join, nested bookmarks and their actual destinations. Check forms, tags, attachments and metadata separately. |
 | Split, rotate or reorder | Write the requested page sequence first. For example, `qpdf input.pdf --pages . 3,1,2 -- reordered.pdf` places page 3 first. | Compare visible anchors on each resulting page. Recheck labels, links and orientation. |
 | Make a scan searchable | Follow `references/extraction.md`. Choose installed OCR languages from the page. For English scans, `ocrmypdf -l eng --skip-text input.pdf searchable.pdf` preserves pages with existing text. | Pick a name and a number from the scan before OCR. Search the output for both and compare the rendering. A native header can cause a scanned body to be skipped. |
 | Extract a table | Use `"$OMNIPDF_PYTHON" "$OMNIPDF_HOME/scripts/export_tables.py" input.pdf figures.csv` on a supported table. | Compare headers, row count, decimal marks, totals and the final column against the page. Flag ambiguous cells with page numbers. |
