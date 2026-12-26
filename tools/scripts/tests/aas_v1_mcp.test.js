@@ -1000,6 +1000,30 @@ test("resource reads accept request metadata without changing the response", asy
   assert.equal((await read(4, { uri, _meta: {}, extra: true })).error.code, -32602);
 });
 
+test("real stdio resource reads ignore string progress tokens and client metadata", () => {
+  const uri = "aas://skills/android_ui_verification";
+  const read = (id, params) => ({ jsonrpc: "2.0", id, method: "resources/read", params });
+  const rows = [
+    { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: core.protocolVersion } },
+    { jsonrpc: "2.0", method: "notifications/initialized" },
+    read(2, { uri }),
+    read(3, { uri, _meta: { progressToken: "read-3" } }),
+    read(4, { uri, _meta: { "example.com/context": { trace: "client-only" } } }),
+  ];
+  const result = spawnSync(process.execPath, [path.join(ROOT, "tools/bin/aas-mcp.js")], {
+    input: rows.map((row) => JSON.stringify(row)).join("\n") + "\n",
+    env: { ...process.env, AAS_UPDATE_PROBE: "1" },
+    encoding: "utf8", timeout: 15000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const replies = result.stdout.trim().split("\n").map(JSON.parse);
+  const byId = new Map(replies.map((reply) => [reply.id, reply]));
+  const plain = byId.get(2).result;
+  assert.equal(plain.contents[0].uri, uri);
+  assert.deepEqual(byId.get(3).result, plain);
+  assert.deepEqual(byId.get(4).result, plain);
+});
+
 test("resource URI rejects percent encoding and accepts underscore skill ids", async () => {
   const server = await initializedServer();
   const encoded = await server.handle({
