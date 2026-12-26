@@ -4,8 +4,8 @@ description: "Interactive Git review, commit, and push workflow with explicit hu
 category: version-control
 technologies: [git]
 risk: critical
-source: https://github.com/fengweijun-code/git-sync-push-lite/tree/5f964b0f041cbb2061c2a35a4c2ad60c26ee1e8d
-source_repo: fengweijun-code/git-sync-push-lite
+source: https://github.com/fengweijun-code/git-sync-push/tree/36223efc9e759a82538f9872cedadf18886d4276
+source_repo: fengweijun-code/git-sync-push
 upstream_commit: 5f964b0f041cbb2061c2a35a4c2ad60c26ee1e8d
 source_type: community
 date_added: "2026-12-24"
