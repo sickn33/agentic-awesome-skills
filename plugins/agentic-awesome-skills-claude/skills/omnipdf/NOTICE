@@ -1,0 +1,51 @@
+OmniPDF
+Copyright (c) 2026 sickn33
+
+OmniPDF's original software, instructions and synthetic example content are
+available under the MIT license. The following material retains its upstream
+terms.
+
+Extraction guidance
+  The guidance in references/extraction.md adapts workflow ideas and guidance
+  from pdf-conversion-router, by sickn33 and Agentic Awesome Skills contributors.
+  The original written content is licensed CC BY 4.0. OmniPDF condenses the
+  routing rules and adds local tool checks, output verification and alternatives.
+  Source: https://github.com/sickn33/agentic-awesome-skills/blob/00a4cf931d73804619de50f776cf406a85a77844/skills/pdf-conversion-router/SKILL.md
+  License: https://creativecommons.org/licenses/by/4.0/
+
+Fonts
+  The bundled fonts and their upstream copyright and SIL Open Font License 1.1
+  notices are listed in assets/fonts/README.md. Synthetic specialist PDF and
+  gallery outputs may embed subsets of the fonts identified there.
+
+Native Office math fixture
+  assets/native-math.pptx includes Office template parts from python-pptx 1.0.2,
+  copyright (c) 2013 Steve Canny, under the MIT license. The slide and equation
+  are original fixture content. See licenses/python-pptx.txt.
+  Source: https://github.com/scanny/python-pptx/tree/v1.0.2
+
+Color profile
+  The PDF/A regression fixture embeds the unmodified sRGB2014 ICC profile
+  distributed by WeasyPrint, copyright International Color Consortium, 2015.
+  The ICC permits reproduction, embedding and redistribution of this profile.
+  Source: https://registry.color.org/rgb-registry/srgbprofiles
+  Terms: https://registry.color.org/profile-library/#licensing
+
+External programs and libraries
+  Optional tools are installed independently. Use and redistribution of those
+  installations follow their own upstream terms. See references/dependencies.md
+  for per-route installation instructions, and references/provenance.md for the
+  consulted skill inventory.
+
+Kami authoring
+  The chart axis scale and beautiful-mermaid normalization adapt techniques
+  from Kami, Copyright (c) 2026 Tw93, under the MIT license. OmniPDF uses its
+  own renderer integration, CSV verification, bundled fonts and palettes.
+  Source: https://github.com/tw93/Kami/tree/4cd618e2462ea93d7b79d3f47259357ced269105
+  License: licenses/kami.txt
+
+AAS edition
+  This edition adapts the OmniPDF 2.2.0 workflow and adds an offline archive
+  verifier and staging helper. The runtime, its examples, third-party assets,
+  fonts and regression kit remain in the separate upstream distributions.
+  The paths in the upstream notice refer to those distributions.

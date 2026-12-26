@@ -213,7 +213,7 @@ AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 23.4.0 \
+  --host codex --scope user --version 23.5.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```

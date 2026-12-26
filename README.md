@@ -1,4 +1,4 @@
-<!-- registry-sync: version=23.4.0; skills=3967; stars=54857; updated_at=2026-12-25T19:06:23+00:00 -->
+<!-- registry-sync: version=23.5.0; skills=3978; stars=54857; updated_at=2026-12-26T18:04:34+00:00 -->
 # Agentic Awesome Skills | AI Skills & AAS Core
 
 <a href="https://www.star-history.com/sickn33/agentic-awesome-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank&amp;theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" /><img width="32.25%" alt="Agentic Awesome Skills global rank on Star History" src="https://api.star-history.com/badge?repo=sickn33/agentic-awesome-skills&amp;type=rank" /></picture></a>&#8201;<a href="assets/trending-global-2026-12-21.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trending-global-dark.svg" /><img width="32.25%" alt="GitHub Trending daily, Global Peak #1 on December 21, 2026" src="assets/trending-global-light.svg" /></picture></a>&#8201;<a href="assets/trending-python-2026-12-21.png"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trending-python-dark.svg" /><img width="32.25%" alt="GitHub Trending daily, Python Peak #1 on December 21, 2026" src="assets/trending-python-light.svg" /></picture></a><br>
@@ -6,7 +6,7 @@
 
 <a href="#star-history"><img width="16.4%" alt="GitHub stars" src="https://img.shields.io/badge/⭐%2054%2C000%2B%20Stars-gold?style=for-the-badge" /></a>&#8201;<a href="https://github.com/sickn33/agentic-awesome-skills/releases/latest"><img width="17.5%" alt="Latest release" src="https://img.shields.io/github/v/release/sickn33/agentic-awesome-skills?display_name=tag&amp;style=for-the-badge&amp;labelColor=24292f&amp;color=0969da" /></a>&#8201;<a href="#license"><img width="14.2%" alt="Code license: MIT" src="https://img.shields.io/badge/License-MIT-18794e?style=for-the-badge&amp;labelColor=24292f" /></a>&#8201;<a href="https://x.com/AASkills_"><img width="14.7%" alt="Follow @AASkills_ on X" src="https://img.shields.io/badge/%40AASkills__-24292f?style=for-the-badge&amp;logo=x&amp;logoColor=white" /></a>&#8201;<a href="#install-selected-skills-directly"><img width="14%" alt="GitHub CLI" src="https://img.shields.io/badge/GitHub%20CLI-303d50?style=for-the-badge&amp;logo=github&amp;logoColor=white" /></a>&#8201;<a href="https://skills.sh/sickn33/agentic-awesome-skills"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fskills.sh%2Fb%2Fsickn33%2Fagentic-awesome-skills&amp;query=substring-after%28%2F%2A%2F%40aria-label%2C%27Skills%3A%20%27%29&amp;label=Skills&amp;logo=vercel&amp;logoColor=000000&amp;style=for-the-badge&amp;labelColor=ffffff&amp;color=f5f5f5" /><img width="17.6%" alt="Skills.sh installs" src="https://skills.sh/b/sickn33/agentic-awesome-skills?style=for-the-badge" /></picture></a>
 
-Agentic Awesome Skills is a library of 3,967+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
+Agentic Awesome Skills is a library of 3,978+ installable skills for AI coding agents. Each `SKILL.md` file gives your agent a repeatable way to tackle a task, from reviewing a pull request to planning a database migration.
 
 ### Start here
 
@@ -63,7 +63,7 @@ Agentic Awesome Skills is a library of 3,967+ installable skills for AI coding a
 <details>
 <summary><strong>Release and distribution details</strong></summary>
 
-**Current release: V23.4.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
+**Current release: V23.5.0.** AAS Core supports local catalog inspection, agent-owned selection, stack validation, and plan preview. Apply and recovery remain experimental. [Read the AAS Core preview guide](docs/users/aas-core.md) for local MCP setup and exact trust boundaries.
 
 [GitHub Releases](https://github.com/sickn33/agentic-awesome-skills/releases/latest) include AAS Core and its catalog. [Prepare a release checkout](docs/users/getting-started.md#prepare-the-github-release-checkout) to run Core locally. npm publication of `aas_core` is permanently disabled.
 
@@ -82,7 +82,7 @@ This README tracks `main`. Features listed under [Unreleased](CHANGELOG.md#unrel
 - [Choose Your Tool](#choose-your-tool)
 - [Recommended Specialized Plugins](#recommended-specialized-plugins)
 - [Bundles & Workflows](#bundles--workflows)
-- [Browse 3,967+ Skills](#browse-3967-skills)
+- [Browse 3,978+ Skills](#browse-3978-skills)
 - [Troubleshooting](#troubleshooting)
 - [Stable Skills Manifest v1](#stable-skills-manifest-v1)
 - [AAS for Researchers](#aas-for-researchers)
@@ -193,8 +193,8 @@ If you already know which skill you want, [install it directly](#install-selecte
 With [GitHub CLI](https://cli.github.com/) and `gh skill` available, preview and install one skill from the current release. This example uses Codex at user scope:
 
 ```sh
-gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v23.4.0
-gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v23.4.0
+gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v23.5.0
+gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent codex --scope user --pin v23.5.0
 ```
 
 To update a pinned skill, preview it at the newer release tag and repeat the install with that tag. See the [installation and update guide](docs/users/getting-started.md#install-and-update-without-npm) for other agents, switching from an npm install, downloading a ZIP, and updating a Git clone.
@@ -267,7 +267,7 @@ Bundles suggest related skills; workflows describe the order to use them. They a
 - [Workflows](docs/users/workflows.md) give ordered playbooks for planning, shipping, testing, and auditing; [workflow metadata](data/workflows.json) is available for integrations.
 - If too many installed skills overload Antigravity, follow the [selective activation guide](docs/users/agent-overload-recovery.md). For other hosts, start with a few skills or use the [installer from a GitHub checkout](docs/users/getting-started.md#use-the-installer-from-a-github-checkout) for `--risk`, `--category`, and `--tags` filters.
 
-## Browse 3,967+ Skills
+## Browse 3,978+ Skills
 
 Explore the complete library in the [hosted catalog](https://aaskills.tech/core/) or [`CATALOG.md`](CATALOG.md). The canonical playbooks live in [`skills/`](skills/); [`skills_index.json`](skills_index.json) provides machine-readable discovery. Use [Getting Started](docs/users/getting-started.md) and [Usage](docs/users/usage.md) for first steps, or the [Workbench](https://aaskills.tech/workbench/) to inspect a saved Core stack and plan in your browser.
 
@@ -464,6 +464,7 @@ Key source families include:
 - **[a7s-ai/a7s](https://github.com/a7s-ai/a7s)**: Source for `a7s-analytics`.
 - **[aglit-ai/aglit-skill](https://github.com/aglit-ai/aglit-skill)**: Source for `aglit`.
 - **[alexadams6ix/imagera-skills](https://github.com/alexadams6ix/imagera-skills)**: Source for `imagera-media`.
+- **[aliarifsoydas/gsc-pap-claude-plugin](https://github.com/aliarifsoydas/gsc-pap-claude-plugin)**: Source for `gsc-pap`.
 - **[beatra-ai/ai-audiobook-generator-skill](https://github.com/beatra-ai/ai-audiobook-generator-skill)**: Source for `ai-audiobook-narration`.
 - **[beatra-ai/ai-image-realism-skill](https://github.com/beatra-ai/ai-image-realism-skill)**: Source for `ai-image-realism`.
 - **[beatra-ai/ai-storyboard-generator-skill](https://github.com/beatra-ai/ai-storyboard-generator-skill)**: Source for `ai-storyboard-generator`.
@@ -471,6 +472,7 @@ Key source families include:
 - **[beatra-ai/xiaohongshu-copywriter-skill](https://github.com/beatra-ai/xiaohongshu-copywriter-skill)**: Source for `zhongcao-note-copywriter`.
 - **[beatra-ai/xiaohongshu-cover-maker-skill](https://github.com/beatra-ai/xiaohongshu-cover-maker-skill)**: Source for `zhongcao-cover-maker`.
 - **[best-directories/directory-submission-skill](https://github.com/best-directories/directory-submission-skill)**: Source for `saascity-launch-audit`.
+- **[bumpintopresent/bump-tools-mcp](https://github.com/bumpintopresent/bump-tools-mcp)**: Source for `bump-tools-mcp`.
 - **[ces107/agent-forge](https://github.com/ces107/agent-forge)**: Source for `launch-check`.
 - **[chatcut-inc/agent-plugin](https://github.com/chatcut-inc/agent-plugin)**: Source for `chatcut-video-editor`.
 - **[cocoindex-io/cocoindex-code](https://github.com/cocoindex-io/cocoindex-code)**: Source for `ccc`.
@@ -977,16 +979,20 @@ Hosted skills
 - **[petergpt/cpp-3d-styles](https://github.com/petergpt/cpp-3d-styles)**: Source for `code-to-video-cpp`.
 - **[prefy-ai/portable-agent-memory](https://github.com/prefy-ai/portable-agent-memory)**: Source for `model-handoff`.
 - **[primitivesystemsdev/examples](https://github.com/primitivesystemsdev/examples)**: Source for `approved-job-receipt`.
+- **[r7lab/pqc-radar](https://github.com/r7lab/pqc-radar)**: Source for `pqc-radar`.
 - **[rhinorescuejason-cpu/ai-video-agent-skills](https://github.com/rhinorescuejason-cpu/ai-video-agent-skills)**: Source for `astra-edl-to-resolve-premiere`, `astra-rendered-draft-av-review`, `astra-video-rough-cut-budget-guard`, `faster-whisper-karaoke-silence-cutter`, `ffmpeg-bgm-auto-duck-loop`, `ffmpeg-lufs-voiceover-mastering`, `ffmpeg-screen-recording-zoom-polish`, `instagram-reels-45-loop-packaging`, `local-video-multilang-dub-sync`, `openshorts-local-clip-pipeline`, `podcast-splitscreen-916-reframe`, `shorts-safezone-ass-caption-engine`, `voxcpm-local-voice-design-clone`, `whisperx-diarized-captions`, `x-phoenix-native-video-packager`, `youtube-shorts-originality-firstframe-audit`.
 - **[rrrrrremy/partspec-mcp](https://github.com/rrrrrremy/partspec-mcp)**: Source for `partspec`.
 - **[scrapingrabbit/scrapingrabbit-skills](https://github.com/scrapingrabbit/scrapingrabbit-skills)**: Source for `scrapingrabbit`.
 - **[seankwon816/foragent-skills](https://github.com/seankwon816/foragent-skills)**: Source for `foragent-call`.
 - **[seankwon816/givagent-mcp](https://github.com/seankwon816/givagent-mcp)**: Source for `givagent`.
+- **[seg-0115/cn-shorts-studio](https://github.com/seg-0115/cn-shorts-studio)**: Source for `cn-shorts-studio`.
 - **[sequenzy/skills](https://github.com/sequenzy/skills)**: Source for `sequenzy-email-marketing`.
+- **[shifulegend/claude-ready](https://github.com/shifulegend/claude-ready)**: Source for `claude-ready`.
 - **[shivanshmehendiratta/groundsocial-skills](https://github.com/shivanshmehendiratta/groundsocial-skills)**: Source for `groundsocial-subreddit-research`.
 - **[shomiko/3sessions_vibecoding_workflow](https://github.com/shomiko/3sessions_vibecoding_workflow)**: Source for `accept-session`, `dev-session`, `plan-session`, `three-session-setup`.
 - **[shomiko/kick-inpon.skill](https://github.com/shomiko/kick-inpon.skill)**: Source for `kickinpon`.
 - **[smresponsibilities/diypets](https://github.com/smresponsibilities/diypets)**: Source for `diypets-creator`.
+- **[sparkray-ai/sparkray-skill](https://github.com/sparkray-ai/sparkray-skill)**: Source for `sparkray`.
 - **[stlin256/article-to-art](https://github.com/stlin256/article-to-art)**: Source for `a2a`.
 - **[stqnbapxao-source/structmint-b2b-automation-kit](https://github.com/stqnbapxao-source/structmint-b2b-automation-kit)**: Source for `structmint-automation`.
 - **[stqnbapxao-source/structmint-vibecoder-skills](https://github.com/stqnbapxao-source/structmint-vibecoder-skills)**: Source for `vibecode-launch-audit`.

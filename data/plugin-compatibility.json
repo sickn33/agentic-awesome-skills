@@ -14453,6 +14453,25 @@
       "runtime_files": []
     },
     {
+      "id": "bump-tools-mcp",
+      "path": "skills/bump-tools-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "bun-development",
       "path": "skills/bun-development",
       "targets": {
@@ -16103,6 +16122,25 @@
       "runtime_files": []
     },
     {
+      "id": "claude-ready",
+      "path": "skills/claude-ready",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "claude-scientific-skills",
       "path": "skills/claude-scientific-skills",
       "targets": {
@@ -16757,6 +16795,25 @@
     {
       "id": "cmux",
       "path": "skills/cmux",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "cn-shorts-studio",
+      "path": "skills/cn-shorts-studio",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -27066,6 +27123,25 @@
       "runtime_files": []
     },
     {
+      "id": "explorable-labs",
+      "path": "skills/explorable-labs",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "expo-animation",
       "path": "skills/expo-animation",
       "targets": {
@@ -32234,6 +32310,25 @@
       "runtime_files": []
     },
     {
+      "id": "global-hiring-eor-cost-audit",
+      "path": "skills/global-hiring-eor-cost-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "gltf-accessor-buffer-span-audit",
       "path": "skills/gltf-accessor-buffer-span-audit",
       "targets": {
@@ -33241,6 +33336,25 @@
       "runtime_files": []
     },
     {
+      "id": "gpu-rental-budget",
+      "path": "skills/gpu-rental-budget",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "gpu-server-management",
       "path": "skills/gpu-server-management",
       "targets": {
@@ -33585,6 +33699,25 @@
     {
       "id": "gsap-web",
       "path": "skills/gsap-web",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "gsc-pap",
+      "path": "skills/gsc-pap",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -49394,6 +49527,25 @@
       "runtime_files": []
     },
     {
+      "id": "omnipdf",
+      "path": "skills/omnipdf",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "manual",
+        "summary": "Use a trusted OmniPDF runtime, Python 3.11+ and the local tools for the selected operation.",
+        "docs": "references/runtime.md"
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "omp-delegate",
       "path": "skills/omp-delegate",
       "targets": {
@@ -53250,6 +53402,25 @@
     {
       "id": "pptx-deck-creation",
       "path": "skills/pptx-deck-creation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "pqc-radar",
+      "path": "skills/pqc-radar",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -58417,6 +58588,25 @@
     {
       "id": "runbook-creation",
       "path": "skills/runbook-creation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "runthere",
+      "path": "skills/runthere",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -64184,6 +64374,25 @@
     {
       "id": "spark-optimization",
       "path": "skills/spark-optimization",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "sparkray",
+      "path": "skills/sparkray",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -75938,15 +76147,15 @@
     }
   ],
   "summary": {
-    "total_skills": 3967,
+    "total_skills": 3978,
     "supported": {
-      "codex": 3870,
-      "claude": 3895
+      "codex": 3881,
+      "claude": 3906
     },
     "blocked": {
       "codex": 97,
       "claude": 72
     },
-    "manual_setup": 23
+    "manual_setup": 24
   }
 }

@@ -18,13 +18,13 @@ If GitHub CLI cannot find that folder, use the
 Start in a Git repository with [GitHub CLI](https://cli.github.com/) installed and signed in. Preview the instructions for [concise-planning](https://aaskills.tech/skill/concise-planning/), a skill that turns a feature request into a checklist.
 
 ```bash
-gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v23.4.0
+gh skill preview sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md@v23.5.0
 ```
 
 Review the files and any scripts first. If you approve, install the same release for this project.
 
 ```bash
-gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v23.4.0
+gh skill install sickn33/agentic-awesome-skills skills/concise-planning/SKILL.md --agent codex --scope project --pin v23.5.0
 ```
 
 ### Verify the install
@@ -43,7 +43,7 @@ In the Codex app, ask Codex to use the concise-planning skill with the same requ
 For hosted discovery, [install the official AAS Core plugin for Codex and ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3). The [AAS Core plugin guide](https://aaskills.tech/plugins/aas-core/) includes a sample prompt and explains why some skills are available for discovery only. The steps below configure the complete local catalog.
 
 > [!IMPORTANT]
-> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v23.4.0`. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v23.5.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -77,7 +77,7 @@ AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 23.4.0 \
+  --host codex --scope user --version 23.5.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -93,7 +93,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host codex --scope user --version 23.4.0 \
+  --host codex --scope user --version 23.5.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
   --approve "$AAS_APPROVAL"

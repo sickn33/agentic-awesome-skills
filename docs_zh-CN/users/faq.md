@@ -110,7 +110,7 @@ _始终检查风险标签并审查代码。_
 
 这取决于你如何安装：
 
-- **使用安装程序 CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run`)**：
+- **使用安装程序 CLI (`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run`)**：
   默认安装目标是 Antigravity 全局库的 `~/.agents/skills/`。
 - **使用特定于工具的标志**：
   使用 `--claude`、`--cursor`、`--gemini`、`--codex`、`--kiro` 或 `--antigravity` 自动定位匹配的工具路径。
@@ -137,7 +137,7 @@ _始终检查风险标签并审查代码。_
 **可以。**使用与其他平台相同的标准安装流程：
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run
 ```
 
 已有旧克隆时，请先保留原目录，用 `--path` 预览新目录中的安装计划。

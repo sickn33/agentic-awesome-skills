@@ -83,7 +83,7 @@
 
 从这里开始:
 
-- 安装预览 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run`
+- 安装预览 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run`
 - 选择您的工具: `README.md#choose-your-tool`
 - 按工具分类的最佳技能: `README.md#best-skills-by-tool`
 - 捆绑包: `docs/users/bundles.md`

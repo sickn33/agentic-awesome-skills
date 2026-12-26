@@ -24,7 +24,7 @@ Agentic Awesome Skills 为 Claude Code 用户提供了一个可安装的 `SKILL.
 ### 选项 A：安装程序 CLI
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --claude --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --claude --skills brainstorming --dry-run
 ```
 
 ### 选项 B：Claude Code 插件市场

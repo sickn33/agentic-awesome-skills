@@ -1,6 +1,6 @@
 ---
 name: kickinpon
-description: "Review AI tool choices and compare ready-made Kickinpon workflows by platform, cost and reported compatibility before drafting a local plan."
+description: "Compare Kickinpon workflows for platform compatibility, credential requirements and costs, then draft a local plan with alternatives and installation steps."
 category: mcp
 risk: critical
 source: https://github.com/Shomiko/Kick-inPon.skill/tree/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/skills/kickinpon

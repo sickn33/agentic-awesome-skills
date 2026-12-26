@@ -31,10 +31,10 @@ AI 代理（如 **Claude Code**、**Gemini**、**Cursor**）非常智能，但�
 **使用 GitHub 源码安装器预览**
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run
 ```
 
-默认目标目录为 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --help` 查看详细信息。
+默认目标目录为 `~/.agents/skills`。使用 `--cursor`、`--claude`、`--gemini`、`--codex`、`--kiro`、`--antigravity` 或 `--agy` 为特定工具安装，或使用 `--path <dir>` 指定自定义位置。你也可以用 `--risk`、`--category` 和 `--tags` 缩小安装范围。运行 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --help` 查看详细信息。
 
 请将源码检出放在代理自动加载的技能目录之外，避免让代理一次性加载整个仓库。
 
@@ -110,7 +110,7 @@ node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --d
 >
 > ```bash
 > gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md
-> gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent github-copilot --scope user --pin v23.4.0
+> gh skill install sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md --agent github-copilot --scope user --pin v23.5.0
 > ```
 
 ---

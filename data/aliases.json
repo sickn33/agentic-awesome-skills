@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T19:06:23.000Z",
+  "generatedAt": "2026-12-26T18:04:34.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -257,6 +257,7 @@
     "git-pr-workflow": "git-pr-workflows-git-workflow",
     "git-submodule-coverage": "git-submodule-release-archive-coverage",
     "git-tree-audit": "git-tree-path-portability-audit",
+    "global-hiring-audit": "global-hiring-eor-cost-audit",
     "gltf-accessor-audit": "gltf-accessor-buffer-span-audit",
     "gltf-animation-audit": "gltf-animation-sampler-timing-audit",
     "gltf-extension-review": "gltf-extension-consumer-compatibility-review",

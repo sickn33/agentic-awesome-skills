@@ -33,7 +33,7 @@ Kiro 的代理能力通过以下技能得到增强：
 
 ```bash
 # 预览 Kiro 默认目录中的变更
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --kiro --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --kiro --skills brainstorming --dry-run
 ```
 
 目标目录是 `~/.kiro/skills/`。核对预览后按[安装指南](getting-started.md)安装所选技能。
@@ -212,7 +212,7 @@ Kiro 维护深度上下文。在复杂工作流中引用多个技能：
 ls -la ~/.kiro/skills/
 
 # 保留现有目录并检查预览中的变更
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --kiro --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --kiro --skills brainstorming --dry-run
 ```
 
 ### 技能未找到

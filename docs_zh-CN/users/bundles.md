@@ -15,7 +15,7 @@
 1. **预览所需技能**，将示例 ID 替换为你选择的技能，再按[安装指南](getting-started.md)安装。
 
    ```bash
-   node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run
+   node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run
    ```
 
 2. **根据你的角色或兴趣**从下面的列表中选择你的捆绑包。

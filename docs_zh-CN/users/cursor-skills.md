@@ -22,7 +22,7 @@ Agentic Awesome Skills 通过 `.cursor/skills/` 路径支持 Cursor，并保持�
 ## 安装 Cursor 技能
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --cursor --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --cursor --skills brainstorming --dry-run
 ```
 
 ### 验证安装

@@ -14,7 +14,7 @@
 
 ### 你刚刚做了什么
 
-`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run` 只预览所选技能的变更。请按[安装指南](getting-started.md)核对发布提交和目标目录，确认后再安装。安装完成后，助手可以找到所选技能。安装本身不会执行技能脚本。
+`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run` 只预览所选技能的变更。请按[安装指南](getting-started.md)核对发布提交和目标目录，确认后再安装。安装完成后，助手可以找到所选技能。安装本身不会执行技能脚本。
 
 ---
 
@@ -327,7 +327,7 @@ AI: [创建测试，设置 CI/CD，部署到 Vercel]
 
 1. 尝试重启你的 IDE/CLI
 2. 检查安装路径是否与你的工具匹配
-3. 预览工具对应的路径：`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --claude --skills brainstorming --dry-run`（或 `--cursor`、`--gemini` 等）
+3. 预览工具对应的路径：`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --claude --skills brainstorming --dry-run`（或 `--cursor`、`--gemini` 等）
 
 ### "我可以一次将所有技能加载到模型中吗？"
 

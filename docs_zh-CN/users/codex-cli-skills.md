@@ -12,7 +12,7 @@ Agentic Awesome Skills 通过 `.codex/skills/` 路径支持 Codex CLI，并为�
 
 将库安装到您的 Codex 路径中，然后在提示词中直接调用专注的技能。最常见的模式是：
 
-1. 使用 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --codex --skills brainstorming --dry-run` 预览，然后按[安装指南](getting-started.md)安装
+1. 使用 `node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --codex --skills brainstorming --dry-run` 预览，然后按[安装指南](getting-started.md)安装
 2. 选择一个工作流导向的技能，例如 `@brainstorming`、`@concise-planning` 或 `@test-driven-development`
 3. 要求 Codex 将该技能应用于具体文件、功能、测试或错误修复
 
@@ -26,7 +26,7 @@ Agentic Awesome Skills 通过 `.codex/skills/` 路径支持 Codex CLI，并为�
 ## 安装 Codex CLI 技能
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --codex --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --codex --skills brainstorming --dry-run
 ```
 
 如果您更喜欢插件风格的 Codex 集成，这个仓库还在 `.agents/plugins/marketplace.json` 和 `plugins/agentic-awesome-skills/.codex-plugin/plugin.json` 中提供了仓库本地插件元数据。

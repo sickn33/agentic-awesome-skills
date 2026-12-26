@@ -22,7 +22,7 @@ Agentic Awesome Skills 通过 `.gemini/skills/` 路径支持 Gemini CLI，并结
 ## 安装 Gemini CLI 技能
 
 ```bash
-node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --gemini --skills brainstorming --dry-run
+node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --gemini --skills brainstorming --dry-run
 ```
 
 ### 验证安装

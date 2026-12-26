@@ -19,7 +19,7 @@
 
 ## 如何使用工作流
 
-1. 预览需要的技能，按[安装指南](getting-started.md)安装（`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.4.0 --skills brainstorming --dry-run`）。
+1. 预览需要的技能，按[安装指南](getting-started.md)安装（`node "$AAS_SOURCE/tools/bin/install.js" --tag v23.5.0 --skills brainstorming --dry-run`）。
 2. 选择符合您即时目标的工作流。
 3. 按顺序执行步骤，并在每个步骤中调用的列出的技能。
 4. 在每个步骤保留输出成果（计划、决策、测试、验证证据）。

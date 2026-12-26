@@ -5,7 +5,7 @@ Connect Claude Code to the local AAS catalog, ask it to inspect your project and
 For a single task, [choose a starter skill](#best-starter-skills-for-claude-code) and [review its files before installation](security-and-antivirus.md). If you already have a stack in mind, [compare the distribution options](#direct-install-and-plugins).
 
 > [!IMPORTANT]
-> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v23.4.0`. Keep that version throughout setup, selection and planning.
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. These examples use release `v23.5.0`. Keep that version throughout setup, selection and planning.
 
 ## Track your progress
 
@@ -39,7 +39,7 @@ AAS_BACKUP="$HOME/.aas-mcp-backups"
 mkdir -p "$(dirname "$AAS_CONFIG")" "$(dirname "$AAS_CACHE")"
 
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host claude --scope user --version 23.4.0 \
+  --host claude --scope user --version 23.5.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP"
 ```
@@ -55,7 +55,7 @@ Replace the placeholder with the preview's actual `approvalDigest`, then run the
 ```bash
 AAS_APPROVAL="PASTE_THE_PREVIEW_APPROVAL_DIGEST"
 node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
-  --host claude --scope user --version 23.4.0 \
+  --host claude --scope user --version 23.5.0 \
   --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
   --backup-dir "$AAS_BACKUP" \
   --approve "$AAS_APPROVAL"

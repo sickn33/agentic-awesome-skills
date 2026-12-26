@@ -8549,7 +8549,7 @@
     "source_type": "community",
     "source_repo": "primitivesystemsdev/examples",
     "license": "MIT",
-    "license_source": "https://github.com/primitivesystemsdev/examples/blob/88a358863c51de473dd27d9909e90fe5edd42bec/LICENSE",
+    "license_source": "https://github.com/primitivesystemsdev/examples/blob/fceb35aa7c98e2a50b927c4b143e514a0c793ff1/LICENSE",
     "tags": [
       "typescript",
       "ai-sdk",
@@ -23563,6 +23563,56 @@
     ]
   },
   {
+    "id": "bump-tools-mcp",
+    "path": "skills/bump-tools-mcp",
+    "category": "audio",
+    "name": "bump-tools-mcp",
+    "description": "Run 36 deterministic audio mastering, LUFS metering, Track Report, stem prep, royalty CSV audit, DJ/guitar rig & MIDI tools via Bump.fm's remote MCP server.",
+    "risk": "critical",
+    "source": "https://github.com/BumpIntoPresent/bump-tools-mcp",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "BumpIntoPresent/bump-tools-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/BumpIntoPresent/bump-tools-mcp/blob/5f60246593b8454e31e2e52433db454112a6278f/LICENSE",
+    "tags": [
+      "audio",
+      "music",
+      "mastering",
+      "lufs",
+      "mcp",
+      "midi",
+      "dj",
+      "royalties",
+      "guitar",
+      "independent-artists"
+    ],
+    "technologies": [
+      "bump-tools-mcp",
+      "csv",
+      "flac",
+      "mcp",
+      "midi",
+      "mp3",
+      "rekordbox",
+      "traktor",
+      "wav",
+      "xml"
+    ]
+  },
+  {
     "id": "bun-development",
     "path": "skills/bun-development",
     "category": "developer-tools",
@@ -26366,6 +26416,48 @@
     ]
   },
   {
+    "id": "claude-ready",
+    "path": "skills/claude-ready",
+    "category": "agent-tooling",
+    "name": "claude-ready",
+    "description": "Audit a repo and scaffold lean CLAUDE.md, scoped rules, and Claude Code settings after approval. Use when setting up Claude Code in a new or neglected repo.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "shifulegend/claude-ready",
+    "license": "MIT",
+    "license_source": "https://github.com/shifulegend/claude-ready/blob/a85de7d320ff04577dd36fd7f2230cebe664608f/LICENSE",
+    "tags": [
+      "claude-code",
+      "claude-md",
+      "configuration",
+      "permissions",
+      "hooks",
+      "setup",
+      "audit"
+    ],
+    "technologies": [
+      "claude-code",
+      "git",
+      "json",
+      "markdown",
+      "mcp"
+    ]
+  },
+  {
     "id": "claude-scientific-skills",
     "path": "skills/claude-scientific-skills",
     "category": "science",
@@ -27493,6 +27585,61 @@
     "technologies": [
       "cmux",
       "macos"
+    ]
+  },
+  {
+    "id": "cn-shorts-studio",
+    "path": "skills/cn-shorts-studio",
+    "category": "video",
+    "name": "cn-shorts-studio",
+    "description": "Render 9:16 Chinese editorial tech shorts with jieba-wasm 2-line captions, Viterbi DP sync, pinyin-pro polyphone guards, -14 LUFS ducked mixing, and Douyin safe-zone QA.",
+    "risk": "critical",
+    "source": "https://github.com/SeG-0115/cn-shorts-studio/tree/17947bc9af2e9bd4ad8f0881f8d29c92728793d6/skills/cn-shorts-studio",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "SeG-0115/cn-shorts-studio",
+    "license": "MIT",
+    "license_source": "https://github.com/SeG-0115/cn-shorts-studio/blob/17947bc9af2e9bd4ad8f0881f8d29c92728793d6/LICENSE",
+    "tags": [
+      "chinese",
+      "short-video",
+      "subtitles",
+      "remotion",
+      "tts",
+      "audio-mixing",
+      "douyin"
+    ],
+    "technologies": [
+      "bilibili",
+      "cn-shorts-studio",
+      "douyin",
+      "edge-tts",
+      "ffmpeg",
+      "ffprobe",
+      "gemini",
+      "jieba-wasm",
+      "json",
+      "mp3",
+      "mp4",
+      "nodejs",
+      "pinyin-pro",
+      "remotion",
+      "srt",
+      "typescript",
+      "wav",
+      "xiaohongshu"
     ]
   },
   {
@@ -42934,6 +43081,49 @@
     ]
   },
   {
+    "id": "explorable-labs",
+    "path": "skills/explorable-labs",
+    "category": "education",
+    "name": "explorable-labs",
+    "description": "Find and link to interactive primary-source labs across 33 disciplines (AI papers, SEC 10-K filings, patents, systems, cryptography, physics, circuits, statistics, and more) in EN/ZH/JA/KO via the read-only Explorable Press MCP server or curl.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/2430cdce11446741b338b8dd4accf99c9c1985e4/skills/explorable-labs/LICENSE",
+    "tags": [
+      "mcp",
+      "education",
+      "interactive-labs",
+      "papers",
+      "sec-filings",
+      "simulations",
+      "embed"
+    ],
+    "technologies": [
+      "arxiv",
+      "curl",
+      "explorable-press",
+      "json",
+      "json-rpc",
+      "mcp",
+      "sec-edgar"
+    ]
+  },
+  {
     "id": "expo-animation",
     "path": "skills/expo-animation",
     "category": "animation",
@@ -50800,7 +50990,7 @@
     "path": "skills/git-sync-push",
     "category": "version-control",
     "name": "git-sync-push",
-    "description": "Interactive Git review, commit, and push workflow with explicit human confirmation, secret screening, and notebook diff filtering. Only invoke when the user explicitly requests /git-sync-push.",
+    "description": "Interactive Git review, commit, and push workflow with explicit human confirmation, optional fast/auto modes, secret screening, and notebook diff filtering. Only invoke when the user explicitly requests /git-sync-push.",
     "risk": "critical",
     "source": "https://github.com/fengweijun-code/git-sync-push/tree/36223efc9e759a82538f9872cedadf18886d4276",
     "date_added": "2026-12-24",
@@ -50819,7 +51009,7 @@
     "source_type": "community",
     "source_repo": "fengweijun-code/git-sync-push",
     "license": "MIT",
-    "license_source": "https://github.com/fengweijun-code/git-sync-push/blob/36223efc9e759a82538f9872cedadf18886d4276/LICENSE",
+    "license_source": "https://github.com/fengweijun-code/git-sync-push-lite/blob/5f964b0f041cbb2061c2a35a4c2ad60c26ee1e8d/LICENSE",
     "tags": [
       "git",
       "git-workflow",
@@ -51460,6 +51650,48 @@
     ],
     "technologies": [
       "global-chat",
+      "mcp"
+    ]
+  },
+  {
+    "id": "global-hiring-eor-cost-audit",
+    "path": "skills/global-hiring-eor-cost-audit",
+    "category": "human-resources",
+    "name": "global-hiring-eor-cost-audit",
+    "description": "Estimate 2027 employer payroll taxes, contractor misclassification exposure, January EOR invoice changes, and EOR-vs-subsidiary break-even across 139 countries using primary-source CC BY 4.0 datasets and read-only MCP tools.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "CC-BY-4.0",
+    "license_attribution": "Applies to original AAS prose only. Third-party materials retain their own terms.",
+    "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/e48ae9651bdec11463113b02f4167844e2612f19/LICENSE-CONTENT",
+    "tags": [
+      "eor",
+      "global-hiring",
+      "payroll",
+      "compliance",
+      "contractor-misclassification",
+      "finance",
+      "mcp",
+      "open-data"
+    ],
+    "technologies": [
+      "besteor",
+      "csv",
+      "json",
       "mcp"
     ]
   },
@@ -53109,6 +53341,38 @@
     ]
   },
   {
+    "id": "gpu-rental-budget",
+    "path": "skills/gpu-rental-budget",
+    "category": "cloud",
+    "name": "gpu-rental-budget",
+    "description": "Compare GPU rental quotes by total job cost before provisioning. Check whole-node rounding, time minimums, placement and whether an independent fallback fits a USD cap.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-25",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "CC-BY-4.0",
+    "license_attribution": "Applies to original AAS prose only. Third-party materials retain their own terms.",
+    "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/e48ae9651bdec11463113b02f4167844e2612f19/LICENSE-CONTENT",
+    "tags": [
+      "gpu",
+      "pricing",
+      "budget",
+      "cloud"
+    ]
+  },
+  {
     "id": "gpu-server-management",
     "path": "skills/gpu-server-management",
     "category": "operations",
@@ -53731,6 +53995,48 @@
     "license_source": "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/LICENSE",
     "technologies": [
       "gsap"
+    ]
+  },
+  {
+    "id": "gsc-pap",
+    "path": "skills/gsc-pap",
+    "category": "seo",
+    "name": "gsc-pap",
+    "description": "Answer search questions from the user's own Search Console, GA4, Bing Webmaster and PageSpeed data through the hosted GSC PAP MCP server.",
+    "risk": "safe",
+    "source": "https://github.com/aliarifsoydas/gsc-pap-claude-plugin",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "aliarifsoydas/gsc-pap-claude-plugin",
+    "license": "MIT",
+    "license_source": "https://github.com/aliarifsoydas/gsc-pap-claude-plugin/blob/737c9309e3589fa6d9867b1b9858d7425f24310c/LICENSE",
+    "tags": [
+      "seo",
+      "mcp",
+      "search-console",
+      "ga4",
+      "bing-webmaster-tools",
+      "pagespeed"
+    ],
+    "technologies": [
+      "bing-webmaster-tools",
+      "google-analytics",
+      "google-search-console",
+      "gsc-pap",
+      "mcp",
+      "pagespeed-insights"
     ]
   },
   {
@@ -62950,7 +63256,7 @@
     "path": "skills/kickinpon",
     "category": "automation",
     "name": "kickinpon",
-    "description": "Review AI tool choices and compare ready-made Kickinpon workflows by platform, cost and reported compatibility before drafting a local plan.",
+    "description": "Compare Kickinpon workflows for platform compatibility, credential requirements and costs, then draft a local plan with alternatives and installation steps.",
     "risk": "critical",
     "source": "https://github.com/Shomiko/Kick-inPon.skill/tree/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/skills/kickinpon",
     "date_added": "2026-12-12",
@@ -79736,6 +80042,51 @@
     ]
   },
   {
+    "id": "omnipdf",
+    "path": "skills/omnipdf",
+    "category": "document-processing",
+    "name": "omnipdf",
+    "description": "Typeset Markdown as a polished PDF with themes and publication checks. Merge PDFs with bookmarks, make scans searchable, extract tables, compress files and verify the result locally.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "manual",
+        "summary": "Use a trusted OmniPDF runtime, Python 3.11+ and the local tools for the selected operation.",
+        "docs": "references/runtime.md"
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "source_repo": "sickn33/OmniPDF",
+    "license": "MIT",
+    "license_source": "https://github.com/sickn33/OmniPDF/blob/9ea38492697523124aa4788302afda3ba13cc899/LICENSE",
+    "tags": [
+      "pdf",
+      "typesetting",
+      "document-layout",
+      "ocr",
+      "publication-quality"
+    ],
+    "technologies": [
+      "csv",
+      "latex",
+      "markdown",
+      "ocrmypdf",
+      "omnipdf",
+      "pdf",
+      "pdftotext",
+      "qpdf",
+      "typst",
+      "weasyprint"
+    ]
+  },
+  {
     "id": "omp-delegate",
     "path": "skills/omp-delegate",
     "category": "agent-orchestration",
@@ -86392,6 +86743,50 @@
       "pptx"
     ],
     "former_category": "office-productivity"
+  },
+  {
+    "id": "pqc-radar",
+    "path": "skills/pqc-radar",
+    "category": "security",
+    "name": "pqc-radar",
+    "description": "Audit live Post-Quantum TLS 1.3 (5 NIST ML-KEM & CNSA 2.0 groups via RFC 8446 HRR), SSH :22 KEXINIT, cert expiry, and CI gates via CLI, Docker MCP, or zero-key Remote MCP.",
+    "risk": "critical",
+    "source": "https://github.com/R7lab/pqc-radar/tree/44517d9ba676a732e1979afbc4e02104b6514dde/skills/pqc-radar",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "R7lab/pqc-radar",
+    "license": "MIT",
+    "license_source": "https://github.com/R7lab/pqc-radar/blob/44517d9ba676a732e1979afbc4e02104b6514dde/LICENSE",
+    "tags": [
+      "security",
+      "post-quantum",
+      "tls",
+      "ml-kem",
+      "cnsa-2",
+      "ssh",
+      "mcp"
+    ],
+    "technologies": [
+      "docker",
+      "github-actions",
+      "mcp",
+      "pqc-radar",
+      "python",
+      "ssh",
+      "tls"
+    ]
   },
   {
     "id": "pr-merge-champion",
@@ -95049,6 +95444,43 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE",
     "technologies": [
       "postgresql"
+    ]
+  },
+  {
+    "id": "runthere",
+    "path": "skills/runthere",
+    "category": "devops",
+    "name": "runthere",
+    "description": "Run heavy builds, test suites, training or data jobs on another machine the user owns with the runthere CLI, and bring the results back.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/ApoorvSaxena0109/runthere/blob/ed4cbdbd6e3f17d5f50ea8394ef568cff9fb3601/LICENSE",
+    "tags": [
+      "remote-execution",
+      "offload",
+      "testing",
+      "builds"
+    ],
+    "technologies": [
+      "json",
+      "linux",
+      "macos",
+      "runthere"
     ]
   },
   {
@@ -104765,6 +105197,50 @@
       "apache-spark"
     ],
     "former_category": "data"
+  },
+  {
+    "id": "sparkray",
+    "path": "skills/sparkray",
+    "category": "api-integration",
+    "name": "sparkray",
+    "description": "Call the SparkRay API safely: read live model schemas, fetch free USD quotes, require explicit approval, and run guarded image, video, audio, or chat tasks.",
+    "risk": "critical",
+    "source": "https://github.com/sparkray-ai/sparkray-skill/tree/d0e9caccd1a130a3383ce8009cc0a6651715a0ce/skills/sparkray",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "sparkray-ai/sparkray-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/sparkray-ai/sparkray-skill/blob/d0e9caccd1a130a3383ce8009cc0a6651715a0ce/LICENSE",
+    "tags": [
+      "sparkray",
+      "multimodal",
+      "image-generation",
+      "video-generation",
+      "audio-generation",
+      "spend-guard",
+      "rest-api"
+    ],
+    "technologies": [
+      "bash",
+      "curl",
+      "http",
+      "jq",
+      "json",
+      "mcp",
+      "sparkray"
+    ]
   },
   {
     "id": "spatial-computing-ui",

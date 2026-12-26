@@ -10,29 +10,36 @@ bundled `heygen-tts.mjs` script below.
 
 ## Narrating a HyperFrames docs video
 
-Anything that will sit on hyperframes.heygen.com uses one narrator, so the site
-does not sound like two products.
+Use Elowen for new narration on hyperframes.heygen.com. Earlier videos may use River.
 
 |                |                                                |
 | -------------- | ---------------------------------------------- |
-| Voice          | **River** — "Relaxed, Neutral, Informative"    |
+| Voice          | **Elowen** (replaces River) — "Upbeat Modern Narrator" |
 | Provider       | ElevenLabs                                     |
-| `voice_id`     | `SAz9YHcvj6GT2YYXdXww`                         |
+| `voice_id`     | `dvbL7qkNGZY1IqPGZAjM`                         |
 | Model          | `eleven_multilingual_v2`                       |
 | Pace           | 145–155 words per minute, with room to breathe |
 | Music under it | about −31 LUFS, never masking the voice        |
 
 ```bash
-curl -s -X POST "https://api.elevenlabs.io/v1/text-to-speech/SAz9YHcvj6GT2YYXdXww" \
-  -H "xi-api-key: $ELEVENLABS_API_KEY" -H "Content-Type: application/json" \
-  -d '{"text":"...","model_id":"eleven_multilingual_v2"}' -o take.mp3
+# Run in Bash with curl 7.76+ in the approved output directory.
+(
+  set -eo pipefail
+  set +x
+  [[ ${ELEVENLABS_API_KEY:-} =~ ^[[:graph:]]+$ ]] || exit 1
+  [[ ! -e take.mp3 && ! -L take.mp3 ]] || { echo "Choose a fresh filename" >&2; exit 1; }
+  tmp=$(mktemp ./take.mp3.XXXXXXXX)
+  trap 'rm -f "$tmp"' EXIT
+  builtin printf 'xi-api-key: %s\n' "${ELEVENLABS_API_KEY:?missing API key}" |
+  curl -q -fsS --max-time 120 -X POST "https://api.elevenlabs.io/v1/text-to-speech/dvbL7qkNGZY1IqPGZAjM" \
+  -H @- -H "Content-Type: application/json" \
+  -d '{"text":"...","model_id":"eleven_multilingual_v2"}' -o "$tmp"
+  test -s "$tmp"
+  ln "$tmp" take.mp3
+)
 ```
 
-This is the voice every user-journey film on the docs site already uses. Falling
-back to local Kokoro because a key was not to hand produces a film that sounds
-wrong beside the others — three docs videos were built that way and had to be
-re-voiced. If you cannot reach ElevenLabs, say so and stop rather than
-substituting a different voice.
+If ElevenLabs is unavailable, stop and report the issue without switching voices.
 
 Use another voice only for a documented reason, and write the reason down.
 
