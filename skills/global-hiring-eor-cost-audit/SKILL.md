@@ -1,7 +1,7 @@
 ---
 name: global-hiring-eor-cost-audit
 description: "Calculate 2027 statutory employer payroll taxes, contractor misclassification exposure, January EOR invoice changes, and EOR-vs-subsidiary break-even across 139 countries using primary-source CC BY 4.0 datasets and read-only MCP tools."
-category: business
+category: human-resources
 risk: safe
 source: self
 source_type: self
