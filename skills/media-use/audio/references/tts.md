@@ -15,15 +15,15 @@ does not sound like two products.
 
 |                |                                                |
 | -------------- | ---------------------------------------------- |
-| Voice          | **River** — "Relaxed, Neutral, Informative"    |
+| Voice          | **Elowen** (replaces River) — "Upbeat Modern Narrator" |
 | Provider       | ElevenLabs                                     |
-| `voice_id`     | `SAz9YHcvj6GT2YYXdXww`                         |
+| `voice_id`     | `dvbL7qkNGZY1IqPGZAjM`                         |
 | Model          | `eleven_multilingual_v2`                       |
 | Pace           | 145–155 words per minute, with room to breathe |
 | Music under it | about −31 LUFS, never masking the voice        |
 
 ```bash
-curl -s -X POST "https://api.elevenlabs.io/v1/text-to-speech/SAz9YHcvj6GT2YYXdXww" \
+curl -s -X POST "https://api.elevenlabs.io/v1/text-to-speech/dvbL7qkNGZY1IqPGZAjM" \
   -H "xi-api-key: $ELEVENLABS_API_KEY" -H "Content-Type: application/json" \
   -d '{"text":"...","model_id":"eleven_multilingual_v2"}' -o take.mp3
 ```
