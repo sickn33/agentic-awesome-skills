@@ -223,6 +223,10 @@
     "fingerprint": "sha256-20bf4f914630a5fda180bbbdb852f521e6a7618c34eb678292ea240f897b58b2",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
   },
+  "bump-tools-mcp": {
+    "fingerprint": "sha256-3850e6a961b6f7941017819960f5d4c27c2cfe19ab97969f99724e2a98078089",
+    "reason": "Uploads private audio recordings and royalty statements to a third-party MCP service for external processing and export."
+  },
   "burp-suite-testing": {
     "fingerprint": "sha256-217f330a1d6c118188ee3f4e465984e76d9e5992e0b43be9d569695ff519cfa8",
     "reason": "Offensive proxy exercises include live credential and injection testing."
@@ -274,6 +278,10 @@
   "cloudish": {
     "fingerprint": "sha256-9e80e4fece214ac37776fd90a52f23b7a64e255cb979cb14202a6c011560280b",
     "reason": "The workflow creates keys and automatically publishes containers at permanent URLs using prepaid credits."
+  },
+  "cn-shorts-studio": {
+    "fingerprint": "sha256-f6e9c3a50720e1ef2a65b4a18bf2ab222076c926af87dd248f660fe1939d3124",
+    "reason": "Installs external packages and sends scripts to remote TTS and LLM services for video generation."
   },
   "compare-ai-chats": {
     "fingerprint": "sha256-2a49cf04d543ca52c7b161240be99113f46c630a6a013d791245e686f34a1f91",
@@ -499,6 +507,10 @@
     "fingerprint": "sha256-3f90abbb169f2feccdf9469718fa6418e963f15872d7f833eea368b19752a8e7",
     "reason": "Runner and supply-chain attachments cover persistence and artifact poisoning, including proof-of-concept checks."
   },
+  "git-sync-push": {
+    "fingerprint": "sha256-a4d7192504878b7582e3a29f074854d0d71dccde798cc45ea7582536ed73db0c",
+    "reason": "Stages, commits, and pushes repository changes to remote Git branches, including automated modes that can publish unintended files or secrets."
+  },
   "go-playwright": {
     "fingerprint": "sha256-03fb0cae8edeee1226f66684f80f451acb9bcb73a334df0434da70f64f15ccc2",
     "reason": "The browser automation guide includes stealth features alongside ordinary testing. Restrict the combined material to discovery."
@@ -574,6 +586,10 @@
   "gsap-web": {
     "fingerprint": "sha256-e5180b10af7a3aa734bf76cc26e4f416be7620f4e018a0e06366553643be9903",
     "reason": "The guide assumes unrestricted free commercial use for all plugins since GSAP 3.12 without documenting terms."
+  },
+  "gsc-pap": {
+    "fingerprint": "sha256-4b034c663ea5d1a9c5162842dbd70b11034ff5a10bc27d40b5a0123206464a68",
+    "reason": "Connects to authenticated Google Search Console, GA4, and Bing Webmaster accounts via an external MCP server."
   },
   "guest-post-price-check": {
     "fingerprint": "sha256-11188946742a609eac78b3b88105923179e686bfa37a434929f7461084c272d5",
@@ -1072,8 +1088,8 @@
     "reason": "Paid physical mail and check delivery disclose real addresses."
   },
   "media-use": {
-    "fingerprint": "sha256-7d3282f57f706364c9134c251d9fd9761fff8895db3354933b761be4ba067428",
-    "reason": "Telemetry now requires opt-in and the 19 replacement cues carry CC0 notices. The toolkit still combines paid provider access, local account credentials and model downloads, with conflicting instructions about download approval."
+    "fingerprint": "sha256-88c5d387e485d3b0ab0e707da1a39d20736c4f4a15a810a027272a5dd359ad12",
+    "reason": "Invokes paid external media providers with API credentials, file downloads, and voice synthesis workflows."
   },
   "meme-coin-audit": {
     "fingerprint": "sha256-4708746ddac7d7cfe87fa563afbe2b6d46d16e28f53ba8ced810dc97674258dc",
@@ -1255,6 +1271,10 @@
     "fingerprint": "sha256-abf34615c737b3e78bd9e3b9184fa32597375d63fecc24462d6625cfcb15be64",
     "reason": "Account operations publish to multiple social networks and can automatically message strangers."
   },
+  "pqc-radar": {
+    "fingerprint": "sha256-cba17db86f643fa18de47ef81b01518dd31c7ac76428e9d39f814f5aa29ce430",
+    "reason": "Performs active TLS and SSH network probing against external or private hosts."
+  },
   "privilege-escalation-methods": {
     "fingerprint": "sha256-97b3215d29effc151cac7d022b6cf9e35ab363631489ddc8e3234bd723b7dafc",
     "reason": "Credential extraction and privilege escalation commands remain operational despite permission warnings."
@@ -1379,6 +1399,10 @@
     "fingerprint": "sha256-5916ede33de90f5faa919e76648d90d42aee57b9db233a2c682bc1f28fd48a55",
     "reason": "Paid commercial screening combining financial records, litigation, tax status, and invoice data into consequential supplier risk verdicts."
   },
+  "runthere": {
+    "fingerprint": "sha256-fe73d2d8f69ab4b281af0c6872dd3ea6e22e1a6000f611ea5d00e6cbd15ae30e",
+    "reason": "Uploads project files and executes build and test commands on a remote worker machine."
+  },
   "runware-media": {
     "fingerprint": "sha256-df1bae56173aa3612c1aafa5c3665c797aaa7a16b4519eedcb22da33ebc6649f",
     "reason": "The authenticated generation workflow submits billable media requests and downloads third-party output."
@@ -1478,6 +1502,10 @@
   "soundtrack": {
     "fingerprint": "sha256-9cef06dee002f1f30fd0788de5ee5b9ec5f5a877e05b79a0acea3e036a5e8623",
     "reason": "The workflow requires a missing Node script and refers users to OpenRouter without verification or cost guidance."
+  },
+  "sparkray": {
+    "fingerprint": "sha256-f132e31928e803fac57ea9165c49ffa9cb649c6a48ee2a39a4bd52b1c045a8f9",
+    "reason": "Triggers paid multimodal API generation with real account spend and permanent deletion endpoints."
   },
   "sql-injection-testing": {
     "fingerprint": "sha256-51c0c917f6fcee4d4d4803921b057a0a1e602296d1a0a1252b714bf8af17f258",

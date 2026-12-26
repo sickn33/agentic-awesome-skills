@@ -38,6 +38,47 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.5.0] - 2026-12-26 - "Check the Cost, Guard the Run"
+
+Audit spend, security, and local setups before executing remote work, and explore richer skill guides and comparisons across the web catalog. This release adds 11 skills for a total of 3,978 ([Research and its method](https://aaskills.tech/research/#methods)).
+
+### New skills
+
+- `bump-tools-mcp` — Music mastering, audio DSP analysis, and artist rig workflows via MCP ([#3621](https://github.com/sickn33/agentic-awesome-skills/pull/3621)).
+- `claude-ready` — Audit and scaffold Claude Code project configurations with pre-write approval and secret-redaction checks ([#3629](https://github.com/sickn33/agentic-awesome-skills/pull/3629)).
+- `cn-shorts-studio` — Produce Chinese vertical short-form videos with Remotion, subtitle sync, and audio-caption QA ([#3616](https://github.com/sickn33/agentic-awesome-skills/pull/3616)).
+- `explorable-labs` — Discover 660+ interactive primary-source educational labs with safe links and sandboxed embeds ([#3622](https://github.com/sickn33/agentic-awesome-skills/pull/3622)).
+- `global-hiring-eor-cost-audit` — Compare international hiring and Employer of Record (EOR) total cost scenarios with anonymized inputs ([#3627](https://github.com/sickn33/agentic-awesome-skills/pull/3627)).
+- `gpu-rental-budget` — Compare GPU rental quotes by billable units and independent fallback cost ([#3619](https://github.com/sickn33/agentic-awesome-skills/pull/3619)).
+- `gsc-pap` — Query live Google Search Console, GA4, and Bing Webmaster Tools data via MCP ([#3620](https://github.com/sickn33/agentic-awesome-skills/pull/3620)).
+- `omnipdf` — Author and visually verify local PDF documents end to end ([#3628](https://github.com/sickn33/agentic-awesome-skills/pull/3628)).
+- `pqc-radar` — Audit Post-Quantum TLS 1.3 and SSH readiness on authorized hosts ([#3626](https://github.com/sickn33/agentic-awesome-skills/pull/3626)).
+- `runthere` — Offload build and test runs to a user-owned remote machine with explicit command and job-state validation ([#3625](https://github.com/sickn33/agentic-awesome-skills/pull/3625)).
+- `sparkray` — Run spend-guarded multimodal API generation with preflight cost caps and polling limits ([#3636](https://github.com/sickn33/agentic-awesome-skills/pull/3636)).
+
+### Improvements
+
+- Refreshed `approved-job-receipt` ([#3618](https://github.com/sickn33/agentic-awesome-skills/pull/3618)), `git-sync-push` ([#3623](https://github.com/sickn33/agentic-awesome-skills/pull/3623)), `kickinpon` ([#3624](https://github.com/sickn33/agentic-awesome-skills/pull/3624)), and the ElevenLabs default voice reference in `media-use` ([#3637](https://github.com/sickn33/agentic-awesome-skills/pull/3637)).
+- Added skill answers, comparisons, research graph, and workflow guides to the web catalog ([#3635](https://github.com/sickn33/agentic-awesome-skills/pull/3635)) and connected skill pages to relevant guides, packs, and AAS Core ([#3634](https://github.com/sickn33/agentic-awesome-skills/pull/3634)).
+- Accepted request metadata on MCP resource reads ([#3632](https://github.com/sickn33/agentic-awesome-skills/pull/3632)).
+
+### Contributors
+
+- @SeG-0115 ([#3616](https://github.com/sickn33/agentic-awesome-skills/pull/3616))
+- @h-gunasekara ([#3618](https://github.com/sickn33/agentic-awesome-skills/pull/3618))
+- @henrihallik ([#3619](https://github.com/sickn33/agentic-awesome-skills/pull/3619))
+- @aliarifsoydas ([#3620](https://github.com/sickn33/agentic-awesome-skills/pull/3620))
+- @theguysaccount ([#3621](https://github.com/sickn33/agentic-awesome-skills/pull/3621))
+- @bearcatty ([#3622](https://github.com/sickn33/agentic-awesome-skills/pull/3622))
+- @fengweijun-code ([#3623](https://github.com/sickn33/agentic-awesome-skills/pull/3623))
+- @Shomiko ([#3624](https://github.com/sickn33/agentic-awesome-skills/pull/3624))
+- @ApoorvSaxena0109 ([#3625](https://github.com/sickn33/agentic-awesome-skills/pull/3625))
+- @R7lab ([#3626](https://github.com/sickn33/agentic-awesome-skills/pull/3626))
+- @founden-bot ([#3627](https://github.com/sickn33/agentic-awesome-skills/pull/3627))
+- @shifulegend ([#3629](https://github.com/sickn33/agentic-awesome-skills/pull/3629))
+- @emerald1977 ([#3636](https://github.com/sickn33/agentic-awesome-skills/pull/3636))
+- @bilbop1 ([#3637](https://github.com/sickn33/agentic-awesome-skills/pull/3637))
+
 ## [23.4.0] - 2026-12-25 - "Before You Hit Send"
 
 Check a citation before submitting a paper, inspect a tool before connecting it and catch a bad splice before sharing a video. This release adds 21 skills for a total of 3,967.
