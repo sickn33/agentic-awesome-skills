@@ -1,0 +1,167 @@
+{
+ "name": "lizard",
+ "about": "lizard with a bending spine and a tail",
+ "servo": "XL330-M288",
+ "color": "#58a942",
+ "body": [
+  {
+   "shape": "ellipsoid",
+   "size": [
+    0.09,
+    0.065,
+    0.035
+   ],
+   "mass": 0.09
+  },
+  {
+   "shape": "ellipsoid",
+   "at": [
+    0.062,
+    0,
+    0.008
+   ],
+   "size": [
+    0.055,
+    0.04,
+    0.028
+   ],
+   "mass": 0.02
+  }
+ ],
+ "limbs": [
+  {
+   "name": "spine",
+   "at": [
+    -0.045,
+    0,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      -0.05,
+      0,
+      0
+     ],
+     "range": [
+      -35,
+      35
+     ],
+     "radius": 0.014
+    },
+    {
+     "axis": "yaw",
+     "to": [
+      -0.05,
+      0,
+      0
+     ],
+     "range": [
+      -35,
+      35
+     ],
+     "radius": 0.014
+    }
+   ]
+  },
+  {
+   "name": "tail",
+   "on": "spine1",
+   "at": [
+    -0.05,
+    0,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      -0.09,
+      0,
+      0.008
+     ],
+     "range": [
+      -45,
+      45
+     ],
+     "radius": 0.007,
+     "mass": 0.008
+    }
+   ]
+  },
+  {
+   "name": "fore",
+   "mirror": true,
+   "at": [
+    0.025,
+    0.035,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      0,
+      0.03,
+      0
+     ],
+     "range": [
+      -50,
+      50
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.045,
+      -0.055
+     ],
+     "foot": {
+      "shape": "sphere",
+      "radius": 0.009,
+      "color": "#2b2d42"
+     }
+    }
+   ]
+  },
+  {
+   "name": "hind",
+   "on": "spine1",
+   "mirror": true,
+   "at": [
+    -0.03,
+    0.02,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      0,
+      0.035,
+      0
+     ],
+     "range": [
+      -50,
+      50
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.045,
+      -0.055
+     ],
+     "foot": {
+      "shape": "sphere",
+      "radius": 0.009,
+      "color": "#2b2d42"
+     }
+    }
+   ]
+  }
+ ]
+}

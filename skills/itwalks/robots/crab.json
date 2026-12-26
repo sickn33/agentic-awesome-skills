@@ -1,0 +1,12 @@
+{"name":"crab","about":"six-legged crab that walks sideways","servo":"MG996R","travel":"left","color":"#e4572e",
+ "body":[{"shape":"ellipsoid","size":[0.15,0.20,0.055],"mass":0.35},
+         {"shape":"sphere","at":[0.055,0.03,0.05],"radius":0.012,"color":"#ffffff","ghost":true},
+         {"shape":"sphere","at":[0.055,-0.03,0.05],"radius":0.012,"color":"#ffffff","ghost":true}],
+ "limbs":[
+  {"name":"front","mirror":true,"at":[0.055,0.075,0],"links":[
+    {"axis":"yaw","to":[0.015,0.035,0],"range":[-40,40]},{"axis":"roll","to":[0.01,0.07,0.035],"range":[-60,60]},{"axis":"roll","to":[0.01,0.035,-0.115],"range":[-60,60],"radius":0.008}]},
+  {"name":"mid","mirror":true,"at":[0,0.085,0],"links":[
+    {"axis":"yaw","to":[0,0.035,0],"range":[-40,40]},{"axis":"roll","to":[0,0.07,0.035],"range":[-60,60]},{"axis":"roll","to":[0,0.035,-0.115],"range":[-60,60],"radius":0.008}]},
+  {"name":"back","mirror":true,"at":[-0.055,0.075,0],"links":[
+    {"axis":"yaw","to":[-0.015,0.035,0],"range":[-40,40]},{"axis":"roll","to":[-0.01,0.07,0.035],"range":[-60,60]},{"axis":"roll","to":[-0.01,0.035,-0.115],"range":[-60,60],"radius":0.008}]}
+ ]}

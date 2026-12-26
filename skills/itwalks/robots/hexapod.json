@@ -1,0 +1,151 @@
+{
+ "name": "hexapod",
+ "about": "six-legged walker, the classic tripod gait",
+ "servo": "DS3218",
+ "color": "#1f9d76",
+ "body": [
+  {
+   "shape": "box",
+   "size": [
+    0.26,
+    0.1,
+    0.035
+   ],
+   "mass": 0.45
+  },
+  {
+   "shape": "cylinder",
+   "at": [
+    0.06,
+    0,
+    0.03
+   ],
+   "radius": 0.03,
+   "length": 0.03,
+   "mass": 0.05,
+   "color": "#ffffff"
+  }
+ ],
+ "limbs": [
+  {
+   "name": "front",
+   "mirror": true,
+   "at": [
+    0.11,
+    0.06,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      0,
+      0.03,
+      0
+     ],
+     "range": [
+      -40,
+      40
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.06,
+      0.03
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.025,
+      -0.12
+     ],
+     "radius": 0.008
+    }
+   ]
+  },
+  {
+   "name": "mid",
+   "mirror": true,
+   "at": [
+    0,
+    0.06,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      0,
+      0.03,
+      0
+     ],
+     "range": [
+      -40,
+      40
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.06,
+      0.03
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.025,
+      -0.12
+     ],
+     "radius": 0.008
+    }
+   ]
+  },
+  {
+   "name": "back",
+   "mirror": true,
+   "at": [
+    -0.11,
+    0.06,
+    0
+   ],
+   "links": [
+    {
+     "axis": "yaw",
+     "to": [
+      0,
+      0.03,
+      0
+     ],
+     "range": [
+      -40,
+      40
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.06,
+      0.03
+     ]
+    },
+    {
+     "axis": "roll",
+     "to": [
+      0,
+      0.025,
+      -0.12
+     ],
+     "radius": 0.008
+    }
+   ]
+  }
+ ]
+}

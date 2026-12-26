@@ -1,0 +1,14 @@
+{"name":"spotmicro","about":"Our drawing of a Spot Micro, Leika type, from published numbers. Not made or approved by the project. github.com/runeharlyk/SpotMicroESP32-Leika","servo":"MG996R","color":"#f2c230",
+ "body":[{"shape":"box","size":[0.27,0.078,0.08],"mass":0.8},
+         {"shape":"box","at":[0.175,0,0],"size":[0.08,0.06,0.06],"mass":0.03,"color":"#2b2d42"},
+         {"shape":"box","at":[-0.175,0,0],"size":[0.08,0.06,0.06],"mass":0.03,"color":"#2b2d42"}],
+ "limbs":[
+  {"name":"fore","mirror":true,"at":[0.10375,0.039,0],"links":[
+    {"axis":"roll","to":[0,0.0605,-0.01],"range":[-60,60],"radius":0.012,"mass":0.03},
+    {"axis":"pitch","to":[-0.0916,0,-0.0631],"range":[-90,79.6],"radius":0.012,"mass":0.05},
+    {"axis":"pitch","to":[0.0916,0,-0.0652],"range":[-43,90],"radius":0.008,"mass":0.035,"foot":{"shape":"sphere","radius":0.01,"mass":0.005,"color":"#2b2d42"}}]},
+  {"name":"hind","mirror":true,"at":[-0.10375,0.039,0],"links":[
+    {"axis":"roll","to":[0,0.0605,-0.01],"range":[-60,60],"radius":0.012,"mass":0.03},
+    {"axis":"pitch","to":[-0.0916,0,-0.0631],"range":[-90,79.6],"radius":0.012,"mass":0.05},
+    {"axis":"pitch","to":[0.0916,0,-0.0652],"range":[-43,90],"radius":0.008,"mass":0.035,"foot":{"shape":"sphere","radius":0.01,"mass":0.005,"color":"#2b2d42"}}]}
+ ]}

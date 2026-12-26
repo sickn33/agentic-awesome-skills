@@ -1,0 +1,13 @@
+{"name":"biped","about":"35 cm two-legged robot","servo":"MG996R","color":"#3d8bfd",
+ "body":[{"shape":"box","size":[0.07,0.12,0.09],"at":[0,0,0.06],"mass":0.35},
+         {"shape":"sphere","radius":0.035,"at":[0.005,0,0.135],"mass":0.04,"color":"#ffffff"},
+         {"shape":"sphere","radius":0.008,"at":[0.037,0.013,0.14],"ghost":true,"color":"#222222"},
+         {"shape":"sphere","radius":0.008,"at":[0.037,-0.013,0.14],"ghost":true,"color":"#222222"}],
+ "limbs":[
+  {"name":"leg","mirror":true,"at":[0,0.04,0],"links":[
+    {"axis":"roll","range":[-25,25]},
+    {"axis":"pitch","to":[0.012,0,-0.085],"range":[-50,50]},
+    {"axis":"pitch","to":[-0.012,0,-0.085],"range":[-50,50]},
+    {"axis":"pitch","range":[-40,40]},
+    {"axis":"roll","range":[-25,25],"foot":{"shape":"box","at":[0.012,0.004,-0.025],"size":[0.10,0.058,0.012],"color":"#2b2d42"}}]}
+ ]}

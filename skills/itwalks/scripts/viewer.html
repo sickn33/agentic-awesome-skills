@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>itwalks</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#e9edf1;--pool:#f5f7f9;--grid:#ccd3da;--metre:#9fa9b5;--ink:#1b1f27;--dim:#5c6471;--card:rgba(255,255,255,.86);--btn:#fff;--line:rgba(27,31,39,.14);--halo:rgba(255,255,255,.85);--hot:#e4572e;--go:#c2410c;--go2:#9a3412;--good:#1b7348;--warn:#8a5300;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--pool:#262c34;--grid:#39414b;--metre:#5d6874;--ink:#edf0f4;--dim:#9aa3b0;--card:rgba(30,35,42,.88);--btn:#262c35;--line:rgba(237,240,244,.16);--halo:rgba(20,23,28,.85);--hot:#ff7a52;--go2:#a83a0c;--good:#6fcf9b;--warn:#f0b35a;--bad:#ff8f80}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.card{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+#info{left:16px;top:16px;max-width:min(330px,calc(100vw - 32px))}
+h1{font-size:21px;line-height:1.2;margin:0 0 2px;letter-spacing:-.01em}#about{color:var(--dim);margin:0 0 10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-variant-numeric:tabular-nums}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:600}
+#bar{left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:9px 14px;max-width:calc(100vw - 32px)}
+button{font:inherit;font-weight:600;color:inherit;border:1px solid var(--line);background:var(--btn);border-radius:9px;padding:6px 12px;cursor:pointer;min-width:44px}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input[type=range]{width:min(34vw,320px);accent-color:var(--hot)}
+#dist{font-variant-numeric:tabular-nums;font-weight:700;min-width:74px;text-align:right}
+#feet{right:16px;top:16px}#feet b{display:block;font-size:13px;margin-bottom:6px}#feet canvas{display:block}
+#foot{color:var(--dim);font-size:12px;margin-top:10px}#foot a{color:inherit}
+.rank{display:grid;grid-template-columns:12px 1fr auto;gap:3px 9px;align-items:center;font-variant-numeric:tabular-nums}.rank i{width:12px;height:12px;border-radius:4px}
+[hidden],body:not(.live) .livebox,body.live .replaybox{display:none!important}
+.go{background:var(--go);border-color:var(--go);color:#fff;padding:6px 16px}.go:hover{background:var(--go2);border-color:var(--go2)}
+button{flex:none}button:disabled{opacity:.4;border-style:dashed;cursor:not-allowed;border-color:var(--dim)}.go:disabled{opacity:.7;cursor:progress}
+#say{position:fixed;left:50%;top:20px;transform:translateX(-50%);margin:0;padding:9px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;width:max-content;max-width:min(420px,calc(100vw - 24px));text-align:center;text-wrap:balance;opacity:0;transition:opacity .2s;pointer-events:none}#say.on{opacity:1}body:not(.live) #say{top:auto!important;bottom:86px}@media(min-width:721px) and (max-width:1120px){body.live #say{top:auto;bottom:152px}}
+#line{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#line text{paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+#meters>div{display:flex;justify-content:space-between;gap:14px}#meters{display:block}#meters dd small{font-weight:400;color:var(--dim);font-size:13px}#meters .hot dd{color:var(--bad)}
+#tune{border-top:1px solid var(--line);margin-top:11px;padding-top:9px;display:grid;gap:7px}#tune label{display:grid;grid-template-columns:1fr auto;font-size:14px;color:var(--dim)}#tune output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}#tune input{grid-column:1/3;width:100%;margin:3px 0 0}
+#panel{left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:20px;align-items:center;padding:12px 18px 12px 12px;width:max-content;max-width:calc(100vw - 32px)}
+#pad{display:grid;grid-template-columns:repeat(3,50px);grid-auto-rows:46px;gap:6px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad button{position:relative;padding:0;min-width:0;display:grid;place-items:center;touch-action:none}#pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#pad small{position:absolute;right:5px;bottom:2px;font-size:10px;line-height:1.2;color:var(--dim);pointer-events:none}#pad .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}#pad .on small{color:var(--bg)}
+.acts{display:flex;gap:8px}#panel p{margin:9px 0 0;color:var(--dim);font-size:13.5px;max-width:390px}#stop{min-width:68px}#more{display:none}
+body.wait .card,body.wait #views{visibility:hidden}body.clean .card,body.clean #say{display:none!important}body.framed canvas#gl{touch-action:pan-y}@media(prefers-color-scheme:dark){body.clean{--pool:#343c47}}
+body.flat #tags,body.flat #views,body.flat #bar{display:none!important}figure{grid-area:1/1/3/-1;justify-self:end;width:56vw;margin:0 0 20px;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;pointer-events:auto;color:var(--dim);font-size:14px;text-align:center}figure video{min-height:0;max-width:100%;border-radius:12px}figure p{margin:0}@media(max-width:720px){figure{grid-area:2/1/3/-1;width:100%;margin:10px 0}}
+@media(max-width:720px){#feet{display:none}#info{padding:10px 12px}h1{font-size:18px}#foot{display:none}input[type=range]{width:26vw}#bar input{min-width:0}.drivable #bar{flex-wrap:wrap;width:min(460px,calc(100vw - 32px))}.drivable #bar input{flex:1;width:0}#drive{flex:1 0 100%;padding:9px}#play{min-width:68px;padding:6px 8px}
+body.live #info{left:12px;right:12px;top:12px;max-width:none}body.live #about{display:none}#meters{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;margin-top:4px}#meters>div{display:block}#meters dt{font-size:12px}#meters dd{text-align:left;font-size:15px}#meters dd small{display:block;font-size:11.5px;line-height:1.2}
+}
+@media(max-width:620px){#panel{bottom:12px;left:12px;right:12px;width:auto;max-width:440px;margin:auto;transform:none;gap:12px;padding:12px;justify-content:space-between;flex-wrap:wrap}#panel p{margin:0 0 9px;font-size:13px;max-width:none}#side{display:contents}#panel p{order:-1;flex:1 0 100%;margin:0}
+#pad{grid-template-columns:repeat(3,47px)}.acts{display:grid;grid-template-columns:auto 1fr;gap:6px;flex:1;max-width:210px}#ball span{display:none}.acts button,.acts .go{padding:0 5px;height:46px;font-size:14px;white-space:nowrap;min-width:0}}
+@media(max-width:720px),(max-height:600px){#more{display:block}body:not(.tune) #tune{display:none}body.live #about,body.live #foot{display:none}}
+@media(max-width:720px){body:not(.live) #say{bottom:134px}}@media(max-height:600px){body.live #feet{display:none!important}}
+@media(hover:none){#pad small{display:none}}
+/* one robot: a sheet, not a dashboard. Words above, figures below, the robot in the middle */
+body.sheet:not(.live) #info,body.sheet:not(.live) #feet,body.live #sheet,body.live #tags,body.clean #sheet,body.clean #tags{display:none!important}
+#sheet{position:fixed;inset:0;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;grid-template-areas:"head views" ". ." "low low";gap:0 32px;padding:36px 44px 24px;pointer-events:none}
+#head{grid-area:head;max-width:430px}#head h1{font-size:clamp(28px,3.6vw,46px);line-height:1.04;letter-spacing:-.035em;margin:0 0 12px;font-weight:720;text-wrap:balance;overflow-wrap:anywhere}
+#verdict{margin:0;font-size:20px;line-height:1.3;font-weight:620;letter-spacing:-.012em}.good #verdict{color:var(--good)}.warn #verdict{color:var(--warn)}.bad #verdict{color:var(--bad)}
+#lead{margin:5px 0 0;color:var(--dim);max-width:39ch;text-wrap:pretty}
+#fix{margin-top:12px;pointer-events:auto;font-size:14px}#fix summary{cursor:pointer;width:max-content;max-width:100%;font-weight:600;padding:3px 0;border-radius:4px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;list-style:none}#fix summary::-webkit-details-marker{display:none}#fix summary:hover{text-decoration-color:currentColor}
+#fix{position:relative}#fix div{position:absolute;z-index:5;top:100%;left:-4px;width:min(440px,calc(100vw - 28px));margin-top:7px;box-shadow:0 12px 32px rgba(0,0,0,.13);max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain;background:var(--btn);border-radius:12px;padding:13px 16px}#fix ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}#fix li+li{border-top:1px solid var(--line);padding-top:9px}#fix p{margin:11px 0 0;color:var(--dim)}#fix ul:empty+p{margin:0}
+#views{grid-area:views;justify-self:end;align-self:start;pointer-events:auto;display:flex;background:var(--card);border-radius:11px;padding:3px;backdrop-filter:blur(8px)}#views button{border:0;background:none;border-radius:8px;padding:7px 15px;font-weight:550;color:var(--dim);min-height:36px}#views button:hover{color:var(--ink)}#views [aria-checked=true]{background:var(--ink);color:var(--bg)}#views [aria-checked=true]:hover{color:var(--bg)}
+#low{grid-area:low;display:grid;grid-template-columns:auto minmax(250px,430px);justify-content:space-between;align-items:end;gap:20px 56px}
+#numbers{display:flex;gap:38px;margin:0;pointer-events:none}#numbers div{display:flex;flex-direction:column-reverse;max-width:170px}#numbers dt{font-size:13px;line-height:1.35;color:var(--dim);overflow-wrap:anywhere}#numbers dd{text-align:left;font-size:27px;line-height:1.2;letter-spacing:-.025em;font-weight:640;white-space:nowrap}#numbers .hot dd{color:var(--bad)}.good #numbers .hot dd{color:var(--warn)}#numbers .mild dd{font-size:19px;line-height:1.7;letter-spacing:-.01em;color:var(--dim)}#numbers div{justify-content:flex-end}
+#servo{display:none;margin:0;align-items:center;gap:16px;min-height:64px}#servo b{font-size:46px;line-height:1;letter-spacing:-.04em;font-weight:680;color:var(--hot);min-width:1.2ch;font-variant-numeric:tabular-nums}#servo b:empty{display:none}#servo span{font-size:18px;font-weight:620;line-height:1.35;overflow-wrap:anywhere}#servo small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
+[data-view=build] #numbers,[data-view=build] #fix,[data-view=build] #rate,[data-view=build] #drive{display:none!important}[data-view=build] #servo{display:flex}[data-view=build] #verdict{color:var(--ink)!important}
+body.sheet #bar{position:static;transform:none;background:none;border:0;padding:0;backdrop-filter:none;max-width:none;width:100%;gap:10px;pointer-events:auto;flex-wrap:nowrap}body.sheet #bar input{flex:1;width:0;min-width:60px;accent-color:var(--ink)}body.sheet #bar button{border-radius:8px}body.sheet #play{width:74px;padding:6px 0;flex:none}body.sheet #rate{padding:6px 0;width:48px}body.sheet #drive{flex:none;padding:6px 14px}body.sheet #dist{min-width:58px;font-weight:600}
+#note{grid-column:1/-1;margin:0;color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between;gap:6px 24px;pointer-events:none}#note a{color:inherit;pointer-events:auto}#note i{font-style:normal}#note span+span{white-space:nowrap}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags button{position:absolute;left:0;top:0;width:24px;height:24px;min-width:0;margin:-12px 0 0 -12px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:650;line-height:22px;font-variant-numeric:tabular-nums;pointer-events:auto;will-change:transform}#tags [aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff;z-index:2}#tags i{position:absolute;left:0;top:0;font-style:normal;font-size:12.5px;color:var(--dim);will-change:transform}
+@media(max-width:900px){#low{grid-template-columns:1fr;gap:16px}#numbers{gap:26px}}
+@media(max-width:720px){#sheet{padding:20px 18px 12px;grid-template:auto 1fr auto auto/minmax(0,1fr);grid-template-areas:"head" "." "views" "low"}#head h1{font-size:28px;margin-bottom:6px}#verdict{font-size:17px}#lead{font-size:14px;margin-top:2px;max-width:none}#fix{margin-top:5px}
+#views{justify-self:stretch;margin-bottom:16px}#views button{flex:1;padding:8px 4px;min-height:40px;font-size:14px}#low{gap:13px}#numbers{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}#numbers div{max-width:none}#numbers dd{font-size:22px}#numbers .mild dd{font-size:17px;line-height:1.55}#numbers dt{font-size:12.5px;line-height:1.3}#servo{min-height:98px}
+body.sheet #bar button{min-height:40px}body.sheet #bar{gap:8px}body.sheet.drivable #rate{display:none}body.sheet #play{width:68px}body.sheet.drivable #bar{width:100%}#note{font-size:12px;gap:6px 10px}#note i{display:none}body.sheet:not(.live) #say{bottom:250px}}
+@media(max-width:720px) and (max-height:720px){#sheet{padding:14px 16px 8px}#head h1{font-size:23px;margin-bottom:3px}#verdict{font-size:16px}#lead{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#fix{margin-top:2px;font-size:13px}#views{margin-bottom:9px}#low{gap:8px}#numbers{gap:4px 16px}#numbers dd{font-size:19px}#numbers .mild dd{font-size:15px;line-height:1.5}#numbers dt{font-size:12px;line-height:1.25}#servo{min-height:76px}#servo b{font-size:38px}#servo span{font-size:16px}#servo small{font-size:14px}}
+@media(max-height:620px) and (min-width:721px){body.sheet.drivable #rate{display:none}#sheet{padding:18px 26px 10px}#head h1{font-size:24px;margin-bottom:4px}#verdict{font-size:16px}#lead{display:none}#fix{margin-top:4px}#low{grid-template-columns:auto minmax(200px,340px);gap:8px 28px}#numbers{gap:22px}#numbers div{max-width:130px}#numbers dd{font-size:20px}#numbers dt{font-size:12px;line-height:1.25}#numbers .mild dd{font-size:15px}#servo{min-height:56px}}
+@media(max-height:450px) and (min-width:721px){#sheet{padding:12px 20px 6px}#head{max-width:calc(100vw - 400px)}#head h1{font-size:20px}#low{gap:4px 24px}#numbers dt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#note{font-size:11.5px}}
+</style></head><body class="wait">
+<canvas id="gl" aria-label="3D view of the walking robot; drag to turn, scroll to zoom"></canvas>
+<div id="tags"></div>
+<main id="sheet" hidden><div id="head"><h1 id="title"></h1><p id="verdict"></p><p id="lead"></p><details id="fix"><summary></summary><div><ul></ul><p></p></div></details></div>
+<div id="views" role="radiogroup" aria-label="What to see"></div>
+<div id="low"><dl id="numbers"></dl><p id="servo" role="status"><b></b><span></span></p><p id="note"><span></span><span></span></p></div></main>
+<div class="card" id="info"><h1 id="name"></h1><p id="about"></p><div id="facts" class="replaybox"></div>
+<div class="livebox"><dl id="meters"><div><dt>Speed</dt><dd id="mSpeed"></dd></div><div><dt>Walked</dt><dd id="mWay"></dd></div><div id="mAmpsBox"><dt>Current</dt><dd id="mAmps"></dd></div><div id="mLoadBox" title="Share of its stall torque, averaged over 2 seconds. A hobby servo can hold about a third for long."><dt>Hottest servo</dt><dd id="mLoad"></dd></div></dl>
+<div id="tune"><label>Weight on its back<output id="oWeight"></output><input id="weight" aria-label="Weight on its back" type="range" min="0" max="100" step="5" value="0"></label><label>Grip<output id="oGrip"></output><input id="grip" aria-label="Grip" type="range" min="0.2" max="1.2" step="0.05" value="1"></label><label>Motor strength<output id="oMotor"></output><input id="motor" aria-label="Motor strength" type="range" min="40" max="100" step="5" value="100"></label></div></div>
+<div id="foot">Simulated in MuJoCo. Drag to look around. Made with <a href="https://github.com/abdumutalipabay0/itwalks">itwalks</a></div></div>
+<div class="card" id="feet"><b>Feet on the ground</b><canvas width="480" height="200" style="width:240px"></canvas></div>
+<div class="card replaybox" id="bar"><button id="drive" class="go" title="Loads the physics engine (1.5 MB) and simulates the robot live, here in your browser" hidden>Drive it</button><button id="play">Pause</button><button id="rate">1×</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="time"><span id="dist"></span></div>
+<div class="card livebox" id="panel"><div id="pad" role="group" aria-label="Steering"><button data-go="sl" aria-label="Step left" title="Step left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><small>Q</small></button><button data-go="f" aria-label="Walk forward" title="Walk forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><small>W</small></button><button data-go="sr" aria-label="Step right" title="Step right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><small>E</small></button>
+<button data-go="l" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 7.2A7.5 7.5 0 1 1 5 14.5M5.5 3v5h5"/></svg><small>A</small></button><button data-go="b" aria-label="Walk back" title="Walk back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><small>S</small></button><button data-go="r" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 7.2A7.5 7.5 0 1 1 5 14.5M5.5 3v5h5" transform="matrix(-1 0 0 1 24 0)"/></svg><small>D</small></button></div>
+<div id="side"><div class="acts"><button id="ball" class="go" aria-label="Throw a ball">Throw<span> a</span> ball</button><button id="stop">Stop</button><button id="more" aria-expanded="false" aria-controls="tune">Tune</button><button id="back">Replay</button></div><p id="hint"></p></div></div>
+<svg id="line" class="livebox" aria-hidden="true"><g hidden><line stroke-linecap="round"/><circle r="5"/><circle r="11" fill="none"/><text font-size="13" font-weight="600"></text></g></svg>
+<p id="say" role="status"></p>
+<script>
+const DATA=/*DATA*/null;
+document.body.classList.remove('wait');      // the data is long: until it is there, a slow line shows the name and no empty cards
+const $=i=>document.getElementById(i),gl2=$('gl').getContext('webgl2',{antialias:true}),gl=gl2||new Proxy({},{get:()=>()=>1});      // without WebGL 2 nothing is drawn, but the words, the figures and the film are there: see FLAT
+const i16=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),i32=s=>new Int32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+// ---- math (column-major)
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
+const TR=(p,q)=>{const[w,x,y,z]=q;return new Float32Array([1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),0,2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x),0,2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y),0,p[0],p[1],p[2],1])};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const look=(e,t,u)=>{const z=norm(sub(e,t)),x=norm(cross(u,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])};
+const ortho=(s,n,f)=>new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1]);
+// ---- shapes
+function lathe(prof){const v=[],N=28,P=prof.length;for(let i=0;i<P;i++)for(let j=0;j<=N;j++){const a=j/N*2*Math.PI,[r,z,nr,nz]=prof[i];v.push(r*Math.cos(a),r*Math.sin(a),z,nr*Math.cos(a),nr*Math.sin(a),nz)}const o=[];for(let i=0;i<P-1;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;for(const k of[a,b,a+1,a+1,b,b+1])for(let c=0;c<6;c++)o.push(v[k*6+c])}return o}
+const arc=(r,a0,a1,z0)=>Array.from({length:11},(_,i)=>{const a=a0+(a1-a0)*i/10;return[r*Math.cos(a),z0+r*Math.sin(a),Math.cos(a),Math.sin(a)]}),H=Math.PI/2;
+function shape(t,s,mesh){
+ if(t==2)return lathe(arc(s[0],-H,H,0));
+ if(t==3)return lathe([...arc(s[0],-H,0,-s[1]),...arc(s[0],0,H,s[1])]);
+ if(t==5)return lathe([[0,-s[1],0,-1],[s[0],-s[1],0,-1],[s[0],-s[1],1,0],[s[0],s[1],1,0],[s[0],s[1],0,1],[0,s[1],0,1]]);
+ if(t==4){const o=lathe(arc(1,-H,H,0));for(let i=0;i<o.length;i+=6){for(let c=0;c<3;c++){o[i+c]*=s[c];o[i+3+c]/=s[c]}const n=norm([o[i+3],o[i+4],o[i+5]]);o[i+3]=n[0];o[i+4]=n[1];o[i+5]=n[2]}return o}
+ if(t==7){const v=i16(mesh.v),f=mesh.u?new Uint16Array(i16(mesh.f).buffer):i32(mesh.f),k=mesh.s,o=[];for(let i=0;i<f.length;i+=3){const p=[0,1,2].map(j=>[0,1,2].map(c=>v[f[i+j]*3+c]*k)),n=norm(cross(sub(p[1],p[0]),sub(p[2],p[0])));for(const q of p)o.push(...q,...n)}return o}
+ const o=[];for(const[a,b,c]of[[0,1,2],[1,2,0],[2,0,1]])for(const g of[-1,1]){const q=(u,v)=>{const p=[0,0,0];p[a]=u*s[a];p[b]=v*s[b];p[c]=g*s[c];const n=[0,0,0];n[c]=g;return[...p,...n]};const A=q(-1,-1),B=q(1,-1),C=q(1,1),D=q(-1,1);o.push(...A,...B,...C,...A,...C,...D)}return o}
+const vao=a=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);const w=a.stride||6;gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,w*4,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,w*4,12);if(w>6){gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,w*4,24)}return{v,n:a.length/w}};
+// ---- shaders
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(h);gl.attachShader(p,h)}gl.linkProgram(p);const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
+const depth=prog('layout(location=0)in vec3 p;uniform mat4 M,L;void main(){gl_Position=L*M*vec4(p,1);}','void main(){}');
+const main=prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;uniform mat4 M,V,L;out vec3 w,N,C;out vec4 s;void main(){vec4 q=M*vec4(p,1);w=q.xyz;N=mat3(M)*n;C=c;s=L*q;gl_Position=V*q;}`,
+`in vec3 w,N,C;in vec4 s;uniform vec3 color,eye,sun,aim,bg,pool,grid,metre;uniform float mode,span;uniform highp sampler2DShadow sh;out vec4 o;
+float line(float v,float k){float d=abs(fract(v*k-.5)-.5)/fwidth(v*k);return 1.-min(d/1.3,1.);}
+void main(){vec3 n=normalize(N),l=normalize(sun),e=normalize(eye-w);vec3 q=s.xyz/s.w*.5+.5;float d=0.;
+for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)d+=texture(sh,vec3(q.xy+vec2(i,j)*1.7/2048.,q.z-.0012));d/=25.;if(any(greaterThan(abs(q-.5),vec3(.5))))d=1.;
+if(mode>.5&&mode<1.5){                       // the floor: squares of 10 cm that fade into the page, so that words can stand on it
+float u=distance(w.xy,aim.xy)/span,k=1.-smoothstep(.55,2.3,u);vec3 c=mix(bg,pool,exp(-u*u*.55));c=mix(c,grid,max(line(w.x,10.),line(w.y,10.))*.75*k);c=mix(c,metre,max(line(w.x,1.),line(w.y,1.))*.8*k);o=vec4(mix(c*mix(.77,.5,step(bg.x,.5)),c,d),1);return;}
+vec3 c=mode>1.5?C:color;
+float df=max(dot(n,l),0.)*d;vec3 h=normalize(l+e);float sp=pow(max(dot(n,h),0.),48.)*d*(mode<.5?.28:.0);float sky=.5+.5*n.z;
+float fill=.5+.5*dot(n,e);
+vec3 r=c*(vec3(.34,.37,.42)*sky+vec3(.26,.25,.24)*fill+vec3(.10)+vec3(.62,.60,.56)*df)+sp+pow(1.-max(dot(n,e),0.),4.)*.10;r=mix(r,c*(.30+.68*mix(.5,1.,d)),step(.5,mode)*.9);
+float f=smoothstep(2.5,9.,distance(w.xy,aim.xy)/max(1.,distance(eye,aim)));o=vec4(mix(r,bg,f),1);}`);
+// ---- data
+const solid=a=>{let r=0;for(let i=0;i<a.length;i+=6)r=Math.max(r,Math.hypot(a[i],a[i+1],a[i+2]));return{m:vao(a),a:DATA.robots.length==1&&DATA.robots[0].live?new Float32Array(a):null,r}};     // a, r: for picking with the mouse
+const R=DATA.robots.map((r,k)=>{const f=i16(r.frames),nb=r.nb,n=f.length/(nb*7);return{...r,f,n,parts:r.geoms.map(g=>({b:g.b,L:TR(g.p,g.q),c:g.c,...solid(shape(g.t,g.s,g.m!=null?DATA.meshes[g.m]:null))}))}});
+const many=R.length>1,fps=DATA.fps,SHEET=!many&&DATA.sheet||null;let N=Math.max(...R.map(r=>r.n));const FL=vao([-60,-60,0,0,0,1,60,-60,0,0,0,1,60,60,0,0,0,1,-60,-60,0,0,0,1,60,60,0,0,0,1,-60,60,0,0,0,1]);
+let GR=null;if(DATA.ground.length){const a=[];for(const g of DATA.ground){const s=shape(6,g.s),M=TR(g.p,g.q);for(let i=0;i<s.length;i+=6){const[x,y,z,u,v,w]=s.slice(i,i+6);a.push(M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14],M[0]*u+M[4]*v+M[8]*w,M[1]*u+M[5]*v+M[9]*w,M[2]*u+M[6]*v+M[10]*w,...g.c)}}a.stride=9;GR=vao(a)}
+const body=(r,b,t)=>{const x=Math.min(t*fps,r.n-1.001),i=Math.max(0,Math.floor(x)),u=x-i,A=(i*r.nb+b)*7,B=A+r.nb*7,f=r.f,p=[0,1,2].map(c=>(f[A+c]*(1-u)+f[B+c]*u)*r.scale);let s=0;for(let c=3;c<7;c++)s+=f[A+c]*f[B+c];s=s<0?-1:1;const q=[3,4,5,6].map(c=>f[A+c]*(1-u)+s*f[B+c]*u),l=Math.hypot(...q);p[1]+=r.lane;return TR(p,q.map(v=>v/l))};
+// ---- text
+document.title=DATA.title+' · itwalks';$('name').textContent=DATA.title;$('about').textContent=DATA.about||'';
+if(!many){const d=document.createElement('dl');for(const[k,v]of R[0].facts||[]){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(a,b)}$('facts').append(d)}else $('feet').hidden=true,$('feet').style.display='none';
+// ---- inside another page: leave scrolling to that page. #clean: nothing but the robots
+const framed=self!==top,clean=location.hash.includes('clean');document.body.classList.toggle('framed',framed);document.body.classList.toggle('clean',clean);
+// ---- light or dark, as the person's device has it
+let theme={};const paint_=()=>{const c=getComputedStyle(document.body);for(const k of['bg','pool','grid','metre','ink','dim','hot']){const h=c.getPropertyValue('--'+k).trim();theme[k]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);theme['_'+k]=h}};paint_();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint_);
+// ---- shadow map
+const S=2048,tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,S,S);for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);gl.drawBuffers([gl.NONE]);
+// ---- camera, time
+const span=many?Math.max(...R.map(r=>Math.abs(r.lane)))*2+DATA.size:DATA.size;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let az=many?-2.5:-.92,el=many?.36:.28,zoom=span*(many?1.25:2.7),t=+(location.hash.match(/t=([\d.]+)/)||[0,0])[1],run=!still,rate=1,last=0,aim=null;
+const cv=$('gl');let sim=null,view=null,room=null;const pts=new Map();
+cv.onpointerdown=e=>{if(sim&&sim.grab(e))return;pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(sim&&sim.move(e))return;const p=pts.get(e.pointerId);if(!p)return;if(pts.size==2){const o=[...pts].find(([k])=>k!=e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);zoom*=a/Math.max(b,1)}else{az-=(e.clientX-p[0])*.008;el=Math.min(1.5,Math.max(.03,el+(e.clientY-p[1])*.006))}zoom=Math.min(40,Math.max(DATA.size*.8,zoom));p[0]=e.clientX;p[1]=e.clientY};
+cv.onpointerup=cv.onpointercancel=e=>{if(sim&&sim.drop(e))return;pts.delete(e.pointerId);cv.style.cursor='grab'};
+cv.addEventListener('wheel',e=>{if(framed&&!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom=Math.min(40,Math.max(DATA.size*.8,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
+const label=()=>{$('play').textContent=run?'Pause':'Play'};label();$('play').onclick=()=>{run=!run;label()};$('rate').onclick=()=>{rate=rate==1?.5:rate==.5?.25:1;$('rate').textContent=rate+'×'};
+$('seek').oninput=e=>{t=e.target.value/1000*(N-1)/fps;aim=null};addEventListener('keydown',e=>{if(!sim&&e.code=='Space'&&e.target.tagName!='BUTTON'){e.preventDefault();$('play').click()}});
+function strip(W,cur,on){const r=R[0],c=$('feet').querySelector('canvas'),x=c.getContext('2d'),w=c.width,F=r.feet;if(!F||!F.length){$('feet').style.display='none';return}c.height=F.length*34+4;c.style.height=c.height/2+'px';x.font='600 20px ui-sans-serif,system-ui';const names=F.map(f=>f.name.slice(0,14).replace(/_/g,' ')),pad=Math.max(100,...names.map(s=>x.measureText(s).width))+12;F.forEach((f,k)=>{x.fillStyle=theme._dim;x.fillText(names[k],0,k*34+23);x.fillStyle='rgba(128,136,148,.18)';x.fillRect(pad,k*34+6,w-pad,22);x.fillStyle=r.color;for(let i=0;i<W;i++)if(on(k,i))x.fillRect(pad+i/W*(w-pad),k*34+6,(w-pad)/W+1,22)});x.fillStyle=theme._ink;x.fillRect(pad+cur*(w-pad),0,3,c.height)}
+function feet(){const r=R[0],W=1.6*fps,i0=Math.min(Math.max(0,Math.floor(t*fps-W*.75)),Math.max(0,r.n-W));strip(W,(t*fps-i0)/W,(k,i)=>r.feet[k].on[i0+i]=='1')}
+const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
+// ---- one robot: as designed, a typical fall, and how to put it together
+const STILL=2.6,TURN=1.9,B=SHEET&&SHEET.build,clips={},put=(e,s)=>{if(e.textContent!==s)e.textContent=s};let mode='walk',only=null,mine=false,sway=0,from=0;
+const servoAt=()=>only!=null?only:t<STILL?-1:Math.min(B.joints.length-1,Math.floor((t-STILL)/TURN)),bend=()=>{const k=servoAt(),u=k<0?0:Math.min(1,Math.max(0,(t-STILL-k*TURN)/TURN*1.12-.06));return k<0?0:B.joints[k].deg*Math.sin(Math.PI*u)**2};
+const about=(ax,a)=>{const s=Math.sin(a/2);return[Math.cos(a/2),ax[0]*s,ax[1]*s,ax[2]*s]};
+function hang(){                           // the robot in the air, every servo in the middle, one of them turning
+ const k=servoAt(),j=k<0?null:B.joints[k],M=B.pose.map(q=>TR(q.slice(0,3),q.slice(3)));if(!j)return M;
+ for(const f of j.turns||[j]){const q=about(f.axis,bend()*(f.k??1)*Math.PI/180),T=TR([0,0,0],q),o=f.at,r=[0,1,2].map(i=>o[i]-T[i]*o[0]-T[4+i]*o[1]-T[8+i]*o[2]),X=TR(r,q);for(const b of f.b)M[b]=mul(X,M[b])}return M}
+const tint=a=>{if(mode!='build'||sim)return a.c;const k=servoAt();if(k>=0&&B.joints[k].b.includes(a.b))return[.95,.38,.17];const l=.3*a.c[0]+.6*a.c[1]+.1*a.c[2];return[0,1,2].map(i=>.6+.3*l+.05*(a.c[i]-l))};
+const ARROW=B&&(a=>vao(a.flatMap(p=>[p[0],p[1],0,0,0,1])))([[-.6,1],[-.6,.45],[.6,0],[.6,0],[-.6,.45],[0,0],[-.6,-1],[.6,0],[-.6,-.45],[.6,0],[0,0],[-.6,-.45]]),ROD=B&&vao(shape(5,[.008*DATA.size,.17*DATA.size]));
+const frontAt=k=>{const p=B.pose[R[0].root];return[p[0]+k*DATA.size*Math.cos(B.front),p[1]+k*DATA.size*Math.sin(B.front),p[2]]};
+function props(){                          // which way is the front, and the axis that turns
+ if(mode!='build'||sim)return[];const C=Math.cos(B.front),S=Math.sin(B.front),s=.075*DATA.size,p=frontAt(.8),o=[{M:new Float32Array([C*s,S*s,0,0,-S*s,C*s,0,0,0,0,1,0,...p,1]),m:ARROW,c:theme.dim}],k=servoAt();
+ if(k>=0){const j=B.joints[k],a=j.axis,q=norm([1+a[2],-a[1],a[0],0].some(v=>Math.abs(v)>1e-6)?[1+a[2],-a[1],a[0],0]:[0,1,0,0]);o.push({M:TR(j.at,q),m:ROD,c:[.76,.25,.05]})}return o}
+function show(v,byHand){                   // changes the view: walk, fall or build
+ if(!clips[v])return;const c=clips[v];mode=v;only=null;document.body.dataset.view=v;if(c.f)Object.assign(R[0],{f:c.f,n:c.n,scale:c.scale});N=c.n;from=c.from||0;t=from;aim=room=null;
+ $('verdict').textContent=c.head||SHEET.verdict;$('lead').textContent=c.lead||'';for(const b of $('views').children){b.setAttribute('aria-checked',b.dataset.v==v);b.tabIndex=b.dataset.v==v?0:-1}
+ {const d=$('numbers').firstElementChild,[x,k,how]=c.first||SHEET.numbers[0];put(d.children[0],k);put(d.children[1],x);d.className=how||''}      // a fall stands beside the way that it goes in such a world
+ $('tags').hidden=v!='build';if(!mine){el=v=='build'?.62:.28;az=v=='build'?B.front+Math.PI-.5:-.92}if(byHand&&!still){run=true;label()}}
+function one(k){only=k;if(k!=null)t=STILL+k*TURN;if(k!=null&&!run&&!still){run=true;label()}}      // stay with one servo
+const apart=P=>{const D=25;                // the numbers of 18 servos on a small screen: none covers another
+ for(let n=0;n<24;n++){let moved=false;for(let i=1;i<P.length;i++)for(let j=0;j<i;j++){let x=P[i][0]-P[j][0],y=P[i][1]-P[j][1],l=Math.hypot(x,y);if(l>=D)continue;if(l<.5){x=Math.cos(i);y=Math.sin(i);l=1}const k=(D-Math.min(l,D))/2/l+.002;P[i][0]+=x*k;P[i][1]+=y*k;P[j][0]-=x*k;P[j][1]-=y*k;moved=true}if(!moved)break}return P};
+function tell_(){                          // the words of the build view, and the numbers on the servos
+ const k=servoAt(),j=B.joints[k],[b,s]=$('servo').children;put(b,j?String(k):'');if(s.dataset.k!=k){s.dataset.k=k;const x=document.createElement('small');x.textContent=j?`turns ${Math.abs(j.deg)} degrees: ${j.say}${j.mid?'. '+j.mid:''}`:B.still;s.replaceChildren(j?j.n:'All in the middle',x)}
+ put($('dist'),Math.round(Math.abs(bend()))+'°');const T=$('tags').children,at_=apart(B.joints.map(j=>onto(j.at)));B.joints.forEach((j,i)=>{const[x,y]=at_[i],e=T[i];e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.setAttribute('aria-pressed',i==k)});const[x,y]=onto(frontAt(.95)),e=T[B.joints.length];e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}
+if(SHEET){
+ const E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+ document.body.classList.add('sheet',SHEET.tone);$('sheet').hidden=false;$('title').textContent=DATA.title;$('note').before($('bar'));
+ for(const[v,k,c]of SHEET.numbers){const d=E('div',null,c);d.append(E('dt',k),E('dd',v));$('numbers').append(d)}
+ {const f=$('fix'),[ul,p]=f.querySelector('div').children;for(const x of SHEET.fixes)ul.append(E('li',x));p.textContent=SHEET.more;f.firstElementChild.textContent=SHEET.ask;if(SHEET.needs){const n=E('p',SHEET.needs);n.style.cssText='margin:7px 0 0;font-size:14px;font-weight:600;max-width:44ch;text-wrap:pretty';f.before(n)}addEventListener('pointerdown',e=>{if(f.open&&!f.contains(e.target))f.open=false})}
+ {const[a,b]=$('note').children;a.textContent=SHEET.note;b.append(E('i','Squares of 10 cm. '),'Made with ');const l=E('a','itwalks');l.href='https://github.com/abdumutalipabay0/itwalks';b.append(l)}
+ clips.walk={f:R[0].f,n:R[0].n,scale:R[0].scale,label:SHEET.fall?'As designed':'Walk',lead:SHEET.lead};
+ if(SHEET.fall){const f=i16(SHEET.fall.frames);clips.fall={f,n:f.length/(R[0].nb*7),scale:SHEET.fall.scale,label:SHEET.fall.label,lead:SHEET.fall.lead,first:SHEET.fall.first,from:Math.max(0,SHEET.fall.at-3)}}
+ if(B){clips.build={n:Math.round((STILL+TURN*B.joints.length)*fps)+1,label:'Build',head:B.head,lead:B.lead};B.joints.forEach((j,i)=>{const b=E('button',i);b.setAttribute('aria-label',`Servo ${i}, ${j.n}`);b.onclick=()=>one(only===i?null:i);$('tags').append(b)});$('tags').append(E('i','front'))}
+ for(const v in clips){const b=E('button',clips[v].label);b.dataset.v=v;b.setAttribute('role','radio');b.onclick=()=>show(v,true);$('views').append(b)}
+ $('views').onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const l=Object.keys(clips),v=l[(l.indexOf(mode)+d+l.length)%l.length];show(v,true);$('views').querySelector(`[data-v=${v}]`).focus()};
+ const asked=()=>['walk','fall','build'].find(v=>location.hash.slice(1).split('&').includes(v)&&clips[v]);
+ cv.addEventListener('pointerdown',()=>{if(!mine){mine=true;az+=sway;sway=0}});
+ $('seek').addEventListener('input',()=>{only=null});addEventListener('keydown',e=>{const d=mode=='build'&&!sim&&{ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||e.target.tagName=='INPUT'||e.target.closest('#views'))return;const n=B.joints.length;one((Math.max(servoAt(),d>0?-1:0)+d+n)%n)});
+ const t0=t;show(asked()||SHEET.open);if(/t=/.test(location.hash))t=t0;addEventListener('hashchange',()=>{if(asked())show(asked(),true)})
+}
+// the robot stands in the middle of what the words leave free
+const space=(W,H)=>{if(room&&room.W==W&&room.H==H)return room.F;const wide=W>720,top=wide?0:$('head').getBoundingClientRect().bottom,low=(wide?$('low'):$('views')).getBoundingClientRect().top,free=Math.max(120,low-top),F=[wide&&W<1500?.05:0,1-(top+low)/H,wide?clip(.86*H/free,.95,2.4):Math.max(1,clip(.8*H/free,1,3)/Math.max(1,1.15*H/W))];if(mode!='walk')F[2]*=mode=='fall'?1.22:1.12;room={W,H,F};return F};
+// ---- live: the same gait in the physics engine it was found in, under your hands. Nothing is fetched before the click
+const LIVE=!many&&R[0].live||null,TICK=.02,HEAVIER=1.25,MOST=3,G9=9.81,wrap=a=>a-2*Math.PI*Math.round(a/2/Math.PI);
+const KEYS={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',KeyQ:'sl',KeyE:'sr'};
+let engine=null,tries=0,sayT=0,acc=0,fitted=null;
+const say=(s,ms=3500)=>{const e=$('say');e.textContent=s;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('on'),ms);e.style.bottom=SHEET&&!sim?innerHeight-(innerWidth>720?$('low'):$('views')).getBoundingClientRect().top+14+'px':'';heard('say',s,ms)};
+const rot=(M,v)=>[M[0]*v[0]+M[4]*v[1]+M[8]*v[2],M[1]*v[0]+M[5]*v[1]+M[9]*v[2],M[2]*v[0]+M[6]*v[1]+M[10]*v[2]],rotT=(M,v)=>[M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[4]*v[0]+M[5]*v[1]+M[6]*v[2],M[8]*v[0]+M[9]*v[1]+M[10]*v[2]],at=M=>[M[12],M[13],M[14]],plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+const high=(x,y)=>{let z=0;for(const g of DATA.ground){const M=TR(g.p,g.q),dx=x-g.p[0],dy=y-g.p[1],h=(g.s[2]-M[8]*dx-M[9]*dy)/M[10],l=rotT(M,[dx,dy,h]);if(Math.abs(l[0])<=g.s[0]&&Math.abs(l[1])<=g.s[1])z=Math.max(z,g.p[2]+h)}return z};
+// screen <-> world, with the camera of the last frame
+const ray=(x,y)=>{const{W,H,pr,z}=view,X=norm(cross([0,0,1],z)),Y=cross(z,X),a=(2*x/W-1+pr[8])/pr[0],b=(1-2*y/H+pr[9])/pr[5];return norm([0,1,2].map(i=>X[i]*a+Y[i]*b-z[i]))};
+const onto=p=>{const{eye,W,H,pr,z}=view,X=norm(cross([0,0,1],z)),Y=cross(z,X),e=sub(p,eye),d=-dot(e,z);return[(1+pr[0]*dot(e,X)/d-pr[8])*W/2,(1-pr[5]*dot(e,Y)/d+pr[9])*H/2]};
+function cast(M,o,d,only){                  // nearest triangle of the robot along a ray
+ let best=null;for(const a of R[0].parts){if(only!=null&&a.b!=only)continue;const T=mul(M[a.b],a.L),p=rotT(T,sub(o,at(T))),q=rotT(T,d),k=-dot(p,q),c=plus(p,q,k);if(dot(c,c)>a.r*a.r)continue;
+  for(let i=0,v=a.a;i<v.length;i+=18){const A=[v[i],v[i+1],v[i+2]],E=[v[i+6]-A[0],v[i+7]-A[1],v[i+8]-A[2]],F=[v[i+12]-A[0],v[i+13]-A[1],v[i+14]-A[2]],h=cross(q,F),det=dot(E,h);if(Math.abs(det)<1e-14)continue;const s=sub(p,A),u=dot(s,h)/det;if(u<0||u>1)continue;const w=cross(s,E),t=dot(q,w)/det;if(t<0||u+t>1)continue;const l=dot(F,w)/det;if(l>0&&(!best||l<best.l))best={l,b:a.b}}}
+ return best&&{b:best.b,p:plus(o,d,best.l)}}
+const pick=(M,x,y)=>cast(M,view.eye,ray(x,y));
+function simulate(mj,L,cruise){
+ const m=mj.MjModel.from_xml_string(L.xml),d=new mj.MjData(m);const spare=new mj.MjData(m);
+ const g=L.gait,D=g.drive&&g.drive.waves,can={f:true,b:!!D&&g.drive.back>0,l:!!D&&g.drive.turn>0,sl:!!D&&g.drive.side>0};can.r=can.l;can.sr=can.sl;
+ const nu=L.lo.length,nq=L.qpos.length,nb=R[0].nb+L.balls.length,sub_=Math.max(1,Math.round(TICK/m.opt.timestep)),home=L.qadr.map(a=>L.qpos[a]),root=L.root,fb=g.fb.some(r=>r.some(v=>v))?g.fb:null,WV=['off','sin','cos','sin2','cos2'];
+ const balls=L.balls.map(b=>{const j=m.body_jntadr[b];return{b,q:m.jnt_qposadr[j],v:m.jnt_dofadr[j],end:0,k:1,kg:0,hit:false}}),isBall=new Set(L.balls),feet=(R[0].feet||[]).map((_,k)=>m.site_bodyid[mj.mj_name2id(m,6,'foot'+k)]);
+ // the model as it came, for the sliders
+ const was={mass:m.body_mass[root],inertia:[...m.body_inertia.slice(3*root,3*root+3)],gain:[...m.actuator_gainprm],bias:[...m.actuator_biasprm],force:[...m.actuator_forcerange]},ng=m.actuator_gainprm.length/nu,bodyOf=[...m.geom_bodyid];
+ // views into wasm memory: they go empty when it grows
+ let q,v,c,f,xp,xq,xi,xm,xf;const views=()=>{q=d.qpos;v=d.qvel;c=d.ctrl;f=d.actuator_force;xp=d.xpos;xq=d.xquat;xi=d.xipos;xm=d.xmat;xf=d.xfrc_applied},sure=()=>{if(!q.length)views()};views();
+ let P=[new Float64Array(nb*7),new Float64Array(nb*7)],now=null,k=0,all=0,stick=[1,0,0,1],ref=0,yaw=0,face=0,bad=0,down=0,upTo=null,walked=0,mark=null,trail=[],faces=[],amps=0,ampSum=0,ampN=0,peak=0,extra=0,slab=null,pull=null,hover=null,look_=null,thrown=0,air=0,hits=0,by=null,won=0,top=0,light=0;
+ const heat=new Float64Array(nu),held=new Map(),on=feet.map(()=>new Uint8Array(80)),mBall=vao(shape(2,[L.ball])),mBox=vao(shape(6,[1,1,1]));
+ const arrow=(a=>vao(a.flatMap(p=>[p[0],p[1],0,0,0,1])))([[-.6,1],[-.6,.45],[.6,0],[.6,0],[-.6,.45],[0,0],[-.6,-1],[.6,0],[-.6,-.45],[.6,0],[0,0],[-.6,-.45]]);
+ const copy=A=>{for(let b=0;b<nb;b++){for(let i=0;i<3;i++)A[b*7+i]=xp[b*3+i];for(let i=0;i<4;i++)A[b*7+3+i]=xq[b*4+i]}};
+ const posture=()=>{                        // roll, pitch, heading and their rates, on the axes of travel
+  const h=-L.yaw0/2,z0=Math.sin(h),w0=Math.cos(h),a=L.fq+3,[w_,x_,y_,z_]=[q[a],q[a+1],q[a+2],q[a+3]],w=w_*w0-z_*z0,x=x_*w0+y_*z0,y=y_*w0-x_*z0,z=w_*z0+z_*w0,C=Math.cos(L.yaw0),S=Math.sin(L.yaw0),r=L.fv+3,X=v[r],Y=v[r+1];
+  return[Math.atan2(2*(w*x+y*z),1-2*(x*x+y*y)),Math.asin(clip(2*(w*y-z*x),-1,1)),Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z)),C*X-S*Y,S*X+C*Y,v[r+2]]};
+ function stand(at_,turn=0){                // on its feet, at a place, facing a way
+  mj.mj_resetData(m,d);views();for(let i=0;i<nq;i++)q[i]=L.qpos[i];
+  if(at_){const a=L.fq,s=Math.sin(turn/2),C=Math.cos(turn/2),[w,x,y,z]=L.qpos.slice(a+3,a+7);q[a]=at_[0];q[a+1]=at_[1];q[a+2]+=high(...at_);q[a+3]=C*w-s*z;q[a+4]=C*x-s*y;q[a+5]=C*y+s*x;q[a+6]=C*z+s*w}
+  mj.mj_forward(m,d);copy(P[0]);copy(P[1]);k=bad=down=walked=peak=amps=ampSum=ampN=0;heat.fill(0);trail=[];faces=[];pull=null;ref=yaw=face=turn;for(const b of balls)b.end=0;thrown=hits=won=0;by=null;stick=cruise||held.size?[1,0,0,1]:[0,0,0,0];mark=[q[L.fq],q[L.fq+1]]}
+ function want(){
+  if(down)return[0,0,0,0];if(cruise)return[1,0,0,1];
+  const h=new Set(held.values()),go=(h.has('f')?1:0)-(h.has('b')?g.drive.back:0),side=(h.has('sl')?1:0)-(h.has('sr')?1:0),turn=(h.has('l')?1:0)-(h.has('r')?1:0);
+  return go||side||turn?[go,go||turn?0:side,turn,1]:[0,0,0,0]}     // one sideways step at a time: it never practised to mix it with walking
+ function tug(){                            // a rubber band from the pointer to the body: as strong as the robot is heavy, and no stronger than 1.6 times that
+  const o=pull.b*3,M=xm,b=pull.b*9,l=pull.l,p=[0,1,2].map(i=>xp[o+i]+M[b+3*i]*l[0]+M[b+3*i+1]*l[1]+M[b+3*i+2]*l[2]);pull.p=p;if(!pull.to)return;
+  const kg=L.mass+extra,K=kg*G9/(.6*DATA.size),s=sub(pull.to,p),n=Math.hypot(...s)||1,F=Math.min(K*n,1.6*kg*G9),damp=1.5*Math.sqrt(K*kg),X=[0,1,2].map(i=>F*s[i]/n-damp*clip(v[L.fv+i],-3,3)),T=cross(sub(p,[xi[o],xi[o+1],xi[o+2]]),X);pull.F=F;pull.max=1.6*kg*G9;
+  for(let i=0;i<3;i++){xf[pull.b*6+i]=X[i];xf[pull.b*6+3+i]=T[i]}}
+ // the game: within one try every ball weighs a quarter more than the last, until one knocks the robot over, or until the ball weighs three times the robot: a flat one only slides. by: the last ball that hit it, and when
+ const grams=kg=>kg<.0995?Math.round(kg*1000)+' g':kg<.995?Math.round(kg*100)*10+' g':kg.toFixed(1)+' kg';
+ function touch(y,z){const b=balls.find(b=>b.b==y||b.b==z);if(!b||b.hit||!y||!z||isBall.has(y+z-b.b))return;b.hit=true;hits++;by={kg:b.kg,at:all};if(b.kg>MOST*L.mass&&!won){won=all+100;top=b.kg}}
+ const stood=n=>`It stood ${n} ball${n>1?'s':''}.`,fell=t=>by&&all-by.at<150?(hits<2?`The first ball that hit it weighed ${grams(by.kg)} and knocked it over.`:`${stood(hits-1)} The next one weighed ${grams(by.kg)} and knocked it over.`):`Fell after ${(t-.3).toFixed(1)} s and ${walked.toFixed(2)} m.`;
+ function tick(){
+  sure();
+  const t=k*TICK,w=want();for(let i=0;i<4;i++)stick[i]+=clip(w[i]-stick[i],-TICK/.4,TICK/.4);
+  const s=posture(),e=[stick[0]-1,stick[1],stick[2]*(1-.6*Math.abs(stick[0]))],a=2*Math.PI*g.freq*t,ramp=Math.min(1,t/.4)*stick[3],wave=[1,Math.sin(a),Math.cos(a),Math.sin(2*a),Math.cos(2*a)];
+  if(Math.abs(e[2])>.02)ref=s[2];s[2]=wrap(s[2]-ref);for(let i=3;i<6;i++)s[i]/=10;
+  for(let j=0;j<nu;j++){let u=0;for(let h=0;h<5;h++){let W=g[WV[h]][j];if(D)W+=e[0]*D[0][h][j]+e[1]*D[1][h][j]+e[2]*D[2][h][j];u+=W*wave[h]}u=home[j]+ramp*u;if(fb)for(let i=0;i<6;i++)u+=fb[j][i]*clip(s[i],-1,1);c[j]=clip(u,L.lo[j],L.hi[j])}
+  let A=0;const tq=new Float64Array(nu),t0=d.time;
+  for(let n=0;n<sub_;n++){if(pull)tug();mj.mj_step(m,d);sure();for(let j=0;j<nu;j++){const T=clip(f[j]-L.stall[j]/L.speed[j]*v[L.dadr[j]],-L.stall[j],L.stall[j]);tq[j]+=T*T/sub_;if(L.amps)A+=L.amps[j]*(L.idle+(1-L.idle)*Math.abs(T)/L.full[j])/sub_}}
+  k++;all++;P.reverse();copy(P[1]);
+  let sane=d.time>t0;for(let i=0;i<nq;i++)sane=sane&&Number.isFinite(q[i]);if(!sane){stand(mark,face);return}      // the engine gave up: start again rather than show nonsense
+  ampSum+=A;ampN++;peak=Math.max(peak,A);for(let j=0;j<nu;j++)heat[j]+=(tq[j]-heat[j])*TICK/2;
+  // feet: who touches the world
+  const i=all%80;for(const o of on)o[i]=0;if(feet.length){const C=d.contact,n=C.size();for(let j=0;j<n;j++){const x=C.get(j),y=bodyOf[x.geom1],z=bodyOf[x.geom2];x.delete();touch(y,z);if(y&&z)continue;feet.forEach((b,h)=>{if(b==y+z)on[h][i]=1})}C.delete()}        // a copy each time: without delete it leaks
+  sure();
+  for(const b of balls)if(b.end&&all>b.end){b.end=0;q.set([-50,3*b.b,L.ball],b.q);v.fill(0,b.v,b.v+6)}
+  // where it is, how fast, still on its feet?
+  const x=q[L.fq],y=q[L.fq+1],S=posture();yaw=S[2];trail.push([x,y]);if(trail.length>51)trail.shift();if(k%25==0){walked+=Math.hypot(x-mark[0],y-mark[1]);mark=[x,y]}
+  const up=Math.cos(S[0])*Math.cos(S[1]),z=q[L.fq+2]+(L.lift||0)*up-high(x,y),ok=up>.5&&z>.45*L.height&&(z<2.2*L.height+.05||all<look_);if(pull){look_=all+50;by=null}if(up>.9&&!down){faces.push(yaw);if(faces.length>30)faces.shift();face=faces[0]}
+  if(won&&all>=won&&!bad&&!down){say(`${stood(hits)} The last one weighed ${grams(top)}, more than ${MOST} times the robot. The robot wins.`,7000);thrown=hits=won=0;by=null}
+  if(ok||pull)bad=0;else if(!down&&++bad>15){down=all+100;say(fell(t)+' Putting it back on its feet.',by?6000:3000)}
+  if(down&&all>=down)stand(DATA.ground.length?null:[x,y],DATA.ground.length?0:face);
+  if(all%10==0)paint()}
+ function paint(){
+  const n=trail.length-1,a=trail[0],b=trail[n];if(n<1)return;$('mSpeed').textContent=(Math.hypot(b[0]-a[0],b[1]-a[1])/n/TICK).toFixed(2)+' m/s';$('mWay').textContent=walked.toFixed(2)+' m';
+  if(L.amps&&ampN){amps=ampSum/ampN;ampSum=ampN=0;tell('mAmps',amps.toFixed(1)+' A',`peak ${peak.toFixed(1)} A`)}
+  const share=1-Math.exp(-k*TICK/2);let h=0,j_=0;for(let j=0;j<nu;j++){const x=Math.sqrt(heat[j]/share)/L.full[j];if(x>h){h=x;j_=j}}tell('mLoad',Math.round(h*100)+'%',L.names[j_]);$('mLoadBox').classList.toggle('hot',h>.36);S_.load=h}
+ const tell=(id,a,b)=>{const e=$(id),s=document.createElement('small');s.textContent=' '+b;e.replaceChildren(a,s)};
+ function face_(){                          // buttons show what is pressed and what it can do
+  const h=new Set(held.values());for(const b of $('pad').children){b.disabled=!can[b.dataset.go];b.classList.toggle('on',cruise?b.dataset.go=='f':h.has(b.dataset.go))}$('stop').textContent=cruise||h.size?'Stop':'Walk'}
+ const S_={cruise:()=>cruise,can,L,load:0,
+  press(id,to){if(to&&!can[to]){say(`This robot has not learned to ${{b:'walk back',l:'turn',r:'turn',sl:'step sideways',sr:'step sideways'}[to]}.`,2200);return}if(to){if(held.get(id)==to)return;held.set(id,to);cruise=false}else if(!held.delete(id))return;face_()},
+  release(){held.clear();face_()},go(){cruise=!(cruise||held.size);held.clear();face_()},
+  step(){try{tick()}catch(e){console.error(e);replay();say('The simulation stopped. Here is the replay.',5000)}},
+  run(sec){for(let i=0;i<Math.round(sec/TICK);i++)tick()},
+  state:()=>(sure(),{t:k*TICK,x:q[L.fq],y:q[L.fq+1],z:q[L.fq+2],yaw,stick:[...stick],down:!!down,walked,peak,amps,load:S_.load,q:[...q],bytes:q.buffer.byteLength,contacts:d.ncon,pull:pull&&pull.F}),
+  pose(){const u=clip(acc/TICK,0,1),[A,B]=P;return now=Array.from({length:nb},(_,b)=>{const o=b*7,p=[0,1,2].map(i=>A[o+i]*(1-u)+B[o+i]*u);let s=0;for(let i=3;i<7;i++)s+=A[o+i]*B[o+i];s=s<0?-1:1;const r=[3,4,5,6].map(i=>A[o+i]*(1-u)+s*B[o+i]*u),l=Math.hypot(...r)||1;return TR(p,r.map(x=>x/l))})},
+  aim:M=>[M[12],M[13],Math.max(.5*L.height,Math.min(M[14],1.6*L.height+high(M[12],M[13])))*.75],follow:()=>pull?1.2:6,foot:(h,i)=>on[h]&&on[h][(all+1+i)%80],
+  things(full){const o=[];for(const b of balls)if(b.end)o.push({M:mul(now[b.b],new Float32Array([b.k,0,0,0,0,b.k,0,0,0,0,b.k,0,0,0,0,1])),m:mBall,c:[.89,.34,.18]});if(slab&&extra)o.push({M:mul(now[root],slab(extra)),m:mBox,c:[.33,.37,.43]});
+   if(full&&!DATA.ground.length){const M=now[root],s=.09*DATA.size,C=Math.cos(yaw),S=Math.sin(yaw),r=.78*DATA.size;o.push({M:new Float32Array([C*s,S*s,0,0,-S*s,C*s,0,0,0,0,1,0,M[12]+C*r,M[13]+S*r,.0012,1]),m:arrow,c:stick[3]>.5&&stick[0]>.5?[.89,.34,.18]:[.55,.6,.67]})}return o},
+  frame(W,H,dt){const F=fit(W,H);if(!fitted)fitted=[...F];else fitted=fitted.map((x,i)=>x+(F[i]-x)*(1-Math.exp(-dt*7)));
+   if(view&&pull){const e=view.eye,r=ray(pull.x,pull.y),p=pull.p,n=view.z,to=plus(e,r,dot(sub(p,e),n)/dot(r,n));to[2]=Math.max(to[2],high(to[0],to[1])+.01);pull.to=to}
+   if(view&&hover){cv.style.cursor=pick(now,...hover)?'grab':'default';hover=null}return fitted},
+  wire(){const g_=$('line').firstElementChild;g_.toggleAttribute('hidden',!pull);if(!pull)return;const[x,y]=onto(pull.p),T=(pull.F||0)/(pull.max||1),[l,a,b,s]=g_.children,set=(e,o)=>{for(const i in o)e.setAttribute(i,o[i])},col='#e4572e';
+   set(l,{x1:x,y1:y,x2:pull.x,y2:pull.y,stroke:col,'stroke-width':6-3.6*T});set(a,{cx:x,cy:y,fill:col});set(b,{cx:pull.x,cy:pull.y,stroke:col,'stroke-width':2.5});set(s,{x:pull.x+17,y:pull.y-12,fill:theme._ink});s.textContent=(pull.F||0).toFixed(1)+' N'},
+  grab(e){if(pull||!view||!now||e.button)return false;const R_=e.pointerType=='touch'?16:5;let h=null;for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])if(h=h||pick(now,e.clientX+a*R_,e.clientY+b*R_))break;if(!h)return false;
+   pull={id:e.pointerId,b:h.b,l:rotT(now[h.b],sub(h.p,at(now[h.b]))),p:h.p,x:e.clientX,y:e.clientY,to:null,F:0,max:1};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';return true},
+  move(e){if(pull&&pull.id==e.pointerId){pull.x=e.clientX;pull.y=e.clientY;return true}if(!pts.size&&e.pointerType!='touch')hover=[e.clientX,e.clientY];return false},
+  drop(e){if(!pull||pull.id!=e.pointerId)return false;sure();xf.fill(0);pull=null;hover=[e.clientX,e.clientY];return true},holding:()=>!!pull,
+  throwBall(from){          // at the trunk, about as fast as a child would for its size. The sides, too, are the same for everybody
+   sure();if(down||won||all<air)return;const n=thrown++,b=balls[n%balls.length],i=b.b,kg=light*HEAVIER**n,r=Math.cbrt(kg/5030),g=m.body_geomadr[i];if(from==null)from=yaw+.9+2.4*n;
+   m.body_mass[i]=kg;m.body_inertia.fill(.4*kg*r*r,3*i,3*i+3);m.geom_size[3*g]=m.geom_rbound[g]=r;m.geom_aabb.fill(r,6*g+3,6*g+6);m.bvh_aabb.fill(r,6*m.body_bvhadr[i]+3,6*m.body_bvhadr[i]+6);mj.mj_setConst(m,spare);sure();      // solid rubber, 1.2 g in a cubic centimetre: one sees what it weighs
+   Object.assign(b,{kg,k:r/L.ball,hit:false,end:all+300});
+   const V=2.6*Math.sqrt(G9*L.height),far=2.2*DATA.size+3*r,T=far/V,X=q[L.fq],Y=q[L.fq+1],Z=q[L.fq+2],x=X+far*Math.cos(from),y=Y+far*Math.sin(from),z=Math.max(Z+.25*DATA.size,high(x,y)+2*r);air=all+T/TICK;      // one in the air at a time: who holds Enter throws thirty in a second, and the three balls would be taken away before they arrive, a heavier one each time
+   q.set([x,y,z,1,0,0,0],b.q);v.set([(X-x)/T+v[L.fv],(Y-y)/T+v[L.fv+1],(Z-z)/T+G9*T/2,0,0,0],b.v);for(const A of P){A.set([x,y,z,1,0,0,0],i*7)}say(`Ball ${n+1}, ${grams(kg)}`,1200)},
+  tune(name,x){
+   if(name=='weight'){extra=x/100*L.mass;const k_=(was.mass+extra)/was.mass;m.body_mass[root]=was.mass+extra;for(let i=0;i<3;i++)m.body_inertia[3*root+i]=was.inertia[i]*k_;mj.mj_setConst(m,spare);views();$('oWeight').textContent=!x?'none':extra<1?'+'+Math.round(extra*1000)+' g':'+'+extra.toFixed(2)+' kg'}
+   if(name=='grip'){const F=m.geom_friction;bodyOf.forEach((b,i)=>{if(!isBall.has(b))F[3*i]=x});$('oGrip').textContent=(x<.45?'ice, ':x>1?'rubber, ':'')+(+x).toFixed(2)}
+   if(name=='motor'){const s=x/100,A=m.actuator_gainprm,B=m.actuator_biasprm,C=m.actuator_forcerange;for(let j=0;j<nu;j++){A[j*ng]=was.gain[j*ng]*s;B[j*ng+1]=was.bias[j*ng+1]*s;C[2*j]=was.force[2*j]*s;C[2*j+1]=was.force[2*j+1]*s}$('oMotor').textContent=x+'%'}
+   const e=$(name);e.setAttribute('aria-valuetext',e.previousElementSibling.textContent)},
+  end(){for(const o of[spare,d,m])o&&o.delete();for(const a of[mBall,mBox,arrow])gl.deleteVertexArray(a.v)}};
+ stand();now=S_.pose();
+ // the wider it stands for its height, the heavier the first ball: a push it feels, not one that knocks it over
+ {const s=d.site_xpos,X=[],Y=[];feet.forEach((_,h)=>{const i=3*mj.mj_name2id(m,6,'foot'+h);X.push(s[i]);Y.push(s[i+1])});const w=X.length?Math.min(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y))/2/L.height:0,k_=clip(8*w-2,1,6);light=m.body_mass[L.balls[0]]*k_}
+ // a plate for the extra weight: where the back is highest, as wide as fits
+ {const T=now[root],down_=(x,y)=>{const h=cast(now,[T[12]+x,T[13]+y,9],[0,0,-1],root);return h?h.p[2]:null};
+  let r=.17*DATA.size,top=down_(0,0);for(let i=0;i<9&&top!==null;i++){const c_=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>down_(a*r,b*r*.7));if(c_.every(z=>z!==null&&Math.abs(z-top)<.12*DATA.size)){top=Math.max(top,...c_);break}r*=.8}
+  if(top!==null){const I=TR([0,0,0],[1,0,0,0]),inv=new Float32Array(16);for(let i=0;i<3;i++)for(let j=0;j<3;j++)inv[j*4+i]=T[i*4+j];const o_=rotT(T,[0,0,top-T[14]]);inv[12]=o_[0];inv[13]=o_[1];inv[14]=o_[2];inv[15]=1;slab=kg=>{const h=kg/4000/(4*r*r*.7)/2+.0015;I[0]=r;I[5]=r*.7;I[10]=h;I[14]=h;return mul(inv,I)}}}
+ face_();return S_}
+// the picture sits in the middle of what the panels leave free
+const fit=(W,H)=>{if(room&&room.W==W&&room.H==H)return room.F;const i=$('info').getBoundingClientRect(),p=$('panel').getBoundingClientRect(),wide=W>720;let F=[0,0,1];
+ if(!clean){const top=wide?0:i.bottom,low=p.top,x=wide?Math.min(190/W,.3):0;F=[x,1-(top+low)/H,Math.max(1,clip(.8*H/Math.max(120,low-top),1,3)/Math.max(1,1.15*H/W))];$('say').style.top=wide?'':i.bottom+10+'px'}room={W,H,F};return F};
+function advance(gap){acc+=Math.min(gap,.1);while(sim&&acc>=TICK){acc-=TICK;sim.step()}}          // after a stall it does not race to catch up
+const WIDER=1.15;
+const heard=(...a)=>window.itwalks?.heard?.(...a);      // a page that shows this one in a frame hears what is said here: heard('say',text,ms), heard('load',percent)
+/** Both files of the engine at the same time, and how much has come. They run only with the SHA-256 that we know, of 4.2.0, the same two as in web/engine.js; and what runs are the bytes that were compared, not the address once more.
+ A page from plain http has no crypto.subtle: there fetch compares, by `integrity`. 6143410: the bytes of mujoco.wasm */
+const SHA={js:'FWisJBLkEaBaD3adzO/X3q1L+vUDRr0E1lSWWp1NqhQ=',wasm:'Zpt5eNrLW5WOncrPX9S4mZNTgSIXneyBjb7or9Q29Eo='};
+const known=async(b,sha)=>crypto.subtle?btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',b))))==sha:fetch(URL.createObjectURL(new Blob([b])),{integrity:'sha256-'+sha}).then(()=>true,()=>false);
+async function engineFrom(url,tell){
+ const get=async kind=>{const r=await fetch(url.replace(/js$/,kind),{cache:tries?'reload':'default'}),a=[];if(!r.ok)throw new Error(`mujoco.${kind}: `+r.status);let n=0;for(const s=r.body.getReader();;){const{done,value}=await s.read();if(done)break;a.push(value);n+=value.length;if(kind=='wasm')tell(Math.min(99,Math.floor(n/61434.1)))}
+  const b=await new Blob(a).arrayBuffer();if(!await known(b,SHA[kind]))throw Object.assign(new Error(`mujoco.${kind} has another SHA-256`),{other:true});return b};
+ const[js,wasmBinary]=await Promise.all([get('js'),get('wasm')]);return(await import(URL.createObjectURL(new Blob([js],{type:'text/javascript'})))).default({wasmBinary,locateFile:f=>f})}
+async function start(byHand=true){
+ const b=$('drive');if(!LIVE||sim||b.disabled)return!!sim;b.disabled=true;b.textContent='Loading physics…';const tell=p=>{b.textContent=`Loading physics, ${p}%`;heard('load',p)};
+ try{if(!engine)engine=await engineFrom(LIVE.mjs,tell);sim=simulate(engine,LIVE,byHand||run)}
+ catch(e){tries++;console.warn(e);say(e.other?'The physics engine that came is not the file we know, so it was not started. The replay still works.':'Could not load the physics engine (offline?). The replay still works.',6000)}
+ b.disabled=false;b.textContent='Drive it';if(!sim)return false;
+ acc=0;aim=fitted=room=null;zoom*=WIDER;document.body.classList.add('live');cv.style.cursor='default';for(const i of['weight','grip','motor']){sim.tune(i,+$(i).value)}
+ const c=sim.can,touch=matchMedia('(hover: none)').matches;$('mAmpsBox').hidden=!LIVE.amps;
+ const side=c.sl?', Q and E step sideways':'',cannot=c.l?'':c.b?' This one has not learned to turn.':' This one only learned to walk forward.';
+ $('hint').textContent=(touch?(c.l?'Hold an arrow to steer.':c.b?'Hold an arrow to walk forward or back.':'Hold the arrow to walk.'):(c.l?'Arrow keys steer':c.b?'Up and down arrows walk forward and back':'The up arrow walks')+side+', space stops and goes.')+cannot+' Drag the robot to pull it. Every ball is heavier than the last.';return true}
+function replay(){if(!sim)return;sim.end();sim=null;zoom/=WIDER;aim=room=null;document.body.classList.remove('live');cv.style.cursor='grab';$('say').classList.remove('on')}
+if(LIVE){
+ document.body.classList.add('drivable');$('drive').hidden=false;$('drive').onclick=()=>start();$('back').onclick=replay;$('stop').onclick=()=>sim.go();$('ball').onclick=()=>sim.throwBall();$('more').onclick=()=>{$('more').setAttribute('aria-expanded',document.body.classList.toggle('tune'))};
+ for(const i of['weight','grip','motor']){$(i).oninput=e=>{sim.tune(i,+e.target.value)};$(i).onpointerup=e=>e.target.blur()}
+ $('panel').addEventListener('click',e=>{if(e.detail)document.activeElement.blur()});        // after a mouse click the space bar belongs to the robot again
+ const own=e=>!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!='INPUT';
+ addEventListener('keydown',e=>{if(!sim||!own(e))return;if(e.code=='Space'){if(e.target.tagName=='BUTTON')return;e.preventDefault();if(!e.repeat)sim.go()}else if(KEYS[e.code]){e.preventDefault();if(!e.repeat)sim.press(e.code,KEYS[e.code])}});
+ addEventListener('keyup',e=>{if(sim&&KEYS[e.code])sim.press(e.code,null)});addEventListener('blur',()=>sim&&sim.release());document.addEventListener('visibilitychange',()=>{if(sim&&document.hidden)sim.release()});
+ // the pad: hold, slide from arrow to arrow, use two thumbs
+ const pad=$('pad'),over=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#pad button');if(b&&!b.disabled)sim.press('p'+e.pointerId,b.dataset.go);else sim.press('p'+e.pointerId,null)};
+ pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);over(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))over(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>sim&&sim.press('p'+e.pointerId,null);pad.oncontextmenu=e=>e.preventDefault();
+ for(const b of pad.children){b.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)sim.press('b',b.dataset.go)}};b.onkeyup=e=>{if(e.key==' '||e.key=='Enter')sim.press('b',null)}}
+ cv.addEventListener('touchstart',e=>{if(sim&&sim.holding())e.preventDefault()},{passive:false});      // inside another page a finger scrolls that page, but not while it holds the robot
+ new ResizeObserver(()=>{room=null}).observe($('panel'));new ResizeObserver(()=>{room=null}).observe($('info'));}
+{const hash=()=>{if(!location.hash.includes('live'))return;if(LIVE&&gl2)start(false);else if(!many&&!clean)say(gl2?R[0].why||'This one can only be replayed here, not driven.':'Without WebGL 2 it cannot be driven here.',9000)};addEventListener('hashchange',hash);hash()}
+function frame(now){const gap=(now-last)/1000,dt=Math.min(.05,gap);last=now;if(sim)advance(gap);else if(run){t+=dt*rate;if(only!=null&&t>STILL+(only+1)*TURN)t=STILL+only*TURN;else if(t>(N-1)/fps+(many?1:mode=='fall'?.8:0)){t=mode=='fall'?from:0;aim=null}if(SHEET&&!mine)sway=.13*Math.sin(now/3400)}
+ const W=cv.clientWidth,Hh=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!=W*dpr|0||cv.height!=Hh*dpr|0){cv.width=W*dpr|0;cv.height=Hh*dpr|0}
+ const build=mode=='build'&&!sim,M=sim?[sim.pose()]:build?[hang()]:R.map(r=>Array.from({length:r.nb},(_,b)=>body(r,b,t))),xs=R.map((r,k)=>M[k][r.root][12]),lead=many?(Math.max(...xs)*.55+Math.min(...xs)*.45):xs[0],far=Math.max(...xs)-Math.min(...xs);
+ const goal=sim?sim.aim(M[0][R[0].root]):build?[B.pose[R[0].root][0],B.pose[R[0].root][1],B.mid]:[lead,many?0:M[0][R[0].root][13]*(SHEET?1:.8),many?DATA.size*.3:SHEET?SHEET.mid:M[0][R[0].root][14]*.75],F=sim?sim.frame(W,Hh,dt):SHEET&&!clean?space(W,Hh):null;aim=aim?aim.map((v,i)=>v+(goal[i]-v)*(1-Math.exp(-dt*(sim?sim.follow():run?6:20)))):goal;
+ const z=zoom*Math.max(1,1.15*Hh/W)*(many?Math.max(1+far*.12,(far*.8+span*.6)/span):1)*(F?F[2]:1),az_=az+(sim?0:sway),eye=[aim[0]+z*Math.cos(el)*Math.cos(az_),aim[1]+z*Math.cos(el)*Math.sin(az_),aim[2]+z*Math.sin(el)];
+ const pr=persp(.6,W/Hh,z*.02,z*40+30);if(F){pr[8]=-F[0];pr[9]=-F[1]}else if(W>760&&!clean)pr[8]=-190/W;const V=mul(pr,look(eye,aim,[0,0,1])),sun=[-.35,-.55,1.05],q=Math.max(span*(sim?2.2:1.3),many?2.4:0),se=[aim[0]+sun[0]*8,aim[1]+sun[1]*8,aim[2]+sun[2]*8],L=mul(ortho(q,.5,20),look(se,aim,[0,0,1]));view={eye,W,H:Hh,pr,z:norm(sub(eye,aim))};if(sim)sim.wire();
+ const draw=(p,full)=>{gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.L,false,L);const I=TR([0,0,0],[1,0,0,0]);R.forEach((r,k)=>{for(const a of r.parts){gl.uniformMatrix4fv(p.u.M,false,mul(M[k][a.b],a.L));if(full)gl.uniform3fv(p.u.color,tint(a));gl.bindVertexArray(a.m.v);gl.drawArrays(gl.TRIANGLES,0,a.m.n)}});for(const a of sim?sim.things(full):full&&B?props():[]){gl.uniformMatrix4fv(p.u.M,false,a.M);if(full)gl.uniform3fv(p.u.color,a.c);gl.bindVertexArray(a.m.v);gl.drawArrays(gl.TRIANGLES,0,a.m.n)}gl.uniformMatrix4fv(p.u.M,false,I);if(GR){if(full)gl.uniform1f(p.u.mode,2);gl.bindVertexArray(GR.v);gl.drawArrays(gl.TRIANGLES,0,GR.n)}if(full){gl.uniform1f(p.u.mode,1);const G=TR([Math.round(aim[0]),Math.round(aim[1]),0],[1,0,0,0]);gl.uniformMatrix4fv(p.u.M,false,G);gl.bindVertexArray(FL.v);gl.drawArrays(gl.TRIANGLES,0,6)}};
+ gl.enable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,S,S);gl.clear(gl.DEPTH_BUFFER_BIT);draw(depth,false);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...theme.bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(main.p);gl.uniformMatrix4fv(main.u.V,false,V);gl.uniform3fv(main.u.eye,eye);gl.uniform3fv(main.u.sun,sun);gl.uniform3fv(main.u.aim,aim);gl.uniform1f(main.u.span,span);for(const k in theme)if(main.u[k])gl.uniform3fv(main.u[k],theme[k]);gl.uniform1f(main.u.mode,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(main.u.sh,0);draw(main,true);
+ if(sim){strip(80,1,sim.foot);requestAnimationFrame(frame);return}
+ $('seek').value=t*fps/(N-1)*1000;if(build)tell_();else put($('dist'),many?t.toFixed(1)+' s':(Math.round(xs[0]*100)/100+0).toFixed(2).replace('-','\u2212')+' m');
+ if(many){const o=R.map((r,k)=>[r,xs[k]]).sort((a,b)=>b[1]-a[1]),d=document.createElement('div');d.className='rank';for(const[r,x]of o){const i=document.createElement('i'),a=document.createElement('span'),b=document.createElement('b');i.style.background=r.color;a.textContent=r.name;b.textContent=x.toFixed(2)+' m';d.append(i,a,b)}$('facts').replaceChildren(d)}else if(!SHEET)feet();
+ requestAnimationFrame(frame)}
+new ResizeObserver(()=>{if(!sim)room=null}).observe($('sheet'));
+if(!gl2){                                  // FLAT: no 3D here. walk.mp4 lies beside the page, if the page came with one
+ const s='This browser cannot draw in 3D (it has no WebGL 2).',v=document.createElement('video'),p=document.createElement('p');document.body.classList.add('flat');
+ if(!SHEET)$('about').textContent=s;else{Object.assign(v,{src:'walk.mp4',muted:true,loop:true,controls:true,playsInline:true,autoplay:!still});p.textContent=s+' This is its film.';v.onerror=()=>{v.remove();p.textContent=s+' The words and figures are all here.'};const f=document.createElement('figure');f.append(v,p);$('low').before(f)}}
+window.itwalks={seek(s){run=false;label();t=s;aim=null},show,one,get mode(){return mode},get time(){return t},servo:()=>B&&mode=='build'?servoAt():null,live:start,replay,near(k){zoom*=k},get sim(){return sim}};requestAnimationFrame(frame);
+</script></body></html>

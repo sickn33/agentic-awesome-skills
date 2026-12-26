@@ -1,0 +1,34 @@
+{
+  "name": "spider12",
+  "about": "four-legged spider on tiny servos",
+  "servo": "MG90S",
+  "color": "#7b4bd1",
+  "body": [
+    {"shape": "ellipsoid", "size": [0.1, 0.08, 0.04], "mass": 0.104},
+    {"shape": "sphere", "radius": 0.045, "at": [-0.085, 0, 0.015], "mass": 0.026},
+    {"shape": "sphere", "radius": 0.007, "at": [0.046, 0.014, 0.014], "ghost": true, "color": "#ffffff"},
+    {"shape": "sphere", "radius": 0.007, "at": [0.046, -0.014, 0.014], "ghost": true, "color": "#ffffff"}
+  ],
+  "limbs": [
+    {
+      "name": "front",
+      "mirror": true,
+      "at": [0.04, 0.03, 0],
+      "links": [
+        {"axis": "yaw", "to": [0.018, 0.024, 0], "range": [-45, 45]},
+        {"axis": [0.8, -0.6, 0], "to": [0.0315, 0.042, 0.0342]},
+        {"axis": [0.8, -0.6, 0], "to": [-0.0045, -0.006, -0.1042], "radius": 0.006}
+      ]
+    },
+    {
+      "name": "back",
+      "mirror": true,
+      "at": [-0.04, 0.03, 0],
+      "links": [
+        {"axis": "yaw", "to": [-0.018, 0.024, 0], "range": [-45, 45]},
+        {"axis": [0.8, 0.6, 0], "to": [-0.0315, 0.042, 0.0342]},
+        {"axis": [0.8, 0.6, 0], "to": [0.0045, -0.006, -0.1042], "radius": 0.006}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+ "about": "Published robots that we drew ourselves: robots/ID.json is the drawing, here is where each number comes from. After a change of either run: python web/make_pages.py. basis: published (the project says so), computed (worked out by us from its files), builder (one person's robot), estimate (ours). fits: the class in servos.json that goes into the printed pockets.",
+ "checked": "2026-12-25",
+ "presets": [
+  {"id": "sesame", "name": "Sesame", "what": "four legs, two servos each", "servo": "MG90S", "fits": ["9g"], "mass": 0.262,
+   "project": "https://github.com/dorianborian/sesame-robot",
+   "note": "Our drawing from published numbers. Not made or approved by the Sesame project.",
+   "numbers": [
+    {"what": "Hips", "value": "48.4 mm apart lengthwise, 50.8 mm across", "basis": "computed", "url": "https://github.com/dorianborian/sesame-studio/blob/main/assets/model/manifest.json", "read": "From the joint positions in the author's CAD export."},
+    {"what": "Hip to knee, knee to foot", "value": "45.2 mm and 51.0 mm", "basis": "computed", "url": "https://github.com/dorianborian/sesame-studio/blob/main/assets/model/manifest.json", "read": "Same file. The hip turns about a vertical axis, the knee about a level one, 45 degrees to the body."},
+    {"what": "Weight with battery", "value": "262 g", "basis": "builder", "url": "https://github.com/dorianborian/sesame-robot/issues/27", "read": "One builder: 224 g plus a 38 g battery, printed in PETG with springy feet. The author says about 190 to 250 g."},
+    {"what": "Weight of the parts", "value": "legs 40 g, servos 107 g, the rest in the trunk", "basis": "computed", "url": "https://github.com/dorianborian/sesame-studio/blob/main/assets/model/manifest.json", "read": "Legs from the CAD file, which calls itself a rough estimate. Eight MG90S at 13.4 g. The trunk gets what is left of 262 g."},
+    {"what": "How far the joints turn", "value": "at most 90 degrees each way from standing", "basis": "computed", "url": "https://github.com/dorianborian/sesame-studio/blob/main/app/servo_model.py", "read": "Every servo turns 0 to 180, and standing, each knee is at one end. We cut the longer way to 90."},
+    {"what": "Servo and supply", "value": "8 MG90S, 5 V 3 A converter, two 14500 cells", "basis": "published", "url": "https://github.com/dorianborian/sesame-robot/blob/main/hardware/bom/README.md", "read": "The parts list. It must be the 180 degree MG90S."}],
+   "differs": ["The knee servo rides in the foot part. Our drawing puts it at the knee.", "Where the battery lies in the trunk is our guess."],
+   "builders": [{"servo": "MG90S", "says": "Voltage drops restart the board when servos move together.", "url": "https://github.com/dorianborian/sesame-robot/issues/33"}]},
+  {"id": "spotmicro", "name": "Spot Micro", "what": "a dog with twelve servos, Leika type", "servo": "MG996R", "fits": ["standard"], "mass": 2.0,
+   "project": "https://github.com/runeharlyk/SpotMicroESP32-Leika",
+   "note": "Our drawing from published numbers. Not made or approved by the Spot Micro or Leika projects.",
+   "numbers": [
+    {"what": "Hips", "value": "207.5 mm apart lengthwise, 78 mm across", "basis": "published", "url": "https://github.com/runeharlyk/SpotMicroESP32-Leika/blob/master/docs/kinematics.md", "read": "The Leika variant. Other Spot Micros differ: mike4192's has 186 mm, and legs of 107.5 and 130 mm."},
+    {"what": "Shoulder, upper leg, lower leg", "value": "60.5 mm, 111.2 mm and 118.5 mm", "basis": "published", "url": "https://github.com/runeharlyk/SpotMicroESP32-Leika/blob/master/docs/kinematics.md", "read": "Same table. The leg starts 10 mm below the shoulder axis."},
+    {"what": "Standing pose", "value": "hips 148 mm above the floor, feet below the shoulders", "basis": "computed", "url": "https://github.com/runeharlyk/SpotMicroESP32-Leika/blob/master/esp32/include/kinematics.h", "read": "The default height and feet in its firmware, joints from its own formula."},
+    {"what": "Weight", "value": "2 kg", "basis": "published", "url": "https://github.com/runeharlyk/SpotMicroESP32-Leika/blob/master/docs/spot.md", "read": "A round figure from the same project. The servo is not named beside it, and we found nobody who put one on a scale."},
+    {"what": "Weight of the parts", "value": "servos 660 g, legs 480 g, trunk 860 g", "basis": "estimate", "url": null, "read": "Estimate: only the total is published. Twelve MG996R at 55 g, the rest shared out by us."},
+    {"what": "How far the joints turn", "value": "shoulder 60, upper leg 80 and 90, lower leg 43 and 90 degrees from standing", "basis": "computed", "url": "https://github.com/runeharlyk/SpotMicroESP32-Leika/blob/master/esp32/include/joint_model.h", "read": "From the limits in its firmware, which are not measured on a robot. We cut them: the shoulder to what its walk uses, the others to 90."},
+    {"what": "Servo", "value": "MG996R at least", "basis": "published", "url": "https://github.com/runeharlyk/SpotMicroESP32-Leika/blob/master/docs/1_components.md", "read": "MG996R is the minimum, 20 to 35 kg cm servos are advised."}],
+   "differs": ["The size of the trunk is an estimate; only its 43 cm with head and tail are published.", "Each knee servo sits at the knee in our drawing. We do not know where it sits along the real upper leg."],
+   "builders": [
+    {"servo": "MG996R", "says": "Two robots: they stand, cannot get up alone, and fall when they walk.", "url": "https://github.com/mike4192/spotMicro/issues/66"},
+    {"servo": "MG996R", "says": "The author of spotMicro about his own first one: could barely stand, unusable when walking.", "url": "https://github.com/mike4192/spotMicro/issues/66"},
+    {"servo": "MG996R", "says": "Another project: walking is possible, neither great nor horrible.", "url": "https://github.com/michaelkubina/SpotMicroESP32"}]}
+ ]
+}

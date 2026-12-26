@@ -1,0 +1,12 @@
+{"name":"sesame","about":"Our drawing of the Sesame robot, from its published numbers. Not made or approved by the project. github.com/dorianborian/sesame-robot","servo":"MG90S","color":"#f28c5a",
+ "body":[{"shape":"box","size":[0.079,0.063,0.061],"mass":0.0754},
+         {"shape":"box","at":[0,0,-0.02],"size":[0.055,0.03,0.016],"mass":0.04,"ghost":true,"about":"battery; where it lies is our guess"},
+         {"shape":"box","at":[0.0355,0,0.0135],"size":[0.012,0.03,0.018],"mass":0,"ghost":true,"color":"#2b2d42"}],
+ "limbs":[
+  {"name":"fore","mirror":true,"at":[0.0242,0.0254,0.0086],"links":[
+    {"axis":"yaw","to":[0.017,0.0351,-0.0229],"range":[-45,90],"radius":0.006,"mass":0.0054},
+    {"axis":[-0.7071,0.7071,0],"to":[0.0129,-0.0155,-0.0438],"range":[-90,0],"radius":0.005,"mass":0.0043,"foot":{"shape":"sphere","radius":0.003,"mass":0.0002,"color":"#2b2d42"}}]},
+  {"name":"hind","mirror":true,"at":[-0.0242,0.0254,0.0086],"links":[
+    {"axis":"yaw","to":[-0.017,0.0351,-0.0229],"range":[-90,45],"radius":0.006,"mass":0.0054},
+    {"axis":[-0.7071,-0.7071,0],"to":[-0.0127,-0.0152,-0.044],"range":[-90,0],"radius":0.005,"mass":0.0043,"foot":{"shape":"sphere","radius":0.003,"mass":0.0002,"color":"#2b2d42"}}]}
+ ]}

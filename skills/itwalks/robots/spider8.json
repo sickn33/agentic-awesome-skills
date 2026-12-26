@@ -1,0 +1,42 @@
+{
+  "name": "spider8",
+  "about": "four-legged walker with two servos per leg: one swings, one lifts",
+  "servo": "MG90S",
+  "color": "#7b4bd1",
+  "body": [
+    {"shape": "box", "size": [0.18, 0.08, 0.03], "mass": 0.117},
+    {"shape": "cylinder", "at": [0.05, 0, 0.025], "radius": 0.022, "length": 0.02, "mass": 0.013, "color": "#ffffff"}
+  ],
+  "limbs": [
+    {
+      "name": "front",
+      "mirror": true,
+      "at": [0.075, 0.045, 0],
+      "links": [
+        {"axis": "yaw", "to": [0, 0.025, 0], "range": [-40, 40]},
+        {
+          "axis": "roll",
+          "to": [0, 0.045, -0.065],
+          "range": [-50, 50],
+          "radius": 0.006,
+          "foot": {"shape": "sphere", "radius": 0.008, "color": "#2b2d42"}
+        }
+      ]
+    },
+    {
+      "name": "back",
+      "mirror": true,
+      "at": [-0.075, 0.045, 0],
+      "links": [
+        {"axis": "yaw", "to": [0, 0.025, 0], "range": [-40, 40]},
+        {
+          "axis": "roll",
+          "to": [0, 0.045, -0.065],
+          "range": [-50, 50],
+          "radius": 0.006,
+          "foot": {"shape": "sphere", "radius": 0.008, "color": "#2b2d42"}
+        }
+      ]
+    }
+  ]
+}
