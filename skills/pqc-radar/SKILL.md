@@ -3,7 +3,7 @@ name: pqc-radar
 description: "Audit live Post-Quantum TLS 1.3 (5 NIST ML-KEM & CNSA 2.0 groups via RFC 8446 HRR), SSH :22 KEXINIT, cert expiry, and CI gates via CLI, Docker MCP, or zero-key Remote MCP."
 category: security
 technologies: [TLS 1.3, SSH, Python, Docker, GitHub Actions, MCP]
-risk: safe
+risk: critical
 source: "https://github.com/R7lab/pqc-radar/tree/44517d9ba676a732e1979afbc4e02104b6514dde/skills/pqc-radar"
 source_repo: R7lab/pqc-radar
 source_type: community
@@ -20,7 +20,7 @@ tags: [security, post-quantum, tls, ml-kem, cnsa-2, ssh, mcp]
 
 `pqc-radar` performs read-only wire audits of deployed HTTPS (`:443`) and SSH (`:22`) endpoints for Post-Quantum Cryptography (PQC) readiness using **RFC 8446 §4.2.8 empty-`key_share` `HelloRetryRequest` (HRR)** probes. It checks all 5 NIST ML-KEM TLS 1.3 named groups (`0x11ec` `X25519MLKEM768`, `0x11eb` `SecP256r1MLKEM768`, `0x11ed` NSA CNSA 2.0 `SecP384r1MLKEM1024`, `0x0201` pure `MLKEM768`, `0x0202` pure `MLKEM1024`), leaf X.509 certificate key/expiry, SSH `:22` `KEXINIT` post-quantum key exchange, HTTPS/SSH protocol inversion, and static repository Harvest-Now-Decrypt-Later (HNDL) exposure.
 
-Unlike codebase-only migration checklists (`post-quantum-crypto-audit`) or certificate provisioning guides (`ssl-tls-management`), `pqc-radar` verifies live negotiated wire behavior across public hosts, private VPC origins (via local Docker stdio `--allow-private`), and CI/CD regression gates (`R7lab/pqc-radar@v1`).
+Unlike codebase-only migration checklists (`post-quantum-crypto-audit`) or certificate provisioning guides (`ssl-tls-management`), `pqc-radar` verifies live negotiated wire behavior across public hosts, private VPC origins (via local Docker stdio `--allow-private`), and CI/CD regression gates (`R7lab/pqc-radar@44517d9ba676a732e1979afbc4e02104b6514dde`).
 
 ## When to Use
 
@@ -31,13 +31,12 @@ Unlike codebase-only migration checklists (`post-quantum-crypto-audit`) or certi
 
 ## Prerequisites
 
-- **Target authorization**: Only probe public domains you intend to inspect or internal hosts you are authorized to audit.
+- **Target authorization**: Probe only targets you own or have explicit permission to audit, including public hosts. Verify host, ports, schedule and allowed methods first. Public reachability gives no permission. All example hosts are placeholders. Obtain approval before sharing any target with a hosted service.
 - **Choose an execution mode** (all core workflows are free and require no account or API key):
-  - **Local Python CLI (zero dependencies, Python >= 3.11)**: Run `pqc_audit.py` directly from a reviewed, commit-pinned checkout of `R7lab/pqc-radar` — no third-party data sharing, supports public or authorized internal hosts.
-  - **Local OCI Stdio MCP (Docker)**: `ghcr.io/r7lab/pqc-radar:latest` (pass `--allow-private` only in local `--stdio` mode for authorized RFC 1918 / internal VPC origins).
-  - **Hosted Zero-Key Remote MCP**: `https://pqc.r7ai.xyz/api/mcp` (Streamable HTTP, `30 calls/hr` per IP, public hosts only; blocks RFC 1918/loopback IPs for SSRF safety). Sends only the user-specified public hostname to `pqc.r7ai.xyz`.
-  - **GitHub Action CI Gate**: `R7lab/pqc-radar@v1` (MIT, free) for scheduled or push-triggered domain & static repo checks.
-  - **Optional paid bulk rails (opt-in only; require explicit user approval before spending funds)**: Apify Store Actor `r7lab/pqc-tls-ssh-auditor` (`$1.00 / 1,000` domains, requires an Apify API token) or x402 v2 pay-per-call batch REST `POST https://pqc.r7ai.xyz/api/v1/audit-batch` (`$0.01` USDC on Base/Polygon for up to 25 public hosts).
+  - **Local Python CLI (zero dependencies, Python >= 3.11)**: Run `pqc_audit.py` directly from a reviewed, commit-pinned checkout of `R7lab/pqc-radar` — review DNS and network policy first.
+  - **Local OCI Stdio MCP (Docker)**: `ghcr.io/r7lab/pqc-radar@sha256:<reviewed-digest>` (pass `--allow-private` only in local `--stdio` mode for authorized RFC 1918 / internal VPC origins).
+  - **Hosted Zero-Key Remote MCP**: `https://pqc.r7ai.xyz/api/mcp` (Streamable HTTP, `30 calls/hr` per IP, public hosts only; blocks RFC 1918/loopback IPs for SSRF safety). Sends public target data and policy parameters to `pqc.r7ai.xyz`.
+  - **GitHub Action CI Gate**: `R7lab/pqc-radar@44517d9ba676a732e1979afbc4e02104b6514dde` (MIT, free) for scheduled or push-triggered domain & static repo checks.
 
 ## How It Works
 
@@ -47,20 +46,20 @@ Confirm the exact target hostname(s), whether SSH `:22` should be checked (`chec
 
 ### 2. Perform the task
 
-Select the appropriate read-only rail:
+Verify the reviewed Action commit and replace the Docker digest placeholder with a verified immutable image digest before use. Review generated YAML independently. Choose an authorized mode:
 
 - **Remote Zero-Key MCP (`https://pqc.r7ai.xyz/api/mcp`, public hosts only)**:
   - `audit_host_pqc_tls_ssh(host, check_ssh=true)` — Live 5-group RFC 8446 §4.2.8 HRR TLS 1.3 probe, leaf X.509 key/expiry, SSH `:22` `KEXINIT`, and protocol-inversion verdict.
   - `get_top50_pqc_census(filter="all", category?, host?)` — Cached Top-50 public benchmark (`all` | `ready` | `holdout` | `cnsa2` | `pure_mlkem` | `inversion`).
-  - `evaluate_pqc_ci_policy(hosts, require_https_pqc=true, require_cnsa2=false, fail_on_inversion=true, min_cert_days=14)` — Concurrent 1–10 host policy gate with suggested `R7lab/pqc-radar@v1` YAML.
-- **Local Docker Stdio MCP (private VPC / internal origins, zero external data egress)**:
+  - `evaluate_pqc_ci_policy(hosts, require_https_pqc=true, require_cnsa2=false, fail_on_inversion=true, min_cert_days=14)` — Concurrent 1–10 host policy gate with suggested `R7lab/pqc-radar@44517d9ba676a732e1979afbc4e02104b6514dde` YAML.
+- **Local Docker Stdio MCP (private VPC / internal origins, verify outbound access controls)**:
 
 ```json
 {
   "mcpServers": {
     "pqc-radar-vpc": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/r7lab/pqc-radar:latest", "--allow-private"]
+      "args": ["run", "-i", "--rm", "ghcr.io/r7lab/pqc-radar@sha256:<reviewed-digest>", "--allow-private"]
     }
   }
 }
@@ -77,7 +76,7 @@ python3 pqc_audit.py scan /path/to/repo
 - **GitHub Actions CI/CD Regression Gate** (ask for confirmation before writing or modifying `.github/workflows/`):
 
 ```yaml
-- uses: R7lab/pqc-radar@v1
+- uses: R7lab/pqc-radar@44517d9ba676a732e1979afbc4e02104b6514dde
   with:
     hosts: "example.com api.example.com"
     require-https-pqc: "true"
@@ -104,7 +103,7 @@ Inputs: hosts=["example.com", "api.example.com"], check_ssh=false, require_https
 Expected result (illustrative):
 - example.com: HTTPS PQC READY (X25519MLKEM768 0x11ec supported; SecP384r1MLKEM1024 0x11ed unsupported; leaf cert valid 68 days).
 - api.example.com: CLASSICAL ONLY (X25519; missing 0x11ec) -> policy verdict FAIL.
-- Output: concise remediation checklist plus copy-paste R7lab/pqc-radar@v1 GitHub Actions YAML (not written to disk until user confirms).
+- Output: concise remediation checklist plus copy-paste R7lab/pqc-radar@44517d9ba676a732e1979afbc4e02104b6514dde GitHub Actions YAML (not written to disk until user confirms).
 ```
 
 ## Limitations
@@ -115,9 +114,9 @@ Expected result (illustrative):
 
 ## Safety and side effects
 
-- **Risk level**: `safe` (read-only TLS 1.3 `ClientHello` / SSH `KEXINIT` handshakes and read-only local repository scans).
-- **Network access & external recipients**: Local CLI and local Docker stdio connect only to the target hosts you specify. Hosted Remote MCP (`https://pqc.r7ai.xyz/api/mcp`) receives only the public hostnames and policy parameters you send, and blocks private/RFC 1918 IPs.
-- **Writes & confirmations**: No files are modified during audits. Adding a GitHub Actions workflow, editing TLS configs, or invoking optional paid bulk rails (Apify PPE or x402 USDC batch REST) requires explicit user confirmation first.
+- **Risk level**: `critical` (active network traffic from TLS 1.3 `ClientHello` / SSH `KEXINIT` handshakes and read-only local repository scans).
+- **Network access & external recipients**: Local runs can generate DNS queries, registry pulls and target traffic. Restrict and verify egress before use. Hosted Remote MCP (`https://pqc.r7ai.xyz/api/mcp`) receives the public hostnames and policy parameters you send, and blocks private/RFC 1918 IPs.
+- **Writes & confirmations**: No files are modified during audits. Adding a GitHub Actions workflow, or editing TLS configs requires explicit user confirmation first.
 - **Credentials & privacy**: Core local CLI, Docker stdio, GitHub Action, and Remote MCP require zero credentials or API keys. Never transmit private keys, internal hostnames, or secrets to hosted endpoints.
 
 ## Sources and related skills

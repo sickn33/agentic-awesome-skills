@@ -6,6 +6,9 @@ technologies: []
 risk: safe
 source: self
 source_type: self
+license: CC-BY-4.0
+license_source: https://github.com/sickn33/agentic-awesome-skills/blob/e48ae9651bdec11463113b02f4167844e2612f19/LICENSE-CONTENT
+license_attribution: "Applies to original AAS prose only. Third-party materials retain their own terms."
 date_added: "2026-12-25"
 author: henrihallik
 tags: [gpu, pricing, budget, cloud]

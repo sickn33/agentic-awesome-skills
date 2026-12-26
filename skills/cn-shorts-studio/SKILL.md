@@ -1,11 +1,12 @@
 ---
 name: cn-shorts-studio
 description: "Render 9:16 Chinese editorial tech shorts with jieba-wasm 2-line captions, Viterbi DP sync, pinyin-pro polyphone guards, -14 LUFS ducked mixing, and Douyin safe-zone QA."
-risk: safe
-source: https://github.com/SeG-0115/cn-shorts-studio
+risk: critical
+source: https://github.com/SeG-0115/cn-shorts-studio/tree/17947bc9af2e9bd4ad8f0881f8d29c92728793d6/skills/cn-shorts-studio
 source_repo: SeG-0115/cn-shorts-studio
-source_type: self
+source_type: community
 license: MIT
+license_source: https://github.com/SeG-0115/cn-shorts-studio/blob/17947bc9af2e9bd4ad8f0881f8d29c92728793d6/LICENSE
 date_added: "2026-12-26"
 metadata:
   category: video
@@ -42,12 +43,12 @@ Unlike English-oriented video skills (such as `3d-science-shorts`, `cinetic`, or
 
 - **Runtime**: Node.js `>= 20` and npm. FFmpeg is resolved from `PATH` automatically (falling back to Remotion's bundled compositor binary when installed).
 - **Upstream toolkit (pinned revision)**: `https://github.com/SeG-0115/cn-shorts-studio` pinned at commit `17947bc9af2e9bd4ad8f0881f8d29c92728793d6` (MIT License for original code; video rendering uses Remotion).
-- **User approval before setup**: Before cloning the pinned revision into a working directory or running `npm install`, confirm the target directory and command with the user and inspect `package.json` lifecycle scripts.
+- **User approval before setup**: Obtain explicit user consent before any dependency installation or download. Before cloning the pinned revision into a working directory or running `npm install`, confirm the target directory and command with the user and inspect `package.json` lifecycle scripts.
 - **Network & cost boundaries**:
-  - `--tts mock` and `--tts wav` run 100% locally offline with zero API keys and zero cost.
+  - `--tts mock` and `--tts wav` avoid cloud synthesis. Before any network transfer, including remote TTS, obtain explicit consent for the recipient, payload and possible cost. Check for remote assets and renderer downloads too.
   - `--tts edge` (default) sends narration text to Microsoft Edge TTS over the network (free, no API key required).
   - `--tts gemini` requires an explicit user-supplied `GEMINI_API_KEY` in `.env` and incurs Gemini API usage.
-- **Local writes**: Writes rendered MP4, PNG covers, WAV mixes, and JSON/SRT subtitle files only into the caller-specified `--out` directory (default `output/<id>`).
+- **Local writes**: Render outputs use `--out`. Alignment writes to `--srt` and `--json`, mixing writes audio to `--out` and remuxing can write beside the input unless `--mux-out` is set. Allow for intermediate files, project assets and caches. Use an isolated workspace and fresh paths. Confirm any overwrite.
 
 ## How It Works
 
@@ -67,18 +68,18 @@ After user-approved setup of the pinned toolkit (`git clone` + `git checkout 179
    ```bash
    npm run polyphone -- path/to/script.json
    ```
-   Review auto-disambiguated readings (`pinyin-pro` + `jieba-wasm`). Only if the script contains brand-new slang or niche proper nouns that still split or misread, silently add optional `captions.keepTogether` or `audio.pronunciations` inside `script.json` without asking the user to maintain manual dictionaries.
+   Review auto-disambiguated readings (`pinyin-pro` + `jieba-wasm`). Only if the script contains brand-new slang or niche proper nouns that still split or misread, propose `captions.keepTogether` or `audio.pronunciations` in a separate copy. Preserve the original unless the user approves the exact edit.
 
 2. **Render end-to-end (Standalone Mode)** or **patch an existing project (Companion Mode)**:
    ```bash
-   # Standalone Mode (free zero-API-key Edge TTS; switch to --tts gemini | wav | mock as needed)
-   npm run render -- path/to/script.json --out output/my-short
+   # Standalone Mode (local mock voice for preview)
+   npm run render -- path/to/script.json --tts mock --out output/my-short
 
    # Companion Mode: align an existing WAV to 2-line Chinese SRT + JSON captions
    npm run align -- path/to/voice.wav path/to/script.txt --srt output/subtitles.srt --json output/captions.json
 
    # Companion Mode: duck BGM under voiceover, normalize to -14 LUFS, and remux into an existing MP4
-   npm run mix -- --voice path/to/voice.wav --out output/master-mix.wav --mux path/to/raw.mp4
+   npm run mix -- --voice path/to/voice.wav --out output/master-mix.wav --mux path/to/raw.mp4 --mux-out output/raw.mixed.mp4
    ```
 
 3. **Keep Remotion components frame-deterministic**: Never use CSS `transition:` or `animation:` inside Remotion `.tsx` components; drive all motion via `useCurrentFrame()`, `spring()`, and `interpolate()`, and keep foreground elements inside `top >= 160px`, `right >= 120px`, `bottom >= 340px`.
@@ -107,7 +108,7 @@ User request: Turn this Chinese tech brief into a 50-second 9:16 Douyin-safe sho
 Inputs: examples/demo-script.json (4 scenes: hook, evidence-diff, bullets, verdict)
 Commands:
   npm run polyphone -- examples/demo-script.json
-  npm run render -- examples/demo-script.json --out output/demo
+  npm run render -- examples/demo-script.json --tts mock --out output/demo
   npm run qa -- output/demo/demo-cn-shorts-9x16.mp4
 Expected result (illustrative):
   - output/demo/demo-cn-shorts-9x16.mp4 (1080x1920, 30fps, H.264, ~-14 LUFS)
@@ -120,8 +121,8 @@ Expected result (illustrative):
 
 ```bash
 npm run align -- ./narration.wav ./script.txt --srt ./out/subtitles.srt --json ./out/captions.json
-npm run mix -- --voice ./narration.wav --bgm ./bgm.wav --out ./out/master-mix.wav --mux ./raw.mp4
-npm run qa -- ./raw.mixed.mp4
+npm run mix -- --voice ./narration.wav --bgm ./bgm.wav --out ./out/master-mix.wav --mux ./raw.mp4 --mux-out ./out/raw.mixed.mp4
+npm run qa -- ./out/raw.mixed.mp4
 ```
 
 ## Limitations
