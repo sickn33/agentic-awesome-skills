@@ -2980,3 +2980,22 @@ samp {
 .skill-directory-page .skill-directory { margin-top: 32px; column-gap: 32px; }
 .skill-directory a { display: inline-block; min-height: 32px; text-underline-offset: 4px; }
 .topic-missing > p:first-child { text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+.skill-answer { margin-top: 1.25rem; max-width: 48rem; overflow-wrap: anywhere; }
+.skill-answer h2, .skill-comparison h2 { font-size: 1.25rem; font-weight: 600; }
+.skill-answer p, .skill-comparison p { margin: .4rem 0 1rem; line-height: 1.65; }
+.skill-answer dl { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+.skill-answer dt, .skill-comparison thead { font-size: .8rem; color: var(--text-secondary, inherit); }
+.skill-answer dd { font-size: .95rem; font-weight: 500; }
+.skill-comparison table { width: 100%; table-layout: fixed; text-align: left; font-size: .925rem; }
+.skill-comparison :is(th, td) { padding: .875rem .6rem; border-bottom: 1px solid var(--stroke-subtle); vertical-align: top; overflow-wrap: anywhere; }
+.skill-comparison thead th:nth-child(2) { width: 39%; }
+.skill-comparison tbody tr:first-child { background: var(--surface-card); }
+.skill-comparison a { color: var(--accent-solid); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 800px) {
+  .skill-comparison :is(table, tbody, tr, th, td) { display: block; }
+  .skill-comparison thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .skill-comparison tr { padding: .8rem 0; border-top: 1px solid var(--stroke-subtle); }
+  .skill-comparison :is(th, td) { padding: .25rem .4rem; border: 0; }
+  .skill-comparison td:not(:nth-child(2))::before { content: attr(data-label) " · "; font-weight: 600; }
+}

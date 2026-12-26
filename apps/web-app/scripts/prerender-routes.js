@@ -1,3 +1,5 @@
+import { SkillAnswer, SkillComparison } from '../src/utils/skillAnswers.js';
+import { skillGraph } from './skill-graph.js';
 import { relatedTopics, siblingTopics, curatedSkills as getCuratedSkillsForLandingPage, packLinks, skillLinks } from '../src/utils/topicLinks.js';
 import { catalogMetadata, guideTitle, informationMetadata } from '../src/utils/pageMetadata.js';
 import { buildSimilarSkills, relatedTask } from '../src/utils/similarSkills.js';
@@ -176,13 +178,13 @@ function buildStaticLinkList(links) {
     .join('');
 }
 
-function buildPrerenderFallback({ heading, description, links }) {
+function buildPrerenderFallback({ heading, answer, links }) {
   const items = buildStaticLinkList(links);
 
   return [
     '<main data-prerender-fallback="true">',
     `<h1>${escapeHtml(heading)}</h1>`,
-    `<p>${escapeHtml(description)}</p>`,
+    answer,
     items ? `<nav aria-label="Related topic guides"><ul>${items}</ul></nav>` : '',
     '</main>',
   ].join('');
@@ -282,7 +284,7 @@ function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl, ed
   ].join('');
 }
 
-async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar, editorialBundles }, renderSkillBody) {
+async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, comparisons, editorialBundles }, renderSkillBody) {
   const relatedLinks = relatedTopics(landingPages, skill).map((page) => ({
     href: routeToUrl(`/topics/${encodeURIComponent(page.slug)}`, siteBaseUrl),
     label: page.h1,
@@ -295,14 +297,14 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
   const catalog = reviewedTargets(skill.id, skillMap);
   const alternative = relatedTask(skill.id, skillMap);
   const example = exampleForSkill(skill.id);
-  const similar = findSimilar(skill.id, catalog).map(entry => ({
-    href: routeToUrl(`/skill/${encodeURIComponent(entry.id)}`, siteBaseUrl),
-    label: `Compare @${entry.id}`,
+  const comparison = renderToStaticMarkup(createElement(SkillComparison, {
+    skill, alternatives: comparisons.get(skill.id),
+    renderLink: entry => createElement('a', { href: routeToUrl('/skill/' + encodeURIComponent(entry.id), siteBaseUrl) }, '@' + entry.name),
   }));
   const body = await renderSkillBody(markdown, skill.path, routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl), catalog, sourceCommits[skillSourcePath(skill.path)]);
   return buildPrerenderFallback({
     heading: `@${safeText(skill.name) || safeText(skill.id) || 'Skill'}`,
-    description: safeText(skill.description) || 'Installable skill from Agentic Awesome Skills.',
+    answer: renderToStaticMarkup(createElement(SkillAnswer, { skill })),
     links: [
       { href: routeToUrl('/directory', siteBaseUrl), label: 'All skills A–Z' },
       ...(alternative ? [{ href: routeToUrl('/skill/' + alternative.id, siteBaseUrl), label: alternative.label }] : []),
@@ -310,13 +312,12 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
       ...skillLinks(editorialBundles, skill).map(link => ({
         label: link.label, href: new URL(link.to.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href,
       })),
-      ...similar,
       ...(example
         ? [{ href: new URL(example.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: example.label }]
         : []),
       ...relatedLinks,
     ],
-  }).replace('</main>', () => `<article class="markdown-body">${body}</article></main>`);
+  }).replace('</main>', () => `<article class="markdown-body">${body}</article>${comparison}</main>`);
 }
 
 function buildLandingMeta({ catalogCount, imageUrl, canonicalUrl }) {
@@ -904,6 +905,8 @@ async function main() {
   const docsNavigation = `<nav aria-label="Documentation">${docs.map((doc) => `<p><a href="${escapeHtml(routeToUrl(`/docs/${doc.slug}`, siteBaseUrl))}">${escapeHtml(doc.title)}</a></p>`).join('')}</nav>`;
   const reader = [fs.readFileSync(path.join(DIST_DIR, 'llms.txt'), 'utf8').trim(),
     '## Selected guides', 'Original AAS writing is licensed under CC BY 4.0. Follow individual source notices. This reader excludes skill bundles.'];
+  reader.push('## Catalog relationships', routeToUrl('/research', siteBaseUrl) + 'skill-graph.jsonld',
+    ...landingPages.map(page => page.h1 + ' — ' + routeToUrl('/topics/' + page.slug, siteBaseUrl)));
   const selectedGuides = new Set(['choosing-agent-skills', 'marketing-skills', 'skills-vs-mcp-tools', 'aas-vs-skills-sh']);
   for (const doc of [null, ...docs]) {
     const metadata = doc ? docsMetadata[doc.slug] : null;
@@ -1069,6 +1072,12 @@ async function main() {
     );
   }
 
+  const comparisons = new Map(skills.map(skill => [
+    skill.id, findSimilar(skill.id, reviewedTargets(skill.id, skillMap)),
+  ]));
+  const graph = skillGraph({ skills, pages: landingPages, bundles: editorialBundles, comparisons, siteBaseUrl });
+  fs.writeFileSync(path.join(DIST_DIR, 'research/skill-graph.jsonld'), JSON.stringify(graph) + '\n');
+
   const allSkillPaths = skills
     .filter((skill) => skill && skill.id)
     .map((skill) => `/skill/${encodeURIComponent(skill.id)}`)
@@ -1091,7 +1100,7 @@ async function main() {
       skillRoute,
       skillTemplate,
       skillMeta,
-      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar, editorialBundles }, render),
+      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, comparisons, editorialBundles }, render),
     );
   });
 }

@@ -122,6 +122,10 @@ export function ResearchReport({ data, base }) {
       h('p', null, 'For plugin support, compare the Codex and Claude target fields. Both must say “supported” to qualify for the joint count. Missing labels and unrecognized target combinations appear as “Unspecified”.'),
       h('p', null, 'The chart samples every fifth major release up to v20 and adds the current index. Renames, removals and changes in coverage can affect totals. Counts describe AAS alone and cannot measure adoption or task success.'),
     ], [
+      h('h3', { id: 'skill-graph' }, 'Which skills are connected?'),
+      h('p', null, link(`${base}/research/skill-graph.jsonld`, 'Download the skill graph (JSON-LD)'),
+        ' to trace a skill to similar tasks, topic guides and packs. Each page uses its public URL as its identifier.'),
+      h('p', null, 'For example, find seo-audit by identifier. Follow relatedLink for editorial or text-based suggestions and significantLink for guides. A guide lists examples under mentions. A pack lists its members under hasPart. Similarity does not establish a dependency or compatibility.'),
       h('h3', null, 'Cite this snapshot'),
       h('p', null, 'The web catalog can change between releases. Save the report and ',
         h('a', { href: `${base}/skills.json`, download: `aas-index-${data.sourceSha256.slice(0, 12)}.json` }, 'download the source index'),

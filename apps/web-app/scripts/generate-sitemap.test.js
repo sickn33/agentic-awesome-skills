@@ -153,6 +153,8 @@ describe('sitemap generation script helpers', () => {
         '/topics/skills-para-antigravity/',
         '/topics/frontend-design-skills/',
         '/topics/seo-skills/',
+        '/topics/superpowers-antigravity/',
+        '/topics/scientific-research-skills/',
       ]),
     );
   });

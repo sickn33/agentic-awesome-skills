@@ -30,6 +30,19 @@ export function relatedTask(id, catalog) {
   return match && catalog.has(match.id) ? match : undefined;
 }
 
+// These groups answer a specific choice a reader can make. Only show
+// available alternatives and never repeat an author's reviewed links.
+const choices = new Map();
+for (const group of [
+  ['seo-audit', 'seo-technical', 'seo-content-auditor'],
+  ['frontend-design', 'frontend-developer', 'ui-a11y'],
+  ['paper-research', 'citation-management', 'scientific-writing'],
+  ['brainstorming', 'writing-plans', 'executing-plans'],
+  ['data-scientist', 'ml-engineer'],
+]) {
+  for (const id of group) choices.set(id, group.filter(other => other !== id));
+}
+
 export function buildSimilarSkills(skills) {
   // Index once per catalog. Shared rare terms carry more weight. A name or
   // explicit tag counts more than a passing mention in the description.
@@ -68,7 +81,10 @@ export function buildSimilarSkills(skills) {
 
   return function similarSkills(id, linked = new Set()) {
     const current = items.get(id);
-    if (!current || !current.norm) return [];
+    if (!current) return [];
+    const curated = (choices.get(id) || []).filter(other => items.has(other) && !linked.has(other));
+    if (curated.length) return curated.map(other => items.get(other).skill);
+    if (!current.norm) return [];
     const candidates = new Map();
     const alternative = relatedTask(id, items);
     for (const [word, value] of current.weights) {

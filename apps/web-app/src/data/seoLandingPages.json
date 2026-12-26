@@ -54,7 +54,9 @@
       "github-ai-skills-repository",
       "antigravity-plugins",
       "frontend-design-skills",
-      "skills-para-antigravity"
+      "skills-para-antigravity",
+      "superpowers-antigravity",
+      "scientific-research-skills"
     ]
   },
   {
@@ -120,7 +122,8 @@
     ],
     "relatedSlugs": [
       "antigravity-cli-skills",
-      "antigravity-plugins"
+      "antigravity-plugins",
+      "superpowers-antigravity"
     ]
   },
   {
@@ -129,7 +132,7 @@
     "description": "Compare Antigravity-compatible plugin packs for web apps, security, data analytics, documents, DevOps, QA, OSS maintenance, and agent workflows.",
     "eyebrow": "Plugin packs",
     "h1": "Antigravity plugins for focused agent workflows",
-    "summary": "Specialized plugins are secondary packaged distributions for users who prefer a fixed domain surface instead of an agent-selected AAS Core stack.",
+    "summary": "Choose a pack when you want the same set of skills for a recurring task. If you only need one check, review that skill first. Check the installation guide for your agent before choosing a pack.",
     "primaryIntent": "Find Antigravity plugin packs and focused AI workflow distributions.",
     "keywords": [
       "Antigravity plugins",
@@ -143,16 +146,16 @@
     ],
     "sections": [
       {
-        "heading": "Focused distributions",
-        "body": "Plugin packs group related skills for domains such as frontend, security, data, documents, DevOps, QA, mobile, and agent systems."
+        "heading": "Which pack fits a website project?",
+        "body": "For a checkout redesign, start with Product Design Studio to review layout and interaction states. Choose Web App Builder when the task includes implementation and browser tests. Both include frontend-design, so review the overlap before installing both."
       },
       {
-        "heading": "Lower activation cost",
-        "body": "A plugin gives the assistant a fixed instruction set; AAS Core remains the agent-first path when the coding agent should inspect catalog evidence and choose exact IDs from a project profile."
+        "heading": "Which pack fits a search audit?",
+        "body": "Marketing, SEO & Growth includes seo-audit and seo-content-auditor. Start with the first for crawling and indexing problems. Use the second to review existing copy against the intent of a search."
       },
       {
-        "heading": "Still backed by the full repo",
-        "body": "Each plugin remains part of the larger Agentic Awesome Skills repository and can be traced back to canonical skill sources."
+        "heading": "When should I use Core?",
+        "body": "When a task spans several packs, ask your agent to compare the specific skill IDs. Use AAS Core to validate its selection and inspect the proposed plan before changing your project."
       }
     ],
     "links": [
@@ -176,7 +179,13 @@
     "relatedSlugs": [
       "antigravity-cli-skills",
       "frontend-design-skills",
-      "seo-skills"
+      "seo-skills",
+      "superpowers-antigravity"
+    ],
+    "packIds": [
+      "web-app",
+      "design-studio",
+      "aas-marketing-seo-growth"
     ]
   },
   {
@@ -371,6 +380,123 @@
       {
         "label": "Install a skill",
         "to": "/docs/getting-started"
+      }
+    ]
+  },
+  {
+    "slug": "superpowers-antigravity",
+    "title": "Superpowers for Antigravity or Individual AAS Skills? | AAS",
+    "description": "Compare the upstream Superpowers plugin for Antigravity with individual AAS skills for planning, test-driven development, debugging and verification.",
+    "eyebrow": "Development workflows",
+    "h1": "How should I use Superpowers with Antigravity?",
+    "summary": "For the complete Superpowers workflow in Antigravity, use the plugin from obra/superpowers. If your team already has a process and needs one step, compare the individual adaptations in AAS. Installing an AAS skill does not install the upstream plugin.",
+    "primaryIntent": "Choose between an upstream workflow and individual adaptations.",
+    "keywords": [
+      "Superpowers for Antigravity",
+      "Test-driven development",
+      "Code review"
+    ],
+    "featuredSkillIds": [
+      "using-superpowers",
+      "brainstorming",
+      "writing-plans",
+      "executing-plans",
+      "test-driven-development",
+      "systematic-debugging",
+      "requesting-code-review",
+      "verification-before-completion"
+    ],
+    "relatedSlugs": [
+      "antigravity-cli-skills",
+      "antigravity-plugins",
+      "github-ai-skills-repository"
+    ],
+    "sections": [
+      {
+        "heading": "What changes when I choose one skill?",
+        "body": "The upstream plugin supplies its own workflow and updates. AAS packages individual instructions with their own source and license records. Compare the files and revision before assuming two identically named skills behave alike."
+      },
+      {
+        "heading": "Which step should I start with?",
+        "body": "For an ambiguous feature, use brainstorming to agree on the behavior. For an approved specification, use writing-plans to split the work into testable changes. For an existing regression, start with systematic-debugging and capture a reproduction."
+      },
+      {
+        "heading": "How can I check the result?",
+        "body": "Try a small change such as preserving a search filter when a visitor goes back. Record the failing navigation sequence first. Ask the agent to show the passing test and any remaining gaps. If a workflow is already installed, inspect it for overlapping instructions before adding another copy."
+      }
+    ],
+    "links": [
+      {
+        "label": "Upstream Antigravity instructions",
+        "href": "https://github.com/obra/superpowers#antigravity"
+      },
+      {
+        "label": "Choose individual skills",
+        "to": "/docs/choosing-agent-skills"
+      },
+      {
+        "label": "Compare with AAS Core",
+        "to": "/aas-core"
+      }
+    ]
+  },
+  {
+    "slug": "scientific-research-skills",
+    "title": "Scientific Research Skills for Antigravity and AI Agents | AAS",
+    "description": "Choose research skills for Antigravity to search papers, check citations, evaluate datasets and draft a manuscript with traceable sources.",
+    "eyebrow": "Research methods",
+    "h1": "Which scientific research skills should I use in Antigravity?",
+    "summary": "Use paper-research to find studies, citation-management to organize references and scientific-writing to draft from verified evidence. If you need original data, review dataset coverage and reuse terms before you start writing.",
+    "primaryIntent": "Select skills for a reproducible literature review.",
+    "keywords": [
+      "Antigravity science skills",
+      "Literature review",
+      "Citation checks"
+    ],
+    "featuredSkillIds": [
+      "paper-research",
+      "citation-management",
+      "research-dataset-discovery",
+      "scientific-writing",
+      "research-prompt",
+      "claude-scientific-skills"
+    ],
+    "matchTerms": [
+      "literature review",
+      "scientific manuscripts",
+      "citation management",
+      "academic literature"
+    ],
+    "relatedSlugs": [
+      "antigravity-cli-skills",
+      "github-ai-skills-repository"
+    ],
+    "sections": [
+      {
+        "heading": "How do I build a reading list?",
+        "body": "Start with a question such as “How do online reviews affect purchase intent among first-time buyers?” Record the database, search date, exact query and inclusion rules. Ask paper-research to return identifiers and flag records that lack accessible full text."
+      },
+      {
+        "heading": "What should I verify before citing?",
+        "body": "Open each original paper. Check its title, authors and year against the reference record. Save the page or table supporting the claim. An abstract alone may omit limits on the sample or method. Remove claims that you cannot verify."
+      },
+      {
+        "heading": "How can another reader repeat the analysis?",
+        "body": "For a catalog study, download the AAS Research snapshot and record the checksum. Count unique skill IDs and separate pack membership from skill totals. A skill can appear in several packs. Keep the date, filters and excluded rows with your results."
+      }
+    ],
+    "links": [
+      {
+        "label": "Get the research dataset",
+        "to": "/research"
+      },
+      {
+        "label": "Install a skill",
+        "to": "/docs/getting-started"
+      },
+      {
+        "label": "Review a selection with Core",
+        "to": "/aas-core"
       }
     ]
   }

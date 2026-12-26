@@ -11,7 +11,7 @@ const metadata = researchMeta(report);
 export default function Research() {
   const { hash } = useLocation();
   useEffect(() => {
-    if (['#categories', '#risk', '#plugins', '#methods'].includes(hash)) {
+    if (['#categories', '#risk', '#plugins', '#methods', '#skill-graph'].includes(hash)) {
       document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
     }
   }, [hash]);

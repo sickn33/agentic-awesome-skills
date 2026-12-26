@@ -71,6 +71,8 @@ try {
     `${current}directory/`,
     `${current}topics/frontend-design-skills/`,
     `${current}topics/seo-skills/`,
+    `${current}topics/superpowers-antigravity/`,
+    `${current}topics/scientific-research-skills/`,
     `${current}docs/`,
     `${current}docs/getting-started/`,
   ];
@@ -90,7 +92,7 @@ try {
   assert.strictEqual(manifest.webmaster_verification.bing.meta_name, 'msvalidate.01');
   assert.strictEqual(manifest.webmaster_verification.bing.token, 'CAC904EB0D2DD1B22B5F2BC540CAD654');
   assert.strictEqual(manifest.redirects.length, 5);
-  assert(!manifest.redirects.some(({ to }) => /\/topics\/(frontend-design-skills|seo-skills)\/$/.test(to)),
+  assert(!manifest.redirects.some(({ to }) => /\/topics\/(frontend-design-skills|seo-skills|superpowers-antigravity|scientific-research-skills)\/$/.test(to)),
     'guides introduced on aaskills.tech have no legacy routes');
   assert.strictEqual(new Set(manifest.redirects.map((redirect) => redirect.from)).size, 5);
   assert.strictEqual(new Set(manifest.redirects.map((redirect) => redirect.output_file)).size, 5);

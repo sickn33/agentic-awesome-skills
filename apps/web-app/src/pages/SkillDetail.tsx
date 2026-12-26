@@ -1,3 +1,4 @@
+import { SkillAnswer, SkillComparison } from '../utils/skillAnswers.js';
 import { skillLinks } from '../utils/topicLinks.js';
 import bundleManifest from '../../../../data/editorial-bundles.json';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
@@ -160,7 +161,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
     catalog: reviewedTargets(skill?.id || '', catalogIds),
     base: new URL('skill/', document.querySelector('base')?.href || new URL(import.meta.env.BASE_URL, window.location.origin)).href,
   }), [skill, catalogIds]);
-  const { headings: headingLinks, linked } = useMemo(
+  const { headings: headingLinks } = useMemo(
     () => getSkillNavigation(markdownBody, references), [markdownBody, references],
   );
   const companionLinks = skill ? skillLinks(bundleManifest.bundles, skill) : [];
@@ -170,7 +171,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
   );
   const findSimilar = useMemo(() => buildSimilarSkills(skills), [skills]);
   const recommendedSkills = useMemo(
-    () => skill ? findSimilar(skill.id, linked) : [], [skill, linked, findSimilar],
+    () => skill ? findSimilar(skill.id, references.catalog) : [], [skill, references, findSimilar],
   );
   const alternative = skill && relatedTask(skill.id, catalogIds);
   const example = skill && exampleForSkill(skill.id);
@@ -387,9 +388,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
               </h1>
               <SkillStarButton skillId={skill.id} communityCount={communityCount} variant="compact" />
             </div>
-            <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-              {skill.description}
-            </p>
+            <SkillAnswer skill={skill} />
             {alternative && <p><Link className="mt-3 inline-block underline underline-offset-4" to={`/skill/${alternative.id}/`} state={catalogNavigationState(location)}>{alternative.label}</Link></p>}
             {example && (
               <Link className="mt-3 inline-block underline underline-offset-4" to={example.path}>{example.label}</Link>
@@ -598,22 +597,11 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
         </section>
       )}
 
-      {recommendedSkills.length > 0 && (
-        <section className="skill-detail__related" aria-labelledby="related-skills-title">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Suggested next</p>
-          <h2 id="related-skills-title" className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Similar skills to consider</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">Suggestions are based on shared catalog category and tags, not a claim that one skill replaces another.</p>
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
-            {recommendedSkills.map((recommended) => (
-              <Link key={recommended.id} to={toIndexableRoutePath(`/skill/${recommended.id}`)} state={catalogNavigationState(location)} className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 transition-colors hover:border-slate-400 dark:border-slate-800 dark:from-slate-950 dark:to-slate-900 dark:hover:border-slate-600">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">{categoryLabel(recommended.category)}</p>
-                <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-100">@{recommended.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{recommended.description}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <SkillComparison skill={skill} alternatives={recommendedSkills} renderLink={entry => (
+        <Link to={toIndexableRoutePath(`/skill/${encodeURIComponent(entry.id)}`)} state={catalogNavigationState(location)}>
+          @{entry.name}
+        </Link>
+      )} />
 
     </div>
   );

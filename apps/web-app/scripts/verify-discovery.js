@@ -32,6 +32,19 @@ assert.equal(report.total, skills.length);
 assert.equal(report.sourceSha256, createHash('sha256').update(read('skills.json')).digest('hex'),
   'Research must describe the exact published skill index');
 assert.ok(read('research/index.html').includes(report.sourceSha256));
+const graph = JSON.parse(read('research/skill-graph.jsonld'))['@graph'];
+const ids = new Set(graph.map(node => node['@id']));
+assert.equal(ids.size, graph.length, 'Duplicate catalog graph nodes');
+const skillNodes = new Map(graph.filter(node => node.identifier).map(node => [node.identifier, node]));
+assert.equal(skillNodes.size, skills.length);
+for (const node of graph) {
+  for (const field of ['relatedLink', 'significantLink', 'mentions', 'hasPart']) {
+    for (const target of node[field] || []) {
+      assert.ok(ids.has(target['@id']) && target['@id'] !== node['@id'], 'Invalid graph edge from ' + node['@id']);
+    }
+  }
+}
+assert.ok(read('research/index.html').includes('/research/skill-graph.jsonld'));
 const directory = read('directory/index.html');
 const catalog = read('core/index.html');
 assert.match(catalog, /href="[^"]*\/directory\/"/, 'Catalog must link to the complete directory');
@@ -40,6 +53,11 @@ assert.equal(linkedIds.size, skills.length, 'Directory must link to every catalo
 for (const skill of skills) {
   assert.ok(linkedIds.has(skill.id), `Missing directory link: ${skill.id}`);
   const html = read(`skill/${encodeURIComponent(skill.id)}/index.html`);
+  const node = skillNodes.get(skill.id);
+  assert.match(html, /<section class="skill-answer"[^>]*>.*?What does this skill do\?/s);
+  const comparison = html.split('<section class="skill-detail__related skill-comparison"')[1] || '';
+  const compared = [...comparison.split('</section>')[0].matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(compared, node.relatedLink.map(entry => entry['@id']), 'Comparison differs from graph for ' + skill.id);
   assert.equal((html.match(/<h1(?:\s|>)/gi) || []).length, 1, `Expected one page heading: ${skill.id}`);
   assert.match(html, /<article class="markdown-body">[\s\S]+<\/article>/, `Missing initial instructions: ${skill.id}`);
 }
