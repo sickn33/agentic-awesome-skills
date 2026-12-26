@@ -764,6 +764,7 @@
     "bulletmind": "knowledge-management",
     "bullmq-specialist": "backend",
     "bumblebee": "application-security",
+    "bump-tools-mcp": "audio",
     "bun-development": "developer-tools",
     "burp-suite-testing": "security",
     "burpsuite-project-parser": "security",
@@ -853,6 +854,7 @@
     "claude-in-chrome-troubleshooting": "mcp",
     "claude-monitor": "debugging",
     "claude-motion-mcp": "animation",
+    "claude-ready": "agent-tooling",
     "claude-scientific-skills": "science",
     "claude-settings-audit": "agent-tooling",
     "claude-speed-reader": "productivity",
@@ -889,6 +891,7 @@
     "cloudish": "devops",
     "cmake-install-relocatability-testing": "testing",
     "cmux": "developer-tools",
+    "cn-shorts-studio": "video",
     "co-marketing": "marketing",
     "cockney": "agent-tooling",
     "cocomem": "memory",
@@ -1394,6 +1397,7 @@
     "explain-like-socrates": "education",
     "explainer-video": "video",
     "exploded-view": "3d-modeling",
+    "explorable-labs": "education",
     "expo-animation": "animation",
     "expo-api-routes": "backend",
     "expo-brownfield": "mobile",
@@ -1661,6 +1665,7 @@
     "glasser": "api-integration",
     "glassmorphism": "design",
     "global-chat-agent-discovery": "mcp",
+    "global-hiring-eor-cost-audit": "human-resources",
     "gltf-accessor-buffer-span-audit": "3d-modeling",
     "gltf-animation-sampler-timing-audit": "3d-modeling",
     "gltf-extension-consumer-compatibility-review": "3d-modeling",
@@ -1715,6 +1720,7 @@
     "googlesheets-automation": "spreadsheet-processing",
     "gpt-taste": "frontend",
     "gpu-kubernetes-operations": "containers",
+    "gpu-rental-budget": "cloud",
     "gpu-server-management": "operations",
     "graceful-shutdown": "backend",
     "gradient-design": "design",
@@ -1735,6 +1741,7 @@
     "growth-loops": "marketing",
     "grpc-golang": "backend",
     "gsap-web": "animation",
+    "gsc-pap": "seo",
     "guardrail-hooks": "agent-tooling",
     "guest-post-price-check": "seo",
     "guest-posting-opportunity-finder": "seo",
@@ -2776,6 +2783,7 @@
     "powershell-windows": "programming-languages",
     "ppl-personal-crm": "productivity",
     "pptx-deck-creation": "presentation-processing",
+    "pqc-radar": "security",
     "pr-merge-champion": "version-control",
     "pr-writer": "version-control",
     "pre-boarding": "human-resources",
@@ -3052,6 +3060,7 @@
     "runapi-cli": "images",
     "runaway-guard": "llm-development",
     "runbook-creation": "documentation",
+    "runthere": "devops",
     "runware-media": "images",
     "rust": "programming-languages",
     "rust-arc-swap-snapshot-reads": "programming-languages",
@@ -3353,6 +3362,7 @@
     "source-document-filing": "document-processing",
     "source-driven-development": "development",
     "spark-optimization": "data-engineering",
+    "sparkray": "api-integration",
     "spatial-computing-ui": "design",
     "spatial-design": "design",
     "spec-driven-development": "product",
@@ -7309,6 +7319,18 @@
       "macos",
       "mcp"
     ],
+    "bump-tools-mcp": [
+      "bump-tools-mcp",
+      "csv",
+      "flac",
+      "mcp",
+      "midi",
+      "mp3",
+      "rekordbox",
+      "traktor",
+      "wav",
+      "xml"
+    ],
     "bun-development": [
       "bun",
       "javascript",
@@ -7577,6 +7599,13 @@
       "javascript",
       "nene-video"
     ],
+    "claude-ready": [
+      "claude-code",
+      "git",
+      "json",
+      "markdown",
+      "mcp"
+    ],
     "claude-settings-audit": [
       "claude-code"
     ],
@@ -7705,6 +7734,26 @@
     "cmux": [
       "cmux",
       "macos"
+    ],
+    "cn-shorts-studio": [
+      "bilibili",
+      "cn-shorts-studio",
+      "douyin",
+      "edge-tts",
+      "ffmpeg",
+      "ffprobe",
+      "gemini",
+      "jieba-wasm",
+      "json",
+      "mp3",
+      "mp4",
+      "nodejs",
+      "pinyin-pro",
+      "remotion",
+      "srt",
+      "typescript",
+      "wav",
+      "xiaohongshu"
     ],
     "cocomem": [
       "claude-code",
@@ -8675,6 +8724,15 @@
     "exploded-view": [
       "threejs"
     ],
+    "explorable-labs": [
+      "arxiv",
+      "curl",
+      "explorable-press",
+      "json",
+      "json-rpc",
+      "mcp",
+      "sec-edgar"
+    ],
     "expo-animation": [
       "expo",
       "react",
@@ -9434,6 +9492,12 @@
       "global-chat",
       "mcp"
     ],
+    "global-hiring-eor-cost-audit": [
+      "besteor",
+      "csv",
+      "json",
+      "mcp"
+    ],
     "gltf-accessor-buffer-span-audit": [
       "gltf"
     ],
@@ -9654,6 +9718,14 @@
     ],
     "gsap-web": [
       "gsap"
+    ],
+    "gsc-pap": [
+      "bing-webmaster-tools",
+      "google-analytics",
+      "google-search-console",
+      "gsc-pap",
+      "mcp",
+      "pagespeed-insights"
     ],
     "gxp-validation-csa": [
       "gamp-5"
@@ -12425,6 +12497,15 @@
       "powerpoint",
       "pptx"
     ],
+    "pqc-radar": [
+      "docker",
+      "github-actions",
+      "mcp",
+      "pqc-radar",
+      "python",
+      "ssh",
+      "tls"
+    ],
     "pr-merge-champion": [
       "git",
       "github"
@@ -13095,6 +13176,12 @@
     ],
     "runbook-creation": [
       "postgresql"
+    ],
+    "runthere": [
+      "json",
+      "linux",
+      "macos",
+      "runthere"
     ],
     "runware-media": [
       "runware"
@@ -13940,6 +14027,15 @@
     ],
     "spark-optimization": [
       "apache-spark"
+    ],
+    "sparkray": [
+      "bash",
+      "curl",
+      "http",
+      "jq",
+      "json",
+      "mcp",
+      "sparkray"
     ],
     "spec-driven-loop": [
       "codex"
