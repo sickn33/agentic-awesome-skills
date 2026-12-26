@@ -1,3 +1,4 @@
+import { relatedTopics, siblingTopics, curatedSkills as getCuratedSkillsForLandingPage, packLinks, skillLinks } from '../src/utils/topicLinks.js';
 import { catalogMetadata, guideTitle, informationMetadata } from '../src/utils/pageMetadata.js';
 import { buildSimilarSkills, relatedTask } from '../src/utils/similarSkills.js';
 import { webSkillSources } from './web-skill-sources.js';
@@ -169,127 +170,6 @@ function safeText(value) {
   return String(value || '').trim();
 }
 
-function normalizeMatchText(value) {
-  return safeText(value)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function getLandingPageMatchTerms(page) {
-  return [
-    page.slug,
-    page.eyebrow,
-    page.h1,
-    page.summary,
-    page.primaryIntent,
-    ...(Array.isArray(page.keywords) ? page.keywords : []),
-    ...(Array.isArray(page.relatedTerms) ? page.relatedTerms : []),
-  ];
-}
-
-// The same immutable pairs are ranked in both directions during one build.
-const topicScores = new WeakMap();
-function scoreLandingPageForSkill(page, skill) {
-  if (!topicScores.has(page)) topicScores.set(page, new WeakMap());
-  const scores = topicScores.get(page);
-  if (scores.has(skill)) return scores.get(skill);
-
-  const haystack = normalizeMatchText([
-    skill.id,
-    skill.name,
-    skill.description,
-    skill.category,
-    skill.source,
-    skill.path,
-  ].filter(Boolean).join(' '));
-  const category = normalizeMatchText(skill.category);
-  const relatedCategories = Array.isArray(page.relatedCategories)
-    ? page.relatedCategories.map(normalizeMatchText)
-    : [];
-  let score = relatedCategories.includes(category) ? 12 : 0;
-
-  for (const term of getLandingPageMatchTerms(page)) {
-    const normalizedTerm = normalizeMatchText(term);
-
-    if (!normalizedTerm || normalizedTerm.length < 3) {
-      continue;
-    }
-
-    if (haystack.includes(normalizedTerm)) {
-      score += Math.min(12, 3 + normalizedTerm.split(' ').length * 2);
-      continue;
-    }
-
-    const matchedTokens = normalizedTerm
-      .split(' ')
-      .filter((token) => token.length >= 4 && haystack.includes(token));
-
-    score += Math.min(6, matchedTokens.length);
-  }
-
-  scores.set(skill, score);
-  return score;
-}
-
-function getRelatedLandingPagesForSkill(landingPages, skill, limit = 3) {
-  const maxItems = Math.max(0, limit);
-
-  if (maxItems === 0) {
-    return [];
-  }
-
-  const scoredPages = landingPages
-    .map((page, index) => ({
-      page,
-      index,
-      score: scoreLandingPageForSkill(page, skill),
-    }))
-    .sort((a, b) => {
-      if (a.score !== b.score) {
-        return b.score - a.score;
-      }
-
-      return a.index - b.index;
-    });
-  const selected = scoredPages.filter(({ score }) => score > 0).map(({ page }) => page);
-
-  for (const { page } of scoredPages) {
-    if (selected.length >= maxItems) {
-      break;
-    }
-
-    if (!selected.includes(page)) {
-      selected.push(page);
-    }
-  }
-
-  return selected.slice(0, maxItems);
-}
-
-function getCuratedSkillsForLandingPage(page, skills, byId, limit = 12) {
-  const maxItems = Math.max(0, limit);
-  if (maxItems === 0 || !Array.isArray(skills)) return [];
-
-  const editorial = (Array.isArray(page.featuredSkillIds) ? page.featuredSkillIds : [])
-    .map((id) => byId.get(id))
-    .filter(Boolean);
-  const selectedIds = new Set(editorial.map((skill) => skill.id));
-  const scored = skills
-    .map((skill, index) => ({ skill, index, score: scoreLandingPageForSkill(page, skill) }))
-    .filter(({ skill, score }) => score > 0 && !selectedIds.has(skill.id))
-    .sort((a, b) => {
-      if (a.score !== b.score) return b.score - a.score;
-      const idCompare = skillIdCollator.compare(safeText(a.skill.id), safeText(b.skill.id));
-      return idCompare || a.index - b.index;
-    })
-    .map(({ skill }) => skill);
-
-  return [...editorial, ...scored].slice(0, maxItems);
-}
-
 function buildStaticLinkList(links) {
   return links
     .map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`)
@@ -368,17 +248,19 @@ export function buildWorkbenchFallback({ siteBaseUrl }) {
   return `<main data-prerender-fallback="true"><h1>Review what your agent selected.</h1><p>Review the exact skills, project profile and proposed changes saved by your agent. Import <code>aas-stack.json</code>, an immutable CLI plan, and optional selection evidence.</p><p>Imports stay in memory. Enable JavaScript to import and review artifacts in this browser.</p><section><h2>Need a stack to review?</h2><ol><li><a href="${escapeHtml(routeToUrl('/core', siteBaseUrl))}">Compare skills in the catalog</a> and copy an agent brief with your goal and target.</li><li>Give the brief to your coding agent with AAS MCP configured. Let it inspect your project and select exact IDs; review its choices before saving <code>aas-stack.json</code>.</li><li>Validate the manifest and generate a preview plan with the CLI, then import both files and optional <code>aas-selection-evidence.json</code>.</li></ol><a href="${escapeHtml(routeToUrl('/docs/aas-core', siteBaseUrl))}#validate-and-preview-the-plan">Validation and preview commands</a></section><section id="recorded-review"><h2>Explore a recorded review</h2><p>Enable JavaScript to load the example, or inspect its files on GitHub.</p><a href="${REPOSITORY_URL}/tree/main/docs/examples/workflows/mcp-contract">View the recorded project</a></section><section><h2>Review surface, not an installer</h2><p>This page cannot install, apply, share, or persist an imported artifact. Files are read only after you select them. Digests check artifact consistency, not author identity or skill suitability; catalog bytes are not downloaded.</p></section></main>`;
 }
 
-function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) {
+function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl, editorialBundles }) {
   const actions = page.links.map(({ label, to, href }) => ({
     label, href: to ? routeToUrl(to, siteBaseUrl) : href,
   }));
+  for (const link of packLinks(editorialBundles, page.packIds || [])) {
+    actions.push({ label: link.label, href: new URL(link.to.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href });
+  }
+  actions.push({ label: 'Search all skills', href: routeToUrl('/core', siteBaseUrl) });
   const skillLinks = curatedSkills.map((skill) => ({
     href: routeToUrl(`/skill/${encodeURIComponent(skill.id)}`, siteBaseUrl),
     label: `@${safeText(skill.name) || safeText(skill.id)}`,
   }));
-  const relatedLinks = landingPages
-    .filter((landing) => landing.slug && landing.slug !== page.slug)
-    .slice(0, 3)
+  const relatedLinks = siblingTopics(landingPages, page)
     .map((landing) => ({
       href: routeToUrl(`/topics/${encodeURIComponent(landing.slug)}`, siteBaseUrl),
       label: landing.h1,
@@ -400,8 +282,8 @@ function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }) 
   ].join('');
 }
 
-async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar }, renderSkillBody) {
-  const relatedLinks = getRelatedLandingPagesForSkill(landingPages, skill).map((page) => ({
+async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar, editorialBundles }, renderSkillBody) {
+  const relatedLinks = relatedTopics(landingPages, skill).map((page) => ({
     href: routeToUrl(`/topics/${encodeURIComponent(page.slug)}`, siteBaseUrl),
     label: page.h1,
   }));
@@ -424,6 +306,10 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
     links: [
       { href: routeToUrl('/directory', siteBaseUrl), label: 'All skills A–Z' },
       ...(alternative ? [{ href: routeToUrl('/skill/' + alternative.id, siteBaseUrl), label: alternative.label }] : []),
+      { href: routeToUrl('/aas-core', siteBaseUrl) + '#connect', label: 'AAS Core selection' },
+      ...skillLinks(editorialBundles, skill).map(link => ({
+        label: link.label, href: new URL(link.to.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href,
+      })),
       ...similar,
       ...(example
         ? [{ href: new URL(example.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: example.label }]
@@ -1179,7 +1065,7 @@ async function main() {
       routePath,
       template,
       landingMeta,
-      buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl }),
+      buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl, editorialBundles }),
     );
   }
 
@@ -1205,7 +1091,7 @@ async function main() {
       skillRoute,
       skillTemplate,
       skillMeta,
-      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar }, render),
+      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, findSimilar, editorialBundles }, render),
     );
   });
 }

@@ -1,3 +1,5 @@
+import { siblingTopics, packLinks } from '../utils/topicLinks.js';
+import bundleManifest from '../../../../data/editorial-bundles.json';
 import { Link, useParams } from 'react-router';
 import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
@@ -47,7 +49,7 @@ export function TopicLanding(): React.ReactElement {
     );
   }
 
-  const relatedTopicPages = seoLandingPages.filter((landing) => landing.slug !== page.slug).slice(0, 3);
+  const relatedTopicPages = siblingTopics(seoLandingPages, page);
 
   return (
     <article className="topic-page">
@@ -81,6 +83,11 @@ export function TopicLanding(): React.ReactElement {
               >
                 {link.label}
               </a>
+            ))}
+            {packLinks(bundleManifest.bundles, page.packIds || []).map(link => (
+              <Link key={link.to} to={link.to} className="inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-semibold">
+                {link.label}
+              </Link>
             ))}
           </div>
         </div>

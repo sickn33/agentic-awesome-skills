@@ -177,9 +177,9 @@ describe('SkillDetail', () => {
         expect(screen.getByText('@react-patterns')).toBeInTheDocument();
         expect(screen.getByText('React design patterns and best practices')).toBeInTheDocument();
         expect(screen.getByText(/Related topic guides/i)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Antigravity plugins/i })).toHaveAttribute(
+        expect(screen.getByRole('link', { name: /Frontend design skills/i })).toHaveAttribute(
           'href',
-          '/topics/antigravity-plugins/',
+          '/topics/frontend-design-skills/',
         );
         expect(screen.getByTestId('markdown-content')).toHaveTextContent('This is the skill content.');
         expect(document.title).toContain('react-patterns');

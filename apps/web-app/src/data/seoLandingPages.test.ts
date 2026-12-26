@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { createMockSkill } from '../factories/skill';
-import { getCuratedSkillsForSeoLandingPage, getSeoLandingPage } from './seoLandingPages';
+import skills from '../../../../skills_index.json';
+import manifest from '../../../../data/editorial-bundles.json';
+import docs from './docs.json';
+import { packLinks, siblingTopics, skillLinks } from '../utils/topicLinks.js';
+import { getRelatedSeoLandingPagesForSkill, seoLandingPages, getCuratedSkillsForSeoLandingPage, getSeoLandingPage } from './seoLandingPages';
 
 describe('SEO landing page skill curation', () => {
   it('keeps plural skills discovery copy in the Antigravity CLI metadata', () => {
@@ -38,5 +42,40 @@ describe('SEO landing page skill curation', () => {
 
     expect(selected).toHaveLength(1);
     expect(selected[0].id).toBe('github-actions-templates');
+  });
+});
+
+describe('Contextual navigation', () => {
+  it('does not fill slots with unrelated guides or use the repository URL', () => {
+    const skill = createMockSkill({ id: 'data-scientist', name: 'Data scientist', category: 'data',
+      description: 'Build a statistical model', source: 'https://github.com/sickn33/antigravity-awesome-skills' });
+    expect(getRelatedSeoLandingPagesForSkill(skill)).toEqual([]);
+    expect(getRelatedSeoLandingPagesForSkill({ ...skill, category: 'seo' }).map(p => p.slug)).toEqual(['seo-skills']);
+    expect(getRelatedSeoLandingPagesForSkill({ ...skill, description: 'A museum of video games' })).toEqual([]);
+  });
+
+  it('checks each guide, sibling, destination and pack against the catalog', () => {
+    const ids = new Set(skills.map(s => s.id));
+    for (const page of seoLandingPages) {
+      expect(page.featuredSkillIds?.every(id => ids.has(id)), page.slug).toBe(true);
+      expect(siblingTopics(seoLandingPages, page).length).toEqual(page.relatedSlugs?.length);
+      expect(packLinks(manifest.bundles, page.packIds || []).length).toBe(page.packIds?.length || 0);
+      for (const link of page.links) {
+        if (link.to?.startsWith('/docs/')) expect(docs.map(doc => doc.slug)).toContain(link.to.slice(6));
+      }
+    }
+  });
+
+  it('distinguishes the Cursor editor from a mouse cursor', () => {
+    const pointer = createMockSkill({ id: 'cursor-rig', description: 'Follow the mouse cursor', category: 'animation' });
+    expect(skillLinks([], pointer)).toEqual([]);
+    expect(skillLinks([], { ...pointer, description: 'Use the Cursor Agent CLI' })[0].to).toBe('/docs/best-cursor-skills-github/');
+  });
+
+  it('links only actual pack members and preserves one-way language recommendations', () => {
+    const skill = createMockSkill({ id: 'frontend-design', category: 'frontend' });
+    expect(skillLinks(manifest.bundles, skill).map(link => link.to)).toEqual(['/plugins/?pack=web-app', '/plugins/?pack=design-studio']);
+    expect(getRelatedSeoLandingPagesForSkill(createMockSkill({ id: 'antigravity-design-expert' }))
+      .map(page => page.slug)).not.toContain('skills-para-antigravity');
   });
 });

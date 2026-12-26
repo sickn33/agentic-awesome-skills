@@ -13,35 +13,11 @@
       "AI agent skills",
       "SKILL.md playbooks"
     ],
-    "relatedTerms": [
-      "antigravity",
-      "cli",
-      "agent",
-      "coding agent",
-      "codex",
-      "claude",
-      "cursor",
-      "gemini",
-      "playbook",
-      "workflow"
-    ],
-    "relatedCategories": [
-      "agent-tooling",
-      "agent-orchestration",
-      "ai-agents",
-      "automation",
-      "development",
-      "developer-tools"
-    ],
     "featuredSkillIds": [
       "antigravity-agent-manager",
       "antigravity-design-expert",
       "antigravity-skill-orchestrator",
-      "antigravity-workflows",
-      "analyze-project",
-      "dispatch",
-      "subagent-orchestrator",
-      "recursive-context-pruning-token-budgeting"
+      "antigravity-workflows"
     ],
     "sections": [
       {
@@ -70,6 +46,15 @@
         "label": "Compare specialized plugins",
         "to": "/plugins"
       }
+    ],
+    "matchTerms": [
+      "antigravity"
+    ],
+    "relatedSlugs": [
+      "github-ai-skills-repository",
+      "antigravity-plugins",
+      "frontend-design-skills",
+      "skills-para-antigravity"
     ]
   },
   {
@@ -85,25 +70,6 @@
       "AI agent skills GitHub",
       "awesome skills GitHub",
       "coding assistant skills"
-    ],
-    "relatedTerms": [
-      "github",
-      "repository",
-      "source",
-      "open source",
-      "oss",
-      "skill",
-      "skills",
-      "assistant",
-      "coding assistant"
-    ],
-    "relatedCategories": [
-      "code-quality",
-      "development",
-      "developer-tools",
-      "devops",
-      "skill-authoring",
-      "version-control"
     ],
     "featuredSkillIds": [
       "address-github-comments",
@@ -141,7 +107,20 @@
       {
         "label": "Browse all skills",
         "to": "/core"
+      },
+      {
+        "label": "Compare Cursor skills on GitHub",
+        "to": "/docs/best-cursor-skills-github"
       }
+    ],
+    "matchTerms": [
+      "github actions",
+      "github workflows",
+      "github pull requests"
+    ],
+    "relatedSlugs": [
+      "antigravity-cli-skills",
+      "antigravity-plugins"
     ]
   },
   {
@@ -158,43 +137,9 @@
       "AI coding plugins",
       "specialized skill plugins"
     ],
-    "relatedTerms": [
-      "plugin",
-      "plugins",
-      "bundle",
-      "pack",
-      "security",
-      "frontend",
-      "backend",
-      "data",
-      "devops",
-      "qa",
-      "testing",
-      "mobile",
-      "documents",
-      "web app"
-    ],
-    "relatedCategories": [
-      "analytics",
-      "backend",
-      "data-engineering",
-      "devops",
-      "document-processing",
-      "frontend",
-      "mobile",
-      "security",
-      "test-automation",
-      "testing"
-    ],
     "featuredSkillIds": [
-      "design-taste-frontend",
-      "api-security-best-practices",
-      "api-security-testing",
-      "github-actions-templates",
-      "building-native-ui",
-      "i18n-localization",
-      "agent-creator",
-      "aws-mcp-setup"
+      "antigravity-skill-orchestrator",
+      "antigravity-workflows"
     ],
     "sections": [
       {
@@ -223,6 +168,15 @@
         "label": "Read plugin docs",
         "to": "/docs/plugins"
       }
+    ],
+    "matchTerms": [
+      "antigravity plugin",
+      "antigravity plugins"
+    ],
+    "relatedSlugs": [
+      "antigravity-cli-skills",
+      "frontend-design-skills",
+      "seo-skills"
     ]
   },
   {
@@ -231,7 +185,7 @@
     "description": "Use AAS Core preview to find and compose explainable skills para Antigravity from the Agentic Awesome Skills catalog.",
     "eyebrow": "International search",
     "h1": "Skills para Antigravity and AI coding agents",
-    "summary": "A practical entry point for using AAS Core to preserve skill stacks selected by Antigravity and related AI coding assistants.",
+    "summary": "Elige una tarea concreta, revisa las instrucciones de cada skill y comprueba el resultado en tu proyecto antes de añadir más herramientas.",
     "primaryIntent": "Serve international searches for skills para Antigravity.",
     "keywords": [
       "skills para Antigravity",
@@ -239,49 +193,24 @@
       "skills Antigravity GitHub",
       "AI coding assistant skills"
     ],
-    "relatedTerms": [
-      "para",
-      "espanol",
-      "español",
-      "portugues",
-      "portuguese",
-      "spanish",
-      "international",
-      "antigravity",
-      "assistant"
-    ],
-    "relatedCategories": [
-      "business",
-      "education",
-      "finance",
-      "legal",
-      "marketing",
-      "project-management",
-      "research",
-      "writing"
-    ],
     "featuredSkillIds": [
       "antigravity-agent-manager",
       "antigravity-design-expert",
       "antigravity-skill-orchestrator",
-      "antigravity-workflows",
-      "i18n-localization",
-      "azure-ai-translation-document-py",
-      "azure-ai-translation-text-py",
-      "azure-ai-translation-ts"
+      "antigravity-workflows"
     ],
     "sections": [
       {
-        "heading": "Installable skill playbooks",
-        "body": "The repository provides reusable SKILL.md instructions that help AI coding assistants plan, implement, test, review, document, and ship work."
+        "heading": "Empieza por una tarea",
+        "body": "Para diseñar una interfaz, abre antigravity-design-expert y compara sus instrucciones con el sistema visual de tu proyecto. Para coordinar varias tareas, consulta antigravity-workflows."
       },
       {
-        "heading": "Works beyond one host",
-        "body": "Antigravity is one target surface, but the library also supports other assistant runtimes through direct installs and plugin distributions."
+        "heading": "Revisa el contenido",
+        "body": "Lee el archivo SKILL.md y comprueba qué dependencias, permisos y servicios necesita. Instala solo lo que vayas a utilizar."
       },
       {
-        "heading": "Start with AAS Core",
-        "body": "Let the coding agent inspect catalog evidence and select an exact stack, then use AAS Core and the hosted site to validate and review the resulting artifacts."
+        "heading": "Prueba el resultado",
+        "body": "Pide al agente que prepare un cambio pequeño y muestre cómo comprobarlo. Revisa las diferencias antes de aceptarlas."
       }
     ],
     "links": [
@@ -296,6 +225,152 @@
       {
         "label": "Compare plugins",
         "to": "/plugins"
+      }
+    ],
+    "matchTerms": [
+      "skills para antigravity",
+      "habilidades para antigravity"
+    ],
+    "relatedSlugs": [
+      "antigravity-cli-skills",
+      "antigravity-plugins"
+    ],
+    "editorialOnlyOutbound": true
+  },
+  {
+    "slug": "frontend-design-skills",
+    "title": "Frontend Design Skills for Antigravity and Coding Agents | AAS",
+    "description": "Choose frontend design skills for Antigravity, from a visual brief to responsive components, keyboard checks and screenshot review. Compare two AAS packs.",
+    "eyebrow": "Frontend design",
+    "h1": "Frontend design skills for Antigravity and other coding agents",
+    "summary": "Start with one screen and one user task. Choose a skill for the decision you need to make, then check the result in a browser before applying it across the product.",
+    "primaryIntent": "Choose design skills for an existing web project.",
+    "keywords": [
+      "Antigravity design skills",
+      "Responsive layouts",
+      "UI review"
+    ],
+    "matchTerms": [
+      "frontend design",
+      "web design",
+      "ui design",
+      "responsive layout",
+      "design system",
+      "ui review",
+      "visual regression"
+    ],
+    "matchCategories": [
+      "frontend",
+      "web-design"
+    ],
+    "featuredSkillIds": [
+      "antigravity-design-expert",
+      "frontend-design",
+      "ui-from-screenshot",
+      "ui-states",
+      "ui-a11y",
+      "ui-review",
+      "react-patterns",
+      "web-design-guidelines"
+    ],
+    "relatedSlugs": [
+      "antigravity-cli-skills",
+      "seo-skills"
+    ],
+    "packIds": [
+      "design-studio",
+      "web-app"
+    ],
+    "sections": [
+      {
+        "heading": "When the brief is vague",
+        "body": "Give frontend-design a real heading, the longest label and a primary action. Ask for two layouts with an explanation of what a visitor sees first. Pick one before generating components."
+      },
+      {
+        "heading": "When you have a reference",
+        "body": "Use ui-from-screenshot with a reference you can share. Ask the agent to reuse existing tokens and components. Have ui-states cover loading, empty results and a failed request with a retry."
+      },
+      {
+        "heading": "Before you ship",
+        "body": "Try this review prompt with ui-a11y. “At 360 and 1280 pixels, complete the form using only the keyboard. Record any clipped labels, invisible focus or unreachable controls. Show the failing step and retest after the fix.”"
+      }
+    ],
+    "links": [
+      {
+        "label": "Choose skills with AAS Core",
+        "to": "/aas-core"
+      },
+      {
+        "label": "Install a skill",
+        "to": "/docs/getting-started"
+      }
+    ]
+  },
+  {
+    "slug": "seo-skills",
+    "title": "SEO Skills for Coding Agents | Audit and Verify a Site | AAS",
+    "description": "Select SEO skills for Antigravity and other coding agents. Check crawl paths, compare competing URLs, review titles and measure changes with Search Console.",
+    "eyebrow": "Search optimization",
+    "h1": "SEO skills for site audits and internal linking",
+    "summary": "Choose the smallest check that can explain a search problem. Start with a public URL and its intended query, then use an export with sensitive information removed to test your hypothesis.",
+    "primaryIntent": "Select an SEO audit or internal linking workflow.",
+    "keywords": [
+      "Antigravity SEO skills",
+      "Technical SEO",
+      "Internal linking"
+    ],
+    "matchTerms": [
+      "seo",
+      "internal linking",
+      "search engine optimization",
+      "search console",
+      "xml sitemap"
+    ],
+    "matchCategories": [
+      "seo"
+    ],
+    "featuredSkillIds": [
+      "seo-audit",
+      "seo-technical",
+      "seo-sitemap",
+      "seo-cannibalization-detector",
+      "seo-aeo-internal-linking",
+      "seo-meta-optimizer",
+      "seo-content-auditor"
+    ],
+    "relatedSlugs": [
+      "frontend-design-skills",
+      "antigravity-plugins"
+    ],
+    "packIds": [
+      "aas-marketing-seo-growth"
+    ],
+    "sections": [
+      {
+        "heading": "A page has no impressions",
+        "body": "Ask seo-technical to compare the response status, robots directives and canonical URL against the intended page. Use seo-sitemap to check the published sitemap. Then follow a real HTML link from a relevant guide."
+      },
+      {
+        "heading": "Two pages compete for a query",
+        "body": "Give seo-cannibalization-detector a query and page export. Compare what each page helps the reader do. When the tasks differ, ask seo-aeo-internal-linking for a sentence that explains when to switch between them."
+      },
+      {
+        "heading": "A page ranks but gets few clicks",
+        "body": "Ask seo-meta-optimizer to draft a title that names the task and matches the page. Record the change date. Compare clicks, impressions, CTR and position over two complete 14-day periods for the same query, device and country. Flag sparse samples."
+      }
+    ],
+    "links": [
+      {
+        "label": "Choose skills with AAS Core",
+        "to": "/aas-core"
+      },
+      {
+        "label": "Explore marketing workflows",
+        "to": "/docs/marketing-skills"
+      },
+      {
+        "label": "Install a skill",
+        "to": "/docs/getting-started"
       }
     ]
   }

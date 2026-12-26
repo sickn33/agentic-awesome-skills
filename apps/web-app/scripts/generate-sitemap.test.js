@@ -151,6 +151,8 @@ describe('sitemap generation script helpers', () => {
         '/topics/github-ai-skills-repository/',
         '/topics/antigravity-plugins/',
         '/topics/skills-para-antigravity/',
+        '/topics/frontend-design-skills/',
+        '/topics/seo-skills/',
       ]),
     );
   });

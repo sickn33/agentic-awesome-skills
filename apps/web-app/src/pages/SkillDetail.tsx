@@ -1,3 +1,5 @@
+import { skillLinks } from '../utils/topicLinks.js';
+import bundleManifest from '../../../../data/editorial-bundles.json';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useParams, useLocation, Link } from 'react-router';
 import { SkillStarButton } from '../components/SkillStarButton';
@@ -161,6 +163,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
   const { headings: headingLinks, linked } = useMemo(
     () => getSkillNavigation(markdownBody, references), [markdownBody, references],
   );
+  const companionLinks = skill ? skillLinks(bundleManifest.bundles, skill) : [];
   const relatedTopicPages = useMemo(
     () => skill ? getRelatedSeoLandingPagesForSkill(skill) : [],
     [skill],
@@ -544,6 +547,14 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
           </dl>
         </aside>
       </div>
+      {companionLinks.length > 0 && (
+        <nav className="skill-detail__related" aria-label="Packs and guides for this skill">
+          <h2 className="text-xl font-semibold">Packs and guides for this skill</h2>
+          <ul className="mt-3 flex flex-wrap gap-4">
+            {companionLinks.map(link => <li key={link.to}><Link className="underline underline-offset-4" to={link.to}>{link.label}</Link></li>)}
+          </ul>
+        </nav>
+      )}
       {relatedTopicPages.length > 0 && (
         <section className="skill-detail__related">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
