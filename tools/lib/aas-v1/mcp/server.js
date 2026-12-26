@@ -1054,7 +1054,10 @@ class McpServer {
     if (!Object.hasOwn(request, "id") || !isPlainObject(request.params) || typeof request.params.uri !== "string") {
       return this.rpcError(request.id, -32600, "Invalid Request");
     }
-    if (Object.keys(request.params).some((key) => key !== "uri")) return this.rpcError(request.id, -32602, "Invalid resource parameters");
+    if (Object.keys(request.params).some((key) => key !== "uri" && key !== "_meta")
+        || (request.params._meta !== undefined && !isPlainObject(request.params._meta))) {
+      return this.rpcError(request.id, -32602, "Invalid resource parameters");
+    }
     if (request.params.uri.includes("%")) return this.rpcError(request.id, -32602, "Invalid resource URI");
     const match = /^aas:\/\/skills\/([a-z0-9](?:[a-z0-9._-]{0,254}[a-z0-9])?)$/.exec(request.params.uri);
     if (!match) return this.rpcError(request.id, -32602, "Invalid resource URI");
