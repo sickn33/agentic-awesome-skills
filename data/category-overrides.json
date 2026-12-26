@@ -2570,6 +2570,7 @@
     "ola-animation": "animation",
     "ollama-stack": "llm-development",
     "omentir-linkedin-outreach": "sales",
+    "omnipdf": "document-processing",
     "omp-delegate": "agent-orchestration",
     "on-call-handoff-patterns": "reliability",
     "on-page-seo-audit-checker": "seo",
@@ -11828,6 +11829,18 @@
     "omentir-linkedin-outreach": [
       "linkedin",
       "omentir"
+    ],
+    "omnipdf": [
+      "csv",
+      "latex",
+      "markdown",
+      "ocrmypdf",
+      "omnipdf",
+      "pdf",
+      "pdftotext",
+      "qpdf",
+      "typst",
+      "weasyprint"
     ],
     "omp-delegate": [
       "omp"
