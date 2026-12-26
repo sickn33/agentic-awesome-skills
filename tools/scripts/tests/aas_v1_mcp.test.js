@@ -985,6 +985,21 @@ test("composition rejects unknown, duplicate, missing, and mismatched selections
   assert.equal(unavailable.result.structuredContent.code, "AAS_SKILL_NOT_FOUND");
 });
 
+test("resource reads accept request metadata without changing the response", async () => {
+  const server = await initializedServer();
+  const uri = "aas://skills/android_ui_verification";
+  const read = (id, params) => server.handle({ jsonrpc: "2.0", id, method: "resources/read", params });
+  const plain = await read(1, { uri });
+  assert.equal(plain.result.contents[0].uri, uri);
+  const tracked = await read(2, { uri, _meta: { progressToken: 2 } });
+  assert.deepEqual(tracked.result, plain.result);
+
+  for (const invalid of [null, [], "token"]) {
+    assert.equal((await read(3, { uri, _meta: invalid })).error.code, -32602);
+  }
+  assert.equal((await read(4, { uri, _meta: {}, extra: true })).error.code, -32602);
+});
+
 test("resource URI rejects percent encoding and accepts underscore skill ids", async () => {
   const server = await initializedServer();
   const encoded = await server.handle({
