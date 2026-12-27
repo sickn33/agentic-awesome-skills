@@ -66,7 +66,7 @@ function ctx() {
   };
   return context;
 }
-const env = {
+const env = bindWorker({
   ASSETS: {
     async fetch(u) {
       try {
@@ -83,8 +83,8 @@ const env = {
       }
     },
   },
-};
-function binding(C) {
+});
+function binding(C, environment) {
   const instances = new Map();
   const contexts = new Map();
   return {
@@ -92,13 +92,16 @@ function binding(C) {
     evict: (n) => instances.delete(n),
     get(n) {
       if (!contexts.has(n)) contexts.set(n, ctx());
-      if (!instances.has(n)) instances.set(n, new C(contexts.get(n), env));
+      if (!instances.has(n)) instances.set(n, new C(contexts.get(n), environment));
       return instances.get(n);
     },
   };
 }
-env.GUARD = binding(QuotaGuard);
-env.SESSIONS = binding(CoreSession);
+function bindWorker(environment) {
+  environment.GUARD = binding(QuotaGuard, environment);
+  environment.SESSIONS = binding(CoreSession, environment);
+  return environment;
+}
 let sid;
 async function call(method, params = {}, id = 1, ip = "192.0.2.1") {
   const r = await worker.fetch(
@@ -152,6 +155,9 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
   const catalog = localCore.loadBundledCatalog();
   const args = { query: "PostgreSQL", matchMode: "topic", relatedTopics: ["POSTGRES", "psql"], limit: 50 };
   for (const endpoint of ["/mcp", "/mcp/full", "/mcp/v1"]) {
+    // A growing catalog adds pages. Test each route against fresh in-memory
+    // actors so one route cannot exhaust the next route's minute window.
+    const endpointEnv = bindWorker({ ASSETS: env.ASSETS });
     let session;
     let id = 0;
     async function invoke(method, params, notification = false) {
@@ -163,7 +169,7 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
           ...(session && { "mcp-session-id": session }),
         },
         body: JSON.stringify({ jsonrpc: "2.0", method, params, ...(notification ? {} : { id: ++id }) }),
-      }), env);
+      }), endpointEnv);
       assert.equal(response.status, notification ? 202 : 200);
       if (notification) return;
       session ||= response.headers.get("mcp-session-id");
@@ -178,7 +184,7 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
     await invoke("notifications/initialized", {}, true);
     contract.assertToolContract((await invoke("tools/list", {})).tools, endpoint !== "/mcp/v1");
     const route = { "/mcp": "R", "/mcp/full": "F", "/mcp/v1": "L" }[endpoint];
-    const countReads = () => env.GUARD.get("quota").sql.exec(
+    const countReads = () => endpointEnv.GUARD.get("quota").sql.exec(
       "SELECT coalesce(sum(calls),0) AS n FROM daily_tools WHERE tool='get_skill' AND outcome='success' AND code=?",
       "AAS_T1_" + route + "_OK",
     ).toArray()[0].n;
