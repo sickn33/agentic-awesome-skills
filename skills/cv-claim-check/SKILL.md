@@ -1,6 +1,6 @@
 ---
 name: cv-claim-check
-description: "Check a CV or resume bullet against what you actually did. Separate your decisions from team results, then practise defending the claim without seeing a model answer first."
+description: "Check CV claims for accuracy. Separate your decisions from team results, then defend a resume bullet in interview practice with a retry before seeing a model answer."
 category: career-jobs
 technologies: []
 risk: none
