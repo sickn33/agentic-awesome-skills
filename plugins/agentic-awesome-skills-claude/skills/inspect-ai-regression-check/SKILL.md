@@ -7,7 +7,7 @@ source: https://github.com/hermes-labs-ai/eval-coverage-check
 source_repo: hermes-labs-ai/eval-coverage-check
 source_type: community
 license: MIT
-license_source: https://github.com/hermes-labs-ai/eval-coverage-check/blob/87d13e40a43172bef7fdd0d0f0c1fabad12dd151/LICENSE
+license_source: https://github.com/hermes-labs-ai/eval-coverage-check/blob/0959b15ff7113c6129183196e58244ae15ec507c/LICENSE
 date_added: "2026-12-15"
 author: Hermes Labs
 tags: [inspect-ai, evaluation, regression-testing, missing-scores, model-comparison]
@@ -30,9 +30,9 @@ Compare runs by case, then report regressions and improvements separately.
 
 ## Prerequisites
 
-Use an already approved local installation of Eval Coverage Check 0.4.1.
-Check `eval-coverage-check --version` first. If unavailable, stop the real
-comparison and identify the missing tool. No installation is part of this skill.
+Use an already approved local installation of Eval Coverage Check 0.4.2.
+Check `eval-coverage-check --version` first. If the version differs or the tool
+is missing, stop and report the prerequisite. No installation is part of this skill.
 
 Obtain two full Inspect AI 0.3.295 or 0.3.297 JSON dumps, the exact scorer
 key and a JSON roster fixed independently before evaluation. Native `.eval`
@@ -107,6 +107,10 @@ saves a new local copy. Keep the edited scenario separate from observed results.
 
 ## Limitations
 
+- A retry followed by an appended rescore can mix grades from two passes
+  under one key. If the checker reports a repeated Inspect scorer name
+  (exit 2), keep the original log and request a separate export with
+  distinct scorer names. Selecting `match1` alone cannot resolve the ambiguity.
 - An accuracy change alone cannot establish statistical significance or explain
   a regression. Do not interpret a held result as zero regressions.
 - Partial exports and numeric scores need separate analysis. Do not invent a
@@ -124,6 +128,6 @@ needed by the viewer.
 
 ## Sources and related skills
 
-Adapted from the MIT-licensed [paired example](https://github.com/hermes-labs-ai/eval-coverage-check/blob/87d13e40a43172bef7fdd0d0f0c1fabad12dd151/examples/inspect.md)
-and [checker documentation](https://github.com/hermes-labs-ai/eval-coverage-check/blob/87d13e40a43172bef7fdd0d0f0c1fabad12dd151/README.md).
+Adapted from the MIT-licensed [paired example](https://github.com/hermes-labs-ai/eval-coverage-check/blob/0959b15ff7113c6129183196e58244ae15ec507c/examples/inspect.md)
+and [checker documentation](https://github.com/hermes-labs-ai/eval-coverage-check/blob/0959b15ff7113c6129183196e58244ae15ec507c/README.md).
 See `agent-evaluation-reporting` for a broader evaluation report.
