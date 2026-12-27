@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Video</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* The numbers from brief.md. Fix them before you draw, then use only these. Plain on purpose: replace them. */
+  :root {
+    --color-field: #d9d9d9; --color-ink: #222222;
+    __TYPE__
+    --step: 8px; /* gaps, padding and corners: calc(var(--step) * 3) */
+  }
+  #stage { background: var(--color-field); color: var(--color-ink); }
+  h1 { position: absolute; left: 6%; bottom: 20%; width: 86%; font-size: var(--type-4); font-weight: 900; line-height: .9; letter-spacing: -.03em; white-space: nowrap; }
+</style>
+
+<div id="stage">
+  <section id="one"><h1>First<br>scene</h1></section>
+</div>
+
+<script src="stage.js"></script>
+<!-- With narration, load it here: <script src="build/voice.js"></script> -->
+<script>
+const v = Stage.video({ width: __W__, height: __H__, fps: 30 });
+
+v.scene('one', { dur: 3, intent: 'Say why this scene exists' }, s => {
+  s.tween('h1', { fontStretch: ['62%', '112%'], clipPath: ['inset(-10% 100% -10% 0%)', 'inset(-10% -5% -10% 0%)'] }, { at: 0, dur: .7, ease: 'outExpo' });
+  s.sfx('thud', .1);
+});
+
+v.ready();
+</script>
+</html>

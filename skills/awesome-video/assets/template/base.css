@@ -1,0 +1,16 @@
+/* Fonts are local files, so a render never depends on the network. */
+@font-face { font-family: Archivo; src: url(fonts/Archivo.ttf); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: Newsreader; src: url(fonts/Newsreader.ttf); font-weight: 200 800; }
+@font-face { font-family: 'Martian Mono'; src: url(fonts/MartianMono.ttf); font-weight: 100 800; font-stretch: 75% 112.5%; }
+@font-face { font-family: Inter; src: url(fonts/Inter.ttf); font-weight: 100 900; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; }
+#stage { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; font-kerning: normal; }
+#stage .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+:where(#stage) :is(p, h1, h2) { text-wrap: balance; } /* :where keeps this easy to override */
+
+.captions { position: absolute; left: 8%; right: 8%; bottom: 7%; text-align: center; font: 650 44px/1.25 Archivo, sans-serif; }
+.captions p { display: inline-block; padding: 10px 26px 13px; background: var(--caption-bg, #000c); color: var(--caption-ink, #fff); border-radius: 6px; }
+.captions .on { color: var(--caption-on, var(--caption-ink, #fff)); }   /* words already spoken */
+.captions .now { color: var(--caption-now, var(--caption-on, var(--caption-ink, #fff))); } /* the word being spoken */

@@ -1,0 +1,9 @@
+{
+  "voice": "af_heart",
+  "speed": 0.9,
+  "lead": 0.4,
+  "gap": 0.35,
+  "lines": [
+    { "id": "one", "text": "Write the first line here." }
+  ]
+}

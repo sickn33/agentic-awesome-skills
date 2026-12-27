@@ -1,0 +1,10 @@
+{
+  "bpm": 112,
+  "key": "D",
+  "mode": "minor",
+  "chords": ["i", "VI", "III", "VII"],
+  "sections": [
+    { "at": 0, "layers": ["pad"] },
+    { "at": 4, "layers": ["pad", "bass", "hat"] }
+  ]
+}
