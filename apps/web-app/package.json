@@ -21,7 +21,7 @@
     "ci:compile": "npm run typecheck && vite build"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/outfit": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
     "@vercel/analytics": "^2.0.1",
