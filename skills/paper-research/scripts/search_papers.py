@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+import difflib
 import hashlib
 import html
 from html.parser import HTMLParser
@@ -18,6 +19,7 @@ import json
 import math
 import os
 from pathlib import Path
+import random
 import re
 import sys
 import time
@@ -37,10 +39,14 @@ from _common import (  # noqa: E402
     TITLE_STOPWORDS,
     USER_AGENT_BASE,
     build_user_agent,
+    format_md_metadata_block,
+    format_timestamp_hm,
     generate_cite_key_from_parts,
+    infer_topic_slug,
     normalize_arxiv_id,
     normalize_doi,
     normalize_whitespace,
+    resolve_topic_layout,
     resolve_topic_out_dir,
     slugify_topic,
     to_ascii_slug as _to_ascii_slug,
@@ -108,6 +114,10 @@ class PaperRecord:
     pmid: str = ""
     pmcid: str = ""
     is_open_access: bool | None = None
+    discovery_method: str = "protocol"
+    hop: int | None = None
+    seed_id: str = ""
+    openalex_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -190,16 +200,17 @@ def fetch_url(
     url: str,
     headers: dict[str, str] | None = None,
     timeout: int = 15,
-    max_retries: int = 2,
-    backoff_base: float = 1.5,
+    max_retries: int = 3,
+    backoff_base: float = 2.0,
     sleep_fn: Callable[[float], None] | None = None,
     max_bytes: int | None = None,
 ) -> bytes:
-    """Fetch raw bytes from a URL with retry and backoff on transient errors.
+    """Fetch raw bytes from a URL with exponential backoff retry on transient/429 errors.
 
     When max_bytes is set, a declared Content-Length above the cap is rejected up
     front and the body is read in bounded chunks, raising PayloadTooLargeError.
     """
+    use_jitter = sleep_fn is None
     sleep = sleep_fn or time.sleep
     req_headers = {"User-Agent": build_user_agent()}
     if headers:
@@ -232,14 +243,19 @@ def fetch_url(
                 raise
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             delay = backoff_base * (2**attempt)
-            if retry_after and retry_after.isdigit():
-                delay = min(float(retry_after), 10.0)
+            if use_jitter:
+                delay += random.uniform(0.0, 0.5)
+            if retry_after and retry_after.strip().isdigit():
+                delay = min(float(retry_after.strip()), 15.0)
             sleep(delay)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
             if attempt >= max_retries:
                 raise
-            sleep(backoff_base * (2**attempt))
+            delay = backoff_base * (2**attempt)
+            if use_jitter:
+                delay += random.uniform(0.0, 0.5)
+            sleep(delay)
 
     assert last_error is not None
     raise last_error
@@ -474,6 +490,7 @@ def parse_openalex_json(payload: dict[str, Any], abstract_chars: int = 0) -> lis
                 issn=issn,
                 retracted=retracted,
                 retraction_reason=retraction_reason,
+                openalex_id=_extract_openalex_short_id(item.get("id")),
             )
         )
     return records
@@ -622,6 +639,7 @@ def parse_crossref_json(payload: dict[str, Any], abstract_chars: int = 0) -> lis
                 issn=issn,
                 retracted=retracted,
                 retraction_reason=retraction_reason,
+                openalex_id=_extract_openalex_short_id(item.get("id")),
             )
         )
     return records
@@ -1180,22 +1198,35 @@ def compute_cache_path(
     tag: str = "",
     snowball: str = "",
     exclude_retracted: bool = False,
+    depth: int = 1,
+    direction: str = "both",
+    max_per_hop: int = 50,
+    max_nodes: int = 150,
+    query_hint: str = "",
 ) -> Path:
     """Compute a deterministic cache file path inside <out-dir>/.cache/."""
-    payload = json.dumps(
-        {
-            "query": normalize_whitespace(query).lower(),
-            "sources": sorted(sources),
-            "limit": limit,
-            "year_from": year_from,
-            "min_citations": min_citations,
-            "abstract_chars": abstract_chars,
-            "tag": normalize_whitespace(tag),
-            "snowball": normalize_whitespace(snowball).lower(),
-            "exclude_retracted": bool(exclude_retracted),
-        },
-        sort_keys=True,
-    )
+    key_obj: dict[str, Any] = {
+        "query": normalize_whitespace(query).lower(),
+        "sources": sorted(sources),
+        "limit": limit,
+        "year_from": year_from,
+        "min_citations": min_citations,
+        "abstract_chars": abstract_chars,
+        "tag": normalize_whitespace(tag),
+        "snowball": normalize_whitespace(snowball).lower(),
+        "exclude_retracted": bool(exclude_retracted),
+    }
+    if depth != 1 or direction != "both" or max_per_hop != 50 or max_nodes != 150 or query_hint:
+        key_obj.update(
+            {
+                "depth": int(depth),
+                "direction": direction,
+                "max_per_hop": int(max_per_hop),
+                "max_nodes": int(max_nodes),
+                "query_hint": normalize_whitespace(query_hint).lower(),
+            }
+        )
+    payload = json.dumps(key_obj, sort_keys=True)
     digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
     return cache_dir / f"query_{digest}.json"
 
@@ -1540,13 +1571,27 @@ OPENALEX_WORK_ID_RE = re.compile(r"(?:https?://openalex\.org/)?(W\d+)$", re.IGNO
 OPENALEX_FULL_SELECT = (
     "id,doi,display_name,publication_year,publication_date,type,cited_by_count,"
     "is_retracted,authorships,primary_location,best_oa_location,open_access,"
-    "abstract_inverted_index,biblio,ids"
+    "abstract_inverted_index,biblio,ids,referenced_works"
 )
+OPENALEX_BATCH_SIZE = 50
+SEED_CLEAR_MATCH_SCORE = 0.85
+SEED_CLEAR_MARGIN = 0.12
+SNOWBALL_DIRECTIONS = ("both", "backward", "forward")
+
+
+class SeedAmbiguousError(ValueError):
+    """Raised when fuzzy title seed resolution yields weak or ambiguous candidates."""
+
+    def __init__(self, message: str, candidates: list[dict[str, Any]]) -> None:
+        super().__init__(message)
+        self.candidates = candidates
 
 
 def normalize_snowball_target(raw: str) -> tuple[str, str]:
-    """Normalize a seed to an OpenAlex ID, DOI, or arXiv identifier."""
+    """Normalize a seed to an OpenAlex ID, DOI, arXiv ID, or fuzzy title query."""
     value = raw.strip()
+    if not value:
+        raise ValueError("Invalid --snowball target. Provide a DOI, OpenAlex ID, arXiv ID, or paper title.")
     oa_match = OPENALEX_WORK_ID_RE.match(value)
     if oa_match:
         return ("openalex", oa_match.group(1).upper())
@@ -1556,8 +1601,145 @@ def normalize_snowball_target(raw: str) -> tuple[str, str]:
     doi = normalize_doi(value)
     if doi.startswith("10.") and "/" in doi:
         return ("doi", doi)
+    if len(_tokens(value)) >= 2 or len(value) >= 8:
+        return ("title", normalize_whitespace(value))
     raise ValueError(
-        "Invalid --snowball target. Provide a DOI, OpenAlex ID, or arXiv ID (e.g. 2401.12345)."
+        "Invalid --snowball target. Provide a DOI, OpenAlex ID, arXiv ID, or descriptive paper title."
+    )
+
+
+def title_match_score(query_title: str, candidate_title: str) -> float:
+    """Compute a deterministic [0, 1] similarity score combining SequenceMatcher and Jaccard."""
+    norm_q = " ".join(_tokens(query_title))
+    norm_c = " ".join(_tokens(candidate_title))
+    if not norm_q or not norm_c:
+        return 0.0
+    seq_ratio = difflib.SequenceMatcher(None, norm_q, norm_c).ratio()
+    q_tokens = set(norm_q.split())
+    c_tokens = set(norm_c.split())
+    jaccard = len(q_tokens & c_tokens) / max(len(q_tokens | c_tokens), 1)
+    return round(0.65 * seq_ratio + 0.35 * jaccard, 4)
+
+
+def _format_seed_authors(work: dict[str, Any]) -> str:
+    names: list[str] = []
+    for auth in (work.get("authorships") or [])[:4]:
+        if isinstance(auth, dict):
+            author_obj = auth.get("author") or {}
+            name = normalize_whitespace(str(author_obj.get("display_name") or ""))
+            if name:
+                names.append(name)
+    if not names:
+        return "Unknown"
+    if len(work.get("authorships") or []) > 4:
+        return ", ".join(names) + " et al."
+    return ", ".join(names)
+
+
+def format_seed_resolved_line(seed_info: dict[str, Any]) -> str:
+    """Format the mandatory [SEED RESOLVED] stdout line."""
+    title = seed_info.get("title") or "Untitled"
+    authors = seed_info.get("authors") or "Unknown"
+    year = seed_info.get("year") or "n.d."
+    doi = seed_info.get("doi") or "-"
+    oa_id = seed_info.get("openalex_id") or "-"
+    score = seed_info.get("score")
+    score_str = f"{float(score):.2f}" if isinstance(score, (int, float)) else "1.00"
+    return f"[SEED RESOLVED] {title} | {authors} | {year} | {doi} | {oa_id} | score={score_str}"
+
+
+def resolve_snowball_seed_by_title(
+    title_query: str,
+    timeout: int = 15,
+    fetcher: Callable[..., bytes] | None = None,
+    pick: int | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Resolve an approximate paper title via OpenAlex with anti-hallucination gating.
+
+    Returns ``(raw_openalex_work, seed_info)``. Raises ``SeedAmbiguousError`` when
+    no candidate clears the confidence/margin gate and ``pick`` is not specified.
+    """
+    fetch = fetcher or fetch_url
+    auth_params = _build_openalex_auth_params()
+    params = {
+        "search": title_query,
+        "per-page": 5,
+        "select": (
+            "id,doi,display_name,publication_year,authorships,cited_by_count,"
+            "is_retracted,referenced_works"
+        ),
+        **auth_params,
+    }
+    search_url = f"{OPENALEX_API_URL}?{urllib.parse.urlencode(params)}"
+    raw_bytes = fetch(search_url, headers={"Accept": "application/json"}, timeout=timeout)
+    payload = json.loads(raw_bytes.decode("utf-8", errors="replace"))
+    results = payload.get("results") if isinstance(payload, dict) else []
+    if not isinstance(results, list) or not results:
+        raise SeedAmbiguousError(
+            f"No OpenAlex seed candidate matched title: '{title_query}'. Provide an exact DOI/OpenAlex ID.",
+            candidates=[],
+        )
+
+    scored: list[tuple[float, dict[str, Any], dict[str, Any]]] = []
+    for work in results[:5]:
+        if not isinstance(work, dict):
+            continue
+        title = normalize_whitespace(str(work.get("display_name") or ""))
+        if not title:
+            continue
+        score = title_match_score(title_query, title)
+        info = {
+            "openalex_id": _extract_openalex_short_id(work.get("id")),
+            "doi": normalize_doi(work.get("doi")),
+            "title": title,
+            "authors": _format_seed_authors(work),
+            "year": work.get("publication_year"),
+            "citation_count": work.get("cited_by_count"),
+            "score": score,
+            "retracted": bool(work.get("is_retracted")),
+        }
+        scored.append((score, work, info))
+
+    if not scored:
+        raise SeedAmbiguousError(
+            f"No usable OpenAlex seed candidate matched title: '{title_query}'.",
+            candidates=[],
+        )
+
+    scored.sort(
+        key=lambda item: (
+            item[0],
+            item[2]["citation_count"] if isinstance(item[2].get("citation_count"), int) else -1,
+        ),
+        reverse=True,
+    )
+    candidates = [dict(info, index=idx) for idx, (_, _, info) in enumerate(scored, start=1)]
+
+    if pick is not None:
+        if pick < 1 or pick > len(scored):
+            raise SeedAmbiguousError(
+                f"--pick {pick} is out of range (1..{len(scored)}).",
+                candidates=candidates,
+            )
+        _, chosen_work, chosen_info = scored[pick - 1]
+        return chosen_work, chosen_info
+
+    top_score = scored[0][0]
+    second_score = scored[1][0] if len(scored) > 1 else 0.0
+    clear_single = len(scored) == 1 and top_score >= SEED_CLEAR_MATCH_SCORE
+    clear_margin = top_score >= SEED_CLEAR_MATCH_SCORE and (top_score - second_score) >= SEED_CLEAR_MARGIN
+    clear_exact = top_score >= 0.96 and second_score < 0.95
+
+    if clear_single or clear_margin or clear_exact:
+        return scored[0][1], scored[0][2]
+
+    raise SeedAmbiguousError(
+        (
+            f"Ambiguous or weak title match for '{title_query}' "
+            f"(top score={top_score:.2f}, runner-up={second_score:.2f}). "
+            "Re-run with an exact DOI/OpenAlex ID or pass --pick <index>."
+        ),
+        candidates=candidates,
     )
 
 
@@ -1579,6 +1761,96 @@ def _build_openalex_auth_params() -> dict[str, str]:
     return params
 
 
+def _paper_identity_keys(record: dict[str, Any] | PaperRecord) -> set[str]:
+    """Return all canonical identity keys (OpenAlex ID, DOI, arXiv ID, normalized title)."""
+    if isinstance(record, PaperRecord):
+        oa_id = record.openalex_id
+        doi = record.doi
+        arxiv_id = record.arxiv_id
+        title = record.title
+    else:
+        oa_id = str(record.get("openalex_id") or "")
+        doi = str(record.get("doi") or "")
+        arxiv_id = str(record.get("arxiv_id") or "")
+        title = str(record.get("title") or "")
+    keys: set[str] = set()
+    short_oa = _extract_openalex_short_id(oa_id)
+    if short_oa:
+        keys.add(f"oa:{short_oa}")
+    norm_doi = normalize_doi(doi)
+    if norm_doi:
+        keys.add(f"doi:{norm_doi}")
+    norm_ax = normalize_arxiv_id(arxiv_id)
+    if norm_ax:
+        keys.add(f"arxiv:{norm_ax}")
+    norm_t = " ".join(_tokens(title))
+    if len(norm_t) >= 12:
+        keys.add(f"title:{norm_t}")
+    return keys
+
+
+def _batch_chunks(items: list[str], chunk_size: int = OPENALEX_BATCH_SIZE) -> list[list[str]]:
+    size = max(1, chunk_size)
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def _fetch_openalex_batch(
+    filter_key: str,
+    ids: list[str],
+    *,
+    per_page: int,
+    year_from: int | None,
+    min_citations: int | None,
+    auth_params: dict[str, str],
+    fetch: Callable[..., bytes],
+    timeout: int,
+    sort_by_citations: bool = True,
+) -> tuple[list[dict[str, Any]], str]:
+    """Fetch OpenAlex works in ``|``-batched chunks with per-ID fallback on HTTP errors.
+
+    Returns ``(raw_work_dicts, error_message)``.
+    """
+    collected: list[dict[str, Any]] = []
+    errors: list[str] = []
+
+    def _query_ids(chunk: list[str]) -> list[dict[str, Any]]:
+        filters = [f"{filter_key}:{'|'.join(chunk)}"]
+        if year_from is not None:
+            filters.append(f"from_publication_date:{year_from}-01-01")
+        if min_citations is not None and min_citations > 0:
+            filters.append(f"cited_by_count:>{min_citations - 1}")
+        params: dict[str, Any] = {
+            "filter": ",".join(filters),
+            "per-page": min(max(per_page, 1), 200),
+            "select": OPENALEX_FULL_SELECT,
+            **auth_params,
+        }
+        if sort_by_citations:
+            params["sort"] = "cited_by_count:desc"
+        url = f"{OPENALEX_API_URL}?{urllib.parse.urlencode(params)}"
+        raw = fetch(url, headers={"Accept": "application/json"}, timeout=timeout)
+        payload = json.loads(raw.decode("utf-8", errors="replace"))
+        works = payload.get("results") if isinstance(payload, dict) else []
+        return [w for w in works if isinstance(w, dict)] if isinstance(works, list) else []
+
+    for chunk in _batch_chunks(ids, OPENALEX_BATCH_SIZE):
+        try:
+            collected.extend(_query_ids(chunk))
+        except urllib.error.HTTPError as exc:
+            if len(chunk) > 1 and exc.code in (400, 414, 422):
+                for single in chunk:
+                    try:
+                        collected.extend(_query_ids([single]))
+                    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as single_exc:
+                        errors.append(f"{single}: {single_exc}")
+            else:
+                errors.append(f"HTTP {exc.code}: {exc.reason}")
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+            errors.append(str(exc))
+
+    return collected, "; ".join(errors)
+
+
 def run_snowball(
     seed: str,
     limit: int = 10,
@@ -1593,17 +1865,45 @@ def run_snowball(
     today_iso: str | None = None,
     cache_ttl_days: int = 1,
     exclude_retracted: bool = False,
+    depth: int = 1,
+    direction: str = "both",
+    max_per_hop: int = 50,
+    max_nodes: int = 150,
+    query_hint: str = "",
+    pick: int | None = None,
 ) -> dict[str, Any]:
-    """Expand backward references and forward citations from a seed DOI/OpenAlex ID."""
+    """Expand backward references and/or forward citations with multi-hop controls.
+
+    Accepts a DOI, OpenAlex work ID, arXiv ID, or an approximate paper title (resolved
+    via OpenAlex with strict anti-hallucination ambiguity checking).
+    """
+    if depth not in (1, 2, 3):
+        raise ValueError("--depth must be 1, 2, or 3.")
+    if direction not in SNOWBALL_DIRECTIONS:
+        raise ValueError(f"--direction must be one of {', '.join(SNOWBALL_DIRECTIONS)}.")
+    if max_per_hop < 1:
+        raise ValueError("--max-per-hop must be >= 1.")
+    if max_nodes < 1:
+        raise ValueError("--max-nodes must be >= 1.")
+
     seed_kind, seed_id = normalize_snowball_target(seed)
+    display_seed_id = seed_id
     clean_tag = normalize_whitespace(tag)
+    clean_query_hint = normalize_whitespace(query_hint)
+    effective_per_hop = max(1, min(max_per_hop, max_nodes))
+    effective_page_limit = limit if depth == 1 else max(limit, min(effective_per_hop, 50))
+    sources_list: list[str] = []
+    if direction in ("both", "backward"):
+        sources_list.append("openalex_backward")
+    if direction in ("both", "forward"):
+        sources_list.append("openalex_forward")
 
     cache_path: Path | None = None
-    if cache_dir is not None:
+    if cache_dir is not None and seed_kind != "title":
         cache_path = compute_cache_path(
             cache_dir=cache_dir,
             query=f"snowball:{seed_id}",
-            sources=["openalex_backward", "openalex_forward"],
+            sources=sources_list,
             limit=limit,
             year_from=year_from,
             min_citations=min_citations,
@@ -1611,6 +1911,11 @@ def run_snowball(
             tag=clean_tag,
             snowball=seed_id,
             exclude_retracted=exclude_retracted,
+            depth=depth,
+            direction=direction,
+            max_per_hop=max_per_hop,
+            max_nodes=max_nodes,
+            query_hint=clean_query_hint,
         )
         if use_cache:
             cached_result = load_daily_cache(
@@ -1622,20 +1927,47 @@ def run_snowball(
     fetch = fetcher or fetch_url
     auth_params = _build_openalex_auth_params()
     source_status: dict[str, dict[str, Any]] = {}
-
-    if seed_kind == "openalex":
-        seed_path = f"{OPENALEX_API_URL}/{seed_id}"
-    elif seed_kind == "arxiv":
-        seed_path = f"{OPENALEX_API_URL}/https://arxiv.org/abs/{urllib.parse.quote(seed_id, safe='.')}"
-    else:
-        quoted_doi = urllib.parse.quote(seed_id, safe="/")
-        seed_path = f"{OPENALEX_API_URL}/https://doi.org/{quoted_doi}"
-    seed_params = {"select": "id,doi,display_name,publication_year,referenced_works", **auth_params}
-    seed_url = f"{seed_path}?{urllib.parse.urlencode(seed_params)}"
+    seed_info: dict[str, Any] = {}
 
     try:
-        seed_bytes = fetch(seed_url, headers={"Accept": "application/json"}, timeout=timeout)
-        seed_payload = json.loads(seed_bytes.decode("utf-8", errors="replace"))
+        if seed_kind == "title":
+            seed_payload, seed_info = resolve_snowball_seed_by_title(
+                seed_id, timeout=timeout, fetcher=fetch, pick=pick
+            )
+            resolved_id = seed_info.get("openalex_id") or seed_info.get("doi") or seed_id
+            seed_id = resolved_id
+        else:
+            if seed_kind == "openalex":
+                seed_path = f"{OPENALEX_API_URL}/{seed_id}"
+            elif seed_kind == "arxiv":
+                seed_path = f"{OPENALEX_API_URL}/https://arxiv.org/abs/{urllib.parse.quote(seed_id, safe='.')}"
+            else:
+                quoted_doi = urllib.parse.quote(seed_id, safe="/")
+                seed_path = f"{OPENALEX_API_URL}/https://doi.org/{quoted_doi}"
+            seed_params = {
+                "select": (
+                    "id,doi,display_name,publication_year,authorships,cited_by_count,"
+                    "is_retracted,referenced_works"
+                ),
+                **auth_params,
+            }
+            seed_url = f"{seed_path}?{urllib.parse.urlencode(seed_params)}"
+            seed_bytes = fetch(seed_url, headers={"Accept": "application/json"}, timeout=timeout)
+            seed_payload = json.loads(seed_bytes.decode("utf-8", errors="replace"))
+            seed_info = {
+                "openalex_id": _extract_openalex_short_id(seed_payload.get("id"))
+                or (seed_id if seed_kind == "openalex" else ""),
+                "doi": normalize_doi(seed_payload.get("doi"))
+                or (seed_id if seed_kind == "doi" else ""),
+                "title": normalize_whitespace(str(seed_payload.get("display_name") or "")),
+                "authors": _format_seed_authors(seed_payload),
+                "year": seed_payload.get("publication_year"),
+                "citation_count": seed_payload.get("cited_by_count"),
+                "score": 1.0,
+                "retracted": bool(seed_payload.get("is_retracted")),
+            }
+    except SeedAmbiguousError:
+        raise
     except urllib.error.HTTPError as exc:
         source_status["openalex_seed"] = {
             "status": "error",
@@ -1647,201 +1979,349 @@ def run_snowball(
                 "query": f"snowball:{seed_id}",
                 "snowball_seed": seed_id,
                 "seed_title": "",
+                "seed_info": {},
                 "tag": clean_tag,
-                "sources": ["openalex_backward", "openalex_forward"],
+                "sources": sources_list,
+                "depth": depth,
+                "direction": direction,
+                "max_per_hop": max_per_hop,
+                "max_nodes": max_nodes,
                 "limit_per_source": limit,
                 "year_from": year_from,
                 "min_citations": min_citations,
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "cache_hit": False,
                 "total_retrieved": 0,
+                "screening": {
+                    "identified_by_source": {s: 0 for s in sources_list},
+                    "excluded_by_year": 0,
+                    "excluded_by_citations": 0,
+                    "excluded_by_retraction": 0,
+                    "excluded_by_limit": 0,
+                    "duplicates_removed_in_search": 0,
+                    "retained_after_search": 0,
+                    "snowball": {
+                        "seed_count": 0,
+                        "depth": depth,
+                        "direction": direction,
+                        "by_hop": {},
+                        "overlap_with_protocol": 0,
+                        "unique_from_snowball": 0,
+                    },
+                },
             },
             "source_status": source_status,
             "papers": [],
         }
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
-        source_status["openalex_seed"] = {
-            "status": "error",
-            "count": 0,
-            "error": str(exc),
-        }
+        source_status["openalex_seed"] = {"status": "error", "count": 0, "error": str(exc)}
         return {
             "metadata": {
                 "query": f"snowball:{seed_id}",
                 "snowball_seed": seed_id,
                 "seed_title": "",
+                "seed_info": {},
                 "tag": clean_tag,
-                "sources": ["openalex_backward", "openalex_forward"],
+                "sources": sources_list,
+                "depth": depth,
+                "direction": direction,
+                "max_per_hop": max_per_hop,
+                "max_nodes": max_nodes,
                 "limit_per_source": limit,
                 "year_from": year_from,
                 "min_citations": min_citations,
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "cache_hit": False,
                 "total_retrieved": 0,
+                "screening": {
+                    "identified_by_source": {s: 0 for s in sources_list},
+                    "excluded_by_year": 0,
+                    "excluded_by_citations": 0,
+                    "excluded_by_retraction": 0,
+                    "excluded_by_limit": 0,
+                    "duplicates_removed_in_search": 0,
+                    "retained_after_search": 0,
+                    "snowball": {
+                        "seed_count": 0,
+                        "depth": depth,
+                        "direction": direction,
+                        "by_hop": {},
+                        "overlap_with_protocol": 0,
+                        "unique_from_snowball": 0,
+                    },
+                },
             },
             "source_status": source_status,
             "papers": [],
         }
 
-    seed_short_id = _extract_openalex_short_id(seed_payload.get("id")) or (
+    seed_short_id = seed_info.get("openalex_id") or _extract_openalex_short_id(seed_payload.get("id")) or (
         seed_id if seed_kind == "openalex" else ""
     )
-    seed_title = normalize_whitespace(seed_payload.get("display_name") or "")
-    referenced_works = seed_payload.get("referenced_works") or []
+    seed_title = seed_info.get("title") or normalize_whitespace(seed_payload.get("display_name") or "")
+    seed_info["openalex_id"] = seed_short_id
+    seed_info["hop"] = 0
 
-    backward_records: list[PaperRecord] = []
+    # Seed-specific cache lookup after title resolution so repeated title queries benefit too.
+    if cache_dir is not None and cache_path is None and seed_short_id:
+        cache_path = compute_cache_path(
+            cache_dir=cache_dir,
+            query=f"snowball:{seed_short_id}",
+            sources=sources_list,
+            limit=limit,
+            year_from=year_from,
+            min_citations=min_citations,
+            abstract_chars=abstract_chars,
+            tag=clean_tag,
+            snowball=seed_short_id,
+            exclude_retracted=exclude_retracted,
+            depth=depth,
+            direction=direction,
+            max_per_hop=max_per_hop,
+            max_nodes=max_nodes,
+            query_hint=clean_query_hint,
+        )
+        if use_cache:
+            cached_result = load_daily_cache(
+                cache_path, today_iso=today_iso, cache_ttl_days=cache_ttl_days
+            )
+            if cached_result is not None:
+                return cached_result
+
+    visited_ids: set[str] = set()
+    if seed_short_id:
+        visited_ids.add(f"oa:{seed_short_id}")
+    if seed_info.get("doi"):
+        visited_ids.add(f"doi:{seed_info['doi']}")
+    if seed_title:
+        norm_st = " ".join(_tokens(seed_title))
+        if len(norm_st) >= 12:
+            visited_ids.add(f"title:{norm_st}")
+
+    refs_by_oa_id: dict[str, list[str]] = {}
+    if seed_short_id:
+        refs_by_oa_id[seed_short_id] = [
+            short_ref
+            for raw_ref in (seed_payload.get("referenced_works") or [])
+            if (short_ref := _extract_openalex_short_id(str(raw_ref)))
+        ]
+
     snowball_screening: dict[str, Any] = {
-        "identified_by_source": {"openalex_backward": 0, "openalex_forward": 0},
+        "identified_by_source": {s: 0 for s in sources_list},
         "excluded_by_year": 0,
         "excluded_by_citations": 0,
         "excluded_by_retraction": 0,
         "excluded_by_limit": 0,
         "duplicates_removed_in_search": 0,
     }
-    ref_ids: list[str] = []
-    max_refs = min(max(limit * 2, limit), 50)
-    for raw_ref in referenced_works:
-        short_ref = _extract_openalex_short_id(str(raw_ref))
-        if short_ref and short_ref not in ref_ids:
-            ref_ids.append(short_ref)
-        if len(ref_ids) >= max_refs:
-            break
-
-    if not ref_ids:
-        source_status["openalex_backward"] = {"status": "empty", "count": 0, "error": ""}
-    else:
-        back_filters = [f"openalex:{'|'.join(ref_ids)}"]
-        if year_from is not None:
-            back_filters.append(f"from_publication_date:{year_from}-01-01")
-        if min_citations is not None and min_citations > 0:
-            back_filters.append(f"cited_by_count:>{min_citations - 1}")
-        back_params: dict[str, Any] = {
-            "filter": ",".join(back_filters),
-            "per-page": limit,
-            "select": OPENALEX_FULL_SELECT,
-            **auth_params,
-        }
-        if min_citations is not None and min_citations > 0:
-            back_params["sort"] = "cited_by_count:desc"
-        back_url = f"{OPENALEX_API_URL}?{urllib.parse.urlencode(back_params)}"
-        try:
-            back_bytes = fetch(back_url, headers={"Accept": "application/json"}, timeout=timeout)
-            back_payload = json.loads(back_bytes.decode("utf-8", errors="replace"))
-            parsed = parse_openalex_json(back_payload, abstract_chars=abstract_chars)
-            back_stats: dict[str, int] = {}
-            kept_back = _filter_records_with_stats(
-                parsed,
-                limit=limit,
-                year_from=year_from,
-                min_citations=min_citations,
-                exclude_retracted=exclude_retracted,
-                sort_by_citations=True,
-                stats=back_stats,
-            )
-            snowball_screening["identified_by_source"]["openalex_backward"] = back_stats.get("identified", 0)
-            for k in ("excluded_by_year", "excluded_by_citations", "excluded_by_retraction", "excluded_by_limit"):
-                snowball_screening[k] += back_stats.get(k, 0)
-            for r in kept_back:
-                r.source = "openalex-backward"
-                r.tag = clean_tag
-                backward_records.append(r)
-            source_status["openalex_backward"] = {
-                "status": "ok" if backward_records else "empty",
-                "count": len(backward_records),
-                "error": "",
-            }
-        except urllib.error.HTTPError as exc:
-            source_status["openalex_backward"] = {
-                "status": "error",
-                "count": 0,
-                "error": f"HTTP {exc.code}: {exc.reason}",
-            }
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
-            source_status["openalex_backward"] = {"status": "error", "count": 0, "error": str(exc)}
-
-    forward_records: list[PaperRecord] = []
-    if not seed_short_id:
-        source_status["openalex_forward"] = {"status": "empty", "count": 0, "error": ""}
-    else:
-        fwd_filters = [f"cites:{seed_short_id}"]
-        if year_from is not None:
-            fwd_filters.append(f"from_publication_date:{year_from}-01-01")
-        if min_citations is not None and min_citations > 0:
-            fwd_filters.append(f"cited_by_count:>{min_citations - 1}")
-        fwd_params: dict[str, Any] = {
-            "filter": ",".join(fwd_filters),
-            "sort": "cited_by_count:desc",
-            "per-page": limit,
-            "select": OPENALEX_FULL_SELECT,
-            **auth_params,
-        }
-        fwd_url = f"{OPENALEX_API_URL}?{urllib.parse.urlencode(fwd_params)}"
-        try:
-            fwd_bytes = fetch(fwd_url, headers={"Accept": "application/json"}, timeout=timeout)
-            fwd_payload = json.loads(fwd_bytes.decode("utf-8", errors="replace"))
-            parsed = parse_openalex_json(fwd_payload, abstract_chars=abstract_chars)
-            fwd_stats: dict[str, int] = {}
-            kept_fwd = _filter_records_with_stats(
-                parsed,
-                limit=limit,
-                year_from=year_from,
-                min_citations=min_citations,
-                exclude_retracted=exclude_retracted,
-                sort_by_citations=True,
-                stats=fwd_stats,
-            )
-            snowball_screening["identified_by_source"]["openalex_forward"] = fwd_stats.get("identified", 0)
-            for k in ("excluded_by_year", "excluded_by_citations", "excluded_by_retraction", "excluded_by_limit"):
-                snowball_screening[k] += fwd_stats.get(k, 0)
-            for r in kept_fwd:
-                r.source = "openalex-forward"
-                r.tag = clean_tag
-                forward_records.append(r)
-            source_status["openalex_forward"] = {
-                "status": "ok" if forward_records else "empty",
-                "count": len(forward_records),
-                "error": "",
-            }
-        except urllib.error.HTTPError as exc:
-            source_status["openalex_forward"] = {
-                "status": "error",
-                "count": 0,
-                "error": f"HTTP {exc.code}: {exc.reason}",
-            }
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
-            source_status["openalex_forward"] = {"status": "error", "count": 0, "error": str(exc)}
+    by_hop: dict[str, dict[str, int]] = {}
+    total_back_kept = 0
+    total_fwd_kept = 0
+    back_errors: list[str] = []
+    fwd_errors: list[str] = []
 
     combined_papers: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
-    for rec in backward_records + forward_records:
-        rec.rank_quartile = rank_venue(
-            rec.venue,
-            rec.issn,
-            cache_dir=cache_dir,
-            cache_ttl_days=cache_ttl_days,
-        )
-        dedupe_key = rec.doi or rec.url or rec.title.lower()
-        if dedupe_key and dedupe_key in seen_ids:
-            snowball_screening["duplicates_removed_in_search"] += 1
-            continue
-        if dedupe_key:
-            seen_ids.add(dedupe_key)
-        combined_papers.append(rec.to_dict())
+    frontier_ids: list[str] = [seed_short_id] if seed_short_id else []
 
-    if min_citations is not None and min_citations > 0:
-        combined_papers.sort(
-            key=lambda p: (p.get("citation_count") is not None, p.get("citation_count") or -1),
-            reverse=True,
-        )
+    for hop in range(1, depth + 1):
+        if len(combined_papers) >= max_nodes or not frontier_ids:
+            break
+
+        hop_key = f"hop_{hop}"
+        hop_stats = {"identified": 0, "kept": 0, "backward": 0, "forward": 0, "duplicates": 0}
+        hop_candidates: list[PaperRecord] = []
+        raw_works_seen: dict[str, list[str]] = {}
+
+        # Backward refs across current frontier (batched via openalex:W1|W2|...).
+        if direction in ("both", "backward"):
+            ref_ids: list[str] = []
+            ref_cap = min(max(effective_per_hop * 2, limit * 2, limit), OPENALEX_BATCH_SIZE * 2)
+            for fid in frontier_ids:
+                for ref_id in refs_by_oa_id.get(fid, []):
+                    if f"oa:{ref_id}" in visited_ids or ref_id in ref_ids:
+                        continue
+                    ref_ids.append(ref_id)
+                    if len(ref_ids) >= ref_cap:
+                        break
+                if len(ref_ids) >= ref_cap:
+                    break
+
+            if ref_ids:
+                raw_back, b_err = _fetch_openalex_batch(
+                    "openalex",
+                    ref_ids,
+                    per_page=min(max(effective_page_limit, len(ref_ids)), 200),
+                    year_from=year_from,
+                    min_citations=min_citations,
+                    auth_params=auth_params,
+                    fetch=fetch,
+                    timeout=timeout,
+                    sort_by_citations=bool(min_citations and min_citations > 0),
+                )
+                if b_err:
+                    back_errors.append(b_err)
+                for w in raw_back:
+                    wid = _extract_openalex_short_id(w.get("id"))
+                    if wid and isinstance(w.get("referenced_works"), list):
+                        raw_works_seen[wid] = [
+                            sr for rr in w["referenced_works"] if (sr := _extract_openalex_short_id(str(rr)))
+                        ]
+                parsed_back = parse_openalex_json({"results": raw_back}, abstract_chars=abstract_chars)
+                b_stats: dict[str, int] = {}
+                kept_back = _filter_records_with_stats(
+                    parsed_back,
+                    limit=limit if depth == 1 else effective_per_hop,
+                    year_from=year_from,
+                    min_citations=min_citations,
+                    exclude_retracted=exclude_retracted,
+                    sort_by_citations=True,
+                    stats=b_stats,
+                )
+                snowball_screening["identified_by_source"]["openalex_backward"] += b_stats.get("identified", 0)
+                hop_stats["identified"] += b_stats.get("identified", 0)
+                for k in ("excluded_by_year", "excluded_by_citations", "excluded_by_retraction", "excluded_by_limit"):
+                    snowball_screening[k] += b_stats.get(k, 0)
+                for rec in kept_back:
+                    rec.source = "openalex-backward"
+                    rec.tag = clean_tag
+                    rec.discovery_method = "snowball"
+                    rec.hop = hop
+                    rec.seed_id = seed_short_id
+                    hop_candidates.append(rec)
+
+        # Forward citations across current frontier (batched via cites:W1|W2|...).
+        if direction in ("both", "forward"):
+            raw_fwd, f_err = _fetch_openalex_batch(
+                "cites",
+                frontier_ids,
+                per_page=min(max(effective_page_limit, effective_per_hop), 200),
+                year_from=year_from,
+                min_citations=min_citations,
+                auth_params=auth_params,
+                fetch=fetch,
+                timeout=timeout,
+                sort_by_citations=True,
+            )
+            if f_err:
+                fwd_errors.append(f_err)
+            for w in raw_fwd:
+                wid = _extract_openalex_short_id(w.get("id"))
+                if wid and isinstance(w.get("referenced_works"), list):
+                    raw_works_seen[wid] = [
+                        sr for rr in w["referenced_works"] if (sr := _extract_openalex_short_id(str(rr)))
+                    ]
+            parsed_fwd = parse_openalex_json({"results": raw_fwd}, abstract_chars=abstract_chars)
+            f_stats: dict[str, int] = {}
+            kept_fwd = _filter_records_with_stats(
+                parsed_fwd,
+                limit=limit if depth == 1 else effective_per_hop,
+                year_from=year_from,
+                min_citations=min_citations,
+                exclude_retracted=exclude_retracted,
+                sort_by_citations=True,
+                stats=f_stats,
+            )
+            snowball_screening["identified_by_source"]["openalex_forward"] += f_stats.get("identified", 0)
+            hop_stats["identified"] += f_stats.get("identified", 0)
+            for k in ("excluded_by_year", "excluded_by_citations", "excluded_by_retraction", "excluded_by_limit"):
+                snowball_screening[k] += f_stats.get(k, 0)
+            for rec in kept_fwd:
+                rec.source = "openalex-forward"
+                rec.tag = clean_tag
+                rec.discovery_method = "snowball"
+                rec.hop = hop
+                rec.seed_id = seed_short_id
+                hop_candidates.append(rec)
+
+        # Deduplicate against visited_ids (cycle protection across hops!).
+        hop_unique: list[dict[str, Any]] = []
+        for rec in hop_candidates:
+            keys = _paper_identity_keys(rec)
+            if keys & visited_ids:
+                snowball_screening["duplicates_removed_in_search"] += 1
+                hop_stats["duplicates"] += 1
+                continue
+            visited_ids.update(keys)
+            hop_unique.append(rec.to_dict())
+
+        # Optional BM25 prioritization before capping hop / picking next frontier.
+        if clean_query_hint and hop_unique:
+            hop_unique = rerank_bm25(clean_query_hint, hop_unique)
+        elif min_citations is not None and min_citations > 0:
+            hop_unique.sort(
+                key=lambda p: (p.get("citation_count") is not None, p.get("citation_count") or -1),
+                reverse=True,
+            )
+
+        remaining_budget = max_nodes - len(combined_papers)
+        hop_cap = min(effective_per_hop, remaining_budget)
+        if len(hop_unique) > hop_cap:
+            snowball_screening["excluded_by_limit"] += len(hop_unique) - hop_cap
+            hop_unique = hop_unique[:hop_cap]
+
+        next_frontier: list[str] = []
+        for paper in hop_unique:
+            paper["rank_quartile"] = rank_venue(
+                str(paper.get("venue") or ""),
+                str(paper.get("issn") or ""),
+                cache_dir=cache_dir,
+                cache_ttl_days=cache_ttl_days,
+            )
+            combined_papers.append(paper)
+            hop_stats["kept"] += 1
+            if paper.get("source") == "openalex-backward":
+                hop_stats["backward"] += 1
+                total_back_kept += 1
+            elif paper.get("source") == "openalex-forward":
+                hop_stats["forward"] += 1
+                total_fwd_kept += 1
+            oa_short = _extract_openalex_short_id(paper.get("openalex_id"))
+            if oa_short:
+                next_frontier.append(oa_short)
+                if oa_short in raw_works_seen:
+                    refs_by_oa_id[oa_short] = raw_works_seen[oa_short]
+
+        by_hop[hop_key] = hop_stats
+        frontier_ids = next_frontier
+
+    if direction in ("both", "backward"):
+        source_status["openalex_backward"] = {
+            "status": "ok" if total_back_kept else ("error" if back_errors else "empty"),
+            "count": total_back_kept,
+            "error": "; ".join(back_errors),
+        }
+    if direction in ("both", "forward"):
+        source_status["openalex_forward"] = {
+            "status": "ok" if total_fwd_kept else ("error" if fwd_errors else "empty"),
+            "count": total_fwd_kept,
+            "error": "; ".join(fwd_errors),
+        }
 
     snowball_screening["retained_after_search"] = len(combined_papers)
+    snowball_screening["snowball"] = {
+        "seed_count": 1 if (seed_short_id or seed_title) else 0,
+        "seed_id": seed_short_id,
+        "seed_title": seed_title,
+        "depth": depth,
+        "direction": direction,
+        "by_hop": by_hop,
+        "overlap_with_protocol": 0,
+        "unique_from_snowball": len(combined_papers),
+    }
+
+    query_seed_label = seed_short_id or seed_id if seed_kind == "title" else display_seed_id
     result: dict[str, Any] = {
         "metadata": {
-            "query": f"snowball:{seed_id}",
-            "snowball_seed": seed_id,
+            "query": f"snowball:{query_seed_label}",
+            "snowball_seed": query_seed_label,
             "seed_title": seed_title,
+            "seed_info": seed_info,
             "tag": clean_tag,
-            "sources": ["openalex_backward", "openalex_forward"],
+            "sources": sources_list,
+            "depth": depth,
+            "direction": direction,
+            "max_per_hop": max_per_hop,
+            "max_nodes": max_nodes,
             "limit_per_source": limit,
             "year_from": year_from,
             "min_citations": min_citations,
@@ -2008,6 +2488,69 @@ def run_search(
     return result
 
 
+def _merge_discovery_method(existing_method: str, incoming_method: str) -> str:
+    a = (existing_method or "protocol").strip().lower()
+    b = (incoming_method or "protocol").strip().lower()
+    if a == "both" or b == "both":
+        return "both"
+    if {a, b} == {"protocol", "snowball"}:
+        return "both"
+    return a or b or "protocol"
+
+
+def _merge_paper_lists_with_tracking(
+    base_papers: list[dict[str, Any]],
+    new_papers: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int]:
+    """Merge incoming papers into base_papers, marking protocol/snowball overlap as 'both'.
+
+    Returns ``(merged_list, new_overlap_count)``.
+    """
+    merged = [dict(p) for p in base_papers if isinstance(p, dict)]
+    key_to_idx: dict[str, int] = {}
+    for idx, p in enumerate(merged):
+        for k in _paper_identity_keys(p):
+            key_to_idx.setdefault(k, idx)
+
+    overlap_with_protocol = 0
+    for incoming in new_papers:
+        if not isinstance(incoming, dict):
+            continue
+        inc = dict(incoming)
+        inc_keys = _paper_identity_keys(inc)
+        matched_idx = next((key_to_idx[k] for k in inc_keys if k in key_to_idx), None)
+        if matched_idx is not None:
+            existing = merged[matched_idx]
+            prev_method = str(existing.get("discovery_method") or "protocol")
+            inc_method = str(inc.get("discovery_method") or "protocol")
+            merged_method = _merge_discovery_method(prev_method, inc_method)
+            if merged_method == "both" and prev_method != "both":
+                overlap_with_protocol += 1
+            existing["discovery_method"] = merged_method
+            prev_hop = existing.get("hop")
+            inc_hop = inc.get("hop")
+            if isinstance(inc_hop, int):
+                existing["hop"] = min(prev_hop, inc_hop) if isinstance(prev_hop, int) else inc_hop
+            if not existing.get("seed_id") and inc.get("seed_id"):
+                existing["seed_id"] = inc["seed_id"]
+            if not existing.get("openalex_id") and inc.get("openalex_id"):
+                existing["openalex_id"] = inc["openalex_id"]
+            if len(str(inc.get("abstract") or "")) > len(str(existing.get("abstract") or "")):
+                existing["abstract"] = inc["abstract"]
+            if inc.get("retracted"):
+                existing["retracted"] = True
+                if not existing.get("retraction_reason") and inc.get("retraction_reason"):
+                    existing["retraction_reason"] = inc["retraction_reason"]
+            for k in inc_keys:
+                key_to_idx.setdefault(k, matched_idx)
+        else:
+            new_idx = len(merged)
+            merged.append(inc)
+            for k in inc_keys:
+                key_to_idx.setdefault(k, new_idx)
+    return merged, overlap_with_protocol
+
+
 def save_results(
     result: dict[str, Any],
     out_dir: Path,
@@ -2039,10 +2582,27 @@ def save_results(
                 "source_status": result["source_status"],
             }
         )
-        merged_papers = prev_papers + result["papers"]
+        has_snowball = any(
+            str(p.get("discovery_method") or "").lower() in ("snowball", "both")
+            for p in (*prev_papers, *result["papers"])
+            if isinstance(p, dict)
+        )
+        if has_snowball:
+            merged_papers, overlap_cnt = _merge_paper_lists_with_tracking(prev_papers, result["papers"])
+        else:
+            merged_papers = list(prev_papers) + list(result["papers"])
+            overlap_cnt = 0
+        meta = dict(result["metadata"])
+        if overlap_cnt and isinstance(meta.get("screening"), dict):
+            scr = dict(meta["screening"])
+            sn_meta = dict(scr.get("snowball") or {})
+            if sn_meta:
+                sn_meta["overlap_with_protocol"] = int(sn_meta.get("overlap_with_protocol", 0)) + overlap_cnt
+                scr["snowball"] = sn_meta
+                meta["screening"] = scr
         combined = {
             "metadata": {
-                **result["metadata"],
+                **meta,
                 "total_retrieved": len(merged_papers),
                 "run_count": len(prev_runs),
             },
@@ -2093,7 +2653,7 @@ def save_screening_stats(
             "retained_after_search": len(result.get("papers") or []),
         }
 
-    run_entry = {
+    run_entry: dict[str, Any] = {
         "timestamp": now.isoformat(),
         "query": str(meta.get("query") or ""),
         "year_from": meta.get("year_from"),
@@ -2112,6 +2672,8 @@ def save_screening_stats(
             screening.get("retained_after_search", len(result.get("papers") or []))
         ),
     }
+    if isinstance(screening.get("snowball"), dict):
+        run_entry["snowball"] = dict(screening["snowball"])
 
     runs: list[dict[str, Any]] = []
     existing_build_summary: dict[str, Any] | None = None
@@ -2128,22 +2690,79 @@ def save_screening_stats(
 
     runs.append(run_entry)
 
+    snowball_sources = {"openalex_backward", "openalex_forward"}
     total_by_source: dict[str, int] = {}
+    protocol_by_source: dict[str, int] = {}
+    snowball_by_source: dict[str, int] = {}
     excluded_by_year = 0
     excluded_by_citations = 0
     excluded_by_retraction = 0
     excluded_by_limit = 0
     duplicates_in_search = 0
     retained_after_search = 0
+    seed_ids_seen: set[str] = set()
+    seed_count_fallback = 0
+    by_hop_total: dict[str, dict[str, int]] = {}
+    overlap_total = 0
+
     for r in runs:
         for src, cnt in (r.get("identified_by_source") or {}).items():
-            total_by_source[src] = total_by_source.get(src, 0) + int(cnt)
+            val = int(cnt)
+            total_by_source[src] = total_by_source.get(src, 0) + val
+            if src in snowball_sources:
+                snowball_by_source[src] = snowball_by_source.get(src, 0) + val
+            else:
+                protocol_by_source[src] = protocol_by_source.get(src, 0) + val
         excluded_by_year += int(r.get("excluded_by_year", 0))
         excluded_by_citations += int(r.get("excluded_by_citations", 0))
         excluded_by_retraction += int(r.get("excluded_by_retraction", 0))
         excluded_by_limit += int(r.get("excluded_by_limit", 0))
         duplicates_in_search += int(r.get("duplicates_removed_in_search", 0))
         retained_after_search += int(r.get("retained_after_search", 0))
+        sn = r.get("snowball")
+        if isinstance(sn, dict):
+            sid = str(sn.get("seed_id") or "").strip()
+            if sid:
+                seed_ids_seen.add(sid)
+            else:
+                seed_count_fallback += int(sn.get("seed_count", 0))
+            overlap_total += int(sn.get("overlap_with_protocol", 0))
+            for hk, hv in (sn.get("by_hop") or {}).items():
+                if not isinstance(hv, dict):
+                    continue
+                bucket = by_hop_total.setdefault(
+                    str(hk), {"identified": 0, "kept": 0, "backward": 0, "forward": 0, "duplicates": 0}
+                )
+                for mk in ("identified", "kept", "backward", "forward", "duplicates"):
+                    bucket[mk] += int(hv.get(mk, 0))
+
+    # Recompute exact live protocol vs snowball overlap & unique snowball count from saved cache JSON.
+    results_path = cache_dir / "search_results.json"
+    live_protocol = 0
+    live_snowball_unique = 0
+    live_both = 0
+    if results_path.exists():
+        try:
+            loaded_res = json.loads(results_path.read_text(encoding="utf-8"))
+            papers_list = loaded_res.get("papers") if isinstance(loaded_res, dict) else []
+            if isinstance(papers_list, list):
+                for p in papers_list:
+                    if not isinstance(p, dict):
+                        continue
+                    dm = str(p.get("discovery_method") or "protocol").lower()
+                    if dm == "both":
+                        live_both += 1
+                    elif dm == "snowball":
+                        live_snowball_unique += 1
+                    else:
+                        live_protocol += 1
+                overlap_total = max(overlap_total, live_both)
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    snowball_kept_total = sum(v.get("kept", 0) for v in by_hop_total.values())
+    if live_snowball_unique == 0 and live_both == 0 and snowball_kept_total > 0:
+        live_snowball_unique = max(snowball_kept_total - overlap_total, 0)
 
     payload: dict[str, Any] = {
         "updated_at": now.isoformat(),
@@ -2158,6 +2777,19 @@ def save_screening_stats(
             "duplicates_removed_in_search": duplicates_in_search,
             "retained_after_search": retained_after_search,
         },
+        "protocol_totals": {
+            "identified_by_source": protocol_by_source,
+            "total_identified": sum(protocol_by_source.values()),
+            "retained_unique_or_overlap": live_protocol + live_both,
+        },
+        "snowball_totals": {
+            "seed_count": len(seed_ids_seen) + seed_count_fallback,
+            "identified_by_source": snowball_by_source,
+            "total_identified": sum(snowball_by_source.values()),
+            "by_hop": by_hop_total,
+            "overlap_with_protocol": overlap_total,
+            "unique_from_snowball": live_snowball_unique,
+        },
     }
     if existing_build_summary is not None:
         payload["build_summary"] = existing_build_summary
@@ -2170,12 +2802,16 @@ def append_research_log(
     result: dict[str, Any],
     out_dir: Path,
     now_dt: datetime | None = None,
+    topic: str = "",
+    lang: str = "en",
 ) -> Path:
-    """Append a single concise search log entry to <out-dir>/research_log.md."""
+    """Append a single concise search log entry to <slug>_log.md (or research_log.md without topic)."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    log_path = out_dir / RESEARCH_LOG_FILE
+    layout = resolve_topic_layout(out_dir, topic=topic)
+    log_path = layout["log_path"]
     now = now_dt or datetime.now(timezone.utc)
     ts = now.strftime("%Y-%m-%d %H:%M:%SZ")
+    hm = format_timestamp_hm(now)
 
     meta = result.get("metadata") or {}
     query_cell = normalize_whitespace(str(meta.get("query") or "")).replace("|", r"\|")
@@ -2185,7 +2821,9 @@ def append_research_log(
     tag_cell = tag_val if tag_val else "-"
 
     source_parts: list[str] = []
+    source_names: list[str] = []
     for src, info in (result.get("source_status") or {}).items():
+        source_names.append(str(src))
         if info.get("status") == "error":
             source_parts.append(f"{src}:ERR")
         else:
@@ -2195,16 +2833,37 @@ def append_research_log(
     cache_suffix = " (cache)" if meta.get("cache_hit") else ""
 
     row = f"| {ts} | {query_cell} | {year_cell} | {tag_cell} | {sources_cell}{cache_suffix} | {kept_count} |\n"
+    topic_label = normalize_whitespace(topic) or normalize_whitespace(str(meta.get("tag") or "")) or "General Research"
+    sources_label = ", ".join(source_names) or "-"
     if not log_path.exists():
+        heading = "# Nhật ký Nghiên cứu" if lang == "vi" else "# Research Log"
+        meta_block = format_md_metadata_block(
+            topic_name=topic_label,
+            created_at=hm,
+            updated_at=hm,
+            lang=lang,
+            sources=sources_label,
+        )
         header = (
-            "# Research Log\n\n"
+            f"{heading}\n\n"
+            f"{meta_block}\n\n"
             "| Timestamp (UTC) | Query | Year From | Tag | Results by Source | Papers Kept |\n"
             "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
         )
         _write_text(log_path, header + row)
     else:
-        with log_path.open("a", encoding="utf-8", newline="\n") as fh:
-            fh.write(row)
+        existing_text = log_path.read_text(encoding="utf-8")
+        if re.search(r"\*\*(?:Last updated|Cập nhật lần cuối):\*\*", existing_text):
+            existing_text = re.sub(
+                r"(\*\*(?:Last updated|Cập nhật lần cuối):\*\*\s*)\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}",
+                rf"\g<1>{hm}",
+                existing_text,
+                count=1,
+            )
+            _write_text(log_path, existing_text + row)
+        else:
+            with log_path.open("a", encoding="utf-8", newline="\n") as fh:
+                fh.write(row)
     return log_path
 
 
@@ -2240,6 +2899,29 @@ def rerank_bm25(query: str, papers: list[dict[str, Any]]) -> list[dict[str, Any]
     return [paper for _, paper in sorted(enumerate(papers), key=lambda item: (-scores[item[0]], item[0]))]
 
 
+def flag_off_topic_records(query: str, papers: list[dict[str, Any]]) -> int:
+    """Flag query-retrieved papers with zero meaningful query-token overlap in title+abstract."""
+    query_tokens = {
+        tok for tok in _tokens(query)
+        if len(tok) >= 3 and tok not in TITLE_STOPWORDS
+    }
+    if not query_tokens or not papers:
+        return 0
+    flagged = 0
+    for paper in papers:
+        dm = str(paper.get("discovery_method") or "protocol").lower()
+        if dm == "snowball":
+            paper.setdefault("off_topic_suspect", False)
+            continue
+        haystack = set(_tokens(f"{paper.get('title', '')} {paper.get('abstract', '')}"))
+        overlap = query_tokens & haystack
+        is_off_topic = len(overlap) == 0
+        paper["off_topic_suspect"] = is_off_topic
+        if is_off_topic:
+            flagged += 1
+    return flagged
+
+
 def format_paper_summary_line(
     cite_key: str,
     paper: dict[str, Any],
@@ -2272,6 +2954,8 @@ def format_paper_summary_line(
     tags: list[str] = []
     if is_retracted:
         tags.append("[RETRACTED]")
+    if paper.get("off_topic_suspect"):
+        tags.append("[OFF-TOPIC?]")
     if paper.get("local_fulltext"):
         tags.append("[FULLTEXT]")
     if paper.get("local_pdf"):
@@ -2294,7 +2978,41 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--snowball",
         default=None,
-        help="Seed DOI, OpenAlex work ID (e.g. W2741809807), or arXiv ID for citation snowballing.",
+        help=(
+            "Seed DOI, OpenAlex work ID (e.g. W2741809807), arXiv ID, or approximate paper title "
+            "(resolved safely via OpenAlex with ambiguity gating) for citation snowballing."
+        ),
+    )
+    parser.add_argument(
+        "--depth",
+        type=int,
+        choices=(1, 2, 3),
+        default=1,
+        help="Multi-hop snowballing depth (1-3, default: 1).",
+    )
+    parser.add_argument(
+        "--direction",
+        choices=SNOWBALL_DIRECTIONS,
+        default="both",
+        help="Snowball traversal direction: both (default), backward, or forward.",
+    )
+    parser.add_argument(
+        "--max-per-hop",
+        type=int,
+        default=50,
+        help="Maximum papers kept per snowball hop (default: 50).",
+    )
+    parser.add_argument(
+        "--max-nodes",
+        type=int,
+        default=150,
+        help="Maximum total papers collected across all snowball hops (default: 150).",
+    )
+    parser.add_argument(
+        "--pick",
+        type=int,
+        default=None,
+        help="Select candidate index (1-based) when --snowball title resolution is ambiguous.",
     )
     parser.add_argument(
         "--tag",
@@ -2499,10 +3217,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
-    topic_slug = slugify_topic(args.topic)
-    clean_tag = normalize_whitespace(args.tag) or topic_slug
+    explicit_topic_slug = slugify_topic(args.topic)
     query_str = args.query.strip()
     snowball_str = args.snowball.strip() if args.snowball else ""
+    topic_slug = explicit_topic_slug or infer_topic_slug(
+        query=query_str, snowball=snowball_str, tag=args.tag
+    )
+    out_dir = resolve_topic_out_dir(args.out_dir, topic_slug)
+    clean_tag = normalize_whitespace(args.tag) or topic_slug
+    if not explicit_topic_slug:
+        print(
+            f"[AUTO TOPIC] Using {out_dir} (pass --topic <slug> to customize folder name)."
+        )
 
     search_result: dict[str, Any] | None = None
     snowball_result: dict[str, Any] | None = None
@@ -2537,27 +3263,55 @@ def main(argv: list[str] | None = None) -> int:
                 use_cache=not args.no_cache,
                 cache_ttl_days=args.cache_ttl,
                 exclude_retracted=args.exclude_retracted,
+                depth=args.depth,
+                direction=args.direction,
+                max_per_hop=args.max_per_hop,
+                max_nodes=args.max_nodes,
+                query_hint=query_str,
+                pick=args.pick,
             )
+        except SeedAmbiguousError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            for cand in exc.candidates:
+                print(
+                    f"  [{cand['index']}] score={cand['score']:.2f} | {cand.get('year') or 'n.d.'} | "
+                    f"{cand.get('title')} | DOI: {cand.get('doi') or '-'} | "
+                    f"OpenAlex: {cand.get('openalex_id') or '-'}",
+                    file=sys.stderr,
+                )
+            return 2
         except ValueError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
+        seed_info = snowball_result["metadata"].get("seed_info") or {}
+        if seed_info:
+            print(format_seed_resolved_line(seed_info))
 
     if search_result is not None and snowball_result is not None:
-        combined_papers = list(search_result["papers"]) + list(snowball_result["papers"])
+        combined_papers, overlap_cnt = _merge_paper_lists_with_tracking(
+            list(search_result["papers"]), list(snowball_result["papers"])
+        )
         combined_status = {**search_result["source_status"], **snowball_result["source_status"]}
         s_scr = dict(search_result["metadata"].get("screening") or {})
         sn_scr = dict(snowball_result["metadata"].get("screening") or {})
         merged_ident = dict(s_scr.get("identified_by_source") or {})
         for k, v in (sn_scr.get("identified_by_source") or {}).items():
             merged_ident[k] = merged_ident.get(k, 0) + int(v)
+        sn_meta = dict(sn_scr.get("snowball") or {})
+        if sn_meta:
+            sn_meta["overlap_with_protocol"] = overlap_cnt
+            sn_meta["unique_from_snowball"] = sum(
+                1 for p in combined_papers if p.get("discovery_method") == "snowball"
+            )
         combined_screening = {
             "identified_by_source": merged_ident,
             "excluded_by_year": int(s_scr.get("excluded_by_year", 0)) + int(sn_scr.get("excluded_by_year", 0)),
             "excluded_by_citations": int(s_scr.get("excluded_by_citations", 0)) + int(sn_scr.get("excluded_by_citations", 0)),
             "excluded_by_retraction": int(s_scr.get("excluded_by_retraction", 0)) + int(sn_scr.get("excluded_by_retraction", 0)),
             "excluded_by_limit": int(s_scr.get("excluded_by_limit", 0)) + int(sn_scr.get("excluded_by_limit", 0)),
-            "duplicates_removed_in_search": int(s_scr.get("duplicates_removed_in_search", 0)) + int(sn_scr.get("duplicates_removed_in_search", 0)),
+            "duplicates_removed_in_search": int(s_scr.get("duplicates_removed_in_search", 0)) + int(sn_scr.get("duplicates_removed_in_search", 0)) + overlap_cnt,
             "retained_after_search": len(combined_papers),
+            "snowball": sn_meta,
         }
         result = {
             "metadata": {
@@ -2565,6 +3319,9 @@ def main(argv: list[str] | None = None) -> int:
                 "query": f"{query_str} + {snowball_result['metadata']['query']}",
                 "snowball_seed": snowball_result["metadata"].get("snowball_seed", ""),
                 "seed_title": snowball_result["metadata"].get("seed_title", ""),
+                "seed_info": snowball_result["metadata"].get("seed_info", {}),
+                "depth": args.depth,
+                "direction": args.direction,
                 "cache_hit": bool(
                     search_result["metadata"].get("cache_hit")
                     and snowball_result["metadata"].get("cache_hit")
@@ -2579,9 +3336,15 @@ def main(argv: list[str] | None = None) -> int:
         assert (search_result or snowball_result) is not None
         result = search_result if search_result is not None else snowball_result  # type: ignore[assignment]
 
-    if query_str:
+    off_topic_count = 0
+    if query_str and snowball_result is not None:
+        result["papers"] = rerank_bm25(query_str, result["papers"])
+        off_topic_count = flag_off_topic_records(query_str, result["papers"])
+        result["metadata"]["total_retrieved"] = len(result["papers"])
+    elif query_str:
         pre_limit_count = len(result["papers"])
         result["papers"] = rerank_bm25(query_str, result["papers"])[:args.limit]
+        off_topic_count = flag_off_topic_records(query_str, result["papers"])
         result["metadata"]["total_retrieved"] = len(result["papers"])
         if isinstance(result["metadata"].get("screening"), dict):
             result["metadata"]["screening"]["excluded_by_limit"] = (
@@ -2636,7 +3399,9 @@ def main(argv: list[str] | None = None) -> int:
         append=args.append,
     )
     save_screening_stats(result=result, out_dir=out_dir, append=args.append)
-    log_path = append_research_log(result=result, out_dir=out_dir)
+    log_path = append_research_log(
+        result=result, out_dir=out_dir, topic=args.topic or topic_slug
+    )
 
     # Concise stdout summary (1 line/paper: cite_key | year | title | source | doi; abstracts stay in JSON).
     cache_tag = " [CACHE HIT]" if result["metadata"].get("cache_hit") else ""
@@ -2662,6 +3427,11 @@ def main(argv: list[str] | None = None) -> int:
             f"PDFs: downloaded={pdf_summary['downloaded']}, "
             f"skipped={pdf_summary['skipped']}, failed={pdf_summary['failed']} "
             f"(read downloaded PDFs before upgrading Source Scope to 'full-text')"
+        )
+    if off_topic_count > 0:
+        print(
+            f"  - [WARNING] {off_topic_count} result(s) marked [OFF-TOPIC?] (0 query-token overlap) "
+            "— review/prune in notes_batch.json before synthesizing gaps."
         )
     print(f"Saved {result['metadata']['total_retrieved']} paper(s) (full abstracts in JSON) -> {out_path}")
     print(f"Logged run -> {log_path}")

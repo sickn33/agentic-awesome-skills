@@ -14,7 +14,6 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import build_bib as bb  # noqa: E402
 import search_papers as sp  # noqa: E402
-from _common import url_host_is  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
@@ -347,15 +346,18 @@ class TestBuildBibCore(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            # 1. Explicit --lang vi renders Vietnamese headers while auto-populating real abstracts.
-            rc_vi = bb.main(["--out-dir", str(out_dir), "--lang", "vi", "--export-ris"])
+            # 1. Explicit --lang vi --allow-untranslated renders Vietnamese headers with flagged snippets.
+            rc_vi = bb.main(["--out-dir", str(out_dir), "--lang", "vi", "--allow-untranslated", "--export-ris"])
             self.assertEqual(rc_vi, 0)
             matrix_path = out_dir / "literature_matrix.md"
             vi_text = matrix_path.read_text(encoding="utf-8")
-            self.assertIn("# Ma trận Tổng quan Tài liệu (Literature Matrix)", vi_text)
-            self.assertIn("| Nguồn & Chỉ số | DOI/URL | Source Scope | Chủ đề / Tag | Tóm tắt / Ghi chú |", vi_text)
+            self.assertIn("# Ma trận Tổng quan Tài liệu", vi_text)
+            self.assertNotIn("(Literature Matrix)", vi_text)
+            self.assertIn("| Nguồn & Chỉ số | DOI/URL | Phạm vi nguồn | Chủ đề / Nhãn | Tóm tắt / Ghi chú |", vi_text)
+            self.assertNotIn("(Title)", vi_text)
             self.assertNotIn("_Chưa phân tích_", vi_text)
             self.assertIn("We propose an end-to-end citation_verification pipeline", vi_text)
+            self.assertIn("_[Chưa dịch sang tiếng Việt]_", vi_text)
             # Original English title & BibTeX/RIS remain canonical.
             self.assertIn("Retrieval-Augmented Verification: Stopping 100% of Citation Hallucinations & Drift", vi_text)
             bib_text = (out_dir / "references.bib").read_text(encoding="utf-8")
@@ -374,11 +376,12 @@ class TestBuildBibCore(unittest.TestCase):
                     vi_lines[idx] = "|".join(parts)
             matrix_path.write_text("\n".join(vi_lines) + "\n", encoding="utf-8")
 
-            # 2. Re-run with --lang auto preserves existing Vietnamese matrix + notes.
-            rc_auto = bb.main(["--out-dir", str(out_dir)])
+            # 2. Re-run with explicit --lang auto --allow-untranslated preserves existing Vietnamese matrix + notes.
+            rc_auto = bb.main(["--out-dir", str(out_dir), "--lang", "auto", "--allow-untranslated"])
             self.assertEqual(rc_auto, 0)
             auto_text = matrix_path.read_text(encoding="utf-8")
-            self.assertIn("# Ma trận Tổng quan Tài liệu (Literature Matrix)", auto_text)
+            self.assertIn("# Ma trận Tổng quan Tài liệu", auto_text)
+            self.assertNotIn("(Literature Matrix)", auto_text)
             garcia_auto = [ln for ln in auto_text.splitlines() if "`garcia2024retrieval`" in ln][0]
             self.assertIn("| `full-text` |", garcia_auto)
             self.assertIn("Kiểm chứng trích dẫn RAG", garcia_auto)
@@ -644,8 +647,9 @@ class TestV11BuildBibFeatures(unittest.TestCase):
                     bb.main(["--input", str(source), "--out-dir", tmp, "--style", "acm"]), 0
                 )
             self.assertIn("A Author. 2024. An ACM Style Paper. NeurIPS.", stdout_buf.getvalue())
-            matrix = (out_dir / "literature_matrix.md").read_text(encoding="utf-8")
+            matrix = (out_dir / "general" / "general_matrix.md").read_text(encoding="utf-8")
             self.assertIn("NeurIPS · CORE A*", matrix)
+            self.assertFalse((out_dir / "literature_matrix.md").exists())
 
     def test_matrix_static_conference_rank_and_preprint_clean_venue(self) -> None:
         conference = bb.BibEntry(cite_key="acl2024", venue="ACL 2024")
@@ -909,7 +913,7 @@ class TestV111BuildBibFeatures(unittest.TestCase):
             self.assertIn("IDENTIFICATION: Records identified from databases", en_text)
 
             # Standalone Vietnamese export
-            rc_vi = bb.main(["--out-dir", str(out_dir), "--lang", "vi", "--export-prisma", "--input"])
+            rc_vi = bb.main(["--out-dir", str(out_dir), "--lang", "vi", "--allow-untranslated", "--export-prisma", "--input"])
             self.assertEqual(rc_vi, 0)
             vi_text = prisma_path.read_text(encoding="utf-8")
             self.assertIn("Tổng hợp Sàng lọc PRISMA 2020", vi_text)
@@ -941,7 +945,7 @@ class TestV111BuildBibFeatures(unittest.TestCase):
     def test_skill_md_under_85_lines_and_rubric(self) -> None:
         skill_text = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")
         skill_lines = skill_text.splitlines()
-        self.assertLess(len(skill_lines), 200)
+        self.assertLess(len(skill_lines), 85)
         self.assertIn("references/reviewer_rubric.md", skill_text)
 
         rubric_path = REPO_ROOT / "references" / "reviewer_rubric.md"
@@ -1126,7 +1130,7 @@ class TestV112NotesAndAbstractStates(unittest.TestCase):
 
             stdout_buf = _io.StringIO()
             with mock.patch.object(sys, "stdout", stdout_buf):
-                rc_vi = bb.main(["--out-dir", str(out_dir), "--lang", "vi"])
+                rc_vi = bb.main(["--out-dir", str(out_dir), "--lang", "vi", "--allow-untranslated"])
             self.assertEqual(rc_vi, 0)
             out_vi = stdout_buf.getvalue()
             self.assertIn("[INFO] Entries with no open abstract from API (1): diaz2024paywalled", out_vi)
@@ -1288,7 +1292,7 @@ class TestV112NotesAndAbstractStates(unittest.TestCase):
 
         def fake_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
             _ = (headers, timeout, kwargs)
-            return or_bytes if url_host_is(url, "openreview.net") else epmc_bytes
+            return or_bytes if "openreview.net" in url else epmc_bytes
 
         with tempfile.TemporaryDirectory() as tmp:
             root_out = Path(tmp) / "paper-research"
@@ -1309,16 +1313,73 @@ class TestV112NotesAndAbstractStates(unittest.TestCase):
                 )
 
             with mock.patch.object(bb, "rank_venue", return_value="None"):
-                self.assertEqual(bb.main(["--out-dir", str(root_out), "--topic", "RAG Audit"]), 0)
-                self.assertEqual(bb.main(["--out-dir", str(root_out), "--topic", "Clinical LLM"]), 0)
+                self.assertEqual(
+                    bb.main(
+                        [
+                            "--out-dir",
+                            str(root_out),
+                            "--topic",
+                            "RAG Audit",
+                            "--lang",
+                            "en",
+                            "--export-ris",
+                            "--export-csv",
+                            "--export-prisma",
+                        ]
+                    ),
+                    0,
+                )
+                self.assertEqual(
+                    bb.main(
+                        [
+                            "--out-dir",
+                            str(root_out),
+                            "--topic",
+                            "Clinical LLM",
+                            "--lang",
+                            "vi",
+                            "--allow-untranslated",
+                            "--export-ris",
+                            "--export-csv",
+                            "--export-prisma",
+                        ]
+                    ),
+                    0,
+                )
 
             rag_dir = root_out / "rag-audit"
             clin_dir = root_out / "clinical-llm"
-            self.assertTrue((rag_dir / "references.bib").exists())
-            self.assertTrue((clin_dir / "references.bib").exists())
 
-            rag_mat = (rag_dir / "literature_matrix.md").read_text(encoding="utf-8")
-            clin_mat = (clin_dir / "literature_matrix.md").read_text(encoding="utf-8")
+            # 3-layer layout: <slug>_matrix.md, <slug>_log.md at root; exports/* inside exports/.
+            self.assertTrue((rag_dir / "rag-audit_matrix.md").exists())
+            self.assertTrue((rag_dir / "rag-audit_log.md").exists())
+            for exp_name in ("references.bib", "papers.ris", "papers.csv", "prisma_summary.md"):
+                self.assertTrue((rag_dir / "exports" / exp_name).exists(), exp_name)
+                self.assertTrue((clin_dir / "exports" / exp_name).exists(), exp_name)
+            self.assertTrue((clin_dir / "clinical-llm_matrix.md").exists())
+            self.assertTrue((clin_dir / "clinical-llm_log.md").exists())
+
+            # Metadata headers present under H1 and as % comments at top of references.bib.
+            rag_mat = (rag_dir / "rag-audit_matrix.md").read_text(encoding="utf-8")
+            clin_mat = (clin_dir / "clinical-llm_matrix.md").read_text(encoding="utf-8")
+            self.assertIn("- **Topic:** RAG Audit", rag_mat)
+            self.assertIn("- **Created:**", rag_mat)
+            self.assertIn("- **Last updated:**", rag_mat)
+            self.assertIn("- **Chủ đề:** Clinical LLM", clin_mat)
+            self.assertIn("- **Ngày tạo:**", clin_mat)
+            self.assertIn("- **Cập nhật lần cuối:**", clin_mat)
+
+            rag_bib = (rag_dir / "exports" / "references.bib").read_text(encoding="utf-8")
+            self.assertIn("% Topic: RAG Audit", rag_bib)
+            self.assertIn("% Created:", rag_bib)
+            self.assertIn("% Last updated:", rag_bib)
+
+            rag_pri = (rag_dir / "exports" / "prisma_summary.md").read_text(encoding="utf-8")
+            self.assertIn("- **Topic:** RAG Audit", rag_pri)
+            clin_pri = (clin_dir / "exports" / "prisma_summary.md").read_text(encoding="utf-8")
+            self.assertIn("- **Chủ đề:** Clinical LLM", clin_pri)
+
+            # Isolation checks.
             self.assertIn("rostova2025grounded", rag_mat)
             self.assertIn("| rag-audit |", rag_mat)
             self.assertNotIn("patel2024clinical", rag_mat)
@@ -1326,6 +1387,619 @@ class TestV112NotesAndAbstractStates(unittest.TestCase):
             self.assertIn("patel2024clinical", clin_mat)
             self.assertIn("| clinical-llm |", clin_mat)
             self.assertNotIn("rostova2025grounded", clin_mat)
+
+            # --verify-draft and --prune-bib read/write against exports/ seamlessly.
+            draft = rag_dir / "draft.tex"
+            draft.write_text(r"See \cite{rostova2025grounded}.", encoding="utf-8")
+            self.assertEqual(
+                bb.main(["--out-dir", str(root_out), "--topic", "RAG Audit", "--verify-draft", str(draft)]),
+                0,
+            )
+            self.assertEqual(
+                bb.main(["--out-dir", str(root_out), "--topic", "RAG Audit", "--prune-bib", str(draft)]),
+                0,
+            )
+            self.assertTrue((rag_dir / "exports" / "references_submission.bib").exists())
+
+    def test_no_topic_auto_creates_subfolder_and_never_dumps_to_root(self) -> None:
+        arxiv_bytes = (FIXTURES_DIR / "arxiv_sample.xml").read_bytes()
+        epmc_bytes = (FIXTURES_DIR / "epmc_sample.json").read_bytes()
+
+        def fake_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
+            _ = (headers, timeout, kwargs)
+            return arxiv_bytes if "arxiv.org" in url else epmc_bytes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root_out = Path(tmp) / "paper-research"
+            with mock.patch.object(sp, "fetch_url", side_effect=fake_fetch), mock.patch.object(
+                sp, "rank_venue", return_value="None"
+            ):
+                # Run 1: Vietnamese Counter-UAS query WITHOUT --topic.
+                self.assertEqual(
+                    sp.main(
+                        [
+                            "--query",
+                            "Tìm bài báo về drone cảm tử Counter-UAS",
+                            "--source",
+                            "arxiv",
+                            "--out-dir",
+                            str(root_out),
+                        ]
+                    ),
+                    0,
+                )
+                # Build WITHOUT --topic: auto-discovers the created subfolder and keeps exports/ inside.
+                with mock.patch.object(bb, "rank_venue", return_value="None"):
+                    self.assertEqual(
+                        bb.main(
+                            [
+                                "--out-dir",
+                                str(root_out),
+                                "--export-ris",
+                                "--export-csv",
+                                "--export-prisma",
+                            ]
+                        ),
+                        0,
+                    )
+
+                # Run 2: unrelated topic WITHOUT --topic creates a second distinct subfolder.
+                self.assertEqual(
+                    sp.main(
+                        [
+                            "--query",
+                            "clinical LLM hallucination",
+                            "--source",
+                            "epmc",
+                            "--out-dir",
+                            str(root_out),
+                        ]
+                    ),
+                    0,
+                )
+
+            # ZERO files may exist directly inside paper-research/ root!
+            root_files = [p.name for p in root_out.iterdir() if p.is_file()]
+            self.assertEqual(root_files, [])
+
+            subdirs = sorted(p.name for p in root_out.iterdir() if p.is_dir())
+            self.assertEqual(len(subdirs), 2)
+            cuas_slug = next(s for s in subdirs if "drone" in s)
+            clin_slug = next(s for s in subdirs if "clinical" in s)
+            self.assertNotEqual(cuas_slug, clin_slug)
+
+            cuas_dir = root_out / cuas_slug
+            self.assertTrue((cuas_dir / f"{cuas_slug}_matrix.md").exists())
+            self.assertTrue((cuas_dir / f"{cuas_slug}_log.md").exists())
+            for exp_name in ("references.bib", "papers.ris", "papers.csv", "prisma_summary.md"):
+                self.assertTrue((cuas_dir / "exports" / exp_name).exists(), exp_name)
+            self.assertTrue((root_out / clin_slug / f"{clin_slug}_log.md").exists())
+
+    def test_strict_notes_blocks_untranslated_vi_and_passes_after_notes_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            cache_dir = out_dir / "rag-vi" / ".cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            (cache_dir / "search_results.json").write_text(
+                json.dumps(
+                    {
+                        "papers": [
+                            {
+                                "title": "English Abstract Paper",
+                                "authors": ["Ada Lovelace"],
+                                "year": 2024,
+                                "doi": "10.1000/en.2024",
+                                "abstract": "This paper proposes a rigorous verification pipeline for RAG citation grounding.",
+                                "source": "openalex",
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # Without Vietnamese --notes-json, --strict-notes MUST fail with exit code 1.
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                rc_fail = bb.main(
+                    ["--out-dir", str(out_dir), "--topic", "rag-vi", "--lang", "vi", "--strict-notes"]
+                )
+            self.assertEqual(rc_fail, 1)
+
+            notes_vi = cache_dir / "notes_vi.json"
+            notes_vi.write_text(
+                json.dumps(
+                    {
+                        "lovelace2024english": {
+                            "method": "Quy trình kiểm chứng trích dẫn RAG",
+                            "limitations": "Chưa mở rộng sang đa ngôn ngữ",
+                            "relevance": "Trực tiếp giải quyết kiểm chứng nguồn",
+                        }
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                rc_ok = bb.main(
+                    [
+                        "--out-dir",
+                        str(out_dir),
+                        "--topic",
+                        "rag-vi",
+                        "--lang",
+                        "vi",
+                        "--notes-json",
+                        str(notes_vi),
+                        "--strict-notes",
+                    ]
+                )
+            self.assertEqual(rc_ok, 0)
+            mat = (out_dir / "rag-vi" / "rag-vi_matrix.md").read_text(encoding="utf-8")
+            self.assertNotIn("_[Chưa dịch sang tiếng Việt]_", mat)
+            self.assertIn("Quy trình kiểm chứng trích dẫn RAG", mat)
+
+        outline_text = (Path(__file__).resolve().parent.parent / "references" / "paper_outline.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("Datasets / Benchmarks", outline_text)
+        self.assertNotIn("Key Metrics", outline_text)
+        self.assertNotIn("paper-research/novelty_report.md", outline_text)
+        self.assertNotIn("paper-research/references.bib", outline_text)
+
+    def test_lang_vi_fails_without_notes_json_unless_allow_untranslated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            cache_dir = out_dir / "vi-gate" / ".cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            (cache_dir / "search_results.json").write_text(
+                json.dumps(
+                    {
+                        "papers": [
+                            {
+                                "title": "English Only Abstract",
+                                "authors": ["Grace Hopper"],
+                                "year": 2024,
+                                "doi": "10.1000/vi.gate",
+                                "abstract": "This study investigates zero-hallucination citation auditing in RAG systems.",
+                                "source": "openalex",
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                rc_blocked = bb.main(["--out-dir", str(out_dir), "--topic", "vi-gate", "--lang", "vi"])
+            self.assertEqual(rc_blocked, 1)
+            # Final matrix file MUST NOT contain raw English snippet prefixed with marker.
+            self.assertFalse((out_dir / "vi-gate" / "vi-gate_matrix.md").exists())
+
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                rc_opt_out = bb.main(
+                    ["--out-dir", str(out_dir), "--topic", "vi-gate", "--lang", "vi", "--allow-untranslated"]
+                )
+            self.assertEqual(rc_opt_out, 0)
+            mat_opt_out = (out_dir / "vi-gate" / "vi-gate_matrix.md").read_text(encoding="utf-8")
+            self.assertIn("_[Chưa dịch sang tiếng Việt]_", mat_opt_out)
+
+    def test_dump_notes_template_contains_all_keys_and_no_abstract_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            cache_dir = out_dir / "tpl-test" / ".cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            (cache_dir / "search_results.json").write_text(
+                json.dumps(
+                    {
+                        "papers": [
+                            {
+                                "title": "Paper With Abstract",
+                                "authors": ["Ada Lovelace"],
+                                "year": 2025,
+                                "doi": "10.1000/tpl.1",
+                                "abstract": "Verifies citation grounding on open benchmarks.",
+                                "source": "openalex",
+                                "off_topic_suspect": False,
+                            },
+                            {
+                                "title": "Unrelated Paywalled Paper",
+                                "authors": ["Bob Smith"],
+                                "year": 2024,
+                                "doi": "10.1000/tpl.2",
+                                "abstract": "",
+                                "source": "crossref",
+                                "off_topic_suspect": True,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                rc = bb.main(
+                    [
+                        "--out-dir",
+                        str(out_dir),
+                        "--topic",
+                        "tpl-test",
+                        "--lang",
+                        "en",
+                        "--dump-notes-template",
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            tpl_path = cache_dir / "notes_batch.json"
+            self.assertTrue(tpl_path.exists())
+            tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(tpl), 2)
+            self.assertEqual(tpl["lovelace2025paper"]["abstract"], "Verifies citation grounding on open benchmarks.")
+            self.assertFalse(tpl["lovelace2025paper"]["off_topic_suspect"])
+            self.assertEqual(tpl["smith2024unrelated"]["abstract"], "NO_ABSTRACT")
+            self.assertTrue(tpl["smith2024unrelated"]["off_topic_suspect"])
+            self.assertEqual(tpl["smith2024unrelated"]["method"], "")
+
+            # Verify partial analysis_notes.json values are preserved when regenerating template.
+            notes_in = cache_dir / "partial.json"
+            notes_in.write_text(
+                json.dumps({"lovelace2025paper": {"method": "Saved method"}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                bb.main(
+                    [
+                        "--out-dir",
+                        str(out_dir),
+                        "--topic",
+                        "tpl-test",
+                        "--notes-json",
+                        str(notes_in),
+                        "--dump-notes-template",
+                    ]
+                ),
+                0,
+            )
+            tpl2 = json.loads(tpl_path.read_text(encoding="utf-8"))
+            self.assertEqual(tpl2["lovelace2025paper"]["method"], "Saved method")
+
+    def test_verify_report_rejects_forbidden_columns_placeholders_and_bad_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            topic_dir = out_dir / "rep-test"
+            exports_dir = topic_dir / "exports"
+            exports_dir.mkdir(parents=True, exist_ok=True)
+            bib_path = exports_dir / "references.bib"
+            bib_path.write_text(
+                "@article{lovelace2025ground,\n"
+                "  title = {Grounded Citations},\n"
+                "  author = {Ada Lovelace},\n"
+                "  year = {2025}\n"
+                "}\n\n"
+                "% [RETRACTED]\n"
+                "@article{bad2024retracted,\n"
+                "  title = {Retracted Study},\n"
+                "  author = {Bad Author},\n"
+                "  year = {2024}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            bad_report = topic_dir / "bad_report.md"
+            bad_report.write_text(
+                "# Report\n\n"
+                "## 2. Closest Prior Art Comparison\n"
+                "| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Datasets / Benchmarks | Key Metrics | Overlap | Difference |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| `lovelace2025ground` | 2025 | `abstract-only` | rag | Verification | [NEEDS FULL-TEXT CHECK] | [NEEDS FULL-TEXT CHECK] | Direct | _Chưa phân tích_ |\n"
+                "| `ghost2026missing` | 2026 | `abstract-only` | rag | Unknown | - | - | None | - |\n"
+                "\nSee also \\cite{bad2024retracted}.\n",
+                encoding="utf-8",
+            )
+            res_bad = bb.verify_report(bad_report, bib_path)
+            self.assertFalse(res_bad["ok"])
+            self.assertIn("Datasets / Benchmarks", res_bad["forbidden_headers"])
+            self.assertIn("Key Metrics", res_bad["forbidden_headers"])
+            self.assertEqual(res_bad["fulltext_spam_cells"], 2)
+            self.assertIn("ghost2026missing", res_bad["missing_keys"])
+            self.assertIn("bad2024retracted", res_bad["retracted_cited"])
+            self.assertEqual(
+                bb.main(["--out-dir", str(out_dir), "--topic", "rep-test", "--verify-report", str(bad_report)]),
+                1,
+            )
+
+            good_report = topic_dir / "rep-test_report.md"
+            good_report.write_text(
+                "# Report\n\n"
+                "## 2. Closest Prior Art Comparison\n"
+                "| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Overlap with Proposed Idea | Concrete Difference |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| `lovelace2025ground` | 2025 | `abstract-only` | rag | Citation grounding | High overlap | No graph stage |\n",
+                encoding="utf-8",
+            )
+            res_good = bb.verify_report(good_report, bib_path)
+            self.assertTrue(res_good["ok"], res_good["errors"])
+            self.assertEqual(
+                bb.main(["--out-dir", str(out_dir), "--topic", "rep-test", "--verify-report", str(good_report)]),
+                0,
+            )
+
+    def test_matrix_sorts_on_topic_full_abstracts_first_and_off_topic_last(self) -> None:
+        long_abs = (
+            "This paper studies radar and electro-optical sensor fusion for counter-UAS drone "
+            "detection and tracking in cluttered urban airspace, reporting strong detection recall "
+            "and low false-alarm rates across multi-weather field trials and simulated swarms."
+        )
+        short_abs = "Brief note on drone tracking."
+        entries = [
+            bb.BibEntry(cite_key="offtopic2024soil", title="Soil Moisture Sensors", year=2024, doi="10.1000/soil", abstract=long_abs, abstract_status="full"),
+            bb.BibEntry(cite_key="noabs2024drone", title="Paywalled Drone Study", year=2024, doi="10.1000/noabs", abstract="", abstract_status="missing"),
+            bb.BibEntry(cite_key="short2024drone", title="Short Drone Note", year=2024, doi="10.1000/short", abstract=short_abs, abstract_status="short"),
+            bb.BibEntry(cite_key="full2025drone", title="Full Counter-UAS Fusion", year=2025, doi="10.1000/full", abstract=long_abs, abstract_status="full"),
+        ]
+        ot_map = {"doi:10.1000/soil": True, "doi:10.1000/full": False}
+        matrix = bb.render_literature_matrix(entries, lang="en", off_topic_map=ot_map)
+        keys_in_order = [
+            ln.split("|")[1].strip("` ")
+            for ln in matrix.splitlines()
+            if ln.startswith("| `")
+        ]
+        self.assertEqual(
+            keys_in_order,
+            ["full2025drone", "short2024drone", "noabs2024drone", "offtopic2024soil"],
+        )
+
+    def test_merge_entries_combines_discovery_method_and_min_hop(self) -> None:
+        p1 = bb.BibEntry(
+            title="Shared Paper Title",
+            authors=["Ada Lovelace"],
+            year=2024,
+            doi="10.1000/shared",
+            source="openalex",
+            discovery_method="protocol",
+            hop=None,
+            openalex_id="W100",
+        )
+        p2 = bb.BibEntry(
+            title="Shared Paper Title",
+            authors=["Ada Lovelace"],
+            year=2024,
+            doi="10.1000/shared",
+            source="openalex-backward",
+            discovery_method="snowball",
+            hop=2,
+            seed_id="WSEED",
+            openalex_id="W100",
+        )
+        merged = bb.merge_entries(p1, p2)
+        self.assertEqual(merged.discovery_method, "both")
+        self.assertEqual(merged.hop, 2)
+        self.assertEqual(merged.seed_id, "WSEED")
+        self.assertEqual(merged.openalex_id, "W100")
+
+        p3 = bb.BibEntry(
+            title="Shared Paper Title",
+            authors=["Ada Lovelace"],
+            year=2024,
+            doi="10.1000/shared",
+            source="openalex-forward",
+            discovery_method="snowball",
+            hop=1,
+            seed_id="WSEED2",
+        )
+        merged2 = bb.merge_entries(merged, p3)
+        self.assertEqual(merged2.discovery_method, "both")
+        self.assertEqual(merged2.hop, 1)
+
+    def test_export_prisma_dual_branch_hybrid_en_and_vi(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            cache_dir = out_dir / ".cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            (cache_dir / "search_results.json").write_text(
+                json.dumps(
+                    {
+                        "papers": [
+                            {
+                                "title": "Protocol Study",
+                                "authors": ["A. One"],
+                                "year": 2024,
+                                "doi": "10.1000/p1",
+                                "source": "arxiv",
+                                "discovery_method": "protocol",
+                            },
+                            {
+                                "title": "Overlap Study",
+                                "authors": ["B. Two"],
+                                "year": 2024,
+                                "doi": "10.1000/p2",
+                                "source": "openalex",
+                                "discovery_method": "both",
+                                "hop": 1,
+                            },
+                            {
+                                "title": "Snowball Unique Study",
+                                "authors": ["C. Three"],
+                                "year": 2023,
+                                "doi": "10.1000/p3",
+                                "source": "openalex-forward",
+                                "discovery_method": "snowball",
+                                "hop": 2,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (cache_dir / "screening_stats.json").write_text(
+                json.dumps(
+                    {
+                        "updated_at": "2026-12-21T00:00:00+00:00",
+                        "runs": [{"kind": "protocol"}, {"kind": "snowball"}],
+                        "screening_totals": {
+                            "identified_by_source": {"arxiv": 4, "openalex": 6, "openalex_forward": 5},
+                            "total_identified": 15,
+                            "excluded_by_year": 2,
+                            "excluded_by_citations": 1,
+                            "excluded_by_retraction": 0,
+                            "excluded_by_limit": 8,
+                            "duplicates_removed_in_search": 1,
+                            "retained_after_search": 3,
+                        },
+                        "protocol_totals": {
+                            "identified_by_source": {"arxiv": 4, "openalex": 6},
+                            "total_identified": 10,
+                        },
+                        "snowball_totals": {
+                            "seed_count": 1,
+                            "identified_by_source": {"openalex_forward": 5},
+                            "total_identified": 5,
+                            "by_hop": {
+                                "hop_1": {"identified": 3, "kept": 1, "backward": 0, "forward": 1, "duplicates": 0},
+                                "hop_2": {"identified": 2, "kept": 1, "backward": 0, "forward": 1, "duplicates": 0},
+                            },
+                            "overlap_with_protocol": 1,
+                            "unique_from_snowball": 1,
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                self.assertEqual(bb.main(["--out-dir", str(out_dir), "--lang", "en", "--export-prisma"]), 0)
+            en_prisma = (out_dir / "prisma_summary.md").read_text(encoding="utf-8")
+            self.assertIn("Identification (Databases)", en_prisma)
+            self.assertIn("Identification (Other methods)", en_prisma)
+            self.assertIn("| **Identification (Databases)** | Records from databases & registers | 10 |", en_prisma)
+            self.assertIn("| **Identification (Other methods)** | Citation searching / Snowballing (1 seed(s)) | 5 |", en_prisma)
+            self.assertIn("Overlap with protocol search | 1 |", en_prisma)
+            self.assertIn("Unique records from snowballing | 1 |", en_prisma)
+            self.assertIn("Total records identified | 15 |", en_prisma)
+            self.assertIn("hop_1: 1, hop_2: 1", en_prisma)
+
+            self.assertEqual(bb.main(["--out-dir", str(out_dir), "--lang", "vi", "--export-prisma"]), 0)
+            vi_prisma = (out_dir / "prisma_summary.md").read_text(encoding="utf-8")
+            self.assertIn("Định danh (CSDL)", vi_prisma)
+            self.assertIn("Định danh (Khác)", vi_prisma)
+            self.assertIn("ĐỊNH DANH (CSDL)", vi_prisma)
+            self.assertIn("SÀNG LỌC:", vi_prisma)
+            self.assertIn("GIỮ LẠI:", vi_prisma)
+            self.assertNotIn("IDENTIFICATION", vi_prisma)
+            self.assertNotIn("Duplicates removed", vi_prisma)
+            self.assertNotIn("SCREENING:", vi_prisma)
+            self.assertNotIn("INCLUDED:", vi_prisma)
+            self.assertIn("Bài mới duy nhất nhờ lần trích dẫn | 1 |", vi_prisma)
+
+            # Strict --lang en purity check: zero Vietnamese diacritics or placeholders.
+            self.assertIsNone(bb.VIETNAMESE_DIACRITIC_RE.search(en_prisma))
+            self.assertNotIn("Chưa phân tích", en_prisma)
+
+    def test_export_csv_bom_unicode_escaping_formula_guard_and_retracted(self) -> None:
+        import csv as _csv
+        import io as _io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            cache_dir = out_dir / ".cache"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            (cache_dir / "search_results.json").write_text(
+                json.dumps(
+                    {
+                        "papers": [
+                            {
+                                "title": "=SUM(A1:A2) Khảo sát, \"MPC\" thuần túy",
+                                "authors": ["Nguyễn Văn A", "@EvilAuthor"],
+                                "year": 2025,
+                                "venue": "Journal, Vol 1",
+                                "rank_quartile": "CORE A*",
+                                "doi": "10.1000/vn.2025",
+                                "abstract": "Dòng 1 có dấu phẩy, \"trích dẫn\"\nDòng 2 tiếp theo.",
+                                "citation_count": 42,
+                                "source": "openalex-forward",
+                                "source_scope": "abstract-only",
+                                "tag": "+formula-tag",
+                                "discovery_method": "snowball",
+                                "hop": 2,
+                                "retracted": True,
+                                "retraction_reason": "Data fabrication",
+                            },
+                            {
+                                "title": "Clean Paper",
+                                "authors": ["Grace Hopper"],
+                                "year": 2024,
+                                "venue": "ACL",
+                                "doi": "10.1000/clean.2024",
+                                "abstract": "\tTab leading abstract",
+                                "citation_count": 10,
+                                "source": "arxiv",
+                                "source_scope": "full-text",
+                                "tag": "rag",
+                                "discovery_method": "both",
+                                "hop": 1,
+                                "retracted": False,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with mock.patch.object(bb, "rank_venue", return_value="None"):
+                self.assertEqual(bb.main(["--out-dir", str(out_dir), "--export-csv"]), 0)
+
+            csv_path = out_dir / "papers.csv"
+            raw_bytes = csv_path.read_bytes()
+            self.assertTrue(raw_bytes.startswith(b"\xef\xbb\xbf"))
+
+            rows = list(_csv.reader(_io.StringIO(raw_bytes.decode("utf-8-sig"), newline="")))
+            self.assertEqual(tuple(rows[0]), bb.CSV_COLUMNS)
+            self.assertEqual(len(rows), 3)
+
+            r1 = dict(zip(rows[0], rows[1]))
+            self.assertTrue(r1["title"].startswith("'=SUM(A1:A2)"))
+            self.assertIn("Khảo sát, \"MPC\" thuần túy", r1["title"])
+            self.assertIn("Dòng 1 có dấu phẩy, \"trích dẫn\" Dòng 2 tiếp theo.", r1["abstract"])
+            self.assertEqual(r1["tag"], "'+formula-tag")
+            self.assertEqual(r1["retracted"], "RETRACTED: Data fabrication")
+            self.assertEqual(r1["discovery_method"], "snowball")
+            self.assertEqual(r1["hop"], "2")
+            self.assertEqual(r1["citations"], "42")
+            self.assertEqual(r1["rank_quartile"], "CORE A*")
+            self.assertTrue(r1["ieee_reference"].startswith("["))
+
+            # Embedded newlines, commas, and quotes round-trip cleanly via RFC 4180 CSV quoting.
+            nl_csv = bb.render_csv(
+                [
+                    bb.BibEntry(
+                        cite_key="nl2025test",
+                        title='Title, with "quotes"',
+                        abstract="Line 1\nLine 2, \"quoted\"",
+                        retracted=False,
+                    )
+                ]
+            )
+            nl_rows = list(_csv.reader(_io.StringIO(nl_csv, newline="")))
+            self.assertEqual(dict(zip(nl_rows[0], nl_rows[1]))["abstract"], "Line 1\nLine 2, \"quoted\"")
+
+            r2 = dict(zip(rows[0], rows[2]))
+            self.assertEqual(r2["retracted"], "NO")
+            self.assertEqual(r2["discovery_method"], "both")
+            self.assertEqual(r2["hop"], "1")
+            self.assertEqual(r2["abstract"], "Tab leading abstract")
+
+            # Formula guard directly handles tab, CR, @, and non-numeric leading '-'.
+            self.assertEqual(bb.sanitize_csv_cell("\tTab"), "'\tTab")
+            self.assertEqual(bb.sanitize_csv_cell("@cmd"), "'@cmd")
+            self.assertEqual(bb.sanitize_csv_cell("\rmacro"), "'\rmacro")
+            self.assertEqual(bb.sanitize_csv_cell("-1+1"), "'-1+1")
+            self.assertEqual(bb.sanitize_csv_cell(-5), "-5")
+
+            # Standalone --export-csv hydrates from .cache/search_results.json cleanly.
+            csv_path.unlink()
+            self.assertEqual(bb.main(["--out-dir", str(out_dir), "--export-csv"]), 0)
+            standalone_rows = list(_csv.reader(_io.StringIO(csv_path.read_text(encoding="utf-8-sig"), newline="")))
+            self.assertEqual(len(standalone_rows), 3)
+            sr1 = dict(zip(standalone_rows[0], standalone_rows[1]))
+            self.assertEqual(sr1["retracted"], "RETRACTED: Data fabrication")
+            self.assertEqual(sr1["discovery_method"], "snowball")
+            self.assertEqual(sr1["hop"], "2")
 
 
 if __name__ == "__main__":

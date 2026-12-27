@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Deduplicate paper metadata, build/merge references.bib and literature_matrix.md,
-export RIS (Zotero-ready), check DOI/URL links, and verify manuscript citations.
+"""Deduplicate paper metadata, build/merge exports/references.bib and <topic-slug>_matrix.md,
+export RIS/CSV/PRISMA, check DOI/URL links, and verify reports & manuscript citations.
 
-Uses only the Python 3 standard library. Supports safe incremental updates that
-preserve existing cite_keys, Source Scope tags, and analytical notes in
-literature_matrix.md.
+Uses only the Python 3 standard library. Supports canonical 3-layer topic layouts
+(`paper-research/<topic-slug>/`) with safe incremental updates preserving cite_keys,
+Source Scope tags, and analytical notes.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import io
 import json
 from pathlib import Path
 import re
@@ -30,16 +32,23 @@ from _common import (  # noqa: E402
     TITLE_STOPWORDS,
     USER_AGENT_BASE,
     build_user_agent as _build_user_agent,
+    discover_latest_topic_dir,
+    extract_created_timestamp,
     extract_surname as _extract_surname,
     extract_title_keyword as _extract_title_keyword,
+    format_bib_metadata_header,
+    format_md_metadata_block,
+    format_timestamp_hm,
     generate_cite_key_from_parts,
-    url_host_is,
+    infer_topic_slug,
     normalize_arxiv_id,
     normalize_doi,
     normalize_title,
     normalize_whitespace,
+    resolve_topic_layout,
     resolve_topic_out_dir,
     to_ascii_slug,
+    url_host_is,
     write_text as _write_text,
 )
 from _venue_rank import VALID_RANKS, is_valid_rank, rank_venue  # noqa: E402
@@ -63,14 +72,14 @@ MATRIX_HEADER_EN = (
     "Topic/Tag | Summary / Notes |"
 )
 MATRIX_HEADER_VI = (
-    "| Cite Key | Tiêu đề gốc (Title) | Tác giả (Năm) | Nguồn & Chỉ số | "
-    "DOI/URL | Source Scope | Chủ đề / Tag | Tóm tắt / Ghi chú |"
+    "| Mã trích dẫn | Tiêu đề gốc | Tác giả (Năm) | Nguồn & Chỉ số | "
+    "DOI/URL | Phạm vi nguồn | Chủ đề / Nhãn | Tóm tắt / Ghi chú |"
 )
 MATRIX_HEADER = MATRIX_HEADER_EN
 MATRIX_SEPARATOR = (
     "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
 )
-DEFAULT_PLACEHOLDER_EN = "_TBD_"
+DEFAULT_PLACEHOLDER_EN = "_Not analyzed yet_"
 DEFAULT_PLACEHOLDER_VI = "_Chưa phân tích_"
 DEFAULT_PLACEHOLDER = DEFAULT_PLACEHOLDER_EN
 NO_ABSTRACT_PLACEHOLDER_EN = "_No open abstract from API (title/metadata only)_"
@@ -79,10 +88,51 @@ SHORT_ABSTRACT_THRESHOLD = 250
 SHORT_ABSTRACT_PREFIX = "[Inferred: Title + Snippet]"
 NEEDS_FULLTEXT_TAG = "[NEEDS FULL-TEXT CHECK]"
 UNTOUCHED_PLACEHOLDERS = {
+    "_TBD_",
     DEFAULT_PLACEHOLDER_EN,
     DEFAULT_PLACEHOLDER_VI,
     NO_ABSTRACT_PLACEHOLDER_EN,
     NO_ABSTRACT_PLACEHOLDER_VI,
+}
+LANG_LABELS: dict[str, dict[str, str]] = {
+    "en": {
+        "matrix_heading": "# Literature Matrix",
+        "matrix_header": MATRIX_HEADER_EN,
+        "matrix_note": (
+            "> Auto-maintained by `scripts/build_bib.py` (compact 8 columns). `Venue & Metrics` shows only "
+            "verified CORE 2023 conference ranks or real OpenAlex journal metrics (`2yr-IF`, `h-index`). "
+            "`Summary / Notes` auto-populates from real abstracts and preserves structured `--notes-json` notes."
+        ),
+        "placeholder": DEFAULT_PLACEHOLDER_EN,
+        "no_abstract": NO_ABSTRACT_PLACEHOLDER_EN,
+        "method_lbl": "Method",
+        "limits_lbl": "Limits",
+        "relevance_lbl": "Relevance",
+        "prisma_heading": "# PRISMA 2020 Systematic Review Flow Summary",
+        "prisma_heading_hybrid": "# PRISMA 2020 Systematic Review Flow Summary (Hybrid Search)",
+        "prisma_diagram_heading": "## PRISMA 2020 Flow Diagram (ASCII)",
+        "no_source_data": "No database counts recorded",
+        "none_recorded": "  - (none recorded)",
+    },
+    "vi": {
+        "matrix_heading": "# Ma trận Tổng quan Tài liệu",
+        "matrix_header": MATRIX_HEADER_VI,
+        "matrix_note": (
+            "> Được cập nhật tự động bởi `scripts/build_bib.py` (8 cột gọn). Cột `Nguồn & Chỉ số` chỉ hiển thị "
+            "xếp hạng CORE 2023 hoặc chỉ số OpenAlex thật (`2yr-IF`, `h-index`). Cột `Tóm tắt / Ghi chú` tự động "
+            "trích từ abstract thật và ưu tiên ghi chú sâu từ `--notes-json` / `.cache/analysis_notes.json`."
+        ),
+        "placeholder": DEFAULT_PLACEHOLDER_VI,
+        "no_abstract": NO_ABSTRACT_PLACEHOLDER_VI,
+        "method_lbl": "Phương pháp",
+        "limits_lbl": "Hạn chế",
+        "relevance_lbl": "Liên quan",
+        "prisma_heading": "# Tổng hợp Sàng lọc PRISMA 2020",
+        "prisma_heading_hybrid": "# Tổng hợp Sàng lọc PRISMA 2020 (Tìm kiếm lai)",
+        "prisma_diagram_heading": "## Sơ đồ Luồng PRISMA 2020 (ASCII)",
+        "no_source_data": "Chưa có dữ liệu nguồn",
+        "none_recorded": "  - (chưa ghi nhận)",
+    },
 }
 VALID_SOURCE_SCOPES = {"full-text", "pdf-ready", "abstract-only"}
 DEFAULT_SOURCE_SCOPE = "abstract-only"
@@ -91,6 +141,52 @@ SCREENING_STATS_FILE = "screening_stats.json"
 ANALYSIS_NOTES_FILE = "analysis_notes.json"
 PAPERS_STATE_FILE = "papers_state.json"
 PRISMA_SUMMARY_FILE = "prisma_summary.md"
+CSV_FILE = "papers.csv"
+CSV_COLUMNS = (
+    "cite_key",
+    "title",
+    "authors",
+    "year",
+    "venue",
+    "rank_quartile",
+    "doi",
+    "url",
+    "source_scope",
+    "retracted",
+    "discovery_method",
+    "hop",
+    "citations",
+    "tag",
+    "abstract",
+    "ieee_reference",
+)
+SNOWBALL_SOURCES = {"openalex_backward", "openalex_forward"}
+_NUMERIC_CSV_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
+NOTES_TEMPLATE_FILE = "notes_batch.json"
+REPORT_FORBIDDEN_COLUMNS = {
+    "datasets / benchmarks",
+    "datasets / testbeds",
+    "datasets",
+    "benchmarks",
+    "key metrics",
+    "key metrics / findings",
+    "metrics",
+    "bộ dữ liệu",
+    "bộ dữ liệu / benchmark",
+    "chỉ số chính",
+}
+REPORT_EXPECTED_COL_COUNT = 7
+UNTRANSLATED_VI_MARKER = "_[Chưa dịch sang tiếng Việt]_"
+REPORT_SECTION_RE = re.compile(
+    r"^#{2,3}\s+(?:\d+\.\s*)?(?:closest prior art|so sánh các bài gần nhất)",
+    re.IGNORECASE,
+)
+REPORT_PLACEHOLDER_MARKERS = (
+    "_TBD_",
+    "_Not analyzed yet_",
+    "_Chưa phân tích_",
+    UNTRANSLATED_VI_MARKER,
+)
 RESEARCH_LOG_FILE = "research_log.md"
 RETRACTED_COMMENT_RE = re.compile(r"^%\s*\[RETRACTED\](?:\s+(.*))?$", re.IGNORECASE)
 
@@ -139,6 +235,10 @@ class BibEntry:
     retracted: bool = False
     retraction_reason: str | None = None
     abstract_status: str = ""
+    discovery_method: str = ""
+    hop: int | None = None
+    seed_id: str = ""
+    openalex_id: str = ""
     extra_fields: dict[str, str] = field(default_factory=dict)
 
 
@@ -298,6 +398,22 @@ def merge_entries(primary: BibEntry, incoming: BibEntry) -> BibEntry:
 
     if incoming.source and incoming.source not in merged.source.split(","):
         merged.source = f"{merged.source},{incoming.source}".strip(",")
+
+    dm_primary = (primary.discovery_method or "").strip().lower()
+    dm_incoming = (incoming.discovery_method or "").strip().lower()
+    if dm_primary and dm_incoming and dm_primary != dm_incoming:
+        merged.discovery_method = "both"
+    elif dm_incoming and not dm_primary:
+        merged.discovery_method = dm_incoming
+    else:
+        merged.discovery_method = dm_primary
+
+    hops = [h for h in (primary.hop, incoming.hop) if h is not None]
+    merged.hop = min(hops) if hops else None
+    if not merged.seed_id and incoming.seed_id:
+        merged.seed_id = incoming.seed_id
+    if not merged.openalex_id and incoming.openalex_id:
+        merged.openalex_id = incoming.openalex_id
 
     return merged
 
@@ -637,11 +753,24 @@ def format_bibtex_entry(entry: BibEntry) -> str:
     return "\n".join(lines)
 
 
-def render_bibtex(entries: list[BibEntry]) -> str:
-    """Render all entries to a clean BibTeX document."""
+def render_bibtex(
+    entries: list[BibEntry],
+    topic_name: str = "",
+    created_at: str = "",
+    updated_at: str = "",
+    lang: str = "en",
+    sources: str = "",
+) -> str:
+    """Render all entries to a clean BibTeX document with optional metadata comment block."""
+    header = format_bib_metadata_header(
+        topic_name=topic_name,
+        created_at=created_at,
+        updated_at=updated_at,
+        lang=lang,
+        sources=sources,
+    )
     if not entries:
-        return "% Generated by paper-research (no entries yet)\n"
-    header = "% Generated and maintained by paper-research — do not fabricate citations.\n\n"
+        return header.rstrip("\n") + "\n% (no entries yet)\n"
     return header + "\n\n".join(format_bibtex_entry(e) for e in entries) + "\n"
 
 
@@ -1242,7 +1371,12 @@ def detect_matrix_language(matrix_path: Path) -> str | None:
     if not matrix_path.exists():
         return None
     head = matrix_path.read_text(encoding="utf-8")[:400]
-    if "Ma trận Tổng quan Tài liệu" in head or "Tóm tắt / Ghi chú" in head or "Phương pháp / Đóng góp" in head:
+    if (
+        "Ma trận Tổng quan Tài liệu" in head
+        or "Tóm tắt / Ghi chú" in head
+        or "Phương pháp / Đóng góp" in head
+        or "Mã trích dẫn" in head
+    ):
         return "vi"
     if "# Literature Matrix" in head or "Summary / Notes" in head or "Method/Contribution" in head:
         return "en"
@@ -1278,45 +1412,88 @@ def _format_preserved_legacy_note(prev_method: str, prev_limit: str, prev_rel: s
     return "<br>".join(parts)
 
 
+def _entry_is_off_topic(entry: BibEntry, off_topic_map: dict[str, bool]) -> bool:
+    """Resolve whether a BibEntry is flagged off_topic_suspect using cache metadata."""
+    if not off_topic_map:
+        return False
+    for k_prefix, raw_val in (
+        ("key", entry.cite_key),
+        ("doi", entry.doi),
+        ("arxiv", entry.arxiv_id),
+        ("title", normalize_title(entry.title) if entry.title else ""),
+    ):
+        if raw_val and f"{k_prefix}:{raw_val}" in off_topic_map:
+            return bool(off_topic_map[f"{k_prefix}:{raw_val}"])
+    return False
+
+
+def _matrix_priority_tier(entry: BibEntry, scope_val: str, off_topic_map: dict[str, bool]) -> int:
+    """Sort tier for matrix rows: 0=on-topic full/fulltext, 1=short, 2=no abstract, 3=off-topic."""
+    if _entry_is_off_topic(entry, off_topic_map):
+        return 3
+    status = entry.abstract_status or classify_abstract_status(entry.abstract)
+    if scope_val == "full-text" or (entry.abstract and status == "full"):
+        return 0
+    if status == "short":
+        return 1
+    return 2
+
+
 def render_literature_matrix(
     entries: list[BibEntry],
     existing_notes: dict[str, tuple[str, str, str, str, str]] | None = None,
     lang: str = "en",
     style: str = "ieee",
     analysis_notes: dict[str, dict[str, str]] | None = None,
+    topic_name: str = "",
+    created_at: str = "",
+    updated_at: str = "",
+    sources: str = "",
+    allow_untranslated: bool = False,
+    missing_vi_out: list[str] | None = None,
+    off_topic_map: dict[str, bool] | None = None,
 ) -> str:
-    """Render the compact 8-column Markdown literature matrix with auto-populated summaries & real venue metrics."""
+    """Render the compact 8-column Markdown matrix sorted with on-topic full-abstract rows first."""
     _ = style  # Reference styles remain printed cleanly to stdout and used in reports/drafts.
     preserved = existing_notes or {}
     cached_notes = analysis_notes or {}
+    ot_map = off_topic_map or {}
     is_vi = lang == "vi"
-    heading = "# Ma trận Tổng quan Tài liệu (Literature Matrix)" if is_vi else "# Literature Matrix"
-    note_line = (
-        (
-            "> Được cập nhật tự động bởi `scripts/build_bib.py` (8 cột gọn). Cột `Nguồn & Chỉ số` chỉ hiển thị "
-            "xếp hạng CORE 2023 hoặc chỉ số OpenAlex thật (`2yr-IF`, `h-index`). Cột `Tóm tắt / Ghi chú` tự động "
-            "trích từ abstract thật và ưu tiên ghi chú sâu từ `--notes-json` / `.cache/analysis_notes.json`."
-        )
-        if is_vi
-        else (
-            "> Auto-maintained by `scripts/build_bib.py` (compact 8 columns). `Venue & Metrics` shows only "
-            "verified CORE 2023 conference ranks or real OpenAlex journal metrics (`2yr-IF`, `h-index`). "
-            "`Summary / Notes` auto-populates from real abstracts and preserves structured `--notes-json` notes."
-        )
-    )
-    header = MATRIX_HEADER_VI if is_vi else MATRIX_HEADER_EN
-    placeholder = DEFAULT_PLACEHOLDER_VI if is_vi else DEFAULT_PLACEHOLDER_EN
-    no_abstract_placeholder = NO_ABSTRACT_PLACEHOLDER_VI if is_vi else NO_ABSTRACT_PLACEHOLDER_EN
+    labels = LANG_LABELS["vi"] if is_vi else LANG_LABELS["en"]
+    heading = labels["matrix_heading"]
+    note_line = labels["matrix_note"]
+    header = labels["matrix_header"]
+    placeholder = labels["placeholder"]
+    no_abstract_placeholder = labels["no_abstract"]
 
-    lines = [
-        heading,
-        "",
-        note_line,
-        "",
-        header,
-        MATRIX_SEPARATOR,
-    ]
-    for entry in entries:
+    def _resolve_scope_for_sort(e: BibEntry) -> str:
+        prev = preserved.get(e.cite_key)
+        note_rec = cached_notes.get(e.cite_key) or {}
+        scopes = (prev[0] if prev else "", e.source_scope, note_rec.get("source_scope", ""))
+        return (
+            "full-text" if "full-text" in scopes
+            else "pdf-ready" if "pdf-ready" in scopes
+            else _normalize_source_scope(e.source_scope)
+        )
+
+    ordered_entries = sorted(
+        entries,
+        key=lambda e: _matrix_priority_tier(e, _resolve_scope_for_sort(e), ot_map),
+    )
+
+    lines = [heading, ""]
+    if topic_name or created_at or updated_at:
+        now_hm = format_timestamp_hm()
+        meta_block = format_md_metadata_block(
+            topic_name=topic_name or "General Research",
+            created_at=created_at or now_hm,
+            updated_at=updated_at or now_hm,
+            lang="vi" if is_vi else "en",
+            sources=sources,
+        )
+        lines.extend([meta_block, ""])
+    lines.extend([note_line, "", header, MATRIX_SEPARATOR])
+    for entry in ordered_entries:
         prev = preserved.get(entry.cite_key)
         note_rec = cached_notes.get(entry.cite_key) or {}
         if prev is not None:
@@ -1345,7 +1522,16 @@ def render_literature_matrix(
         if not summary_cell and preserved_note:
             summary_cell = preserved_note
         if not summary_cell and entry.abstract:
-            summary_cell = _extract_abstract_snippet(entry.abstract)
+            snippet = _extract_abstract_snippet(entry.abstract)
+            if is_vi and snippet and detect_language(entry.abstract) != "vi":
+                if missing_vi_out is not None:
+                    missing_vi_out.append(entry.cite_key)
+                if allow_untranslated:
+                    summary_cell = f"{UNTRANSLATED_VI_MARKER} {snippet}"
+                else:
+                    summary_cell = ""
+            else:
+                summary_cell = snippet
         if not summary_cell:
             summary_cell = (
                 no_abstract_placeholder
@@ -1405,6 +1591,7 @@ def summarize_matrix_coverage(
     unanalyzed_keys: list[str] = []
     no_abstract_keys: list[str] = []
     short_abstract_keys: list[str] = []
+    untranslated_vi_keys: list[str] = []
     entry_by_key = {e.cite_key: e for e in entries if e.cite_key}
 
     for raw_line in matrix_text.splitlines():
@@ -1427,6 +1614,8 @@ def summarize_matrix_coverage(
             unanalyzed_keys.append(key)
         elif any(c in {NO_ABSTRACT_PLACEHOLDER_EN, NO_ABSTRACT_PLACEHOLDER_VI} for c in analytical):
             no_abstract_keys.append(key)
+        elif any(UNTRANSLATED_VI_MARKER in c for c in analytical):
+            untranslated_vi_keys.append(key)
         if entry_by_key[key].abstract_status == "short" and scope != "full-text":
             short_abstract_keys.append(key)
 
@@ -1435,6 +1624,7 @@ def summarize_matrix_coverage(
         "unanalyzed_keys": unanalyzed_keys,
         "no_abstract_keys": no_abstract_keys,
         "short_abstract_keys": short_abstract_keys,
+        "untranslated_vi_keys": untranslated_vi_keys,
     }
 
 
@@ -1456,6 +1646,9 @@ def load_papers_from_json(path: Path) -> list[BibEntry]:
         raw_citations = item.get("citation_count")
         citations = int(raw_citations) if isinstance(raw_citations, int) else None
 
+        raw_hop = item.get("hop")
+        hop_val = int(raw_hop) if isinstance(raw_hop, int) and not isinstance(raw_hop, bool) else None
+        raw_dm = normalize_whitespace(str(item.get("discovery_method") or "")).lower()
         entries.append(
             BibEntry(
                 entry_type=str(item.get("entry_type") or "misc").lower(),
@@ -1484,6 +1677,10 @@ def load_papers_from_json(path: Path) -> list[BibEntry]:
                     else None
                 ),
                 abstract_status=classify_abstract_status(str(item.get("abstract") or "")),
+                discovery_method=raw_dm or "protocol",
+                hop=hop_val,
+                seed_id=normalize_whitespace(str(item.get("seed_id") or "")),
+                openalex_id=normalize_whitespace(str(item.get("openalex_id") or "")),
                 extra_fields={
                     key: str(item.get(key) or "")
                     for key in ("rank_quartile", "issn")
@@ -1862,6 +2059,151 @@ def _parse_research_log_fallback(log_path: Path) -> dict[str, Any]:
     }
 
 
+def sanitize_csv_cell(value: Any) -> str:
+    """Convert value to text and neutralize spreadsheet formula injection."""
+    if value is None:
+        return ""
+    text = str(value)
+    if not text:
+        return ""
+    if text[0] in ("=", "+", "@", "\t", "\r"):
+        return "'" + text
+    if text[0] == "-" and not _NUMERIC_CSV_RE.match(text):
+        return "'" + text
+    return text
+
+
+def _hydrate_entries_from_cache(entries: list[BibEntry], cache_results_path: Path | None) -> None:
+    """Enrich BibEntry rows from .cache/search_results.json (abstract, citations, tracking, retraction)."""
+    if cache_results_path is None or not cache_results_path.exists():
+        return
+    try:
+        payload = json.loads(cache_results_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return
+    raw_papers = payload.get("papers") if isinstance(payload, dict) else payload
+    if not isinstance(raw_papers, list):
+        return
+
+    by_doi: dict[str, dict[str, Any]] = {}
+    by_arxiv: dict[str, dict[str, Any]] = {}
+    by_title: dict[str, dict[str, Any]] = {}
+    by_key: dict[str, dict[str, Any]] = {}
+    for item in raw_papers:
+        if not isinstance(item, dict):
+            continue
+        doi = normalize_doi(str(item.get("doi") or ""))
+        if doi:
+            by_doi[doi] = item
+        arxiv_id = normalize_arxiv_id(str(item.get("arxiv_id") or ""))
+        if arxiv_id:
+            by_arxiv[arxiv_id] = item
+        norm_title = normalize_title(str(item.get("title") or ""))
+        if norm_title and len(norm_title) >= 8:
+            by_title[norm_title] = item
+        explicit_key = normalize_whitespace(str(item.get("cite_key") or ""))
+        if explicit_key:
+            by_key[explicit_key] = item
+
+    for entry in entries:
+        match = (
+            by_key.get(entry.cite_key)
+            or (by_doi.get(entry.doi) if entry.doi else None)
+            or (by_arxiv.get(entry.arxiv_id) if entry.arxiv_id else None)
+            or (by_title.get(normalize_title(entry.title)) if entry.title else None)
+        )
+        if match is None:
+            continue
+        if not entry.abstract and match.get("abstract"):
+            entry.abstract = normalize_whitespace(str(match["abstract"]))
+            entry.abstract_status = classify_abstract_status(entry.abstract)
+        if entry.citation_count is None and isinstance(match.get("citation_count"), int):
+            entry.citation_count = match["citation_count"]
+        if not entry.tag and match.get("tag"):
+            entry.tag = _merge_tags(str(match["tag"]))
+        if not entry.discovery_method and match.get("discovery_method"):
+            entry.discovery_method = normalize_whitespace(str(match["discovery_method"])).lower()
+        if entry.hop is None and isinstance(match.get("hop"), int) and not isinstance(match.get("hop"), bool):
+            entry.hop = match["hop"]
+        if not entry.seed_id and match.get("seed_id"):
+            entry.seed_id = normalize_whitespace(str(match["seed_id"]))
+        if not entry.openalex_id and match.get("openalex_id"):
+            entry.openalex_id = normalize_whitespace(str(match["openalex_id"]))
+        if match.get("retracted"):
+            entry.retracted = True
+            if not entry.retraction_reason and match.get("retraction_reason"):
+                entry.retraction_reason = normalize_whitespace(str(match["retraction_reason"])) or None
+        if not entry.extra_fields.get("rank_quartile") and match.get("rank_quartile"):
+            entry.extra_fields["rank_quartile"] = str(match["rank_quartile"])
+
+
+def render_csv(
+    entries: list[BibEntry],
+    existing_notes: dict[str, tuple[str, str, str, str, str]] | None = None,
+    papers_state: dict[str, dict[str, str]] | None = None,
+    style: str = "ieee",
+) -> str:
+    """Render Excel/Rayyan/ASReview-compatible CSV (RFC 4180) with formula-injection protection."""
+    notes_map = existing_notes or {}
+    state_map = papers_state or {}
+    buf = io.StringIO(newline="")
+    writer = csv.writer(buf, quoting=csv.QUOTE_MINIMAL, lineterminator="\n")
+    writer.writerow(CSV_COLUMNS)
+    for entry in entries:
+        note_row = notes_map.get(entry.cite_key)
+        state_row = state_map.get(entry.cite_key) or {}
+        scopes = (
+            entry.source_scope,
+            note_row[0] if note_row else "",
+            state_row.get("source_scope", ""),
+        )
+        effective_scope = (
+            "full-text" if "full-text" in scopes
+            else "pdf-ready" if "pdf-ready" in scopes
+            else DEFAULT_SOURCE_SCOPE
+        )
+        effective_tag = _merge_tags(
+            entry.tag,
+            note_row[1] if note_row else "",
+            state_row.get("tag", ""),
+        )
+        rank_val = entry.extra_fields.get("rank_quartile") or state_row.get("rank_quartile") or "None"
+        if not is_valid_rank(rank_val):
+            rank_val = "None"
+        if entry.retracted:
+            retracted_val = f"RETRACTED: {entry.retraction_reason}" if entry.retraction_reason else "RETRACTED"
+        else:
+            retracted_val = "NO"
+        url_val = entry.url or (f"https://doi.org/{entry.doi}" if entry.doi else "")
+        row = [
+            entry.cite_key,
+            entry.title,
+            "; ".join(entry.authors),
+            entry.year if entry.year is not None else "",
+            entry.venue,
+            rank_val,
+            entry.doi,
+            url_val,
+            effective_scope,
+            retracted_val,
+            entry.discovery_method or "protocol",
+            entry.hop if entry.hop is not None else "",
+            entry.citation_count if entry.citation_count is not None else "",
+            effective_tag,
+            entry.abstract,
+            format_reference(entry, style),
+        ]
+        writer.writerow([sanitize_csv_cell(col) for col in row])
+    return buf.getvalue()
+
+
+def _write_csv_bom(path: Path, csv_text: str) -> None:
+    """Write CSV with UTF-8 BOM (utf-8-sig) so Excel opens Vietnamese/Unicode cleanly."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as fh:
+        fh.write(csv_text)
+
+
 def collect_prisma_stats(
     out_dir: Path,
     bib_path: Path | None = None,
@@ -1876,6 +2218,12 @@ def collect_prisma_stats(
 
     telemetry_source = ".cache/screening_stats.json"
     identified_by_source: dict[str, int] = {}
+    protocol_by_source: dict[str, int] = {}
+    snowball_by_source: dict[str, int] = {}
+    snowball_seed_count = 0
+    snowball_by_hop: dict[str, dict[str, int]] = {}
+    snowball_overlap = 0
+    snowball_unique: int | None = None
     excluded_by_year = 0
     excluded_by_citations = 0
     excluded_by_retraction = 0
@@ -1911,6 +2259,28 @@ def collect_prisma_stats(
         excluded_by_limit = int(totals.get("excluded_by_limit", 0))
         duplicates_in_search = int(totals.get("duplicates_removed_in_search", 0))
         retained_after_search = int(totals.get("retained_after_search", 0))
+        proto_raw = loaded_stats.get("protocol_totals")
+        if isinstance(proto_raw, dict):
+            protocol_by_source = {
+                str(k): int(v) for k, v in (proto_raw.get("identified_by_source") or {}).items()
+            }
+        snow_raw = loaded_stats.get("snowball_totals")
+        if isinstance(snow_raw, dict):
+            snowball_by_source = {
+                str(k): int(v) for k, v in (snow_raw.get("identified_by_source") or {}).items()
+            }
+            snowball_seed_count = int(snow_raw.get("seed_count", 0))
+            snowball_overlap = int(snow_raw.get("overlap_with_protocol", 0))
+            if snow_raw.get("unique_from_snowball") is not None:
+                snowball_unique = int(snow_raw["unique_from_snowball"])
+            raw_hops = snow_raw.get("by_hop")
+            if isinstance(raw_hops, dict):
+                for hk, hv in raw_hops.items():
+                    if isinstance(hv, dict):
+                        snowball_by_hop[str(hk)] = {
+                            mk: int(hv.get(mk, 0))
+                            for mk in ("identified", "kept", "backward", "forward", "duplicates")
+                        }
         if isinstance(loaded_stats.get("build_summary"), dict):
             build_summary = loaded_stats["build_summary"]
             duplicates_in_bib = int(build_summary.get("duplicates_removed", 0))
@@ -1924,17 +2294,42 @@ def collect_prisma_stats(
     else:
         telemetry_source = "bibliography/cache (fallback)"
 
-    # Enrich identification from search_results.json if still empty.
-    if not identified_by_source and cache_results_path.exists():
+    # Split identified_by_source into dual branches if not explicitly persisted.
+    if not protocol_by_source and not snowball_by_source and identified_by_source:
+        for src, cnt in identified_by_source.items():
+            if src in SNOWBALL_SOURCES:
+                snowball_by_source[src] = snowball_by_source.get(src, 0) + cnt
+            else:
+                protocol_by_source[src] = protocol_by_source.get(src, 0) + cnt
+
+    # Reconcile live protocol/snowball overlap & unique snowball discoveries from cache.
+    if cache_results_path.exists():
         try:
             cache_payload = json.loads(cache_results_path.read_text(encoding="utf-8"))
             if isinstance(cache_payload, dict):
                 papers = cache_payload.get("papers") if isinstance(cache_payload.get("papers"), list) else []
+                if not identified_by_source:
+                    for p in papers:
+                        if isinstance(p, dict):
+                            src = str(p.get("source") or "unknown")
+                            identified_by_source[src] = identified_by_source.get(src, 0) + 1
+                            if src in SNOWBALL_SOURCES or str(p.get("discovery_method") or "") == "snowball":
+                                snowball_by_source[src] = snowball_by_source.get(src, 0) + 1
+                            else:
+                                protocol_by_source[src] = protocol_by_source.get(src, 0) + 1
+                    retained_after_search = len(papers)
+                live_both = 0
+                live_snow_unique = 0
                 for p in papers:
                     if isinstance(p, dict):
-                        src = str(p.get("source") or "unknown")
-                        identified_by_source[src] = identified_by_source.get(src, 0) + 1
-                retained_after_search = len(papers)
+                        dm = str(p.get("discovery_method") or "protocol").lower()
+                        if dm == "both":
+                            live_both += 1
+                        elif dm == "snowball":
+                            live_snow_unique += 1
+                if live_both > 0 or live_snow_unique > 0 or snowball_by_source:
+                    snowball_overlap = max(snowball_overlap, live_both)
+                    snowball_unique = live_snow_unique
         except (json.JSONDecodeError, OSError):
             pass
 
@@ -1984,9 +2379,16 @@ def collect_prisma_stats(
         except (json.JSONDecodeError, OSError):
             pass
 
-    total_identified = sum(identified_by_source.values())
+    protocol_identified = sum(protocol_by_source.values())
+    snowball_identified = sum(snowball_by_source.values())
+    total_identified = protocol_identified + snowball_identified
+    if total_identified == 0:
+        total_identified = sum(identified_by_source.values())
     if total_identified == 0 and included_total > 0:
         total_identified = included_total
+    if snowball_unique is None:
+        snowball_kept = sum(v.get("kept", 0) for v in snowball_by_hop.values())
+        snowball_unique = max(snowball_kept - snowball_overlap, 0)
     duplicates_removed = duplicates_in_search + duplicates_in_bib
     total_excluded = (
         excluded_by_year
@@ -2001,6 +2403,14 @@ def collect_prisma_stats(
         "updated_at": updated_at,
         "run_count": run_count,
         "identified_by_source": identified_by_source,
+        "protocol_by_source": protocol_by_source,
+        "protocol_identified": protocol_identified,
+        "snowball_by_source": snowball_by_source,
+        "snowball_identified": snowball_identified,
+        "snowball_seed_count": snowball_seed_count,
+        "snowball_by_hop": snowball_by_hop,
+        "snowball_overlap": snowball_overlap,
+        "snowball_unique": snowball_unique,
         "total_identified": total_identified,
         "duplicates_removed": duplicates_removed,
         "records_screened": records_screened,
@@ -2016,21 +2426,64 @@ def collect_prisma_stats(
     }
 
 
-def render_prisma_summary(stats: dict[str, Any], lang: str = "en") -> str:
-    """Render a publication-ready PRISMA 2020 summary table and ASCII flow diagram."""
+def _collect_entry_sources(entries: list[BibEntry]) -> str:
+    """Collect a sorted comma-separated list of unique data sources across BibEntry objects."""
+    found: set[str] = set()
+    for entry in entries:
+        for part in (entry.source or "").split(","):
+            name = part.strip()
+            if name and name != "existing_bib":
+                found.add(name)
+    return ", ".join(sorted(found)) if found else "-"
+
+
+def render_prisma_summary(
+    stats: dict[str, Any],
+    lang: str = "en",
+    topic_name: str = "",
+    created_at: str = "",
+    updated_at_hm: str = "",
+    sources: str = "",
+) -> str:
+    """Render a publication-ready dual-branch PRISMA 2020 summary table and ASCII flow diagram."""
     is_vi = lang == "vi"
     by_source: dict[str, int] = stats.get("identified_by_source") or {}
-    source_breakdown = (
-        ", ".join(f"{src}: {cnt}" for src, cnt in sorted(by_source.items()))
-        if by_source
+    proto_by_source: dict[str, int] = stats.get("protocol_by_source") or {
+        k: v for k, v in by_source.items() if k not in SNOWBALL_SOURCES
+    }
+    snow_by_source: dict[str, int] = stats.get("snowball_by_source") or {
+        k: v for k, v in by_source.items() if k in SNOWBALL_SOURCES
+    }
+    proto_id = int(stats.get("protocol_identified", sum(proto_by_source.values())))
+    snow_id = int(stats.get("snowball_identified", sum(snow_by_source.values())))
+    snow_seeds = int(stats.get("snowball_seed_count", 0))
+    snow_by_hop: dict[str, dict[str, int]] = stats.get("snowball_by_hop") or {}
+    snow_overlap = int(stats.get("snowball_overlap", 0))
+    snow_unique = int(stats.get("snowball_unique", 0))
+    has_snowball = bool(snow_id or snow_seeds or snow_by_hop or snow_unique or snow_overlap)
+
+    proto_breakdown = (
+        ", ".join(f"{src}: {cnt}" for src, cnt in sorted(proto_by_source.items()))
+        if proto_by_source
         else ("Chưa có dữ liệu nguồn" if is_vi else "No database counts recorded")
     )
+    snow_breakdown = (
+        ", ".join(f"{src}: {cnt}" for src, cnt in sorted(snow_by_source.items()))
+        if snow_by_source
+        else ("-" if not has_snowball else "0")
+    )
+    hop_parts = [
+        f"{hk}: {int(hv.get('kept', hv.get('identified', 0)))}"
+        for hk, hv in sorted(snow_by_hop.items())
+    ]
+    hop_summary = ", ".join(hop_parts) if hop_parts else "-"
+
     scopes: dict[str, int] = stats.get("included_by_scope") or {}
     ft_cnt = int(scopes.get("full-text", 0))
     pdf_cnt = int(scopes.get("pdf-ready", 0))
     abs_cnt = int(scopes.get("abstract-only", 0))
 
-    total_id = int(stats.get("total_identified", 0))
+    total_id = int(stats.get("total_identified", proto_id + snow_id))
     dups = int(stats.get("duplicates_removed", 0))
     screened = int(stats.get("records_screened", 0))
     ex_year = int(stats.get("excluded_by_year", 0))
@@ -2044,43 +2497,70 @@ def render_prisma_summary(stats: dict[str, Any], lang: str = "en") -> str:
     telemetry_src = str(stats.get("telemetry_source") or ".cache/screening_stats.json")
     updated_at = str(stats.get("updated_at") or "")
 
+    labels = LANG_LABELS["vi"] if is_vi else LANG_LABELS["en"]
     if is_vi:
-        heading = "# Tổng hợp Sàng lọc PRISMA 2020 (PRISMA 2020 Summary)"
+        heading = labels["prisma_heading_hybrid"] if has_snowball else labels["prisma_heading"]
         meta_line = (
             f"> **Nguồn thống kê:** `{telemetry_src}` · **Cập nhật (UTC):** `{updated_at}` · "
             f"**Số lượt truy vấn:** `{stats.get('run_count', 0)}`"
         )
-        table_lines = [
-            "| Giai đoạn PRISMA | Chỉ số | Số lượng | Chi tiết |",
-            "| :--- | :--- | :---: | :--- |",
-            f"| **Identification** | Bản ghi thu thập từ các cơ sở dữ liệu | {total_id} | {source_breakdown} |",
-            f"| **Identification** | Bản ghi trùng lặp đã loại bỏ | {dups} | Khử trùng lặp theo DOI / arXiv ID / tiêu đề chuẩn hóa |",
-            f"| **Screening** | Bản ghi đưa vào sàng lọc | {screened} | Sau khi loại bỏ bản ghi trùng lặp |",
-            f"| **Screening** | Loại theo bộ lọc năm (`--year-from`) | {ex_year} | Dưới mốc năm công bố yêu cầu |",
-            f"| **Screening** | Loại theo ngưỡng trích dẫn (`--min-citations`) | {ex_cite} | Dưới ngưỡng số trích dẫn tối thiểu |",
-            f"| **Screening** | Loại do bị rút bài (`--exclude-retracted`) | {ex_ret} | Bài đã rút hoặc thông báo rút bài |",
-            f"| **Screening** | Loại do giới hạn xếp hạng BM25 / `--limit` | {ex_lim} | Ngoài top giới hạn truy vấn |",
-            f"| **Included** | **Tổng tài liệu giữ lại trong thư mục** | **{included}** | `full-text`: {ft_cnt}, `pdf-ready`: {pdf_cnt}, `abstract-only`: {abs_cnt} |",
-        ]
+        if has_snowball:
+            table_lines = [
+                "| Giai đoạn PRISMA | Nhánh / Chỉ số | Số lượng | Chi tiết |",
+                "| :--- | :--- | :---: | :--- |",
+                f"| **Định danh (CSDL)** | Bản ghi từ tìm kiếm từ khóa | {proto_id} | {proto_breakdown} |",
+                f"| **Định danh (Khác)** | Lần trích dẫn / snowball ({snow_seeds} hạt giống) | {snow_id} | {snow_breakdown}; tầng: {hop_summary} |",
+                f"| **Định danh (Khác)** | Trùng với tập tìm kiếm từ khóa | {snow_overlap} | Đã có ở nhánh CSDL (không đếm trùng) |",
+                f"| **Định danh (Khác)** | Bài mới duy nhất nhờ lần trích dẫn | {snow_unique} | Chỉ tìm được qua chuỗi trích dẫn |",
+                f"| **Định danh (Tổng)** | Tổng bản ghi định danh | {total_id} | CSDL: {proto_id} + Trích dẫn: {snow_id} |",
+            ]
+        else:
+            table_lines = [
+                "| Giai đoạn PRISMA | Chỉ số | Số lượng | Chi tiết |",
+                "| :--- | :--- | :---: | :--- |",
+                f"| **Định danh** | Bản ghi thu thập từ các cơ sở dữ liệu | {total_id} | {proto_breakdown} |",
+            ]
+        table_lines.extend([
+            f"| **Định danh** | Bản ghi trùng lặp đã loại bỏ | {dups} | Khử trùng lặp theo DOI / arXiv ID / tiêu đề chuẩn hóa |",
+            f"| **Sàng lọc** | Bản ghi đưa vào sàng lọc | {screened} | Sau khi loại bỏ bản ghi trùng lặp |",
+            f"| **Sàng lọc** | Loại theo bộ lọc năm (`--year-from`) | {ex_year} | Dưới mốc năm công bố yêu cầu |",
+            f"| **Sàng lọc** | Loại theo ngưỡng trích dẫn (`--min-citations`) | {ex_cite} | Dưới ngưỡng số trích dẫn tối thiểu |",
+            f"| **Sàng lọc** | Loại do bị rút bài (`--exclude-retracted`) | {ex_ret} | Bài đã rút hoặc thông báo rút bài |",
+            f"| **Sàng lọc** | Loại do giới hạn xếp hạng BM25 / `--limit` | {ex_lim} | Ngoài top giới hạn truy vấn |",
+            f"| **Giữ lại** | **Tổng tài liệu giữ lại trong thư mục** | **{included}** | `full-text`: {ft_cnt}, `pdf-ready`: {pdf_cnt}, `abstract-only`: {abs_cnt} |",
+        ])
         if preexisting > 0:
             table_lines.append(
-                f"| **Included** | Tài liệu kế thừa từ `references.bib` trước đó | +{preexisting} | Bảo toàn khi cập nhật cộng dồn |"
+                f"| **Giữ lại** | Tài liệu kế thừa từ `references.bib` trước đó | +{preexisting} | Bảo toàn khi cập nhật cộng dồn |"
             )
         if retracted_flagged > 0:
             table_lines.append(
-                f"| **Integrity** | Tài liệu giữ lại có gắn cờ `[RETRACTED]` | {retracted_flagged} | Bị chặn tự động bởi `--verify-draft` |"
+                f"| **Kiểm định** | Tài liệu giữ lại có gắn cờ `[RETRACTED]` | {retracted_flagged} | Bị chặn tự động bởi `--verify-draft` |"
             )
-        diagram_heading = "## Sơ đồ Luồng PRISMA 2020 (ASCII)"
+        diagram_heading = labels["prisma_diagram_heading"]
     else:
-        heading = "# PRISMA 2020 Systematic Review Flow Summary"
+        heading = labels["prisma_heading_hybrid"] if has_snowball else labels["prisma_heading"]
         meta_line = (
             f"> **Telemetry Source:** `{telemetry_src}` · **Updated (UTC):** `{updated_at}` · "
             f"**Search Runs:** `{stats.get('run_count', 0)}`"
         )
-        table_lines = [
-            "| PRISMA Stage | Metric | Count | Details |",
-            "| :--- | :--- | :---: | :--- |",
-            f"| **Identification** | Records identified from databases | {total_id} | {source_breakdown} |",
+        if has_snowball:
+            table_lines = [
+                "| PRISMA Stage | Branch / Metric | Count | Details |",
+                "| :--- | :--- | :---: | :--- |",
+                f"| **Identification (Databases)** | Records from databases & registers | {proto_id} | {proto_breakdown} |",
+                f"| **Identification (Other methods)** | Citation searching / Snowballing ({snow_seeds} seed(s)) | {snow_id} | {snow_breakdown}; hops: {hop_summary} |",
+                f"| **Identification (Other methods)** | Overlap with protocol search | {snow_overlap} | Already present in database branch (not double-counted) |",
+                f"| **Identification (Other methods)** | Unique records from snowballing | {snow_unique} | Discovered exclusively via citation tracking |",
+                f"| **Identification (Total)** | Total records identified | {total_id} | Databases: {proto_id} + Citation searching: {snow_id} |",
+            ]
+        else:
+            table_lines = [
+                "| PRISMA Stage | Metric | Count | Details |",
+                "| :--- | :--- | :---: | :--- |",
+                f"| **Identification** | Records identified from databases | {total_id} | {proto_breakdown} |",
+            ]
+        table_lines.extend([
             f"| **Identification** | Duplicate records removed | {dups} | Deduplicated by DOI / arXiv ID / normalized title |",
             f"| **Screening** | Records screened | {screened} | Records remaining after deduplication |",
             f"| **Screening** | Excluded by publication year (`--year-from`) | {ex_year} | Earlier than configured year cutoff |",
@@ -2088,7 +2568,7 @@ def render_prisma_summary(stats: dict[str, Any], lang: str = "en") -> str:
             f"| **Screening** | Excluded as retracted (`--exclude-retracted`) | {ex_ret} | Retracted works or retraction notices |",
             f"| **Screening** | Excluded by relevance / limit (`--limit`) | {ex_lim} | Truncated beyond per-query BM25/limit cap |",
             f"| **Included** | **Final studies included** | **{included}** | `full-text`: {ft_cnt}, `pdf-ready`: {pdf_cnt}, `abstract-only`: {abs_cnt} |",
-        ]
+        ])
         if preexisting > 0:
             table_lines.append(
                 f"| **Included** | Pre-existing entries retained from `references.bib` | +{preexisting} | Preserved across incremental updates |"
@@ -2097,48 +2577,308 @@ def render_prisma_summary(stats: dict[str, Any], lang: str = "en") -> str:
             table_lines.append(
                 f"| **Integrity** | Included records flagged `[RETRACTED]` | {retracted_flagged} | Blocked automatically by `--verify-draft` |"
             )
-        diagram_heading = "## PRISMA 2020 Flow Diagram (ASCII)"
+        diagram_heading = labels["prisma_diagram_heading"]
 
-    db_lines = [f"  - {src}: n = {cnt}" for src, cnt in sorted(by_source.items())] or ["  - (none recorded)"]
-    ascii_lines = [
-        "```text",
-        "+------------------------------------------------------------------+",
-        f"| IDENTIFICATION: Records identified from databases (n = {total_id:<6})   |",
-        "+------------------------------------------------------------------+",
-        *db_lines,
-        "                                 |",
-        f"                                 +---> Duplicates removed (n = {dups})",
-        "                                 v",
-        "+------------------------------------------------------------------+",
-        f"| SCREENING: Records screened (n = {screened:<6})                         |",
-        "+------------------------------------------------------------------+",
-        "                                 |",
-        f"                                 +---> Records excluded (n = {total_ex})",
-        f"                                 |       - Year filter: {ex_year}",
-        f"                                 |       - Citation filter: {ex_cite}",
-        f"                                 |       - Retraction filter: {ex_ret}",
-        f"                                 |       - Relevance/Limit cap: {ex_lim}",
-        "                                 v",
-        "+------------------------------------------------------------------+",
-        f"| INCLUDED: Final studies included in review (n = {included:<6})          |",
-        f"|   full-text: {ft_cnt:<4} | pdf-ready: {pdf_cnt:<4} | abstract-only: {abs_cnt:<4}        |",
-        "+------------------------------------------------------------------+",
-        "```",
-    ]
+    db_lines = [f"  - {src}: n = {cnt}" for src, cnt in sorted(proto_by_source.items())] or [labels["none_recorded"]]
+    if is_vi:
+        if has_snowball:
+            snow_lines = [
+                f"  - Hạt giống: {snow_seeds} | {snow_breakdown}",
+                f"  - Theo tầng: {hop_summary}",
+                f"  - Trùng với CSDL: n = {snow_overlap} | Mới từ trích dẫn: n = {snow_unique}",
+            ]
+            id_block = [
+                "+-------------------------------+   +-------------------------------+",
+                "| ĐỊNH DANH (CSDL)              |   | ĐỊNH DANH (Trích dẫn)         |",
+                f"|   Từ khóa (n = {proto_id:<5})         |   |   Snowball (n = {snow_id:<5})          |",
+                "+-------------------------------+   +-------------------------------+",
+                *db_lines,
+                *snow_lines,
+                f"                 Tổng định danh = {total_id} (không đếm trùng)",
+            ]
+        else:
+            id_block = [
+                "+------------------------------------------------------------------+",
+                f"| ĐỊNH DANH: Bản ghi từ cơ sở dữ liệu (n = {total_id:<6})                 |",
+                "+------------------------------------------------------------------+",
+                *db_lines,
+            ]
+        ascii_lines = [
+            "```text",
+            *id_block,
+            "                                 |",
+            f"                                 +---> Trùng lặp đã loại (n = {dups})",
+            "                                 v",
+            "+------------------------------------------------------------------+",
+            f"| SÀNG LỌC: Bản ghi đưa vào sàng lọc (n = {screened:<6})                 |",
+            "+------------------------------------------------------------------+",
+            "                                 |",
+            f"                                 +---> Bản ghi loại bỏ (n = {total_ex})",
+            f"                                 |       - Lọc năm: {ex_year}",
+            f"                                 |       - Lọc trích dẫn: {ex_cite}",
+            f"                                 |       - Lọc rút bài: {ex_ret}",
+            f"                                 |       - Giới hạn xếp hạng: {ex_lim}",
+            "                                 v",
+            "+------------------------------------------------------------------+",
+            f"| GIỮ LẠI: Tổng tài liệu giữ lại (n = {included:<6})                     |",
+            f"|   full-text: {ft_cnt:<4} | pdf-ready: {pdf_cnt:<4} | abstract-only: {abs_cnt:<4}        |",
+            "+------------------------------------------------------------------+",
+            "```",
+        ]
+    else:
+        if has_snowball:
+            snow_lines = [
+                f"  - Seeds: {snow_seeds} | {snow_breakdown}",
+                f"  - By hop: {hop_summary}",
+                f"  - Overlap w/ databases: n = {snow_overlap} | Unique snowball: n = {snow_unique}",
+            ]
+            id_block = [
+                "+-------------------------------+   +-------------------------------+",
+                "| IDENTIFICATION (Databases)    |   | IDENTIFICATION (Other/Cite)   |",
+                f"|   Protocol search (n = {proto_id:<5}) |   |   Snowballing (n = {snow_id:<5})       |",
+                "+-------------------------------+   +-------------------------------+",
+                *db_lines,
+                *snow_lines,
+                f"                 Total identified = {total_id} (deduped across branches)",
+            ]
+        else:
+            id_block = [
+                "+------------------------------------------------------------------+",
+                f"| IDENTIFICATION: Records identified from databases (n = {total_id:<6})   |",
+                "+------------------------------------------------------------------+",
+                *db_lines,
+            ]
+        ascii_lines = [
+            "```text",
+            *id_block,
+            "                                 |",
+            f"                                 +---> Duplicates removed (n = {dups})",
+            "                                 v",
+            "+------------------------------------------------------------------+",
+            f"| SCREENING: Records screened (n = {screened:<6})                         |",
+            "+------------------------------------------------------------------+",
+            "                                 |",
+            f"                                 +---> Records excluded (n = {total_ex})",
+            f"                                 |       - Year filter: {ex_year}",
+            f"                                 |       - Citation filter: {ex_cite}",
+            f"                                 |       - Retraction filter: {ex_ret}",
+            f"                                 |       - Relevance/Limit cap: {ex_lim}",
+            "                                 v",
+            "+------------------------------------------------------------------+",
+            f"| INCLUDED: Final studies included in review (n = {included:<6})          |",
+            f"|   full-text: {ft_cnt:<4} | pdf-ready: {pdf_cnt:<4} | abstract-only: {abs_cnt:<4}        |",
+            "+------------------------------------------------------------------+",
+            "```",
+        ]
 
-    lines = [
-        heading,
-        "",
-        meta_line,
-        "",
-        *table_lines,
-        "",
-        diagram_heading,
-        "",
-        *ascii_lines,
-        "",
-    ]
+    lines = [heading, ""]
+    if topic_name or created_at or updated_at_hm:
+        now_hm = format_timestamp_hm()
+        src_summary = sources or ", ".join(sorted(by_source.keys())) or "-"
+        lines.extend(
+            [
+                format_md_metadata_block(
+                    topic_name=topic_name or "General Research",
+                    created_at=created_at or now_hm,
+                    updated_at=updated_at_hm or now_hm,
+                    lang="vi" if is_vi else "en",
+                    sources=src_summary,
+                ),
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            meta_line,
+            "",
+            *table_lines,
+            "",
+            diagram_heading,
+            "",
+            *ascii_lines,
+            "",
+        ]
+    )
     return "\n".join(lines)
+
+
+def _load_cache_off_topic_map(cache_results_path: Path | None) -> dict[str, bool]:
+    """Read off_topic_suspect flags from .cache/search_results.json keyed by DOI/arXiv/title/cite_key."""
+    mapping: dict[str, bool] = {}
+    if cache_results_path is None or not cache_results_path.exists():
+        return mapping
+    try:
+        payload = json.loads(cache_results_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return mapping
+    raw_papers = payload.get("papers") if isinstance(payload, dict) else payload
+    if not isinstance(raw_papers, list):
+        return mapping
+    for item in raw_papers:
+        if not isinstance(item, dict) or "off_topic_suspect" not in item:
+            continue
+        flag = bool(item.get("off_topic_suspect"))
+        for k_prefix, raw_val in (
+            ("doi", normalize_doi(str(item.get("doi") or ""))),
+            ("arxiv", normalize_arxiv_id(str(item.get("arxiv_id") or ""))),
+            ("title", normalize_title(str(item.get("title") or ""))),
+            ("key", normalize_whitespace(str(item.get("cite_key") or ""))),
+        ):
+            if raw_val:
+                mapping[f"{k_prefix}:{raw_val}"] = flag
+    return mapping
+
+
+def dump_notes_template(
+    entries: list[BibEntry],
+    out_dir: Path,
+    existing_notes: dict[str, dict[str, str]] | None = None,
+    cache_results_path: Path | None = None,
+    template_path: Path | None = None,
+) -> Path:
+    """Write <out-dir>/.cache/notes_batch.json pre-filled with every cite_key for fast agent completion."""
+    cache_dir = out_dir / CACHE_SUBDIR
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    target = template_path or (cache_dir / NOTES_TEMPLATE_FILE)
+    preserved = existing_notes or {}
+    off_topic_map = _load_cache_off_topic_map(cache_results_path)
+
+    template: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        if not entry.cite_key:
+            continue
+        prev = preserved.get(entry.cite_key) or {}
+        off_topic = (
+            off_topic_map.get(f"key:{entry.cite_key}")
+            if f"key:{entry.cite_key}" in off_topic_map
+            else off_topic_map.get(f"doi:{entry.doi}")
+            if entry.doi and f"doi:{entry.doi}" in off_topic_map
+            else off_topic_map.get(f"arxiv:{entry.arxiv_id}")
+            if entry.arxiv_id and f"arxiv:{entry.arxiv_id}" in off_topic_map
+            else off_topic_map.get(f"title:{normalize_title(entry.title)}")
+            if entry.title and f"title:{normalize_title(entry.title)}" in off_topic_map
+            else False
+        )
+        template[entry.cite_key] = {
+            "title": entry.title or "Untitled",
+            "year": entry.year,
+            "source_scope": entry.source_scope,
+            "abstract_status": entry.abstract_status or classify_abstract_status(entry.abstract),
+            "abstract": entry.abstract if entry.abstract else "NO_ABSTRACT",
+            "off_topic_suspect": bool(off_topic),
+            "method": prev.get("method", ""),
+            "limitations": prev.get("limitations", ""),
+            "relevance": prev.get("relevance", ""),
+        }
+
+    _write_text(target, json.dumps(template, indent=2, ensure_ascii=False) + "\n")
+    return target
+
+
+def verify_report(
+    report_path: Path,
+    bib_path: Path,
+    cache_results_path: Path | None = None,
+) -> dict[str, Any]:
+    """Validate Closest Prior Art table schema (exact 7 cols), cell hygiene, and cited keys."""
+    if not report_path.exists():
+        raise FileNotFoundError(f"Report file not found: {report_path}")
+    if not bib_path.exists():
+        raise FileNotFoundError(f"BibTeX file not found: {bib_path}")
+
+    report_text = report_path.read_text(encoding="utf-8")
+    bib_entries = parse_bibtex_text(bib_path.read_text(encoding="utf-8"))
+    bib_keys = {e.cite_key for e in bib_entries if e.cite_key}
+    retracted_keys = _collect_retracted_bib_keys(bib_entries, cache_results_path=cache_results_path)
+
+    lines = report_text.splitlines()
+    in_section = False
+    table_lines: list[str] = []
+    for raw in lines:
+        stripped = raw.strip()
+        if stripped.startswith("#"):
+            if in_section and table_lines:
+                break
+            in_section = bool(REPORT_SECTION_RE.match(stripped))
+            continue
+        if in_section:
+            if stripped.startswith("|") and stripped.endswith("|"):
+                table_lines.append(stripped)
+            elif table_lines and not stripped:
+                break
+
+    errors: list[str] = []
+    forbidden_headers: list[str] = []
+    table_keys: list[str] = []
+    fulltext_spam_cells = 0
+    placeholder_hits: list[str] = []
+
+    if not table_lines:
+        errors.append("Missing 'Closest Prior Art Comparison' Markdown table.")
+    else:
+        headers = [c.strip() for c in re.split(r"(?<!\\)\|", table_lines[0][1:-1])]
+        for h in headers:
+            if h.lower() in REPORT_FORBIDDEN_COLUMNS:
+                forbidden_headers.append(h)
+        if forbidden_headers:
+            errors.append(
+                "Forbidden column(s) found in Closest Prior Art table: "
+                + ", ".join(forbidden_headers)
+            )
+        if len(headers) != REPORT_EXPECTED_COL_COUNT:
+            errors.append(
+                f"Expected exact {REPORT_EXPECTED_COL_COUNT} columns in Closest Prior Art table, "
+                f"found {len(headers)}: {headers}"
+            )
+
+        body_rows = [
+            ln for ln in table_lines[1:]
+            if not set(ln.replace("|", "").replace(":", "").replace("-", "").strip()) == set()
+        ]
+        for row_line in body_rows:
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", row_line[1:-1])]
+            if not cells:
+                continue
+            key_candidate = cells[0].strip("` ")
+            if key_candidate and re.match(r"^[A-Za-z0-9][A-Za-z0-9_:-]*$", key_candidate):
+                table_keys.append(key_candidate)
+            for cell in cells:
+                if NEEDS_FULLTEXT_TAG.lower() in cell.lower():
+                    fulltext_spam_cells += 1
+                for marker in REPORT_PLACEHOLDER_MARKERS:
+                    if marker in cell:
+                        placeholder_hits.append(f"{key_candidate}: {marker}")
+
+        if fulltext_spam_cells > 0:
+            errors.append(
+                f"Found {fulltext_spam_cells} '{NEEDS_FULLTEXT_TAG}' cell(s) in Closest Prior Art table "
+                "(keep table strictly to verified 7 columns; omit unverified metrics)."
+            )
+        if placeholder_hits:
+            errors.append(
+                "Unfinished placeholder(s) found in Closest Prior Art table: "
+                + ", ".join(placeholder_hits[:10])
+            )
+
+    inline_keys = extract_draft_citations(report_text)
+    all_keys = list(dict.fromkeys(table_keys + inline_keys))
+    missing_keys = [k for k in all_keys if k not in bib_keys]
+    retracted_cited = [k for k in all_keys if k in retracted_keys]
+    if missing_keys:
+        errors.append("Cited key(s) missing from references.bib: " + ", ".join(missing_keys))
+    if retracted_cited:
+        errors.append("Cited RETRACTED key(s): " + ", ".join(retracted_cited))
+
+    return {
+        "ok": len(errors) == 0,
+        "errors": errors,
+        "forbidden_headers": forbidden_headers,
+        "fulltext_spam_cells": fulltext_spam_cells,
+        "placeholder_hits": placeholder_hits,
+        "table_keys": table_keys,
+        "missing_keys": missing_keys,
+        "retracted_cited": retracted_cited,
+    }
 
 
 def _print_matrix_coverage_warnings(
@@ -2162,6 +2902,13 @@ def _print_matrix_coverage_warnings(
             f"({len(coverage['unanalyzed_keys'])}): "
             + ", ".join(coverage["unanalyzed_keys"])
         )
+    if coverage["untranslated_vi_keys"]:
+        print(
+            f"  - [WARNING] Vietnamese matrix (--lang vi) still has raw English abstract snippet(s) — "
+            f"summarize in Vietnamese via --notes-json before replying "
+            f"({len(coverage['untranslated_vi_keys'])}): "
+            + ", ".join(coverage["untranslated_vi_keys"])
+        )
     if coverage["no_abstract_keys"]:
         print(
             f"  - [INFO] Entries with no open abstract from API "
@@ -2181,8 +2928,8 @@ def _print_matrix_coverage_warnings(
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Build/merge references.bib and literature_matrix.md in paper-research/, "
-            "export Zotero RIS, check DOI/URL links, or verify draft citations."
+            "Build/merge paper-research/<topic-slug>/exports/references.bib and <topic-slug>_matrix.md, "
+            "export RIS/CSV/PRISMA, check DOI/URL links, and verify reports or draft citations."
         )
     )
     parser.add_argument(
@@ -2248,6 +2995,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="PRISMA summary filename inside --out-dir when --export-prisma is set (default: prisma_summary.md).",
     )
     parser.add_argument(
+        "--export-csv",
+        action="store_true",
+        help="Export UTF-8 BOM CSV for Excel/Rayyan/ASReview (<out-dir>/papers.csv).",
+    )
+    parser.add_argument(
+        "--csv-file",
+        default=CSV_FILE,
+        help="CSV filename inside --out-dir when --export-csv is set (default: papers.csv).",
+    )
+    parser.add_argument(
         "--check-links",
         action="store_true",
         help="Run HTTP HEAD link checks on every DOI/URL in <out-dir>/references.bib.",
@@ -2261,10 +3018,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--lang",
         choices=VALID_LANGS,
-        default="auto",
+        default="en",
         help=(
-            "Output language for literature_matrix.md headers/notes: "
-            "'vi', 'en', or 'auto' (default: auto; references.bib and papers.ris stay canonical)."
+            "Output language for literature_matrix.md and prisma_summary.md: "
+            "'en' (default), 'vi', or 'auto' (references.bib and papers.ris stay canonical)."
         ),
     )
     parser.add_argument(
@@ -2290,7 +3047,40 @@ def build_arg_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help=(
             "Path to a JSON file mapping {cite_key: {method, limitations, relevance}} to populate "
-            "literature_matrix.md analytical columns cleanly and persist in .cache/analysis_notes.json."
+            "<topic-slug>_matrix.md analytical notes cleanly and persist in .cache/analysis_notes.json."
+        ),
+    )
+    parser.add_argument(
+        "--dump-notes-template",
+        action="store_true",
+        help=(
+            "Write paper-research/<topic-slug>/.cache/notes_batch.json pre-filled with every cite_key, "
+            "title, abstract (or NO_ABSTRACT), and off_topic_suspect flag."
+        ),
+    )
+    parser.add_argument(
+        "--allow-untranslated",
+        action="store_true",
+        help=(
+            "Opt out of the default strict --lang vi gate (allows writing "
+            "_[Chưa dịch sang tiếng Việt]_ fallback snippets with exit code 0)."
+        ),
+    )
+    parser.add_argument(
+        "--strict-notes",
+        action="store_true",
+        help=(
+            "Exit with code 1 if any unanalyzed rows or untranslated raw English snippets "
+            "remain (now enabled automatically for --lang vi unless --allow-untranslated is passed)."
+        ),
+    )
+    parser.add_argument(
+        "--verify-report",
+        default=None,
+        metavar="REPORT",
+        help=(
+            "Validate a <topic-slug>_report.md Closest Prior Art table (exact 7 columns, no forbidden "
+            "benchmark/metrics columns, no placeholder spam, all cite_keys present in references.bib)."
         ),
     )
     return parser
@@ -2305,31 +3095,99 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
-    out_dir = resolve_topic_out_dir(args.out_dir, args.topic)
-    bib_path = out_dir / args.bib_file
-    matrix_path = out_dir / args.matrix_file
-    ris_path = out_dir / args.ris_file
-    prisma_path = out_dir / args.prisma_file
+    base_dir = Path(args.out_dir)
+    effective_topic = args.topic
+    if effective_topic:
+        out_dir = resolve_topic_out_dir(base_dir, effective_topic)
+    elif (
+        (base_dir / CACHE_SUBDIR / "search_results.json").exists()
+        or (base_dir / "references.bib").exists()
+        or (base_dir / "literature_matrix.md").exists()
+    ):
+        # Preserve legacy flat workspace when files already live directly under --out-dir.
+        out_dir = base_dir
+    elif args.input:
+        # Infer topic subfolder from the first input JSON's metadata so outputs never spill to root.
+        first_input = Path(args.input[0])
+        inferred_slug = ""
+        if first_input.is_file():
+            try:
+                meta = (json.loads(first_input.read_text(encoding="utf-8")).get("metadata") or {})
+                inferred_slug = infer_topic_slug(
+                    query=str(meta.get("query") or ""),
+                    snowball=str(meta.get("snowball_seed") or ""),
+                    tag=str(meta.get("tag") or ""),
+                )
+            except (json.JSONDecodeError, OSError):
+                inferred_slug = "general"
+        effective_topic = inferred_slug or "general"
+        out_dir = resolve_topic_out_dir(base_dir, effective_topic)
+    else:
+        discovered = discover_latest_topic_dir(base_dir)
+        if discovered is not None:
+            out_dir, effective_topic = discovered
+        else:
+            out_dir = base_dir
+
+    layout = resolve_topic_layout(out_dir, topic=effective_topic)
+    bib_path = layout["bib_path"] if args.bib_file == "references.bib" else (out_dir / args.bib_file)
+    matrix_path = layout["matrix_path"] if args.matrix_file == "literature_matrix.md" else (out_dir / args.matrix_file)
+    ris_path = layout["ris_path"] if args.ris_file == "papers.ris" else (layout["exports_dir"] / args.ris_file)
+    prisma_path = layout["prisma_path"] if args.prisma_file == PRISMA_SUMMARY_FILE else (layout["exports_dir"] / args.prisma_file)
+    csv_path = layout["csv_path"] if args.csv_file == CSV_FILE else (layout["exports_dir"] / args.csv_file)
+    submission_bib_path = layout["submission_bib_path"]
+
+    # Read fallback for legacy flat workspaces when exports/references.bib doesn't exist yet.
+    read_bib_path = bib_path
+    if not read_bib_path.exists() and (out_dir / "references.bib").exists():
+        read_bib_path = out_dir / "references.bib"
+    read_matrix_path = matrix_path
+    if not read_matrix_path.exists() and (out_dir / "literature_matrix.md").exists():
+        read_matrix_path = out_dir / "literature_matrix.md"
+    topic_label = normalize_whitespace(effective_topic) or out_dir.name
+    now_hm = format_timestamp_hm()
 
     if args.prune_bib:
         try:
+            submission_bib_path.parent.mkdir(parents=True, exist_ok=True)
             selected = prune_bib(
                 Path(args.prune_bib),
-                bib_path,
-                out_dir / "references_submission.bib",
+                read_bib_path,
+                submission_bib_path,
             )
         except FileNotFoundError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
-        print(f"Exported {len(selected)} cited reference(s) -> {out_dir / 'references_submission.bib'}")
+        print(f"Exported {len(selected)} cited reference(s) -> {submission_bib_path}")
         return 0
+
+    if args.verify_report:
+        try:
+            report_check = verify_report(
+                Path(args.verify_report),
+                read_bib_path,
+                cache_results_path=out_dir / CACHE_SUBDIR / "search_results.json",
+            )
+        except FileNotFoundError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+
+        print(f"Report Verification for {args.verify_report} against {read_bib_path}:")
+        print(f"  - Table cite_keys checked: {len(report_check['table_keys'])}")
+        for err_msg in report_check["errors"]:
+            print(f"  - [FAIL] {err_msg}")
+        if report_check["ok"]:
+            print("Status: PASS (7-column schema clean and all citations verified)")
+            return 0
+        print("Status: FAIL (report schema or citation errors detected)")
+        return 1
 
     if args.verify_draft:
         try:
             audit = audit_draft_citations(
                 Path(args.verify_draft),
-                bib_path,
-                matrix_path=matrix_path,
+                read_bib_path,
+                matrix_path=read_matrix_path,
                 cache_results_path=out_dir / CACHE_SUBDIR / "search_results.json",
             )
         except FileNotFoundError as exc:
@@ -2344,7 +3202,7 @@ def main(argv: list[str] | None = None) -> int:
         unused = audit["unused_bib_keys"]
         total = len(verified) + len(missing)
 
-        print(f"Citation Verification for {args.verify_draft} against {bib_path}:")
+        print(f"Citation Verification for {args.verify_draft} against {read_bib_path}:")
         print(f"  - Total unique keys cited: {total}")
         print(f"  - Verified in references.bib: {len(verified)}")
         print(f"  - Missing / unverified: {len(missing)}")
@@ -2378,12 +3236,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check_links:
         try:
-            report = check_bib_links(bib_path, timeout=max(args.timeout, 1))
+            report = check_bib_links(read_bib_path, timeout=max(args.timeout, 1))
         except FileNotFoundError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
 
-        print(f"Link Check for {bib_path}:")
+        print(f"Link Check for {read_bib_path}:")
         print(f"  - Total entries: {report['total']}")
         print(f"  - OK links: {len(report['ok'])}")
         print(f"  - Broken links: {len(report['broken'])}")
@@ -2403,8 +3261,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     existing_entries: list[BibEntry] = []
-    if bib_path.exists():
-        existing_entries = parse_bibtex_text(bib_path.read_text(encoding="utf-8"))
+    if read_bib_path.exists():
+        existing_entries = parse_bibtex_text(read_bib_path.read_text(encoding="utf-8"))
 
     cached_analysis_notes = load_cached_analysis_notes(out_dir)
     incoming_note_keys: set[str] = set()
@@ -2421,56 +3279,123 @@ def main(argv: list[str] | None = None) -> int:
             existing_notes=cached_analysis_notes,
         )
 
-    # Allow standalone `--notes-json`, `--export-matrix`, `--export-ris`, and/or `--export-prisma`.
+    # Allow standalone `--dump-notes-template`, `--notes-json`, `--export-matrix`, `--export-ris`, `--export-csv`, `--export-prisma`.
     if not input_files:
         handled_standalone = False
+        standalone_strict_failed = False
+        if args.dump_notes_template and existing_entries:
+            _hydrate_entries_from_cache(
+                existing_entries, out_dir / CACHE_SUBDIR / "search_results.json"
+            )
+            tpl_path = dump_notes_template(
+                entries=existing_entries,
+                out_dir=out_dir,
+                existing_notes=cached_analysis_notes,
+                cache_results_path=out_dir / CACHE_SUBDIR / "search_results.json",
+            )
+            print(f"Wrote notes template ({len(existing_entries)} entries) -> {tpl_path}")
+            handled_standalone = True
         if (args.notes_json or args.export_matrix) and existing_entries:
             out_dir.mkdir(parents=True, exist_ok=True)
             _hydrate_abstract_statuses_from_cache(
                 existing_entries, out_dir / CACHE_SUBDIR / "search_results.json"
             )
-            existing_matrix_notes = parse_existing_matrix_notes(matrix_path)
-            effective_lang = resolve_language(args.lang, matrix_path, [])
+            existing_matrix_notes = parse_existing_matrix_notes(read_matrix_path)
+            effective_lang = resolve_language(args.lang, read_matrix_path, [])
+            strict_vi_default = effective_lang == "vi" and not args.allow_untranslated
+            missing_vi_keys: list[str] = []
             matrix_text = render_literature_matrix(
                 existing_entries,
                 existing_notes=existing_matrix_notes,
                 lang=effective_lang,
                 style=args.style,
                 analysis_notes=cached_analysis_notes,
+                topic_name=topic_label,
+                created_at=extract_created_timestamp(read_matrix_path) or now_hm,
+                updated_at=now_hm,
+                sources=_collect_entry_sources(existing_entries),
+                allow_untranslated=args.allow_untranslated,
+                missing_vi_out=missing_vi_keys,
+                off_topic_map=_load_cache_off_topic_map(out_dir / CACHE_SUBDIR / "search_results.json"),
             )
-            _write_text(matrix_path, matrix_text)
-            save_papers_state(
-                out_dir=out_dir,
-                entries=existing_entries,
-                existing_notes=parse_existing_matrix_notes(matrix_path),
-                analysis_notes=cached_analysis_notes,
-            )
-            print(f"Updated literature matrix -> {matrix_path}")
-            _print_matrix_coverage_warnings(
-                existing_entries, matrix_text, incoming_note_keys=incoming_note_keys
-            )
+            if strict_vi_default and missing_vi_keys:
+                print(
+                    f"  - [ERROR] Vietnamese matrix (--lang vi) blocked: {len(missing_vi_keys)} row(s) "
+                    "still lack Vietnamese summaries (no raw English snippet written): "
+                    + ", ".join(missing_vi_keys)
+                )
+                print(
+                    f"  - [HINT] Run with --dump-notes-template, fill Vietnamese notes in "
+                    f"{out_dir / CACHE_SUBDIR / NOTES_TEMPLATE_FILE}, then pass --notes-json."
+                )
+                standalone_strict_failed = True
+            else:
+                _write_text(matrix_path, matrix_text)
+                save_papers_state(
+                    out_dir=out_dir,
+                    entries=existing_entries,
+                    existing_notes=parse_existing_matrix_notes(matrix_path),
+                    analysis_notes=cached_analysis_notes,
+                )
+                print(f"Updated literature matrix -> {matrix_path}")
+                standalone_cov = _print_matrix_coverage_warnings(
+                    existing_entries, matrix_text, incoming_note_keys=incoming_note_keys
+                )
+                if (args.strict_notes or strict_vi_default) and (
+                    standalone_cov["unanalyzed_keys"] or standalone_cov["untranslated_vi_keys"]
+                ):
+                    standalone_strict_failed = True
             handled_standalone = True
         if args.export_ris and existing_entries:
-            out_dir.mkdir(parents=True, exist_ok=True)
+            ris_path.parent.mkdir(parents=True, exist_ok=True)
             _write_text(ris_path, render_ris(existing_entries))
             print(f"Exported {len(existing_entries)} RIS record(s) -> {ris_path}")
+            handled_standalone = True
+        if args.export_csv and existing_entries:
+            csv_path.parent.mkdir(parents=True, exist_ok=True)
+            _hydrate_entries_from_cache(
+                existing_entries, out_dir / CACHE_SUBDIR / "search_results.json"
+            )
+            csv_text = render_csv(
+                existing_entries,
+                existing_notes=parse_existing_matrix_notes(read_matrix_path),
+                papers_state=load_papers_state(out_dir),
+                style=args.style,
+            )
+            _write_csv_bom(csv_path, csv_text)
+            print(f"Exported {len(existing_entries)} CSV record(s) -> {csv_path}")
             handled_standalone = True
         if args.export_prisma:
             has_prisma_inputs = (
                 (out_dir / CACHE_SUBDIR / SCREENING_STATS_FILE).exists()
+                or layout["log_path"].exists()
                 or (out_dir / RESEARCH_LOG_FILE).exists()
-                or bib_path.exists()
+                or read_bib_path.exists()
             )
             if has_prisma_inputs:
-                out_dir.mkdir(parents=True, exist_ok=True)
-                prisma_lang = resolve_language(args.lang, matrix_path, [])
+                prisma_path.parent.mkdir(parents=True, exist_ok=True)
+                prisma_lang = resolve_language(args.lang, read_matrix_path, [])
                 prisma_stats = collect_prisma_stats(
-                    out_dir=out_dir, bib_path=bib_path, matrix_path=matrix_path
+                    out_dir=out_dir, bib_path=read_bib_path, matrix_path=read_matrix_path
                 )
-                _write_text(prisma_path, render_prisma_summary(prisma_stats, lang=prisma_lang))
+                _write_text(
+                    prisma_path,
+                    render_prisma_summary(
+                        prisma_stats,
+                        lang=prisma_lang,
+                        topic_name=topic_label,
+                        created_at=extract_created_timestamp(prisma_path) or now_hm,
+                        updated_at_hm=now_hm,
+                    ),
+                )
                 print(f"Exported PRISMA 2020 summary -> {prisma_path}")
                 handled_standalone = True
         if handled_standalone:
+            if standalone_strict_failed:
+                print(
+                    "Status: FAIL (--strict-notes: unanalyzed or untranslated Vietnamese matrix rows remain)"
+                )
+                return 1
             return 0
         print(
             f"Error: No input JSON files found (expected {out_dir / CACHE_SUBDIR / 'search_results.json'} or pass --input).",
@@ -2503,17 +3428,32 @@ def main(argv: list[str] | None = None) -> int:
                 entry.extra_fields.get("issn", ""),
                 cache_dir=out_dir / CACHE_SUBDIR,
             )
-    existing_notes = parse_existing_matrix_notes(matrix_path)
-    effective_lang = resolve_language(args.lang, matrix_path, query_hints)
+    existing_notes = parse_existing_matrix_notes(read_matrix_path)
+    effective_lang = resolve_language(args.lang, read_matrix_path, query_hints)
+    sources_summary = _collect_entry_sources(merged_entries)
 
-    _write_text(bib_path, render_bibtex(merged_entries))
+    bib_path.parent.mkdir(parents=True, exist_ok=True)
+    _write_text(
+        bib_path,
+        render_bibtex(
+            merged_entries,
+            topic_name=topic_label,
+            created_at=extract_created_timestamp(read_bib_path) or now_hm,
+            updated_at=now_hm,
+            lang=effective_lang,
+            sources=sources_summary,
+        ),
+    )
     save_papers_state(
         out_dir=out_dir,
         entries=merged_entries,
         existing_notes=existing_notes,
         analysis_notes=cached_analysis_notes,
     )
+    strict_vi_default = effective_lang == "vi" and not args.allow_untranslated
+    missing_vi_keys: list[str] = []
     matrix_text = ""
+    matrix_blocked = False
     if not args.no_matrix or args.export_matrix:
         matrix_text = render_literature_matrix(
             merged_entries,
@@ -2521,15 +3461,38 @@ def main(argv: list[str] | None = None) -> int:
             lang=effective_lang,
             style=args.style,
             analysis_notes=cached_analysis_notes,
+            topic_name=topic_label,
+            created_at=extract_created_timestamp(read_matrix_path) or now_hm,
+            updated_at=now_hm,
+            sources=sources_summary,
+            allow_untranslated=args.allow_untranslated,
+            missing_vi_out=missing_vi_keys,
+            off_topic_map=_load_cache_off_topic_map(out_dir / CACHE_SUBDIR / "search_results.json"),
         )
-        _write_text(matrix_path, matrix_text)
-        updated_matrix_notes = parse_existing_matrix_notes(matrix_path)
+        if strict_vi_default and missing_vi_keys:
+            matrix_blocked = True
+            papers_state = load_papers_state(out_dir)
+            updated_matrix_notes = {
+                k: (v["source_scope"], v["tag"], "", "", "")
+                for k, v in papers_state.items()
+            }
+        else:
+            _write_text(matrix_path, matrix_text)
+            updated_matrix_notes = parse_existing_matrix_notes(matrix_path)
     else:
         papers_state = load_papers_state(out_dir)
         updated_matrix_notes = {
             k: (v["source_scope"], v["tag"], "", "", "")
             for k, v in papers_state.items()
         }
+    if args.dump_notes_template:
+        tpl_path = dump_notes_template(
+            entries=merged_entries,
+            out_dir=out_dir,
+            existing_notes=cached_analysis_notes,
+            cache_results_path=out_dir / CACHE_SUBDIR / "search_results.json",
+        )
+        print(f"Wrote notes template ({len(merged_entries)} entries) -> {tpl_path}")
     update_screening_build_summary(
         out_dir=out_dir,
         merged_entries=merged_entries,
@@ -2547,23 +3510,62 @@ def main(argv: list[str] | None = None) -> int:
     for upg_msg in upgraded_log:
         print(f"  {upg_msg}")
     print(f"Updated: {bib_path}")
-    if matrix_text:
+    combined_strict_failed = False
+    if matrix_blocked:
+        print(
+            f"  - [ERROR] Vietnamese matrix (--lang vi) blocked: {len(missing_vi_keys)} row(s) "
+            "still lack Vietnamese summaries (no raw English snippet written): "
+            + ", ".join(missing_vi_keys)
+        )
+        print(
+            f"  - [HINT] Run with --dump-notes-template, fill Vietnamese notes in "
+            f"{out_dir / CACHE_SUBDIR / NOTES_TEMPLATE_FILE}, then pass --notes-json."
+        )
+        combined_strict_failed = True
+    elif matrix_text:
         print(f"Updated: {matrix_path}")
-        _print_matrix_coverage_warnings(
+        combined_cov = _print_matrix_coverage_warnings(
             merged_entries, matrix_text, incoming_note_keys=incoming_note_keys
         )
+        if (args.strict_notes or strict_vi_default) and (
+            combined_cov["unanalyzed_keys"] or combined_cov["untranslated_vi_keys"]
+        ):
+            combined_strict_failed = True
     for entry in merged_entries:
         print(format_reference(entry, args.style))
 
     if args.export_ris:
+        ris_path.parent.mkdir(parents=True, exist_ok=True)
         _write_text(ris_path, render_ris(merged_entries))
         print(f"Exported RIS: {ris_path}")
 
+    if args.export_csv:
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        csv_text = render_csv(
+            merged_entries,
+            existing_notes=updated_matrix_notes,
+            papers_state=load_papers_state(out_dir),
+            style=args.style,
+        )
+        _write_csv_bom(csv_path, csv_text)
+        print(f"Exported CSV: {csv_path}")
+
     if args.export_prisma:
+        prisma_path.parent.mkdir(parents=True, exist_ok=True)
         prisma_stats = collect_prisma_stats(
             out_dir=out_dir, bib_path=bib_path, matrix_path=matrix_path
         )
-        _write_text(prisma_path, render_prisma_summary(prisma_stats, lang=effective_lang))
+        _write_text(
+            prisma_path,
+            render_prisma_summary(
+                prisma_stats,
+                lang=effective_lang,
+                topic_name=topic_label,
+                created_at=extract_created_timestamp(prisma_path) or now_hm,
+                updated_at_hm=now_hm,
+                sources=sources_summary,
+            ),
+        )
         print(f"Exported PRISMA 2020 summary: {prisma_path}")
 
     pdf_ready = [e.cite_key for e in merged_entries if e.local_pdf and e.source_scope != "full-text"]
@@ -2572,6 +3574,11 @@ def main(argv: list[str] | None = None) -> int:
             "PDFs downloaded (read full text before upgrading Source Scope to 'full-text'): "
             + ", ".join(pdf_ready)
         )
+    if combined_strict_failed:
+        print(
+            "Status: FAIL (unanalyzed or untranslated Vietnamese matrix rows remain; pass --allow-untranslated to opt out)"
+        )
+        return 1
     return 0
 
 

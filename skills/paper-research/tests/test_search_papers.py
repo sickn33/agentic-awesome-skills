@@ -16,7 +16,6 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import search_papers as sp  # noqa: E402
 import _venue_rank as vr  # noqa: E402
-from _common import url_host_is  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
@@ -112,9 +111,9 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
 
         def fake_fetcher(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> bytes:
             seen_urls.append(url)
-            if url_host_is(url, "arxiv.org"):
+            if "arxiv.org" in url:
                 return arxiv_bytes
-            if url_host_is(url, "openalex.org"):
+            if "openalex.org" in url:
                 return openalex_bytes
             return crossref_bytes
 
@@ -128,11 +127,11 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         )
 
         # OpenAlex URL must include both year and citation filters.
-        oa_url = [u for u in seen_urls if url_host_is(u, "openalex.org")][0]
+        oa_url = [u for u in seen_urls if "openalex.org" in u][0]
         self.assertIn("from_publication_date%3A2024-01-01", oa_url)
         self.assertIn("cited_by_count%3A%3E19", oa_url)
         # Crossref URL must include year filter.
-        cr_url = [u for u in seen_urls if url_host_is(u, "crossref.org")][0]
+        cr_url = [u for u in seen_urls if "crossref.org" in u][0]
         self.assertIn("from-pub-date%3A2024", cr_url)
 
         papers = result["papers"]
@@ -224,7 +223,7 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         ]
 
         def fake_pdf_fetcher(url: str, headers: dict[str, str] | None = None, timeout: int = 20) -> bytes:
-            if url_host_is(url, "arxiv.org"):
+            if "arxiv.org" in url:
                 return b"%PDF-1.7\n%fake pdf payload\n%%EOF"
             return b"<html><body>Please sign in to access this PDF</body></html>"
 
@@ -249,9 +248,9 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         crossref_bytes = (FIXTURES_DIR / "crossref_sample.json").read_bytes()
 
         def fake_fetcher(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> bytes:
-            if url_host_is(url, "arxiv.org"):
+            if "arxiv.org" in url:
                 return arxiv_bytes
-            if url_host_is(url, "openalex.org"):
+            if "openalex.org" in url:
                 raise urllib.error.HTTPError(
                     url=url, code=429, msg="Too Many Requests", hdrs=None, fp=io.BytesIO(b"")  # type: ignore[arg-type]
                 )
@@ -306,7 +305,7 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
         openalex_bytes = (FIXTURES_DIR / "openalex_sample.json").read_bytes()
 
         def fake_fetch_url(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> bytes:
-            return arxiv_bytes if url_host_is(url, "arxiv.org") else openalex_bytes
+            return arxiv_bytes if "arxiv.org" in url else openalex_bytes
 
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "paper-research"
@@ -343,18 +342,21 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
             self.assertNotIn("citation_verification pipeline for scientific RAG", stdout_text)
             self.assertNotIn("blocks hallucinated citations", stdout_text)
 
-            # research_log.md is auto-created and appended on each run (6 columns with Tag).
-            log_path = out_dir / "research_log.md"
+            # Without --topic, search_papers.py auto-creates paper-research/rag-verification/.
+            topic_dir = out_dir / "rag-verification"
+            log_path = topic_dir / "rag-verification_log.md"
             self.assertTrue(log_path.exists())
+            self.assertFalse((out_dir / "research_log.md").exists())
             log_lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if ln.startswith("|")]
             self.assertEqual(len(log_lines), 4)
             self.assertIn("| Timestamp (UTC) | Query | Year From | Tag | Results by Source | Papers Kept |", log_lines[0])
-            self.assertIn("| rag verification | - | - | arxiv:2 | 2 |", log_lines[2])
-            self.assertIn("| rag verification | - | - | openalex:2 | 2 |", log_lines[3])
+            self.assertIn("| rag verification | - | rag-verification | arxiv:2 | 2 |", log_lines[2])
+            self.assertIn("| rag verification | - | rag-verification | openalex:2 | 2 |", log_lines[3])
 
-            cache_file = out_dir / ".cache" / "search_results.json"
+            cache_file = topic_dir / ".cache" / "search_results.json"
             self.assertTrue(cache_file.exists())
             self.assertFalse((out_dir / "search_results.json").exists())
+            self.assertFalse((out_dir / ".cache" / "search_results.json").exists())
             saved = json.loads(cache_file.read_text(encoding="utf-8"))
             self.assertEqual(saved["metadata"]["run_count"], 2)
             self.assertEqual(len(saved["papers"]), 4)
@@ -384,13 +386,15 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
                 )
             self.assertEqual(rc, 0)
 
-            saved = json.loads((out_dir / ".cache" / "search_results.json").read_text(encoding="utf-8"))
+            topic_dir = out_dir / "rag-audit"
+            saved = json.loads((topic_dir / ".cache" / "search_results.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["metadata"]["tag"], "rag-audit")
             self.assertEqual(len(saved["papers"]), 1)
             self.assertEqual(saved["papers"][0]["tag"], "rag-audit")
 
-            log_text = (out_dir / "research_log.md").read_text(encoding="utf-8")
+            log_text = (topic_dir / "rag-audit_log.md").read_text(encoding="utf-8")
             self.assertIn("| rag verification | 2024 | rag-audit | arxiv:1 | 1 |", log_text)
+            self.assertFalse((out_dir / "research_log.md").exists())
 
     def test_snowball_doi_and_openalex_id_backward_forward_and_cache(self) -> None:
         seed_payload = json.dumps(
@@ -529,13 +533,17 @@ class TestSearchPapersFiltersCachePdfAndCLI(unittest.TestCase):
             self.assertIn("| openalex-forward | 10.1000/fwd.2025.2", stdout_text)
             self.assertIn("[CACHE HIT]", stdout_text)
 
-            log_text = (out_dir / "research_log.md").read_text(encoding="utf-8")
+            log_text = (out_dir / "snowball-seed" / "snowball-seed_log.md").read_text(encoding="utf-8")
             self.assertIn("snowball:10.18653/v1/2024.sdp-1.25", log_text)
             self.assertIn("snowball-seed", log_text)
             self.assertIn("openalex_backward:1, openalex_forward:1", log_text)
 
             with self.assertRaises(ValueError):
-                sp.normalize_snowball_target("not-a-doi-or-id")
+                sp.normalize_snowball_target("   ")
+            self.assertEqual(
+                sp.normalize_snowball_target("Attention Is All You Need"),
+                ("title", "Attention Is All You Need"),
+            )
 
     def test_fetch_fulltext_arxiv_html5_to_markdown_and_unavailable_skip(self) -> None:
         html_ok = (
@@ -1069,7 +1077,7 @@ class TestV111SearchFeatures(unittest.TestCase):
 
         def fake_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
             _ = (headers, timeout, kwargs)
-            if url_host_is(url, "openreview.net"):
+            if "openreview.net" in url:
                 return or_bytes
             return epmc_bytes
 
@@ -1079,7 +1087,7 @@ class TestV111SearchFeatures(unittest.TestCase):
                 sp, "rank_venue", side_effect=lambda venue, *a, **k: vr.conference_ranking(venue)
             ):
                 rc1 = sp.main(
-                    ["--query", "verification", "--source", "openreview", "--year-from", "2025", "--out-dir", str(out_dir)]
+                    ["--query", "verification", "--source", "openreview", "--year-from", "2025", "--topic", "stats-test", "--out-dir", str(out_dir)]
                 )
                 self.assertEqual(rc1, 0)
                 rc2 = sp.main(
@@ -1091,6 +1099,8 @@ class TestV111SearchFeatures(unittest.TestCase):
                         "--year-from",
                         "2023",
                         "--exclude-retracted",
+                        "--topic",
+                        "stats-test",
                         "--append",
                         "--out-dir",
                         str(out_dir),
@@ -1098,7 +1108,8 @@ class TestV111SearchFeatures(unittest.TestCase):
                 )
                 self.assertEqual(rc2, 0)
 
-            stats_path = out_dir / ".cache" / "screening_stats.json"
+            topic_dir = out_dir / "stats-test"
+            stats_path = topic_dir / ".cache" / "screening_stats.json"
             self.assertTrue(stats_path.exists())
             stats = json.loads(stats_path.read_text(encoding="utf-8"))
             self.assertEqual(len(stats["runs"]), 2)
@@ -1110,7 +1121,7 @@ class TestV111SearchFeatures(unittest.TestCase):
             self.assertEqual(totals["excluded_by_retraction"], 1)
             self.assertEqual(totals["retained_after_search"], 2)
 
-            self.assertEqual(sp.main(["--clear-cache", "--out-dir", str(out_dir)]), 0)
+            self.assertEqual(sp.main(["--clear-cache", "--topic", "stats-test", "--out-dir", str(out_dir)]), 0)
             self.assertFalse(stats_path.exists())
 
     def test_doctor_probes_all_five_free_sources(self) -> None:
@@ -1141,6 +1152,467 @@ class TestV111SearchFeatures(unittest.TestCase):
         self.assertEqual(sp.resolve_topic_out_dir(base, "Pure MPC"), base / "pure-mpc")
         # Avoids double-nesting when out-dir already ends with the topic slug.
         self.assertEqual(sp.resolve_topic_out_dir(base / "pure-mpc", "pure-mpc"), base / "pure-mpc")
+
+    def test_url_host_is_rejects_spoofed_hosts(self) -> None:
+        self.assertTrue(sp.url_host_is("https://arxiv.org/abs/2401.12345", "arxiv.org"))
+        self.assertTrue(sp.url_host_is("https://export.arxiv.org/api/query", "arxiv.org"))
+        self.assertTrue(sp.url_host_is("https://doi.org/10.1000/xyz", "doi.org"))
+        self.assertFalse(sp.url_host_is("https://arxiv.org.evil.test/abs/2401.12345", "arxiv.org"))
+        self.assertFalse(sp.url_host_is("https://evil.test/?redirect=arxiv.org", "arxiv.org"))
+        self.assertFalse(sp.url_host_is("https://notarxiv.org/abs/2401.12345", "arxiv.org"))
+        self.assertFalse(sp.url_host_is("", "arxiv.org"))
+
+    def test_snowball_fuzzy_title_clear_vs_ambiguous_and_pick(self) -> None:
+        clear_payload = json.dumps(
+            {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W9001",
+                        "doi": "https://doi.org/10.1000/vericite.2025",
+                        "display_name": "VeriCite: Reliable Citations in Retrieval-Augmented Generation",
+                        "publication_year": 2025,
+                        "cited_by_count": 40,
+                        "authorships": [{"author": {"display_name": "Hong Qian"}}],
+                        "referenced_works": ["https://openalex.org/W9002"],
+                    },
+                    {
+                        "id": "https://openalex.org/W9099",
+                        "doi": "https://doi.org/10.1000/unrelated.2024",
+                        "display_name": "Quantum Error Correction with Surface Codes",
+                        "publication_year": 2024,
+                        "cited_by_count": 12,
+                        "authorships": [{"author": {"display_name": "Alice Bob"}}],
+                        "referenced_works": [],
+                    },
+                ]
+            }
+        ).encode("utf-8")
+        ref_payload = json.dumps(
+            {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W9002",
+                        "doi": "https://doi.org/10.1000/ref.2023",
+                        "display_name": "Foundations of Citation Auditing",
+                        "publication_year": 2023,
+                        "cited_by_count": 25,
+                        "authorships": [{"author": {"display_name": "Grace Hopper"}}],
+                        "primary_location": {"source": {"display_name": "ACL"}},
+                        "referenced_works": [],
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        empty_payload = json.dumps({"results": []}).encode("utf-8")
+
+        def clear_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
+            _ = (headers, timeout, kwargs)
+            if "search=" in url:
+                return clear_payload
+            if "cites" in url:
+                return empty_payload
+            return ref_payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            stdout_buf = io.StringIO()
+            with mock.patch.object(sp, "fetch_url", side_effect=clear_fetch), mock.patch.object(
+                sp, "rank_venue", return_value="None"
+            ), mock.patch.object(sys, "stdout", stdout_buf):
+                rc = sp.main(
+                    [
+                        "--snowball",
+                        "VeriCite Reliable Citations in Retrieval-Augmented Generation",
+                        "--limit",
+                        "5",
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            out_text = stdout_buf.getvalue()
+            self.assertIn("[SEED RESOLVED]", out_text)
+            self.assertIn("W9001", out_text)
+            self.assertIn("10.1000/vericite.2025", out_text)
+
+        ambig_payload = json.dumps(
+            {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W8001",
+                        "doi": "https://doi.org/10.1000/mpc.one",
+                        "display_name": "Model Predictive Control for Mobile Robots",
+                        "publication_year": 2023,
+                        "cited_by_count": 30,
+                        "authorships": [{"author": {"display_name": "Ada Lovelace"}}],
+                        "referenced_works": [],
+                    },
+                    {
+                        "id": "https://openalex.org/W8002",
+                        "doi": "https://doi.org/10.1000/mpc.two",
+                        "display_name": "Model Predictive Control for Mobile Robot",
+                        "publication_year": 2024,
+                        "cited_by_count": 20,
+                        "authorships": [{"author": {"display_name": "Alan Turing"}}],
+                        "referenced_works": ["https://openalex.org/W9002"],
+                    },
+                ]
+            }
+        ).encode("utf-8")
+
+        def ambig_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
+            _ = (headers, timeout, kwargs)
+            if "search=" in url:
+                return ambig_payload
+            if "cites" in url:
+                return empty_payload
+            return ref_payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            err_buf = io.StringIO()
+            with mock.patch.object(sp, "fetch_url", side_effect=ambig_fetch), mock.patch.object(
+                sys, "stderr", err_buf
+            ):
+                rc_amb = sp.main(
+                    [
+                        "--snowball",
+                        "Model Predictive Control Mobile",
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc_amb, 2)
+            self.assertIn("Ambiguous or weak title match", err_buf.getvalue())
+            self.assertIn("W8001", err_buf.getvalue())
+            self.assertIn("W8002", err_buf.getvalue())
+
+            stdout_pick = io.StringIO()
+            with mock.patch.object(sp, "fetch_url", side_effect=ambig_fetch), mock.patch.object(
+                sp, "rank_venue", return_value="None"
+            ), mock.patch.object(sys, "stdout", stdout_pick):
+                rc_pick = sp.main(
+                    [
+                        "--snowball",
+                        "Model Predictive Control Mobile",
+                        "--pick",
+                        "2",
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc_pick, 0)
+            self.assertIn("[SEED RESOLVED]", stdout_pick.getvalue())
+            self.assertIn("Model Predictive Control for Mobile Robot", stdout_pick.getvalue())
+
+    def test_snowball_multihop_depth2_cycle_caps_bm25_and_batch_fallback(self) -> None:
+        works = {
+            "W1000": {
+                "id": "https://openalex.org/W1000",
+                "doi": "https://doi.org/10.1000/seed",
+                "display_name": "Seed Study on RAG Verification",
+                "publication_year": 2024,
+                "cited_by_count": 50,
+                "authorships": [{"author": {"display_name": "S. Seed"}}],
+                "referenced_works": ["https://openalex.org/W1001", "https://openalex.org/W1009"],
+            },
+            "W1001": {
+                "id": "https://openalex.org/W1001",
+                "doi": "https://doi.org/10.1000/wa",
+                "display_name": "Hop One Citation Graph Verification",
+                "publication_year": 2023,
+                "cited_by_count": 40,
+                "authorships": [{"author": {"display_name": "A. One"}}],
+                "referenced_works": ["https://openalex.org/W1000", "https://openalex.org/W1002", "https://openalex.org/W1003"],
+                "abstract_inverted_index": {"citation": [0], "graph": [1], "verification": [2]},
+            },
+            "W1009": {
+                "id": "https://openalex.org/W1009",
+                "doi": "https://doi.org/10.1000/wold",
+                "display_name": "Too Old Study",
+                "publication_year": 2015,
+                "cited_by_count": 100,
+                "authorships": [{"author": {"display_name": "O. Old"}}],
+                "referenced_works": [],
+            },
+            "W1002": {
+                "id": "https://openalex.org/W1002",
+                "doi": "https://doi.org/10.1000/wb",
+                "display_name": "Hop Two Graph Verification Benchmark",
+                "publication_year": 2022,
+                "cited_by_count": 15,
+                "authorships": [{"author": {"display_name": "B. Two"}}],
+                "referenced_works": ["https://openalex.org/W1001"],
+                "abstract_inverted_index": {"citation": [0], "graph": [1], "benchmark": [2]},
+            },
+            "W1003": {
+                "id": "https://openalex.org/W1003",
+                "doi": "https://doi.org/10.1000/wc",
+                "display_name": "Hop Two Unrelated Weather Forecast",
+                "publication_year": 2022,
+                "cited_by_count": 90,
+                "authorships": [{"author": {"display_name": "C. Two"}}],
+                "referenced_works": [],
+                "abstract_inverted_index": {"rainfall": [0], "forecast": [1], "model": [2]},
+            },
+        }
+        batch_414_triggered = {"done": False}
+
+        def graph_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
+            _ = (headers, timeout, kwargs)
+            decoded = sp.urllib.parse.unquote(url)
+            if "/works/W1000" in decoded:
+                return json.dumps(works["W1000"]).encode("utf-8")
+            if "cites:" in decoded:
+                return json.dumps({"results": []}).encode("utf-8")
+            if "openalex:" in decoded:
+                frag = decoded.split("openalex:", 1)[1].split(",", 1)[0].split("&", 1)[0]
+                req_ids = [x for x in frag.split("|") if x]
+                if len(req_ids) > 1 and not batch_414_triggered["done"]:
+                    batch_414_triggered["done"] = True
+                    raise sp.urllib.error.HTTPError(url, 414, "URI Too Long", {}, None)
+                return json.dumps({"results": [works[i] for i in req_ids if i in works]}).encode("utf-8")
+            return json.dumps({"results": []}).encode("utf-8")
+
+        with mock.patch.object(sp, "rank_venue", return_value="None"):
+            res = sp.run_snowball(
+                seed="W1000",
+                depth=2,
+                direction="backward",
+                year_from=2020,
+                max_per_hop=1,
+                max_nodes=2,
+                query_hint="citation graph verification",
+                fetcher=graph_fetch,
+                use_cache=False,
+            )
+
+        self.assertTrue(batch_414_triggered["done"])
+        papers = res["papers"]
+        self.assertEqual(len(papers), 2)
+        oa_ids = [p["openalex_id"] for p in papers]
+        # Cycle back to W1000 ignored, W1009 filtered by year, BM25 picks W1002 over higher-cited W1003.
+        self.assertEqual(oa_ids, ["W1001", "W1002"])
+        self.assertEqual(papers[0]["hop"], 1)
+        self.assertEqual(papers[1]["hop"], 2)
+        self.assertTrue(all(p["discovery_method"] == "snowball" for p in papers))
+        self.assertTrue(all(p["seed_id"] == "W1000" for p in papers))
+        by_hop = res["metadata"]["screening"]["snowball"]["by_hop"]
+        self.assertEqual(by_hop["hop_1"]["kept"], 1)
+        self.assertEqual(by_hop["hop_2"]["kept"], 1)
+
+    def test_hybrid_append_overlap_and_dual_branch_screening_stats(self) -> None:
+        proto_openalex = json.dumps(
+            {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W2001",
+                        "doi": "https://doi.org/10.1000/p1",
+                        "display_name": "Protocol Only Study",
+                        "publication_year": 2024,
+                        "cited_by_count": 10,
+                        "authorships": [{"author": {"display_name": "P. One"}}],
+                    },
+                    {
+                        "id": "https://openalex.org/W2002",
+                        "doi": "https://doi.org/10.1000/p2",
+                        "display_name": "Shared Overlap Study",
+                        "publication_year": 2024,
+                        "cited_by_count": 20,
+                        "authorships": [{"author": {"display_name": "P. Two"}}],
+                    },
+                ]
+            }
+        ).encode("utf-8")
+        seed_work = json.dumps(
+            {
+                "id": "https://openalex.org/W2000",
+                "doi": "https://doi.org/10.1000/seed1",
+                "display_name": "Hybrid Seed",
+                "publication_year": 2024,
+                "cited_by_count": 30,
+                "authorships": [{"author": {"display_name": "S. Seed"}}],
+                "referenced_works": ["https://openalex.org/W2002", "https://openalex.org/W2003"],
+            }
+        ).encode("utf-8")
+        snow_back = json.dumps(
+            {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W2002",
+                        "doi": "https://doi.org/10.1000/p2",
+                        "display_name": "Shared Overlap Study",
+                        "publication_year": 2024,
+                        "cited_by_count": 20,
+                        "authorships": [{"author": {"display_name": "P. Two"}}],
+                    },
+                    {
+                        "id": "https://openalex.org/W2003",
+                        "doi": "https://doi.org/10.1000/p3",
+                        "display_name": "Snowball Exclusive Study",
+                        "publication_year": 2023,
+                        "cited_by_count": 15,
+                        "authorships": [{"author": {"display_name": "P. Three"}}],
+                    },
+                ]
+            }
+        ).encode("utf-8")
+
+        def hybrid_fetch(url: str, headers=None, timeout: int = 15, **kwargs) -> bytes:
+            _ = (headers, timeout, kwargs)
+            decoded = sp.urllib.parse.unquote(url)
+            if "/works/W2000" in decoded:
+                return seed_work
+            if "cites:" in decoded:
+                return json.dumps({"results": []}).encode("utf-8")
+            if "openalex:" in decoded:
+                return snow_back
+            return proto_openalex
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            with mock.patch.object(sp, "fetch_url", side_effect=hybrid_fetch), mock.patch.object(
+                sp, "rank_venue", return_value="None"
+            ):
+                self.assertEqual(
+                    sp.main(["--query", "hybrid", "--source", "openalex", "--limit", "5", "--topic", "hybrid", "--out-dir", str(out_dir)]),
+                    0,
+                )
+                self.assertEqual(
+                    sp.main(
+                        [
+                            "--snowball",
+                            "W2000",
+                            "--direction",
+                            "backward",
+                            "--limit",
+                            "5",
+                            "--topic",
+                            "hybrid",
+                            "--append",
+                            "--out-dir",
+                            str(out_dir),
+                        ]
+                    ),
+                    0,
+                )
+
+            topic_dir = out_dir / "hybrid"
+            saved = json.loads((topic_dir / ".cache" / "search_results.json").read_text(encoding="utf-8"))
+            by_doi = {p["doi"]: p for p in saved["papers"]}
+            self.assertEqual(len(by_doi), 3)
+            self.assertEqual(by_doi["10.1000/p1"]["discovery_method"], "protocol")
+            self.assertEqual(by_doi["10.1000/p2"]["discovery_method"], "both")
+            self.assertEqual(by_doi["10.1000/p3"]["discovery_method"], "snowball")
+            self.assertEqual(by_doi["10.1000/p3"]["hop"], 1)
+
+            stats = json.loads((topic_dir / ".cache" / "screening_stats.json").read_text(encoding="utf-8"))
+            self.assertEqual(stats["protocol_totals"]["total_identified"], 2)
+            self.assertEqual(stats["snowball_totals"]["seed_count"], 1)
+            self.assertEqual(stats["snowball_totals"]["total_identified"], 2)
+            self.assertEqual(stats["snowball_totals"]["overlap_with_protocol"], 1)
+            self.assertEqual(stats["snowball_totals"]["unique_from_snowball"], 1)
+            self.assertEqual(stats["snowball_totals"]["by_hop"]["hop_1"]["kept"], 2)
+
+    def test_openalex_and_crossref_retry_http_429_with_backoff(self) -> None:
+        oa_ok = json.dumps(
+            {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W4291",
+                        "doi": "https://doi.org/10.1000/oa429",
+                        "display_name": "RAG Verification Study",
+                        "publication_year": 2024,
+                        "cited_by_count": 12,
+                        "authorships": [{"author": {"display_name": "Ada Lovelace"}}],
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        cr_ok = json.dumps(
+            {
+                "message": {
+                    "items": [
+                        {
+                            "DOI": "10.1000/cr429",
+                            "title": ["Citation Verification Methods"],
+                            "author": [{"given": "Grace", "family": "Hopper"}],
+                            "issued": {"date-parts": [[2024]]},
+                        }
+                    ]
+                }
+            }
+        ).encode("utf-8")
+
+        for label, search_fn, ok_bytes in (
+            ("openalex", sp.search_openalex, oa_ok),
+            ("crossref", sp.search_crossref, cr_ok),
+        ):
+            attempts = {"n": 0}
+            sleeps: list[float] = []
+
+            class _FakeResp:
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return None
+
+                def read(self):
+                    return ok_bytes
+
+            def fake_urlopen(req, timeout=15):
+                _ = (req, timeout)
+                attempts["n"] += 1
+                if attempts["n"] <= 2:
+                    raise sp.urllib.error.HTTPError(
+                        "https://example.org", 429, "Too Many Requests", {}, None
+                    )
+                return _FakeResp()
+
+            with mock.patch.object(sp.urllib.request, "urlopen", side_effect=fake_urlopen), mock.patch.object(
+                sp.time, "sleep", side_effect=lambda d: sleeps.append(d)
+            ):
+                # Pass explicit deterministic backoff via default fetch_url.
+                records = search_fn(query="verification", limit=3, fetcher=lambda url, headers=None, timeout=15: sp.fetch_url(
+                    url, headers=headers, timeout=timeout, sleep_fn=lambda d: sleeps.append(d)
+                ))
+            self.assertEqual(len(records), 1, label)
+            self.assertEqual(attempts["n"], 3, label)
+            self.assertEqual(sleeps, [2.0, 4.0], label)
+
+    def test_off_topic_suspect_flagging_and_stdout_marker(self) -> None:
+        papers = [
+            {
+                "title": "Counter-UAS Drone Detection",
+                "abstract": "Radar fusion for drone swarms.",
+                "discovery_method": "protocol",
+                "year": 2024,
+                "source": "openalex",
+            },
+            {
+                "title": "Agricultural Soil Moisture Trends",
+                "abstract": "Irrigation schedules for maize crops.",
+                "discovery_method": "protocol",
+                "year": 2024,
+                "source": "crossref",
+            },
+            {
+                "title": "Foundational Signal Processing",
+                "abstract": "Classic spectral analysis textbook.",
+                "discovery_method": "snowball",
+                "year": 2020,
+                "source": "openalex-backward",
+            },
+        ]
+        flagged = sp.flag_off_topic_records("counter drone detection", papers)
+        self.assertEqual(flagged, 1)
+        self.assertFalse(papers[0]["off_topic_suspect"])
+        self.assertTrue(papers[1]["off_topic_suspect"])
+        # Pure snowball papers are never flagged off-topic by keyword overlap alone.
+        self.assertFalse(papers[2]["off_topic_suspect"])
+        summary = sp.format_paper_summary_line("soil2024agri", papers[1])
+        self.assertIn("[OFF-TOPIC?]", summary)
 
 
 if __name__ == "__main__":
