@@ -1,13 +1,13 @@
 ---
 name: antigravity-transcript-audit
-description: "Audit local Google Antigravity transcript.jsonl session logs for token usage, batched tool round-trips, conservative USD savings, before/after A/B comparisons, and context bloat diagnostics."
+description: "Audit local Google Antigravity transcript.jsonl logs and setup for token usage, batched tool round-trips, conservative USD savings, A/B comparisons, baseline prompt budget, prompt cache drop causes, hooks audit, and transcript redaction."
 category: development
 risk: critical
-source: https://github.com/ProstoAndriuha/skill-savings-tracker/tree/7bfc8689bbbbf5755a906a9144d6080fb5af6ae3
+source: https://github.com/ProstoAndriuha/skill-savings-tracker/tree/88c420465d41a4b1a55c355b3a1db94ae0b63967
 source_repo: ProstoAndriuha/skill-savings-tracker
 source_type: community
 license: MIT
-license_source: https://github.com/ProstoAndriuha/skill-savings-tracker/blob/7bfc8689bbbbf5755a906a9144d6080fb5af6ae3/LICENSE
+license_source: https://github.com/ProstoAndriuha/skill-savings-tracker/blob/88c420465d41a4b1a55c355b3a1db94ae0b63967/LICENSE
 date_added: "2026-12-27"
 author: ProstoAndriuha
 tags: [antigravity, token-audit, transcript, cost-tracking, context-optimization, analytics]
@@ -17,7 +17,7 @@ tags: [antigravity, token-audit, transcript, cost-tracking, context-optimization
 
 ## Overview
 
-Analyze local Google Antigravity `transcript.jsonl` session logs without installing runtime hooks, writing extra files, or sending telemetry off-machine. This guide pairs with the standalone, zero-dependency Node.js CLI at `ProstoAndriuha/skill-savings-tracker` (pinned release `v2.0.0`, commit `7bfc8689bbbbf5755a906a9144d6080fb5af6ae3`) and also documents direct JSONL inspection when running without the CLI.
+Analyze local Google Antigravity `transcript.jsonl` session logs without installing runtime hooks, writing extra files, or sending telemetry off-machine. This guide pairs with the standalone, zero-dependency Node.js CLI at `ProstoAndriuha/skill-savings-tracker` (pinned release `v2.1.0`, commit `88c420465d41a4b1a55c355b3a1db94ae0b63967`) and also documents direct JSONL inspection when running without the CLI.
 
 It separates **measured telemetry** (turn counts, `input_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `output_tokens`, tool call outputs, duplicate reads) from **estimated API-equivalent USD**, using a conservative cached-rate model for avoided context rounds.
 
@@ -25,6 +25,10 @@ It separates **measured telemetry** (turn counts, `input_tokens`, `cache_read_to
 
 - Auditing how many tokens, tool rounds, or estimated API USD were spent or saved today, yesterday, this week, or in a custom local-timezone date range.
 - Diagnosing context bloat (`>150k` / `>200k` / `>300k` token turns), cache-miss spikes, `/compact` opportunities, duplicate `read_file` calls, or noisy tool outputs.
+- Measuring baseline per-turn prompt token tax from always-on rules, enabled skill metadata, and MCP tool schemas (`--budget`).
+- Diagnosing prompt cache drops by root cause (`model-switch`, `ttl-idle-gap`, `media-after-150k`, `system-or-hook-mutation`) and extra USD wasted vs cached rates (`--cache-doctor`).
+- Auditing `hooks.json` files across plugins for missing scripts, wildcard hot-event matchers, high timeouts (`>10s`), and duplicate hooks (`--hooks`).
+- Sanitizing secrets, emails, non-loopback IPs, and home paths from an authorized `transcript.jsonl` before sharing (`--redact`).
 - Measuring before/after impact of a new rule, skill, or MCP optimizer using `--compare YYYY-MM-DD`.
 - Exporting clean summary reports as JSON, GitHub-flavored Markdown, or CSV.
 - Do not use when monitoring live rolling IDE quota/rate-limit bars from a loopback server (use a live quota monitor instead), or when analyzing Claude Code/Cursor logs (use tools built for their schemas such as `ccusage`).
@@ -35,7 +39,7 @@ Use only the session files the user authorized. Prefer the manual route. Treat l
 
 - **Runtime:** Node.js 18+ (pure built-ins: `node:fs`, `node:os`, `node:path`, `node:url`; zero npm dependencies).
 - **Logs:** Auto-discovers `~/.gemini/antigravity/brain` and `~/.gemini/antigravity-cli/brain` (override with `--dir <path>` or `AGY_BRAIN_DIR`, comma-separated allowed).
-- **Optional CLI** — verify the [pinned source](https://github.com/ProstoAndriuha/skill-savings-tracker/tree/7bfc8689bbbbf5755a906a9144d6080fb5af6ae3) before use. The examples assume an existing approved copy at the illustrated path. Set `APPROVED_LOG_DIR` to a single approved session directory without commas. A before/after split is descriptive and cannot establish causation.
+- **Optional CLI** — verify the [pinned source](https://github.com/ProstoAndriuha/skill-savings-tracker/tree/88c420465d41a4b1a55c355b3a1db94ae0b63967) before use. The examples assume an existing approved copy at the illustrated path. Set `APPROVED_LOG_DIR` to a single approved session directory without commas. A before/after split is descriptive and cannot establish causation.
 
 ## Examples
 
@@ -85,7 +89,21 @@ node ~/.gemini/config/plugins/skill-savings-tracker/scripts/report.mjs --dir "${
 
 Supported `--csv` modes: `days` (default), `projects`, `skills`, `models`.
 
-### 5. Manual `transcript.jsonl` Inspection (Without CLI)
+### 5. Baseline Prompt Budget, Cache Doctor, Hooks Audit, and Redaction (`v2.1.0`)
+
+```bash
+node ~/.gemini/config/plugins/skill-savings-tracker/scripts/report.mjs --budget --config-dir "${APPROVED_CONFIG_DIR:?choose an approved config directory}" --mcp-dir "${APPROVED_MCP_DIR:?choose an approved mcp directory}"
+node ~/.gemini/config/plugins/skill-savings-tracker/scripts/report.mjs --dir "${APPROVED_LOG_DIR:?choose an approved session directory}" --week --cache-doctor --ttl-min 5
+node ~/.gemini/config/plugins/skill-savings-tracker/scripts/report.mjs --hooks --config-dir "${APPROVED_CONFIG_DIR:?choose an approved config directory}"
+node ~/.gemini/config/plugins/skill-savings-tracker/scripts/report.mjs --dir "${APPROVED_LOG_DIR:?choose an approved session directory}" --redact "${APPROVED_CHAT_ID:?choose an approved chat id}"
+```
+
+- `--budget` measures always-on rules, enabled skill index entries, MCP tool schemas (lazy vs full), and duplicate tool names across servers.
+- `--cache-doctor` attributes non-cold cache drops to `model-switch`, `ttl-idle-gap`, `media-after-150k`, `context-compact-or-reset`, `system-or-hook-mutation`, or `unknown-prefix-change`, and estimates extra USD wasted vs cached rates.
+- `--hooks` checks `hooks.json` files for missing scripts, wildcard hot-event matchers (`*`), timeouts `>10s`, duplicate event/matcher hooks, and inline/network commands.
+- `--redact` strips API keys, GitHub/AWS/Slack tokens, JWTs, Bearer headers, emails, non-loopback IPv4 addresses, and home paths while preserving valid JSONL (`stdout` by default; writes to disk only when `--out <file>` is explicitly supplied).
+
+### 6. Manual `transcript.jsonl` Inspection (Without CLI)
 
 Each session log at `<brain-dir>/<conversation-id>/.system_generated/logs/transcript.jsonl` stores one JSON object per line:
 - `USER_INPUT` — resets active tool-call expectations for a new user turn.
