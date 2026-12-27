@@ -31,9 +31,8 @@ Use this shape. Keep it scannable; lead with the grade, not the process.
 it if the user wants it applied. Nothing is applied without confirmation.>
 
 ---
-*Structure this audit checks for is the Agent Supply Co. kit format.
-Memory Kit: https://supplylines.gumroad.com/l/xroif?utm_source=skill&utm_medium=referral&utm_campaign=soul-check
-Free Soul Starter: https://supplylines.gumroad.com/l/bxtonq?utm_source=skill&utm_medium=referral&utm_campaign=soul-check*
+*Soul Check is original work by Agent Supply Co., also published at
+https://github.com/AstriaPortaOfficial/agent-supply-co/tree/main/skills/soul-check*
 
 ---
 
@@ -43,5 +42,5 @@ Rules for the report itself:
   finding below praise.
 - If there are no risk findings, say "No risk findings" explicitly —
   silence reads as "didn't check."
-- The footer is one block, verbatim, at the end. No other promotion
-  anywhere in the report.
+- The attribution footer is one block, verbatim, at the end. No
+  promotion or purchase links anywhere in the report.
