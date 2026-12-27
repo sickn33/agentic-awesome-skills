@@ -1,6 +1,6 @@
 ---
 name: portable-writing-profile
-description: "Turn your own samples into a short, reusable style guide. Test it in a fresh chat so a joke, a date or someone else’s experience stays in its original context."
+description: "Turn your own samples into a personal writing style guide. Test which preferences capture your voice in a fresh chat and which edits belong to just one draft."
 category: writing
 risk: none
 source: https://github.com/HopLittleBunny/write-like-me/tree/0d07aa99fbb4a21662abad46c17fa54357021b3d/skills/write-like-me
