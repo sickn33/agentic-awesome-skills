@@ -3,7 +3,7 @@ name: contextdev-release-search
 description: "Use when the user chooses Context.dev to check a software release against dated announcements on approved project sites in a specific language."
 category: research
 technologies: [Context.dev, Node.js]
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-12-27"
@@ -83,7 +83,7 @@ const { results } = await response.json();
 for (const { title, url, published_at } of results) {
   if (!URL.canParse(url)) continue;
   const page = new URL(url);
-  if (page.protocol !== "https:" || !hosts.includes(page.hostname)) continue;
+  if (page.protocol !== "https:" || page.username || page.password || page.port || !hosts.includes(page.hostname)) continue;
   console.log(JSON.stringify({ title, url, published_at }));
 }
 JS

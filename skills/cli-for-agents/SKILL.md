@@ -1,12 +1,13 @@
 ---
 name: cli-for-agents
-description: "Select and invoke structured (--json), non-interactive, output-bounded CLI tools across 9 software engineering workflows instead of scraping TTY text."
+description: "Select and invoke structured (--json), non-interactive, output-bounded CLI tools across eight software engineering workflows instead of scraping TTY text."
 category: agent-tooling
 technologies: [POSIX shell, JSON, SARIF, GitHub CLI, ripgrep, ast-grep, DuckDB, Hyperfine, Semgrep]
 risk: safe
 source: https://github.com/PerrinYong/awesome-cli-for-agents
 source_repo: PerrinYong/awesome-cli-for-agents
 source_type: community
+upstream_commit: c655ebcc7bf43344b799e68082a76749d9a866c9
 license: MIT
 license_source: https://github.com/PerrinYong/awesome-cli-for-agents/blob/c655ebcc7bf43344b799e68082a76749d9a866c9/skills/cli-for-agents/LICENSE
 compatibility: Works in any coding agent with local shell access; individual third-party CLIs must already be present in PATH or explicitly approved by the user before installation.
@@ -21,7 +22,7 @@ tags: [cli, agent-tooling, structured-output, json, headless, developer-tools]
 
 Route everyday coding-agent shell tasks to deterministic, machine-readable (`--json` / `--sarif`), non-interactive, output-bounded command-line tools instead of preloading large multi-tool MCP schemas or scraping human-oriented ANSI tables and pagers.
 
-Unlike single-binary skills (`gdb-cli`, `redis-cli`, `obsidian-cli`, `vexor-cli`) that document one specific tool, this skill provides the cross-workflow selection matrix and five invocation contracts for choosing and composing agent-first CLIs across nine engineering domains (shell output compaction, AST/codebase analysis, headless web inspection, parallel Git worktrees, CI/CD diagnosis, structured data/document queries, headless 3D/diagrams, and static verification).
+Unlike single-binary skills (`gdb-cli`, `redis-cli`, `obsidian-cli`, `vexor-cli`) that document one specific tool, this skill provides the cross-workflow selection matrix and five invocation contracts for choosing and composing agent-first CLIs across eight engineering domains (shell output compaction, AST/codebase analysis, headless web inspection, parallel Git worktrees, CI/CD diagnosis, structured data/document queries, headless 3D/diagrams, and static verification).
 
 ## When to Use
 
@@ -35,7 +36,7 @@ Use a dedicated single-tool skill (such as `gdb-cli`, `redis-cli`, or `obsidian-
 
 - Local shell access (`sh`/`bash`/`zsh` or PowerShell).
 - Target CLI binaries must already exist on `PATH` (verify availability first with `command -v <binary>` on POSIX or `Get-Command <binary>` on PowerShell).
-- Read-only local commands (`ripgrep`, `ast-grep`, `tokei`, `jq`, `duckdb`, `hyperfine`) require no account or network access. Hosted service CLIs (`gh`, `glab`, `wrangler`, `flyctl`) use the user's existing local authentication and contact their respective APIs only when invoked.
+- Local inspection commands (for example `ripgrep`, `tokei` and `jq`) require no account or network access. Hosted service CLIs (`gh`, `glab`, `wrangler`, `flyctl`) use the user's existing local authentication and contact their respective APIs only when invoked.
 - Never install missing packages or download external binaries without stating the exact package, version, and source and receiving explicit user confirmation.
 
 ## How It Works
@@ -56,6 +57,8 @@ Identify the engineering workflow, whether the operation is read-only or state-c
 | SAST, benchmarks & HTTP checks | `semgrep`, `hyperfine`, `hurl` | `semgrep scan --sarif`, `hyperfine --export-json <file>`, `hurl --json` |
 
 ### 2. Route to an agent-friendly CLI and bound output
+
+A database query or a benchmark can execute code and make writes. Inspect SQL, command arguments, configuration and executable paths before use. Never benchmark untrusted commands.
 
 Apply five invocation rules before executing any command:
 

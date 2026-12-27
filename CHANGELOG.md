@@ -38,6 +38,65 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.6.0] - 2026-12-27 - "From Research to Release"
+
+Check the evidence behind a decision, turn it into a dashboard or a video, and review what will go public. This release adds 31 skills and brings the catalog to 4,009 ([Research and its method](https://aaskills.tech/research/#methods)).
+
+### New skills
+
+- Check calculations and citations across documents with `general-review-kernel`. Compare dated release announcements with `contextdev-release-search` and review upgrades with `claude-code-breaking-changes`.
+- Convert saved conversations to local notes with `ai-chat-export-to-obsidian`, audit agent memory with `soul-check` and estimate tool usage from approved sessions with `antigravity-transcript-audit`.
+- Choose a visual direction from the 100 local design references in `100-looks`. Build a self-contained HTML dashboard with `artifact-renderer` or plan a narrated film with `awesome-video`.
+- Compare media costs before submitting a job with `flatkey-media`, `haryai-mcp` and `hotapi`. The video guide links to external rendering tools separately.
+- Select tools with structured output using `cli-for-agents`, diagnose link formatting offline with `message-link-rendering` and test checkout states with `saas-billing-ui-edge-cases`.
+- Review Solana data and unsigned quotes with `carbium-solana-api`. Evaluate simulated robot gaits and falls with `itwalks` using saved reports or a separately reviewed simulator.
+- Compare public job listings with `ats-job-hunter`, research company roles with `leadsets-decision-makers` and find public studio services and first-visit information with `mary4beauty`.
+- Review audience fit with `limecrawl-tiktok-creator-vetting`, `tiktok-shop-creator-research`, `instagram-reels-by-audio` and `online-community-research`.
+- Explore products and customer feedback with `cargurus-used-car-listings`, `regional-marketplace-product-research` and `etsy-review-research`. Trace shipment records with `us-import-supplier-research` and check potential naming conflicts with `uspto-trademark-screening`.
+- Preview a product listing with `rankinpublic-submit` and prepare or schedule approved social posts with `posttab-mcp`.
+
+### Improvements
+
+- Export a spreadsheet-safe CSV and check prior-art tables and citations in `paper-research`. The backport keeps existing topic folders and respects longer rate-limit pauses ([#3659](https://github.com/sickn33/agentic-awesome-skills/pull/3659)).
+- Distinguish incomplete court coverage in `romania-supplier-due-diligence` ([#3664](https://github.com/sickn33/agentic-awesome-skills/pull/3664)) and account for appended scoring passes in `inspect-ai-regression-check` ([#3643](https://github.com/sickn33/agentic-awesome-skills/pull/3643)).
+- Find the MakersMCP launch and press kits in the README's additional sources ([#3648](https://github.com/sickn33/agentic-awesome-skills/pull/3648)). The source register also distinguishes the initial imports of `approved-job-receipt` and `git-sync-push` from later adaptations.
+
+### Security and distribution
+
+- Updated four Fontsource families, Lucide React and Simple Icons in the `cinetic` kit. The canonical manifest and lockfile now agree on all six updates.
+- The Core review covers 3,534 skills with full content and 475 available for discovery only. Paid collectors, authenticated publishing and several workflows handling sensitive data remain discoverable by description.
+
+### Contributors
+
+- @wsqUsaqi537 ([#3633](https://github.com/sickn33/agentic-awesome-skills/pull/3633))
+- @abdumutalipabay0 ([#3639](https://github.com/sickn33/agentic-awesome-skills/pull/3639))
+- @Dikese411980 ([#3641](https://github.com/sickn33/agentic-awesome-skills/pull/3641))
+- @roli-lpci ([#3643](https://github.com/sickn33/agentic-awesome-skills/pull/3643))
+- @hilling-cybersec ([#3646](https://github.com/sickn33/agentic-awesome-skills/pull/3646))
+- @itsmodsiw ([#3647](https://github.com/sickn33/agentic-awesome-skills/pull/3647))
+- @EminBudak ([#3648](https://github.com/sickn33/agentic-awesome-skills/pull/3648))
+- @DataVoyantLab ([#3649](https://github.com/sickn33/agentic-awesome-skills/pull/3649))
+- @whereisdw ([#3658](https://github.com/sickn33/agentic-awesome-skills/pull/3658))
+- @justluan1 ([#3659](https://github.com/sickn33/agentic-awesome-skills/pull/3659))
+- @asveloper ([#3661](https://github.com/sickn33/agentic-awesome-skills/pull/3661))
+- @WooodHead ([#3662](https://github.com/sickn33/agentic-awesome-skills/pull/3662))
+- @AM-young-fun ([#3663](https://github.com/sickn33/agentic-awesome-skills/pull/3663))
+- @nocturntools ([#3664](https://github.com/sickn33/agentic-awesome-skills/pull/3664))
+- @deokgoo ([#3665](https://github.com/sickn33/agentic-awesome-skills/pull/3665))
+- @PerrinYong ([#3666](https://github.com/sickn33/agentic-awesome-skills/pull/3666))
+- @ishangautam7 ([#3667](https://github.com/sickn33/agentic-awesome-skills/pull/3667))
+- @ProstoAndriuha ([#3668](https://github.com/sickn33/agentic-awesome-skills/pull/3668))
+- @applecore2002-sketch ([#3669](https://github.com/sickn33/agentic-awesome-skills/pull/3669))
+- @mrvishal2k2 ([#3670](https://github.com/sickn33/agentic-awesome-skills/pull/3670))
+- @AstriaPortaOfficial ([#3671](https://github.com/sickn33/agentic-awesome-skills/pull/3671))
+- @NDilanka ([#3672](https://github.com/sickn33/agentic-awesome-skills/pull/3672))
+- @vanthienha199 ([#3673](https://github.com/sickn33/agentic-awesome-skills/pull/3673))
+- @khadinakbarlabs ([#3674](https://github.com/sickn33/agentic-awesome-skills/pull/3674))
+- @sonnet35 ([#3680](https://github.com/sickn33/agentic-awesome-skills/pull/3680))
+- @sunsiyuan ([#3681](https://github.com/sickn33/agentic-awesome-skills/pull/3681))
+- @Ceelog ([#3682](https://github.com/sickn33/agentic-awesome-skills/pull/3682))
+- @pnetcloud ([#3683](https://github.com/sickn33/agentic-awesome-skills/pull/3683))
+
 ## [23.5.0] - 2026-12-26 - "Check the Cost, Guard the Run"
 
 Audit spend, security, and local setups before executing remote work, and explore richer skill guides and comparisons across the web catalog. This release adds 11 skills for a total of 3,978 ([Research and its method](https://aaskills.tech/research/#methods)).

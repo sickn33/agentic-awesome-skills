@@ -279,6 +279,90 @@ class TestBuildBibCore(unittest.TestCase):
             self.assertTrue(ris_path.exists())
             self.assertEqual(ris_path.read_text(encoding="utf-8").count("ER  - "), 4)
 
+    def test_verify_report_rejects_forbidden_columns_placeholders_and_bad_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "paper-research"
+            topic_dir = out_dir / "rep-test"
+            exports_dir = topic_dir
+            exports_dir.mkdir(parents=True, exist_ok=True)
+            bib_path = exports_dir / "references.bib"
+            bib_path.write_text(
+                "@article{lovelace2025ground,\n"
+                "  title = {Grounded Citations},\n"
+                "  author = {Ada Lovelace},\n"
+                "  year = {2025}\n"
+                "}\n\n"
+                "% [RETRACTED]\n"
+                "@article{bad2024retracted,\n"
+                "  title = {Retracted Study},\n"
+                "  author = {Bad Author},\n"
+                "  year = {2024}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            bad_report = topic_dir / "bad_report.md"
+            bad_report.write_text(
+                "# Report\n\n"
+                "## 2. Closest Prior Art Comparison\n"
+                "| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Datasets / Benchmarks | Key Metrics | Overlap | Difference |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| `lovelace2025ground` | 2025 | `abstract-only` | rag | Verification | [NEEDS FULL-TEXT CHECK] | [NEEDS FULL-TEXT CHECK] | Direct | _Chưa phân tích_ |\n"
+                "| `ghost2026missing` | 2026 | `abstract-only` | rag | Unknown | - | - | None | - |\n"
+                "\nSee also \\cite{bad2024retracted}.\n",
+                encoding="utf-8",
+            )
+            res_bad = bb.verify_report(bad_report, bib_path)
+            self.assertFalse(res_bad["ok"])
+            self.assertIn("Datasets / Benchmarks", res_bad["forbidden_headers"])
+            self.assertIn("Key Metrics", res_bad["forbidden_headers"])
+            self.assertEqual(res_bad["fulltext_spam_cells"], 2)
+            self.assertIn("ghost2026missing", res_bad["missing_keys"])
+            self.assertIn("bad2024retracted", res_bad["retracted_cited"])
+            self.assertEqual(
+                bb.main(["--out-dir", str(out_dir), "--topic", "rep-test", "--verify-report", str(bad_report)]),
+                1,
+            )
+
+            good_report = topic_dir / "rep-test_report.md"
+            good_report.write_text(
+                "# Report\n\n"
+                "## 2. Closest Prior Art Comparison\n"
+                "| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Overlap with Proposed Idea | Concrete Difference |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n"
+                "| `lovelace2025ground` | 2025 | `abstract-only` | rag | Citation grounding | High overlap | No graph stage |\n",
+                encoding="utf-8",
+            )
+            res_good = bb.verify_report(good_report, bib_path)
+            self.assertTrue(res_good["ok"], res_good["errors"])
+            self.assertEqual(
+                bb.main(["--out-dir", str(out_dir), "--topic", "rep-test", "--verify-report", str(good_report)]),
+                0,
+            )
+
+    def test_export_csv_utf8_formula_and_retractions(self) -> None:
+        import csv
+        import io
+        entries = self._load_fixture_entries()
+        entries[0].title = ' =1+1, "café"'
+        entries[0].retracted = True
+        rows = list(csv.DictReader(io.StringIO(bb.render_csv(entries))))
+        self.assertEqual(rows[0]["title"], "'" + entries[0].title)
+        self.assertEqual(rows[0]["retracted"], "RETRACTED")
+        for value in ("+1+2", "-1+2", "\tHello", "\r@cmd", "  =1", "\ufeff @a"):
+            self.assertEqual(bb.sanitize_csv_cell(value), "'" + value)
+        self.assertEqual(bb.sanitize_csv_cell(-5), "-5")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "references.bib").write_text(
+                "@article{smith2025, title = {Title}, author = {Ada Smith}, year = {2025}}",
+                encoding="utf-8",
+            )
+            self.assertEqual(bb.main(["--out-dir", tmp, "--export-csv"]), 0)
+            raw = (out / "papers.csv").read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+            self.assertIn("smith2025", raw.decode("utf-8-sig"))
+
     def test_check_links_reports_ok_broken_and_missing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "paper-research"

@@ -3,7 +3,7 @@ name: limecrawl-tiktok-creator-vetting
 description: "Vet a TikTok creator before paying them: views per follower, engagement, consistency, comment quality, follower sample and audience country, as a red/amber/green scorecard with a verdict."
 category: marketing
 risk: critical
-source: community
+source: https://github.com/limecrawl/social-data-skills/tree/6c9f51c88f0e242447d7b73ce4f032807f46ce47/skills/tiktok-creator-vetting-scorecard
 source_repo: limecrawl/social-data-skills
 source_type: community
 date_added: "2026-12-26"
@@ -36,32 +36,30 @@ Disclosure: the API is a paid product made by the skill author (Limecrawl). Link
 
 - A Limecrawl API key in `LIMECRAWL_API_KEY` (100 free credits, no card, created by the user at https://limecrawl.com), or the Limecrawl MCP server (`https://api.limecrawl.com/mcp`, OAuth) connected in the client.
 - The creator's handle, the campaign's niche and its target country.
-- Network access. Every call sends the handle or video link to Limecrawl and spends credits: about 11 for one creator. Tell the user before a second creator or extra pages.
+- Network access. Every call sends the handle or video link to Limecrawl and spends credits: about 11 for one creator. Get approval for the exact account, audience scope and maximum credits before the first call or any additional spend. Use only a public business profile and aggregated observations. Stop for minors or ambiguous ownership.
 
-```bash
-lc() { curl -sS -G "https://api.limecrawl.com$1" -H "x-api-key: $LIMECRAWL_API_KEY" "${@:2}"; }
-```
-
-An answer with a `status_url` is still being collected: request that address (same header) until it returns `data`.
+Use the authorized MCP connector or a trusted HTTPS client with a fixed base of `https://api.limecrawl.com`. Send the key only in the `x-api-key` header via a secret binding. Reject redirects. For a pending response, parse its `status_url` and reject userinfo, unexpected ports, other origins and non-status paths. Poll only the documented status endpoint for this job, at most ten times within the approved budget. If uncertain, report pending and stop.
 
 ## How It Works
 
 ### 1. Read the creator (11 credits)
 
-```bash
-lc /v1/tiktok/profiles -d handle=<handle>                                                  # 1 credit
-lc /v1/tiktok/profiles/videos -d handle=<handle> -d sort_by=latest -d include_pinned=false # 1 credit, about 30 videos
-lc /v1/tiktok/audience -d handle=<handle>                                                  # 4 credits, follower countries
-lc /v1/tiktok/profiles/followers -d handle=<handle>                                        # 1 credit a page, read up to 2
-lc /v1/tiktok/videos/comments --data-urlencode "url=<video url>"                           # 1 credit each, 3 videos
-```
+Issue GET requests with encoded parameters. Confirm current pricing before use.
+
+| Endpoint | Parameters | Estimated credits |
+| --- | --- | --- |
+| `/v1/tiktok/profiles` | `handle` | 1 |
+| `/v1/tiktok/profiles/videos` | `handle`, latest first, exclude pinned | 1 |
+| `/v1/tiktok/audience` | `handle` | 4 |
+| `/v1/tiktok/profiles/followers` | `handle`, at most two pages | 1 per page |
+| `/v1/tiktok/videos/comments` | approved public video URL, up to three videos | 1 per video |
 
 For the second follower page, when there is one, send `cursor` with `pagination.next_cursor` from the first. For comments, take the three newest videos with at least 20 comments. Ignore videos younger than 3 days: their views are still growing.
 
 ### 2. Compute and show the working
 
 - Median views, and median views divided by followers.
-- Engagement per video: (likes + comments + shares) / views. Report the median.
+- Skip zero or missing view counts and report the excluded sample size. Engagement per video: (likes + comments + shares) / views. Report the median.
 - Consistency: flag one video that carries most of the views, or nearly the same engagement on every video.
 - Sponsored against organic: median views of videos marked #ad, #sponsored or "paid partnership" against the rest.
 - Comments: share that are only emoji or generic ("nice", "wow"), and accounts that comment on more than one of the three videos.

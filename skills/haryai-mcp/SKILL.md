@@ -56,7 +56,7 @@ For spoken lines, `time_script` (free) tells how long they take, so the clip is 
 3. Wait for an explicit yes to that maximum. A request to "make a video" is not approval of a price. Without a yes, stop and return the plan and the quote.
 4. If the model, size, length, count or references change, quote again and ask again.
 
-The server compares `max_cost_usd` with its own quote and does not start a job quoted above it. It is a check before the job starts. A model billed by tokens can settle slightly above or below its quote, so say that the quote is an estimate.
+The server compares `max_cost_usd` with its own quote and does not start a job quoted above it. It is a check before the job starts. A model billed by tokens can settle slightly above or below its quote, so say that the quote is an estimate. If the service cannot enforce the approved maximum, stop at the estimate. Never authorize an overage on the user’s behalf.
 
 ### 3. Submit once
 

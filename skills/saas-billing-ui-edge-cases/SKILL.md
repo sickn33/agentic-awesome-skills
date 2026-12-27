@@ -1,6 +1,6 @@
 ---
 name: saas-billing-ui-edge-cases
-description: "Audit and implement production SaaS checkout, dunning, proration, webhook verification, and cancel-retention UI edge cases in React TSX or Tailwind HTML."
+description: "Audit and implement production SaaS checkout, dunning, proration, payment confirmation, and cancel-retention UI edge cases in React TSX or Tailwind HTML."
 category: frontend
 technologies: [React, TypeScript, Tailwind CSS]
 risk: none
@@ -44,6 +44,7 @@ Inspect each billing component for the following concrete failure modes and flag
 1. **Double-submit lock and request timeout (`AbortController`)**
    - Verify the submit handler rejects re-entrant clicks while a checkout request is in flight (`if (busy) return;`).
    - Verify network requests enforce an explicit timeout (for example, 15 seconds via `AbortController` + `setTimeout` cleared in `finally`) and restore the button to an actionable retry state on timeout or error.
+   - A timeout can leave the server processing the original request. Reconcile its status before a retry and reuse the same server-side idempotency key for that action.
 2. **Browser Back-button (`bfcache`) reset (`pageshow`)**
    - When a user clicks Back from a hosted checkout page, browsers may restore the page from `bfcache` with `disabled={true}` and `"Redirecting..."` still frozen.
    - Listen to `window.addEventListener('pageshow', ...)` and reset loading/disabled state on restoration.
@@ -59,7 +60,7 @@ Inspect each billing component for the following concrete failure modes and flag
 7. **Invoice, refund, and empty/loading states**
    - Invoice and refund views must distinguish `paid`, `processing`, `refunded`, and `failed` states visually and textually, handle zero invoices cleanly, and provide downloadable/copyable reference IDs.
 8. **VAT / Tax ID input resilience**
-   - Normalize whitespace/punctuation before validation, distinguish `valid`, `invalid`, and `timeout` responses, and allow checkout to proceed or retry cleanly if a tax-lookup service times out.
+   - Normalize whitespace/punctuation before validation, distinguish `valid`, `invalid`, and `timeout` responses, and offer a retry on timeout. Defer eligibility and tax decisions to the backend.
 
 ### 3. Propose minimal fixes and verify
 

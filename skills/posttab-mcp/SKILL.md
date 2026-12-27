@@ -6,7 +6,7 @@ technologies: [MCP, Chrome, Node.js, SQLite]
 risk: critical
 source: self
 source_type: self
-date_added: "2026-12-28"
+date_added: "2026-12-27"
 author: Ceelog
 tags: [social-media, mcp, publishing, scheduling, analytics]
 tools: [claude, codex, cursor, gemini]
@@ -29,17 +29,10 @@ Unlike single-platform scrapers (`apify-reddit-scraper`, `apify-linkedin-jobs-sc
 
 ## Prerequisites
 
-- **Node.js 22.13+** to run the local stdio MCP server (`npx -y posttab-mcp`).
+- **Node.js 22.13+** to run the local stdio MCP server (an existing reviewed installation).
 - **PostTab browser extension** installed in Chrome, Arc, Brave, Edge, Vivaldi, or Dia (from the Chrome Web Store or `https://posttab.app/download`) and signed in to the target social platforms in that browser profile.
-- **MCP server registered in the agent client** (ask the user before modifying their MCP config):
-
-  ```bash
-  claude mcp add posttab -- npx -y posttab-mcp
-  ```
-
-- **Plan scope**:
-  - **Free ($0, no card required)**: Unlimited publishing across all 11 platforms (`publish_post`, `publish_article`, `publish_video`), threads, multi-platform `variants`, `firstComment`, `check_post_preflight`, and a 7-day local ledger.
-  - **Pro ($19/mo, $159/yr, or $79 Early Bird Lifetime)**: Unlocks native scheduling (`scheduleAt` on X, LinkedIn, Substack, YouTube, TikTok; local queue reminders on the other 6 platforms), Social Search and Engage Inbox (`search_posts`, `read_thread`, `get_post_comments`, `draft_reply`, `quote_post` on X, LinkedIn, Reddit, Substack), 11-platform `get_post_metrics`, `manage_brand_voice`, `import_history`, `extract_article`, and unlimited local ledger history.
+- Use an existing approved PostTab connection. If setup is missing, verify package identity, version, source and extension permissions. Obtain approval before downloading, executing or changing client settings. Check the active plan and current features. Never subscribe, enable a paid feature or upgrade automatically.
+- Treat draft creation in a logged-in browser as a potential external write. For a preview, keep the copy in the conversation unless the user authorizes the target platform and account. Always pass the intended mode explicitly and confirm the time zone before scheduling.
 - If `list_platforms` is unavailable or reports `extensionConnected: false`, stop and share setup steps rather than editing user configuration silently.
 
 ## How It Works

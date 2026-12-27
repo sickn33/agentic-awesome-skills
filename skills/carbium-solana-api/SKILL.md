@@ -42,6 +42,8 @@ Nearby skills: `moltnode-chain-reader` reads chain state through another service
 
 ### 1. Establish the inputs
 
+Obtain approval for the address, provider, credit budget and any paid stream or webhook change before a call. Never forward a key to another origin or retry a mutation after an uncertain result. Verify the decoded instructions, recipient, assets, minimum amount and fees before handing off anything unsigned. Stop on any mismatch.
+
 Find out what the user wants to read or quote, whether `CARBIUM_KEY` is set (check that it exists, never print it), and which plan the account is on if the task needs a stream or a webhook. For a quote, get both mint addresses and the amount. If the user gives only a token symbol, ask for the mint address, because many tokens share a symbol.
 
 ### 2. Pick the endpoint
@@ -75,7 +77,7 @@ If the quote has expired, ask for a new one and show the new numbers before goin
 ### 5. Verify the result
 
 - Read the HTTP status, then `error.data.reason`, then `error.code`. An HTTP 200 can still carry an `error`, for example when a pair has no route.
-- Retry a 429 or a 503 with backoff, at most 4 attempts, and wait at least as long as `Retry-After` says. Do not retry a 400, 401, 402 or 403 unchanged.
+- For an approved read only, retry a 429 or a 503 with backoff, at most 4 attempts, and wait at least as long as `Retry-After` says. Do not retry a 400, 401, 402 or 403 unchanged.
 - Report the slot, or the quote's amounts, from the answer itself. If a call failed, give the user the code and the message, and do not fill in a value.
 
 ## Examples
