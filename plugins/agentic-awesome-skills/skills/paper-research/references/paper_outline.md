@@ -33,18 +33,15 @@ Use this structure when evaluating a user's research idea against retrieved lite
 - **Key Risk:** <Biggest threat to novelty or empirical validity>
 
 ## 2. Closest Prior Art Comparison
-| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Datasets / Testbeds | Key Metrics / Findings | Overlap with Proposed Idea | Concrete Difference |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `key2024word` | 2024 | `full-text` / `abstract-only` | ... | ... | ... | ... | ... | ... |
+| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Overlap with Proposed Idea | Concrete Difference |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `key2024word` | 2024 | `full-text` / `abstract-only` | ... | ... | ... | ... |
 
-> **3-Tier Extraction Rule for `Datasets / Testbeds` & `Key Metrics / Findings` (Zero Fabrication):**
-> 1. **`full-text` rows (arXiv HTML5 `paper-research/fulltext/<cite_key>.md` or inspected PDF):** Read the Experimental Setup / Results sections directly and populate exact verified datasets/testbeds, baselines, and quantitative metrics.
-> 2. **`abstract-only` rows:** Extract any dataset, hardware/simulation testbed, or metric **explicitly stated in the abstract** (append `(abstract)` to preserve provenance). For survey/review or theoretical proof papers where benchmarks do not apply, write `N/A (Survey)` or `N/A (Theoretical proof)`.
-> 3. **Use `[NEEDS FULL-TEXT CHECK]` ONLY** when an empirical `abstract-only` paper genuinely omits testbed details or quantitative metrics in its abstract — never spam it on surveys, theory proofs, or facts already present in the abstract.
+> **Schema Lock (Mandatory — Checked by `--verify-report`):** Keep **exact 7 columns** above. **DO NOT** add extra benchmark or metrics columns to this table, and **DO NOT** spam `[NEEDS FULL-TEXT CHECK]` in table cells. Mention specific datasets or metrics **only in the prose `Landscape Synthesis` below** when explicitly verified in retrieved abstracts or `paper-research/<topic-slug>/fulltext/<cite_key>.md`.
 
 ## 3. Landscape Synthesis
 - **Dominant Approaches:** Group retrieved papers into 2-4 methodological families, citing real keys (`\cite{...}` or `[Author, Year]`).
-- **Common Benchmarks & Evaluation Protocols:** Summarize datasets, baselines, and metrics actually mentioned in retrieved abstracts/metadata. Mark missing details as `[NEEDS FULL-TEXT CHECK]`.
+- **Evaluation Context (Verified Only):** Summarize datasets, baselines, or metrics explicitly stated in retrieved abstracts or `fulltext/<cite_key>.md` (omit unverified numbers rather than guessing).
 - **Recurring Limitations in Prior Work:** List explicit failure modes, assumptions, or scalability limits across retrieved works.
 
 ## 4. Identified Research Gaps & Recommended Positioning
@@ -153,7 +150,7 @@ Run through every gate before declaring a draft ready:
 
 ### 2. Khung `paper-research/novelty_report.md`
 1. **Kết luận độ mới (Executive Novelty Verdict):** Mức độ trùng lặp (`High` / `Moderate` / `Low` / `Inconclusive`), điểm khác biệt cốt lõi và rủi ro chính.
-2. **Bảng so sánh các bài gần nhất (Closest Prior Art):** `Cite Key`, `Year`, `Source Scope`, `Topic/Tag`, phương pháp, `Datasets / Testbeds`, `Key Metrics / Findings`, điểm trùng & khác biệt. Áp dụng quy tắc 3 mức: (1) bài `full-text` đọc trực tiếp mục thực nghiệm trong `fulltext/<cite_key>.md` để lấy số liệu thật; (2) bài `abstract-only` trích rõ testbed/kết quả có nêu trong abstract kèm `(từ abstract)`, hoặc ghi `N/A (Survey / Lý thuyết)` với bài tổng quan/chứng minh; (3) chỉ ghi `[NEEDS FULL-TEXT CHECK]` khi là bài thực nghiệm mà abstract thật sự không nêu số liệu/testbed.
+2. **Bảng so sánh các bài gần nhất (Closest Prior Art Comparison):** Cố định đúng **7 cột** (bị kiểm tra cơ học bởi `--verify-report`): `| Cite Key | Year | Source Scope | Topic/Tag | Core Method | Overlap with Proposed Idea | Concrete Difference |` (hoặc nhãn tiếng Việt tương ứng đúng 7 cột). **Tuyệt đối không** thêm cột bổ sung ngoài 7 cột này và không rải `[NEEDS FULL-TEXT CHECK]` trong ô bảng; chỉ nêu số liệu trong phần tổng quan khi đã xác minh từ `fulltext/<cite_key>.md` hoặc abstract.
 3. **Tổng quan bối cảnh (Landscape Synthesis):** Nhóm phương pháp chủ đạo, benchmark phổ biến và hạn chế lặp lại.
 4. **Khoảng trống nghiên cứu & đề xuất định vị (Research Gaps):** 2–4 hướng cải tiến cụ thể gắn với bằng chứng thực tế.
 5. **Lưu ý kiểm chứng & Danh mục tham khảo chuẩn IEEE.**

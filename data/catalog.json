@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T18:04:34.000Z",
-  "total": 3978,
+  "generatedAt": "2026-12-27T19:11:40.000Z",
+  "total": 4009,
   "technologyLabels": {
     "1human": "1human",
     "1vr": "1VR",
@@ -63,6 +63,7 @@
     "alembic": "Alembic",
     "alexa": "Amazon Alexa",
     "algolia": "Algolia",
+    "aliexpress": "AliExpress",
     "allure": "Allure Report",
     "alpha-vantage": "Alpha Vantage",
     "alphasift": "AlphaSift",
@@ -121,6 +122,7 @@
     "arm64": "Arm64",
     "arrow": "Apache Arrow",
     "arrowspace": "ArrowSpace",
+    "artifact-renderer": "Artifact Renderer",
     "arxiv": "arXiv",
     "asana": "Asana",
     "asha-arena": "Asha Arena",
@@ -146,6 +148,7 @@
     "avalonia": "Avalonia UI",
     "avro": "Apache Avro",
     "awesome-tools": "Awesome Tools",
+    "awesome-video": "Awesome Video",
     "aws": "AWS",
     "aws-cdk": "AWS CDK",
     "aws-cli": "AWS CLI",
@@ -296,10 +299,12 @@
     "canva": "Canva",
     "canvas": "Canvas API",
     "capturekit": "CaptureKit",
+    "carbium": "Carbium",
     "carbonmark": "Carbonmark",
     "career-ops": "Career Ops",
     "carejobs-now": "CareJobs.Now",
     "cargo": "Cargo",
+    "cargurus": "CarGurus",
     "cassandra": "Apache Cassandra",
     "cats-effect": "Cats Effect",
     "ccc": "ccc",
@@ -373,6 +378,7 @@
     "computer-use-mini": "computer-use-mini",
     "conductor": "Conductor",
     "confluence": "Confluence",
+    "context-dev": "Context.dev",
     "context7": "Context7",
     "continue": "Continue",
     "conventional-commits": "Conventional Commits",
@@ -579,6 +585,7 @@
     "fitbit": "Fitbit",
     "flac": "FLAC",
     "flate2": "flate2",
+    "flatkey": "Flatkey",
     "flatpak": "Flatpak",
     "fliggy": "Fliggy",
     "floo": "Floo",
@@ -631,6 +638,7 @@
     "github": "GitHub",
     "github-actions": "GitHub Actions",
     "github-advisory-database": "GitHub Advisory Database",
+    "github-cli": "GitHub CLI",
     "github-copilot": "GitHub Copilot",
     "gitlab": "GitLab",
     "gitlab-ci": "GitLab CI/CD",
@@ -704,6 +712,7 @@
     "haproxy": "HAProxy",
     "hardhat": "Hardhat",
     "harmonyos": "HarmonyOS",
+    "haryai": "HaryAI",
     "hasdata": "HasData",
     "hashcat": "Hashcat",
     "hashicorp-vault": "HashiCorp Vault",
@@ -725,6 +734,7 @@
     "homebrew": "Homebrew",
     "hono": "Hono",
     "hostpartyplay": "HostPartyPlay",
+    "hotapi": "HotAPI",
     "hreflang": "hreflang",
     "hsqldb": "HSQLDB",
     "html": "HTML",
@@ -740,6 +750,7 @@
     "hydra": "Hydra",
     "hyper-elements": "Hyper Elements",
     "hyperexecute": "HyperExecute",
+    "hyperfine": "Hyperfine",
     "hyperframes": "HyperFrames",
     "hyperliquid": "Hyperliquid",
     "hypothesis": "Hypothesis",
@@ -759,6 +770,7 @@
     "imagera": "Imagera",
     "imessage": "iMessage",
     "immunefi": "Immunefi",
+    "importyeti": "ImportYeti",
     "inertia": "Inertia.js",
     "infracircle": "Infracircle",
     "ink": "Ink",
@@ -778,6 +790,7 @@
     "iso-27001": "ISO/IEC 27001",
     "istio": "Istio",
     "itch-io": "itch.io",
+    "itwalks": "itwalks",
     "jadx": "jadx",
     "jaeger": "Jaeger",
     "jarbird": "JarBird",
@@ -808,6 +821,7 @@
     "jsp": "JSP",
     "jtag": "JTAG",
     "julia": "Julia",
+    "jumia": "Jumia",
     "junit": "JUnit",
     "jwt": "JWT",
     "k6": "k6",
@@ -848,6 +862,7 @@
     "ldap": "LDAP",
     "ldcad": "LDCad",
     "ldraw": "LDraw",
+    "leadsets": "Leadsets",
     "leaflow": "Leaflow",
     "lenet": "LeNet",
     "lenis": "Lenis",
@@ -867,6 +882,7 @@
     "lightning-network": "Lightning Network",
     "lightspeed": "Lightspeed",
     "lightweight-charts": "Lightweight Charts",
+    "limecrawl": "Limecrawl",
     "linear": "Linear",
     "linkdigest": "LinkDigest",
     "linkdr": "LinkDR",
@@ -942,6 +958,7 @@
     "mediabunny": "Mediabunny",
     "meituan": "Meituan",
     "memories-ai": "Memories.ai",
+    "mercado-libre": "Mercado Libre",
     "mercury": "Mercury",
     "mermaid": "Mermaid",
     "mesh": "MeSH",
@@ -1009,6 +1026,8 @@
     "mqtt": "MQTT",
     "muapi": "MuAPI",
     "mui": "MUI",
+    "mujoco": "MuJoCo",
+    "myntra": "Myntra",
     "mysql": "MySQL",
     "n8n": "n8n",
     "nameio": "NameIO",
@@ -1208,6 +1227,7 @@
     "posthog": "PostHog",
     "postman": "Postman",
     "postmark": "Postmark",
+    "posttab": "PostTab",
     "powerpoint": "Microsoft PowerPoint",
     "powershell": "PowerShell",
     "ppl": "ppl",
@@ -1265,6 +1285,7 @@
     "radix-ui": "Radix UI",
     "ragas": "Ragas",
     "rails": "Ruby on Rails",
+    "rankinpublic": "RankInPublic",
     "rasterio": "Rasterio",
     "rayden-ui": "Rayden UI",
     "rayon": "Rayon",
@@ -1304,6 +1325,7 @@
     "rexphone": "RexPhone",
     "rhino": "Rhino",
     "riffkit": "Riffkit",
+    "ripgrep": "ripgrep",
     "ris": "RIS",
     "rizamo": "Rizamo",
     "robinhood-chain": "Robinhood Chain",
@@ -1395,11 +1417,13 @@
     "shapely": "Shapely",
     "shapers": "Shapers",
     "sharepoint": "Microsoft SharePoint",
+    "shein": "SHEIN",
     "shellcheck": "ShellCheck",
     "sherpa-onnx": "sherpa-onnx",
     "shifty": "Shifty",
     "shipvela": "Shipvela",
     "shodan": "Shodan",
+    "shopee": "Shopee",
     "shopify": "Shopify",
     "shopify-cli": "Shopify CLI",
     "shuffle": "Shuffle",
@@ -1410,6 +1434,7 @@
     "silent-exchange": "Silent.Exchange",
     "silicon-cafe": "Silicon Café",
     "sketchup": "SketchUp",
+    "skill-savings-tracker": "Skill Savings Tracker",
     "skillchk": "skillchk",
     "skipcalls": "SkipCalls",
     "skyvern": "Skyvern",
@@ -1554,12 +1579,14 @@
     "thymeleaf": "Thymeleaf",
     "tianji-ziwei": "Tianji Ziwei",
     "tiktok": "TikTok",
+    "tiktok-shop": "TikTok Shop",
     "time-machine": "Time Machine",
     "timemoat": "TimeMoat",
     "timpush": "TIMPush",
     "tinyfish": "TinyFish",
     "tivrin": "Tivrin",
     "tls": "TLS",
+    "tmall": "Tmall",
     "tmux": "tmux",
     "todoist": "Todoist",
     "tokenwise": "Tokenwise",
@@ -1632,10 +1659,12 @@
     "unsplash": "Unsplash",
     "upstash": "Upstash",
     "upstash-ratelimit": "Upstash Ratelimit",
+    "urdf": "URDF",
     "urp": "Unity URP",
     "usd": "USD",
     "usdc": "USDC",
     "usps": "USPS",
+    "uspto": "USPTO",
     "utf-8": "UTF-8",
     "uv": "uv",
     "uxkin": "UXKIN",
@@ -1664,6 +1693,7 @@
     "vitepress": "VitePress",
     "vitest": "Vitest",
     "vizcom": "Vizcom",
+    "vk": "VK",
     "vllm": "vLLM",
     "vmware": "VMware",
     "vnet": "Azure Virtual Network",
@@ -1722,6 +1752,7 @@
     "wordpress": "WordPress",
     "workable": "Workable",
     "workbox": "Workbox",
+    "workday": "Workday",
     "workorai": "WorkorAI",
     "worktable": "Worktable",
     "wp-cli": "WP-CLI",
@@ -1794,21 +1825,28 @@
     "azure-vms": "azure-virtual-machines",
     "c-plus-plus": "cpp",
     "c-sharp": "csharp",
+    "contextdev": "context-dev",
     "cosmos-db": "azure-cosmos-db",
     "gcp": "google-cloud",
+    "gh-cli": "github-cli",
     "golang": "go",
+    "haryai-mcp": "haryai",
     "integromat": "make",
     "js": "javascript",
     "k8s": "kubernetes",
     "kdp": "amazon-kdp",
     "key-vault": "azure-key-vault",
+    "leadsets-mcp": "leadsets",
+    "mercadolibre": "mercado-libre",
     "microsoft-azure": "azure",
     "passkey": "passkeys",
     "postgres": "postgresql",
+    "posttab-mcp": "posttab",
     "react-query": "tanstack-query",
     "reactjs": "react",
     "s3": "aws-s3",
     "tailwind": "tailwindcss",
+    "tiktokshop": "tiktok-shop",
     "ts": "typescript",
     "wasm": "webassembly",
     "web-authentication": "webauthn"
@@ -1912,6 +1950,44 @@
         "ia"
       ],
       "path": "skills/10-andruia-skill-smith/SKILL.md"
+    },
+    {
+      "id": "100-looks",
+      "canonical_id": "100-looks",
+      "name": "100-looks",
+      "description": "Give an app or web page one of 100 finished looks, each a DESIGN.md drawn from an everyday object. Use when the user asks for a style, theme or DESIGN.md, or says a UI looks generic.",
+      "category": "design",
+      "risk": "critical",
+      "source": "https://github.com/vanthienha199/one-app-100-looks/tree/407a7558baa2121ca7af92d35cf86327c1a9e7db/plugins/100-looks/skills/100-looks",
+      "source_type": "community",
+      "source_repo": "vanthienha199/one-app-100-looks",
+      "license": "MIT",
+      "license_source": "https://github.com/vanthienha199/one-app-100-looks/blob/407a7558baa2121ca7af92d35cf86327c1a9e7db/LICENSE",
+      "technologies": [
+        "css"
+      ],
+      "tags": [
+        "design",
+        "design-md",
+        "design-tokens",
+        "themes",
+        "ui"
+      ],
+      "triggers": [
+        "design",
+        "design-md",
+        "design-tokens",
+        "themes",
+        "ui",
+        "100",
+        "looks",
+        "give",
+        "app",
+        "web",
+        "page",
+        "one"
+      ],
+      "path": "skills/100-looks/SKILL.md"
     },
     {
       "id": "20-andruia-niche-intelligence",
@@ -5765,6 +5841,47 @@
       "path": "skills/ai-blog-intro-writer/SKILL.md"
     },
     {
+      "id": "ai-chat-export-to-obsidian",
+      "canonical_id": "ai-chat-export-to-obsidian",
+      "name": "ai-chat-export-to-obsidian",
+      "description": "Convert official ChatGPT and Claude JSON exports into clean Obsidian Markdown notes with YAML frontmatter and an INDEX.md, offline using Python stdlib.",
+      "category": "knowledge-management",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "technologies": [
+        "chatgpt",
+        "claude",
+        "json",
+        "markdown",
+        "obsidian",
+        "python"
+      ],
+      "tags": [
+        "obsidian",
+        "chatgpt",
+        "claude",
+        "markdown",
+        "export"
+      ],
+      "triggers": [
+        "obsidian",
+        "chatgpt",
+        "claude",
+        "markdown",
+        "export",
+        "ai",
+        "chat",
+        "convert",
+        "official",
+        "json",
+        "exports",
+        "clean"
+      ],
+      "path": "skills/ai-chat-export-to-obsidian/SKILL.md"
+    },
+    {
       "id": "ai-cli-doctor",
       "canonical_id": "ai-cli-doctor",
       "name": "ai-cli-doctor",
@@ -9319,6 +9436,47 @@
       "path": "skills/antigravity-skill-orchestrator/SKILL.md"
     },
     {
+      "id": "antigravity-transcript-audit",
+      "canonical_id": "antigravity-transcript-audit",
+      "name": "antigravity-transcript-audit",
+      "description": "Audit local Google Antigravity transcript.jsonl session logs for token usage, batched tool round-trips, conservative USD savings, before/after A/B comparisons, and context bloat diagnostics.",
+      "category": "agent-evaluation",
+      "risk": "critical",
+      "source": "https://github.com/ProstoAndriuha/skill-savings-tracker/tree/7bfc8689bbbbf5755a906a9144d6080fb5af6ae3",
+      "source_type": "community",
+      "source_repo": "ProstoAndriuha/skill-savings-tracker",
+      "license": "MIT",
+      "license_source": "https://github.com/ProstoAndriuha/skill-savings-tracker/blob/7bfc8689bbbbf5755a906a9144d6080fb5af6ae3/LICENSE",
+      "technologies": [
+        "antigravity",
+        "nodejs",
+        "skill-savings-tracker"
+      ],
+      "tags": [
+        "antigravity",
+        "token-audit",
+        "transcript",
+        "cost-tracking",
+        "context-optimization",
+        "analytics"
+      ],
+      "triggers": [
+        "antigravity",
+        "token-audit",
+        "transcript",
+        "cost-tracking",
+        "context-optimization",
+        "analytics",
+        "audit",
+        "local",
+        "google",
+        "jsonl",
+        "session",
+        "logs"
+      ],
+      "path": "skills/antigravity-transcript-audit/SKILL.md"
+    },
+    {
       "id": "antigravity-workflows",
       "canonical_id": "antigravity-workflows",
       "name": "antigravity-workflows",
@@ -11771,6 +11929,48 @@
       "path": "skills/article-illustrations/SKILL.md"
     },
     {
+      "id": "artifact-renderer",
+      "canonical_id": "artifact-renderer",
+      "name": "artifact-renderer",
+      "description": "Build a shareable dashboard or static HTML report artifact from a declarative JSON spec, validated at build time into one self-contained file.",
+      "category": "analytics",
+      "risk": "critical",
+      "source": "https://github.com/deokgoo/artifact-renderer",
+      "source_type": "community",
+      "source_repo": "deokgoo/artifact-renderer",
+      "license": "MIT",
+      "license_source": "https://github.com/deokgoo/artifact-renderer/blob/3f333327cd407afbac048ca7db76afdd38111817/LICENSE",
+      "technologies": [
+        "artifact-renderer",
+        "html",
+        "json",
+        "nodejs"
+      ],
+      "tags": [
+        "artifact",
+        "dashboard",
+        "static-html",
+        "report",
+        "json-spec",
+        "data-visualization"
+      ],
+      "triggers": [
+        "artifact",
+        "dashboard",
+        "static-html",
+        "report",
+        "json-spec",
+        "data-visualization",
+        "renderer",
+        "shareable",
+        "static",
+        "html",
+        "declarative",
+        "json"
+      ],
+      "path": "skills/artifact-renderer/SKILL.md"
+    },
+    {
       "id": "artifact-yylo",
       "canonical_id": "artifact-yylo",
       "name": "artifact-yylo",
@@ -12717,6 +12917,48 @@
       "path": "skills/atlas-ledger/SKILL.md"
     },
     {
+      "id": "ats-job-hunter",
+      "canonical_id": "ats-job-hunter",
+      "name": "ats-job-hunter",
+      "description": "Run a conversational 4-stage job search across 46 public employer ATS feeds with direct apply links; use the pinned upstream CLI for live scraping.",
+      "category": "career-jobs",
+      "risk": "critical",
+      "source": "https://github.com/mrvishal2k2/ats-job-hunter",
+      "source_type": "community",
+      "source_repo": "mrvishal2k2/ats-job-hunter",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/mrvishal2k2/ats-job-hunter/blob/82ca2c38458cd2fd5d26f301f15da4d576beb4c8/LICENSE",
+      "technologies": [
+        "ashby",
+        "greenhouse",
+        "lever",
+        "python",
+        "workday"
+      ],
+      "tags": [
+        "job-search",
+        "ats",
+        "career",
+        "recruiting",
+        "scraping"
+      ],
+      "triggers": [
+        "job-search",
+        "ats",
+        "career",
+        "recruiting",
+        "scraping",
+        "job",
+        "hunter",
+        "run",
+        "conversational",
+        "stage",
+        "search",
+        "46"
+      ],
+      "path": "skills/ats-job-hunter/SKILL.md"
+    },
+    {
       "id": "attack-chain",
       "canonical_id": "attack-chain",
       "name": "attack-chain",
@@ -13648,6 +13890,48 @@
         "review"
       ],
       "path": "skills/awesome-tools/SKILL.md"
+    },
+    {
+      "id": "awesome-video",
+      "canonical_id": "awesome-video",
+      "name": "awesome-video",
+      "description": "Make a finished video (MP4) from code on the user's machine: launch films, explainers, demos, shorts, animated charts, or cuts of real footage.",
+      "category": "video",
+      "risk": "critical",
+      "source": "https://github.com/awesome-video-skills/awesome-video-skills/tree/a68b235570dc71168af3ea5c4b4944a54a2c2ac5/skills/awesome-video",
+      "source_type": "community",
+      "source_repo": "awesome-video-skills/awesome-video-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/awesome-video-skills/awesome-video-skills/blob/a68b235570dc71168af3ea5c4b4944a54a2c2ac5/LICENSE",
+      "technologies": [
+        "awesome-video",
+        "ffmpeg",
+        "html",
+        "javascript",
+        "playwright"
+      ],
+      "tags": [
+        "video",
+        "motion-design",
+        "animation",
+        "launch-video",
+        "sound"
+      ],
+      "triggers": [
+        "video",
+        "motion-design",
+        "animation",
+        "launch-video",
+        "sound",
+        "awesome",
+        "finished",
+        "mp4",
+        "code",
+        "user",
+        "machine",
+        "launch"
+      ],
+      "path": "skills/awesome-video/SKILL.md"
     },
     {
       "id": "aws-agentic-ai",
@@ -29522,6 +29806,49 @@
       "path": "skills/capturekit-mcp/SKILL.md"
     },
     {
+      "id": "carbium-solana-api",
+      "canonical_id": "carbium-solana-api",
+      "name": "carbium-solana-api",
+      "description": "Use Carbium's Solana mainnet API: JSON-RPC, DAS, WebSocket, Yellowstone gRPC, webhooks and swap quotes that return unsigned transactions. Use when an app reads Solana data or needs a quote.",
+      "category": "blockchain",
+      "risk": "critical",
+      "source": "https://github.com/carbium-sh/skills/tree/9370492583f4f20236c09ececbb6aeee906d5963/plugins/carbium/skills/carbium-solana-api",
+      "source_type": "official",
+      "source_repo": "carbium-sh/skills",
+      "license": "MIT",
+      "license_source": "https://github.com/carbium-sh/skills/blob/9370492583f4f20236c09ececbb6aeee906d5963/LICENSE",
+      "technologies": [
+        "carbium",
+        "grpc",
+        "json-rpc",
+        "solana",
+        "websocket"
+      ],
+      "tags": [
+        "solana",
+        "rpc",
+        "das",
+        "websocket",
+        "grpc",
+        "webhooks"
+      ],
+      "triggers": [
+        "solana",
+        "rpc",
+        "das",
+        "websocket",
+        "grpc",
+        "webhooks",
+        "carbium",
+        "api",
+        "mainnet",
+        "json",
+        "yellowstone",
+        "swap"
+      ],
+      "path": "skills/carbium-solana-api/SKILL.md"
+    },
+    {
       "id": "carbonmark-carbon-retirement",
       "canonical_id": "carbonmark-carbon-retirement",
       "name": "carbonmark-carbon-retirement",
@@ -29627,6 +29954,44 @@
         "offers"
       ],
       "path": "skills/career-ops/SKILL.md"
+    },
+    {
+      "id": "cargurus-used-car-listings",
+      "canonical_id": "cargurus-used-car-listings",
+      "name": "cargurus-used-car-listings",
+      "description": "Collect CarGurus used-car listings in the US, Canada and UK by make, model and location, with price, mileage, deal rating and VIN. Use for used-car price research.",
+      "category": "market-research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "cargurus"
+      ],
+      "tags": [
+        "cargurus",
+        "used-cars",
+        "vehicles",
+        "price-research",
+        "market-research",
+        "apify"
+      ],
+      "triggers": [
+        "cargurus",
+        "used-cars",
+        "vehicles",
+        "price-research",
+        "market-research",
+        "apify",
+        "used",
+        "car",
+        "listings",
+        "collect",
+        "us",
+        "canada"
+      ],
+      "path": "skills/cargurus-used-car-listings/SKILL.md"
     },
     {
       "id": "carrier-relationship-management",
@@ -31293,6 +31658,43 @@
       "path": "skills/claude-api/SKILL.md"
     },
     {
+      "id": "claude-code-breaking-changes",
+      "canonical_id": "claude-code-breaking-changes",
+      "name": "claude-code-breaking-changes",
+      "description": "Review a community index of Claude Code breaking changes, removals, and changed defaults between your installed version and latest release before upgrading.",
+      "category": "developer-tools",
+      "risk": "safe",
+      "source": "https://github.com/whereisdw/claude-code-breaking-changes/tree/0863b00d644efd34434a4f7bab8f9d0c5991a994/skills/breaking-changes-check",
+      "source_type": "community",
+      "source_repo": "whereisdw/claude-code-breaking-changes",
+      "license": "MIT",
+      "license_source": "https://github.com/whereisdw/claude-code-breaking-changes/blob/0863b00d644efd34434a4f7bab8f9d0c5991a994/LICENSE",
+      "technologies": [
+        "claude-code"
+      ],
+      "tags": [
+        "claude-code",
+        "breaking-changes",
+        "release-notes",
+        "upgrade"
+      ],
+      "triggers": [
+        "claude-code",
+        "breaking-changes",
+        "release-notes",
+        "upgrade",
+        "claude",
+        "code",
+        "breaking",
+        "changes",
+        "review",
+        "community",
+        "index",
+        "removals"
+      ],
+      "path": "skills/claude-code-breaking-changes/SKILL.md"
+    },
+    {
       "id": "claude-code-expert",
       "canonical_id": "claude-code-expert",
       "name": "claude-code-expert",
@@ -31928,6 +32330,53 @@
         "does"
       ],
       "path": "skills/clerk-production/SKILL.md"
+    },
+    {
+      "id": "cli-for-agents",
+      "canonical_id": "cli-for-agents",
+      "name": "cli-for-agents",
+      "description": "Select and invoke structured (--json), non-interactive, output-bounded CLI tools across eight software engineering workflows instead of scraping TTY text.",
+      "category": "agent-tooling",
+      "risk": "safe",
+      "source": "https://github.com/PerrinYong/awesome-cli-for-agents",
+      "source_type": "community",
+      "source_repo": "PerrinYong/awesome-cli-for-agents",
+      "license": "MIT",
+      "license_source": "https://github.com/PerrinYong/awesome-cli-for-agents/blob/c655ebcc7bf43344b799e68082a76749d9a866c9/skills/cli-for-agents/LICENSE",
+      "technologies": [
+        "ast-grep",
+        "duckdb",
+        "github-cli",
+        "hyperfine",
+        "json",
+        "ripgrep",
+        "sarif",
+        "semgrep",
+        "sh"
+      ],
+      "tags": [
+        "cli",
+        "agent-tooling",
+        "structured-output",
+        "json",
+        "headless",
+        "developer-tools"
+      ],
+      "triggers": [
+        "cli",
+        "agent-tooling",
+        "structured-output",
+        "json",
+        "headless",
+        "developer-tools",
+        "agents",
+        "select",
+        "invoke",
+        "structured",
+        "non",
+        "interactive"
+      ],
+      "path": "skills/cli-for-agents/SKILL.md"
     },
     {
       "id": "clickup-automation",
@@ -36525,6 +36974,42 @@
         "used"
       ],
       "path": "skills/context7-auto-research/SKILL.md"
+    },
+    {
+      "id": "contextdev-release-search",
+      "canonical_id": "contextdev-release-search",
+      "name": "contextdev-release-search",
+      "description": "Use when the user chooses Context.dev to check a software release against dated announcements on approved project sites in a specific language.",
+      "category": "research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "CC-BY-4.0",
+      "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/c7653760d6f391bbca379131ddd414360d3a27c9/LICENSE-CONTENT",
+      "technologies": [
+        "context-dev",
+        "nodejs"
+      ],
+      "tags": [
+        "web-search",
+        "release-notes",
+        "citations"
+      ],
+      "triggers": [
+        "web-search",
+        "release-notes",
+        "citations",
+        "contextdev",
+        "release",
+        "search",
+        "user",
+        "chooses",
+        "context",
+        "dev",
+        "check",
+        "software"
+      ],
+      "path": "skills/contextdev-release-search/SKILL.md"
     },
     {
       "id": "contract-document-renewal",
@@ -50275,6 +50760,44 @@
       "path": "skills/ethical-hacking-methodology/SKILL.md"
     },
     {
+      "id": "etsy-review-research",
+      "canonical_id": "etsy-review-research",
+      "name": "etsy-review-research",
+      "description": "Collect customer review text for Etsy listings or shops, with star rating, date and seller replies. Use for product feedback or competitor review analysis.",
+      "category": "market-research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "etsy"
+      ],
+      "tags": [
+        "etsy",
+        "reviews",
+        "customer-feedback",
+        "competitor-research",
+        "ecommerce",
+        "apify"
+      ],
+      "triggers": [
+        "etsy",
+        "reviews",
+        "customer-feedback",
+        "competitor-research",
+        "ecommerce",
+        "apify",
+        "review",
+        "research",
+        "collect",
+        "customer",
+        "text",
+        "listings"
+      ],
+      "path": "skills/etsy-review-research/SKILL.md"
+    },
+    {
       "id": "etsy-search-listings",
       "canonical_id": "etsy-search-listings",
       "name": "etsy-search-listings",
@@ -54112,6 +54635,45 @@
       "path": "skills/flash-compare/SKILL.md"
     },
     {
+      "id": "flatkey-media",
+      "canonical_id": "flatkey-media",
+      "name": "flatkey-media",
+      "description": "Plan, price, generate and check images, animated GIFs and short AI videos with the Flatkey CLI. Use when the user wants the cost and a free preview before paying.",
+      "category": "images",
+      "risk": "critical",
+      "source": "https://github.com/flatkey-ai/flatkey-cli/tree/9bc54c6d7a5b1a711fb7ec7e58fd68c7a40b2be0/skills/flatkey-media",
+      "source_type": "official",
+      "source_repo": "flatkey-ai/flatkey-cli",
+      "license": "MIT",
+      "license_source": "https://github.com/flatkey-ai/flatkey-cli/blob/9bc54c6d7a5b1a711fb7ec7e58fd68c7a40b2be0/LICENSE",
+      "technologies": [
+        "ffmpeg",
+        "flatkey"
+      ],
+      "tags": [
+        "flatkey",
+        "image-generation",
+        "video-generation",
+        "animated-gif",
+        "cli"
+      ],
+      "triggers": [
+        "flatkey",
+        "image-generation",
+        "video-generation",
+        "animated-gif",
+        "cli",
+        "media",
+        "plan",
+        "price",
+        "generate",
+        "check",
+        "images",
+        "animated"
+      ],
+      "path": "skills/flatkey-media/SKILL.md"
+    },
+    {
       "id": "flatpak-exported-desktop-artifact-audit",
       "canonical_id": "flatpak-exported-desktop-artifact-audit",
       "name": "flatpak-exported-desktop-artifact-audit",
@@ -57877,6 +58439,41 @@
         "review"
       ],
       "path": "skills/gemlatch-delegate/SKILL.md"
+    },
+    {
+      "id": "general-review-kernel",
+      "canonical_id": "general-review-kernel",
+      "name": "general-review-kernel",
+      "description": "Reconcile calculations, citations and conflicting claims across documents with source locations, evidence checks and a revision-aware review ledger.",
+      "category": "research",
+      "risk": "safe",
+      "source": "https://github.com/wsqUsaqi537/General-review-kernel/tree/4ae5012912d915a4dc831aed24d665c697761b21/skills/general-review-kernel",
+      "source_type": "community",
+      "source_repo": "wsqUsaqi537/General-review-kernel",
+      "license": "MIT",
+      "license_source": "https://github.com/wsqUsaqi537/General-review-kernel/blob/4ae5012912d915a4dc831aed24d665c697761b21/LICENSE",
+      "technologies": [
+        "latex"
+      ],
+      "tags": [
+        "general",
+        "kernel"
+      ],
+      "triggers": [
+        "general",
+        "kernel",
+        "review",
+        "reconcile",
+        "calculations",
+        "citations",
+        "conflicting",
+        "claims",
+        "documents",
+        "source",
+        "locations",
+        "evidence"
+      ],
+      "path": "skills/general-review-kernel/SKILL.md"
     },
     {
       "id": "generate-nanobanana",
@@ -63509,6 +64106,45 @@
       "path": "skills/harvey-specter/SKILL.md"
     },
     {
+      "id": "haryai-mcp",
+      "canonical_id": "haryai-mcp",
+      "name": "haryai-mcp",
+      "description": "Make images and videos through the hosted HaryAI MCP server: quote for free, get approval of the maximum cost, submit each paid job once, then check and save the file.",
+      "category": "video",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "gpt-image",
+        "haryai",
+        "kling-ai",
+        "mcp",
+        "seedance"
+      ],
+      "tags": [
+        "image-generation",
+        "video-generation",
+        "mcp",
+        "media"
+      ],
+      "triggers": [
+        "image-generation",
+        "video-generation",
+        "mcp",
+        "media",
+        "haryai",
+        "images",
+        "videos",
+        "through",
+        "hosted",
+        "server",
+        "quote",
+        "free"
+      ],
+      "path": "skills/haryai-mcp/SKILL.md"
+    },
+    {
       "id": "hasdata",
       "canonical_id": "hasdata",
       "name": "hasdata",
@@ -64943,6 +65579,40 @@
         "foundry"
       ],
       "path": "skills/hosted-agents-v2-py/SKILL.md"
+    },
+    {
+      "id": "hotapi",
+      "canonical_id": "hotapi",
+      "name": "hotapi",
+      "description": "Plan and test HotAPI media integrations with cost quotes, task IDs, bounded polling, idempotent retries and webhook validation.",
+      "category": "api-integration",
+      "risk": "critical",
+      "source": "https://github.com/Dikese411980/hotapi-skill/tree/914429338c71f711e95d0fb1ec46d2a076b685ee/hotapi",
+      "source_type": "community",
+      "source_repo": "Dikese411980/hotapi-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/Dikese411980/hotapi-skill/blob/914429338c71f711e95d0fb1ec46d2a076b685ee/LICENSE",
+      "technologies": [
+        "hotapi"
+      ],
+      "tags": [
+        "hotapi"
+      ],
+      "triggers": [
+        "hotapi",
+        "plan",
+        "test",
+        "media",
+        "integrations",
+        "cost",
+        "quotes",
+        "task",
+        "ids",
+        "bounded",
+        "polling",
+        "idempotent"
+      ],
+      "path": "skills/hotapi/SKILL.md"
     },
     {
       "id": "hr-pro",
@@ -69960,7 +70630,7 @@
       "source_type": "community",
       "source_repo": "hermes-labs-ai/eval-coverage-check",
       "license": "MIT",
-      "license_source": "https://github.com/hermes-labs-ai/eval-coverage-check/blob/87d13e40a43172bef7fdd0d0f0c1fabad12dd151/LICENSE",
+      "license_source": "https://github.com/hermes-labs-ai/eval-coverage-check/blob/0959b15ff7113c6129183196e58244ae15ec507c/LICENSE",
       "technologies": [
         "inspect-ai"
       ],
@@ -70133,6 +70803,45 @@
         "loop"
       ],
       "path": "skills/instagram-reels-45-loop-packaging/SKILL.md"
+    },
+    {
+      "id": "instagram-reels-by-audio",
+      "canonical_id": "instagram-reels-by-audio",
+      "name": "instagram-reels-by-audio",
+      "description": "Find Instagram Reels that use a given sound, song or audio page, with plays, likes, comments and creator. Use when the user asks which Reels use an Instagram audio.",
+      "category": "social-media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "instagram"
+      ],
+      "tags": [
+        "instagram",
+        "reels",
+        "audio",
+        "sound",
+        "trend-research",
+        "social-media",
+        "apify"
+      ],
+      "triggers": [
+        "instagram",
+        "reels",
+        "audio",
+        "sound",
+        "trend-research",
+        "social-media",
+        "apify",
+        "find",
+        "given",
+        "song",
+        "page",
+        "plays"
+      ],
+      "path": "skills/instagram-reels-by-audio/SKILL.md"
     },
     {
       "id": "instructree",
@@ -71531,6 +72240,50 @@
         "value"
       ],
       "path": "skills/itil-expert/SKILL.md"
+    },
+    {
+      "id": "itwalks",
+      "canonical_id": "itwalks",
+      "name": "itwalks",
+      "description": "Plan and evaluate itwalks gait simulations for small servo robots in MuJoCo. Compare contact, load, speed and robustness from local reports.",
+      "category": "embedded-systems",
+      "risk": "critical",
+      "source": "https://github.com/abdumutalipabay0/itwalks/tree/cdd3eca985614877cfb59f0d41da35d06836da11/skills/itwalks",
+      "source_type": "community",
+      "source_repo": "abdumutalipabay0/itwalks",
+      "license": "MIT",
+      "license_source": "https://github.com/abdumutalipabay0/itwalks/blob/cdd3eca985614877cfb59f0d41da35d06836da11/LICENSE",
+      "technologies": [
+        "itwalks",
+        "mujoco",
+        "python",
+        "urdf"
+      ],
+      "tags": [
+        "robotics",
+        "legged-robots",
+        "gait",
+        "servos",
+        "mujoco",
+        "simulation",
+        "arduino",
+        "esp32"
+      ],
+      "triggers": [
+        "robotics",
+        "legged-robots",
+        "gait",
+        "servos",
+        "mujoco",
+        "simulation",
+        "arduino",
+        "esp32",
+        "itwalks",
+        "plan",
+        "evaluate",
+        "simulations"
+      ],
+      "path": "skills/itwalks/SKILL.md"
     },
     {
       "id": "jarbird-cost-guard",
@@ -75788,6 +76541,45 @@
       "path": "skills/lead-signals/SKILL.md"
     },
     {
+      "id": "leadsets-decision-makers",
+      "canonical_id": "leadsets-decision-makers",
+      "name": "leadsets-decision-makers",
+      "description": "Turns one company domain into a ranked list of the people most likely to buy what you sell, using Leadsets B2B data. Use when someone asks who to talk to at a company.",
+      "category": "sales",
+      "risk": "critical",
+      "source": "https://github.com/leadsets/leadsets-skills/tree/cc01ac40ba69ec0b19852bf938195ab4c41200ed/skills/decision-makers-at-company",
+      "source_type": "official",
+      "source_repo": "leadsets/leadsets-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/leadsets/leadsets-skills/blob/cc01ac40ba69ec0b19852bf938195ab4c41200ed/LICENSE",
+      "technologies": [
+        "leadsets",
+        "mcp"
+      ],
+      "tags": [
+        "sales",
+        "prospecting",
+        "b2b",
+        "decision-makers",
+        "leadsets"
+      ],
+      "triggers": [
+        "sales",
+        "prospecting",
+        "b2b",
+        "decision-makers",
+        "leadsets",
+        "decision",
+        "makers",
+        "turns",
+        "one",
+        "company",
+        "domain",
+        "ranked"
+      ],
+      "path": "skills/leadsets-decision-makers/SKILL.md"
+    },
+    {
       "id": "leaflow",
       "canonical_id": "leaflow",
       "name": "leaflow",
@@ -76788,6 +77580,46 @@
         "viewport"
       ],
       "path": "skills/lightweight-charts-react-components/SKILL.md"
+    },
+    {
+      "id": "limecrawl-tiktok-creator-vetting",
+      "canonical_id": "limecrawl-tiktok-creator-vetting",
+      "name": "limecrawl-tiktok-creator-vetting",
+      "description": "Vet a TikTok creator before paying them: views per follower, engagement, consistency, comment quality, follower sample and audience country, as a red/amber/green scorecard with a verdict.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "https://github.com/limecrawl/social-data-skills/tree/6c9f51c88f0e242447d7b73ce4f032807f46ce47/skills/tiktok-creator-vetting-scorecard",
+      "source_type": "community",
+      "source_repo": "limecrawl/social-data-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/limecrawl/social-data-skills/blob/6c9f51c88f0e242447d7b73ce4f032807f46ce47/LICENSE",
+      "technologies": [
+        "limecrawl",
+        "tiktok"
+      ],
+      "tags": [
+        "tiktok",
+        "influencer-marketing",
+        "creator-vetting",
+        "audience",
+        "engagement",
+        "api"
+      ],
+      "triggers": [
+        "tiktok",
+        "influencer-marketing",
+        "creator-vetting",
+        "audience",
+        "engagement",
+        "api",
+        "limecrawl",
+        "creator",
+        "vetting",
+        "vet",
+        "before",
+        "paying"
+      ],
+      "path": "skills/limecrawl-tiktok-creator-vetting/SKILL.md"
     },
     {
       "id": "linear-automation",
@@ -82482,6 +83314,42 @@
       "path": "skills/martllm-media/SKILL.md"
     },
     {
+      "id": "mary4beauty",
+      "canonical_id": "mary4beauty",
+      "name": "mary4beauty",
+      "description": "Find current Mary4Beauty treatments, prices, first-visit details, directions and booking links. Use for questions about the beauty studio in Fellbach.",
+      "category": "customer-support",
+      "risk": "safe",
+      "source": "https://github.com/Mary4Beauty/mary4beauty-skills/blob/39775769dd39ed7d94393ce67680fe458e7963ce/skills/mary4beauty/SKILL.md",
+      "source_type": "community",
+      "source_repo": "Mary4Beauty/mary4beauty-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/Mary4Beauty/mary4beauty-skills/blob/39775769dd39ed7d94393ce67680fe458e7963ce/LICENSE",
+      "technologies": [
+        "codex"
+      ],
+      "tags": [
+        "customer-support",
+        "public-information",
+        "local-business"
+      ],
+      "triggers": [
+        "customer-support",
+        "public-information",
+        "local-business",
+        "mary4beauty",
+        "find",
+        "current",
+        "treatments",
+        "prices",
+        "first",
+        "visit",
+        "details",
+        "directions"
+      ],
+      "path": "skills/mary4beauty/SKILL.md"
+    },
+    {
       "id": "master-pitcher",
       "canonical_id": "master-pitcher",
       "name": "master-pitcher",
@@ -83691,6 +84559,43 @@
         "decisions"
       ],
       "path": "skills/mesh-memory/SKILL.md"
+    },
+    {
+      "id": "message-link-rendering",
+      "canonical_id": "message-link-rendering",
+      "name": "message-link-rendering",
+      "description": "Diagnose why a hostname stays plain text or becomes an HTTP link in a message. Compare saved Markdown or HTML samples and renderer settings offline.",
+      "category": "debugging",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "html",
+        "markdown"
+      ],
+      "tags": [
+        "autolinking",
+        "markdown",
+        "html",
+        "email",
+        "chat"
+      ],
+      "triggers": [
+        "autolinking",
+        "markdown",
+        "html",
+        "email",
+        "chat",
+        "message",
+        "link",
+        "rendering",
+        "diagnose",
+        "why",
+        "hostname",
+        "stays"
+      ],
+      "path": "skills/message-link-rendering/SKILL.md"
     },
     {
       "id": "messageformat2-variable-contract-testing",
@@ -91988,6 +92893,47 @@
       "path": "skills/oneroster-csv-validator/SKILL.md"
     },
     {
+      "id": "online-community-research",
+      "canonical_id": "online-community-research",
+      "name": "online-community-research",
+      "description": "Find public online communities in a niche: VK groups, LinkedIn groups and Discord servers, with member counts and links. Use for audience or community research.",
+      "category": "market-research",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "discord",
+        "linkedin",
+        "vk"
+      ],
+      "tags": [
+        "communities",
+        "vk",
+        "linkedin-groups",
+        "discord",
+        "audience-research",
+        "market-research",
+        "apify"
+      ],
+      "triggers": [
+        "communities",
+        "vk",
+        "linkedin-groups",
+        "discord",
+        "audience-research",
+        "market-research",
+        "apify",
+        "online",
+        "community",
+        "research",
+        "find",
+        "public"
+      ],
+      "path": "skills/online-community-research/SKILL.md"
+    },
+    {
       "id": "onnx-opset-compatibility-audit",
       "canonical_id": "onnx-opset-compatibility-audit",
       "name": "onnx-opset-compatibility-audit",
@@ -94279,7 +95225,7 @@
       "id": "paper-research",
       "canonical_id": "paper-research",
       "name": "paper-research",
-      "description": "Zero-dependency academic literature review, novelty checking, BibTeX/RIS/PRISMA 2020 export, and mechanical draft citation auditing.",
+      "description": "Zero-dependency academic literature review, novelty checking, BibTeX/RIS/CSV/PRISMA 2020 export, and mechanical draft citation auditing.",
       "category": "research",
       "risk": "critical",
       "source": "https://github.com/justluan1/paper-research/tree/3fc56cb44d145ed0cfb6808e5537b5c7f06a581c/skills/paper-research",
@@ -98593,6 +99539,46 @@
         "recurrence"
       ],
       "path": "skills/postmortem-writing/SKILL.md"
+    },
+    {
+      "id": "posttab-mcp",
+      "canonical_id": "posttab-mcp",
+      "name": "posttab-mcp",
+      "description": "Publish, schedule, listen, and read engagement metrics across 11 social media platforms using local browser tabs via PostTab MCP, with zero social API keys.",
+      "category": "social-media",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "chrome",
+        "mcp",
+        "nodejs",
+        "posttab",
+        "sqlite"
+      ],
+      "tags": [
+        "social-media",
+        "mcp",
+        "publishing",
+        "scheduling",
+        "analytics"
+      ],
+      "triggers": [
+        "social-media",
+        "mcp",
+        "publishing",
+        "scheduling",
+        "analytics",
+        "posttab",
+        "publish",
+        "schedule",
+        "listen",
+        "read",
+        "engagement",
+        "metrics"
+      ],
+      "path": "skills/posttab-mcp/SKILL.md"
     },
     {
       "id": "power-user-cultivation",
@@ -103160,6 +104146,41 @@
       "path": "skills/ranking-progress-tracker/SKILL.md"
     },
     {
+      "id": "rankinpublic-submit",
+      "canonical_id": "rankinpublic-submit",
+      "name": "rankinpublic-submit",
+      "description": "Draft and verify a RankInPublic product listing, with explicit approval before public submission or any separate verification step.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "https://github.com/sonnet35/rankinpublic-agents/tree/db6a5f96eabb3b792e203527a950b5f58d78c944",
+      "source_type": "community",
+      "source_repo": "sonnet35/rankinpublic-agents",
+      "license": "MIT",
+      "license_source": "https://github.com/sonnet35/rankinpublic-agents/blob/db6a5f96eabb3b792e203527a950b5f58d78c944/LICENSE",
+      "technologies": [
+        "rankinpublic"
+      ],
+      "tags": [
+        "rankinpublic",
+        "submit"
+      ],
+      "triggers": [
+        "rankinpublic",
+        "submit",
+        "draft",
+        "verify",
+        "product",
+        "listing",
+        "explicit",
+        "approval",
+        "before",
+        "public",
+        "submission",
+        "any"
+      ],
+      "path": "skills/rankinpublic-submit/SKILL.md"
+    },
+    {
       "id": "rayden-code",
       "canonical_id": "rayden-code",
       "name": "rayden-code",
@@ -105234,6 +106255,56 @@
         "programs"
       ],
       "path": "skills/referral-program/SKILL.md"
+    },
+    {
+      "id": "regional-marketplace-product-research",
+      "canonical_id": "regional-marketplace-product-research",
+      "name": "regional-marketplace-product-research",
+      "description": "Product listings, prices, sellers and reviews from marketplaces not in apify-ecommerce: AliExpress, Mercado Libre, Douyin Shop, Myntra, Shopee, Jumia, SHEIN, Taobao, Tmall and JD.com.",
+      "category": "ecommerce",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "aliexpress",
+        "apify",
+        "douyin",
+        "jd",
+        "jumia",
+        "mercado-libre",
+        "myntra",
+        "shein",
+        "shopee",
+        "taobao",
+        "tmall"
+      ],
+      "tags": [
+        "ecommerce",
+        "marketplace",
+        "product-research",
+        "price-comparison",
+        "apify",
+        "aliexpress",
+        "mercado-libre",
+        "douyin-shop",
+        "shopee"
+      ],
+      "triggers": [
+        "ecommerce",
+        "marketplace",
+        "product-research",
+        "price-comparison",
+        "apify",
+        "aliexpress",
+        "mercado-libre",
+        "douyin-shop",
+        "shopee",
+        "regional",
+        "product",
+        "research"
+      ],
+      "path": "skills/regional-marketplace-product-research/SKILL.md"
     },
     {
       "id": "rehabilitation-analyzer",
@@ -107963,7 +109034,7 @@
       "id": "romania-supplier-due-diligence",
       "canonical_id": "romania-supplier-due-diligence",
       "name": "romania-supplier-due-diligence",
-      "description": "Check Romanian companies by CUI against ANAF status, balance sheets, portal.just.ro court cases and e-Factura invoices via four Apify Actors; one risk verdict per company.",
+      "description": "Check Romanian companies by CUI via four Apify Actors: ANAF status, balance sheets, e-Factura invoices, court cases (partial: none found is no proof of no insolvency); one risk verdict per company.",
       "category": "supply-chain",
       "risk": "critical",
       "source": "self",
@@ -110093,6 +111164,46 @@
         "job"
       ],
       "path": "skills/saas-authorization/SKILL.md"
+    },
+    {
+      "id": "saas-billing-ui-edge-cases",
+      "canonical_id": "saas-billing-ui-edge-cases",
+      "name": "saas-billing-ui-edge-cases",
+      "description": "Audit and implement production SaaS checkout, dunning, proration, payment confirmation, and cancel-retention UI edge cases in React TSX or Tailwind HTML.",
+      "category": "frontend",
+      "risk": "none",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "react",
+        "tailwindcss",
+        "typescript"
+      ],
+      "tags": [
+        "saas",
+        "billing",
+        "checkout",
+        "dunning",
+        "ux",
+        "react",
+        "tailwind"
+      ],
+      "triggers": [
+        "saas",
+        "billing",
+        "checkout",
+        "dunning",
+        "ux",
+        "react",
+        "tailwind",
+        "ui",
+        "edge",
+        "cases",
+        "audit",
+        "proration"
+      ],
+      "path": "skills/saas-billing-ui-edge-cases/SKILL.md"
     },
     {
       "id": "saas-multi-tenant",
@@ -118729,6 +119840,41 @@
       "path": "skills/soroban-token-minter/SKILL.md"
     },
     {
+      "id": "soul-check",
+      "canonical_id": "soul-check",
+      "name": "soul-check",
+      "description": "Read-only audit of an AI agent's SOUL.md, MEMORY.md and IDENTITY.md for stale facts, contradictions and injection residue, with a graded report.",
+      "category": "memory",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "technologies": [
+        "markdown"
+      ],
+      "tags": [
+        "agent-memory",
+        "identity-files",
+        "audit",
+        "hygiene"
+      ],
+      "triggers": [
+        "agent-memory",
+        "identity-files",
+        "audit",
+        "hygiene",
+        "soul",
+        "check",
+        "read",
+        "ai",
+        "agent",
+        "md",
+        "memory",
+        "identity"
+      ],
+      "path": "skills/soul-check/SKILL.md"
+    },
+    {
       "id": "soundtrack",
       "canonical_id": "soundtrack",
       "name": "soundtrack",
@@ -126612,6 +127758,46 @@
       "path": "skills/tiktok-automation/SKILL.md"
     },
     {
+      "id": "tiktok-shop-creator-research",
+      "canonical_id": "tiktok-shop-creator-research",
+      "name": "tiktok-shop-creator-research",
+      "description": "Find TikTok Shop creators and affiliates by niche, with followers, engagement and the products in their public Shop showcase, units sold and ratings. US shop only.",
+      "category": "marketing",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "tiktok",
+        "tiktok-shop"
+      ],
+      "tags": [
+        "tiktok-shop",
+        "creators",
+        "affiliates",
+        "influencer-research",
+        "ecommerce",
+        "marketing",
+        "apify"
+      ],
+      "triggers": [
+        "tiktok-shop",
+        "creators",
+        "affiliates",
+        "influencer-research",
+        "ecommerce",
+        "marketing",
+        "apify",
+        "tiktok",
+        "shop",
+        "creator",
+        "research",
+        "find"
+      ],
+      "path": "skills/tiktok-shop-creator-research/SKILL.md"
+    },
+    {
       "id": "tiktok-slideshows",
       "canonical_id": "tiktok-slideshows",
       "name": "tiktok-slideshows",
@@ -131811,6 +132997,45 @@
       "path": "skills/url-to-markdown/SKILL.md"
     },
     {
+      "id": "us-import-supplier-research",
+      "canonical_id": "us-import-supplier-research",
+      "name": "us-import-supplier-research",
+      "description": "Find US importers and their overseas suppliers from ImportYeti customs shipment records, by company, product or HS code. Use for supplier discovery and sourcing research.",
+      "category": "supply-chain",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "importyeti"
+      ],
+      "tags": [
+        "importyeti",
+        "suppliers",
+        "importers",
+        "customs",
+        "sourcing",
+        "supply-chain",
+        "apify"
+      ],
+      "triggers": [
+        "importyeti",
+        "suppliers",
+        "importers",
+        "customs",
+        "sourcing",
+        "supply-chain",
+        "apify",
+        "us",
+        "import",
+        "supplier",
+        "research",
+        "find"
+      ],
+      "path": "skills/us-import-supplier-research/SKILL.md"
+    },
+    {
       "id": "us-property-data",
       "canonical_id": "us-property-data",
       "name": "us-property-data",
@@ -132268,6 +133493,45 @@
         "selection"
       ],
       "path": "skills/using-superpowers/SKILL.md"
+    },
+    {
+      "id": "uspto-trademark-screening",
+      "canonical_id": "uspto-trademark-screening",
+      "name": "uspto-trademark-screening",
+      "description": "Screen brand, product or slogan names against live USPTO trademark records, look up marks by serial, registration or owner, and list the matching marks. US only, not legal advice.",
+      "category": "legal",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "apify",
+        "uspto"
+      ],
+      "tags": [
+        "trademark",
+        "uspto",
+        "brand-name",
+        "naming",
+        "screening",
+        "legal",
+        "apify"
+      ],
+      "triggers": [
+        "trademark",
+        "uspto",
+        "brand-name",
+        "naming",
+        "screening",
+        "legal",
+        "apify",
+        "screen",
+        "brand",
+        "product",
+        "slogan",
+        "names"
+      ],
+      "path": "skills/uspto-trademark-screening/SKILL.md"
     },
     {
       "id": "uv-package-manager",
