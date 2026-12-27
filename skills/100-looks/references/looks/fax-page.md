@@ -84,7 +84,7 @@ This look follows a page out of a thermal fax machine: a torn roll edge, a heade
 
 ## Colors
 
-One black ink on off white thermal paper, a grey for secondary print, a slate desk, and a yellow focus halo.
+One black ink on off white thermal paper, a grey for secondary print, a slate desk, and one exception for focus: a yellow halo around a 3px dashed black outline. The outline is what shows on the paper (14.1 to 1).
 
 ## Typography
 
@@ -109,5 +109,5 @@ Square everything. Dashed rules around the column heads, dotted rules between ro
 
 - Do keep the columns aligned as a report.
 - Do end the page with the end of transmission line.
-- Don't use any colour on the paper.
+- Don't use any colour on the paper except the yellow focus halo.
 - Don't round corners or draw cards.

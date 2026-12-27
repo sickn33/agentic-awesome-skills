@@ -69,7 +69,7 @@ components:
     backgroundColor: "{colors.strip}"
     textColor: "{colors.secondary}"
     typography: "{typography.typed}"
-    padding: 12px
+    padding: 7px 12px 3px
   strip-done:
     backgroundColor: "{colors.strip}"
     textColor: "{colors.typed-faded}"
@@ -147,9 +147,9 @@ All corners are square. Strips are plain rectangles as wide as their words, neve
 
 ## Components
 
-- **Strip (task text, time, tag, date, count):** white rectangle, typed capitals, 7px top and 3px bottom padding to centre the typewriter face, 1 to 2px shadow.
+- **Strip (task text, time, tag, date, count):** white rectangle, typed capitals, 7px top, 12px side and 3px bottom padding to centre the typewriter face, 1 to 2px shadow.
 - **Done strip:** faded type with a 3.5px red crayon strike.
-- **Tick box:** 22px printed square in the margin; when done, two thick red crayon strokes cross it and overshoot the box.
+- **Tick box:** 22px printed square in the margin, in a target at least 36px wide and 40px tall; when done, two thick red crayon strokes cross it and overshoot the box.
 - **Class-of-service boxes (filters):** three equal cells, each with a 20px printed square and a caption; the pressed cell is tinted and has a typed X in its square.
 - **Input strip (add):** a long blank strip to type on, with a printed caption before it and a solid blue button after it.
 - **Punched tape (meter):** a strip with a row of small feed holes along its whole length and larger data holes punched only as far as the done share.

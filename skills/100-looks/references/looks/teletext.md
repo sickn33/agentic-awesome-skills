@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Teletext
-description: A broadcast teletext page. Forty character columns on black, eight flat colours, a double-height headline on a blue band, index lines that end in three digit page numbers, and four coloured keys along the bottom.
+description: A broadcast teletext page. Fifty-two character columns on black, eight flat colours, a double-height headline on a blue band, index lines that end in three digit page numbers, and four coloured keys along the bottom.
 colors:
   primary: "#ffff00"
   background: "#000000"
@@ -119,7 +119,7 @@ Rectangles only. Radius is always 0. Mosaic blocks are solid rectangles with a s
 ## Components
 
 - **Index line (row):** no background. Time in yellow, title white (cyan on even lines), tag magenta, page number white counted 101, 102, 103 and so on from the row order.
-- **Tick block (checkbox):** a hollow white square about one character wide. Ticked: solid green, and the whole line turns green. No strike-through.
+- **Tick block (checkbox):** a hollow white square about one character wide. Its target fills the 3ch tick column and the full row, never less than 24 by 24px. Ticked: solid green, and the whole line turns green. No strike-through.
 - **Progress meter:** one block per item with gaps, blue when open and green when done.
 - **Entry line (add form):** blue band; label in yellow followed by a white block that flashes once a second (stopped under reduced motion); input in white with a cyan placeholder; the button is a white block with black text.
 - **Coloured keys (filters and clear):** red, green, yellow, cyan labels on black, each with a small block of its colour in front. The pressed key becomes a block of its colour with black text.

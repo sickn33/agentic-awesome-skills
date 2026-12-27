@@ -29,6 +29,12 @@ typography:
     fontSize: 30px
     fontWeight: 400
     lineHeight: 1
+  serial:
+    fontFamily: Georgia
+    fontSize: 30px
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: 0.02em
 rounded:
   none: 0px
   tab: 3px
@@ -64,6 +70,10 @@ components:
     rounded: "{rounded.tab}"
     width: 108px
     height: 32px
+  form-number:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.red}"
+    typography: "{typography.serial}"
   clear-done:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.red}"
@@ -89,7 +99,7 @@ This look follows a triplicate order form from a shop counter. The form is print
 
 ## Typography
 
-**Archivo Narrow** is the printed form: title in 68px capitals and small tracked labels. **Reenie Beanie** is the handwriting: date, task names, row numbers, times and tags, 25 to 30px. The count uses Georgia like a printed serial number.
+**Archivo Narrow** is the printed form: title in 68px capitals and small tracked labels. **Reenie Beanie** is the handwriting: date, task names, row numbers, times and tags, 25 to 30px. The count uses **Georgia** at 30px bold, like a printed serial number.
 
 ## Layout
 

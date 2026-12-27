@@ -169,7 +169,7 @@ Stamps are rectangles with a 13px paper border, then a coloured field with a dou
 
 ## Components
 
-- **Stamp (task):** face value (task number) top left, delete cross top right, cartouche with the task text in the middle, and a bottom line with the cancel ring, the time and the tag in small capitals. The field has fine horizontal engraving lines.
+- **Stamp (task):** face value (task number) top left, delete cross top right, cartouche with the task text in the middle, and a bottom line with the cancel ring (20px, in a 32px target), the time and the tag in small capitals. The field has fine horizontal engraving lines.
 - **Cancelled stamp (done):** faded field, black lettering, the ring filled, and a postmark drawn over the top right corner at minus 8 degrees, reaching past the stamp edge into the perforations. The postmark never covers the task text.
 - **Blank stamp (add):** dashed inner frame, small inscription, centred italic input on a single rule, solid black button across the bottom.
 - **Coil filters:** three joined labels with dotted joins; the pressed one is solid black.

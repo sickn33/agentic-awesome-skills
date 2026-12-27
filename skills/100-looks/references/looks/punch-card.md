@@ -135,7 +135,7 @@ Square corners everywhere on card stock. The one shape that matters is the 20px 
 ## Components
 
 - **Card:** manila rectangle with cut corner, 1px inset edge, top line of fields ruled by 1px vertical lines in print brown, each with a 9px column-range caption, and a strip of printed 0, 1 and 2 digit rows. Hole positions in the strip shift per card so no two cards match.
-- **Done punch (checkbox):** an outlined 18 by 44 punch position at the far left. Checked: filled with the hole colour with a hard inner shadow. The whole card then gets a 5px red top stripe and shifts 16px to the right.
+- **Done punch (checkbox):** an outlined 18 by 44 punch position at the far left, in a target that fills the punch column (at least 48px wide). Checked: filled with the hole colour with a hard inner shadow. The whole card then gets a 5px red top stripe and shifts 16px to the right.
 - **Progress meter:** one outlined punch position per record in a row between two rules; finished ones are punched solid. No bar, no percentage.
 - **Counter:** two boxed numbers with a 3px top rule, captions between them.
 - **Add form:** a blank card; the input is a mono line over faint column ticks with a 2px bottom rule; the button is a grey key with a 4px hard bottom shadow that presses down 3px.

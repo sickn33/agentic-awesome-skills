@@ -95,4 +95,4 @@ The related skills are `design-it`, for known UI styles, and `create-design-md`,
 
 All looks on one page: https://vanthienha199.github.io/one-app-100-looks/wall.html
 
-The source is https://github.com/vanthienha199/one-app-100-looks, and this copy was taken from commit `4b3080c95e55acac0963af17af233da5ed0a912b`. The author of the looks added this copy, under the MIT licence in `LICENSE`. In that repository each look also has a `look.css`. It is written for the markup of the sample app, so read it as an example and do not paste it into another project.
+The source is https://github.com/vanthienha199/one-app-100-looks, and this copy was taken from commit `407a7558baa2121ca7af92d35cf86327c1a9e7db`. The author of the looks added this copy, under the MIT licence in `LICENSE`. In that repository each look also has a `look.css`. It is written for the markup of the sample app, so read it as an example and do not paste it into another project.

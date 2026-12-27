@@ -7,6 +7,7 @@ colors:
   on-primary: "#f6ecd8"
   kraft: "#cfa871"
   kraft-dark: "#c29a63"
+  kraft-light: "#d9b783"
   ink: "#2a1c10"
   muted: "#47331d"
   accent: "#5e0f09"
@@ -55,6 +56,9 @@ components:
   tag-dark:
     backgroundColor: "{colors.kraft-dark}"
     textColor: "{colors.ink}"
+  tag-light:
+    backgroundColor: "{colors.kraft-light}"
+    textColor: "{colors.ink}"
   task-name:
     backgroundColor: "{colors.kraft}"
     textColor: "{colors.primary}"
@@ -95,7 +99,7 @@ The object is the brown paper tag tied to a suitcase handle: thick kraft card, t
 
 ## Colors
 
-Three browns of kraft card (`#cfa871`, a lighter shade and `#c29a63`) alternate so neighbouring tags are not identical. Writing is blue-black pen `#1d2f6b`, printed furniture is ink `#2a1c10`, and the only red `#5e0f09` is the stamp, the Add button and a tied-off eyelet. The wall behind is a dark green `#33463f`.
+Three browns of kraft card (`#cfa871`, a lighter `#d9b783` and a darker `#c29a63`) alternate so neighbouring tags are not identical. Writing is blue-black pen `#1d2f6b`, printed furniture is ink `#2a1c10`, and the only red `#5e0f09` is the stamp, the Add button and a tied-off eyelet. The wall behind is a dark green `#33463f`.
 
 ## Typography
 

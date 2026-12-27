@@ -84,7 +84,7 @@ The object is the card played in a bingo hall: a heavy red border, a grid of big
 
 ## Colors
 
-**Surface (#FFF8E6)** card, **primary (#1C2150)** rules and text, **accent (#C21F32)** numbers, header band and Add. **Daub (#F4A6C8)** is the translucent pink blot with **daub-ink (#8C1224)** numbers under it. **Muted (#4A4C6C)** for tags. The **hall (#1F6F68)** cloth has a dot pattern. **Focus (#FFD23F)** halo.
+**Surface (#FFF8E6)** card, **primary (#1C2150)** rules and text, **accent (#C21F32)** numbers, header band and Add. **Daub (#F4A6C8)** is the translucent pink blot with **daub-ink (#8C1224)** numbers under it. **Muted (#4A4C6C)** for tags. The **hall (#1F6F68)** cloth has a dot pattern. **Focus (#FFD23F)** is the halo around a 3px outline, in primary on the card (14.3 to 1) and in white on the hall (5.9 to 1).
 
 ## Typography
 

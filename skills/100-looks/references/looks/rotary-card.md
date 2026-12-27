@@ -92,7 +92,7 @@ The object is a desk card file that turns on a rod. Cards are ruled index stock,
 
 ## Colors
 
-Card stock and black enamel do most of the work. **Primary (#1F1C18)** is typewriter ink. **Surface (#F6F0DE)** is a fresh card and **surface-used (#EBE2C8)** a finished one. **Accent (#9C2B1F)** is the red head rule, the tab underline, the typed cross and the strike line. **Guide (#D9B45C)** colours the filter guide cards. **Tray (#232325)** and **steel (#C9CCD0)** are the holder and its rails. **Muted (#585043)** is for finished text. The desk is brown wood (#8A6A4C) and the focus halo is **#FFCF3D**.
+Card stock and black enamel do most of the work. **Primary (#1F1C18)** is typewriter ink. **Surface (#F6F0DE)** is a fresh card and **surface-used (#EBE2C8)** a finished one. **Accent (#9C2B1F)** is the red head rule, the tab underline, the typed cross and the strike line. **Guide (#D9B45C)** colours the filter guide cards. **Tray (#232325)** and **steel (#C9CCD0)** are the holder and its rails. **Muted (#585043)** is for finished text. The desk is brown wood (#8A6A4C) and the focus halo is **#FFCF3D**, around a 3px outline in primary on the index cards (13.1 to 1 or better), on the guide cards (8.6 to 1) and on the desk (3.4 to 1), and in white on the tray (15.7 to 1).
 
 ## Typography
 

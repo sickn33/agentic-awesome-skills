@@ -12,6 +12,8 @@ colors:
   gold: "#d9a441"
   sage: "#6f8f6a"
   button: "#c24a3f"
+  plum: "#4a3b6b"
+  teal: "#2e6f73"
 typography:
   title:
     fontFamily: Fraunces
@@ -82,6 +84,10 @@ components:
     textColor: "{colors.ink}"
   sage-fabric:
     backgroundColor: "{colors.sage}"
+  plum-fabric:
+    backgroundColor: "{colors.plum}"
+  teal-fabric:
+    backgroundColor: "{colors.teal}"
   sewn-button:
     backgroundColor: "{colors.button}"
 ---

@@ -91,7 +91,7 @@ Square corners. Boxes are 22px squares with a 2px black border. Depth comes from
 ## Components
 
 - **Meter:** a blank line that fills with a blue pen squiggle.
-- **Checkbox:** printed square. Done: a blue pen cross that fills the box to its edges, with the box turned slightly. The real input lies on top at opacity 0.
+- **Checkbox:** printed square. Done: a blue pen cross that fills the box to its edges, with the box turned slightly. The real input lies on top at opacity 0, 34px square.
 - **Filters:** options with their own tick boxes; the pressed one is crossed.
 - **Done cell:** name struck through in pen.
 - **Add form:** ruled message lines, handwriting input and a solid black button.

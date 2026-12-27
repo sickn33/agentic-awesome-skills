@@ -12,6 +12,11 @@ colors:
   led: "#8dff9a"
   warn: "#ff7a63"
   cap: "#d9dbde"
+  wood: "#5a3820"
+  knob-home: "#5fe06b"
+  knob-family: "#5ab4ff"
+  knob-town: "#f4d23c"
+  knob-fun: "#ff8ad0"
 typography:
   display:
     fontFamily: Gochi Hand
@@ -49,6 +54,21 @@ components:
     backgroundColor: "{colors.desk}"
     textColor: "{colors.on-desk}"
     rounded: "{rounded.lg}"
+  cheek:
+    backgroundColor: "{colors.wood}"
+    width: 14px
+  knob-home:
+    backgroundColor: "{colors.knob-home}"
+    size: 34px
+  knob-family:
+    backgroundColor: "{colors.knob-family}"
+    size: 34px
+  knob-town:
+    backgroundColor: "{colors.knob-town}"
+    size: 34px
+  knob-fun:
+    backgroundColor: "{colors.knob-fun}"
+    size: 34px
   strip:
     backgroundColor: "{colors.strip}"
     textColor: "{colors.on-desk}"
@@ -99,7 +119,7 @@ This look follows a small mixing desk at a gig. Tasks stand side by side as chan
 
 ## Colors
 
-Grey desk with wooden cheeks, darker channel strips, cream tape, green readouts, a red count, and one knob colour per category.
+Grey desk with wooden cheeks (`#5a3820`), darker channel strips, cream tape, green readouts, a red count, and one knob colour per category: home green `#5fe06b`, family blue `#5ab4ff`, town yellow `#f4d23c`, fun pink `#ff8ad0`, and new in the red of the count, `#ff7a63`.
 
 ## Typography
 

@@ -150,7 +150,7 @@ Mostly square: tick boxes are 18px squares, range maps are 3px-radius squares, r
 
 - **Bird paintings:** four small inline SVG birds drawn flat (a perched thrush, a swimming duck, an owl facing front, a hawk seen from below), cycled by row.
 - **Range map:** a 52px square with an invented landmass cut out of a sea-blue overlay and one coloured ellipse placed by row.
-- **Tick box:** a white square; when done, an oversized red pencil tick that breaks out of the box.
+- **Tick box:** a white square in a 30px target; when done, an oversized red pencil tick that breaks out of the box.
 - **Abundance bar (meter):** twelve month cells labelled J to D with a thin grey line through them; the done share is a thick red bar with a rounded end.
 - **Flight silhouettes:** three hawks of decreasing size beside the title.
 - **Footer:** an outlined pill for Clear done, an italic note, and the page number at the outer corner.

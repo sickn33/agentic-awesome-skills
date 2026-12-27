@@ -129,7 +129,7 @@ Square and ruled. Corners are 2 to 6px, the label plate 10px. The label plate ha
 - **Progress ruler:** a printed ruler with a tick every 2% and a longer tick every 10%. Progress is a band of pencil shading along its bottom edge, as wide as the share done.
 - **New task line:** printed caption, a write-on line (bottom border only), and a solid black Add button.
 - **Filters:** three printed tick boxes with captions. The pressed one holds a pencil cross.
-- **Schedule row:** six cells: tick box, printed number, task, time, class (the tag), delete. Row height 50px.
+- **Schedule row:** six cells: tick box, printed number, task, time, class (the tag), delete. Row height 50px. The tick box is drawn at 22px, but its whole cell is the target, never less than 44px wide.
 - **Done:** a large pencil tick that overshoots its box, and the task text struck through with a 2px pencil line.
 
 ## Do's and Don'ts

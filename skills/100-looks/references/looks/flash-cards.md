@@ -99,7 +99,7 @@ The object is the revision card: thick white stock, a red head line, one questio
 
 ## Colors
 
-**Surface (#FFFDF5)** is card stock, **primary (#1D2540)** the pen. **Accent (#B02A2A)** is only the head line. **Known (#CFE6C4)** with **known-ink (#2F4A33)** marks a learned card. **Draft (#FDEEA0)** is the blank yellow card for new items. **Desk (#35566B)** is the table, with **on-desk** white for the controls on it. **Ring (#DFE4E8)** is the metal. **Progress (#2F7A3E)** fills the meter, **muted (#3F4A5C)** is placeholder ink, and **focus (#FFD54A)** is the halo.
+**Surface (#FFFDF5)** is card stock, **primary (#1D2540)** the pen. **Accent (#B02A2A)** is only the head line. **Known (#CFE6C4)** with **known-ink (#2F4A33)** marks a learned card. **Draft (#FDEEA0)** is the blank yellow card for new items. **Desk (#35566B)** is the table, with **on-desk** white for the controls on it. **Ring (#DFE4E8)** is the metal. **Progress (#2F7A3E)** fills the meter, **muted (#3F4A5C)** is placeholder ink, and **focus (#FFD54A)** is the halo around a 3px outline, in primary on the cards (11.3 to 1 or better) and in white on the desk (7.8 to 1).
 
 ## Typography
 

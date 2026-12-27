@@ -95,7 +95,7 @@ The object is a passport lying open inside its burgundy cover. The left page ide
 
 ## Colors
 
-**Surface (#F3ECDC)** security paper printed with fine wavy lines. **Primary (#2A2733)** for type, **muted (#58525F)** for empty slots and small print. **Cover (#5C1F2C)** is the booklet and the title ink. Stamps use four inks: **blue (#23468C)**, **red (#A12B36)**, **green (#1D6650)** and **violet (#5D2F7C)**. **Focus (#F2C14E)** is the halo.
+**Surface (#F3ECDC)** security paper printed with fine wavy lines. **Primary (#2A2733)** for type, **muted (#58525F)** for empty slots and small print. **Cover (#5C1F2C)** is the booklet and the title ink. Stamps use four inks: **blue (#23468C)**, **red (#A12B36)**, **green (#1D6650)** and **violet (#5D2F7C)**. **Focus (#F2C14E)** is the halo around a 3px outline in primary (12.4 to 1 on the paper).
 
 ## Typography
 

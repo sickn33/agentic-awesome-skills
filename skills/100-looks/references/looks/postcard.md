@@ -147,7 +147,7 @@ Square printed boxes with thin 1.5px lines. The stamp box is a dashed outer line
 - **Heading (title):** wide-spaced green capitals between two double rules.
 - **Stamp box (counter):** the open count as a large figure, "open of 7" in small capitals under it.
 - **Centre line (date):** vertical text between two line segments.
-- **Message row (task):** drawn pencil box, number with a full stop, task text, time, tag with a wavy underline whose colour depends on the tag, a small pencil cross to delete.
+- **Message row (task):** drawn 21px pencil box in a 32px target, number with a full stop, task text, time, tag with a wavy pencil underline, a small pencil cross to delete.
 - **Done row:** an oversized red tick that leaves the box, text in muted pencil with a pencil strike.
 - **Filter words:** printed captions; the pressed one is ringed in red pencil and tilted 3 degrees.
 - **Add line:** small printed caption, a hand-written field with no box, a printed outlined button; the address rule is the field's underline.
