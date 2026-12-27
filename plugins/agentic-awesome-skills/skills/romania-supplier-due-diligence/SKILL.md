@@ -1,6 +1,6 @@
 ---
 name: romania-supplier-due-diligence
-description: "Check Romanian companies by CUI against ANAF status, balance sheets, portal.just.ro court cases and e-Factura invoices via four Apify Actors; one risk verdict per company."
+description: "Check Romanian companies by CUI via four Apify Actors: ANAF status, balance sheets, e-Factura invoices, court cases (partial: none found is no proof of no insolvency); one risk verdict per company."
 category: business
 risk: critical
 source: self
@@ -148,20 +148,26 @@ One dataset row per company (per invoice for e-Factura). Every row has `cui` (`s
 
 - **ro-supplier-monitor:** `name`, `registrationStatus`, `vatRegistered`, `vatPeriods`, `inactive`, `inactiveSince`, `reactivatedOn`, `deregisteredOn`, `cashAccountingVat`, `splitVat`, `caen`, `county`, `address`, `riskFlags` (e.g. `INACTIVE`, `VAT_CANCELLED`).
 - **ro-supplier-financial-health:** `latestYear`, `years` (per-year figures), `ratios`, `flags` (`NEGATIVE_EQUITY`, `EQUITY_BELOW_HALF_CAPITAL`, `NET_LOSS`, `LOSS_STREAK`, `REVENUE_DROP`, `NO_RECENT_STATEMENT`, `NO_EMPLOYEES`), `notes`.
-- **ro-supplier-litigation:** `caseCount`, `activeCaseCount`, `byRole`, `activeByRole`, `byMatter`, `cases` (`number`, `court`, `stage`, `matter`, `roleOfCompany`, `lastHearingDate`, `nextHearingDate`, `active`), `flags` (`INSOLVENCY_AS_DEBTOR`, `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `LABOR_DISPUTES`, `CRIMINAL_CASE_AS_DEFENDANT`, `NEW_CASE_LAST_90D`).
+- **ro-supplier-litigation:** `caseCount`, `activeCaseCount`, `byRole`, `activeByRole`, `byMatter`, `cases` (`number`, `court`, `stage`, `matter`, `roleOfCompany`, `lastHearingDate`, `nextHearingDate`, `active`), `flags` (`INSOLVENCY_AS_DEBTOR`, `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `LABOR_DISPUTES`, `CRIMINAL_CASE_AS_DEFENDANT`, `NEW_CASE_LAST_90D`), `notes`. Coverage is partial (`ecris5Migration` in `notes`): check the current source notes for missing districts and dates, so `NO_CASES` does not mean there are none.
 - **ro-efactura-supplier-check:** `invoiceNumber`, `invoiceDate`, `supplierCui`, `supplierName`, `hasVat`, `vatAmount`, `payableAmount`, `flags` (`SUPPLIER_INACTIVE_AT_INVOICE_DATE`, `VAT_ON_INVOICE_BUT_SUPPLIER_NOT_VAT_REGISTERED`, `SUPPLIER_DEREGISTERED_AT_INVOICE_DATE`, `SUPPLIER_CASH_ACCOUNTING_VAT`), `deductibilityRisk`, `reasons`.
 
 #### Verdict rules (one line per company)
 
-- **HIGH:** `NOT_FOUND` at ANAF (no matching registry result returned for this CUI), `INACTIVE`, deregistered, `VAT_CANCELLED` for a supplier that invoices with VAT, `INSOLVENCY_AS_DEBTOR`, `NEGATIVE_EQUITY`, `SUPPLIER_INACTIVE_AT_INVOICE_DATE`, `SUPPLIER_DEREGISTERED_AT_INVOICE_DATE`, or `VAT_ON_INVOICE_BUT_SUPPLIER_NOT_VAT_REGISTERED`. `SUPPLIER_CASH_ACCOUNTING_VAT` alone does not trigger HIGH.
-- **MEDIUM:** `NO_STATEMENTS` (no balance sheets returned by the registry for the requested period), `VAT_CANCELLED` for a supplier that does not charge VAT, `LOSS_STREAK`, `REVENUE_DROP`, `EQUITY_BELOW_HALF_CAPITAL`, `NO_RECENT_STATEMENT`, `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `CRIMINAL_CASE_AS_DEFENDANT`.
+- **HIGH:** `NOT_FOUND` at ANAF (no matching registry result returned for this CUI), `INACTIVE`, deregistered, `VAT_CANCELLED` for a supplier that invoices with VAT, `INSOLVENCY_AS_DEBTOR` with an active insolvency case (see Court rules), `NEGATIVE_EQUITY`, `SUPPLIER_INACTIVE_AT_INVOICE_DATE`, `SUPPLIER_DEREGISTERED_AT_INVOICE_DATE`, or `VAT_ON_INVOICE_BUT_SUPPLIER_NOT_VAT_REGISTERED`. `SUPPLIER_CASH_ACCOUNTING_VAT` alone does not trigger HIGH.
+- **MEDIUM:** `NO_STATEMENTS` (no balance sheets returned by the registry for the requested period), `VAT_CANCELLED` for a supplier that does not charge VAT, `LOSS_STREAK`, `REVENUE_DROP`, `EQUITY_BELOW_HALF_CAPITAL`, `NO_RECENT_STATEMENT`, `INSOLVENCY_AS_DEBTOR` with no active insolvency case, and `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE` or `CRIMINAL_CASE_AS_DEFENDANT` when the Court rules confirm them.
 - **`VAT_CANCELLED`, VAT use unknown:** if you don't know whether the supplier charges VAT (no invoice data, the user didn't say), give MEDIUM, never LOW, say why, and ask the user whether the supplier's invoices include VAT; if they say yes, raise it to HIGH. When the supplier's e-Factura rows are available, use their `hasVat` instead of asking.
-- **LOW:** all checks `OK` (or `NO_CASES` for court cases) and none of the above.
+- **LOW:** ANAF status and balance sheets `OK`, the court check completed (`OK` or `NO_CASES`), and none of the above. Always write it as "LOW, court cases only partly covered", never as a plain LOW. For a quick check without the court Actor, write "LOW on ANAF status only, balance sheets and court cases not checked" instead.
 - **Natural-person entities (PFA / II / IF):** balance-sheet and court checks return `SKIPPED_NATURAL_PERSON`; give the verdict from ANAF status plus any e-Factura invoice flags for that supplier (the HIGH / MEDIUM rules above still apply to those flags), and say that balance sheets and court cases were not checked.
-- **INCOMPLETE:** Use this verdict for `INVALID_CUI`, `INVALID_INPUT`, missing expected rows, ambiguous company-name matches or any failed check (including `SOURCE_ERROR`, `ERROR` or timeout). Name the gap and retain independently confirmed adverse flags and their severity alongside INCOMPLETE. Never report LOW with incomplete coverage. For invalid input, name the bad CUI or date and ask the user to correct it.
+- **INCOMPLETE:** Use this verdict for `INVALID_CUI`, `INVALID_INPUT`, missing expected rows, ambiguous company-name matches or any failed check (including `SOURCE_ERROR`, `ERROR` or timeout). Name the gap and retain independently confirmed adverse flags and their severity alongside INCOMPLETE. Never report LOW for a missing or failed requested check. Disclose the registry’s coverage limits even for completed checks. For invalid input, name the bad CUI or date and ask the user to correct it.
 - **Information, not a risk:** `SUPPLIER_CASH_ACCOUNTING_VAT` on e-Factura (and `cashAccountingVat: true` on ro-supplier-monitor) means the supplier applies cash-basis VAT: the buyer can deduct the VAT only once the invoice is paid. Report it separately; it does not raise the verdict.
 
-Court flags (`ACTIVE_AS_DEFENDANT` aside) count every case in the search window, closed ones included, and `CRIMINAL_CASE_AS_DEFENDANT` also covers a party with civil liability (*parte responsabilă civilmente*). Before quoting one, check `cases[].active` and `roleOfCompany` and say whether the case is still open. For a large company the case list can be hundreds of rows: read counts and flags first, then only the cases behind a flag.
+##### Court rules
+
+- **Partial coverage.** Check the latest coverage notice in `notes` (`ecris5Migration`) and report any affected period or district. Court results can therefore raise a verdict but never lower it. Report `NO_CASES` as "no cases found on portal.just.ro, recent ones not fully checked". It is never evidence that there is no insolvency.
+- **`INSOLVENCY_AS_DEBTOR`** counts closed cases too. In `cases`, find those with `matter` `Faliment` and `Debitor` in `roleOfCompany`. If one has `active: true`, the verdict is HIGH. If none is active, report the case number, court and date (`lastHearingDate`, else `registeredAt`) and give MEDIUM, not HIGH, on it alone: an open procedure between two hearings can also show `active: false`, so suggest confirming it in the insolvency bulletin (BPI). If case details are absent or truncated, mark the check INCOMPLETE. Never infer current insolvency or clearance from aggregate counts alone. Retain all other adverse findings.
+- **`ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `CRIMINAL_CASE_AS_DEFENDANT`** say little on their own. Read `activeByRole` and `byMatter` first (`byMatter` and the last two flags include closed cases). They raise the verdict to MEDIUM only when an active case is behind them: for fiscal, an active case in the administrative and fiscal matter; for criminal, an active `Penal` case with the company as `Inculpat`, `Suspect` or `Parte responsabilă civilmente` (the last one is civil liability only; say so).
+- **Large companies** (about 100 cases or more) can have a substantial case history, so these three flags do not raise the verdict by themselves. Raise it to MEDIUM only when the active cases point to a specific problem, such as an active criminal case as `Inculpat` or a cluster of active tax cases, and name it.
+- **Always say how many cases are active and in which role**, whatever the verdict, e.g. "42 active cases: 30 as defendant, 12 as claimant". If `truncated` is true, these are minimum numbers. For a large company, read counts and flags first, then only the cases behind a flag.
 
 Lead with the HIGH companies, then MEDIUM, and quote the flag and its date (e.g. "inactive since 2025-03-01"). This is a screening aid from public registers, not legal or tax advice.
 
@@ -172,7 +178,7 @@ Illustrative, not a measured test; real values come from the dataset rows.
 ```text
 User request: Check CUI 14399840 before we sign: is it active at ANAF, how do its last balance sheets look, is it in court?
 Inputs: one CUI; full due diligence = ro-supplier-monitor + ro-supplier-financial-health + ro-supplier-litigation (≈ $0.075)
-Expected result: one line, e.g. "14399840 <name>: LOW (ANAF active, VAT-registered; no balance-sheet flags; NO_CASES since 2020)",
+Expected result: one line, e.g. "<CUI> <name>: LOW, court cases only partly covered (ANAF active, VAT-registered; no balance-sheet flags; no cases found on portal.just.ro since 2020, recent ones not fully checked)",
   or "HIGH: INACTIVE since <date>" quoting the flag and its date; INCOMPLETE naming the failed source if any check returned SOURCE_ERROR / ERROR.
 ```
 
@@ -181,13 +187,14 @@ Expected result: one line, e.g. "14399840 <name>: LOW (ANAF active, VAT-register
 - Looks up companies by CUI only; it does not search by name, sector or location.
 - Romanian legal entities only. Natural persons (PFA / II / IF) are redacted; their verdict comes from ANAF status plus any e-Factura invoice flags, and balance-sheet and court checks are skipped.
 - Court search runs by company name on portal.just.ro, so a recent rename can hide older cases.
+- Court coverage is partial: consult the current migration notice. An empty search never lowers a verdict.
 - Balance sheets lag: the previous year's statements are published around June.
 - A `SOURCE_ERROR` / `ERROR` row means the check did not complete; never read it as "no problems".
 
 ## Troubleshooting
 
 - **`SOURCE_ERROR` on many rows:** ANAF or portal.just.ro was down or slow. Keep the verdicts of the companies whose checks completed; mark only the CUIs whose source failed INCOMPLETE and retry only those within the approved budget.
-- **`NO_CASES` for a company you know is in court:** court search runs by company name; a recent rename can hide older cases. Check `searchedName` and tell the user.
+- **`NO_CASES`:** no case was found on portal.just.ro, which is not the same as no case. State that recent cases were not fully checked, and never read it as proof that there is no insolvency. The search also runs by company name, so a recent rename can hide older cases: check `searchedName` and tell the user.
 - **Financial check says `NO_RECENT_STATEMENT` in spring:** balance sheets for the previous year are published around June; treat this as MEDIUM only after the filing deadline.
 - **Live price before a billable run:**
 

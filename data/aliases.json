@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:04:34.000Z",
+  "generatedAt": "2026-12-27T20:03:02.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -102,6 +102,7 @@
     "cc-skill-learning": "cc-skill-continuous-learning",
     "cc-skill-example": "cc-skill-project-guidelines-example",
     "cicd-automation-automate": "cicd-automation-workflow-automate",
+    "claude-code-changes": "claude-code-breaking-changes",
     "claude-in-troubleshooting": "claude-in-chrome-troubleshooting",
     "claude-win11-skill": "claude-win11-speckit-update-skill",
     "client-secret-audit": "client-secret-exposure-audit",
@@ -307,6 +308,7 @@
     "impress": "libreoffice/impress",
     "writer": "libreoffice/writer",
     "lightweight-charts-components": "lightweight-charts-react-components",
+    "limecrawl-tiktok-vetting": "limecrawl-tiktok-creator-vetting",
     "linkdigest-social-reader": "linkdigest-social-link-reader",
     "llm-application-assistant": "llm-application-dev-ai-assistant",
     "llm-application-agent": "llm-application-dev-langchain-agent",
@@ -386,6 +388,7 @@
     "python-zip-lifetimes": "python-zip-resource-lifetimes",
     "react-doctor-cleanup": "react-doctor-verified-cleanup",
     "recursive-context-budgeting": "recursive-context-pruning-token-budgeting",
+    "regional-marketplace-research": "regional-marketplace-product-research",
     "responsive-table-boundaries": "responsive-table-scroll-boundaries",
     "dsl-vm-reverse": "reverse-engineering/dsl-vm-reverse",
     "reverse-engineering/dsl-vm": "reverse-engineering/dsl-vm-reverse",
@@ -476,6 +479,7 @@
     "team-collaboration-notes": "team-collaboration-standup-notes",
     "terraform-provider-audit": "terraform-provider-lock-platform-audit",
     "test-framework-skill": "test-framework-migration-skill",
+    "tiktok-shop-research": "tiktok-shop-creator-research",
     "trading-overfitting-validator": "trading-overfitting-dsr-validator",
     "trtc-ai-interpreter": "trtc-ai-realtime-interpreter",
     "tus-upload-testing": "tus-upload-offset-recovery-testing",
