@@ -5,6 +5,7 @@
     "00-andruia-consultant": "project-management",
     "007": "security",
     "10-andruia-skill-smith": "skill-authoring",
+    "100-looks": "design",
     "20-andruia-niche-intelligence": "market-research",
     "2d-games": "game-development",
     "2slides-ppt-generator": "presentation-processing",
@@ -112,6 +113,7 @@
     "ai-audiobook-narration": "audio",
     "ai-behavior-trees-utility-ai": "game-development",
     "ai-blog-intro-writer": "writing",
+    "ai-chat-export-to-obsidian": "knowledge-management",
     "ai-cli-doctor": "llm-development",
     "ai-code-generation-guardrails": "code-quality",
     "ai-code-review-triage": "code-quality",
@@ -216,6 +218,7 @@
     "antigravity-design-expert": "design",
     "antigravity-maintainer-batch-release": "devops",
     "antigravity-skill-orchestrator": "skill-authoring",
+    "antigravity-transcript-audit": "agent-evaluation",
     "antigravity-workflows": "skill-authoring",
     "antislop-prose-supreme": "writing",
     "anyapp-to-personalagents": "ai-agents",
@@ -287,6 +290,7 @@
     "arm-templates": "cloud",
     "arrowspace": "llm-development",
     "article-illustrations": "graphic-design",
+    "artifact-renderer": "analytics",
     "artifact-yylo": "knowledge-management",
     "asana-automation": "project-management",
     "ascii-animation": "animation",
@@ -313,6 +317,7 @@
     "atlas-cloud-media": "images",
     "atlas-contract": "agent-tooling",
     "atlas-ledger": "memory",
+    "ats-job-hunter": "career-jobs",
     "attack-chain": "security",
     "attack-tree-construction": "security",
     "attendance": "human-resources",
@@ -341,6 +346,7 @@
     "avro-schema-evolution-audit": "data-engineering",
     "awareness-stage-mapper": "marketing",
     "awesome-tools": "seo",
+    "awesome-video": "video",
     "aws-agentic-ai": "ai-agents",
     "aws-cdk-development": "cloud",
     "aws-cloudtrail": "security-operations",
@@ -796,10 +802,12 @@
     "capacity-workload-planner": "project-management",
     "caption-animation": "video",
     "capturekit-mcp": "web-scraping",
+    "carbium-solana-api": "blockchain",
     "carbonmark-carbon-retirement": "blockchain",
     "card-based-design": "design",
     "card-game": "game-development",
     "career-ops": "career-jobs",
+    "cargurus-used-car-listings": "market-research",
     "carrier-relationship-management": "supply-chain",
     "case-review": "security-operations",
     "cc-skill-backend-patterns": "backend",
@@ -847,6 +855,7 @@
     "claude-agents": "agent-orchestration",
     "claude-ally-health": "health",
     "claude-api": "llm-development",
+    "claude-code-breaking-changes": "developer-tools",
     "claude-code-expert": "agent-tooling",
     "claude-code-guide": "agent-tooling",
     "claude-d3js-skill": "data-science",
@@ -866,6 +875,7 @@
     "clearstream-sec-edgar-xbrl": "finance",
     "clerk-auth": "identity-access",
     "clerk-production": "identity-access",
+    "cli-for-agents": "agent-tooling",
     "clickup-automation": "project-management",
     "client-revisions": "project-management",
     "client-secret-exposure-audit": "application-security",
@@ -1004,6 +1014,7 @@
     "context-optimization": "memory",
     "context-window-management": "memory",
     "context7-auto-research": "documentation",
+    "contextdev-release-search": "research",
     "contract-document-renewal": "legal",
     "conversation-memory": "memory",
     "convertkit-automation": "marketing",
@@ -1373,6 +1384,7 @@
     "esop-equity-tracker": "finance",
     "ethalys-payment-guard": "security",
     "ethical-hacking-methodology": "security",
+    "etsy-review-research": "market-research",
     "etsy-search-listings": "ecommerce",
     "etsy-shop-sales-history": "ecommerce",
     "eu-einvoicing-en16931-compliance": "accounting",
@@ -1486,6 +1498,7 @@
     "flash-compare": "lifestyle",
     "flat-design": "design",
     "flat-design-2": "design",
+    "flatkey-media": "images",
     "flatpak-exported-desktop-artifact-audit": "desktop",
     "flatpak-sandbox-permission-delta-review": "identity-access",
     "flight-deck": "memory",
@@ -1586,6 +1599,7 @@
     "gemini-omni-flash-api": "video",
     "geminiignore-finops": "agent-tooling",
     "gemlatch-delegate": "agent-orchestration",
+    "general-review-kernel": "research",
     "generate-nanobanana": "images",
     "generative-illustration": "animation",
     "genie-4-live-world": "game-development",
@@ -1750,6 +1764,7 @@
     "handover": "memory",
     "hardware-security": "security",
     "harvey-specter": "communication",
+    "haryai-mcp": "video",
     "hasdata": "web-scraping",
     "hasdata-cli": "web-scraping",
     "hashicorp-vault": "identity-access",
@@ -1795,6 +1810,7 @@
     "hono": "backend",
     "hosted-agents": "ai-agents",
     "hosted-agents-v2-py": "ai-agents",
+    "hotapi": "api-integration",
     "hr-pro": "human-resources",
     "hreflang-tag-generator": "seo",
     "html-dialog-confirmation-result": "frontend",
@@ -1957,6 +1973,7 @@
     "instagram": "social-media",
     "instagram-automation": "social-media",
     "instagram-reels-45-loop-packaging": "video",
+    "instagram-reels-by-audio": "social-media",
     "instructree": "agent-tooling",
     "intended-vs-implemented": "application-security",
     "interactive-portfolio": "frontend",
@@ -1999,6 +2016,7 @@
     "itch-publish": "game-development",
     "iterate-pr": "version-control",
     "itil-expert": "operations",
+    "itwalks": "embedded-systems",
     "jarbird-cost-guard": "llm-development",
     "java": "programming-languages",
     "java-pro": "programming-languages",
@@ -2124,6 +2142,7 @@
     "ldraw-xray": "3d-modeling",
     "lead-magnets": "marketing",
     "lead-signals": "sales",
+    "leadsets-decision-makers": "sales",
     "leaflow": "cloud",
     "learn": "education",
     "learning-career-development": "human-resources",
@@ -2148,6 +2167,7 @@
     "lightning-channel-factories": "blockchain",
     "lightning-factory-explainer": "blockchain",
     "lightweight-charts-react-components": "frontend",
+    "limecrawl-tiktok-creator-vetting": "marketing",
     "linear-automation": "project-management",
     "linear-claude-skill": "project-management",
     "link-relevance-evaluator": "seo",
@@ -2311,6 +2331,7 @@
     "markstream-vue2-vite": "frontend",
     "marlin-bed-leveling": "embedded-systems",
     "martllm-media": "images",
+    "mary4beauty": "customer-support",
     "mason": "development",
     "master-pitcher": "presentation-processing",
     "matematico-tao": "code-quality",
@@ -2350,6 +2371,7 @@
     "mercury-mcp": "communication",
     "mermaid-expert": "graphic-design",
     "mesh-memory": "memory",
+    "message-link-rendering": "debugging",
     "messageformat2-variable-contract-testing": "testing",
     "meta-description-optimizer": "seo",
     "meta-description-writer": "seo",
@@ -2588,6 +2610,7 @@
     "onboarding-psychologist": "conversion-optimization",
     "one-drive-automation": "productivity",
     "oneroster-csv-validator": "data-engineering",
+    "online-community-research": "market-research",
     "onnx-opset-compatibility-audit": "ai-ml",
     "ontoly-software-graph": "architecture",
     "open-dynamic-workflows": "agent-orchestration",
@@ -2775,6 +2798,7 @@
     "postman-openapi-converter": "developer-tools",
     "postmark-automation": "communication",
     "postmortem-writing": "reliability",
+    "posttab-mcp": "social-media",
     "power-user-cultivation": "marketing",
     "powershell-json-timestamp-roundtrip": "programming-languages",
     "powershell-native-exit-propagation": "programming-languages",
@@ -2909,6 +2933,7 @@
     "ralph-loop-yylo": "agent-orchestration",
     "ranking-opportunity-finder": "seo",
     "ranking-progress-tracker": "seo",
+    "rankinpublic-submit": "marketing",
     "rayden-code": "frontend",
     "rayden-use": "design",
     "rclone-cli": "operations",
@@ -2970,6 +2995,7 @@
     "reelcue": "audio",
     "reference-builder": "documentation",
     "referral-program": "marketing",
+    "regional-marketplace-product-research": "ecommerce",
     "rehabilitation-analyzer": "health",
     "release-gate": "devops",
     "remote-gpu-trainer": "ai-ml",
@@ -3110,6 +3136,7 @@
     "s3-multipart-checksum-audit": "cloud",
     "s3-multipart-completion-manifest-audit": "cloud",
     "saas-authorization": "identity-access",
+    "saas-billing-ui-edge-cases": "frontend",
     "saas-multi-tenant": "architecture",
     "saas-mvp-launcher": "development",
     "saas-pricing-strategist": "business",
@@ -3357,6 +3384,7 @@
     "soroban-oracle-data-feed-audit": "security",
     "soroban-storage-ttl-lifecycle": "blockchain",
     "soroban-token-minter": "blockchain",
+    "soul-check": "memory",
     "soundtrack": "audio",
     "soundza": "audio",
     "source-document-filing": "document-processing",
@@ -3578,6 +3606,7 @@
     "threejs-textures": "3d-modeling",
     "tianji-ziwei": "lifestyle",
     "tiktok-automation": "social-media",
+    "tiktok-shop-creator-research": "marketing",
     "tiktok-slideshows": "social-media",
     "tiktok-video-lower-thirds": "animation",
     "tile-design": "design",
@@ -3727,6 +3756,7 @@
     "uptime-monitoring": "reliability",
     "url-slug-generator": "seo",
     "url-to-markdown": "web-scraping",
+    "us-import-supplier-research": "supply-chain",
     "us-property-data": "finance",
     "us-watchlist-alerts": "finance",
     "usage-based-pricing": "business",
@@ -3740,6 +3770,7 @@
     "using-n8n-mcp-skills": "automation",
     "using-neon": "database",
     "using-superpowers": "skill-authoring",
+    "uspto-trademark-screening": "legal",
     "uv-package-manager": "developer-tools",
     "ux-audit": "design",
     "ux-copy": "design",
@@ -4988,6 +5019,9 @@
     ]
   },
   "technologies": {
+    "100-looks": [
+      "css"
+    ],
     "2d-games": [
       "kaplay",
       "phaser",
@@ -5238,6 +5272,14 @@
     "ai-audiobook-narration": [
       "beatra"
     ],
+    "ai-chat-export-to-obsidian": [
+      "chatgpt",
+      "claude",
+      "json",
+      "markdown",
+      "obsidian",
+      "python"
+    ],
     "ai-cli-doctor": [
       "claude-code",
       "codex",
@@ -5474,6 +5516,11 @@
     "antigravity-maintainer-batch-release": [
       "aas-core"
     ],
+    "antigravity-transcript-audit": [
+      "antigravity",
+      "nodejs",
+      "skill-savings-tracker"
+    ],
     "anywrite": [
       "anytype",
       "anywrite"
@@ -5660,6 +5707,12 @@
       "arrowspace",
       "python"
     ],
+    "artifact-renderer": [
+      "artifact-renderer",
+      "html",
+      "json",
+      "nodejs"
+    ],
     "artifact-yylo": [
       "yylo"
     ],
@@ -5729,6 +5782,13 @@
     "atlas-cloud-media": [
       "atlas-cloud"
     ],
+    "ats-job-hunter": [
+      "ashby",
+      "greenhouse",
+      "lever",
+      "python",
+      "workday"
+    ],
     "audio-design": [
       "fmod",
       "godot",
@@ -5792,6 +5852,13 @@
     ],
     "awesome-tools": [
       "awesome-tools"
+    ],
+    "awesome-video": [
+      "awesome-video",
+      "ffmpeg",
+      "html",
+      "javascript",
+      "playwright"
     ],
     "aws-agentic-ai": [
       "agentcore",
@@ -7403,6 +7470,13 @@
     "capturekit-mcp": [
       "capturekit"
     ],
+    "carbium-solana-api": [
+      "carbium",
+      "grpc",
+      "json-rpc",
+      "solana",
+      "websocket"
+    ],
     "carbonmark-carbon-retirement": [
       "base",
       "carbonmark",
@@ -7410,6 +7484,10 @@
     ],
     "career-ops": [
       "career-ops"
+    ],
+    "cargurus-used-car-listings": [
+      "apify",
+      "cargurus"
     ],
     "cc-skill-backend-patterns": [
       "express",
@@ -7572,6 +7650,9 @@
       "claude-agent-sdk",
       "claude-api"
     ],
+    "claude-code-breaking-changes": [
+      "claude-code"
+    ],
     "claude-code-expert": [
       "claude-code",
       "mcp"
@@ -7635,6 +7716,17 @@
       "nextjs",
       "react",
       "supabase"
+    ],
+    "cli-for-agents": [
+      "ast-grep",
+      "duckdb",
+      "github-cli",
+      "hyperfine",
+      "json",
+      "ripgrep",
+      "sarif",
+      "semgrep",
+      "sh"
     ],
     "clickup-automation": [
       "clickup",
@@ -7956,6 +8048,10 @@
     ],
     "context7-auto-research": [
       "context7"
+    ],
+    "contextdev-release-search": [
+      "context-dev",
+      "nodejs"
     ],
     "convertkit-automation": [
       "composio",
@@ -8692,6 +8788,10 @@
     "ethalys-payment-guard": [
       "ethalys"
     ],
+    "etsy-review-research": [
+      "apify",
+      "etsy"
+    ],
     "etsy-search-listings": [
       "apify",
       "etsy"
@@ -8980,6 +9080,10 @@
       "css",
       "javascript"
     ],
+    "flatkey-media": [
+      "ffmpeg",
+      "flatkey"
+    ],
     "flatpak-exported-desktop-artifact-audit": [
       "flatpak"
     ],
@@ -9256,6 +9360,9 @@
     "gemlatch-delegate": [
       "gemini",
       "gemlatch"
+    ],
+    "general-review-kernel": [
+      "latex"
     ],
     "generate-nanobanana": [
       "gemini"
@@ -9734,6 +9841,13 @@
       "jtag",
       "uart"
     ],
+    "haryai-mcp": [
+      "gpt-image",
+      "haryai",
+      "kling-ai",
+      "mcp",
+      "seedance"
+    ],
     "hasdata": [
       "hasdata"
     ],
@@ -9862,6 +9976,9 @@
       "azure",
       "microsoft-foundry",
       "python"
+    ],
+    "hotapi": [
+      "hotapi"
     ],
     "hreflang-tag-generator": [
       "html"
@@ -10205,6 +10322,10 @@
       "ffmpeg",
       "instagram"
     ],
+    "instagram-reels-by-audio": [
+      "apify",
+      "instagram"
+    ],
     "instructree": [
       "instructree"
     ],
@@ -10282,6 +10403,12 @@
     ],
     "iterate-pr": [
       "github"
+    ],
+    "itwalks": [
+      "itwalks",
+      "mujoco",
+      "python",
+      "urdf"
     ],
     "jarbird-cost-guard": [
       "csv",
@@ -10636,6 +10763,10 @@
     "lead-signals": [
       "treg"
     ],
+    "leadsets-decision-makers": [
+      "leadsets",
+      "mcp"
+    ],
     "leaflow": [
       "kubernetes",
       "leaflow"
@@ -10661,6 +10792,10 @@
     "lightweight-charts-react-components": [
       "lightweight-charts",
       "react"
+    ],
+    "limecrawl-tiktok-creator-vetting": [
+      "limecrawl",
+      "tiktok"
     ],
     "linear-automation": [
       "composio",
@@ -11129,6 +11264,9 @@
     "martllm-media": [
       "martllm"
     ],
+    "mary4beauty": [
+      "codex"
+    ],
     "material-design": [
       "material-design"
     ],
@@ -11211,6 +11349,10 @@
     ],
     "mesh-memory": [
       "mesh-memory"
+    ],
+    "message-link-rendering": [
+      "html",
+      "markdown"
     ],
     "messageformat2-variable-contract-testing": [
       "messageformat2"
@@ -11926,6 +12068,12 @@
       "csv",
       "oneroster"
     ],
+    "online-community-research": [
+      "apify",
+      "discord",
+      "linkedin",
+      "vk"
+    ],
     "onnx-opset-compatibility-audit": [
       "onnx",
       "onnxruntime",
@@ -12472,6 +12620,13 @@
       "postmark",
       "rube"
     ],
+    "posttab-mcp": [
+      "chrome",
+      "mcp",
+      "nodejs",
+      "posttab",
+      "sqlite"
+    ],
     "powershell-json-timestamp-roundtrip": [
       "json",
       "powershell"
@@ -12787,6 +12942,9 @@
     "ralph-loop-yylo": [
       "yylo"
     ],
+    "rankinpublic-submit": [
+      "rankinpublic"
+    ],
     "rayden-code": [
       "rayden-ui",
       "react",
@@ -12920,6 +13078,19 @@
     "reelcue": [
       "ffmpeg",
       "python"
+    ],
+    "regional-marketplace-product-research": [
+      "aliexpress",
+      "apify",
+      "douyin",
+      "jd",
+      "jumia",
+      "mercado-libre",
+      "myntra",
+      "shein",
+      "shopee",
+      "taobao",
+      "tmall"
     ],
     "remote-gpu-trainer": [
       "autodl",
@@ -13370,6 +13541,11 @@
     "s3-multipart-completion-manifest-audit": [
       "aws",
       "aws-s3"
+    ],
+    "saas-billing-ui-edge-cases": [
+      "react",
+      "tailwindcss",
+      "typescript"
     ],
     "saas-multi-tenant": [
       "postgresql",
@@ -14016,6 +14192,9 @@
       "sep-41",
       "soroban",
       "stellar"
+    ],
+    "soul-check": [
+      "markdown"
     ],
     "soundtrack": [
       "javascript",
@@ -14683,6 +14862,11 @@
       "rube",
       "tiktok"
     ],
+    "tiktok-shop-creator-research": [
+      "apify",
+      "tiktok",
+      "tiktok-shop"
+    ],
     "tiktok-slideshows": [
       "instagram",
       "tiktok"
@@ -15153,6 +15337,10 @@
     "url-to-markdown": [
       "markdown"
     ],
+    "us-import-supplier-research": [
+      "apify",
+      "importyeti"
+    ],
     "us-property-data": [
       "zillow"
     ],
@@ -15186,6 +15374,10 @@
     "using-neon": [
       "neon",
       "postgresql"
+    ],
+    "uspto-trademark-screening": [
+      "apify",
+      "uspto"
     ],
     "uv-package-manager": [
       "python",

@@ -6,7 +6,6 @@ technologies: [sqlite, typescript, vercel-ai-sdk]
 risk: critical
 source: https://github.com/primitivesystemsdev/examples/tree/88a358863c51de473dd27d9909e90fe5edd42bec/skills/approved-job-receipt
 source_repo: primitivesystemsdev/examples
-upstream_commit: fceb35aa7c98e2a50b927c4b143e514a0c793ff1
 source_type: community
 date_added: "2026-12-23"
 author: Primitive Systems
