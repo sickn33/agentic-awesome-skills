@@ -63,6 +63,7 @@ Check the evidence behind a decision, turn it into a dashboard or a video, and r
 
 ### Security and distribution
 
+- Verified all five pages of a 201-result topic search independently on each Core endpoint. The test now isolates its own counters while preserving the shared service limits ([#3686](https://github.com/sickn33/agentic-awesome-skills/pull/3686)).
 - Updated four Fontsource families, Lucide React and Simple Icons in the `cinetic` kit. The canonical manifest and lockfile now agree on all six updates.
 - The Core review covers 3,534 skills with full content and 475 available for discovery only. Paid collectors, authenticated publishing and several workflows handling sensitive data remain discoverable by description.
 
