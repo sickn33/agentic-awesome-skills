@@ -76,14 +76,14 @@ printf 'X-Api-Key: %s\n' "$IGNAV_API_KEY" |
 
 ### 3. Search for award flights
 
-Use the same airport codes, dates, passenger counts and cabin. Omit cash-only fields such as `market`, `max_price`, bag counts and `allow_third_party`. Set `programs` for a requested airline or card program even without a balance. Omit it to search all programs. Check [program and card codes](https://ignav.com/docs/awards#awards-programs) for calendar support.
+Use the same airport codes, dates, passenger counts and cabin. Omit cash-only fields such as `market`, `max_price`, bag counts and `allow_third_party`. Check [program and card codes](https://ignav.com/docs/awards#awards-programs) for calendar coverage and transfer partners.
 
-For a stated budget, set `max_points` in the requested currency. If the traveler can spend only Amex points, use `programs=["amex"]`. Adding `"jetblue"` lets JetBlue qualify on its own airline points. A 20,000-point JetBlue award can then pass a 22,000-point limit even when it needs an estimated 25,000 Amex points.
+- Set `programs` for a requested loyalty program even without a cap. Omit it to search all programs. Codes in a list are alternatives. For separate balances, confirm the additional metered calls and search each program separately with its own stated `max_points`. Never combine balances or apply one program’s limit to another.
+- Check each date and itinerary against the requested budget for the whole party. Compare `award.points` for airline miles. For a card without an airline restriction, search the card code alone. Compare the estimated `points` on its matching `award.transfer_partners` entry. Exclude options with a missing transfer or one over budget.
+- When a particular card must fund a particular airline program, search that airline alone. Omit `max_points` for a card budget because it would cap airline miles. Require both the requested `award.program` and a matching transfer within any stated card budget. For example, 20,000 JetBlue points can require 25,000 Amex points, outside a 22,000 Amex balance.
 
-For both dates and itineraries, check the party’s cost against the budget before recommending a result. Use `award.points` for airline miles. For a card, require a matching `program` in `award.transfer_partners` and exclude options whose estimated `points` exceed the card balance. Check each balance separately if the traveler can use several programs.
-
-1. **Flexible one-way dates** — Call `search_award_cheapest_dates` (`POST /api/awards/cheapest-dates`) with `departure_date_range` covering 1 to 31 dates. Omit `stay_days` and stop filters. Skip `no_price` rows. The calendar shows one quote per day. If a mixed filter hides other options, search with the desired currency alone. Confirm the chosen date with an exact search.
-2. **Exact dates** — Call `search_awards` (`POST /api/awards/search`) with a route and `departure_date`, optionally `return_date`, or 1–4 ordered `legs`. Keep the selected programs and limits. Compare eligible trips in the requested currency. Show airline miles, estimated card transfer points where relevant, and `award.taxes.amount` in `award.taxes.currency` separately. Flag unverified quotes.
+1. **Flexible one-way dates** — Call `search_award_cheapest_dates` (`POST /api/awards/cheapest-dates`) with `departure_date_range` covering 1 to 31 dates. Omit `stay_days` and stop filters. Skip `no_price` rows. The calendar shows one quote per day. Confirm the chosen date with an exact search.
+2. **Exact dates** — Call `search_awards` (`POST /api/awards/search`) with a route and `departure_date`, optionally `return_date`, or 1–4 ordered `legs`. Keep each search’s own program and limit. Compare eligible trips in the requested currency. Show airline miles, estimated card transfer points where relevant, and `award.taxes.amount` in `award.taxes.currency` separately. Flag unverified quotes.
 3. **Booking** — Pass the selected award's `ignav_id` to `get_award_booking_links` (`POST /api/awards/booking-links`) under the same account. Manual flight details and cash IDs do not work here. Show one unchanged URL per group as above. Have the traveler confirm availability, fees and transfer minimums with the airline and card issuer before moving points.
 
 ### 4. Migrate retired Amadeus Self-Service API calls
@@ -149,7 +149,7 @@ User request: "Find a one-way SFO to SEA flight on Feb 18–20, 2027 for up to 2
 
 ## Sources and related skills
 
-- [Original skill](https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2) and [award search update](https://github.com/gusgordon/ignav-skill/blob/dc1cc3381abac3cab75edf35fa263973af72c096/skills/ignav-flights/SKILL.md) from the same MIT project. See the retained [LICENSE](LICENSE).
+- [Original skill](https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2) and [award search update](https://github.com/gusgordon/ignav-skill/blob/36dab37f2d2ea8b33fac3bb3db1c0f5acbaf32e1/skills/ignav-flights/SKILL.md) from the same MIT project. See the retained [LICENSE](LICENSE).
 - OpenAPI 3.1 contract: https://ignav.com/openapi.json
 - MCP reference: https://ignav.com/docs/mcp
 - Cheapest-dates reference: https://ignav.com/docs/cheapest-dates
