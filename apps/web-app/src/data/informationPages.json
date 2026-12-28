@@ -431,7 +431,7 @@
   {
     "path": "/sponsors/",
     "title": "Sponsors & Supporters",
-    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, Atlas Cloud, BrowserStack, and bf16.ai.",
+    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, BrowserStack, and bf16.ai.",
     "intro": "Sponsors & Supporters",
     "lede": "The organizations helping keep Agentic Awesome Skills free, open, and independently maintained.",
     "sections": [
@@ -481,16 +481,6 @@
           {
             "label": "Explore Snyk for OSS",
             "href": "https://snyk.io/open-source/"
-          }
-        ]
-      },
-      {
-        "title": "Atlas Cloud Open Source Program",
-        "body": "Atlas Cloud supports AAS with AI compute and model credits, including the image and video generation workflows documented in the atlas-cloud-media skill.",
-        "links": [
-          {
-            "label": "Explore Atlas Cloud for OSS",
-            "href": "https://www.atlascloud.ai/oss-program"
           }
         ]
       },
