@@ -9,6 +9,7 @@ configurable TTL caching, year/citation/retraction filtering, and optional Open 
 from __future__ import annotations
 
 import argparse
+import random
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -232,8 +233,12 @@ def fetch_url(
                 raise
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             delay = backoff_base * (2**attempt)
-            if retry_after and retry_after.isdigit():
-                delay = min(float(retry_after), 10.0)
+            if retry_after and retry_after.strip().isascii() and retry_after.strip().isdigit():
+                delay = float(retry_after.strip())
+                if delay > 15:
+                    raise  # Leave a longer pause to the caller instead of retrying early.
+            elif sleep_fn is None and exc.code == 429:
+                delay += random.uniform(0.0, 0.5)
             sleep(delay)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc

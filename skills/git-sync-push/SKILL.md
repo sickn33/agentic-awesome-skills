@@ -6,7 +6,6 @@ technologies: [git]
 risk: critical
 source: https://github.com/fengweijun-code/git-sync-push/tree/36223efc9e759a82538f9872cedadf18886d4276
 source_repo: fengweijun-code/git-sync-push
-upstream_commit: 5f964b0f041cbb2061c2a35a4c2ad60c26ee1e8d
 source_type: community
 date_added: "2026-12-24"
 author: fengweijun-code
@@ -141,5 +140,5 @@ Expected result:
 
 ## Sources and related skills
 
-- Upstream repository: [fengweijun-code/git-sync-push-lite](https://github.com/fengweijun-code/git-sync-push-lite) (formerly `fengweijun-code/git-sync-push`; pinned commit `5f964b0f041cbb2061c2a35a4c2ad60c26ee1e8d`, MIT License).
+- The source field records the initial import. The later workflow adaptation tracks [fengweijun-code/git-sync-push-lite](https://github.com/fengweijun-code/git-sync-push-lite) (formerly `fengweijun-code/git-sync-push`; pinned commit `5f964b0f041cbb2061c2a35a4c2ad60c26ee1e8d`, MIT License).
 - Related skills in this catalog: `git-pushing`, `smart-git-automation`, `git-commit-message`, `git-workflow`.

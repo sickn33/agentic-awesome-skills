@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deduplicate paper metadata, build/merge references.bib and literature_matrix.md,
-export RIS (Zotero-ready), check DOI/URL links, and verify manuscript citations.
+export CSV and RIS (Zotero-ready), check DOI/URL links, and verify manuscript citations.
 
 Uses only the Python 3 standard library. Supports safe incremental updates that
 preserve existing cite_keys, Source Scope tags, and analytical notes in
@@ -10,6 +10,8 @@ literature_matrix.md.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import json
@@ -91,6 +93,46 @@ SCREENING_STATS_FILE = "screening_stats.json"
 ANALYSIS_NOTES_FILE = "analysis_notes.json"
 PAPERS_STATE_FILE = "papers_state.json"
 PRISMA_SUMMARY_FILE = "prisma_summary.md"
+CSV_COLUMNS = (
+    "cite_key",
+    "title",
+    "authors",
+    "year",
+    "venue",
+    "rank_quartile",
+    "doi",
+    "url",
+    "source_scope",
+    "retracted",
+    "citations",
+    "tag",
+    "abstract",
+    "reference",
+)
+REPORT_FORBIDDEN_COLUMNS = {
+    "datasets / benchmarks",
+    "datasets / testbeds",
+    "datasets",
+    "benchmarks",
+    "key metrics",
+    "key metrics / findings",
+    "metrics",
+    "bộ dữ liệu",
+    "bộ dữ liệu / benchmark",
+    "chỉ số chính",
+}
+REPORT_EXPECTED_COL_COUNT = 7
+UNTRANSLATED_VI_MARKER = "_[Chưa dịch sang tiếng Việt]_"
+REPORT_SECTION_RE = re.compile(
+    r"^#{2,3}\s+(?:\d+\.\s*)?(?:closest prior art|so sánh các bài gần nhất)",
+    re.IGNORECASE,
+)
+REPORT_PLACEHOLDER_MARKERS = (
+    "_TBD_",
+    "_Not analyzed yet_",
+    "_Chưa phân tích_",
+    UNTRANSLATED_VI_MARKER,
+)
 RESEARCH_LOG_FILE = "research_log.md"
 RETRACTED_COMMENT_RE = re.compile(r"^%\s*\[RETRACTED\](?:\s+(.*))?$", re.IGNORECASE)
 
@@ -692,6 +734,82 @@ def format_ris_entry(entry: BibEntry) -> str:
         lines.append("N1  - " + "; ".join(notes_parts))
     lines.append("ER  - ")
     return "\n".join(lines)
+
+
+def sanitize_csv_cell(value: Any) -> str:
+    """Keep numeric values and neutralize formula-like fields, even after whitespace."""
+    text = "" if value is None else str(value)
+    if re.fullmatch(r"-?[0-9]+(?:[.][0-9]+)?", text):
+        return text
+    stripped = text.lstrip().lstrip("\ufeff").lstrip()
+    if text.startswith(("\t", "\r", "\n")) or stripped.startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
+
+
+def render_csv(
+    entries: list[BibEntry],
+    existing_notes: dict[str, tuple[str, str, str, str, str]] | None = None,
+    papers_state: dict[str, dict[str, str]] | None = None,
+    style: str = "ieee",
+) -> str:
+    """Render Excel/Rayyan/ASReview-compatible CSV (RFC 4180) with formula-injection protection."""
+    notes_map = existing_notes or {}
+    state_map = papers_state or {}
+    buf = io.StringIO(newline="")
+    writer = csv.writer(buf, quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
+    writer.writerow(CSV_COLUMNS)
+    for entry in entries:
+        note_row = notes_map.get(entry.cite_key)
+        state_row = state_map.get(entry.cite_key) or {}
+        scopes = (
+            entry.source_scope,
+            note_row[0] if note_row else "",
+            state_row.get("source_scope", ""),
+        )
+        effective_scope = (
+            "full-text" if "full-text" in scopes
+            else "pdf-ready" if "pdf-ready" in scopes
+            else DEFAULT_SOURCE_SCOPE
+        )
+        effective_tag = _merge_tags(
+            entry.tag,
+            note_row[1] if note_row else "",
+            state_row.get("tag", ""),
+        )
+        rank_val = entry.extra_fields.get("rank_quartile") or state_row.get("rank_quartile") or "None"
+        if not is_valid_rank(rank_val):
+            rank_val = "None"
+        if entry.retracted:
+            retracted_val = f"RETRACTED: {entry.retraction_reason}" if entry.retraction_reason else "RETRACTED"
+        else:
+            retracted_val = "NO"
+        url_val = entry.url or (f"https://doi.org/{entry.doi}" if entry.doi else "")
+        row = [
+            entry.cite_key,
+            entry.title,
+            "; ".join(entry.authors),
+            entry.year if entry.year is not None else "",
+            entry.venue,
+            rank_val,
+            entry.doi,
+            url_val,
+            effective_scope,
+            retracted_val,
+            entry.citation_count if entry.citation_count is not None else "",
+            effective_tag,
+            entry.abstract,
+            format_reference(entry, style),
+        ]
+        writer.writerow([sanitize_csv_cell(col) for col in row])
+    return buf.getvalue()
+
+
+def _write_csv_bom(path: Path, csv_text: str) -> None:
+    """Write CSV with UTF-8 BOM (utf-8-sig) so Excel opens Vietnamese/Unicode cleanly."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as fh:
+        fh.write(csv_text)
 
 
 def render_ris(entries: list[BibEntry]) -> str:
@@ -2141,6 +2259,116 @@ def render_prisma_summary(stats: dict[str, Any], lang: str = "en") -> str:
     return "\n".join(lines)
 
 
+def verify_report(
+    report_path: Path,
+    bib_path: Path,
+    cache_results_path: Path | None = None,
+) -> dict[str, Any]:
+    """Validate Closest Prior Art table schema (exact 7 cols), cell hygiene, and cited keys."""
+    if not report_path.exists():
+        raise FileNotFoundError(f"Report file not found: {report_path}")
+    if not bib_path.exists():
+        raise FileNotFoundError(f"BibTeX file not found: {bib_path}")
+
+    report_text = report_path.read_text(encoding="utf-8")
+    bib_entries = parse_bibtex_text(bib_path.read_text(encoding="utf-8"))
+    bib_keys = {e.cite_key for e in bib_entries if e.cite_key}
+    retracted_keys = _collect_retracted_bib_keys(bib_entries, cache_results_path=cache_results_path)
+
+    lines = report_text.splitlines()
+    in_section = False
+    table_lines: list[str] = []
+    for raw in lines:
+        stripped = raw.strip()
+        if stripped.startswith("#"):
+            if in_section and table_lines:
+                break
+            in_section = bool(REPORT_SECTION_RE.match(stripped))
+            continue
+        if in_section:
+            if stripped.startswith("|") and stripped.endswith("|"):
+                table_lines.append(stripped)
+            elif table_lines and not stripped:
+                break
+
+    errors: list[str] = []
+    forbidden_headers: list[str] = []
+    table_keys: list[str] = []
+    fulltext_spam_cells = 0
+    placeholder_hits: list[str] = []
+
+    if not table_lines:
+        errors.append("Missing 'Closest Prior Art Comparison' Markdown table.")
+    else:
+        headers = [c.strip() for c in re.split(r"(?<!\\)\|", table_lines[0][1:-1])]
+        for h in headers:
+            if h.lower() in REPORT_FORBIDDEN_COLUMNS:
+                forbidden_headers.append(h)
+        if forbidden_headers:
+            errors.append(
+                "Forbidden column(s) found in Closest Prior Art table: "
+                + ", ".join(forbidden_headers)
+            )
+        if len(headers) != REPORT_EXPECTED_COL_COUNT:
+            errors.append(
+                f"Expected exact {REPORT_EXPECTED_COL_COUNT} columns in Closest Prior Art table, "
+                f"found {len(headers)}: {headers}"
+            )
+
+        body_rows = [
+            ln for ln in table_lines[1:]
+            if not set(ln.replace("|", "").replace(":", "").replace("-", "").strip()) == set()
+        ]
+        if not body_rows:
+            errors.append("Prior art table has no data rows.")
+        for row_line in body_rows:
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", row_line[1:-1])]
+            if len(cells) != REPORT_EXPECTED_COL_COUNT or not all(cells):
+                errors.append("Each comparison must have seven populated cells.")
+            key_candidate = cells[0].strip("` ")
+            if key_candidate and re.match(r"^[A-Za-z0-9][A-Za-z0-9_:-]*$", key_candidate):
+                table_keys.append(key_candidate)
+            else:
+                errors.append("Missing or invalid cite key in comparison row.")
+            for cell in cells:
+                if NEEDS_FULLTEXT_TAG.lower() in cell.lower():
+                    fulltext_spam_cells += 1
+                for marker in REPORT_PLACEHOLDER_MARKERS:
+                    if marker in cell:
+                        placeholder_hits.append(f"{key_candidate}: {marker}")
+
+        if fulltext_spam_cells > 0:
+            errors.append(
+                f"Found {fulltext_spam_cells} '{NEEDS_FULLTEXT_TAG}' cell(s) in Closest Prior Art table "
+                "(keep table strictly to verified 7 columns; omit unverified metrics)."
+            )
+        if placeholder_hits:
+            errors.append(
+                "Unfinished placeholder(s) found in Closest Prior Art table: "
+                + ", ".join(placeholder_hits[:10])
+            )
+
+    inline_keys = extract_draft_citations(report_text)
+    all_keys = list(dict.fromkeys(table_keys + inline_keys))
+    missing_keys = [k for k in all_keys if k not in bib_keys]
+    retracted_cited = [k for k in all_keys if k in retracted_keys]
+    if missing_keys:
+        errors.append("Cited key(s) missing from references.bib: " + ", ".join(missing_keys))
+    if retracted_cited:
+        errors.append("Cited RETRACTED key(s): " + ", ".join(retracted_cited))
+
+    return {
+        "ok": len(errors) == 0,
+        "errors": errors,
+        "forbidden_headers": forbidden_headers,
+        "fulltext_spam_cells": fulltext_spam_cells,
+        "placeholder_hits": placeholder_hits,
+        "table_keys": table_keys,
+        "missing_keys": missing_keys,
+        "retracted_cited": retracted_cited,
+    }
+
+
 def _print_matrix_coverage_warnings(
     entries: list[BibEntry],
     matrix_text: str,
@@ -2293,6 +2521,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "literature_matrix.md analytical columns cleanly and persist in .cache/analysis_notes.json."
         ),
     )
+    parser.add_argument("--export-csv", action="store_true", help="Export spreadsheet-safe papers.csv alongside references.bib.")
+    parser.add_argument("--verify-report", metavar="REPORT", help="Check the prior-art table and report citations without writing.")
     return parser
 
 
@@ -2310,6 +2540,24 @@ def main(argv: list[str] | None = None) -> int:
     matrix_path = out_dir / args.matrix_file
     ris_path = out_dir / args.ris_file
     prisma_path = out_dir / args.prisma_file
+
+    if args.verify_report:
+        try:
+            report = verify_report(Path(args.verify_report), bib_path, out_dir / CACHE_SUBDIR / "search_results.json")
+        except (OSError, UnicodeError) as exc:
+            print(f"Cannot read report inputs: {exc}", file=sys.stderr)
+            return 2
+        for error in report["errors"]:
+            print(error, file=sys.stderr)
+        return 0 if report["ok"] else 1
+
+    def export_csv(entries: list[BibEntry]) -> None:
+        csv_path = out_dir / "papers.csv"
+        if csv_path.is_symlink():
+            raise ValueError("CSV destination must not be a symbolic link")
+        text = render_csv(entries, parse_existing_matrix_notes(matrix_path), load_papers_state(out_dir), args.style)
+        _write_csv_bom(csv_path, text)
+        print(f"Exported CSV: {csv_path}")
 
     if args.prune_bib:
         try:
@@ -2450,6 +2698,9 @@ def main(argv: list[str] | None = None) -> int:
                 existing_entries, matrix_text, incoming_note_keys=incoming_note_keys
             )
             handled_standalone = True
+        if args.export_csv and existing_entries:
+            export_csv(existing_entries)
+            handled_standalone = True
         if args.export_ris and existing_entries:
             out_dir.mkdir(parents=True, exist_ok=True)
             _write_text(ris_path, render_ris(existing_entries))
@@ -2554,6 +2805,9 @@ def main(argv: list[str] | None = None) -> int:
         )
     for entry in merged_entries:
         print(format_reference(entry, args.style))
+
+    if args.export_csv:
+        export_csv(merged_entries)
 
     if args.export_ris:
         _write_text(ris_path, render_ris(merged_entries))
