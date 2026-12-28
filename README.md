@@ -142,8 +142,9 @@ If a skill saved you time, you can help us review new submissions, test the tool
     <td colspan="2" width="300" height="46" align="center"><a href="https://neon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/neon-logo-dark.svg"><img src="assets/neon-logo-light.svg" height="24" align="middle" alt="Sponsored by Neon"></picture></a></td>
   </tr>
   <tr>
-    <td colspan="3" height="46" align="center"><a href="https://snyk.io/"><img src="https://snyk.io/icon.png" height="24" align="middle" alt="">&nbsp;<strong>Snyk</strong></a></td>
-    <td colspan="3" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://www.coderabbit.ai/"><img src="apps/web-app/public/sponsors/coderabbit-mark.svg" height="24" align="middle" alt="">&nbsp;<strong>CodeRabbit</strong></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://snyk.io/"><img src="https://snyk.io/icon.png" height="24" align="middle" alt="">&nbsp;<strong>Snyk</strong></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
   </tr>
   <tr>
     <td colspan="3" height="46" align="center"><a href="https://bf16.ai/?ref=waktwvfb"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
@@ -154,6 +155,8 @@ If a skill saved you time, you can help us review new submissions, test the tool
 *Inference supported by [bf16.ai](https://bf16.ai/?ref=waktwvfb) (1M-context uncensored LLM API · Zero Data Retention)*
 
 *[Leaflow](https://leaflow.net) supports cross-model and defensive testing of AAS skills with API credits and Cyber models.*
+
+*Code review sponsor: [CodeRabbit](https://www.coderabbit.ai/).*
 
 *Security tooling support: [Snyk](https://snyk.io/).*
 

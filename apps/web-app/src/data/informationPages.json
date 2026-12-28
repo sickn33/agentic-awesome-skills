@@ -431,7 +431,7 @@
   {
     "path": "/sponsors/",
     "title": "Sponsors & Supporters",
-    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, BrowserStack, and bf16.ai.",
+    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, CodeRabbit, BrowserStack, and bf16.ai.",
     "intro": "Sponsors & Supporters",
     "lede": "The organizations helping keep Agentic Awesome Skills free, open, and independently maintained.",
     "sections": [
@@ -481,6 +481,16 @@
           {
             "label": "Explore Snyk for OSS",
             "href": "https://snyk.io/open-source/"
+          }
+        ]
+      },
+      {
+        "title": "CodeRabbit Code Review Sponsor",
+        "body": "CodeRabbit sponsors AI code reviews for pull requests in Agentic Awesome Skills.",
+        "links": [
+          {
+            "label": "Visit CodeRabbit",
+            "href": "https://www.coderabbit.ai/"
           }
         ]
       },

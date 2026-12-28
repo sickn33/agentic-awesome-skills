@@ -6,7 +6,7 @@ import pages from '../data/informationPages.json';
 import './Contribute.css';
 const repo = 'https://github.com/sickn33/agentic-awesome-skills';
 const sponsorPage = pages.find(page => page.path === '/sponsors/')!;
-const supporters = [['Codex','openai.svg'],['Vercel','vercel-mark.svg'],['Snyk','snyk-mark.svg'],['BrowserStack','browserstack-mark.svg']];
+const supporters = [['Codex','openai.svg'],['Vercel','vercel-mark.svg'],['Snyk','snyk-mark.svg'],['CodeRabbit','coderabbit-mark.svg'],['BrowserStack','browserstack-mark.svg']];
 const contributions = [
   { title: 'Share a skill', text: 'Turn a method you use into reusable instructions. Include examples, requirements and source credits.', href: `${repo}/blob/main/docs/contributors/skill-template.md`, label: 'Open the skill template', Icon: FileText },
   { title: 'Improve the guides', text: 'Clarify a step, add a working example or translate a guide. You can propose edits directly on GitHub.', href: `${repo}/tree/main/docs`, label: 'Browse documentation', Icon: BookOpen },

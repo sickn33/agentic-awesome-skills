@@ -1,7 +1,7 @@
 # Sponsors page
 
 The `/sponsors/` page recognizes the five OSS programs confirmed by the project
-maintainer. Program descriptions are deliberately general: public
+maintainer on 2026-11-01. Program descriptions are deliberately general: public
 program limits do not establish the credits, duration or entitlements granted
 to AAS. No cash sponsorship amounts or security certifications are claimed.
 
@@ -9,7 +9,7 @@ to AAS. No cash sponsorship amounts or security certifications are claimed.
 
 The copy lives in `apps/web-app/src/data/informationPages.json`. The sponsor
 renderer uses that same copy as the existing sitemap and HTML prerender pipeline.
-Financial Sponsors comes first, with community support links and no unconfirmed financial sponsor names. Infrastructure & Tooling Supporters follows with Codex, Vercel, Snyk, BrowserStack and bf16.ai.
+Financial Sponsors comes first, with community support links and no unconfirmed financial sponsor names. Infrastructure & Tooling Supporters follows with Codex, Vercel, Snyk, CodeRabbit and BrowserStack.
 Keep the five identities in `Sponsors.tsx` aligned with those five sections.
 
 - [Codex for Open Source](https://developers.openai.com/community/codex-for-oss):
@@ -19,12 +19,13 @@ Keep the five identities in `Sponsors.tsx` aligned with those five sections.
 - [Snyk for Open Source](https://snyk.io/open-source/):
   [official white wordmark](https://res.cloudinary.com/snyk/image/upload/snyk-mktg-brandui/brand-logos/wordmark-dark.svg),
   referenced by the official site's stylesheet.
+- [CodeRabbit](https://www.coderabbit.ai/) provides code review support. The orange logomark and white wordmark come from its [brand kit](https://www.coderabbit.ai/brand).
 - [BrowserStack OSS program](https://www.browserstack.com/open-source):
   [official full-color logo](https://bstackprod.kinsta.cloud/wp-content/themes/browserstack/img/bstack-logo-global.svg)
   referenced by the program page.
 
 Assets are served locally from `apps/web-app/public/sponsors/`; no logo service
-or remote image tracking is needed. For the inline OpenAI and Atlas marks,
+or remote image tracking is needed. For the inline OpenAI mark,
 `currentColor` is explicitly set to white for standalone SVG rendering on the
 existing black site. Path geometry and proportions are preserved. Marks remain
 the property of their respective owners; this acknowledgement does not claim
