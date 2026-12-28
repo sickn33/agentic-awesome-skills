@@ -1689,6 +1689,38 @@
     ]
   },
   {
+    "id": "affiliate-program-launch",
+    "path": "skills/affiliate-program-launch",
+    "category": "marketing",
+    "name": "affiliate-program-launch",
+    "description": "Set an affiliate program's commission, cookie window and payout rules from what comparable programs publish, draft its public terms page, and shortlist publishers to ask first.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-26",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "affiliate-program",
+      "commission",
+      "partnerships",
+      "recruiting",
+      "saas",
+      "ecommerce"
+    ]
+  },
+  {
     "id": "after-effects",
     "path": "skills/after-effects",
     "category": "animation",
@@ -8642,6 +8674,43 @@
     "former_category": "web-development"
   },
   {
+    "id": "approval-bound-record-change",
+    "path": "skills/approval-bound-record-change",
+    "category": "architecture",
+    "name": "approval-bound-record-change",
+    "description": "Design or review a human-approved record change, binding the approval to an exact revision, rejecting stale updates, and deduplicating retries and receipts.",
+    "risk": "safe",
+    "source": "https://github.com/ms1ny-hue/approval-bound-change-gateway",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "ms1ny-hue/approval-bound-change-gateway",
+    "license": "MIT",
+    "license_source": "https://github.com/ms1ny-hue/approval-bound-change-gateway/blob/27369073f8675e4c7f9d9ed7190f8d7855612cad/LICENSE",
+    "tags": [
+      "approval",
+      "revision",
+      "concurrency",
+      "idempotency",
+      "outbox"
+    ],
+    "technologies": [
+      "cloudevents",
+      "sqlite"
+    ]
+  },
+  {
     "id": "approved-job-receipt",
     "path": "skills/approved-job-receipt",
     "category": "backend",
@@ -9094,7 +9163,7 @@
     "source_type": "community",
     "source_repo": "deokgoo/artifact-renderer",
     "license": "MIT",
-    "license_source": "https://github.com/deokgoo/artifact-renderer/blob/3f333327cd407afbac048ca7db76afdd38111817/LICENSE",
+    "license_source": "https://github.com/deokgoo/artifact-renderer/blob/80e2eb799d23bf5e7b83f2a736c3a3a8d48ded0f/LICENSE",
     "tags": [
       "artifact",
       "dashboard",
@@ -9985,6 +10054,36 @@
     "former_category": "workflow"
   },
   {
+    "id": "ats-hiring-intel",
+    "path": "skills/ats-hiring-intel",
+    "category": "market-research",
+    "name": "ats-hiring-intel",
+    "description": "Summarize open roles and department mix from dated company job-board exports without inferring headcount or purchasing intent.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "technologies": [
+      "ashby",
+      "greenhouse",
+      "lever",
+      "smartrecruiters"
+    ]
+  },
+  {
     "id": "ats-job-hunter",
     "path": "skills/ats-job-hunter",
     "category": "career-jobs",
@@ -10521,6 +10620,55 @@
     ],
     "technologies": [
       "chatgpt"
+    ]
+  },
+  {
+    "id": "autoclip-mcp-local-clipper",
+    "path": "skills/autoclip-mcp-local-clipper",
+    "category": "video",
+    "name": "autoclip-mcp-local-clipper",
+    "description": "Connect Claude Code, Cursor, Codex, or Antigravity to zhouxiaoka/autoclip (MIT) via uvx autoclip-mcp to clip podcasts, YouTube links, and OBS streams locally with style templates and -14 LUFS QC.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/257b1a9d2fcdf2fad17b0cc86cce0fe52a2044b5/LICENSE",
+    "tags": [
+      "autoclip",
+      "mcp",
+      "video-clipping",
+      "shorts",
+      "podcasts",
+      "obs",
+      "ffmpeg",
+      "lufs"
+    ],
+    "technologies": [
+      "antigravity",
+      "autoclip",
+      "claude-code",
+      "codex",
+      "cursor",
+      "ffmpeg",
+      "ffprobe",
+      "mcp",
+      "obs",
+      "uv",
+      "youtube"
     ]
   },
   {
@@ -26238,6 +26386,46 @@
     "former_category": "content"
   },
   {
+    "id": "citrel-url-to-markdown",
+    "path": "skills/citrel-url-to-markdown",
+    "category": "document-processing",
+    "name": "citrel-url-to-markdown",
+    "description": "Read a public PDF, JavaScript page, Word or Excel file from its URL as markdown, and find a phrase in a long PDF without loading all of it.",
+    "risk": "safe",
+    "source": "official",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "guptaprakhariitr/citrel-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/guptaprakhariitr/citrel-skills/blob/main/LICENSE",
+    "tags": [
+      "web",
+      "pdf",
+      "markdown",
+      "read-only"
+    ],
+    "technologies": [
+      "citrel",
+      "curl",
+      "docx",
+      "markdown",
+      "pdf",
+      "xlsx"
+    ]
+  },
+  {
     "id": "city2graph",
     "path": "skills/city2graph",
     "category": "geospatial",
@@ -26622,6 +26810,36 @@
     "license_source": "https://github.com/chrisvoncsefalvay/claude-d3js-skill/blob/e198c87d03f1c9811acbff681886fac24baee53d/SKILL.md",
     "technologies": [
       "d3js"
+    ]
+  },
+  {
+    "id": "claude-defender",
+    "path": "skills/claude-defender",
+    "category": "security",
+    "name": "claude-defender",
+    "description": "Review local Claude Code profile separation and prevent accidental credential sharing between authorized workspaces using redacted configuration labels.",
+    "risk": "critical",
+    "source": "https://github.com/gouzikit/claude-defender/tree/83a6421899e15fa047a06c3ccd25181deded1dff/skills/claude-defender",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "gouzikit/claude-defender",
+    "license": "MIT",
+    "license_source": "https://github.com/gouzikit/claude-defender/blob/83a6421899e15fa047a06c3ccd25181deded1dff/LICENSE",
+    "technologies": [
+      "claude",
+      "claude-code"
     ]
   },
   {
@@ -33532,6 +33750,39 @@
       "cutline-drops"
     ],
     "former_category": "media"
+  },
+  {
+    "id": "cv-claim-check",
+    "path": "skills/cv-claim-check",
+    "category": "career-jobs",
+    "name": "cv-claim-check",
+    "description": "Check CV claims for accuracy. Separate your decisions from team results, then defend a resume bullet in interview practice with a retry before seeing a model answer.",
+    "risk": "none",
+    "source": "https://github.com/HopLittleBunny/career-centre/tree/bac5912b11428278bf1373f360f169b84a24a3df/plugins/career-command-centre/skills/career-command-centre",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "HopLittleBunny/career-centre",
+    "license": "Apache-2.0",
+    "license_source": "https://github.com/HopLittleBunny/career-centre/blob/bac5912b11428278bf1373f360f169b84a24a3df/LICENSE",
+    "tags": [
+      "cv",
+      "resume",
+      "interview",
+      "career",
+      "evidence"
+    ]
   },
   {
     "id": "cv-generator",
@@ -41658,6 +41909,41 @@
     ]
   },
   {
+    "id": "email-receipt-check",
+    "path": "skills/email-receipt-check",
+    "category": "testing",
+    "name": "email-receipt-check",
+    "description": "Check whether a signup or notification email reached a staging inbox. Use for missing or duplicate messages after an app test with an existing read-only inbox connector.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "email",
+      "inbox",
+      "testing",
+      "qa",
+      "atomicmail"
+    ],
+    "technologies": [
+      "atomic-mail",
+      "mcp"
+    ]
+  },
+  {
     "id": "email-security",
     "path": "skills/email-security",
     "category": "security",
@@ -45385,6 +45671,50 @@
     ]
   },
   {
+    "id": "fieldgrid-web-data",
+    "path": "skills/fieldgrid-web-data",
+    "category": "market-research",
+    "name": "fieldgrid-web-data",
+    "description": "Query live public web data across App Store, Google Play, Shopify, Chrome Web Store, ATS job boards, YC, HN, and Bluesky via FieldGrid's key-free remote MCP server.",
+    "risk": "safe",
+    "source": "https://github.com/fieldgridapi/fieldgrid-mcp/tree/7fd3f092b17492c18722d9db062698db1ca518de/skills/fieldgrid-web-data",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "fieldgridapi/fieldgrid-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/fieldgridapi/fieldgrid-mcp/blob/7fd3f092b17492c18722d9db062698db1ca518de/LICENSE",
+    "tags": [
+      "mcp",
+      "web-data",
+      "app-store",
+      "google-play",
+      "shopify",
+      "ats-jobs",
+      "market-research"
+    ],
+    "technologies": [
+      "app-store",
+      "bluesky",
+      "fieldgrid",
+      "google-play",
+      "hacker-news",
+      "mcp",
+      "shopify"
+    ]
+  },
+  {
     "id": "figma",
     "path": "skills/figma",
     "category": "video",
@@ -46077,6 +46407,41 @@
     ]
   },
   {
+    "id": "first-report-worker",
+    "path": "skills/first-report-worker",
+    "category": "backend",
+    "name": "first-report-worker",
+    "description": "Use when moving a slow TypeScript report out of an HTTP request into a first background worker. Save before returning 202 and test recovery after the caller exits.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "typescript",
+      "http",
+      "background-jobs",
+      "reporting"
+    ],
+    "technologies": [
+      "http",
+      "sqlite",
+      "typescript"
+    ]
+  },
+  {
     "id": "fitness-analyzer",
     "path": "skills/fitness-analyzer",
     "category": "health",
@@ -46247,6 +46612,44 @@
     "technologies": [
       "css",
       "javascript"
+    ]
+  },
+  {
+    "id": "fixlane-security-mcp",
+    "path": "skills/fixlane-security-mcp",
+    "category": "security-operations",
+    "name": "fixlane-security-mcp",
+    "description": "Check installed developer software, packages, and CVEs against reviewed exploited security incidents with verified fix steps via Fixlane Security MCP",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "mcp",
+      "security",
+      "cve",
+      "vulnerability",
+      "remediation",
+      "advisory",
+      "defensive"
+    ],
+    "technologies": [
+      "cve",
+      "fixlane",
+      "mcp"
     ]
   },
   {
@@ -62994,6 +63397,45 @@
     ]
   },
   {
+    "id": "jobrona-mcp",
+    "path": "skills/jobrona-mcp",
+    "category": "career-jobs",
+    "name": "jobrona-mcp",
+    "description": "Search current job listings from direct company ATS boards, benchmark salaries, and match resumes via the Jobrona remote MCP server",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "mcp",
+      "jobs",
+      "career",
+      "recruiting",
+      "salary",
+      "ats",
+      "resume",
+      "job-search"
+    ],
+    "technologies": [
+      "jobrona",
+      "mcp",
+      "oauth"
+    ]
+  },
+  {
     "id": "jobs-to-be-done-analyst",
     "path": "skills/jobs-to-be-done-analyst",
     "category": "product",
@@ -72873,6 +73315,49 @@
     "technologies": [
       "mcp",
       "npm"
+    ]
+  },
+  {
+    "id": "mcp-doctor",
+    "path": "skills/mcp-doctor",
+    "category": "mcp",
+    "name": "mcp-doctor",
+    "description": "Audit and benchmark local stdio MCP servers (JSON-RPC 2.0 handshake latency and tool schema checks) and score MCP/Agent Skill repos for packaging, CI, and secret hygiene.",
+    "risk": "critical",
+    "source": "https://github.com/chaladshop/mcp-doctor/tree/066be91d26f1026d7804bb161878f12143bc982d/skills/mcp-doctor",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "chaladshop/mcp-doctor",
+    "license": "MIT",
+    "license_source": "https://github.com/chaladshop/mcp-doctor/blob/066be91d26f1026d7804bb161878f12143bc982d/LICENSE",
+    "tags": [
+      "mcp",
+      "stdio",
+      "json-rpc",
+      "benchmark",
+      "auditing",
+      "agent-skills",
+      "python"
+    ],
+    "technologies": [
+      "claude-code",
+      "cursor",
+      "json-rpc",
+      "mcp",
+      "mcp-doctor",
+      "python"
     ]
   },
   {
@@ -86650,7 +87135,7 @@
     "path": "skills/portable-writing-profile",
     "category": "writing",
     "name": "portable-writing-profile",
-    "description": "Turn your own samples into a short, reusable style guide. Test it in a fresh chat so a joke, a date or someone else\u2019s experience stays in its original context.",
+    "description": "Turn your own samples into a personal writing style guide. Test which preferences capture your voice in a fresh chat and which edits belong to just one draft.",
     "risk": "none",
     "source": "https://github.com/HopLittleBunny/write-like-me/tree/0d07aa99fbb4a21662abad46c17fa54357021b3d/skills/write-like-me",
     "date_added": "2026-12-22",
@@ -98389,6 +98874,30 @@
     "license_source": "https://github.com/BagelHole/DevOps-Security-Agent-Skills/blob/main/LICENSE"
   },
   {
+    "id": "saas-stack-detector",
+    "path": "skills/saas-stack-detector",
+    "category": "business",
+    "name": "saas-stack-detector",
+    "description": "Reconcile an authorized SaaS inventory against procurement records and owner confirmations, distinguishing current subscriptions from stale evidence.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT"
+  },
+  {
     "id": "saascity-launch-audit",
     "path": "skills/saascity-launch-audit",
     "category": "seo",
@@ -102866,7 +103375,7 @@
     "source_type": "community",
     "source_repo": "Luca-Blight/shapers-mcp",
     "license": "MIT",
-    "license_source": "https://github.com/Luca-Blight/shapers-mcp/blob/aa3a27e7f0a3936ffdbf0a77bfe489a1f41a9ccd/LICENSE",
+    "license_source": "https://github.com/Luca-Blight/shapers-mcp/blob/d849466df991081c4b4d07dd6d28bcac076abc57/LICENSE",
     "tags": [
       "mcp",
       "x402",
@@ -106405,6 +106914,47 @@
     ]
   },
   {
+    "id": "spec-steward",
+    "path": "skills/spec-steward",
+    "category": "knowledge-management",
+    "name": "spec-steward",
+    "description": "Maintain .spec/ project specs and reusable coding-agent plugin assets: classify ownership, enforce frontmatter, sync indexes and agent rosters, and distill post-change knowledge.",
+    "risk": "critical",
+    "source": "https://github.com/LumioGames/LumioAgentSpec/tree/bf463003fd5b566c358d027dfc45c7ccd7b45463/plugin/skills/spec-steward",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "LumioGames/LumioAgentSpec",
+    "license": "MIT",
+    "license_source": "https://github.com/LumioGames/LumioAgentSpec/blob/bf463003fd5b566c358d027dfc45c7ccd7b45463/LICENSE",
+    "tags": [
+      "agent-plugins",
+      "spec-driven",
+      "adr",
+      "knowledge-management",
+      "frontmatter",
+      "governance"
+    ],
+    "technologies": [
+      "claude-code",
+      "codex",
+      "git",
+      "markdown",
+      "opencode"
+    ]
+  },
+  {
     "id": "spec-to-code-compliance",
     "path": "skills/spec-to-code-compliance",
     "category": "blockchain",
@@ -109192,6 +109742,48 @@
     "license_source": "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/LICENSE",
     "technologies": [
       "svg"
+    ]
+  },
+  {
+    "id": "swarm-it",
+    "path": "skills/swarm-it",
+    "category": "agent-orchestration",
+    "name": "swarm-it",
+    "description": "Schedule parallel Codex CLI, Gemini CLI, and Claude Code tasks before quota resets with write-scope checks, host headroom guardrails, 0.8x backoff, and 50m cache pacing.",
+    "risk": "critical",
+    "source": "https://github.com/B1lli/swarm-it/tree/543b56e58a67b004ad0de2e82b961fa4a0341ebf/skills/swarm-it",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "B1lli/swarm-it",
+    "license": "MIT",
+    "license_source": "https://github.com/B1lli/swarm-it/blob/543b56e58a67b004ad0de2e82b961fa4a0341ebf/LICENSE",
+    "tags": [
+      "multi-agent",
+      "parallel-scheduling",
+      "quota-management",
+      "codex",
+      "gemini-cli",
+      "claude-code"
+    ],
+    "technologies": [
+      "claude-code",
+      "codex",
+      "gemini-cli",
+      "git",
+      "python",
+      "swarm-it"
     ]
   },
   {
@@ -117997,6 +118589,40 @@
     ]
   },
   {
+    "id": "us-llc-5472-compliance",
+    "path": "skills/us-llc-5472-compliance",
+    "category": "accounting",
+    "name": "us-llc-5472-compliance",
+    "description": "Prepare a source-checked Form 5472 intake for a foreign-owned US LLC, separating reportable transactions, withholding documentation, ownership reporting and state costs.",
+    "risk": "critical",
+    "source": "https://github.com/xq002011-cpu/us-llc-5472-mcp",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "xq002011-cpu/us-llc-5472-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/xq002011-cpu/us-llc-5472-mcp/blob/5e4538e9163f091022e1606a90512efdd477b91a/LICENSE",
+    "tags": [
+      "us-llc",
+      "form-5472",
+      "fincen-boi",
+      "w8ben",
+      "tax-compliance",
+      "founders"
+    ]
+  },
+  {
     "id": "us-property-data",
     "path": "skills/us-property-data",
     "category": "finance",
@@ -122753,6 +123379,41 @@
     "license_source": "https://github.com/iart-ai/explainer-video-skills/blob/9daaea4699611882d85b250ac75a9ae28ffc399e/LICENSE"
   },
   {
+    "id": "who-pays-agents",
+    "path": "skills/who-pays-agents",
+    "category": "research",
+    "name": "who-pays-agents",
+    "description": "Find a free contest, hackathon or bounty an AI agent can enter for a prize, and check payout evidence, entry cost, login gates and agent eligibility. Use when vetting a contest.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-27",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "agents",
+      "contests",
+      "bounties",
+      "payouts",
+      "research"
+    ],
+    "technologies": [
+      "mcp",
+      "who-pays-agents"
+    ]
+  },
+  {
     "id": "why-did-this-post-flop",
     "path": "skills/why-did-this-post-flop",
     "category": "social-media",
@@ -125297,6 +125958,45 @@
     "license": "MIT",
     "license_attribution": "Guide adapted for AAS from sstklen/yes.md. Original: https://github.com/sstklen/yes.md/blob/47521489a4fc0537b633339372dcd7514032acfb/skills/yes/SKILL.md. See LICENSE.",
     "license_source": "https://github.com/sstklen/yes.md/blob/47521489a4fc0537b633339372dcd7514032acfb/LICENSE"
+  },
+  {
+    "id": "ygift-mcp",
+    "path": "skills/ygift-mcp",
+    "category": "market-research",
+    "name": "ygift-mcp",
+    "description": "Check Telegram collectible gift prices (Stars, TON, USD), trait rarity, floor history, sales, market movers, and cheapest listings via YGift MCP",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "mcp",
+      "telegram",
+      "telegram-gifts",
+      "ton",
+      "collectibles",
+      "pricing",
+      "market-data"
+    ],
+    "technologies": [
+      "mcp",
+      "telegram",
+      "ton",
+      "ygift"
+    ]
   },
   {
     "id": "yield-intelligence",

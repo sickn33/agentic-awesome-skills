@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:03:02.000Z",
+  "generatedAt": "2026-12-28T18:31:28.000Z",
   "aliases": {
     "20-andruia-intelligence": "20-andruia-niche-intelligence",
     "accessibility-compliance-audit": "accessibility-compliance-accessibility-audit",
@@ -33,6 +33,7 @@
     "apify-youtube-scraper": "apify-youtube-transcript-scraper",
     "templates": "app-builder/templates",
     "application-performance-optimization": "application-performance-performance-optimization",
+    "approval-bound-change": "approval-bound-record-change",
     "appstream-desktop-audit": "appstream-desktop-launchable-audit",
     "ask-questions-underspecified": "ask-questions-if-underspecified",
     "astra-edl-premiere": "astra-edl-to-resolve-premiere",

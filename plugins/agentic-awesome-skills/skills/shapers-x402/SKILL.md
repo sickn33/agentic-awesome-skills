@@ -7,7 +7,7 @@ source: https://github.com/Luca-Blight/shapers-mcp
 source_repo: Luca-Blight/shapers-mcp
 source_type: community
 license: MIT
-license_source: https://github.com/Luca-Blight/shapers-mcp/blob/aa3a27e7f0a3936ffdbf0a77bfe489a1f41a9ccd/LICENSE
+license_source: https://github.com/Luca-Blight/shapers-mcp/blob/d849466df991081c4b4d07dd6d28bcac076abc57/LICENSE
 date_added: "2026-12-11"
 author: Luca-Blight
 tags: [mcp, x402, usdc, technical-recruiting, research, patents, sourcing]
@@ -17,7 +17,7 @@ tags: [mcp, x402, usdc, technical-recruiting, research, patents, sourcing]
 
 ## Overview
 
-Shapers exposes evidence-based technical builder search and individual provenance verification over stateless HTTP x402 v2 endpoints at `mcp.shapers.si`. Instead of scraping profiles or searching job postings (`ai-dev-jobs-mcp`), this skill queries primary-source public work records — GitHub PRs and repositories, ORCID/OpenAlex scholarly papers, granted patents, and federal SBIR/STTR awards — without requiring an account or API key.
+Shapers exposes evidence-based technical builder search and individual provenance verification over stateless HTTP x402 v2 endpoints at `shapers.si`. Instead of scraping profiles or searching job postings (`ai-dev-jobs-mcp`), this skill queries primary-source public work records — GitHub PRs and repositories, ORCID/OpenAlex scholarly papers, granted patents, and federal SBIR/STTR awards — without requiring an account or API key.
 
 This skill contains no executable code and makes no network requests by itself. Paid tool calls settle Base mainnet (`eip155:8453`) USDC and require explicit user confirmation and an agent/user x402 payment client.
 
@@ -30,7 +30,7 @@ This skill contains no executable code and makes no network requests by itself. 
 
 ## Prerequisites
 
-- An HTTP or x402 v2 client for free discovery (`GET https://mcp.shapers.si/tools/coverage`, `GET https://mcp.shapers.si/.well-known/x402`, `GET https://mcp.shapers.si/mcp/x402/listing`) or Streamable HTTP MCP access (`https://mcp.shapers.si/mcp`).
+- An HTTP or x402 v2 client for free discovery (`GET https://shapers.si/tools/coverage`, `GET https://shapers.si/.well-known/x402`, `GET https://shapers.si/mcp/x402/listing`) or Streamable HTTP MCP access (`https://shapers.si/mcp`).
 - A Base mainnet (`eip155:8453`) USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) EIP-3009 signer/wallet only when executing paid x402 tool calls, with explicit user approval for spend before each paid batch.
 - Payee (`payTo`): `0xE3D9241cac33977c00A7D4B56b77764834A484f4`. Do not transmit private credentials or unapproved candidate PII.
 
@@ -38,15 +38,15 @@ This skill contains no executable code and makes no network requests by itself. 
 
 ### 1. Check free discovery & live pricing first
 
-Read `GET https://mcp.shapers.si/tools/coverage` to verify available source populations and caveats, and `GET https://mcp.shapers.si/mcp/x402/listing` or an unpaid `POST` challenge (`HTTP 402` + `PAYMENT-REQUIRED` header) to confirm current Base USDC prices and schemas before spending.
+Read `GET https://shapers.si/tools/coverage` to verify available source populations and caveats, and `GET https://shapers.si/mcp/x402/listing` or an unpaid `POST` challenge (`HTTP 402` + `PAYMENT-REQUIRED` header) to confirm current Base USDC prices and schemas before spending.
 
 Currently documented paid endpoints:
 
 | Endpoint | Documented Price (Base USDC) | Input JSON Example | Output Scope |
 |---|---:|---|---|
-| `POST https://mcp.shapers.si/tools/get_profile` | **$0.10 USDC** | `{"handle": "karpathy"}` | Verified public-work profile (GitHub PRs, ORCID iDs, papers, patents) |
-| `POST https://mcp.shapers.si/tools/find_similar_projects` | **$0.10 USDC** | `{"repo": "karpathy/llm.c", "limit": 5}` | Up to 5 adjacent repositories and contributor pools |
-| `POST https://mcp.shapers.si/tools/find_candidates` | **$0.35 USDC** | `{"input": "Senior Rust engineer working on distributed consensus", "limit": 5, "offset": 0}` | Ranked page of up to 5 builders with source links (`has_more`, `next_offset`) |
+| `POST https://shapers.si/tools/get_profile` | **$0.10 USDC** | `{"handle": "karpathy"}` | Verified public-work profile (GitHub PRs, ORCID iDs, papers, patents) |
+| `POST https://shapers.si/tools/find_similar_projects` | **$0.10 USDC** | `{"repo": "karpathy/llm.c", "limit": 5}` | Up to 5 adjacent repositories and contributor pools |
+| `POST https://shapers.si/tools/find_candidates` | **$0.35 USDC** | `{"input": "Senior Rust engineer working on distributed consensus", "limit": 5, "offset": 0}` | Ranked page of up to 5 builders with source links (`has_more`, `next_offset`) |
 
 ### 2. Obtain user approval and run targeted discovery
 
@@ -69,17 +69,17 @@ Expected result: A 5-candidate table citing exact handle/identifier, credited pu
 
 ## Limitations
 
-- Free endpoints cover discovery and coverage snapshots only; candidate results require paid Base USDC x402 settlement (or an authenticated Shapers MCP account at `https://mcp.shapers.si/mcp`).
+- Free endpoints cover discovery and coverage snapshots only; candidate results require paid Base USDC x402 settlement (or an authenticated Shapers MCP account at `https://shapers.si/mcp`).
 - Returns public-work provenance and links only; does not return private emails, phone numbers, or employment availability.
 - Cross-population identities (e.g., USPTO inventors vs. GitHub logins) remain separate unless explicitly linked in returned evidence.
 
 ## Safety and side effects
 
-- **Network & Data Sent:** Queries and handles/repo strings are sent to `mcp.shapers.si`. Never send secrets, API keys, or private candidate CVs.
+- **Network & Data Sent:** Queries and handles/repo strings are sent to `shapers.si`. Never send secrets, API keys, or private candidate CVs.
 - **Financial Side Effects:** Paid calls settle real USDC on Base mainnet (`eip155:8453`) via x402 (`$0.10`–`$0.35` per call depending on route). Obtain explicit user confirmation and check live `402` challenge amounts before signing payment payloads.
 - **Credentials:** Keep wallet private keys inside an isolated signer; never print or write private keys into logs or files.
 
 ## Sources and related skills
 
-- Canonical upstream source: [Luca-Blight/shapers-mcp (`skills/shapers-x402/SKILL.md`)](https://github.com/Luca-Blight/shapers-mcp/blob/aa3a27e7f0a3936ffdbf0a77bfe489a1f41a9ccd/skills/shapers-x402/SKILL.md) (MIT License, commit `aa3a27e7f0a3936ffdbf0a77bfe489a1f41a9ccd`).
+- Canonical upstream source: [Luca-Blight/shapers-mcp (`skills/shapers-x402/SKILL.md`)](https://github.com/Luca-Blight/shapers-mcp/blob/d849466df991081c4b4d07dd6d28bcac076abc57/skills/shapers-x402/SKILL.md) (MIT License, commit `d849466df991081c4b4d07dd6d28bcac076abc57`).
 - Related skills in catalog: `ai-dev-jobs-mcp` (job-board listings rather than primary-source builder verification).

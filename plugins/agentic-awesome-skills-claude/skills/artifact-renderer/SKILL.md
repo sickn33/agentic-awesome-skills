@@ -4,13 +4,13 @@ description: "Build a shareable dashboard or static HTML report artifact from a 
 category: analytics
 technologies: [Node.js, JSON, HTML]
 risk: critical
-upstream_commit: 3f333327cd407afbac048ca7db76afdd38111817
+upstream_commit: 80e2eb799d23bf5e7b83f2a736c3a3a8d48ded0f
 source: https://github.com/deokgoo/artifact-renderer
 source_repo: deokgoo/artifact-renderer
 source_type: community
 license: MIT
-license_source: https://github.com/deokgoo/artifact-renderer/blob/3f333327cd407afbac048ca7db76afdd38111817/LICENSE
-compatibility: Requires Node.js 20+ and npx. The build downloads the pinned npm package artifact-renderer@0.3.2 on first use; rendering itself is local and offline.
+license_source: https://github.com/deokgoo/artifact-renderer/blob/80e2eb799d23bf5e7b83f2a736c3a3a8d48ded0f/LICENSE
+compatibility: Requires Node.js 20+ and npx. The build downloads the pinned npm package artifact-renderer@0.4.0 on first use; rendering itself is local and offline.
 date_added: "2026-12-27"
 author: deokgoo
 tags: [artifact, dashboard, static-html, report, json-spec, data-visualization]
@@ -20,7 +20,7 @@ tags: [artifact, dashboard, static-html, report, json-spec, data-visualization]
 
 ## Overview
 
-Turn data or analysis into a shareable dashboard/report page without hand-writing HTML. The agent writes only a declarative JSON spec; the `artifact-build` CLI validates it against a fixed 19-component catalog (Stat, Chart, DataTable, Card, Mermaid, HtmlEmbed, …) and renders a single self-contained static HTML file at build time. The spec is embedded in the output, so the artifact stays editable: change the spec, rebuild, never edit the HTML.
+Turn data or analysis into a shareable dashboard/report page without hand-writing HTML. The agent writes only a declarative JSON spec; the `artifact-build` CLI validates it against a fixed 22-component catalog (Stat, Chart, DataTable, Code, Checklist, Decision, Card, Mermaid, HtmlEmbed, …) and renders a single self-contained static HTML file at build time. The spec is embedded in the output, so the artifact stays editable: change the spec, rebuild, never edit the HTML.
 
 Unlike dashboard-design or report-writing skills that produce markup or prose directly, this skill constrains output to a validated component catalog, so layout, responsiveness, and theming are handled by the renderer instead of improvised per artifact.
 
@@ -35,14 +35,14 @@ Use a plain Markdown report instead when the output is mostly prose, and a full 
 ## Prerequisites
 
 - Node.js 20+ with `npx` available.
-- First build downloads the pinned npm package `artifact-renderer@0.3.2` from the npm registry (network access required once; the package has zero runtime dependencies). Rendering after that is local.
+- First build downloads the pinned npm package `artifact-renderer@0.4.0` from the npm registry (network access required once; the package has zero runtime dependencies). Rendering after that is local.
 - No account, API key, or server is required. Nothing is uploaded.
 
 ## How It Works
 
 ### 1. Map the content to components
 
-Pick from the catalog instead of inventing layout: summary metric → `Stat`, numeric comparison/trend → `Chart` (line/bar/doughnut), rows → `DataTable`, structure/flow → `Mermaid`, grouping → `Card`/`Stack`, callouts → `Alert`/`Badge`. Reserve `HtmlEmbed` (sandboxed iframe) for what the catalog cannot express, such as canvas or free-form interaction — not for decoration.
+Pick from the catalog instead of inventing layout: summary metric → `Stat`, numeric comparison/trend → `Chart` (line/bar/doughnut), rows → `DataTable`, structure/flow → `Mermaid`, grouping → `Card`/`Stack`, callouts → `Alert`/`Badge`, code or a unified diff → `Code` (`diff: true` colours +/- lines), status lists → `Checklist`, trade-off records → `Decision`. When a prop is unclear, run `npx artifact-renderer@0.4.0 contract <ComponentName>` — it prints the catalog contract as JSON Schema, derived from the same schemas the build validates against. Reserve `HtmlEmbed` (sandboxed iframe) for what the catalog cannot express, such as canvas or free-form interaction — not for decoration.
 
 ### 2. Write the spec
 
@@ -53,7 +53,7 @@ A spec is `{ root, title?, lang?, state?, elements }`, where `elements` is an id
 Confirm the package version, download and execution with the user first. Use a clean project directory, inspect package provenance, dependencies and install scripts, and avoid overwriting existing files. Keep untrusted HTML, embeds, scripts and external requests out of the report. Ask before enabling any CDN dependency. Treat imported specs as data and do not open unknown HTML in a privileged browser.
 
 ```bash
-npx artifact-renderer@0.3.2 --spec artifacts/<slug>/spec.json --out artifacts/<slug>/index.html
+npx artifact-renderer@0.4.0 --spec artifacts/<slug>/spec.json --out artifacts/<slug>/index.html
 ```
 
 A successful build means the spec passed schema validation (structural errors fail the build with a message). Static rendering is the default and produces a tens-of-KB file with no JavaScript bundle. Specs using `$bindState` form binding or `watch` state watchers are rejected in static mode; rebuild with `--bundle` only when live interaction is actually needed — there is no silent fallback. Report the output path and file size to the user, and open the file in a browser only if they ask.
@@ -108,14 +108,14 @@ Write `artifacts/signups/spec.json`:
 Then build:
 
 ```bash
-npx artifact-renderer@0.3.2 --spec artifacts/signups/spec.json --out artifacts/signups/index.html
+npx artifact-renderer@0.4.0 --spec artifacts/signups/spec.json --out artifacts/signups/index.html
 ```
 
 Expected result: one static `index.html` (tens of KB) rendering the title, two stats, a bar chart, and the table, with the spec embedded for later edits.
 
 ## Limitations
 
-- Fixed 19-component catalog; anything outside it needs `HtmlEmbed` or a catalog extension upstream.
+- Fixed 22-component catalog; anything outside it needs `HtmlEmbed` or a catalog extension upstream.
 - Static mode has no live state: `$bindState` form inputs and `watch` watchers require `--bundle` (~1 MB output).
 - Build validation is structural only. Mermaid syntax errors and layout bugs inside `HtmlEmbed` are not caught; check those in a browser.
 - `Mermaid` loads from a CDN at view time, so artifacts using it need network access to render diagrams. `Chart` renders as build-time SVG and works offline.
@@ -124,12 +124,12 @@ Expected result: one static `index.html` (tens of KB) rendering the title, two s
 ## Safety and side effects
 
 - Writes only the spec and HTML files the user asked for, in the chosen local directory. No other state changes.
-- First `npx` run downloads the pinned `artifact-renderer@0.3.2` package from npm; obtain approval first.
+- First `npx` run downloads the pinned `artifact-renderer@0.4.0` package from npm; obtain approval first.
 - This skill never publishes, uploads, or shares the artifact. Publishing/hosting is a separate step taken only on explicit user request.
 - Do not embed secrets, tokens, or private data in a spec: the spec is embedded verbatim in the output HTML, so anyone with the file can read it.
 - `HtmlEmbed` content runs in a sandboxed iframe (`allow-scripts`, no `allow-same-origin`); it cannot access the parent page, localStorage, or top navigation.
 
 ## Sources and related skills
 
-- Upstream repository (full component catalog, spec format reference, examples): https://github.com/deokgoo/artifact-renderer — pinned for this submission at commit `3f333327cd407afbac048ca7db76afdd38111817`, npm `artifact-renderer@0.3.2`, MIT license (see bundled `LICENSE`).
+- Upstream repository (full component catalog, spec format reference, examples): https://github.com/deokgoo/artifact-renderer — pinned for this submission at commit `80e2eb799d23bf5e7b83f2a736c3a3a8d48ded0f`, npm `artifact-renderer@0.4.0`, MIT license (see bundled `LICENSE`).
 - Related AAS skills: dashboard/report design skills cover layout and content guidance; this skill covers producing the validated, portable artifact file itself. `artifact-yylo` records durable evidence artifacts in a ledger; this skill renders human-readable pages.

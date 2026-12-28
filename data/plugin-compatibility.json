@@ -972,6 +972,25 @@
       "runtime_files": []
     },
     {
+      "id": "affiliate-program-launch",
+      "path": "skills/affiliate-program-launch",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "after-effects",
       "path": "skills/after-effects",
       "targets": {
@@ -5360,6 +5379,25 @@
       "runtime_files": []
     },
     {
+      "id": "approval-bound-record-change",
+      "path": "skills/approval-bound-record-change",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "approved-job-receipt",
       "path": "skills/approved-job-receipt",
       "targets": {
@@ -6132,6 +6170,25 @@
       "runtime_files": []
     },
     {
+      "id": "ats-hiring-intel",
+      "path": "skills/ats-hiring-intel",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "ats-job-hunter",
       "path": "skills/ats-job-hunter",
       "targets": {
@@ -6425,6 +6482,25 @@
     {
       "id": "auto-research",
       "path": "skills/auto-research",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "autoclip-mcp-local-clipper",
+      "path": "skills/autoclip-mcp-local-clipper",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -15979,6 +16055,25 @@
       "runtime_files": []
     },
     {
+      "id": "citrel-url-to-markdown",
+      "path": "skills/citrel-url-to-markdown",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "city2graph",
       "path": "skills/city2graph",
       "targets": {
@@ -16198,6 +16293,25 @@
     {
       "id": "claude-d3js-skill",
       "path": "skills/claude-d3js-skill",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "claude-defender",
+      "path": "skills/claude-defender",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -20426,6 +20540,25 @@
     {
       "id": "cutline-drops",
       "path": "skills/cutline-drops",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "cv-claim-check",
+      "path": "skills/cv-claim-check",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -26190,6 +26323,25 @@
       "runtime_files": []
     },
     {
+      "id": "email-receipt-check",
+      "path": "skills/email-receipt-check",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "email-security",
       "path": "skills/email-security",
       "targets": {
@@ -28440,6 +28592,25 @@
       "runtime_files": []
     },
     {
+      "id": "fieldgrid-web-data",
+      "path": "skills/fieldgrid-web-data",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "figma",
       "path": "skills/figma",
       "targets": {
@@ -28877,6 +29048,25 @@
       "runtime_files": []
     },
     {
+      "id": "first-report-worker",
+      "path": "skills/first-report-worker",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "fitness-analyzer",
       "path": "skills/fitness-analyzer",
       "targets": {
@@ -28974,6 +29164,25 @@
     {
       "id": "fixing-motion-performance",
       "path": "skills/fixing-motion-performance",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "fixlane-security-mcp",
+      "path": "skills/fixlane-security-mcp",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -39199,6 +39408,25 @@
       "runtime_files": []
     },
     {
+      "id": "jobrona-mcp",
+      "path": "skills/jobrona-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "jobs-to-be-done-analyst",
       "path": "skills/jobs-to-be-done-analyst",
       "targets": {
@@ -45121,6 +45349,25 @@
     {
       "id": "mcp-dependency-drift-audit",
       "path": "skills/mcp-dependency-drift-audit",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "mcp-doctor",
+      "path": "skills/mcp-doctor",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -60131,6 +60378,25 @@
       "runtime_files": []
     },
     {
+      "id": "saas-stack-detector",
+      "path": "skills/saas-stack-detector",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "saascity-launch-audit",
       "path": "skills/saascity-launch-audit",
       "targets": {
@@ -64986,6 +65252,25 @@
       "runtime_files": []
     },
     {
+      "id": "spec-steward",
+      "path": "skills/spec-steward",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "spec-to-code-compliance",
       "path": "skills/spec-to-code-compliance",
       "targets": {
@@ -66893,6 +67178,25 @@
     {
       "id": "svg-animation",
       "path": "skills/svg-animation",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
+      "id": "swarm-it",
+      "path": "skills/swarm-it",
       "targets": {
         "codex": "supported",
         "claude": "supported"
@@ -72038,6 +72342,25 @@
       "runtime_files": []
     },
     {
+      "id": "us-llc-5472-compliance",
+      "path": "skills/us-llc-5472-compliance",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "us-property-data",
       "path": "skills/us-property-data",
       "targets": {
@@ -74721,6 +75044,25 @@
       "runtime_files": []
     },
     {
+      "id": "who-pays-agents",
+      "path": "skills/who-pays-agents",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "why-did-this-post-flop",
       "path": "skills/why-did-this-post-flop",
       "targets": {
@@ -76171,6 +76513,25 @@
       "runtime_files": []
     },
     {
+      "id": "ygift-mcp",
+      "path": "skills/ygift-mcp",
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [],
+      "blocked_reasons": {
+        "codex": [],
+        "claude": []
+      },
+      "runtime_files": []
+    },
+    {
       "id": "yield-intelligence",
       "path": "skills/yield-intelligence",
       "targets": {
@@ -76742,10 +77103,10 @@
     }
   ],
   "summary": {
-    "total_skills": 4009,
+    "total_skills": 4028,
     "supported": {
-      "codex": 3911,
-      "claude": 3936
+      "codex": 3930,
+      "claude": 3955
     },
     "blocked": {
       "codex": 98,
