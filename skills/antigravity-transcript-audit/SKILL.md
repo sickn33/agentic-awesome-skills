@@ -85,7 +85,18 @@ node ~/.gemini/config/plugins/skill-savings-tracker/scripts/report.mjs --dir "${
 
 Supported `--csv` modes: `days` (default), `projects`, `skills`, `models`.
 
-### 5. Manual `transcript.jsonl` Inspection (Without CLI)
+### 5. Optional compatibility checks for CLI v2.1.0
+
+The baseline examples above target v2.0.0. The separate [v2.1.0 CLI revision](https://github.com/ProstoAndriuha/skill-savings-tracker/commit/88c420465d41a4b1a55c355b3a1db94ae0b63967) adds four diagnostics. Use only a separately reviewed local copy at that revision. Do not upgrade or run it automatically.
+
+- For a prompt budget, scope `--budget` with both `--config-dir` and `--mcp-dir` pointing to approved synthetic fixtures. Separate always-on and lazy schemas.
+- For cache analysis, restrict `--cache-doctor` with `--dir` to an approved sample. Treat inferred causes and estimated costs as hypotheses.
+- For hook review, point `--hooks --config-dir` at a sanitized fixture. Report missing scripts and duplicate registrations without running hooks.
+- For `--redact`, select one verified absolute fixture path. A file can take precedence over a chat ID. Keep standard output private, avoid output files and check for missed identifiers manually. Never assume redaction makes a transcript safe to publish.
+
+Example: compare a synthetic log with one fake address before and after redaction. Verify line counts, valid JSON and removal of the fake value. Stop on any mismatch and disclose only aggregate results.
+
+### 6. Manual `transcript.jsonl` Inspection (Without CLI)
 
 Each session log at `<brain-dir>/<conversation-id>/.system_generated/logs/transcript.jsonl` stores one JSON object per line:
 - `USER_INPUT` — resets active tool-call expectations for a new user turn.

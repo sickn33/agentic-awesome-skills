@@ -319,6 +319,7 @@
     "atlas-cloud-media": "images",
     "atlas-contract": "agent-tooling",
     "atlas-ledger": "memory",
+    "ats-hiring-intel": "market-research",
     "ats-job-hunter": "career-jobs",
     "attack-chain": "security",
     "attack-tree-construction": "security",
@@ -863,6 +864,7 @@
     "claude-code-expert": "agent-tooling",
     "claude-code-guide": "agent-tooling",
     "claude-d3js-skill": "data-science",
+    "claude-defender": "security",
     "claude-delegate": "agent-orchestration",
     "claude-in-chrome-troubleshooting": "mcp",
     "claude-monitor": "debugging",
@@ -1496,12 +1498,14 @@
     "firewall-config": "security",
     "firmware-analyst": "security-operations",
     "firmware-pentest": "security",
+    "first-report-worker": "backend",
     "fitness-analyzer": "health",
     "five-axis-code-review": "code-quality",
     "fix-review": "application-security",
     "fixing-accessibility": "accessibility",
     "fixing-metadata": "seo",
     "fixing-motion-performance": "animation",
+    "fixlane-security-mcp": "security-operations",
     "flash-compare": "lifestyle",
     "flat-design": "design",
     "flat-design-2": "design",
@@ -2040,6 +2044,7 @@
     "jev-use": "llm-development",
     "jira-automation": "project-management",
     "jobgpt": "career-jobs",
+    "jobrona-mcp": "career-jobs",
     "jobs-to-be-done-analyst": "product",
     "joinguard": "analytics",
     "jq": "developer-tools",
@@ -3149,6 +3154,7 @@
     "saas-mvp-launcher": "development",
     "saas-pricing-strategist": "business",
     "saas-security-posture": "security",
+    "saas-stack-detector": "business",
     "saascity-launch-audit": "seo",
     "safari-extension-expert": "frontend",
     "saga-orchestration": "architecture",
@@ -3913,6 +3919,7 @@
     "whatsapp-cloud-api": "api-integration",
     "whisperx-diarized-captions": "audio",
     "whiteboard-animation": "video",
+    "who-pays-agents": "research",
     "why-did-this-post-flop": "social-media",
     "widget-based-design": "design",
     "wifi-wireless": "security",
@@ -3992,6 +3999,7 @@
     "yann-lecun-tecnico": "ai-ml",
     "yao-meta-skill": "skill-authoring",
     "yes-md": "agent-tooling",
+    "ygift-mcp": "market-research",
     "yield-intelligence": "finance",
     "yir-media": "images",
     "yolf": "ai-ml",
@@ -5796,6 +5804,12 @@
     ],
     "atlas-cloud-media": [
       "atlas-cloud"
+    ],
+    "ats-hiring-intel": [
+      "ashby",
+      "greenhouse",
+      "lever",
+      "smartrecruiters"
     ],
     "ats-job-hunter": [
       "ashby",
@@ -7699,6 +7713,10 @@
     "claude-d3js-skill": [
       "d3js"
     ],
+    "claude-defender": [
+      "claude",
+      "claude-code"
+    ],
     "claude-delegate": [
       "claude-code"
     ],
@@ -9115,6 +9133,11 @@
       "firmadyne",
       "qemu"
     ],
+    "first-report-worker": [
+      "http",
+      "sqlite",
+      "typescript"
+    ],
     "fixing-accessibility": [
       "aria",
       "html",
@@ -9128,6 +9151,11 @@
     "fixing-motion-performance": [
       "css",
       "javascript"
+    ],
+    "fixlane-security-mcp": [
+      "cve",
+      "fixlane",
+      "mcp"
     ],
     "flatkey-media": [
       "ffmpeg",
@@ -10523,6 +10551,11 @@
     ],
     "jobgpt": [
       "jobgpt"
+    ],
+    "jobrona-mcp": [
+      "jobrona",
+      "mcp",
+      "oauth"
     ],
     "joinguard": [
       "sql"
@@ -15863,6 +15896,10 @@
       "srt",
       "whisperx"
     ],
+    "who-pays-agents": [
+      "mcp",
+      "who-pays-agents"
+    ],
     "why-did-this-post-flop": [
       "linkedin",
       "x-twitter"
@@ -16132,6 +16169,12 @@
     ],
     "yao-meta-skill": [
       "agent-skills"
+    ],
+    "ygift-mcp": [
+      "mcp",
+      "telegram",
+      "ton",
+      "ygift"
     ],
     "yir-media": [
       "yir"

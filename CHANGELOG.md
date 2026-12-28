@@ -40,7 +40,7 @@ Summarize the most important change for users in one short paragraph.
 
 ## [23.7.0] - 2026-12-28 - "Check Before You Act"
 
-Check a claim against a CV, confirm that a test email arrived exactly once, or review an approval before changing a record. Eleven new skills bring the catalog to 4,020.
+Check a claim against a CV, confirm that a test email arrived exactly once, or review an approval before changing a record. Nineteen new skills bring the catalog to 4,028.
 
 ### New skills
 
@@ -48,9 +48,13 @@ Check a claim against a CV, confirm that a test email arrived exactly once, or r
 - Diagnose missing and duplicate messages with `email-receipt-check`, inspect a local MCP server with `mcp-doctor`, schedule CLI tasks with `swarm-it` and maintain project decisions with `spec-steward`.
 - Read public documents with `citrel-url-to-markdown`, research public listings with `fieldgrid-web-data` and plan an affiliate launch with `affiliate-program-launch`.
 - Prepare a source-checked intake for a tax adviser with `us-llc-5472-compliance` or clip approved recordings locally with `autoclip-mcp-local-clipper`.
+- Review approved hiring snapshots with `ats-hiring-intel`, reconcile subscriptions with `saas-stack-detector` and compare openings with `jobrona-mcp`.
+- Move a long-running TypeScript report into a `first-report-worker`, review local workspace separation with `claude-defender` and cross-check vendor fixes with `fixlane-security-mcp`.
+- Check payout evidence with `who-pays-agents` and distinguish asking prices from completed sales with `ygift-mcp`.
 
 ### Improvements
 
+- Compare optional Antigravity transcript CLI 2.1 diagnostics with the documented 2.0 baseline. Keep raw transcript output private.
 - Render dashboards with Artifact Renderer 0.4.0, check country support for GridPin 0.14.0 and use the updated Shapers service address.
 - Keep one-off edits out of your reusable writing profile. Refresh Outfit and JetBrains Mono in the catalog app.
 - Remove Atlas Cloud sponsorship references from the README and website ([#3714](https://github.com/sickn33/agentic-awesome-skills/pull/3714)).
@@ -76,6 +80,14 @@ Check a claim against a CV, confirm that a test email arrived exactly once, or r
 - [#3699](https://github.com/sickn33/agentic-awesome-skills/pull/3699) by @founden-bot
 - [#3698](https://github.com/sickn33/agentic-awesome-skills/pull/3698) by @HopLittleBunny
 - [#3697](https://github.com/sickn33/agentic-awesome-skills/pull/3697) by @HopLittleBunny
+- @ProstoAndriuha ([#3693](https://github.com/sickn33/agentic-awesome-skills/pull/3693))
+- @remtion ([#3694](https://github.com/sickn33/agentic-awesome-skills/pull/3694))
+- @lightsmite ([#3700](https://github.com/sickn33/agentic-awesome-skills/pull/3700))
+- @lightsmite ([#3701](https://github.com/sickn33/agentic-awesome-skills/pull/3701))
+- @lightsmite ([#3702](https://github.com/sickn33/agentic-awesome-skills/pull/3702))
+- @bearcatty ([#3703](https://github.com/sickn33/agentic-awesome-skills/pull/3703))
+- @primitivesystemsdev ([#3707](https://github.com/sickn33/agentic-awesome-skills/pull/3707))
+- @gouzikit ([#3717](https://github.com/sickn33/agentic-awesome-skills/pull/3717))
 
 ## [23.6.0] - 2026-12-27 - "From Research to Release"
 
