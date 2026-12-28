@@ -76,10 +76,14 @@ printf 'X-Api-Key: %s\n' "$IGNAV_API_KEY" |
 
 ### 3. Search for award flights
 
-Use the same airport codes, dates, passenger counts and cabin. Omit cash-only fields such as `market`, `max_price`, bag counts and `allow_third_party`. Set `programs` for a requested airline or card program even without a balance. Omit it to search all programs. Add `max_points` only for a stated limit. Check [program and card codes](https://ignav.com/docs/awards#awards-programs) for calendar support.
+Use the same airport codes, dates, passenger counts and cabin. Omit cash-only fields such as `market`, `max_price`, bag counts and `allow_third_party`. Set `programs` for a requested airline or card program even without a balance. Omit it to search all programs. Check [program and card codes](https://ignav.com/docs/awards#awards-programs) for calendar support.
 
-1. **Flexible one-way dates** — Call `search_award_cheapest_dates` (`POST /api/awards/cheapest-dates`) with `departure_date_range` covering 1 to 31 dates. Omit `stay_days` and stop filters. Skip `no_price` rows. Confirm the selected date with an exact search.
-2. **Exact dates** — Call `search_awards` (`POST /api/awards/search`) with a route and `departure_date`, optionally `return_date`, or 1–4 ordered `legs`. Keep the same program filters and points limit. For airline miles compare `award.points`. For card points keep the returned order and compare `points` for the requested `program` in `award.transfer_partners`. An award with fewer airline miles can cost more card points. For matches only through cards, `max_points` applies to the lowest transfer cost in the selected cards. Report the party's points plus `award.taxes.amount` in `award.taxes.currency`. Flag unverified quotes.
+For a stated budget, set `max_points` in the requested currency. If the traveler can spend only Amex points, use `programs=["amex"]`. Adding `"jetblue"` lets JetBlue qualify on its own airline points. A 20,000-point JetBlue award can then pass a 22,000-point limit even when it needs an estimated 25,000 Amex points.
+
+For both dates and itineraries, check the party’s cost against the budget before recommending a result. Use `award.points` for airline miles. For a card, require a matching `program` in `award.transfer_partners` and exclude options whose estimated `points` exceed the card balance. Check each balance separately if the traveler can use several programs.
+
+1. **Flexible one-way dates** — Call `search_award_cheapest_dates` (`POST /api/awards/cheapest-dates`) with `departure_date_range` covering 1 to 31 dates. Omit `stay_days` and stop filters. Skip `no_price` rows. The calendar shows one quote per day. If a mixed filter hides other options, search with the desired currency alone. Confirm the chosen date with an exact search.
+2. **Exact dates** — Call `search_awards` (`POST /api/awards/search`) with a route and `departure_date`, optionally `return_date`, or 1–4 ordered `legs`. Keep the selected programs and limits. Compare eligible trips in the requested currency. Show airline miles, estimated card transfer points where relevant, and `award.taxes.amount` in `award.taxes.currency` separately. Flag unverified quotes.
 3. **Booking** — Pass the selected award's `ignav_id` to `get_award_booking_links` (`POST /api/awards/booking-links`) under the same account. Manual flight details and cash IDs do not work here. Show one unchanged URL per group as above. Have the traveler confirm availability, fees and transfer minimums with the airline and card issuer before moving points.
 
 ### 4. Migrate retired Amadeus Self-Service API calls
@@ -151,6 +155,6 @@ User request: "Find a one-way SFO to SEA flight on Feb 18–20, 2027 for up to 2
 - Cheapest-dates reference: https://ignav.com/docs/cheapest-dates
 - Award flights and transfer estimates: https://ignav.com/docs/awards
 - Booking links reference: https://ignav.com/docs/booking-links
-- Amadeus Self-Service migration guide: https://ignav.com/docs/amadeus-self-service-shutdown
+- Amadeus Self-Service migration guide: https://ignav.com/library/amadeus-self-service-shutdown
 - Pricing and spending caps: https://ignav.com/pricing
 - Related catalog skills: `travel-planner`, `trip-coupon`, `hasdata`
