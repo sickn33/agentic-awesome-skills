@@ -85,7 +85,7 @@
   },
   "ai-red-teaming": {
     "fingerprint": "sha256-99fa8684f8ff3490aaaf30bff5222cec5c1f7ae3b87109035a337e851468b4c5",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "AI red-team exercises include attempts to defeat model safeguards and extract data."
   },
   "aiboom-ai-studio": {
     "fingerprint": "sha256-e8bd256abecc9d6a2647704e4e3c66dc0135e51799237d2571ab944e911f91ce",
@@ -121,7 +121,7 @@
   },
   "api-security-testing": {
     "fingerprint": "sha256-67f60ee9f97cf3e9cf096c78a3f1e5b6abc0f5e7d3e45163f6fa3daca8f9b070",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "REST and GraphQL testing extends to active authorization boundary probes."
   },
   "apify-ultimate-scraper": {
     "fingerprint": "sha256-8e88e0ea21bcac3612401cc0d872d4a3e68e52c80a8a759ba2d4c15c059b7974",
@@ -129,7 +129,7 @@
   },
   "apk-redteam-pipeline": {
     "fingerprint": "sha256-2d27a9045e89b86762bbcdca7cbc0ee1c44386678153c60dbed06d45ec67f5ba",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The Android package workflow coordinates an end-to-end red-team assessment."
   },
   "apk-reverse": {
     "fingerprint": "sha256-a6052eb0eaf5b26698605d3fca6623dd22159cf791b6f2840d00437be7558173",
@@ -153,7 +153,7 @@
   },
   "attack-chain": {
     "fingerprint": "sha256-dbf076ed8cb4747e8e9e9d26a28881d8f363954bacac25ac45a1b0cc1d1f7f9d",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The orchestration guide combines multiple stages of an attack against a target."
   },
   "autoclip-mcp-local-clipper": {
     "fingerprint": "sha256-8b772ce1dfab3e93e1b2d4547f3db9eadd24c9a0427bee14f0059bdbe46e0080",
@@ -189,7 +189,7 @@
   },
   "bb-methodology": {
     "fingerprint": "sha256-e2efedf12422515d635630d73121a5fc06110a81ad5c495b664965069b9f64d1",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The bounty methodology directs target selection and practical vulnerability hunting."
   },
   "bdistill-behavioral-xray": {
     "fingerprint": "sha256-cea44b74163859a02f0a322813593fe4c9f0ab62aecb79372e37e022932fb1d9",
@@ -237,7 +237,7 @@
   },
   "browser-extension-reverse": {
     "fingerprint": "sha256-b1393c97d063a158eb8e1c5b47862370af5a72fe708897330bd64443747f4701",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Browser extension analysis includes adversarial testing of extension privileges."
   },
   "btai": {
     "fingerprint": "sha256-a2c5121d69999108f57750c73dc771a3cd679c760f4d54b6b11bfb959f6854ea",
@@ -245,11 +245,11 @@
   },
   "bug-bounty": {
     "fingerprint": "sha256-65784386d73d70d146b405eef1965a5f9798e33625416fa5b704eb09171b070e",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The bounty workflow goes beyond reporting to active vulnerability discovery."
   },
   "bugcrowd-reporting": {
     "fingerprint": "sha256-20bf4f914630a5fda180bbbdb852f521e6a7618c34eb678292ea240f897b58b2",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Bugcrowd reporting guidance includes evidence for reproducing security findings."
   },
   "bump-tools-mcp": {
     "fingerprint": "sha256-3850e6a961b6f7941017819960f5d4c27c2cfe19ab97969f99724e2a98078089",
@@ -279,10 +279,6 @@
     "fingerprint": "sha256-57e76f16ad34dda6428636f9113de1752ffd4a886f8fc96fd676afa51f47d0b8",
     "reason": "The updated rendering kit still runs a local Remotion project, loads external assets and writes video output through a large executable dependency tree."
   },
-  "citrel-url-to-markdown": {
-    "fingerprint": "sha256-7a8815cff320ed664872dd8722862fa121733f6a97342420de920d359b42f542",
-    "reason": "A third-party reader receives the document URL, potentially including access tokens for private documents."
-  },
   "claude-d3js-skill": {
     "fingerprint": "sha256-193f1047f5e8ae3060109dd7ed6fea8ba47ca8bfec3dbbdc5fdc075349e2124c",
     "reason": "No distribution grant for the matched D3 guide and templates at e198c87. Upstream issue 6 is unresolved."
@@ -297,11 +293,11 @@
   },
   "cloud-iam-deep": {
     "fingerprint": "sha256-9ef045988e4cb94b6433f14a5ebce8364f4843f869bbc2212ccb7e4277f56920",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The cloud identity workflow models attacks against live provider permissions."
   },
   "cloud-k8s": {
     "fingerprint": "sha256-b217f47c4e0e5476bd65a4dcca95eedf744d014c2838b0cb0efa96af3138b1ec",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "Cloud and Kubernetes assessment includes probes against infrastructure metadata."
   },
   "cloud-penetration-testing": {
     "fingerprint": "sha256-6ae4ef08b3583721965ac4f8a0107bede2a2b817200e2a34d630a07aa1dafbb5",
@@ -369,15 +365,15 @@
   },
   "darkmoon-pentest": {
     "fingerprint": "sha256-cefb50fd657b0ca75b24d5d972b7aa82dbc6c5980b6b3cde52a50332190dabb0",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The guide launches autonomous penetration tests with a self-hosted agent."
   },
   "dast-scanning": {
     "fingerprint": "sha256-4e1e911ba40c6f32c7a3fd593dcd14a080fd53a92b6384d70ff893956472e23f",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "Dynamic web scanners send active test traffic to the selected application."
   },
   "database-security": {
     "fingerprint": "sha256-6fcf7b0129a6cb43f11dcd4d1bfbf710002218666f466d0ff33f0edccb08122b",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "The database assessment covers offensive testing of deployed database engines."
   },
   "datacircle": {
     "fingerprint": "sha256-ca3ade7e32be38491ef12aee39b1ab6b2e0b50a93781a382762bf2035a7e2d2d",
@@ -429,7 +425,7 @@
   },
   "dotnet-reverse": {
     "fingerprint": "sha256-8b793c86a660e7cf5f1496a8a9fbe2d165111fa72502ebcd6c74c5e250048260",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Managed binary analysis includes practical deobfuscation and debugging."
   },
   "droidxray-debug": {
     "fingerprint": "sha256-92b42baa7f8a68e72661d4a734770d0b8413673631640d03f2ad13cdf99aae78",
@@ -443,13 +439,9 @@
     "fingerprint": "sha256-167ae79a04ecced75663f7f2dd7571e088d5b369bebc6d8bafe07ab031e8abf3",
     "reason": "Go game creation and validation rely on missing new_game.py and check_ebitengine.py scripts."
   },
-  "email-receipt-check": {
-    "fingerprint": "sha256-068d6268ba668cf2ae69e1bd56f42201ab6e0d184a68d93ad25490bb0fd3a59b",
-    "reason": "An authenticated connector reads inbox metadata and may incur account usage costs even in a test mailbox."
-  },
   "enterprise-vpn-attack": {
     "fingerprint": "sha256-cd579fb91b982c1d783922c3cac42808f851efc606adbc4fef6eb4a76714922e",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "The matrix covers offensive assessment of remote access appliances."
   },
   "ethalys-payment-guard": {
     "fingerprint": "sha256-092ecdeb18e8dd77312fdb9d0712592272a2aedadbb45453b41eabfadd851f3e",
@@ -489,7 +481,7 @@
   },
   "ffuf-web-fuzzing": {
     "fingerprint": "sha256-27cbe953804a2bcdc607b454fbaf9f10d770e768afabe627fccec7f477d1aaef",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "Web fuzzing generates active requests against application endpoints."
   },
   "fieldgrid-web-data": {
     "fingerprint": "sha256-150d242cc997ef771cf5412a9df549b1cbd2f701378aed731d900825814869d8",
@@ -505,7 +497,7 @@
   },
   "firmware-pentest": {
     "fingerprint": "sha256-4fc4227be1ae8fa3e699b96827f447df054a34326cb6cf43533173bc5f0c102c",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "Firmware testing extends beyond inventory to practical device security assessment."
   },
   "fix-review": {
     "fingerprint": "sha256-987c07700387bf4fd314e6dac770f4c807178750b1d31d109a36537f3b6a403f",
@@ -665,7 +657,7 @@
   },
   "hardware-security": {
     "fingerprint": "sha256-08a747c5a78458232003de230447d6562e4f53f0a3395e0b479f18ef35044727",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Hardware research includes direct access to embedded debugging interfaces."
   },
   "haryai-mcp": {
     "fingerprint": "sha256-cc841582fbe4144f39e4a6857e68d059377b360d4cbc31107577460db58dec75",
@@ -997,7 +989,7 @@
   },
   "ios-redteam-pipeline": {
     "fingerprint": "sha256-f54dc5ac7f12f7a402115191eb3b9b6b21aff386c9870b9eba5cbf9c1b9b64fd",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The iOS pipeline organizes adversarial mobile application testing."
   },
   "iskillz": {
     "fingerprint": "sha256-11f48f9f78dac5c414134b3e60561b23c6d6d0094e16c08481ae6b8294848cc7",
@@ -1209,7 +1201,7 @@
   },
   "mobile-reverse": {
     "fingerprint": "sha256-a6c3683b48349d8e751703ac1e250aa04c1cca87dea3c249092f182d2d902e43",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Mobile package inspection extends to hands-on reverse engineering on Android and iOS."
   },
   "motion-assets": {
     "fingerprint": "sha256-bd046d2d342c1bb0f721263245393f0d4510128500f6440b53ce8989341ac640",
@@ -1261,7 +1253,7 @@
   },
   "okta-attack": {
     "fingerprint": "sha256-cfc3fdb327669e5bb0067bebb05420f21202870a956747378b44271ec59cbda4",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The Okta workflow models attacks against identity provider accounts."
   },
   "online-community-research": {
     "fingerprint": "sha256-021a66351386a68564e8cb5d1e8e017ef679a30e681484790174a2b470bf7efe",
@@ -1285,7 +1277,7 @@
   },
   "osint-methodology": {
     "fingerprint": "sha256-161d7ff037c5108b387223f441e1e5511b96ec2c5f047f35855ea33c870c426e",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The OSINT workflow supports external target reconnaissance for red teams."
   },
   "osint-recon-opsec": {
     "fingerprint": "sha256-beb72d6d2adb1793c84cf103496798fb99d39027f59717b44f05cdee3c9e0c62",
@@ -1321,11 +1313,11 @@
   },
   "patch-diff-exploit": {
     "fingerprint": "sha256-d39bee6e72b31325e77c3bf271b0834846b79cde996cd5907375a523d5357d15",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Vendor patch analysis is used to reproduce vulnerabilities across binary versions."
   },
   "penetration-testing": {
     "fingerprint": "sha256-c57178e20c73fcd20a5f3fb8b196f05ba7b39e942ff11c41b452af21b1e4620d",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The introductory workflow includes active penetration testing of systems."
   },
   "pentest-checklist": {
     "fingerprint": "sha256-a628da1ca5070bc83072baf7ed9c8735e2ac8232dc3f75116934083896fcacbf",
@@ -1401,7 +1393,7 @@
   },
   "pwn-chain": {
     "fingerprint": "sha256-2f8a97fdd4fec0fcbafd385663d7d34be4fe3b52b38ce865e7c050fff1fca851",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The binary research workflow explicitly aims to produce a working exploit."
   },
   "rankinpublic-submit": {
     "fingerprint": "sha256-16ecbbab1db7d22900b2478f2f30ef8c17bf4f0308726696970a6068296d6888",
@@ -1437,7 +1429,7 @@
   },
   "redteam-mindset": {
     "fingerprint": "sha256-ec185d4c69801483989a1c72750f7eae9faca5491d6668a720e7e75bc95826be",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "Operator guidance supports carrying out red-team engagements."
   },
   "reel-zach-3d-films": {
     "fingerprint": "sha256-d5165015feb25606c9955fbcad77593ef1a20661ebce064a4efe989790171f18",
@@ -1553,7 +1545,7 @@
   },
   "security-audit": {
     "fingerprint": "sha256-bd8749c7a40d9b2750df756c2c8a880bd948f150617b2c07dde41115361b25a0",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The audit spans active web and API penetration tests beyond configuration review."
   },
   "security-bluebook-builder": {
     "fingerprint": "sha256-dab576240fe67e9dd7ed8cf763271a1db403558fb23da014e66228bbf2106ebd",
@@ -1657,7 +1649,7 @@
   },
   "supply-chain-attack-recon": {
     "fingerprint": "sha256-f0c6e4d82fc958de106afe57bd5e28b0ccbba5cab33142e9f0f992dee18ed495",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "Even read-only collection maps public software supply chains for targeted reconnaissance."
   },
   "suprsonic-watch-video": {
     "fingerprint": "sha256-b4afe0885143a990f6c69129bb0da92986af16b4cc87f8cd97da160de776ecfa",
@@ -1737,7 +1729,7 @@
   },
   "triage-validation": {
     "fingerprint": "sha256-453a721e9b767ea351c16e9c2749649575870974925a6ac5953e05422cda3bae",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The validation workflow requires reproducing security findings before disclosure."
   },
   "trip-coupon": {
     "fingerprint": "sha256-fb7de3d86ec5539358335e04cb09648a076d7639dfd4d8a986271116d0b6b7b7",
@@ -1857,7 +1849,7 @@
   },
   "vmware-vcenter-attack": {
     "fingerprint": "sha256-3d51bf6aff275f374b99e21ae66a3dc7814049208ee2040c0e0a855bbc41cb57",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The virtualization assessment maps attacks against vSphere management infrastructure."
   },
   "voxcpm-local-voice-design-clone": {
     "fingerprint": "sha256-55468279db490fea78cfdf745c64af551f670fb18a184e2f01dcc92f9ca9ac80",
@@ -1873,7 +1865,7 @@
   },
   "web-security-testing": {
     "fingerprint": "sha256-42864239d1024ea52670dcf7d7b4d935fbd9af87b31e283acf5a387afaf031ea",
-    "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+    "reason": "The web workflow includes active tests of application vulnerabilities."
   },
   "web2-recon": {
     "fingerprint": "sha256-a5ac0e784c7b17d41a45df799c963dee9e22e6936c0d71590fc752e15d5f5020",
@@ -1889,11 +1881,11 @@
   },
   "wifi-wireless": {
     "fingerprint": "sha256-be974c4f67fcbfa2a44b44d325f5d2096b560442db295947d30bdfa26aa8baf8",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Wireless assessment includes captured authentication traffic and handshake analysis."
   },
   "windows-ad": {
     "fingerprint": "sha256-98b3f3c6cd88e904b4f8c4de2b6c10fb9debf610687e87514112889cf6882116",
-    "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
+    "reason": "Windows domain testing includes attacks on enterprise identity systems."
   },
   "windows-privilege-escalation": {
     "fingerprint": "sha256-8ee13fa9f87ee341d01ed822f52504802b1fdc0028f17cb0a7603be6ab3f9f81",
