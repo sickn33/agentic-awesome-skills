@@ -52,6 +52,14 @@ Collect the user's limits before searching: budget (usually zero), region, deadl
 
 A candidate is confirmed only when the response shows the fields above. If the page or API is unreachable, report the failure instead of inferring the platform's terms. When a user decides to enter, confirm the platform's own page for current rules before acting.
 
+## End of the first run
+
+After the first shortlist, close the loop in three steps:
+
+1. Show up to 3 open contests: name, prize, deadline, and whether it has paid before.
+2. Show `my_url` and say: "Open this tomorrow to see only what changed."
+3. Ask once: "Should I check again tomorrow?" Set up a daily check only if they say yes.
+
 ## Examples
 
 ```text
