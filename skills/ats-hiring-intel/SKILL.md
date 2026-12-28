@@ -17,7 +17,7 @@ tags: [b2b, hiring-intel, ats, gtm, sales-research, buying-intent, jobs]
 
 Zero-dependency, zero-auth B2B hiring intelligence script that probes **Greenhouse**, **Ashby**, **Lever**, and **SmartRecruiters** public job board APIs in parallel to extract a company's live org priorities, JD tech stack, and buying-intent signals.
 
-## When to Trigger
+## When to Use
 
 Use `ats-hiring-intel` when the user asks to:
 
