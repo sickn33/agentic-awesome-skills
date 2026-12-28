@@ -1,7 +1,7 @@
 # Sponsors page
 
-The `/sponsors/` page recognizes the five OSS programs confirmed by the project
-maintainer on 2026-11-01. Program descriptions are deliberately general: public
+The `/sponsors/` page recognizes the six tooling supporters confirmed by the project
+maintainer. Program descriptions are deliberately general: public
 program limits do not establish the credits, duration or entitlements granted
 to AAS. No cash sponsorship amounts or security certifications are claimed.
 
@@ -9,8 +9,8 @@ to AAS. No cash sponsorship amounts or security certifications are claimed.
 
 The copy lives in `apps/web-app/src/data/informationPages.json`. The sponsor
 renderer uses that same copy as the existing sitemap and HTML prerender pipeline.
-Financial Sponsors comes first, with community support links and no unconfirmed financial sponsor names. Infrastructure & Tooling Supporters follows with Codex, Vercel, Snyk, CodeRabbit and BrowserStack.
-Keep the five identities in `Sponsors.tsx` aligned with those five sections.
+Financial Sponsors comes first, with community support links and no unconfirmed financial sponsor names. Infrastructure & Tooling Supporters follows with Codex, Vercel, Snyk, CodeRabbit, BrowserStack and bf16.ai.
+Keep the six identities in `Sponsors.tsx` aligned with those six sections.
 
 - [Codex for Open Source](https://developers.openai.com/community/codex-for-oss):
   OpenAI mark extracted from the official page header SVG.
@@ -23,6 +23,7 @@ Keep the five identities in `Sponsors.tsx` aligned with those five sections.
 - [BrowserStack OSS program](https://www.browserstack.com/open-source):
   [official full-color logo](https://bstackprod.kinsta.cloud/wp-content/themes/browserstack/img/bstack-logo-global.svg)
   referenced by the program page.
+- [bf16.ai](https://bf16.ai/?ref=waktwvfb) provides inference credits.
 
 Assets are served locally from `apps/web-app/public/sponsors/`; no logo service
 or remote image tracking is needed. For the inline OpenAI mark,
