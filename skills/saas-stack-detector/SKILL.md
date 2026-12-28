@@ -1,10 +1,16 @@
 ---
 name: saas-stack-detector
-description: "Detect a company's hidden B2B SaaS stack from public DNS records (TXT verification tokens, SPF includes, MX mail hosts, and _dmarc reporting) using Cloudflare DoH. Decodes 75+ B2B SaaS vendors (CRM, email security, marketing automation, SSO, support, cloud, analytics, billing) with zero dependencies and zero API keys. Use when researching a prospect's tech stack, qualifying B2B accounts, checking email/DMARC posture, or uncovering back-office tools invisible in frontend HTML."
-version: 1.0.0
-user-invocable: true
+description: "Detect 75+ back-office B2B SaaS products (CRM, ESP, SSO, email security, billing, analytics) from public DNS TXT, MX, SPF, and DMARC records via Cloudflare DoH with zero API keys."
+compatibility: Requires network access to Cloudflare DNS-over-HTTPS (https://cloudflare-dns.com/dns-query, read-only, no auth) and Node.js 20+ if running the upstream CLI script.
+category: marketing
+technologies: [dns, cloudflare-doh, nodejs, b2b, technographics, dmarc, spf]
 risk: safe
-source: "https://github.com/bearcatty/b2b-gtm-intel-skills"
+source: self
+source_type: self
+date_added: "2026-12-28"
+author: bearcatty
+license: MIT
+tags: [b2b, saas, dns, technographics, gtm, sales-research, dmarc]
 ---
 
 # SaaS Stack Detector
