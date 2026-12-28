@@ -1,10 +1,16 @@
 ---
 name: ats-hiring-intel
-description: "Probe public Greenhouse, Ashby, Lever, and SmartRecruiters job board APIs in parallel for any company to extract open roles, department mix, remote ratio, JD tech stack, and active B2B buying-intent signals. Zero dependencies and zero API keys. Use when researching a target account's hiring velocity, engineering or RevOps tech stack, enterprise expansion, or security/AI initiatives from live job postings."
-version: 1.0.0
-user-invocable: true
+description: "Probe public Greenhouse, Ashby, Lever, and SmartRecruiters job board APIs in parallel to extract open roles, department mix, JD tech stack, and B2B buying-intent signals with zero API keys."
+compatibility: Requires network access to public ATS job board JSON endpoints (Greenhouse, Ashby, Lever, SmartRecruiters, read-only, no auth) and Node.js 20+ if running the upstream CLI script.
+category: marketing
+technologies: [ats, greenhouse, ashby, lever, smartrecruiters, nodejs, b2b]
 risk: safe
-source: "https://github.com/bearcatty/b2b-gtm-intel-skills"
+source: self
+source_type: self
+date_added: "2026-12-28"
+author: bearcatty
+license: MIT
+tags: [b2b, hiring-intel, ats, gtm, sales-research, buying-intent, jobs]
 ---
 
 # ATS Hiring Intel
