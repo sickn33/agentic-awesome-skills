@@ -17,7 +17,7 @@ tags: [b2b, saas, dns, technographics, gtm, sales-research, dmarc]
 
 Zero-dependency, zero-auth B2B technographic detector that queries **Cloudflare DNS-over-HTTPS** (`TXT`, `MX`, `SPF`, and `_dmarc` TXT records) to uncover **75+ back-office B2B SaaS products** that never show up in browser HTML or frontend JS bundles.
 
-## When to Trigger
+## When to Use
 
 Use `saas-stack-detector` when the user asks to:
 
