@@ -127,6 +127,16 @@ function requireActiveCatalog(previous, candidate) {
   assert.equal(candidate.skillCount, previous.searchableSkills, "Searchable count changed");
 }
 
+// Edge health may converge before Durable Objects serving new MCP sessions.
+// Recheck ownership before running both complete live suites.
+async function waitForCatalog(candidate, changed, current = activeVersion,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  assert.equal(current(), candidate, "Candidate is not the active Worker version");
+  if (!changed) return;
+  await wait(90000);
+  assert.equal(current(), candidate, "Worker changed during catalog propagation");
+}
+
 async function main() {
   assert.ok(receipt.assets <= 20000);
   const { quotaConfig, checkLedger } = await import("./quota.mjs");
@@ -151,7 +161,7 @@ async function main() {
   assert.match(candidate || "", uuid, "Unknown deploy outcome; inspect the active Worker");
   console.log("Current Version ID: " + candidate);
   try {
-    assert.equal(activeVersion(), candidate, "Candidate is not the active Worker version");
+    await waitForCatalog(candidate, previous.catalogDigest !== receipt.catalogDigest);
     await verifyCandidate(enableAt, config);
   } catch (error) {
     if (activeVersion() !== candidate) throw error;
@@ -161,7 +171,7 @@ async function main() {
   }
 }
 
-module.exports = { requireActiveCatalog, matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
+module.exports = { waitForCatalog, requireActiveCatalog, matchesCandidate, bindLedger, childEnvironment, deploymentPlan };
 
 if (require.main === module) main().catch((error) => {
   console.error(error.message);
