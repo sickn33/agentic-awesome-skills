@@ -1,6 +1,6 @@
 ---
 name: portable-writing-profile
-description: "Turn your own samples into a short, reusable style guide. Test it in a fresh chat so a joke, a date or someone else’s experience stays in its original context."
+description: "Turn your own samples into a personal writing style guide. Test which preferences capture your voice in a fresh chat and which edits belong to just one draft."
 category: writing
 risk: none
 source: https://github.com/HopLittleBunny/write-like-me/tree/0d07aa99fbb4a21662abad46c17fa54357021b3d/skills/write-like-me
@@ -40,6 +40,8 @@ Look for a choice the reader can see. In “Could we move the review? I’m stil
 
 Show up to three proposed rules. For each, name the audience, the observable choice and a situation where it would be wrong. Ask which to keep. If the user has already specified a rule and its scope, use it without asking twice. Return suggestions separately until the user confirms them.
 
+When the writer corrects a draft, distinguish this edit from a preference for future drafts. Honour “just this once” in the current text and leave the guide unchanged. If the scope is unclear, edit now and ask before changing the guide. For a confirmed ongoing change, revise only the agreed scope. A client exception leaves the general rule in place for everyone else.
+
 Produce the approved guide as plain Markdown in the reply. Omit names, dates, workplace details, quotations and full samples. An example guide might read:
 
 ```markdown
@@ -67,7 +69,16 @@ A possible post opening is “How long does a pay rise take? In a colleague’s 
 
 A possible email is “Would Friday work for the trial, or would Monday suit you better? We still need approval before we can go ahead.”
 
-Check that the writer never resigned, the client sees Friday first, and the trial remains conditional. A correction to the joke applies to posts unless the writer explicitly extends it to emails.
+Check that the writer never resigned, the client sees Friday first, and the trial remains conditional.
+
+Try a one-off correction with the same guide.
+
+```text
+For this client email only, open with the approval status before asking the question.
+Next, write a new email to another client asking whether Thursday suits for a call.
+```
+
+Open the first email with “We still need approval for the trial.” Still ask about Friday with Monday as the fallback. Keep the question-first rule in the guide. The second email can start “Would Thursday suit you for a call?” It should carry over neither the pending approval nor the temporary opening.
 
 ## Limitations
 
