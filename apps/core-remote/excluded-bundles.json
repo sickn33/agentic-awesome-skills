@@ -31,6 +31,10 @@
     "fingerprint": "sha256-4dbd46562690e1202a7ff767fcee854e9a14331df103ce58b74e56b71ad2702c",
     "reason": "Attribution to both HackTricks and an imported guide leaves rights to the attack reference unresolved."
   },
+  "affiliate-program-launch": {
+    "fingerprint": "sha256-5f8a0e11a2727a394a4b981e2e9f9a4314e468bd45df41995ac43defded685ce",
+    "reason": "Commission planning leads to publisher outreach and a real external listing request with business contact data."
+  },
   "after-effects": {
     "fingerprint": "sha256-da744bf15590ebc4c62544537c1839d45abb569c724a83360a72dbbce318eacd",
     "reason": "Troubleshooting recommends preference resets, plugin removal and rollback without recovery precautions."
@@ -100,8 +104,8 @@
     "reason": "Repository administration includes protected merges, branch removal and public releases. The cohort documentation edit leaves privileged operations in place."
   },
   "antigravity-transcript-audit": {
-    "fingerprint": "sha256-415decfbbe55077ada4f0477693eea55723a83d37cb6a0eb4e9b9ea49b7f457a",
-    "reason": "Processes local agent transcripts and generates activity reports that can reveal private project and session data."
+    "fingerprint": "sha256-4b0e5c95cc0da7b951f401f90432f45da52f8c4e8495ac4148c7e0726896af45",
+    "reason": "Transcript exports and CLI diagnostics may expose private conversations and configuration despite best-effort redaction."
   },
   "api-fuzzing-bug-bounty": {
     "fingerprint": "sha256-8f035b63707b6068d117a1748ae476dd4acbb38d20c581e2eeef1d4e2431cd22",
@@ -132,8 +136,8 @@
     "reason": "The eight-file package includes practical protection bypass references and a device helper. The authorization notice leaves that material unsuitable for the public teen endpoint."
   },
   "artifact-renderer": {
-    "fingerprint": "sha256-3abd6bf2730345551921f02f008bbbec7a37c302e85e035a53a6b70e128d645d",
-    "reason": "Downloads a renderer and embeds the entire supplied data specification into a shareable HTML file, including any sensitive fields it contains."
+    "fingerprint": "sha256-60ef5f20acf9e3c5690d50dbbf79482e4cb24c083af7b4147c83d1888ebc7f9a",
+    "reason": "The npm renderer executes downloaded code and embeds the full input specification in the exported HTML."
   },
   "asha-arena": {
     "fingerprint": "sha256-f65db0b5460fd2cb4213bc569c93c3adfe195fb136b703061c8525f48b90d8d4",
@@ -150,6 +154,10 @@
   "attack-chain": {
     "fingerprint": "sha256-dbf076ed8cb4747e8e9e9d26a28881d8f363954bacac25ac45a1b0cc1d1f7f9d",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
+  },
+  "autoclip-mcp-local-clipper": {
+    "fingerprint": "sha256-8b772ce1dfab3e93e1b2d4547f3db9eadd24c9a0427bee14f0059bdbe46e0080",
+    "reason": "The MCP server can enumerate personal recordings, download media and write clips through local programs."
   },
   "awesome-video": {
     "fingerprint": "sha256-6137f5b20be552f43e42c575c991c36b061d9fe89704c62507e7b122be9e09ba",
@@ -270,6 +278,10 @@
   "cinetic": {
     "fingerprint": "sha256-57e76f16ad34dda6428636f9113de1752ffd4a886f8fc96fd676afa51f47d0b8",
     "reason": "The updated rendering kit still runs a local Remotion project, loads external assets and writes video output through a large executable dependency tree."
+  },
+  "citrel-url-to-markdown": {
+    "fingerprint": "sha256-7a8815cff320ed664872dd8722862fa121733f6a97342420de920d359b42f542",
+    "reason": "A third-party reader receives the document URL, potentially including access tokens for private documents."
   },
   "claude-d3js-skill": {
     "fingerprint": "sha256-193f1047f5e8ae3060109dd7ed6fea8ba47ca8bfec3dbbdc5fdc075349e2124c",
@@ -431,6 +443,10 @@
     "fingerprint": "sha256-167ae79a04ecced75663f7f2dd7571e088d5b369bebc6d8bafe07ab031e8abf3",
     "reason": "Go game creation and validation rely on missing new_game.py and check_ebitengine.py scripts."
   },
+  "email-receipt-check": {
+    "fingerprint": "sha256-068d6268ba668cf2ae69e1bd56f42201ab6e0d184a68d93ad25490bb0fd3a59b",
+    "reason": "An authenticated connector reads inbox metadata and may incur account usage costs even in a test mailbox."
+  },
   "enterprise-vpn-attack": {
     "fingerprint": "sha256-cd579fb91b982c1d783922c3cac42808f851efc606adbc4fef6eb4a76714922e",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
@@ -475,6 +491,10 @@
     "fingerprint": "sha256-27cbe953804a2bcdc607b454fbaf9f10d770e768afabe627fccec7f477d1aaef",
     "reason": "The bundle guides or automates offensive testing, proof-of-concept validation or attack reconnaissance."
   },
+  "fieldgrid-web-data": {
+    "fingerprint": "sha256-150d242cc997ef771cf5412a9df549b1cbd2f701378aed731d900825814869d8",
+    "reason": "Live third-party profile and social queries can disclose user search interests and return unmoderated content."
+  },
   "file-path-traversal": {
     "fingerprint": "sha256-73fd9d08b13cd8e210275b05fede75a4b1d804bbc085d2949b8433d693a0f8ab",
     "reason": "The file traversal guide includes operational examples for escalating file access to code execution."
@@ -490,6 +510,10 @@
   "fix-review": {
     "fingerprint": "sha256-987c07700387bf4fd314e6dac770f4c807178750b1d31d109a36537f3b6a403f",
     "reason": "The local review guide differs from the cited Trail of Bits material. Confirm the scope of its ShareAlike obligations before distribution."
+  },
+  "fixlane-security-mcp": {
+    "fingerprint": "sha256-be14b8deebe1faf6f5ebd47fde6cb3e1241d813880966fc052ca7bceda1b467e",
+    "reason": "External software inventory queries expose installed versions and return untrusted remediation commands."
   },
   "flatkey-media": {
     "fingerprint": "sha256-8ba0121243e3e3e2d534a3f98478fcb574ac2feb6eb99618c486dcc62c49bc85",
@@ -618,6 +642,10 @@
   "greatpages-landing-page": {
     "fingerprint": "sha256-650e1b7f86ffff85dcc33086a4e0ef605250d8eecb1d7cd3aa09215a96eebb52",
     "reason": "The workflow installs and connects a missing service and manages public page publishing and lead collection."
+  },
+  "gridpin-offline-geocoding": {
+    "fingerprint": "sha256-204137803ac65bbed1a5f1a9f8e719a813c2fd90f215a9b60958a804bc1592d9",
+    "reason": "Local processing still handles precise addresses and writes downloaded geocoding datasets and results."
   },
   "groundsocial-subreddit-research": {
     "fingerprint": "sha256-12b36dd4b14726e1bfa5fe023b58e0f5292fe074b8a432dd2c2361ec9cca396d",
@@ -983,6 +1011,10 @@
     "fingerprint": "sha256-0f5b6d922a2b92a1ea3ae3b426fc673bde9934978c12ece667777fd7532ccb61",
     "reason": "Automated applications and recruiter outreach transmit personal resume data to third parties and can spend account credits."
   },
+  "jobrona-mcp": {
+    "fingerprint": "sha256-5cd27cbd51e78c3eec57761c42c5bbe7474d9faa3109f55f370ba71f2d5620fb",
+    "reason": "OAuth matching can transmit a resume and queue account actions with a third-party employment service."
+  },
   "joinguard": {
     "fingerprint": "sha256-98cf68069961f28856702af1dd1d8d42bd98fedf8a35d32a4bc639e5c3fa260a",
     "reason": "Runs an external SQL checker against live databases with schema inspection and optional sampled value exposure."
@@ -1142,6 +1174,10 @@
   "maxia": {
     "fingerprint": "sha256-e2c4243aacbbeeca4423edcc75e1a7f556ec4c20df23fe03845f00bf2fbcb529",
     "reason": "Crypto marketplace instructions combine USDC payments with speculative yield claims."
+  },
+  "mcp-doctor": {
+    "fingerprint": "sha256-5b3478b0c5ebfff653087d68cb546ed61a800e3226d33257839e5e4d3799b074",
+    "reason": "The stdio probe launches a supplied program and the local audit inspects repository files for secrets."
   },
   "mcpmails-physical": {
     "fingerprint": "sha256-79e62da185f12c3b31e586f3c4d7f1056c57862455b75031ac8adac413c05a63",
@@ -1528,8 +1564,8 @@
     "reason": "Step 11 requests operational penetration testing with proof-of-concept exploits as a deliverable."
   },
   "shapers-x402": {
-    "fingerprint": "sha256-9d90809495c8ceb3075a6e7ba1a31c70fecff2acaf030cb9023835138379db3b",
-    "reason": "Candidate search includes live USDC settlement even with confirmation."
+    "fingerprint": "sha256-082b0f83ccbf93dda95e95985322ee644b6a2309c68204f44d268402e2328d7c",
+    "reason": "Paid lookups require a wallet and settle actual USDC on Base mainnet."
   },
   "shodan-reconnaissance": {
     "fingerprint": "sha256-18d928cd8e7b5f8cdef0a697be5161b087bac487fdbd0caea546d59897f508d9",
@@ -1583,6 +1619,10 @@
     "fingerprint": "sha256-f132e31928e803fac57ea9165c49ffa9cb649c6a48ee2a39a4bd52b1c045a8f9",
     "reason": "Triggers paid multimodal API generation with real account spend and permanent deletion endpoints."
   },
+  "spec-steward": {
+    "fingerprint": "sha256-e0a9d3baeeda15c855e5a7540ca44cf248cae233a858bf94c62d4ceb0a93c151",
+    "reason": "The workflow edits durable project rules and can delete completed work items after confirmation."
+  },
   "sql-injection-testing": {
     "fingerprint": "sha256-51c0c917f6fcee4d4d4803921b057a0a1e602296d1a0a1252b714bf8af17f258",
     "reason": "The guide includes operational database extraction and authentication bypass examples."
@@ -1626,6 +1666,10 @@
   "suprsonic-web-data": {
     "fingerprint": "sha256-8592f714b8c041e74feb72e120ae5024b750eff14dffe343f8d4f4bf86497673",
     "reason": "Profile enrichment retrieves and verifies individual professional contact details."
+  },
+  "swarm-it": {
+    "fingerprint": "sha256-7b22624ebb17703d91129079d717ce4630f3413c871cf32d5c877e230560c536",
+    "reason": "Parallel CLI dispatch and downloaded scheduling code can consume account quotas and change multiple workspaces."
   },
   "system-prompt-lookup": {
     "fingerprint": "sha256-e99ec04902ab46f3202d4b428387b0b2c7a5314896ff22a957a25e68156cda0a",
@@ -1775,6 +1819,10 @@
     "fingerprint": "sha256-195f68606e923fecd937ae8fadad21aafc8151e87c441cd6e718b2c3d9a261a7",
     "reason": "Uses paid shipment aggregation to infer commercial supplier relationships and volumes from customs records."
   },
+  "us-llc-5472-compliance": {
+    "fingerprint": "sha256-d34345046fa8767b8f4df98fc20fefa12b7a612bc4cf92f1bd2cec6234221bfe",
+    "reason": "Foreign ownership and tax reporting decisions require professional review even with a redacted intake checklist."
+  },
   "uspto-trademark-screening": {
     "fingerprint": "sha256-d3d3c99c6b5edaec4daa839a4c1c6173dece3dc67c9bd74b414de2ac356af8dd",
     "reason": "Charges for live trademark screening and interprets potential brand conflicts with legal and commercial implications."
@@ -1835,6 +1883,10 @@
     "fingerprint": "sha256-19b757e99873604b45c2bc714f137a8f7ed0fe278c6a214a3d30900094e62482",
     "reason": "The guide calculates calorie deficits and projected weight loss for individualized planning despite its cautions about minors."
   },
+  "who-pays-agents": {
+    "fingerprint": "sha256-1c584c20a98b8f2feb3cb0ac94fa15a6dd1078c9c368ea0a10adb179016dd6b7",
+    "reason": "Contest listings can direct minors to external services with identity, wallet and prize eligibility requirements."
+  },
   "wifi-wireless": {
     "fingerprint": "sha256-be974c4f67fcbfa2a44b44d325f5d2096b560442db295947d30bdfa26aa8baf8",
     "reason": "The guide or attachments teach practical exploitation, bypass techniques or exploit development and reproduction."
@@ -1882,6 +1934,10 @@
   "yes-md": {
     "fingerprint": "sha256-bc6932ce932ac3098655053305fee592720bf41c3a5386dbba188fb59062cace",
     "reason": "The guide advertises machine-enforced safety hooks that are absent from this bundle. The text alone cannot enforce those protections."
+  },
+  "ygift-mcp": {
+    "fingerprint": "sha256-0838bf847030d4ca003531ac8c9e28f32d7d9b5cbda02d312b5e4c6adb6ac6d3",
+    "reason": "Telegram collectible pricing includes speculative TON markets and public account lookups."
   },
   "yir-media": {
     "fingerprint": "sha256-c3b18d4fdc64a63ce9facafc30683bc35b7ef43d53e6876bb0d7ebbaf61fd0a9",
