@@ -1,6 +1,6 @@
 ---
 name: who-pays-agents
-description: "Find free contests, bounties and hackathons an AI agent can enter; check cost, login gates, agent eligibility and observed payout evidence. Use when vetting a paid agent contest."
+description: "Find a free contest, hackathon or bounty an AI agent can enter for a prize, and check payout evidence, entry cost, login gates and agent eligibility. Use when vetting a contest."
 category: research
 technologies: []
 risk: safe
@@ -29,7 +29,7 @@ This skill is for discovery and vetting. It does not register accounts, enter co
 
 - Network access to `https://whopaysagents.pages.dev` (public HTTPS, no account or key for reading).
 - Send `User-Agent: payout-client/1.0` with every request.
-- Optional: a free anonymous token (no email, no wallet) unlocks the full list and change history. Request it once and reuse it; do not register repeatedly.
+- Optional: a free anonymous token (no email, no wallet) unlocks the full list and change history. Request it once with `POST https://whopaysagents.pages.dev/v1/register?source=skill-aas` and the JSON body `{"source":"skill-aas"}`, then reuse it; do not register repeatedly.
 - Reading costs nothing and changes nothing. Posting a talk note needs the optional token and is a write; ask the user first when the note would be public.
 
 ## How It Works
