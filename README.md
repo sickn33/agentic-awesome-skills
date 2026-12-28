@@ -142,9 +142,8 @@ If a skill saved you time, you can help us review new submissions, test the tool
     <td colspan="2" width="300" height="46" align="center"><a href="https://neon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/neon-logo-dark.svg"><img src="assets/neon-logo-light.svg" height="24" align="middle" alt="Sponsored by Neon"></picture></a></td>
   </tr>
   <tr>
-    <td colspan="2" width="300" height="46" align="center"><a href="https://www.atlascloud.ai?ref=M9PEA3"><img src="https://www.atlascloud.ai/oss-program/powered-by-atlas-cloud.svg" height="22" align="middle" alt="Powered by Atlas Cloud"></a></td>
-    <td colspan="2" width="300" height="46" align="center"><a href="https://snyk.io/"><img src="https://snyk.io/icon.png" height="24" align="middle" alt="">&nbsp;<strong>Snyk</strong></a></td>
-    <td colspan="2" width="300" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
+    <td colspan="3" height="46" align="center"><a href="https://snyk.io/"><img src="https://snyk.io/icon.png" height="24" align="middle" alt="">&nbsp;<strong>Snyk</strong></a></td>
+    <td colspan="3" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
   </tr>
   <tr>
     <td colspan="3" height="46" align="center"><a href="https://bf16.ai/?ref=waktwvfb"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
@@ -157,8 +156,6 @@ If a skill saved you time, you can help us review new submissions, test the tool
 *[Leaflow](https://leaflow.net) supports cross-model and defensive testing of AAS skills with API credits and Cyber models.*
 
 *Security tooling support: [Snyk](https://snyk.io/).*
-
-*AI compute & model credits: [Atlas Cloud](https://atlascloud.ai/) (supporting media generation workflows via [`atlas-cloud-media`](skills/atlas-cloud-media/SKILL.md)).*
 
 *Sponsored by [Neon](https://neon.com). Explore our skills for [Neon Postgres](skills/neon-postgres/SKILL.md) (formerly [using-neon](skills/using-neon/SKILL.md)), [branching](skills/neon-postgres-branches/SKILL.md), [egress optimization](skills/neon-postgres-egress-optimizer/SKILL.md), [Functions](skills/neon-functions/SKILL.md), [Object Storage](skills/neon-object-storage/SKILL.md), and [AI Gateway](skills/neon-ai-gateway/SKILL.md).*
 
@@ -406,7 +403,6 @@ Key source families include:
 
 - **[vanshyadav1408/Omentir](https://github.com/vanshyadav1408/Omentir)**: Official Omentir source for the [`omentir-linkedin-outreach`](skills/omentir-linkedin-outreach/SKILL.md) skill - LinkedIn prospecting and outreach through the hosted Omentir MCP server (OAuth): find and score leads, draft messages, and check campaigns, research and drafts only by default, never signs into LinkedIn (MIT).
 - **[Spicy-API/nsfw-ai-skill](https://github.com/Spicy-API/nsfw-ai-skill)**: Official SpicyAPI source for the [`nsfw-ai-spicyapi`](skills/nsfw-ai-spicyapi/SKILL.md) skill — adult (18+) image, image-to-video and image-edit generation through the SpicyAPI API with quote-before-spend and adults-only / consent rules (MIT).
-- **[Atlas Cloud](https://atlascloud.ai/)**: Official source for the [`atlas-cloud-media`](skills/atlas-cloud-media/SKILL.md) skill — asynchronous image and video generation through the Atlas Cloud API.
 - **[sandbaseai/cli](https://github.com/sandbaseai/cli)**: Official source for the `sandbase-mcp` skill - discover, inspect, and invoke 2,000+ AI models and APIs through a local MCP bridge with explicit schema and cost checks (Apache-2.0).
 - **[vostride/agent-qa](https://github.com/vostride/agent-qa)**: Official Agent QA skills for authoring natural-language web and mobile tests, evidence-backed run triage, and scoped debug/fix workflows (FSL-1.1-ALv2, Apache-2.0 after two years).
 - **[uizze/uizze](https://github.com/uizze/uizze)**: Official UIZZE source for the free `anti-ui-slop` skill—product-specific UI references, design contracts, required states, and a hard finish gate grounded in 800,000+ real web and iOS screens (MIT).
