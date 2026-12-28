@@ -76,10 +76,10 @@ printf 'X-Api-Key: %s\n' "$IGNAV_API_KEY" |
 
 ### 3. Search for award flights
 
-Use the same airport codes, dates, passenger counts and cabin. Omit cash-only fields such as `market`, `max_price`, bag counts and `allow_third_party`. Only set `programs` when the traveler specifies a balance. Check [program and card codes](https://ignav.com/docs/awards#awards-programs) for calendar support.
+Use the same airport codes, dates, passenger counts and cabin. Omit cash-only fields such as `market`, `max_price`, bag counts and `allow_third_party`. Set `programs` for a requested airline or card program even without a balance. Omit it to search all programs. Add `max_points` only for a stated limit. Check [program and card codes](https://ignav.com/docs/awards#awards-programs) for calendar support.
 
 1. **Flexible one-way dates** — Call `search_award_cheapest_dates` (`POST /api/awards/cheapest-dates`) with `departure_date_range` covering 1 to 31 dates. Omit `stay_days` and stop filters. Skip `no_price` rows. Confirm the selected date with an exact search.
-2. **Exact dates** — Call `search_awards` (`POST /api/awards/search`) with a route and `departure_date`, optionally `return_date`, or 1–4 ordered `legs`. Keep the same programs and `max_points`. Compare the whole party's airline miles (`award.points`) plus `award.taxes.amount` in `award.taxes.currency`. Flag unverified quotes. For matches only through a card, `max_points` applies to the card points required. Read `award.transfer_partners` to distinguish that estimate from the airline price.
+2. **Exact dates** — Call `search_awards` (`POST /api/awards/search`) with a route and `departure_date`, optionally `return_date`, or 1–4 ordered `legs`. Keep the same program filters and points limit. For airline miles compare `award.points`. For card points keep the returned order and compare `points` for the requested `program` in `award.transfer_partners`. An award with fewer airline miles can cost more card points. For matches only through cards, `max_points` applies to the lowest transfer cost in the selected cards. Report the party's points plus `award.taxes.amount` in `award.taxes.currency`. Flag unverified quotes.
 3. **Booking** — Pass the selected award's `ignav_id` to `get_award_booking_links` (`POST /api/awards/booking-links`) under the same account. Manual flight details and cash IDs do not work here. Show one unchanged URL per group as above. Have the traveler confirm availability, fees and transfer minimums with the airline and card issuer before moving points.
 
 ### 4. Migrate retired Amadeus Self-Service API calls
@@ -145,7 +145,7 @@ User request: "Find a one-way SFO to SEA flight on Feb 18–20, 2027 for up to 2
 
 ## Sources and related skills
 
-- [Original skill](https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2) and [award search update](https://github.com/gusgordon/ignav-skill/blob/323830169b3821ce21dba8068439423a9684d90b/skills/ignav-flights/SKILL.md) from the same MIT project. See the retained [LICENSE](LICENSE).
+- [Original skill](https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2) and [award search update](https://github.com/gusgordon/ignav-skill/blob/dc1cc3381abac3cab75edf35fa263973af72c096/skills/ignav-flights/SKILL.md) from the same MIT project. See the retained [LICENSE](LICENSE).
 - OpenAPI 3.1 contract: https://ignav.com/openapi.json
 - MCP reference: https://ignav.com/docs/mcp
 - Cheapest-dates reference: https://ignav.com/docs/cheapest-dates
