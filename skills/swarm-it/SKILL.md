@@ -3,7 +3,7 @@ name: swarm-it
 description: "Schedule parallel Codex CLI, Gemini CLI, and Claude Code tasks before quota resets with write-scope checks, host headroom guardrails, 0.8x backoff, and 50m cache pacing."
 category: agent-orchestration
 technologies: [codex, gemini-cli, claude-code, python, git]
-risk: safe
+risk: critical
 source: https://github.com/B1lli/swarm-it/tree/543b56e58a67b004ad0de2e82b961fa4a0341ebf/skills/swarm-it
 source_repo: B1lli/swarm-it
 upstream_commit: 543b56e58a67b004ad0de2e82b961fa4a0341ebf
@@ -33,6 +33,8 @@ This catalog entry provides the non-executable scheduling specification and safe
 - Do not use to fabricate low-value busywork just to burn tokens; if no real backlog task fits the remaining window, the protocol explicitly recommends leaving quota unused.
 
 ## Prerequisites
+
+Default to static review. Obtain explicit approval for each download or subprocess and inspect the exact pinned source first. Use an isolated workspace with synthetic data, no production credentials and no paid calls.
 
 - **Pure protocol usage (no installation required)**: Any local coding agent that can read `SKILL.md` and inspect your project backlog and file paths. No external accounts, network calls, or credentials are required by this document.
 - **Optional upstream CLI (Python 3.9+ stdlib only, zero third-party packages)**: If the user explicitly wants to run the companion CLI (`swarm_it.py`) or offline simulator (`evals/run_eval.py`), follow safe external source installation:

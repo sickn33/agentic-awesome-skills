@@ -3,7 +3,7 @@ name: mcp-doctor
 description: "Audit and benchmark local stdio MCP servers (JSON-RPC 2.0 handshake latency and tool schema checks) and score MCP/Agent Skill repos for packaging, CI, and secret hygiene."
 category: mcp
 technologies: [MCP, Python, JSON-RPC, Claude Code, Cursor]
-risk: safe
+risk: critical
 source: https://github.com/chaladshop/mcp-doctor/tree/066be91d26f1026d7804bb161878f12143bc982d/skills/mcp-doctor
 source_repo: chaladshop/mcp-doctor
 upstream_commit: 066be91d26f1026d7804bb161878f12143bc982d
@@ -36,6 +36,8 @@ Unlike `mcp-builder` (which guides authoring new MCP servers) or `webmcp-lint` (
 - Do not use this skill to author a new MCP server from scratch (use `mcp-builder`) or to lint browser WebMCP declarations (use `webmcp-lint`).
 
 ## Prerequisites
+
+Default to static review. Obtain explicit approval for each download or subprocess and inspect the exact pinned source first. Use an isolated workspace with synthetic data, no production credentials and no paid calls.
 
 - **Python 3.10+** (standard library only; no third-party packages or `pip install` required).
 - **Local copy of `mcp_doctor.py`** obtained from a pinned commit of `chaladshop/mcp-doctor` (`066be91d26f1026d7804bb161878f12143bc982d`).
@@ -164,7 +166,7 @@ Illustrative expected result (exit code 0 when score >= 80 and no secret_leaks):
 
 ## Safety and side effects
 
-- **Risk level (`safe`)**: `audit-repo` performs read-only filesystem inspection and writes nothing to disk.
+- **Risk level (`critical` for subprocess execution)**: `audit-repo` performs read-only filesystem inspection and writes nothing to disk.
 - **Subprocess execution**: `probe-stdio` executes the supplied stdio command string as a local child process with a configurable timeout (`--timeout`, kills the process on timeout). Always inspect unfamiliar server commands and obtain explicit user confirmation before probing untrusted code.
 - **No external transmission**: `mcp_doctor.py` makes zero network requests and sends no telemetry. Any network activity during `probe-stdio` would originate solely from the probed target server.
 - **Secret handling**: `audit-repo` outputs only file path and pattern label (`{"file": ..., "type": ...}`), never the matched secret string. Keep raw credentials out of command arguments, outputs, and tracked files.
