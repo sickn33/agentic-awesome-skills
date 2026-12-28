@@ -436,8 +436,8 @@ test("policy keeps complete history and isolates protected tooling from PR files
     const checkouts = policy.steps.filter(step => step.uses?.startsWith("actions/checkout@"));
     assert.equal(checkouts.length, 2);
     const [full, sparse] = checkouts;
-    assert.equal(full.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true' || startsWith(github.head_ref, 'release/v')");
-    assert.equal(sparse.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && !startsWith(github.head_ref, 'release/v')");
+    assert.equal(full.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR == 'true' || env.TRUSTED_RELEASE_INTAKE == 'true'");
+    assert.equal(sparse.if, "env.IS_TRUSTED_CANONICAL_SYNC_PR != 'true' && env.TRUSTED_RELEASE_INTAKE != 'true'");
     assert.equal(full.with["sparse-checkout"], undefined);
     assert.equal(sparse.with["sparse-checkout"], "tools\nskills\n");
     for (const step of checkouts) {
@@ -445,9 +445,15 @@ test("policy keeps complete history and isolates protected tooling from PR files
       assert.equal(step.with["persist-credentials"], false);
     }
     const { run: intake, env } = policy.steps.find(step => step.id === "intake");
-    assert.equal(env.RELEASE_BRANCH, "${{ startsWith(github.head_ref, 'release/v') }}");
-    assert.match(intake, /if \[ "\$RELEASE_BRANCH" = true \]; then\s+git worktree add --detach "\$trusted_root" .*github.event.pull_request.base.sha.*\s+else/);
-    assert.match(intake, /worktree add --detach --no-checkout .*github.event.pull_request.base.sha/);
-    assert.match(intake, /sparse-checkout set --cone tools\s+git -C "\$trusted_root" checkout --detach .*github.event.pull_request.base.sha/);
+    assert.equal(workflow.env.TRUSTED_RELEASE_INTAKE, "${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v') && github.event.pull_request.user.login == github.repository_owner }}");
+    assert.equal(env.PR_BASE_SHA, "${{ github.event.pull_request.base.sha }}");
+    assert.equal(env.PR_HEAD_SHA, "${{ github.event.pull_request.head.sha }}");
+    assert.ok(!intake.includes("${{ github.event.pull_request."));
+    assert.ok(intake.includes('--base "$PR_BASE_SHA"'));
+    assert.ok(intake.includes('--head "$PR_HEAD_SHA"'));
+    assert.equal(env.RELEASE_BRANCH, "${{ env.TRUSTED_RELEASE_INTAKE }}");
+    assert.match(intake, /if \[ "\$RELEASE_BRANCH" = true \]; then\s+git worktree add --detach "\$trusted_root" .*\$PR_BASE_SHA.*\s+else/);
+    assert.match(intake, /worktree add --detach --no-checkout .*\$PR_BASE_SHA/);
+    assert.match(intake, /sparse-checkout set --cone tools\s+git -C "\$trusted_root" checkout --detach .*\$PR_BASE_SHA/);
   }
 });

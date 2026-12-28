@@ -38,6 +38,45 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.7.0] - 2026-12-28 - "Check Before You Act"
+
+Check a claim against a CV, confirm that a test email arrived exactly once, or review an approval before changing a record. Eleven new skills bring the catalog to 4,020.
+
+### New skills
+
+- Use `cv-claim-check` to rehearse a follow-up question and `approval-bound-record-change` to check whether an approval covers the proposed edit.
+- Diagnose missing and duplicate messages with `email-receipt-check`, inspect a local MCP server with `mcp-doctor`, schedule CLI tasks with `swarm-it` and maintain project decisions with `spec-steward`.
+- Read public documents with `citrel-url-to-markdown`, research public listings with `fieldgrid-web-data` and plan an affiliate launch with `affiliate-program-launch`.
+- Prepare a source-checked intake for a tax adviser with `us-llc-5472-compliance` or clip approved recordings locally with `autoclip-mcp-local-clipper`.
+
+### Improvements
+
+- Render dashboards with Artifact Renderer 0.4.0, check country support for GridPin 0.14.0 and use the updated Shapers service address.
+- Keep one-off edits out of your reusable writing profile. Refresh Outfit and JetBrains Mono in the catalog app.
+- Remove Atlas Cloud sponsorship references from the README and website ([#3714](https://github.com/sickn33/agentic-awesome-skills/pull/3714)).
+
+### Security and distribution
+
+- Apply the same release eligibility rules in both contribution workflows.
+
+### Contributors
+
+- [#3719](https://github.com/sickn33/agentic-awesome-skills/pull/3719) by @ms1ny-hue
+- [#3718](https://github.com/sickn33/agentic-awesome-skills/pull/3718) by @deokgoo
+- [#3716](https://github.com/sickn33/agentic-awesome-skills/pull/3716) by @B1lli
+- [#3715](https://github.com/sickn33/agentic-awesome-skills/pull/3715) by @gridpin-reserve
+- [#3713](https://github.com/sickn33/agentic-awesome-skills/pull/3713) by @7supersayin
+- [#3712](https://github.com/sickn33/agentic-awesome-skills/pull/3712) by @xq002011-cpu
+- [#3710](https://github.com/sickn33/agentic-awesome-skills/pull/3710) by @guptaprakhariitr
+- [#3709](https://github.com/sickn33/agentic-awesome-skills/pull/3709) by @viewcourier
+- [#3708](https://github.com/sickn33/agentic-awesome-skills/pull/3708) by @chaladshop
+- [#3706](https://github.com/sickn33/agentic-awesome-skills/pull/3706) by @Go1c
+- [#3705](https://github.com/sickn33/agentic-awesome-skills/pull/3705) by @Luca-Blight
+- [#3704](https://github.com/sickn33/agentic-awesome-skills/pull/3704) by @rhinorescuejason-cpu
+- [#3699](https://github.com/sickn33/agentic-awesome-skills/pull/3699) by @founden-bot
+- [#3698](https://github.com/sickn33/agentic-awesome-skills/pull/3698) by @HopLittleBunny
+- [#3697](https://github.com/sickn33/agentic-awesome-skills/pull/3697) by @HopLittleBunny
+
 ## [23.6.0] - 2026-12-27 - "From Research to Release"
 
 Check the evidence behind a decision, turn it into a dashboard or a video, and review what will go public. This release adds 31 skills and brings the catalog to 4,009 ([Research and its method](https://aaskills.tech/research/#methods)).

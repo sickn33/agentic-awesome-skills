@@ -56,6 +56,7 @@
     "advogado-especialista": "legal",
     "aegisops-ai": "security",
     "affectui": "frontend",
+    "affiliate-program-launch": "marketing",
     "after-effects": "animation",
     "agent-creator": "ai-agents",
     "agent-evals": "agent-evaluation",
@@ -276,6 +277,7 @@
     "apple-notes-search": "knowledge-management",
     "application-performance-performance-optimization": "debugging",
     "applicationinsights-web-ts": "reliability",
+    "approval-bound-record-change": "architecture",
     "approved-job-receipt": "backend",
     "appstream-desktop-launchable-audit": "desktop",
     "architect-review": "architecture",
@@ -334,6 +336,7 @@
     "aurora-ui": "design",
     "auth-implementation-patterns": "identity-access",
     "auto-research": "research",
+    "autoclip-mcp-local-clipper": "video",
     "autom-mcp": "web-scraping",
     "automated-triage": "reliability",
     "autonomous-agent-patterns": "ai-agents",
@@ -847,6 +850,7 @@
     "cirq": "science",
     "cis-benchmarks": "security",
     "citation-management": "research",
+    "citrel-url-to-markdown": "document-processing",
     "city2graph": "geospatial",
     "ckw-design": "design",
     "claimable-postgres": "database",
@@ -1084,6 +1088,7 @@
     "customer-support": "customer-support",
     "customs-trade-compliance": "supply-chain",
     "cutline-drops": "analytics",
+    "cv-claim-check": "career-jobs",
     "cv-generator": "career-jobs",
     "cyber-audit": "security",
     "cyber-y2k": "design",
@@ -1347,6 +1352,7 @@
     "email-deliverability-gate": "marketing",
     "email-issue-fixer": "writing",
     "email-marketing-bible": "marketing",
+    "email-receipt-check": "testing",
     "email-security": "security",
     "email-sequence": "marketing",
     "email-systems": "backend",
@@ -1466,6 +1472,7 @@
     "ffmpeg-screen-recording-zoom-polish": "video",
     "ffuf-claude-skill": "security",
     "ffuf-web-fuzzing": "security",
+    "fieldgrid-web-data": "market-research",
     "figma": "video",
     "figma-automation": "design",
     "figma-designer": "design",
@@ -2346,6 +2353,7 @@
     "mcp-builder-ms": "mcp",
     "mcp-config-guard": "security",
     "mcp-dependency-drift-audit": "application-security",
+    "mcp-doctor": "mcp",
     "mcp-ledger-blitz": "mcp",
     "mcp-registry-lint": "mcp",
     "mcp-security-check": "security",
@@ -3395,6 +3403,7 @@
     "spatial-design": "design",
     "spec-driven-development": "product",
     "spec-driven-loop": "agent-orchestration",
+    "spec-steward": "knowledge-management",
     "spec-to-code-compliance": "blockchain",
     "speckit-updater": "developer-tools",
     "specstream-browser-sessions": "browser-automation",
@@ -3480,6 +3489,7 @@
     "suzhe-ui": "design",
     "sveltekit": "frontend",
     "svg-animation": "animation",
+    "swarm-it": "agent-orchestration",
     "swift": "programming-languages",
     "swift-concurrency-expert": "programming-languages",
     "swiftui-expert-skill": "mobile",
@@ -3757,6 +3767,7 @@
     "url-slug-generator": "seo",
     "url-to-markdown": "web-scraping",
     "us-import-supplier-research": "supply-chain",
+    "us-llc-5472-compliance": "accounting",
     "us-property-data": "finance",
     "us-watchlist-alerts": "finance",
     "usage-based-pricing": "business",
@@ -5670,6 +5681,10 @@
       "javascript",
       "typescript"
     ],
+    "approval-bound-record-change": [
+      "cloudevents",
+      "sqlite"
+    ],
     "approved-job-receipt": [
       "sqlite",
       "typescript",
@@ -5808,6 +5823,19 @@
     ],
     "auto-research": [
       "chatgpt"
+    ],
+    "autoclip-mcp-local-clipper": [
+      "antigravity",
+      "autoclip",
+      "claude-code",
+      "codex",
+      "cursor",
+      "ffmpeg",
+      "ffprobe",
+      "mcp",
+      "obs",
+      "uv",
+      "youtube"
     ],
     "autom-mcp": [
       "autom",
@@ -7620,6 +7648,14 @@
       "google-scholar",
       "pubmed"
     ],
+    "citrel-url-to-markdown": [
+      "citrel",
+      "curl",
+      "docx",
+      "markdown",
+      "pdf",
+      "xlsx"
+    ],
     "city2graph": [
       "city2graph",
       "gtfs",
@@ -8724,6 +8760,10 @@
     "email-crm-contact-scorer": [
       "gmail"
     ],
+    "email-receipt-check": [
+      "atomic-mail",
+      "mcp"
+    ],
     "email-security": [
       "dkim",
       "dmarc",
@@ -9010,6 +9050,15 @@
     ],
     "ffuf-web-fuzzing": [
       "ffuf"
+    ],
+    "fieldgrid-web-data": [
+      "app-store",
+      "bluesky",
+      "fieldgrid",
+      "google-play",
+      "hacker-news",
+      "mcp",
+      "shopify"
     ],
     "figma": [
       "figma",
@@ -11294,6 +11343,14 @@
     "mcp-dependency-drift-audit": [
       "mcp",
       "npm"
+    ],
+    "mcp-doctor": [
+      "claude-code",
+      "cursor",
+      "json-rpc",
+      "mcp",
+      "mcp-doctor",
+      "python"
     ],
     "mcp-ledger-blitz": [
       "mcp"
@@ -14219,6 +14276,13 @@
     "spec-driven-loop": [
       "codex"
     ],
+    "spec-steward": [
+      "claude-code",
+      "codex",
+      "git",
+      "markdown",
+      "opencode"
+    ],
     "speckit-updater": [
       "speckit"
     ],
@@ -14506,6 +14570,14 @@
     ],
     "svg-animation": [
       "svg"
+    ],
+    "swarm-it": [
+      "claude-code",
+      "codex",
+      "gemini-cli",
+      "git",
+      "python",
+      "swarm-it"
     ],
     "swift": [
       "swift"
