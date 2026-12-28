@@ -96,5 +96,5 @@ print message bodies or addresses, change mailbox state or send mail.
 ## Sources and related skills
 
 - [Atomic Mail hosted MCP tools and permissions](https://docs.atomicmail.ai/mcp-remote)
-- [Email rendering checks](../email-testing/SKILL.md)
-- [Pre-send deliverability checks](../email-deliverability-gate/SKILL.md)
+- [Email rendering checks](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/email-testing/SKILL.md)
+- [Pre-send deliverability checks](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/email-deliverability-gate/SKILL.md)
