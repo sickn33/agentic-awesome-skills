@@ -105,7 +105,7 @@ Expected result: the agent rewrites index.html and sends the PUT above with the 
 ## Limitations
 
 - Static files only: HTML, CSS and images. No JavaScript, iframes, inline handlers, SVG icons or `/favicon.ico` on the free tier.
-- Free tier: 3 sites per account, up to 200 files and 20 MB per site, 2 MB per file. Creating sites is rate limited per account; a 429 carries Retry-After, so wait instead of looping.
+- Free tier: 3 sites per account, up to 200 files and 20 MB per site, 2 MB per file. New accounts are limited per network address (about 5 per hour), and creating sites is limited per account. A 429 carries Retry-After: wait, do not loop.
 - No uptime guarantee. Free sites have no expiry date today and need no renewal; that is not a promise of forever, so keep your own copy of anything important. Abusive sites (phishing, malware) are suspended without notice.
 - The host sometimes answers an API call with an HTML page titled "One moment, please..." (HTTP 200, `text/html`) instead of JSON. That is a bot check, not success and not an Agent Sites error: wait and retry a few times with growing waits (2, 4, 8, 16 seconds), repeat a write only if that is safe (check with a GET first), then stop and tell the user. Never try to get around the check.
 - Errors: 422 means a script or phishing-like content was refused (remove it, do not retry unchanged); 409 `name_taken` means pick another name; 402 means a paid feature or premium name was requested (stop, do not pay); 429 means wait.
