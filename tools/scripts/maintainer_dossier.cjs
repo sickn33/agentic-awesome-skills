@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { startSnapshot, codeRabbit } = require("../lib/coderabbit-dossier");
+const { startSkillSpector, skillSpector } = require("../lib/skillspector-dossier");
 const { promisify } = require("node:util");
 const { spawnSync, execFile } = require("node:child_process");
 const { decodeGitPath, parseRawDiff, splitNulFields } = require("../lib/git-raw-diff");
@@ -151,6 +152,7 @@ function buildDossier(
   repo = "sickn33/agentic-awesome-skills",
   run = runDossierCommand,
   start = startSnapshot,
+  scanner = startSkillSpector,
 ) {
   if (
     !Array.isArray(prs) ||
@@ -159,13 +161,15 @@ function buildDossier(
     prs.some((n) => !Number.isSafeInteger(n) || n < 1)
   )
     throw new Error("Select 1–20 exact PR numbers");
-  return collectDossier(prs, repo, run, start);
+  return collectDossier(prs, repo, run, start, scanner);
 }
 
-async function collectDossier(prs, repo, run, start) {
+async function collectDossier(prs, repo, run, start, scanner) {
   const finish = start(repo, prs);
   const rows = [];
-  let snapshot;
+  const finishScanner = scanner(repo, prs);
+  const scopes = new Map();
+  let snapshot, scans;
   try {
     for (const number of prs) {
       const readPull = async () => JSON.parse(await run("gh", ["api", `repos/${repo}/pulls/${number}`]));
@@ -203,8 +207,17 @@ async function collectDossier(prs, repo, run, start) {
       const skills = collectSkillTrees(head, records, run);
       const previousSkills = collectSkillTrees(mergeBase, records, run);
       const current = await readPull();
-      if (current.head.sha !== head || current.base.sha !== base)
+      if (current.head.sha !== head || current.base.sha !== base ||
+          current.head.ref !== pr.head.ref || current.head.repo?.full_name !== pr.head.repo?.full_name ||
+          current.base.ref !== "main" || current.number !== pr.number ||
+          (pr.number !== undefined && pr.number !== number) ||
+          (pr.base.repo && pr.base.repo.full_name !== repo))
         throw new Error("PR changed while collecting dossier");
+      scopes.set(number, {
+        branch: pr.head.ref,
+        roots: relevantSkillSubtrees(records),
+        workflowChanged: records.some(r => [r.old_path, r.new_path].includes(".github/workflows/skillspector-advisory.yml")),
+      });
       rows.push({
         number,
         head,
@@ -218,6 +231,7 @@ async function collectDossier(prs, repo, run, start) {
       });
     }
   } finally {
+    scans = finishScanner();
     snapshot = finish();
   }
   return {
@@ -226,7 +240,10 @@ async function collectDossier(prs, repo, run, start) {
     reviewed: false,
     authority:
       "Review material only; exact-head semantic review and protected gates still required",
-    prs: rows.map(row => ({ ...row, codeRabbit: codeRabbit(row, snapshot) })),
+    prs: rows.map(row => ({
+      ...row, codeRabbit: codeRabbit(row, snapshot),
+      skillSpector: skillSpector(row, scans.get(row.number), scopes.get(row.number)),
+    })),
   };
 }
 async function main() {

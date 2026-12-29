@@ -34,14 +34,6 @@ REQUIRED_CI_CHECKS = (
     "source-validation",
     "artifact-preview",
 )
-SKILL_REVIEW_ALIASES = (
-    "review",
-    "manual-review-required",
-    "Skill Review / review",
-    "Skill Review / manual-review-required",
-)
-
-
 DEFAULT_SUBPROCESS_TIMEOUT = 60
 DEFAULT_MAX_ACTION_PAGES = 3
 MAX_ACTION_PAGES_LIMIT = 10
@@ -195,8 +187,6 @@ def find_rollup_status(
 
 class CheckSummary(TypedDict):
     checks: dict[str, str]
-    skill_review: str | None
-    manual_review_required: bool
     ci_ready: bool
     merge_ready_hint: bool
 
@@ -218,23 +208,14 @@ def summarize_pr_checks(pr: dict[str, Any]) -> CheckSummary:
     checks: dict[str, str] = {}
     for label in REQUIRED_CI_CHECKS:
         checks[label] = find_rollup_status(rollup, (label,)) or "missing"
-    skill_status = find_rollup_status(rollup, SKILL_REVIEW_ALIASES)
     ci_ready = all(checks[name] == "success" for name in REQUIRED_CI_CHECKS)
-    skill_ready = skill_status in ("success", "missing")
     merge_ready_hint = (
         ci_ready
-        and skill_ready
         and not pr.get("isDraft")
         and pr.get("mergeable") != "CONFLICTING"
     )
     return {
         "checks": checks,
-        "skill_review": skill_status,
-        "manual_review_required": any(
-            "manual-review-required" in str(entry.get("name", ""))
-            and str(entry.get("conclusion", "")).upper() == "SUCCESS"
-            for entry in rollup
-        ),
         "ci_ready": ci_ready,
         "merge_ready_hint": merge_ready_hint,
     }
@@ -297,7 +278,6 @@ def build_next_actions(
         summary = pr.get("summary") or {}
         head = str(pr.get("headRefOid") or "")
         checks = summary.get("checks") or {}
-        skill_review = summary.get("skill_review")
         evidence = ci_evidence.get(n) or {}
         changed = (evidence.get("changed_skills") or {}) if evidence.get("available") else {}
 
@@ -323,13 +303,6 @@ def build_next_actions(
             detail_parts.append(",".join(k for k in REQUIRED_CI_CHECKS if checks.get(k) == "missing"))
         elif any(checks.get(name) == "pending" for name in REQUIRED_CI_CHECKS):
             action = "wait_ci"
-        elif summary.get("manual_review_required"):
-            action = "review_exact_head"
-            detail_parts.append(head)
-        elif skill_review == "pending":
-            action = "wait_skill_review"
-        elif skill_review == "failed":
-            action = "repair_skill_review"
         elif jev_scores.get(n, 0) >= 20.0:
             action = "inspect_first"
             detail_parts.append(f"jev_urgency={jev_scores[n]:.1f}")
@@ -337,14 +310,12 @@ def build_next_actions(
             if n in dry_codes:
                 if dry_codes[n] == 0:
                     action = "merge_dry_run_ok"
-                    detail_parts.append(f"--reviewed-head {head[:7]}…" if head else "")
+                    detail_parts.append(f"--reviewed-head {head}" if head else "")
                 else:
                     action = "merge_dry_run_blocked"
-            elif skill_review == "success":
-                action = "merge_candidate"
-                detail_parts.append("attest if manual-review-required")
             else:
-                action = "merge_candidate"
+                action = "review_exact_head"
+                detail_parts.append(head)
         elif changed.get("changed_skill_count", 0) > 0:
             action = "inspect_skill_subtree"
             detail_parts.append(f"skills={changed.get('changed_skill_count')}")
@@ -367,12 +338,9 @@ def build_next_actions(
         "investigate_missing_ci": 3,
         "review_exact_head": 4,
         "wait_ci": 5,
-        "wait_skill_review": 4,
-        "repair_skill_review": 5,
         "inspect_first": 6,
         "inspect_skill_subtree": 7,
         "review_queue": 8,
-        "merge_candidate": 9,
         "merge_dry_run_ok": 10,
     }
     actions.sort(key=lambda row: (priority.get(row["action"], 50), row["pr"]))

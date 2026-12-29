@@ -1,3 +1,4 @@
+import { locales, localizedPath, routes } from '../src/i18n/locales.js';
 import { relatedTopics } from '../src/utils/topicLinks.js';
 import seoContent from '../../../tools/scripts/seo-content.js';
 import fs from 'node:fs';
@@ -364,6 +365,7 @@ export function analyzeSitemap(urlText, { minSkillUrls = 1, requireHostedUrl = f
     ]),
   );
   const allowedExtraPathVariants = new Set([
+    ...locales.flatMap(locale => routes.map(route => normalizedRoot + localizedPath(locale, route))),
     `${normalizedRoot}/research/`,
     `${normalizedRoot}/directory/`,
     ...pluginPathVariants,
