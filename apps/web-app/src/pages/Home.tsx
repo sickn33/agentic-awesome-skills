@@ -1,3 +1,5 @@
+import { LocalProse } from '../i18n/LocalProse';
+import { t, localLink, currentLanguage } from '../i18n/site';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { VirtuosoGrid } from 'react-virtuoso';
@@ -137,7 +139,7 @@ export function Home(): React.ReactElement {
   const publishedCount = typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__ : 0;
   usePageMeta(buildHomeMeta(skills.length || publishedCount));
 
-  const catalogCountLabel = loading && typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__.toLocaleString('en-US') : skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
+  const catalogCountLabel = loading && typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__.toLocaleString(currentLanguage()) : skills.length > 0 ? skills.length.toLocaleString(currentLanguage()) : '';
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 100);
@@ -284,18 +286,18 @@ export function Home(): React.ReactElement {
   };
 
   const activeFilters: { key: string; label: string; remove: () => void }[] = [];
-  if (search) activeFilters.push({ key: 'q', label: `Search: ${search}`, remove: () => setSearch('') });
-  if (matchMode !== 'all') activeFilters.push({ key: 'match', label: `Match: ${matchMode === 'any' ? 'Any word' : 'Approximate'}`, remove: () => setMatchMode('all') });
-  if (requiredTerms) activeFilters.push({ key: 'required', label: `Required: ${requiredTerms}`, remove: () => setRequiredTerms('') });
-  if (categoryFilter !== 'all') activeFilters.push({ key: 'category', label: `Category: ${categoryLabel(categoryFilter)}`, remove: () => setCategoryFilter('all') });
+  if (search) activeFilters.push({ key: 'q', label: `${t('Search')}: ${search}`, remove: () => setSearch('') });
+  if (matchMode !== 'all') activeFilters.push({ key: 'match', label: `${t('Match')}: ${t(matchMode === 'any' ? 'Any word' : 'Approximate')}`, remove: () => setMatchMode('all') });
+  if (requiredTerms) activeFilters.push({ key: 'required', label: `${t('Required')}: ${requiredTerms}`, remove: () => setRequiredTerms('') });
+  if (categoryFilter !== 'all') activeFilters.push({ key: 'category', label: `${t('Category')}: ${categoryLabel(categoryFilter)}`, remove: () => setCategoryFilter('all') });
   for (const id of technologies) activeFilters.push({
-    key: `technology-${id}`, label: `Technology: ${technologyLabel(id)}`,
+    key: `technology-${id}`, label: `${t('Technology')}: ${technologyLabel(id)}`,
     remove: () => setTechnologies(technologies.filter((value) => value !== id)),
   });
-  if (riskFilter !== 'all') activeFilters.push({ key: 'risk', label: `Risk: ${riskFilter}`, remove: () => setRiskFilter('all') });
-  if (sourceFilter !== 'all') activeFilters.push({ key: 'source', label: `Source: ${sourceFilter}`, remove: () => setSourceFilter('all') });
-  if (scopeFilter !== 'all') activeFilters.push({ key: 'scope', label: 'My shortlist', remove: () => setScopeFilter('all') });
-  if (sortBy !== 'default') activeFilters.push({ key: 'sort', label: `Sort: ${{ stars: 'Community saves', newest: 'Newest', az: 'A to Z' }[sortBy]}`, remove: () => setSortBy('default') });
+  if (riskFilter !== 'all') activeFilters.push({ key: 'risk', label: `${t('Risk:')} ${riskFilter}`, remove: () => setRiskFilter('all') });
+  if (sourceFilter !== 'all') activeFilters.push({ key: 'source', label: `${t('Source')}: ${sourceFilter}`, remove: () => setSourceFilter('all') });
+  if (scopeFilter !== 'all') activeFilters.push({ key: 'scope', label: t('My shortlist'), remove: () => setScopeFilter('all') });
+  if (sortBy !== 'default') activeFilters.push({ key: 'sort', label: `${t('Sort')}: ${t({ stars: 'Community saves', newest: 'Newest', az: 'A to Z' }[sortBy] ?? 'Catalog order')}`, remove: () => setSortBy('default') });
   const resultsPending = loading || search !== debouncedSearch;
   const lengthError = search.length > MAX_QUERY_LENGTH
     ? `Shorten your search to ${MAX_QUERY_LENGTH} characters.`
@@ -340,19 +342,19 @@ export function Home(): React.ReactElement {
         {saveError && <p className="catalog-notice" role="alert">{saveError}</p>}
         <div hidden={view !== 'skills'}>
         <section className="catalog-hero">
-          <SkillsHeading>Find the skills for your next project.</SkillsHeading>
-          <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span><Link className="underline underline-offset-4" to="/docs/choosing-agent-skills/">Compare a few candidates</Link> or let your agent choose with <Link className="underline underline-offset-4" to="/aas-core/">AAS Core</Link>.</span></p>
+          <SkillsHeading>{t('Find the skills for your next project.')}</SkillsHeading>
+          <p>{t('Explore {count} reusable playbooks.', { count: catalogCountLabel })} <span><Link className="underline underline-offset-4" to="/docs/choosing-agent-skills/">{t('Compare a few candidates')}</Link> {t('or let your agent choose with')} <Link className="underline underline-offset-4" to={localLink('/aas-core/')}>AAS Core</Link>.</span></p>
 
 
           <label className="catalog-search">
-            <span className="sr-only">Search skills</span>
+            <span className="sr-only">{t('Search skills')}</span>
             <Icon name="search" size={23} />
             <input
               type="search"
-              aria-label="Search skills"
+              aria-label={t('Search skills')}
               aria-controls="catalog-results"
               aria-describedby="catalog-search-status"
-              placeholder="Search skills, tools, or workflows"
+              placeholder={t('Search skills, tools, or workflows')}
               maxLength={MAX_QUERY_LENGTH}
               value={search}
               ref={searchInputRef}
@@ -362,39 +364,39 @@ export function Home(): React.ReactElement {
           </label>
 
           <details className="catalog-advanced platform-panel" open={advancedOpen} onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}>
-            <summary>Advanced filters <span>{[matchMode !== 'all', Boolean(requiredTerms), riskFilter !== 'all', sourceFilter !== 'all'].filter(Boolean).length} active</span></summary>
+            <summary>{t('Advanced filters')} <span>{[matchMode !== 'all', Boolean(requiredTerms), riskFilter !== 'all', sourceFilter !== 'all'].filter(Boolean).length} {t('active')}</span></summary>
             <div className="platform-panel__body">          <div className="catalog-search-options">
-            <label>Match
-              <select aria-label="Search matching" value={matchMode} onChange={(event) => setMatchMode(searchMode(event.target.value))}>
-                <option value="all">All words</option>
-                <option value="any">Any word</option>
-                <option value="fuzzy">Approximate</option>
+            <label>{t('Match')}
+              <select aria-label={t('Search matching')} value={matchMode} onChange={(event) => setMatchMode(searchMode(event.target.value))}>
+                <option value="all">{t('All words')}</option>
+                <option value="any">{t('Any word')}</option>
+                <option value="fuzzy">{t('Approximate')}</option>
               </select>
             </label>
-            <label>Must also include
-              <input aria-label="Required search terms" type="text" value={requiredTerms} maxLength={MAX_REQUIRED_LENGTH} placeholder="e.g. postgres" onChange={(event) => setRequiredTerms(event.target.value)} />
+            <label>{t('Must also include')}
+              <input aria-label={t('Required search terms')} type="text" value={requiredTerms} maxLength={MAX_REQUIRED_LENGTH} placeholder="e.g. postgres" onChange={(event) => setRequiredTerms(event.target.value)} />
             </label>
           </div>
-          <p className="catalog-note">{matchMode === 'fuzzy' ? 'Approximate matching allows gaps between letters. Required terms still match whole words.' : 'Match whole words and known aliases across names, descriptions, categories, technologies and tags.'} Results keep catalog order unless you choose another sort.</p>
+          <p className="catalog-note">{t(matchMode === 'fuzzy' ? 'Approximate matching allows gaps between letters. Required terms still match whole words.' : 'Match whole words and known aliases across names, descriptions, categories, technologies and tags.')} {t('Results keep catalog order unless you choose another sort.')}</p>
 
 <div className="catalog-toolbar">              <label>
-                <span className="sr-only">Filter by risk</span>
-                <select aria-label="Filter by risk" value={riskFilter} onChange={(event) => setRiskFilter(event.target.value)}>
-                  <option value="all">All risk levels</option>
-                  <option value="safe">Safe</option>
-                  <option value="none">None</option>
-                  <option value="unknown">Unknown</option>
-                  <option value="critical">Critical</option>
-                  <option value="offensive">Offensive</option>
+                <span className="sr-only">{t('Filter by risk')}</span>
+                <select aria-label={t('Filter by risk')} value={riskFilter} onChange={(event) => setRiskFilter(event.target.value)}>
+                  <option value="all">{t('All risk levels')}</option>
+                  <option value="safe">{t('Safe')}</option>
+                  <option value="none">{t('None')}</option>
+                  <option value="unknown">{t('Unknown')}</option>
+                  <option value="critical">{t('Critical')}</option>
+                  <option value="offensive">{t('Offensive')}</option>
                 </select>
               </label>
               <label>
-                <span className="sr-only">Filter by source</span>
-                <select aria-label="Filter by source" value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
-                  <option value="all">All sources</option>
-                  <option value="official">Official</option>
-                  <option value="community">Community</option>
-                  <option value="self">Self</option>
+                <span className="sr-only">{t('Filter by source')}</span>
+                <select aria-label={t('Filter by source')} value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value)}>
+                  <option value="all">{t('All sources')}</option>
+                  <option value="official">{t('Official')}</option>
+                  <option value="community">{t('Community')}</option>
+                  <option value="self">{t('Self')}</option>
                 </select>
               </label>
 </div></div>
@@ -417,14 +419,14 @@ export function Home(): React.ReactElement {
           <div className="catalog-toolbar">
             <div>
               <label>
-                <span className="sr-only">Filter by category</span>
-                <select aria-label="Filter by category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+                <span className="sr-only">{t('Filter by category')}</span>
+                <select aria-label={t('Filter by category')} value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
                   {!categories.includes(categoryFilter) && (
                     <option value={categoryFilter}>Previous category · {categoryLabel(categoryFilter)} ({filteredSkills.length})</option>
                   )}
                   <option value="all">{categoryLabel('all')}</option>
                   {categoryGroups(categories).map((group) => (
-                    <optgroup key={group.name} label={group.name}>
+                    <optgroup key={t(group.name)} label={t(group.name)}>
                       {group.categories.map((category) => (
                         <option key={category} value={category}>
                           {categoryLabel(category)} ({categoryStats[category] || 0})
@@ -439,19 +441,19 @@ export function Home(): React.ReactElement {
                   onSelect={(id) => setTechnologies([...technologies, id])} />
               )}
               <label>
-                <span className="sr-only">Filter by shortlist</span>
-                <select aria-label="Filter by shortlist" value={scopeFilter} onChange={(event) => setScopeFilter(event.target.value)}>
-                  <option value="all">Full catalog</option>
-                  <option value="shortlist">My shortlist ({shortlistSkills.length})</option>
+                <span className="sr-only">{t('Filter by shortlist')}</span>
+                <select aria-label={t('Filter by shortlist')} value={scopeFilter} onChange={(event) => setScopeFilter(event.target.value)}>
+                  <option value="all">{t('Full catalog')}</option>
+                  <option value="shortlist">{t('My shortlist')} ({shortlistSkills.length})</option>
                 </select>
               </label>
               <label>
-                <span className="sr-only">Sort skills</span>
-                <select aria-label="Sort skills" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-                  <option value="default">Catalog order</option>
-                  <option value="stars">Community saves</option>
-                  <option value="newest">Newest</option>
-                  <option value="az">A to Z</option>
+                <span className="sr-only">{t('Sort skills')}</span>
+                <select aria-label={t('Sort skills')} value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+                  <option value="default">{t('Catalog order')}</option>
+                  <option value="stars">{t('Community saves')}</option>
+                  <option value="newest">{t('Newest')}</option>
+                  <option value="az">{t('A to Z')}</option>
                 </select>
               </label>
             </div>
@@ -461,17 +463,17 @@ export function Home(): React.ReactElement {
             {activeFilters.map((filter) => <button key={filter.key} type="button" aria-label={`Remove ${filter.label}`} title={filter.label} onClick={filter.remove}>
               <span>{filter.label}</span><span aria-hidden="true">×</span>
             </button>)}
-            <button type="button" className="catalog-active-filters__clear" onClick={clearFilters}>Clear all filters</button>
+            <button type="button" className="catalog-active-filters__clear" onClick={clearFilters}>{t('Clear all filters')}</button>
           </div>}
           <p id="catalog-search-status" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-            {loading ? 'Loading skills…' : error && skills.length === 0 ? 'Unable to load skills.' : resultsPending ? 'Updating results…' : lengthError || `${filteredSkills.length.toLocaleString('en-US')} ${filteredSkills.length === 1 ? 'skill' : 'skills'} found.`}
+            {loading ? 'Loading skills…' : error && skills.length === 0 ? 'Unable to load skills.' : resultsPending ? 'Updating results…' : lengthError || `${filteredSkills.length.toLocaleString(currentLanguage())} ${filteredSkills.length === 1 ? 'skill' : 'skills'} found.`}
           </p>
         </section>
 
         {(shortlistIds.length > 0 || activePanel === 'shortlist-review') && <div className="catalog-selection-bar" aria-label="Current selection">
           <span>{shortlistSkills.length} selected{missingIds.length > 0 && ` · ${missingIds.length} unavailable`}</span>
-          <button type="button" aria-expanded={activePanel === 'shortlist-review'} aria-controls="shortlist-review" onClick={() => activePanel === 'shortlist-review' ? showReview() : setActivePanel('shortlist-review')}>Review shortlist</button>
-          <button type="button" onClick={() => setView('collections')}>Save as collection</button>
+          <button type="button" aria-expanded={activePanel === 'shortlist-review'} aria-controls="shortlist-review" onClick={() => activePanel === 'shortlist-review' ? showReview() : setActivePanel('shortlist-review')}>{t('Review shortlist')}</button>
+          <button type="button" onClick={() => setView('collections')}>{t('Save as collection')}</button>
         </div>}
         {activePanel && <button className="catalog-close-panel" type="button" onClick={() => { const trigger = document.querySelector<HTMLButtonElement>(`button[aria-controls="${activePanel}"]`); setActivePanel(null); trigger?.focus(); }}>Close panel</button>}
         <div hidden={activePanel !== 'shortlist-review'}>
@@ -494,8 +496,8 @@ export function Home(): React.ReactElement {
         <section id="catalog-results" className="catalog-results" aria-labelledby="catalog-results-title" aria-busy={resultsPending}>
           <header>
             <div>
-              <h2 id="catalog-results-title">{filteredSkills.length.toLocaleString('en-US')} {filteredSkills.length === 1 ? 'skill' : 'skills'}</h2>
-              <p>Read the instructions and requirements before choosing.</p>
+              <h2 id="catalog-results-title">{filteredSkills.length.toLocaleString(currentLanguage())} {t(filteredSkills.length === 1 ? 'skill' : 'skills')}</h2>
+              <p>{t('Read the instructions and requirements before choosing.')}</p>
             </div>
             {syncFeatureEnabled ? (
               <button type="button" onClick={() => void handleSync()} disabled={syncing}>
@@ -521,8 +523,8 @@ export function Home(): React.ReactElement {
           ) : filteredSkills.length === 0 ? (
             <div className="catalog-empty">
               <Icon name="search" size={28} />
-              <h3>{lengthError ? 'Search too long' : 'No skills found'}</h3>
-              <p>{lengthError || (scopedSkills.length || anyWordCount
+              <h3>{t(lengthError ? 'Search too long' : 'No skills found')}</h3>
+              <p>{lengthError || t(scopedSkills.length || anyWordCount
                 ? 'Change one filter and keep the others.'
                 : 'Try a broader search or another category.')}</p>
               <div className="catalog-recovery">
@@ -536,7 +538,7 @@ export function Home(): React.ReactElement {
                     Match any word ({anyWordCount})
                   </button>
                 )}
-                <button type="button" onClick={clearFilters}>Clear filters</button>
+                <button type="button" onClick={clearFilters}>{t('Clear filters')}</button>
               </div>
             </div>
           ) : (
@@ -565,21 +567,21 @@ export function Home(): React.ReactElement {
         </div>
       </div>
       <nav className="platform-panel platform-panel__body catalog-discovery" aria-label="Catalog hubs">
-        <h2>Browse skills and setup guides</h2>
-        <p>Explore every skill in the directory, or start with a guide for your coding agent.</p>
+        <h2>{t('Browse skills and setup guides')}</h2>
+        <p>{t('Explore every skill in the directory, or start with a guide for your coding agent.')}</p>
         <ul>
-          <li><Link to="/directory/">Browse all skills A–Z</Link></li>
+          <li><Link to="/directory/">{t('Browse all skills A–Z')}</Link></li>
           <li><Link to="/docs/marketing-skills/">Choose a writing skill or diagnose a signup problem</Link></li>
           <li><Link to="/docs/nextjs-app-router-code-review/">Review a Next.js route and its cache behavior</Link></li>
           <li><Link to="/docs/walkthrough/">Follow a setup walkthrough</Link></li>
           <li><Link to="/docs/faq/">Check installation and usage questions</Link></li>
           <li><Link to="/research/">See catalog statistics and methods</Link></li>
           <li><Link to="/workbench/">Review an AAS stack and plan</Link></li>
-          <li><Link to="/plugins/">Compare specialized plugin packs</Link></li>
-          {seoLandingPages.map((page) => <li key={page.slug}><Link to={`/topics/${encodeURIComponent(page.slug)}/`}>{page.h1}</Link></li>)}
+          <li><Link to={localLink('/plugins/')}>Compare specialized plugin packs</Link></li>
+          {seoLandingPages.map((page) => <li key={page.slug}><Link to={`/topics/${encodeURIComponent(page.slug)}/`}><LocalProse text={page.h1} /></Link></li>)}
         </ul>
       </nav>
-      <section className="platform-panel platform-panel__body" aria-label="Catalog questions">{getHomeFaqItems(skills.length).map((item) => <div key={item.question}><h2>{item.question}</h2><p>{item.answer}</p></div>)}</section>
+      <section className="platform-panel platform-panel__body" aria-label="Catalog questions">{getHomeFaqItems(skills.length).map((item) => <div key={item.question}><h2><LocalProse text={item.question} /></h2><p><LocalProse text={item.answer} /></p></div>)}</section>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n/site';
 import searchText from 'aas-search-text';
 import type { CategoryStats, Skill } from '../types';
 import { technologyLabel } from './catalogCategories';
@@ -132,8 +133,8 @@ export function createCatalogSearch(skills: readonly Skill[]) {
     // The grid needs explanations only for visible results.
     function explanation(skill: Skill): string {
       const matched = mode === 'any' ? queryTerms.filter((_, i) => literal[i].has(skill)) : queryTerms;
-      return [matched.length ? `${fuzzy ? 'Approximate match' : 'Matched terms'}: ${matched.join(', ')}` : '',
-        requiredTerms.length ? `Required: ${requiredTerms.join(', ')}` : ''].filter(Boolean).join(' · ');
+      return [matched.length ? `${t(fuzzy ? 'Approximate match' : 'Matched terms')}: ${matched.join(', ')}` : '',
+        requiredTerms.length ? `${t('Required')}: ${requiredTerms.join(', ')}` : ''].filter(Boolean).join(' · ');
     }
     return { skills: matches, explanation };
   };

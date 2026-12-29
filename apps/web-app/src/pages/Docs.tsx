@@ -1,3 +1,5 @@
+import { localLink, t } from '../i18n/site';
+import { LocalProse } from '../i18n/LocalProse';
 import { guideTitle } from '../utils/pageMetadata.js';
 import { GuideStart } from '../components/GuideStart';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -122,9 +124,9 @@ export default function Docs() {
     <div className="docs-page">
       <a className="docs-skip" href={`${pathname}#docs-content`}>Skip documentation navigation</a>
       <header className="docs-header">
-        <Link to="/docs/" className="docs-eyebrow">AAS / Documentation</Link>
-        <p className="docs-title">{doc.title}</p>
-        <p>{doc.group}</p>
+        <Link to={localLink('/docs/')} className="docs-eyebrow">AAS / Documentation</Link>
+        <p className="docs-title">{t(doc.title)}</p>
+        <p>{t(doc.group)}</p>
       </header>
       <div className="docs-layout">
         <aside className="docs-sidebar">
@@ -133,16 +135,16 @@ export default function Docs() {
           <label htmlFor="docs-search">Find a guide</label>
           <input id="docs-search" type="search" placeholder="Search documentation" value={query} onChange={(event) => setQuery(event.target.value)} />
           {query.trim() ? <DocsSearch query={query} onNavigate={() => { setQuery(''); setNavigationOpen(false); }} /> : <nav aria-label="Documentation">
-            <NavLink to="/docs/" end>Overview</NavLink>
+            <NavLink to={localLink('/docs/')} end>Overview</NavLink>
             {groups.map((group) => {
               const entries = docs.filter((entry) => entry.group === group);
-              return <section key={group}><h2>{group}</h2>{entries.map((entry) => <NavLink key={entry.slug} to={`/docs/${entry.slug}/`}>{entry.title}</NavLink>)}</section>;
+              return <section key={group}><h2>{t(group)}</h2>{entries.map((entry) => <NavLink key={entry.slug} to={`/docs/${entry.slug}/`}>{t(entry.title)}</NavLink>)}</section>;
             })}
           </nav>}
           </div>
         </aside>
         <div className="docs-content" id="docs-content" tabIndex={-1}>
-          <nav className="docs-breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/docs/">Documentation</Link><span aria-hidden="true">/</span><span aria-current="page">{doc.title}</span></nav>
+          <nav className="docs-breadcrumbs" aria-label="Breadcrumb"><Link to={localLink('/')}>Home</Link><span aria-hidden="true">/</span><Link to={localLink('/docs/')}>Documentation</Link><span aria-hidden="true">/</span><span aria-current="page">{t(doc.title)}</span></nav>
           {metadata && <div className="docs-metadata">
             {metadata.modified && <span>Updated <time dateTime={metadata.modified}>{metadata.modified.slice(0, 10)}</time></span>}
             <a href={`https://github.com/sickn33/agentic-awesome-skills/blob/${metadata.commit}/${metadata.sourcePath}`}>View source · {metadata.commit.slice(0, 7)}</a>
@@ -153,7 +155,9 @@ export default function Docs() {
             : <p className="min-h-screen" role="status">Loading guide…</p>)}
           {outline.length > 0 && <details className="docs-outline" open><summary>On this page</summary><nav aria-label="On this page">{outline.map((heading) => <a key={heading.id} href={`${pathname}#${heading.id}`} aria-current={activeHeading === heading.id ? 'location' : undefined}>{heading.label}</a>)}</nav></details>}
           <article className="markdown-body">
-            <Markdown remarkPlugins={[remarkGfm, remarkHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
+            <Markdown remarkPlugins={[remarkGfm, remarkHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{
+              p: ({ children }) => <p>{typeof children === 'string' ? <LocalProse text={children} /> : children}</p>,
+              pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>
           </article>
           {nextStep && <section className="docs-related" aria-label="Next step">
             <h2>Next step</h2>
