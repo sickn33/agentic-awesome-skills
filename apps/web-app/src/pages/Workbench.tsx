@@ -522,6 +522,10 @@ export function Workbench({ embedded = false, hostArtifacts }: { embedded?: bool
     title: 'AAS Core Stack Review | Agentic Awesome Skills',
     description: 'Review an AAS Core stack, immutable preview plan and selection evidence locally in your browser. Imports stay in memory.',
     canonicalPath: '/workbench',
+    jsonLd: (url: string) => ({
+      '@context': 'https://schema.org', '@type': 'WebPage', url,
+      name: 'AAS Core Stack Review',
+    }),
   }), []));
 
   const stackValue = stack.status === 'ready' ? stack.artifact.value : null;

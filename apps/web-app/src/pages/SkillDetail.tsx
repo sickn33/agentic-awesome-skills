@@ -1,5 +1,5 @@
 import { SkillAnswer, SkillComparison } from '../utils/skillAnswers.js';
-import { skillLinks } from '../utils/topicLinks.js';
+import { categoryNeighbors, skillLinks } from '../utils/topicLinks.js';
 import bundleManifest from '../../../../data/editorial-bundles.json';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useParams, useLocation, Link } from 'react-router';
@@ -114,7 +114,7 @@ function SkillSectionJump() {
 function SkillContent({ id }: { id?: string }): React.ReactElement {
   const location = useLocation();
   const backToCatalog = catalogReturnTo(location.state);
-  const { skills, stars, loading: contextLoading, error: catalogError, refreshSkills } = useSkills();
+  const { skills, alternatives, stars, loading: contextLoading, error: catalogError, refreshSkills } = useSkills();
   const [content, setContent] = useState('');
   const [contentLoading, setContentLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -164,6 +164,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
   const { headings: headingLinks } = useMemo(
     () => getSkillNavigation(markdownBody, references), [markdownBody, references],
   );
+  const adjacent = useMemo(() => categoryNeighbors(skills).get(id ?? '') ?? [], [skills, id]);
   const companionLinks = skill ? skillLinks(bundleManifest.bundles, skill) : [];
   const relatedTopicPages = useMemo(
     () => skill ? getRelatedSeoLandingPagesForSkill(skill) : [],
@@ -171,9 +172,11 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
   );
   const findSimilar = useMemo(() => buildSimilarSkills(skills), [skills]);
   const recommendedSkills = useMemo(
-    () => skill ? findSimilar(skill.id, references.catalog) : [], [skill, references, findSimilar],
+    () => alternatives ?? (skill ? findSimilar(skill.id, references.catalog) : []), [alternatives, skill, references, findSimilar],
   );
   const alternative = skill && relatedTask(skill.id, catalogIds);
+  const neighbors = adjacent.filter(other => other !== alternative?.id
+    && !references.catalog.has(other) && !recommendedSkills.some(item => item.id === other));
   const example = skill && exampleForSkill(skill.id);
 
   useEffect(() => {
@@ -282,7 +285,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
       ? id.slice(0, 4)
       : '';
     return (
-      <div className="relative flex min-h-[55vh] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 text-center shadow-sm dark:border-slate-800 dark:bg-slate-950">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_52%)] dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_55%)]" />
         <div className="relative">
           <h1 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">
@@ -316,9 +319,9 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
     );
   }
 
-  if (contextLoading || (contentLoading && !error)) {
+  if (contextLoading || (contentLoading && !error && !alternatives)) {
     return (
-      <div className="flex min-h-[55vh] items-center justify-center" data-testid="loader">
+      <div className="flex min-h-screen items-center justify-center" data-testid="loader">
         <div className="rounded-full border border-slate-200 bg-white/90 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
           <Icon name="loader" size={32} className="h-8 w-8 animate-spin text-teal-600" />
         </div>
@@ -326,7 +329,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
     );
   }
 
-  // If we're here, contextLoading is false, skill is defined, and content loading is finished (or errored)
+  // A direct visit can show the summary while the full Markdown is in flight.
   if (error || !skill) {
     return (
       <div className="mx-auto max-w-2xl rounded-2xl border border-red-200/70 bg-white p-10 text-center shadow-sm dark:border-red-500/20 dark:bg-slate-950">
@@ -415,6 +418,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
               <span aria-live="polite">{copied ? 'Copied!' : 'Copy prompt'}</span>
             </button>
             <button
+              disabled={contentLoading}
               onClick={copyFullToClipboard}
               className="flex min-w-[148px] items-center justify-center space-x-2 rounded-full bg-slate-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200"
             >
@@ -487,7 +491,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
                 Skill Metadata
               </p>
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                <table className="min-w-full border-collapse text-left text-sm">
+                <table tabIndex={0} aria-label="Skill metadata" className="min-w-full border-collapse text-left text-sm">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-950/80">
                       {frontmatterRows.map(({ key }) => (
@@ -518,8 +522,12 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
           )}
 
           <div className="markdown-body" style={{ backgroundColor: 'transparent' }}>
-            <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>}>
+            {contentLoading ? <p role="status">Loading instructions…</p> : <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>}>
               <Markdown
+                components={{
+                  table: ({ children }) => <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Documentation table"><table>{children}</table></div>,
+                  pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
+                }}
                 remarkPlugins={[remarkGfm, remarkSkillHeadings, [remarkSkillReferences, references]]}
                 rehypePlugins={[rehypeBoundedHighlight]}
                 urlTransform={(url, key) => skillMarkdownUrl(url, key, skill.path, window.location.href)}
@@ -527,7 +535,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
                 {markdownBody}
               </Markdown>
               <SkillSectionJump />
-            </Suspense>
+            </Suspense>}
           </div>
         </article>
         <aside className="skill-detail__toc" aria-label="On this page">
@@ -597,6 +605,17 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
         </section>
       )}
 
+      {neighbors.length > 0 && (
+        <nav className="skill-detail__related" aria-label="Adjacent skills in this category">
+          <h2 className="text-xl font-semibold">{categoryLabel(skill.category)} A–Z</h2>
+          <ul className="mt-3 flex flex-wrap gap-4">
+            {neighbors.map(other => <li key={other}>
+              <Link className="underline underline-offset-4" to={toIndexableRoutePath('/skill/' + encodeURIComponent(other))}
+                state={catalogNavigationState(location)}>@{other}</Link>
+            </li>)}
+          </ul>
+        </nav>
+      )}
       <SkillComparison skill={skill} alternatives={recommendedSkills} renderLink={entry => (
         <Link to={toIndexableRoutePath(`/skill/${encodeURIComponent(entry.id)}`)} state={catalogNavigationState(location)}>
           @{entry.name}

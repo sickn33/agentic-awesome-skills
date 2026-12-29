@@ -150,7 +150,7 @@ export default function Docs() {
           </div>}
           {!content && (failedSlug === doc.slug
             ? <p role="alert">This guide could not load. <button type="button" onClick={() => { setFailedSlug(''); setAttempt(attempt + 1); }}>Retry guide</button></p>
-            : <p role="status">Loading guide…</p>)}
+            : <p className="min-h-screen" role="status">Loading guide…</p>)}
           {outline.length > 0 && <details className="docs-outline" open><summary>On this page</summary><nav aria-label="On this page">{outline.map((heading) => <a key={heading.id} href={`${pathname}#${heading.id}`} aria-current={activeHeading === heading.id ? 'location' : undefined}>{heading.label}</a>)}</nav></details>}
           <article className="markdown-body">
             <Markdown remarkPlugins={[remarkGfm, remarkHeadings]} rehypePlugins={[rehypeBoundedHighlight]} components={{ pre: ({ children, className }) => <DocsCodeBlock className={className}>{children}</DocsCodeBlock> }} urlTransform={(url, key) => docsUrl(url, doc.slug, key === 'src')}>{content}</Markdown>

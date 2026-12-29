@@ -18,7 +18,7 @@ it('preserves the old Core overview URL and keeps catalog discovery alongside th
   expect(film).toHaveAttribute('playsinline');
   expect(film).not.toHaveAttribute('autoplay');
   expect(film).toHaveAttribute('preload', 'none');
-  expect(film).toHaveAttribute('poster', '/videos/aas-core-cinetic-poster.jpg');
+  expect(film).toHaveAttribute('poster', '/videos/aas-core-cinetic-poster.webp');
   expect(film.querySelector('source[type="video/mp4"]')).toHaveAttribute('src', '/videos/aas-core-cinetic.mp4');
   expect(within(film).getByRole('link')).toHaveAttribute('href', '/videos/aas-core-cinetic.mp4');
   expect(screen.queryByText('Find skills for this project.')).not.toBeInTheDocument();

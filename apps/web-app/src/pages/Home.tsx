@@ -87,6 +87,9 @@ export function Home(): React.ReactElement {
   }, [allCategoryStats]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [view, setView] = useState(() => getAllowedFilter(searchParams, 'view', VIEW_OPTIONS, 'skills'));
+  const SkillsHeading = view === 'skills' ? 'h1' : 'h2';
+  const WorkflowHeading = view === 'workflows' ? 'h1' : 'h2';
+  const CollectionsHeading = view === 'collections' ? 'h1' : 'h2';
   const [search, setSearch] = useState(() => getInitialFilter(searchParams, 'q', ''));
   const [debouncedSearch, setDebouncedSearch] = useState(() => getInitialFilter(searchParams, 'q', ''));
   const [categoryFilter, setCategoryFilter] = useState(() => getCategoryFilter(searchParams, categories, skills));
@@ -134,7 +137,7 @@ export function Home(): React.ReactElement {
   const publishedCount = typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__ : 0;
   usePageMeta(buildHomeMeta(skills.length || publishedCount));
 
-  const catalogCountLabel = skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
+  const catalogCountLabel = loading && typeof __CATALOG_COUNT__ === 'number' ? __CATALOG_COUNT__.toLocaleString('en-US') : skills.length > 0 ? skills.length.toLocaleString('en-US') : '';
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 100);
@@ -337,7 +340,7 @@ export function Home(): React.ReactElement {
         {saveError && <p className="catalog-notice" role="alert">{saveError}</p>}
         <div hidden={view !== 'skills'}>
         <section className="catalog-hero">
-          <h1>Find the skills for your next project.</h1>
+          <SkillsHeading>Find the skills for your next project.</SkillsHeading>
           <p>Explore {catalogCountLabel ? `${catalogCountLabel} ` : ''}reusable playbooks. <span><Link className="underline underline-offset-4" to="/docs/choosing-agent-skills/">Compare a few candidates</Link> or let your agent choose with <Link className="underline underline-offset-4" to="/aas-core/">AAS Core</Link>.</span></p>
 
 
@@ -431,7 +434,7 @@ export function Home(): React.ReactElement {
                   ))}
                 </select>
               </label>
-              {(technologyOptions.length > 0 || technologies.length > 0) && (
+              {(loading || technologyOptions.length > 0 || technologies.length > 0) && (
                 <TechnologyFilter options={technologyOptions} adding={technologies.length > 0}
                   onSelect={(id) => setTechnologies([...technologies, id])} />
               )}
@@ -551,13 +554,13 @@ export function Home(): React.ReactElement {
 
         </div>
         <div hidden={view !== 'workflows'}>
-          <header className="catalog-view-header"><h1>Start from a workflow.</h1><p>Explore ordered paths, inspect their candidates, and let your agent make the selection.</p></header>
+          <header className="catalog-view-header"><WorkflowHeading>Start from a workflow.</WorkflowHeading><p>Explore ordered paths, inspect their candidates, and let your agent make the selection.</p></header>
           <GuidedDiscovery onWorkflow={(id) => { setWorkflowFocus(id); requestAnimationFrame(() => document.getElementById('catalog-workflows')?.scrollIntoView({ block: 'start' })); }} />
           <div id="catalog-workflows"><WorkflowExplorer key={workflowFocus} initialQuery={workflowFocus} catalog={skills} shortlistIds={shortlistIds} onToggleShortlist={toggleShortlist} /></div>
           <details className="platform-panel"><summary>Explore by outcome</summary><div className="platform-panel__body"><OutcomeExplorer catalog={skills} onGoalChange={setDiscoveryGoal} /></div></details>
         </div>
         <div hidden={view !== 'collections'} className="catalog-collection-view">
-          <header className="catalog-view-header"><h1>Your saved collections.</h1><p>Named skill selections saved on this device. Import or export a backup to move them.</p></header>
+          <header className="catalog-view-header"><CollectionsHeading>Your saved collections.</CollectionsHeading><p>Named skill selections saved on this device. Import or export a backup to move them.</p></header>
           <SkillCollections shortlistIds={shortlistIds} availableIds={skills.map((skill) => skill.id)} onAdd={addToShortlist} standalone />
         </div>
       </div>
@@ -566,6 +569,10 @@ export function Home(): React.ReactElement {
         <p>Explore every skill in the directory, or start with a guide for your coding agent.</p>
         <ul>
           <li><Link to="/directory/">Browse all skills A–Z</Link></li>
+          <li><Link to="/docs/marketing-skills/">Choose a writing skill or diagnose a signup problem</Link></li>
+          <li><Link to="/docs/nextjs-app-router-code-review/">Review a Next.js route and its cache behavior</Link></li>
+          <li><Link to="/docs/walkthrough/">Follow a setup walkthrough</Link></li>
+          <li><Link to="/docs/faq/">Check installation and usage questions</Link></li>
           <li><Link to="/research/">See catalog statistics and methods</Link></li>
           <li><Link to="/workbench/">Review an AAS stack and plan</Link></li>
           <li><Link to="/plugins/">Compare specialized plugin packs</Link></li>
