@@ -27,8 +27,8 @@ It differs from `music-generation-studio` and `suno-lyrics-to-song`, which use m
 
 ## Prerequisites
 
-- Node.js 20 or later. MP3, M4A, OGG, FLAC and MP4 output also needs `ffmpeg`. WAV and MIDI do not.
-- Network access for the first run: `npx` downloads the pinned release from GitHub and runs it. Tell the user this and get their approval first. Rendering then runs locally.
+- Node.js 20 or later, and Git, which `npx` uses to fetch the tagged release. MP3, M4A, OGG, FLAC and MP4 output also needs `ffmpeg`. WAV and MIDI do not.
+- Network access: `npx` downloads the pinned release from GitHub and runs it, and it may contact GitHub again on later runs. Tell the user this and get their approval first. The rendering itself runs locally. To work offline, download `tunesmith.mjs` from the release page once and run `node tunesmith.mjs` in place of the `npx` command.
 
 ## How It Works
 
@@ -60,7 +60,7 @@ Read the `check` lines, change the text, and render again. An error gives the li
 
 ### 5. Verify the result
 
-Confirm that the file exists and that the reported duration is the one requested. Give the user the audio file and the `.tune` source. Say that you did not listen to it and ask them to.
+Confirm that the file exists and that the reported duration is the one requested. Give the user the audio file and, for a song, the `.tune` source. Say that you did not listen to it and ask them to.
 
 ## Examples
 
@@ -72,6 +72,7 @@ Inputs: 84 bpm, 4 bars, WAV
 ```text
 title Onboarding
 bpm 84
+length 11.429
 key D major
 section a 4
   chords Dmaj9 Bm7 Gmaj7 A7sus4
@@ -81,9 +82,9 @@ section a 4
   bell   F#5:1 A5:1 -:2 | -:4 | B5:1 A5:1 -:2 | -:4
 ```
 
-Expected result: a WAV file of about 14 seconds, including the reverb tail, and a report.
+Expected result: a WAV file of about 11.43 seconds, which is four bars at 84 bpm, and a report. Without `length`, the file would also hold about 2.5 seconds of reverb tail and would not loop in time.
 
-One sound effect:
+One sound effect. This writes only the audio file. For an editable source, put `cue 0.35 whoosh` in a `.tune` file and render that:
 
 ```bash
 npx -y github:7h30th3r0n3/tunesmith#v0.2.0 sfx whoosh -o whoosh.wav
@@ -97,7 +98,7 @@ npx -y github:7h30th3r0n3/tunesmith#v0.2.0 sfx whoosh -o whoosh.wav
 
 ## Safety and side effects
 
-The first command downloads and runs third-party code from GitHub, pinned to a release tag. After that the engine makes no network request. It writes the output file, and replaces an existing file of the same name without asking. It needs no account, no key and no payment.
+The first command downloads and runs third-party code from GitHub, pinned to a release tag. `npx` may contact GitHub on each run. The engine itself makes no network request. It writes the output file, and replaces an existing file of the same name without asking. It needs no account, no key and no payment.
 
 ## Sources and related skills
 
