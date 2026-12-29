@@ -8,7 +8,7 @@ metadata:
   version: 1.0.1
   license: Apache-2.0
   source: https://github.com/WooodHead/marketscope-skill
-  source_commit: b4ff3569d0ee574a6d4202d0c5489140a0562410
+  source_commit: 8ec2394c9e256578d26781371dc29e9fe1f0c255
   source_paths: SKILL.md,scripts/marketscope_query.py,LICENSE
 ---
 
@@ -21,6 +21,16 @@ Query 5 live commercial databases directly from your coding or research agent wi
 - **5.3M Apple App Store apps** with ratings, IAP flags, and reviews
 - **2.57M Google Play apps** with ratings, install bands, and IAP ranges
 - **310,000+ Chrome Web Store extensions** with active users, growth signals, and 530k reviews
+
+## When to Use
+
+Use this skill when you need live commercial data for:
+
+- Comparing SaaS pricing tiers, payment providers, and direct competitors by domain
+- Finding top-selling digital products and daily movers across Gumroad, AppSumo, Shopify, Framer, Webflow, JetBrains, and n8n
+- Researching Apple App Store, Google Play, or Chrome Web Store opportunities and user review pain points
+
+Do not use this skill for private account analytics, scraping login-walled sites, or generating legal/financial advice.
 
 ## Quick Usage
 

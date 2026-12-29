@@ -96,6 +96,8 @@ def query_marketscope(
     }
     token = (api_key or "").strip()
     if token:
+        if "\r" in token or "\n" in token:
+            raise ValueError("MARKETSCOPE_API_KEY must not contain newline characters")
         headers["Authorization"] = f"Bearer {token}"
 
     payload = json.dumps({"tool": tool, "arguments": arguments}).encode("utf-8")
@@ -104,11 +106,15 @@ def query_marketscope(
         with opener(req, timeout=timeout) as resp:
             status = int(getattr(resp, "status", 200))
             data = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(data, dict):
+                return 502, {"ok": False, "error": "Unexpected non-object JSON response from server"}
             return status, data
     except urllib.error.HTTPError as err:
         raw = err.read().decode("utf-8", errors="replace")
         try:
             data = json.loads(raw)
+            if not isinstance(data, dict):
+                data = {"ok": False, "error": raw[:400]}
         except json.JSONDecodeError:
             data = {"ok": False, "error": raw[:400]}
         return int(err.code), data
