@@ -4,11 +4,11 @@ description: "Add email verification to a sign-up form or clean an email list wi
 category: api-integration
 technologies: [Node.js, Python, PHP, Ruby]
 risk: critical
-source: "https://github.com/ReftechSoftware/validemail-skills/tree/2d05c7e37d46c57ce4f6cd678c562c214fd95d4c/skills/email-verification"
+source: "https://github.com/ReftechSoftware/validemail-skills/tree/95381c42089fa50de21d3f5b51b35cae14205713/skills/email-verification"
 source_repo: ReftechSoftware/validemail-skills
 source_type: official
 license: MIT
-license_source: "https://github.com/ReftechSoftware/validemail-skills/blob/2d05c7e37d46c57ce4f6cd678c562c214fd95d4c/LICENSE"
+license_source: "https://github.com/ReftechSoftware/validemail-skills/blob/95381c42089fa50de21d3f5b51b35cae14205713/LICENSE"
 date_added: "2026-12-29"
 author: ReftechSoftware
 tags: [email-verification, email-validation, sign-up, deliverability, api]
@@ -53,7 +53,7 @@ Two mistakes to avoid:
 - **`Unknown` is not a bad address.** `IsValid` is false for it too, so `if (!result.IsValid) reject()` turns real people away. Test `State` first.
 - **A failed request says nothing about the address.** When the API is out of reach, credits have run out or a rate limit is hit, let the person continue.
 
-Other useful fields: `Disposable` (a throwaway address), `Role` (a shared inbox such as info@), `AcceptAll` (the domain accepts every address, so the mailbox cannot be confirmed) and `Reason`. Whether to refuse disposable addresses is the user's choice: ask, or accept them and say so at the end.
+Other useful fields: `Disposable` (a throwaway address), `Role` (a shared inbox such as info@), `AcceptAll` (the domain accepts every address; `Score` is 60 or less unless this exact mailbox was confirmed another way, so the table above still applies) and `Reason`. Whether to refuse disposable addresses is the user's choice: ask, or accept them and say so at the end.
 
 ## Check one address
 
