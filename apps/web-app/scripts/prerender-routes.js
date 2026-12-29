@@ -1,3 +1,5 @@
+import './locale-data.js';
+import { alternates, locales, localizedPath, pageCopy, parseRoute, routes, schema, translate } from '../src/i18n/locales.js';
 import { SkillAnswer, SkillComparison } from '../src/utils/skillAnswers.js';
 import { skillGraph } from './skill-graph.js';
 import { categoryNeighbors, relatedTopics, siblingTopics, curatedSkills as getCuratedSkillsForLandingPage, packLinks, skillLinks } from '../src/utils/topicLinks.js';
@@ -830,7 +832,15 @@ export function compileSkillTemplate(template) {
 async function writePrerenderedRoute(routePath, template, meta, fallbackHtml = '') {
   const filePath = routeToFilePath(routePath);
   const html = typeof template === 'function' ? template(meta) : applySeoMeta(template, meta);
-  const rendered = setRootFallback(html, fallbackHtml);
+  const page = parseRoute(routePath);
+  let rendered = setRootFallback(html, fallbackHtml);
+  if (page) {
+    const base = meta.canonicalUrl.slice(0, -localizedPath(page.locale, page.route).length);
+    const links = alternates(page.route).map(([lang, route]) =>
+      `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(routeToUrl(route, base))}" />`);
+    rendered = rendered.replace('<html lang="en"', `<html lang="${page.locale}"`)
+      .replace('</head>', () => links.join('\n') + '\n</head>');
+  }
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
   await fs.promises.writeFile(filePath, rendered, 'utf-8');
 }
@@ -958,6 +968,25 @@ async function main() {
   });
   await writePrerenderedRoute('/', template, landingMeta, buildLandingFallback({ siteBaseUrl, catalogCount: skills.length }));
 
+
+  // Constant work per language. Never translate or duplicate the skill tree here.
+  const navigation = ['Overview', 'Catalog', 'Packs', 'Docs', 'AAS Core'];
+  for (const locale of locales) {
+    const links = routes.map((route, i) => ({
+      href: routeToUrl(localizedPath(locale, route), siteBaseUrl),
+      label: translate(locale, navigation[i]),
+    }));
+    for (const route of routes) {
+      const path = localizedPath(locale, route);
+      const url = routeToUrl(path, siteBaseUrl);
+      const { title, description, heading, subheading, detail } = pageCopy(locale, route, skills.length);
+      const copy = [description, detail, ...(route === '/' ? [projectIdentity.description, projectIdentity.licenseSummary, projectIdentity.nextStep].map(text => translate(locale, text)) : [])];
+      await writePrerenderedRoute(path, template, {
+        title, description, canonicalUrl: url, ogImage: socialImage,
+        jsonLd: [schema(locale, title, description, url)],
+      }, `<main data-prerender-fallback="true"><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(copy[0])}</p><h2>${escapeHtml(subheading)}</h2>${copy.slice(1).map(text => '<p>' + escapeHtml(text) + '</p>').join('')}<nav>${buildStaticLinkList(links)}</nav></main>`);
+    }
+  }
 
   const homeCanonical = routeToUrl('/core', siteBaseUrl);
   const homeMeta = buildHomeMeta({

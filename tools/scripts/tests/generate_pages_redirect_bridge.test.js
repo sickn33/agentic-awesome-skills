@@ -75,6 +75,11 @@ try {
     `${current}topics/scientific-research-skills/`,
     `${current}docs/`,
     `${current}docs/getting-started/`,
+    `${current}pt-br/`,
+    `${current}zh-cn/core/`,
+    `${current}id/docs/`,
+    `${current}de/aas-core/`,
+    `${current}es/plugins/`,
   ];
   fs.writeFileSync(sitemapPath, sitemap(locations), 'utf8');
   writeSkills(skillsIndexPath, ['brainstorming', 'catalog-only']);
@@ -135,6 +140,10 @@ try {
   assert(!manifest.redirects.some(({ to }) => to.includes('/plugins/aas-core/')),
     'new plugin informational pages must not expand legacy redirects');
   assert(!legacySitemapSource.includes('/plugins/aas-core/'));
+  assert(!manifest.redirects.some(({ to }) => /\/(?:pt-br|de|id|es|zh-cn)\//.test(to)));
+  fs.writeFileSync(sitemapPath, sitemap([...locations, `${current}de/unexpected/`]), 'utf8');
+  assert.throws(() => generateBridge(bridgeOptions(path.join(fixtureRoot, '.codex', 'unexpected-locale-route'))),
+    /does not match locked expectation/, 'a language prefix alone must not exempt an unknown route');
   fs.writeFileSync(sitemapPath, sitemap([...locations, `${current}plugins/unexpected/`]), 'utf8');
   assert.throws(() => generateBridge(bridgeOptions(path.join(fixtureRoot, '.codex', 'unexpected-route'))),
     /does not match locked expectation/, 'unknown routes must still trip the curated route-count gate');

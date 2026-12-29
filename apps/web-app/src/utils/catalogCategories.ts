@@ -1,3 +1,4 @@
+import { t } from '../i18n/site';
 import definitions from '../../../../data/skill-categories.json';
 
 const categoriesById = new Map(definitions.groups.flatMap((group) => group.categories.map((row) => [row.id, row] as const)));
@@ -13,7 +14,7 @@ function fallbackLabel(id: string) {
 }
 
 export function categoryLabel(id: string): string {
-  return id === 'all' ? 'All categories' : categoriesById.get(id)?.label ?? fallbackLabel(id);
+  return t(id === 'all' ? 'All categories' : categoriesById.get(id)?.label ?? fallbackLabel(id));
 }
 
 export function categoryScope(id: string): string | undefined {

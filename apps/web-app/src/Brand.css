@@ -75,3 +75,26 @@ html{scroll-padding-top:96px}body{font-weight:400}h1,h2,h3,h4{text-wrap:balance}
 #main-content .text-action:hover{background:#64eee712;border-color:var(--accent-solid)}
 #main-content :is(.brand-button,.text-action):focus-visible{outline:2px solid currentColor;outline-offset:4px}
 #main-content .action-row{gap:12px}
+
+.app-header__actions { align-items: center; gap: 16px; }
+.language-picker { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 44px; color: var(--text-secondary); font-size: 14px; white-space: nowrap; }
+.language-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.language-picker:focus-within { outline: 2px solid var(--accent-ring); border-radius: 6px; }
+.language-picker:hover { color: var(--accent-solid); }
+html:not(:lang(en)) .brand-home h1, html:not(:lang(en)) .brand-home h2 { overflow-wrap: anywhere; }
+@media (max-width: 1250px) {
+  .app-header__actions .github-link span { display: none; }
+  .app-header__actions .github-link { padding-inline: 4px; }
+  .app-nav { gap: 16px; }
+}
+@media (max-width: 1000px) {
+  .app-header .app-header__inner { grid-template-columns: 1fr auto; }
+  .app-header .app-nav { display: none; }
+  .app-header .mobile-nav { display: block; }
+}
+@media (max-width: 460px) {
+  .app-header .app-header__actions { gap: 8px; }
+  .app-header__actions .github-link { display: none; }
+}
+.prose-controls { max-width: 1280px; margin: 12px auto; padding: 0 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; color: var(--text-muted); font-size: 14px; }
+.prose-controls button { color: var(--accent-solid); text-decoration: underline; text-underline-offset: 3px; }

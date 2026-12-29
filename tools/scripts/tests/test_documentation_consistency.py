@@ -198,8 +198,7 @@ class DocumentationConsistency(unittest.TestCase):
         self.assertEqual(broken_links(MAINTAINER_SKILL), [])
 
     def test_operational_contracts(self):
-        agents = (ROOT / 'AGENTS.md').read_text()
-        self.assertNotIn('the latter means Tessl did not run', agents)
+        self.assertIn('semantic maintainer review', (ROOT / 'AGENTS.md').read_text())
         for relative in ('docs/maintainers/ci-drift-fix.md', 'docs_zh-CN/maintainers/ci-drift-fix.md'):
             text = (ROOT / relative).read_text()
             self.assertIn('automation/canonical-repo-state', text)

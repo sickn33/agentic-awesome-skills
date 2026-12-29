@@ -23,7 +23,7 @@ const cursor = 'cursor://anysphere.cursor-deeplink/mcp/install?name=' + name +
   '&config=' + encodeURIComponent(btoa(JSON.stringify({ url: endpoint })));
 const vscode = 'vscode:mcp/install?' + encodeURIComponent(JSON.stringify({ name, type: 'http', url: endpoint }));
 
-function RemoteSetup({ interactive }) {
+function RemoteSetup({ interactive, t }) {
   const [message, setMessage] = useState('');
   async function copyUrl() {
     try {
@@ -35,44 +35,45 @@ function RemoteSetup({ interactive }) {
   }
   return h('section', { id: 'remote', className: 'core-mcp', 'aria-labelledby': 'remote-title' },
     h('div', null,
-      h('h3', { id: 'remote-title' }, 'Connect the full catalog'),
-      h('p', null, 'Read public skill files over Streamable HTTP. No API key required. Review the server in your editor before adding it.'),
+      h('h3', { id: 'remote-title' }, t('Connect the full catalog')),
+      h('p', null, t('Read public skill files over Streamable HTTP. No API key required. Review the server in your editor before adding it.')),
       h('div', { className: 'core-mcp-editors' },
-        h('a', { href: cursor }, 'Add to Cursor'),
-        h('a', { href: vscode }, 'Add to VS Code'))),
+        h('a', { href: cursor }, t('Add to Cursor')),
+        h('a', { href: vscode }, t('Add to VS Code')))),
     h('div', null,
       h('div', { className: 'core-mcp-url' },
         h('code', null, endpoint),
-        interactive && h('button', { type: 'button', onClick: copyUrl }, 'Copy URL')),
+        interactive && h('button', { type: 'button', onClick: copyUrl }, t('Copy URL'))),
       h('span', { role: 'status' }, message),
       h('details', null,
-        h('summary', null, 'Codex CLI and Claude Code'),
-        h('p', null, 'Use one command. Skip this step if you already connected the full server.'),
-        h('h4', null, 'Codex CLI · user settings'),
+        h('summary', null, t('Codex CLI and Claude Code')),
+        h('p', null, t('Use one command. Skip this step if you already connected the full server.')),
+        h('h4', null, t('Codex CLI · user settings')),
         h('code', null, 'codex mcp add ' + name + ' --url ' + endpoint),
-        h('h4', null, 'Claude Code · private to this project'),
+        h('h4', null, t('Claude Code · private to this project')),
         h('code', null, 'claude mcp add --transport http --scope local ' + name + ' ' + endpoint),
-        h('p', null, 'Start a new session and check /mcp. Keep private code and secrets out of requests.'))));
+        h('p', null, t('Start a new session and check /mcp. Keep private code and secrets out of requests.')))));
 }
 
-export function CoreComparison({ base, interactive = false }) {
+const identity = value => value;
+export function CoreComparison({ base, interactive = false, t = identity, link = identity }) {
   const root = base.replace(/\/+$/, '');
   return h('section', { className: 'core-compare brand-wrap', id: 'compare', 'aria-labelledby': 'compare-title' },
-    h('h2', { id: 'compare-title' }, 'Which setup fits your task?'),
+    h('h2', { id: 'compare-title' }, t('Which setup fits your task?')),
     h('div', { className: 'core-compare-table', tabIndex: 0, role: 'region', 'aria-label': 'Compare catalog and Core access' },
       h('table', null,
-        h('thead', null, h('tr', null, ...['Start here', 'Use it to', 'What you can read', 'Next step'].map(label => h('th', { scope: 'col', key: label }, label)))),
+        h('thead', null, h('tr', null, ...['Start here', 'Use it to', 'What you can read', 'Next step'].map(label => h('th', { scope: 'col', key: label }, t(label))))),
         h('tbody', null, ...paths.map(([url, name, ...cells]) =>
-          h('tr', { key: url }, h('th', { scope: 'row' }, h('a', { href: root + url }, name)),
-            ...cells.map(text => h('td', { key: text }, text))))))),
-    h(RemoteSetup, { interactive }),
+          h('tr', { key: url }, h('th', { scope: 'row' }, h('a', { href: root + link(url) }, t(name))),
+            ...cells.map(text => h('td', { key: text }, t(text)))))))),
+    h(RemoteSetup, { interactive, t }),
     h('a', { className: 'core-registry-badge', href: 'https://registry.modelcontextprotocol.io/?q=io.github.sickn33%2Faas-core' },
-      'Official MCP Registry ', h('span', null, 'AAS Core'), h('span', { 'aria-hidden': true }, '↗')),
-    h('p', null, 'The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately. ',
-      h('a', { href: root + '/plugins/aas-core/privacy/' }, 'See what remote Core stores and for how long'), '.'),
+      t('Official MCP Registry') + ' ', h('span', null, 'AAS Core'), h('span', { 'aria-hidden': true }, '↗')),
+    h('p', null, t('The remote services are free within usage limits. Sessions last up to 20 minutes. Your AI client may charge separately.') + ' ',
+      h('a', { href: root + '/plugins/aas-core/privacy/' }, t('See what remote Core stores and for how long')), '.'),
     h('div', { className: 'core-answers' },
-      h('h2', null, 'Before you connect'),
+      h('h2', null, t('Before you connect')),
       h('div', null, ...coreQuestions.map(([question, answer, path, label]) =>
-        h('details', { key: question }, h('summary', null, question),
-          h('p', null, answer, path && ' ', path && h('a', { href: root + path }, label)))))));
+        h('details', { key: question }, h('summary', null, t(question)),
+          h('p', null, t(answer), path && ' ', path && h('a', { href: root + path }, t(label))))))));
 }

@@ -18,6 +18,8 @@ const LEGACY_SITEMAP_SKILL_COUNT = 180;
 // These first-party pages were introduced after the legacy catalog moved.
 // Keep this list exact so an unexpected route still fails the curated lock.
 const NEW_INFORMATION_ROUTES = new Set([
+  ...['pt-br', 'de', 'id', 'es', 'zh-cn'].flatMap(locale =>
+    [locale, ...['core', 'plugins', 'docs', 'aas-core'].map(page => `${locale}/${page}`)]),
   'directory', 'research', 'topics/frontend-design-skills', 'topics/seo-skills',
   'topics/superpowers-antigravity', 'topics/scientific-research-skills',
   'teams', 'trust', 'sponsors', 'contribute', 'changelog', 'aas-core', 'plugins/aas-core',
