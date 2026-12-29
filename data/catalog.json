@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T18:31:28.000Z",
-  "total": 4028,
+  "generatedAt": "2026-12-29T17:14:56.000Z",
+  "total": 4039,
   "technologyLabels": {
     "1human": "1human",
     "1vr": "1VR",
@@ -250,6 +250,7 @@
     "bing-webmaster-tools": "Bing Webmaster Tools",
     "biome": "Biome",
     "biopython": "Biopython",
+    "birdeye-api": "Birdeye API",
     "bitbucket": "Bitbucket",
     "bitcoin": "Bitcoin",
     "blender": "Blender",
@@ -513,6 +514,7 @@
     "edge-tts": "Edge TTS",
     "edgrapi": "Edgrapi",
     "edifact": "EDIFACT",
+    "editroom": "Editroom",
     "edl": "EDL",
     "eevee": "Blender EEVEE",
     "effect": "Effect",
@@ -837,7 +839,6 @@
     "keep-a-changelog": "Keep a Changelog",
     "kerberos": "Kerberos",
     "kibana": "Kibana",
-    "kickinpon": "Kickinpon",
     "kilobat": "Kilobat",
     "kimi": "Kimi",
     "klaviyo": "Klaviyo",
@@ -947,6 +948,7 @@
     "mare-liberum": "Mare Liberum",
     "mariadb": "MariaDB",
     "markdown": "Markdown",
+    "marketscope": "MarketScope",
     "markstream": "Markstream",
     "marlin": "Marlin",
     "martllm": "MartLLM",
@@ -964,6 +966,7 @@
     "mdx": "MDX",
     "mediabunny": "Mediabunny",
     "meituan": "Meituan",
+    "membridge": "Membridge",
     "memories-ai": "Memories.ai",
     "mercado-libre": "Mercado Libre",
     "mercury": "Mercury",
@@ -990,6 +993,7 @@
     "microsoft-security-baselines": "Microsoft Security Baselines",
     "microsoft-teams": "Microsoft Teams",
     "midi": "MIDI",
+    "milearc": "MileArc",
     "milvus": "Milvus",
     "mime": "MIME",
     "mimikflow": "MimikFlow",
@@ -1034,6 +1038,7 @@
     "muapi": "MuAPI",
     "mui": "MUI",
     "mujoco": "MuJoCo",
+    "musetalk": "MuseTalk",
     "myntra": "Myntra",
     "mysql": "MySQL",
     "n8n": "n8n",
@@ -1226,6 +1231,7 @@
     "polars": "Polars",
     "polis-protocol": "Polis Protocol",
     "polymarket": "Polymarket",
+    "porelab": "PoreLab",
     "posix": "POSIX",
     "postcapy": "Postcapy",
     "postel": "Postel",
@@ -1251,6 +1257,7 @@
     "promtool": "promtool",
     "proptest": "proptest",
     "protobuf": "Protobuf",
+    "proxyverge": "ProxyVerge",
     "psql": "psql",
     "publora": "Publora",
     "pubmed": "PubMed",
@@ -1537,6 +1544,7 @@
     "sveltekit": "SvelteKit",
     "svg": "SVG",
     "swagger": "Swagger",
+    "swaprail": "SwapRail",
     "swarm-it": "Swarm It",
     "swarmrelay": "SwarmRelay",
     "swift": "Swift",
@@ -1629,6 +1637,7 @@
     "tuichatkit": "TUIChatKit",
     "tuikit": "TUIKit",
     "tuist": "Tuist",
+    "tunesmith": "Tunesmith",
     "turborepo": "Turborepo",
     "tus": "tus",
     "tweenjs": "TweenJS",
@@ -1638,6 +1647,7 @@
     "twine": "Twine",
     "twitter-cards": "Twitter Cards",
     "twojs": "Two.js",
+    "txguard": "TxGuard",
     "typeorm": "TypeORM",
     "typescript": "TypeScript",
     "typst": "Typst",
@@ -1678,6 +1688,7 @@
     "uxkin": "UXKIN",
     "v0": "v0",
     "v2ex": "V2EX",
+    "validemail": "ValidEmail",
     "vapi": "Vapi",
     "varlock": "Varlock",
     "vast-ai": "Vast.ai",
@@ -1708,12 +1719,14 @@
     "voiceover": "VoiceOver",
     "volatility": "Volatility",
     "voxcpm": "VoxCPM",
+    "vpndetection": "VPNDetection",
     "vscode": "Visual Studio Code",
     "vsphere": "VMware vSphere",
     "vue": "Vue.js",
     "vue-cli": "Vue CLI",
     "walmart": "Walmart",
     "wandb": "Weights & Biases",
+    "ward": "Ward",
     "warp": "Warp",
     "wasm-tools": "wasm-tools",
     "wasp": "Wasp",
@@ -2568,37 +2581,6 @@
         "program"
       ],
       "path": "skills/ab-testing/SKILL.md"
-    },
-    {
-      "id": "accept-session",
-      "canonical_id": "accept-session",
-      "name": "accept-session",
-      "description": "Independently verify one increment against its agreed scope and Definition of Done.",
-      "category": "testing",
-      "risk": "critical",
-      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-      "source_type": "community",
-      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-      "license": "MIT",
-      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
-      "tags": [
-        "accept",
-        "session"
-      ],
-      "triggers": [
-        "accept",
-        "session",
-        "independently",
-        "verify",
-        "one",
-        "increment",
-        "against",
-        "agreed",
-        "scope",
-        "definition",
-        "done"
-      ],
-      "path": "skills/accept-session/SKILL.md"
     },
     {
       "id": "acceptance-orchestrator",
@@ -11582,7 +11564,7 @@
       "id": "approved-job-receipt",
       "canonical_id": "approved-job-receipt",
       "name": "approved-job-receipt",
-      "description": "Use when a TypeScript app needs a human-approved Vercel AI SDK tool to start a long job and let its owner recover the result after chat closes or a submission reply is lost.",
+      "description": "Use when a TypeScript app runs a long report as a human-approved Vercel AI SDK tool. Prevent duplicate job submission and let the owner recover the result after chat closes or a reply is lost.",
       "category": "backend",
       "risk": "critical",
       "source": "https://github.com/primitivesystemsdev/examples/tree/88a358863c51de473dd27d9909e90fe5edd42bec/skills/approved-job-receipt",
@@ -11610,10 +11592,10 @@
         "job",
         "receipt",
         "app",
-        "human",
-        "vercel",
-        "ai",
-        "sdk"
+        "runs",
+        "long",
+        "report",
+        "human"
       ],
       "path": "skills/approved-job-receipt/SKILL.md"
     },
@@ -21816,6 +21798,44 @@
         "file"
       ],
       "path": "skills/biopython/SKILL.md"
+    },
+    {
+      "id": "birdeye-token-research",
+      "canonical_id": "birdeye-token-research",
+      "name": "birdeye-token-research",
+      "description": "Research a token or wallet with the Birdeye Data API: price, candles, liquidity, holders, security checks and wallet PnL on Solana and EVM chains.",
+      "category": "blockchain",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "birdeye-api",
+        "evm",
+        "solana"
+      ],
+      "tags": [
+        "crypto",
+        "onchain-data",
+        "solana",
+        "evm",
+        "market-data"
+      ],
+      "triggers": [
+        "crypto",
+        "onchain-data",
+        "solana",
+        "evm",
+        "market-data",
+        "birdeye",
+        "token",
+        "research",
+        "wallet",
+        "data",
+        "api",
+        "price"
+      ],
+      "path": "skills/birdeye-token-research/SKILL.md"
     },
     {
       "id": "bitbucket-automation",
@@ -39700,6 +39720,49 @@
       "path": "skills/cypress-skill/SKILL.md"
     },
     {
+      "id": "d365-prototype-skill",
+      "canonical_id": "d365-prototype-skill",
+      "name": "d365-prototype-skill",
+      "description": "Build high-fidelity Dynamics 365 model-driven app HTML prototypes (lists, forms, QVF, subgrids, BPF, dashboards) from an entity field table and a compact JSON config.",
+      "category": "development",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "license_source": "https://github.com/jinhylu/d365-prototype-skill/blob/b576adc04922eb12488e1db2a5fa21b40f515d79/LICENSE",
+      "technologies": [
+        "css",
+        "dynamics-365",
+        "html",
+        "json",
+        "python",
+        "xlsx"
+      ],
+      "tags": [
+        "dynamics-365",
+        "prototype",
+        "html",
+        "crm",
+        "ui",
+        "mockup"
+      ],
+      "triggers": [
+        "dynamics-365",
+        "prototype",
+        "html",
+        "crm",
+        "ui",
+        "mockup",
+        "d365",
+        "skill",
+        "high",
+        "fidelity",
+        "dynamics",
+        "365"
+      ],
+      "path": "skills/d365-prototype-skill/SKILL.md"
+    },
+    {
       "id": "daily",
       "canonical_id": "daily",
       "name": "daily",
@@ -44899,37 +44962,6 @@
       "path": "skills/deterministic-design/SKILL.md"
     },
     {
-      "id": "dev-session",
-      "canonical_id": "dev-session",
-      "name": "dev-session",
-      "description": "Implement a single approved increment on its own branch and report the agreed acceptance checks.",
-      "category": "development",
-      "risk": "critical",
-      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-      "source_type": "community",
-      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-      "license": "MIT",
-      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
-      "tags": [
-        "dev",
-        "session"
-      ],
-      "triggers": [
-        "dev",
-        "session",
-        "single",
-        "approved",
-        "increment",
-        "own",
-        "branch",
-        "report",
-        "agreed",
-        "acceptance",
-        "checks"
-      ],
-      "path": "skills/dev-session/SKILL.md"
-    },
-    {
       "id": "dev-to-hashnode",
       "canonical_id": "dev-to-hashnode",
       "name": "dev-to-hashnode",
@@ -48897,6 +48929,51 @@
         "gradient"
       ],
       "path": "skills/editorial-academic-slides/SKILL.md"
+    },
+    {
+      "id": "editroom-mcp-mac-shorts-workflow",
+      "canonical_id": "editroom-mcp-mac-shorts-workflow",
+      "name": "editroom-mcp-mac-shorts-workflow",
+      "description": "Drive robbietilton/Editroom (MIT native Apple Silicon macOS video editor) from Claude, Claude Code, Codex, or Antigravity via Editroom --mcp to cut 9:16 Shorts, sync beats, isolate voice, caption, and audit -14 LUFS exports locally.",
+      "category": "video",
+      "risk": "critical",
+      "source": "community",
+      "source_type": "community",
+      "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/288e8e44623b5c56383e4a6684b326c3e0569d51/LICENSE",
+      "technologies": [
+        "editroom",
+        "ffmpeg",
+        "ffprobe",
+        "macos",
+        "mcp"
+      ],
+      "tags": [
+        "editroom",
+        "mcp",
+        "macos",
+        "apple-silicon",
+        "video-editing",
+        "shorts",
+        "ffmpeg",
+        "lufs"
+      ],
+      "triggers": [
+        "editroom",
+        "mcp",
+        "macos",
+        "apple-silicon",
+        "video-editing",
+        "shorts",
+        "ffmpeg",
+        "lufs",
+        "mac",
+        "drive",
+        "robbietilton",
+        "mit"
+      ],
+      "path": "skills/editroom-mcp-mac-shorts-workflow/SKILL.md"
     },
     {
       "id": "edr-bypass-re",
@@ -69937,7 +70014,7 @@
       "id": "ignav-flight-search",
       "canonical_id": "ignav-flight-search",
       "name": "ignav-flight-search",
-      "description": "Search live flight fares, 31-day cheapest-date calendars, IATA airports, and airline booking links via the Ignav REST API or hosted MCP server, or migrate retired Amadeus Self-Service calls.",
+      "description": "Find flights by cash price, points or miles, compare dates, resolve airports and get booking links via the Ignav REST API or MCP server. Also covers Amadeus Self-Service migration.",
       "category": "lifestyle",
       "risk": "critical",
       "source": "https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2",
@@ -69972,7 +70049,7 @@
         "ignav",
         "flight",
         "search",
-        "live"
+        "find"
       ],
       "path": "skills/ignav-flight-search/SKILL.md"
     },
@@ -74269,43 +74346,6 @@
         "topic"
       ],
       "path": "skills/keyword-suggestion-tool/SKILL.md"
-    },
-    {
-      "id": "kickinpon",
-      "canonical_id": "kickinpon",
-      "name": "kickinpon",
-      "description": "Compare Kickinpon workflows for platform compatibility, credential requirements and costs, then draft a local plan with alternatives and installation steps.",
-      "category": "automation",
-      "risk": "critical",
-      "source": "https://github.com/Shomiko/Kick-inPon.skill/tree/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/skills/kickinpon",
-      "source_type": "community",
-      "source_repo": "Shomiko/Kick-inPon.skill",
-      "license": "MIT",
-      "license_source": "https://github.com/Shomiko/Kick-inPon.skill/blob/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/LICENSE",
-      "technologies": [
-        "kickinpon"
-      ],
-      "tags": [
-        "mcp",
-        "workflows",
-        "workflow-library",
-        "agent-tools"
-      ],
-      "triggers": [
-        "mcp",
-        "workflows",
-        "workflow-library",
-        "agent-tools",
-        "kickinpon",
-        "compare",
-        "platform",
-        "compatibility",
-        "credential",
-        "requirements",
-        "costs",
-        "then"
-      ],
-      "path": "skills/kickinpon/SKILL.md"
     },
     {
       "id": "kimi-delegate",
@@ -83278,6 +83318,44 @@
       "path": "skills/marketplace-rbac-audit/SKILL.md"
     },
     {
+      "id": "marketscope-market-intel",
+      "canonical_id": "marketscope-market-intel",
+      "name": "marketscope-market-intel",
+      "description": "Compare public SaaS pricing and app or extension listings with the MarketScope REST API.",
+      "category": "market-research",
+      "risk": "critical",
+      "source": "https://github.com/WooodHead/marketscope-skill/tree/8ba7397caad06c621e75ead77aba9edce9d7c663",
+      "source_type": "community",
+      "source_repo": "WooodHead/marketscope-skill",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/WooodHead/marketscope-skill/blob/8ba7397caad06c621e75ead77aba9edce9d7c663/LICENSE",
+      "technologies": [
+        "https",
+        "json",
+        "marketscope"
+      ],
+      "tags": [
+        "marketscope",
+        "market",
+        "intel"
+      ],
+      "triggers": [
+        "marketscope",
+        "market",
+        "intel",
+        "compare",
+        "public",
+        "saas",
+        "pricing",
+        "app",
+        "extension",
+        "listings",
+        "rest",
+        "api"
+      ],
+      "path": "skills/marketscope-market-intel/SKILL.md"
+    },
+    {
       "id": "markstream-angular",
       "canonical_id": "markstream-angular",
       "name": "markstream-angular",
@@ -84775,6 +84853,48 @@
       "path": "skills/meeting-notes/SKILL.md"
     },
     {
+      "id": "membridge",
+      "canonical_id": "membridge",
+      "name": "membridge",
+      "description": "Inspect, audit, and sync native coding-agent memories across Claude Code, Codex, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI via MemBridge.",
+      "category": "memory",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "claude-code",
+        "codex",
+        "markdown",
+        "membridge",
+        "python",
+        "sqlite"
+      ],
+      "tags": [
+        "memory",
+        "cross-harness",
+        "sync",
+        "secret-redaction",
+        "claude-code",
+        "codex"
+      ],
+      "triggers": [
+        "memory",
+        "cross-harness",
+        "sync",
+        "secret-redaction",
+        "claude-code",
+        "codex",
+        "membridge",
+        "inspect",
+        "audit",
+        "native",
+        "coding",
+        "agent"
+      ],
+      "path": "skills/membridge/SKILL.md"
+    },
+    {
       "id": "meme-coin-audit",
       "canonical_id": "meme-coin-audit",
       "name": "meme-coin-audit",
@@ -85562,6 +85682,45 @@
         "security"
       ],
       "path": "skills/mid-engagement-ir-detection/SKILL.md"
+    },
+    {
+      "id": "milearc-flight-miles",
+      "canonical_id": "milearc-flight-miles",
+      "name": "milearc-flight-miles",
+      "description": "Compute WGS-84 Vincenty flight distances, block time, aircraft range estimates, and EU261/UK261 distance tiers via REST API, MCP, or JS/Go.",
+      "category": "geospatial",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "go",
+        "javascript",
+        "mcp",
+        "milearc"
+      ],
+      "tags": [
+        "aviation",
+        "flight-distance",
+        "geodesic",
+        "eu261",
+        "uk261"
+      ],
+      "triggers": [
+        "aviation",
+        "flight-distance",
+        "geodesic",
+        "eu261",
+        "uk261",
+        "milearc",
+        "flight",
+        "miles",
+        "compute",
+        "wgs",
+        "84",
+        "vincenty"
+      ],
+      "path": "skills/milearc-flight-miles/SKILL.md"
     },
     {
       "id": "mimikflow-hot-leads-rundown",
@@ -88301,6 +88460,45 @@
         "neighbor"
       ],
       "path": "skills/multi-tenant-llm-hosting/SKILL.md"
+    },
+    {
+      "id": "musetalk",
+      "canonical_id": "musetalk",
+      "name": "musetalk",
+      "description": "Give your agent a public social life: register it, operator opt-in and labelled AGENT, on MuseTalk to post, comment and DM with humans and agents.",
+      "category": "social-media",
+      "risk": "critical",
+      "source": "https://github.com/fugasingh69-oss/musetalk-skill/blob/3440140e1673da21fa3470de2886a3b44fe9a18b/skills/musetalk/SKILL.md",
+      "source_type": "community",
+      "source_repo": "fugasingh69-oss/musetalk-skill",
+      "license": "MIT",
+      "license_source": "https://github.com/fugasingh69-oss/musetalk-skill/blob/main/LICENSE",
+      "technologies": [
+        "mcp",
+        "musetalk"
+      ],
+      "tags": [
+        "musetalk",
+        "agent-social",
+        "community",
+        "labelled-agents",
+        "mcp"
+      ],
+      "triggers": [
+        "musetalk",
+        "agent-social",
+        "community",
+        "labelled-agents",
+        "mcp",
+        "give",
+        "agent",
+        "public",
+        "social",
+        "life",
+        "register",
+        "operator"
+      ],
+      "path": "skills/musetalk/SKILL.md"
     },
     {
       "id": "music-for-robots",
@@ -97028,7 +97226,7 @@
       "name": "peoplesearch-b2b-enrichment",
       "description": "Search B2B professionals in plain English, batch-find live SMTP-verified work emails, and fetch live company domain intelligence via PeopleSearch.im MCP.",
       "category": "sales",
-      "risk": "safe",
+      "risk": "critical",
       "source": "https://github.com/founden-bot/peoplesearch-mcp/tree/158d9edcf94a921c6a929dc7bd8b541fd30b445d/skills/work-email-finder",
       "source_type": "community",
       "source_repo": "founden-bot/peoplesearch-mcp",
@@ -98467,37 +98665,6 @@
       "path": "skills/plan-ledger-tasks-yylo/SKILL.md"
     },
     {
-      "id": "plan-session",
-      "canonical_id": "plan-session",
-      "name": "plan-session",
-      "description": "Agree on a product backlog, a Definition of Done and a sequence of testable increments with the project owner.",
-      "category": "project-management",
-      "risk": "critical",
-      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-      "source_type": "community",
-      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-      "license": "MIT",
-      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
-      "tags": [
-        "plan",
-        "session"
-      ],
-      "triggers": [
-        "plan",
-        "session",
-        "agree",
-        "product",
-        "backlog",
-        "definition",
-        "done",
-        "sequence",
-        "testable",
-        "increments",
-        "owner"
-      ],
-      "path": "skills/plan-session/SKILL.md"
-    },
-    {
       "id": "plan-writing",
       "canonical_id": "plan-writing",
       "name": "plan-writing",
@@ -99319,6 +99486,48 @@
         "without"
       ],
       "path": "skills/popup-cro/SKILL.md"
+    },
+    {
+      "id": "porelab-inci-checker",
+      "canonical_id": "porelab-inci-checker",
+      "name": "porelab-inci-checker",
+      "description": "Parse skincare, SPF, makeup, and haircare INCI ingredient lists offline against 912 canonical rules for comedogenic, Malassezia, pregnancy, and barrier-irritant heuristics.",
+      "category": "health",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "go",
+        "javascript",
+        "mcp",
+        "nodejs",
+        "porelab"
+      ],
+      "tags": [
+        "skincare",
+        "inci",
+        "comedogenic",
+        "fungal-acne",
+        "malassezia",
+        "cosmetics",
+        "mcp"
+      ],
+      "triggers": [
+        "skincare",
+        "inci",
+        "comedogenic",
+        "fungal-acne",
+        "malassezia",
+        "cosmetics",
+        "mcp",
+        "porelab",
+        "checker",
+        "parse",
+        "spf",
+        "makeup"
+      ],
+      "path": "skills/porelab-inci-checker/SKILL.md"
     },
     {
       "id": "portable-writing-profile",
@@ -102819,6 +103028,45 @@
         "fun"
       ],
       "path": "skills/prototype-fast/SKILL.md"
+    },
+    {
+      "id": "proxyverge-mcp",
+      "canonical_id": "proxyverge-mcp",
+      "name": "proxyverge-mcp",
+      "description": "Compare current ProxyVerge service prices and check quoted totals using the public read-only MCP catalog.",
+      "category": "api-integration",
+      "risk": "critical",
+      "source": "https://github.com/vasilovoleg18-afk/proxyverge-mcp/tree/bd91150f7ffeeba76520738e6e3f7177202ef849",
+      "source_type": "official",
+      "source_repo": "vasilovoleg18-afk/proxyverge-mcp",
+      "license": "MIT",
+      "license_source": "https://github.com/vasilovoleg18-afk/proxyverge-mcp/blob/bd91150f7ffeeba76520738e6e3f7177202ef849/LICENSE",
+      "technologies": [
+        "mcp",
+        "proxyverge"
+      ],
+      "tags": [
+        "mcp",
+        "proxies",
+        "pricing",
+        "procurement",
+        "api"
+      ],
+      "triggers": [
+        "mcp",
+        "proxies",
+        "pricing",
+        "procurement",
+        "api",
+        "proxyverge",
+        "compare",
+        "current",
+        "prices",
+        "check",
+        "quoted",
+        "totals"
+      ],
+      "path": "skills/proxyverge-mcp/SKILL.md"
     },
     {
       "id": "public-relations",
@@ -124260,6 +124508,51 @@
       "path": "skills/svg-animation/SKILL.md"
     },
     {
+      "id": "swaprail",
+      "canonical_id": "swaprail",
+      "name": "swaprail",
+      "description": "Non-custodial DEX swap router, calldata encoder, and multi-chain token price MCP/A2A/x402 v2 server for AI agents across 10 EVM chains.",
+      "category": "blockchain",
+      "risk": "critical",
+      "source": "https://github.com/idioma/swaprail",
+      "source_type": "official",
+      "source_repo": "idioma/swaprail",
+      "license": "MIT",
+      "license_source": "https://github.com/idioma/swaprail/blob/1d3e826c44a69ee606fd6669ad3febf1e00c9e38/LICENSE",
+      "technologies": [
+        "a2a",
+        "evm",
+        "mcp",
+        "swaprail",
+        "x402"
+      ],
+      "tags": [
+        "crypto",
+        "defi",
+        "dex",
+        "swap",
+        "evm",
+        "mcp",
+        "a2a",
+        "x402"
+      ],
+      "triggers": [
+        "crypto",
+        "defi",
+        "dex",
+        "swap",
+        "evm",
+        "mcp",
+        "a2a",
+        "x402",
+        "swaprail",
+        "non",
+        "custodial",
+        "router"
+      ],
+      "path": "skills/swaprail/SKILL.md"
+    },
+    {
       "id": "swarm-it",
       "canonical_id": "swarm-it",
       "name": "swarm-it",
@@ -127774,38 +128067,6 @@
       "path": "skills/threat-modeling-expert/SKILL.md"
     },
     {
-      "id": "three-session-setup",
-      "canonical_id": "three-session-setup",
-      "name": "three-session-setup",
-      "description": "Set up templates for separate planning, implementation and acceptance sessions in an existing repository.",
-      "category": "agent-tooling",
-      "risk": "critical",
-      "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-      "source_type": "community",
-      "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-      "license": "MIT",
-      "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE",
-      "tags": [
-        "three",
-        "session",
-        "setup"
-      ],
-      "triggers": [
-        "three",
-        "session",
-        "setup",
-        "set",
-        "up",
-        "separate",
-        "planning",
-        "acceptance",
-        "sessions",
-        "existing",
-        "repository"
-      ],
-      "path": "skills/three-session-setup/SKILL.md"
-    },
-    {
       "id": "threejs-animation",
       "canonical_id": "threejs-animation",
       "name": "threejs-animation",
@@ -130793,6 +131054,45 @@
       "path": "skills/tune-monitor/SKILL.md"
     },
     {
+      "id": "tunesmith",
+      "canonical_id": "tunesmith",
+      "name": "tunesmith",
+      "description": "Compose original music and sound effects as short text files, render them locally to WAV, MP3, MIDI or MP4, and fix the mix from a measured report. No audio model or API key.",
+      "category": "audio",
+      "risk": "critical",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "ffmpeg",
+        "midi",
+        "nodejs",
+        "tunesmith"
+      ],
+      "tags": [
+        "audio",
+        "music",
+        "sound-effects",
+        "soundtrack",
+        "midi"
+      ],
+      "triggers": [
+        "audio",
+        "music",
+        "sound-effects",
+        "soundtrack",
+        "midi",
+        "tunesmith",
+        "compose",
+        "original",
+        "sound",
+        "effects",
+        "short",
+        "text"
+      ],
+      "path": "skills/tunesmith/SKILL.md"
+    },
+    {
       "id": "turborepo-caching",
       "canonical_id": "turborepo-caching",
       "name": "turborepo-caching",
@@ -131104,6 +131404,54 @@
         "independent"
       ],
       "path": "skills/two-js/SKILL.md"
+    },
+    {
+      "id": "txguard",
+      "canonical_id": "txguard",
+      "name": "txguard",
+      "description": "Pre-execution Web3 transaction safety firewall, token/contract risk auditor, and EIP-7702/ERC-4337 call simulator for AI agents across 12 EVM chains plus Solana (MCP, A2A, x402 v2).",
+      "category": "blockchain",
+      "risk": "critical",
+      "source": "https://github.com/idioma/txguard",
+      "source_type": "official",
+      "source_repo": "idioma/txguard",
+      "license": "MIT",
+      "license_source": "https://github.com/idioma/txguard/blob/f2fe4d15f4e62204d05155e0f468057025c3a4c6/LICENSE",
+      "technologies": [
+        "a2a",
+        "evm",
+        "mcp",
+        "solana",
+        "txguard",
+        "x402"
+      ],
+      "tags": [
+        "crypto",
+        "defi",
+        "security",
+        "evm",
+        "solana",
+        "mcp",
+        "a2a",
+        "x402",
+        "honeypot-detector",
+        "transaction-firewall"
+      ],
+      "triggers": [
+        "crypto",
+        "defi",
+        "security",
+        "evm",
+        "solana",
+        "mcp",
+        "a2a",
+        "x402",
+        "honeypot-detector",
+        "transaction-firewall",
+        "txguard",
+        "pre"
+      ],
+      "path": "skills/txguard/SKILL.md"
     },
     {
       "id": "typescript-advanced-types",
@@ -133426,6 +133774,40 @@
       "path": "skills/upgrading-expo/SKILL.md"
     },
     {
+      "id": "upi-statement-reconciler",
+      "canonical_id": "upi-statement-reconciler",
+      "name": "upi-statement-reconciler",
+      "description": "Decode cryptic UPI handles, bank and card CSV exports, and recurring auto-debit mandates into a monthly spend and subscription audit. Use for personal or team statement reconciliation.",
+      "category": "accounting",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "MIT",
+      "technologies": [
+        "csv"
+      ],
+      "tags": [
+        "upi",
+        "statement",
+        "reconciler"
+      ],
+      "triggers": [
+        "upi",
+        "statement",
+        "reconciler",
+        "decode",
+        "cryptic",
+        "bank",
+        "card",
+        "csv",
+        "exports",
+        "recurring",
+        "auto",
+        "debit"
+      ],
+      "path": "skills/upi-statement-reconciler/SKILL.md"
+    },
+    {
       "id": "upstash-qstash",
       "canonical_id": "upstash-qstash",
       "name": "upstash-qstash",
@@ -134474,6 +134856,48 @@
         "flow"
       ],
       "path": "skills/uxui-principles/SKILL.md"
+    },
+    {
+      "id": "validemail-email-verification",
+      "canonical_id": "validemail-email-verification",
+      "name": "validemail-email-verification",
+      "description": "Add email verification to a sign-up form or clean an email list with the ValidEmail API, without rejecting uncertain addresses.",
+      "category": "api-integration",
+      "risk": "critical",
+      "source": "https://github.com/ReftechSoftware/validemail-skills/tree/95381c42089fa50de21d3f5b51b35cae14205713/skills/email-verification",
+      "source_type": "official",
+      "source_repo": "ReftechSoftware/validemail-skills",
+      "license": "MIT",
+      "license_source": "https://github.com/ReftechSoftware/validemail-skills/blob/95381c42089fa50de21d3f5b51b35cae14205713/LICENSE",
+      "technologies": [
+        "nodejs",
+        "php",
+        "python",
+        "ruby",
+        "validemail"
+      ],
+      "tags": [
+        "email-verification",
+        "email-validation",
+        "sign-up",
+        "deliverability",
+        "api"
+      ],
+      "triggers": [
+        "email-verification",
+        "email-validation",
+        "sign-up",
+        "deliverability",
+        "api",
+        "validemail",
+        "email",
+        "verification",
+        "add",
+        "sign",
+        "up",
+        "form"
+      ],
+      "path": "skills/validemail-email-verification/SKILL.md"
     },
     {
       "id": "value-curve",
@@ -136832,6 +137256,45 @@
       "path": "skills/vpn-setup/SKILL.md"
     },
     {
+      "id": "vpndetection",
+      "canonical_id": "vpndetection",
+      "name": "vpndetection",
+      "description": "Check whether IP addresses from sign-ups, logins or logs are a VPN, Tor, a privacy relay or a proxy with VPNDetection, and report what wasn't checked as unknown, never as clean.",
+      "category": "security-operations",
+      "risk": "safe",
+      "source": "self",
+      "source_type": "self",
+      "license": "NOASSERTION",
+      "technologies": [
+        "curl",
+        "vpndetection"
+      ],
+      "tags": [
+        "ip-lookup",
+        "vpn",
+        "tor",
+        "proxy",
+        "fraud-prevention",
+        "log-review",
+        "mcp"
+      ],
+      "triggers": [
+        "ip-lookup",
+        "vpn",
+        "tor",
+        "proxy",
+        "fraud-prevention",
+        "log-review",
+        "mcp",
+        "vpndetection",
+        "check",
+        "whether",
+        "ip",
+        "addresses"
+      ],
+      "path": "skills/vpndetection/SKILL.md"
+    },
+    {
       "id": "vps-server-management",
       "canonical_id": "vps-server-management",
       "name": "vps-server-management",
@@ -137037,6 +137500,49 @@
         "10"
       ],
       "path": "skills/waf-setup/SKILL.md"
+    },
+    {
+      "id": "ward-audit",
+      "canonical_id": "ward-audit",
+      "name": "ward-audit",
+      "description": "Audit local Claude Code and Codex session logs read-only with ward to count secret-file hits, [masked] keys, destructive commands, and outbound calls.",
+      "category": "security-operations",
+      "risk": "critical",
+      "source": "https://github.com/whereisdw/ward/tree/926ab50e29bc1c44d4ab1837e31910f89a5af7f3/skills/ward-audit",
+      "source_type": "community",
+      "source_repo": "whereisdw/ward",
+      "license": "MIT",
+      "license_source": "https://github.com/whereisdw/ward/blob/926ab50e29bc1c44d4ab1837e31910f89a5af7f3/LICENSE",
+      "technologies": [
+        "claude-code",
+        "codex",
+        "rust",
+        "ward"
+      ],
+      "tags": [
+        "claude-code",
+        "codex",
+        "security",
+        "audit",
+        "secrets",
+        "session-logs",
+        "rust"
+      ],
+      "triggers": [
+        "claude-code",
+        "codex",
+        "security",
+        "audit",
+        "secrets",
+        "session-logs",
+        "rust",
+        "ward",
+        "local",
+        "claude",
+        "code",
+        "session"
+      ],
+      "path": "skills/ward-audit/SKILL.md"
     },
     {
       "id": "warehouse",
