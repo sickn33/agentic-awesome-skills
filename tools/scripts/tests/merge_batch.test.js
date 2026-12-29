@@ -65,8 +65,8 @@ function evidenceSnapshot(overrides = {}) {
 }
 
 {
-  const aliases = mergeBatch.getRequiredCheckAliases({ hasSkillChanges: true });
-  assert.ok(aliases.some((entry) => !Array.isArray(entry) && entry.aliases.includes("review")));
+  const aliases = mergeBatch.getRequiredCheckAliases();
+  assert.deepEqual(aliases.map(entry => entry.label), ["pr-policy", "pr-evidence", "source-validation", "artifact-preview"]);
   assert.ok(aliases.some((entry) => entry.aliases.includes("pr-policy")));
   assert.ok(aliases.some((entry) => entry.aliases.includes("pr-evidence")));
 }
@@ -76,12 +76,12 @@ function evidenceSnapshot(overrides = {}) {
     makeCheckRun("pr-policy", "completed", "failure", "2026-04-01T10:00:00Z", 1),
     makeCheckRun("pr-policy", "completed", "success", "2026-04-01T10:10:00Z", 2),
     makeCheckRun("source-validation", "in_progress", null, "2026-04-01T10:11:00Z", 3),
-    makeCheckRun("review", "completed", "success", "2026-04-01T10:12:00Z", 4),
+    makeCheckRun("artifact-preview", "completed", "success", "2026-04-01T10:12:00Z", 4),
   ];
   const summaries = mergeBatch.summarizeRequiredCheckRuns(runs, [
     ["pr-policy"],
     ["source-validation"],
-    ["review", "Skill Review & Optimize"],
+    ["artifact-preview"],
   ]);
 
   assert.deepStrictEqual(
@@ -124,8 +124,6 @@ function evidenceSnapshot(overrides = {}) {
 }
 
 {
-  const skippedReview = makeCheckRun("Skill Review / review", "completed", "skipped", "2026-04-01T10:00:00Z", 10);
-  const manualReview = makeCheckRun("Skill Review / manual-review-required", "completed", "success", "2026-04-01T10:01:00Z", 11);
   const headRefOid = "a".repeat(40);
   const lockfile = "skills/stageshow/package-lock.json";
   const hasSkillChanges = mergeBatch.isSkillContentRecord({
@@ -133,43 +131,12 @@ function evidenceSnapshot(overrides = {}) {
   });
   assert.equal(hasSkillChanges, true, "nested lockfiles are skill-tree changes");
   const pull = { hasSkillChanges, headRefOid };
-  const withoutAttestation = mergeBatch.getRequiredCheckAliases(
-    pull,
-    new Set(["b".repeat(40)]),
-  ).at(-1);
-  const withAttestation = mergeBatch.getRequiredCheckAliases(
-    pull,
-    new Set([headRefOid]),
-  ).at(-1);
-
-  assert.deepStrictEqual(
-    mergeBatch.summarizeRequiredCheckRuns([skippedReview], [withoutAttestation]).map((entry) => entry.state),
-    ["failed"],
-    "a skipped semantic review must never pass",
-  );
-  assert.deepStrictEqual(
-    mergeBatch.summarizeRequiredCheckRuns([skippedReview, manualReview], [withoutAttestation]).map((entry) => entry.state),
-    ["failed"],
-    "manual review must not count without an exact-head attestation",
-  );
-  assert.deepStrictEqual(
-    mergeBatch.summarizeRequiredCheckRuns([skippedReview, manualReview], [withAttestation]).map((entry) => entry.state),
-    ["success"],
-    "manual review may satisfy the check only after exact-head attestation",
-  );
-
-  const failedReview = makeCheckRun("Skill Review / review", "completed", "failure", "2026-04-01T10:02:00Z", 12);
-  assert.deepStrictEqual(
-    mergeBatch.summarizeRequiredCheckRuns([failedReview, manualReview], [withAttestation]).map((entry) => entry.state),
-    ["failed"],
-    "manual attestation must not override a real failed semantic review",
-  );
-  const skippedManual = makeCheckRun("Skill Review / manual-review-required", "completed", "skipped", "2026-04-01T10:03:00Z", 13);
-  assert.deepStrictEqual(
-    mergeBatch.summarizeRequiredCheckRuns([skippedReview, skippedManual], [withAttestation]).map((entry) => entry.state),
-    ["missing"],
-    "a skipped manual-review job must not pass",
-  );
+  for (const reviewed of [undefined, new Set(), new Set(["b".repeat(40)])]) {
+    assert.throws(() => mergeBatch.getRequiredCheckAliases(pull, reviewed),
+      { failureCode: "REVIEW_REQUIRED", message: /--reviewed-head/ });
+  }
+  assert.throws(() => mergeBatch.getRequiredCheckAliases({ ...pull, headRefOid: "abc" }, new Set(["abc"])), /--reviewed-head/);
+  assert.deepEqual(mergeBatch.getRequiredCheckAliases(pull, new Set([headRefOid])), mergeBatch.getRequiredCheckAliases());
 }
 
 {
@@ -1098,4 +1065,18 @@ test("mixed crossing rename bypasses authenticated stale review even with an int
   assert.equal((await run(HEAD_SHA)).merged, false);
   assert.equal(reuse.mock.callCount(), 0);
   assert.equal(save.mock.callCount(), 0);
+
+  // The skill-only path is eligible for receipts. Eligibility alone grants nothing.
+  records.splice(1);
+  const review = (heads) => isolated.mergePullRequest(repo, "owner/repo", 450, {
+    dryRun: true, reviewedHeads: heads,
+    approvalDependencies: approvalDependencies({
+      readRawChangeRecords: () => records,
+      classifyChangeRecords: () => ({ approvalSafe: true, requiresHumanReview: true }),
+      loadPullRequestDetails: () => continuationDetails,
+      listActionRequiredRuns: () => [],
+    }),
+  });
+  await assert.rejects(review([BASE_SHA]), { failureCode: "REVIEW_REQUIRED" });
+  assert.equal((await review([BASE_SHA, HEAD_SHA])).merged, false);
 });

@@ -40,23 +40,6 @@ class MaintainerSweepTest(unittest.TestCase):
         summary = sweep.summarize_pr_checks(pr)
         self.assertFalse(summary["ci_ready"])
 
-    def test_skill_review_manual_counts_as_ready_hint(self):
-        pr = {
-            "isDraft": False,
-            "mergeable": "MERGEABLE",
-            "statusCheckRollup": [
-                {"name": "pr-policy", "status": "COMPLETED", "conclusion": "SUCCESS"},
-                {"name": "pr-evidence", "status": "COMPLETED", "conclusion": "SUCCESS"},
-                {"name": "source-validation", "status": "COMPLETED", "conclusion": "SUCCESS"},
-                {"name": "artifact-preview", "status": "COMPLETED", "conclusion": "SUCCESS"},
-                {"name": "Skill Review / manual-review-required", "status": "COMPLETED", "conclusion": "SUCCESS"},
-            ],
-        }
-        summary = sweep.summarize_pr_checks(pr)
-        self.assertEqual(summary["skill_review"], "success")
-        self.assertTrue(summary["merge_ready_hint"])
-
-
     def test_summarize_changed_skills_blocking(self):
         summary = summarize_changed_skills(
             {
@@ -75,7 +58,7 @@ class MaintainerSweepTest(unittest.TestCase):
                 "number": 9,
                 "headRefOid": "a" * 40,
                 "mergeable": "CONFLICTING",
-                "summary": {"checks": {}, "skill_review": "missing", "merge_ready_hint": False},
+                "summary": {"checks": {}, "merge_ready_hint": False},
             },
         ]
         actions = sweep.build_next_actions(prs, None, [], {})
@@ -89,7 +72,6 @@ class MaintainerSweepTest(unittest.TestCase):
                 "mergeable": "MERGEABLE",
                 "summary": {
                     "checks": {name: "success" for name in sweep.REQUIRED_CI_CHECKS},
-                    "skill_review": "success",
                     "merge_ready_hint": True,
                 },
             },
@@ -110,9 +92,9 @@ class MaintainerSweepTest(unittest.TestCase):
             ({**ready,"pr-policy":"missing"},{},"investigate_missing_ci"),
             ({**ready,"pr-policy":"pending"},{},"wait_ci"),
             (ready,{"approval_runs":[{"id":1}]},"review_and_approve_workflows"),
-            (ready,{"manual":True},"review_exact_head"),
+            (ready,{"ready":True},"review_exact_head"),
         ]:
-            pr={"number":1,"headRefOid":"a"*40,"summary":{"checks":checks,"manual_review_required":extra.get("manual",False)},**extra}
+            pr={"number":1,"headRefOid":"a"*40,"summary":{"checks":checks,"merge_ready_hint":extra.get("ready",False)},**extra}
             self.assertEqual(sweep.build_next_actions([pr],None,[],{})[0]["action"],expected)
 
     def test_bounded_action_required_runs_stops_and_flags_truncation(self):

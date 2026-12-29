@@ -1,3 +1,4 @@
+import { t } from '../i18n/site';
 import { useState } from 'react';
 import { categoryGroups, categoryLabel, categoryScope } from '../utils/catalogCategories';
 
@@ -18,9 +19,9 @@ export function CategoryRail({ categories, stats, total, selected, onSelect }: {
     );
   };
   return <>
-    <p className="catalog-rail__label">Browse categories</p>
-    <label className="category-search">Find a category<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="Search categories" /></label>
-    <nav aria-label="Categories">
+    <p className="catalog-rail__label">{t('Browse categories')}</p>
+    <label className="category-search">{t('Find a category')}<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder={t('Search categories')} /></label>
+    <nav aria-label={t('Categories')}>
       {button('all')}
       {selected !== 'all' && <p className="category-selected">Selected: {categoryLabel(selected)}</p>}
       {query.trim()
@@ -28,9 +29,9 @@ export function CategoryRail({ categories, stats, total, selected, onSelect }: {
         : categoryGroups(categories).map((group) => {
           const count = group.categories.reduce((total, category) => total + (stats[category] || 0), 0);
           return (
-            <details key={group.name} open={group.categories.includes(selected) || undefined}>
-              <summary aria-label={`${group.name}, ${countLabel(count)}`}>
-                {group.name}<span>{count}</span>
+            <details key={t(group.name)} open={group.categories.includes(selected) || undefined}>
+              <summary aria-label={`${t(group.name)}, ${countLabel(count)}`}>
+                {t(group.name)}<span>{count}</span>
               </summary>
               {group.categories.map(button)}
             </details>
