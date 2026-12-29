@@ -598,7 +598,7 @@ test("a full-catalog transport and selection cannot cross into Codex", async () 
   assert.equal(error.data.reason, "not-found");
 });
 
-async function connectProduct(ip, clientInfo) {
+async function connectProduct(ip, clientInfo, environment = env) {
   let session;
   async function invoke(method, params = {}, notification = false) {
     const response = await worker.fetch(new Request("https://test/mcp", {
@@ -611,7 +611,7 @@ async function connectProduct(ip, clientInfo) {
       ...(method !== "DELETE" && { body: JSON.stringify({
         jsonrpc: "2.0", ...(notification ? {} : { id: 1 }), method, params,
       }) }),
-    }), env);
+    }), environment);
     return {
       response,
       data: [202, 204].includes(response.status) ? null : await response.json(),
@@ -1993,4 +1993,111 @@ test("catalog propagation stops on a concurrent deployment", async () => {
     /Worker changed during catalog propagation/);
   await assert.rejects(waitForCatalog("candidate", false, () => current, wait),
     /Candidate is not the active Worker/);
+});
+
+test("one private decision per external admission across both transports, including session exhaustion", async t => {
+  const day = Math.floor(Date.UTC(2026, 11, 28) / 86400000);
+  t.mock.method(Date, "now", () => day * 86400000 + 1000);
+  const local = bindWorker({ ASSETS: env.ASSETS, AAS_QUOTA: JSON.stringify({
+    connection: "postgresql://aas_admission:fixture@ep-test-pooler.c-2.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require",
+    key: "9".repeat(64), enableAt: (day - 2) * 86400000,
+  }) });
+  const ip = "192.0.2.232", options = { ip, env: local };
+  let verdict = 0, admissions = 0, failure = false, retry = false;
+  const observed = [];
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    const { query, params } = JSON.parse(init.body);
+    let code = 1;
+    if (query.includes(".admit(")) {
+      admissions++;
+      if (retry) {
+        retry = false;
+        throw Error("lost admission response");
+      }
+      code = verdict;
+    } else if (query.includes(".record_traffic(")) {
+      observed.push({ query, params });
+      if (failure) return new Response("sensitive diagnostic failure", { status: 503 });
+    }
+    return Response.json({ fields: [{ name: "n", dataTypeID: 23 }], rows: [[String(code)]] });
+  });
+  const check = (method, decision = "admitted") => {
+    assert.deepEqual(observed.shift(), {
+      query: "SELECT aas_quota_v2.record_traffic($1,$2,$3)",
+      params: [String(day), method, decision],
+    });
+  };
+  await modern("server/discover", {}, options);
+  local.AAS_TRAFFIC = "daily-v1";
+  await worker.fetch(new Request("https://test/health"), local);
+  await worker.fetch(new Request("https://test/mcp"), local);
+  await modern("ping", {}, { ...options, edit: h => h.delete("Mcp-Method") });
+  assert.equal(observed.length, 0);
+  assert.equal(admissions, 1);
+  retry = true;
+  await modern("server/discover", {}, options);
+  assert.equal(admissions, 3);
+  check("server/discover");
+  for (const [code, decision] of [[1, "global-day"], [2, "ip-day"], [3, "minute"], [4, "init-minute"], [7, "storage-day"]]) {
+    verdict = code;
+    const tool = code === 4;
+    const response = tool
+      ? await modern("tools/call", { name: "search_skills", arguments: { query: "private", startSelection: true } }, options)
+      : await modern("tools/list", {}, options);
+    assert.equal(response.response.status, 429);
+    assert.equal(response.data.scope, decision);
+    assert.equal(response.response.headers.get("retry-after"), decision.endsWith("-day") ? "86399" : "59");
+    check(tool ? "tools/call" : "tools/list", decision);
+  }
+  verdict = 6;
+  assert.equal((await modern("ping", {}, options)).response.status, 503);
+  assert.equal(observed.length, 0);
+  verdict = 0;
+  const client = await connectProduct(ip, { name: "private client", version: "private version" }, local);
+  check("initialize");
+  check("notifications/initialized");
+  await client.invoke("secret/private", { data: "private" });
+  check("other");
+  await client.invoke("notifications/private", {}, true);
+  check("other");
+  const selection = successfulPayload(await modern("tools/call", {
+    name: "search_skills", arguments: { query: "python", startSelection: true },
+  }, options)).selectionHandle;
+  check("tools/call");
+  local.SESSIONS.get("reviewed:selection:" + selection).count = 256;
+  const selected = await modern("tools/call", {
+    name: "get_skill", arguments: { id: "python-pro", selectionHandle: selection },
+  }, options);
+  assert.equal(selected.response.status, 429);
+  assert.equal(selected.data.scope, "session");
+  check("tools/call", "session");
+  local.SESSIONS.get("reviewed:" + client.session).count = 256;
+  assert.equal((await client.invoke("ping")).response.status, 429);
+  check("ping", "session");
+  assert.equal((await client.invoke("DELETE")).response.status, 204);
+  check("http-delete");
+  failure = true;
+  const tasks = [];
+  const background = { ...options, ctx: { waitUntil(task) { tasks.push(task); } } };
+  const ok = await modern("tools/list", {}, background);
+  assert.equal(ok.response.status, 200);
+  verdict = 3;
+  const denied = await modern("server/discover", {}, background);
+  assert.equal(denied.response.status, 429);
+  assert.equal(denied.data.scope, "minute");
+  assert.doesNotMatch(JSON.stringify(denied.data), /sensitive/);
+  await Promise.all(tasks);
+  assert.equal(tasks.length, 2);
+  check("tools/list");
+  check("server/discover", "minute");
+  const closed = { ...options, ctx: { waitUntil() { throw Error("context closed"); } } };
+  assert.equal((await modern("ping", {}, closed)).response.status, 429);
+  check("ping", "minute");
+  assert.equal(observed.length, 0);
+  // A local-only deployment must never wake Neon, even with the feature set.
+  const calls = admissions;
+  const offline = bindWorker({ ASSETS: env.ASSETS, AAS_TRAFFIC: "daily-v1" });
+  assert.equal((await modern("ping", {}, { env: offline })).response.status, 200);
+  assert.equal(admissions, calls);
+  assert.equal(observed.length, 0);
 });

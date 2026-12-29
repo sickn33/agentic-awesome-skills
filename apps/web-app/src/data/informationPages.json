@@ -243,14 +243,14 @@
     "title": "AAS Core privacy",
     "description": "What AAS Core sends to Cloudflare and Neon, when sessions and selection traces expire, and how the remote MCP service differs from local use.",
     "intro": "Privacy for the AAS Core remote preview.",
-    "lede": "Publisher: Niccolò Lucioli. Updated 21 December 2026. This notice covers the remote MCP service for Codex and ChatGPT. Local AAS bundles and the catalog website handle data separately.",
+    "lede": "Publisher: Niccolò Lucioli. Updated 29 December 2026. This notice covers the remote MCP service for Codex and ChatGPT. Local AAS bundles and the catalog website handle data separately.",
     "sections": [
       {
         "title": "Data your client sends",
         "body": "Your client sends MCP tool arguments to the Cloudflare-hosted service. These may include search queries, project goals, skill IDs, manifests and optional selection evidence. Do not send credentials, secrets or sensitive project information. The service cannot read your local filesystem or execute catalog scripts.",
         "links": [
           {
-            "label": "Remote service privacy notice of 21 December 2026",
+            "label": "Remote service privacy notice of 29 December 2026",
             "href": "https://aas-core.aas-core-remote.workers.dev/privacy"
           }
         ]
@@ -288,6 +288,11 @@
             "href": "https://neon.com/privacy-policy"
           }
         ]
+      },
+      {
+        "title": "MCP methods and rate limits",
+        "body": "With transport diagnostics enabled, a separate request to Neon sends only the UTC day, a fixed MCP method category and the admission or rate-limit decision. Unknown method names are grouped as other. The counter stores these three fields and a running total. The update excludes address tags, receipts, client names, request and session IDs, tool names, arguments and results. The next diagnostic update removes totals older than 30 UTC days.",
+        "links": []
       },
       {
         "title": "Counters and retention",

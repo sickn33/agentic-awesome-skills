@@ -22,6 +22,10 @@ it.each([
     expect(screen.getByText(/An MCP DELETE request/)).toHaveTextContent('An audited selection expires independently');
     expect(screen.getByText(/Neon Postgres in Frankfurt/)).toHaveTextContent('pseudonymous tag');
     expect(screen.getByText(/Neither query sends Neon/)).toHaveTextContent('selection evidence');
+    const diagnostics = screen.getByText(/With transport diagnostics enabled/);
+    expect(diagnostics).toHaveTextContent('only the UTC day, a fixed MCP method category and the admission or rate-limit decision');
+    expect(diagnostics).toHaveTextContent('excludes address tags, receipts, client names, request and session IDs, tool names, arguments and results');
+    expect(diagnostics).toHaveTextContent('30 UTC days');
     expect(screen.getByText(/Search codes group calls/)).toHaveTextContent('An empty search counts without its query');
     expect(screen.getByText(/midnight UTC/)).toHaveTextContent('30 days');
     expect(screen.getByRole('link', { name: /Remote service privacy notice/ })).toHaveAttribute('href',

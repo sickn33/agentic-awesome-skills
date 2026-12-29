@@ -2,6 +2,7 @@
 // evidence, raw addresses and bearer handles never enter the database.
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
+import { validTraffic } from "./traffic.mjs";
 import { neon, neonConfig } from "@neondatabase/serverless";
 
 const DAY = 86400000;
@@ -185,4 +186,14 @@ export async function admitNeon(config, guard, ipHash, flags) {
     action: daily ? "wait-until-reset" : "wait",
     message: "Request limit reached.",
   } };
+}
+
+// Separate from admission and tool receipts. Only three fixed-format fields,
+// no correlation key. Never retry an ambiguous increment or read its error.
+export async function recordTraffic(connection, day, method, decision) {
+  if (!Number.isSafeInteger(day) || !validTraffic(method, decision)) return;
+  const sql = neon(connection, {
+    arrayMode: true, fetchOptions: { redirect: "manual", signal: AbortSignal.timeout(1600) },
+  });
+  await sql`SELECT aas_quota_v2.record_traffic(${day},${method},${decision})`;
 }

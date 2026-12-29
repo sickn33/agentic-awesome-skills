@@ -230,7 +230,8 @@ at most 186 CU-hours. Measure network transfer separately.
 1. In a dedicated empty Free Extended database `neondb`, create a login named
    `aas_admission` with no elevated roles, table access or schema creation
    privileges. Run [quota.sql](quota.sql) once as the database owner. The
-   login needs only schema usage and execution of the two fixed functions.
+   login needs only schema usage and execution of the two quota functions
+   and, if enabled, the separate transport counter function below.
    Verify the grants and benchmark the intended workload in a separate
    synthetic project. Keep the owner connection out of the Worker.
 2. Use the same stable tag and successful dry run as for a normal deployment.
@@ -304,6 +305,57 @@ SELECT date '1970-01-01' + day AS utc_day, tool, outcome, code, calls,
        round(elapsed_ms::numeric / calls, 1) AS mean_ms
 FROM aas_quota_v2.daily_tools ORDER BY day DESC, tool, outcome;
 ```
+
+#### Private transport diagnostics
+
+With the external ledger active and `AAS_TRAFFIC` set to `daily-v1`, each
+outer MCP request with a definitive quota decision contributes at most one
+observation. This includes probes that actually use MCP. Health checks, HTTP
+validation failures, ambiguous admissions, internal handshakes, forwarded
+selection calls and database retries do not add observations. Session-mode
+and stateless traffic share the same totals. The local-only limiter never
+sends these diagnostics.
+
+The Worker maps methods to a fixed list before transmission. Other names
+become `other` and an HTTP DELETE becomes `http-delete`. One independent
+background increment sends the UTC day, method category and decision only.
+It carries no tag, ticket, IP, user agent, endpoint, tool name, arguments,
+request ID, session identifier or event timestamp. Only the running count is
+stored per combination (at most 98 rows per UTC day). Totals are private,
+cover 30 UTC days and are pruned on the next increment. Provider metadata
+and recovery history follow the policies described in the privacy notice.
+
+To enable this on an existing v2 deployment, check the free compute, storage
+and transfer headroom first. Run [traffic.sql](traffic.sql) once as the v2
+schema owner before deploying the Worker with the variable in
+`wrangler.jsonc`. Verify that only the owner and the restricted login can
+execute the function and the login cannot read or write the table directly.
+Do not rerun `quota.sql`, rebind credentials or change the quota schedule.
+There is one extra short Neon HTTP query per observed request, including
+denials. No new Durable Object calls, paid plans or logging services are
+required. Watch actual transfer and compute use. To stop counting, remove
+the variable and redeploy or roll back to the prior Worker on the same ledger.
+If retired permanently, remove the diagnostic data as owner so pruning does
+not depend on further traffic.
+
+Run as owner. Sum all cells for measured attempts, and all cells except
+`admitted` for application 429s. A `session` refusal has already passed
+admission and counts only once here. Include it with `admitted` to compare
+with the admission ledger. An admission can still fail during dispatch.
+Use the separate tool outcomes above to measure completed work.
+
+```sql
+SELECT date '1970-01-01' + day AS utc_day, method, decision, calls
+FROM aas_quota_v2.daily_traffic
+ORDER BY day DESC, method, decision;
+```
+
+The decisions cover the service request budget (`global-day`), estimated
+storage budget (`storage-day`), daily and minute address limits (`ip-day`,
+`minute`), shared session and selection starts (`init-minute`), and the
+per-session or selection ceiling (`session`). A missing write is never
+retried. Counts can be incomplete and exclude upstream refusals. Do not
+add tool throttles to these totals or infer unique users from them.
 
 #### Daily usage by endpoint
 
