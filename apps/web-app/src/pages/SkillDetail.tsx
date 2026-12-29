@@ -1,3 +1,5 @@
+import { localLink, t } from '../i18n/site';
+import { LocalProse } from '../i18n/LocalProse';
 import { SkillAnswer, SkillComparison } from '../utils/skillAnswers.js';
 import { categoryNeighbors, skillLinks } from '../utils/topicLinks.js';
 import bundleManifest from '../../../../data/editorial-bundles.json';
@@ -113,7 +115,7 @@ function SkillSectionJump() {
 
 function SkillContent({ id }: { id?: string }): React.ReactElement {
   const location = useLocation();
-  const backToCatalog = catalogReturnTo(location.state);
+  const backToCatalog = localLink(catalogReturnTo(location.state));
   const { skills, alternatives, stars, loading: contextLoading, error: catalogError, refreshSkills } = useSkills();
   const [content, setContent] = useState('');
   const [contentLoading, setContentLoading] = useState(true);
@@ -312,7 +314,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
             to={backToCatalog}
             className="mt-5 inline-flex items-center rounded-full border border-slate-300/80 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-teal-300 hover:text-teal-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-teal-500 dark:hover:text-teal-300"
           >
-            Back to Catalog
+            {t('Back to Catalog')}
           </Link>
         </div>
       </div>
@@ -359,18 +361,18 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
           className="group relative mb-5 inline-flex items-center text-sm font-medium text-slate-600 transition-colors hover:text-teal-600 dark:text-slate-300 dark:hover:text-teal-300"
         >
           <Icon name="arrowLeft" size={16} className="mr-1 h-4 w-4 transform transition-transform group-hover:-translate-x-1" />
-          Back to Catalog
+          {t('Back to Catalog')}
         </Link>
 
         <div className="skill-detail__summary">
           <div className="flex-1">
             <div className="skill-detail__meta">
-              <Link to={`/core/?category=${encodeURIComponent(skill.category)}`}
+              <Link to={localLink(`/core/?category=${encodeURIComponent(skill.category)}`)}
                 className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 hover:underline dark:bg-teal-900/50 dark:text-teal-300">
                 {categoryLabel(skill.category)}
               </Link>
               {skill.technologies?.map((technology) => (
-                <Link key={technology} className="text-xs underline underline-offset-4" to={`/core/?technology=${encodeURIComponent(technology)}`}>
+                <Link key={technology} className="text-xs underline underline-offset-4" to={localLink(`/core/?technology=${encodeURIComponent(technology)}`)}>
                   {technologyLabel(technology)}
                 </Link>
               ))}
@@ -391,7 +393,7 @@ function SkillContent({ id }: { id?: string }): React.ReactElement {
               </h1>
               <SkillStarButton skillId={skill.id} communityCount={communityCount} variant="compact" />
             </div>
-            <SkillAnswer skill={skill} />
+            <SkillAnswer skill={skill} t={t} description={<LocalProse text={skill.description} />} />
             {alternative && <p><Link className="mt-3 inline-block underline underline-offset-4" to={`/skill/${alternative.id}/`} state={catalogNavigationState(location)}>{alternative.label}</Link></p>}
             {example && (
               <Link className="mt-3 inline-block underline underline-offset-4" to={example.path}>{example.label}</Link>
