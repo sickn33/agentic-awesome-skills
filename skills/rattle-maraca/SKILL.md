@@ -28,7 +28,7 @@ Guide agents through initializing, dependency-resolving, building, formally prov
 
 - **`maraca` CLI (`v0.1.33+`)** installed locally via Homebrew (`brew install apenugon/tap/maraca`) or built from source (`cargo install --git https://github.com/apenugon/maraca --tag v0.1.33`).
 - A Rattle + AnTT toolchain configured locally (`MARACA_RATTLE_DIR` pointing to a locally bootstrapped `rattle` checkout for maximum trust, or an installed `maraca toolchain`).
-- Network access to `https://maraca.dev` is required only for remote registry lookups (`search`, `inspect`, `capabilities --remote`, `diff --remote`, `add`, `install`, `publish`). Local builds and audits work offline with `--frozen`.
+- Network access to `https://maraca.dev` is required for remote registry lookups (`search`, `inspect`, `capabilities --remote`, `diff --remote`, `add`, `install`, `publish`). Note: by default, non-JSON local commands (`new`, `init`, `shake`, `audit`) may check `https://maraca.dev` for CLI updates and cache the result in `~/.maraca/update_check.json`; set `MARACA_NO_UPDATE_CHECK=1` or pass `--frozen` to disable update checks and stay strictly offline.
 - Publishing (`maraca publish`) requires an authenticated token (`maraca login`) or GitHub Actions OIDC, and modifies public registry state; always ask for explicit user confirmation before publishing.
 
 ## How It Works
@@ -119,8 +119,8 @@ Illustrative expected result:
 User request: Verify all proofs in this Rattle library without touching the network or lockfile.
 Inputs: Local Rattle project containing `maraca.toml`, `maraca.lock`, and `src/lib.rt`, plus an active local Rattle + AnTT toolchain.
 Commands:
-  maraca shake --frozen
-  maraca audit --json
+  MARACA_NO_UPDATE_CHECK=1 maraca shake --frozen
+  MARACA_NO_UPDATE_CHECK=1 maraca audit --frozen --json
 Illustrative expected result:
   Exit code 0, verification certificate confirming all exported functions proved with 0 axioms and 0 holes, and JSON audit summary with no blocking issues.
 ```
@@ -135,6 +135,6 @@ Illustrative expected result:
 ## Safety and Side Effects
 
 - **Read-only commands (`--version`, `search`, `inspect`, `capabilities --remote`, `diff --remote`, `mcp --read-only`):** Make HTTPS GET requests to `https://maraca.dev` (unless offline) and do not modify project files.
-- **Local write commands (`new`, `init`, `add`, `shake`, `audit`):** Create or update `maraca.toml`, `maraca.lock`, and build artifacts under `target/` inside the workspace.
+- **Local write commands (`new`, `init`, `add`, `shake`, `audit`):** Create or update `maraca.toml`, `maraca.lock`, and build artifacts under `target/` inside the workspace (use `--frozen` to prevent lockfile updates and network access). Unless `MARACA_NO_UPDATE_CHECK=1` or `--frozen` is set, interactive local commands may write an update-check cache file at `~/.maraca/update_check.json`.
 - **External / system write commands (`publish`, `install`, `toolchain install`, `login`):** Write to `~/.maraca/` or `~/.local/bin/`, or upload source archives to the configured registry (`https://maraca.dev` by default). Always obtain explicit user confirmation before executing these commands and never log or commit registry tokens.
 - **MCP read-only mode:** When connecting `maraca` as a local MCP server for agent inspection, prefer `maraca mcp --read-only` so mutating tools remain disabled by default.
