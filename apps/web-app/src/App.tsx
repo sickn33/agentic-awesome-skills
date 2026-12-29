@@ -1,4 +1,8 @@
+import { t, localLink } from './i18n/site';
 import './Brand.css';
+import { ProseProvider } from './i18n/LocalProse';
+import { LanguagePicker } from './i18n/LanguagePicker';
+import { locales, parseRoute } from './i18n/locales.js';
 import { Suspense, lazy, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter as Router, Link, NavLink, Route, Routes, Navigate, useLocation, useNavigationType } from 'react-router';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -35,7 +39,8 @@ function CoreRoute(): React.ReactElement {
 }
 
 function PrimaryNavigation(): React.ReactElement {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const pathname = parseRoute(location.pathname)?.route || location.pathname;
   const entries = [
     { label: 'Core', href: '/aas-core/', active: pathname.startsWith('/aas-core') },
     { label: 'Catalog', href: '/core/', active: /^\/(core|directory|skill|topics)(\/|$)/.test(pathname) },
@@ -44,7 +49,7 @@ function PrimaryNavigation(): React.ReactElement {
     { label: 'Contribute', href: '/contribute/', active: /^\/(contribute|sponsors)(\/|$)/.test(pathname) },
     { label: 'Changelog', href: '/changelog/', active: pathname.startsWith('/changelog') },
   ];
-  return <nav className="app-nav" aria-label="Primary navigation">{entries.map((entry) => <Link key={entry.href} to={entry.href} aria-current={entry.active ? 'page' : undefined} className={`app-nav__link ${entry.active ? 'is-active' : ''}`}>{entry.label}</Link>)}</nav>;
+  return <nav className="app-nav" aria-label={t('Primary navigation')}>{entries.map((entry) => <Link key={entry.href} to={localLink(entry.href)} aria-current={entry.active ? 'page' : undefined} className={`app-nav__link ${entry.active ? 'is-active' : ''}`}>{t(entry.label)}</Link>)}</nav>;
 }
 
 const mobileLinks = [
@@ -89,7 +94,7 @@ function App(): React.ReactElement {
       <div className="app-shell min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)]">
         <header className="app-header">
           <div className="app-header__inner">
-            <Link to="/" className="brand-link" aria-label="Agentic Awesome Skills home">
+            <Link to={localLink('/')} className="brand-link" aria-label="Agentic Awesome Skills home">
               <img
                 src={logoSrc}
                 alt="AAS"
@@ -103,23 +108,24 @@ function App(): React.ReactElement {
             <PrimaryNavigation />
 
             <div className="app-header__actions">
+              <LanguagePicker />
               <a
                 href="https://github.com/sickn33/agentic-awesome-skills"
                 target="_blank"
                 rel="noreferrer"
-                className="github-link"
+                className="github-link" aria-label={t('View on GitHub')}
               >
                 <Icon name="github" size={19} weight="fill" />
-                <span>View on GitHub</span>
+                <span>{t('View on GitHub')}</span>
               </a>
 
               <details className="mobile-nav">
-                <summary aria-label="Open navigation">Menu</summary>
-                <nav aria-label="Mobile navigation">
+                <summary>{t('Menu')}</summary>
+                <nav aria-label={t('Mobile navigation')}>
                   {mobileLinks.map(([label, path]) => (
-                    <NavLink key={path} to={path} onClick={closeMenu}>{label}</NavLink>
+                    <NavLink key={path} to={localLink(path)} onClick={closeMenu}>{t(label)}</NavLink>
                   ))}
-                  <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer" onClick={closeMenu}>View on GitHub</a>
+                  <a href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noreferrer" onClick={closeMenu}>{t('View on GitHub')}</a>
                 </nav>
               </details>
             </div>
@@ -130,51 +136,60 @@ function App(): React.ReactElement {
           <PageStart />
           <Suspense
             fallback={
-              <div className="flex min-h-[40vh] items-center justify-center text-sm text-[var(--text-muted)]">
+              <div className="flex min-h-screen items-center justify-center text-sm text-[var(--text-muted)]">
                 Loading...
               </div>
             }
           >
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route element={<CatalogRouteProvider />}>
-                <Route path="/core" element={<Home />} />
-                <Route path="/directory" element={<SkillDirectory />} />
-                <Route path="/share" element={<SharedSelection />} />
-                <Route path="/topics/:slug" element={<TopicLanding />} />
-                <Route path="/skill/:id" element={<SkillDetail />} />
-              </Route>
-              <Route path="/research" element={<Research />} />
-              <Route path="/aas-core" element={<CoreRoute />} />
-              <Route path="/teams" element={<InformationPage />} />
-              <Route path="/contribute" element={<Contribute />} />
-              <Route path="/changelog" element={<Changelog />} />
-              <Route path="/sponsors" element={<Sponsors />} />
-              <Route path="/trust" element={<InformationPage />} />
-              <Route path="/plugins" element={<Plugins />} />
-              <Route path="/plugins/aas-core" element={<InformationPage />} />
-              <Route path="/plugins/aas-core/privacy" element={<InformationPage />} />
-              <Route path="/plugins/aas-core/terms" element={<InformationPage />} />
-              <Route path="/plugins/aas-core/support" element={<InformationPage />} />
-              <Route path="/docs" element={<Docs />} />
-              <Route path="/docs/:slug" element={<Docs />} />
-              <Route path="/workbench" element={<Workbench />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <ProseProvider>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                {locales.map(code => <Route key={code} path={'/' + code.toLowerCase()}>
+                  <Route index element={<Landing />} />
+                  <Route element={<CatalogRouteProvider />}><Route path="core" element={<Home />} /></Route>
+                  <Route path="plugins" element={<Plugins />} />
+                  <Route path="docs" element={<Docs />} />
+                  <Route path="aas-core" element={<CoreRoute />} />
+                </Route>)}
+                <Route element={<CatalogRouteProvider />}>
+                  <Route path="/core" element={<Home />} />
+                  <Route path="/directory" element={<SkillDirectory />} />
+                  <Route path="/share" element={<SharedSelection />} />
+                  <Route path="/topics/:slug" element={<TopicLanding />} />
+                  <Route path="/skill/:id" element={<SkillDetail />} />
+                </Route>
+                <Route path="/research" element={<Research />} />
+                <Route path="/aas-core" element={<CoreRoute />} />
+                <Route path="/teams" element={<InformationPage />} />
+                <Route path="/contribute" element={<Contribute />} />
+                <Route path="/changelog" element={<Changelog />} />
+                <Route path="/sponsors" element={<Sponsors />} />
+                <Route path="/trust" element={<InformationPage />} />
+                <Route path="/plugins" element={<Plugins />} />
+                <Route path="/plugins/aas-core" element={<InformationPage />} />
+                <Route path="/plugins/aas-core/privacy" element={<InformationPage />} />
+                <Route path="/plugins/aas-core/terms" element={<InformationPage />} />
+                <Route path="/plugins/aas-core/support" element={<InformationPage />} />
+                <Route path="/docs" element={<Docs />} />
+                <Route path="/docs/:slug" element={<Docs />} />
+                <Route path="/workbench" element={<Workbench />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </ProseProvider>
           </Suspense>
         </main>
 
         <footer className="app-footer">
-          <p>Independent, community-curated project. Review skills before use.</p>
-          <nav aria-label="Footer navigation">
-            <Link to="/aas-core/">AAS Core</Link><Link to="/core/">Skill catalog</Link><Link to="/directory/">All skills A–Z</Link>
-            <Link to="/docs/">Guides</Link>
-            <Link to="/sponsors/">Sponsors</Link><Link to="/contribute/">Contribute</Link><Link to="/research/">Research</Link><Link to="/changelog/">Changelog</Link>
-            <Link to="/trust/">Trust & transparency</Link>
-            <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md">Privacy</a>
-            <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/TERMS.md">Terms</a>
-            <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/SECURITY.md">Security</a>
-            <a href="https://github.com/sickn33/agentic-awesome-skills#contributing" target="_blank" rel="noreferrer">Project & contributions</a>
+          <p>{t('Independent, community-curated project. Review skills before use.')}</p>
+          <nav aria-label={t('Footer navigation')}>
+            <Link to={localLink('/aas-core/')}>AAS Core</Link><Link to={localLink('/core/')}>{t('Skill catalog')}</Link><Link to="/directory/">{t('All skills A–Z')}</Link>
+            <Link to={localLink('/docs/')}>{t('Guides')}</Link>
+            <Link to="/sponsors/">{t('Sponsors')}</Link><Link to="/contribute/">{t('Contribute')}</Link><Link to="/research/">{t('Research')}</Link><Link to="/changelog/">{t('Changelog')}</Link>
+            <Link to="/trust/">{t('Trust & transparency')}</Link>
+            <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/PRIVACY.md">{t('Privacy')}</a>
+            <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/TERMS.md">{t('Terms')}</a>
+            <a href="https://github.com/sickn33/agentic-awesome-skills/blob/main/SECURITY.md">{t('Security')}</a>
+            <a href="https://github.com/sickn33/agentic-awesome-skills#contributing" target="_blank" rel="noreferrer">{t('Project & contributions')}</a>
           </nav>
         </footer>
       </div>

@@ -182,7 +182,6 @@ for (const workflowPath of [
   ".github/workflows/ci.yml",
   ".github/workflows/codeql.yml",
   ".github/workflows/dependency-review.yml",
-  ".github/workflows/skill-review.yml",
   ".github/workflows/aas-agent-first-preview.yml",
   ".github/workflows/actionlint.yml",
 ]) {
@@ -303,96 +302,6 @@ const decisionModule = fs.readFileSync(
   "utf8",
 );
 assert.match(decisionModule, /untrusted_advisory: true/);
-
-const skillReviewWorkflow = fs.readFileSync(
-  path.resolve(__dirname, "..", "..", "..", ".github", "workflows", "skill-review.yml"),
-  "utf8",
-);
-assert.match(skillReviewWorkflow, /^permissions:\n  contents: read$/m);
-assert.match(skillReviewWorkflow, /^  review-attempt:$/m);
-assert.match(skillReviewWorkflow, /^  review:$/m);
-assert.match(skillReviewWorkflow, /^  manual-review-required:$/m);
-assert.doesNotMatch(skillReviewWorkflow, /^  missing-review-credentials:$/m);
-assert.match(
-  skillReviewWorkflow,
-  /needs\.review-attempt\.outputs\.outcome != 'reviewed'/,
-  "every non-passing Tessl outcome must route to exact-head manual review",
-);
-assert.match(skillReviewWorkflow, /paths:\s*\n\s+- 'skills\/\*\*'\s*\n\s+- 'plugins\/\*\*\/skills\/\*\*'/);
-assert.match(skillReviewWorkflow, /steps\.plan\.outputs\.requires-manual != 'true'/);
-assert.match(skillReviewWorkflow, /REQUIRES_MANUAL: \$\{\{ steps\.plan\.outputs\.requires-manual \}\}/);
-assert.match(skillReviewWorkflow, /result=manual/);
-assert.match(skillReviewWorkflow, /needs\.review-state\.outputs\.configured != 'true'/);
-assert.match(skillReviewWorkflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
-assert.match(skillReviewWorkflow, /review_changed_skills\.cjs --plan/);
-assert.match(
-  skillReviewWorkflow,
-  /timeout --signal=TERM --kill-after=30s 10m node \.\.\/trusted-base\/tools\/scripts\/review_changed_skills\.cjs/,
-  "Tessl review must time out into the exact-head manual-review path instead of blocking indefinitely",
-);
-assert.match(skillReviewWorkflow, /actions\/cache\/restore@[0-9a-f]{40}/);
-assert.match(skillReviewWorkflow, /actions\/cache\/save@[0-9a-f]{40}/);
-assert.match(skillReviewWorkflow, /tessl-review-v2-\$\{\{ steps\.plan\.outputs\.fingerprint \}\}/);
-assert.match(skillReviewWorkflow, /steps\.review-cache\.outputs\.cache-hit != 'true'/);
-assert.match(skillReviewWorkflow, /needs\.review-attempt\.outputs\.outcome == 'reviewed'/);
-assert.doesNotMatch(skillReviewWorkflow, /pull_request_target:/);
-assert.doesNotMatch(skillReviewWorkflow, /(?:contents|pull-requests|actions): write/);
-
-function assertTrustedReviewCheckout(workflow) {
-  const attempt = workflow.jobs["review-attempt"];
-  assert.deepEqual(workflow.permissions, { contents: "read" });
-  assert.deepEqual(attempt.permissions, { contents: "read" });
-  for (const job of Object.values(workflow.jobs)) {
-    if (job.permissions) assert.deepEqual(job.permissions, { contents: "read" });
-    for (const step of job.steps) {
-      if (step.uses) assert.match(step.uses, /@[a-f0-9]{40}$/);
-    }
-  }
-  const checkouts = attempt.steps.filter(step => step.uses?.startsWith("actions/checkout@"));
-  assert.deepEqual(checkouts.map(step => step.with), [
-    {
-      ref: '${{ github.event.pull_request.head.sha }}',
-      path: "pr-content",
-      "fetch-depth": 0,
-      filter: "blob:none",
-      "persist-credentials": false,
-    },
-    {
-      ref: '${{ github.event.pull_request.base.sha }}',
-      path: "trusted-base",
-      "fetch-depth": 1,
-      "persist-credentials": false,
-      "sparse-checkout-cone-mode": false,
-      "sparse-checkout": "/tools/\n/package.json\n/package-lock.json\n/README.md\n",
-    },
-  ]);
-  for (const id of ["plan", "tessl-review"]) {
-    const step = attempt.steps.find(step => step.id === id);
-    assert.equal(step["working-directory"], "pr-content");
-    assert.match(step.run, /\bnode \.\.\/trusted-base\/tools\/scripts\/review_changed_skills\.cjs/);
-    assert.equal(step.env.BASE_SHA, checkouts[1].with.ref);
-    assert.equal(step.env.HEAD_SHA, checkouts[0].with.ref);
-  }
-}
-
-test("skill review runs pinned read-only actions and resolves tooling from the sparse protected base", () => {
-  assertTrustedReviewCheckout(yaml.parse(skillReviewWorkflow));
-});
-
-test("skill review contract rejects PR-controlled tooling, broad checkout and mutable actions", () => {
-  for (const mutate of [
-    ({ steps }) => { steps[1].with.ref = steps[0].with.ref; },
-    ({ steps }) => { steps[1].with.path = "pr-content/trusted-base"; },
-    ({ steps }) => { delete steps[1].with["sparse-checkout"]; },
-    ({ steps }) => { steps[1].uses = "actions/checkout@v5"; },
-    ({ steps }) => { steps.find(step => step.id === "plan").run = "node tools/scripts/review_changed_skills.cjs --plan"; },
-    attempt => { attempt.permissions.contents = "write"; },
-  ]) {
-    const workflow = yaml.parse(skillReviewWorkflow);
-    mutate(workflow.jobs["review-attempt"]);
-    assert.throws(() => assertTrustedReviewCheckout(workflow), assert.AssertionError);
-  }
-});
 
 const skillOnly = classifyChangedFiles(["skills/example/SKILL.md"], contract);
 assert.deepStrictEqual(skillOnly.categories, ["skill"]);
@@ -747,52 +656,8 @@ for (const guide of ["docs/users/codex-cli-skills.md", "docs/users/claude-code-s
   assert.ok(releaseManaged.includes(guide), `${guide} must be included in release staging`);
 }
 
-// Execute the actual workflow resolver: failed bootstrap cannot be a passing review.
-{
-  const YAML = require('yaml');
-  const { spawnSync } = require('node:child_process');
-  const os = require('node:os');
-  const workflow = YAML.parse(skillReviewWorkflow);
-  const steps = workflow.jobs['review-attempt'].steps;
-  const setup = steps.find((step) => step.id === 'tessl-setup');
-  const review = steps.find((step) => step.id === 'tessl-review');
-  const resolver = steps.find((step) => step.id === 'outcome');
-  assert.strictEqual(setup['timeout-minutes'], 2);
-  assert.strictEqual(setup['continue-on-error'], true);
-  assert.match(review.if, /steps\.tessl-setup\.outcome == 'success'/);
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aas-review-outcome-'));
-  const output = path.join(directory, 'output');
-  try {
-    for (const [setupOutcome, result, cache, expected] of [
-      ['failure', 'reviewed', 'false', 'manual'],
-      ['cancelled', 'reviewed', 'false', 'manual'],
-      ['success', 'manual', 'false', 'manual'],
-      ['success', 'reviewed', 'false', 'reviewed'],
-      ['skipped', '', 'true', 'reviewed'],
-    ]) {
-      fs.writeFileSync(output, '');
-      const run = spawnSync('bash', ['-c', resolver.run], {
-        encoding: 'utf8',
-        env: { ...process.env, GITHUB_OUTPUT: output, REQUIRES_MANUAL: 'false',
-          HAS_SKILLS: 'true', CACHE_HIT: cache, SETUP_OUTCOME: setupOutcome, TESSL_RESULT: result },
-      });
-      assert.strictEqual(run.status, 0, run.stderr);
-      assert.strictEqual(fs.readFileSync(output, 'utf8').trim(), `outcome=${expected}`);
-    }
-    // No setup and no trustworthy result must fail closed, not invent a pass.
-    const unresolved = spawnSync('bash', ['-c', resolver.run], {
-      encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: output,
-        REQUIRES_MANUAL: 'false', HAS_SKILLS: 'true', CACHE_HIT: 'false',
-        SETUP_OUTCOME: '', TESSL_RESULT: '' },
-    });
-    assert.notStrictEqual(unresolved.status, 0);
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
-}
-
-test("review and hygiene retain full history without fetching historical blobs", () => {
-  for (const [file, job] of [["skill-review", "review-attempt"], ["repo-hygiene", "source-health"]]) {
+test("hygiene retains full history without fetching historical blobs", () => {
+  for (const [file, job] of [["repo-hygiene", "source-health"]]) {
     const workflow = yaml.parse(fs.readFileSync(path.resolve(__dirname, "../../../.github/workflows", file + ".yml"), "utf8"));
     const checkout = workflow.jobs[job].steps.find(step => step.uses?.startsWith("actions/checkout@"));
     assert.strictEqual(checkout.with["fetch-depth"], 0);

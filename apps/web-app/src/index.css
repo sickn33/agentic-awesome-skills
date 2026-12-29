@@ -2999,3 +2999,6 @@ samp {
   .skill-comparison :is(th, td) { padding: .25rem .4rem; border: 0; }
   .skill-comparison td:not(:nth-child(2))::before { content: attr(data-label) " · "; font-weight: 600; }
 }
+
+.skill-detail .markdown-body a { text-decoration: underline; text-underline-offset: .18em; }
+.skill-detail .markdown-body [role="region"] table { overflow: visible; display: table; }
