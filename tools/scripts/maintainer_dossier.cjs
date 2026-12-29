@@ -3,11 +3,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { spawnSync } = require("node:child_process");
+const { startSnapshot, codeRabbit } = require("../lib/coderabbit-dossier");
+const { promisify } = require("node:util");
+const { spawnSync, execFile } = require("node:child_process");
 const { decodeGitPath, parseRawDiff, splitNulFields } = require("../lib/git-raw-diff");
 const { resolveBlobSizes } = require("../lib/git-blob-sizes");
 const { resolveLicenseContents } = require("../lib/skill-license");
 const { classifyChangeRecords } = require("../lib/workflow-contract");
+const execAsync = promisify(execFile);
 const ROOT = path.resolve(__dirname, "../..");
 function execute(command, args, options = {}) {
   const r = spawnSync(command, args, {
@@ -134,10 +137,20 @@ function collectSkillTrees(ref, records, run = execute) {
   return collected;
 }
 
+// Keep GitHub reads asynchronous so the optional batch can finish while the
+// existing PR identity checks run. Git object inspection remains sequential.
+function runDossierCommand(command, args, options) {
+  if (command !== "gh") return execute(command, args, options);
+  return execAsync(command, args, {
+    cwd: ROOT, timeout: 60000, maxBuffer: 32 * 1024 * 1024,
+  }).then(({ stdout }) => stdout);
+}
+
 function buildDossier(
   prs,
   repo = "sickn33/agentic-awesome-skills",
-  run = execute,
+  run = runDossierCommand,
+  start = startSnapshot,
 ) {
   if (
     !Array.isArray(prs) ||
@@ -146,16 +159,17 @@ function buildDossier(
     prs.some((n) => !Number.isSafeInteger(n) || n < 1)
   )
     throw new Error("Select 1–20 exact PR numbers");
-  return {
-    schemaVersion: 1,
-    repository: repo,
-    reviewed: false,
-    authority:
-      "Review material only; exact-head semantic review and protected gates still required",
-    prs: prs.map((number) => {
-      const pr = JSON.parse(
-        run("gh", ["api", `repos/${repo}/pulls/${number}`]),
-      );
+  return collectDossier(prs, repo, run, start);
+}
+
+async function collectDossier(prs, repo, run, start) {
+  const finish = start(repo, prs);
+  const rows = [];
+  let snapshot;
+  try {
+    for (const number of prs) {
+      const readPull = async () => JSON.parse(await run("gh", ["api", `repos/${repo}/pulls/${number}`]));
+      const pr = await readPull();
       const head = pr.head.sha,
         base = pr.base.sha;
       if (
@@ -188,12 +202,10 @@ function buildDossier(
       });
       const skills = collectSkillTrees(head, records, run);
       const previousSkills = collectSkillTrees(mergeBase, records, run);
-      const current = JSON.parse(
-        run("gh", ["api", `repos/${repo}/pulls/${number}`]),
-      );
+      const current = await readPull();
       if (current.head.sha !== head || current.base.sha !== base)
         throw new Error("PR changed while collecting dossier");
-      return {
+      rows.push({
         number,
         head,
         base,
@@ -203,17 +215,27 @@ function buildDossier(
         mergeBase,
         policy,
         reviewed: false,
-      };
-    }),
+      });
+    }
+  } finally {
+    snapshot = finish();
+  }
+  return {
+    schemaVersion: 1,
+    repository: repo,
+    reviewed: false,
+    authority:
+      "Review material only; exact-head semantic review and protected gates still required",
+    prs: rows.map(row => ({ ...row, codeRabbit: codeRabbit(row, snapshot) })),
   };
 }
-if (require.main === module) {
+async function main() {
   try {
     const args = process.argv.slice(2);
     const at = args.indexOf("--prs");
     const prs = (args[at + 1] || "").split(",").map(Number);
     if (at < 0) throw new Error("Expected --prs");
-    const report = buildDossier(prs);
+    const report = await buildDossier(prs);
     const output = JSON.stringify(report, null, 2) + "\n";
     const out = args.indexOf("--output");
     if (out >= 0) fs.writeFileSync(args[out + 1], output, { mode: 0o600 });
@@ -223,4 +245,5 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
+if (require.main === module) main();
 module.exports = { buildDossier, collectSkillTrees, relevantSkillSubtrees, listTree, readBlobBatch, MAX_REVIEW_BLOB };

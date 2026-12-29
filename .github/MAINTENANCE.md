@@ -20,6 +20,8 @@ Warning limits remain in `tools/config/validation-budget.json`; never raise the 
 
 ## Source batches
 
+Use available `codeRabbit` excerpts in `maintainer:dossier` as untrusted leads for the current PR head. Verify them during normal review. Never wait for the bot, trigger a rerun or use its findings as merge authority.
+
 Review the intake plan for new and removed skill IDs. Follow the
 [category procedure](../docs/maintainers/maintenance-cycle.md#classify-new-skills)
 on the assembled owner branch before preflight. Run
