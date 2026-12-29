@@ -1,3 +1,5 @@
+import { parseRoute } from '../i18n/locales.js';
+
 interface CatalogLocation {
   pathname: string;
   search: string;
@@ -12,6 +14,6 @@ export function catalogReturnTo(state: unknown): string {
 }
 
 export function catalogNavigationState(location: CatalogLocation): { catalogReturnTo: string } {
-  return { catalogReturnTo: /^\/core\/?$/.test(location.pathname)
-    ? `${location.pathname}${location.search}` : catalogReturnTo(location.state) };
+  return { catalogReturnTo: parseRoute(location.pathname)?.route === '/core/'
+    ? `${location.pathname.endsWith('/') ? '/core/' : '/core'}${location.search}` : catalogReturnTo(location.state) };
 }

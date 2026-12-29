@@ -18,6 +18,8 @@ These examples cover different decisions. Read the [skill files and requirements
 
 If you have a draft and it sounds generic, try [avoid-ai-writing](https://aaskills.tech/skill/avoid-ai-writing/). Ask for a line edit that preserves the facts, qualifications and voice. Use [copywriting](https://aaskills.tech/skill/copywriting/) when you still need to decide what to promise and how to ask readers to act. For a series of posts in a consistent brand voice, inspect [content-creator](https://aaskills.tech/skill/content-creator/) with approved examples.
 
+For a Chinese draft, compare [de-ai-writer](https://aaskills.tech/skill/de-ai-writer/) with the general editing pass. Give both the same approved facts. For example, “本次工作坊将全方位赋能团队，助力高效协作” promises a broad benefit. If the brief confirms a 45-minute class and one dashboard per team, a verifiable version is “每个团队将在 45 分钟内完成一个仪表板。” Check that the unit is still a team and the time is still 45 minutes. Treat any style score as an editing cue. It cannot establish authorship.
+
 Suppose the draft says “Our innovative, next-generation workshop empowers teams to unlock actionable insights.” The brief confirms a 45-minute class in which each participant builds a dashboard. A more concrete opening is “Build a dashboard in 45 minutes with your team.” If the brief does not confirm the duration, ask the author before including it.
 
 > Mark wording that hides what the reader will actually do. Rewrite the first two sentences using only the supplied brief. Highlight every number and promise so I can check it against the original.
@@ -41,6 +43,18 @@ A useful answer should identify that the 40 clicks may include retries. The 12 c
 | A visitor clicks twice and books one seat | Two clicks but only one confirmed booking |
 
 Before reporting a conversion rate, check whether you can attribute confirmed bookings to the same eligible visits in the same time window. Without that link, report the counts separately.
+
+## Why is a signup page missing from search?
+
+Start with one public URL and one query. Compare the HTTP response, the initial HTML, the rendered page and the search engine’s most recent inspection. Record the date of each observation.
+
+| Observation | Next check | Evidence to keep |
+| --- | --- | --- |
+| The engine knows the URL but has no crawl date | Use [seo-sitemap](https://aaskills.tech/skill/seo-sitemap/) to compare the submitted URL with links from related guides. | The sitemap entry, referring page and exact destination |
+| The response is 200 but the canonical points elsewhere | Use [seo-technical](https://aaskills.tech/skill/seo-technical/) to compare the intended destination with the canonical selected by the engine. | Both URLs and the reason each page exists |
+| The page is indexed but the query asks about eligibility | Use [seo-content-auditor](https://aaskills.tech/skill/seo-content-auditor/) to check whether the page answers who can join. | A passage from the page and the approved eligibility rules |
+
+For example, a workshop open only to students should state that condition before the signup button. A page can answer that question perfectly and still have no recorded impressions. Check the reporting period and query coverage before revising it again.
 
 ## When should I change the copy?
 

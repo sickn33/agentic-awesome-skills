@@ -1,13 +1,15 @@
+import './locale-data.js';
+import { alternates, locales, localizedPath, pageCopy, parseRoute, routes, schema, translate } from '../src/i18n/locales.js';
 import { SkillAnswer, SkillComparison } from '../src/utils/skillAnswers.js';
 import { skillGraph } from './skill-graph.js';
-import { relatedTopics, siblingTopics, curatedSkills as getCuratedSkillsForLandingPage, packLinks, skillLinks } from '../src/utils/topicLinks.js';
+import { categoryNeighbors, relatedTopics, siblingTopics, curatedSkills as getCuratedSkillsForLandingPage, packLinks, skillLinks } from '../src/utils/topicLinks.js';
 import { catalogMetadata, guideTitle, informationMetadata } from '../src/utils/pageMetadata.js';
 import { buildSimilarSkills, relatedTask } from '../src/utils/similarSkills.js';
 import { webSkillSources } from './web-skill-sources.js';
 import { CoreComparison } from '../src/utils/coreComparison.js';
 import { buildResearchRoute } from './research.js';
 import { guideSkillId, skillCatalogId, skillSourcePath } from '../src/utils/releaseLinks.js';
-import { buildSkillDescription, exampleForSkill } from '../src/utils/skillDescription.js';
+import { skillPageSchema, buildSkillDescription, exampleForSkill } from '../src/utils/skillDescription.js';
 import { buildFaqItems } from '../src/utils/catalogFaq.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -214,6 +216,10 @@ function buildHomeFallback({ landingPages, siteBaseUrl, skills }) {
   const links = [
     { href: routeToUrl('/directory', siteBaseUrl), label: 'Browse all skills A–Z' },
     { href: routeToUrl('/docs/choosing-agent-skills', siteBaseUrl), label: 'Compare a few candidates' },
+    { href: routeToUrl('/docs/marketing-skills', siteBaseUrl), label: 'Choose a writing skill or diagnose a signup problem' },
+    { href: routeToUrl('/docs/nextjs-app-router-code-review', siteBaseUrl), label: 'Review a Next.js route and its cache behavior' },
+    { href: routeToUrl('/docs/walkthrough', siteBaseUrl), label: 'Follow a setup walkthrough' },
+    { href: routeToUrl('/docs/faq', siteBaseUrl), label: 'Check installation and usage questions' },
     { href: routeToUrl('/research', siteBaseUrl), label: 'See catalog statistics and methods' },
     { href: routeToUrl('/workbench', siteBaseUrl), label: 'Review an AAS stack and plan' },
     { href: routeToUrl('/plugins', siteBaseUrl), label: 'Compare specialized plugin packs' },
@@ -284,7 +290,7 @@ function buildTopicFallback({ page, landingPages, curatedSkills, siteBaseUrl, ed
   ].join('');
 }
 
-async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, comparisons, editorialBundles }, renderSkillBody) {
+async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, comparisons, neighbors, editorialBundles }, renderSkillBody) {
   const relatedLinks = relatedTopics(landingPages, skill).map((page) => ({
     href: routeToUrl(`/topics/${encodeURIComponent(page.slug)}`, siteBaseUrl),
     label: page.h1,
@@ -296,6 +302,8 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
   const markdown = await fs.promises.readFile(sourcePath, 'utf8');
   const catalog = reviewedTargets(skill.id, skillMap);
   const alternative = relatedTask(skill.id, skillMap);
+  const adjacent = (neighbors.get(skill.id) || []).filter(id => id !== alternative?.id
+    && !catalog.has(id) && !comparisons.get(skill.id).some(item => item.id === id));
   const example = exampleForSkill(skill.id);
   const comparison = renderToStaticMarkup(createElement(SkillComparison, {
     skill, alternatives: comparisons.get(skill.id),
@@ -316,6 +324,10 @@ async function buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, 
         ? [{ href: new URL(example.path.slice(1), siteBaseUrl.replace(/\/+$/, '') + '/').href, label: example.label }]
         : []),
       ...relatedLinks,
+      ...adjacent.map(id => ({
+        href: routeToUrl('/skill/' + encodeURIComponent(id), siteBaseUrl),
+        label: 'In this category A–Z · @' + id,
+      })),
     ],
   }).replace('</main>', () => `<article class="markdown-body">${body}</article>${comparison}</main>`);
 }
@@ -506,8 +518,6 @@ function buildHomeMeta({ catalogCount, imageUrl, canonicalUrl }) {
 
 export function buildSkillMeta({ skill, imageUrl, canonicalUrl }) {
   const safeName = safeText(skill.name) || 'Unnamed skill';
-  const safeCategory = safeText(skill.category) || 'Tools';
-  const safeSource = safeText(skill.source) || 'community contributors';
   const title = `${safeName} | ${SITE_NAME}`;
   const description = buildSkillDescription(skill);
 
@@ -519,32 +529,7 @@ export function buildSkillMeta({ skill, imageUrl, canonicalUrl }) {
     ogDescription: description,
     ogImage: imageUrl,
     twitterCard: 'summary',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      '@id': canonicalUrl,
-      name: `@${safeName}`,
-      applicationCategory: safeCategory,
-      description,
-      url: canonicalUrl,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
-      },
-      provider: {
-        '@type': 'Organization',
-        name: SITE_NAME,
-      },
-      keywords: [safeCategory, safeSource],
-      inLanguage: 'en',
-      operatingSystem: 'Cross-platform',
-      isPartOf: {
-        '@type': 'CollectionPage',
-        name: SITE_NAME,
-      },
-    },
+    jsonLd: skillPageSchema(skill, canonicalUrl),
   };
 }
 
@@ -847,7 +832,15 @@ export function compileSkillTemplate(template) {
 async function writePrerenderedRoute(routePath, template, meta, fallbackHtml = '') {
   const filePath = routeToFilePath(routePath);
   const html = typeof template === 'function' ? template(meta) : applySeoMeta(template, meta);
-  const rendered = setRootFallback(html, fallbackHtml);
+  const page = parseRoute(routePath);
+  let rendered = setRootFallback(html, fallbackHtml);
+  if (page) {
+    const base = meta.canonicalUrl.slice(0, -localizedPath(page.locale, page.route).length);
+    const links = alternates(page.route).map(([lang, route]) =>
+      `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(routeToUrl(route, base))}" />`);
+    rendered = rendered.replace('<html lang="en"', `<html lang="${page.locale}"`)
+      .replace('</head>', () => links.join('\n') + '\n</head>');
+  }
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
   await fs.promises.writeFile(filePath, rendered, 'utf-8');
 }
@@ -976,6 +969,25 @@ async function main() {
   await writePrerenderedRoute('/', template, landingMeta, buildLandingFallback({ siteBaseUrl, catalogCount: skills.length }));
 
 
+  // Constant work per language. Never translate or duplicate the skill tree here.
+  const navigation = ['Overview', 'Catalog', 'Packs', 'Docs', 'AAS Core'];
+  for (const locale of locales) {
+    const links = routes.map((route, i) => ({
+      href: routeToUrl(localizedPath(locale, route), siteBaseUrl),
+      label: translate(locale, navigation[i]),
+    }));
+    for (const route of routes) {
+      const path = localizedPath(locale, route);
+      const url = routeToUrl(path, siteBaseUrl);
+      const { title, description, heading, subheading, detail } = pageCopy(locale, route, skills.length);
+      const copy = [description, detail, ...(route === '/' ? [projectIdentity.description, projectIdentity.licenseSummary, projectIdentity.nextStep].map(text => translate(locale, text)) : [])];
+      await writePrerenderedRoute(path, template, {
+        title, description, canonicalUrl: url, ogImage: socialImage,
+        jsonLd: [schema(locale, title, description, url)],
+      }, `<main data-prerender-fallback="true"><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(copy[0])}</p><h2>${escapeHtml(subheading)}</h2>${copy.slice(1).map(text => '<p>' + escapeHtml(text) + '</p>').join('')}<nav>${buildStaticLinkList(links)}</nav></main>`);
+    }
+  }
+
   const homeCanonical = routeToUrl('/core', siteBaseUrl);
   const homeMeta = buildHomeMeta({
     catalogCount: skills.length,
@@ -1072,6 +1084,7 @@ async function main() {
     );
   }
 
+  const neighbors = categoryNeighbors(skills);
   const comparisons = new Map(skills.map(skill => [
     skill.id, findSimilar(skill.id, reviewedTargets(skill.id, skillMap)),
   ]));
@@ -1098,9 +1111,21 @@ async function main() {
     });
     await writePrerenderedRoute(
       skillRoute,
-      skillTemplate,
+      meta => {
+        // Keep the initial detail independent of the full search index.
+        const ids = new Set([skill.id, ...reviewedTargets(skill.id, skillMap), ...(neighbors.get(skill.id) || [])]);
+        const task = relatedTask(skill.id, skillMap);
+        if (task) ids.add(task.id);
+        const snapshot = {
+          entries: [...ids].map(id => skillMap.get(id)),
+          alternatives: comparisons.get(skill.id),
+        };
+        const payload = escapeScriptJson(JSON.stringify(snapshot));
+        return skillTemplate(meta).replace('</head>', () =>
+          `<script type="application/json" id="aas-skill-snapshot">${payload}</script></head>`);
+      },
       skillMeta,
-      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, comparisons, editorialBundles }, render),
+      await buildSkillFallback({ skill, landingPages, siteBaseUrl, skillMap, sourceCommits, comparisons, neighbors, editorialBundles }, render),
     );
   });
 }

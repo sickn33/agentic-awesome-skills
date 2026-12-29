@@ -79,3 +79,15 @@ describe('Contextual navigation', () => {
       .map(page => page.slug)).not.toContain('skills-para-antigravity');
   });
 });
+
+it('keeps category navigation alphabetical, bounded and separate from recommendations', async () => {
+  const { categoryNeighbors } = await import('../utils/topicLinks.js');
+  const rows = ['c', 'a', 'other', 'b'].map(id =>
+    createMockSkill({ id, category: id === 'other' ? 'solo' : 'shared' }));
+  const neighbors = categoryNeighbors(rows);
+  expect(neighbors.get('a')).toEqual(['b']);
+  expect(neighbors.get('b')).toEqual(['a', 'c']);
+  expect(neighbors.get('c')).toEqual(['b']);
+  expect(neighbors.get('other')).toEqual([]);
+  expect(rows[0].id).toBe('c');
+});

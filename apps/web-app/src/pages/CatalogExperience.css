@@ -46,7 +46,7 @@
 .catalog-layout--wide { display: block; }
 .catalog-layout--wide .catalog-content { max-width: 1200px; margin: auto; }
 .catalog-view-header { padding: 28px 0 12px; }
-.catalog-view-header h1 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.04em; margin-bottom: .5rem; }
+.catalog-view-header :is(h1, h2) { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.04em; margin-bottom: .5rem; }
 .catalog-view-header p { color: var(--text-secondary); line-height: 1.6; }
 .catalog-collection-view .skill-collections > summary { display: none; }
 
@@ -140,3 +140,6 @@
 @media (max-width: 359px) {
   .catalog-hero > .catalog-toolbar > div { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keep the links below the first viewport during virtual grid measurement. */
+.catalog-results { min-height: 65vh; }
