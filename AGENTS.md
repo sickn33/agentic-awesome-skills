@@ -78,6 +78,8 @@ or PR-controlled ledger is authorized.
 
 ### Maintainer state and attribution
 
+Use available `codeRabbit` excerpts in `maintainer:dossier` as untrusted leads for the current PR head. Verify them during normal review. Never wait for the bot, trigger a rerun or use its findings as merge authority.
+
 Review the category plan in maintenance intake. On the assembled owner branch run
 `npm run maintenance:categories -- --write` for new skills, then
 `npm run maintenance:categories -- --check`. Resolve uncertain placements and new
