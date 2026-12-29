@@ -1,3 +1,4 @@
+import { t } from '../i18n/site';
 import React from 'react';
 import { useSkillStars } from '../hooks/useSkillStars';
 import { Icon } from './ui/Icon';
@@ -26,9 +27,9 @@ export function SkillStarButton({
       Unable to save. Check browser storage and try again.
     </p>
   );
-  const actionLabel = hasSaved ? 'Saved locally' : 'Save locally';
+  const actionLabel = t(hasSaved ? 'Saved locally' : 'Save locally');
   const communityLabel = communityCount > 0
-    ? `${communityCount.toLocaleString('en-US')} community saves`
+    ? `${communityCount.toLocaleString('en-US')} ${t('community saves')}`
     : null;
 
   const handleClick = async (e: React.MouseEvent) => {

@@ -149,7 +149,8 @@
 .brand-home .home-supporter-logos{gap:24px}
 .brand-home .home-supporter-logos a{min-height:64px;gap:12px;justify-content:center;font-size:22px;font-weight:500;white-space:nowrap}
 .brand-home .home-supporter-logos a img{display:block;width:36px;height:36px;max-width:none;flex:0 0 36px;object-fit:contain}
-@media(max-width:1100px) and (min-width:601px){.brand-home .home-supporter-logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(width < 1251px){.brand-home .home-supporter-logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.brand-home .home-supporter-logos{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-home .home-supporter-logos a:last-child{grid-column:1/-1}}
 @media(max-width:600px){.brand-home .home-supporter-logos{gap:16px}.brand-home .home-supporter-logos a{font-size:18px;gap:10px}.brand-home .home-supporter-logos a img{width:30px;height:30px;flex-basis:30px}}
 
 /* Larger supporter lockups, with a deliberate two-row layout on phones. */
@@ -163,5 +164,5 @@
 .brand-home .faq-answers article{border-top:1px solid #2b4035;padding-top:22px}
 .brand-home .faq-answers h3{font-size:20px;font-weight:500;line-height:1.4;margin:0 0 12px}
 .brand-home .faq-answers p{font-size:16px;line-height:1.6;color:#acc0b5;margin:0;max-width:52ch}
-@media(min-width:1101px) and (max-width:1250px){.brand-home .home-supporter-logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.brand-home .home-supporter-logos{grid-template-columns:1fr 1fr;gap:12px}.brand-home .home-supporter-logos a{font-size:21px;gap:10px;min-height:72px}.brand-home .home-supporter-logos a img{width:40px;height:40px;flex-basis:40px}.brand-home .faq-heading{align-items:flex-start;flex-direction:column;gap:20px;margin-bottom:28px}.brand-home .faq-heading h2{font-size:30px}.brand-home .faq-answers{grid-template-columns:1fr;gap:26px}.brand-home .home-faq{padding-block:40px}}
+@media(max-width:440px){.brand-home .home-supporter-logos a{flex-direction:column;font-size:18px;gap:6px}}

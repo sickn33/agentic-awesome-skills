@@ -26,16 +26,17 @@ describe('sponsors page', () => {
     }
   });
 
-  it('recognizes all five OSS programs with official links and locally served marks', () => {
+  it('recognizes all six tooling supporters with official links and locally served marks', () => {
     render(<Sponsors />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sponsors & Supporters');
     const sponsors = screen.getAllByRole('article');
-    expect(sponsors).toHaveLength(5);
+    expect(sponsors).toHaveLength(6);
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['Financial Sponsors', 'Infrastructure & Tooling Supporters']);
     const urls = [
       'https://developers.openai.com/community/codex-for-oss',
       'https://vercel.com/open-source-program',
       'https://snyk.io/open-source/',
+      'https://www.coderabbit.ai/',
       'https://www.browserstack.com/open-source',
       'https://bf16.ai/?ref=waktwvfb',
     ];
@@ -47,7 +48,7 @@ describe('sponsors page', () => {
     expect(screen.getByRole('img', { name: /Vercel Inc/ })).toHaveAttribute('src', '/sponsors/vercel-oss-2026.png');
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', `${window.location.origin}/sponsors/`);
   });
-  it('separates community support from the five program acknowledgements', () => {
+  it('separates community support from the six program acknowledgements', () => {
     render(<Sponsors />);
     expect(screen.getByRole('link', { name: 'Support AAS' })).toHaveAttribute('href', '/sponsors/#support-aas');
     expect(screen.getByRole('link', { name: 'Sponsor AAS' })).toHaveAttribute('href', 'https://github.com/sponsors/sickn33');

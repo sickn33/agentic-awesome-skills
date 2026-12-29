@@ -11,6 +11,7 @@ const identities = [
   { id: 'codex', name: 'Codex', image: 'openai.svg', category: 'Coding & maintenance' },
   { id: 'vercel', name: 'Vercel', image: 'vercel-oss-2026.png', category: 'Web development' },
   { id: 'snyk', name: 'Snyk', image: 'snyk.svg', category: 'Security tooling' },
+  { id: 'coderabbit', name: 'CodeRabbit', image: 'coderabbit.svg', category: 'Code review' },
   { id: 'browserstack', name: 'BrowserStack', image: 'browserstack.svg', category: 'Browser & device testing' },
   { id: 'bf16', name: 'bf16.ai', image: 'bf16.svg', category: 'Inference credits' },
 ];

@@ -44,5 +44,5 @@ Disclose affiliation. Mark irrelevant items N/A with a reason. -->
 - [ ] I enabled maintainer edits where GitHub supports them.
 
 <!-- Optional: Closes #N / Fixes #N only when this should close an issue.
-CI review is separate: manual-review-required is not a Tessl pass.
+A maintainer reviews the complete skill tree and attests to the exact head before merge.
 Author-actionable failures should be corrected before requesting maintainer review. -->

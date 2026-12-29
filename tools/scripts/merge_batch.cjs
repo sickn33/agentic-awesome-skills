@@ -31,13 +31,6 @@ const REQUIRED_CHECKS = [
 ];
 const REQUIRED_PROTECTION_CHECKS = new Map(REQUIRED_CHECKS.map(([name, spec]) => [name, spec.appId]));
 const GITHUB_ACTIONS_APP_ID = 15368;
-const SKILL_REVIEW_REQUIRED = [
-  "review",
-  "Skill Review / review",
-  "Skill Review & Optimize",
-  "Skill Review & Optimize / review",
-];
-const MANUAL_REVIEW_REQUIRED = ["manual-review-required", "Skill Review / manual-review-required"];
 const DISALLOWED_COAUTHOR_TRAILER_PATTERNS = [
   /<noreply@anthropic\.com>/i,
   /:\s*claude\b/i,
@@ -63,7 +56,6 @@ const APPROVAL_WORKFLOW_PATHS = new Set([
   // exact-head `pr-evidence` result, so it must be approvable for fork PRs
   // alongside the required workflows.
   ".github/workflows/skillspector-advisory.yml",
-  ".github/workflows/skill-review.yml",
 ]);
 
 function parseArgs(argv) {
@@ -230,7 +222,7 @@ function canUseSkillReceipt(records, reviewedHeads, headSha, prNumber) {
     && isSkillContentRecord(record)
     && (!record.old_path?.startsWith("skills/") || !record.new_path?.startsWith("skills/")));
   if (crossing && !reviewedHeads.has(headSha)) {
-    throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} for a cross-boundary rename.`);
+    throw failure("REVIEW_REQUIRED", `PR #${prNumber} requires --reviewed-head ${headSha} for a cross-boundary rename.`);
   }
   return !crossing && records.length > 0 && records.every(isSkillContentRecord);
 }
@@ -873,24 +865,13 @@ function assertEffectiveMainProtection(projectRoot, repoSlug, dependencies = {})
   validateEffectiveMainProtection(state?.protection, state?.rulesets);
 }
 
-function getRequiredCheckAliases(prDetails, reviewedHeads) {
-  const aliases = REQUIRED_CHECKS.map(([, value]) => value);
-  if (prDetails.hasSkillChanges) {
-    aliases.push({
-      label: "review",
-      aliases: SKILL_REVIEW_REQUIRED,
-      appId: GITHUB_ACTIONS_APP_ID,
-      acceptedConclusions: ["success"],
-      alternatives: reviewedHeads?.has(prDetails.headRefOid)
-        ? [{
-            aliases: MANUAL_REVIEW_REQUIRED,
-            appId: GITHUB_ACTIONS_APP_ID,
-            acceptedConclusions: ["success"],
-          }]
-        : [],
-    });
+function getRequiredCheckAliases(prDetails = {}, reviewedHeads) {
+  // Check runs cannot establish semantic approval, even for skill-only PRs.
+  if (prDetails.hasSkillChanges &&
+      (!FULL_SHA_PATTERN.test(prDetails.headRefOid) || !reviewedHeads?.has(prDetails.headRefOid))) {
+    throw failure("REVIEW_REQUIRED", `Skill changes require --reviewed-head ${prDetails.headRefOid} before merge.`);
   }
-  return aliases;
+  return REQUIRED_CHECKS.map(([, value]) => value);
 }
 
 function mergeableIsConflict(prDetails) {
@@ -1227,7 +1208,7 @@ function approveActionRequiredRuns(projectRoot, repoSlug, prDetails, options = {
   // Safe analysis may start before semantic review. Sensitive owner changes
   // still require the explicit attestation above; this does not authorize merge.
   if (policy.requiresHumanReview && !reviewedHeads.has(headOid) && !policy.approvalSafe) {
-    throw new Error(
+    throw failure("REVIEW_REQUIRED",
       `PR #${prNumber} changes canonical skill content. Re-run with --reviewed-head ${headOid} after reviewing that exact full SHA.`,
     );
   }
@@ -1460,13 +1441,10 @@ async function mergePullRequest(projectRoot, repoSlug, prNumber, options) {
   }
   if (approval.policy.requiresHumanReview && !receiptEligible
       && !currentReviewedHeads.has(headSha)) {
-    throw new Error(`PR #${prNumber} requires --reviewed-head ${headSha} before merge.`);
+    throw failure("REVIEW_REQUIRED", `PR #${prNumber} requires --reviewed-head ${headSha} before merge.`);
   }
   const approvedRuns = approval.approvedRuns;
   const approvedRunIds = new Set(approvedRuns.map(run => run.id));
-  // The Skill Review workflow covers canonical skill files and their tracked
-  // support trees. Exact-head attestation remains the fallback when Tessl is
-  // unavailable or does not produce a passing review.
   prDetails.hasSkillChanges = approval.records.some(isSkillContentRecord);
   if (approvedRuns.length) {
     console.log(

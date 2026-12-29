@@ -3,6 +3,10 @@ import { skillSnippets } from '../data/skillSnippets.js';
 // Keep the first useful information in snippets; do not prepend dates or boilerplate.
 export function buildSkillDescription(skill) {
   const description = String(skill.description || '').replace(/\s+/gu, ' ').trim();
+  if (['internal-comms-anthropic', 'internal-comms-community'].includes(skill.id)
+    && description.startsWith('Compatibility alias for internal-comms:')) {
+    return `@${skill.id} is an alias for @internal-comms. Use the main guide for status updates, newsletters and FAQs based on approved sources.`;
+  }
   const editorial = skillSnippets[skill.id];
   if (editorial && editorial.source === description) return editorial.snippet;
   const name = String(skill.name || skill.id || 'this skill').replace(/\s+/gu, ' ').trim() || 'this skill';
@@ -27,7 +31,7 @@ export function buildSkillDescription(skill) {
 
 const examples = [
   {
-    ids: ['avoid-ai-writing', 'content-creator', 'copywriting'],
+    ids: ['avoid-ai-writing', 'de-ai-writer', 'content-creator', 'copywriting'],
     label: 'Compare editing, copywriting and brand content skills',
     path: '/docs/marketing-skills/#which-writing-skill-fits-my-draft',
   },
@@ -45,4 +49,26 @@ const examples = [
 
 export function exampleForSkill(id) {
   return examples.find(example => example.ids.includes(id));
+}
+
+// A catalog entry describes reusable instructions. Keep its identity separate
+// from the web page so the page @id agrees with the published skill graph.
+export function skillPageSchema(skill, url) {
+  const name = skill.name || skill.id;
+  const description = buildSkillDescription(skill);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': url,
+    url, name, description,
+    mainEntity: {
+      '@type': 'CreativeWork',
+      '@id': url + '#playbook',
+      identifier: skill.id,
+      name, description,
+      genre: skill.category,
+      ...(skill.license && { license: skill.license }),
+      mainEntityOfPage: { '@id': url },
+    },
+  };
 }

@@ -1,0 +1,10 @@
+export const languages: Record<string, string>;
+export const locales: string[];
+export const routes: string[];
+export const dictionaries: Record<string, Record<string, string>>;
+export function translate(locale: string, source: string, values?: Record<string, string>): string;
+export function parseRoute(pathname: string): {locale: string; route: string} | null;
+export function localizedPath(locale: string, path: string): string;
+export function alternates(route: string): [string, string][];
+export function pageCopy(locale: string, route: string, total: number): Record<'heading' | 'title' | 'description' | 'subheading' | 'detail', string>;
+export function schema(locale: string, title: string, description: string, url: string): Record<string, string>;
