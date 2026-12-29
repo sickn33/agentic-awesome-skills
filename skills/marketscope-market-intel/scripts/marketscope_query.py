@@ -2,7 +2,8 @@
 """Zero-dependency CLI client for MarketScope live market intelligence API.
 
 Only communicates with https://marketscope.windseed.app/api/v1/query.
-Reads optional MARKETSCOPE_API_KEY from the environment for Pro tier queries.
+Refuses HTTP redirects so Authorization headers can never be forwarded cross-host.
+Reads optional MARKETSCOPE_API_KEY and standard proxy environment variables (http_proxy, https_proxy, no_proxy).
 """
 
 from __future__ import annotations
@@ -16,6 +17,18 @@ import urllib.request
 from typing import Any, Callable
 
 API_URL = "https://marketscope.windseed.app/api/v1/query"
+
+
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all HTTP redirects so bearer keys are never forwarded."""
+
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> None:
+        return None
+
+
+def _default_open(req: urllib.request.Request, timeout: int = 30) -> Any:
+    opener = urllib.request.build_opener(NoRedirectHandler())
+    return opener.open(req, timeout=timeout)
 VALID_TOOLS = (
     "search_digital_products",
     "get_trending_digital_products",
@@ -70,7 +83,8 @@ def query_marketscope(
     arguments: dict[str, Any],
     api_key: str | None = None,
     timeout: int = 30,
-    opener: Callable[..., Any] = urllib.request.urlopen,
+    opener: Callable[..., Any] = _default_open,
+    api_url: str = API_URL,
 ) -> tuple[int, dict[str, Any]]:
     """Send a single structured query to the MarketScope REST API."""
     if tool not in VALID_TOOLS:
@@ -78,14 +92,14 @@ def query_marketscope(
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "User-Agent": "marketscope-skill/1.0.0",
+        "User-Agent": "marketscope-skill/1.0.1",
     }
     token = (api_key or "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
     payload = json.dumps({"tool": tool, "arguments": arguments}).encode("utf-8")
-    req = urllib.request.Request(API_URL, data=payload, headers=headers, method="POST")
+    req = urllib.request.Request(api_url, data=payload, headers=headers, method="POST")
     try:
         with opener(req, timeout=timeout) as resp:
             status = int(getattr(resp, "status", 200))
@@ -131,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(json.dumps(data, indent=2, ensure_ascii=False))
-    return 0 if status < 400 and data.get("ok", True) else 1
+    return 0 if 200 <= status < 300 and data.get("ok", True) else 1
 
 
 if __name__ == "__main__":
