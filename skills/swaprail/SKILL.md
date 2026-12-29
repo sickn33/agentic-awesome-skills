@@ -45,7 +45,7 @@ Get the chain, input token (address or `native`), output token address, and amou
 ### 2. Perform the task
 
 - Quote: `GET/POST /v1/quote?chain=base&tokenIn=native&tokenOut=<addr>&amountIn=<wei>&precheck=true` returns best aggregated `amountOut`, USD values, gas estimate, and optional TxGuard `precheck` verdict.
-- Build: `POST /v1/build` with `{chain, tokenIn, tokenOut, amountIn, sender, recipient?, slippageBps?, precheck?}` returns unsigned `tx` `{from, to, data, value}` and the exact ERC-20 `approval` if needed.
+- Build: `POST /v1/build` with `{chain, tokenIn, tokenOut, amountIn, sender, recipient?, slippageBps?, precheck?}` returns an unsigned `tx` `{from, to, data, value}` plus the exact ERC-20 `approve(amount)` parameters (and revocation) that you sign into your wallet.
 - Pro quote: `POST /v1/pro-quote` ($0.002 x402) adds live TxGuard safety verdict and slippage guidance.
 - Safe build: `POST /v1/safe-build` ($0.005 x402) adds TxGuard pre-sign simulation; `unsignedTx` is omitted when TxGuard returns `BLOCK`.
 - Calldata encoding: `POST /v1/encode-call` ($0.001 x402) encodes ERC-20 approve/revoke/transfer, WETH wrap/unwrap, Permit2, ERC-721 `setApprovalForAll`, or custom ABI calls.
@@ -59,12 +59,12 @@ Read `amountOut` (net of the 0.15% service fee), router address, and approval de
 ## Examples
 
 User request: "Quote 0.01 ETH to USDC on Base."
-Inputs: `GET /v1/quote?chain=base&tokenIn=native&tokenOut=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amountIn=10000000000000000&precheck=true`
+Inputs: `GET /v1/quote?chain=base&tokenIn=native&tokenOut=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amountIn=0.01&precheck=true`
 Expected result: `{"amountOut":"<net wei>","router":"0x...","gasEstimate":"...","precheck":{"verdict":"ALLOW"}}`
 
 User request: "Build an unsigned swap of 100 USDC for WETH on Base."
-Inputs: `POST /v1/build` with `{chain:"base", tokenIn:"<USDC addr>", tokenOut:"<WETH addr>", amountIn:"100000000", sender:"0xUser", slippageBps:50}`
-Expected result: unsigned `tx` `{from,to,data,value}` plus ERC-20 `approval` calldata, ready for the user's wallet to sign.
+Inputs: `POST /v1/build` with `{chain:"base", tokenIn:"<USDC addr>", tokenOut:"<WETH addr>", amountIn:"100", sender:"0xUser", slippageBps:50}`
+Expected result: unsigned `tx` `{from,to,data,value}` plus ERC-20 `approval` details — the exact `approve(amount)` call parameters to sign in your wallet.
 
 ## Limitations
 

@@ -9,6 +9,7 @@ source_repo: idioma/txguard
 source_type: official
 date_added: "2026-12-29"
 author: idioma
+source_revision: ce1e471fb509a097f3fa1c464ce6cb205de0a199
 tags: [crypto, defi, security, evm, solana, mcp, a2a, x402, honeypot-detector, transaction-firewall]
 license: MIT
 license_source: https://github.com/idioma/txguard/blob/main/LICENSE
@@ -33,7 +34,7 @@ Exposed as MCP (Streamable HTTP at `https://txguard.aiutino-sfida.workers.dev/mc
 
 - Outbound HTTPS to `https://txguard.aiutino-sfida.workers.dev` (or a self-hosted instance).
 - For free endpoints: no account, no API key, no credentials.
-- For paid x402 v2 forensic reports: Base USDC on `eip155:8453` (payments settle only after successful computation; never charged on failure).
+- For paid x402 v2 forensic reports: Base USDC on `eip155:8453` (payments settle only after successful computation; never charged on failure). Get explicit user approval before making any paid call; disclose the cost range ($0.005–$1.00 per call) first.
 - No private key or seed phrase is ever requested by this skill.
 
 ## How It Works
@@ -45,7 +46,8 @@ Get the unsigned transaction payload (chain, `from`, `to`, `data`, `value`) or t
 ### 2. Perform the task
 
 - Free simulation: call `POST /v1/verdict` with `{ chain, from, to, data, value }` to get `ALLOW` / `WARN` / `BLOCK` with reason codes and an EIP-191 signed `attestation`.
-- Honeypot / tax screen: call `POST /v1/token-check` or `POST /v1/pump-check` with `{ chain, token }` to measure buy/sell round-trip loss and exit liquidity (simulation-based, not blacklisted).
+- EIP-7702 authorizations: include the full `authorizationList` (the array of approved contract addresses) in the transaction payload; omitting entries causes the check to fail.
+- Honeypot / tax screen: call `POST /v1/token-check` (free) or `POST /v1/pump-check` ($0.005 x402) with `{ chain, token }` to measure buy/sell round-trip loss and exit liquidity (simulation-based, not blacklisted).
 - Signature firewall: call `POST /v1/typed-data-check` for Permit/Permit2/Seaport/SafeTx/EIP-3009 signatures.
 - Policy guard: call `POST /v1/guard` with a preset (`strict`, `balanced`, `defi-trader`) or custom policy.
 - Paid forensic reports: call `POST /v1/preflight`, `POST /v1/token-verdict`, `POST /v1/guard-report`, `POST /v1/batch-guard-report`, `POST /v1/typed-data-report`, `POST /v1/batch-guard-report`, `POST /v1/x402-report` (charged after successful computation).
@@ -53,7 +55,7 @@ Get the unsigned transaction payload (chain, `from`, `to`, `data`, `value`) or t
 
 ### 3. Verify the result
 
-Read the `verdict`, `reason` codes, `riskScore` (0–100), `riskLevel` (LOW/MEDIUM/HIGH/CRITICAL), and `recommendedAction`. On `BLOCK`, do not sign — explain why and recommend remediation (for example `approve(0)` revoke calldata from `POST /v1/wallet-audit`). Every paid report carries an EIP-191 signed attestation; verify it at `https://txguard.aiutino-sfida.workers.dev/verify` or with `verify-attest.mjs` from the repo.
+Read the `verdict`, `reason` codes, `riskScore` (0–100), `riskLevel` (LOW/MEDIUM/HIGH/CRITICAL), and `recommendedAction`. Use the response's `riskLevel` as the authoritative risk label; on `BLOCK`, do not sign — explain why and recommend remediation (for example `approve(0)` revoke calldata from `POST /v1/wallet-audit`). Every paid report carries an EIP-191 signed attestation; verify it at `https://txguard.aiutino-sfida.workers.dev/verify` or with `verify-attest.mjs` from the repo.
 
 ## Examples
 
@@ -62,8 +64,7 @@ Inputs: `{"chain":"base","from":"0xSigner","to":"0xRouter","data":"0x...","value
 Expected result: `{"verdict":"ALLOW","riskScore":12,"riskLevel":"LOW","recommendedAction":"PROCEED","attestation":"0x..."}`
 
 User request: "Audit this ERC-20 token on Solana for honeypot risk."
-Inputs: `{"chain":"solana","token":"<mint>"}`
-Expected result: token verdict with mint/freeze authority, Token-2022 extensions, buy+sell-back round-trip loss, and liquidity check.
+Inputs: `{"chain":"solana","token":"<mint>"}` — use Solana's native address (no wei conversion; tokens have no decimals). The payload includes `from`, `to` (contract), `data` (typed-data if EIP-712), and `value`. Returns a token verdict covering mint/freeze authority, Token-2022 extensions, buy+sell-back round-trip loss, and exit liquidity.
 
 ## Limitations
 
