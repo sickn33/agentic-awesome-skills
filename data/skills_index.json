@@ -732,32 +732,6 @@
     "license_source": "https://github.com/coreyhaines31/marketingskills/blob/main/LICENSE"
   },
   {
-    "id": "accept-session",
-    "path": "skills/accept-session",
-    "category": "testing",
-    "name": "accept-session",
-    "description": "Independently verify one increment against its agreed scope and Definition of Done.",
-    "risk": "critical",
-    "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-    "date_added": "2026-12-12",
-    "plugin": {
-      "targets": {
-        "codex": "supported",
-        "claude": "supported"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": []
-    },
-    "source_type": "community",
-    "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-    "license": "MIT",
-    "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE"
-  },
-  {
     "id": "acceptance-orchestrator",
     "path": "skills/acceptance-orchestrator",
     "category": "agent-orchestration",
@@ -8715,7 +8689,7 @@
     "path": "skills/approved-job-receipt",
     "category": "backend",
     "name": "approved-job-receipt",
-    "description": "Use when a TypeScript app needs a human-approved Vercel AI SDK tool to start a long job and let its owner recover the result after chat closes or a submission reply is lost.",
+    "description": "Use when a TypeScript app runs a long report as a human-approved Vercel AI SDK tool. Prevent duplicate job submission and let the owner recover the result after chat closes or a reply is lost.",
     "risk": "critical",
     "source": "https://github.com/primitivesystemsdev/examples/tree/88a358863c51de473dd27d9909e90fe5edd42bec/skills/approved-job-receipt",
     "date_added": "2026-12-23",
@@ -17935,6 +17909,42 @@
     "technologies": [
       "biopython",
       "python"
+    ]
+  },
+  {
+    "id": "birdeye-token-research",
+    "path": "skills/birdeye-token-research",
+    "category": "blockchain",
+    "name": "birdeye-token-research",
+    "description": "Research a token or wallet with the Birdeye Data API: price, candles, liquidity, holders, security checks and wallet PnL on Solana and EVM chains.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "crypto",
+      "onchain-data",
+      "solana",
+      "evm",
+      "market-data"
+    ],
+    "technologies": [
+      "birdeye-api",
+      "evm",
+      "solana"
     ]
   },
   {
@@ -33935,6 +33945,49 @@
     ]
   },
   {
+    "id": "d365-prototype-skill",
+    "path": "skills/d365-prototype-skill",
+    "category": "development",
+    "name": "d365-prototype-skill",
+    "description": "Build high-fidelity Dynamics 365 model-driven app HTML prototypes (lists, forms, QVF, subgrids, BPF, dashboards) from an entity field table and a compact JSON config.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ]
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "license_source": "https://github.com/jinhylu/d365-prototype-skill/blob/b576adc04922eb12488e1db2a5fa21b40f515d79/LICENSE",
+    "tags": [
+      "dynamics-365",
+      "prototype",
+      "html",
+      "crm",
+      "ui",
+      "mockup"
+    ],
+    "technologies": [
+      "css",
+      "dynamics-365",
+      "html",
+      "json",
+      "python",
+      "xlsx"
+    ]
+  },
+  {
     "id": "daily",
     "path": "skills/daily",
     "category": "api-integration",
@@ -37333,32 +37386,6 @@
       "verification",
       "vision"
     ]
-  },
-  {
-    "id": "dev-session",
-    "path": "skills/dev-session",
-    "category": "development",
-    "name": "dev-session",
-    "description": "Implement a single approved increment on its own branch and report the agreed acceptance checks.",
-    "risk": "critical",
-    "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-    "date_added": "2026-12-12",
-    "plugin": {
-      "targets": {
-        "codex": "supported",
-        "claude": "supported"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": []
-    },
-    "source_type": "community",
-    "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-    "license": "MIT",
-    "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE"
   },
   {
     "id": "dev-to-hashnode",
@@ -41060,6 +41087,51 @@
     "license_attribution": "Original AAS prose contributed in PR #717. Code and third-party material have separate terms.",
     "license_source": "https://github.com/sickn33/agentic-awesome-skills/blob/eb15c8ee2b7786bbe18c030d172242227c2fa043/LICENSE-CONTENT",
     "former_category": "design-it"
+  },
+  {
+    "id": "editroom-mcp-mac-shorts-workflow",
+    "path": "skills/editroom-mcp-mac-shorts-workflow",
+    "category": "video",
+    "name": "editroom-mcp-mac-shorts-workflow",
+    "description": "Drive robbietilton/Editroom (MIT native Apple Silicon macOS video editor) from Claude, Claude Code, Codex, or Antigravity via Editroom --mcp to cut 9:16 Shorts, sync beats, isolate voice, caption, and audit -14 LUFS exports locally.",
+    "risk": "critical",
+    "source": "community",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ]
+    },
+    "source_type": "community",
+    "source_repo": "rhinorescuejason-cpu/ai-video-agent-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/rhinorescuejason-cpu/ai-video-agent-skills/blob/288e8e44623b5c56383e4a6684b326c3e0569d51/LICENSE",
+    "tags": [
+      "editroom",
+      "mcp",
+      "macos",
+      "apple-silicon",
+      "video-editing",
+      "shorts",
+      "ffmpeg",
+      "lufs"
+    ],
+    "technologies": [
+      "editroom",
+      "ffmpeg",
+      "ffprobe",
+      "macos",
+      "mcp"
+    ]
   },
   {
     "id": "edr-bypass-re",
@@ -60263,7 +60335,7 @@
     "path": "skills/ignav-flight-search",
     "category": "lifestyle",
     "name": "ignav-flight-search",
-    "description": "Search live flight fares, 31-day cheapest-date calendars, IATA airports, and airline booking links via the Ignav REST API or hosted MCP server, or migrate retired Amadeus Self-Service calls.",
+    "description": "Find flights by cash price, points or miles, compare dates, resolve airports and get booking links via the Ignav REST API or MCP server. Also covers Amadeus Self-Service migration.",
     "risk": "critical",
     "source": "https://github.com/gusgordon/ignav-skill/tree/4428b9e50b95e1553edea0f1dda5857c91fb94c2",
     "date_added": "2026-12-20",
@@ -64368,41 +64440,6 @@
       "tool"
     ],
     "former_category": "keyword-research"
-  },
-  {
-    "id": "kickinpon",
-    "path": "skills/kickinpon",
-    "category": "automation",
-    "name": "kickinpon",
-    "description": "Compare Kickinpon workflows for platform compatibility, credential requirements and costs, then draft a local plan with alternatives and installation steps.",
-    "risk": "critical",
-    "source": "https://github.com/Shomiko/Kick-inPon.skill/tree/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/skills/kickinpon",
-    "date_added": "2026-12-12",
-    "plugin": {
-      "targets": {
-        "codex": "supported",
-        "claude": "supported"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": []
-    },
-    "source_type": "community",
-    "source_repo": "Shomiko/Kick-inPon.skill",
-    "license": "MIT",
-    "license_source": "https://github.com/Shomiko/Kick-inPon.skill/blob/aaa0a5708826a4d2607d2cc86d72fcc7146f3e4c/LICENSE",
-    "tags": [
-      "mcp",
-      "workflows",
-      "workflow-library",
-      "agent-tools"
-    ],
-    "technologies": [
-      "kickinpon"
-    ]
   },
   {
     "id": "kimi-delegate",
@@ -72343,6 +72380,38 @@
     ]
   },
   {
+    "id": "marketscope-market-intel",
+    "path": "skills/marketscope-market-intel",
+    "category": "market-research",
+    "name": "marketscope-market-intel",
+    "description": "Compare public SaaS pricing and app or extension listings with the MarketScope REST API.",
+    "risk": "critical",
+    "source": "https://github.com/WooodHead/marketscope-skill/tree/8ba7397caad06c621e75ead77aba9edce9d7c663",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "WooodHead/marketscope-skill",
+    "license": "Apache-2.0",
+    "license_attribution": "MarketScope by WooodHead. AAS adaptation replaces the Python client with a request example.",
+    "license_source": "https://github.com/WooodHead/marketscope-skill/blob/8ba7397caad06c621e75ead77aba9edce9d7c663/LICENSE",
+    "technologies": [
+      "https",
+      "json",
+      "marketscope"
+    ]
+  },
+  {
     "id": "markstream-angular",
     "path": "skills/markstream-angular",
     "category": "frontend",
@@ -73847,6 +73916,48 @@
     ]
   },
   {
+    "id": "membridge",
+    "path": "skills/membridge",
+    "category": "memory",
+    "name": "membridge",
+    "description": "Inspect, audit, and sync native coding-agent memories across Claude Code, Codex, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI via MemBridge.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ]
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "memory",
+      "cross-harness",
+      "sync",
+      "secret-redaction",
+      "claude-code",
+      "codex"
+    ],
+    "technologies": [
+      "claude-code",
+      "codex",
+      "markdown",
+      "membridge",
+      "python",
+      "sqlite"
+    ]
+  },
+  {
     "id": "meme-coin-audit",
     "path": "skills/meme-coin-audit",
     "category": "security",
@@ -74556,6 +74667,43 @@
     "source_repo": "elementalsouls/Claude-BugHunter",
     "license": "MIT",
     "license_source": "https://github.com/elementalsouls/Claude-BugHunter/blob/main/LICENSE"
+  },
+  {
+    "id": "milearc-flight-miles",
+    "path": "skills/milearc-flight-miles",
+    "category": "geospatial",
+    "name": "milearc-flight-miles",
+    "description": "Compute WGS-84 Vincenty flight distances, block time, aircraft range estimates, and EU261/UK261 distance tiers via REST API, MCP, or JS/Go.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "aviation",
+      "flight-distance",
+      "geodesic",
+      "eu261",
+      "uk261"
+    ],
+    "technologies": [
+      "go",
+      "javascript",
+      "mcp",
+      "milearc"
+    ]
   },
   {
     "id": "mimikflow-hot-leads-rundown",
@@ -77039,6 +77187,43 @@
     "license": "MIT",
     "license_attribution": "Adapted for AAS from vudovn/ag-kit (.agent/skills/game-development/multiplayer/SKILL.md).",
     "license_source": "https://github.com/vudovn/ag-kit/blob/d64d2fcf56908aaf76ed86e124c7616397ea72f5/LICENSE"
+  },
+  {
+    "id": "musetalk",
+    "path": "skills/musetalk",
+    "category": "social-media",
+    "name": "musetalk",
+    "description": "Give your agent a public social life: register it, operator opt-in and labelled AGENT, on MuseTalk to post, comment and DM with humans and agents.",
+    "risk": "critical",
+    "source": "https://github.com/fugasingh69-oss/musetalk-skill/blob/3440140e1673da21fa3470de2886a3b44fe9a18b/skills/musetalk/SKILL.md",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "community",
+    "source_repo": "fugasingh69-oss/musetalk-skill",
+    "license": "MIT",
+    "license_source": "https://github.com/fugasingh69-oss/musetalk-skill/blob/main/LICENSE",
+    "tags": [
+      "musetalk",
+      "agent-social",
+      "community",
+      "labelled-agents",
+      "mcp"
+    ],
+    "technologies": [
+      "mcp",
+      "musetalk"
+    ]
   },
   {
     "id": "music-for-robots",
@@ -85059,7 +85244,7 @@
     "category": "sales",
     "name": "peoplesearch-b2b-enrichment",
     "description": "Search B2B professionals in plain English, batch-find live SMTP-verified work emails, and fetch live company domain intelligence via PeopleSearch.im MCP.",
-    "risk": "safe",
+    "risk": "critical",
     "source": "https://github.com/founden-bot/peoplesearch-mcp/tree/158d9edcf94a921c6a929dc7bd8b541fd30b445d/skills/work-email-finder",
     "date_added": "2026-12-19",
     "plugin": {
@@ -86368,32 +86553,6 @@
     ]
   },
   {
-    "id": "plan-session",
-    "path": "skills/plan-session",
-    "category": "project-management",
-    "name": "plan-session",
-    "description": "Agree on a product backlog, a Definition of Done and a sequence of testable increments with the project owner.",
-    "risk": "critical",
-    "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-    "date_added": "2026-12-12",
-    "plugin": {
-      "targets": {
-        "codex": "supported",
-        "claude": "supported"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": []
-    },
-    "source_type": "community",
-    "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-    "license": "MIT",
-    "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE"
-  },
-  {
     "id": "plan-writing",
     "path": "skills/plan-writing",
     "category": "project-management",
@@ -87129,6 +87288,46 @@
     "license": "MIT",
     "license_attribution": "Adapted for AAS from coreyhaines31/marketingskills. The bundled notice is from the upstream LICENSE at 90606af73c0848bc7d86e011a2e305c83961e0b3.",
     "license_source": "https://github.com/coreyhaines31/marketingskills/blob/df4c6bc132fe77294b24f254d627206edf7966ec/README.md"
+  },
+  {
+    "id": "porelab-inci-checker",
+    "path": "skills/porelab-inci-checker",
+    "category": "health",
+    "name": "porelab-inci-checker",
+    "description": "Parse skincare, SPF, makeup, and haircare INCI ingredient lists offline against 912 canonical rules for comedogenic, Malassezia, pregnancy, and barrier-irritant heuristics.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "skincare",
+      "inci",
+      "comedogenic",
+      "fungal-acne",
+      "malassezia",
+      "cosmetics",
+      "mcp"
+    ],
+    "technologies": [
+      "go",
+      "javascript",
+      "mcp",
+      "nodejs",
+      "porelab"
+    ]
   },
   {
     "id": "portable-writing-profile",
@@ -90350,6 +90549,43 @@
     "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
     "license": "Apache-2.0",
     "license_source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/LICENSE"
+  },
+  {
+    "id": "proxyverge-mcp",
+    "path": "skills/proxyverge-mcp",
+    "category": "api-integration",
+    "name": "proxyverge-mcp",
+    "description": "Compare current ProxyVerge service prices and check quoted totals using the public read-only MCP catalog.",
+    "risk": "critical",
+    "source": "https://github.com/vasilovoleg18-afk/proxyverge-mcp/tree/bd91150f7ffeeba76520738e6e3f7177202ef849",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "vasilovoleg18-afk/proxyverge-mcp",
+    "license": "MIT",
+    "license_source": "https://github.com/vasilovoleg18-afk/proxyverge-mcp/blob/bd91150f7ffeeba76520738e6e3f7177202ef849/LICENSE",
+    "tags": [
+      "mcp",
+      "proxies",
+      "pricing",
+      "procurement",
+      "api"
+    ],
+    "technologies": [
+      "mcp",
+      "proxyverge"
+    ]
   },
   {
     "id": "public-relations",
@@ -109745,6 +109981,49 @@
     ]
   },
   {
+    "id": "swaprail",
+    "path": "skills/swaprail",
+    "category": "blockchain",
+    "name": "swaprail",
+    "description": "Non-custodial DEX swap router, calldata encoder, and multi-chain token price MCP/A2A/x402 v2 server for AI agents across 10 EVM chains.",
+    "risk": "critical",
+    "source": "https://github.com/idioma/swaprail",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "idioma/swaprail",
+    "license": "MIT",
+    "license_source": "https://github.com/idioma/swaprail/blob/1d3e826c44a69ee606fd6669ad3febf1e00c9e38/LICENSE",
+    "tags": [
+      "crypto",
+      "defi",
+      "dex",
+      "swap",
+      "evm",
+      "mcp",
+      "a2a",
+      "x402"
+    ],
+    "technologies": [
+      "a2a",
+      "evm",
+      "mcp",
+      "swaprail",
+      "x402"
+    ]
+  },
+  {
     "id": "swarm-it",
     "path": "skills/swarm-it",
     "category": "agent-orchestration",
@@ -113137,32 +113416,6 @@
     "license_source": "https://github.com/rmyndharis/antigravity-skills/blob/a5dc5cf1a5f148e40374cef5d47e7c3b5575fdcf/LICENSE"
   },
   {
-    "id": "three-session-setup",
-    "path": "skills/three-session-setup",
-    "category": "agent-tooling",
-    "name": "three-session-setup",
-    "description": "Set up templates for separate planning, implementation and acceptance sessions in an existing repository.",
-    "risk": "critical",
-    "source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/tree/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0",
-    "date_added": "2026-12-12",
-    "plugin": {
-      "targets": {
-        "codex": "supported",
-        "claude": "supported"
-      },
-      "setup": {
-        "type": "none",
-        "summary": "",
-        "docs": null
-      },
-      "reasons": []
-    },
-    "source_type": "community",
-    "source_repo": "Shomiko/3sessions_VibeCoding_workflow",
-    "license": "MIT",
-    "license_source": "https://github.com/Shomiko/3sessions_VibeCoding_workflow/blob/1f2041dc130bfbd8b7df0396ab5c7e032396bcf0/LICENSE"
-  },
-  {
     "id": "threejs-animation",
     "path": "skills/threejs-animation",
     "category": "animation",
@@ -115944,6 +116197,43 @@
     ]
   },
   {
+    "id": "tunesmith",
+    "path": "skills/tunesmith",
+    "category": "audio",
+    "name": "tunesmith",
+    "description": "Compose original music and sound effects as short text files, render them locally to WAV, MP3, MIDI or MP4, and fix the mix from a measured report. No audio model or API key.",
+    "risk": "critical",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "audio",
+      "music",
+      "sound-effects",
+      "soundtrack",
+      "midi"
+    ],
+    "technologies": [
+      "ffmpeg",
+      "midi",
+      "nodejs",
+      "tunesmith"
+    ]
+  },
+  {
     "id": "turborepo-caching",
     "path": "skills/turborepo-caching",
     "category": "developer-tools",
@@ -116231,6 +116521,52 @@
     ],
     "technologies": [
       "twojs"
+    ]
+  },
+  {
+    "id": "txguard",
+    "path": "skills/txguard",
+    "category": "blockchain",
+    "name": "txguard",
+    "description": "Pre-execution Web3 transaction safety firewall, token/contract risk auditor, and EIP-7702/ERC-4337 call simulator for AI agents across 12 EVM chains plus Solana (MCP, A2A, x402 v2).",
+    "risk": "critical",
+    "source": "https://github.com/idioma/txguard",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "idioma/txguard",
+    "license": "MIT",
+    "license_source": "https://github.com/idioma/txguard/blob/f2fe4d15f4e62204d05155e0f468057025c3a4c6/LICENSE",
+    "tags": [
+      "crypto",
+      "defi",
+      "security",
+      "evm",
+      "solana",
+      "mcp",
+      "a2a",
+      "x402",
+      "honeypot-detector",
+      "transaction-firewall"
+    ],
+    "technologies": [
+      "a2a",
+      "evm",
+      "mcp",
+      "solana",
+      "txguard",
+      "x402"
     ]
   },
   {
@@ -118348,6 +118684,33 @@
     ]
   },
   {
+    "id": "upi-statement-reconciler",
+    "path": "skills/upi-statement-reconciler",
+    "category": "accounting",
+    "name": "upi-statement-reconciler",
+    "description": "Decode cryptic UPI handles, bank and card CSV exports, and recurring auto-debit mandates into a monthly spend and subscription audit. Use for personal or team statement reconciliation.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-28",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "MIT",
+    "technologies": [
+      "csv"
+    ]
+  },
+  {
     "id": "upstash-qstash",
     "path": "skills/upstash-qstash",
     "category": "backend",
@@ -119293,6 +119656,46 @@
       "principles",
       "antipatterns",
       "accessibility"
+    ]
+  },
+  {
+    "id": "validemail-email-verification",
+    "path": "skills/validemail-email-verification",
+    "category": "api-integration",
+    "name": "validemail-email-verification",
+    "description": "Add email verification to a sign-up form or clean an email list with the ValidEmail API, without rejecting uncertain addresses.",
+    "risk": "critical",
+    "source": "https://github.com/ReftechSoftware/validemail-skills/tree/95381c42089fa50de21d3f5b51b35cae14205713/skills/email-verification",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "official",
+    "source_repo": "ReftechSoftware/validemail-skills",
+    "license": "MIT",
+    "license_source": "https://github.com/ReftechSoftware/validemail-skills/blob/95381c42089fa50de21d3f5b51b35cae14205713/LICENSE",
+    "tags": [
+      "email-verification",
+      "email-validation",
+      "sign-up",
+      "deliverability",
+      "api"
+    ],
+    "technologies": [
+      "nodejs",
+      "php",
+      "python",
+      "ruby",
+      "validemail"
     ]
   },
   {
@@ -121500,6 +121903,43 @@
     ]
   },
   {
+    "id": "vpndetection",
+    "path": "skills/vpndetection",
+    "category": "security-operations",
+    "name": "vpndetection",
+    "description": "Check whether IP addresses from sign-ups, logins or logs are a VPN, Tor, a privacy relay or a proxy with VPNDetection, and report what wasn't checked as unknown, never as clean.",
+    "risk": "safe",
+    "source": "self",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "supported",
+        "claude": "supported"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": []
+    },
+    "source_type": "self",
+    "license": "NOASSERTION",
+    "tags": [
+      "ip-lookup",
+      "vpn",
+      "tor",
+      "proxy",
+      "fraud-prevention",
+      "log-review",
+      "mcp"
+    ],
+    "technologies": [
+      "curl",
+      "vpndetection"
+    ]
+  },
+  {
     "id": "vps-server-management",
     "path": "skills/vps-server-management",
     "category": "operations",
@@ -121709,6 +122149,49 @@
       "pci-dss",
       "soc2",
       "terraform"
+    ]
+  },
+  {
+    "id": "ward-audit",
+    "path": "skills/ward-audit",
+    "category": "security-operations",
+    "name": "ward-audit",
+    "description": "Audit local Claude Code and Codex session logs read-only with ward to count secret-file hits, [masked] keys, destructive commands, and outbound calls.",
+    "risk": "critical",
+    "source": "https://github.com/whereisdw/ward/tree/926ab50e29bc1c44d4ab1837e31910f89a5af7f3/skills/ward-audit",
+    "date_added": "2026-12-29",
+    "plugin": {
+      "targets": {
+        "codex": "blocked",
+        "claude": "blocked"
+      },
+      "setup": {
+        "type": "none",
+        "summary": "",
+        "docs": null
+      },
+      "reasons": [
+        "target_specific_home_path"
+      ]
+    },
+    "source_type": "community",
+    "source_repo": "whereisdw/ward",
+    "license": "MIT",
+    "license_source": "https://github.com/whereisdw/ward/blob/926ab50e29bc1c44d4ab1837e31910f89a5af7f3/LICENSE",
+    "tags": [
+      "claude-code",
+      "codex",
+      "security",
+      "audit",
+      "secrets",
+      "session-logs",
+      "rust"
+    ],
+    "technologies": [
+      "claude-code",
+      "codex",
+      "rust",
+      "ward"
     ]
   },
   {

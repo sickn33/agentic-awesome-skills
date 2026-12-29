@@ -473,6 +473,14 @@ Use these skills **only after the audit is complete** and findings are accepted.
 
 Use for a specific indexing/crawlability issue, a migration check or a scoped organic-performance audit. Start from the declared production URLs and available Search Console/crawl evidence; local source changes do not prove live deployment or indexing.
 
+## Indexing checks for multilingual sites
+
+For a focused indexing review, agree on the public host and languages before making requests. Record the status and redirect destination of each sampled URL, compare its canonical with the sitemap entry and check reciprocal hreflang links. Inspect the raw HTML separately from any rendered report. Use existing Lighthouse results unless browser execution is explicitly approved.
+
+Keep a short table with the URL, observed evidence, impact, proposed fix and retest. A missing sitemap alone does not establish an indexing failure. Report crawlability separately from index status. For the latter, use authorized read-only Search Console or Bing evidence, or mark the check unverified. Submitting a URL requires separate approval.
+
+Indexing checklist contributed by @imerioSp in [PR #3759](https://github.com/sickn33/agentic-awesome-skills/pull/3759).
+
 ## Worked example
 
 Input: a legacy URL redirects to a new catalog. Fetch the legacy URL and every redirect hop, inspect final status/canonical/robots directives, and compare the destination with sitemap/internal links. Expected: a finite redirect chain to the intended indexable URL, with no conflicting canonical. Then check Search Console separately; a correct HTTP response does not prove that Google selected or indexed it.

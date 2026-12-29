@@ -2,7 +2,7 @@
 name: peoplesearch-b2b-enrichment
 description: "Search B2B professionals in plain English, batch-find live SMTP-verified work emails, and fetch live company domain intelligence via PeopleSearch.im MCP."
 category: automation
-risk: safe
+risk: critical
 source: https://github.com/founden-bot/peoplesearch-mcp/tree/158d9edcf94a921c6a929dc7bd8b541fd30b445d/skills/work-email-finder
 source_type: community
 source_repo: founden-bot/peoplesearch-mcp
@@ -32,7 +32,7 @@ Unlike cookie-based LinkedIn scrapers or single-row lookup scripts, this skill u
 
 - Connect the hosted remote MCP server `https://peoplesearch.im/api/mcp` (supports OAuth 2.1 PKCE or `Authorization: Bearer sk_sift_...`) or configure the local stdio bridge `npx -y peoplesearch-mcp@1.9.4` with `PEOPLESEARCH_API_KEY`.
 - Network access to `https://peoplesearch.im/api/mcp` is required.
-- Keyless search previews (`people_search`, `company_search`) work without an account and cost 0 credits. Unlocking profiles, enriching verified work emails, or running live domain intelligence spends prepaid account credits (10 free credits on signup; non-expiring packs from $5 for 100 credits; empty lookups refunded automatically).
+- Keyless search previews (`people_search`, `company_search`) work without an account and cost 0 credits. Unlocking profiles, enriching verified work emails, or running live domain intelligence spends prepaid account credits (10 free credits on signup; one-time packs from $5 for 100 credits, valid for 12 months; empty lookups refunded automatically).
 
 ## How It Works
 
