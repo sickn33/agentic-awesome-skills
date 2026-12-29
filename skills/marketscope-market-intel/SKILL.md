@@ -8,7 +8,7 @@ metadata:
   version: 1.0.1
   license: Apache-2.0
   source: https://github.com/WooodHead/marketscope-skill
-  source_commit: 8ec2394c9e256578d26781371dc29e9fe1f0c255
+  source_commit: 8ba7397caad06c621e75ead77aba9edce9d7c663
   source_paths: SKILL.md,scripts/marketscope_query.py,LICENSE
 ---
 
@@ -97,6 +97,13 @@ This same toolset is also available as a **Glama Grade A** remote Streamable HTT
 ```bash
 claude mcp add --transport http marketscope https://marketscope.windseed.app/mcp
 ```
+
+## Limitations
+
+- Free tier is limited to 10 calls/day per IP and max 5 rows/call; paid fields appear as `"[Pro]"` placeholders rather than fabricated values.
+- Review pain-point extraction requires an optional `MARKETSCOPE_API_KEY` (`--reviews-id` is Pro only).
+- Cold Google Play queries can take up to 25 seconds on upstream cache misses.
+- Outputs provide publicly observable pricing, rating, and catalog signals for research only — not financial, legal, or guaranteed revenue advice.
 
 ## Safety & Transparency
 
