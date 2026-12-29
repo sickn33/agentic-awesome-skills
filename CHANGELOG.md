@@ -54,12 +54,15 @@ Compare public app listings, turn a text score into music or reconcile a bank ex
 
 - Separate cash and award searches in Ignav, check multilingual indexing in SEO Audit and recover a single report after concurrent AI SDK approvals.
 - Update TabRetake to 0.8.1 and clarify the credit lifetime in PeopleSearch. Keep the Cinetic kit on matching Remotion 4.0.549 packages and update Newsreader to 5.3.1.
-- Browse five localized catalog entry pages in five languages and follow links between skills, guides and playbooks.
-- Retire KickinPon and the four 3sessions guides at their creator's request.
+- Browse five localized catalog entry pages in five languages and follow links between skills, guides and playbooks ([#3768](https://github.com/sickn33/agentic-awesome-skills/pull/3768), [#3754](https://github.com/sickn33/agentic-awesome-skills/pull/3754)).
+- Test homepage rendering independently of mobile navigation timing ([#3764](https://github.com/sickn33/agentic-awesome-skills/pull/3764)).
+- Recognize CodeRabbit as a code review sponsor on GitHub and the website ([#3727](https://github.com/sickn33/agentic-awesome-skills/pull/3727)).
+- Retire KickinPon and the four 3sessions guides at their creator's request ([#3751](https://github.com/sickn33/agentic-awesome-skills/pull/3751)).
 
 ### Security and distribution
 
-- Restore two bounded Core guides and clarify exclusion decisions. Review available CodeRabbit and SkillSpector reports alongside the exact contribution revision.
+- Restore two bounded Core guides, clarify 33 exclusions and wait for catalog propagation before checking new MCP sessions ([#3724](https://github.com/sickn33/agentic-awesome-skills/pull/3724), [#3723](https://github.com/sickn33/agentic-awesome-skills/pull/3723)).
+- Retire the external review workflow. Maintainers review the exact contribution revision with available CodeRabbit and SkillSpector reports ([#3762](https://github.com/sickn33/agentic-awesome-skills/pull/3762), [#3753](https://github.com/sickn33/agentic-awesome-skills/pull/3753), [#3763](https://github.com/sickn33/agentic-awesome-skills/pull/3763)).
 
 ### Contributors
 
