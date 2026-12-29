@@ -32,7 +32,7 @@ Unlike cookie-based LinkedIn scrapers or single-row lookup scripts, this skill u
 
 - Connect the hosted remote MCP server `https://peoplesearch.im/api/mcp` (supports OAuth 2.1 PKCE or `Authorization: Bearer sk_sift_...`) or configure the local stdio bridge `npx -y peoplesearch-mcp@1.9.4` with `PEOPLESEARCH_API_KEY`.
 - Network access to `https://peoplesearch.im/api/mcp` is required.
-- Keyless search previews (`people_search`, `company_search`) work without an account and cost 0 credits. Unlocking profiles, enriching verified work emails, or running live domain intelligence spends prepaid account credits (10 free credits on signup; non-expiring packs from $5 for 100 credits; empty lookups refunded automatically).
+- Keyless search previews (`people_search`, `company_search`) work without an account and cost 0 credits. Unlocking profiles, enriching verified work emails, or running live domain intelligence spends prepaid account credits (10 free credits on signup; one-time packs from $5 for 100 credits, valid for 12 months; empty lookups refunded automatically).
 
 ## How It Works
 
