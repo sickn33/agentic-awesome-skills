@@ -571,6 +571,7 @@
     "binary-diff": "security-operations",
     "biome-toolchain": "code-quality",
     "biopython": "science",
+    "birdeye-token-research": "blockchain",
     "bitbucket-automation": "version-control",
     "blender-analog-found-footage-horror": "3d-modeling",
     "blender-animation": "animation",
@@ -1096,6 +1097,7 @@
     "cyber-y2k": "design",
     "cyberpunk-ui": "design",
     "cypress-skill": "test-automation",
+    "d365-prototype-skill": "development",
     "daily": "api-integration",
     "daily-gift": "lifestyle",
     "daily-news-report": "research",
@@ -1327,6 +1329,7 @@
     "edgrapi": "research",
     "editorial-academic-slides": "presentation-processing",
     "editorial-design": "design",
+    "editroom-mcp-mac-shorts-workflow": "video",
     "edr-bypass-re": "security-operations",
     "effect-smol-ai-docs": "documentation",
     "effect-smol-bundle-analysis": "developer-tools",
@@ -2330,6 +2333,7 @@
     "marketing-plan": "marketing",
     "marketing-psychology": "marketing",
     "marketplace-rbac-audit": "identity-access",
+    "marketscope-market-intel": "market-research",
     "markstream-angular": "frontend",
     "markstream-custom-components": "frontend",
     "markstream-install": "frontend",
@@ -2374,6 +2378,7 @@
     "media-use": "video",
     "meeting-distiller-pro": "communication",
     "meeting-notes": "communication",
+    "membridge": "memory",
     "meme-coin-audit": "security",
     "memory-forensics": "security-operations",
     "memory-handoff": "memory",
@@ -2398,6 +2403,7 @@
     "microsoft-azure-webjobs-extensions-authentication-events-dotnet": "identity-access",
     "microsoft-teams-automation": "communication",
     "mid-engagement-ir-detection": "security-operations",
+    "milearc-flight-miles": "geospatial",
     "mimikflow-hot-leads-rundown": "sales",
     "minecraft-bukkit-pro": "game-development",
     "minicut-film-studio": "video",
@@ -2476,6 +2482,7 @@
     "multi-source-search": "research",
     "multi-tenant-llm-hosting": "llm-development",
     "multiplayer": "game-development",
+    "musetalk": "social-media",
     "music-for-robots": "audio",
     "music-generation-studio": "audio",
     "mysql": "database",
@@ -2790,6 +2797,7 @@
     "polis-protocol-a-self-optimizing-city-of-agents": "agent-orchestration",
     "ponder": "code-quality",
     "popup-cro": "conversion-optimization",
+    "porelab-inci-checker": "health",
     "portable-writing-profile": "writing",
     "posix-shell-pro": "programming-languages",
     "post": "graphic-design",
@@ -2892,6 +2900,7 @@
     "protocol-reverse-engineering": "security-operations",
     "prototype": "development",
     "prototype-fast": "game-development",
+    "proxyverge-mcp": "api-integration",
     "public-relations": "marketing",
     "publora-social-posting": "social-media",
     "pubmed-database": "research",
@@ -3495,6 +3504,7 @@
     "suzhe-ui": "design",
     "sveltekit": "frontend",
     "svg-animation": "animation",
+    "swaprail": "blockchain",
     "swarm-it": "agent-orchestration",
     "swift": "programming-languages",
     "swift-concurrency-expert": "programming-languages",
@@ -3688,6 +3698,7 @@
     "trtc-voice-ai-starter": "ai-agents",
     "trust-calibrator": "marketing",
     "tune-monitor": "reliability",
+    "tunesmith": "audio",
     "turborepo-caching": "developer-tools",
     "turn-this-into-a-thread": "social-media",
     "tus-upload-offset-recovery-testing": "testing",
@@ -3697,6 +3708,7 @@
     "twilio-communications": "api-integration",
     "twitter-automation": "social-media",
     "two-js": "animation",
+    "txguard": "blockchain",
     "typescript": "programming-languages",
     "typescript-advanced-types": "programming-languages",
     "typescript-expert": "programming-languages",
@@ -3766,6 +3778,7 @@
     "untangle-codebase": "code-quality",
     "update-swiftui-apis": "skill-authoring",
     "upgrading-expo": "mobile",
+    "upi-statement-reconciler": "accounting",
     "upstash-qstash": "backend",
     "upstash-ratelimit": "backend",
     "upstash-redis": "database",
@@ -3796,6 +3809,7 @@
     "ux-persuasion-engineer": "design",
     "uxkin-research": "design",
     "uxui-principles": "design",
+    "validemail-email-verification": "api-integration",
     "value-curve": "business",
     "value-proposition": "marketing",
     "vaporwave": "design",
@@ -3862,6 +3876,7 @@
     "voiceover-narration-studio": "audio",
     "voxcpm-local-voice-design-clone": "audio",
     "vpn-setup": "operations",
+    "vpndetection": "security-operations",
     "vps-server-management": "operations",
     "vr-ar": "game-development",
     "vs-and-alternatives": "seo",
@@ -3869,6 +3884,7 @@
     "vulnerability-scanner": "security",
     "vulnerability-scanning": "security",
     "waf-setup": "security",
+    "ward-audit": "security-operations",
     "warehouse": "analytics",
     "warp-delegate": "agent-orchestration",
     "warren-buffett": "finance",
@@ -6957,6 +6973,11 @@
       "biopython",
       "python"
     ],
+    "birdeye-token-research": [
+      "birdeye-api",
+      "evm",
+      "solana"
+    ],
     "bitbucket-automation": [
       "bitbucket",
       "composio",
@@ -8200,6 +8221,14 @@
       "javascript",
       "typescript"
     ],
+    "d365-prototype-skill": [
+      "css",
+      "dynamics-365",
+      "html",
+      "json",
+      "python",
+      "xlsx"
+    ],
     "daily": [
       "pipecat"
     ],
@@ -8689,6 +8718,13 @@
     ],
     "edgrapi": [
       "edgrapi"
+    ],
+    "editroom-mcp-mac-shorts-workflow": [
+      "editroom",
+      "ffmpeg",
+      "ffprobe",
+      "macos",
+      "mcp"
     ],
     "effect-smol-ai-docs": [
       "effect",
@@ -11282,6 +11318,11 @@
     "markdown-rendering": [
       "cmux"
     ],
+    "marketscope-market-intel": [
+      "https",
+      "json",
+      "marketscope"
+    ],
     "markstream-angular": [
       "angular",
       "markstream",
@@ -11424,6 +11465,14 @@
     "media-use": [
       "hyperframes"
     ],
+    "membridge": [
+      "claude-code",
+      "codex",
+      "markdown",
+      "membridge",
+      "python",
+      "sqlite"
+    ],
     "meme-coin-audit": [
       "ethereum",
       "solana"
@@ -11468,6 +11517,12 @@
       "composio",
       "microsoft-teams",
       "rube"
+    ],
+    "milearc-flight-miles": [
+      "go",
+      "javascript",
+      "mcp",
+      "milearc"
     ],
     "mimikflow-hot-leads-rundown": [
       "mimikflow"
@@ -11690,6 +11745,10 @@
       "aws",
       "azure",
       "google-cloud"
+    ],
+    "musetalk": [
+      "mcp",
+      "musetalk"
     ],
     "music-generation-studio": [
       "beatra"
@@ -12635,6 +12694,13 @@
     "polis-protocol-a-self-optimizing-city-of-agents": [
       "polis-protocol"
     ],
+    "porelab-inci-checker": [
+      "go",
+      "javascript",
+      "mcp",
+      "nodejs",
+      "porelab"
+    ],
     "posix-shell-pro": [
       "bash",
       "dash",
@@ -12846,6 +12912,10 @@
       "pcap",
       "protobuf",
       "websocket"
+    ],
+    "proxyverge-mcp": [
+      "mcp",
+      "proxyverge"
     ],
     "publora-social-posting": [
       "bluesky",
@@ -14604,6 +14674,13 @@
     "svg-animation": [
       "svg"
     ],
+    "swaprail": [
+      "a2a",
+      "evm",
+      "mcp",
+      "swaprail",
+      "x402"
+    ],
     "swarm-it": [
       "claude-code",
       "codex",
@@ -15185,6 +15262,12 @@
       "monte-carlo",
       "sql"
     ],
+    "tunesmith": [
+      "ffmpeg",
+      "midi",
+      "nodejs",
+      "tunesmith"
+    ],
     "turborepo-caching": [
       "turborepo"
     ],
@@ -15213,6 +15296,14 @@
     ],
     "two-js": [
       "twojs"
+    ],
+    "txguard": [
+      "a2a",
+      "evm",
+      "mcp",
+      "solana",
+      "txguard",
+      "x402"
     ],
     "typescript": [
       "typescript"
@@ -15422,6 +15513,9 @@
       "react",
       "react-native"
     ],
+    "upi-statement-reconciler": [
+      "csv"
+    ],
     "upstash-qstash": [
       "qstash",
       "upstash"
@@ -15490,6 +15584,13 @@
     ],
     "uxkin-research": [
       "uxkin"
+    ],
+    "validemail-email-verification": [
+      "nodejs",
+      "php",
+      "python",
+      "ruby",
+      "validemail"
     ],
     "vaporwave": [
       "css",
@@ -15738,6 +15839,10 @@
       "openvpn",
       "wireguard"
     ],
+    "vpndetection": [
+      "curl",
+      "vpndetection"
+    ],
     "vps-server-management": [
       "ssh"
     ],
@@ -15755,6 +15860,12 @@
       "pci-dss",
       "soc2",
       "terraform"
+    ],
+    "ward-audit": [
+      "claude-code",
+      "codex",
+      "rust",
+      "ward"
     ],
     "warehouse": [
       "sql"

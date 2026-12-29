@@ -2,7 +2,7 @@
 name: peoplesearch-b2b-enrichment
 description: "Search B2B professionals in plain English, batch-find live SMTP-verified work emails, and fetch live company domain intelligence via PeopleSearch.im MCP."
 category: automation
-risk: safe
+risk: critical
 source: https://github.com/founden-bot/peoplesearch-mcp/tree/158d9edcf94a921c6a929dc7bd8b541fd30b445d/skills/work-email-finder
 source_type: community
 source_repo: founden-bot/peoplesearch-mcp

@@ -28,7 +28,8 @@ Normalize known billing descriptors to one canonical vendor key before grouping 
 
 - `OPENAI`, `OPENAI *CHATGPT`, `OPENAI CHATGPT TEAM SEAT`, `openai@icici` -> `OpenAI`
 - `ANTHROPIC`, `CLAUDE.AI`, `CLAUDE PRO` -> `Anthropic`
-- `GSUITE`, `GOOGLE WORKSPACE`, `GOOGLE *CLOUD` -> `Google Workspace`
+- `GSUITE`, `GOOGLE WORKSPACE` -> `Google Workspace`
+- `GOOGLE *CLOUD` -> `Google Cloud`
 - `MICROSOFT 365`, `OFFICE 365` -> `Microsoft 365`
 - `HOTSTAR`, `JIOHOTSTAR` -> `Hotstar`
 

@@ -66,9 +66,9 @@ After the user installs the signed DMG from `https://github.com/robbietilton/Edi
 ```bash
 ffprobe -v error -show_entries format=duration,size \
   -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,sample_rate \
-  -of compact ./export_9x16.mp4
+  -of compact "${EXPORT_PATH:?Set EXPORT_PATH to the actual completed export}"
 
-ffmpeg -hide_banner -i ./export_9x16.mp4 -af "ebur128=peak=true" -f null - 2>&1 | tail -n 18
+ffmpeg -hide_banner -i "${EXPORT_PATH:?Set EXPORT_PATH to the actual completed export}" -af "ebur128=peak=true" -f null - 2>&1 | tail -n 18
 ```
 - Confirm `1080x1920`, `yuv420p`, integrated loudness (`I:`) near `-14 LUFS` (`<= -1.0 dBTP`), and captions clear of top `14%`, bottom `24%`, and right `17%` platform UI chrome.
 

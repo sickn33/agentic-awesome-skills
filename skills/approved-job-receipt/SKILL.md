@@ -1,6 +1,6 @@
 ---
 name: approved-job-receipt
-description: "Use when a TypeScript app needs a human-approved Vercel AI SDK tool to start a long job and let its owner recover the result after chat closes or a submission reply is lost."
+description: "Use when a TypeScript app runs a long report as a human-approved Vercel AI SDK tool. Prevent duplicate job submission and let the owner recover the result after chat closes or a reply is lost."
 category: backend
 technologies: [sqlite, typescript, vercel-ai-sdk]
 risk: critical
@@ -46,6 +46,7 @@ Record the owner's choice against the pending approval ID. A repeated choice ret
 For an unclaimed request, consume the matching yes and claim the job in one transaction. Check the owner, approval ID, original input, target, version and cost terms in the write. A continuation created before the prompt must pass the same check. Only the transaction that wins can dispatch.
 
 - **Local queue in the same database** — enqueue in that transaction. Use an expiring lease, deadline and attempt limit. Require the current lease and attempt number when saving the result.
+- **Local worker with a separate queue** — two callers can resume the same approved messages and both reach `execute`. Match the saved approval and tool call IDs to the same owner and report revision. Commit a conditional claim in the app database before dispatch. Only the caller that changed one row can save. The other can only read. If the claim committed but no job is visible, stop and reconcile both stores.
 - **Remote submission** — commit the claim before sending anything. Disable automatic submission retries and use the request ID as the idempotency key where supported. Persist the provider run ID on the server. A caller must never be able to roll back a claim after sending the request.
 
 ### 3. Read the saved request after restart
@@ -63,6 +64,14 @@ Check owner, project and environment on every lookup. Return the existing state 
 Run the [acceptance checks](references/acceptance.md) with synthetic inputs. Report files changed, observed submission count, state after reopening the store and any untested paths.
 
 ## Examples
+
+```text
+Two tabs resumed the same approved latency report. Count calls to execute
+and saves separately. Lose both replies, reopen the original store and
+show the owner the result without another model turn.
+```
+
+[Run the local replay](references/acceptance.md#two-callers-one-approved-report) with synthetic data. Expect one queue save. A different chat that reuses the same tool call ID must get no result.
 
 ```text
 Add a stockout simulation to our AI SDK tool. Use SQLite and a fake runner.

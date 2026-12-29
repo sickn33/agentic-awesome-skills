@@ -37,7 +37,7 @@ Use a related skill instead when the task is different:
 ## Prerequisites
 
 - **Runtime:** Python 3.10+ (zero mandatory third-party runtime dependencies; optional `rich` for formatted terminal tables).
-- **Tool installation:** Verify whether `membridge --version` is already installed. If installation is needed, ask the user before downloading or installing, clone `https://github.com/longint2/membridge` into a temporary review directory pinned to reviewed commit `fb6c69518fc45924d1e3c6dbe255717bd119ed28`, inspect the package files, and install with explicit approval:
+- **Tool installation:** Check the existing binary against the reviewed source revision below before trusting its redaction behavior. Stop if its provenance cannot be verified. If installation is needed, ask the user before downloading or installing, clone `https://github.com/longint2/membridge` into a temporary review directory pinned to reviewed commit `fb6c69518fc45924d1e3c6dbe255717bd119ed28`, inspect the package files, and install with explicit approval:
 
 ```bash
 git clone https://github.com/longint2/membridge.git /tmp/membridge-review
@@ -83,7 +83,7 @@ Show the user:
 
 Wait for explicit user confirmation in the current conversation before running any mutating command (`membridge sync` without `--dry-run`, `membridge watch`, `membridge export -o <file>`, or starting the local `membridge ui` HTTP server). Keep secret redaction enabled (default); never pass `--no-redact` unless the user explicitly asks after reviewing the redacted fields.
 
-- **Redaction coverage (`fb6c695`):** Default sync redaction masks both rendered memory titles and bodies, replacing regex-matched credentials with `[REDACTED:<rule_name>]`. Because detection is heuristic, still inspect the `--dry-run` diff manually before applying.
+- **Redaction coverage (`fb6c695`):** Default sync redaction masks both rendered memory titles and bodies, replacing regex-matched credentials with `[REDACTED:<rule_name>]`. Because detection is heuristic, keep the entire preview private. Inspect and sanitize unchanged context, removed lines, titles, paths and bodies before sharing any excerpt or applying changes.
 - **Unauthenticated loopback dashboard (`fb6c695`):** Although `POST` endpoints enforce `Content-Type: application/json`, `Origin`, and `Sec-Fetch-Site` checks against browser CSRF, `membridge ui` (`127.0.0.1:8765`) has **no authentication** for local processes—`/api/overview` exposes full unredacted memory contents and `/api/sync/apply` accepts local write requests from any process or account on the host. Warn the user before starting the dashboard, avoid running it on shared/multi-user machines without loopback isolation, and never expose it on untrusted networks.
 
 ### 3. Apply managed-block sync and verify results

@@ -20,7 +20,7 @@ tags: [email-verification, email-validation, sign-up, deliverability, api]
 
 ValidEmail checks whether an email address can receive mail, without sending an email to it.
 
-Checking the format of an address, or that it has an "@", does not tell you that the mailbox exists. This does. It does not prove that the person typing the address owns it: for that, send a confirmation email as well.
+Checking the format of an address, or that it has an "@", does not tell you that the mailbox exists. A lookup estimates deliverability and cannot establish mailbox ownership. It does not prove that the person typing the address owns it: for that, send a confirmation email as well.
 
 ## When to Use
 
@@ -45,8 +45,8 @@ Use a different skill to send email, to set up SPF, DKIM and DMARC, or to confir
 | Result | Meaning | On a sign-up form | Before sending to a list |
 |---|---|---|---|
 | `State` is `Not Deliverable` or `INVALID EMAIL FORMAT` | Cannot receive mail | Ask for another address | Leave it out |
-| `State` is `Deliverable`, `IsValid` is true and `Score` is 80 or more | Can receive mail | Accept | Send |
-| Anything else, including `Unknown` | Not certain | Accept, and check again later | Hold back, or send with care |
+| `State` is `Deliverable`, `IsValid` is true, `AcceptAll` is false and `Score` is 80 or more | Likely deliverable | Accept | Check consent separately |
+| Anything else, including `Unknown` | Not certain | Accept, and check again later | Hold back pending verification |
 
 Two mistakes to avoid:
 
@@ -72,7 +72,7 @@ export async function canReceiveMail(email) {
     client ??= new ValidEmail(process.env.VALIDEMAIL_API_KEY, { timeoutMs: 15000 });
     const result = await client.verify(email, { maxWaitSeconds: 0 });
     if (['Not Deliverable', 'INVALID EMAIL FORMAT'].includes(result.State)) return 'no';
-    return result.State === 'Deliverable' && result.IsValid && result.Score >= 80 ? 'yes' : 'not certain';
+    return result.State === 'Deliverable' && result.IsValid && result.AcceptAll === false && result.Score >= 80 ? 'yes' : 'not certain';
   } catch (error) {
     // The check failed, not the address. Without an API key, the client throws a TypeError.
     console.error('Email check failed:', error instanceof ValidEmailError ? error.code : error.message);
@@ -100,7 +100,7 @@ def can_receive_mail(email):
         return "not certain"  # the check failed, not the address
     if result["State"] in ("Not Deliverable", "INVALID EMAIL FORMAT"):
         return "no"
-    good = result["State"] == "Deliverable" and result["IsValid"] and result["Score"] >= 80
+    good = result["State"] == "Deliverable" and result["IsValid"] and result.get("AcceptAll") is False and result["Score"] >= 80
     return "yes" if good else "not certain"
 ```
 
@@ -128,7 +128,7 @@ Replace the HTTP call with a mock. In Node.js the package uses the global `fetch
 {"IsValid": true, "Score": 95, "Email": "someone@example.com", "State": "Deliverable", "Reason": "ACCEPTED EMAIL", "Domain": "example.com", "Free": false, "Role": false, "Disposable": false, "AcceptAll": false, "Tag": false, "MXRecord": "mx.example.com.", "RetryAfterSeconds": null, "EmailAdditionalInfo": []}
 ```
 
-Test a good address, `Not Deliverable`, `Unknown`, and a failed request. Error codes in the packages include `invalid_api_key`, `no_credits`, `account_inactive`, `rate_limited`, `timeout`, `network_error` and `api_error`.
+Test a good address, a high-scoring accept-all address (expect uncertainty), `Not Deliverable`, `Unknown`, and a failed request. Error codes in the packages include `invalid_api_key`, `no_credits`, `account_inactive`, `rate_limited`, `timeout`, `network_error` and `api_error`.
 
 ## Check a list
 

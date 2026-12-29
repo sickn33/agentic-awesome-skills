@@ -66,15 +66,21 @@ Before returning the reconciliation report, verify:
 
 Synthetic input across two redacted instruments (`hdfc_bank.csv` and `corp_card.csv`):
 
+`hdfc_bank.csv`
+
 ```csv
-# hdfc_bank.csv (Date,Narration,Debit,Credit)
+Date,Narration,Debit,Credit
 01/11/2026,UPI/DR/1001/OPENAI/ICICI/openai@icici/Plus,"1,750.00",
 05/11/2026,ACH-DR-NETFLIX-AUTOPAY-9988,649.00,
 12/11/2026,UPI-PAYTMQR881122-paytmqr8811@paytm-44112233-Chai,85.00,
 12/11/2026,UPI-PAYTMQR881122-paytmqr8811@paytm-44112233-Chai,85.00,
 01/12/2026,UPI/DR/2001/OPENAI/ICICI/openai@icici/Plus,"1,750.00",
+```
 
-# corp_card.csv (Transaction Date,Description,Amount,Type)
+`corp_card.csv`
+
+```csv
+Transaction Date,Description,Amount,Type
 2026-11-18,OPENAI CHATGPT TEAM SEAT,2500.00,debit
 ```
 
