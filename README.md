@@ -1141,6 +1141,7 @@ Hosted skills
 - **[LUT from reference](https://github.com/Yangl-dev/lut-from-reference)** makes a color-grading LUT and a before/after preview from a reference image or a written description. This MIT skill, Claude Code plugin and MCP server write files locally with Node.js 18+. The author, @Yangl-dev, reports testing on macOS and plans a paid edition.
 - **[Technology Mapping](https://github.com/AlphaMao1/AlphaMao-technology-mapping)** traces links between research papers, labs and spin-offs and presents them in research maps and slides. This MIT project uses public research APIs and local rendering tools. Submitted by the author, @AlphaMao1.
 - **[MakersMCP](https://github.com/MakersMCP/makersmcp)** provides MIT-licensed tools for product screenshots, launch videos, audio and press kits. Local tools use Node.js and may require Chrome or FFmpeg. The optional hosted service requires an account and offers a paid plan. _Submitted by the maintainer of MakersMCP._
+- **[Remembrancer](https://github.com/DreamArkInc/remembrance-skills)** is an Apache-2.0 entry skill for finding reviewed coding skills through [Remembrance over MCP](https://remembrance.dev/docs/remembrancer#opt-mcp). For example, use the public `web-ui-ux-qa` skill to check the keyboard focus order of a form, and check again after adding a field. A search sends a task description to the hosted Remembrance registry, and the tools can also submit feedback and lessons there. Public lookup needs no account. _Submitted by DreamArk, the maker of Remembrance._
 </details>
 
 ## Top Contributors
