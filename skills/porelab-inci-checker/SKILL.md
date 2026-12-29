@@ -27,7 +27,7 @@ Deterministic cosmetic INCI ingredient parser and heuristic screener backed by *
 ## Prerequisites
 
 - **Node.js 18+** to run `porelab-inci-mcp-server@1.0.0` locally over stdio.
-- **Explicit user approval & first-run network/cache disclosure**: Running `npx porelab-inci-mcp-server@1.0.0` for the first time requires user approval because it downloads the pinned package from `registry.npmjs.org` over the network and writes to the local npm cache. Once cached, all INCI evaluations execute locally offline without API keys, accounts, cost, or uploading ingredient lists to any remote server.
+- **Explicit user approval & network/cache disclosure**: Obtain user approval before running `npx porelab-inci-mcp-server@1.0.0`. The first launch downloads the pinned package from `registry.npmjs.org` and writes to the local npm cache, and subsequent `npx` launches can still contact `registry.npmjs.org` to check the package manifest before using the cache (so caching does not guarantee an offline launch). After the server starts, all INCI ingredient evaluations execute locally offline without API keys, accounts, cost, or uploading ingredient lists to any remote server.
 
 ## How It Works
 
