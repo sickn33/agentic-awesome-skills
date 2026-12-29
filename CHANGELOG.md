@@ -38,6 +38,58 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.8.0] - 2026-12-29 - "From Research to Production"
+
+Compare public app listings, turn a text score into music or reconcile a bank export locally. Sixteen new skills and five retirements bring the catalog to 4,039.
+
+### New skills
+
+- Research products with `marketscope-market-intel`, compare service quotes with `proxyverge-mcp` and review mailbox results with `validemail-email-verification`.
+- Compose music with `tunesmith`, check a vertical video export with `editroom-mcp-mac-shorts-workflow` and prototype Dynamics 365 screens with `d365-prototype-skill`.
+- Review coding sessions with `ward-audit`, preview memory changes with `membridge` and check sign-in IP addresses with `vpndetection`.
+- Explore ingredient lists with `porelab-inci-checker`, estimate flight distances with `milearc-flight-miles` and reconcile statements with `upi-statement-reconciler`.
+- Review token data with `birdeye-token-research`, inspect unsigned swaps with `swaprail`, simulate transactions with `txguard` and manage a labelled agent account with `musetalk`.
+
+### Improvements
+
+- Separate cash and award searches in Ignav, check multilingual indexing in SEO Audit and recover a single report after concurrent AI SDK approvals.
+- Update TabRetake to 0.8.1 and clarify the credit lifetime in PeopleSearch. Keep the Cinetic kit on matching Remotion 4.0.549 packages and update Newsreader to 5.3.1.
+- Browse five localized catalog entry pages in five languages and follow links between skills, guides and playbooks ([#3768](https://github.com/sickn33/agentic-awesome-skills/pull/3768), [#3754](https://github.com/sickn33/agentic-awesome-skills/pull/3754)).
+- Test homepage rendering independently of mobile navigation timing ([#3764](https://github.com/sickn33/agentic-awesome-skills/pull/3764)).
+- Recognize CodeRabbit as a code review sponsor on GitHub and the website ([#3727](https://github.com/sickn33/agentic-awesome-skills/pull/3727)).
+- Retire KickinPon and the four 3sessions guides at their creator's request ([#3751](https://github.com/sickn33/agentic-awesome-skills/pull/3751)).
+
+### Security and distribution
+
+- Restore two bounded Core guides, clarify 33 exclusions and wait for catalog propagation before checking new MCP sessions ([#3724](https://github.com/sickn33/agentic-awesome-skills/pull/3724), [#3723](https://github.com/sickn33/agentic-awesome-skills/pull/3723)).
+- Retire the external review workflow. Maintainers review the exact contribution revision with available CodeRabbit and SkillSpector reports ([#3762](https://github.com/sickn33/agentic-awesome-skills/pull/3762), [#3753](https://github.com/sickn33/agentic-awesome-skills/pull/3753), [#3763](https://github.com/sickn33/agentic-awesome-skills/pull/3763)).
+
+### Contributors
+
+- [#3770](https://github.com/sickn33/agentic-awesome-skills/pull/3770) by @sickn33 integrated the catalog additions and maintainer corrections listed below.
+- [#3769](https://github.com/sickn33/agentic-awesome-skills/pull/3769) by @DanielRefTech
+- [#3767](https://github.com/sickn33/agentic-awesome-skills/pull/3767) by @babanadia
+- [#3766](https://github.com/sickn33/agentic-awesome-skills/pull/3766) by @victorjones2027
+- [#3765](https://github.com/sickn33/agentic-awesome-skills/pull/3765) by @victorjones2027
+- [#3761](https://github.com/sickn33/agentic-awesome-skills/pull/3761) by @founden-bot
+- [#3760](https://github.com/sickn33/agentic-awesome-skills/pull/3760) by @longint2
+- [#3759](https://github.com/sickn33/agentic-awesome-skills/pull/3759) by @imerioSp
+- [#3758](https://github.com/sickn33/agentic-awesome-skills/pull/3758) by @WooodHead
+- [#3757](https://github.com/sickn33/agentic-awesome-skills/pull/3757) by @7h30th3r0n3
+- [#3756](https://github.com/sickn33/agentic-awesome-skills/pull/3756) by @h-gunasekara
+- [#3755](https://github.com/sickn33/agentic-awesome-skills/pull/3755) by @jinhylu
+- [#3752](https://github.com/sickn33/agentic-awesome-skills/pull/3752) by @fugasingh69-oss
+- [#3751](https://github.com/sickn33/agentic-awesome-skills/pull/3751) by @Shomiko
+- [#3750](https://github.com/sickn33/agentic-awesome-skills/pull/3750) by @deanle-wq
+- [#3749](https://github.com/sickn33/agentic-awesome-skills/pull/3749) by @UmanShahzad
+- [#3748](https://github.com/sickn33/agentic-awesome-skills/pull/3748) by @whereisdw
+- [#3747](https://github.com/sickn33/agentic-awesome-skills/pull/3747) by @gnawbit
+- [#3746](https://github.com/sickn33/agentic-awesome-skills/pull/3746) by @mr-codastic
+- [#3740](https://github.com/sickn33/agentic-awesome-skills/pull/3740) by @rhinorescuejason-cpu
+- [#3739](https://github.com/sickn33/agentic-awesome-skills/pull/3739) by @dimaPaperClip
+- [#3728](https://github.com/sickn33/agentic-awesome-skills/pull/3728) by @gusgordon
+- [#3725](https://github.com/sickn33/agentic-awesome-skills/pull/3725) by @Rudra-Attri-Pandey
+
 ## [23.7.0] - 2026-12-28 - "Check Before You Act"
 
 Check a claim against a CV, confirm that a test email arrived exactly once, or review an approval before changing a record. Nineteen new skills bring the catalog to 4,028.

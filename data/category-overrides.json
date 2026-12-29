@@ -25,7 +25,6 @@
     "aas-review-stack": "skill-authoring",
     "ab-test-setup": "conversion-optimization",
     "ab-testing": "conversion-optimization",
-    "accept-session": "testing",
     "acceptance-orchestrator": "agent-orchestration",
     "access-matrix": "identity-access",
     "access-review": "identity-access",
@@ -1210,7 +1209,6 @@
     "design-ux": "design",
     "detect-ai-text": "writing",
     "deterministic-design": "design",
-    "dev-session": "development",
     "dev-to-hashnode": "writing",
     "devcontainer-setup": "developer-tools",
     "devcontainers-nix": "developer-tools",
@@ -2077,7 +2075,6 @@
     "keyword-roi-calculator": "seo",
     "keyword-share-estimator": "seo",
     "keyword-suggestion-tool": "seo",
-    "kickinpon": "automation",
     "kimi-delegate": "agent-orchestration",
     "kinetic-typography": "animation",
     "klaviyo-automation": "marketing",
@@ -2773,7 +2770,6 @@
     "placecall": "communication",
     "plaid-fintech": "api-integration",
     "plan-ledger-tasks-yylo": "project-management",
-    "plan-session": "project-management",
     "plan-writing": "project-management",
     "planetscale": "database",
     "planning-and-task-breakdown": "project-management",
@@ -3614,7 +3610,6 @@
     "threat-mitigation-mapping": "security",
     "threat-modeling": "security",
     "threat-modeling-expert": "security",
-    "three-session-setup": "agent-tooling",
     "threejs-animation": "animation",
     "threejs-fundamentals": "3d-modeling",
     "threejs-geometry": "3d-modeling",
@@ -10646,9 +10641,6 @@
     ],
     "keepmacawake": [
       "macos"
-    ],
-    "kickinpon": [
-      "kickinpon"
     ],
     "kimi-delegate": [
       "kimi"
