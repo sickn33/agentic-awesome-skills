@@ -85,8 +85,12 @@ more step, and not proof of fraud.
 ### One address through the API
 
 ```bash
-curl -sS --fail-with-body -H "Authorization: Bearer $VPNDETECTION_API_KEY" https://api.vpndetection.io/146.70.116.130
+printf 'Authorization: Bearer %s\n' "$VPNDETECTION_API_KEY" |
+  curl -sS -i --fail-with-body -H @- https://api.vpndetection.io/146.70.116.130
 ```
+
+`-H @-` reads the key from standard input, so it doesn't show up in the process list. `-i` prints the status and the
+headers, `Retry-After` among them, then an empty line and the JSON.
 
 Part of the answer, looked up on 2026-12-29:
 
