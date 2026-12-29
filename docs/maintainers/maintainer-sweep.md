@@ -53,7 +53,7 @@ npm run maintainer:sweep -- --benchmark
 
 1. Follow [the complete source cycle](maintenance-cycle.md) from clean current main; record its start before content review.
 2. Use `maintainer:sweep` only when its broader health/advisory inventory is useful; skip its merge dry-runs when guided intake already covers the same heads.
-3. Review **every** changed skill tree, including support files, deletions and provenance. Jev may order the work, never waive review. Use real Tessl results or exact-head maintainer attestation as required.
+3. Review **every** changed skill tree, including support files, deletions and provenance. Jev may order the work, never waive review. Attest to the exact full head after semantic review.
 4. Merge accepted PRs through the guided cycle and verify exact-main CI/CodeQL; defer tracked distribution snapshots to the next release PR.
 
 See also [`jev-hints.md`](jev-hints.md) and [`merge-batch.md`](merge-batch.md).

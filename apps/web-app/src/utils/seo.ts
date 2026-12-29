@@ -1,5 +1,5 @@
 import { catalogMetadata } from './pageMetadata.js';
-import { buildSkillDescription } from './skillDescription.js';
+import { skillPageSchema, buildSkillDescription } from './skillDescription.js';
 import { buildFaqItems } from './catalogFaq.js';
 import type { SeoJsonLdValue, SeoMeta, TwitterCard, Skill } from '../types';
 import { getAbsolutePublicAssetUrl } from './publicAssetUrls';
@@ -531,8 +531,6 @@ export function buildTopicLandingFallbackMeta(slug: string | undefined): SeoMeta
 
 export function buildSkillMeta(skill: Skill, canonicalPath = '/'): SeoMeta {
   const safeName = skill.name || 'Unnamed skill';
-  const safeCategory = skill.category || 'Tools';
-  const safeSource = skill.source || 'community contributors';
   const title = `${safeName} | Agentic Awesome Skills`;
   const description = buildSkillDescription(skill);
   return {
@@ -544,43 +542,14 @@ export function buildSkillMeta(skill: Skill, canonicalPath = '/'): SeoMeta {
     ogImage: DEFAULT_SOCIAL_IMAGE,
     twitterCard: 'summary',
     jsonLd: (canonicalUrl: string) => [
+      skillPageSchema(skill, canonicalUrl),
       {
         '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        '@id': canonicalUrl,
-        name: `@${safeName}`,
-        applicationCategory: safeCategory,
-        description: description.trim(),
-        url: canonicalUrl,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-        },
-        provider: {
-          '@type': 'Organization',
-          name: 'Agentic Awesome Skills',
-        },
-        keywords: [safeCategory, safeSource],
-        inLanguage: 'en',
-        operatingSystem: 'Cross-platform',
-        isPartOf: {
-          '@type': 'CollectionPage',
-          name: 'Agentic Awesome Skills',
-          url: getCatalogBaseUrl(canonicalUrl),
-        },
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: safeName,
-        inLanguage: 'en',
-        isPartOf: {
-          '@type': 'WebSite',
-          '@id': getCatalogBaseUrl(canonicalUrl),
-          name: SITE_NAME,
-        },
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Catalog', item: getCatalogBaseUrl(canonicalUrl) + 'core/' },
+          { '@type': 'ListItem', position: 2, name: safeName, item: canonicalUrl },
+        ],
       },
       buildOrganizationSchema(),
       buildWebSiteSchema(canonicalUrl),
@@ -610,19 +579,7 @@ export function buildSkillFallbackMeta(skillId: string): SeoMeta {
     jsonLd: (canonicalUrl: string) => [
       {
         '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        '@id': canonicalUrl,
-        name: `@${safeId}`,
-        description: 'Installable AI skill details are loading. Browse the catalog and launch the right skill quickly.',
         url: canonicalUrl,
-        provider: {
-          '@type': 'Organization',
-          name: 'Agentic Awesome Skills',
-        },
-        inLanguage: 'en',
-      },
-      {
-        '@context': 'https://schema.org',
         '@type': 'WebPage',
         name: `@${safeId}`,
         isPartOf: {

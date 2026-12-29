@@ -20,6 +20,7 @@ async function communityStars(signal: AbortSignal): Promise<StarMap> {
 
 interface SkillContextType {
     skills: Skill[];
+    alternatives?: Skill[];
     stars: StarMap;
     loading: boolean;
     error: string | null;
@@ -28,10 +29,10 @@ interface SkillContextType {
 
 const SkillContext = createContext<SkillContextType | undefined>(undefined);
 
-export function SkillProvider({ children }: { children: React.ReactNode }) {
-    const [skills, setSkills] = useState<Skill[]>([]);
+export function SkillProvider({ children, snapshot }: { children: React.ReactNode; snapshot?: { entries: Skill[]; alternatives: Skill[] } }) {
+    const [skills, setSkills] = useState<Skill[]>(snapshot?.entries ?? []);
     const [stars, setStars] = useState<StarMap>(() => Object.create(null));
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!snapshot);
     const [error, setError] = useState<string | null>(null);
     const request = useRef<AbortController | null>(null);
 
@@ -105,6 +106,13 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     useEffect(() => {
+        if (snapshot) {
+            const controller = new AbortController();
+            void communityStars(controller.signal).then(counts => {
+                if (!controller.signal.aborted) setStars(counts);
+            }, () => {});
+            return () => controller.abort();
+        }
         // StrictMode can dispose the first mount before this microtask runs.
         // A duplicate request can exhaust the local asset rate limit and
         // replace the primary catalog with an older fallback.
@@ -116,7 +124,7 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
             active = false;
             request.current?.abort();
         };
-    }, [fetchSkillsAndStars]);
+    }, [fetchSkillsAndStars, snapshot]);
 
     const refreshSkills = useCallback(async () => {
         await fetchSkillsAndStars(true);
@@ -124,11 +132,12 @@ export function SkillProvider({ children }: { children: React.ReactNode }) {
 
     const value = useMemo(() => ({
         skills,
+        alternatives: snapshot?.alternatives,
         stars,
         loading,
         error,
         refreshSkills
-    }), [skills, stars, loading, error, refreshSkills]);
+    }), [skills, stars, loading, error, refreshSkills, snapshot]);
 
     return (
         <SkillContext.Provider value={value}>
