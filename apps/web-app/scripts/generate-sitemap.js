@@ -1,3 +1,4 @@
+import { locales, localizedPath, routes } from '../src/i18n/locales.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -192,6 +193,7 @@ export function buildSitemap(skills, topCount = skills?.length, baseUrl = SITE_U
     },
     paths: [
       '/',
+      ...locales.flatMap(locale => routes.map(route => localizedPath(locale, route))),
       toIndexableRoutePath('/core'),
       toIndexableRoutePath('/directory'),
       toIndexableRoutePath('/workbench'),

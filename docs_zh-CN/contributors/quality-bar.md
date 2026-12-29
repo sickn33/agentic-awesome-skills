@@ -49,7 +49,7 @@
 
 如果技能包含命令示例、远程获取步骤、密钥或变更指导，PR 必须记录风险并通过 `npm run security:docs` 以及正常验证。
 
-对于添加或修改 `SKILL.md` 的拉取请求，GitHub 还会运行自动化的 `skill-review` 工作流。将该审查视为正常 PR 质量门槛的一部分，并在合并前解决任何可操作的发现。
+维护者须审核整个技能目录，并确认审核的是当前完整的提交 SHA。
 
 `npm run security:docs` 强制执行仓库范围的扫描：
 
@@ -97,6 +97,6 @@ npm run security:docs
 - `npm run validate` 是操作性的贡献者门槛
 - `npm run audit:skills` 是面向维护者的整个库的合规性/可用性报告
 - `npm run security:docs` 对于命令繁重或风险技能内容是必需的
-- 触及 `SKILL.md` 的 PR 还会获得自动化的 `skill-review` GitHub Actions 检查
+- 维护者须审核整个技能目录，并确认审核的是当前完整的提交 SHA。
 - `npm run validate:strict` 是一个有用的加固过程，但仓库仍包含尚未满足严格验证的遗留技能
 - 示例和限制即使当前验证器未完全自动强制执行，仍是质量标准的一部分

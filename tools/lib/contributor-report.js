@@ -58,7 +58,7 @@ function buildContributorReport(preflight, evidence = null, checks = []) {
       "For additions explain the gap versus existing skills; for fixes show before/after; for upstream updates identify the revision, retained local changes and license notices.",
       "State any untested behavior, required account/connector, costs and affiliation. Never attach secrets or private transcripts.",
     ],
-    maintainer_review: "Complete skill-tree semantics, safety, provenance and license obligations require review. Tessl manual-review-required needs exact-head maintainer attestation. A passing preflight grants no merge approval.",
+    maintainer_review: "Complete skill-tree semantics, safety, provenance and license obligations require review. Maintainers attest to the exact head. A passing preflight grants no merge approval.",
     verification: evidence ? "Changed-skill evidence evaluated for the selected commits." : "Changed-skill evidence and component checks may still be pending; classification alone is not a completed preflight.",
   };
 }

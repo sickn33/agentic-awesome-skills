@@ -17,8 +17,8 @@ try {
   fs.writeFileSync(path.join(root, 'gh'), `#!${process.execPath}
 const fs = require('fs');
 const fixture = JSON.parse(fs.readFileSync(process.env.FIXTURE));
-const call = Number(fs.readFileSync(process.env.CALL_COUNT));
-fs.writeFileSync(process.env.CALL_COUNT, String(call + 1));
+const call = fs.readFileSync(process.env.CALL_COUNT).length;
+fs.appendFileSync(process.env.CALL_COUNT, 'x');
 const failure = fixture.failures?.[call];
 if (failure) {
   process.stderr.write('gh: GitHub API error (HTTP ' + failure + ')');
@@ -26,7 +26,7 @@ if (failure) {
 }
 const endpoint = process.argv.find(arg => arg.startsWith('repos/'));
 let result;
-if (endpoint.includes('/actions/runs?')) result = fixture.runs;
+if (endpoint.includes('/actions/runs?')) result = call > 1 && fixture.newest || fixture.runs;
 else if (endpoint.includes('/attempts/')) result = fixture.jobs;
 else if (endpoint.includes('/check-runs/')) result = fixture.check;
 else if (endpoint.includes('/pulls/')) result = fixture.pr;
@@ -37,9 +37,9 @@ process.stdout.write(JSON.stringify(result));
   function invoke(patch = {}) {
     const fixture = { runs: [{ workflow_runs: [{ ...run, id: 99, path: '.github/workflows/pr-metadata.yml' }] }, { workflow_runs: [run] }], jobs: [{ jobs: [] }, { jobs: [job] }], check, pr, latest: run, ...patch };
     const file = path.join(root, 'fixture.json'); fs.writeFileSync(file, JSON.stringify(fixture));
-    const count = path.join(root, 'call-count'); fs.writeFileSync(count, '0');
+    const count = path.join(root, 'call-count'); fs.writeFileSync(count, '');
     const result = spawnSync('bash', ['-e', '-c', script], { encoding: 'utf8', env: { ...process.env, PATH: root + path.delimiter + process.env.PATH, FIXTURE: file, CALL_COUNT: count, GITHUB_REPOSITORY: 'owner/repo', PR_HEAD: sha, PR_NUMBER: '1', PR_HEAD_REPO: 'fork/repo', PR_HEAD_BRANCH: 'feature', GITHUB_STEP_SUMMARY: path.join(root, 'summary') } });
-    return { ...result, calls: Number(fs.readFileSync(count)) };
+    return { ...result, calls: fs.readFileSync(count).length };
   }
   const success = invoke(); assert.equal(success.status, 0, success.stdout + success.stderr);
   const recovered = invoke({ failures: [502, 503] });
@@ -55,6 +55,7 @@ process.stdout.write(JSON.stringify(result));
     { check: { ...check, app: { id: 1 } } }, { check: { ...check, head_sha: 'b'.repeat(40) } },
     { jobs: [{ jobs: [job, job] }] }, { jobs: [{ jobs: [{ ...job, run_attempt: 2 }] }] },
     { jobs: [{ jobs: [{ ...job, conclusion: 'failure' }] }] }, { jobs: [{ jobs: [{ ...job, status: 'in_progress', conclusion: null }] }] },
+    { newest: [{ workflow_runs: [{ ...run, run_attempt: 2 }] }] },
     { latest: { ...run, run_attempt: 2 } }, { pr: { ...pr, state: 'closed' } },
     { pr: { ...pr, head: { ...pr.head, sha: 'b'.repeat(40) } } },
     ...['event', 'path', 'head_sha', 'head_branch'].map(key => ({ runs: [{ workflow_runs: [{ ...run, [key]: 'wrong' }] }] })),
