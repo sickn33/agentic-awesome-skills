@@ -22,6 +22,14 @@ const decisions = new Map([
   ['seo-content-auditor', 'Choose this when the page is accessible and you want to check whether the copy answers a particular search.'],
   ['frontend-design', 'Use this to decide layout, hierarchy and visual direction before implementing a screen.'],
   ['frontend-developer', 'Use this when the design is settled and the work involves components, state or responsive behavior.'],
+  ['write-design-md', 'Provide a stylesheet and two existing screens. Ask for DESIGN.md rules with a source for each color and spacing value.'],
+  ['design-spells', 'Bring one interaction such as saving a form. Compare two feedback patterns before choosing a motion library.'],
+  ['animejs-animation', 'Use this when timing and easing are specified. Test the final state with motion disabled.'],
+  ['avoid-ai-writing', 'Give the editor a draft and the facts that must survive the edit. Compare every claim before publishing.'],
+  ['de-ai-writer', 'Use this for a Chinese draft. Compare the edited Chinese text with the original for names, figures and qualifications.'],
+  ['copywriting', 'Bring a verified offer and the action a reader can take. Ask for alternatives that make the same promise.'],
+  ['content-creator', 'Supply approved examples and a publishing channel to shape a consistent series of posts.'],
+  ['cinetic', 'For a product walkthrough, provide a recording you can share and a list of claims to demonstrate. Check each claim against the final frames.'],
   ['ui-a11y', 'Start with an existing page and a concrete task such as submitting a form with a keyboard.'],
   ['paper-research', 'Use this while building a reading list. Keep the query, inclusion criteria and source identifiers.'],
   ['citation-management', 'Choose this when the reading list exists and you need to organize or reconcile references.'],
@@ -33,17 +41,17 @@ const decisions = new Map([
   ['ml-engineer', 'Choose this when the next decision concerns serving, running or maintaining a model.'],
 ]);
 
-export function SkillAnswer({ skill }) {
+export function SkillAnswer({ skill, description, t = text => text }) {
   return h('section', { className: 'skill-answer', 'aria-labelledby': 'skill-purpose' },
-    h('h2', { id: 'skill-purpose' }, 'What does this skill do?'),
-    h('p', null, skill.description),
+    h('h2', { id: 'skill-purpose' }, t('What does this skill do?')),
+    h('p', null, description ?? skill.description),
     decisions.has(skill.id) && h('p', null, decisions.get(skill.id)),
     h('dl', null, ...[
       ['Plugin support', targets(skill)],
       ['Setup', setup(skill)],
       ['Declared risk', skill.risk || 'Unspecified'],
       ['License', skill.license || 'Unspecified'],
-    ].map(([label, value]) => h('div', { key: label }, h('dt', null, label), h('dd', null, value)))));
+    ].map(([label, value]) => h('div', { key: label }, h('dt', null, t(label)), h('dd', null, value)))));
 }
 
 export function SkillComparison({ skill, alternatives, renderLink }) {

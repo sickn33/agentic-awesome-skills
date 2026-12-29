@@ -107,10 +107,14 @@ const readDossier = (drift) => buildDossier([123], 'example/repo', (command, arg
     default:
       assert.fail(`Unexpected Git command: ${args[0]}`);
   }
-});
-assert.equal(readDossier(false).prs[0].head, headSha);
-assert.equal(pullReads, 2);
-pullReads = 0;
-assert.throws(() => readDossier(true), /PR changed while collecting dossier/);
+}, () => () => undefined);
+async function testIdentity() {
+  const report = await readDossier(false);
+  assert.equal(report.prs[0].head, headSha);
+  assert.equal(report.prs[0].codeRabbit.status, 'unavailable');
+  assert.equal(pullReads, 2);
+  pullReads = 0;
+  await assert.rejects(readDossier(true), /PR changed while collecting dossier/);
+}
 
-console.log('Dossier subtree scoping for old, new, deleted, nested and negative paths passed');
+testIdentity().then(() => console.log('Dossier subtree scoping and identity tests passed'));

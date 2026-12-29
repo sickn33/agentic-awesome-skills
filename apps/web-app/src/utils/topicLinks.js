@@ -48,3 +48,20 @@ export function skillLinks(bundles, skill) {
   if (guide) links.push({ label: guide[0], to: '/docs/' + guide[1] + '/' });
   return links;
 }
+
+// Alphabetical navigation is separate from editorial recommendations.
+// Build once per catalog, and never cross a category boundary.
+export function categoryNeighbors(skills) {
+  const groups = new Map();
+  for (const { id, category } of skills) {
+    if (!category) continue;
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(id);
+  }
+  const neighbors = new Map();
+  for (const ids of groups.values()) {
+    ids.sort();
+    ids.forEach((id, i) => neighbors.set(id, [ids[i - 1], ids[i + 1]].filter(Boolean)));
+  }
+  return neighbors;
+}

@@ -1,5 +1,13 @@
 // Web-only summaries. A changed catalog description retires the corresponding summary.
 export const skillSnippets = {
+  'reel-zach-3d-films': {
+    source: "Build a vertical Three.js cartoon explainer with original props, slow-motion effects and word-timed captions.",
+    snippet: "Use this alternate ID for a vertical Three.js cartoon explainer. Follow the main reel-zach-d-films guide for scene planning, captions and preview checks.",
+  },
+  'error-diagnostics-error-trace': {
+    source: "You are an error tracking and observability expert specializing in implementing comprehensive error monitoring solutions. Set up error tracking systems, configure alerts, implement structured logging and evaluate monitoring quality.",
+    snippet: "Evaluate error monitoring with structured logs, alert rules and a report on coverage. Identify where missing or noisy signals slow down your investigation.",
+  },
   'analytics-tracking': {
     source: "Design, audit, and improve analytics tracking systems that produce reliable, decision-ready data.",
     snippet: "Design an analytics tracking plan around the decisions your team needs to make. Define key events, audit data quality and verify that conversions are measured.",

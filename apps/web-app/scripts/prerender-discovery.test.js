@@ -121,3 +121,18 @@ describe('Core setup comparison', () => {
     expect(document.querySelector('#remote button')).toBeNull();
   });
 });
+
+it('describes an instruction document separately from its canonical page', () => {
+  const canonicalUrl = base + 'skill/example/';
+  const skill = { id: 'example', name: 'Example', category: 'testing', description: 'Test a page.', license: 'MIT' };
+  const page = buildSkillMeta({ skill, canonicalUrl }).jsonLd;
+  expect(page).toMatchObject({
+    '@id': canonicalUrl, '@type': 'WebPage', url: canonicalUrl,
+    mainEntity: {
+      '@type': 'CreativeWork', '@id': canonicalUrl + '#playbook', license: 'MIT',
+      mainEntityOfPage: { '@id': canonicalUrl },
+    },
+  });
+  expect(page.mainEntity).not.toHaveProperty('offers');
+  expect(page.mainEntity).not.toHaveProperty('inLanguage');
+});

@@ -107,7 +107,6 @@ const ISOLATED_COHORT = [
   "contribution_admission.test.js",
   "ci_artifact_preview.test.js",
   "web_ci_cache.test.js",
-  "review_changed_skills.test.js",
   "reviewed_fork_skills.test.js",
   "workflow_contracts.test.js",
   "release_rehearsal.test.js",

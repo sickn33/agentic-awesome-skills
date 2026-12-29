@@ -263,7 +263,7 @@ Codex 插件通过仓库本地插件入口指向相同的精选 `skills/` 树，
 - 运行时加固现在在任何仓库变更之前保护 `/api/refresh-skills` 变更流程（方法/主机检查和可选令牌门）。
 - Web 应用中的 markdown 渲染避免原始 HTML 传递（`rehype-raw`），并为技能内容显示遵循更安全的默认值。
 - 仓库范围的 `SKILL.md` 安全扫描检查高风险命令模式（例如 `curl|bash`、`wget|sh`、`irm|iex`、命令行令牌示例），并对故意异常进行明确白名单。
-- 触及 `SKILL.md` 文件的拉取请求现在还会运行自动化的 `skill-review` GitHub Actions 检查，因此贡献者和维护者会获得专注于技能结构和审查质量的第二遍检查。
+- 维护者须审核整个技能目录，并确认审核的是当前完整的提交 SHA。
 - 面向维护者的工具具有额外的路径/符号链接检查和解析器健壮性保护，以实现更安全的同步、索引和安装操作。
 - 端点授权、渲染安全和文档风险模式的安全测试覆盖是正常 CI/发布验证流程的一部分。
 
@@ -511,7 +511,7 @@ npm run app:dev
 - 使用 [`contributors/skill-template.md`](contributors/skill-template.md) 中的模板。
 - 在打开 PR 之前使用 `npm run validate` 进行验证。
 - 保持社区 PR 仅包含源代码：不要提交生成的注册表工件，如 `../CATALOG.md`、`skills_index.json` 或 `data/*.json`。
-- 如果你的 PR 更改了 `SKILL.md`，请预期 GitHub 上的自动 `skill-review` 检查，以及通常的验证和安全扫描。
+- 维护者须审核整个技能目录，并确认审核的是当前完整的提交 SHA。
 
 ## 社区
 
