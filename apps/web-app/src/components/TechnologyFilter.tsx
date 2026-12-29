@@ -1,3 +1,4 @@
+import { t } from '../i18n/site';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { technologyLabel, technologyNames } from '../utils/catalogCategories';
 
@@ -60,12 +61,12 @@ export function TechnologyFilter({ options, adding, onSelect }: Props) {
   return (
     <div className="technology-filter">
       <input
-        role="combobox" aria-label="Filter by technology" aria-autocomplete="list"
+        role="combobox" aria-label={t('Filter by technology')} aria-autocomplete="list"
         aria-expanded={open} aria-controls={open ? listId : undefined}
         aria-activedescendant={matches.length ? `${listId}-${active}` : undefined}
         autoComplete="off" maxLength={100}
         disabled={!options.length}
-        placeholder={!options.length ? 'No more technologies' : adding ? 'Add technology' : 'Find technology'} value={query}
+        placeholder={t(!options.length ? 'No more technologies' : adding ? 'Add technology' : 'Find technology')} value={query}
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={close}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -108,7 +109,7 @@ export function TechnologyFilter({ options, adding, onSelect }: Props) {
             {technologyLabel(id)} ({count})
           </li>
         ))}
-        {!matches.length && <li role="option" aria-disabled="true">No matching technologies</li>}
+        {!matches.length && <li role="option" aria-disabled="true">{t('No matching technologies')}</li>}
       </ul>}
     </div>
   );

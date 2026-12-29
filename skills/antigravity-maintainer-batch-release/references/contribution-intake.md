@@ -16,7 +16,7 @@ Ask the author to fix reproducible submission defects: metadata, missing referen
 
 For a new skill, assess its gap against named existing skills. For a correction, verify before/after behavior. For upstream synchronization, inspect the full pinned revision, retained adaptations, source identity and redistribution notices. Distinguish structure, source inspection, protocol discovery and an agent completing the intended task. Accept a truthful untested boundary when a live check requires credentials, spending or consequential external actions; decide whether that limits merge readiness. Tiny wording fixes need proportionate evidence.
 
-Complete-tree semantic review, real Tessl review or exact-current-head maintainer attestation, required CI and strict protected merging remain mandatory. Jev is optional and advisory. A source hash or license URL cannot prove correctness or satisfy all upstream license obligations.
+Complete-tree semantic review, exact-current-head maintainer attestation, required CI and strict protected merging remain mandatory. Jev is optional and advisory. A source hash or license URL cannot prove correctness or satisfy all upstream license obligations.
 
 ## Restricted bundles
 

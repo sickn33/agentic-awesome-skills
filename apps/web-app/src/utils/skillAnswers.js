@@ -41,17 +41,17 @@ const decisions = new Map([
   ['ml-engineer', 'Choose this when the next decision concerns serving, running or maintaining a model.'],
 ]);
 
-export function SkillAnswer({ skill }) {
+export function SkillAnswer({ skill, description, t = text => text }) {
   return h('section', { className: 'skill-answer', 'aria-labelledby': 'skill-purpose' },
-    h('h2', { id: 'skill-purpose' }, 'What does this skill do?'),
-    h('p', null, skill.description),
+    h('h2', { id: 'skill-purpose' }, t('What does this skill do?')),
+    h('p', null, description ?? skill.description),
     decisions.has(skill.id) && h('p', null, decisions.get(skill.id)),
     h('dl', null, ...[
       ['Plugin support', targets(skill)],
       ['Setup', setup(skill)],
       ['Declared risk', skill.risk || 'Unspecified'],
       ['License', skill.license || 'Unspecified'],
-    ].map(([label, value]) => h('div', { key: label }, h('dt', null, label), h('dd', null, value)))));
+    ].map(([label, value]) => h('div', { key: label }, h('dt', null, t(label)), h('dd', null, value)))));
 }
 
 export function SkillComparison({ skill, alternatives, renderLink }) {

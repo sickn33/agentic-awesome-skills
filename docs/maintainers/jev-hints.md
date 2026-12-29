@@ -6,8 +6,7 @@ and the PR's `README.md` source-credit diff. It asks Jev to distinguish concrete
 uncertainty and from routine review obligations. In this repository it is an **optional
 maintainer accelerator**, not a merge gate.
 
-Official skill review remains **Tessl** (`skill-review` workflow) or a maintainer attestation
-with `--reviewed-head` when the check is `manual-review-required`.
+A maintainer must attest to semantic review with `--reviewed-head` and the full commit SHA.
 
 ## When to use
 

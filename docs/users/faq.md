@@ -503,17 +503,9 @@ Common fixes:
 <!-- security-allowlist: reason and scope -->
 ```
 
-### My PR triggered the `skill-review` automated check. What is it?
+### How are skill changes reviewed?
 
-Since v8.0.0, GitHub automatically runs a `skill-review` workflow on any PR that adds or modifies a `SKILL.md` file. It reviews your skill against the quality bar and flags common issues — missing sections, weak triggers, or risky command patterns. The workflow now uses Tessl Review; fork PRs may need maintainer manual review when GitHub withholds repository secrets. Successful reviews are keyed to the changed skill content, so unrelated pushes and base-branch refreshes reuse the result without spending more Tessl credits. If the monthly credit quota is unavailable, the workflow requests an exact-head maintainer review rather than returning a false automated pass.
-
-**If it reports findings:**
-
-1. Open the **Checks** tab on your PR and read the `skill-review` job output.
-2. Address any **actionable** findings (missing "When to Use", unclear triggers, blocked security patterns).
-3. Push a new commit to the same branch — the check reruns automatically.
-
-You do not need to close and reopen the PR. Informational or style-only findings do not block merging.
+Read the **Contribution readiness** summary and failing checks in Actions. Address confirmed issues on the same PR. Maintainers review every changed skill tree and attest to the exact head. CodeRabbit and SkillSpector findings are advisory.
 
 ### Do community PRs need generated files like `CATALOG.md` or `skills_index.json`?
 
