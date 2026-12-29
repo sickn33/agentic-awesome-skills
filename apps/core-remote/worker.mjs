@@ -13,7 +13,8 @@ import virtualFs from "./virtual-fs.cjs";
 import server from "../../tools/lib/aas-v1/mcp/server.js";
 import versions from "../../tools/lib/aas-v1/versions.js";
 import { isStateless, statelessRequest, validateStateless } from "./stateless.mjs";
-import { admitNeon, checkLedger, permittedProbe, quotaClass, quotaConfig, recordNeonTool } from "./quota.mjs";
+import { admitNeon, checkLedger, permittedProbe, quotaClass, quotaConfig, recordNeonTool, recordTraffic } from "./quota.mjs";
+import { trafficMethod } from "./traffic.mjs";
 import fileLimits from "../../tools/lib/aas-v1/skill-files.js";
 import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
 import { pages } from "./public-pages.mjs";
@@ -692,8 +693,12 @@ async function metric(ctx, write) {
   const task = Promise.resolve().then(write).catch(() => {
     /* A metrics failure must not discard a completed response. */
   });
-  if (ctx?.waitUntil) ctx.waitUntil(task);
-  else await task;
+  if (!ctx?.waitUntil) return task;
+  try {
+    ctx.waitUntil(task);
+  } catch {
+    // A closing request context can also refuse the background task.
+  }
 }
 
 export default {
@@ -807,7 +812,7 @@ export default {
         : null;
     const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
     const admissionStart = Date.now();
-    let guard, started, result, config, ticket;
+    let guard, started, result, config, ticket, decision, dispatchMs;
     try {
       guard = env.GUARD.get(env.GUARD.idFromName("quota"));
       const discovery = modern && body.method === "server/discover";
@@ -818,6 +823,9 @@ export default {
         const audit = startSelection || Object.hasOwn(args ?? {}, "selectionHandle");
         const flags = quotaClass({ modern, initialize, discovery, tool, audit, startSelection });
         const admission = await admitNeon(config, guard, hash, flags);
+        // Only after a definitive result. No instrumentation inside retries,
+        // handover probes, synthetic handshakes or forwarded selection calls.
+        if (env.AAS_TRAFFIC === "daily-v1") decision = admission.denial?.scope ?? "admitted";
         if (admission.denial) {
           if (tool) await metric(ctx, () => guard.recordThrottled(Math.floor(Date.now() / DAY_MS), tool, profile));
           return rateLimited(admission.denial);
@@ -841,12 +849,22 @@ export default {
           body: body ? JSON.stringify(body) : undefined,
         }),
       );
+      dispatchMs = Date.now() - started;
     } catch {
       // Never switch ledgers or re-execute a tool after an ambiguous failure.
       return json({ error: "Service temporarily unavailable", code: "AAS_TEMPORARILY_UNAVAILABLE" },
         503, { "retry-after": "60" });
+    } finally {
+      if (decision) {
+        // CoreSession is the only post-admission 429, including an exhausted
+        // selection. Never inspect a response body or header for a label.
+        const verdict = result?.status === 429 ? "session" : decision;
+        const day = Math.floor(admissionStart / DAY_MS);
+        const method = trafficMethod(body);
+        const connection = config.connection;
+        await metric(ctx, () => recordTraffic(connection, day, method, verdict));
+      }
     }
-    const dispatchMs = Date.now() - started;
     if (tool && result.headers.get("x-smoke") !== "1") {
       const observation = {
         day: Math.floor(started / DAY_MS),

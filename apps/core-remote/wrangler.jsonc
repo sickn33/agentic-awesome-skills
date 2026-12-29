@@ -39,6 +39,8 @@
       "!/mcp/v1/.well-known/openid-configuration",
     ],
   },
+  // Requires the additive traffic.sql migration on the active Free ledger.
+  "vars": { "AAS_TRAFFIC": "daily-v1" },
   "observability": { "enabled": false },
   "durable_objects": {
     "bindings": [
