@@ -32,7 +32,7 @@ Unlike general HTTP/cURL skills, this skill maps workload requirements to ProxyV
 ## Prerequisites
 
 - **Zero-Key read-only discovery (default, $0, no account):** Network access to the hosted Streamable HTTP endpoint `https://proxyverge.com/api/mcp/public`. Sends only tool arguments (e.g., country code, workload description, or plan ID); makes no purchases and stores no account data.
-- **Authenticated management (optional, explicit user setup):** A retail API key provided via the `PROXYVERGE_API_KEY` environment variable (created in Dashboard → API & MCP with `$0` minimum deposit) targeting `https://proxyverge.com/api/mcp`. Never print the key, write it into repository files, or paste it into URLs. Keys support server-side `readOnly`, per-order (`maxOrderCents`), and 24-hour (`dailyCapCents`) spend caps.
+- **Authenticated management (optional, explicit user setup):** A retail API key stored in the `PROXYVERGE_API_KEY` environment variable (created in Dashboard → API & MCP with `$0` minimum deposit) sent as an `Authorization: Bearer` header to `https://proxyverge.com/api/mcp` via an authenticated MCP client registration (referencing the variable by name; see Example 2). Never print the key, pass its raw value in command arguments, write it into repository files, or paste it into URLs. Keys support server-side `readOnly`, per-order (`maxOrderCents`), and 24-hour (`dailyCapCents`) spend caps.
 
 ## How It Works
 
@@ -47,7 +47,9 @@ Determine the user's workload type (e.g., web scraping, antidetect browser profi
 3. Call `recommend_proxies` with the workload description to match the best active plan (Core non-expiring pools: **Proxy Trio** from 1 GB, **Residential Pro** from 5 GB, **Mobile 4G/5G Pro** from 5 GB; fixed unlimited pools: **Static ISP**, **US AT&T `AS7018`**, **`/24` ISP subnets**; servers: **Virginia AMD EPYC VPS** and, when active, **`100 Gbps VDS`**).
 4. Call `quote_order` to obtain the exact USD total and live stock status before proposing any order.
 5. Call `generate_code_snippet` (with `socks5h://` when using SOCKS5) or `get_checkout_link` so a human user can review or pay directly.
-6. **Confirmation gate for authenticated writes:** Only invoke `buy_order`, `renew_order`, `topup_order`, `set_isp_auth`, or `server_power` when the user explicitly supplies an authorized key and approves the exact quoted USD amount (`max_total_usd`) and action in the current conversation. Always use a 24-hour `idempotency_key` on `buy_order` and two-step confirmation.
+6. **Confirmation gates for authenticated writes:**
+   - **Spending actions (`buy_order`, `renew_order`, `topup_order`):** Require an authorized `PROXYVERGE_API_KEY`, a fresh quote, and explicit user approval of the exact quoted USD amount (`max_total_usd`) in the current conversation. On `buy_order`, also require two-step confirmation and a 24-hour `idempotency_key`.
+   - **Non-spending management actions (`set_isp_auth`, `server_power`):** Require an authorized `PROXYVERGE_API_KEY` and explicit per-action user confirmation naming the exact order or server ID and requested change in the current conversation (no USD quote step is required).
 
 ### 3. Verify the result
 
@@ -79,11 +81,12 @@ Expected result (illustrative):
 ### Illustrative Example 2 — Quick Hosted MCP Client Setup (Streamable HTTP)
 
 ```bash
-# Claude Code (Zero-Key read-only discovery)
+# Default: Zero-Key read-only discovery (no account, no API key)
 claude mcp add --transport http proxyverge https://proxyverge.com/api/mcp/public
-
-# Codex
 codex mcp add proxyverge --url https://proxyverge.com/api/mcp/public
+
+# Optional: authenticated management (references env var by name; key value stays out of CLI args and files)
+codex mcp add proxyverge-auth --url https://proxyverge.com/api/mcp --bearer-token-env-var PROXYVERGE_API_KEY
 ```
 
-Other MCP clients: add a Streamable HTTP server pointing to `https://proxyverge.com/api/mcp/public` (no API key or local package installer required).
+Other Streamable HTTP MCP clients: register `https://proxyverge.com/api/mcp/public` for Zero-Key discovery, or register `https://proxyverge.com/api/mcp` with your client's secret/env-reference header setting (`Authorization: Bearer` sourced from `PROXYVERGE_API_KEY`) without placing the raw key in command arguments or tracked files.
