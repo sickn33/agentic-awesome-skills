@@ -33,9 +33,15 @@ Works on the user's own SupaBird account through its REST API (`https://api.supa
 
 ### 1. Check the key and the networks
 
+The examples use this helper, which passes the key to `curl` on standard input so it does not show in the process list. Define it in the same shell command as the call:
+
 ```bash
-curl -s https://api.supabird.io/v1/me -H "Authorization: Bearer $SUPABIRD_API_KEY"
-curl -s https://api.supabird.io/v1/socials -H "Authorization: Bearer $SUPABIRD_API_KEY"
+sb() { printf 'Authorization: Bearer %s\n' "$SUPABIRD_API_KEY" | curl -sS -H @- "$@"; }
+```
+
+```bash
+sb https://api.supabird.io/v1/me
+sb https://api.supabird.io/v1/socials
 ```
 
 `socials` shows which networks are connected and ready. If the account has several social sets (one per brand, see `GET /v1/social-sets`), ask which one and send it as `social_set`.
@@ -45,8 +51,8 @@ curl -s https://api.supabird.io/v1/socials -H "Authorization: Bearer $SUPABIRD_A
 A draft is not published.
 
 ```bash
-curl -s -X POST https://api.supabird.io/v1/drafts \
-  -H "Authorization: Bearer $SUPABIRD_API_KEY" -H "Content-Type: application/json" \
+sb -X POST https://api.supabird.io/v1/drafts \
+  -H "Content-Type: application/json" \
   -d '{"text": "We shipped scheduled exports today.", "networks": ["x", "linkedin"]}'
 ```
 
@@ -57,22 +63,22 @@ curl -s -X POST https://api.supabird.io/v1/drafts \
 Show the exact text, networks, social set and time, then wait. A yes covers only what was shown.
 
 ```bash
-curl -s -X POST https://api.supabird.io/v1/posts \
-  -H "Authorization: Bearer $SUPABIRD_API_KEY" -H "Content-Type: application/json" \
+sb -X POST https://api.supabird.io/v1/posts \
+  -H "Content-Type: application/json" \
   -d '{"text": "We shipped scheduled exports today.", "networks": ["x"], "scheduled_at": "2027-01-15T09:00:00Z"}'
 ```
 
-Send exactly one of `scheduled_at`, `next_slot: true` or `post_now: true`; use `post_now` only when the user asked to post right now. `networks` defaults to X only (`x`, `linkedin`, `threads`, `bluesky`, `instagram`, `tiktok`, `facebook`, `all`). Instagram needs media (`media_urls` or `media_ids`). TikTok needs a `tiktok` object with `privacy` and `music_consent: true`: ask the user, never choose. To schedule a saved draft, use `POST /v1/posts/{id}/schedule`. `DELETE /v1/posts/{id}` unschedules (also needs a yes).
+Send exactly one of `scheduled_at`, `next_slot: true` or `post_now: true`. When the user approved a time, send that time as `scheduled_at`; `next_slot` picks the slot when the call runs, so use it only if the user approved "the next free slot". Report the returned `scheduled_at`. Use `post_now` only when the user asked to post right now. `networks` defaults to X only (`x`, `linkedin`, `threads`, `bluesky`, `instagram`, `tiktok`, `facebook`, `all`). Instagram needs media (`media_urls` or `media_ids`). TikTok needs a `tiktok` object with `privacy` and `music_consent: true`: ask the user, never choose. To schedule a saved draft, use `POST /v1/posts/{id}/schedule`. `DELETE /v1/posts/{id}` unschedules (also needs a yes).
 
 ### 4. Verify
 
 ```bash
-curl -s "https://api.supabird.io/v1/posts/scheduled?limit=20" -H "Authorization: Bearer $SUPABIRD_API_KEY"
-curl -s "https://api.supabird.io/v1/posts/published?limit=20" -H "Authorization: Bearer $SUPABIRD_API_KEY"
-curl -s "https://api.supabird.io/v1/drafts?limit=20" -H "Authorization: Bearer $SUPABIRD_API_KEY"
+sb "https://api.supabird.io/v1/posts/scheduled?limit=20"
+sb "https://api.supabird.io/v1/posts/published?limit=20"
+sb "https://api.supabird.io/v1/drafts?limit=20"
 ```
 
-Report skipped networks (`cross_post.skipped`). A `202 {"job_id": ...}` means the work is still running: poll `GET /v1/jobs/{job_id}` about every 10 seconds, stop after 3 minutes and say so.
+Lists are paginated: while `has_more` is true, pass `next_cursor` as `cursor`, or say the list is incomplete. Report skipped networks (`cross_post.skipped`). A `202 {"job_id": ...}` means the work is still running: poll `GET /v1/jobs/{job_id}` about every 10 seconds, stop after 3 minutes and say so.
 
 ## Examples
 
@@ -85,7 +91,7 @@ Expected result: a draft id is reported and nothing is published.
 ## Limitations
 
 - Networks are connected in the SupaBird app, not through the API. YouTube is not a posting network here.
-- No idempotency key: after a timed-out `POST /v1/posts`, check the scheduled list before sending again.
+- No idempotency key: after a timed-out `POST /v1/posts`, check both the scheduled and the published list (a `post_now` post is only in the second). If the outcome is still unclear, say so and do not send it again.
 - Drafts and posts cannot be edited or deleted through the API; a queued post can only be unscheduled.
 - 60 requests a minute per key, 20 of them writes. On `429`, wait for `Retry-After`.
 - `401`: key missing or wrong. `402`: no plan, trial or credits; tell the user and do not retry.
