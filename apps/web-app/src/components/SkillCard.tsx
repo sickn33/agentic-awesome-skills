@@ -23,7 +23,6 @@ export const SkillCard = React.memo(({ skill, starCount, matchExplanation, short
         state={catalogNavigationState(location)}
         to={toIndexableRoutePath(`/skill/${skill.id}`)}
         className="skill-row__link"
-        aria-label={`Read skill ${skill.name}`}
       >
         <div className="skill-row__mark" aria-hidden="true">
           <Icon name="book" size={22} />
@@ -45,7 +44,7 @@ export const SkillCard = React.memo(({ skill, starCount, matchExplanation, short
           </div>
         </div>
         <span className="skill-row__open">
-          Open skill
+          Read skill
           <Icon name="arrowRight" size={16} className="ml-1 h-4 w-4" />
         </span>
       </Link>

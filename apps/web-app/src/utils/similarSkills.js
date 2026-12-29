@@ -11,6 +11,9 @@ function terms(text) {
 // Offer a specific next task only where it complements the current one.
 // These prompts live outside authors' instructions and never launch a tool.
 const taskLinks = new Map([
+  ['internal-comms-anthropic', { id: 'internal-comms', label: 'Open the main internal communications guide' }],
+  ['internal-comms-community', { id: 'internal-comms', label: 'Open the main internal communications guide' }],
+  ['reel-zach-3d-films', { id: 'reel-zach-d-films', label: 'Open the full cartoon explainer workflow' }],
   ['avoid-ai-writing', { id: 'de-ai-writer', label: 'Editing Chinese text? See de-ai-writer' }],
   ['de-ai-writer', { id: 'avoid-ai-writing', label: 'Review repetitive prose with avoid-ai-writing' }],
   ['expo-deployment', { id: 'eas-app-stores', label: 'Check signing and store submission requirements' }],
@@ -36,6 +39,8 @@ const choices = new Map();
 for (const group of [
   ['seo-audit', 'seo-technical', 'seo-content-auditor'],
   ['frontend-design', 'frontend-developer', 'ui-a11y'],
+  ['write-design-md', 'design-spells', 'animejs-animation'],
+  ['avoid-ai-writing', 'copywriting', 'content-creator'],
   ['paper-research', 'citation-management', 'scientific-writing'],
   ['brainstorming', 'writing-plans', 'executing-plans'],
   ['data-scientist', 'ml-engineer'],

@@ -61,7 +61,7 @@ export function CoreOverview() {
       <div className="core-intro"><h1>AAS Core</h1><p>Your agent finds and chooses skills. Core checks the selection and returns a stack for you to review.</p><div className="core-actions"><Link className="brand-button" to="/aas-core/#connect">Connect your agent</Link><Link className="text-action" to="/aas-core/#compare">Compare options</Link></div></div>
       <figure className="core-demo">
         <video controls playsInline preload="none" width="1920" height="1080"
-          poster={`${import.meta.env.BASE_URL}videos/aas-core-cinetic-poster.jpg`} aria-label="How AAS Core works">
+          poster={`${import.meta.env.BASE_URL}videos/aas-core-cinetic-poster${window.matchMedia?.('(max-width: 700px)')?.matches ? '-small' : ''}.webp`} aria-label="How AAS Core works">
           <source src={coreVideo} type="video/mp4" />
           <a href={coreVideo}>Watch the AAS Core introduction</a>
         </video>

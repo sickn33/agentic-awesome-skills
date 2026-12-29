@@ -114,7 +114,7 @@ function App(): React.ReactElement {
               </a>
 
               <details className="mobile-nav">
-                <summary aria-label="Open navigation">Menu</summary>
+                <summary>Menu</summary>
                 <nav aria-label="Mobile navigation">
                   {mobileLinks.map(([label, path]) => (
                     <NavLink key={path} to={path} onClick={closeMenu}>{label}</NavLink>
@@ -130,7 +130,7 @@ function App(): React.ReactElement {
           <PageStart />
           <Suspense
             fallback={
-              <div className="flex min-h-[40vh] items-center justify-center text-sm text-[var(--text-muted)]">
+              <div className="flex min-h-screen items-center justify-center text-sm text-[var(--text-muted)]">
                 Loading...
               </div>
             }

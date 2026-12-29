@@ -280,7 +280,10 @@
       "ui-a11y",
       "ui-review",
       "react-patterns",
-      "web-design-guidelines"
+      "web-design-guidelines",
+      "write-design-md",
+      "design-spells",
+      "animejs-animation"
     ],
     "relatedSlugs": [
       "antigravity-cli-skills",
@@ -298,6 +301,10 @@
       {
         "heading": "When you have a reference",
         "body": "Use ui-from-screenshot with a reference you can share. Ask the agent to reuse existing tokens and components. Have ui-states cover loading, empty results and a failed request with a retry."
+      },
+      {
+        "heading": "How should a save button confirm success?",
+        "body": "Use write-design-md to record existing button states and spacing. Ask design-spells for two ways to show confirmation. If you choose motion, use animejs-animation to implement it. Test with reduced motion enabled and a failed request. The label should still convey the outcome, and a failed save must never show success."
       },
       {
         "heading": "Before you ship",
