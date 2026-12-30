@@ -62,7 +62,7 @@ tags: [3d-printing, cad, parametric-cad, build123d, mcp, step, stl, 3mf, orcasli
 
 ### 4. Export or print only when requested
 
-- Call `export_model` to write `STEP`, `STL`, or `3MF` files for sharing or external slicing when requested.
+- Call `export_model` to generate a download link for `STEP`, `STL`, or `3MF` (without saving a file to disk) when requested; share that link with the user, or download it locally if they ask for a saved file.
 - Call `send_print` **only** after the user explicitly asks to print on a physical printer and confirms the target printer and sliced job. Never trigger a physical print automatically.
 
 ## Examples
@@ -81,7 +81,7 @@ Expected result (illustrative, not a measured run): Agent calls read_guide, open
 
 ## Safety and side effects
 
-- **Risk level (`critical`):** Writes local project files (`main.py` and exports) in the document directory under `~/.outprinted`, downloads a 250–450 MB desktop application binary on first run if not already installed, and exposes `send_print`, which operates physical 3D-printing hardware over the local network.
+- **Risk level (`critical`):** Writes local project files (`main.py`) in the document directory under `~/.outprinted`, downloads a 250–450 MB desktop application binary on first run if not already installed, and exposes `send_print`, which operates physical 3D-printing hardware over the local network.
 - **Explicit confirmation gates:** Always obtain explicit user approval before (1) running `npx -y outprinted@2026.12.12 install` or modifying local agent configs, (2) initiating the first-time binary download when not yet installed, and (3) calling `send_print` to start a real printer.
 - **Data and credentials:** Runs locally with no account or cloud API key required; project geometry remains on the local machine unless the user exports or shares files. Never embed printer LAN access codes or local credentials in `main.py` or chat output.
 
