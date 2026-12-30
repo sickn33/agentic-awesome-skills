@@ -61,14 +61,14 @@ python scripts/setup_project.py --language nodejs --path ./meu-bot-telegram
 python scripts/setup_project.py --language python --path ./meu-bot-telegram
 ```
 
-Para testar se o token do bot funciona:
+Configure `TELEGRAM_BOT_TOKEN` no ambiente do processo. O teste consulta o Telegram e pode ler uma atualização quando não há webhook ativo. Execute somente no bot autorizado. A saída JSON resume o status sem incluir o endereço privado do webhook.
 ```bash
-python scripts/test_bot.py --token "SEU_TOKEN"
+python scripts/test_bot.py --json
 ```
 
-Para enviar uma mensagem de teste:
+Para enviar uma mensagem de teste após confirmar o destinatário e o conteúdo:
 ```bash
-python scripts/send_message.py --token "SEU_TOKEN" --chat-id "CHAT_ID" --text "Hello!"
+python scripts/send_message.py --chat-id "CHAT_ID" --text "Hello!"
 ```
 
 ---
