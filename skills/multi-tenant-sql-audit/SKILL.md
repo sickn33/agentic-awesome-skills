@@ -48,13 +48,13 @@ Locate every code path that constructs, validates, or executes customer-facing o
    - Require every CTE, derived table, scalar subquery, and `UNION`/`INTERSECT`/`EXCEPT` branch to independently bind every tenant-scoped table specifically to the **authenticated caller's** tenant identity.
    - Reject `NATURAL JOIN` and unqualified column shadows.
 4. **MySQL and MariaDB dialect traps:**
-   - Because MySQL and MariaDB have no native PostgreSQL RLS equivalent, parse with a dialect-aware SQL AST parser and fail closed on unparseable SQL.
-   - Reject version-specific executable comments (`/*!50000 OR 1=1 */`), all optimizer hints (including `/*+ MAX_EXECUTION_TIME(...) */` and `/*+ SET_VAR(...) */`), stacked statements, and side-effecting functions (`LOAD_FILE`, `INTO OUTFILE`, `BENCHMARK`).
+   - Because MySQL and MariaDB have no native PostgreSQL RLS equivalent, parse with a dialect-aware SQL AST parser and fail closed on unparsable SQL.
+   - Reject all executable comments on both the original SQL text and the parsed AST — including unversioned `/*! ... */` (for example `/*! OR 1=1 */`), version-specific `/*!50000 OR 1=1 */`, and MariaDB `/*M! ... */` forms — plus all optimizer hints (including `/*+ MAX_EXECUTION_TIME(...) */` and `/*+ SET_VAR(...) */`), stacked statements, and side-effecting functions (`LOAD_FILE`, `INTO OUTFILE`, `BENCHMARK`).
 5. **Mutable session variables and connection-pool bleed:**
    - When using PostgreSQL session-variable RLS, bind context inside an explicit read-only transaction via `SET LOCAL` or `set_config('app.current_tenant', $1, true)` (never session-scoped `SET`), and independently block `SET`, `RESET`, `set_config`, and stacked statements in generated SQL.
    - In Go (`database/sql` + `pgxpool`), never mix `sql.Conn.BeginTx(ctx, ...)` with `sql.Conn.Raw(...)` under a cancellable context, and verify failed `COMMIT` or `Rollback()` paths close the physical `*pgx.Conn`.
 6. **Database-layer defense and noisy-neighbor limits:**
-   - Execute on a read replica under a least-privilege `SELECT`-only role with server-side timeouts (`statement_timeout` on PostgreSQL, `max_execution_time` on MySQL with all optimizer hints rejected, `max_statement_time` on MariaDB) and deterministic row caps.
+   - Execute on a read replica under a least-privilege `SELECT`-only role with server-side timeouts (`statement_timeout` on PostgreSQL, `max_execution_time` on MySQL with all optimizer hints rejected, `max_statement_time` on MariaDB), database memory/resource caps (such as bounded `work_mem`), deterministic row caps, and response-byte/streaming caps (row limits alone do not bound `array_agg`/`JSON_ARRAYAGG` payload sizes or pre-limit join/sort memory).
    - On PostgreSQL specifically, require a non-superuser `NOBYPASSRLS` role plus `ENABLE ROW LEVEL SECURITY`, `FORCE ROW LEVEL SECURITY`, and an effective tenant policy on every tenant-scoped table.
 7. **Credential and row custody:** Keep DB passwords and raw customer rows inside the VPC instead of sending raw rows to third-party LLM providers.
 
@@ -75,8 +75,8 @@ Expected result (illustrative):
 
 ## Limitations
 
-- Static review cannot verify live database grants, `BYPASSRLS` flags on runtime roles, or production RLS policies unless migrations and Terraform/SQL role definitions are present in the repository.
-- Do not infer that a query is safe merely because `tenant_id` appears somewhere in the SQL string; without an AST parser and live role check, report remaining ambiguity explicitly.
+- Static review cannot prove live database state: repository migrations and Terraform/SQL role definitions describe intended configuration only and do not guarantee that production applied them or that live grants, `BYPASSRLS` flags, or RLS policies have not drifted. Always report live database controls as unverified after static review even when migration and role files are present in the repository.
+- Do not infer that a query is safe merely because `tenant_id` appears somewhere in the SQL string; without an AST parser and live verification against the target database, report remaining ambiguity explicitly.
 
 ## Safety and side effects
 
