@@ -101,11 +101,13 @@ updates it if it does — same call either way, so a redeploy script can
 always call this unconditionally), and optionally attaches an image in the
 same request. Two ways to attach one, mutually exclusive:
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 **An image you already have** — registered immediately:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080, "alwaysOn": true}'
 # -> { "project": { "path": "your-alias/my-app", ... }, "app": { "status": "registered", ... },
 #      "subdomain": { "url": "https://<token>.cloudish.app/", ... } }
@@ -124,7 +126,7 @@ outside the staging directory and remove it after transfer. Set both paths below
 ```bash
 tar -C "$APPROVED_BUILD_CONTEXT" -czf "$CONTEXT_ARCHIVE" . &&
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -F "name=my-app" -F "port=8080" -F "sleepAfterMinutes=30" -F "context=@$CONTEXT_ARCHIVE"
 # -> { "project": { "path": "your-alias/my-app", ... }, "build": { "id": 123, "status": "running" } }
 ```
@@ -163,7 +165,7 @@ GB memory (`buildMemoryGb`).
 Poll until it settles:
 
 ```bash
-curl --connect-timeout 5 --max-time 15 https://cloudish.ai/api/v1/images/builds/123 -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl --connect-timeout 5 --max-time 15 https://cloudish.ai/api/v1/images/builds/123 --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "build": { "status": "running", "logs": "<build output so far>" }, "image": null }
 ```
 
@@ -214,7 +216,7 @@ Non-secret config goes in `env` on the same call as above:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080,
        "env": {"LOG_LEVEL": "debug"}}'
 ```
@@ -226,7 +228,7 @@ the build context in section 1 either:
 
 ```bash
 curl -X PUT https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/secrets \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "OPENAI_API_KEY", "value": "sk-..."}'
 ```
 
@@ -244,7 +246,7 @@ Request a volume when creating or updating the app:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080,
        "volumeEnabled": true, "volumeSizeGb": 5, "volumeMountPath": "/data"}'
 ```
@@ -266,7 +268,7 @@ instead (non-private projects only):
 
 ```bash
 curl -X PUT https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/subdomain \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"label": "anamazingapp"}'
 # -> { "subdomain": { "url": "https://anamazingapp.cloudish.app/", ... } }
 ```
@@ -387,9 +389,9 @@ subdomain>/&state=...` — Cloudish asks them, then returns them to
 ### 6. Manage images already in the registry
 
 ```bash
-curl https://cloudish.ai/api/v1/images/registry -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/images/registry --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 curl -X DELETE "https://cloudish.ai/api/v1/images/registry/tags?repo=builds/123&tag=v1" \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY"
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 ```
 
 ### 7. Troubleshoot a deployment
@@ -399,7 +401,7 @@ from the pod on every call, never persisted server-side, so polling it while
 diagnosing an issue doesn't grow anything:
 
 ```bash
-curl https://cloudish.ai/api/v1/docker/YOUR_ALIAS/my-app/logs -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/docker/YOUR_ALIAS/my-app/logs --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "logs": "--- container logs ---\n...\n--- events ---\n..." }
 ```
 
@@ -441,7 +443,7 @@ it. Run it yourself and give your human the resulting URL — not the
 `curl` command for them to run:
 
 ```bash
-curl https://cloudish.ai/api/v1/credits/claim -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/credits/claim --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "url": "https://..." }
 # -> tell your human: "To add credits to <alias>, open: <that url>"
 ```

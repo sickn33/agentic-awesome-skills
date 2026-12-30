@@ -55,12 +55,14 @@ provider silently.
 
 ### 1. Check the key
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 Send the key in the `X-API-Key` header. Check it with the free balance call before
 you spend credits:
 
 ```bash
 curl -sS -A "agentic-awesome-skills/tapline-search-api" "https://api.tapline.sh/v1/account/credits" \
-  -H "X-API-Key: $TAPLINE_API_KEY"
+  --variable %TAPLINE_API_KEY --expand-header 'X-API-Key: {{TAPLINE_API_KEY}}'
 ```
 
 A `200` returns `total_credits_remaining`. A `401` means the key is missing or
@@ -75,7 +77,7 @@ for approval.
 
 ```bash
 curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.sh/v1/brave-search/search" \
-  -H "X-API-Key: $TAPLINE_API_KEY" \
+  --variable %TAPLINE_API_KEY --expand-header 'X-API-Key: {{TAPLINE_API_KEY}}' \
   --data-urlencode "query=model context protocol specification"
 ```
 
@@ -90,7 +92,7 @@ curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.
 
 ```bash
 curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.sh/v1/google-maps/search" \
-  -H "X-API-Key: $TAPLINE_API_KEY" \
+  --variable %TAPLINE_API_KEY --expand-header 'X-API-Key: {{TAPLINE_API_KEY}}' \
   --data-urlencode "query=coffee shops in Lisbon" \
   --data-urlencode "limit=5"
 ```
@@ -105,7 +107,7 @@ curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.
 
 ```bash
 curl -sS -A "agentic-awesome-skills/tapline-search-api" -G "https://api.tapline.sh/v1/youtube/search" \
-  -H "X-API-Key: $TAPLINE_API_KEY" \
+  --variable %TAPLINE_API_KEY --expand-header 'X-API-Key: {{TAPLINE_API_KEY}}' \
   --data-urlencode "query=model context protocol" \
   --data-urlencode "search_type=video"
 ```
@@ -117,7 +119,7 @@ and `published_time_text`. Use `sort` or `upload_date` to filter.
 
 ```bash
 curl -sS -A "agentic-awesome-skills/tapline-search-api" "https://api.tapline.sh/v1/youtube/videos/jNQXAC9IVRw/subtitles?subtitle_format=txt" \
-  -H "X-API-Key: $TAPLINE_API_KEY"
+  --variable %TAPLINE_API_KEY --expand-header 'X-API-Key: {{TAPLINE_API_KEY}}'
 ```
 
 - The response has `transcript`, `language`, `is_auto_generated`, `metadata` (title,

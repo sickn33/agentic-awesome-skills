@@ -46,8 +46,10 @@ The user creates a key at https://api.voygr.tech/checkout (name and email; the k
 them) and puts it in the `PLACECALL_API_KEY` environment variable or the agent's secure settings.
 Never ask for the key in chat, never print it, and never search the disk for credential files.
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 ```sh
-curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/users/me
+curl -s --variable %PLACECALL_API_KEY --expand-header 'X-API-Key: {{PLACECALL_API_KEY}}' https://api.voygr.tech/users/me
 # 200 {"customer_id":"...","credits_available":...,"max_concurrent_calls":...}
 ```
 
@@ -64,7 +66,7 @@ that call.
 
 ```sh
 curl -s -X POST https://api.voygr.tech/calls \
-  -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
+  --variable %PLACECALL_API_KEY --expand-header 'X-API-Key: {{PLACECALL_API_KEY}}' -H "Content-Type: application/json" \
   -H "Idempotency-Key: 3f6c2a0e-0b8e-4c55-9a51-2d7d1f0b6c11" \
   -d '{
         "target_phone": "+15551234567",
@@ -96,7 +98,7 @@ Poll; do not hold a long-lived `curl -N` stream open. Use the `after_event_id` q
 ```sh
 ID=<call_id>; LAST=0; STOP=$(($(date +%s)+120))
 while [ "$(date +%s)" -lt "$STOP" ]; do
-  OUT=$(curl -s --max-time 20 -H "X-API-Key: $PLACECALL_API_KEY" \
+  OUT=$(curl -s --max-time 20 --variable %PLACECALL_API_KEY --expand-header 'X-API-Key: {{PLACECALL_API_KEY}}' \
         "https://api.voygr.tech/calls/$ID/events?after_event_id=$LAST")
   [ -n "$OUT" ] && echo "$OUT"
   N=$(printf '%s' "$OUT" | sed -n 's/^id: //p' | tail -1); [ -n "$N" ] && LAST=$N
@@ -115,7 +117,7 @@ done
 
 ```sh
 curl -s -X POST https://api.voygr.tech/calls/$ID/answer \
-  -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
+  --variable %PLACECALL_API_KEY --expand-header 'X-API-Key: {{PLACECALL_API_KEY}}' -H "Content-Type: application/json" \
   -d '{"request_id":"<from the ask_user data>","answer":"<answer, in the call language>"}'
 ```
 
@@ -125,7 +127,7 @@ curl -s -X POST https://api.voygr.tech/calls/$ID/answer \
 ### Step 6: Read the result
 
 ```sh
-curl -s -H "X-API-Key: $PLACECALL_API_KEY" https://api.voygr.tech/calls/$ID
+curl -s --variable %PLACECALL_API_KEY --expand-header 'X-API-Key: {{PLACECALL_API_KEY}}' https://api.voygr.tech/calls/$ID
 ```
 
 Poll at a bounded interval and deadline for a terminal status with the available result, summary and transcript. Do not use deprecated `outcome_type` as the completion gate. If final fields remain unavailable, report the pending/unknown state and retain the call ID for a later authorized check. Read two separate fields:
@@ -144,7 +146,7 @@ the base URL and send the same key.
 
 ```sh
 curl -s -X POST https://api.voygr.tech/v1/places/suggest \
-  -H "X-API-Key: $PLACECALL_API_KEY" -H "Content-Type: application/json" \
+  --variable %PLACECALL_API_KEY --expand-header 'X-API-Key: {{PLACECALL_API_KEY}}' -H "Content-Type: application/json" \
   -d '{"query": "florist in Chicago with fresh peonies in stock today",
        "location_hint": "Wicker Park", "booking_name": "Alex", "callback_phone": "+13125550188"}'
 ```

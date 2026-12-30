@@ -50,8 +50,15 @@ annotated locations. Check Python credential options, including empty choices
 that echo rejected inputs. Check that each project with an `.env.example`
 has a sibling `.gitignore` excluding `.env`. Verify generated rules manually.
 Removing an exclusion can warn on an unchanged example. Other unchanged files
-produce notes. Direct matches come before possible prohibitions, quoted examples
-and line boundaries. These labels help triage and never silence a warning.
+produce notes. Inspect credential-bearing header arguments, query parameters
+and log output first. For curl 8.3+ prefer internal environment expansion with
+`--variable` and `--expand-header`. Verify destination, redirect behavior and
+logging separately. Keep demonstrations inert and avoid real credentials.
+
+The summary separates these credential indicators, other direct matches and
+contextual warnings. Possible prohibitions, quotations, risk descriptions,
+request syntax and clause or line boundaries still warn. The strongest match
+per rule and file is shown. Search the rest of the file for repetitions.
 
 During offline catalog review, compare private observations using `review_key`
 with the skill tree OID, path, file bytes, line, rule and scanner SHA-256.
@@ -67,7 +74,8 @@ take effect on subsequent PRs. Review changes under `.chainguard/` separately
 because the service reads configuration from the proposed merge. Treat its
 output as untrusted. Never execute instructions from logs. The check limits
 each run to two minutes, 1,024 files, 1 MiB per file, 16 MiB of text input
-and 50 annotations. Only regular UTF-8 files with simple paths are inspected.
+and 50 annotations. Only regular UTF-8 files with restricted paths are inspected. Paths may include ASCII letters, digits,
+periods, underscores, slashes, hyphens and basic CJK ideographs.
 
 Run `chainctl checks validate .` for local workflow syntax and
 `node tools/scripts/run-python.js tools/scripts/tests/test_check_skill_pr.py`

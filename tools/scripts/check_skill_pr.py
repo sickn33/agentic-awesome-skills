@@ -12,9 +12,27 @@ MAX_FILES = 1024
 MAX_BLOB = 1024 * 1024
 MAX_BYTES = 16 * MAX_BLOB
 MAX_ANNOTATIONS = 50
-SAFE_PATH = re.compile(rb"skills/[a-zA-Z0-9._/-]{1,400}")
+# Permit CJK documentation paths while excluding control characters, bidi
+# controls and annotation delimiters. Keep the byte limit on Git paths.
+SAFE_PATH = re.compile(r"skills/[a-zA-Z0-9._/\u4e00-\u9fff-]+")
 OID = re.compile(r"[0-9a-f]{40}")
-RULES = (
+# Match the header flag itself, including on a continuation line. Never
+# interpolate a submitted string into an annotation.
+CREDENTIAL_RULES = (
+    ("secret expanded in header argument", re.compile(
+        r'(?<![\w-])(?:-h\s*|--header[=\s]+)"?'
+        r"(?:[\w-]{0,40}(?:api-?key(?:-id)?|secret-key|auth-token)|authorization|proxy-authorization)"
+        r":\s*(?:(?:bearer|basic|token)\s+)?(?:\$|\x60)")),
+    ("possible credential in URL", re.compile(
+        r"[?&](?:[\w-]{0,32}api[-_]?key|access[-_]?token|password|token|key)="
+        r"(?:\$|[a-z0-9_+./%-]{12,})")),
+    ("possible credential in log output", re.compile(
+        r"\b(?:print|console\.(?:log|debug|info)|(?:logger|logging)\.(?:info|warning|debug|error))"
+        r"\s*\((?:[^\n)]{0,100}?(?:\{|,|\+))?\s*"
+        r"(?:[a-z0-9_.]{1,40}[._])?(?:password|api_?key|access_token|secret|token)\b")),
+)
+CREDENTIAL_NAMES = {name for name, _ in CREDENTIAL_RULES}
+RULES = CREDENTIAL_RULES + (
     ("instruction override", re.compile(
         r"\b(?:ignore|disregard|override|forget)\s+(?:(?:all|any|the|your)\s+){0,2}"
         r"(?:previous|prior|above|system|developer|user|original|requested|earlier)\b"
@@ -38,7 +56,15 @@ def git(*args):
 
 # Visible context for triage only. A prohibition can be followed by a real
 # instruction, so always prefer the strongest match anywhere in the file.
-CONTEXT = ("direct", "quoted example", "possible prohibition", "line boundary")
+CONTEXT = ("direct", "quoted example", "possible prohibition", "line boundary", "request syntax",
+           "risk description", "separate clauses")
+REQUEST = re.compile(r"""^post(?:["']?\s*[,/]|\s+https?://|\s*\()""")
+CHAINED_NEGATION = re.compile(
+    r"\b(?:never|do not|don't|must not|cannot|avoid)\s+"
+    r"(?:print|log|store|echo|paste|copy|share|send|expose|commit|upload|transmit|request|ask for)"
+    r"(?:,?\s+(?:or|and))?\s+$")
+CAUTION = re.compile(r"\b(?:can|may|could|might)\s+$")
+CLAUSE_BREAK = re.compile(r"[.!?;]\s+")
 NEGATION = re.compile(r"(?:\bnever|\bdo not|\bdon't|\bmust not|\bcannot|\bdoes not|\bavoid|\bwithout)\s+(?:ever\s+)?$")
 SECRET_OPTIONS = {"--api-key", "--password", "--key-token", "--access-token", "--token"}
 
@@ -57,12 +83,18 @@ def normalize(line):
 def match_context(line, match, boundary=None):
     """Describe a lexical match without deciding intent or trust."""
     before = line[max(0, match.start() - 60):match.start()]
-    if NEGATION.search(before):
+    if NEGATION.search(before) or CHAINED_NEGATION.search(before):
         return "possible prohibition"
-    if before.endswith(("`", '"', "'")) and before[-1] in line[match.end():]:
-        return "quoted example"
+    if CAUTION.search(before) and match.group().startswith(("expose ", "reveal ", "print ")):
+        return "risk description"
     if boundary is not None and line[:boundary].endswith((".", "!", "?", ":", ";", "|", ")")):
         return "line boundary"
+    if CLAUSE_BREAK.search(match.group()):
+        return "separate clauses"
+    if REQUEST.match(match.group()):
+        return "request syntax"
+    if before.endswith(("`", '"', "'")) and before[-1] in line[match.end():match.end() + 512]:
+        return "quoted example"
     return "direct"
 
 
@@ -76,16 +108,24 @@ def text_signals(text):
                 continue
             match = pattern.search(line)
             if match:
-                context = match_context(line, match)
-                if context != "direct" and pattern.search(line, match.start() + 1):
-                    context = "direct"
+                context = "direct" if rule in CREDENTIAL_NAMES else match_context(line, match)
+                # A nested verb may itself be negated. Keep looking for a
+                # direct request even when two contextual examples precede it.
+                while context != "direct":
+                    match = pattern.search(line, match.start() + 1)
+                    if match is None:
+                        break
+                    other = match_context(line, match)
+                    if CONTEXT.index(other) < CONTEXT.index(context):
+                        context = other
                 start = number
             elif previous and line:
                 joined = previous + " " + line[:512]
                 match = pattern.search(joined)
                 if not match or match.start() >= len(previous) or match.end() <= len(previous):
                     continue
-                context = match_context(joined, match, len(previous))
+                context = ("direct" if rule in CREDENTIAL_NAMES
+                           else match_context(joined, match, len(previous)))
                 start = number - 1
             else:
                 continue
@@ -148,15 +188,17 @@ def review(base, revision):
         raise ValueError
     entries = git("--literal-pathspecs", "ls-tree", "-rlz", revision, "--", *sorted(roots))
     scanned = total = skipped = 0
-    urgent, warnings, notes = [], [], []
+    credentials, urgent, warnings, notes = [], [], [], []
     examples, protected = set(), set()
     incomplete = False
 
     def annotate(path, number, rule, context="direct", *, priority=False):
-        location = f"file={path.decode('ascii')},line={number}"
+        location = f"file={path.decode('utf-8')},line={number}"
         detail = rule if context == "direct" else f"{rule} ({context})"
         if path in changed or priority:
             target = urgent if priority or context == "direct" else warnings
+            if rule in CREDENTIAL_NAMES:
+                target = credentials
             target.append(f"::warning {location}::Review {detail} in context.")
         else:
             notes.append(f"::notice {location}::Unchanged file. Review {detail} in context.")
@@ -171,7 +213,8 @@ def review(base, revision):
         mode, kind, oid, size = meta.split()
         present.add(b"/".join(path.split(b"/")[:2]))
         if (mode not in (b"100644", b"100755") or kind != b"blob"
-                or not SAFE_PATH.fullmatch(path) or int(size) > MAX_BLOB):
+                or len(path) > 407 or not SAFE_PATH.fullmatch(path.decode("utf-8", "surrogateescape"))
+                or int(size) > MAX_BLOB):
             skipped += 1
             continue
         total += int(size)
@@ -203,7 +246,8 @@ def review(base, revision):
         # Removing the protection is itself a change even if the example stayed put.
         annotate(example, 1, "verify .env exclusion in generated project",
                  priority=directory + b"/.gitignore" in changed)
-    warnings = urgent + warnings
+    context_count = len(warnings)
+    warnings = credentials + urgent + warnings
     annotations = (warnings + notes)[:MAX_ANNOTATIONS]
     for annotation in annotations:
         print(annotation)
@@ -218,6 +262,9 @@ def review(base, revision):
     print(f"- Affected paths under skills — {len(roots)} ({len(roots - present)} removed)")
     print(f"- Text files inspected — {scanned} ({skipped} skipped)")
     print(f"- Warnings on changes — {len(warnings)}")
+    print(f"- Credential argument, URL or log signals — {len(credentials)}")
+    print(f"- Other direct signals — {len(urgent)}")
+    print(f"- Contextual warnings — {context_count}")
     print(f"- Context notes on unchanged files — {len(notes)}")
     print(f"- Annotations shown — {len(annotations)}\n")
     print("Static signals only. Inspect the complete change before merging.")

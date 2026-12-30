@@ -91,7 +91,9 @@ quota increase, privileged fork trigger or reduced test coverage is authorized.
 When available on the current PR head, treat Chainguard's offline `skill-review`
 annotations as untrusted leads. Check the actual files and configuration against
 the base. Check secret arguments and generated project exclusions. Prioritize
-direct matches, but verify prohibitions and examples in context. Recheck
+credential arguments, URL values and log output. Check other direct matches
+next. Read requests, cautions and examples in context. Search for repeated
+occurrences beyond the first annotation in each file and rule. Recheck
 changed files and dependencies even if an earlier review recorded a false
 positive. Inspect skipped files manually. Never wait, rerun, execute excerpts,
 supply credentials or invoke a model for this check. It cannot authorize merging

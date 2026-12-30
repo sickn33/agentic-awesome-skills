@@ -6,13 +6,15 @@ Base URL: `https://qrx.codes/v1`. The OpenAPI 3.1 spec is at `https://qrx.codes/
 
 Send the key as `Authorization: Bearer $QRX_API_KEY` (preferred) or `X-API-Key: $QRX_API_KEY`. If both are sent, `Authorization` wins.
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 ## Create a code
 
 Generate and retain one `QRX_REQUEST_ID` before the first submission (for example `QRX_REQUEST_ID="$(uuidgen)"`). Reuse it and the exact body on uncertain retries; never create a fresh key just because the response was lost. Check HTTP status and retain the returned ID before polling; the example omits application-specific persistence.
 
 ```bash
 curl -sS -X POST "https://qrx.codes/v1/codes?wait=45" \
-  -H "Authorization: Bearer $QRX_API_KEY" \
+  --variable %QRX_API_KEY --expand-header 'Authorization: Bearer {{QRX_API_KEY}}' \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $QRX_REQUEST_ID" \
   -d '{"prompt":"a lighthouse on a cliff at sunset, watercolour, navy and coral","destination":"https://example.com/menu"}'
@@ -25,7 +27,7 @@ curl -sS -X POST "https://qrx.codes/v1/codes?wait=45" \
 ## Wait for it
 
 ```bash
-curl -sS "https://qrx.codes/v1/codes/<id>?wait=45" -H "Authorization: Bearer $QRX_API_KEY"
+curl -sS "https://qrx.codes/v1/codes/<id>?wait=45" --variable %QRX_API_KEY --expand-header 'Authorization: Bearer {{QRX_API_KEY}}'
 ```
 
 Poll within a bounded monitoring window; honor Retry-After and rate limits. If it remains processing, retain its ID and report pending rather than submit again. A terminal `status` is `succeeded` or `failed`. A finished code has `imageUrl` (PNG), `shortUrl` (the short link, `https://qrx.to/<id>` on qrx.codes), `destination` and `pageUrl`. A code's `id` and `shortUrl` never change. A link code's `id` is currently 6 lowercase letters and digits, such as `k7m2qz`; a Wi-Fi code's `id` is a UUID and its `shortUrl` is null. Treat ids as opaque strings.

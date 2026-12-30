@@ -36,6 +36,8 @@ Disclosure: the API is a paid product made by the skill author (TubeAgentKit). L
 
 ## Prerequisites
 
+Use curl 8.3+ for internal header expansion. Keep tracing and verbose output off.
+
 - An API key for getyoutubetranscript.com, exported as `GETYOUTUBETRANSCRIPT_API_KEY`. If the user has none, point them to <https://getyoutubetranscript.com/developers> to create one; do not create accounts on their behalf.
 - `curl` and network access to `https://getyoutubetranscript.com`.
 - Cost: the API is metered. Each successful request costs 1 credit; failed requests and `GET /credits` cost nothing. New accounts get 100 free credits; paid plans start at $5/month for 1,000 credits (see <https://getyoutubetranscript.com/pricing>).
@@ -49,7 +51,7 @@ Disclosure: the API is a paid product made by the skill author (TubeAgentKit). L
 
 ```bash
 curl -s "https://getyoutubetranscript.com/api/v1/credits" \
-  -H "Authorization: Bearer $GETYOUTUBETRANSCRIPT_API_KEY"
+  --variable %GETYOUTUBETRANSCRIPT_API_KEY --expand-header 'Authorization: Bearer {{GETYOUTUBETRANSCRIPT_API_KEY}}'
 ```
 
   A 200 returns `plan_credits_left`, `topup_credits_left`, `total_credits_left`, `plan` and `rate_limit_per_minute`. A 401 means the key is missing or invalid: ask the user for a valid key, never guess one.
@@ -64,7 +66,7 @@ Base URL `https://getyoutubetranscript.com/api/v1`. Send the key as `Authorizati
 
 ```bash
 curl -s "https://getyoutubetranscript.com/api/v1/transcript?v=jNQXAC9IVRw&timestamps=true" \
-  -H "Authorization: Bearer $GETYOUTUBETRANSCRIPT_API_KEY"
+  --variable %GETYOUTUBETRANSCRIPT_API_KEY --expand-header 'Authorization: Bearer {{GETYOUTUBETRANSCRIPT_API_KEY}}'
 ```
 
 - `language` is optional (for example `language=de`). Leave it off to get the video's default track; do not force English.
@@ -91,7 +93,7 @@ curl -s "https://getyoutubetranscript.com/api/v1/transcript?v=jNQXAC9IVRw&timest
 
 ```bash
 curl -s -X POST "https://getyoutubetranscript.com/api/v1/batch" \
-  -H "Authorization: Bearer $GETYOUTUBETRANSCRIPT_API_KEY" \
+  --variable %GETYOUTUBETRANSCRIPT_API_KEY --expand-header 'Authorization: Bearer {{GETYOUTUBETRANSCRIPT_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{"videos": ["jNQXAC9IVRw", "https://youtu.be/dQw4w9WgXcQ"], "timestamps": false}'
 ```

@@ -3,9 +3,11 @@
 A project can also answer at any number of domains you control. Add each
 one (`foobar.com`, `www.foobar.com`, ...) to the same project:
 
+Use curl 8.3+ with environment credentials, internal header expansion and tracing disabled.
+
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/domains \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"host": "foobar.com"}'
 # -> { "domain": { "host": "foobar.com", "status": "pending", "redirect": false,
 #      "txtRecord": { "name": "_cloudish-challenge.foobar.com", "value": "cloudish-verify=..." } } }
