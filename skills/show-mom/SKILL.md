@@ -3,7 +3,7 @@ name: show-mom
 description: "End finished work with a short list that marks each requested item as checked, failing or not checked. Use when reporting results for code, research, writing or data."
 category: agent-tooling
 technologies: []
-risk: none
+risk: safe
 source: self
 source_type: self
 date_added: "2026-12-30"
@@ -36,7 +36,7 @@ Go back to the request and write down each separate thing the user asked for. If
 
 Check the finished result itself after your last change: run it, open it, reread it or count it. Then test the one input or claim most likely to be wrong. Match the effort to the job.
 
-Stay inside what the user authorized. Checking is no reason to deploy, delete, spend money or message anyone.
+Prefer read-only checks. Run only what the user has already authorized, and don't change the user's files or data just to check. Checking is no reason to deploy, delete, spend money or message anyone. If a check needs any of that, mark the item ? and say why.
 
 ### 3. Report to Mom
 
@@ -77,7 +77,7 @@ Mom's list
 
 ## Safety and side effects
 
-The skill only shapes the final report. It needs no account, network access or extra tools. Any check the agent runs is limited by the permissions the user already gave.
+Risk is `safe`: the agent may open files and run local checks, such as an existing test suite, within the permissions the user already gave. Running a program can have its own effects, such as cache or log files, so look at what a command does first. The skill itself needs no account, network access or extra tools.
 
 ## Sources and related skills
 
