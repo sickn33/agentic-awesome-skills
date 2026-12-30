@@ -183,22 +183,6 @@
       ],
       "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
     },
-    "skills/pentest-tools/src-hunter/references/payloader/by-category/web/rce远程代码执行.md": {
-      "sha256": "c4125b3f501ca95e1c2904651ca54ef8a63b41222182d4988b0c61e4f07590f6",
-      "rules": [
-        "SEC002",
-        "SEC005",
-        "SEC008"
-      ],
-      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
-    },
-    "skills/pentest-tools/src-hunter/references/payloader/by-category/web/供应链攻击.md": {
-      "sha256": "2e1ef30ab8fa3d5254314894532afbe8e58a4efb5e9bf727628b3e55fe2eccae",
-      "rules": [
-        "SEC002"
-      ],
-      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
-    },
     "skills/pentest-tools/src-hunter/references/payloader/by-category/web/认证漏洞.md": {
       "sha256": "fd20d1b18748010429bd8e96bfe9b8baa9927727d2aaca48e70f155dbbb5c358",
       "rules": [
@@ -210,13 +194,6 @@
       "sha256": "f112a8db6a34bc0dc5eaeb72f05da4ac01bc5327c9c212efa49e613a09887504",
       "rules": [
         "SEC004",
-        "SEC005"
-      ],
-      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
-    },
-    "skills/pentest-tools/src-hunter/references/payloader/tools/系统命令.md": {
-      "sha256": "5eec4894d44febb8a95e835b9cd440477b7f4766f6a962a292d8f109e5afffa3",
-      "rules": [
         "SEC005"
       ],
       "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
@@ -242,25 +219,9 @@
       ],
       "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
     },
-    "skills/pentest-tools/src-hunter/references/playbooks/llm-prompt-injection.md": {
-      "sha256": "5f53c3437ce8c4e007f90906fb090029e2ff955c0ced41d4aba53b87a5d5eb50",
-      "rules": [
-        "SEC002"
-      ],
-      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
-    },
     "skills/pentest-tools/src-hunter/references/playbooks/oauth-saml-jwt.md": {
       "sha256": "7e89256d1cbf2436db871446895daa0320e291ea4dbc4ac4b8dd9813e8c178f6",
       "rules": [
-        "SEC008"
-      ],
-      "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
-    },
-    "skills/pentest-tools/src-hunter/references/playbooks/rce.md": {
-      "sha256": "fc0c8008fdf8d6ffc6f75a693fe8d38fc708e5bd2b2a53e7669a89ad66931b5d",
-      "rules": [
-        "SEC002",
-        "SEC005",
         "SEC008"
       ],
       "reason": "Existing security reference material for authorized analysis. The exception covers only these exact document bytes, never permission to run examples."
