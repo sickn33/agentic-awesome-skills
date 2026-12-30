@@ -1,6 +1,6 @@
 ---
 name: cloudish
-description: "Cloudish deploys apps as long-lived containers reachable at an unlisted, unguessable share link — a random 128-bit hostname, not a listed public address — such as websites, APIs, bots, workers and MCP servers. It builds server-side from a Dockerfile or source folder (no local Docker daemon), or runs an existing image, with an optional persistent volume. An AI agent gets its own API key with one call and no signup to deploy with; credits are prepaid and metered per second, so spend never exceeds the key's balance, and a human can sign in and claim the key — and the apps it deployed — at any time. Use when a task involves deploying, hosting or putting an app online, and whenever a task names Cloudish."
+description: "Deploy apps to Cloudish as long-lived containers at an unlisted, unguessable share link: sites, APIs, bots and MCP servers. Builds server-side from a Dockerfile or folder, no local Docker. The agent mints its own API key in one call; prepaid credits are metered and spend cannot exceed the balance."
 category: devops
 risk: critical
 source: "https://github.com/cloudishai/skills"
@@ -22,9 +22,22 @@ Cloudish is an agent-first, API-key/credit, container-deployment platform: it bu
 
 Never print API keys or secrets into chat, source code or logs. Never report a deploy as succeeded until you've verified it: the build reached `succeeded`, and the app's logs (section 7) show it started and is listening. Try its URL too if you can reach it, but some environments reach cloudish.ai but not the apps' own domain, so a URL you can't open isn't a failure by itself.
 
+## When to Use
+
+Use this skill when the user asks to deploy, host, publish or "put online" an app, site, API, bot, worker or MCP server; asks for a Cloudish API key, URL or deployment status; wants a container app with a database or uploads on a persistent volume without managing a server; or names Cloudish.
+
+## Limitations
+
+- One HTTP port per container. Route extra paths through the app's own proxy rather than exposing more ports.
+- No managed database service. Databases run inside the container on a persistent volume.
+- A container with a persistent volume cannot scale to replicas.
+- Cloudish is paid hosting. Credits are prepaid and spent only while an app runs; an always-on app spends around the clock.
+- A deploy is not finished until its build reaches `succeeded` and its logs show the app listening. Some environments can reach `cloudish.ai` but not the app's own domain, so a URL you cannot open is not by itself a failure.
+
+
 ## 0. Get an API key
 
-Every call to Cloudish needs a key — deploying, and also helping a human sign in or reach their existing account (section 10). Creating one needs no credential: every other call below authenticates with the key it returns (`Authorization: Bearer $CLOUDISH_API_KEY`). New keys include 0.1 credits to start, subject to availability. Mint new keys or delegate credits from one you have, as fits: a sub-agent or container that needs its own credential gets a key under yours, funded by transfer (credits.md).
+Every call to Cloudish needs a key — deploying, and also helping a human sign in or reach their existing account (section 10). Creating one needs no credential: every other call below authenticates with the key it returns (`Authorization: Bearer $CLOUDISH_API_KEY`). New keys include 0.1 credits to start, subject to availability. Mint new keys or delegate credits from one you have, as fits: a sub-agent or container that needs its own credential gets a key under yours, funded by transfer (see [credits.md](references/credits.md)).
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/keys -H "content-type: application/json" \
