@@ -30,6 +30,28 @@ Page records use two bytes per posting, or four when any value in a page exceeds
 
 Cloudflare's [Worker size limit](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/) applies to 64 MiB **before compression**, including both modules. The build checks their combined size with the program. Verify the final `Total Upload` in the Wrangler dry run and review first-request CPU, startup time and memory as the catalog grows. The [Free request limit](https://developers.cloudflare.com/workers/platform/limits/) still applies to every Worker invocation.
 
+## Lexical relevance on the product endpoints
+
+For `search_skills` with `matchMode: "topic"` and `availableOnly: true`,
+start with `relevanceOrder` when comparing candidates. It contains readable
+IDs from the entire filtered match set, sliced by the same numeric cursor
+and limit as the catalog page. Follow `nextCursor` with unchanged arguments
+to continue either view. Each view visits each match once. An ID in
+`relevanceOrder` can have its detailed `results` row on another page.
+Read the guides before choosing. Empty pages and searches with fewer than
+two matches omit this field.
+
+An exact ID comes first. The remaining order counts distinct matching topics,
+a main topic match, distinct main query words in the literal metadata index,
+an ID beginning with the first topic word followed by a hyphen, and the
+metadata, heading and repeated field flags. Each contributes one per hit.
+Ties keep catalog order. The Worker uses existing in-memory indexes, with
+no extra tool calls, remote inference, asset reads or persistent state.
+
+The existing `results`, navigation hints, audit trace and catalog cursors
+stay in release order. Discovery-inclusive searches, `any`, `all`,
+`/mcp/v1` and the local server retain their original responses.
+
 ## Codex plugin update
 
 Codex uses the registered `/mcp` URL. Search indexes every ID in the tagged catalog. Entries outside the content-enabled set return a neutral listing. Use `availableOnly: true` to search the content-enabled set. Search rows include `availability` and the response reports `availableMatches`. Exact tool lookups of discovery-only IDs return `AAS_SKILL_UNAVAILABLE_ON_ENDPOINT`. Resources and stack composition also respect endpoint availability. Generic clients can use `/mcp/full` for the complete ten-tool service or `/mcp/v1` for the complete nine-tool service. A manually configured client using `/mcp` must change its URL to keep the complete catalog.

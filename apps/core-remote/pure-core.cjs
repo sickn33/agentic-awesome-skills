@@ -1,3 +1,4 @@
+const { topicOrder } = require("./topic-order.cjs");
 const search = require("../../tools/lib/aas-v1/search");
 
 function plainCatalog(catalog) {
@@ -17,7 +18,13 @@ module.exports = {
     return search.diffCatalogs(plainCatalog(left), plainCatalog(right));
   },
   searchSkills(catalog, input, topicPostings) {
-    return search.searchSkills(catalog, input, topicPostings, catalog.prepared);
+    const order = catalog.topicOrder && input.matchMode === "topic" && input.availableOnly === true
+      ? topicOrder(catalog) : null;
+    const page = search.searchSkills(catalog, input, topicPostings, catalog.prepared, order?.visit);
+    if (order && page.totalMatches > 1 && page.resultCount) {
+      page.relevanceOrder = order.slice(page.cursor, page.resultCount);
+    }
+    return page;
   },
   ...require("../../tools/lib/aas-v1/selection"),
   ...require("../../tools/lib/aas-v1/canonical-json"),

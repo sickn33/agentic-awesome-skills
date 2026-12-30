@@ -413,7 +413,7 @@ export class CoreSession extends DurableObject {
     const catalog = profile === "full" || profile === "legacy" ? fullCatalog : reviewedCatalog;
     const newAudit = req.headers.get("x-new-audit") === "1";
     const initialize = newAudit || body.method === "initialize";
-    const makeServer = () => makeRuntime(catalog);
+    const makeServer = () => makeRuntime(catalog, product);
     try {
       if (!this.server) {
         const row = this.readSnapshot();
@@ -499,9 +499,9 @@ export class CoreSession extends DurableObject {
   }
 }
 
-function makeRuntime(catalog) {
+function makeRuntime(catalog, product = true) {
   return new McpServer({
-    root: "/aas", catalog,
+    root: "/aas", catalog: product && durableSessions ? { ...catalog, topicOrder: true } : catalog,
     ...(topicLookup && { topicLookup }),
   });
 }

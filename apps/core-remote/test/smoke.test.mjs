@@ -188,6 +188,12 @@ test("hosted topic pages match the verified local catalog on each endpoint", { s
       "SELECT coalesce(sum(calls),0) AS n FROM daily_tools WHERE tool='get_skill' AND outcome='success' AND code=?",
       "AAS_T1_" + route + "_OK",
     ).toArray()[0].n;
+    const ordered = await invoke("tools/call", {
+      name: "search_skills", arguments: { ...args, availableOnly: true, limit: 3 },
+    });
+    const ids = ordered.structuredContent.relevanceOrder;
+    if (endpoint === "/mcp/v1" || !durableSessions) assert.equal(ids, undefined);
+    else assert.equal(ids.length, 3);
     const before = countReads();
     const read = await invoke("tools/call", { name: "get_skill", arguments: { id: "python-pro" } });
     assert.equal(read.isError, false);
@@ -2145,6 +2151,36 @@ test("hosted phrase diagnostics preserve results, support explicit retries and d
     const sparse = await search({ ...args, query: "Stripe payment webhooks" });
     assert.equal(sparse.phraseRecovery, undefined);
     assert.ok(sparse.metadataGroups.some(row => row.ids.includes("stripe-integration")));
+    assert.equal(reads, 0);
+  }
+});
+
+test("hosted relevance IDs page independently of catalog order with no extra reads", { skip: !topicSearch || !durableSessions }, async () => {
+  for (const path of ["/mcp", "/mcp/full"]) {
+    let reads = 0;
+    const options = { path, ip: "192.0.2.181", env: bindWorker({ ASSETS: {
+      async fetch() { reads++; return new Response(null, { status: 404 }); },
+    } }) };
+    const args = { query: "stripe-integration", relatedTopics: ["idempotency"], matchMode: "topic", availableOnly: true };
+    const search = async patch => successfulPayload(await modern("tools/call",
+      { name: "search_skills", arguments: { ...args, ...patch } }, options));
+    const first = await search({ limit: 10 });
+    assert.equal(first.relevanceOrder[0], args.query);
+    assert.match(first.nextStep, /relevanceOrder/);
+    assert.ok(Object.keys(first).indexOf("relevanceOrder") < Object.keys(first).indexOf("results"));
+    const ids = [], ordered = [];
+    let cursor = 0;
+    do {
+      const page = await search({ cursor, limit: cursor ? 50 : 3 });
+      assert.equal(page.relevanceOrder.length, page.resultCount);
+      ordered.push(...page.relevanceOrder);
+      ids.push(...page.results.map(r => r.id));
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+    assert.deepEqual(ordered.slice(0, 10), first.relevanceOrder);
+    assert.equal(new Set(ordered).size, first.totalMatches);
+    assert.deepEqual([...ordered].sort(), [...ids].sort());
+    assert.equal((await search({ availableOnly: false })).relevanceOrder, undefined);
     assert.equal(reads, 0);
   }
 });

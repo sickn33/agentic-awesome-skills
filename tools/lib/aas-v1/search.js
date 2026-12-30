@@ -239,7 +239,7 @@ function matchesFacets(skill, categories, tags, topicMode) {
   });
 }
 
-function searchSkills(catalog, input = {}, hostedPostings, prepared) {
+function searchSkills(catalog, input = {}, hostedPostings, prepared, visitTopicMatch) {
   const searchCatalog = catalog.discoveryCatalog || catalog;
   const enabledIds = catalog.discoveryCatalog
     ? prepared?.enabledIds ?? new Set(catalog.skills.map((skill) => skill.id))
@@ -296,6 +296,11 @@ function searchSkills(catalog, input = {}, hostedPostings, prepared) {
     const enabled = !enabledIds || enabledIds.has(skill.id);
     if (enabled) availableMatches++;
     else if (availableOnly) continue;
+    // A hosted view can observe the filtered union without re-running the
+    // search. Core pagination, explanations and trace stay in catalog order.
+    if (topicMatches && availableOnly && visitTopicMatch) {
+      visitTopicMatch(position, topicMatches.membership[position], topicMatches.fields[position], normalized);
+    }
     const ordinal = availableOnly ? availableMatches : catalogTotalMatches;
     if (guidance) {
       guidance.record(skill, ordinal - 1, topicMatches, position);
