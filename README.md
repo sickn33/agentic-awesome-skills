@@ -147,14 +147,13 @@ If a skill saved you time, you can help us review new submissions, test the tool
     <td colspan="2" width="300" height="46" align="center"><a href="https://www.browserstack.com/open-source"><img src="assets/browserstack-classic.png" height="24" align="middle" alt="">&nbsp;<strong>BrowserStack</strong></a></td>
   </tr>
   <tr>
-    <td colspan="3" height="46" align="center"><a href="https://bf16.ai/?ref=waktwvfb"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
-    <td colspan="3" height="46" align="center"><a href="https://leaflow.net"><picture><source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/sponsored-en-light.svg"><img src="https://leaflow.net/badges/sponsored-en-dark.svg" height="36" align="middle" alt="Sponsored by Leaflow"></picture></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://bf16.ai/?ref=waktwvfb"><img src="apps/web-app/public/sponsors/bf16.svg" height="24" align="middle" alt="">&nbsp;<strong>bf16.ai</strong></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://leaflow.net"><picture><source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/sponsored-en-light.svg"><img src="https://leaflow.net/badges/sponsored-en-dark.svg" height="36" align="middle" alt="Sponsored by Leaflow"></picture></a></td>
+    <td colspan="2" width="300" height="46" align="center"><a href="https://exa.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=oss_builder_grant&amp;utm_content=oss_676a66fed454b11e2b25612ea222d6a8"><img src="https://exa.imgix.net/site/brand/exa-mark-email.png" height="24" align="middle" alt="">&nbsp;<strong>Exa</strong></a></td>
   </tr>
 </table>
 
-![Exa logo](https://exa.imgix.net/site/brand/exa-mark-email.png)
-
-Sponsored by **Exa**, the search engine for AI. [Try Exa Search →](<https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_676a66fed454b11e2b25612ea222d6a8>)
+*Sponsored by **Exa**, the search engine for AI. [Try Exa Search →](<https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_676a66fed454b11e2b25612ea222d6a8>)*
 
 *Inference supported by [bf16.ai](https://bf16.ai/?ref=waktwvfb) (1M-context uncensored LLM API · Zero Data Retention)*
 
