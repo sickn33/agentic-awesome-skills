@@ -1,3 +1,4 @@
+import { phraseHints } from "./phrase-recovery.mjs";
 import core from "../../tools/lib/aas-v1/mcp/server.js";
 import normalize from "../../tools/lib/aas-v1/normalize.js";
 import skillIndex from "../../tools/lib/aas-v1/skill-index.js";
@@ -97,6 +98,8 @@ export function withPayload(result, fields) {
   const payload = {
     ...(fields.nextStep && { nextStep: fields.nextStep }),
     ...(fields.wordIndex && { wordIndex: fields.wordIndex }),
+    ...(fields.phraseRecovery && { phraseRecovery: fields.phraseRecovery }),
+    ...(fields.metadataGroups && { metadataGroups: fields.metadataGroups }),
     ...result.structuredContent,
     ...fields,
   };
@@ -232,10 +235,11 @@ function guideRetry(response, catalog, request) {
 // A phrase can miss even when the caller supplied useful individual words.
 // Include addresses from the existing metadata index only for unfiltered
 // readable searches. Never change the actual matches or their pagination.
-function wordIndex(catalog, args, page) {
-  if (!catalog.prepared || args.availableOnly !== true || page.matchMode !== "topic" ||
+function searchHints(catalog, args, page) {
+  if (!catalog.prepared || page.matchMode !== "topic" ||
       page.cursor || page.requiredTerms.length || page.filters.categories.length || page.filters.tags.length)
     return;
+  if (args.availableOnly !== true) return phraseHints(args, page);
   const words = normalize.sortedUnique(normalize.tokenize([args.query ?? "", ...(args.relatedTopics ?? [])]));
   if (!words.length || words.length > 32) return;
   const skills = (catalog.discoveryCatalog ?? catalog).skills;
@@ -244,6 +248,7 @@ function wordIndex(catalog, args, page) {
   const { tokens } = catalog.prepared.prepare(skills.length, words, [], unicode);
   const entries = [];
   const visible = new Set(page.results.map(row => row.id));
+  const hints = phraseHints(args, page, tokens, skills, enabledIds, visible);
   for (const [word, positions] of tokens) {
     const ids = [];
     for (const position of positions) {
@@ -258,9 +263,10 @@ function wordIndex(catalog, args, page) {
   // Drop entire groups of equal size together. No truncated prefixes.
   for (const limit of [24, 12, 6, 3, 1]) {
     const groups = entries.filter(row => row.ids.length <= limit);
-    if (!groups.length) return;
-    if (Buffer.byteLength(JSON.stringify(groups)) <= 3072) return groups;
+    if (!groups.length) break;
+    if (Buffer.byteLength(JSON.stringify(groups)) <= 3072) return { wordIndex: groups, ...hints };
   }
+  return hints;
 }
 
 export async function productRequest(server, request, catalog, prepareGuides) {
@@ -389,10 +395,13 @@ export async function productRequest(server, request, catalog, prepareGuides) {
   if (payload?.ok && request.method === "tools/call") {
     const name = request.params.name;
     if (name === "search_skills" && durableSessions) {
-      const index = wordIndex(catalog, request.params.arguments ?? {}, payload);
+      const hints = searchHints(catalog, request.params.arguments ?? {}, payload) ?? {};
+      const index = hints.wordIndex;
       const empty = payload.totalMatches === 0;
-      if (index || empty || (payload.resultCount && payload.availableMatches)) {
+      if (index || hints.phraseRecovery || empty || (payload.resultCount && payload.availableMatches)) {
         const advice = [
+          hints.phraseRecovery && "phraseRecovery shows missed topics. If word order is optional, use the separate retry arguments to require every word. Retain any audit handle.",
+          hints.metadataGroups && "metadataGroups lists readable IDs for the indicated words in any order. A subset may cover only part of the task. Verify the operation in the guide before choosing.",
           index && "wordIndex lists readable IDs for individual words you supplied. These may fall outside the phrase matches. Check these addresses before repeating single-word searches.",
           empty
             ? "No direct matches. A recommendation may have gaps. If you have already tried alternatives, verify transferable skills and say what remains uncovered. Avoid probing synonyms one by one."
@@ -403,7 +412,7 @@ export async function productRequest(server, request, catalog, prepareGuides) {
             (payload.exactIdMatch?.contentAvailable && payload.exactIdMatch.cursor >= payload.resultCount)) && payload.nextStep,
         ].filter(Boolean).join(" ");
         response.result = withPayload(response.result, {
-          nextStep: advice, ...(index && { wordIndex: index }),
+          nextStep: advice, ...hints,
         });
       }
     } else if (name === "search_skills" && payload.resultCount && payload.availableMatches) {
