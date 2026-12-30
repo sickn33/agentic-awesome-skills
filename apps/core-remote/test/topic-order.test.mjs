@@ -60,3 +60,25 @@ test("literal word coverage respects plurals and exact technical words without o
   for (const i of [0, 1, 2]) order.visit(i, 1, body, normalized);
   assert.deepEqual(order.slice(0, 3), ["c", "a", "b"]);
 });
+
+test("literal main-query context breaks ties without overriding stronger alternatives", () => {
+  const rows = ["a", "b", "c", "d", "e"].map(id => ({ id }));
+  const source = { skills: rows, prepared: literal.literalIndex(key => key === "/fruit" ? [2] : [], {}) };
+  const query = { query: "fruit trees", matchMode: "topic", relatedTopics: ["pear", "pruning"] };
+  function ranked(args) {
+    const input = core.normalizeSearchInput(args);
+    const order = coreOrder.topicOrder(source);
+    // a and e match only an alternative heading, b matches the main
+    // topic, c has literal context, d has a higher independent score.
+    order.visit(0, 2, heading, input);
+    order.visit(1, 1, body, input);
+    order.visit(2, 2, body, input);
+    order.visit(3, 6, heading, input);
+    order.visit(4, 2, heading, input);
+    return order.slice(0, 5);
+  }
+  assert.deepEqual(ranked(query), ["d", "c", "a", "b", "e"]);
+  assert.deepEqual(ranked({ ...query, relatedTopics: ["pruning", "pear", "pear"] }), ranked(query));
+  assert.deepEqual(ranked({ ...query, query: "", relatedTopics: ["apple", "pear", "pruning"] }),
+    ["d", "a", "e", "b", "c"]);
+});

@@ -42,8 +42,10 @@ function topicOrder(catalog) {
         + (primary ? (membership & 1) + coverage[position] : 0)
         + (primary && id.startsWith(prefix) ? 1 : 0)
         + bitCount(fields & (FIELD_METADATA | FIELD_HEADING | FIELD_REPEATED));
-      // Exact ID wins. Stable buckets keep release order within each tie.
-      const bucket = id === exact ? 0 : score;
+      // At equal scores, prefer literal main-query context in metadata.
+      // One bit cannot overturn a stronger score.
+      const anchored = primary && coverage[position] > 0;
+      const bucket = id === exact ? 0 : 2 * score + Number(anchored);
       (buckets[bucket] ??= []).push(id);
     },
     slice(cursor, limit) {
