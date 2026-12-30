@@ -13,12 +13,6 @@ import time
 from google import genai
 from google.genai import types
 
-def get_api_key(args):
-    """Retrieves API key from command args or environment."""
-    if args.api_key:
-        return args.api_key
-    return os.environ.get("GEMINI_API_KEY")
-
 def detect_mime_type(file_path):
     """Determines MIME type based on file extension, falling back to standard mimetypes module."""
     ext = os.path.splitext(file_path)[1].lower()
@@ -188,14 +182,15 @@ def main():
     parser = argparse.ArgumentParser(description="Upload files to Gemini Files API using google-genai SDK.")
     parser.add_argument("file", help="Path to the file to upload")
     parser.add_argument("--name", help="Custom display name for the file")
-    parser.add_argument("--api-key", help="Gemini API Key (overrides env)")
     parser.add_argument("--no-wait", action="store_true", help="Don't wait for ACTIVE status")
 
+    if any(arg.partition("=")[0] == "--api-key" for arg in sys.argv[1:]):
+        parser.error("Set GEMINI_API_KEY in the environment.")
     args = parser.parse_args()
 
-    api_key = get_api_key(args)
+    api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        print("Error: API key is not set. Use --api-key or set GEMINI_API_KEY environment variable.", file=sys.stderr)
+        print("Error: Set GEMINI_API_KEY in the environment.", file=sys.stderr)
         sys.exit(1)
 
     if not os.path.exists(args.file):

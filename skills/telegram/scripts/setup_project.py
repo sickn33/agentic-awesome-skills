@@ -23,9 +23,25 @@ def copy_tree_contents(source_dir: str, target_dir: str) -> None:
     source_root = Path(source_dir)
     target_root = Path(target_dir)
     target_root.mkdir(parents=True, exist_ok=True)
+    ignore = target_root / ".gitignore"
+    if ignore.is_symlink() or (ignore.exists() and not ignore.is_file()):
+        raise ValueError("Expected a regular .gitignore file")
+    template = source_root / ".gitignore"
+    # Some package formats omit dotfiles.
+    rules = (template.read_text(encoding="utf-8") if template.is_file()
+             else ".env\n.env.*\n!.env.example\n")
+    current = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
+    if not current.endswith(rules):
+        with ignore.open("a", encoding="utf-8") as stream:
+            if current and not current.endswith("\n"):
+                stream.write("\n")
+            stream.write(rules)
+
     for source_path in source_root.rglob("*"):
         relative_path = source_path.relative_to(source_root)
         target_path = target_root / relative_path
+        if relative_path == Path(".gitignore"):
+            continue
         if source_path.is_dir():
             target_path.mkdir(parents=True, exist_ok=True)
         elif source_path.is_file():

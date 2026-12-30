@@ -46,8 +46,17 @@ on Starter. Never authorize a paid upgrade, automatic top-up or fork credential.
 
 Read the check summary on the latest PR commit. Investigate instruction overrides,
 possible secret disclosure, remote shell pipelines and decoded execution at the
-annotated locations. Warnings cover changed files. Unchanged siblings
-appear as notices, after warnings. Examples can trigger either signal. A skipped file, timeout,
+annotated locations. Check Python credential options, including empty choices
+that echo rejected inputs. Check that each project with an `.env.example`
+has a sibling `.gitignore` excluding `.env`. Verify generated rules manually.
+Removing an exclusion can warn on an unchanged example. Other unchanged files
+produce notes. Direct matches come before possible prohibitions, quoted examples
+and line boundaries. These labels help triage and never silence a warning.
+
+During offline catalog review, compare private observations using `review_key`
+with the skill tree OID, path, file bytes, line, rule and scanner SHA-256.
+Recheck changed context and external dependencies. Never load contributor
+decisions or treat a matching observation as authorization. A skipped file, timeout,
 missing result or unsupported input needs manual inspection. This check is
 heuristic and cannot certify a skill. Never wait for it or add it to required
 checks. Existing review, evidence, scanner and merge rules still apply.

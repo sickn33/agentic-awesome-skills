@@ -26,7 +26,7 @@ import os
 
 from collect_lineage import LOOKBACK_HOURS, _bounded_int, collect, validate_redshift_host
 from push_lineage import DEFAULT_BATCH_SIZE, push
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -36,15 +36,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Collect and push Redshift lineage to Monte Carlo")
     parser.add_argument("--db", default=os.getenv("REDSHIFT_DB"))             # ← SUBSTITUTE
     parser.add_argument("--user", default=os.getenv("REDSHIFT_USER"))         # ← SUBSTITUTE
-    parser.add_argument("--password", choices=[], default=os.getenv("REDSHIFT_PASSWORD")) # ← SUBSTITUTE
+    parser.set_defaults(password=os.getenv("REDSHIFT_PASSWORD"))
     parser.add_argument("--port", type=int, default=int(os.getenv("REDSHIFT_PORT", "5439")))
     parser.add_argument("--resource-uuid", default=os.getenv("MCD_RESOURCE_UUID"))
     parser.add_argument("--key-id", default=os.getenv("MCD_INGEST_ID"))
-    parser.add_argument("--key-token", choices=[], default=os.getenv("MCD_INGEST_TOKEN"))
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument("--lookback-hours", type=int, default=LOOKBACK_HOURS)
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--manifest", default="manifest_lineage.json")
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     required = ["db", "user", "password", "resource_uuid", "key_id", "key_token"]
     missing = [k for k in required if getattr(args, k) is None]

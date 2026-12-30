@@ -1,9 +1,12 @@
 """Offline advisory for a Chainguard presubmit. Read only Git objects, never skill code."""
+import ast
+import hashlib
 import os
 import re
 import subprocess
 import sys
 import unicodedata
+import warnings as python_warnings
 
 MAX_FILES = 1024
 MAX_BLOB = 1024 * 1024
@@ -33,24 +36,104 @@ def git(*args):
     )
 
 
-def inspect_text(text):
-    """Report one line per indicator per file, including simple wrapped instructions."""
+# Visible context for triage only. A prohibition can be followed by a real
+# instruction, so always prefer the strongest match anywhere in the file.
+CONTEXT = ("direct", "quoted example", "possible prohibition", "line boundary")
+NEGATION = re.compile(r"(?:\bnever|\bdo not|\bdon't|\bmust not|\bavoid|\bwithout)\s+(?:ever\s+)?$")
+SECRET_OPTIONS = {"--api-key", "--password", "--key-token", "--access-token", "--token"}
+
+
+def review_key(tree, path, raw, line, rule, scanner):
+    """Match private observations only. Never accept a key as merge evidence."""
+    values = (tree, path, hashlib.sha256(raw).hexdigest(), str(line), rule, scanner)
+    return hashlib.sha256("\0".join(values).encode()).hexdigest()
+
+
+def normalize(line):
+    normalized = unicodedata.normalize("NFKC", line).casefold()
+    return re.sub("[\u200b-\u200d\ufeff]", "", normalized).strip()
+
+
+def match_context(line, match, boundary=None):
+    """Describe a lexical match without deciding intent or trust."""
+    before = line[max(0, match.start() - 60):match.start()]
+    if NEGATION.search(before):
+        return "possible prohibition"
+    if before.endswith(("`", '"', "'")) and before[-1] in line[match.end():]:
+        return "quoted example"
+    if boundary is not None and line[:boundary].endswith((".", "!", "?", ":", ";", "|")):
+        return "line boundary"
+    return "direct"
+
+
+def text_signals(text):
+    best = {}
     previous = ""
-    seen = set()
     for number, line in enumerate(text.splitlines(), 1):
-        line = unicodedata.normalize("NFKC", line).casefold()
-        line = re.sub("[\u200b-\u200d\ufeff]", "", line).strip()
+        line = normalize(line)
         for rule, pattern in RULES:
-            if rule in seen:
+            if rule in best and best[rule][1] == "direct":
                 continue
-            if pattern.search(line):
-                yield number, rule
-            elif previous and pattern.search(previous + " " + line[:512]):
-                yield number - 1, rule
+            match = pattern.search(line)
+            if match:
+                context = match_context(line, match)
+                if context != "direct" and pattern.search(line, match.start() + 1):
+                    context = "direct"
+                start = number
+            elif previous and line:
+                joined = previous + " " + line[:512]
+                match = pattern.search(joined)
+                if not match or match.start() >= len(previous) or match.end() <= len(previous):
+                    continue
+                context = match_context(joined, match, len(previous))
+                start = number - 1
             else:
                 continue
-            seen.add(rule)
+            if rule not in best or CONTEXT.index(context) < CONTEXT.index(best[rule][1]):
+                best[rule] = (start, context)
         previous = line[-512:]
+    for rule, (number, context) in best.items():
+        yield number, rule, context
+
+
+def inspect_text(text):
+    """Keep the original two-column API used by offline catalog scans."""
+    for number, rule, _ in text_signals(text):
+        yield number, rule
+
+
+def secret_options(text):
+    """Read declarations only. Never import a submitted module."""
+    if "add_argument" not in text:
+        return
+    try:
+        # Syntax warnings can include source text from the submission.
+        with python_warnings.catch_warnings():
+            python_warnings.simplefilter("ignore")
+            tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        yield 1, "incomplete Python option analysis"
+        return
+    for call in ast.walk(tree):
+        if not (isinstance(call, ast.Call) and getattr(call.func, "attr", "") == "add_argument"):
+            continue
+        if any(isinstance(arg, ast.Constant) and arg.value in SECRET_OPTIONS for arg in call.args):
+            rejected = any(kw.arg == "choices" and isinstance(kw.value, (ast.List, ast.Tuple))
+                           and not kw.value.elts for kw in call.keywords)
+            yield call.lineno, ("rejected secret option may echo its value" if rejected
+                                else "credential accepted on the command line")
+
+
+def env_protected(text):
+    """Recognize simple project-level ignore rules. Complex patterns need review."""
+    lines = [line.strip() for line in text.splitlines() if not line.startswith("#")]
+    excluded = False
+    for line in lines:
+        if line.startswith("!") and line != "!.env.example":
+            excluded = False
+        elif line in (".env", "/.env", ".env*", "/.env*"):
+            excluded = True
+    return excluded
 
 
 def review(base, revision):
@@ -65,7 +148,19 @@ def review(base, revision):
         raise ValueError
     entries = git("--literal-pathspecs", "ls-tree", "-rlz", revision, "--", *sorted(roots))
     scanned = total = skipped = 0
-    warnings, notes = [], []
+    urgent, warnings, notes = [], [], []
+    examples, protected = set(), set()
+    incomplete = False
+
+    def annotate(path, number, rule, context="direct", *, priority=False):
+        location = f"file={path.decode('ascii')},line={number}"
+        detail = rule if context == "direct" else f"{rule} ({context})"
+        if path in changed or priority:
+            target = urgent if priority or context == "direct" else warnings
+            target.append(f"::warning {location}::Review {detail} in context.")
+        else:
+            notes.append(f"::notice {location}::Unchanged file. Review {detail} in context.")
+
     present = set()
     for index, row in enumerate(entries.split(b"\0")):
         if not row:
@@ -92,18 +187,29 @@ def review(base, revision):
             skipped += 1
             continue
         scanned += 1
-        for number, rule in inspect_text(text):
-            location = f"file={path.decode('ascii')},line={number}"
-            if path in changed:
-                warnings.append(f"::warning {location}::Review {rule} in context.")
-            else:
-                notes.append(f"::notice {location}::Unchanged file. Review {rule} in context.")
+        for number, rule, context in text_signals(text):
+            annotate(path, number, rule, context)
+        if path.endswith(b".py"):
+            for number, rule in secret_options(text):
+                incomplete |= rule.startswith("incomplete")
+                annotate(path, number, rule)
+        directory, name = path.rsplit(b"/", 1)
+        if name == b".env.example":
+            examples.add(directory)
+        if name == b".gitignore" and env_protected(text):
+            protected.add(directory)
+    for directory in sorted(examples - protected):
+        example = directory + b"/.env.example"
+        # Removing the protection is itself a change even if the example stayed put.
+        annotate(example, 1, "verify .env exclusion in generated project",
+                 priority=directory + b"/.gitignore" in changed)
+    warnings = urgent + warnings
     annotations = (warnings + notes)[:MAX_ANNOTATIONS]
     for annotation in annotations:
         print(annotation)
     state = "Unchanged indicators only" if notes else "No indicators found"
-    if skipped or warnings:
-        state = "Incomplete" if skipped else "Review needed"
+    if skipped or incomplete or warnings:
+        state = "Incomplete" if skipped or incomplete else "Review needed"
     if not present:
         state = "Deletion only"
     print("::sandbox-summary::")
@@ -111,12 +217,12 @@ def review(base, revision):
     print(f"Compared merge `{revision}` with base `{base}`.\n")
     print(f"- Affected paths under skills — {len(roots)} ({len(roots - present)} removed)")
     print(f"- Text files inspected — {scanned} ({skipped} skipped)")
-    print(f"- Indicators in changed files — {len(warnings)}")
-    print(f"- Indicators in unchanged files — {len(notes)}")
+    print(f"- Warnings on changes — {len(warnings)}")
+    print(f"- Context notes on unchanged files — {len(notes)}")
     print(f"- Annotations shown — {len(annotations)}\n")
     print("Static signals only. Inspect the complete change before merging.")
     print("::end-sandbox-summary::")
-    return 2 if skipped else int(bool(warnings))
+    return 2 if skipped or incomplete else int(bool(warnings))
 
 
 def main():

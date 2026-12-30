@@ -9,10 +9,10 @@ Substitution points
 -------------------
 - SNOWFLAKE_ACCOUNT    (env) / --account    (CLI) : Snowflake account identifier (e.g. xy12345.us-east-1)
 - SNOWFLAKE_USER       (env) / --user       (CLI) : Snowflake username
-- SNOWFLAKE_PASSWORD   (env) / --password   (CLI) : Snowflake password
+- SNOWFLAKE_PASSWORD   (environment only) : Snowflake password
 - SNOWFLAKE_WAREHOUSE  (env) / --warehouse  (CLI) : Snowflake virtual warehouse
 - MCD_INGEST_ID     (env) / --key-id     (CLI) : Monte Carlo ingestion key ID
-- MCD_INGEST_TOKEN  (env) / --key-token  (CLI) : Monte Carlo ingestion key token
+- MCD_INGEST_TOKEN  (environment only) : Monte Carlo ingestion key token
 - MCD_RESOURCE_UUID     (env) / --resource-uuid (CLI) : MC resource UUID for this connection
 
 Prerequisites
@@ -34,7 +34,7 @@ import os
 
 from collect_metadata import _quote_identifier, collect
 from push_metadata import push, _BATCH_SIZE
-from _safe_paths import safe_output_json_path
+from _safe_paths import parse_public_args, safe_output_json_path
 
 
 def main() -> None:
@@ -51,11 +51,7 @@ def main() -> None:
         default=os.environ.get("SNOWFLAKE_USER"),
         help="Snowflake username (env: SNOWFLAKE_USER)",  # ← SUBSTITUTE
     )
-    parser.add_argument(
-        "--password", choices=[],
-        default=os.environ.get("SNOWFLAKE_PASSWORD"),
-        help="Snowflake password (env: SNOWFLAKE_PASSWORD)",  # ← SUBSTITUTE
-    )
+    parser.set_defaults(password=os.getenv("SNOWFLAKE_PASSWORD"))
     parser.add_argument(
         "--warehouse",
         default=os.environ.get("SNOWFLAKE_WAREHOUSE"),
@@ -66,11 +62,7 @@ def main() -> None:
         default=os.environ.get("MCD_INGEST_ID"),
         help="Monte Carlo ingestion key ID (env: MCD_INGEST_ID)",
     )
-    parser.add_argument(
-        "--key-token", choices=[],
-        default=os.environ.get("MCD_INGEST_TOKEN"),
-        help="Monte Carlo ingestion key token (env: MCD_INGEST_TOKEN)",
-    )
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument(
         "--resource-uuid",
         default=os.environ.get("MCD_RESOURCE_UUID"),
@@ -92,17 +84,17 @@ def main() -> None:
         default=_BATCH_SIZE,
         help=f"Max assets per push batch (default: {_BATCH_SIZE})",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     missing = [
         name
         for name, val in [
             ("--account", args.account),
             ("--user", args.user),
-            ("--password", args.password),
+            ("SNOWFLAKE_PASSWORD", args.password),
             ("--warehouse", args.warehouse),
             ("--key-id", args.key_id),
-            ("--key-token", args.key_token),
+            ("MCD_INGEST_TOKEN", args.key_token),
             ("--resource-uuid", args.resource_uuid),
         ]
         if not val
