@@ -9,62 +9,37 @@
 
 ## 2. Configurar API Key
 
-### Opcao A: Arquivo .env (recomendado)
-
-Crie/edite `<skill-root>/.env`:
-
-```
-GEMINI_API_KEY=sua-api-key-principal
-GEMINI_API_KEY_BACKUP_1=key-backup-1
-GEMINI_API_KEY_BACKUP_2=key-backup-2
-```
-
-### Opcao B: Variavel de ambiente
-
-```bash
-# Windows CMD
-set GEMINI_API_KEY=sua-api-key
-
-# Windows PowerShell
-$env:GEMINI_API_KEY="sua-api-key"
-
-# Linux/Mac
-export GEMINI_API_KEY=sua-api-key
-```
+Use `GEMINI_API_KEY` no ambiente do processo ou um arquivo `.env` local protegido e excluído do Git. A variável de ambiente tem prioridade. Nunca cole a chave no chat ou no histórico do terminal. A CLI usa apenas a chave do projeto selecionado.
 
 ## 3. Instalar Dependencias
 
-```bash
-pip install -r <skill-root>/scripts\requirements.txt
-```
+Após revisar as dependências e autorizar o download, use um ambiente virtual com Python 3.11 ou superior.
 
-Ou manualmente:
 ```bash
-pip install google-genai Pillow python-dotenv
+python -m pip install -r "<skill-root>/scripts/requirements.txt"
 ```
 
 ## 4. Teste Rapido
 
 ```bash
-# Testar se tudo funciona
-python <skill-root>/scripts\generate.py --list-models
+# Verificações locais sem enviar o prompt
+python "<skill-root>/scripts/generate.py" --list-models
+python "<skill-root>/scripts/generate.py" --analyze --prompt "produto na mesa" --json
 
-# Gerar primeira imagem
-python <skill-root>/scripts\generate.py \
-  --prompt "pessoa jovem sorrindo em cafeteria" \
-  --mode influencer \
-  --format square
+# Somente após aprovar o envio e o custo de uma imagem
+python "<skill-root>/scripts/generate.py" --prompt "produto na mesa" \
+  --format square --model gemini-3.1-flash-image --force-paid
 ```
 
-## 5. Modelos Disponiveis
+## 5. Modelos configurados
 
-| Modelo | ID | Velocidade | Qualidade | Custo | Melhor Para |
-|--------|-----|-----------|-----------|-------|-------------|
-| imagen-4 | imagen-4.0-generate-001 | Medio | Alta | $0.03 | **Uso geral (recomendado)** |
-| imagen-4-ultra | imagen-4.0-ultra-generate-001 | Lento | Maxima | $0.06 | Alta qualidade, impressao |
-| imagen-4-fast | imagen-4.0-fast-generate-001 | Rapido | Boa | $0.02 | Volume alto, iteracao rapida |
-| gemini-flash-image | gemini-2.5-flash-preview-image-generation | Rapido | Alta | Var. | Edicao, multi-turn |
-| gemini-pro-image | gemini-3-pro-image-preview | Medio | Maxima+4K | Var. | Texto, referencia, 4K |
+| Opção `--model` | ID enviado à API | Resoluções da CLI | Referências na CLI |
+|---|---|---|---|
+| `gemini-3.1-flash-image` (padrão) | `gemini-3.1-flash-image` | 1K, 2K, 4K | Não |
+| `gemini-flash-image` | `gemini-2.5-flash-image` | 1K | Não |
+| `gemini-pro-image` | `gemini-3-pro-image` | 1K, 2K, 4K | Até 14 |
+
+A variável de ambiente `GEMINI_DEFAULT_MODEL` recebe uma das opções acima. `--model` tem prioridade. A listagem é local e não verifica permissões na conta. Não há troca automática de modelo ou chave.
 
 ## 6. Formatos (Aspect Ratios)
 
@@ -97,12 +72,12 @@ python <skill-root>/scripts\generate.py \
 | API key not found | Sem key configurada | Crie .env ou set variavel |
 | 403 Forbidden | Key sem permissao | Verifique permissoes no Google Cloud |
 | 429 Rate Limited | Muitas requisicoes | Aguarde o prazo indicado; nao alterne credenciais para contornar quota |
-| Image blocked | Conteudo restrito | Ajuste prompt, evite conteudo sensivel |
-| Model not found | Modelo indisponivel | Tente outro modelo: imagen-4 |
-| Empty response | Prompt muito generico | Adicione mais detalhes ao prompt |
+| Image blocked | Bloqueio de segurança | Pare e informe o bloqueio. |
+| Model not found | Modelo indisponível | Confira o ID, o acesso e `GEMINI_DEFAULT_MODEL`. Confirme uma alternativa antes de usá-la. |
+| Empty response | Nenhuma imagem entregue | Confira o estado da solicitação e a cobrança antes de repetir. |
 
 ## Limites do snapshot e autorizacao
 
-Modelos, precos e recursos citados sao historicos e nao foram verificados no servico. Consulte https://ai.google.dev/gemini-api/docs/image-generation e a tabela de precos antes de usar. Toda chamada exige --force-paid como confirmacao de custo; nenhum modelo e garantido gratuito. O contador diario e local, aproximado, sem atomicidade, e nao limita a conta nem custos de falhas/retries ou diretorios alternativos.
+Confirme a [disponibilidade do modelo](https://ai.google.dev/gemini-api/docs/deprecations), o [preço](https://ai.google.dev/gemini-api/docs/pricing) e o orçamento antes de usar `--force-paid`. Essa opção autoriza uma solicitação e não fixa o preço. O contador diário local é aproximado. Ele não cobre falhas, outros diretórios ou operações simultâneas.
 
 Nao envie imagens pessoais, prompts confidenciais ou referencias sem autorizacao para processamento externo. Prompts e metadados sao gravados localmente: proteja a pasta de saida. Resultados sao sinteticos; realismo nao garante fidelidade, texto correto ou proveniencia fotografica. Multi-turn, thinking e grounding descritos nao sao implementados pela CLI. Nao publique automaticamente. Use um ambiente virtual e caminhos reais no lugar de <skill-root>; proteja e exclua .env do Git. Evite humanizar o prompt duas vezes: generate.py ja aplica o motor.

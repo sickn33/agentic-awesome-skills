@@ -153,9 +153,9 @@ If you want advanced customization later, just tell me — no need to decide now
 >
 > **更换 LLM（翻译大脑）**：
 > 编辑 `ai-interpreter-demo/capabilities/conversation-core/.env`：
-> - `LLM_MODEL`：换成你想要的模型名称（如 `deepseek-chat`、`gemini-2.0-flash` 等）
-> - `LLM_API_KEY`：换成新模型的 API Key
-> - `LLM_API_URL`：换成新模型的 API 地址（如 DeepSeek 填 `https://api.deepseek.com/v1/chat/completions`）
+> - `LLM_MODEL`：从当前账号可用的模型列表中选择支持 OpenAI 兼容聊天接口及流式输出的模型，填写准确的模型 ID。
+> - `LLM_API_KEY`：在本地填写同一服务商的密钥，不要将密钥发到聊天中。
+> - `LLM_API_URL`：核对服务商的完整聊天接口地址。例如，Google 的 [OpenAI 兼容接口](https://ai.google.dev/gemini-api/docs/openai) 为 `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`。
 > - 改完重启后端生效：`cd ai-interpreter-demo/scenarios/meeting-interpreter/backend && bash start.sh`
 >
 > **更换 TTS 音色**：

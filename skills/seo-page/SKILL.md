@@ -55,7 +55,7 @@ license_attribution: "Adapted for AAS from agricidaniel/claude-seo (skills/seo-p
 - Detect all types (JSON-LD preferred)
 - Validate required properties
 - Identify missing opportunities
-- NEVER recommend HowTo (deprecated) or FAQ (restricted to gov/health)
+- Google retired HowTo and [FAQ rich results](https://developers.google.com/search/updates#faq-deprecation). Do not recommend either for search enhancements. Accurate `FAQPage` markup can still describe visible FAQs.
 
 ### Images
 - Alt text: present, descriptive, includes keywords where natural

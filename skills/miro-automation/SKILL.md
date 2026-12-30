@@ -37,7 +37,7 @@ Automate Miro whiteboard operations through Composio's Miro toolkit via Rube MCP
 
 **Tool sequence**:
 1. `MIRO_GET_BOARDS2` - List all accessible boards [Required]
-2. `MIRO_GET_BOARD` - Get detailed info for a specific board [Optional]
+2. `MIRO_GET_SPECIFIC_BOARD` - Get detailed info for a specific board [Optional]
 
 **Key parameters**:
 - `query`: Search term to filter boards by name
@@ -58,13 +58,13 @@ Automate Miro whiteboard operations through Composio's Miro toolkit via Rube MCP
 **Tool sequence**:
 1. `MIRO_CREATE_BOARD` - Create a new empty board [Optional]
 2. `MIRO_CREATE_STICKY_NOTE_ITEM` - Add sticky notes to a board [Optional]
-3. `MIRO_CREATE_FRAME_ITEM2` - Add frames to organize content [Optional]
+3. `MIRO_CREATE_FRAME_ITEM` - Add frames to organize content [Optional]
 4. `MIRO_CREATE_ITEMS_IN_BULK` - Add multiple items at once [Optional]
 
 **Key parameters**:
 - `name` / `description`: Board name and description (for CREATE_BOARD)
 - `board_id`: Target board ID (required for all item creation)
-- `data`: Content object with `content` field for sticky note text
+- `data`: Use `content` for a sticky note. For a frame, pass a frame data object with its title and supported format.
 - `style`: Styling object with `fillColor` for sticky note color
 - `position`: Object with `x` and `y` coordinates
 - `geometry`: Object with `width` and `height`
@@ -74,7 +74,7 @@ Automate Miro whiteboard operations through Composio's Miro toolkit via Rube MCP
 - Sticky note colors use hex codes (e.g., '#FF0000') in the `fillColor` field
 - Position coordinates use the board's coordinate system (origin at center)
 - BULK create has a maximum items-per-request limit; check current schema
-- Frame items require `geometry` with both width and height
+- Frame creation requires `board_id` and `data`. If specifying `geometry`, check supported width and height values in the live schema.
 
 ### 3. Browse and Manage Board Items
 
@@ -198,10 +198,10 @@ Automate Miro whiteboard operations through Composio's Miro toolkit via Rube MCP
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
 | List boards | MIRO_GET_BOARDS2 | query, sort, limit, offset |
-| Get board details | MIRO_GET_BOARD | board_id |
+| Get board details | MIRO_GET_SPECIFIC_BOARD | board_id |
 | Create board | MIRO_CREATE_BOARD | name, description |
 | Add sticky note | MIRO_CREATE_STICKY_NOTE_ITEM | board_id, data, style, position |
-| Add frame | MIRO_CREATE_FRAME_ITEM2 | board_id, data, geometry, position |
+| Add frame | MIRO_CREATE_FRAME_ITEM | board_id, data, geometry, position |
 | Bulk add items | MIRO_CREATE_ITEMS_IN_BULK | board_id, items |
 | Get board items | MIRO_GET_BOARD_ITEMS | board_id, type, cursor |
 | Share board | MIRO_SHARE_BOARD | board_id, emails, role |

@@ -182,12 +182,14 @@ jobs:
         run: npx semantic-release
 ```
 
-## standard-version
+## commit-and-tag-version
+
+The [standard-version maintainers](https://github.com/conventional-changelog/standard-version) deprecated the original package. For a local CLI workflow, [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) supports `.versionrc.json`. Check the project’s release policy and review a dry run before authorizing a version bump, commit or tag.
 
 ### Installation
 
 ```bash
-npm install --save-dev standard-version
+npm install --save-dev commit-and-tag-version
 ```
 
 ### Configuration
@@ -220,25 +222,25 @@ npm install --save-dev standard-version
 ### Usage
 
 ```bash
+# Preview the proposed changes
+npx commit-and-tag-version --dry-run
+
 # First release
-npx standard-version --first-release
+npx commit-and-tag-version --first-release
 
 # Regular release (auto-detect version bump)
-npx standard-version
+npx commit-and-tag-version
 
 # Specific version bump
-npx standard-version --release-as minor
-npx standard-version --release-as 1.1.0
+npx commit-and-tag-version --release-as minor
+npx commit-and-tag-version --release-as 1.1.0
 
 # Pre-release
-npx standard-version --prerelease alpha
-npx standard-version --prerelease beta
-
-# Dry run
-npx standard-version --dry-run
+npx commit-and-tag-version --prerelease alpha
+npx commit-and-tag-version --prerelease beta
 
 # Skip specific steps
-npx standard-version --skip.changelog
+npx commit-and-tag-version --skip.changelog
 ```
 
 ### NPM Scripts
@@ -248,12 +250,12 @@ npx standard-version --skip.changelog
 ```json
 {
   "scripts": {
-    "release": "standard-version",
-    "release:minor": "standard-version --release-as minor",
-    "release:major": "standard-version --release-as major",
-    "release:alpha": "standard-version --prerelease alpha",
-    "release:beta": "standard-version --prerelease beta",
-    "release:dry": "standard-version --dry-run"
+    "release": "commit-and-tag-version",
+    "release:minor": "commit-and-tag-version --release-as minor",
+    "release:major": "commit-and-tag-version --release-as major",
+    "release:alpha": "commit-and-tag-version --prerelease alpha",
+    "release:beta": "commit-and-tag-version --prerelease beta",
+    "release:dry": "commit-and-tag-version --dry-run"
   }
 }
 ```

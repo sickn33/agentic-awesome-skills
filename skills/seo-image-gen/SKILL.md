@@ -85,8 +85,8 @@ Each use case maps to pre-configured banana parameters:
 | **Schema Image** | `4:3` | `1K` | Product | Clean, descriptive, schema ImageObject |
 | **Social Square** | `1:1` | `1K` | UI/Web | Platform-optimized square |
 | **Product Photo** | `4:3` | `2K` | Product | White background, studio lighting |
-| **Infographic** | `2:3` | `4K` | Infographic | Data-heavy, vertical layout |
-| **Favicon/Icon** | `1:1` | `512` | Logo | Minimal, scalable, recognizable |
+| **Infographic** | `2:3` | `2K` | Infographic | Data-heavy, vertical layout |
+| **Favicon/Icon** | `1:1` | `512px` | Logo | Minimal, scalable, recognizable |
 | **Pinterest Pin** | `2:3` | `2K` | Editorial | Tall vertical card |
 
 ## Generation Pipeline
@@ -145,8 +145,7 @@ After every successful generation, guide the user on:
 
 Image generation costs money. Be transparent:
 - Show estimated cost before generating (especially for batch)
-- Log every generation: `python3 ~/.claude/skills/seo-image-gen/scripts/cost_tracker.py log --model MODEL --resolution RES --prompt "brief"`
-- Run `cost_tracker.py summary` if user asks about usage
+- Record model, resolution, count and actual charge when available. Keep prompts and private images out of usage logs. If a tracker is unavailable, mark estimates clearly.
 
 Historical illustrative costs (verify current model/pricing first):
 - 512: ~$0.02/image
@@ -156,23 +155,25 @@ Historical illustrative costs (verify current model/pricing first):
 
 ## Model Routing
 
+Check the [model and resolution options](https://ai.google.dev/gemini-api/docs/image-generation) against the installed extension and the provider account. Stop if the approved model or size is unavailable.
+
 | Scenario | Model | Why |
 |----------|-------|-----|
-| OG images, social previews | `gemini-3.1-flash-image-preview` @ 1K | Fast, cost-effective |
-| Hero images, product photos | `gemini-3.1-flash-image-preview` @ 2K | Quality + detail |
-| Infographics with text | `gemini-3.1-flash-image-preview` @ 2K, thinking: high | Better text rendering |
-| Quick drafts | `gemini-2.5-flash-image` @ 512 | Rapid iteration |
+| OG images, social previews | `gemini-3.1-flash-image` @ 1K | Check the final social crop. |
+| Hero images, product photos | `gemini-3.1-flash-image` @ 2K | Preserve detail for responsive crops. |
+| Infographics with text | `gemini-3.1-flash-image` @ 2K | Verify all text and numbers against the source. |
+| Quick drafts | `gemini-3.1-flash-image` @ 512px | Check layout before approving a larger render. |
 
 ## Error Handling
 
 | Error | Resolution |
 |-------|-----------|
-| MCP not configured | Run `./extensions/banana/install.sh` |
+| MCP not configured | Stop and identify the missing connection. |
 | API key invalid | New key at https://aistudio.google.com/apikey |
 | Rate limited (429) | Honor Retry-After and use bounded backoff; quota depends on the current account/model |
-| `IMAGE_SAFETY` | Rephrase prompt - see `references/prompt-engineering.md` Safety section |
-| MCP unavailable | Fall back: `python3 ~/.claude/skills/seo-image-gen/scripts/generate.py --prompt "..." --aspect-ratio "16:9"` |
-| Extension not installed | Show install instructions: `./extensions/banana/install.sh` |
+| `IMAGE_SAFETY` | Stop and report the blocked request. |
+| MCP unavailable | Report the missing connection. Do not silently switch to another script or paid provider. |
+| Extension not installed | Identify the missing prerequisite and stop. |
 
 ## Cross-Skill Integration
 
