@@ -80,7 +80,7 @@ A faster query that returns different rows is not tuned — it is wrong.
 
 - **Capture the baseline first:** the complete result set (every projected column, duplicates and multiplicity preserved), row count, and a checksum or aggregate of all projected columns, not only key
   columns, and the execution plan, before changing anything.
-- **Compare after:** same row count, same aggregates, no duplicates introduced
+- **Compare after:** same row count, complete results (every projected column, duplicates and multiplicity preserved; compare as multisets in both directions with a duplicate-aware count check, since EXCEPT/MINUS de-duplicates, or an order-insensitive hash over all columns), not merely the same aggregates, no duplicates introduced
   or removed. Joins are the usual suspect: a new join path can fan out rows
   (duplicates) or silently drop them (inner vs. outer join, NULL handling).
 - **Watch NULL semantics.** `NOT IN` with a NULL in the subquery returns no
@@ -131,6 +131,6 @@ A faster query that returns different rows is not tuned — it is wrong.
 - [ ] Sample rows eyeballed; expected count stated before running
 - [ ] Transaction or batching in place; rollback path known
 - [ ] Script is idempotent or resumable
-- [ ] Tuning change compared: same rows, same aggregates, plan captured before/after
+- [ ] Tuning change compared: same rows, complete results (every projected column, duplicates and multiplicity preserved; compare as multisets in both directions with a duplicate-aware count check, since EXCEPT/MINUS de-duplicates, or an order-insensitive hash over all columns), not merely the same aggregates, plan captured before/after
 - [ ] Statistics checked before adding any index
 - [ ] Lock timeout set; blocking sessions checked after
