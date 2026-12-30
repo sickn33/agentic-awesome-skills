@@ -36,7 +36,7 @@ Use a related skill instead when the task is different:
 ## Prerequisites
 
 - **Existing binary provenance check:** Before relying on an already-installed `deckc` binary, confirm its version (`deckc --version`) and provenance against reviewed commit `6aedc9f60d380d6f6e837c0cfb7b2830bf970af9` (`v0.3.0`). Note that `v0.2.0` prebuilt release binaries support `schema`, `init`, `check`, `build`, and `inspect`, whereas `patch` and `diff` require `v0.3.0` built from source at commit `6aedc9f60d380d6f6e837c0cfb7b2830bf970af9`. Stop and ask the user if an existing binary's provenance or version cannot be verified.
-- **Pinned source build (Rust 1.75+, full `v0.3.0` feature set):** Ask for explicit user approval before downloading or compiling. Clone into a fresh temporary review directory, check out pinned commit `6aedc9f60d380d6f6e837c0cfb7b2830bf970af9`, verify `rev-parse HEAD`, inspect `Cargo.toml`, `Cargo.lock`, and `src/`, and obtain explicit approval before compiling and invoking the resulting binary via an approved explicit path:
+- **Pinned source build (Rust 1.88+, required by `Cargo.lock` v4 and pinned dependencies such as `zopfli` 0.8.4, verified on Rust 1.100.1; full `v0.3.0` feature set):** Ask for explicit user approval before downloading or compiling. Clone into a fresh temporary review directory, check out pinned commit `6aedc9f60d380d6f6e837c0cfb7b2830bf970af9`, verify `rev-parse HEAD`, inspect `Cargo.toml`, `Cargo.lock`, and `src/`, and obtain explicit approval before compiling and invoking the resulting binary via an approved explicit path:
 
 ```bash
 REVIEW_DIR="$(mktemp -d)"
@@ -72,7 +72,7 @@ deckc diff base.pptx revised.pptx --json
 
 If scaffolding a starter deck with `deckc init <path>`, check whether `<path>` already exists and obtain explicit confirmation before overwriting (both `init` and `build` overwrite existing target paths without prompting).
 
-Author concise YAML using the IR primitives from `deckc schema`:
+Before writing `deck.yaml`, show the user the exact target file path, check whether it already exists, and wait for explicit confirmation in the current conversation. Author concise YAML using the IR primitives from `deckc schema`:
 - **Aspect ratios:** `"16:9"` (`960x540` pt, default) or `"4:3"` (`720x540` pt).
 - **Themes:** `"obsidian-dark"` (default), `"swiss-light"`, `"editorial"`.
 - **Slide layouts:** `"hero"`, `"stack"`, or `{ type: "grid" | "row" | "col", cols: 2, gap: 20 }`.
@@ -112,7 +112,7 @@ deckc build deck.yaml -o out.pptx --preview grid.png --strict
 
 **Losslessly patch an existing `.pptx` (`v0.3.0+`):**
 
-Create a YAML ops file specifying optional 1-based `slide` filters and literal replacements:
+Before creating the YAML ops file (for example, `patch.yaml`), show the user the exact target path, check whether it already exists, and wait for explicit confirmation in the current conversation. Specify optional 1-based `slide` filters and literal replacements:
 
 ```yaml
 replace:
@@ -123,7 +123,7 @@ replace:
     to: "Final"
 ```
 
-Always write to a **distinct** output path—**never** pass the same file path for both the input `.pptx` and `-o`:
+Always write to a **distinct** underlying file—**never** pass an input `.pptx` and `-o` path that resolve to the same file (verify canonical paths with `realpath` and check filesystem identity/inode equality, not only path spelling, so symlinks or hard links are caught before running `deckc patch`):
 
 ```bash
 deckc patch input.pptx --ops patch.yaml -o input-updated.pptx --json
@@ -134,7 +134,7 @@ Because `apply_patch` opens `-o` with `File::create` while reading the input ZIP
 
 **Verify completion:**
 - For `build`: confirm `deckc check --json` returned `errors: 0`, `build --strict` succeeded, and inspect `grid.png` (when image viewing is available in the harness) or confirm slide counts and extracted text via `deckc inspect out.pptx --json`.
-- For `patch`: confirm `unmatched_rules: 0` in the `--json` report and verify only intended text changed with `deckc diff input.pptx input-updated.pptx --json`.
+- For `patch`: confirm `unmatched_rules: 0` in the `--json` report and run `deckc diff input.pptx input-updated.pptx --json`. Because `deckc diff` compares per-slide text membership rather than duplicate occurrence counts, also compare per-slide text occurrences via `deckc inspect input.pptx --json` and `deckc inspect input-updated.pptx --json` when duplicate strings are present (or explicitly report this verification limit).
 - If verification is incomplete (for example, image viewing is unavailable, `unmatched_rules > 0`, or the user declined overwriting an existing file), report the exact gap rather than claiming visual or patch completeness.
 
 ## Examples
@@ -158,7 +158,7 @@ Illustrative expected result:
 
 ## Limitations
 
-- **Single-run XML matching in `deckc patch`:** `patch` replaces literal XML-escaped substrings inside individual `<a:t>...</a:t>` elements of `ppt/slides/slideN.xml` only. Phrases split across multiple `<a:t>` runs by PowerPoint formatting or spell-check boundaries will not match (inspect `unmatched_rules`), and speaker notes, slide masters, and slide layouts are not modified.
+- **Single-run XML matching in `deckc patch` and membership-only `deckc diff`:** `patch` replaces literal XML-escaped substrings inside individual `<a:t>...</a:t>` elements of `ppt/slides/slideN.xml` only. Phrases split across multiple `<a:t>` runs by PowerPoint formatting or spell-check boundaries will not match (inspect `unmatched_rules`), and speaker notes, slide masters, and slide layouts are not modified. In addition, `deckc diff` checks per-slide text membership (`contains`) rather than occurrence counts, so changes that only alter how many times an identical string appears on a slide require `deckc inspect --json` to detect.
 - **No layout re-linting after `patch`:** `deckc check` lints `deck.yaml` IR rather than arbitrary `.pptx` files; significantly longer replacement strings in `deckc patch` can overflow existing shapes in PowerPoint.
 - **Font measurement and preview fidelity:** `deckc` probes system Arial/DejaVuSans paths for glyph metrics and falls back to Latin/CJK width heuristics when those fonts are absent (for example, minimal Linux containers). Preview PNGs rasterize through `resvg`, so final typography in PowerPoint, Keynote, or LibreOffice can shift slightly under font substitution.
 - **Silent overwrite and same-path hazard:** `init`, `build` (`-o` and `--preview`), and `patch` (`-o`) overwrite existing target files without prompting; passing the same path for both input and `-o` to `deckc patch` truncates and corrupts the source file.
