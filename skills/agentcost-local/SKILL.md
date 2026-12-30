@@ -38,15 +38,17 @@ Use a related skill instead when the task is different:
 ## Prerequisites
 
 - **Runtime:** Python 3.9+ standard library only (zero third-party `pip` packages are needed when running `python3 -B "$REVIEW_DIR/agentcost.py"` directly). An external `zstd` binary (on `PATH`, or `/opt/homebrew/bin/zstd` / `/usr/local/bin/zstd` on macOS) is needed only when reading compressed `.jsonl.zst` Codex or Claude Code archives; `.jsonl.gz` uses Python's built-in `gzip`.
-- **Provenance verification and pinned checkout:** Before trusting an existing checkout or installed `agentcost` command, resolve the invoked executable to its real path (for example, `realpath "$(command -v agentcost)"` or an explicit `python3 -B <dir>/agentcost.py` path), verify its checkout revision matches reviewed commit `cbed257886bad5e773c962a29b778d136734eb03` (`git -C <dir> rev-parse HEAD`), verify the working tree has no modified or untracked runtime files (`git -C <dir> status --porcelain` is empty), and check whether `<script_dir>/.agentcost-cache/enabled` exists. If provenance cannot be verified (for example, an installed wrapper does not map to a clean git checkout at that commit), stop and ask the user or require a fresh verified checkout. If setup is needed, ask for explicit user approval before downloading, clone into a fresh temporary review directory, detach-checkout `cbed257886bad5e773c962a29b778d136734eb03`, verify both `rev-parse HEAD` and a clean working tree before allowing Python to run, and inspect `agentcost.py`, `catalog.py`, `monitor.py`, `statement.py`, and `watch_cache.py`:
+- **Provenance verification and pinned checkout:** Before trusting an existing checkout or installed `agentcost` command, resolve the invoked executable to its real path (for example, `realpath "$(command -v agentcost)"` or an explicit `python3 -B <dir>/agentcost.py` path), verify its checkout revision matches reviewed commit `cbed257886bad5e773c962a29b778d136734eb03` (`git -C <dir> rev-parse HEAD`), verify no tracked, untracked, or ignored runtime/bytecode files exist (`git -C <dir> status --porcelain --ignored` is empty, rejecting any modified files, untracked files, `__pycache__/`, or `*.pyc` bytecode that Python can execute even under `-B`), and confirm `<script_dir>/.agentcost-cache/enabled` is absent. If provenance cannot be verified or a reused checkout contains cached bytecode or dirty/ignored files, stop and ask the user or require a fresh verified checkout. If setup is needed, ask for explicit user approval before downloading, clone into a fresh temporary review directory, detach-checkout `cbed257886bad5e773c962a29b778d136734eb03`, verify both `rev-parse HEAD` and a clean working tree (checking Git exit statuses explicitly) before allowing Python to run, and inspect `agentcost.py`, `catalog.py`, `monitor.py`, `statement.py`, and `watch_cache.py`:
 
 ```bash
 PINNED_SHA="cbed257886bad5e773c962a29b778d136734eb03"
 REVIEW_DIR="$(mktemp -d)" &&
 git clone https://github.com/longint2/agentcost-local.git "$REVIEW_DIR" &&
 git -C "$REVIEW_DIR" checkout --detach "$PINNED_SHA" &&
-test "$(git -C "$REVIEW_DIR" rev-parse HEAD)" = "$PINNED_SHA" &&
-test -z "$(git -C "$REVIEW_DIR" status --porcelain)" &&
+HEAD_SHA="$(git -C "$REVIEW_DIR" rev-parse HEAD)" &&
+test "$HEAD_SHA" = "$PINNED_SHA" &&
+STATUS_OUT="$(git -C "$REVIEW_DIR" status --porcelain --ignored)" &&
+test -z "$STATUS_OUT" &&
 test ! -e "$REVIEW_DIR/.agentcost-cache/enabled" &&
 # Inspect agentcost.py, catalog.py, monitor.py, statement.py, and watch_cache.py before running:
 python3 -B "$REVIEW_DIR/agentcost.py" --demo --watch --once --json
@@ -123,7 +125,7 @@ python3 -B "$REVIEW_DIR/agentcost.py" --updates off
 After running a command, verify completion according to the output mode:
 - **Report writes (`-o <path>`):** Confirm exit status 0 and check that the CLI printed `Created <filename> with <N> usage records.` (and for non-`--share` runs, inspect the `Scan:` summary for `unreadable`, `invalid`, `compressed_unreadable`, or `ambiguous` counts).
 - **Coverage checks (`--check`):** Confirm exit status 0 and inspect each per-tool summary line (`<Tool> | <N> files | <N> records | ... | <N> tokens | <N> duplicates | <N> empty | <N> invalid | <N> unreadable`).
-- **Live monitor (`--watch --once`):** Confirm exit status 0 and verify stdout includes `last_5m`, `last_60m`, and `today` summaries (plus `skipped` and `future` counts in `--json` mode).
+- **Live monitor (`--watch --once`):** Confirm exit status 0; for `--json`, verify the stdout JSON object includes `last_5m`, `last_60m`, `today`, `skipped`, and `future`; for terminal output (without `--json`), verify the table prints `Last 5m`, `Last 60m`, and `Today` (or `近 5 分钟`, `近 1 小时`, and `今天` with `--lang zh`).
 - For `--share` JSON exports, confirm `"shared": true`, `"project": "Hidden"`, `"model": "Hidden"`, and absence of `rates`/`stats` before calling the output share-ready.
 - Report unpriced models or `Uncertain origin` counts clearly—missing rates suppress USD totals rather than treating unpriced usage as `$0`.
 - If a tool shows zero records or unreadable files (for example, missing `zstd` for `.jsonl.zst` or symlinked log directories skipped by the scanner), report the exact `--check` counters and do not infer zero real usage.
