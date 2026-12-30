@@ -38,9 +38,8 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 
 **Tool sequence**:
 1. `INSTAGRAM_GET_USER_INFO` - Get Instagram user ID [Prerequisite]
-2. `INSTAGRAM_CREATE_MEDIA_CONTAINER` - Create a media container with the image/video URL [Required]
-3. `INSTAGRAM_GET_POST_STATUS` - Check if the media container is ready [Optional]
-4. `INSTAGRAM_CREATE_POST` or `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` - Publish the container [Required]
+2. `INSTAGRAM_POST_IG_USER_MEDIA` - Create a draft for the selected `ig_user_id` and approved media. Save the returned container ID.
+3. Only for approved publication, call `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` once with `ig_user_id` and the container ID as `creation_id`. This action waits for readiness and publishes the post.
 
 **Key parameters**:
 - `image_url`: Public URL of the image to post
@@ -50,7 +49,7 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 
 **Pitfalls**:
 - Media URLs must be publicly accessible; private/authenticated URLs will fail
-- Video containers may take time to process; poll GET_POST_STATUS before publishing
+- Use bounded `max_wait_seconds` and `poll_interval_seconds` if exposed. If the result is uncertain, reconcile the container and published media before any retry.
 - Caption supports hashtags and mentions but has a 2200 character limit
 - Publishing a container that is not yet finished processing returns an error
 
@@ -59,10 +58,9 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 **When to use**: User wants to publish multiple images/videos in a single carousel post
 
 **Tool sequence**:
-1. `INSTAGRAM_CREATE_MEDIA_CONTAINER` - Create individual containers for each media item [Required, repeat per item]
-2. `INSTAGRAM_CREATE_CAROUSEL_CONTAINER` - Create the carousel container referencing all media containers [Required]
-3. `INSTAGRAM_GET_POST_STATUS` - Check carousel container readiness [Optional]
-4. `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` - Publish the carousel [Required]
+1. `INSTAGRAM_POST_IG_USER_MEDIA` - Create a child container for each item with `is_carousel_item=true`. Preserve the requested order.
+2. `INSTAGRAM_CREATE_CAROUSEL_CONTAINER` - Pass `ig_user_id`, the ready child IDs in `children` and the approved caption. Record the parent ID.
+3. `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` - Only after approval, publish once with the parent ID as `creation_id` and the same `ig_user_id`.
 
 **Key parameters**:
 - `children`: Array of media container IDs for the carousel
@@ -70,7 +68,7 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 - `ig_user_id`: Instagram Business account user ID
 
 **Pitfalls**:
-- Carousels require 2-10 media items; fewer or more will fail
+- Check the current item limits and accepted media combinations on both the child and parent tools.
 - Each child container must be created individually before the carousel container
 - All child containers must be fully processed before creating the carousel
 - Mixed media (images + videos) is supported in carousels
@@ -80,15 +78,15 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 **When to use**: User wants to view their posts or analyze post performance
 
 **Tool sequence**:
-1. `INSTAGRAM_GET_IG_USER_MEDIA` or `INSTAGRAM_GET_USER_MEDIA` - List user's media [Required]
+1. `INSTAGRAM_GET_IG_USER_MEDIA` - List the account's published media [Required]
 2. `INSTAGRAM_GET_IG_MEDIA` - Get details for a specific post [Optional]
-3. `INSTAGRAM_GET_POST_INSIGHTS` or `INSTAGRAM_GET_IG_MEDIA_INSIGHTS` - Get metrics for a post [Optional]
+3. `INSTAGRAM_GET_IG_MEDIA_INSIGHTS` - Get metrics for a published post [Optional]
 4. `INSTAGRAM_GET_USER_INSIGHTS` - Get account-level insights [Optional]
 
 **Key parameters**:
 - `ig_user_id`: Instagram Business account user ID
-- `media_id`: ID of the specific media post
-- `metric`: Metrics to retrieve (e.g., impressions, reach, engagement)
+- `ig_media_id`: ID of the published post. Never substitute the draft container ID.
+- `metric`: Array of supported names, e.g. `["reach","saved"]`. Check availability for this media type and API version.
 - `period`: Time period for insights (e.g., day, week, lifetime)
 
 **Pitfalls**:
@@ -108,7 +106,7 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 - `ig_user_id`: Instagram Business account user ID
 
 **Pitfalls**:
-- Instagram enforces a 25 posts per 24-hour rolling window limit
+- Read usage, quota and time window from the current account’s publishing limit response.
 - Publishing limit resets on a rolling basis, not at midnight
 - Check limits before bulk posting operations to avoid failures
 
@@ -121,8 +119,7 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 2. `INSTAGRAM_GET_IG_MEDIA_CHILDREN` - List children of a carousel post [Optional]
 
 **Key parameters**:
-- `media_id`: ID of the media post
-- `ig_media_id`: Alternative media ID parameter
+- `ig_media_id`: Use the published media ID from the account’s media listing. Check the live parameter name for the selected operation.
 
 **Pitfalls**:
 - Comments may be paginated; follow pagination cursors for complete results
@@ -140,19 +137,15 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 3. Use in all subsequent API calls
 ```
 
-**Media Container Status Check**:
-```
-1. Call INSTAGRAM_CREATE_MEDIA_CONTAINER
-2. Extract container_id from response
-3. Poll INSTAGRAM_GET_POST_STATUS with container_id
-4. Wait until status is 'FINISHED' before publishing
-```
+**Draft readiness and publication**
+
+Use `RUBE_SEARCH_TOOLS` to look for a read-only container status operation when checking a draft. If none is available, report readiness as unknown. `INSTAGRAM_GET_IG_MEDIA` expects published media. Never call the publish tool as a status probe.
 
 ### Two-Phase Publishing
 
 - Phase 1: Create media container(s) with content URLs
 - Phase 2: Publish the container after it finishes processing
-- Always check container status between phases for video content
+- For an authorized video post, let the publish action wait for processing to finish within its time limit.
 - For carousels, all children must complete Phase 1 before creating the carousel container
 
 ## Known Pitfalls
@@ -163,14 +156,14 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 - Temporary URLs (pre-signed S3, etc.) may expire before processing completes
 
 **Rate Limits**:
-- 25 posts per 24-hour rolling window
+- Read the account’s current publishing limit before scheduling a batch.
 - API rate limits apply separately from publishing limits
 - Implement exponential backoff for 429 responses
 
 **Account Requirements**:
 - Only Business or Creator Instagram accounts are supported
 - Personal accounts cannot use the Instagram Graph API
-- The account must be connected to a Facebook Page
+- Verify the connected login method and any required Facebook Page link.
 
 **Response Parsing**:
 - Media IDs are numeric strings
@@ -182,14 +175,12 @@ Automate Instagram operations through Composio's Instagram toolkit via Rube MCP.
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
 | Get user info | INSTAGRAM_GET_USER_INFO | (none) |
-| Create media container | INSTAGRAM_CREATE_MEDIA_CONTAINER | image_url/video_url, caption |
-| Create carousel | INSTAGRAM_CREATE_CAROUSEL_CONTAINER | children, caption |
-| Publish post | INSTAGRAM_CREATE_POST | ig_user_id, creation_id |
+| Create media container | INSTAGRAM_POST_IG_USER_MEDIA | ig_user_id, image_url or video_url, media_type as applicable |
+| Create carousel | INSTAGRAM_CREATE_CAROUSEL_CONTAINER | ig_user_id, children, caption |
 | Publish media | INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH | ig_user_id, creation_id |
-| Check post status | INSTAGRAM_GET_POST_STATUS | ig_container_id |
 | List user media | INSTAGRAM_GET_IG_USER_MEDIA | ig_user_id |
 | Get media details | INSTAGRAM_GET_IG_MEDIA | ig_media_id |
-| Get post insights | INSTAGRAM_GET_POST_INSIGHTS | media_id, metric |
+| Get post insights | INSTAGRAM_GET_IG_MEDIA_INSIGHTS | ig_media_id, metric |
 | Get user insights | INSTAGRAM_GET_USER_INSIGHTS | ig_user_id, metric, period |
 | Get publishing limit | INSTAGRAM_GET_IG_USER_CONTENT_PUBLISHING_LIMIT | ig_user_id |
 | Get media comments | INSTAGRAM_GET_IG_MEDIA_COMMENTS | ig_media_id |

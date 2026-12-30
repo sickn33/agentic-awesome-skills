@@ -414,27 +414,26 @@ STT turns the customer's voice into text for the LLM to understand. If you want 
 
 #### 10.3A.1.2 Switch LLM (Language Model)
 
-The LLM is the "brain" of your customer service agent. You already configured one in Key 3 — if you want to try a different one, the cheapest path is to use the same `.env` values, just point to a different provider.
+When changing providers, update the key, endpoint and model together. Verify the destination host, required streaming features, current prices and permissions first. Keep secrets in the local `.env` file.
 
-**AI should say**:
-> For the LLM, swap providers by changing 3 lines in `.env` — no code change:
+| Provider | Key page | Model selection |
+|----------|----------|-----------------|
+| OpenAI | https://platform.openai.com/api-keys | Chat Completions model enabled for this project |
+| Anthropic | https://console.anthropic.com/settings/keys | Claude model supported by the [OpenAI compatibility layer](https://platform.claude.com/docs/en/api/openai-sdk) |
+| Google AI | https://aistudio.google.com/apikey | Gemini text model available through the [OpenAI-compatible endpoint](https://ai.google.dev/gemini-api/docs/openai) |
+| DeepSeek | https://platform.deepseek.com/api_keys | Enabled chat model |
+| Together | https://api.together.ai/settings/api-keys | Exact hosted model ID |
+| Groq | https://console.groq.com/keys | Exact hosted model ID |
 
-| Provider | Cost-effective pick | Get API Key |
-|----------|--------------------|-------------|
-| DeepSeek | `deepseek-chat` (best for Chinese, ~30x cheaper than gpt-4o) | https://platform.deepseek.com/api_keys |
-| OpenAI | `gpt-4o-mini` | https://platform.openai.com/api-keys |
-| Anthropic | `claude-3-haiku` | https://console.anthropic.com/settings/keys |
-| Google AI | `gemini-1.5-flash` | https://aistudio.google.com/apikey |
-| Together | `meta-llama/Llama-3-8b-chat-hf` | https://api.together.ai/settings/api-keys |
-| Groq | `llama-3.1-8b-instant` | https://console.groq.com/keys |
+For example, the following URL is for the Gemini OpenAI compatibility layer. Use the model key read by the installed demo and replace the placeholders locally.
 
-> Example (DeepSeek — cheapest for Chinese):
-> ```bash
-> LLM_API_KEY=sk-your-key
-> LLM_API_URL=https://api.deepseek.com/v1/chat/completions
-> LLM_MODEL_NAME=deepseek-chat
-> ```
-> Then restart: `lsof -ti :3000 -sTCP:LISTEN | xargs kill && cd "$SKILL_ROOT" && nohup bash start.sh > /tmp/ai-cs-start.log 2>&1 &`
+```dotenv
+LLM_API_KEY=<Google AI key>
+LLM_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+LLM_MODEL=<enabled Gemini chat model ID>
+```
+
+Restart only the demo process you control and run the credential check without printing any keys.
 
 #### 10.3A.1.3 Switch TTS (Text-to-Speech) voice
 

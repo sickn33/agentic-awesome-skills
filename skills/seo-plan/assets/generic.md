@@ -52,7 +52,7 @@ This template applies to businesses that don't fit neatly into SaaS, local servi
 | About | Organization, AboutPage |
 | Contact | ContactPage |
 | Blog | Article, BlogPosting |
-| FAQ | (Google FAQ rich results limited to eligible authoritative gov/health sites; Schema.org type has broader vocabulary use) |
+| FAQ | Optional `FAQPage` for visible FAQs. Google retired FAQ rich results for all sites in May 2026. |
 | Product/Service | Product or Service |
 
 ## Content Quality Standards

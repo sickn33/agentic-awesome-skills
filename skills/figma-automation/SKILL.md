@@ -171,10 +171,9 @@ Extract IDs from Figma URLs:
 |------|-----------|------------|
 | Parse URL | FIGMA_DISCOVER_FIGMA_RESOURCES | figma_url |
 | Get file JSON | FIGMA_GET_FILE_JSON | file_key, ids, depth |
-| Get nodes | FIGMA_GET_FILE_NODES | file_key, ids |
+| Get nodes, including component nodes | FIGMA_GET_FILE_NODES | file_key, ids (e.g. `1:5,1:6`) |
 | Render images | FIGMA_RENDER_IMAGES_OF_FILE_NODES | file_key, ids, format |
 | Download images | FIGMA_DOWNLOAD_FIGMA_IMAGES | file_key, images |
-| Get component | FIGMA_GET_COMPONENT | file_key, node_id |
 | File components | FIGMA_GET_FILE_COMPONENTS | file_key |
 | Component sets | FIGMA_GET_FILE_COMPONENT_SETS | file_key |
 | Design tokens | FIGMA_EXTRACT_DESIGN_TOKENS | file_key |

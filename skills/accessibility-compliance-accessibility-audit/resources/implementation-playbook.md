@@ -389,18 +389,20 @@ const LiveRegion = ({ message, politeness = "polite" }) => (
 name: Accessibility Tests
 
 on: [push, pull_request]
+permissions:
+  contents: read
 
 jobs:
   a11y-tests:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: "18"
+          node-version: "24"
 
       - name: Install and build
         run: |
@@ -419,7 +421,7 @@ jobs:
         run: ./node_modules/.bin/pa11y http://localhost:3000 --standard WCAG2AA --threshold 0
 
       - name: Upload report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
           name: a11y-report

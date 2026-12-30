@@ -68,23 +68,7 @@ pessoa real com seu celular — nao por uma IA.
 O usuario precisa de uma API key do Google AI Studio:
 - Acesse https://aistudio.google.com/apikey
 - Crie ou copie sua API key
-- Configure como variavel de ambiente:
-
-```bash
-
-## Windows
-
-set GEMINI_API_KEY=sua-api-key-aqui
-
-## Linux/Mac
-
-export GEMINI_API_KEY=sua-api-key-aqui
-```
-
-Ou crie um arquivo `.env` em `<skill-root>/`:
-```
-GEMINI_API_KEY=sua-api-key-aqui
-```
+- Configure `GEMINI_API_KEY` no ambiente do processo ou em `<skill-root>/.env` protegido e excluído do Git. Nunca cole a chave no chat ou no histórico do terminal.
 
 ## 2. Instalar Dependencias
 
@@ -94,10 +78,13 @@ Revise as dependências e autorize o download antes de instalar em um ambiente i
 python -m pip install -r "<skill-root>/scripts/requirements.txt"
 ```
 
-## 3. Gerar Sua Primeira Imagem
+## 3. Testar sem cobrança
+
+Substitua `<skill-root>` pela pasta da skill. A listagem e a análise são locais.
 
 ```bash
-python <skill-root>/scripts\generate.py --prompt "mulher jovem tomando cafe em cafeteria" --mode influencer --format square
+python "<skill-root>/scripts/generate.py" --list-models
+python "<skill-root>/scripts/generate.py" --analyze --prompt "produto na mesa" --json
 ```
 
 ## Workflow Principal
@@ -133,7 +120,7 @@ Se nao especificado, deduza pelo contexto (stories → 9:16, feed → 1:1, etc).
 Sempre passe pelo motor de humanizacao:
 
 ```bash
-python <skill-root>/scripts\prompt_engine.py --prompt "prompt do usuario" --mode influencer
+python "<skill-root>/scripts/prompt_engine.py" --prompt "prompt do usuario" --mode influencer
 ```
 
 O motor de humanizacao adiciona camadas de realismo:
@@ -170,25 +157,26 @@ O motor de humanizacao adiciona camadas de realismo:
 
 ## Passo 4: Gerar A Imagem
 
+Confira o modelo, o custo, o texto e as referências com o usuário antes de enviar dados ao Google. Use `--skip-humanization` se o prompt já foi preparado no passo anterior.
+
 ```bash
-python <skill-root>/scripts\generate.py \
+python "<skill-root>/scripts/generate.py" \
   --prompt "prompt humanizado gerado no passo anterior" \
   --mode influencer \
   --format square \
-  --model gemini-2-flash-exp \
-  --output <skill-root>/data\outputs\
+  --model gemini-3.1-flash-image --skip-humanization --force-paid \
+  --output "<skill-root>/data/outputs"
 ```
 
-**Modelos disponiveis (em ordem de recomendacao):**
+**Modelos configurados localmente**
 
-| Modelo | Velocidade | Qualidade | Custo | Uso Ideal |
-|--------|-----------|-----------|-------|-----------|
-| `gemini-2-flash-exp` | Rapido | Alta | Custo a verificar | Snapshot historico; verificar disponibilidade |
-| `imagen-4` | Medio | Alta | $0.03/img | Alta qualidade (requer --force-paid) |
-| `imagen-4-ultra` | Lento | Maxima | $0.06/img | Impressao, 2K (requer --force-paid) |
-| `imagen-4-fast` | Rapido | Boa | $0.02/img | Volume alto (requer --force-paid) |
-| `gemini-flash-image` | Rapido | Alta | $0.039/img | Edicao de imagem (requer --force-paid) |
-| `gemini-pro-image` | Medio | Maxima+4K | $0.134/img | Referencia, 4K (requer --force-paid) |
+| Opção `--model` | ID enviado à API | Resoluções da CLI | Referências na CLI |
+|---|---|---|---|
+| `gemini-3.1-flash-image` (padrão) | `gemini-3.1-flash-image` | 1K, 2K, 4K | Não |
+| `gemini-flash-image` | `gemini-2.5-flash-image` | 1K | Não |
+| `gemini-pro-image` | `gemini-3-pro-image` | 1K, 2K, 4K | Até 14 |
+
+`GEMINI_DEFAULT_MODEL` pode definir outra opção da tabela. Um modelo desativado ou desconhecido interrompe a geração. Verifique a configuração antes de escolher uma alternativa.
 
 ## Passo 5: Apresentar E Iterar
 
@@ -203,7 +191,7 @@ Mostre o resultado ao usuario. Se precisar ajustar:
 Para cenarios comuns, use templates prontos. Execute:
 
 ```bash
-python <skill-root>/scripts\templates.py --list
+python "<skill-root>/scripts/templates.py" --list
 ```
 
 Templates disponiveis:
@@ -240,7 +228,7 @@ Templates disponiveis:
 
 Usar template:
 ```bash
-python <skill-root>/scripts\generate.py \
+python "<skill-root>/scripts/generate.py" --model gemini-3.1-flash-image --force-paid \
   --template cafe-lifestyle \
   --custom "mulher ruiva, 30 anos, lendo livro" \
   --format square
@@ -258,7 +246,7 @@ Controle quanto "imperfeicao" injetar:
 | `editorial` | Estilo revista, natural mas com producao |
 
 ```bash
-python <skill-root>/scripts\generate.py \
+python "<skill-root>/scripts/generate.py" --model gemini-pro-image --force-paid \
   --prompt "..." --humanization natural
 ```
 
@@ -275,14 +263,9 @@ A iluminacao muda drasticamente:
 | `night` | Iluminacao artificial, tons quentes |
 | `indoor` | Luz de interiores, mista |
 
-## Geracao Em Lote
+## Variações
 
-Para gerar multiplas variacoes:
-
-```bash
-python <skill-root>/scripts\generate.py \
-  --prompt "..." --variations 4 --format square
-```
+A CLI solicita uma imagem por vez. Confirme o orçamento total e a quantidade antes de iniciar uma sequência. Se uma solicitação falhar ou retornar sem imagem, confira o consumo antes de repetir. A opção `--person-generation` do Imagen não se aplica à API Gemini usada aqui.
 
 ## Instagram Skill
 
@@ -335,6 +318,6 @@ Para guias detalhados, consulte:
 
 ## Limites do snapshot e autorizacao
 
-Modelos, precos e recursos citados sao historicos e nao foram verificados no servico. Consulte https://ai.google.dev/gemini-api/docs/image-generation e a tabela de precos antes de usar. Toda chamada exige --force-paid como confirmacao de custo; nenhum modelo e garantido gratuito. O contador diario e local, aproximado, sem atomicidade, e nao limita a conta nem custos de falhas/retries ou diretorios alternativos.
+Confirme a [disponibilidade do modelo](https://ai.google.dev/gemini-api/docs/deprecations), o [preço](https://ai.google.dev/gemini-api/docs/pricing) e o orçamento antes de usar `--force-paid`. Essa opção autoriza uma solicitação e não fixa o preço. O contador diário local é aproximado. Ele não cobre falhas, outros diretórios ou operações simultâneas.
 
 Nao envie imagens pessoais, prompts confidenciais ou referencias sem autorizacao para processamento externo. Prompts e metadados sao gravados localmente: proteja a pasta de saida. Resultados sao sinteticos; realismo nao garante fidelidade, texto correto ou proveniencia fotografica. Multi-turn, thinking e grounding descritos nao sao implementados pela CLI. Nao publique automaticamente. Use um ambiente virtual e caminhos reais no lugar de <skill-root>; proteja e exclua .env do Git. Evite humanizar o prompt duas vezes: generate.py ja aplica o motor.

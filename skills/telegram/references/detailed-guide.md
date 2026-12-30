@@ -447,7 +447,7 @@ async def ai_response(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Chamar IA
     response = client.messages.create(
-        model="claude-sonnet-4-20250514",
+        model="claude-sonnet-4-6",
         max_tokens=1024,
         system="Voce e um assistente prestativo. Responda em portugues.",
         messages=user_conversations[chat_id]

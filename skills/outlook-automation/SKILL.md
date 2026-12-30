@@ -103,7 +103,7 @@ Automate Microsoft Outlook operations through Composio's Outlook toolkit via Rub
 **When to use**: User wants to list, create, or organize contacts
 
 **Tool sequence**:
-1. `OUTLOOK_LIST_CONTACTS` - List contacts [Optional]
+1. `OUTLOOK_LIST_USER_CONTACTS` - Set `user_id` to `me` for the connected mailbox or the authorized user principal name or ID. Pass `next_page_token` back as `page_token` for later pages [Optional]
 2. `OUTLOOK_CREATE_CONTACT` - Create a new contact [Optional]
 3. `OUTLOOK_GET_CONTACT_FOLDERS` - List contact folders [Optional]
 4. `OUTLOOK_CREATE_CONTACT_FOLDER` - Create contact folder [Optional]
@@ -189,7 +189,7 @@ Automate Microsoft Outlook operations through Composio's Outlook toolkit via Rub
 | Get event | OUTLOOK_GET_EVENT | event_id |
 | List calendars | OUTLOOK_LIST_CALENDARS | (none) |
 | Free/busy | OUTLOOK_GET_SCHEDULE | schedules, times |
-| List contacts | OUTLOOK_LIST_CONTACTS | top, filter |
+| List contacts | OUTLOOK_LIST_USER_CONTACTS | user_id, top, filter, page_token |
 | Create contact | OUTLOOK_CREATE_CONTACT | givenName, emailAddresses |
 | Contact folders | OUTLOOK_GET_CONTACT_FOLDERS | (none) |
 

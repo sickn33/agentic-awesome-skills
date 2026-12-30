@@ -1,5 +1,4 @@
-<!-- Updated: 2026-02-07 -->
-# Schema.org Types: Status & Recommendations (February 2026)
+# Schema.org Types and Google Search Features
 
 **Schema.org Version:** 29.4 (December 8, 2025)
 
@@ -43,17 +42,12 @@ Google's documentation explicitly recommends JSON-LD over Microdata and RDFa.
 
 ---
 
-## Restricted: Only for specific site types
+## FAQPage and Google Search
 
-| Type | Restriction | Since |
-|------|------------|-------|
-| FAQPage | Government and healthcare authority sites ONLY | August 2023 |
+[Google stopped showing FAQ rich results on May 7, 2026](https://developers.google.com/search/updates#faq-deprecation) for all sites, including government and health sites. `FAQPage` remains a Schema.org type for visible questions with publisher-provided answers.
 
-> Google severely limited FAQ rich results in August 2023. Only authoritative sources (government, health organizations) receive FAQ rich results.
->
-> **GEO nuance**: FAQPage may describe real FAQ content, but this bundle establishes no AI-citation benefit.
-> - **Existing FAQPage on commercial site**: Flag at Info priority, not Critical. No proven citation loss can be inferred from removal.
-> - **Adding new FAQPage**: Not recommended for Google benefit; use only when semantically accurate; do not promise visibility.
+- Treat accurate existing markup as informational. Flag discrepancies with the visible FAQ separately.
+- Do not add it to obtain a Google rich result or promise a change in AI citations.
 
 ---
 

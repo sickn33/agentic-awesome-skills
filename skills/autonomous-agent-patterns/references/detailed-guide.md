@@ -83,7 +83,7 @@ class MultiModelAgent:
         self.models = {
             "fast": "gpt-3.5-turbo",      # Quick decisions
             "smart": "gpt-4-turbo",        # Complex reasoning
-            "code": "claude-3-sonnet",     # Code generation
+            "code": "claude-sonnet-4-6",   # Code generation via Anthropic
         }
 
     def select_model(self, task_type: str) -> str:

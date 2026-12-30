@@ -275,14 +275,16 @@ After receiving it (or on short-circuit):
 
 If the user asks where to get an LLM key, show this table (do not pick for them):
 
-| Provider | Key page | Best value |
-|----------|----------|------------|
-| OpenAI | https://platform.openai.com/api-keys | `gpt-4o-mini` |
-| Anthropic | https://console.anthropic.com/settings/keys | `claude-3-haiku` |
-| Google AI | https://aistudio.google.com/apikey | `gemini-1.5-flash` |
-| DeepSeek | https://platform.deepseek.com/api_keys | `deepseek-chat` |
-| Together | https://api.together.ai/settings/api-keys | `llama-3-8b` |
-| Groq | https://console.groq.com/keys | `llama-3.1-8b` |
+| Provider | Key page | Model selection |
+|----------|----------|-----------------|
+| OpenAI | https://platform.openai.com/api-keys | Chat Completions model enabled for this project |
+| Anthropic | https://console.anthropic.com/settings/keys | Claude model supported by the [OpenAI compatibility layer](https://platform.claude.com/docs/en/api/openai-sdk) |
+| Google AI | https://aistudio.google.com/apikey | Gemini text model available through the [OpenAI-compatible endpoint](https://ai.google.dev/gemini-api/docs/openai) |
+| DeepSeek | https://platform.deepseek.com/api_keys | Enabled chat model |
+| Together | https://api.together.ai/settings/api-keys | Exact hosted model ID |
+| Groq | https://console.groq.com/keys | Exact hosted model ID |
+
+Check streaming and tool support for the chosen model. Set `LLM_API_URL` to the full Chat Completions endpoint expected by the demo and use the exact model ID shown for that account. Never send a provider’s key to a different host.
 
 **Step 3 · Verify.** After the user replies, run `cd "$SKILL_ROOT" && python3 scripts/verify-credentials.py --type all`. Parse per §5.5: all `ok:true` → continue; any failure → list every failing item at once, ask the user to fix it **in `.env`** and reply again, then re-run.
 

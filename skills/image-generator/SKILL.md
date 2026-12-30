@@ -1,6 +1,6 @@
 ---
 name: image-generator
-description: Generate and edit images using Gemini's Nano Banana Pro model (gemini-3-pro-image-preview). Use this skill when the user asks you to generate images, create visuals, edit photos, create logos, generate product mockups, or perform any image generation/editing task.
+description: Generate and edit images using Gemini's Nano Banana Pro model (gemini-3-pro-image). Use this skill when the user asks you to generate images, create visuals, edit photos, create logos, generate product mockups, or perform any image generation/editing task.
 allowed-tools: Read, WebFetch
 category: "media"
 risk: "critical"
@@ -31,12 +31,12 @@ Read [the detailed guide](references/detailed-guide.md) before executing this sk
 
 ## When to Use
 
-Use when this workflow matches the user request: Generate and edit images using Gemini's Nano Banana Pro model (gemini-3-pro-image-preview). Use this skill when the user asks you to generate images, create visuals, edit photos, create logos, generate product mockups, or perform any image generation/editing task.
+Use when this workflow matches the user request: Generate and edit images using Gemini's Nano Banana Pro model (gemini-3-pro-image). Use this skill when the user asks you to generate images, create visuals, edit photos, create logos, generate product mockups, or perform any image generation/editing task.
 
 
 _Source: [dair-ai/dair-academy-plugins](https://github.com/dair-ai/dair-academy-plugins) (MIT)._
 
-This skill generates and edits images using Google's Gemini Nano Banana Pro model (`gemini-3-pro-image-preview`).
+This skill generates and edits images using Google's Gemini Nano Banana Pro model (`gemini-3-pro-image`).
 
 ## API Usage
 
@@ -51,7 +51,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-3-pro-image-preview",
+    model="gemini-3-pro-image",
     contents=["Your prompt here"],
     config=types.GenerateContentConfig(
         response_modalities=['TEXT', 'IMAGE'],
@@ -79,7 +79,7 @@ import * as fs from "node:fs";
 const ai = new GoogleGenAI({});
 
 const response = await ai.models.generateContent({
-    model: "gemini-3-pro-image-preview",
+    model: "gemini-3-pro-image",
     contents: "Your prompt here",
     config: {
         responseModalities: ['TEXT', 'IMAGE'],
@@ -117,7 +117,7 @@ input_image = Image.open('input.png')
 prompt = "Add a wizard hat to the cat in this image"
 
 response = client.models.generate_content(
-    model="gemini-3-pro-image-preview",
+    model="gemini-3-pro-image",
     contents=[prompt, input_image],
     config=types.GenerateContentConfig(
         response_modalities=['TEXT', 'IMAGE']
@@ -144,7 +144,7 @@ image2 = Image.open('model.png')
 prompt = "Put the dress from the first image on the model from the second image"
 
 response = client.models.generate_content(
-    model="gemini-3-pro-image-preview",
+    model="gemini-3-pro-image",
     contents=[image1, image2, prompt],
     config=types.GenerateContentConfig(
         response_modalities=['TEXT', 'IMAGE'],
@@ -165,7 +165,7 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-3-pro-image-preview",
+    model="gemini-3-pro-image",
     contents="Visualize the current weather forecast for San Francisco",
     config=types.GenerateContentConfig(
         response_modalities=['TEXT', 'IMAGE'],
