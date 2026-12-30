@@ -3,7 +3,7 @@ name: chronovm-microvm-swarms
 description: "Orchestrate isolated Linux 6.12 KVM microVMs, Tier-0 Wasm isolates, parallel 3-way coding swarms, and live CPU/RAM scaling via ChronoVM MCP or SDK."
 category: devops
 technologies: [ChronoVM, MCP, Python, TypeScript, KVM, WebAssembly]
-risk: safe
+risk: critical
 source: self
 source_type: self
 date_added: "2026-12-30"
@@ -27,9 +27,23 @@ This skill teaches coding agents how to run untrusted code, parallel best-of-N c
 ## Prerequisites
 
 - **Zero-auth discovery & playground (no API key, no credit card, read-only network calls to `https://chronovm.com/mcp`):** works immediately after connecting MCP for `playground_wasm_erp`, `playground_swarm_merge`, `agent_swarm_cost_calculator`, and `get_pricing_and_pro_upgrade`.
-- **Authenticated microVMs & swarms (network access, modifies remote sandbox state, draws from free `$5` starter credit or paid plan):**
+- **Authenticated microVMs & swarms (network access, creates/modifies remote sandbox state, draws from free `$5` starter credit or paid plan):**
   - Export `CHRONOVM_API_KEY` obtained via 1-click GitHub OAuth at `https://chronovm.com/edge/auth/github/start` (`$5` free starter credit, no credit card; optional Builder `$29/mo` or Pro `$149/mo` plans).
-  - Connect MCP in Claude Code (`claude mcp add --transport http chronovm https://chronovm.com/mcp`), Codex CLI (`codex mcp add chronovm --url https://chronovm.com/mcp`), or Cursor (`mcp.json`), OR install the zero-dependency Python SDK (`pip install chronovm`, Python 3.11+).
+  - Pass `Authorization: Bearer ${CHRONOVM_API_KEY}` on authenticated MCP requests (keep the key in env vars, never commit it):
+    - Claude Code: `claude mcp add --transport http --header "Authorization: Bearer ${CHRONOVM_API_KEY}" chronovm https://chronovm.com/mcp`
+    - OpenAI Codex CLI (`~/.codex/config.toml`): configure `url = "https://chronovm.com/mcp"` with `bearer_token_env_var = "CHRONOVM_API_KEY"` (or `codex mcp add chronovm --url https://chronovm.com/mcp` for zero-auth discovery).
+    - Cursor / Windsurf / Cline (`mcp.json`):
+      ```json
+      {
+        "mcpServers": {
+          "chronovm": {
+            "url": "https://chronovm.com/mcp",
+            "headers": { "Authorization": "Bearer ${CHRONOVM_API_KEY}" }
+          }
+        }
+      }
+      ```
+  - Or install the zero-dependency Python SDK (`pip install chronovm`, Python 3.11+), which reads `os.environ["CHRONOVM_API_KEY"]`.
 
 ## How It Works
 
@@ -44,13 +58,13 @@ Inspect the user's request to determine:
 
 1. Fork a base microVM snapshot (`vm_fork` with `template="base"` or `template="smp-4vcpu"`).
 2. Run commands with explicit `idempotency_key` values so retries never duplicate side effects.
-3. For parallel tasks, fan out sibling forks from the same Merkle root, collect `chronofs_diff` (~9 µs host-side Merkle diff), and apply `chronofs_merge` (~50 ms 3-way merge) — confirm with the user before applying merged patches back to their local working tree or opening PRs.
-4. Scale resources dynamically (`sandbox_scale` for vCPU / `virtio-balloon` RAM) and call `sleep()` during LLM or human-in-the-loop waits so idle cost drops to `$0/hr`.
+3. For parallel tasks, fan out sibling forks from the same `base.vm_id` Merkle root, collect `chronofs_diff` (~9 µs host-side Merkle diff), and apply `chronofs_merge` (~50 ms 3-way merge) — confirm with the user before applying merged patches back to their local working tree or opening PRs.
+4. Scale resources dynamically (`sandbox_scale` for vCPU / `virtio-balloon` RAM) and always place `base.sleep()` or `base.stop()` inside a `finally` block so idle cost drops to `$0/hr` even on error.
 
 ### 3. Verify the result
 
 - Check `exit_code == 0`, inspect stdout/stderr, and verify the signed SHA-256 / Ed25519 execution receipt returned by ChronoVM.
-- Stop (`vm_stop`) or sleep (`sleep()`) every sandbox once verification completes so no orphaned compute remains active; report exact sandbox IDs, exit codes, and any partial failures transparently.
+- Stop (`vm_stop`) or sleep (`sleep()`) every sandbox once verification completes so no orphaned compute remains active; report exact sandbox IDs, exit codes, and any cleanup or partial failures transparently.
 
 ## Examples
 
@@ -74,20 +88,37 @@ client = ChronoVMClient(
 )
 
 base = client.fork_vm(template="smp-4vcpu")
-merged = client.swarm_run(
-    [
-        {"name": "fix", "tier": "kvm", "cmd": "pytest -q"},
-        {"name": "lint", "tier": "kvm", "cmd": "ruff check ."},
-    ],
-    mode="merge",
-)
-print(merged["passed_count"], merged["merged_files"])
-base.sleep()
+try:
+    merged = client.swarm_run(
+        [
+            {"name": "fix", "tier": "kvm", "cmd": "pytest -q"},
+            {"name": "lint", "tier": "kvm", "cmd": "ruff check ."},
+        ],
+        mode="merge",
+        base_vm=base.vm_id,
+    )
+    print(merged["passed_count"], merged["merged_files"])
+finally:
+    try:
+        base.sleep()
+    except Exception as exc:
+        print(f"Warning: failed to sleep base sandbox {base.vm_id}: {exc}")
 ```
 
-## Limitations & Safety
+## Limitations
 
+- All microVMs enforce a `virtio-net` SSRF egress firewall blocking private/metadata CIDRs and abuse ports; workloads requiring direct access to internal private networks must use explicit user-authorized tunnels.
+- GPU teleportation (Tier-3 Blackwell VRAM) is available on Pro/Scale plans only.
+
+## Safety and side effects
+
+- Authenticated sandbox creation creates remote compute state and consumes tenant credit (within the `$5` free starter credit or configured org budget cap); confirm before launching large (`>10` VM) paid swarms.
 - Never hardcode or print `CHRONOVM_API_KEY` in logs, commits, or prompts; always read from environment variables.
-- Authenticated sandbox creation consumes tenant credit (within the `$5` free starter credit or configured org budget cap); confirm before launching large (`>10` VM) paid swarms.
-- All microVMs enforce per-tenant `user_ns` + `mount_ns` + `pid_ns` + `Seccomp:2` and a `virtio-net` SSRF egress firewall blocking private/metadata CIDRs and abuse ports; workloads requiring direct access to internal private networks must use explicit user-authorized tunnels.
-- Documentation & source: `https://github.com/apenugon/chronovm` · `https://chronovm.com/docs/mcp` · `https://chronovm.com/docs/security`
+- Always wrap sandbox lifecycle calls in `try ... finally` cleanup so failed runs do not leave active microVMs running.
+- Every microVM runs inside per-tenant `user_ns` + `mount_ns` + `pid_ns` + `Seccomp:2` with Split-TCB brokered secrets (zero tenant secrets inside the VMM process).
+
+## Sources and related skills
+
+- Repository & cookbooks: `https://github.com/apenugon/chronovm`
+- MCP integration guide: `https://chronovm.com/docs/mcp`
+- Security whitepaper & open proofs: `https://chronovm.com/docs/security`
