@@ -45,7 +45,9 @@ An exact ID comes first. The remaining order counts distinct matching topics,
 a main topic match, distinct main query words in the literal metadata index,
 an ID beginning with the first topic word followed by a hyphen, and the
 metadata, heading and repeated field flags. Each contributes one per hit.
-Ties keep catalog order. The Worker uses existing in-memory indexes, with
+At equal scores, prefer guides whose literal metadata index contains at
+least one word from the main query.
+Remaining ties keep catalog order. The Worker uses in-memory indexes with
 no extra tool calls, remote inference, asset reads or persistent state.
 
 The existing `results`, navigation hints, audit trace and catalog cursors
