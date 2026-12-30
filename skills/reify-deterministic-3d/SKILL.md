@@ -40,7 +40,7 @@ Guide coding agents through creating, compiling, replaying, inspecting, and gate
 
 ### 1. Verify the installed SDK and ABI boundary
 
-Confirm the installed CLI and ABI layout hash before modifying project files. Do not guess struct offsets or CLI flags; read the installed SDK headers (`<SDK_PREFIX>/include/ae/core/abi_v3.h`) or local reference docs (`<SDK_PREFIX>/share/reify/`).
+Confirm the installed CLI and ABI layout hash before modifying project files. Do not guess struct offsets or CLI flags; read the installed SDK headers (`<SDK_PREFIX>/include/ae/abi_v3.h`) or local reference docs (`<SDK_PREFIX>/share/reify/`).
 
 ```sh
 reify --version
@@ -52,7 +52,7 @@ Expected ABI v3 layout hash: `0x2aef63a7477ad85e` (208 bytes, 21 function pointe
 
 ### 2. Scaffold and implement a flat-POD game plugin
 
-Confirm the output path does not contain unsaved files because `reify new-game` overwrites existing directories.
+Use a new or empty output path for `reify new-game`, because it overwrites existing directories. If the path already contains files, list every file the command would overwrite and get explicit user confirmation before running it.
 
 ```sh
 reify new-game --name my_game --out ./my_game --modules 'core;sim;ui;audio'
@@ -83,7 +83,7 @@ When a 3D entity is missing or an input has no effect, prefer structured causal 
 ```sh
 reify why-invisible --game "$GAME" --assets ./my_game/scene_manifest.json --entity 42 --tick 10 --seed 42
 reify inspect --game "$GAME" --assets ./my_game/scene_manifest.json --tick 10 --seed 42 --pixel 320,180
-reify why-ignored --game "$GAME" --input ./run.aei3 --tick 15
+reify why-ignored --game "$GAME" --tape ./run.aei3 --tick 15
 ```
 
 Run the project verification suite to confirm replay determinism, fuzzing, and policy checks:
@@ -118,7 +118,7 @@ Expected result:
 ## Safety and side effects
 
 - **Risk level `critical`**: Commands write project directories, compile native C++ shared libraries (`dlopen` plugins), and execute local simulation binaries.
-- Never run `reify new-game --out <dir>` on an existing directory without checking for unsaved user files first.
+- Never run `reify new-game --out <dir>` on an existing directory without explicit user confirmation after listing every file it would overwrite.
 - Do not pipe remote shell installers directly into `sh` or `bash`; inspect pinned release checksums (`SHA256SUMS.txt`) and obtain user approval before installing the SDK or configuring `.mcp.json`.
 - All CLI and stdio MCP operations stay local to the workspace and do not transmit source code or credentials to external endpoints.
 
