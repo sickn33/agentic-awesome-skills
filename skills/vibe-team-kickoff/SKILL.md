@@ -79,8 +79,9 @@ Keep the intro concrete and strictly **<= 240 characters** (counting spaces and 
 Before outputting the final card:
 
 1. Verify the drafted intro is **<= 240 characters** and report the exact character count next to the heading.
-2. Verify every track in the `25–50 min` block lists **non-overlapping** paths or responsibilities.
-3. Verify the `50–60 min` step names a single observable check rather than a vague milestone ("looks good").
+2. Verify every track in the `25–50 min` block lists **non-overlapping** paths or responsibilities (include Person C only when forming a trio).
+3. Verify the `50–60 min` step names a single observable check with concrete inputs and expected results rather than a vague milestone ("looks good").
+4. Keep the emitted Kickoff Card bounded to one `<= 240`-character intro and four concise timebox bullets (under ~200 words total).
 
 Use this output structure:
 
@@ -94,7 +95,8 @@ Use this output structure:
 - **25–50 min (Disjoint tracks):**
   - Person A (`src/...`): [Core flow]
   - Person B (`test/...`, `README.md`): [Verification & edge cases]
-- **50–60 min:** Swap roles, run `[exact acceptance check]`, and decide whether to book a second shift.
+  - Person C (`demo/...`, optional — include for trios): [Outside verification or 60-second demo script]
+- **50–60 min:** Swap roles, run `[exact acceptance check with input and expected result]`, and decide whether to book a second shift.
 ```
 
 ## Examples
@@ -118,7 +120,7 @@ Illustrative expected output (not a measured runtime test):
 - **25–50 min (Disjoint tracks):**
   - Person A (`src/poll.js`): Pure tally function, tie-break display state, and minimal page wiring.
   - Person B (`test/poll.test.js`, `README.md`): Unit checks for the 3 edge cases plus 320px mobile check notes.
-- **50–60 min:** Swap roles, open the page on a narrow viewport without hints, verify all 3 edge cases, and decide on a second shift.
+- **50–60 min:** Swap roles on a 320px viewport without hints and run one observable pass: submit an empty list (expect an inline prompt, no crash), double-click a vote button (expect vote count +1, not +2), and cast 1 vote each for two movies (expect an explicit tie banner); then decide on a second shift.
 ```
 
 ### Example 2 — Verified <= 240-character intro patterns (RU & EN)
