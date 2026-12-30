@@ -74,7 +74,7 @@ curl -s "https://getyoutubetranscript.com/api/v1/transcript?v=jNQXAC9IVRw&timest
 
 **Caption languages** (1 credit): `GET /transcript/languages?v=<video>` returns `languages` (each `language_code`, `name`, `caption_type`) and `default_language_code`. An empty list means captions are turned off.
 
-**Videos with no captions** (3 credits per minute of video, rounded up): quote the cost and wait for a yes, then add `mode=auto` to the transcript call. It returns captions when the video has any (1 credit), otherwise an AI transcript of the audio with `caption_type: "ai"`. Videos up to 4 hours; not live or upcoming streams. `translate` cannot be combined with `mode=auto`. A long video can answer 202 with a job instead: poll `GET /transcript/jobs?id=<job_id>` every 5 seconds (free).
+**Videos with no captions** (3 credits per minute of video, rounded up): quote the cost and wait for a yes, then add `mode=auto` to the transcript call. It returns captions when the video has any (1 credit), otherwise an AI transcript of the audio with `caption_type: "ai"`. Videos up to 4 hours; not live or upcoming streams. `translate` cannot be combined with `mode=auto`. A long video can answer 202 with a job instead: poll `GET /transcript/jobs?id=<job_id>` every 5 seconds (free); add `&timestamps=true` when the user wants `segments`. `202` means it is still running; stop at `200` (the transcript) or any error. After about 5 minutes, stop and give the user the job ID: jobs are kept for 7 days.
 
 **Search** (1 credit per page): `GET /search?q=<query>&type=video&limit=20` (`type=channel` for channels; optional `country`, `language`). Results are in `data.video_results` or `data.channel_results`; pass `data.continuation_token` back as `page_token` for the next page.
 
@@ -103,7 +103,7 @@ Up to 100 videos per batch. Poll `GET /batch?id=<batch_id>&offset=0&limit=20` ev
 
 ### 3. Verify the result
 
-- Check `success` is `true`. If `language_code` differs from what the user asked for, say the video lacks that language. Call a result a translation only when `translated_to` is present, and say it is a machine translation.
+- Check `success` is `true`. For a translation, check that `translated_to` is the language the user asked for, and say it is a machine translation. Otherwise, if `language_code` differs from what the user asked for, say the video lacks that language; do not present the result as a translation.
 - If `caption_type` is `auto` or `ai`, warn that names and technical terms may be misheard before quoting them.
 - Only cite times taken from `segments`, as `https://www.youtube.com/watch?v=<id>&t=<floor(start)>s`; never estimate times from the plain transcript.
 - On an error, report the response's `message` field; it is written for end users.
