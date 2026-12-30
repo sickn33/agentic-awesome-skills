@@ -13,7 +13,7 @@ Substitution points
 -------------------
 - SNOWFLAKE_ACCOUNT    (env) / --account    (CLI) : Snowflake account identifier
 - SNOWFLAKE_USER       (env) / --user       (CLI) : Snowflake username
-- SNOWFLAKE_PASSWORD   (env) / --password   (CLI) : Snowflake password
+- SNOWFLAKE_PASSWORD   (environment only) : Snowflake password
 - SNOWFLAKE_WAREHOUSE  (env) / --warehouse  (CLI) : Snowflake virtual warehouse
 
 Prerequisites
@@ -34,7 +34,7 @@ import os
 from datetime import datetime, timezone
 
 import snowflake.connector
-from _safe_paths import safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
+from _safe_paths import parse_public_args, safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
 
 # ← SUBSTITUTE: set LOG_TYPE to match your warehouse type (query logs use log_type, not resource_type)
 LOG_TYPE = "snowflake"
@@ -210,11 +210,7 @@ def main() -> None:
         default=os.environ.get("SNOWFLAKE_USER"),
         help="Snowflake username (env: SNOWFLAKE_USER)",
     )
-    parser.add_argument(
-        "--password", choices=[],
-        default=os.environ.get("SNOWFLAKE_PASSWORD"),
-        help="Snowflake password (env: SNOWFLAKE_PASSWORD)",
-    )
+    parser.set_defaults(password=os.getenv("SNOWFLAKE_PASSWORD"))
     parser.add_argument(
         "--warehouse",
         default=os.environ.get("SNOWFLAKE_WAREHOUSE"),
@@ -225,14 +221,14 @@ def main() -> None:
         default="query_logs_output.json",
         help="Path to write the output manifest (default: query_logs_output.json)",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     missing = [
         name
         for name, val in [
             ("--account", args.account),
             ("--user", args.user),
-            ("--password", args.password),
+            ("SNOWFLAKE_PASSWORD", args.password),
             ("--warehouse", args.warehouse),
         ]
         if not val

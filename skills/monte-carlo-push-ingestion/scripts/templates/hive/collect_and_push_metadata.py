@@ -10,7 +10,7 @@ Substitution points
 -------------------
 - HIVE_HOST           (env) / --hive-host      (CLI) : HiveServer2 hostname
 - MCD_INGEST_ID    (env) / --key-id         (CLI) : Monte Carlo ingestion key ID
-- MCD_INGEST_TOKEN (env) / --key-token      (CLI) : Monte Carlo ingestion key token
+- MCD_INGEST_TOKEN (environment only) : Monte Carlo ingestion key token
 - MCD_RESOURCE_UUID    (env) / --resource-uuid  (CLI) : MC resource UUID for this connection
 
 Prerequisites
@@ -31,7 +31,7 @@ import os
 
 from collect_metadata import _bounded_int, collect
 from push_metadata import DEFAULT_BATCH_SIZE, push
-from _safe_paths import safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
+from _safe_paths import parse_public_args, safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
 
 
 def main() -> None:
@@ -56,11 +56,7 @@ def main() -> None:
         default=os.environ.get("MCD_INGEST_ID"),
         help="Monte Carlo ingestion key ID (env: MCD_INGEST_ID)",  # ← SUBSTITUTE env var name if different
     )
-    parser.add_argument(
-        "--key-token", choices=[],
-        default=os.environ.get("MCD_INGEST_TOKEN"),
-        help="Monte Carlo ingestion key token (env: MCD_INGEST_TOKEN)",  # ← SUBSTITUTE env var name if different
-    )
+    parser.set_defaults(key_token=os.getenv("MCD_INGEST_TOKEN"))
     parser.add_argument(
         "--resource-uuid",
         default=os.environ.get("MCD_RESOURCE_UUID"),
@@ -79,12 +75,12 @@ def main() -> None:
         metavar="N",
         help=f"Max assets per POST (default: {DEFAULT_BATCH_SIZE})",
     )
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     if not args.hive_host:
         parser.error("--hive-host is required (or set HIVE_HOST)")
     if not args.key_id or not args.key_token:
-        parser.error("--key-id and --key-token are required (or set MCD_INGEST_ID / MCD_INGEST_TOKEN)")
+        parser.error("Set MCD_INGEST_ID and MCD_INGEST_TOKEN")
     if not args.resource_uuid:
         parser.error("--resource-uuid is required (or set MCD_RESOURCE_UUID)")
 

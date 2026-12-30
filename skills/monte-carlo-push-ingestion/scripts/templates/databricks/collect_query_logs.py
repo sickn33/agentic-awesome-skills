@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from databricks import sql
-from _safe_paths import safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
+from _safe_paths import parse_public_args, safe_existing_directory, safe_input_json_path, safe_output_json_path, write_json_file
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -192,12 +192,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Collect Databricks query logs to a manifest file")
     parser.add_argument("--host", default=os.getenv("DATABRICKS_HOST"))           # ← SUBSTITUTE
     parser.add_argument("--http-path", default=os.getenv("DATABRICKS_HTTP_PATH")) # ← SUBSTITUTE
-    parser.add_argument("--token", choices=[], default=os.getenv("DATABRICKS_TOKEN"))         # ← SUBSTITUTE
+    parser.set_defaults(token=os.getenv("DATABRICKS_TOKEN"))
     parser.add_argument("--lookback-hours", type=int, default=LOOKBACK_HOURS)
     parser.add_argument("--lookback-lag-hours", type=int, default=LOOKBACK_LAG_HOURS)
     parser.add_argument("--max-rows", type=int, default=MAX_ROWS)
     parser.add_argument("--manifest", default="manifest_query_logs.json")
-    args = parser.parse_args()
+    args = parse_public_args(parser)
 
     required = ["host", "http_path", "token"]
     missing = [k for k in required if getattr(args, k) is None]
