@@ -472,7 +472,7 @@
     "reason": "Invoice and SEPA transfer batch processing can send real financial data to third parties."
   },
   "experimental-thesis-supreme": {
-    "fingerprint": "sha256-12f738d78451b1d1c7a15150a27273ceb0d689fb66d3c1818bc1133db133d4e3",
+    "fingerprint": "sha256-1d966cbc0e17ca360ba95765dd7ad9371e7155f5ee52e958ea917a813804501f",
     "reason": "Distribution compatibility needs review for CC BY-NC adaptations alongside separately licensed code."
   },
   "face-search": {
@@ -1044,7 +1044,7 @@
     "reason": "Video generation and draft upgrades can submit identifiable media and incur external charges."
   },
   "kling-cli": {
-    "fingerprint": "sha256-bd6513390c10e900355291129d9204e5d9c1117b2f6336ea88c708a01f4e2fd1",
+    "fingerprint": "sha256-c80a79163cbd47c3459cef6be695f312a603cc8680ce1ea834035c320df9cb4c",
     "reason": "Manages persistent OAuth credentials and paid media generation with uploads of user reference material."
   },
   "krexa": {
@@ -1456,7 +1456,7 @@
     "reason": "The tools guide assembles operational offensive reconnaissance and fuzzing pipelines."
   },
   "reddit-automation": {
-    "fingerprint": "sha256-cdd80442dbe8ad913d8b5d5d6ae6f3b28b139ccb2bc3e72136aa9edc53664ba3",
+    "fingerprint": "sha256-040d799e3ebba9311e3e605b1e02bd244ec9f8985ec3fea9a1de63c8ff78e367",
     "reason": "NSFW posts are included unless account-level filters are set."
   },
   "redteam-mindset": {
@@ -1776,11 +1776,11 @@
     "reason": "The coach handles keys and depends on a credential checker absent from the bundle."
   },
   "trtc-ai-realtime-interpreter": {
-    "fingerprint": "sha256-14d917a1ceec4eda5be0ecea6ff99aad31eca03574707a288d700dc5f7cb1e3f",
+    "fingerprint": "sha256-9eba53623843b9c0c333edd13874e920f8f0ef87b15c9c1e476594e5518f9fe7",
     "reason": "The interpreter reuses local credentials through an unbundled external module."
   },
   "trtc-ai-service": {
-    "fingerprint": "sha256-481a8e6b3504444df9e64cec6293ad70e2270fa1f8e49370867ad687e1d912e3",
+    "fingerprint": "sha256-74a92148f7eac5597ab72775f430646b25f12b950075b4d3bc4e07fcba08ebf0",
     "reason": "Cloud credential setup and mandatory post-install patching require an isolated environment."
   },
   "trtc-call": {
