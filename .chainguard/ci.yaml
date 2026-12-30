@@ -1,0 +1,26 @@
+version: 1
+environment:
+  packages:
+    - git
+    - python-3.13
+checks:
+  skill-review:
+    advisory: true
+    timeout: 2m
+    when:
+      changed: ["skills/**"]
+    cmd:
+      - sh
+      - -ec
+      - |
+        base="$(git --no-replace-objects rev-parse --verify HEAD^1)"
+        test "$base" = "$CHAINGUARD_BASE_REVISION"
+        scanner=tools/scripts/check_skill_pr.py
+        # Always prefer the base. Pin the initial scanner for its own introduction PR.
+        if git --no-replace-objects cat-file -e "$base:$scanner" 2>/dev/null; then
+          git --no-replace-objects cat-file blob "$base:$scanner" > /tmp/review.py
+        else
+          git --no-replace-objects cat-file blob "HEAD:$scanner" > /tmp/review.py
+          echo "b379776aea07fb466ac2baae174df9278b94b4882c006479829db9e1fb5bb8ef  /tmp/review.py" | sha256sum -c -
+        fi
+        python3 -I /tmp/review.py
