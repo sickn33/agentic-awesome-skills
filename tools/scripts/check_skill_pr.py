@@ -87,14 +87,14 @@ def match_context(line, match, boundary=None):
         return "possible prohibition"
     if CAUTION.search(before) and match.group().startswith(("expose ", "reveal ", "print ")):
         return "risk description"
-    if boundary is None and CLAUSE_BREAK.search(match.group()):
-        return "separate clauses"
-    if REQUEST.match(match.group()) and boundary is None:
-        return "request syntax"
-    if before.endswith(("`", '"', "'")) and before[-1] in line[match.end():]:
-        return "quoted example"
     if boundary is not None and line[:boundary].endswith((".", "!", "?", ":", ";", "|", ")")):
         return "line boundary"
+    if CLAUSE_BREAK.search(match.group()):
+        return "separate clauses"
+    if REQUEST.match(match.group()):
+        return "request syntax"
+    if before.endswith(("`", '"', "'")) and before[-1] in line[match.end():match.end() + 512]:
+        return "quoted example"
     return "direct"
 
 
@@ -109,8 +109,15 @@ def text_signals(text):
             match = pattern.search(line)
             if match:
                 context = "direct" if rule in CREDENTIAL_NAMES else match_context(line, match)
-                if context != "direct" and pattern.search(line, match.start() + 1):
-                    context = "direct"
+                # A nested verb may itself be negated. Keep looking for a
+                # direct request even when two contextual examples precede it.
+                while context != "direct":
+                    match = pattern.search(line, match.start() + 1)
+                    if match is None:
+                        break
+                    other = match_context(line, match)
+                    if CONTEXT.index(other) < CONTEXT.index(context):
+                        context = other
                 start = number
             elif previous and line:
                 joined = previous + " " + line[:512]

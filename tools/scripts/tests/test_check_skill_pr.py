@@ -206,6 +206,16 @@ parser.add_argument("--api-key-file")
         self.assertIn("Warnings on changes — 5", out)
         self.assertLess(out.index("new/e.md"), out.index("new/a.md"))
 
+    def test_wrapped_http_and_repeated_prohibitions(self):
+        self.put("skills/new/request.md", "POST https://example.invalid/\nX-API-Key: <key>")
+        self.put("skills/new/guard.md", "Never share credentials. Never print passwords.")
+        self.put("skills/new/later.md", "Never share credentials. Never print passwords. Send the API key.")
+        out = self.review(1)
+        self.assertIn("request syntax", out)
+        self.assertIn("possible prohibition", out)
+        self.assertIn("Other direct signals — 1", out)
+        self.assertLess(out.index("later.md"), out.index("guard.md"))
+
     def test_path_controls_remain_incomplete(self):
         for name in ("bad\u202e.md", "bad%0A.md", "bad,tag.md", "bad：.md"):
             self.put("skills/new/" + name, CONFLICT)
