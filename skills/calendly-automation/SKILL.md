@@ -18,7 +18,7 @@ Automate Calendly operations including event listing, invitee management, schedu
 - Rube MCP must be connected (RUBE_SEARCH_TOOLS available)
 - Active Calendly connection via `RUBE_MANAGE_CONNECTIONS` with toolkit `calendly`
 - Always call `RUBE_SEARCH_TOOLS` first to get current tool schemas
-- Many operations require the user's Calendly URI, obtained via `CALENDLY_GET_CURRENT_USER`
+- Resolve the authenticated user with `CALENDLY_GET_USER` using `uuid="me"`. Pass the returned full user URI to list operations.
 
 ## Setup
 
@@ -38,8 +38,8 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 **When to use**: User wants to see their upcoming, past, or filtered Calendly events
 
 **Tool sequence**:
-1. `CALENDLY_GET_CURRENT_USER` - Get authenticated user URI and organization URI [Prerequisite]
-2. `CALENDLY_LIST_EVENTS` - List events scoped by user, organization, or group [Required]
+1. `CALENDLY_GET_USER` - Get authenticated user URI and organization URI [Prerequisite]
+2. `CALENDLY_LIST_SCHEDULED_EVENTS` - List events scoped by user, organization, or group [Required]
 3. `CALENDLY_GET_EVENT` - Get detailed info for a specific event by UUID [Optional]
 
 **Key parameters**:
@@ -54,7 +54,7 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 
 **Pitfalls**:
 - Exactly ONE of `user`, `organization`, or `group` must be provided - omitting or combining scopes fails
-- The `user` parameter requires the full API URI, not `"me"` - use `CALENDLY_GET_CURRENT_USER` first
+- The `user` parameter requires the full API URI, not `"me"` - use `CALENDLY_GET_USER` first
 - `invitee_email` is a filter, not a scope; you still need one of user/organization/group
 - Pagination uses `count` + `page_token`; loop until `page_token` is absent for complete results
 - Admin rights may be needed for organization or group scope queries
@@ -64,7 +64,7 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 **When to use**: User wants to see who is booked for events or get invitee details
 
 **Tool sequence**:
-1. `CALENDLY_LIST_EVENTS` - Find the target event(s) [Prerequisite]
+1. `CALENDLY_LIST_SCHEDULED_EVENTS` - Find the target event(s) [Prerequisite]
 2. `CALENDLY_LIST_EVENT_INVITEES` - List all invitees for a specific event [Required]
 3. `CALENDLY_GET_EVENT_INVITEE` - Get detailed info for a single invitee [Optional]
 
@@ -86,8 +86,8 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 **When to use**: User wants to generate a booking link or check available time slots
 
 **Tool sequence**:
-1. `CALENDLY_GET_CURRENT_USER` - Get user URI [Prerequisite]
-2. `CALENDLY_LIST_USER_S_EVENT_TYPES` - List available event types [Required]
+1. `CALENDLY_GET_USER` - Get user URI [Prerequisite]
+2. `CALENDLY_LIST_EVENT_TYPES` - List available event types [Required]
 3. `CALENDLY_LIST_EVENT_TYPE_AVAILABLE_TIMES` - Check available slots for an event type [Optional]
 4. `CALENDLY_CREATE_SCHEDULING_LINK` - Generate a single-use scheduling link [Required]
 5. `CALENDLY_LIST_USER_AVAILABILITY_SCHEDULES` - View user's availability schedules [Optional]
@@ -98,7 +98,7 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 - `max_event_count`: Must be exactly `1` for single-use links
 - `start_time` / `end_time`: UTC timestamps for availability queries (max 7-day range)
 - `active`: Boolean to filter active/inactive event types
-- `user`: User URI for event type listing
+- `user` or `organization`: Provide exactly one full URI for event type listing.
 
 **Pitfalls**:
 - `CALENDLY_CREATE_SCHEDULING_LINK` can return 403 if token lacks rights or owner URI is invalid
@@ -111,7 +111,7 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 **When to use**: User wants to cancel a scheduled Calendly event
 
 **Tool sequence**:
-1. `CALENDLY_LIST_EVENTS` - Find the event to cancel [Prerequisite]
+1. `CALENDLY_LIST_SCHEDULED_EVENTS` - Find the event to cancel [Prerequisite]
 2. `CALENDLY_GET_EVENT` - Confirm event details before cancellation [Prerequisite]
 3. `CALENDLY_LIST_EVENT_INVITEES` - Check who will be affected [Optional]
 4. `CALENDLY_CANCEL_EVENT` - Cancel the event [Required]
@@ -131,7 +131,7 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 **When to use**: User wants to invite members, manage organization, or handle org invitations
 
 **Tool sequence**:
-1. `CALENDLY_GET_CURRENT_USER` - Get user and organization context [Prerequisite]
+1. `CALENDLY_GET_USER` - Get user and organization context [Prerequisite]
 2. `CALENDLY_GET_ORGANIZATION` - Get organization details [Optional]
 3. `CALENDLY_LIST_ORGANIZATION_INVITATIONS` - Check existing invitations [Optional]
 4. `CALENDLY_CREATE_ORGANIZATION_INVITATION` - Send an org invitation [Required]
@@ -153,10 +153,10 @@ Resolve the actual user/organization and timezone before writes. Listing does no
 
 ### ID Resolution
 Calendly uses full API URIs as identifiers, not simple IDs:
-- **Current user URI**: `CALENDLY_GET_CURRENT_USER` returns `resource.uri` (e.g., `https://api.calendly.com/users/{uuid}`)
+- **Current user URI**: `CALENDLY_GET_USER` returns `resource.uri` (e.g., `https://api.calendly.com/users/{uuid}`)
 - **Organization URI**: Found in current user response at `resource.current_organization`
 - **Event UUID**: Extract from event URI or list responses
-- **Event type URI**: From `CALENDLY_LIST_USER_S_EVENT_TYPES` response
+- **Event type URI**: From `CALENDLY_LIST_EVENT_TYPES` response
 
 Important: Never use `"me"` as a user parameter in list/filter endpoints. Always resolve to the full URI first.
 
@@ -179,7 +179,7 @@ Most Calendly list endpoints use token-based pagination:
 - Extract UUIDs from URIs when tools expect UUID parameters (e.g., `CALENDLY_GET_EVENT`)
 
 ### Scope Requirements
-- `CALENDLY_LIST_EVENTS` requires exactly one scope (user, organization, or group) - no more, no less
+- `CALENDLY_LIST_SCHEDULED_EVENTS` requires exactly one scope (user, organization, or group) - no more, no less
 - Organization/group scoped queries may require admin privileges
 - Token scope determines which operations are available; 403 errors indicate insufficient permissions
 
@@ -197,14 +197,14 @@ Most Calendly list endpoints use token-based pagination:
 
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
-| Get current user | `CALENDLY_GET_CURRENT_USER` | (none) |
+| Get current user | `CALENDLY_GET_USER` | `uuid="me"` |
 | Get user by UUID | `CALENDLY_GET_USER` | `uuid` |
-| List events | `CALENDLY_LIST_EVENTS` | `user`, `status`, `min_start_time` |
+| List events | `CALENDLY_LIST_SCHEDULED_EVENTS` | `user`, `status`, `min_start_time` |
 | Get event details | `CALENDLY_GET_EVENT` | `uuid` |
 | Cancel event | `CALENDLY_CANCEL_EVENT` | `uuid`, `reason` |
 | List invitees | `CALENDLY_LIST_EVENT_INVITEES` | `uuid`, `status`, `email` |
 | Get invitee | `CALENDLY_GET_EVENT_INVITEE` | `event_uuid`, `invitee_uuid` |
-| List event types | `CALENDLY_LIST_USER_S_EVENT_TYPES` | `user`, `active` |
+| List event types | `CALENDLY_LIST_EVENT_TYPES` | `user`, `active` |
 | Get event type | `CALENDLY_GET_EVENT_TYPE` | `uuid` |
 | Check availability | `CALENDLY_LIST_EVENT_TYPE_AVAILABLE_TIMES` | event type URI, `start_time`, `end_time` |
 | Create scheduling link | `CALENDLY_CREATE_SCHEDULING_LINK` | `owner`, `max_event_count` |

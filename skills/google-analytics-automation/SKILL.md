@@ -38,8 +38,8 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 **When to use**: User wants to discover available GA4 accounts and properties
 
 **Tool sequence**:
-1. `GOOGLE_ANALYTICS_LIST_ACCOUNTS` - List all accessible GA4 accounts [Required]
-2. `GOOGLE_ANALYTICS_LIST_PROPERTIES` - List properties under an account [Required]
+1. `GOOGLE_ANALYTICS_LIST_ACCOUNTS_V1_BETA` - List all accessible GA4 accounts [Required]
+2. `GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED` - List properties with `filter="parent:accounts/12345"` using the selected account ID [Required]
 
 **Key parameters**:
 - `pageSize`: Number of results per page
@@ -57,7 +57,7 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 **When to use**: User wants to query metrics and dimensions from GA4 data
 
 **Tool sequence**:
-1. `GOOGLE_ANALYTICS_LIST_PROPERTIES` - Get property ID [Prerequisite]
+1. `GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED` - Get property ID [Prerequisite]
 2. `GOOGLE_ANALYTICS_GET_METADATA` - Discover available dimensions and metrics [Optional]
 3. `GOOGLE_ANALYTICS_CHECK_COMPATIBILITY` - Verify dimension/metric compatibility [Optional]
 4. `GOOGLE_ANALYTICS_RUN_REPORT` - Execute the report query [Required]
@@ -85,7 +85,7 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 **When to use**: User needs multiple different reports from the same property in one call
 
 **Tool sequence**:
-1. `GOOGLE_ANALYTICS_LIST_PROPERTIES` - Get property ID [Prerequisite]
+1. `GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED` - Get property ID [Prerequisite]
 2. `GOOGLE_ANALYTICS_BATCH_RUN_REPORTS` - Execute multiple reports at once [Required]
 
 **Key parameters**:
@@ -103,7 +103,7 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 **When to use**: User wants cross-tabulated data (rows vs columns) like pivot tables
 
 **Tool sequence**:
-1. `GOOGLE_ANALYTICS_LIST_PROPERTIES` - Get property ID [Prerequisite]
+1. `GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED` - Get property ID [Prerequisite]
 2. `GOOGLE_ANALYTICS_RUN_PIVOT_REPORT` - Execute pivot report [Required]
 
 **Key parameters**:
@@ -124,7 +124,7 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 **When to use**: User wants to analyze conversion funnels and drop-off rates
 
 **Tool sequence**:
-1. `GOOGLE_ANALYTICS_LIST_PROPERTIES` - Get property ID [Prerequisite]
+1. `GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED` - Get property ID [Prerequisite]
 2. `GOOGLE_ANALYTICS_RUN_FUNNEL_REPORT` - Execute funnel analysis [Required]
 
 **Key parameters**:
@@ -144,7 +144,7 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 **When to use**: User wants to view or manage conversion events (key events) in GA4
 
 **Tool sequence**:
-1. `GOOGLE_ANALYTICS_LIST_PROPERTIES` - Get property ID [Prerequisite]
+1. `GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED` - Get property ID [Prerequisite]
 2. `GOOGLE_ANALYTICS_LIST_KEY_EVENTS` - List all key events for the property [Required]
 
 **Key parameters**:
@@ -163,14 +163,14 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 
 **Account name -> Account ID**:
 ```
-1. Call GOOGLE_ANALYTICS_LIST_ACCOUNTS
+1. Call GOOGLE_ANALYTICS_LIST_ACCOUNTS_V1_BETA
 2. Find account by displayName
 3. Extract name field (e.g., 'accounts/12345')
 ```
 
 **Property name -> Property ID**:
 ```
-1. Call GOOGLE_ANALYTICS_LIST_PROPERTIES with filter
+1. Call GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED with filter
 2. Find property by displayName
 3. Extract name field (e.g., 'properties/123456')
 ```
@@ -222,8 +222,8 @@ Confirm the exact GA4 property/account and reporting timezone. Record date range
 
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
-| List accounts | GOOGLE_ANALYTICS_LIST_ACCOUNTS | pageSize, pageToken |
-| List properties | GOOGLE_ANALYTICS_LIST_PROPERTIES | filter, pageSize |
+| List accounts | GOOGLE_ANALYTICS_LIST_ACCOUNTS_V1_BETA | pageSize, pageToken |
+| List properties | GOOGLE_ANALYTICS_LIST_PROPERTIES_FILTERED | filter, pageSize |
 | Get metadata | GOOGLE_ANALYTICS_GET_METADATA | property |
 | Check compatibility | GOOGLE_ANALYTICS_CHECK_COMPATIBILITY | property, dimensions, metrics |
 | Run report | GOOGLE_ANALYTICS_RUN_REPORT | property, dateRanges, dimensions, metrics |

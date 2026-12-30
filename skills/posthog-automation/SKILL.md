@@ -123,17 +123,12 @@ Automate PostHog product analytics and feature flag management through Composio'
 **When to use**: User wants to check current user details or verify API access
 
 **Tool sequence**:
-1. `POSTHOG_WHOAMI` - Get current API user information [Optional]
-2. `POSTHOG_RETRIEVE_CURRENT_USER_PROFILE` - Get detailed user profile [Optional]
-
-**Key parameters**:
-- No required parameters for either call
-- Returns current authenticated user's details, permissions, and organization info
+1. `POSTHOG_RETRIEVE_USER_PROFILE_AND_TEAM_DETAILS` - Use `uuid="@me"` to identify the connected user [Optional].
+2. `POSTHOG_LIST_ALL_PROJECTS_ACROSS_ORGANIZATIONS` - Check visible projects and their organization context [Optional].
 
 **Pitfalls**:
-- WHOAMI is a lightweight check; use for verifying API connectivity
-- User profile includes organization membership and permissions
-- These endpoints confirm the API key's access level and scope
+- Confirm the organization and project IDs in the response. A project list alone cannot establish the user’s identity or full permissions.
+- Check the scopes required by the intended operation separately. Avoid disclosing profile or team details that the task does not require.
 
 ## Common Patterns
 
@@ -224,8 +219,8 @@ Feature flags support sophisticated targeting:
 | Get flag details | POSTHOG_RETRIEVE_FEATURE_FLAG_DETAILS | project_id, id |
 | Create flag | POSTHOG_CREATE_FEATURE_FLAGS_FOR_PROJECT | project_id, key, filters |
 | List projects | POSTHOG_LIST_PROJECTS_IN_ORGANIZATION_WITH_PAGINATION | organization_id |
-| Who am I | POSTHOG_WHOAMI | (none) |
-| User profile | POSTHOG_RETRIEVE_CURRENT_USER_PROFILE | (none) |
+| Current user profile | POSTHOG_RETRIEVE_USER_PROFILE_AND_TEAM_DETAILS | uuid="@me" |
+| Visible projects | POSTHOG_LIST_ALL_PROJECTS_ACROSS_ORGANIZATIONS | (none) |
 
 ## When to Use
 Use the PostHog connection in Rube MCP to inspect product events or prepare a tracking request. Confirm the account and scope before making changes.

@@ -72,10 +72,8 @@ See `schema/templates.json` for ready-to-use JSON-LD templates for these types.
 
 > **JSON-LD and JavaScript rendering:** Per Google's December 2025 JS SEO guidance, structured data injected via JavaScript may face delayed processing. For time-sensitive markup (especially Product, Offer), include JSON-LD in the initial server-rendered HTML.
 
-### RESTRICTED (only for specific sites):
-- **FAQ**: ONLY for government and healthcare authority sites (restricted Aug 2023)
-
 ### Historical Google rich-result retirements (not vocabulary invalidation):
+- **FAQPage**: [Google stopped showing FAQ rich results on May 7, 2026](https://developers.google.com/search/updates#faq-deprecation) for all sites. Use this type only for visible questions with publisher-provided answers.
 - **HowTo**: Rich results removed September 2023
 - **SpecialAnnouncement**: Deprecated July 31, 2025
 - **CourseInfo, EstimatedSalary, LearningVideo**: Retired June 2025

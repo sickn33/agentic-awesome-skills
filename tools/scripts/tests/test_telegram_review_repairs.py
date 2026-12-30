@@ -31,6 +31,33 @@ class Repairs(unittest.TestCase):
         self.assertEqual(network.call_count, 2)
         self.assertTrue(result['errors'])
 
+    def test_webhook_diagnostics_keep_private_endpoints_out_of_json_and_logs(self):
+        m = load('scripts/test_bot.py')
+
+        def response(result):
+            reply = MagicMock()
+            reply.__enter__.return_value.read.return_value = json.dumps({'ok': True, 'result': result}).encode()
+            return reply
+
+        endpoint = 'https://example.invalid/private-path'
+        active = response({'url': endpoint, 'last_error_message': endpoint, 'pending_update_count': 3})
+        summary = {'active': True, 'has_error': True, 'pending_update_count': 3}
+        for status, expected in ((active, summary), (RuntimeError(endpoint), None), (response({}), None)):
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with patch.object(m, 'urlopen', side_effect=[response({'id': 1}), status]) as network:
+                with patch.dict('os.environ', {'TELEGRAM_BOT_TOKEN': 'synthetic-token'}, clear=True), \
+                     patch('sys.argv', ['test_bot.py', '--json']), \
+                     contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    with self.assertRaises(SystemExit) as exit_status:
+                        m.main()
+            self.assertEqual(exit_status.exception.code, 0)
+            self.assertEqual(network.call_count, 2)
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(result['webhook_info'], expected)
+            self.assertEqual(bool(result['errors']), expected is None)
+            for secret in (endpoint, 'synthetic-token'):
+                self.assertNotIn(secret, stdout.getvalue() + stderr.getvalue())
+
     def test_webhook_lifecycle_is_owned_by_library(self):
         app = MagicMock()
         application = MagicMock()

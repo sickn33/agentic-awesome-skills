@@ -85,7 +85,7 @@ async function start() {
   });
 
   const info = await bot.telegram.getWebhookInfo();
-  console.log('Webhook info:', info);
+  console.log('Webhook ativo:', Boolean(info.url));
 
   app.listen(3000, () => console.log('Server rodando na porta 3000'));
 }
@@ -93,7 +93,10 @@ async function start() {
 // Handlers
 bot.start((ctx) => ctx.reply('Bot ativo via webhook!'));
 
-start();
+start().catch(() => {
+  console.error('Falha ao iniciar o webhook. Verifique a configuração.');
+  process.exitCode = 1;
+});
 ```
 
 ---

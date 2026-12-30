@@ -38,22 +38,22 @@ Automate Google Sheets workflows including reading/writing data, managing spread
 1. `GOOGLESHEETS_SEARCH_SPREADSHEETS` - Find spreadsheet by name if ID unknown [Prerequisite]
 2. `GOOGLESHEETS_GET_SHEET_NAMES` - Enumerate tab names to target the right sheet [Prerequisite]
 3. `GOOGLESHEETS_BATCH_GET` - Read data from one or more ranges [Required]
-4. `GOOGLESHEETS_BATCH_UPDATE` - Write data to a range or append rows [Required]
-5. `GOOGLESHEETS_VALUES_UPDATE` - Update a single specific range [Alternative]
-6. `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND` - Append rows to end of table [Alternative]
+4. After confirming the intended write, choose one operation:
+   - `GOOGLESHEETS_UPDATE_VALUES_BATCH` for several explicit ranges.
+   - `GOOGLESHEETS_VALUES_UPDATE` for a single range.
+   - `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND` to append rows to a table.
 
 **Key parameters**:
 - `spreadsheet_id`: Alphanumeric ID from the spreadsheet URL (between '/d/' and '/edit')
 - `ranges`: A1 notation array (e.g., 'Sheet1!A1:Z1000'); always use bounded ranges
-- `sheet_name`: Tab name (case-insensitive matching supported)
-- `values`: 2D array where each inner array is a row
-- `first_cell_location`: Starting cell in A1 notation (omit to append)
-- `valueInputOption`: 'USER_ENTERED' (parsed) or 'RAW' (literal)
+- `range`: A bounded A1 range with the exact tab title. Quote titles containing spaces.
+- `values`: A 2D array, even for one row. For batch updates pass `data`, an array of objects with `range` and `values`.
+- Batch and append use `valueInputOption`. Single-range updates use `value_input_option`. Prefer `RAW` for untrusted input. Use `USER_ENTERED` only for intentional parsing, including formulas.
 
 **Pitfalls**:
 - Mis-cased or non-existent tab names error "Sheet 'X' not found"
 - Empty ranges may omit `valueRanges[i].values`; treat missing as empty array
-- `GOOGLESHEETS_BATCH_UPDATE` values must be a 2D array (list of lists), even for a single row
+- Check that the selected tab and range still match before writing. Appending takes `spreadsheetId`, while both update operations take `spreadsheet_id`.
 - Unbounded ranges like 'A:Z' on sheets with >10,000 rows may cause timeouts; always bound with row limits
 - Append follows the detected `tableRange`; use returned `updatedRange` to verify placement
 
@@ -66,7 +66,7 @@ Automate Google Sheets workflows including reading/writing data, managing spread
 2. `GOOGLESHEETS_ADD_SHEET` - Add a new tab/worksheet [Required]
 3. `GOOGLESHEETS_UPDATE_SHEET_PROPERTIES` - Rename, hide, reorder, or color tabs [Optional]
 4. `GOOGLESHEETS_GET_SPREADSHEET_INFO` - Get full spreadsheet metadata [Optional]
-5. `GOOGLESHEETS_FIND_WORKSHEET_BY_TITLE` - Check if a specific tab exists [Optional]
+5. `GOOGLESHEETS_GET_SHEET_NAMES` - Match the exact tab title before adding a tab [Optional]
 
 **Key parameters**:
 - `title`: Spreadsheet or sheet tab name
@@ -152,18 +152,18 @@ Automate Google Sheets workflows including reading/writing data, managing spread
 ### ID Resolution
 - **Spreadsheet name -> ID**: `GOOGLESHEETS_SEARCH_SPREADSHEETS` with `query`
 - **Tab name -> sheetId**: `GOOGLESHEETS_GET_SPREADSHEET_INFO`, extract from sheets metadata
-- **Tab existence check**: `GOOGLESHEETS_FIND_WORKSHEET_BY_TITLE`
+- **Tab existence check**: Compare the exact title against `GOOGLESHEETS_GET_SHEET_NAMES` with `spreadsheet_id`. Include hidden tabs.
 
 ### Rate Limits
 Google Sheets enforces strict rate limits:
 - Max 60 reads/minute and 60 writes/minute
 - Exceeding limits causes errors; batch operations where possible
-- Use `GOOGLESHEETS_BATCH_GET` and `GOOGLESHEETS_BATCH_UPDATE` for efficiency
+- Use `GOOGLESHEETS_BATCH_GET` and `GOOGLESHEETS_UPDATE_VALUES_BATCH` for efficiency
 
 ### Data Patterns
 - Always read before writing to understand existing layout
 - Use `GOOGLESHEETS_UPSERT_ROWS` for CRM syncs, inventory updates, and dedup scenarios
-- Append mode (omit `first_cell_location`) is safest for adding new records
+- Use the dedicated append tool with an explicit table range. Reconcile uncertain outcomes before retrying to avoid duplicate rows.
 - Use `GOOGLESHEETS_CLEAR_VALUES` to clear content while preserving formatting
 
 ## Known Pitfalls
@@ -187,9 +187,9 @@ Google Sheets enforces strict rate limits:
 | Add tab | `GOOGLESHEETS_ADD_SHEET` | `spreadsheetId`, `title` |
 | Read data | `GOOGLESHEETS_BATCH_GET` | `spreadsheet_id`, `ranges` |
 | Read single range | `GOOGLESHEETS_VALUES_GET` | `spreadsheet_id`, `range` |
-| Write data | `GOOGLESHEETS_BATCH_UPDATE` | `spreadsheet_id`, `sheet_name`, `values` |
-| Update range | `GOOGLESHEETS_VALUES_UPDATE` | `spreadsheet_id`, `range`, `values` |
-| Append rows | `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND` | `spreadsheetId`, `range`, `values` |
+| Write multiple ranges | `GOOGLESHEETS_UPDATE_VALUES_BATCH` | `spreadsheet_id`, `data`, `valueInputOption` |
+| Update range | `GOOGLESHEETS_VALUES_UPDATE` | `spreadsheet_id`, `range`, `values`, `value_input_option` |
+| Append rows | `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND` | `spreadsheetId`, `range`, `values`, `valueInputOption` |
 | Upsert rows | `GOOGLESHEETS_UPSERT_ROWS` | `spreadsheetId`, `sheetName`, `keyColumn`, `rows` |
 | Lookup row | `GOOGLESHEETS_LOOKUP_SPREADSHEET_ROW` | `spreadsheet_id`, `query` |
 | Format cells | `GOOGLESHEETS_FORMAT_CELL` | `spreadsheet_id`, `worksheet_id`, `range` |

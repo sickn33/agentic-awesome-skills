@@ -41,10 +41,11 @@ Confirm the exact project, data region, reporting timezone, identity/unique-user
 
 **Tool sequence**:
 1. `MIXPANEL_GET_ALL_PROJECTS` - List projects to get project ID [Prerequisite]
-2. `MIXPANEL_AGGREGATE_EVENT_COUNTS` - Get event counts and aggregations [Required]
+2. `MIXPANEL_AGGREGATE_EVENTS` - Get event counts and aggregations [Required]
 
 **Key parameters**:
-- `event`: Event name or array of event names to aggregate
+- `project_id`: ID of the confirmed Mixpanel project.
+- `event` for one event name or `events` for a list. Supply one of the two.
 - `from_date` / `to_date`: Date range in 'YYYY-MM-DD' format
 - `unit`: Time granularity ('minute', 'hour', 'day', 'week', 'month')
 - `type`: Aggregation type ('general', 'unique', 'average')
@@ -221,7 +222,7 @@ Used in `where` and `on` parameters:
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
 | List projects | MIXPANEL_GET_ALL_PROJECTS | (none) |
-| Aggregate events | MIXPANEL_AGGREGATE_EVENT_COUNTS | event, from_date, to_date, unit |
+| Aggregate events | MIXPANEL_AGGREGATE_EVENTS | project_id, event or events, from_date, to_date, unit |
 | Segmentation | MIXPANEL_QUERY_SEGMENTATION | event, on, from_date, to_date |
 | List funnels | MIXPANEL_LIST_FUNNELS | (none) |
 | Query funnel | MIXPANEL_QUERY_FUNNEL | funnel_id, from_date, to_date |

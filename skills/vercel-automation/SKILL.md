@@ -38,44 +38,43 @@ Resolve the exact team/project/environment and immutable source revision before 
 **When to use**: User wants to list, inspect, or debug deployments
 
 **Tool sequence**:
-1. `VERCEL_LIST_ALL_DEPLOYMENTS` or `VERCEL_GET_DEPLOYMENTS` - List deployments with filters [Required]
-2. `VERCEL_GET_DEPLOYMENT` or `VERCEL_GET_DEPLOYMENT_DETAILS` - Get specific deployment info [Optional]
-3. `VERCEL_GET_DEPLOYMENT_LOGS` or `VERCEL_GET_RUNTIME_LOGS` - View build/runtime logs [Optional]
-4. `VERCEL_GET_DEPLOYMENT_EVENTS` - Get deployment event timeline [Optional]
-5. `VERCEL_LIST_DEPLOYMENT_CHECKS` - View deployment check results [Optional]
+1. `VERCEL_GET_DEPLOYMENTS` - List deployments for the selected project and team.
+2. `VERCEL_GET_DEPLOYMENT` - Confirm the exact deployment and source revision using `idOrUrl`.
+3. `VERCEL_GET_DEPLOYMENT_EVENTS2` - Inspect the timeline and build logs using `idOrUrl`. Use a finite limit and `follow=0` for a snapshot.
+4. `VERCEL_SEARCH_REQUEST_LOGS` - Search historical requests within an approved time window. Use `RUBE_SEARCH_TOOLS` for a dedicated runtime log reader if function output is needed.
+5. `VERCEL_LIST_DEPLOYMENT_CHECK_RUNS` - Retrieve check runs for `deployment_id`. Supply `team_id` when needed.
 
 **Key parameters**:
 - `projectId`: Filter deployments by project
 - `state`: Filter by deployment state (e.g., 'READY', 'ERROR', 'BUILDING')
 - `limit`: Number of deployments to return
 - `target`: Filter by environment ('production', 'preview')
-- `deploymentId` or `idOrUrl`: Specific deployment identifier
+- `idOrUrl`: Deployment ID or hostname for details and build events.
+- `ownerId`, `projectId`, `startDate`, `endDate`: Required for request logs. Use inclusive Unix milliseconds and narrow by `deploymentId` when inspecting one deployment.
 
 **Pitfalls**:
-- Deployment IDs and URLs are both accepted as identifiers in most endpoints
-- Build logs and runtime logs are separate; use the appropriate tool
-- `VERCEL_GET_DEPLOYMENT_LOGS` returns build logs; `VERCEL_GET_RUNTIME_LOGS` returns serverless function logs
-- Deployment events include status transitions and are useful for debugging timing issues
+- Resolve the immutable deployment ID before filtering requests or check runs. An alias can move between deployments.
+- Build events, HTTP request records and application output cover different evidence. Report unavailable logs explicitly and redact sensitive fields.
 
 ### 2. Create and Manage Deployments
 
 **When to use**: User wants to trigger a new deployment
 
 **Tool sequence**:
-1. `VERCEL_LIST_PROJECTS` - Find the target project [Prerequisite]
+1. `VERCEL_GET_PROJECTS` - Find the target project [Prerequisite]
 2. `VERCEL_CREATE_NEW_DEPLOYMENT` - Trigger a new deployment [Required]
 3. `VERCEL_GET_DEPLOYMENT` - Monitor deployment progress [Optional]
 
 **Key parameters**:
 - `name`: Project name for the deployment
-- `target`: Deployment target ('production' or 'preview')
+- `target`: Check the creation schema and expected environment. Do not copy a deployment list filter into a creation request. Confirm production explicitly.
 - `gitSource`: Git repository source with ref/branch info
 - `files`: Array of file objects for file-based deployments
 
 **Pitfalls**:
 - Either `gitSource` or `files` must be provided, not both
 - Git-based deployments require proper repository integration
-- Production deployments update the production domain alias automatically
+- Verify the production alias separately after an approved production deployment.
 - Deployment creation is asynchronous; poll with GET_DEPLOYMENT for status
 
 ### 3. Manage Environment Variables
@@ -83,22 +82,22 @@ Resolve the exact team/project/environment and immutable source revision before 
 **When to use**: User wants to add, list, or remove environment variables for a project
 
 **Tool sequence**:
-1. `VERCEL_LIST_PROJECTS` - Find the project ID [Prerequisite]
-2. `VERCEL_LIST_ENV_VARIABLES` - List existing env vars [Required]
+1. `VERCEL_GET_PROJECTS` - Find the project ID [Prerequisite]
+2. `VERCEL_FILTER_PROJECT_ENVS` - List metadata for `idOrName` with decryption disabled. Check target and branch before any write.
 3. `VERCEL_ADD_ENVIRONMENT_VARIABLE` - Add a new env var [Optional]
-4. `VERCEL_DELETE_ENVIRONMENT_VARIABLE` - Remove an env var [Optional]
+4. `VERCEL_DELETE_PROJECT_ENV` - Remove only the confirmed variable by ID [Optional]
 
 **Key parameters**:
-- `projectId`: Target project identifier
+- `idOrName`: Confirmed project ID or name. Scope requests with the correct team and branch where applicable.
 - `key`: Environment variable name
 - `value`: Environment variable value
 - `target`: Array of environments ('production', 'preview', 'development')
-- `type`: Variable type ('plain', 'secret', 'encrypted', 'sensitive')
+- `type`: Use `sensitive` for credentials where supported. Reserve `plain` for non-sensitive values. Check visibility of `encrypted` values before use.
 
 **Pitfalls**:
-- Environment variable names must be unique per target environment
-- `type: 'secret'` variables cannot be read back after creation; only the ID is returned
-- Deleting an env var requires both `projectId` and the env var `id` (not the key name)
+- Preserve environment and branch scope when resolving duplicate names. Avoid upserts unless an overwrite is approved.
+- Do not request decrypted values or include returned values in reports.
+- Deletion requires `idOrName` and the variable `id`. A key alone cannot identify the intended entry.
 - Changes require a new deployment to take effect
 
 ### 4. Manage Domains and DNS
@@ -131,9 +130,9 @@ Resolve the exact team/project/environment and immutable source revision before 
 **When to use**: User wants to list, inspect, or update project settings
 
 **Tool sequence**:
-1. `VERCEL_LIST_PROJECTS` - List all projects [Required]
-2. `VERCEL_GET_PROJECT` - Get detailed project information [Optional]
-3. `VERCEL_UPDATE_PROJECT` - Modify project settings [Optional]
+1. `VERCEL_GET_PROJECTS` - Locate the project in the selected team. Follow pagination using `from` when the response provides a continuation token.
+2. `VERCEL_GET_PROJECT2` - Get detailed project information [Optional]
+3. `VERCEL_UPDATE_PROJECT2` - Send only approved changes to the confirmed `idOrName` and read back the settings [Optional]
 
 **Key parameters**:
 - `idOrName`: Project ID or name for lookup
@@ -152,9 +151,9 @@ Resolve the exact team/project/environment and immutable source revision before 
 **When to use**: User wants to view team info or list team members
 
 **Tool sequence**:
-1. `VERCEL_LIST_TEAMS` - List all teams the user belongs to [Required]
+1. `VERCEL_GET_TEAMS` - Page through the teams available to the connected account.
 2. `VERCEL_GET_TEAM` - Get detailed team information [Optional]
-3. `VERCEL_GET_TEAM_MEMBERS` - List members of a specific team [Optional]
+3. `VERCEL_LIST_TEAM_MEMBERS` - List members of a specific team [Optional]
 
 **Key parameters**:
 - `teamId`: Team identifier
@@ -172,7 +171,7 @@ Resolve the exact team/project/environment and immutable source revision before 
 
 **Project name -> Project ID**:
 ```
-1. Call VERCEL_LIST_PROJECTS
+1. Call VERCEL_GET_PROJECTS
 2. Find project by name in response
 3. Extract id field for subsequent operations
 ```
@@ -197,7 +196,7 @@ Resolve the exact team/project/environment and immutable source revision before 
 - ERROR deployments should be inspected via logs for failure details
 
 **Environment Variables**:
-- Secret type vars are write-only; values cannot be retrieved after creation
+- Sensitive variables are write-only. Verify metadata without reading or logging any values.
 - Env vars are scoped to environments (production, preview, development)
 - A redeployment is needed for env var changes to take effect
 
@@ -210,26 +209,27 @@ Resolve the exact team/project/environment and immutable source revision before 
 
 | Task | Tool Slug | Key Params |
 |------|-----------|------------|
-| List projects | VERCEL_LIST_PROJECTS | limit |
-| Get project details | VERCEL_GET_PROJECT | idOrName |
-| Update project | VERCEL_UPDATE_PROJECT | idOrName, name, framework |
-| List deployments | VERCEL_LIST_ALL_DEPLOYMENTS | projectId, state, limit |
+| List projects | VERCEL_GET_PROJECTS | limit |
+| Get project details | VERCEL_GET_PROJECT2 | idOrName |
+| Update project | VERCEL_UPDATE_PROJECT2 | idOrName, name, framework |
+| List deployments | VERCEL_GET_DEPLOYMENTS | projectId, state, limit |
 | Get deployment | VERCEL_GET_DEPLOYMENT | idOrUrl |
 | Create deployment | VERCEL_CREATE_NEW_DEPLOYMENT | name, target, gitSource |
-| Deployment logs | VERCEL_GET_DEPLOYMENT_LOGS | deploymentId |
-| Runtime logs | VERCEL_GET_RUNTIME_LOGS | deploymentId |
-| List env vars | VERCEL_LIST_ENV_VARIABLES | projectId |
-| Add env var | VERCEL_ADD_ENVIRONMENT_VARIABLE | projectId, key, value, target |
-| Delete env var | VERCEL_DELETE_ENVIRONMENT_VARIABLE | projectId, id |
+| Build events and logs | VERCEL_GET_DEPLOYMENT_EVENTS2 | idOrUrl, limit, follow |
+| Historical requests | VERCEL_SEARCH_REQUEST_LOGS | ownerId, projectId, startDate, endDate, deploymentId |
+| Deployment checks | VERCEL_LIST_DEPLOYMENT_CHECK_RUNS | deployment_id, team_id |
+| List env vars | VERCEL_FILTER_PROJECT_ENVS | idOrName, teamId, gitBranch |
+| Add env var | VERCEL_ADD_ENVIRONMENT_VARIABLE | idOrName, key, value, target, type |
+| Delete env var | VERCEL_DELETE_PROJECT_ENV | idOrName, id |
 | Get domain | VERCEL_GET_DOMAIN | domain |
 | Get domain config | VERCEL_GET_DOMAIN_CONFIG | domain |
 | List DNS records | VERCEL_GET_DNS_RECORDS | domain |
 | Create DNS record | VERCEL_CREATE_DNS_RECORD | domain, name, type, value |
 | Update DNS record | VERCEL_UPDATE_DNS_RECORD | domain, recordId |
 | List project domains | VERCEL_LIST_PROJECT_DOMAINS | projectId |
-| List teams | VERCEL_LIST_TEAMS | (none) |
+| List teams | VERCEL_GET_TEAMS | (none) |
 | Get team | VERCEL_GET_TEAM | teamId |
-| Get team members | VERCEL_GET_TEAM_MEMBERS | teamId, limit |
+| Get team members | VERCEL_LIST_TEAM_MEMBERS | teamId, limit |
 
 ## When to Use
 Use the Vercel connection in Rube MCP to inspect a deployment or prepare a new deployment for a specified project. Confirm the account and scope before making changes.
