@@ -48,13 +48,13 @@ Reading design data does not authorize posting comments or notifying collaborato
 
 **Key parameters**:
 - `file_key`: File key from URL (e.g., 'abc123XYZ' from figma.com/design/abc123XYZ/...)
-- `ids`: Comma-separated node IDs (NOT an array)
+- `ids`: For `FIGMA_GET_FILE_NODES`, use comma-separated node IDs such as `1:5,1:6`.
 - `depth`: Tree traversal depth (2 for pages and top-level children)
 - `simplify`: True for AI-friendly format (70%+ size reduction)
 
 **Pitfalls**:
 - Only supports Design files; FigJam boards and Slides return 400 errors
-- `ids` must be a comma-separated string, not an array
+- Confirm `ids` encoding in the live schema before passing a list. A component key alone does not identify a file node.
 - Node IDs may be dash-formatted (1-541) in URLs but need colon format (1:541) for API
 - Broad ids/depth can trigger oversized payloads (413); narrow scope or reduce depth
 - Response data may be in `data_preview` instead of `data`

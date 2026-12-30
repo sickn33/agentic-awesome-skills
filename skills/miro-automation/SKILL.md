@@ -74,7 +74,7 @@ Automate Miro whiteboard operations through Composio's Miro toolkit via Rube MCP
 - Sticky note colors use hex codes (e.g., '#FF0000') in the `fillColor` field
 - Position coordinates use the board's coordinate system (origin at center)
 - BULK create has a maximum items-per-request limit; check current schema
-- Frame items require `geometry` with both width and height
+- Frame creation requires `board_id` and `data`. If specifying `geometry`, check supported width and height values in the live schema.
 
 ### 3. Browse and Manage Board Items
 
