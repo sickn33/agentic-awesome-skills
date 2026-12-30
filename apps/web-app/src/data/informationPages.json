@@ -436,7 +436,7 @@
   {
     "path": "/sponsors/",
     "title": "Sponsors & Supporters",
-    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, CodeRabbit, BrowserStack, and bf16.ai.",
+    "description": "Meet the open-source programs supporting Agentic Awesome Skills: Codex, Vercel, Snyk, CodeRabbit, BrowserStack, bf16.ai, and Exa.",
     "intro": "Sponsors & Supporters",
     "lede": "The organizations helping keep Agentic Awesome Skills free, open, and independently maintained.",
     "sections": [
@@ -516,6 +516,16 @@
           {
             "label": "Inference supported by bf16.ai",
             "href": "https://bf16.ai/?ref=waktwvfb"
+          }
+        ]
+      },
+      {
+        "title": "Exa for Open Source",
+        "body": "Exa sponsors Agentic Awesome Skills with API credits for web search.",
+        "links": [
+          {
+            "label": "Try Exa Search",
+            "href": "https://exa.ai/"
           }
         ]
       }

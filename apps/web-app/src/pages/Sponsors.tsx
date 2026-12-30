@@ -14,6 +14,7 @@ const identities = [
   { id: 'coderabbit', name: 'CodeRabbit', image: 'coderabbit.svg', category: 'Code review' },
   { id: 'browserstack', name: 'BrowserStack', image: 'browserstack.svg', category: 'Browser & device testing' },
   { id: 'bf16', name: 'bf16.ai', image: 'bf16.svg', category: 'Inference credits' },
+  { id: 'exa', name: 'Exa', image: 'exa.png', category: 'Search API credits' },
 ];
 
 export default function Sponsors(): React.ReactElement {

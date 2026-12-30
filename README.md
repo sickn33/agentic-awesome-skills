@@ -152,6 +152,10 @@ If a skill saved you time, you can help us review new submissions, test the tool
   </tr>
 </table>
 
+![Exa logo](https://exa.imgix.net/site/brand/exa-mark-email.png)
+
+Sponsored by **Exa**, the search engine for AI. [Try Exa Search →](<https://exa.ai/?utm_source=github&utm_medium=readme&utm_campaign=oss_builder_grant&utm_content=oss_676a66fed454b11e2b25612ea222d6a8>)
+
 *Inference supported by [bf16.ai](https://bf16.ai/?ref=waktwvfb) (1M-context uncensored LLM API · Zero Data Retention)*
 
 *[Leaflow](https://leaflow.net) supports cross-model and defensive testing of AAS skills with API credits and Cyber models.*
