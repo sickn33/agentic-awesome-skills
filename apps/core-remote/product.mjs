@@ -97,6 +97,7 @@ export function withPayload(result, fields) {
   // Keep the decision point visible even when a client clips long guides.
   const payload = {
     ...(fields.nextStep && { nextStep: fields.nextStep }),
+    ...(result.structuredContent?.relevanceOrder && { relevanceOrder: result.structuredContent.relevanceOrder }),
     ...(fields.wordIndex && { wordIndex: fields.wordIndex }),
     ...(fields.phraseRecovery && { phraseRecovery: fields.phraseRecovery }),
     ...(fields.metadataGroups && { metadataGroups: fields.metadataGroups }),
@@ -400,6 +401,7 @@ export async function productRequest(server, request, catalog, prepareGuides) {
       const empty = payload.totalMatches === 0;
       if (index || hints.phraseRecovery || empty || (payload.resultCount && payload.availableMatches)) {
         const advice = [
+          payload.relevanceOrder && "Start with relevanceOrder for lexical matches across pages. Use results for catalog order and verify the guides before choosing.",
           hints.phraseRecovery && "phraseRecovery shows missed topics. If word order is optional, use the separate retry arguments to require every word. Retain any audit handle.",
           hints.metadataGroups && "metadataGroups lists readable IDs for the indicated words in any order. A subset may cover only part of the task. Verify the operation in the guide before choosing.",
           index && "wordIndex lists readable IDs for individual words you supplied. These may fall outside the phrase matches. Check these addresses before repeating single-word searches.",
