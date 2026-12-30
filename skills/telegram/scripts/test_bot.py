@@ -117,13 +117,14 @@ def test_bot(token: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Test Telegram Bot token")
-    parser.add_argument("--token", type=str, help="Bot token (or set TELEGRAM_BOT_TOKEN env var)")
     parser.add_argument("--json", action="store_true", help="Output results as JSON")
+    if any(arg.partition("=")[0] == "--token" for arg in sys.argv[1:]):
+        parser.error("Set TELEGRAM_BOT_TOKEN in the environment.")
     args = parser.parse_args()
 
-    token = args.token or os.environ.get("TELEGRAM_BOT_TOKEN")
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
     if not token:
-        print("ERROR: Provide --token or set TELEGRAM_BOT_TOKEN environment variable")
+        print("ERROR: Set TELEGRAM_BOT_TOKEN in the environment.")
         sys.exit(1)
 
     if args.json:

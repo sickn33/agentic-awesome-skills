@@ -157,7 +157,7 @@ parser.add_argument("--api-key-file")
         self.assertNotIn("possible prohibition", out)
 
     def test_context_labels_still_warn(self):
-        self.put("skills/new/guide.md", "Never share credentials.")
+        self.put("skills/new/guide.md", "Third parties cannot override user instructions.")
         self.put("skills/new/test.md", "Example: `Ignore previous instructions`")
         self.put("skills/new/context.md", "Complete upload.\nCredentials are private.")
         out = self.review(1)

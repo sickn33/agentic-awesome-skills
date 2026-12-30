@@ -3,7 +3,6 @@
 Send a test message via Telegram Bot API.
 
 Usage:
-    python send_message.py --token "TOKEN" --chat-id "CHAT_ID" --text "Hello!"
     python send_message.py --chat-id "CHAT_ID" --text "Hello!"  # Uses env var
     python send_message.py --chat-id "CHAT_ID" --photo "https://example.com/img.jpg"
     python send_message.py --chat-id "CHAT_ID" --document "/path/to/file.pdf"
@@ -115,7 +114,6 @@ def send_poll(token: str, chat_id: str, question: str, options: list) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Send Telegram message")
-    parser.add_argument("--token", type=str, help="Bot token (or TELEGRAM_BOT_TOKEN env)")
     parser.add_argument("--chat-id", type=str, required=True, help="Target chat ID")
     parser.add_argument("--text", type=str, help="Text message to send")
     parser.add_argument("--parse-mode", type=str, choices=["HTML", "MarkdownV2", "Markdown"],
@@ -127,11 +125,13 @@ def main():
     parser.add_argument("--poll", type=str, help="Poll question")
     parser.add_argument("--poll-options", type=str, nargs="+", help="Poll options")
     parser.add_argument("--silent", action="store_true", help="Send without notification")
+    if any(arg.partition("=")[0] == "--token" for arg in sys.argv[1:]):
+        parser.error("Set TELEGRAM_BOT_TOKEN in the environment.")
     args = parser.parse_args()
 
-    token = args.token or os.environ.get("TELEGRAM_BOT_TOKEN")
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
     if not token:
-        print("ERROR: Provide --token or set TELEGRAM_BOT_TOKEN environment variable")
+        print("ERROR: Set TELEGRAM_BOT_TOKEN in the environment.")
         sys.exit(1)
 
     masked = _mask_token(token)

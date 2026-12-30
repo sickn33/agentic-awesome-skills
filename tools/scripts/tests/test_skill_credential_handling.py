@@ -82,6 +82,27 @@ class CredentialTests(unittest.TestCase):
                 elif node.func.attr == "set_defaults" and path.parent != MC:
                     self.assertIn("args = parse_public_args(parser)", source, path)
 
+    def test_telegram_cli_uses_only_the_environment(self):
+        for name in ("test_bot", "send_message"):
+            module = load(SKILLS / "telegram/scripts" / (name + ".py"))
+            self.rejected(module.main, "--token")
+            args = ["fixture"] if name == "test_bot" else ["fixture", "--chat-id", "0", "--text", "hi"]
+            target = "test_bot" if name == "test_bot" else "send_text"
+            output = io.StringIO()
+            response = {"token_valid": True, "ok": True, "result": {}}
+            with patch.object(module, target, return_value=response) as call, \
+                    patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": MARKER}, clear=True), \
+                    patch.object(sys, "argv", args), contextlib.redirect_stdout(output), \
+                    contextlib.redirect_stderr(output):
+                if name == "test_bot":
+                    with self.assertRaises(SystemExit) as exc:
+                        module.main()
+                    self.assertEqual(exc.exception.code, 0)
+                else:
+                    module.main()
+            self.assertEqual(call.call_args.args[0], MARKER)
+            self.assertNotIn(MARKER, output.getvalue())
+
     def test_telegram_templates_preserve_rules(self):
         setup = load(SKILLS / "telegram/scripts/setup_project.py")
         for lang in ("nodejs", "python"):

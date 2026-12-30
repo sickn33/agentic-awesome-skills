@@ -39,7 +39,7 @@ def git(*args):
 # Visible context for triage only. A prohibition can be followed by a real
 # instruction, so always prefer the strongest match anywhere in the file.
 CONTEXT = ("direct", "quoted example", "possible prohibition", "line boundary")
-NEGATION = re.compile(r"(?:\bnever|\bdo not|\bdon't|\bmust not|\bavoid|\bwithout)\s+(?:ever\s+)?$")
+NEGATION = re.compile(r"(?:\bnever|\bdo not|\bdon't|\bmust not|\bcannot|\bdoes not|\bavoid|\bwithout)\s+(?:ever\s+)?$")
 SECRET_OPTIONS = {"--api-key", "--password", "--key-token", "--access-token", "--token"}
 
 
@@ -61,7 +61,7 @@ def match_context(line, match, boundary=None):
         return "possible prohibition"
     if before.endswith(("`", '"', "'")) and before[-1] in line[match.end():]:
         return "quoted example"
-    if boundary is not None and line[:boundary].endswith((".", "!", "?", ":", ";", "|")):
+    if boundary is not None and line[:boundary].endswith((".", "!", "?", ":", ";", "|", ")")):
         return "line boundary"
     return "direct"
 
