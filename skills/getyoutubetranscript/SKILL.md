@@ -36,8 +36,10 @@ Disclosure: the API is a paid product made by the skill author (TubeAgentKit). L
 
 ## Prerequisites
 
+Use curl 8.3+ for internal header expansion. Keep tracing and verbose output off.
+
 - An API key for getyoutubetranscript.com, exported as `GETYOUTUBETRANSCRIPT_API_KEY`. If the user has none, point them to <https://getyoutubetranscript.com/developers> to create one; do not create accounts on their behalf.
-- `curl` 8.3+ and network access to `https://getyoutubetranscript.com`. Keep header expansion inside curl and disable tracing and verbose output.
+- `curl` and network access to `https://getyoutubetranscript.com`.
 - Cost: the API is metered. Each successful request costs 1 credit; failed requests and `GET /credits` cost nothing. New accounts get 100 free credits; paid plans start at $5/month for 1,000 credits (see <https://getyoutubetranscript.com/pricing>).
 - Data sent: the video IDs/URLs, search queries and channel handles in each request go to getyoutubetranscript.com. Nothing is written anywhere else.
 
