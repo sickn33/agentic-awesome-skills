@@ -1,13 +1,13 @@
 ---
 name: sql-safety-and-tuning
-risk: low
+risk: critical
 source: self
 source_type: self
 date_added: '2026-12-29'
 license: MIT
 license_source: https://github.com/gustavolima007/sql-safety-and-tuning
 license_attribution: Gustavo Lima
-description: Use when writing, reviewing, or running SQL that changes data (UPDATE, DELETE, MERGE, backfill) or when tuning a slow query. Not for schema migrations — use database-migrations.
+description: Use when writing, reviewing, or running SQL that changes data (UPDATE, DELETE, MERGE, backfill) or when tuning a slow query. Not for schema migrations — use database-migration.
 ---
 
 # SQL Safety and Tuning
@@ -26,7 +26,7 @@ discipline that prevents all three.
 
 ## When NOT to use
 
-- Schema changes and online DDL — [`database-migrations`](../database-migrations).
+- Schema changes and online DDL — [`database-migration`](../database-migration).
 - Application performance work outside the database — [`performance-optimization`](../performance-optimization).
 
 ## Rule 0: Ambiguous scope stops the write — ask first
@@ -56,6 +56,8 @@ SELECT id, status, created_at FROM orders
  WHERE status = 'pending' AND created_at < DATE '2026-01-01'
  LIMIT 20;
 ```
+
+A plain preview `SELECT` takes no row locks and, under `READ COMMITTED` or snapshot isolation, does not reserve the rows it shows: concurrent transactions can insert, update, or delete matching rows between the preview and the write, so the write can affect a different set than the one you inspected. Treat the preview as a sanity check, not a reservation. To make the previewed set the written set, run preview and write in one transaction at an isolation level that prevents the relevant changes (for example `REPEATABLE READ` or `SERIALIZABLE`, with their locking and retry implications), or lock the target rows explicitly (for example `SELECT ... FOR UPDATE` in PostgreSQL or `WITH (UPDLOCK, HOLDLOCK)` in SQL Server) and keep that transaction open through the write. Keep such a transaction short and lock rows in a consistent order, because locking blocks other writers.
 
 - **No `WHERE`, no run.** A write with no predicate is a full-table change; it
   needs explicit confirmation that the whole table is intended, in writing.
@@ -111,11 +113,17 @@ A faster query that returns different rows is not tuned — it is wrong.
 | One 10M-row statement in autocommit | Locks, undo/WAL bloat, no rollback point |
 | `NOT IN` over a nullable column | Returns zero rows the day a NULL appears |
 
+## Limitations
+
+- This skill is guidance for writing and reviewing SQL; it does not execute statements, enforce permissions, or replace database-specific runbooks, backups, or change-management approval for production data.
+- Locking, isolation, batching, and plan behavior differ between engines and versions (for example PostgreSQL, MySQL, and SQL Server). Confirm syntax and semantics against your engine's documentation before running a write.
+- A preview and a row-count check reduce risk but cannot prove a write is correct: concurrent changes, triggers, cascading effects, and application-level invariants still need to be checked in context.
+
 ## Interaction with other skills
 
-- [`database-migrations`](../database-migrations) — schema change safety; this skill covers data writes and query tuning.
+- [`database-migration`](../database-migration) — schema change safety; this skill covers data writes and query tuning.
 - [`performance-optimization`](../performance-optimization) — measuring before tuning, beyond the database layer.
-- [`deploy-safety`](../deploy-safety) — shipping the code change that carries the SQL.
+- [`deployment-procedures`](../deployment-procedures) — shipping the code change that carries the SQL.
 
 ## Verification checklist
 
