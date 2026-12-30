@@ -65,7 +65,7 @@ A plain preview `SELECT` takes no row locks and, under `READ COMMITTED` or snaps
   variable that can be NULL are not predicates — they are accidents waiting for
   a parameter.
 - **Expected vs. actual.** State the expected row count before running. If the
-  statement reports a different number, roll back and investigate — do not
+  statement reports a different number, stop before committing and roll back and investigate — do not
   commit and hope.
 - **Wrap in a transaction** when the engine allows it, verify, then commit.
   Autocommit is how a typo becomes permanent.
@@ -78,7 +78,7 @@ A plain preview `SELECT` takes no row locks and, under `READ COMMITTED` or snaps
 
 A faster query that returns different rows is not tuned — it is wrong.
 
-- **Capture the baseline first:** row count, a checksum or aggregate of key
+- **Capture the baseline first:** the complete result set (every projected column, duplicates and multiplicity preserved), row count, and a checksum or aggregate of all projected columns, not only key
   columns, and the execution plan, before changing anything.
 - **Compare after:** same row count, same aggregates, no duplicates introduced
   or removed. Joins are the usual suspect: a new join path can fan out rows
