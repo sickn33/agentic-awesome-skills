@@ -29,16 +29,39 @@ This skill teaches coding agents how to run untrusted code, parallel best-of-N c
 - **Zero-auth discovery & playground (no API key, no credit card, read-only network calls to `https://chronovm.com/mcp`):** works immediately after connecting MCP for `playground_wasm_erp`, `playground_swarm_merge`, `agent_swarm_cost_calculator`, and `get_pricing_and_pro_upgrade`.
 - **Authenticated microVMs & swarms (network access, creates/modifies remote sandbox state, draws from free `$5` starter credit or paid plan):**
   - Export `CHRONOVM_API_KEY` obtained via 1-click GitHub OAuth at `https://chronovm.com/edge/auth/github/start` (`$5` free starter credit, no credit card; optional Builder `$29/mo` or Pro `$149/mo` plans).
-  - Pass `Authorization: Bearer ${CHRONOVM_API_KEY}` on authenticated MCP requests (keep the key in env vars, never commit it):
-    - Claude Code: `claude mcp add --transport http --header "Authorization: Bearer ${CHRONOVM_API_KEY}" chronovm https://chronovm.com/mcp`
-    - OpenAI Codex CLI (`~/.codex/config.toml`): configure `url = "https://chronovm.com/mcp"` with `bearer_token_env_var = "CHRONOVM_API_KEY"` (or `codex mcp add chronovm --url https://chronovm.com/mcp` for zero-auth discovery).
-    - Cursor / Windsurf / Cline (`mcp.json`):
+  - Pass `Authorization: Bearer` via an environment variable reference on authenticated MCP requests (keep `CHRONOVM_API_KEY` in env vars, never hardcode or commit it):
+    - Claude Code (`.mcp.json` in your project root, retaining the env var reference across key rotations):
+      ```json
+      {
+        "mcpServers": {
+          "chronovm": {
+            "type": "http",
+            "url": "https://chronovm.com/mcp",
+            "headers": { "Authorization": "Bearer ${CHRONOVM_API_KEY}" }
+          }
+        }
+      }
+      ```
+    - OpenAI Codex CLI: run `codex mcp add chronovm --url https://chronovm.com/mcp` for zero-auth discovery, or set `url = "https://chronovm.com/mcp"` with `bearer_token_env_var = "CHRONOVM_API_KEY"` in your Codex MCP server configuration.
+    - Cursor / Windsurf (`mcp.json`):
       ```json
       {
         "mcpServers": {
           "chronovm": {
             "url": "https://chronovm.com/mcp",
             "headers": { "Authorization": "Bearer ${CHRONOVM_API_KEY}" }
+          }
+        }
+      }
+      ```
+    - Cline (Streamable HTTP with Cline's `${env:...}` syntax):
+      ```json
+      {
+        "mcpServers": {
+          "chronovm": {
+            "type": "streamableHttp",
+            "url": "https://chronovm.com/mcp",
+            "headers": { "Authorization": "Bearer ${env:CHRONOVM_API_KEY}" }
           }
         }
       }
