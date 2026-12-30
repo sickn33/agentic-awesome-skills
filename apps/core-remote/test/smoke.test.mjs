@@ -2101,3 +2101,50 @@ test("one private decision per external admission across both transports, includ
   assert.equal(admissions, calls);
   assert.equal(observed.length, 0);
 });
+
+test("hosted phrase diagnostics preserve results, support explicit retries and disclose no filtered IDs", { skip: !topicSearch || !durableSessions }, async () => {
+  for (const path of ["/mcp", "/mcp/full"]) {
+    let reads = 0;
+    const options = { path, ip: "192.0.2.180", env: bindWorker({ ASSETS: {
+      async fetch() { reads++; return new Response(null, { status: 404 }); },
+    } }) };
+    const search = async args => successfulPayload(await modern("tools/call",
+      { name: "search_skills", arguments: args }, options));
+    const args = { query: "React form testing", availableOnly: true, matchMode: "topic", limit: 1 };
+    const page = await search(args);
+    assert.deepEqual(page.results, []);
+    assert.equal(page.totalMatches, 0);
+    assert.equal(page.nextCursor, null);
+    assert.match(page.nextStep, /phraseRecovery/);
+    const retry = { matchMode: "topic", query: "react", requiredTerms: ["form", "testing"], availableOnly: true, limit: 1 };
+    assert.deepEqual(page.phraseRecovery, [{ topic: "react form testing", reason: "no-overlap", retry }]);
+    const loose = await search(page.phraseRecovery[0].retry);
+    assert.ok(loose.totalMatches > 0);
+    assert.equal(loose.phraseRecovery, undefined);
+    const reactForm = page.metadataGroups.find(row => row.words.join(" ") === "react form");
+    assert.ok(reactForm.ids.includes("formik-patterns"));
+    const literal = await search({ ...args, query: "react form", matchMode: "all", limit: 50 });
+    assert.deepEqual(reactForm.ids, literal.results.map(row => row.id));
+
+    const batch = await search({ ...args, query: "python", relatedTopics: [args.query, "absentfixture stripe", args.query] });
+    assert.ok(batch.totalMatches > 0);
+    assert.deepEqual(batch.phraseRecovery.map(row => row.topic), ["react form testing", "absentfixture stripe"]);
+    assert.deepEqual(batch.phraseRecovery[0].retry, retry);
+    assert.equal(batch.phraseRecovery[1].reason, "missing-pair");
+    assert.deepEqual(batch.phraseRecovery[1].missingPairs, ["absentfixture stripe"]);
+    assert.ok(batch.wordIndex.some(row => row.word === "stripe"));
+    const omitted = await search({ query: "absentfixture stripe", matchMode: "topic" });
+    assert.equal(omitted.phraseRecovery[0].retry.availableOnly, false);
+    assert.equal(omitted.metadataGroups, undefined);
+    for (const patch of [{ tags: ["tech-react"] }, { categories: ["testing"] },
+      { requiredTerms: ["react"] }, { cursor: 1 }, { matchMode: "all" }, { matchMode: "any" }]) {
+      const filtered = await search({ ...args, ...patch });
+      assert.equal(filtered.phraseRecovery, undefined);
+      assert.equal(filtered.metadataGroups, undefined);
+    }
+    const sparse = await search({ ...args, query: "Stripe payment webhooks" });
+    assert.equal(sparse.phraseRecovery, undefined);
+    assert.ok(sparse.metadataGroups.some(row => row.ids.includes("stripe-integration")));
+    assert.equal(reads, 0);
+  }
+});

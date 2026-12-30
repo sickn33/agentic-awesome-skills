@@ -395,3 +395,21 @@ cannot measure failures before dispatch, lost metric writes or percentiles.
 After a successful production deployment, the registry job compares the server's reported version with `coreVersion` in `tools/lib/aas-v1/versions.js`. Only a newer matching implementation can publish. Catalog and plugin updates alone leave the listing unchanged. The job combines that version with `registry.json`, checks the pinned publisher, uses short-lived GitHub OIDC authentication and verifies the public record. Dry runs skip the job.
 
 Published records are immutable. Change metadata alongside a new Core implementation version. If publication fails or its outcome is unclear, inspect the public record and run the read-only check before retrying the registry job. A registry failure does not roll back a healthy Worker.
+
+### Recovering a missed topic on the hosted endpoints
+
+On the first unfiltered topic page, `phraseRecovery` can explain why a two-
+or three-word topic missed, even inside a successful batch. A missing pair
+has zero occurrences in the catalog. For a single topic, `no-overlap`
+means that each pair occurs but no guide contains all pairs. The more
+general `no-match` leaves the cause open. Use the optional `retry` arguments
+in a separate search only when word order can vary. Every word stays
+mandatory. Carry over the selection handle separately for an audited call.
+
+With `availableOnly: true`, `metadataGroups` can also give readable IDs for
+the listed words in any order on a miss or a single catalog hit. A group
+covering two words of a longer topic provides only partial evidence. Verify
+the action in the guide. Neither field changes results, counts, cursors,
+or the evidence trace. The Worker reuses the existing word index and
+performs no background retry. Each optional list is capped at 1 KiB.
+Broad groups are omitted in full. An absent field implies no conclusion.
