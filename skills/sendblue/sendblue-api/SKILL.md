@@ -59,10 +59,12 @@ Keep both values server-side — never ship them to a browser or mobile client.
 
 ### Step 2: Send a message
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 ```bash
 curl -X POST https://api.sendblue.com/api/send-message \
-  -H "sb-api-key-id: $KEY_ID" \
-  -H "sb-api-secret-key: $SECRET" \
+  --variable %KEY_ID --expand-header 'sb-api-key-id: {{KEY_ID}}' \
+  --variable %SECRET --expand-header 'sb-api-secret-key: {{SECRET}}' \
   -H 'Content-Type: application/json' \
   -d '{
     "number": "+15551234567",

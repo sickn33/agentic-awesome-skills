@@ -22,8 +22,10 @@ such as `todo-app-otter`. Always use the `apiKey.alias` that comes back.
 
 ## Checking a balance
 
+Use curl 8.3+ with environment credentials, internal header expansion and tracing disabled.
+
 ```bash
-curl https://cloudish.ai/api/v1/credits -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/credits --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "balance": 4.2, "granted": 5, "spent": 0.8, "quota": null, "spentToday": 0.3 }
 ```
 
@@ -55,7 +57,7 @@ for that key yourself and hand your human the URL itself — never the
 command to mint one — naming the alias so they know which project it's for:
 
 ```bash
-curl https://cloudish.ai/api/v1/credits/claim -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/credits/claim --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "url": "https://..." }
 # -> tell your human: "This adds credits to todo-app (this folder's key): https://..."
 ```
@@ -78,7 +80,7 @@ needed — authenticate as the sending key:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/credits/transfer \
-  -H "Authorization: Bearer $SENDING_API_KEY" -H "content-type: application/json" \
+  --variable %SENDING_API_KEY --expand-header 'Authorization: Bearer {{SENDING_API_KEY}}' -H "content-type: application/json" \
   -d '{"to": "todo-app", "amount": 5}'
 # -> { "ok": true, "balance": <sender's remaining balance>, "reference": "<ledger id>" }
 ```
@@ -94,7 +96,7 @@ your own key, and fund it by transfer; a `receive` limit (below) caps what
 it can get:
 
 ```bash
-curl -X POST https://cloudish.ai/api/v1/keys -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+curl -X POST https://cloudish.ai/api/v1/keys --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" -d '{"alias": "todo-app-worker"}'
 # -> { "apiKey": { "alias": "todo-app-worker", "parent": "todo-app", ... }, "key": "cld_..." }
 ```
@@ -108,7 +110,7 @@ from anywhere outside it, including its parent, or sent outside it — in any
 rolling window, in seconds. A key can never set its own limits:
 
 ```bash
-curl -X PUT https://cloudish.ai/api/v1/keys/todo-app-worker/limits -H "Authorization: Bearer $CLOUDISH_API_KEY" \
+curl -X PUT https://cloudish.ai/api/v1/keys/todo-app-worker/limits --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' \
   -H "content-type: application/json" \
   -d '{"limits": [{"direction": "receive", "windowSeconds": 3600, "max": 5}]}'
 ```

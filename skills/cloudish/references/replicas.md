@@ -17,9 +17,11 @@ It's the most copies that may run at once, counting the app's own container,
 so `10` allows 9 replicas. The default is `1` (no replicas); the highest is
 30.
 
+Use curl 8.3+ with environment credentials, internal header expansion and tracing disabled.
+
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "content-type: application/json" \
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "content-type: application/json" \
   -d '{"name": "my-app", "image": "ghcr.io/acme/my-app:1.0.0", "port": 8080, "replicas": 10}'
 ```
 
@@ -34,7 +36,7 @@ request to it. The response's `Cloudish-Replica` header has the new id:
 
 ```bash
 curl -i https://<app-url>/ \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY" -H "Cloudish-Replica: new"
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}' -H "Cloudish-Replica: new"
 # -> HTTP/1.1 200 OK
 #    Cloudish-Replica: r-8kq2x7ab
 ```
@@ -43,7 +45,7 @@ Or start one ahead of time without sending it a request:
 
 ```bash
 curl -X POST https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas \
-  -H "Authorization: Bearer $CLOUDISH_API_KEY"
+  --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "replica": { "id": "r-8kq2x7ab", "status": "starting",
 #      "header": "Cloudish-Replica: r-8kq2x7ab", "url": "https://..." } }
 ```
@@ -86,10 +88,10 @@ that replica with no header, so it works from a browser and for websockets.
 ## 5. List, read logs, stop
 
 ```bash
-curl https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 # -> { "maxReplicas": 10, "replicas": [ { "id": "r-8kq2x7ab", "status": "running", ... } ] }
-curl https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas/r-8kq2x7ab/logs -H "Authorization: Bearer $CLOUDISH_API_KEY"
-curl -X DELETE https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas/r-8kq2x7ab -H "Authorization: Bearer $CLOUDISH_API_KEY"
+curl https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas/r-8kq2x7ab/logs --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
+curl -X DELETE https://cloudish.ai/api/v1/projects/YOUR_ALIAS/my-app/replicas/r-8kq2x7ab --variable %CLOUDISH_API_KEY --expand-header 'Authorization: Bearer {{CLOUDISH_API_KEY}}'
 ```
 
 ## Lifetime and billing

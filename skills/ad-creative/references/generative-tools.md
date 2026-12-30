@@ -44,12 +44,14 @@ Google DeepMind's image generation model, available through the Gemini API.
 - Edit existing ad images (swap backgrounds, change colors)
 - Generate images with headline text baked in
 
+Use curl 8.3+ with credentials supplied by the approved environment. Let curl expand headers internally. Keep tracing and verbose output off.
+
 **API example:**
 ```bash
 # Using the Gemini API for image generation
 curl -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent" \
   -H "Content-Type: application/json" \
-  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  --variable %GEMINI_API_KEY --expand-header 'x-goog-api-key: {{GEMINI_API_KEY}}' \
   -d '{
     "contents": [{"parts": [{"text": "Create a clean, modern social media ad image for a project management tool. Show a laptop with a kanban board interface. Bright, professional, 16:9 ratio."}]}],
     "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]}
@@ -312,7 +314,7 @@ The market leader in realistic voice generation and voice cloning.
 **API example:**
 ```bash
 curl -X POST "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}" \
-  -H "xi-api-key: $ELEVENLABS_API_KEY" \
+  --variable %ELEVENLABS_API_KEY --expand-header 'xi-api-key: {{ELEVENLABS_API_KEY}}' \
   -H "Content-Type: application/json" \
   -d '{
     "text": "Stop wasting hours on manual reporting. Try DataFlow free for 14 days.",
