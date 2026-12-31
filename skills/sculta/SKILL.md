@@ -2,7 +2,7 @@
 name: "sculta"
 description: "Use Sculta to model, inspect and export a parametric 3D part, check watertight geometry and produce dimensioned previews."
 risk: "critical"
-source: "https://github.com/wrong-nebula/sculta/blob/36d0cfe89252ebdfd3bd8918f3783af2e897d275/skills/sculta/SKILL.md"
+source: "https://github.com/wrong-nebula/sculta/blob/e4962690a0464ec4183c9fb84c6055525f3aa78d/SKILL.md"
 source_repo: "wrong-nebula/sculta"
 source_type: "community"
 date_added: "2026-12-13"
