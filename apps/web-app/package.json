@@ -72,7 +72,7 @@
     "fast-uri": "^3.1.9",
     "flatted": "^3.4.0",
     "ip-address": "^10.7.1",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.25",
     "parse5": "^8.1.1",
     "proxy-addr": "^2.0.8",
     "qs": "^6.17.1",

@@ -38,6 +38,47 @@ Summarize the most important change for users in one short paragraph.
 
 ## [Unreleased]
 
+## [23.9.0] - 2026-12-31 - "Check the Evidence"
+
+Reconcile an LLM invoice, find evaluation leakage and check a rendered artifact against measurable criteria. This release adds 38 skills and updates 64 existing guides, bringing the catalog to 4,077.
+
+### New skills
+
+- Compare provider quotes with `llm-bill-reconciliation`, inspect agent usage with `agentcost-local`, estimate tool overhead with `mcp-token-cost-audit` and trim payloads with `mcp-token-budget-audit`. Look up pricing with `getapi-pricing`.
+- Check a model split with `fp-detect-evaluation-leakage`, estimate inference memory with `fp-budget-context-and-kv-cache` and reconcile uncertain API writes with `fp-recover-idempotent-effects`. These are the three selected BLACKICE guides.
+- Draw a system with `architecture-diagram-svg`, build native slides with `deckc`, check artifacts with `provecheck`, inspect Windows controls with `astradesk-inspect` and report unchecked work with `show-mom`.
+- Review SQL with `sql-safety-and-tuning` and `multi-tenant-sql-audit`. Inspect builds with `jops-for-jenkins`, check packages with `rattle-maraca`, coordinate microVMs with `chronovm-microvm-swarms` and look up errors with `agent-hall`.
+- Prototype games with `reify-deterministic-3d`, prepare printable parts with `outprinted`, produce clips with `renderzy-video` or `loopling` and transcribe media with `aemon-video-transcripts`. Work with authorized voices using `fish-audio-colab` or `trelis-streaming-tts-voice-clone`.
+- Prepare interviews with `interview-before-writing`, compare hiring cohorts with `job-market-trends`, plan negotiations with `s-h-3-step-negotiation` and review buyer reactions with `scout-buyers`.
+- Explore public listings with `neolit-world`, check contractor records with `contractor-license-check`, research company domains with `b2b-domain-lead-enrichment`, follow account events with `xanguard` and schedule posts with `supabird-social-posting`.
+- Review app earnings with `appcanto-app-revenue`, organize Stripe evidence with `chargebackdesk-stripe-disputes` and compare derivatives funding scenarios with `marsedge-perp-arbitrage`.
+
+### Improvements
+
+- Read signed amounts in UPI statements, check translated captions and AI transcript costs, and plan Cloudish containers, replicas and credit use.
+- Refresh procedures and helpers in 56 catalog skills ([#3798](https://github.com/sickn33/agentic-awesome-skills/pull/3798)). Eight descriptions now identify paid Apify Actors up front ([#3825](https://github.com/sickn33/agentic-awesome-skills/pull/3825)).
+- Core explains empty topic results, shows readable topic IDs beside stable catalog pages and uses literal query context to break ranking ties ([#3799](https://github.com/sickn33/agentic-awesome-skills/pull/3799), [#3801](https://github.com/sickn33/agentic-awesome-skills/pull/3801), [#3804](https://github.com/sickn33/agentic-awesome-skills/pull/3804)).
+- Recognize Exa for open-source API credits in the README and website sponsor listings ([#3790](https://github.com/sickn33/agentic-awesome-skills/pull/3790), [#3794](https://github.com/sickn33/agentic-awesome-skills/pull/3794)).
+
+### Security and distribution
+
+- Update minimatch to 11.0.25 in the web build and ws to 8.23.4 in the local Core emulator.
+- Keep credentials out of process arguments, improve local helper safeguards and prioritize advisory Chainguard findings on changed bundles ([#3800](https://github.com/sickn33/agentic-awesome-skills/pull/3800), [#3803](https://github.com/sickn33/agentic-awesome-skills/pull/3803), [#3808](https://github.com/sickn33/agentic-awesome-skills/pull/3808)).
+- Count daily MCP methods and causes of HTTP 429 responses without request identifiers ([#3777](https://github.com/sickn33/agentic-awesome-skills/pull/3777)). Refresh Core content decisions while retaining catalog discovery for restricted bundles.
+
+### Contributors
+
+- Thanks to @viewpointlab ([#3823](https://github.com/sickn33/agentic-awesome-skills/pull/3823)), @fab-keak ([#3822](https://github.com/sickn33/agentic-awesome-skills/pull/3822)), @samuelxiong630 ([#3821](https://github.com/sickn33/agentic-awesome-skills/pull/3821)), @dheerajitbhu ([#3820](https://github.com/sickn33/agentic-awesome-skills/pull/3820)).
+- Thanks to @javierluraschi ([#3819](https://github.com/sickn33/agentic-awesome-skills/pull/3819)), @ambayme-a11y ([#3818](https://github.com/sickn33/agentic-awesome-skills/pull/3818)), @nawangdorjay ([#3817](https://github.com/sickn33/agentic-awesome-skills/pull/3817)), @Rudra-Attri-Pandey ([#3816](https://github.com/sickn33/agentic-awesome-skills/pull/3816)).
+- Thanks to @PerrinYong ([#3815](https://github.com/sickn33/agentic-awesome-skills/pull/3815)), @georgeUt ([#3814](https://github.com/sickn33/agentic-awesome-skills/pull/3814)), @codeser ([#3813](https://github.com/sickn33/agentic-awesome-skills/pull/3813)), @MoonlightClarity ([#3811](https://github.com/sickn33/agentic-awesome-skills/pull/3811)).
+- Thanks to @moonsunkim ([#3810](https://github.com/sickn33/agentic-awesome-skills/pull/3810)), @nsalekz ([#3809](https://github.com/sickn33/agentic-awesome-skills/pull/3809)), @pushkarsingh32 ([#3807](https://github.com/sickn33/agentic-awesome-skills/pull/3807)), @biome-venture ([#3806](https://github.com/sickn33/agentic-awesome-skills/pull/3806)).
+- Thanks to @aquawoodx ([#3802](https://github.com/sickn33/agentic-awesome-skills/pull/3802)), @anzy-renlab-ai ([#3797](https://github.com/sickn33/agentic-awesome-skills/pull/3797)), @thehumanintelligence ([#3796](https://github.com/sickn33/agentic-awesome-skills/pull/3796)), @jackpan123 ([#3795](https://github.com/sickn33/agentic-awesome-skills/pull/3795)).
+- Thanks to @akgod ([#3793](https://github.com/sickn33/agentic-awesome-skills/pull/3793)), @apenugon ([#3792](https://github.com/sickn33/agentic-awesome-skills/pull/3792)), @Shahriar-008 ([#3791](https://github.com/sickn33/agentic-awesome-skills/pull/3791)), @victorjones2027 ([#3789](https://github.com/sickn33/agentic-awesome-skills/pull/3789)).
+- Thanks to @ppone ([#3788](https://github.com/sickn33/agentic-awesome-skills/pull/3788)), @Younkyum ([#3787](https://github.com/sickn33/agentic-awesome-skills/pull/3787)), @dokdo2013 ([#3786](https://github.com/sickn33/agentic-awesome-skills/pull/3786)), @odb-curator ([#3785](https://github.com/sickn33/agentic-awesome-skills/pull/3785)).
+- Thanks to @rhinorescuejason-cpu ([#3784](https://github.com/sickn33/agentic-awesome-skills/pull/3784)), @gustavolima007 ([#3783](https://github.com/sickn33/agentic-awesome-skills/pull/3783)), @Anerco ([#3782](https://github.com/sickn33/agentic-awesome-skills/pull/3782)), @GrahamAHarvey ([#3781](https://github.com/sickn33/agentic-awesome-skills/pull/3781)).
+- Thanks to @apenugon ([#3780](https://github.com/sickn33/agentic-awesome-skills/pull/3780)), @longint2 ([#3779](https://github.com/sickn33/agentic-awesome-skills/pull/3779)), @longint2 ([#3778](https://github.com/sickn33/agentic-awesome-skills/pull/3778)), @zhongweiv ([#3776](https://github.com/sickn33/agentic-awesome-skills/pull/3776)).
+- Thanks to @afzalbuilds ([#3775](https://github.com/sickn33/agentic-awesome-skills/pull/3775)), @Moresyl ([#3774](https://github.com/sickn33/agentic-awesome-skills/pull/3774)), @Farid18baku ([#3773](https://github.com/sickn33/agentic-awesome-skills/pull/3773)).
+
 ## [23.8.0] - 2026-12-29 - "From Research to Production"
 
 Compare public app listings, turn a text score into music or reconcile a bank export locally. Sixteen new skills and five retirements bring the catalog to 4,039.
