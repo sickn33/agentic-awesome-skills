@@ -162,6 +162,96 @@ class MonitorTest(unittest.TestCase):
         self.api.now["LICENSE"] = ("100644", "a" * 40)
         self.assertIn("license changed", self.item()["flags"])
 
+    def test_rejected_tree_is_scoped_to_every_skill_and_license(self):
+        state = {}
+        self.api.now["skills/a"] = ("040000", "e" * 40)
+        self.api.now["skills/a/SKILL.md"] = ("100644", "2" * 40)
+        self.rows["another"] = copy.deepcopy(SAMPLE)
+        tracking = self.rows["example"]["monitor"]
+        tracking.update(rejectedCommit=HEAD, rejectedTree="e" * 40, rejectedLicenseHash=LICENSE,
+                        rejectedAt="2026-12-31", holdReason="Local\ncopy\x1b only")
+        self.assertEqual(self.item()["status"], "document")
+        self.rows["another"]["monitor"] = dict(tracking, holdReason="Keep pin", rejectedTree=TREE)
+        self.assertEqual(self.item()["status"], "document")
+        self.rows["another"]["monitor"]["rejectedTree"] = "e" * 40
+
+        def run():
+            return mon.make_report([self.item()], state, "weekly", 4, "now")
+
+        report = run()
+        held = report["items"][0]
+        self.assertEqual((held["status"], held["priority"]), ("held", 3))
+        self.assertEqual(held["holdReasons"], ["Keep pin", "Local copy only"])
+        self.assertEqual(report["metrics"]["status"], {"held": 2})
+        self.assertEqual(report["metrics"]["newFindings"], 0)
+        self.assertIn("Held revisions | 2", mon.markdown(report))
+        self.api.head = "f" * 40
+        self.assertFalse(run()["items"][0]["new"])
+        for path, replacement in (("skills/a", ("040000", "3" * 40)),
+                                  ("LICENSE", ("100644", "4" * 40)), ("LICENSE", None)):
+            previous = self.api.now.pop(path)
+            if replacement:
+                self.api.now[path] = replacement
+            active = run()["items"][0]
+            self.assertEqual(active["status"], "document")
+            self.assertTrue(active["new"])
+            self.assertLess(active["priority"], 3)
+            self.assertNotIn("holdReasons", active)
+            self.assertFalse(run()["items"][0]["new"])
+            self.api.now[path] = previous
+            self.assertEqual(run()["items"][0]["status"], "held")
+        self.api.now.pop("skills/a/SKILL.md")
+        self.assertEqual(self.item()["status"], "missing")
+        self.api.info["private"] = True
+        self.assertEqual(self.item()["status"], "unknown")
+
+    def test_license_only_and_absent_notice_holds_reactivate_on_baseline_return(self):
+        t = self.rows["example"]["monitor"]
+        t.update(rejectedTree=TREE, rejectedLicenseHash=HEAD, holdReason="Notice changed")
+        self.api.now["LICENSE"] = ("100644", HEAD)
+        self.assertEqual(self.item()["status"], "held")
+        self.api.now["LICENSE"] = self.api.base["LICENSE"]
+        item = self.item()
+        self.assertEqual(item["status"], "unchanged")
+        self.assertLess(mon.priority(item), 3)
+        t.pop("rejectedLicenseHash")
+        t["licenseHash"] = None
+        self.api.now.pop("LICENSE")
+        self.assertEqual(self.item()["status"], "held")
+        self.api.now["LICENSE"] = self.api.base["LICENSE"]
+        self.assertEqual(mon.priority(self.item()), 0)
+
+    def test_commit_only_hold_tracks_heads_even_for_identical_support_changes(self):
+        state = {}
+        self.rows["example"]["monitor"].update(rejectedCommit=HEAD, holdReason="Support only")
+        self.api.now["skills/a"] = ("040000", "e" * 40)
+        self.api.now["skills/a/README.md"] = ("100644", "3" * 40)
+        for head, expected in ((HEAD, "held"), ("f" * 40, "support"), ("1" * 40, "support")):
+            self.api.head = head
+            item = mon.make_report([self.item()], state, "weekly", 1, "now")["items"][0]
+            self.assertEqual(item["status"], expected)
+            self.assertTrue(item["new"])
+
+    def test_invalid_hold_schema_and_ledger_roundtrip(self):
+        from sync_source_credits import import_text, load_ledger
+        for field in mon.REJECTED_OIDS:
+            for value in (None, 42, "a" * 39, "g" * 40, "a" * 41):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    mon.validate_tracking("example", dict(SAMPLE, monitor=dict(
+                        SAMPLE["monitor"], holdReason="Reason", **{field: value})))
+            with self.assertRaises(ValueError):
+                mon.validate_tracking("example", dict(SAMPLE, monitor=dict(SAMPLE["monitor"], **{field: HEAD})))
+        for invalid in [dict(holdReason=x) for x in (False, "", " \n", "\x00", "x"*241)] + [
+                dict(rejectedAt=x, holdReason="Reviewed") for x in (1, "2026-02-29", "20261231", "2026-1-1")
+        ] + [dict(rejectedAt="2026-12-31")]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                mon.validate_tracking("example", dict(SAMPLE, monitor=dict(SAMPLE["monitor"], **invalid)))
+        row = self.rows["example"]
+        row.update(license=None, addedOn=None, aasCommit=None, lastVerified=None)
+        row["monitor"].update(rejectedTree=TREE, rejectedAt="2026-12-31", holdReason="x"*240)
+        text = import_text(dict(schemaVersion=1, sections=dict(official="", community="")), self.rows)
+        self.assertEqual(load_ledger(text)["imports"], self.rows)
+
     def test_no_active_content_in_report(self):
         self.api.now["skills/a"] = ("040000", "e" * 40)
         self.api.now["skills/a/<img>"] = ("120000", "f" * 40)
@@ -223,6 +313,9 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(config["permissions"], {"contents": "read"})
         job = config["jobs"]["observe"]
         self.assertEqual(job["env"]["SCOPE"], "weekly")
+        env = next(step["env"] for step in job["steps"] if "EXA_API_KEY" in step.get("env", {}))
+        self.assertEqual([env["EXA_MAX_" + key] for key in ("COST_USD", "SEARCH", "CONTENTS", "SUMMARIES")],
+                         ["3.00", "60", "250", "25"])
         self.assertNotIn("github.event.schedule", workflow)
 
     def test_observation_is_never_an_adoption(self):
