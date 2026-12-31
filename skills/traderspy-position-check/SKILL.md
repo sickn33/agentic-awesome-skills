@@ -3,7 +3,7 @@ name: traderspy-position-check
 description: "Health-check crypto futures positions the user describes, with TraderSpy data: liquidation and stop distance, multi-timeframe read, funding and top-trader side. Reports only; never tells the user to close or add."
 category: finance
 risk: safe
-source: "https://github.com/target1m/traderspy-mcp/tree/069aae5a84640d671f92705a2e3bc0b62efca1e0/skills/position-check"
+source: "https://github.com/target1m/traderspy-mcp/tree/821420df30f9c4c3b8774323efa2b1ad681807e8/skills/position-check"
 source_repo: target1m/traderspy-mcp
 source_type: official
 date_added: "2026-09-25"
@@ -43,15 +43,16 @@ Map the symbol to Binance naming for the data tools: `BTC` → `BTCUSDT`, `kPEPE
 ## Calls per position (keep it to what matters)
 
 1. `get_technical_indicators` — `intervals: ["1h","4h","1d"]`, `indicators: ["rsi","macd","ema",
-   "atr","adx","supertrend","levels"]`. One call. This gives the trend on three timeframes, ATR
-   for stop sanity and the nearest levels.
+   "atr","adx","supertrend","levels"]`, and the coins as `symbols` (up to three in ONE call; each
+   coin's read is its own entry in `data[]`). This gives the trend on three timeframes, ATR for
+   stop sanity and the nearest levels.
 2. `get_derivatives` — up to five coins in ONE call for all positions at once. Funding is a cost
    or an income for this position; the OI regime says whether the move is being funded.
 3. `get_positions` — `symbol`, `status: "open"`, `limit: 20`. Optional; skip on a tight quota.
    Tells you whether tracked top traders are on the same side.
 
-Three positions ≈ 3 + 1 (+3) calls. If the quota is tight, do derivatives for all coins first,
-then technicals for the position with the smallest liquidation distance.
+Three positions ≈ 1 + 1 (+3) calls. If the quota is tight, skip step 3: technicals and
+derivatives for every position are still two calls.
 
 ## Product and approximation limits
 

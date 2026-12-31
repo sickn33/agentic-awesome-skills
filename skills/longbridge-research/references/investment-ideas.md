@@ -7,7 +7,7 @@ Surfaces actionable investment ideas through a multi-lens screening process: val
 ## Workflow
 
 1. Clarify parameters with the user if not provided:
-   - **Market**: US / HK / A-share / SG (or multiple)
+   - **Market**: US / HK / A-share / SG (or multiple). For SG, screen and rank on fundamentals only: SG quotes and K-lines are not available via Longbridge Developers, so momentum and price-based steps are skipped.
    - **Theme / sector** (optional): e.g. AI, EV, healthcare, energy
    - **Style**: value / growth / momentum / contrarian / short ideas
 2. Fetch the relevant universe (index constituents or sector ETF).

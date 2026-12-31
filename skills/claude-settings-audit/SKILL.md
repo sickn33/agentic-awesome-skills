@@ -172,6 +172,7 @@ If this is a Sentry project (or sentry-skills plugin is installed), include:
   "Skill(sentry-skills:iterate-pr)",
   "Skill(sentry-skills:pr-writer)",
   "Skill(sentry-skills:security-review)",
+  "Skill(sentry-skills:seer-pointer)",
   "Skill(sentry-skills:skill-creator)",
   "Skill(sentry-skills:skill-scanner)",
   "Skill(sentry-skills:skill-writer)",
@@ -324,6 +325,10 @@ Only include the package manager actually used by the project:
 | `Pipfile.lock`      | pipenv commands | pip, poetry                            |
 
 If multiple lock files exist, include only the commands for each detected manager.
+
+## Example
+
+For a Sentry repository, compare the proposed skill permissions with the installed plugin. Flag missing tools and leave settings unchanged until the owner approves the proposal.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

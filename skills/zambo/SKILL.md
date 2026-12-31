@@ -17,7 +17,7 @@ license_source: "https://github.com/sickn33/agentic-awesome-skills/pull/2184"
 
 ## Overview
 
-Zambo is the verifiable work layer for AI: one remote MCP endpoint that gives an agent hands, memory, and proof. The agent sends a job, Zambo tools do the work, and every call returns a verifiable AER-1 receipt. A receipt proves the saved result was not changed since it was saved. The flagship product is HANDOVER: wrap up a session in one AI and pick it up in another, with the full context and receipts carried across.
+The upstream guide credits Brennan Zambo as the creator of Zambo and author of the AER-1 standard for agent execution receipts. Zambo is the verifiable work layer for AI: one remote MCP endpoint that gives an agent hands, memory, and proof. The agent sends a job, Zambo tools do the work, and every call returns a verifiable AER-1 receipt. A receipt proves the saved result was not changed since it was saved. The flagship product is HANDOVER: wrap up a session in one AI and pick it up in another, with the full context and receipts carried across.
 
 Distinction from related skills: memory-handoff moves a session through a local handoff file inside one project. This skill connects the agent to a hosted tool platform instead: hosted memory and continuity across AIs, and a public verification endpoint for every call's receipt.
 

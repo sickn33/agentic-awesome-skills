@@ -15,14 +15,18 @@ Supporting files are included at skill-relative paths. See [UPSTREAM-NOTICE.md](
 
 # Longbridge Market Data
 
-Real-time and historical market data for HK / US / A-share / Singapore via the Longbridge CLI.
+Real-time and historical market data for HK / US / A-share via the Longbridge CLI.
+
+> Singapore (.SG): real-time quotes, K-lines and order book are not available via Longbridge Developers (API / CLI / MCP); reference data, fundamentals, market temperature, trading sessions and the security list work. For SG quotes, point the user to the Longbridge app or desktop client.
 
 > **Response language**: match the user's input language — English / Simplified Chinese / Traditional Chinese.
 > **RULE: Response language priority**: English is the default when language is ambiguous. If the user input is only a slash command, command name, ticker / symbol, or contains no natural-language language signal, you MUST respond in English. Do not infer Chinese from trigger keywords, skill metadata, or examples.
 
+> **Tool path**: if Longbridge MCP tools are already available in this session (for example this skill was loaded from the Longbridge MCP server, or the client has no shell, as on claude.ai), call those MCP tools directly and skip the CLI steps below. Match tools by capability from the server's tool list; do not assume a fixed name prefix such as `mcp__longbridge__`, because each client names MCP tools differently. Otherwise use the `longbridge` CLI first and fall back to MCP as described below.
+
 > **Data-source scope**: prefer the configured Longbridge connection for supported data. If required timestamps, ADR ratios, benchmark rates or history are unavailable, disclose the gap; use an authorized primary source or leave the calculation incomplete. Do not fill current financial inputs from model memory.
 
-## When to use
+## When to Use
 
 Trigger when the user asks about: stock price / quote, K-line / candlestick chart, order book depth, recent trades / ticks, intraday capital flow, market sentiment index, trading session status, exchange rates, IPO calendar / subscription, security lists, ADR premium, or FX carry trade analysis.
 
@@ -123,7 +127,7 @@ longbridge-market-data/
     ├── ipo.md · adr-premium.md · fx-carry.md
 ```
 
-## Data checks and example
+## Example and data checks
 
 For a request such as “compare the ADR and Hong Kong listing”, return instrument identifiers, quote timestamps/time zones, currency, FX direction and timestamp, and verified depositary ratio before computing a common-unit premium. Label delayed, stale, missing and closed-market observations. A price gap is not an executable arbitrage: conversion eligibility, fees, settlement, borrowing and trading-hour overlap matter. Read-only analysis does not authorize IPO orders or trading. Account results are private.
 
