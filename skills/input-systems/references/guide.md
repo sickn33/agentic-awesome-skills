@@ -22,7 +22,8 @@ func apply_deadzone(stick: Vector2, dead := 0.2, curve := 1.0) -> Vector2:
 Keep the response curve (exponent) separate from sensitivity (a gain on the result, usually a
 camera turn rate) and expose both in settings. Invalid settings report an error and return zero
 movement. Godot's `get_vector` already does this deadzone and rescale, using the average of the
-four actions' deadzones (0.2 per action by default) unless you pass one.
+four actions' deadzones unless you pass one: 0.2 by default for your own actions, 0.5 for the
+built-in `ui_*` ones.
 
 ### 3. Action buffer for discrete presses
 
@@ -97,11 +98,11 @@ func _to_binding(e: InputEvent) -> InputEvent:
 ```
 
 Keyboard bindings use `physical_keycode` with `keycode` left at 0, which makes Godot match by key
-position, so WASD stays in place on AZERTY or Dvorak. Show the player's own label with
-`DisplayServer.keyboard_get_label_from_physical`. Reset to defaults with
-`InputMap.load_from_project_settings()`. Unity: `PerformInteractiveRebinding()` and
-`SaveBindingOverridesAsJson()`/`LoadBindingOverridesFromJson()`. Unreal: Enhanced Input User
-Settings with player-mappable keys.
+position, so WASD stays in place on AZERTY or Dvorak. For the player's own label, pass the key
+code from `DisplayServer.keyboard_get_label_from_physical(physical_keycode)` to
+`OS.get_keycode_string()`. Reset to defaults with `InputMap.load_from_project_settings()`. Unity:
+`PerformInteractiveRebinding()` and `SaveBindingOverridesAsJson()`/
+`LoadBindingOverridesFromJson()`. Unreal: Enhanced Input User Settings with player-mappable keys.
 
 ### 5. Binding audit (headless, exits 1 on problems)
 
@@ -133,8 +134,9 @@ func _initialize() -> void:
     quit(1 if problems.size() > 0 else 0)
 ```
 
-It reads the project's `[input]` section. Exact matching matters: with the default loose match,
-`move_left` and `move_right` on the two directions of one stick axis would count as a conflict.
+It reads the project's `[input]` section. Exact matching, the `is_match` default, matters: with
+`false`, `move_left` and `move_right` on the two directions of one stick axis would count as a
+conflict. `event.is_action()` is loose by default.
 Two actions that are never active at the same time (a menu action and a gameplay action) may
 share a key; list such pairs instead of deleting the check.
 
@@ -146,10 +148,9 @@ share a key; list such pairs instead of deleting the check.
    edge and on a diagonal; a buffered press fires once and expires after the window. Follow
    `godot-gdscript-headless-testing` for the runner and exit codes.
 3. Grep gameplay code for raw key reads again; the count should be zero outside debug tools.
-4. Ask the user to plug in a gamepad, rebind one action to a face button, restart the game and
-   report whether the new binding still works, whether prompts switch between keyboard and pad
-   glyphs, and whether a second pad can use the rebound button. You cannot press buttons
-   yourself, so do not report device behaviour you have not had confirmed.
+4. Rebind an action, relaunch and trigger it through the new binding. Check prompt
+   glyphs while switching inputs and a second device if present. Virtual devices can
+   catch binding and persistence bugs. Report physical-device checks separately.
 
 ## Gotchas
 
@@ -177,7 +178,7 @@ share a key; list such pairs instead of deleting the check.
 
 ## References
 
-- [`references/buffering-and-accessibility.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/input-systems/references/buffering-and-accessibility.md): read when tuning buffer windows, choosing button
+- `references/buffering-and-accessibility.md`: read when tuning buffer windows, choosing button
   glyphs per controller family (SDL3 positions, Steam Input), building touch controls, or
   reviewing an accessibility checklist for controls.
 
@@ -196,4 +197,5 @@ Last verified: 2026-11-11.
   `InputEvent.is_match(event, exact_match = true)`; `get_joy_info()` fills `raw_name`,
   `vendor_id` and `product_id` on Windows, Linux, macOS and iOS, and `steam_input_index` on
   desktop only (https://github.com/godotengine/godot/blob/4.7-stable/doc/classes/Input.xml).
-- The binding audit and action buffer above were run on Godot 4.7.2 headless.
+- The binding audit and action buffer above were run on Godot 4.7.2 headless. Default deadzones,
+  `is_match` and key labels (on a French layout) were checked on 4.8 on 2026-12-27.

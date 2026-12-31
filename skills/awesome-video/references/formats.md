@@ -26,7 +26,7 @@ Do not crop the wide film. Lay it out again: stack things that were side by side
 - Wide: two lines at most, about 42 characters a line. Vertical: 2 to 5 words at 60 to 80 px, near the lower middle.
 - Captions never cover the subject. Move them for that scene, or move the subject.
 - Do not caption words that are already on screen in large type.
-- For a separate file, write SRT from `build/voice.json`.
+- For a separate file, write SRT from `build/voice.json`. For an approved speech edit, check the upstream export `build/talk.srt` against the final cut.
 
 ## Exports
 

@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -25,6 +25,8 @@ Mandatory for any product's screens, a builder's too, and any mock, prototype or
 
 
 **Load this skill for the whole of a product's look.** It holds the rules, which outside skill leads when, and how to judge the result. Reading only part of the method leaves already documented mistakes open to repetition.
+
+For a copy-only change, check the words in the surrounding screen. Name what a control actually does, explain why an unavailable action is disabled and verify any claim about cost, access or saved data. Leave the visual system alone unless the wording causes a layout issue.
 
 ## What binds, in order
 
@@ -44,6 +46,8 @@ Mandatory for any product's screens, a builder's too, and any mock, prototype or
 - **The product's data rules stay out of the copy.** The brief lists them (how records are split, sampled, versioned or locked), and a screen shows each only as an outcome in plain words: "12 traces wait for your review", never the table or the method's own vocabulary.
 - **Default to the familiar tool's structure when replacing one the owner knows.** Generalize that structure and justify every departure in the kit README.
 - **The example data fills every screen.** Fill every tab too. Show empty states on purpose beside it, so a click-through never meets an empty screen.
+
+Include the next step when a list is empty, the path from an item name to its detail view and a way to correct an earlier choice. Keep known headings visible during loading and distinguish loading, empty and failed states.
 
 ## Complete phase visual checks before its review series and owner preview
 
@@ -110,4 +114,4 @@ Every screen answers a mapped job. Changed screens passed the rendered check. Ne
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/app-stack/skills/ui-design).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/app-stack/skills/ui-design).

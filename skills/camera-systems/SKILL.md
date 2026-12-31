@@ -2,7 +2,7 @@
 name: "camera-systems"
 description: "Builds and tunes game cameras, engine-neutral with Godot and Cinemachine 3 mappings: 2D follow with deadzone and look-ahead, third-person orbit, first-person look and split-screen."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/camera-systems/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/camera-systems/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/camera-systems/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/camera-systems). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/camera-systems/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/camera-systems). Match the project’s engine version. Test the smallest playable case before integrating.
 
 A good camera follows smoothly at any frame rate, leads the action, never shows outside the
 level and never clips through walls. This skill owns those techniques and maps them onto each
@@ -48,15 +48,13 @@ look-sensitivity input curves (`input-systems`).
    interpolated transform when physics interpolation is on.
 8. **Verify with a runnable check, then by eye.** Step the follow code headless with a target
    moving at 300 px/s for 2 s at `dt = 1/30` and at `dt = 1/144`, and compare how far the camera
-   trails the target. With `rate = 8` exponential smoothing the lag is about 33 px and 37 px; a
+   trails the target. With `rate = 8` exponential smoothing the lag is about 33 px and 36 px; a
    fixed `lerp(..., 0.1)` gives about 90 px and 19 px, a sign the follow is frame-rate
-   dependent. Then ask the user to run into corners, walls and level edges at low and high frame
-   rates and report any jitter, peeking or snapping.
+   dependent. Follow the same path past corners, walls and level edges at two render
+   rates. Compare the player’s screen position and the first frame of any snap or reveal.
 
 ## Patterns
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Gotchas · References · Related skills

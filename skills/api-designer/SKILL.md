@@ -11,13 +11,7 @@ license_source: https://github.com/LambdaTest/agent-skills/blob/main/LICENSE
 ---
 ## Supporting material availability
 
-This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
-
-- `<support-root>/references/domains.md`
-- `<support-root>/references/testmu_example.md`
-
-Obtain the required material from the [declared upstream source](https://github.com/LambdaTest/agent-skills), or from a user-provided installation of that source. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
-
+Use the bundled [domain lists](reference/domains.md) and [worked example](reference/testmu_example.md) as design aids. Verify resource names and security requirements against the target service. The example is illustrative.
 
 # API Designer Skill
 ## When to Use
@@ -138,9 +132,9 @@ Choose based on context:
 
 ## Domain Reference Cheatsheet
 
-Read `references/domains.md` for pre-built resource lists per domain (hotel booking, e-commerce, social media, etc.) to accelerate endpoint generation without missing obvious resources.
+Read `reference/domains.md` for pre-built resource lists per domain (hotel booking, e-commerce, social media, etc.) to accelerate endpoint generation without missing obvious resources.
 
-Read `references/testmu_example.md` for generating API structure and providing examples.
+Read `reference/testmu_example.md` for generating API structure and providing examples.
 
 ---
 
@@ -176,6 +170,10 @@ If the user says **no**:
 - After listing all endpoints, add a brief **"Base URL & Auth Summary"** section at the top or bottom.
 - If the system is large (>8 resource groups), offer to break it into sections or focus on a subset first.
 - Ask the user what things they would like to see in the response by giving options such as "Headers", "Status Codes", and provide only those in response.
+
+## Example
+
+For a test run with no test case IDs or tag, specify the validation error and response body. Compare the result with the [worked example](reference/testmu_example.md).
 
 ## Limitations
 

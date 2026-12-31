@@ -20,6 +20,8 @@ Generates a concise equity research snapshot for a single stock by aggregating a
 
 `<CODE>.<MARKET>` — e.g. `NVDA.US`, `700.HK`, `600519.SH`, `300750.SZ`, `D05.SG`. If the market is ambiguous, ask the user.
 
+For a `.SG` symbol, quotes and K-lines are not available via Longbridge Developers (API / CLI / MCP): skip the price, K-line and technical parts, cover fundamentals and news, and say in the output that SG quotes are in the Longbridge app or desktop client.
+
 ## CLI
 
 > If you're unsure of exact flag names or defaults, run `longbridge <subcommand> --help` first.

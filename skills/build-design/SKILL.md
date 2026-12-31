@@ -9,7 +9,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE
 author: jakubkrehel
-upstream_commit: 60bf140e43c98b248e6594487384ec967e89d98a
+upstream_commit: 46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6
 date_added: "2026-11-06"
 ---
 ## When to Use
@@ -27,7 +27,7 @@ This skill turns a design into code that matches it. It reads the design at its 
 
 The design decides. Values come from the design file, never from your taste or a pattern you liked elsewhere. A change the design does not show is a deviation, and a deviation is the user's call.
 
-It owns no domain rules. Where the design breaks one, build it as designed and report the conflict with its owner. Contrast is a requirement in `better-accessibility` and a measurement in `better-colors`. Focus and semantics are `better-accessibility`, type is `better-typography` and spacing and structure are `better-layout`. Palette is `better-colors`, copy is `better-writing` and surfaces, icons and motion are `better-ui`. Reviewing finished work is `interface-review`, exploring alternatives is `variant` and stress testing a component is `break`.
+It owns no domain rules. Where the design breaks one, build it as designed and report the conflict with its owner. Contrast is a requirement in `better-accessibility` and a measurement in `better-colors`. Focus and semantics are `better-accessibility`, type is `better-typography` and spacing and structure are `better-layout`. Palette is `better-colors`, copy is `better-writing`, surfaces and icons are `better-ui` and motion is `better-motion`. Reviewing finished work is `interface-review`, exploring alternatives is `variant` and stress testing a component is `break`.
 
 ## 1. Read the design at its source
 
@@ -37,7 +37,7 @@ A screenshot or exported image has no values to read. Sizes are ratios to the ca
 
 Scope the run to the frames named. Frames that show the same thing at different widths are one piece at several breakpoints, not separate pieces.
 
-This step is done when you hold a screenshot of every frame in scope and its values for spacing, size, radius, color, type and the components used. From a Figma file they are exact. From an image they are estimates at the scale you stated.
+This step is done when you hold a screenshot of every frame in scope and its values for spacing, size, radius, color, type and the components used. From a Figma file they are exact.
 
 ## 2. Map the design onto the project
 
@@ -60,7 +60,7 @@ Check what data the design needs and wire it to what exists. Where the backend f
 
 Implement the frames, the breakpoints the frames define and the states the file draws, such as hover, empty or error. A state the file does not draw is not yours to design. Leave it to the existing component's default and list it as missing.
 
-Leave everything around the piece as it was. No neighbouring copy edits, no icon swaps, no "while I was here" cleanups. A diff wider than the design is the most common way this goes wrong.
+Leave everything around the piece as it was. No neighbouring copy edits, no icon swaps, no "while I was here" cleanups.
 
 ## 4. Compare against the design
 
@@ -111,4 +111,4 @@ Design recipes are scoped guidance, not universal correctness proofs. Browser, a
 
 ## Source provenance
 
-Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `60bf140e43c98b248e6594487384ec967e89d98a` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.
+Adapted from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) at `46f3c57bdbdf8667df2722cd2ae8a2ea6fde9df6` under MIT; copyright retained in LICENSE. AAS adaptations add metadata, invocation scope, operational boundaries, examples and limitations. Support files retain upstream content.

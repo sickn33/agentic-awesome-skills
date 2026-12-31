@@ -6,9 +6,9 @@ source: https://github.com/phuryn/product-engineering
 source_repo: phuryn/product-engineering
 source_type: official
 license: MIT
-license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
+license_source: https://github.com/phuryn/product-engineering/blob/4ab262f89183eb571e04ed7e46df9a743639fe8c/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -162,4 +162,4 @@ You can verify the delegate's report without asking it anything, and you repeat 
 
 CLI features, sandbox behavior and permissions depend on the version and host. Keep provider and authorization checks in the parent workflow and verify changes independently.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/agent-teams/skills/delegation).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/agent-teams/skills/delegation).

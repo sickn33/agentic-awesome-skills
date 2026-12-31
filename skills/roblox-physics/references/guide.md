@@ -80,7 +80,7 @@ policy.
 
 ## Resources
 
-- Read [`references/queries-and-ownership.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-physics/references/queries-and-ownership.md) when designing collision groups, query filters, a
+- Read `references/queries-and-ownership.md` when designing collision groups, query filters, a
   vehicle or other ownership-sensitive object, or a BodyMover migration; it has the flag roles,
   query choice, ownership debugging, and the physics test matrix.
 

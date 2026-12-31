@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -167,7 +167,7 @@ Reviewers use it to catch public-data-only violations and metadata injection on 
 
 ### `automation.md`
 
-**Document automation only if the app embeds one of these capabilities.** Include it only if the app embeds AI agents, LLM workflows, tool-calling, webhooks, or external automation. Cover embedded agents and other automation paths. For every automation or agent, capture:
+**Document automation only if the app embeds one of these capabilities.** Include it only if the app embeds AI agents, LLM workflows, tool-calling, webhooks, or external automation. Cover embedded agents and other automation paths. An agent's entry is its card, written before the agent is built and updated in the same change as a tool, a prompt or a limit (the `embedded-agents` skill has its shape). For every automation or agent, capture:
 
 - trigger, owner, and whether it runs automatically or only after approval;
 - inputs it may read and the exact tools/APIs it may call; the tool surface is itself a hard guardrail;
@@ -201,4 +201,4 @@ For a CSV export release, assemble the shipped behavior, test evidence and known
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/shipping-artifacts).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/shipping-artifacts).

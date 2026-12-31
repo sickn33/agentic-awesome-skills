@@ -73,13 +73,14 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## References
 
-- Read [`references/scene-and-environment.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-3d-essentials/references/scene-and-environment.md) for Transform3D math, camera projection and
+- Read `references/scene-and-environment.md` for Transform3D math, camera projection and
   picking, the light table (including AreaLight3D costs), every Environment option, material
   fields, building a `MeshLibrary`, and baked or real-time GI.
-- [`assets/check_3d_scene.gd`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-3d-essentials/assets/check_3d_scene.gd) is the headless check used in step 7.
+- `assets/check_3d_scene.gd` is the headless check used in step 7.
 
 ## Related skills
 
+- `game-visuals` can help choose lighting and reflection techniques for the active renderer.
 - `camera-systems`: orbit, follow and first-person camera feel.
 - `godot-physics`: 3D bodies, CharacterBody3D, areas and raycasts.
 - `godot-shaders`: spatial shaders.
@@ -89,11 +90,21 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against the Godot 4.7.2 class reference, renderer source and a
-4.7.2 headless and Movie Maker run.
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
+`Node3D` no longer calls `_enter_world` or `_exit_world`. Handle
+`NOTIFICATION_ENTER_WORLD` and `NOTIFICATION_EXIT_WORLD` in `_notification` instead.
+
+New 4.8 projects turn on multi-bounce ambient occlusion
+(`rendering/lights_and_shadows/multi_bounce_occlusion/enabled`). It changes how Forward+ scenes
+with SSAO or ambient occlusion maps look, so match the setting before comparing an upgraded
+project with a new one.
+
+Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_3d_scene.gd` passes the repo's
+headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, the notes below match the 4.8 class reference and renderer source, and the
+step 7 `xvfb-run ... --write-movie` command wrote PNG frames.
+
 - `AreaLight3D` and the dedicated MeshLibrary editor are new in 4.7.
 - The AgX tonemapper exists since 4.4.
 - No-environment ambient: Forward+/Mobile fall back to the default clear colour
@@ -101,5 +112,5 @@ Last verified: 2026-11-30 against the Godot 4.7.2 class reference, renderer sour
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
   [Godot 4.7 release page](https://godotengine.org/releases/4.7),
   [Environment and post-processing](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html),
-  [render_scene_data_rd.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/renderer_rd/storage_rd/render_scene_data_rd.cpp),
-  [rasterizer_scene_gles3.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_scene_gles3.cpp).
+  [render_scene_data_rd.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/renderer_rd/storage_rd/render_scene_data_rd.cpp),
+  [rasterizer_scene_gles3.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/drivers/gles3/rasterizer_scene_gles3.cpp).

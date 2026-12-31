@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: product
 ---
@@ -66,6 +66,8 @@ Comparing a product with competitors or choosing what to be best at: a value cur
 - The reading (step 6), and the Alternatives line it gives the value proposition: our unique value against each competitor and substitute, and the relative price.
 - The weakest assumptions behind it, as what to test next.
 
+**Once the owner accepts the curve, keep its result in the product's brief.** One row per factor: our position (lead, parity or not competing), the scores by kind of alternative, the date they were read, and what would change them. Names and sources stay in the proposal, or in the research record the curve came from when there is no proposal.
+
 ## Example
 
 A streaming service for one segment: people who care about live sports events and concerts, and whose needs today's services underserve. The scores are illustrative, on a 0–100 scale.
@@ -101,4 +103,4 @@ The curve is for one segment, and every score has a source or is labelled an ass
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/product/skills/value-curve).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/product/skills/value-curve).

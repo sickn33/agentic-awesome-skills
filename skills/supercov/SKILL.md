@@ -20,7 +20,7 @@ license_source: https://github.com/supercorp-ai/supercov/blob/main/LICENSE
 
 Supercov runs the project's own test command on the user's machine and reports line, branch and MC/DC coverage per test. It changes no source, tests or configuration. This skill uses that report to pick one untested piece of code at a time and write a focused test for it.
 
-It works with JavaScript, TypeScript, Python, Ruby, Rust, Go, Java and Kotlin projects.
+It works with JavaScript, TypeScript, Python, Ruby, Rust, Go, Java and Kotlin projects. Upstream also lists PHP, C#, Dart, Swift, C and C++. Check the installed version’s supported suites before assuming coverage. Treat unsupported mutation runners as errors, never as survivors.
 
 ## When to Use This Skill
 

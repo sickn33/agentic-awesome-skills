@@ -32,7 +32,7 @@ Read the reference files before proceeding:
 
 ---
 
-## When to activate this skill
+## When to Use
 
 Activate when the user:
 
@@ -122,7 +122,7 @@ The user wants to look at specific alerts now. Use the triage tools directly to 
 
 1. Clarify the scope (Ask about the time window and whether the user is interested in a specific domain, audience or alert type).
 2. Fetch alerts with `get_alerts` (applying any domain or audience filter from step 1), run `alert_assessment` in parallel on all of them, and report the results clearly.
-3. For any alert where both incident likelihood and potential impact are MEDIUM or higher, offer to run `run_troubleshooting_agent` for a deeper root cause analysis. Wait for confirmation before running it.
+3. For any alert whose overall priority is HIGH or MEDIUM (at least one of incident likelihood and potential impact is HIGH, or both are MEDIUM), offer to run `run_troubleshooting_agent` for a deeper root cause analysis. Wait for confirmation before running it.
 4. Summarise findings. Do not prompt to save a workflow file or set up automation unless the user brings it up.
 
 **Write tools in interactive triage:** After findings are clear, proactively offer relevant actions — updating status, declaring a severity, assigning an owner, posting a comment, or marking events as normal (for alerts that are natural data variation). Ask before executing.
@@ -167,7 +167,7 @@ Execute the workflow from the file, following its instructions exactly. Do not i
 At each stage, draw on the options in `references/triage-stages.md` to make concrete suggestions:
 
 - **After fetching alerts** — suggest filter adjustments if the set looks too broad or narrow: `NOT_ACKNOWLEDGED` to skip already-triaged alerts, domain/audience filters if alerts span multiple teams, a slightly longer time window for the initial testing if we need more examples to work with.
-- **After scoring** — Suggest whether to adjust the troubleshooting filter (e.g. run when either score is HIGH, not just both MEDIUM+) or tune `alert_assessment` via `user_instructions`.
+- **After scoring** — Suggest whether to adjust the troubleshooting filter (e.g. only run when both scores are MEDIUM or higher, to troubleshoot fewer alerts) or tune `alert_assessment` via `user_instructions`.
 - **After troubleshooting** — if the TSA found a clear root cause, suggest whether to declare an incident severity, assign an owner.
 - **After actions** — note cases where the default action mapping may not fit, e.g. a verified incident that warrants a Slack message or ticket rather than just a status update.
 

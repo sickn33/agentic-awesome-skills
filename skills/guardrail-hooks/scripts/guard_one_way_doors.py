@@ -68,7 +68,12 @@ CONFIG = {
     "reason_suffix": ". Agent: never approve this on the owner's behalf.",
 }
 
-HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?([^\n]*)\n.*?\n\s*\1\s*(?:\n|$)", re.S)
+# Match complete body lines, including zero lines. An empty heredoc must
+# never swallow the command between its terminator and a second heredoc.
+HEREDOC = re.compile(
+    r"""<<-?[ \t]*\\?['"]?([\w.-]+)(?![\w.-])['"]?([^\n]*)\n"""
+    r"""(?:[^\n]*\n)*?[ \t]*\1[ \t\r]*(?:\n|$)"""
+)
 RUNS_FILE = re.compile(
     r"\b(?:python3?|py|node|bun|deno\s+run)\s+(?:-[\w-]+\s+)*([^\s;&|<>]+\.(?:py|mjs|cjs|js|ts))"
 )
@@ -149,8 +154,8 @@ def main():
         path = win(path.strip("'\""))
         if any(re.search(p, path.replace("\\", "/")) for p in cfg["skip_scripts"]):
             continue
-        for base in ("", win(cwd), os.getcwd()):
-            candidate = os.path.join(base, path) if base else path
+        for base in (win(cwd), os.getcwd()):
+            candidate = os.path.join(base, path)
             try:
                 if os.path.realpath(candidate) == OWN_TESTS:
                     break

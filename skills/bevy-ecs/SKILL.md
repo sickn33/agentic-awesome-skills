@@ -2,7 +2,7 @@
 name: "bevy-ecs"
 description: "Builds and debugs Bevy 0.20 games in Rust: components, Query and Commands systems, schedules, States, observers and headless tests."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/bevy-ecs/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/bevy-ecs/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/bevy-ecs/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/bevy-ecs). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/bevy-ecs/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/bevy-ecs). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Structure and debug a Bevy game around its ECS. New code targets **Bevy 0.20** (`bevy =
 "0.20"`, which resolves to the latest 0.20.x patch). Bevy breaks APIs in every minor
@@ -49,9 +49,8 @@ this skill; AI and generation algorithms go to `game-ai` / `procedural-gen`.
 5. **Verify.** Run `cargo check`, then `cargo test` with a headless `App` test (pattern
    below) for each rule you changed, then `cargo run` and read the first panic: Bevy
    reports conflicting system parameters when a schedule first runs, with an error code
-   and a link. Report which of these you ran; a clean `cargo check` proves only that it
-   compiles. When the change is visual, ask the user to run the game and report what they
-   see.
+   and a link. For visual changes, inspect the running game or a capture from the target
+   build. Report what you verified. Compilation alone cannot check a rendered scene.
 
 ## Patterns
 
@@ -84,5 +83,3 @@ fn separate(
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Gotchas · References · Related skills

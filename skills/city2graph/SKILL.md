@@ -36,7 +36,7 @@ pip install matplotlib              # static maps
 pip install "city2graph[cpu]"       # optional: PyTorch Geometric conversion
 ```
 
-This skill was tested with City2Graph 1.2.0. Check with `python -c "import city2graph; print(city2graph.__version__)"`, and use `help(c2g.<function>)` if another version behaves differently.
+This skill was tested with City2Graph 1.2.1. Check with `python -c "import city2graph; print(city2graph.__version__)"`, and use `help(c2g.<function>)` if another version behaves differently.
 
 ## Find the right function
 

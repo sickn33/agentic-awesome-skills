@@ -5,7 +5,7 @@
 ### 1. Anchors and containers
 
 ```gdscript
-# Godot 4.7. Anchor the score to a corner; an HBoxContainer spaces the hearts.
+# Godot 4.7–4.8. Anchor the score to a corner; an HBoxContainer spaces the hearts.
 func _ready() -> void:
     $Score.set_anchors_preset(Control.PRESET_TOP_LEFT)
     for i in lives:
@@ -18,7 +18,7 @@ pivot to the same corner, or the element grows in every direction when its size 
 ### 2. Scaling settings
 
 ```text
-Godot 4.7  project.godot [display]:
+Godot 4.7–4.8  project.godot [display]:
   window/stretch/mode="canvas_items"   window/stretch/aspect="expand"
   window/size/viewport_width=1920      window/size/viewport_height=1080
 Unity 6.3  CanvasScaler: Scale With Screen Size, Reference Resolution 1920x1080,
@@ -28,29 +28,48 @@ Unity 6.3  UI Toolkit: the same three settings live on the PanelSettings asset
 
 ### 3. Safe-area inset
 
+For a full-window HUD using `canvas_items` and `expand`, put the controls inside a
+full-rect `MarginContainer` named `Margin`. Use the window's actual overlap with the safe
+area. Round inwards. Reapply when the viewport changes. If the OS reports an empty
+rectangle during rotation, keep the last good layout and retry after the resize.
+
 ```gdscript
-# Godot 4.7. Only Android and iOS report a real safe area; elsewhere the call returns the usable
-# screen rect (taskbar, menu bar or dock excluded), which would inset a fullscreen HUD.
+# Godot 4.7–4.8. Attach to the full-window Control.
+extends Control
+
+func _ready() -> void:
+    if OS.has_feature("mobile"):
+        get_viewport().size_changed.connect(_apply_safe_area)
+        _apply_safe_area.call_deferred()
+
 func _apply_safe_area() -> void:
-    if not OS.has_feature("mobile"):
+    var win := Rect2(DisplayServer.window_get_position(), DisplayServer.window_get_size())
+    _fit(Rect2(DisplayServer.get_display_safe_area()), win, get_viewport_rect().size)
+
+func _fit(safe: Rect2, win: Rect2, ui_size: Vector2) -> void:
+    if not win.has_area() or ui_size.x <= 0 or ui_size.y <= 0:
         return
-    var safe := Rect2(DisplayServer.get_display_safe_area())           # screen pixels
-    var win := Rect2(Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size()))
     var inner := safe.intersection(win)
-    var to_ui := get_viewport_rect().size / win.size    # window pixels -> UI units under stretch
-    $Margin.add_theme_constant_override("margin_left", int((inner.position.x - win.position.x) * to_ui.x))
-    $Margin.add_theme_constant_override("margin_top", int((inner.position.y - win.position.y) * to_ui.y))
-    $Margin.add_theme_constant_override("margin_right", int((win.end.x - inner.end.x) * to_ui.x))
-    $Margin.add_theme_constant_override("margin_bottom", int((win.end.y - inner.end.y) * to_ui.y))
+    if not inner.has_area():
+        return
+    var units := ui_size / win.size
+    var first := (inner.position - win.position) * units
+    var last := (win.end - inner.end) * units
+    $Margin.add_theme_constant_override("margin_left", ceili(first.x))
+    $Margin.add_theme_constant_override("margin_top", ceili(first.y))
+    $Margin.add_theme_constant_override("margin_right", ceili(last.x))
+    $Margin.add_theme_constant_override("margin_bottom", ceili(last.y))
 ```
 
-Unity: read `Screen.safeArea` and set a panel's `anchorMin`/`anchorMax` to its corners divided
-by `Screen.width`/`Screen.height`; recompute when the rect changes, not every frame.
+On desktop, a usable screen rectangle can exclude a taskbar even during fullscreen
+play. For letterboxing, intersect with the actual content rectangle before scaling.
+For Unity UGUI use a full-screen parent, divide `Screen.safeArea` corners by screen
+dimensions for `anchorMin` and `anchorMax`, zero offsets and refresh on changes.
 
 ### 4. Focus on open
 
 ```gdscript
-# Godot 4.7. Focus something on open; fix neighbours only where the automatic guess is wrong.
+# Godot 4.7–4.8. Focus something on open; fix neighbours only where the automatic guess is wrong.
 func _on_screen_shown() -> void:
     $PlayButton.grab_focus()
     $PlayButton.focus_neighbor_bottom = $SettingsButton.get_path()
@@ -105,7 +124,7 @@ func _on_health_changed(current: int, max_health: int) -> void:
 
 ## References
 
-- [`references/layout-and-flow.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ui-ux/references/layout-and-flow.md): read for per-engine stretch and scale settings, safe-area
+- `references/layout-and-flow.md`: read for per-engine stretch and scale settings, safe-area
   maths, the full focus-trap and screen-stack code, diegetic vs world-space UI, accessibility
   details and localization-ready layout.
 
@@ -118,17 +137,19 @@ func _on_health_changed(current: int, max_health: int) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Checked the safe-area calculations, modal focus and HUD headless on Godot 4.7.2 and 4.8
+(2026-12-14). Verify actual insets and controller navigation on the target hardware.
 
 - Text size: Xbox Accessibility Guideline 101 sets 26 px at 1080p (52 px at 4K) for console,
   18 px at 1080p (36 px at 4K) for PC, and scaling to 200 %
   (https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101).
 - Contrast: Xbox Accessibility Guideline 102, 4.5:1 for text, 3:1 for large text and key visuals
   (https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/102).
-- Godot 4.7: `Control.focus_behavior_recursive`/`mouse_behavior_recursive` (added in 4.5),
+- Godot 4.7–4.8: `Control.focus_behavior_recursive`/`mouse_behavior_recursive` (added in 4.5),
   `DisplayServer.get_display_safe_area()`; stretch settings per
   https://docs.godotengine.org/en/4.7/tutorials/rendering/multiple_resolutions.html.
-- Unity 6.3 LTS with the Input System package (1.20.1 is the latest release, October 2026):
+- Unity 6.3 LTS with the Input System package (1.20.2 is the latest release, December 2026;
+  on Unity 6.7 LTS it ships with the Editor as a core package):
   `InputSystemUIInputModule` replaces `StandaloneInputModule`
   (https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/UISupport.html;
   https://packages.unity.com/com.unity.inputsystem).

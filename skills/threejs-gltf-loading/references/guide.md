@@ -70,11 +70,10 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 1. **File check**: `npx @gltf-transform/cli validate model.glb` for each new or changed
    file; fix reported errors before debugging loader code.
 2. **Build**: `npm run build` (or `npx tsc --noEmit`) passes.
-3. **Runtime probe**: expose `scene` and the mixer on `window`
-   (`Object.assign(window, { scene, mixer })`). Pass this expression to Playwright's
-   `page.evaluate` as a string, so it runs in the page and not in Node (the smoke script in
-   `threejs-scene-setup` works), or ask the user to paste it into the browser console with
-   `await` in front and report the output:
+3. **Runtime probe**. In a test entry point, expose `scene` and `mixer` on `window`
+   (`Object.assign(window, { scene, mixer })`). Wait for the asset to load, then run the
+   expression below through Playwright `page.evaluate`. Compare the result to a capture
+   of the model in motion. Keep the test globals out of production.
 
 ```js
 (async () => {
@@ -119,7 +118,7 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 
 ## References
 
-- Read [[`references/loaders-and-animation.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-gltf-loading/references/loaders-and-animation.md)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/threejs-gltf-loading/references/loaders-and-animation.md) for a
+- Read [`references/loaders-and-animation.md`](../references/loaders-and-animation.md) for a
   `LoadingManager` progress bar across many loaders, spawning many animated enemies with
   `SkeletonUtils.clone`, `AnimationAction` looping and blending detail, decoder hosting
   notes, and exporter checklists to hand to an artist.
@@ -133,19 +132,21 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 
 ## Version notes
 
-Last verified: 2026-11-30 against three r187 (npm `three@0.187.0`, published 2026-10-30) and
-`@gltf-transform/cli` 4.5.1.
+Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21).
+`@gltf-transform/cli` 4.5.1 was checked 2026-11-30 and is still the latest release.
 
 - r185: `DRACOLoader` and `KTX2Loader` default to their bundled decoder folders;
   `DRACO_GLTF_CONFIG` added; `DRACOLoader.setDecoderConfig()` deprecated (removal planned
   for r194). r183: `KHR_meshopt_compression` supported next to `EXT_meshopt_compression`.
   r181: `KTX2Loader.detectSupportAsync()` deprecated.
+- r188 ships the same DRACO and Basis decoder files as r187 and needs no change here. The
+  patterns loaded DRACO, KTX2 with Meshopt, and an animated, cloned character on both.
 - gltf-transform 4.5.1 `optimize` defaults: `--compress meshopt`, `--flatten true`,
   `--join true`, `--join-named true`, `--instance true` (`--instance-min 5`),
   `--simplify true`, `--texture-compress auto`, `--texture-size 2048`.
   `--texture-compress ktx2` needs the `ktx` command from KTX-Software 4.4.0 or newer on
   `PATH`.
-- Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
-  [r187 DRACOLoader.js](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/DRACOLoader.js),
-  [r187 GLTFLoader.js](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js),
+- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+  [r188 DRACOLoader.js](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/DRACOLoader.js),
+  [r188 GLTFLoader.js](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/GLTFLoader.js),
   [glTF Transform CLI](https://gltf-transform.dev/cli), `npx @gltf-transform/cli optimize --help`.

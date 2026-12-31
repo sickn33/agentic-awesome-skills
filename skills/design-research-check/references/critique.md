@@ -76,6 +76,9 @@ finding only when the answer is no, and name the place.
 | Progressive disclosure | Are advanced options one step away instead of on the first screen? |
 | Pragnanz | Do the shapes read as simple figures at a glance, or does the eye have to work out what belongs together? |
 | Aesthetic-usability | Is the polish hiding a usability fault? Visitors forgive small faults on a beautiful page, not large ones. |
+| Recognition over recall | Are earlier choices still visible when the next step depends on them? |
+| Defaults | Who benefits from the preselected choice? Flag options that add cost or share data without an informed choice. |
+| Completion | Does the final screen show what happened, what remains pending and where to find the receipt? |
 | Microinteractions (Saffer) | For each small interaction: is the trigger clear, are the rules predictable, is the feedback visible, and does it behave the same the second time? |
 
 Book-level rules the rubric does not cover, kept short:

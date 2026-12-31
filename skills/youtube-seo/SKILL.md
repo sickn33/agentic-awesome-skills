@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -204,7 +204,7 @@ Usage in MDX, with `VideoObject` JSON-LD whose `hasPart` mirrors the chapters:
   "name": "How to Set Up DMARC, SPF, and DKIM in Cloudflare",
   "description": "Set up DMARC, SPF, and DKIM in Cloudflare in 8 minutes and fix deliverability.",
   "thumbnailUrl": "https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg",
-  "uploadDate": "2026-11-12T09:00:00+07:00",
+  "uploadDate": "2026-11-12T09:00:00Z",
   "duration": "PT8M14S",
   "embedUrl": "https://www.youtube.com/embed/VIDEO_ID",
   "hasPart": [
@@ -245,4 +245,4 @@ Track whether Google AI Overviews, ChatGPT, and Perplexity cite the video or the
 
 Validate claims against dated project and market evidence. Examples are illustrative and outcomes depend on the audience, site and distribution conditions.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/content/youtube-seo).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/content/youtube-seo).

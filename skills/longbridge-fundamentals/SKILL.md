@@ -20,9 +20,11 @@ Financial data, valuation, and company information for HK / US / A-share / Singa
 > **Response language**: match the user's input language — English / Simplified Chinese / Traditional Chinese.
 > **RULE: Response language priority**: English is the default when language is ambiguous. If the user input is only a slash command, command name, ticker / symbol, or contains no natural-language language signal, you MUST respond in English. Do not infer Chinese from trigger keywords, skill metadata, or examples.
 
+> **Tool path**: if Longbridge MCP tools are already available in this session (for example this skill was loaded from the Longbridge MCP server, or the client has no shell, as on claude.ai), call those MCP tools directly and skip the CLI steps below. Match tools by capability from the server's tool list; do not assume a fixed name prefix such as `mcp__longbridge__`, because each client names MCP tools differently. Otherwise use the `longbridge` CLI first and fall back to MCP as described below.
+
 > **Research boundary**: read-only, sourced analysis. Verify provider capabilities/entitlements and primary filings; user instructions govern source choice. Cite actual sources, retrieval time, reporting period, currency and estimate status. Do not request trading access or execute account operations. Never expose secrets or raw sensitive errors. Templates and thresholds are illustrative, not validated trading signals.
 
-## When to use
+## When to Use
 
 Trigger when user asks about: financial statements (income/balance sheet/cash flow), business segments, dividends, valuation multiples, industry valuation comparison, operating reviews (HK stocks), corporate actions, company overview, executives, stock comparison, valuation ranking, DCF analysis, value investing screens, behavioral finance concepts, or **main business analysis** (what a company does, business model, revenue structure, segment breakdown, growth rate, industry ranking, market position).
 
@@ -127,6 +129,10 @@ longbridge-fundamentals/
     ├── dcf.md · valuation-methodology.md · behavioral-finance.md
     └── value-screen.md · smallcap-growth.md · main-business-analysis.md
 ```
+
+## Example
+
+Compare annual revenue for the same company across two fiscal years. Show the reporting periods, currency and units before calculating the change.
 
 ## Limitations
 

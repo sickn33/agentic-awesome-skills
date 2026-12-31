@@ -72,9 +72,9 @@ Start with the defaults and tune `user_instructions` once you've seen real outpu
 
 `run_troubleshooting_agent` runs the Monte Carlo Troubleshooting Agent on a single alert. This is substantially more expensive than `alert_assessment` — it tracks the issue upstream through lineage, analyses all queries involved, examines relevant PRs, and samples affected tables to identify root cause.
 
-**Only run `run_troubleshooting_agent` on alerts that warrant it.** A common filter: run troubleshooting only when BOTH `incident_likelihood` AND `alert_impact` are MEDIUM or HIGH. Skip any alert where either is LOW.
+**Only run `run_troubleshooting_agent` on alerts that warrant it.** The default filter is an overall priority of HIGH or MEDIUM: at least one of `incident_likelihood` and `alert_impact` is HIGH, or both are MEDIUM. Skip the rest (MEDIUM with LOW, or both LOW).
 
-You can adjust this threshold based on your environment — for example, also running troubleshooting when either score is HIGH (even if the other is LOW), while still requiring MEDIUM/MEDIUM as the baseline.
+You can adjust this threshold based on your environment — for example, to troubleshoot fewer alerts, only run it when both scores are MEDIUM or higher, which skips an alert with one HIGH and one LOW score.
 
 **Use async mode for parallelism.** `run_troubleshooting_agent` defaults to `async_mode=True`, returning immediately with one of three statuses:
 - `success` — a previous analysis already completed; results are available immediately, no polling needed

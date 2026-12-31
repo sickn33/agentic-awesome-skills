@@ -1,6 +1,8 @@
 # longbridge-quote
 
-Real-time quote, static info, and valuation indices for Longbridge-supported securities (HK / US / A-share / Singapore).
+Real-time quote, static info, and valuation indices for Longbridge-supported securities (HK / US / A-share).
+
+> Singapore (.SG): real-time quotes, K-lines and order book are not available via Longbridge Developers (API / CLI / MCP); reference data, fundamentals, market temperature, trading sessions and the security list work. For SG quotes, point the user to the Longbridge app or desktop client. `static` still returns reference data for `.SG` symbols.
 
 ## Symbol format
 
