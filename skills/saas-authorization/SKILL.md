@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -36,6 +36,8 @@ Adding sign-in, a role, a route that touches data, API tokens, a webhook or job,
 4. **Use vendor agent skills for APIs, never for the access model.** Where their defaults contradict this skill, this skill wins. Examples: RLS policies written to match an access model, `@supabase/ssr` and a browser key, a middleware path list deciding who may see a page.
 
 ## The model on one page
+
+For each capability and actor, record the expected outcome and which layer must enforce it. In isolated authorization tests use a valid synthetic identity as a positive control before asserting a denial. A gateway rejection for an invalid test credential leaves the database policy untested. Distinguish missing fixtures from a verified refusal.
 
 Read `references/model.md` for each full rule, reason and receipt.
 
@@ -113,4 +115,4 @@ Build a synthetic role matrix for the project list and compare each route result
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/app-stack/skills/saas-authorization).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/app-stack/skills/saas-authorization).

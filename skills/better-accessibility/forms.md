@@ -35,10 +35,20 @@ The complete pattern:
 <p id="email-error">Enter a valid email address.</p>
 ```
 
+```css
+/* Good: the field keeps its error color while focused */
+[aria-invalid="true"],
+[aria-invalid="true"]:focus-visible {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+```
+
 - `aria-invalid="true"` on the failing field, removed once fixed.
 - `aria-describedby` links the field to its inline error so screen readers announce it with the field.
 - Errors render inline beside their fields, with an icon or text. Never a red border alone, which is a color-only cue.
 - On submit, focus the first invalid field.
+- Put `novalidate` on the `<form>` when you render your own errors. Otherwise native validation blocks the submit event before they run.
 - Accept free text and validate after. Never block typing or filter characters as the user types. Trim values before validating, because autocomplete and text expansion add trailing spaces.
 
 ## Autocomplete and input types

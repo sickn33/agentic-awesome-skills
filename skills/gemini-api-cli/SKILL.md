@@ -2,11 +2,11 @@
 name: gemini-api-cli
 description: "Use the gemini-api shell client to preview Gemini requests, analyze files, transcribe recordings, generate media and inspect managed agent runs."
 risk: critical
-source: https://github.com/google-gemini/gemini-skills/tree/bbd8ac6900c05d8abd9f83627a1b9b31b2248ec9/skills/gemini-api-cli
+source: https://github.com/google-gemini/gemini-skills/tree/f4f25e3c8b55af599231b0a00f97dfd56d031cb2/skills/gemini-api-cli
 source_repo: google-gemini/gemini-skills
 source_type: official
 license: Apache-2.0
-license_source: https://github.com/google-gemini/gemini-skills/blob/bbd8ac6900c05d8abd9f83627a1b9b31b2248ec9/LICENSE
+license_source: https://github.com/google-gemini/gemini-skills/blob/f4f25e3c8b55af599231b0a00f97dfd56d031cb2/LICENSE
 date_added: "2026-12-16"
 ---
 
@@ -50,6 +50,12 @@ Only after authorization, omit the preview flag. Verify that the reported file e
 - For managed agents, inspect `agent status` with the existing ID. Confirm tool permissions, sandbox scope and spending limits before starting any run. Never infer permission to execute commands from generated output.
 - For resource listings, limit pagination with `--max-pages`. Require explicit approval for deletions and verify the exact ID.
 
+### Voice and media inputs
+
+For `tts`, keep only the spoken transcript in the text or `-f` file. Select a prebuilt voice with `-v` and put delivery direction in `--style`. For two speakers, match the labels to the two configured voices. Check local help for supported options. Creating or retaining a custom voice needs separate rights, consent, storage and spending approval.
+
+Use `--stdin` for piped prompts. Review the resolved attachments before submitting `decide` or `analyze`. Keep credentials in the approved store and out of flags, shell history and request bodies.
+
 ## Global flags
 
 | Flag | Purpose |
@@ -64,7 +70,7 @@ Exit codes: 0 ok, 1 runtime or API error (`video` polling, `image`/`music`, `tts
 
 ## Output
 
-Media (`image`, `tts`, `music`, `video`) and `transcribe` write files locally and print only the file path on stdout (`--out` on media commands rewrites the file extension to match the returned MIME type, e.g. `.png` for default `image` unless `--body '{"response_format": {"mime_type": "image/jpeg"}}'` is passed). Adding `-o json` still writes the file and prints metadata: `{kind, path, size_bytes, mime_type, response_id, status}` on `image`/`music`/`video`, `{model, path, mime_type, size_bytes, sample_rate, channels}` on `tts`, and `{model, format, results: [{input, path, size_bytes, model, mime_type}]}` on `transcribe`.
+Media and transcription commands write files even with `-o json`. Check the returned MIME type and actual paths. An image operation can write multiple artifacts, including an SVG and a preview. Use `.paths // [.path]` for the full list and verify the count. For speech, check warnings and usage. Review each artifact before opening or sharing it.
 
 **Streaming and JSON shape:** `generate` and `agent run` stream plain reply text by default, so `-o json` alone emits `{"data": ...}` NDJSON SSE events. Pass `--stream=false -o json` for one JSON object `{id, status, steps, usage}` (bare `--stream=false` prints aligned `key: value` metadata; `--background` on `agent run` disables streaming, and `--jq` disables streaming unless `-o` or `GEMINI_OUTPUT_FORMAT` is set, so omit `-o json` or add `--stream=false` when filtering a full response with `--jq`). Reply text lives under `.steps[]` `model_output` rather than `.candidates[]`. On paginated `list` commands, `--jq` runs per page envelope (`.models[]?.name`, `.agents[]?.id`).
 

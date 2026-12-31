@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: product
 ---
@@ -28,13 +28,15 @@ Keep the scope, sandbox, credentials and approval settings supplied by the user 
 
 **Every claim is a hypothesis with a source until people use and pay.** What comes out is informed hypotheses, never findings.
 
-**This is not an interview.** Questions come last, and only the ones the evidence cannot decide. An interview sharpens what the owner already thinks; this brings in what the owner doesn't know yet.
+**Separate context from decisions.** Ask about the owner's experience early. Reserve choices about scope and direction until the evidence is ready.
 
 **Not for an agreed change, a bug or a small UI change.** Those go straight to a plan or a build, as does anything the owner has already decided and asks to have built.
 
 **The owner decides; the agent owns the evidence.** The owner owns the thesis, the segment, what gets built and when. The agent owns the evidence and the proposal artifact, and says plainly where the evidence and the owner's idea disagree.
 
 ## Steps
+
+Before research, ask up to three optional questions about the owner’s experience that available evidence cannot answer. Label skipped answers as assumptions. Give each proposed journey an entry point, a decision and a visible result. Use labeled synthetic data in clickable examples. Keep preview files private unless the owner approves sharing.
 
 ### 1. Read what was shared, then what already exists
 
@@ -130,7 +132,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 **Write each pick into HTML and the decision log immediately.** Do this in the same turn whichever way it arrives, then republish. Host-only page storage loses choices to the next session and other agents.
 
-**Ask these questions only here and keep decisions with the owner.** If work has an owner's page, apply `flight-deck` and link from that page to the questions. (The author's preference, as an example to replace with your own: "a person talking to Claude", `2026-11-07`.) The owner may share the page like any other; the decisions remain theirs.
+**Ask these decision questions only here and keep decisions with the owner.** If work has an owner's page, apply `flight-deck` and link from that page to the questions. (The author's preference, as an example to replace with your own: "a person talking to Claude", `2026-11-07`.) The owner may share the page like any other; the decisions remain theirs.
 
 ### 8. Write the record
 
@@ -173,4 +175,4 @@ The owner can trace every claim, saw key screens before planning, made decisions
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/product/skills/propose).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/product/skills/propose).

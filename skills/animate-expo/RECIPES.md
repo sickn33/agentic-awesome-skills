@@ -32,7 +32,7 @@ Imports and constants every recipe below shares:
 import { useState, useEffect, useMemo } from 'react';
 import Animated, {
   useSharedValue, useAnimatedStyle, useAnimatedScrollHandler, useAnimatedReaction,
-  withSpring, withTiming, interpolate, Extrapolation, Easing,
+  withSpring, withTiming, cancelAnimation, interpolate, Extrapolation, Easing,
   FadeInDown, FadeOutDown, LinearTransition,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -86,39 +86,45 @@ function rubberband(overshoot, dimension, constant = 0.55) {
 
 ## Press feedback
 
-Every pressable in the app. This passes the frequency gate only because it's near-imperceptible: 120ms and a 3% scale is the ceiling for something touched this often — anything longer or larger belongs to rarer moments, per step 1 in SKILL.md. No gesture, no shared value — a CSS transition is the whole implementation.
+Every pressable in the app. This passes the frequency gate only because it's near-imperceptible: 120ms and a 3% scale, inside the 100–150ms press budget — anything longer or larger belongs to rarer moments, per step 1 in SKILL.md. No gesture, no shared value — a CSS transition is the whole implementation.
 
 ```jsx
-import Animated from 'react-native-reanimated';
+import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import { Pressable, StyleSheet } from 'react-native';
 
-function PressableScale({ onPress, children }) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function PressableScale({ onPress, style, children }) {
   const [pressed, setPressed] = useState(false);
+  const reduced = useReducedMotion();
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={12}
       pressRetentionOffset={16}
+      style={[style, styles.press, pressed && (reduced ? styles.dimmed : styles.pressed)]}
     >
-      <Animated.View style={[styles.box, pressed && styles.pressed]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
-  box: {
+  press: {
     transform: [{ scale: 1 }],
-    transitionProperty: 'transform',
+    transitionProperty: ['transform', 'opacity'],
     transitionDuration: '120ms',
-    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
   },
   pressed: { transform: [{ scale: 0.97 }] },
+  dimmed: { opacity: 0.8 },
 });
 ```
 
-`setState` is fine here — it fires twice per press, not per frame. `hitSlop` brings a small icon up to the 44pt target without growing it; `pressRetentionOffset` stops a slight finger drift from cancelling.
+**A custom curve is `cubicBezier(…)`, imported from Reanimated, never the CSS string.** `'cubic-bezier(0.23, 1, 0.32, 1)'` throws `Invalid predefined timing function` as soon as the component renders. Only the keywords (`'ease'`, `'ease-out'`, `'linear'`) work as strings.
+
+`setState` is fine here — it fires twice per press, not per frame. The button's own style stays on the pressable, so `flex`, margins and the touch area keep working; moving it to an inner view changes the layout. `pressRetentionOffset` stops a slight finger drift from cancelling. Only add `hitSlop` when the visual is under 44pt, like a bare icon: on a full-size button it steals taps from its neighbours.
 
 ---
 
@@ -133,6 +139,7 @@ const context = useSharedValue(0);
 const pan = useMemo(() => Gesture.Pan()
   .activeOffsetY([-10, 10])   // let a horizontal swipe win; require intent before committing
   .onStart(() => {
+    cancelAnimation(translateY);     // stop a running spring so the grab doesn't jump
     context.set(translateY.get());   // start from the current on-screen value, not from 0
   })
   .onUpdate((e) => {
@@ -182,7 +189,7 @@ const context = useSharedValue(0);
 
 const pan = useMemo(() => Gesture.Pan()
   .activeOffsetX([-10, 10])   // must declare the axis, or it fights the vertical scroll
-  .onStart(() => { context.set(x.get()); })   // grab mid-spring continues from where the row is, not from 0
+  .onStart(() => { cancelAnimation(x); context.set(x.get()); })   // grab mid-spring continues from where the row is, not from 0
   .onUpdate((e) => { x.set(Math.min(0, context.get() + e.translationX)); })
   .onEnd((e) => {
     const projected = x.get() + project(e.velocityX);
@@ -194,6 +201,14 @@ const pan = useMemo(() => Gesture.Pan()
       x.set(withSpring(0, { duration: 300, dampingRatio: 1, velocity: e.velocityX }));
     }
   }), [onDelete, id]);
+```
+
+**A card that can leave either way** needs the direction checked too. With `Math.abs(projected)`, a hard flick back to cancel projects past the opposite threshold and dismisses it on the other side. Only dismiss toward the side it's already on, and let a flick back win over distance:
+
+```js
+const side = Math.sign(x.get());
+const flickedBack = Math.sign(e.velocityX) === -side && Math.abs(e.velocityX) > 300;
+const dismiss = !flickedBack && side * (x.get() + project(e.velocityX)) > SWIPE_THRESHOLD;
 ```
 
 Closing the gap the deleted row left is the list's job, not the row's:
@@ -224,7 +239,7 @@ const titleStyle = useAnimatedStyle(() => ({
 
 **Never animate the header's `height` to collapse it.** That runs a layout pass on the header and everything below it on every scroll frame — the one animation guaranteed to stutter, because it's competing with the scroll itself. Give the container a fixed height and translate the content inside it, clipping with `overflow: 'hidden'`.
 
-`Extrapolation.CLAMP` is not optional: without it, scrolling past 60 keeps driving opacity negative and the header reappears inverted at the bottom of a long list.
+`Extrapolation.CLAMP` is not optional: without it, scrolling past 60 keeps driving `translateY` past −12 and the title slides out of its container.
 
 ---
 
@@ -312,7 +327,7 @@ Configure the native stack. Never rebuild a screen transition in JS: the native 
 
 ```jsx
 <Stack screenOptions={{ animation: reduced ? 'fade' : 'default' }}>
-  <Stack.Screen name="settings" options={{ animation: 'slide_from_right', animationMatchesGesture: true }} />
+  <Stack.Screen name="settings" options={{ animation: reduced ? 'fade' : 'slide_from_right', animationMatchesGesture: true }} />
   <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
   <Stack.Screen name="filter" options={{
     presentation: 'formSheet',
@@ -355,7 +370,7 @@ const TOAST_EXIT = FadeOutDown.duration(250).easing(EASE_OUT);
 />
 ```
 
-- **The 300ms cap holds here too.** A toast isn't an exception — it's uninvited, so if anything it should be quicker and quieter than motion the user asked for.
+- **The 300ms cap holds here too.** The web exception is Sonner's 400ms toast; on native a toast is uninvited, so if anything it should be quicker and quieter than motion the user asked for.
 - **It exits the way it entered.** Entering from the bottom and leaving to the side reads as two unrelated elements.
 - **Exit ~20% faster than entry.** The user has finished reading; the arrival deserves the time, the departure doesn't.
 - **Safe area insets, always.** A toast at `bottom: 16` sits under the home indicator on every modern iPhone.

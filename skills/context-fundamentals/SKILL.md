@@ -91,6 +91,10 @@ Loading, serialization, prefix caching and instruction persistence are client/mo
 
 ## Practical Guidance
 
+### Reconstruct the visible request
+
+Pick one decision and inspect the input after retrieval, truncation and summarization. Mark any reconstruction as an estimate. For an identifier such as `"007"`, trace the validation rule, conversion and stored value separately. Passing integer validation proves little about preserving the leading zeros. Identify the smallest additional read that would settle the question.
+
 ### File-System-Based Access
 
 Agents with filesystem access can use progressive disclosure naturally. Store reference materials, documentation, and data externally. Load files only when needed using standard filesystem operations. This pattern avoids stuffing context with information that may not be relevant.

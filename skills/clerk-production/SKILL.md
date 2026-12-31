@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -46,7 +46,7 @@ Those decisions are here.
   - `clerk-setup`, `clerk-nextjs-patterns`, `clerk-custom-ui`, `clerk-orgs`, `clerk-billing`, `clerk-webhooks`, `clerk-testing`;
   - `clerk-backend-api` (browse and call the Backend API);
   - `clerk-cli`.
-- **Install and vendor the skills instead of relying on API memory.** Run `npx skills add clerk/skills` with the open `skills` CLI. Vendor them into the product's skills folder so they load whenever Clerk is touched, and prefer them over training-era memory of the API.
+- Use already reviewed Clerk references for the frameworks in this project. Any new installation needs approval of the source, revision and files. Inspect the package before enabling it.
 - **Pin the skills and update them deliberately.** A `skills-lock.json` records each skill's source, its path and a content hash. `npx skills update` refreshes them on purpose.
 - **Refuse vendor suggestions that contradict this skill.** These include:
   - `createRouteMatcher` path lists;
@@ -58,6 +58,8 @@ Those decisions are here.
   - a hand-written CSP.
 
 ## The choices
+
+For a member-facing MCP server, check the consent screen and actual scopes against the approved client. Test that declining consent grants no access. Keep development and production social sign-in clients separate.
 
 1. **Verify, never decode, always behind one session seam.** Use `SessionVerifier`. Tests substitute a mock verifier when `CLERK_SECRET_KEY` is absent; keyless mode is for development only. → `references/sessions-and-front-door.md § Sessions`
 2. **Store Clerk ids only.** Read names and emails from Clerk at render time. Only the `workspaces` table holds a Clerk org or user id, and, where the product records authorship, one member table beside it holds the user id too (`saas-authorization`).
@@ -180,4 +182,4 @@ For organization billing, exercise the same route as an owner, a member and a si
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/app-stack/skills/clerk-production).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/app-stack/skills/clerk-production).

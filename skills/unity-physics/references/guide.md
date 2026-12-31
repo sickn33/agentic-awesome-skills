@@ -67,7 +67,7 @@ Same rules, different types. The traps a 3D habit walks into:
 For a kinematic 2D character, `Rigidbody2D.Slide` moves the body along surfaces with gravity
 and slope limits, which saves writing your own cast-and-slide loop. Patterns for the ground
 check with a `ContactFilter2D`, one-way platforms and `Slide` are in
-[`references/physics-2d.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-physics/references/physics-2d.md).
+[`references/physics-2d.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-physics/references/physics-2d.md).
 
 ## Verify
 
@@ -86,8 +86,9 @@ Pick the first path that is available and say which one you used.
   CLI in batch mode: `-batchmode -projectPath <project> -runTests -testPlatform PlayMode
   -testResults <file>` (no `-quit`; the test runner exits by itself). Read the NUnit XML, not
   just the exit code. Test-assembly setup is in `unity-csharp-scripting`.
-- **Feel or visual only:** ask the user to enter Play mode and report a number (does the
-  crate rest at y ≈ 1, how many `OnCollisionEnter` logs per hit).
+- **Contact behavior.** Count entries per body across fixed steps. Record the resting
+  height and residual velocity, then repeat from a higher drop. Visual checks can catch
+  interpolation jitter even when the physics trace is stable.
 
 ## Gotchas
 
@@ -133,9 +134,9 @@ Pick the first path that is available and say which one you used.
 
 ## References
 
-- Read [`references/physics-2d.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-physics/references/physics-2d.md) when writing 2D movement, ground checks, one-way platforms
+- Read [`references/physics-2d.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-physics/references/physics-2d.md) when writing 2D movement, ground checks, one-way platforms
   or kinematic `Slide` controllers.
-- Read [`references/raycasting-and-joints.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/unity/unity-physics/references/raycasting-and-joints.md) when you need 3D cast variants (`SphereCast`,
+- Read [`references/raycasting-and-joints.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/unity/unity-physics/references/raycasting-and-joints.md) when you need 3D cast variants (`SphereCast`,
   `RaycastAll`, `OverlapSphere`, non-allocating buffers), `LayerMask` bit math or 3D joints.
 
 ## Related skills
@@ -148,7 +149,9 @@ Pick the first path that is available and say which one you used.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+Last verified: 2026-11-30, against Unity 6000.3.29f1. On 2026-12-16 the APIs below were
+checked again in the 6000.7.0f1 C# reference source: the renames, their obsolete states and
+the Physics Core 2D namespace are the same in 6.7. No Unity Editor was run.
 
 - Unity 6 renames (3D and 2D `velocity`/`drag`/`angularDrag`, `Rigidbody2D.isKinematic`,
   the 2D `*NonAlloc` queries, `Physics2D.OverlapCollider` → `Overlap`) are obsolete warnings

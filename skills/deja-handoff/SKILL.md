@@ -3,7 +3,7 @@ name: deja-handoff
 description: "Build a structured continuation brief from a past local coding session so another AI coding agent can pick up where it left off without losing settled decisions."
 category: workflow-automation
 risk: safe
-source: "https://github.com/vshulcz/deja-vu/tree/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/skills/deja-handoff"
+source: "https://github.com/vshulcz/deja-vu/tree/8cc3ec081d35b6f4fb3200ded1a51f61403526ee/skills/deja-handoff"
 source_repo: vshulcz/deja-vu
 source_type: official
 date_added: "2026-12-04"
@@ -11,7 +11,7 @@ author: vshulcz
 tags: [agent-memory, handoff, session-history, claude-code, codex, cursor, mcp, cli]
 tools: [claude, claude-code, codex, cursor, gemini, opencode, windsurf]
 license: "MIT"
-license_source: "https://github.com/vshulcz/deja-vu/blob/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/LICENSE"
+license_source: "https://github.com/vshulcz/deja-vu/blob/8cc3ec081d35b6f4fb3200ded1a51f61403526ee/LICENSE"
 ---
 
 # deja-handoff
@@ -30,7 +30,7 @@ Whereas `deja-history` focuses on searching, blame, and command lookups across p
 
 ## Prerequisites
 
-- The `deja` binary (`v0.24.0` or newer) installed locally via Homebrew (`brew install deja-vu`), Go (`go install github.com/vshulcz/deja-vu/cmd/deja@latest`), WinGet (`winget install vshulcz.deja-vu`), or a release archive from `https://github.com/vshulcz/deja-vu/releases`, and initialized once with `deja init`.
+- The `deja` binary (`v0.24.0` or newer) installed and initialized locally. If unavailable, report the missing dependency. Do not download a fallback runner or configure hooks automatically.
 - Either the `deja` MCP tool registered in the host agent (`deja init` or `deja install --auto` registers it), or shell access to run read-only `deja` CLI commands against the local SQLite index.
 - All transcript scanning and brief generation happen locally on the user's machine with no account or network call required.
 
@@ -43,10 +43,10 @@ Whereas `deja-history` focuses on searching, blame, and command lookups across p
 
 ```bash
 deja last --project <name> --harness <name>
-deja status
+deja doctor
 ```
 
-`deja status` checks whether hooks or MCP integrations are wired and suggests `deja install --auto` when setup is incomplete.
+`deja doctor` checks whether hooks or MCP integrations are wired and suggests `deja install --auto` when setup is incomplete.
 
 ### 2. Perform the task
 
@@ -98,6 +98,6 @@ Expected result: Illustrative output generates a Cursor-formatted brief extracte
 
 ## Sources and related skills
 
-- Upstream skill (MIT): https://github.com/vshulcz/deja-vu/tree/cdc1c9a921d0dc697e24a9c35f20bc5ad6c811d0/skills/deja-handoff
+- Upstream skill (MIT): https://github.com/vshulcz/deja-vu/tree/8cc3ec081d35b6f4fb3200ded1a51f61403526ee/skills/deja-handoff
 - Repository and documentation: https://github.com/vshulcz/deja-vu and https://vshulcz.github.io/deja-vu/
 - Related skill in this repository: `deja-history` (`skills/deja-history`)

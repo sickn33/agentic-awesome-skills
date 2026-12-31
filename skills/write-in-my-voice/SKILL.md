@@ -3,12 +3,12 @@ name: write-in-my-voice
 description: "Draft a Twitter or LinkedIn post that sounds like the person asking, from posts they already wrote. Use when someone asks for a post or rewrite in their voice, or asks if text sounds like them."
 category: marketing
 risk: critical
-source: "https://github.com/prateeks367/voicemoat-skills/tree/7623a3effbee426554e8c5df55e77f3479fd0ec0/skills/write-in-my-voice"
+source: "https://github.com/prateeks367/voicemoat-skills/tree/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/skills/write-in-my-voice"
 source_repo: prateeks367/voicemoat-skills
 source_type: official
 date_added: "2026-10-04"
 license: MIT
-license_source: "https://github.com/prateeks367/voicemoat-skills/blob/7623a3effbee426554e8c5df55e77f3479fd0ec0/LICENSE"
+license_source: "https://github.com/prateeks367/voicemoat-skills/blob/6f43119c1ad8ba163689dfd3f4ea3ab699d276f1/LICENSE"
 author: prateeks367
 tags: [linkedin, twitter, writing, voice, social-media]
 tools: [claude, cursor, gemini, codex]
@@ -62,7 +62,7 @@ Show this sketch to the person before you draft, in about six lines. They will
 correct one thing, and that correction is worth more than another three samples.
 
 ‼️ Be honest about what it is. A sketch from five posts is a sketch from five
-posts. Do not call it their voice profile and do not imply you have analysed
+posts. Do not call it their Profile DNA and do not imply you have analysed
 their whole history.
 
 ## Step 3: draft
@@ -122,7 +122,7 @@ Agent:
 Everything above works with nothing installed. With a VoiceMoat account
 connected, the guesswork in steps 1, 2 and 4 is replaced with real data:
 
-- `get_voice_profile` returns a voice profile trained on your own published
+- `get_voice_profile` returns your Profile DNA trained on your own published
   posts rather than a sketch from five pasted posts, including the phrases
   you never use.
 - `score_voice_match` checks the draft against that profile in two parts:
@@ -140,4 +140,6 @@ Never make the second call on your own. Show the person the exact preview the
 first call returns and wait for a clear yes before you send the one-time code
 back. Never make both calls in one step.
 
-VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.
+If the person uses the preview card’s Post now or Schedule button, the card submits the confirmation itself. Never replay the code. If the result is unclear, check status with the user before any further action. Displaying a preview alone grants no permission.
+
+For Claude, select VoiceMoat in Customize → Connectors and sign in to the intended account. VoiceMoat is at voicemoat.com. The connector needs the Pro or Enterprise plan, or the $5 Pro trial.

@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -52,6 +52,8 @@ Every row in full, including its target and run placement, is in `references/har
 When an external create lacks an idempotency guarantee, follow `references/external-creates.md` before the first review.
 
 ## The gate
+
+Reserve an isolated dataset for the run and record who ran each check, its exit status and the revision. Disable trace, video and screenshots on screens that can reveal secrets. Use synthetic fixtures for visual checks. Combine the fixed capture list with an exploratory pass across changed states and report any coverage left unverified.
 
 **Run the full local gate at phase end and before deploying pushes.** Development deploys need browser coverage too. By default, `gate` runs `typecheck`, `test` (unit + integration), `e2e`, then `e2e:auth`, in that order, as applicable to the product's shape and current stage. Compare the actual script with `references/harnesses.md`'s script contract; a green script can omit a whole suite. The owner decides any narrower gate; record that choice in the plan, with its reason and revisit trigger.
 
@@ -158,4 +160,4 @@ Reproduce a duplicate webhook in a disposable fixture and assert that two delive
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/ai-shipping/skills/test-harness).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/ai-shipping/skills/test-harness).

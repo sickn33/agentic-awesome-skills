@@ -8,7 +8,7 @@ source_type: community
 license: MIT
 license_source: https://github.com/Illyism/seo-skills/blob/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/README.md#license
 author: Ilias Ism
-upstream_commit: a158c36a1c2c84a44ee7a1ae69c009caf73e1a35
+upstream_commit: 2a9cbc690e88c286841500484602b854fc593de1
 date_added: '2026-11-21'
 category: marketing
 ---
@@ -69,7 +69,7 @@ Tools:
 - `get_transcript`: the full transcript, when you really need all of it.
 - `get_job`: check a running job.
 
-Without a key the server reads captions, videos already processed and, within a small daily allowance, the link itself. It never looks at the picture. With an API key (`Authorization: Bearer $SCRIBIZ_API_KEY`) it uses the account's minutes and can read the screen. Other clients: [MCP install](https://scribiz.com/docs/mcp/install.md).
+Without a key the server reads captions, videos already processed and, within a small daily allowance, the link itself. It never looks at the picture. With an API key configured as a bearer token in the client’s protected credential store it uses the account's minutes and can read the screen. Confirm the media and minute budget before that transfer. Never paste the key into chat or a command. Other clients: [MCP install](https://scribiz.com/docs/mcp/install.md).
 
 Prefer `get_video_context` then `search_video` over pulling the whole transcript. A two-hour talk is more than 25,000 tokens.
 
@@ -126,4 +126,4 @@ Do not split or rechunk SRT cues after the fact. Re-run Scribiz instead.
 
 Automated transcripts can misidentify speakers, timing and wording. Verify sensitive claims against the source and establish consent for uploads.
 
-Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/a158c36a1c2c84a44ee7a1ae69c009caf73e1a35/content/scribiz).
+Adapted from [Ilias Ism’s upstream skill](https://github.com/Illyism/seo-skills/tree/2a9cbc690e88c286841500484602b854fc593de1/content/scribiz).

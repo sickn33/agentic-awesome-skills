@@ -111,10 +111,10 @@ is reading the frame `dt`.
    the positions must match.
 3. Grep for forces, `velocity` writes and `move_and_slide` in `_process` / `Update`; move them
    to the fixed step.
-4. Ask the user to play at a capped low frame rate and at an uncapped high one (Godot
-   `--max-fps 30`, then `--disable-vsync`), throw the fastest object at the thinnest wall, stack
-   ten crates and push them, and report any jitter, pass-through or explosion, and whether the
-   motion feels floaty or heavy. Feel is their call; the numbers above are yours.
+4. Replay the same scene at low and high render rates (Godot `--max-fps 30`, then
+   `--disable-vsync`). Compare the actual rates. Test a fast object against a thin
+   boundary and push a stack of crates. Record missed contacts, penetration or jitter.
+   Separate those observations from a player’s judgment about weight.
 
 ## Gotchas
 
@@ -148,7 +148,7 @@ is reading the frame `dt`.
 
 ## References
 
-- [`references/timestep-and-ccd.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/physics-tuning/references/timestep-and-ccd.md): read when you need the accumulator loop and the clamp
+- [`references/timestep-and-ccd.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/physics-tuning/references/timestep-and-ccd.md): read when you need the accumulator loop and the clamp
   trade-off, interpolation maths and teleport resets, substepping, CCD modes per engine, solver
   iterations (including Jolt's settings), sleeping, or the stability checklist.
 

@@ -12,7 +12,7 @@ license_source: https://github.com/heygen-com/hyperframes/blob/33c17df5aeb7bc45f
 date_added: "2026-11-01"
 ---
 
-Modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/slideshow) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
+Preview guidance updated by AAS on 2026-12-31. Originally modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/slideshow) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
 
 ## Operational boundaries (AAS adaptation)
 
@@ -79,6 +79,8 @@ A slideshow is a normal composition (the `/hyperframes` contract applies) plus o
 - A deck opened from the bare player bundle without `present` needs workarounds: `references/standalone-harness.md`.
 
 ## When to Use
+
+For standalone demos, check the installed preview capabilities before relying on an engine-hosted slideshow mode. Treat the standalone harness as a temporary compatibility option.
 
 Build live HyperFrames slide decks with fragments, branching hotspots and presenter notes.
 

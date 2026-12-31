@@ -88,14 +88,14 @@ Three things almost always need hand-tuning after the swap:
 
 - **Vividness comes down.** A color that reads as confident on white reads as neon on near-black. Dark appearances need the accent a step or two less vivid.
 - **The dark end needs more separation.** Steps distinguishable as pale backgrounds collapse into each other as dark surfaces.
-- **Contrast does not survive the mirror.** APCA scores mirrored pairs differently, so recheck every pair in both appearances ([contrast.md](contrast.md)).
+- **Contrast does not survive the mirror.** Recheck every pair in both appearances ([contrast.md](contrast.md)).
 
 ### Choosing the switching mechanism
 
 Use one mechanism throughout:
 
 - **`prefers-color-scheme` alone** is correct with no theme toggle. Nothing to persist, nothing to hydrate.
-- **A `.dark` class** is required as soon as users can override the system setting. The media query then sets only the initial value.
+- **A `.dark` class** is required as soon as users can override the system setting. A script then reads the media query once to set the initial class.
 - **`light-dark()`** collapses both values into one declaration. It needs `color-scheme: light dark` and reads that property rather than a class, so a class-based toggle must set `color-scheme` too.
 
 ```css

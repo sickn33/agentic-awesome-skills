@@ -3,11 +3,11 @@ name: chord-token-holders
 description: "Show who holds a token and how concentrated it is: holder count, top-10 share, and full ranked balances on Robinhood Chain and Arc, from the Chord API. Read only."
 category: blockchain
 risk: critical
-source: https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/holders
+source: https://github.com/tuantqse90/chordsi/tree/fcab61d55782bd23248711df0fd33d1e52066f7f/skills/holders
 source_repo: tuantqse90/chordsi
 source_type: official
 license: MIT
-license_source: https://github.com/tuantqse90/chordsi/blob/ab8ef06419626548e12b19c9a9f6dc6f076675d8/LICENSE
+license_source: https://github.com/tuantqse90/chordsi/blob/fcab61d55782bd23248711df0fd33d1e52066f7f/LICENSE
 date_added: "2026-12-03"
 author: Chord
 tags: [crypto, token-holders, concentration, evm, solana, onchain-data]
@@ -40,6 +40,8 @@ Nearby skills: `chord-token-safety-check` gives a safety verdict, `moltnode-chai
 - Outbound HTTPS to `https://api.getchord.xyz`. Requests send the chain and the token address to Chord.
 - No account is needed. Without a key the API answers with a per-IP rate limit (the `x-ratelimit-limit` header read 60 per minute on 2026-12-02).
 - Use the anonymous request by default. A ChordSI key can draw on prepaid credit. Check the current billed terms, ask for explicit permission and a request limit before using the key, then send it only to the approved HTTPS API origin without following redirects.
+
+For a keyed request, check the monthly allowance remaining on that account and the current per-call rate. Count symbol resolution, extra pages and retries against the approved limit when applicable. If the remaining allowance is unknown, treat the next call as potentially billable.
 
 ## How It Works
 
@@ -101,7 +103,7 @@ Read only: one or two HTTPS GETs per token. It sends the chain and token address
 
 ## Sources and related skills
 
-- Upstream skill (pinned): https://github.com/tuantqse90/chordsi/tree/ab8ef06419626548e12b19c9a9f6dc6f076675d8/skills/holders
+- Upstream skill (pinned): https://github.com/tuantqse90/chordsi/tree/fcab61d55782bd23248711df0fd33d1e52066f7f/skills/holders
 - Chord API docs: https://getchord.xyz/docs
 - ChordSI store: https://chordsi.xyz
 - Related skills: `chord-token-safety-check`, `moltnode-chain-reader`, `chord-onchain-trading`.

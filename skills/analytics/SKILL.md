@@ -241,6 +241,8 @@ dataLayer.push({
 
 ## Privacy and Compliance
 
+Review `ad_storage`, `ad_user_data`, `ad_personalization` and `analytics_storage` separately. For non-Google tags, inspect each [GTM consent check](references/gtm-implementation.md#consent-management) and verify the denied state in Preview.
+
 ### Considerations
 - Determine applicable consent and privacy rules for the deployment; jurisdictions, purposes and exemptions differ. Technical setup alone cannot certify compliance.
 - No PII in analytics properties

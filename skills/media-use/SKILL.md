@@ -12,9 +12,11 @@ license_source: https://github.com/heygen-com/hyperframes/blob/33c17df5aeb7bc45f
 date_added: "2026-11-01"
 ---
 
-Modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/media-use) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
+Originally modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/media-use) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
 
 The offline audio fixtures are AAS procedural CC0 substitutes; no upstream Pixabay recording is redistributed. See `audio/assets/sfx/CREDITS.md`.
+
+Documentation updated by AAS on 2026-12-31 using [the upstream guide](https://github.com/heygen-com/hyperframes/tree/b091a57706427a78f4cd726f586db7e374536c82/skills/media-use). The bundled helpers remain at their reviewed AAS versions.
 
 ## Operational boundaries (AAS adaptation)
 
@@ -25,6 +27,8 @@ Set `HYPERFRAMES_NO_TELEMETRY=1`, `HYPERFRAMES_SKIP_SKILLS=1`, `HYPERFRAMES_NO_A
 **Plugin installs:** Before setup or freshness commands, follow the sibling `../hyperframes/references/plugin-installation.md` ([pinned upstream plugin rules](https://github.com/heygen-com/hyperframes/blob/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/hyperframes/references/plugin-installation.md)) when this skill is inside a HyperFrames plugin.
 
 ## Preflight
+
+For a sound effect, distinguish an offline bundled cue from a remotely licensed recording. For a CC BY recording, keep the creator, title, source URL and license with the asset and include the credit in delivery. If a music job is still pending, verify its completion and check the actual audio before assembling the timeline. A missing file or timeout is not permission to start a second paid job.
 
 Confirm the input files, output directory and selected provider. Inspect local candidates before contacting a service. Disclose remote recipients, inputs, cost, any global cache writes and model downloads before those steps. The external resolver can try several providers. Pin an approved provider with `--provider` or stop if the operation cannot be restricted. Never use a credential or a machine-generated request as consent.
 

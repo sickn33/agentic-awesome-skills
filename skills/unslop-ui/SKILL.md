@@ -37,6 +37,8 @@ The difference between slop and craft is where the richness goes. Slop spreads c
 
 Work like a designer doing a redline pass, one layer at a time, across the whole screen.
 
+Compare the saved copy with the live capture at the same viewport. Check accented text and non-Latin labels for encoding errors. If several icons share an SVG file, check each fragment separately. A correct first icon can hide a missing second symbol. For broken styles, compare the resolved stylesheet URL with the document’s base URL before changing the design.
+
 ## What good looks like
 
 - **One bright element.** Each screen has one polished thing that carries the color and the craft, a rendered object, a painted scene or a rich chart. Everything around it is quiet, so it reads instantly.

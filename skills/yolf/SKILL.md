@@ -3,11 +3,11 @@ name: yolf
 description: "Set up, verify, and use YOLF for training-free adaptive small-object detection on high-resolution, aerial, satellite, and surveillance imagery."
 category: development
 risk: safe
-source: https://github.com/auraflaa/yolf/tree/51845de4e2fb6db3e7b150405853e7fe9761f719
+source: https://github.com/auraflaa/yolf/tree/40f74a5d7038175ce7a174d6542d6eddfd8918a3
 source_repo: auraflaa/yolf
 source_type: community
 license: Apache-2.0
-license_source: https://github.com/auraflaa/yolf/blob/51845de4e2fb6db3e7b150405853e7fe9761f719/LICENSE
+license_source: https://github.com/auraflaa/yolf/blob/40f74a5d7038175ce7a174d6542d6eddfd8918a3/LICENSE
 date_added: "2026-12-16"
 author: auraflaa
 tags: [computer-vision, object-detection, yolo, adaptive-inference, tiling]
@@ -131,6 +131,12 @@ yolf serve --model yolo26s.pt --host 127.0.0.1 --port 5000 --variant base --devi
 - Endpoints: `GET /`, `GET /health`, `GET /info`, `GET /metrics` (Prometheus), `POST /predict` (`_yolf`, `_yolf_a`, `_yolf_s`).
 - Multipart test: `curl -sS -X POST http://127.0.0.1:5000/predict -H "Authorization: Bearer $YOLF_SERVER_API_KEY" -F "file=@image.jpg"` (use `curl.exe` on Windows).
 - Official images (`v1.0.7`): `priyangshuxmukherjee/yolf:1.0.7` (or `ghcr.io/auraflaa/yolf:1.0.7`) with `cpu`/`latest`, `gpu-1.0.7`, `openvino-1.0.7`, `xpu-1.0.7`.
+
+## Compare against one pass
+
+On the same labeled images, compare plain inference with tiled inference at the same confidence, detector size and detection limit. Check small-object recall, `tiles_evaluated`, `zoom_crops` and `latency_ms`. Keep the simpler route if zooming adds latency without a measurable gain. Without labels, report observations separately from recall.
+
+For a latency constraint, lower `max_targets` first, then test with zoom disabled. Change one setting per run. For duplicate detections at tile boundaries, inspect `global_nms_threshold` and `grid_edge_drop`. The detector’s `iou_threshold` applies inside each patch.
 
 ## Variants & tuning
 

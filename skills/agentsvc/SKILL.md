@@ -17,7 +17,7 @@ license_attribution: "Adapted from agentsvc/agentsvc for AAS. See LICENSE for th
 
 ## Overview
 
-agentsvc.io is a pay-per-call API marketplace for AI agents with 133 services. Every service is one HTTP call, `POST https://agentsvc.io/api/v1/proxy/{slug}` with a JSON body. There is no account and no API key: each call is paid in USDC through the x402 protocol (Base, Solana, Polygon or Arbitrum) or with a prepaid credit token. Failed calls are never charged. Prices start at $0.002 per call.
+agentsvc.io is a pay-per-call API marketplace for AI agents with a changing service catalog. Every service is one HTTP call, `POST https://agentsvc.io/api/v1/proxy/{slug}` with a JSON body. There is no account and no API key: each call is paid in USDC through the x402 protocol (Base, Solana, Polygon or Arbitrum) or with a prepaid credit token. Read the live price and service status before quoting a cost. Reconcile uncertain charges before considering another call.
 
 Use this skill when a task needs live web data, page content, file extraction or a validation that the model cannot do on its own. Unlike `firecrawl-scraper` or the Apify skills, it covers many small tools behind one payment method instead of one vendor account per tool.
 
@@ -25,15 +25,15 @@ Use this skill when a task needs live web data, page content, file extraction or
 
 - Use when the user asks to fetch a web page as Markdown, take a real-browser screenshot, extract text or tables from a PDF, or run OCR on an image.
 - Use when the user asks to verify an email address, validate an EU VAT number, screen a name against OFAC/EU/UN sanctions lists, or check a crypto token for honeypot risk.
-- Use when the agent has an x402 wallet or the user can provide an agentsvc.io credit token.
+- Use when the agent has an x402 wallet or the user has configured an agentsvc.io credit token privately.
 - Prefer a dedicated skill when the user already has an account with another provider for the same task.
 
 ## Prerequisites
 
 - Network access to `https://agentsvc.io`.
 - One payment method:
-  1. An x402 client with a funded USDC wallet on Base, Solana, Polygon or Arbitrum (JavaScript: `@x402/fetch` with `@x402/evm`; Python: `x402[httpx]`). The client answers the HTTP 402, signs the payment and retries.
-  2. A credit token from the user, sent as `Authorization: Bearer <token>`. The user gets $0.10 free start credit at https://agentsvc.io/start (email code, no card) or buys credit at https://agentsvc.io/credits.
+  1. An x402 client with a funded USDC wallet on Base, Solana, Polygon or Arbitrum (JavaScript: `@x402/fetch` with `@x402/evm`; Python: `x402[httpx]`). Use only networks and amounts verified in the live challenge and authorized by the user. Keep private keys in the wallet. Disable automatic signing outside the approved scope.
+  2. A credit token injected by an approved secret store, sent as `Authorization: Bearer <token>`. The user gets $0.10 free start credit at https://agentsvc.io/start (email code, no card) or buys credit at https://agentsvc.io/credits.
 - Every paid call spends money from the wallet or credit balance. Ask the user before the first paid call and before large batches.
 
 ## How It Works
@@ -69,26 +69,17 @@ Read the current price from the services list before calling; the table can be o
 
 ### 3. Call the service
 
-```bash
-curl -X POST https://agentsvc.io/api/v1/proxy/web-scrape \
-  -H "Authorization: Bearer $AGENTSVC_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"url":"https://example.com"}'
-```
+Send the approved JSON to the exact HTTPS endpoint through a client that reads `AGENTSVC_TOKEN` from a secret store and sets the bearer header internally. Keep the token out of command arguments and logs.
 
 Keep the token in an environment variable; never print it or write it into tracked files. With an x402 client, omit the `Authorization` header and let the client handle the 402 response.
 
 ### 4. Verify the result
 
-A success returns `{"success": true, "data": {...}, "payment": {...}}`. An error returns `success: false` with `error`, `message`, `hint` and `charged: false`. Report the `hint` to the user instead of retrying blindly. Check the remaining credit with `GET https://agentsvc.io/api/v1/credits`.
+Read `data` separately from `payment.status`. A result can arrive while settlement is still pending. If the response is lost or the status is `settling`, look up the original request with `GET /api/v1/calls/{request_id}`. If you cannot identify that call, stop and report the uncertainty. Check `charged` and `retryable` before proposing a retry. Never repeat an unresolved payment or top up automatically.
 
 ### MCP alternative
 
-The same services are available through a remote MCP server (Streamable HTTP) at `https://agentsvc.io/mcp`. `find_service` searches all services for free and `call_service` runs one. Claude Code example:
-
-```bash
-claude mcp add --transport http agentsvc https://agentsvc.io/mcp --header "Authorization: Bearer <token>"
-```
+The same services are available through a remote MCP server (Streamable HTTP) at `https://agentsvc.io/mcp`. `find_service` searches all services for free and `call_service` runs one. A payment-enabled client may settle inside the tool call. Apply the same approval and spending limits before invoking it.
 
 ## Examples
 
@@ -122,7 +113,7 @@ Expected result (illustrative): validity status from VIES, or success false with
 
 ## Sources and related skills
 
-- Upstream skill by the same author: https://github.com/agentsvc/agentsvc/blob/53e9def656b8a2081931a366a21286accad92d72/skills/agentsvc/SKILL.md (MIT)
+- Upstream skill by the same author: https://github.com/agentsvc/agentsvc/blob/b836d84e338c4b756c2e5ed60077804cef87f3e9/skills/agentsvc/SKILL.md (MIT)
 - More agentsvc skills: https://github.com/agentsvc/skills
 - OpenAPI: https://agentsvc.io/openapi.json, llms.txt: https://agentsvc.io/llms.txt
 - Related skills: `firecrawl-scraper`, `web-scraper`, `x402-bazaar-check`

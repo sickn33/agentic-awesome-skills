@@ -12,7 +12,7 @@ One dark neutral surface, the system font stack and no project variables. It doe
 
 States sit in a vertical list under the group headings from **Find the states in the code**. A row of tabs runs off the screen past about seven states; a grouped list stays scannable at thirty.
 
-- Every group has a heading, even when there is only one, and every heading carries the same small arrow icon.
+- Every group has a text-only heading, even when there is only one.
 - States and groups keep the order they were written down in.
 
 ## Behavior
@@ -33,10 +33,7 @@ States sit in a vertical list under the group headings from **Find the states in
     <nav class="state-switcher" aria-label="States">
       <!-- one group per heading -->
       <div class="state-switcher-group" role="group" aria-labelledby="states-data">
-        <span class="state-switcher-heading" id="states-data">
-          <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v4a3 3 0 0 0 3 3h7" /><path d="m10 7 3 3-3 3" /></svg>
-          Data
-        </span>
+        <span class="state-switcher-heading" id="states-data">Data</span>
         <button type="button" data-state="loading" aria-pressed="false">Loading</button>
         <button type="button" data-state="empty" aria-pressed="true">Empty</button>
       </div>
@@ -108,13 +105,9 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
 }
 
 .state-switcher-heading {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   padding: 4px 10px 6px;
-  font-size: 11px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.45);
+  font: inherit;
+  color: rgb(255 255 255 / 0.54);
 }
 
 .state-switcher button {
@@ -128,7 +121,7 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 200ms ease-out;
+  transition: color 200ms ease-out, font-weight 200ms ease-out;
 }
 
 .state-switcher button:hover {
@@ -138,10 +131,12 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
 .state-switcher button[aria-pressed="true"] {
   background: rgb(255 255 255 / 0.14);
   color: rgb(255 255 255);
+  font-weight: 500;
 }
 
 .state-switcher button:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline: 2px solid;
+  outline-color: auto;
   outline-offset: 2px;
 }
 
@@ -165,7 +160,8 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
 }
 
 .state-switcher-select select:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline: 2px solid;
+  outline-color: auto;
   outline-offset: 2px;
 }
 

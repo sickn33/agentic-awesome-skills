@@ -3,13 +3,13 @@ name: extract-taste
 description: Measure typography, color, spacing, and motion from permitted visual references and turn those patterns into an original editable canvas.
 category: development
 risk: critical
-source: https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/extract-taste
+source: https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills/extract-taste
 source_repo: ibelick/skills
 source_type: community
 license: MIT
-license_source: https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE
+license_source: https://github.com/ibelick/skills/blob/301548b627b2415413756e85203f1cd1d47b77b4/LICENSE
 author: ibelick
-upstream_commit: aa3806d9817883d1c9d7a0a31d14d22d2da06571
+upstream_commit: 301548b627b2415413756e85203f1cd1d47b77b4
 date_added: '2026-12-06'
 ---
 
@@ -142,6 +142,8 @@ element sits on the dark ground the way the source sets it.
 
 ## 4. Build
 
+Check the destination before updating a canvas. Preserve existing item IDs, labels and positions so a comparison still lines up with its source. If the folder contains a refined version such as `v1.html`, leave it intact and confirm the intended target before writing. Keep reviewer comments separate from measured values.
+
 Copy `canvas/` into the output folder; replace the example templates; fill the values, the
 header and `<title>`.
 
@@ -224,7 +226,7 @@ words or pictures.
 
 ## The canvas
 
-`canvas.js` follows [create-canvas](https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/create-canvas/SKILL.md):
+`canvas.js` follows [create-canvas](https://github.com/ibelick/skills/blob/301548b627b2415413756e85203f1cd1d47b77b4/skills/create-canvas/SKILL.md):
 names above pieces (click to copy), move handles (drag or arrows), pan by dragging empty space,
 Space-drag, middle-drag or two-finger scroll; zoom with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits,
 `0` resets. Layout is saved per page; pieces, names and sizes always come from the file.

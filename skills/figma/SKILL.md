@@ -12,7 +12,9 @@ license_source: https://github.com/heygen-com/hyperframes/blob/33c17df5aeb7bc45f
 date_added: "2026-11-01"
 ---
 
-Modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/figma) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
+Originally modified by AAS on 2026-11-05 from [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes/tree/33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23/skills/figma) at `33c17df5aeb7bc45f717e7091e81ea0e0ebe6e23`. Apache-2.0 license retained in LICENSE; operational boundaries and examples are AAS adaptations.
+
+Documentation updated by AAS on 2026-12-31 using [the upstream guide](https://github.com/heygen-com/hyperframes/tree/b091a57706427a78f4cd726f586db7e374536c82/skills/figma). The bundled helpers remain at their reviewed AAS versions.
 
 ## Operational boundaries (AAS adaptation)
 
@@ -45,6 +47,8 @@ Every import happens at build time and freezes a local file with its source reco
 - Check hero components against Figma's pixels (`figma asset <same node> --format png`). Text drift is the usual cause; report drift you can't fix instead of hand-tweaking the import.
 
 ## Motion (connector)
+
+Compare only self-contained local clips approved for this task. Resolve each path against the project and check that it names one regular file. Reject URLs, playlists, sequence patterns such as `frame%04d.png` and wildcard inputs. A media decoder can expand a single argument into reads of other files.
 
 
 1. Fetch motion context for the parent frame in one recursive request; cache the raw JSON in `.media/figma-cache/`.

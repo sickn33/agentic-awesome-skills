@@ -47,6 +47,8 @@ This skill establishes **4-layer ownership governance, a 9-surface URL/canonical
 
 ### 1. Establish 4-Layer Ownership Before Editing
 
+Trace a sample URL to the layer that actually emits each signal. For example, an SSR framework may generate the sitemap even when a CDN serves it. If another team owns the fix, hand off the sampled URLs, redacted response chain, requested change and a reproducible acceptance check. For an authorized emergency workaround, record the permanent owner, tracking issue and exact condition for removal.
+
 Use one consistent 4-layer taxonomy across ownership maps, PR descriptions, and audit reports:
 
 | Layer | Typical Responsibilities | Common Cross-Layer Risks |

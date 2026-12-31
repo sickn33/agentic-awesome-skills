@@ -25,17 +25,43 @@ app.ticker.add((ticker) => {
 
 ### 4. Pointer input and dragging
 
+Use one pointer per drag. A sprite's position is local to its parent. Converting from
+screen coordinates first keeps the grab point under the finger inside a scaled world.
+
 ```js
-bunny.eventMode = 'static';          // the v8 default 'passive' ignores the object itself
-bunny.cursor = 'pointer';
-bunny.on('pointerdown', () => { dragging = true; });
-bunny.on('pointerup', () => { dragging = false; });
-bunny.on('pointerupoutside', () => { dragging = false; });
-// pointermove fires only over the object in v8; globalpointermove fires on every move.
-bunny.on('globalpointermove', (event) => {
-  if (dragging) bunny.position.copyFrom(event.global);
+bunny.eventMode = 'static';
+bunny.cursor = 'grab';
+let drag = null;
+bunny.on('pointerdown', event => {
+  if (drag || event.button !== 0) return;
+  const p = event.getLocalPosition(bunny.parent);
+  drag = { id: event.pointerId, dx: p.x - bunny.x, dy: p.y - bunny.y };
 });
+bunny.on('globalpointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const p = event.getLocalPosition(bunny.parent);
+  bunny.position.set(p.x - drag.dx, p.y - drag.dy);
+});
+function release(event) {
+  if (drag?.id === event.pointerId) drag = null;
+}
+function cancel() { drag = null; }
+bunny.on('pointerup', release).on('pointerupoutside', release);
+app.canvas.addEventListener('pointercancel', release);
+window.addEventListener('blur', cancel);
+
+// Call as part of this sprite's teardown.
+function removeDrag() {
+  cancel();
+  app.canvas.removeEventListener('pointercancel', release);
+  window.removeEventListener('blur', cancel);
+  bunny.destroy(); // removes its own listeners, leaves shared textures alone
+}
 ```
+
+Try grabbing off-centre. Drag past the sprite's old bounds, release outside, then move
+again. Try cancelling a touch and starting a fresh drag. A second finger should have no
+effect on the first drag.
 
 ### 5. Load a screen's assets by name
 
@@ -64,33 +90,45 @@ app.stage.addChildAt(background, 0);
 ## Verify
 
 1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Smoke-test in a headless browser. With the dev server running and `window.app` exposed
-   (Pattern 1), run `node smoke.mjs <url>` after `npm i -D playwright` and
-   `npx playwright install chromium`. Without browser automation, ask the user to open the
-   page and report the console output and what is drawn.
+2. With the dev server running and `window.app` exposed as in Pattern 1, run
+   `node smoke.mjs <url>` with the project’s reviewed, locked Playwright and Chromium versions.
+   This example expects a running ticker. For on-demand rendering, wait for your own
+   first draw. Without a browser driver, run the available build and logic checks and
+   say which visual or input checks remain.
 
 ```js
-// smoke.mjs: fails on page errors; prints the backend and the display list size.
 import { chromium } from 'playwright';
 
-const browser = await chromium.launch();
-const page = await browser.newPage();
+const browser = await chromium.launch({ channel: process.env.PLAYTEST_CHANNEL });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(process.argv[2]);
-await page.waitForFunction(() => window.app?.renderer, null, { timeout: 15000 });
-await page.waitForTimeout(1000); // let the first assets load
-const state = await page.evaluate(() => ({
-  backend: window.app.renderer.name,           // 'webgl', 'webgpu' or 'canvas'
-  stageChildren: window.app.stage.children.length,
-  tickerRunning: window.app.ticker.started,
-  canvasSize: [window.app.canvas.width, window.app.canvas.height],
-}));
-await page.screenshot({ path: 'smoke.png' });
-await browser.close();
-console.log(JSON.stringify({ ...state, errors }, null, 2));
-process.exit(errors.length ? 1 : 0);
+try {
+  const page = await browser.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('requestfailed', r => errors.push(r.failure()?.errorText));
+  await page.goto(process.argv[2]);
+  await page.waitForFunction(() => {
+    const app = window.app;
+    return app?.renderer && app.stage.children.length > 0 && app.ticker.started &&
+      app.canvas.width > 0 && app.canvas.height > 0;
+  }, null, { timeout: 15000 });
+  const first = await page.evaluate(() => window.app.ticker.lastTime);
+  await page.waitForFunction(t => window.app.ticker.lastTime > t, first, { timeout: 5000 });
+  await page.screenshot({ path: 'smoke.png' });
+  const state = await page.evaluate(() => ({
+    backend: window.app.renderer.name,
+    stageChildren: window.app.stage.children.length,
+    tickerRunning: window.app.ticker.started,
+    canvasSize: [window.app.canvas.width, window.app.canvas.height],
+  }));
+  console.log(JSON.stringify({ ...state, errors }, null, 2));
+  if (errors.length) process.exitCode = 1;
+} catch (error) {
+  console.error(errors); // include the original page error even on a wait timeout
+  throw error;
+} finally {
+  await browser.close();
+}
 ```
 
 Expect a backend name, a non-zero child count, `tickerRunning: true`, a canvas size other
@@ -140,13 +178,14 @@ still renders blank sprites.
 
 ## References
 
-- Read [[`references/assets-and-display.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/pixijs-rendering/references/assets-and-display.md)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/web-engines/pixijs-rendering/references/assets-and-display.md) when working
+- Read [`references/assets-and-display.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/web-engines/pixijs-rendering/references/assets-and-display.md) when working
   with sprite sheets and animations, background loading and unloading, `Graphics`, `Text`
   and `BitmapText`, `TilingSprite`, `ParticleContainer`, filters, or teardown and context
   loss.
 
 ## Related skills
 
+- `web-game-playtest`: capture input, state changes and runtime errors in a local build.
 - `phaser-core`: a full 2D game framework with scenes, physics and input.
 - `create-game-assets`: making and packing the sprites and atlases PixiJS loads.
 - `game-ui-ux`: HUD and menu layout rules for the `hud` layer.
@@ -154,7 +193,7 @@ still renders blank sprites.
 
 ## Version notes
 
-Last verified: 2026-11-30 against pixi.js 8.23.0 (npm `latest`, released 2026-11-11).
+Last verified: 2026-12-14 against pixi.js 8.23.0 (npm `latest`, released 2026-11-11).
 
 - 8.22 added the federated `contextmenu` event.
 - 8.23 sends `globalpointermove`, `globalmousemove` and `globaltouchmove` to an interactive

@@ -340,13 +340,17 @@ For the complete dunning playbook with provider-specific setup, see [references/
 
 ## Metrics & Measurement
 
+Use the [retention examples](references/retention-math.md) to reconcile starting revenue, compound monthly rates and compare a save flow with a control group.
+
 ### Key Churn Metrics
 
 Targets below are illustrative hypotheses. Exclude newly acquired customers from beginning-of-period logo churn; net revenue churn must include contraction and expansion from that same starting cohort. Measure retained saves at a fixed later paid horizon; an offer click or abandoned cancel session is not a retained customer.
 
 | Metric | Formula | Target |
 |--------|---------|--------|
-| Monthly churn rate | Churned customers / Start-of-month customers | <5% B2C, <2% B2B |
+| Gross revenue retention | (Start MRR - Churned MRR - Contraction MRR) / Start MRR | Compare segments |
+| Net revenue retention | 1 - Net revenue churn rate | Compare the starting cohort over time |
+| Monthly churn rate | Start-of-month customers who left / Start-of-month customers | <5% B2C, <2% B2B |
 | Revenue churn (net) | (Churned MRR + Contraction MRR - Expansion MRR) / Starting-cohort MRR | Negative (net expansion) |
 | Cancel flow save rate | Saved / Total cancel sessions | 25-35% |
 | Offer acceptance rate | Accepted offers / Shown offers | 15-25% |

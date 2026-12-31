@@ -2,7 +2,7 @@
 
 Search by property signature, not by guessing the element. You rarely know the markup, but you always know which CSS properties could produce what you see.
 
-## Three things that cost you the answer
+## What costs you the answer
 
 **Pseudo-elements carry the effect more often than elements do.** A gradient, a noise overlay, a hairline border or a glow commonly lives on `::before` or `::after`. `getComputedStyle(el)` alone never sees them, so pass the pseudo as the second argument and read the element and both pseudos.
 
@@ -45,7 +45,7 @@ Search by property signature, not by guessing the element. You rarely know the m
 Read the result for the stack, not for one row:
 
 - **Compare `box` against `viewport`.** An element wider than the viewport, or with a negative offset, is oversized on purpose so its edges never show.
-- **Rows come back in DOM order.** Within one stacking context a later row roughly paints over an earlier one, and a positioned row with a higher `z` paints over both. Confirm the order at a pixel with **Narrowing to a region**.
+- **Rows come back in DOM order.** Within one stacking context a later row roughly paints over an earlier one. A positioned row with a higher `z` paints over both. Confirm the order at a pixel with **Narrowing to a region**.
 - **`backdropFilter` on any row.** That layer frosts something beneath it, so the layer beneath is part of the answer.
 - **`mixBlendMode` on any row.** The layer's color depends on what it covers, so you cannot explain it without naming what is underneath.
 

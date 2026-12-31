@@ -2,12 +2,12 @@
 name: "ldraw-ports-and-contracts"
 description: "Define mechanical interfaces for Technic modules and verify their joint contracts during assembly."
 risk: "critical"
-source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/ports-and-contracts/SKILL.md"
+source: "https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/ports-and-contracts/SKILL.md"
 source_repo: "anteloc/ldraw-nova"
 source_type: "community"
 date_added: "2026-12-13"
 license: "AGPL-3.0"
-license_source: "https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/LICENSE"
+license_source: "https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/LICENSE"
 ---
 
 # Technic ports and contracts
@@ -18,40 +18,14 @@ Reference for measured Technic interfaces: naming intended connections, measured
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/ports-and-contracts/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/ports-and-contracts). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/ports-and-contracts/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/anteloc/ldraw-nova/tree/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/ports-and-contracts). Review tools in that checkout before use. Confirm installs, data transfers, charges and publication separately. Keep secrets local and preserve originals. The CLI and parts library are separate. Check model and part licenses before distribution.
 
-Reference for measured Technic interfaces: where ports come from, how seating is judged, how to write `structure` contracts, what the automatic checks cover, and the ports of the parts official sets use most. How to place by port and the check-code fixes are in the parent [technic](https://github.com/anteloc/ldraw-nova/blob/4070dfeab438a75719a9777b49be52a38c654f2b/.agents/skills/ldraw-nova/technic/SKILL.md) skill.
+Use a new output path or a working copy. Confirm the exact target before replacing a file, recomputing a bundle or finalizing in place.
 
-## Structure contracts (inline, named)
-
-Each placement has an `id`; `ram/cylinder` selects a part through its parent placement. Paths are relative to the containing section and use every parent ID; repeated placements use their expanded `id-0`, `id-1` names. Put the intent on the section:
-
-```json
-"structure": {
-  "require_rigid": true,
-  "required_joints": [
-    {"between": ["pin", "left"]},
-    {"between": ["pin", "right"]}
-  ],
-  "assembly": [{"connector": "pin", "before": ["right"]}]
-}
-```
-
-| Field | Effect |
-|---|---|
-| `required_joints` | each named pair must actually connect |
-| `assembly` | the connector must appear in an earlier STEP than the parts in `before` |
-| `require_rigid` | one rigid structure; fails on a section with moving parts (`technic.mechanism_scope`) |
-| `"scope": "joints"` | checks declared connections and seating of a mechanism's mounts in the delivered pose, without claiming the whole is rigid; keep `require_rigid` off |
-| `retained_axles` | e.g. `["drive-axle"]`: both axial stops required; an engaged bush with a gap against its stack fails review |
-
-- Neither scope verifies motion: use a `mechanism` contract for what should move.
-- A path to a whole module does not identify one joint: select the actual mating part.
-- Declare System body mounts individually; one successful attachment cannot satisfy a four-point mount.
-- The restraint rule groups members joined by **two separated parallel pin axes**. One pin is a pivot; loops of single-pin joints get an unbraced-loop warning. It is conservative, not a rigidity solver: a valid diagonal truss may need manual review.
+Reference for measured Technic interfaces: where ports come from, how seating is judged, how to write `structure` and `mechanism` contracts, what the automatic checks cover and where they stop, and the ports of the parts official sets use most. How to place by port and the check-code fixes are in the parent [technic](https://github.com/anteloc/ldraw-nova/blob/379be7a4c7b0954a4bc87ac8690ba92dd770630e/.agents/skills/ldraw-nova/technic/SKILL.md) skill.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
 
-Where ports come from · Seating rules · Dimensions
+Structure contracts (inline, named) · Where ports come from · Seating rules

@@ -23,9 +23,13 @@ If `.claude/apple-design-context.md` exists in the authorized workspace, use it 
 
 ### Siri and Voice
 
+Map supported actions and entities to App Intents. Check for an applicable app schema first and use App Shortcuts for uncovered actions. Share only context relevant to the request and verify fallback behavior when the action is unavailable.
+
 3. **Natural, predictable, recoverable.** Clear conversational intent phrases that complete quickly and confirm results. Support App Shortcuts for proactive suggestions. Handle errors with clear fallbacks.
 
 ### Payments and Commerce
+
+Show the result and an actionable recovery path on the payment sheet. Avoid a second progress spinner. Identify both businesses when selling on behalf of another merchant.
 
 4. **Transparent and frictionless.** Standard Apple Pay button styles. Use the system Apple Pay flow when selected; do not collect raw card details in that flow. Offer other supported payment methods where appropriate, and distinguish physical-goods checkout from StoreKit digital purchases under current regional rules. Clearly describe what the user is buying, the price, and whether it's one-time or subscription.
 
@@ -42,6 +46,8 @@ If `.claude/apple-design-context.md` exists in the authorized workspace, use it 
 7. **Genuine value, not gimmicks.** Use AR when spatial context improves understanding. Guide setup (surface, lighting, space). Provide clear exit back to standard interaction.
 
 ### Machine Learning and Generative AI
+
+Compare on-device and server inference for privacy, latency, offline use and capability. Identify which inputs would leave the device before proposing a server workflow.
 
 8. **Enhance without surprising.** Smart suggestions, image recognition, text prediction. Clearly attribute AI-generated content. Controls to edit, regenerate, or dismiss. Let users correct mistakes.
 

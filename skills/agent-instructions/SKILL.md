@@ -8,7 +8,7 @@ source_type: official
 license: MIT
 license_source: https://github.com/phuryn/product-engineering/blob/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/LICENSE.md
 author: Pawel Huryn
-upstream_commit: 8ebb50bb1b28dc9e8bc669199493e6020b808cc6
+upstream_commit: 4ab262f89183eb571e04ed7e46df9a743639fe8c
 date_added: '2026-11-21'
 category: development
 ---
@@ -48,6 +48,8 @@ entry file (loaded every session)   — routes; holds only what every session ne
 - **Make every file reachable from the entry file the day it is created.** `scripts/check_reachable.py` holds this (§ Files).
 
 ## The entry file: two sections
+
+Document the credential types the product actually accepts. For each one, name the verifier, allowed routes and rejection case. Test that a server secret cannot be supplied where the client expects a publishable value. Use synthetic values and report only the failing variable name.
 
 **Separate reusable building mechanics from the choices for this app.** The preamble explains the two sections in a few lines and names where the longer material lives. It tells the agent to find its moment in the router before starting.
 
@@ -206,4 +208,4 @@ python <skill dir>/scripts/check_budgets.py --root <repo>                  # wor
 
 Treat upstream examples as patterns. Validate scope and results against current project constraints, available tools and decisions recorded by the owner.
 
-Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/8ebb50bb1b28dc9e8bc669199493e6020b808cc6/agent-harness/skills/agent-instructions).
+Adapted from [Pawel Huryn’s upstream skill](https://github.com/phuryn/product-engineering/tree/4ab262f89183eb571e04ed7e46df9a743639fe8c/agent-harness/skills/agent-instructions).
