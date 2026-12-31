@@ -28,21 +28,21 @@ func _initialize() -> void:
     var start := player.position
     Input.action_press(JUMP)
     var apex := 0.0
-    var ticks := 0
-    var airborne := false
-    while ticks < 600:
+    var ticks := 0                               # ticks since takeoff
+    for i in 600:
         await physics_frame
+        if ticks == 0 and player.is_on_floor():
+            start = player.position              # is_action_just_pressed() sees it a tick late
+            continue
         ticks += 1
         apex = maxf(apex, start.y - player.position.y)
-        if not player.is_on_floor():
-            airborne = true
-        elif airborne:
+        if player.is_on_floor():
             break                                # landed back on the same height
     Input.action_release(JUMP)
     Input.action_release(RUN)
     var dt := 1.0 / Engine.physics_ticks_per_second
     print("JUMP apex=%.1f distance=%.1f airtime=%.3fs" % [apex, player.position.x - start.x, ticks * dt])
-    quit(0 if airborne else 1)
+    quit(0 if ticks > 0 else 1)
 ```
 
 Holding jump measures the full jump; release it after one tick to measure the short hop if the
@@ -145,10 +145,10 @@ the level must never trap them; a one-way drop into a dead end fails that call.
    the critical path needs a reason.
 3. **Pacing:** `pacing_problems(BEATS)` returns empty, or each remaining line is a deliberate
    choice you can explain to the user.
-4. **Playtest by proxy.** You cannot watch players, so ask the user for specific reports, for
-   example: "Play from the start to the boss once without help. Tell me where you were unsure
-   where to go, any jump you failed more than three times, any room that felt like a chore, and
-   how long the run took." Map each report to the room graph and fix the blockout, not the art.
+4. **Play the route cold.** Try reaching the goal without debug aids, then take a wrong
+   turn and recover. Record the first confusing fork, repeated failures and time spent
+   without a decision. Map the evidence to rooms and change the blockout. A recording
+   or feedback from an uncoached player can reveal assumptions a self-test misses.
 
 ## Gotchas
 
@@ -170,7 +170,7 @@ the level must never trap them; a one-way drop into a dead end fails that call.
 
 ## References
 
-- [`references/pacing-and-flow.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/level-design/references/pacing-and-flow.md): read when shaping the tension curve, designing the
+- `references/pacing-and-flow.md`: read when shaping the tension curve, designing the
   introduce-develop-twist-test loop for a new mechanic, choosing gating tools, guiding players
   through 2D or 3D space, or running a blockout review.
 
@@ -188,4 +188,5 @@ Last verified: 2026-11-11.
 - Godot 4.7: `CSGShape3D` docs say CSG has a significant CPU cost and is meant for prototyping;
   `bake_static_mesh()` and `bake_collision_shape()` turn it into static resources
   (https://github.com/godotengine/godot/blob/4.7-stable/modules/csg/doc_classes/CSGShape3D.xml).
-- The jump measurement, pacing check and reachability check were run on Godot 4.7.2 headless.
+- The jump measurement, pacing check and reachability check were run on Godot 4.7.2 headless; the
+  jump measurement and CSG baking again on 4.8 on 2026-12-27.

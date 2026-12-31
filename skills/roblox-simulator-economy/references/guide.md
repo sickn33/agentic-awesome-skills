@@ -11,7 +11,7 @@
 | Rebirth multiplier | `1 + k * multiplierPerRebirth` | Additive grows slowly; multiplicative (`q ^ k`) grows exponentially |
 | Offline income | `floor(min(away, maxHours * 3600) * rate * efficiency)` | Away time of 0 or less (clock went back) pays 0 |
 
-Read [references/formulas.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/references/formulas.md) when you need a derivation, want to solve
+Read [references/formulas.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/formulas.md) when you need a derivation, want to solve
 for a parameter instead of trying values, or must explain the calculator's output.
 
 ## Pacing targets (starting points, not rules)
@@ -123,16 +123,16 @@ the numbers.
 
 Script paths are relative to the skill directory.
 
-- [`scripts/balance.luau`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/scripts/balance.luau): run it (`--help` first) whenever you choose or change economy numbers.
+- `scripts/balance.luau`: run it (`--help` first) whenever you choose or change economy numbers.
   Prints per-level price, total, income and wait; per-rebirth requirement, multiplier, wait and
   ratio; offline maximum.
-- [`scripts/economy_math.luau`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/scripts/economy_math.luau): copy it unchanged into a ModuleScript; read it only to look up a
+- `scripts/economy_math.luau`: copy it unchanged into a ModuleScript; read it only to look up a
   function's arguments. Formulas, `trySpend`, sanitizers, odds and `formatNumber`.
-- [`scripts/test_economy_math.luau`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/scripts/test_economy_math.luau): run it after any change to the maths module (exits 1 on
+- `scripts/test_economy_math.luau`: run it after any change to the maths module (exits 1 on
   failure).
-- [references/formulas.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/references/formulas.md): read when you need a derivation or the
+- [references/formulas.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/formulas.md): read when you need a derivation or the
   rebirth wait-ratio formula.
-- [references/server-patterns.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/references/server-patterns.md): read when you implement the
+- [references/server-patterns.md](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-simulator-economy/references/server-patterns.md): read when you implement the
   handlers: config layout, income tick, buy max, rebirth, load repair with offline income, and
   paid random item rolls.
 
@@ -148,8 +148,9 @@ Script paths are relative to the skill directory.
 
 Last verified: 2026-11-30.
 
-- Scripts and tests pass under Lune 0.11.1 (13 tests); the worked example in
-  [`references/formulas.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-simulator-economy/references/formulas.md) was produced with 0.11.0 and matches 0.11.1 output.
+- Rechecked 2026-12-14 with Lune 0.11.2. All 13 tests passed and the default JSON
+  round trip produced a balance table. Luau 0.750 compiled all three scripts. The worked
+  example in `references/formulas.md` was produced with 0.11.0.
 - Paid random items policy, as summarized from the Creator Hub page and the Community Standards:
   - Show every outcome and its actual odds as percentages summing to exactly 100% before purchase.
     Long decimals may be rounded to four or more decimal places below the first non-zero digit,
@@ -172,4 +173,4 @@ Sources: `https://create.roblox.com/docs/production/monetization/paid-random-ite
 `https://create.roblox.com/docs/reference/engine/classes/PolicyService`,
 `https://create.roblox.com/docs/reference/engine/datatypes/Random`,
 `https://create.roblox.com/docs/assistant/skills`,
-`https://github.com/lune-org/lune/releases` (0.11.1, 2026-10-21).
+`https://github.com/lune-org/lune/releases` (0.11.2, 2026-11-30).

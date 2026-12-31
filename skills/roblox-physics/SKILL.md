@@ -2,7 +2,7 @@
 name: "roblox-physics"
 description: "Roblox physics and spatial queries: assemblies, constraints, collision groups, Raycast and Shapecast, and network ownership."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-physics/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-physics/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -18,7 +18,7 @@ Roblox physics and spatial queries: assemblies, constraints, collision groups, R
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-physics/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/other-engines/roblox-physics). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-physics/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/other-engines/roblox-physics). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Simulation, character control, hit detection and visual-only motion are different jobs. Pick the
 mechanism first, then the API. Whether a hit counts is a server validation decision owned by
@@ -57,12 +57,18 @@ mechanism first, then the API. Whether a hit counts is a server validation decis
 7. **Check from code.** With the Studio MCP server connected, start play and use `execute_luau` on
    the `Server` datamodel to print the facts the change depends on: `AssemblyRootPart`,
    `AssemblyMass`, `GetNetworkOwner()`, `workspace:CollisionGroupsAreCollidable(a, b)`, and the
-   result of one test query; then read `get_console_output`. Without MCP, ask the user to run the
-   same snippet from the Command Bar during play and paste the Output. Fast movers, ownership
-   hand-off and two-client interaction need a Server & Clients run.
+   result of one test query; then read `get_console_output`. If runtime access is missing, specify
+   which checks still need Studio. Fast movers, ownership hand-off and two-client interaction
+   need a Server & Clients run.
+
+### When lots of parts slow down a phone
+
+Compare the same scene at rest and in motion with the MicroProfiler. On a test copy, disable
+one group of movers and compare physics, rendering and script time. Count active assemblies
+as well as visible parts. Weld pieces that always move together, anchor static sets, and use
+local visual effects for decorative motion. Preserve collisions and server authority where
+gameplay depends on them. Repeat on target hardware and check interaction with two clients.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Pattern: filtered server raycast · Pattern: overlap volume with explicit policy · Assemblies, force, and ownership

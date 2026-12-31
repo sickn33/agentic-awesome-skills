@@ -102,7 +102,7 @@ container) when the menu scrolls.
 
 ## References
 
-- Read [`references/layout-and-theming.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-ui-control/references/layout-and-theming.md) when you need the anchor/offset maths, every
+- Read `references/layout-and-theming.md` when you need the anchor/offset maths, every
   Container type, size-flag values, building a Theme and StyleBox in code, focus neighbour
   wiring, offset transforms, the built-in `VirtualJoystick`, or common Control signals.
 
@@ -116,15 +116,30 @@ container) when the menu scrolls.
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+New projects default to Balloon focus navigation. Check `gui/common/auto_focus_strategy`
+before comparing an upgraded menu with a new one. Test keyboard and gamepad paths.
+Alt+Enter now maps to `ui_toggle_fullscreen`. Remove duplicate fullscreen handlers or
+disable `display/window/size/enable_toggle_fullscreen_shortcut` if you need your own.
+
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference, `main.cpp` and `--help`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the
+4.8 class reference).
 
 - `Control.offset_transform_*` and the `VirtualJoystick` node are new in 4.7.
 - Default base size is 1152x648 and default stretch mode is `disabled`, aspect `keep`.
-- `--write-movie` with a `.png` path writes an image sequence; `--resolution` requests the
-  window size.
+- `--write-movie` with a `.png` path writes an image sequence (`menu00000000.png`, ...). The
+  frame size is the base size, replaced by Window Width/Height Override unless stretch mode
+  is `viewport`. `--resolution` only sizes the window, and Movie Maker crops and scales a
+  window of another shape to the frame size (`main.cpp`, `movie_writer.cpp`). On 4.8,
+  `--resolution 2560x1080` gave 1152x648 frames with the right edge cropped off, and an
+  `override.cfg` with the overrides gave 2560x1080 frames.
 
-Sources: [Control @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Control.xml),
-[ProjectSettings @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/ProjectSettings.xml),
-[main.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp),
+Sources: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Control.xml),
+[ProjectSettings @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml),
+[main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp),
+[movie_writer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/movie_writer/movie_writer.cpp),
 [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html),
 [Godot 4.7 release](https://godotengine.org/releases/4.7).

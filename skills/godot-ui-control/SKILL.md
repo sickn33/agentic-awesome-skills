@@ -2,7 +2,7 @@
 name: "godot-ui-control"
 description: "Godot 4.7 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus neighbours and stretch settings, with a headless layout check."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-ui-control/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-ui-control/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,12 +14,12 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-ui-control/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-ui-control). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-ui-control/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/godot/godot-ui-control). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Lay out responsive UI with `Control` anchors and `Container` nodes, style it with a
 `Theme`, make it navigable by keyboard and gamepad, and prove the layout holds at more
-than one screen size. Targets **Godot 4.7** (see Version notes). Design rules (what a good
-HUD or menu needs) live in `game-ui-ux`; load both for engine UI work.
+than one screen size. Targets **Godot 4.8** (see Version notes). For design across screens,
+such as restoring focus after closing settings, see `game-ui-ux`.
 
 ## When to use
 
@@ -69,14 +69,16 @@ HUD or menu needs) live in `game-ui-ux`; load both for engine UI work.
    - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>` if you edited
      `.tscn`/`.tres` files (themes, StyleBoxes, fonts).
    - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
-     at them: `godot --path . --resolution 2560x1080 --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
-     writes numbered PNGs next to that path. Repeat at 1280x720.
-   - With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run these
-     and paste the output or screenshots. Ask the user to try the menu with a gamepad
-     and report any button that cannot be reached.
+     at them. Movie Maker takes the frame size from Window Width/Height Override, not
+     `--resolution`, and crops any other window shape to fit. Put the size in an
+     `override.cfg` next to `project.godot` (`[display]`,
+     `window/size/window_width_override=2560`, `window/size/window_height_override=1080`),
+     run `godot --path . --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
+     (it writes numbered PNGs next to that path), repeat at 1280x720, then delete `override.cfg`.
+   - Exercise focus in Play mode using `ui_down`, `ui_right` and `ui_accept` as
+     applicable. Open and dismiss a modal, then check `gui_get_focus_owner()` on
+     the viewport. Recorded actions test menu behavior. Report any untested hardware.
 
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Patterns · Gotchas · References

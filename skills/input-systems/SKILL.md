@@ -2,7 +2,7 @@
 name: "input-systems"
 description: "Engine-neutral input architecture with Godot InputMap code: named actions, stick deadzones, buffered presses and rebinding with conflict checks."
 risk: "safe"
-source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/input-systems/SKILL.md"
+source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/input-systems/SKILL.md"
 source_repo: "gamedev-skills/awesome-gamedev-agent-skills"
 source_type: "community"
 date_added: "2026-12-13"
@@ -14,7 +14,7 @@ license_source: "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/
 
 ## Limitations
 
-Adapted 2026-12-13 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/input-systems/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/input-systems). Match the project’s engine version. Test the smallest playable case before integrating.
+Adapted 2026-12-31 from the [upstream guide](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/input-systems/SKILL.md). Resolve relative file paths in [its source directory](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74/skills/disciplines/input-systems). Match the project’s engine version. Test the smallest playable case before integrating.
 
 Gameplay reads named **actions** (`jump`, `attack`, `move`); bindings from keys, buttons and
 touch to those actions are data. Rebinding, multi-device support and most input accessibility
@@ -50,7 +50,7 @@ navigation rules are `game-ui-ux`.
    time and consumed when they fire.
 6. **Rebinding:** capture the next input, bind the physical key, reject or swap conflicts,
    save, and offer reset to defaults. Keep a way back to the pause menu that cannot be unbound.
-7. **Check it yourself, then ask for the device test** (see "Check it" below).
+7. **Test the binding through the input path.** See “Check it” below.
 
 ## Patterns
 
@@ -72,5 +72,3 @@ Actions plus Mapping Contexts.
 ## Continue the workflow
 
 Continue with the [local guide](references/guide.md) before carrying out the remaining steps.
-
-Check it · Gotchas · References

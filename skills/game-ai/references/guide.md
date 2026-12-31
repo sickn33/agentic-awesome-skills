@@ -38,8 +38,9 @@
 - **Diagonal corner cutting** through wall corners: only allow a diagonal when both orthogonal
   neighbors are open. Godot `AStarGrid2D` defaults to `DIAGONAL_MODE_ALWAYS`, which cuts
   corners; set `DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES` (or `NEVER` for 4-way with Manhattan).
-- **Godot `AStarGrid2D.update()` clears every solid point and weight.** Call it after setting
-  `region`/`cell_size`/`offset`, then mark walls. `jumping_enabled` ignores weight scales.
+- **Godot `AStarGrid2D.update()` clears solid points and weights only after `region`, `cell_size`,
+  `offset` or `cell_shape` changed**; otherwise it does nothing and old walls stay. Mark walls
+  after it; clear them with `fill_solid_region(region, false)`. `jumping_enabled` ignores weights.
 - **Unreachable goal floods the whole map.** Label connected regions with a flood fill once and
   reject cross-region requests, or cap node expansions per search.
 - **Repathing every frame.** Repath when the target moves more than a cell (or 1-2 m), or every
@@ -50,9 +51,9 @@
 
 ## References
 
-- [`references/pathfinding.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ai/references/pathfinding.md): read when writing A* or a grid adapter by hand, choosing a
+- `references/pathfinding.md`: read when writing A* or a grid adapter by hand, choosing a
   heuristic, or deciding between hand-rolled A*, `AStarGrid2D` and an engine navmesh.
-- [`references/fsm-perception-steering.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/disciplines/game-ai/references/fsm-perception-steering.md): read when implementing a hierarchical FSM, a
+- `references/fsm-perception-steering.md`: read when implementing a hierarchical FSM, a
   sight/hearing sensor or priority-truncated steering.
 
 ## Related skills
@@ -67,8 +68,8 @@
 Last verified: 2026-11-11.
 
 - Godot 4.7 `AStarGrid2D`: default `diagonal_mode` is `DIAGONAL_MODE_ALWAYS`, `update()` clears
-  point data, and `jumping_enabled` disables weight scaling
-  (https://docs.godotengine.org/en/4.7/classes/class_astargrid2d.html).
+  point data only when `is_dirty()` (run on 4.8 on 2026-12-27), and `jumping_enabled` disables
+  weight scaling (https://docs.godotengine.org/en/4.7/classes/class_astargrid2d.html).
 - Godot 4.7 `NavigationAgent2D`: `avoidance_enabled`, `velocity`, `velocity_computed`
   (https://docs.godotengine.org/en/4.7/classes/class_navigationagent2d.html).
 

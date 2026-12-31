@@ -100,7 +100,7 @@ state it should change.
 
 ## References
 
-- Read [`references/signal-patterns.md`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/38c4a0267b7fc7e454a53186992ba30d209f04ac/skills/godot/godot-signals-groups/references/signal-patterns.md) when you need every connection flag, `unbind()`,
+- Read `references/signal-patterns.md` when you need every connection flag, `unbind()`,
   awaiting a signal with a timeout, safe disconnection and lambda lifetime, the full
   groups API, an autoload event bus, or a signals-vs-direct-calls decision.
 
@@ -113,14 +113,16 @@ state it should change.
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, the timeout helper included, and the
+messages below match the 4.8 source.
 
 - Variadic rest parameters (`..._args`), used by the reference's timeout helper, exist
   since GDScript 4.5.
-- The "already connected" and "Method expected N argument(s)" messages match 4.7.2's
+- The "already connected" and "Method expected N argument(s)" messages match 4.8's
   `object.cpp` and `variant.cpp`.
 
-Sources: [object.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/core/object/object.cpp),
-[variant.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/core/variant/variant.cpp),
-[Signal @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Signal.xml),
+Sources: [object.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/core/object/object.cpp),
+[variant.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/core/variant/variant.cpp),
+[Signal @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Signal.xml),
 [Using signals](https://docs.godotengine.org/en/stable/getting_started/step_by_step/signals.html).
