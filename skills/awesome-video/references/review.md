@@ -6,6 +6,7 @@
 
 | Finding | Usual fix |
 |---|---|
+| `slideshow` | Let an action continue through the hold or across the cut. Check that the motion helps explain what changed. |
 | `small-text`, `reading-time` | Cut words. Then enlarge, or hold longer |
 | `overlap`, `cut-off` | Fix the layout at the time given: `render.mjs --still T` |
 | `safe-zone` | Move it, or mark a deliberate crop with `data-allow="safe"` |

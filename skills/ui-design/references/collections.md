@@ -6,9 +6,11 @@ Six collections, each with a stage where it leads (`SKILL.md § Which collection
 - what to keep out;
 - how to get it.
 
+This adaptation condenses and reorganizes material from the collections. See the [third-party notices](../NOTICE.md) and [Apache License 2.0](../LICENSE-APACHE-2.0.txt).
+
 **Over all of them: the kit binds and the collections advise.** A suggestion reaches code only as a token or a primitive in the kit, recorded in the kit README. Where a collection disagrees with `method.md`, the method wins. Where two collections disagree, § Where they disagree says which side this skill takes.
 
-The collections were rechecked at their source on `2026-11-05`: Taste 2.5.0, Impeccable `c8891a9a`, UI/UX Pro Max `b7d5353`, and the installed official `frontend-design` plugin. Taste's app-screen checklist below preserves its last app chapter at `939b564`; the current release removed that run. Paths in brackets are inside each repository, so a claim can be checked. They change often, so re-read one before relying on a detail that matters.
+The collections were rechecked at their source on `2026-11-05`: Impeccable `c8891a9a`, UI/UX Pro Max `b7d5353`, and the installed official `frontend-design` plugin; Taste on `2026-12-25`, at 2.6.0. Taste's app-screen checklist below preserves its last app chapter at `939b564`; 2.5.0 removed that chapter, and 2.6.0 covers dashboards again without it. Paths in brackets are inside each repository, so a claim can be checked. They change often, so re-read one before relying on a detail that matters.
 
 ## `frontend-design` (Anthropic): direction, always on
 
@@ -145,9 +147,9 @@ It needs Python 3 (standard library only), and the search makes no network calls
 
 ## Taste: the app-screen checklist
 
-**What it is.** This checklist distils Taste's last [app-screen chapter at `939b564`](https://github.com/Leonxlnx/taste-skill/blob/939b564/skills/taste-skill/references/app-screens.md) (`2026-10-31`, MIT), drawn from 23 measured product screens. Taste 2.5.0 and later is a page system for company websites; 2.5.0 removed the chapter and the old draw, assets, lint, inspect and scenes pipeline (read `2026-11-05`). Its current run and its `motion.md`, `icons.md` and `system.md` are page rules, not app-screen guidance.
+**What it is.** This checklist distils Taste's last [app-screen chapter at `939b564`](https://github.com/Leonxlnx/taste-skill/blob/939b564/skills/taste-skill/references/app-screens.md) (`2026-10-31`, MIT), drawn from 23 measured product screens. Taste 2.5.0 removed the chapter and the old draw, assets, lint, inspect and scenes pipeline (read `2026-11-05`). Since 2.6.0 it covers working web dashboards again, in a short section of its `SKILL.md` and a library of 20 dashboard directions, with no rules for tables, forms or settings (read `2026-12-25`).
 
-**This checklist leads on screens people work in:** dashboards, admin, tables and lists, settings. Run it here; it needs no Taste install or scripts. With a kit in place, the kit is the style. (`2026-11-03`, an evals product: this distillation had kept the restraint and dropped the counterweights; its owner called the result "like a database".)
+**This checklist leads on screens people work in:** dashboards, admin, tables and lists, settings. Run it here; it needs no Taste install or scripts. With a kit in place, the kit is the style.
 
 **Take** (the preserved app chapter unless named):
 - **Quiet is the starting point, not the goal.** Show the product's people, objects, numbers and the one thing to do next.
@@ -237,14 +239,14 @@ It needs Python 3 (standard library only), and the search makes no network calls
   Three rounds at most. "If a problem shows in a screenshot, it is real, whatever the code says."
 
 **Keep out:**
-- **Its current company-page run**, including its motion, icons and system chapters. It does not replace this app checklist.
+- **Its current run as a replacement for this checklist.** Its dashboard section is about choosing a direction; the kit already is one.
 - **Its files and tokens.** Do not copy a second token vocabulary or working files into the product; take a useful choice into its kit.
 - **The old chapter's truncation** (§7.4: ellipsis on one line, IDs cut to about 8 characters). The method refuses it.
 - **The old run's bans labelled taste, not evidence** ("Why these, honestly"): violet and indigo, monospace, hairlines, index numbers. The method has its own rules for mono and numbering; the rest is the product's call.
-- **"A border or a shadow, never both."** That's taste. The owner approved a faint resting shadow under bordered panels for a monitoring product (`2026-10-22`), as Supabase does.
+- **"A border or a shadow, never both."** That's taste. A bordered panel can have a faint resting shadow, as in Supabase.
 - **"Toggle on is green or near-black."** On a product whose job is to report health, green is a state, so a toggle is never green there (the method: action and state never share a colour).
 
-**Get it.** For app screens, use the checklist above and its pinned source; a fresh install no longer supplies the app run. For company websites, follow [Taste's current README](https://github.com/Leonxlnx/taste-skill) (read `2026-11-05`).
+**Get it.** For app screens, use the checklist above and its pinned source; a fresh install no longer supplies that chapter. For company websites, or a direction for a new dashboard, follow [Taste's current README](https://github.com/Leonxlnx/taste-skill) (read `2026-12-25`).
 
 ## Impeccable: audit and harden before it ships
 
@@ -381,13 +383,13 @@ Its non-negotiables:
 
 ## `artifact-design` (built into Claude Code): pages published as claude.ai artifacts
 
-**It leads only for a page published as an artifact**, such as a review's specimens or a report for the owner. An artifact that mocks a product screen loads and composes the product's kit and satisfies the method (`SKILL.md § What binds`).
+**It leads only for a page published as an artifact**, such as a review's specimens or a report for the owner. An artifact that mocks a product screen loads and composes the product's kit and satisfies the method (`SKILL.md § What binds`). A work-status page, a page only collecting the owner's decisions about the work and a small proposal's page around its screens only have to be readable, so it does not lead there.
 
 ## Where they disagree, and the side this skill takes
 
 ### Which collection leads, stage by stage
 
-The pre-ship row gives the full checks. Apply the scope in `SKILL.md` § Complete phase visual checks before its review series and owner preview for routine edits.
+The pre-ship row gives the full visual checks. Apply the scope in `SKILL.md` § Complete phase visual checks for routine edits.
 
 | Stage | Leads | Take | Keep out |
 |---|---|---|---|
@@ -395,12 +397,12 @@ The pre-ship row gives the full checks. Apply the scope in `SKILL.md` § Complet
 | Direction. No look yet; the look is the problem; a public page whose job is to persuade | `frontend-design` (always on) | a direction grounded in the product's subject; a plan (palette, type, layout, principles) checked against the generic defaults before anything is built; keeping brand colours still runs the kit stage | a new direction per screen. Once one is picked, it stops leading |
 | A choice between options. A palette, a font pairing, a chart type, a stack's convention | UI/UX Pro Max | candidates to choose from. The pick goes into the kit by hand | its persisted design-system files and its installer: a second design system beside the kit |
 | The kit | the method, with `frontend-design`'s plan | tokens and primitives that satisfy every rule in `method.md`, each held by a test where one can be written | anything a collection proposes that the method forbids |
-| Screens people work in. Dashboards, admin, tables, settings | the app-screen checklist in `references/collections.md § Taste`, distilled from its last upstream app chapter | the screen's one question and face; every block's empty, zero, loading and error state; colour only on data, status and the one primary action; its screenshot critique, three rounds at most | Taste's current company-page system, and its palette and type when a kit exists |
+| Screens people work in. Dashboards, admin, tables, settings | the app-screen checklist in `references/collections.md § Taste`, distilled from its last upstream app chapter | the screen's one question and face; every block's empty, zero, loading and error state; colour only on data, status and the one primary action; its screenshot critique, three rounds at most | Taste's current run, and its palette and type when a kit exists |
 | Charts | `dataviz` (built in) | form first, colour last; its palette validator; one axis; hover by default | state colours reused as series colours |
 | What a screen says | `references/screens.md § What a screen may claim`, and `frontend-design`'s section on writing | sentences only as true as what the renderer is handed; one function for every summary of a state | — |
 | Before it ships | `references/screens.md § What to verify visually`, then Impeccable | every width, state, theme and role; Pro Max's web checks (`quick-reference.md` §1–3, §8, §9, inside the UI/UX Pro Max skill; without it, its distilled list in `collections.md`) as a quick pass; Impeccable's audit, hardening and polish | Pro Max's native/mobile pre-delivery checklist for web work; Impeccable's commands that write their own design documents, and any redesign through it; ellipsis for text a person typed |
 | The owner judges the look | `references/review.md` | measured claims, before/after specimens in the real tokens, fixes split from the owner's calls | opinions without numbers |
-| A page published as a claude.ai artifact | `artifact-design` (built in) | its page contract and both themes | — |
+| A page published as a claude.ai artifact, except a work-status page, a page only collecting the owner's decisions about the work and a small proposal's page around its screens, which only have to be readable while their screens keep the method's check (`SKILL.md § What binds`) | `artifact-design` (built in) | its page contract and both themes | — |
 
 | Question | They say | This skill |
 |---|---|---|
